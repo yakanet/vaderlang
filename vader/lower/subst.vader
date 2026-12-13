@@ -38,7 +38,7 @@ binds_a_range :: fn(bindings: Map<i32, Type>) -> bool {
 }
 
 /// Each of `tps` bound to `args[i]`, the concrete instance (`Mono`).
-build_concrete_subst :: fn(tps: TypeParam[], args: Type[], typed: TypedProgram) -> Substitution =
+build_concrete_subst :: fn(tps: TypeParam[*], args: Type[*], typed: TypedProgram) -> Substitution =
     substitution_of(type_param_bindings(tps, args, typed))
 
 /// Each of `tps` bound to `args[i]` where `kept_argument` keeps it, to its erased type
@@ -49,12 +49,12 @@ build_concrete_subst :: fn(tps: TypeParam[], args: Type[], typed: TypedProgram) 
 /// mixed layout keeps raw (`Entry.key: string`) is misread by an accessor that boxes
 /// it.
 build_mixed_subst :: fn(
-    impls: ImplRegistry, tps: TypeParam[], args: Type[], typed: TypedProgram,
+    impls: ImplRegistry, tps: TypeParam[*], args: Type[*], typed: TypedProgram,
 ) -> Substitution = substitution_of(kept_or_any(impls, type_param_bindings(tps, args, typed)))
 
 /// Every one of `tps` bound to `Any` (`Erased`) : the instances of one declaration
 /// whose arguments all erase to a box share one body and one layout.
-build_erased_subst :: fn(tps: TypeParam[], typed: TypedProgram) -> Substitution {
+build_erased_subst :: fn(tps: TypeParam[*], typed: TypedProgram) -> Substitution {
     bindings :: Map<i32, Type> {}
     for tp in tps {
         sym :: typed.type_param_symbols[tp.span.hash()] else continue
@@ -79,13 +79,13 @@ kept_or_any :: fn(impls: ImplRegistry, bindings: Map<i32, Type>) -> Map<i32, Typ
 any_leaves_of :: fn(t: Type) -> Type {
     if t is StructType {
         if t.args.is_empty() { return erased_as(t) }
-        new_args: Type[]: []
+        new_args: Type[*]: []
         for a in t.args { new_args.push(any_leaves_of(a)) }
         return mk_struct(t.symbol, new_args)
     }
     if t is TraitType {
         if t.args.is_empty() { return TY_ANY }
-        new_args: Type[]: []
+        new_args: Type[*]: []
         for a in t.args { new_args.push(any_leaves_of(a)) }
         return TraitType { ...t, .args = new_args }
     }
@@ -99,14 +99,14 @@ any_leaves_of :: fn(t: Type) -> Type {
         // bound) would otherwise become a union of N `Any`s, a distinct SHAPE per
         // arity, each one materialised as its own struct decl under its own, very
         // long, mangle. `Any | Any` is `Any`.
-        erased: Type[]: []
+        erased: Type[*]: []
         for v in t.variants {
             erased.push(any_leaves_of(v))
         }
         return union_of(erased)
     }
     if t is TupleType {
-        new_elems: Type[]: []
+        new_elems: Type[*]: []
         for el in t.elements { new_elems.push(any_leaves_of(el)) }
         return mk_tuple(new_elems)
     }
@@ -119,8 +119,8 @@ any_leaves_of :: fn(t: Type) -> Type {
 // (`materialize_impl_for_instance`) and the box runtime tag (`erase_generic_struct_tag`):
 // the two MUST agree arg-for-arg or a generic-struct box `vtable miss`es, so the
 // formula lives here once, not copied at each site.
-build_mixed_args_list :: fn(impls: ImplRegistry, args: Type[]) -> Type[] {
-    out: Type[]: []
+build_mixed_args_list :: fn(impls: ImplRegistry, args: Type[*]) -> Type[*] {
+    out: Type[*]: []
     for a in args { out.push(keep_concrete_or_erase(impls, a)) }
     return out
 }
@@ -143,13 +143,13 @@ merge_subst :: fn(base: Substitution, extra: Substitution) -> Substitution {
 
 // Each of `entry`'s type parameters bound to what it takes on the instance whose
 // arguments are `args`.
-build_impl_subst :: fn(entry: ImplEntry, args: Type[]) -> Substitution =
+build_impl_subst :: fn(entry: ImplEntry, args: Type[*]) -> Substitution =
     substitution_of(impl_param_bindings(entry, args))
 
 // The type each of `entry`'s type parameters takes on the instance whose arguments
 // are `args` : a parameter binds to its own argument at whatever position or depth
 // the impl writes it (`Pair<B, A> implements<A, B>`, `Wrapper<T[]> implements<T>`).
-impl_param_bindings :: fn(entry: ImplEntry, args: Type[]) -> Map<i32, Type> {
+impl_param_bindings :: fn(entry: ImplEntry, args: Type[*]) -> Map<i32, Type> {
     written :: entry.for_type
     if written is StructType {
         return impl_bindings_at(entry, mk_struct(written.symbol, args))
@@ -165,7 +165,7 @@ impl_param_bindings :: fn(entry: ImplEntry, args: Type[]) -> Map<i32, Type> {
 /// parameter of a generic impl is mapped, so the substitution is empty exactly
 /// when the impl is concrete (`ImplEntry.is_generic` false).
 build_impl_mixed_subst :: fn(
-    impls: ImplRegistry, entry: ImplEntry, impl_typed: TypedProgram, args: Type[],
+    impls: ImplRegistry, entry: ImplEntry, impl_typed: TypedProgram, args: Type[*],
 ) -> Substitution {
     bindings :: impl_param_bindings(entry, args)
     kept :: Map<i32, Type> {}
@@ -223,14 +223,14 @@ erased_as :: fn(t: Type) -> AnyType {
 // `Erased` (symbol-id indexed, one body per fn), since that body has one erased
 // type for every argument. A mixed subst over all-primitive args equals the
 // concrete subst.
-is_mixed_instance :: fn(impls: ImplRegistry, type_args: Type[]) -> bool {
+is_mixed_instance :: fn(impls: ImplRegistry, type_args: Type[*]) -> bool {
     for a in type_args {
         if impls.kept_argument(a) != null || erased_as(a).object { return true }
     }
     return false
 }
 
-args_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_type_arg).collect())
+args_suffix :: fn(args: Type[*]) -> string = instance_suffix(args.map(mangle_type_arg).collect())
 
 /// Erasure suffix for a GENERIC impl member. KEEPS the type args
 /// `kept_argument` keeps (so a primitive-keyed instance devirtualises its trait
@@ -246,5 +246,5 @@ args_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_type
 /// @param args   the impl's concrete type arguments.
 /// @return       `"__<type>"` per arg `kept_argument` keeps, `"__Any"` or
 ///               `"__AnyObject"` per other arg.
-mixed_any_suffix :: fn(impls: ImplRegistry, args: Type[]) -> string =
+mixed_any_suffix :: fn(impls: ImplRegistry, args: Type[*]) -> string =
     instance_suffix(args.map((a) -> mangle_type_arg(impls.kept_or_erased(a))).collect())

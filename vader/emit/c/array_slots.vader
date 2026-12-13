@@ -101,7 +101,7 @@ is_cache_safe :: fn(op: Bc.Op) -> bool {
 // Drop cache entries whose array expression reads local `l<slot>`: it was
 // just reassigned, so any `_slotarr` bound from its old value is stale.
 drop_bound_for_local :: fn(s: FnState, slot: i32) -> void {
-    kept: BoundArray[]: []
+    kept: BoundArray[*]: []
     for bound in s.bound_arrays {
         if !mentions_local(bound.pointer, slot) {
             kept.push(bound)

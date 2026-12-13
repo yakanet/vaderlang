@@ -11,13 +11,13 @@
   expr 13:37    CallExpr       :: i32
   expr 13:37    IdentExpr      :: type
   expr 13:41    ArrayTypeExpr  :: type
-  expr 13:41    CallExpr       :: i32[]
+  expr 13:41    CallExpr       :: i32[*]
   expr 13:41    CallExpr       :: i64
   expr 13:41    FieldExpr      :: fn() -> i64
-  expr 13:47    IdentExpr      :: Offset
-  expr 13:68    CallExpr       :: i32
-  expr 13:68    IdentExpr      :: type
-  expr 13:72    IdentExpr      :: i64
+  expr 13:48    IdentExpr      :: Offset
+  expr 13:69    CallExpr       :: i32
+  expr 13:69    IdentExpr      :: type
+  expr 13:73    IdentExpr      :: i64
   expr 18:17    StringLitExpr  :: string
   expr 18:27    IdentExpr      :: i64
   expr 18:32    IdentExpr      :: i32
@@ -69,7 +69,7 @@
   expr 52:26    CallExpr       :: i64
   expr 52:26    FieldExpr      :: fn() -> i64
   expr 52:26    IdentExpr      :: Log
-  expr 52:26    IndexExpr      :: i32[]
+  expr 52:26    IndexExpr      :: i32[*]
   expr 52:28    RangeExpr      :: Range<i32>
   expr 52:5     CallExpr       :: void
   expr 52:5     IdentExpr      :: fn(T) -> void

@@ -66,7 +66,7 @@ GENERIC_STRUCT :: r"""
     import "std/iter"
 
     Grid :: struct<T> {
-        cells: T[][]
+        cells: T[*][*]
     }
 
     GRID :: @comptime Grid<bool> {
@@ -92,7 +92,7 @@ NULL_FIELDS :: r"""
         parent: string | null
     }
 
-    ITEMS: Item[]: @comptime (0..<SIZE)
+    ITEMS: Item[*]: @comptime (0..<SIZE)
         .map(i -> Item { .code = i, .parent = if i % 2 == 0 { null } else { "p" } })
         .collect()
 
@@ -110,7 +110,7 @@ TUPLES :: r"""
     import "std/console"
     import "std/iter"
 
-    PAIRS: [i32, string][]: @comptime (0..<SIZE).map(i -> [i, "x"]).collect()
+    PAIRS: [i32, string][*]: @comptime (0..<SIZE).map(i -> [i, "x"]).collect()
 
     main :: fn() -> i32 {
         println("${PAIRS.len()}")
@@ -127,7 +127,7 @@ COPIED_TABLE :: r"""
     import "std/console"
     import "std/iter"
 
-    VALUES: i32[]: @comptime (0..<SIZE).collect()
+    VALUES: i32[*]: @comptime (0..<SIZE).collect()
 
     main :: fn() -> i32 {
         values :: VALUES

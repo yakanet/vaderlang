@@ -33,20 +33,20 @@ export CArrayOf :: struct {
 
 export CFunctionType :: struct {
     result: CType
-    params: CType[]
+    params: CType[*]
     variadic: bool
 }
 
 export CType :: CNamed | CPointerTo | CArrayOf | CFunctionType
 
 // Words a declarator ignores: they do not change what crosses the boundary.
-IGNORED: string[]: [
+IGNORED: string[*]: [
     "volatile", "restrict", "__restrict", "_Nonnull", "_Null_unspecified",
     "__attribute__", "__unaligned", "_Atomic",
 ]
 
 TypeParser :: struct {
-    tokens: string[]
+    tokens: string[*]
     at: i64 = 0
 }
 
@@ -76,8 +76,8 @@ drop_attributes :: fn(text: string) -> string {
     return text.byte_slice(0, at)
 }
 
-tokenize :: fn(text: string) -> string[] {
-    out: string[]: []
+tokenize :: fn(text: string) -> string[*] {
+    out: string[*]: []
     i: i64 = 0
     n :: text.byte_len()
     for i < n {
@@ -125,7 +125,7 @@ parse_type_name :: fn(p: TypeParser) -> CType {
 
 // `const unsigned long`, `struct stat`, `(unnamed struct at f.h:3:9)`.
 parse_specifiers :: fn(p: TypeParser) -> CType {
-    words: string[]: []
+    words: string[*]: []
     is_const := false
     for {
         t :: p.peek()
@@ -254,7 +254,7 @@ parse_suffixes :: fn(p: TypeParser, base: CType) -> CType {
 }
 
 parse_params :: fn(p: TypeParser, result: CType) -> CType {
-    params: CType[]: []
+    params: CType[*]: []
     variadic := false
     for p.peek() != ")" && p.peek() != "" {
         if p.peek() == "..." {

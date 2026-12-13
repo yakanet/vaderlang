@@ -46,7 +46,7 @@ nominal_equals_slots :: fn(project: LoweredProject, project_ctx: LowerProjectCtx
 /// @param membership   the project's membership, by declaration symbol id.
 /// @param project_ctx  reads the typed modules and the impl registry.
 add_inherited_membership :: fn(
-    membership: Map<i32, string[]>,
+    membership: Map<i32, string[*]>,
     project_ctx: LowerProjectCtx,
 ) -> void {
     for t in nominal_types(project_ctx) {
@@ -61,9 +61,9 @@ add_inherited_membership :: fn(
 // The traits a value stored as `t` implements, with or without an impl written.
 stored_traits :: fn(
     t: Type,
-    membership: Map<i32, string[]>,
+    membership: Map<i32, string[*]>,
     project_ctx: LowerProjectCtx,
-) -> string[] {
+) -> string[*] {
     if t is EnumType {
         return ENUM_BUILTIN_TRAITS + (membership[t.symbol.id] else [])
     }
@@ -71,7 +71,7 @@ stored_traits :: fn(
         own :: membership[t.symbol.id] else []
         return own + stored_traits(t.backing, membership, project_ctx)
     }
-    out: string[]: []
+    out: string[*]: []
     for entry in project_ctx.impls.impls_on(impl_base_key(t)) {
         out.push(entry.trait_key)
     }
@@ -79,9 +79,9 @@ stored_traits :: fn(
 }
 
 // Every enum and scalar distinct the project declares, once each.
-nominal_types :: fn(project_ctx: LowerProjectCtx) -> Type[] {
+nominal_types :: fn(project_ctx: LowerProjectCtx) -> Type[*] {
     seen :: Set<i32> {}
-    out: Type[]: []
+    out: Type[*]: []
     for [_, typed] in project_ctx.typed.modules {
         for [_, decl] in typed.enum_decls {
             t :: declared_type_at(typed, decl.name_span)

@@ -34,7 +34,7 @@ export NamedText :: struct {
     text:  string
     /// In the order they were written: a member access after the name it
     /// starts with.
-    names: WrittenName[]
+    names: WrittenName[*]
 }
 
 /// Longest const, field or variant head shown before it is cut with ` ...` : a
@@ -213,7 +213,7 @@ export format_decl_display :: fn(source: string, d: p.Decl, width: i64) -> strin
     if head == "" {
         return ""
     }
-    lines: string[]: []
+    lines: string[*]: []
     for deco in p.decl_decorators(d) {
         lines.push(decorator_text(source, deco))
     }
@@ -249,7 +249,7 @@ export format_field_display :: fn(source: string, f: p.StructField) -> string {
         return head
     }
     // Decorated: a line per decorator, `@internal` first, as `vader fmt` lays it.
-    lines: string[]: []
+    lines: string[*]: []
     if f.visibility == .Private {
         lines.push("@internal")
     }
@@ -309,8 +309,8 @@ emit_fn_head :: fn(h: Printer, d: p.FnDecl, inline: bool) -> void {
 
 // The heads of what `d` declares inside its braces : a struct's fields, an
 // enum's variants, a trait's methods. Empty for every other declaration.
-member_heads :: fn(source: string, d: p.Decl) -> string[] {
-    out: string[]: []
+member_heads :: fn(source: string, d: p.Decl) -> string[*] {
+    out: string[*]: []
     match d {
         is p.StructDecl -> {
             for m in p.struct_members(d) {

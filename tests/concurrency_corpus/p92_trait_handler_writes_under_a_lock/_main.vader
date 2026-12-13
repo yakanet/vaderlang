@@ -13,7 +13,7 @@ Handler :: trait {
 }
 
 App :: struct {
-    hits: Shared<i32[]>
+    hits: Shared<i32[*]>
 }
 
 App implements Handler {
@@ -27,7 +27,7 @@ App implements Handler {
 
 // Runs `handler` in three tasks at once, then joins them.
 serve :: fn(handler: Handler) -> i32 {
-    tasks: Task<i32>[]: []
+    tasks: Task<i32>[*]: []
     for id in 0..<3 {
         tasks.push(launch(() -> handler.handle()))
     }

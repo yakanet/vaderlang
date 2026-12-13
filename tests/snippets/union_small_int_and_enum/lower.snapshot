@@ -56,7 +56,7 @@
   snippet.Plain.shown :: fn(self: Plain, v: string | u8) -> string {  // snippet$Plain$Shower$shown
       snippet.show_byte(v)
   }
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       std.console.println<string>(snippet.show_byte(u8(5)))
       b: u8 = 6
       std.console.println<string>(snippet.show_byte(b))
@@ -73,9 +73,9 @@
       std.console.println<string>(snippet.show_byte(local))
       seen: Set<string | u8> = Set<string | u8> {
           .inner = Map<string | u8, bool> {
-              .ekeys = [] :(string | u8)[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :(string | u8)[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
@@ -113,11 +113,11 @@
       std.console.println<string>(snippet.show_byte(first))
       std.console.println<string>(snippet.show_byte(u8(17)))
       std.console.println<string>(snippet.show_cell(Color(2)))
-      cells: (Color | string)[] = [Color(0), "x"] :(Color | string)[]
+      cells: (Color | string)[*] = [Color(0), "x"] :(Color | string)[*]
       @array.push(cells, Color(1))
       cells[1] = Color(2)
       {
-          __for_arr_4: (Color | string)[] = cells
+          __for_arr_4: (Color | string)[*] = cells
           __for_len_5: i64 = @array.len(__for_arr_4)
           __for_i_6: i64 = 0
           for __for_i_6 < __for_len_5 {

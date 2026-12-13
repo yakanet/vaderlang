@@ -24,8 +24,8 @@
   expr 15:21    IdentExpr      :: string
   expr 15:5     CallExpr       :: void
   expr 15:5     IdentExpr      :: fn(T) -> void
-  expr 16:14    CallExpr       :: EnvVar[]
-  expr 16:14    IdentExpr      :: fn() -> EnvVar[]
+  expr 16:14    CallExpr       :: EnvVar[*]
+  expr 16:14    IdentExpr      :: fn() -> EnvVar[*]
   expr 17:12    BinaryExpr     :: bool
   expr 17:12    FieldExpr      :: string
   expr 17:12    IdentExpr      :: EnvVar

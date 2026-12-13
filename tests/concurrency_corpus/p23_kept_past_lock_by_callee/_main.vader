@@ -17,7 +17,7 @@ Book :: struct {
 }
 
 Holder :: struct {
-    pages: Page[] = []
+    pages: Page[*] = []
 }
 
 stash :: fn(h: Holder, p: Page) -> void {

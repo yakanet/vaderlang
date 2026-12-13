@@ -56,7 +56,7 @@
           total
       }
       b: i32 = {
-          __fuse_arr_1: i32[] = [10, 20, 30] :i32[]
+          __fuse_arr_1: i32[*] = [10, 20, 30] :i32[*]
           total: i32 = 0
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_1)

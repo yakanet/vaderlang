@@ -23,18 +23,18 @@
   expr 22:25    FieldExpr      :: fn(Crate, i32) -> i32
   expr 22:40    IdentExpr      :: Crate
   expr 22:49    CallExpr       :: i32
-  expr 22:49    FieldExpr      :: fn(T[]) -> i32
+  expr 22:49    FieldExpr      :: fn(T[*]) -> i32
   expr 22:5     CallExpr       :: void
   expr 22:5     IdentExpr      :: fn(T) -> void
-  expr 22:57    SeqLitExpr     :: Crate[]
+  expr 22:57    SeqLitExpr     :: Crate[*]
   expr 22:58    IdentExpr      :: Crate
   expr 22:61    StructLitExpr  :: Crate
 
 ## tests/snippets/impl_of_a_namespaced_trait/shapes
   TraitDecl      Scaled               :: Scaled<F>
   TraitDecl      Sized                :: Sized
-  FnDecl         total                :: fn(T[]) -> i32
-  expr 14:14    IdentExpr      :: T[]
+  FnDecl         total                :: fn(T[*]) -> i32
+  expr 14:14    IdentExpr      :: T[*]
   expr 15:16    CallExpr       :: i32
   expr 15:16    FieldExpr      :: fn() -> i32
   expr 15:16    IdentExpr      :: T

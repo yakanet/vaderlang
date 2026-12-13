@@ -6,7 +6,7 @@
   StructDecl     Point                :: Point
   expr 16:10    StructLitExpr  :: Point
   expr 17:10    StructLitExpr  :: List<i32>
-  expr 17:31    SeqLitExpr     :: i32[]
+  expr 17:31    SeqLitExpr     :: i32[*]
   expr 18:13    StringLitExpr  :: string
   expr 18:16    FieldExpr      :: f64
   expr 18:16    IdentExpr      :: Point
@@ -14,7 +14,7 @@
   expr 18:23    IdentExpr      :: Point
   expr 18:30    CallExpr       :: i64
   expr 18:30    FieldExpr      :: fn() -> i64
-  expr 18:30    FieldExpr      :: i32[]
+  expr 18:30    FieldExpr      :: i32[*]
   expr 18:30    IdentExpr      :: List<i32>
   expr 18:47    FieldExpr      :: u32
   expr 18:47    IdentExpr      :: List<i32>

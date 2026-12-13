@@ -13,7 +13,7 @@
       }
       return snippet.Weekday.to_string(Weekday(n))
   }
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       std.console.println<string>(concat_4("week ", snippet.Weekday.to_string(Weekday(0)), " to ", snippet.Weekday.to_string(Weekday(6))))
       std.console.println<string>(concat_4("discounts ", snippet.Discount.to_string(Discount(0)), " to ", snippet.Discount.to_string(Discount(100))))
       std.console.println<string>(concat_3(snippet.day_of(4), ", ", snippet.day_of(7)))

@@ -18,7 +18,7 @@ import "tools/cli_tests/cli"
 
 // What `vader` with `args` did, run in `cwd` with the changes `env` to its
 // environment.
-vader :: fn(args: string[], cwd: string, env: [string, string | null][] = []) -> ProcessResult {
+vader :: fn(args: string[*], cwd: string, env: [string, string | null][*] = []) -> ProcessResult {
     options :: RunOptions { .cwd, .env }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran
@@ -28,7 +28,7 @@ vader :: fn(args: string[], cwd: string, env: [string, string | null][] = []) ->
 // the manifest declares: its search roots, its entries and its assets.
 declared :: fn(stdout: string) -> string {
     described :: parse(stdout) else panic(described.message())
-    out: string[]: []
+    out: string[*]: []
     for key in ["includePaths", "entries", "assets"] {
         out.push("${key}: ${stringify(member(described, key) else JsonNull {})}")
     }
@@ -36,7 +36,7 @@ declared :: fn(stdout: string) -> string {
 }
 
 // Whether each of `files` exists under `dir`.
-holds :: fn(dir: string, files: string[]) -> bool {
+holds :: fn(dir: string, files: string[*]) -> bool {
     for file in files {
         if !exists("${dir}/${file}") {
             return false
@@ -98,7 +98,7 @@ test_each_build_shape_writes_what_it_says_and_only_that :: fn() -> void {
     // A driver stands for the build instead of the manifest: the shapes exclude
     // each other.
     workspace :: scratch_dir("new_shapes")
-    shapes: [string, string[], string[]][]: [
+    shapes: [string, string[*], string[*]][*]: [
         ["none", [], ["vader.json", "build.vader"]],
         ["manifest", ["vader.json"], ["build.vader"]],
         ["driver", ["build.vader"], ["vader.json"]],

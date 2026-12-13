@@ -8,12 +8,12 @@ module "snippet"
 import "std/abort"
 import "std/task"
 
-total :: fn(xs: i64[]) -> i64 {
+total :: fn(xs: i64[*]) -> i64 {
     if xs.len() < 2 {
         return xs.len()
     }
-    left: i64[]: []
-    right: i64[]: []
+    left: i64[*]: []
+    right: i64[*]: []
     for i in 0..<xs.len() {
         if i < xs.len() / 2 {
             left.push(xs[i])

@@ -29,7 +29,7 @@ GraphFormat :: enum(u8) {
 /// One module and who it imports, after filtering.
 GraphNode :: struct {
     name:    string
-    imports: string[]
+    imports: string[*]
 }
 
 /// `vader graph <file>`: print the module import graph rooted at `<file>`.
@@ -41,7 +41,7 @@ GraphNode :: struct {
 ///
 /// @param args  positional args ; `args[0]` is the entry `.vader` file.
 /// @return      0 on success, 1 on a missing argument or a load error.
-cmd_graph :: fn(args: string[]) -> i32 {
+cmd_graph :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("graph", args)
     if parsed is i32 {
         return parsed
@@ -94,7 +94,7 @@ is_project_module :: fn(origin: ModuleOrigin, name: string, entry_is_compiler: b
 ///
 /// An edge to a filtered-out module is dropped, not redirected: no dangling
 /// stubs. Self-imports go too: legal, and no dependency.
-collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
+collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[*] {
     // Keyed by `module_name`: `load_project` keys modules by their FOLDER, and
     // an `import` names the MODULE. They diverge outside a self-rooted project.
     entry :: loaded.modules[loaded.entry]
@@ -106,7 +106,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
             kept.add(name)
         }
     }
-    nodes: GraphNode[]: []
+    nodes: GraphNode[*]: []
     for [_, module] in loaded.modules {
         name :: module.module.module_name
         if !kept.contains(name) {
@@ -116,7 +116,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
         // not a second opinion. One entry per `import` line across the module's
         // files, so a path can repeat, hence `seen`.
         seen :: Set<string> {}
-        imports: string[]: []
+        imports: string[*]: []
         for edge in module.collected.import_paths {
             target :: edge.path
             if target == name || !kept.contains(target) || !seen.add(target) {
@@ -137,7 +137,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
 /// @param nodes   the graph, already filtered and sorted.
 /// @param format  which syntax to emit.
 /// @return        the full document, no trailing newline.
-render_graph :: fn(nodes: GraphNode[], format: GraphFormat) -> string =
+render_graph :: fn(nodes: GraphNode[*], format: GraphFormat) -> string =
     if format == .Dot { render_dot(nodes) } else { render_mermaid(nodes) }
 
 // Mermaid node ids must be identifier-ish, so `vader/lower` becomes
@@ -147,7 +147,7 @@ mermaid_id :: fn(name: string) -> string = name.replace_all("/", "_").replace_al
 // Top-to-bottom, not left-to-right: a dependency graph is read as layers, and
 // module names are wide enough that `LR` spends its width on labels rather than
 // on depth.
-render_mermaid :: fn(nodes: GraphNode[]) -> string {
+render_mermaid :: fn(nodes: GraphNode[*]) -> string {
     sb :: StringBuilder {}
     sb.append("graph TB\n")
     for n in nodes {
@@ -162,7 +162,7 @@ render_mermaid :: fn(nodes: GraphNode[]) -> string {
     return sb.to_string().trim_suffix("\n")
 }
 
-render_dot :: fn(nodes: GraphNode[]) -> string {
+render_dot :: fn(nodes: GraphNode[*]) -> string {
     sb :: StringBuilder {}
     sb.append("digraph modules {\n")
     sb.append("    rankdir=TB;\n")

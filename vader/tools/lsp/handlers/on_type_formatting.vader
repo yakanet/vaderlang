@@ -45,7 +45,7 @@ export handle_on_type_formatting :: fn(state: ServerState, params: JsonValue) ->
 // The indentation of the line holding the bracket the one at byte `closing`
 // closes ; null when that bracket shares its line with other text, or closes
 // nothing.
-closing_bracket_indent :: fn(source: string, tokens: Token[], closing: i64) -> string | null {
+closing_bracket_indent :: fn(source: string, tokens: Token[*], closing: i64) -> string | null {
     if closing < 0 || !opens_its_line(source, closing) {
         return null
     }
@@ -55,7 +55,7 @@ closing_bracket_indent :: fn(source: string, tokens: Token[], closing: i64) -> s
 }
 
 // The offset of the bracket the closing bracket token at byte `closing` closes.
-opening_bracket :: fn(tokens: Token[], closing: i64) -> i64 | null {
+opening_bracket :: fn(tokens: Token[*], closing: i64) -> i64 | null {
     at :: tokens_before(tokens, closing)
     if at == tokens.len() || tokens[at].span.start.offset != closing {
         return null

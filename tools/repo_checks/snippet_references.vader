@@ -25,8 +25,8 @@ SNIPPET_SCOPE :: ScanScope {
 }
 
 // The snippets `text` cites, by name: `hello` for `tests/snippets/hello`.
-cited_snippets :: fn(text: string) -> string[] {
-    out: string[]: []
+cited_snippets :: fn(text: string) -> string[*] {
+    out: string[*]: []
     for piece in after_each(text, SNIPPET_PATH) {
         name :: run_at(piece, 0, is_word_byte)
         if name != "" {
@@ -38,7 +38,7 @@ cited_snippets :: fn(text: string) -> string[] {
 
 // Push on `found` each snippet that `text`, the text of `file`, cites and that
 // does not exist.
-check_snippet_citations :: fn(file: string, text: string, found: string[]) -> void {
+check_snippet_citations :: fn(file: string, text: string, found: string[*]) -> void {
     for name in cited_snippets(text) {
         if !exists("${SNIPPET_PATH}${name}") {
             found.push("${file}: ${SNIPPET_PATH}${name}")

@@ -2,10 +2,10 @@
 
 ## snippet
   storage
-    const SPECS: Spec<i32>[]  data pool #0
+    const SPECS: Spec<i32>[*]  data pool #0
   snippet.lookup :: fn(name: string) -> i32 {  // snippet$lookup
       {
-          __for_arr_0: Spec<i32>[] = snippet.SPECS
+          __for_arr_0: Spec<i32>[*] = snippet.SPECS
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

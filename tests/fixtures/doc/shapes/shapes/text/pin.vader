@@ -8,7 +8,7 @@ Geo :: import "shapes/geometry"
 export pin :: fn(tag: Tag, at: Geo.Point) -> Tag = tag
 
 /// The tags of `items`, a tag per item.
-export tags_of :: fn<T: Named>(items: T[]) -> Tag[] = []
+export tags_of :: fn<T: Named>(items: T[*]) -> Tag[*] = []
 
 /// A label a renderer draws next to a function's output.
 export Caption :: decorator(.Function) {

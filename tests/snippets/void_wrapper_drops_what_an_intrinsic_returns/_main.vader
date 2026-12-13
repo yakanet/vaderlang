@@ -7,7 +7,7 @@ module "snippet"
 
 import "std/console"
 
-pop :: fn(xs: i32[]) -> void {
+pop :: fn(xs: i32[*]) -> void {
     Intrinsic.array_remove_last(xs)
 }
 

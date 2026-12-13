@@ -277,7 +277,7 @@ export InitGate :: struct {
     owner: i64 = 0
     /// The threads waiting for it to be built, in the order they came.
     @internal
-    waiters: i64[] = []
+    waiters: i64[*] = []
 }
 
 /// `gate`, or a new gate when there is none yet. The caller holds the monitor
@@ -355,12 +355,12 @@ yield_turn :: fn() -> void {
 
 // Launch a thread that parks, and note its handle in `handle`: a `defer` that
 // launches it keeps no result.
-launch_parked :: fn(handle: i64[]) -> void {
+launch_parked :: fn(handle: i64[*]) -> void {
     handle[0] = spawn_thread(() -> park(), 1)
 }
 
 // Build under `gate`, parking until a `wake` in the middle of the build.
-build_parked :: fn(gate: InitGate, log: string[]) -> void {
+build_parked :: fn(gate: InitGate, log: string[*]) -> void {
     gated(gate).run_gated(fn() {
         log.push("first builds")
         park()
@@ -402,7 +402,7 @@ test_run_gated_refuses_the_thread_holding_the_gate :: fn() -> void {
 @test
 test_gate_makes_another_thread_wait_for_the_build :: fn() -> void {
     gate :: InitGate {}
-    log: string[]: []
+    log: string[*]: []
     main :: current_thread()
     first :: spawn_thread(() -> build_parked(gate, log), 1)
     spawn_thread(fn() {
@@ -418,7 +418,7 @@ test_gate_makes_another_thread_wait_for_the_build :: fn() -> void {
 @test
 test_cancelled_holder_lets_the_gate_go :: fn() -> void {
     gate :: InitGate {}
-    log: string[]: []
+    log: string[*]: []
     main :: current_thread()
     first :: spawn_thread(() -> build_parked(gate, log), 1)
     spawn_thread(fn() {
@@ -433,7 +433,7 @@ test_cancelled_holder_lets_the_gate_go :: fn() -> void {
 
 @test
 test_is_leaving_follows_a_cancellation_to_the_threads_it_launched :: fn() -> void {
-    child: i64[]: [-1]
+    child: i64[*]: [-1]
     parent :: spawn_thread(fn() {
         launch_parked(child)
         park()
@@ -448,7 +448,7 @@ test_is_leaving_follows_a_cancellation_to_the_threads_it_launched :: fn() -> voi
 
 @test
 test_is_leaving_spares_a_thread_a_defer_of_a_cancellation_launched :: fn() -> void {
-    late: i64[]: [-1]
+    late: i64[*]: [-1]
     parked :: spawn_thread(fn() {
         defer launch_parked(late)
         park()

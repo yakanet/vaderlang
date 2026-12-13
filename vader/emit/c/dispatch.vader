@@ -81,7 +81,7 @@ vtable_sig_for_row :: fn(ctx: EmitCtx, row: VtableRow) -> BcSignature {
 /// per tail param. Tail params take the erased box type so impls with divergent
 /// concrete signatures share one dispatcher: each arm unboxes to its own
 /// signature.
-dispatcher_parameters :: fn(sig: BcSignature) -> CParameter[] = boxed_parameters(
+dispatcher_parameters :: fn(sig: BcSignature) -> CParameter[*] = boxed_parameters(
     CParameter { .type = "vader_box_t", .name = "recv" },
     // Every trait method takes its receiver, so there is at least one.
     sig.params.len() - 1,
@@ -94,7 +94,7 @@ dispatcher_parameters :: fn(sig: BcSignature) -> CParameter[] = boxed_parameters
 /// the bodies are emitted.
 emit_vtable_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     rows :: ctx.module.vtables
-    prototypes: CTopLevel[]: []
+    prototypes: CTopLevel[*]: []
     for row in rows {
         if row.entries.len() == 0 {
             continue
@@ -113,17 +113,17 @@ emit_vtable_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 emit_vtable_dispatchers :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     rows :: ctx.module.vtables
     types :: ctx.module.types
-    dispatchers: CTopLevel[]: []
+    dispatchers: CTopLevel[*]: []
     for row in rows {
         if row.entries.len() == 0 { continue }
         sig :: vtable_sig_for_row(ctx, row)
-        cases: CCase[]: []
+        cases: CCase[*]: []
         // A distinct (newtype) over a primitive shares its backing's runtime
         // tag, so several entries can map to one tag (e.g. i32 + a distinct
         // BlockId/LocalId -> tag 4). Emit one `case` per tag : the first (the
         // backing's, whose delegating impl is equivalent) wins. Without this
         // the C carries a `duplicate case value`.
-        seen_tags: i32[]: []
+        seen_tags: i32[*]: []
         for e in row.entries {
             if e.receiver_type_index in seen_tags {
                 continue
@@ -131,13 +131,13 @@ emit_vtable_dispatchers :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
             seen_tags.push(e.receiver_type_index)
             callee :: ctx.module.functions[e.fn_index]
             csig :: callee.signature
-            args: CExpression[]: [coerce_expr(types, verbatim("recv"), .Any, csig.params[0])]
+            args: CExpression[*]: [coerce_expr(types, verbatim("recv"), .Any, csig.params[0])]
             tail :: i32(csig.params.len()) - 1
             for i in 0..<tail {
                 args.push(coerce_expr(types, verbatim("a${i}"), .Any, csig.params[i + 1]))
             }
             forward :: call(sanitise(callee.name), args)
-            body: CCaseStatement[]: if bc_single_result(sig) == .Void {
+            body: CCaseStatement[*]: if bc_single_result(sig) == .Void {
                 [CExpressionStatement { .expression = forward }, CReturn {}]
             } else {
                 [
@@ -159,7 +159,7 @@ emit_vtable_dispatchers :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
                 [verbatim(c_string_lit("vtable miss in ${row.key}"))],
             ),
         }
-        statements: CStatement[]: [
+        statements: CStatement[*]: [
             CSwitch {
                 .subject = CMember { .base = verbatim("recv"), .member = "tag" },
                 .cases,
@@ -193,7 +193,7 @@ dispatcher_signature :: fn(ctx: EmitCtx, key: string, sig: BcSignature) -> CSign
 /// A `Ref` is NOT already a box: it is a bare `void*`, and returning one from a
 /// `vader_box_t` function does not compile. `Void` has nothing to wrap and `Any`
 /// is already the target shape; everything else does.
-dispatcher_result :: fn(types: BcType[], call_expr: CExpression, impl_result: ValType, sig_result: ValType) -> CExpression =
+dispatcher_result :: fn(types: BcType[*], call_expr: CExpression, impl_result: ValType, sig_result: ValType) -> CExpression =
     if sig_result == .Any && impl_result != .Any && impl_result != .Void {
         coerce_expr(types, call_expr, impl_result, .Any)
     } else {

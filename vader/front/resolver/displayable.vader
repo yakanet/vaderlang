@@ -29,7 +29,7 @@ DisplayableStage implements SourceStage {
 
     run :: fn(self, input: Sources) -> Generated {
         text :: StringBuilder {}
-        anchors: Span[]: []
+        anchors: Span[*]: []
         for program in input.files {
             for e in program.decls.filter_is<AST.EnumDecl>() {
                 marker :: AST.find_compiler_decorator(e.decorators, .Displayable) else continue

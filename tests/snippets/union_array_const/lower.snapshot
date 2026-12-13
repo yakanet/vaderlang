@@ -2,14 +2,14 @@
 
 ## snippet
   storage
-    const CELLS: (i32 | string)[]  data pool #0
-    const HOLDERS: Holder[]  data pool #6
-    const MIXED: (bool | char | f64 | string)[]  data pool #2
-    const NUMBERS: (i32 | string)[]  data pool #1
+    const CELLS: (i32 | string)[*]  data pool #0
+    const HOLDERS: Holder[*]  data pool #6
+    const MIXED: (bool | char | f64 | string)[*]  data pool #2
+    const NUMBERS: (i32 | string)[*]  data pool #1
     const ONE: i32 | string  inline
-    const SHAPES: (Circle | Square)[]  data pool #5
-    const SMALL: (string | u8)[]  data pool #3
-    const WIDE: (i64 | string)[]  data pool #4
+    const SHAPES: (Circle | Square)[*]  data pool #5
+    const SMALL: (string | u8)[*]  data pool #3
+    const WIDE: (i64 | string)[*]  data pool #4
   snippet.Circle :: struct { r: i32 }  // snippet$Circle
   snippet.Square :: struct { side: i32 }  // snippet$Square
   snippet.Holder :: struct { label: string, cell: string | u8 }  // snippet$Holder
@@ -63,7 +63,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: (i32 | string)[] = snippet.CELLS
+          __for_arr_0: (i32 | string)[*] = snippet.CELLS
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -74,7 +74,7 @@
           }
       }
       {
-          __for_arr_3: (i32 | string)[] = snippet.NUMBERS
+          __for_arr_3: (i32 | string)[*] = snippet.NUMBERS
           __for_len_4: i64 = @array.len(__for_arr_3)
           __for_i_5: i64 = 0
           for __for_i_5 < __for_len_4 {
@@ -86,7 +86,7 @@
       }
       std.console.println<string>(snippet.cell((i32 | string)(8)))
       {
-          __for_arr_6: (bool | char | f64 | string)[] = snippet.MIXED
+          __for_arr_6: (bool | char | f64 | string)[*] = snippet.MIXED
           __for_len_7: i64 = @array.len(__for_arr_6)
           __for_i_8: i64 = 0
           for __for_i_8 < __for_len_7 {
@@ -97,7 +97,7 @@
           }
       }
       {
-          __for_arr_9: (string | u8)[] = snippet.SMALL
+          __for_arr_9: (string | u8)[*] = snippet.SMALL
           __for_len_10: i64 = @array.len(__for_arr_9)
           __for_i_11: i64 = 0
           for __for_i_11 < __for_len_10 {
@@ -108,7 +108,7 @@
           }
       }
       {
-          __for_arr_12: (i64 | string)[] = snippet.WIDE
+          __for_arr_12: (i64 | string)[*] = snippet.WIDE
           __for_len_13: i64 = @array.len(__for_arr_12)
           __for_i_14: i64 = 0
           for __for_i_14 < __for_len_13 {
@@ -129,7 +129,7 @@
           }
       }
       {
-          __for_arr_17: (Circle | Square)[] = snippet.SHAPES
+          __for_arr_17: (Circle | Square)[*] = snippet.SHAPES
           __for_len_18: i64 = @array.len(__for_arr_17)
           __for_i_19: i64 = 0
           for __for_i_19 < __for_len_18 {
@@ -156,7 +156,7 @@
           }
       }
       {
-          __for_arr_24: Holder[] = snippet.HOLDERS
+          __for_arr_24: Holder[*] = snippet.HOLDERS
           __for_len_25: i64 = @array.len(__for_arr_24)
           __for_i_26: i64 = 0
           for __for_i_26 < __for_len_25 {
@@ -196,7 +196,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #7
+    const POW5_128: u64[*]  data pool #7
     fn std.core.b2u  // std_core$b2u
     fn std.core.char.to_string  // std_core$char$Display$to_string
     fn std.core.chosen  // std_core$chosen

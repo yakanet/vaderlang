@@ -16,7 +16,7 @@ Method :: enum {
 /// Where a handler answers, and to which methods.
 Route :: decorator(.Function) {
     path: string
-    ...methods: Method[]
+    ...methods: Method[*]
 }
 
 @Route("/users", .Get, .Post)

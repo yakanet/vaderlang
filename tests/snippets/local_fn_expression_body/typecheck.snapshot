@@ -19,7 +19,7 @@
   expr 13:14    CallExpr       :: i32
   expr 13:14    FieldExpr      :: fn() -> i32
   expr 13:14    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
-  expr 13:14    SeqLitExpr     :: i32[]
+  expr 13:14    SeqLitExpr     :: i32[*]
   expr 13:28    LambdaExpr     :: fn(i32) -> i32
   expr 13:48    BinaryExpr     :: i32
   expr 13:48    IdentExpr      :: i32

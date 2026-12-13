@@ -37,7 +37,7 @@
       std.console.println<string>(std.core.i32[].to_string({
           __fuse_iter_4: __genstate_count = again
           f: fn(i32) -> i32 = __lambda_snippet_0
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               for {
                   __fuse_step_0: i32 | Stop = snippet.__genstate_count.next(__fuse_iter_4)
@@ -51,7 +51,7 @@
               }
           }
           out
-      } :i32[]))
+      } :i32[*]))
       escaping: Iterator<i32> = snippet.count()
       {
           __iter_6: Iterator<i32> = escaping

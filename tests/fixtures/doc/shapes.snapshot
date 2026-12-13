@@ -151,7 +151,7 @@
       "module": "shapes/text",
       "name": "tags_of",
       "kind": "fn",
-      "signature": "export tags_of :: fn<T: Named>(items: T[]) -> Tag[]",
+      "signature": "export tags_of :: fn<T: Named>(items: T[*]) -> Tag[*]",
       "summary": "The tags of `items`, a tag per item.",
       "owner": ""
     },
@@ -867,7 +867,7 @@
           "name": "Named"
         },
         {
-          "text": ">(items: T[]) -> "
+          "text": ">(items: T[*]) -> "
         },
         {
           "text": "Tag",
@@ -875,7 +875,7 @@
           "name": "Tag"
         },
         {
-          "text": "[]"
+          "text": "[*]"
         }
       ],
       "inferred_type": [],
@@ -885,7 +885,7 @@
             "name": "items",
             "type": [
               {
-                "text": "T[]"
+                "text": "T[*]"
               }
             ]
           }
@@ -897,7 +897,7 @@
             "name": "Tag"
           },
           {
-            "text": "[]"
+            "text": "[*]"
           }
         ],
         "return_inferred": false

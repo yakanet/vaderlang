@@ -138,8 +138,8 @@ export index_of :: fn(s: string, c: char, from: i64 = 0) -> i64 | null {
 ///             `codepoint_at_byte` steps over.
 /// @return     array of segments ; never empty (at minimum, `[""]`), save
 ///             `split("", "")`, which has no codepoint to give.
-export split :: fn(s: string, sep: string) -> string[] {
-    out: string[]: []
+export split :: fn(s: string, sep: string) -> string[*] {
+    out: string[*]: []
     n :: s.byte_len()
     m :: sep.byte_len()
     if m == 0 {
@@ -239,7 +239,7 @@ line_end :: fn(s: string, start: i64, newline: i64) -> i64 {
 /// @param sep    separator inserted between elements only (no leading
 ///               or trailing copy).
 /// @return       the concatenation, or `""` when `parts` is empty.
-export join :: fn(parts: string[], sep: string) -> string {
+export join :: fn(parts: string[*], sep: string) -> string {
     sb :: StringBuilder {}
     for i in 0..<parts.len() {
         if i > 0 { sb.append(sep) }
@@ -279,7 +279,7 @@ export join :: fn(parts: Iterator<string>, sep: string) -> string {
 export replace :: fn(s: string, old: string, new: string) -> string {
     parts :: s.split(old)
     if parts.len() <= 1 { return s }
-    rest: string[]: []
+    rest: string[*]: []
     for i in 1..<parts.len() { rest.push(parts[i]) }
     return parts[0] + new + rest.join(old)
 }
@@ -492,7 +492,7 @@ export pad_end :: fn(s: string, width: i64, fill: char) -> string {
 /// @return       0 for no entries.
 /// @example
 ///   widest(["a", "abc", "ab"])   // 3
-export widest :: fn(texts: string[]) -> i64 {
+export widest :: fn(texts: string[*]) -> i64 {
     width: i64 = 0
     for t in texts {
         if t.len() > width {
@@ -510,8 +510,8 @@ export widest :: fn(texts: string[]) -> i64 {
 /// @return       the lines, at least one, `""` for an empty text.
 /// @example
 ///   "the quick brown fox".wrap_words(9)   // ["the quick", "brown fox"]
-export wrap_words :: fn(text: string, width: i64) -> string[] {
-    lines: string[]: []
+export wrap_words :: fn(text: string, width: i64) -> string[*] {
+    lines: string[*]: []
     line := ""
     for word in text.split(" ") {
         if word == "" {
@@ -633,8 +633,8 @@ export replace_chars_where :: fn(s: string, pred: fn(char) -> bool, replacement:
 ///   # import "std/char"
 ///   "  hello\tworld  ".split_where(is_white_char)   // ["hello", "world"]
 ///   "a,b,,c".split_where(c -> c == ',')             // ["a", "b", "c"]
-export split_where :: fn(s: string, pred: fn(char) -> bool) -> string[] {
-    out: string[]: []
+export split_where :: fn(s: string, pred: fn(char) -> bool) -> string[*] {
+    out: string[*]: []
     sb := StringBuilder {}
     has_pending := false
     for c in s {
@@ -827,7 +827,7 @@ import "std/testing"
     // Separator goes between elements only.
     assert_eq(["a", "b", "c"].join(", "), "a, b, c")
     // Empty array -> empty string.
-    empty: string[]: []
+    empty: string[*]: []
     assert_eq(empty.join(", "), "")
     // Single element -> no separator.
     assert_eq(["solo"].join(", "), "solo")
@@ -1008,8 +1008,8 @@ test_join_iterator_of_nothing_is_empty :: fn() -> void {
 }
 
 // The lines of `s` in an array: `std/iter`, which has `collect`, is not imported here.
-lines_of :: fn(s: string) -> string[] {
-    out: string[]: []
+lines_of :: fn(s: string) -> string[*] {
+    out: string[*]: []
     for line in s.lines() {
         out.push(line)
     }

@@ -16,7 +16,7 @@ wrap_written :: fn<T>(x: T, n: i32) -> i32 {
     if n == 0 {
         return 1
     }
-    return wrap_written<T[]>([x, x], n - 1) + 1
+    return wrap_written<T[*]>([x, x], n - 1) + 1
 }
 
 ping :: fn<A>(a: A, n: i32) -> i32 {

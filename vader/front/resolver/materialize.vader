@@ -47,7 +47,7 @@ unplaced_span :: fn() -> Span {
 export materialize_default_members :: fn(
     impl_decl: AST.ImplDecl,
     trait_decl: AST.TraitDecl,
-    args: AST.TypeExpr[],
+    args: AST.TypeExpr[*],
     factory: NodeIdFactory,
 ) -> void {
     if !any_has_body(trait_decl.members) {
@@ -106,12 +106,12 @@ synth_param_span :: fn(factory: NodeIdFactory) -> Span {
 /// other: Self)`) doesn't collide `other` across sibling impls in the
 /// span-keyed `param_types` table.
 substitute_params_disambiguated :: fn(
-    params: AST.FnParam[],
+    params: AST.FnParam[*],
     subst: Subst,
     self_span: Span,
     factory: NodeIdFactory,
-) -> AST.FnParam[] {
-    out: AST.FnParam[]: []
+) -> AST.FnParam[*] {
+    out: AST.FnParam[*]: []
     for p in params {
         span :: if p.name == "self" { self_span } else { synth_param_span(factory) }
         out.push(AST.FnParam {
@@ -133,7 +133,7 @@ substitute_params_disambiguated :: fn(
 export materialize_sam_members :: fn(
     impl_decl: AST.ImplDecl,
     trait_decl: AST.TraitDecl,
-    args: AST.TypeExpr[],
+    args: AST.TypeExpr[*],
     factory: NodeIdFactory,
 ) -> void {
     syn_count :: count_sam_synthetics(impl_decl.members)
@@ -161,7 +161,7 @@ export materialize_sam_members :: fn(
 
 // ---- helpers --------------------------------------------------------------
 
-any_has_body :: fn(members: AST.FnDecl[]) -> bool {
+any_has_body :: fn(members: AST.FnDecl[*]) -> bool {
     for m in members {
         match m.body {
             is AST.BlockExpr -> return true
@@ -171,13 +171,13 @@ any_has_body :: fn(members: AST.FnDecl[]) -> bool {
     return false
 }
 
-provided_names :: fn(members: AST.FnDecl[]) -> Set<string> {
+provided_names :: fn(members: AST.FnDecl[*]) -> Set<string> {
     set :: Set<string> {}
     for m in members { set.add(m.name) }
     return set
 }
 
-export count_sam_synthetics :: fn(members: AST.FnDecl[]) -> i64 {
+export count_sam_synthetics :: fn(members: AST.FnDecl[*]) -> i64 {
     n: i64 = 0
     for m in members {
         if m.sam_synthetic { n = n + 1 }
@@ -185,8 +185,8 @@ export count_sam_synthetics :: fn(members: AST.FnDecl[]) -> i64 {
     return n
 }
 
-export required_methods :: fn(members: AST.FnDecl[]) -> AST.FnDecl[] {
-    out: AST.FnDecl[]: []
+export required_methods :: fn(members: AST.FnDecl[*]) -> AST.FnDecl[*] {
+    out: AST.FnDecl[*]: []
     for m in members {
         match m.body {
             is null          -> { out.push(m) }
@@ -196,7 +196,7 @@ export required_methods :: fn(members: AST.FnDecl[]) -> AST.FnDecl[] {
     return out
 }
 
-build_subst :: fn(impl_: AST.ImplDecl, trait_: AST.TraitDecl, args: AST.TypeExpr[]) -> Subst {
+build_subst :: fn(impl_: AST.ImplDecl, trait_: AST.TraitDecl, args: AST.TypeExpr[*]) -> Subst {
     subst :: new_subst()
     bind(subst, "Self", impl_.for_type)
     bind_trait_params(subst, trait_, args)
@@ -210,7 +210,7 @@ build_subst :: fn(impl_: AST.ImplDecl, trait_: AST.TraitDecl, args: AST.TypeExpr
 ///                names it.
 /// @param trait_  the trait whose parameters are bound.
 /// @param args    the written arguments, in order.
-bind_trait_params :: fn(subst: Subst, trait_: AST.TraitDecl, args: AST.TypeExpr[]) -> void {
+bind_trait_params :: fn(subst: Subst, trait_: AST.TraitDecl, args: AST.TypeExpr[*]) -> void {
     n :: min(trait_.type_params.len(), args.len())
     for i in 0..<n {
         bind(subst, trait_.type_params[i].name, args[i])
@@ -313,7 +313,7 @@ Square implements Shape {
     assert(!has_source_position(twice.name_span), "the inherited member is written nowhere")
 }
 
-find_trait :: fn(decls: AST.Decl[], name: string) -> AST.TraitDecl | null {
+find_trait :: fn(decls: AST.Decl[*], name: string) -> AST.TraitDecl | null {
     for d in decls {
         if d is AST.TraitDecl && d.name == name {
             return d
@@ -322,7 +322,7 @@ find_trait :: fn(decls: AST.Decl[], name: string) -> AST.TraitDecl | null {
     return null
 }
 
-find_impl :: fn(decls: AST.Decl[]) -> AST.ImplDecl | null {
+find_impl :: fn(decls: AST.Decl[*]) -> AST.ImplDecl | null {
     for d in decls.filter_is<AST.ImplDecl>() {
         return d
     }

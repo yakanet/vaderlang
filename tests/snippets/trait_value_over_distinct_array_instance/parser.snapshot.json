@@ -579,7 +579,8 @@
                       "element": {
                         "kind": "IdentExpr",
                         "name": "Meters"
-                      }
+                      },
+                      "suffix": "[*]"
                     }
                   ]
                 },
@@ -635,7 +636,8 @@
                       "element": {
                         "kind": "IdentExpr",
                         "name": "f64"
-                      }
+                      },
+                      "suffix": "[*]"
                     }
                   ]
                 },
@@ -678,7 +680,8 @@
                       "element": {
                         "kind": "IdentExpr",
                         "name": "Color"
-                      }
+                      },
+                      "suffix": "[*]"
                     }
                   ]
                 },
@@ -725,7 +728,8 @@
                       "element": {
                         "kind": "IdentExpr",
                         "name": "u8"
-                      }
+                      },
+                      "suffix": "[*]"
                     }
                   ]
                 },
@@ -851,7 +855,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Shown"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

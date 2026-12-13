@@ -176,7 +176,7 @@ fn 2 snippet$main () -> i32
   string.const 5   ; "snippet"
   string.const 6   ; "tests/snippets/void_task_joins_as_done/_main.vader"
   i32.const 24
-  i32.const 27
+  i32.const 28
   struct.new 9   ; std_core$SourceLocation
   local.set 1   ; $struct_6
   local.get 0   ; $fn_ref_0
@@ -189,7 +189,7 @@ fn 2 snippet$main () -> i32
   string.const 5   ; "snippet"
   string.const 6   ; "tests/snippets/void_task_joins_as_done/_main.vader"
   i32.const 24
-  i32.const 41
+  i32.const 42
   struct.new 9   ; std_core$SourceLocation
   local.set 3   ; $struct_38
   local.get 1   ; $struct_6

@@ -111,8 +111,8 @@ PackageFolder :: struct {
 
 // The folders of `name` under the roots of `request`: its version, or every
 // version when the name has none and one version alone is found.
-package_folders :: fn(request: ModuleRequest, name: WitPackageName) -> PackageFolder[] {
-    out: PackageFolder[]: []
+package_folders :: fn(request: ModuleRequest, name: WitPackageName) -> PackageFolder[*] {
+    out: PackageFolder[*]: []
     versions :: Set<string> {}
     for root in request.roots {
         namespace :: "${root.path}/${name.namespace}"
@@ -160,7 +160,7 @@ package_in :: fn(
     }
     entries :: request.files.list_folder(folder.path)
         else return io_error(folder.path, "cannot list the folder")
-    sources: WitSource[]: []
+    sources: WitSource[*]: []
     for entry in sort(entries, compare_ascending).filter((e: string) -> e.ends_with(".wit")) {
         path :: "${folder.path}/${entry}"
         text :: request.files.read_text(path) else return io_error(path, "cannot read the file")
@@ -193,7 +193,7 @@ io_error :: fn(path: string, message: string) -> WitError = WitError {
     .span = WitSpan { .file = path },
 }
 
-two_folders :: fn(name: string, found: PackageFolder[]) -> Diagnostic {
+two_folders :: fn(name: string, found: PackageFolder[*]) -> Diagnostic {
     first :: found[0]
     second :: found[1].path
     detail :: if first.of_toolchain {

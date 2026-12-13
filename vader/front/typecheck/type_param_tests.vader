@@ -55,14 +55,14 @@ note_type_param_test :: fn(typed: TypedProgram, scrutinee: Type, tested: Type, s
 // and then none holds a test.
 check_type_param_tests :: fn(
     modules: Map<string, TypedProgram>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     visible: Map<string, TypedProgram>,
     forwarding: ForwardingGraph | null,
 ) -> void {
     if forwarding == null {
         return
     }
-    tests_of :: Map<i64, TypeParamTest[]> {}
+    tests_of :: Map<i64, TypeParamTest[*]> {}
     for [_, typed] in visible {
         for [id, tests] in typed.type_param_tests {
             tests_of[id] = tests
@@ -84,7 +84,7 @@ check_type_param_tests :: fn(
 // have settled. A component that does not settle within a sweep per node, which a
 // recursion cannot cause once growing ones are refused, keeps what it inherited.
 inherit_forwarded_tests :: fn(
-    forwarding: ForwardingGraph, tests_of: Map<i64, TypeParamTest[]>,
+    forwarding: ForwardingGraph, tests_of: Map<i64, TypeParamTest[*]>,
 ) -> void {
     step :: (node: i32) -> {
         typed :: forwarding.holders[node] else return false
@@ -105,11 +105,11 @@ inherit_from_call :: fn(
     typed: TypedProgram,
     caller: i64,
     callee: DirectFn,
-    tests_of: Map<i64, TypeParamTest[]>,
+    tests_of: Map<i64, TypeParamTest[*]>,
 ) -> bool {
     bindings :: callee.bindings else return false
     tests :: tests_of[callee.decl.id] else return false
-    forwarded: TypeParamTest[]: []
+    forwarded: TypeParamTest[*]: []
     for test in tests {
         tested :: substitute_map(test.tested, bindings)
         if !type_contains_type_param(tested) {
@@ -135,7 +135,7 @@ add_test :: fn(
     typed: TypedProgram,
     fn_id: i64,
     test: TypeParamTest,
-    tests_of: Map<i64, TypeParamTest[]>,
+    tests_of: Map<i64, TypeParamTest[*]>,
 ) -> bool {
     tests :: tests_of[fn_id] else []
     if tests.any_match(t -> same_test(t, test)) {
@@ -165,8 +165,8 @@ described_test :: fn(test: TypeParamTest, owner: string) -> string =
 check_instance :: fn(
     callee: Callee,
     span: Span | null,
-    tests_of: Map<i64, TypeParamTest[]>,
-    diags: Diagnostic[],
+    tests_of: Map<i64, TypeParamTest[*]>,
+    diags: Diagnostic[*],
 ) -> void {
     if callee !is DirectFn || span == null {
         return

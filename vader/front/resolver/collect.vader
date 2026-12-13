@@ -31,17 +31,17 @@ import "toolchain/span"
 /// binding to its concrete target.
 export CollectedModule :: struct {
     symbols:      Map<string, Symbol>
-    fn_overloads: Map<string, Symbol[]>
+    fn_overloads: Map<string, Symbol[*]>
     imports:      Map<i32, ImportInfo>
     /// Raw `import "path"` entries in source order: the loader uses
     /// these to walk the module graph transitively.
-    import_paths: ImportPath[]
+    import_paths: ImportPath[*]
     /// Import surface, ONE ENTRY PER FILE of the module. Imports are
     /// file-scoped (SPEC §"Modules": "names bound in one file of a multi-file
     /// module are not visible in sibling files"), so `merge_collected` appends
     /// an entry rather than unioning them: a sibling file's imports must not
     /// bind this one.
-    files: FileImports[]
+    files: FileImports[*]
 }
 
 /// One `import "path"` of a module, as its file writes it.
@@ -60,11 +60,11 @@ export FileImports :: struct {
     file:     string
     /// Paths this file wildcard-imports, in source order. Every public export
     /// of each becomes callable in THIS file (prefix + UFCS).
-    paths:    string[] = []
+    paths:    string[*] = []
     /// Per-path exclusions from a `import "p" { x as _, y as z }` modifier list:
     /// every listed source name (both `as _` and rename sources) is removed
     /// from that path's wildcard. Renames rebind via `imports`.
-    excludes: Map<string, string[]> = Map<string, string[]> {}
+    excludes: Map<string, string[*]> = Map<string, string[*]> {}
     /// The import bindings this file mints (namespace aliases and renames) by
     /// local name. Their only home : `CollectedModule.symbols` holds the
     /// declarations alone.
@@ -94,13 +94,13 @@ export drops :: fn(self: FileImports, path: string, name: string) -> bool {
 export collect_module :: fn(
     program: Program, module_path: string, module_name: string,
     factory: SymbolFactory,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
 ) -> CollectedModule {
     // One `FileImports` per collect_module call: this pass sees exactly one
     // file, and `collect_files` appends each file's entry into the merged view.
     out :: CollectedModule {
         .symbols      = Map<string, Symbol> {},
-        .fn_overloads = Map<string, Symbol[]> {},
+        .fn_overloads = Map<string, Symbol[*]> {},
         .imports      = Map<i32, ImportInfo> {},
         .import_paths = [],
         .files        = [FileImports { .file = program.file }],
@@ -118,7 +118,7 @@ export collect_module :: fn(
 // drops. Flag the second import so the author collapses to one. Namespace
 // bindings (`X :: import "p"`) don't conflict: they qualify, they don't inject
 // names.
-check_import_form_conflict :: fn(decls: Decl[], diags: Diagnostic[]) -> void {
+check_import_form_conflict :: fn(decls: Decl[*], diags: Diagnostic[*]) -> void {
     wildcard_of :: Map<string, Span> {}
     modifiers_of :: Map<string, Span> {}
     for d in decls.filter_is<ImportDecl>() {
@@ -147,15 +147,15 @@ export collect_module_no_index :: fn(
     program: Program, module_path: string, factory: SymbolFactory,
 ) -> CollectedModule {
     empty_index :: Map<string, DiscoveredModule> {}
-    discard: Diagnostic[]: []
-    no_paths: IncludePath[]: []
+    discard: Diagnostic[*]: []
+    no_paths: IncludePath[*]: []
     return collect_module(program, module_path, module_path, factory, empty_index, no_paths, discard)
 }
 
 collect_decl :: fn(
     self: CollectedModule, d: Decl, module_path: string, module_name: string,
     factory: SymbolFactory,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
 ) -> void {
     match d {
         is ImportDecl    -> { self.collect_import(d, module_path, module_name, factory, index, paths, diags) }
@@ -183,7 +183,7 @@ collect_decl :: fn(
 /// @error R2004 when the fn's name collides with a same-named TYPE or CONST
 ///        (a fn can't overload a non-fn declaration). Order-independent with
 ///        `add_named`, which flags the reverse decl order.
-add_fn :: fn(self: CollectedModule, d: FnDecl, module_path: string, module_name: string, factory: SymbolFactory, diags: Diagnostic[]) -> void {
+add_fn :: fn(self: CollectedModule, d: FnDecl, module_path: string, module_name: string, factory: SymbolFactory, diags: Diagnostic[*]) -> void {
     // `main` is the program entry point and is always public. Letting it
     // default to private locks the entry-point fn behind module visibility.
     visibility := d.visibility
@@ -232,7 +232,7 @@ leading_to :: fn(d: Diagnostic, sym: Symbol, message: string) -> Diagnostic {
 add_named :: fn(
     self: CollectedModule, kind: SymbolKind, name: string, name_span: Span,
     visibility: Visibility, module_path: string, module_name: string, factory: SymbolFactory,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Symbol | null {
     // First-wins on duplicates ; later occurrences raise R2004 and mint nothing.
     // Non-fn-vs-non-fn collision only ; fn overload buckets handle
@@ -261,8 +261,8 @@ collect_import :: fn(
     module_name: string,
     factory: SymbolFactory,
     index: Map<string, DiscoveredModule>,
-    paths: IncludePath[],
-    diags: Diagnostic[],
+    paths: IncludePath[*],
+    diags: Diagnostic[*],
 ) -> void {
     if d.path == "" {
         diags.push(resolver_error(.EmptyImportPath, d.span, ""))
@@ -296,7 +296,7 @@ collect_import :: fn(
                 empty :: warning(.EmptyImportModifierList, d.span, "`${d.path}`")
                 diags.push(empty.with_fix(bare_wildcard_fix(d)))
             }
-            excluded: string[]: []
+            excluded: string[*]: []
             for n in b.names {
                 match alias :: n.alias {
                     is null   -> {
@@ -325,7 +325,7 @@ bind_import :: fn(
     self: CollectedModule, local: string, span: Span,
     import_path: string, imported_name: string | null,
     module_path: string, factory: SymbolFactory,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     existing :: self.files[0].bindings[local]
     if existing != null {
@@ -377,7 +377,7 @@ importer_origin :: fn(
 /// failed.
 diagnose_import_path :: fn(
     raw_path: string, span: Span, from_module_name: string,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
 ) -> string | null {
     if raw_path.starts_with("./") || raw_path.starts_with("../") {
         diags.push(resolver_error(.RelativeImportRemoved, span, "`${raw_path}`"))
@@ -483,7 +483,7 @@ import "x" { keep as kept, drop as _ }
     assert(collected.files[0].paths.len() == 1, "the path is a wildcard")
     ex :: collected.files[0].excludes["x"]
     match ex {
-        is string[] -> { assert(ex.len() == 2, "both `keep` and `drop` excluded") }
+        is string[*] -> { assert(ex.len() == 2, "both `keep` and `drop` excluded") }
         is null     -> { assert(false, "excludes recorded for x") }
     }
     // The rename `keep as kept` binds `kept` as an import-binding of the file.

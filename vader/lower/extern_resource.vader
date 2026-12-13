@@ -44,7 +44,7 @@ resource_address :: fn(
     span: Span,
 ) -> LoweredExpr {
     resource :: narrowed_resource(arg, kind, span)
-    stops: LoweredStmt[]: [
+    stops: LoweredStmt[*]: [
         stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), "${named}, was freed already", span),
     ]
     if frees {
@@ -100,8 +100,8 @@ cross_resource_fields :: fn(
     index: i64,
     arg: LoweredExpr,
     written: bool,
-    prelude: LoweredStmt[],
-    after: LoweredStmt[],
+    prelude: LoweredStmt[*],
+    after: LoweredStmt[*],
     span: Span,
 ) -> void {
     for field in resource_fields(arg.type, ctx.typed) {
@@ -162,8 +162,8 @@ ResourceField :: struct {
 ///
 /// @param t      the type of a parameter.
 /// @param typed  the module, for the fields of a struct.
-resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[] {
-    found: ResourceField[]: []
+resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[*] {
+    found: ResourceField[*]: []
     if t !is StructType {
         return found
     }
@@ -228,7 +228,7 @@ resource_of :: fn(
         .value = pointer,
     }
     // The fields it leaves out take their default.
-    fields: LoweredStructLitField[]: [
+    fields: LoweredStructLitField[*]: [
         LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address },
     ]
     if lent {
@@ -270,7 +270,7 @@ resource_of :: fn(
 /// @param target    the integer type, at least as wide as an address.
 /// @param span      the conversion's span.
 resource_as_integer :: fn(ctx: FnLowerCtx, resource: LoweredExpr, target: Type, span: Span) -> LoweredExpr {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     address :: resource_field(resource, RESOURCE_ADDRESS, nullable_pointer(), span)
     held :: bind_to_local(ctx, address, address.type, "held", span, stmts)
     return LoweredBlock {
@@ -388,11 +388,11 @@ refused_null :: fn(fn_decl: FnDecl, index: i64 | null) -> string {
 /// @param call   the call of the import.
 /// @param after  what runs once C returned.
 /// @param span   the declaration's span.
-then_after :: fn(ctx: FnLowerCtx, call: LoweredExpr, after: LoweredStmt[], span: Span) -> LoweredExpr {
+then_after :: fn(ctx: FnLowerCtx, call: LoweredExpr, after: LoweredStmt[*], span: Span) -> LoweredExpr {
     if after.len() == 0 {
         return call
     }
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     if is_void(call.type) {
         stmts.push(LoweredExprStmt { .span, .expr = call })
         stmts.push_all(after)

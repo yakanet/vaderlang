@@ -31,7 +31,7 @@ import "vader/support/text"
 /// @param project  the evaluated project, its VM-required decls baked.
 /// @param scope    in-scope module ids / prefixes (see `module_in_scope`).
 /// @return         the formatted dump, no trailing newline.
-export dump_evaluated :: fn(project: EvaluatedProject, scope: string[]) -> string {
+export dump_evaluated :: fn(project: EvaluatedProject, scope: string[*]) -> string {
     sb :: StringBuilder {}
     sb.append("# Comptime")
     module_ids :: project.modules.keys().collect().sort(compare_ascending)
@@ -55,7 +55,7 @@ export dump_evaluated :: fn(project: EvaluatedProject, scope: string[]) -> strin
 // The module's list items : its evaluated consts sorted by name, so the dump is
 // stable whatever the Map iteration order, then its `@assert`s in source
 // order.
-module_items :: fn(module_program: EvaluatedProgram) -> string[] {
+module_items :: fn(module_program: EvaluatedProgram) -> string[*] {
     out :: const_items(module_program)
     for check in module_program.asserts {
         assert_code :: code_span("@assert ${position_of(check.span)}")
@@ -66,13 +66,13 @@ module_items :: fn(module_program: EvaluatedProgram) -> string[] {
 }
 
 // The module's declared decorators and their values, in source order.
-decorator_items :: fn(module_program: EvaluatedProgram) -> string[] {
-    written: DecoratorValue[]: []
+decorator_items :: fn(module_program: EvaluatedProgram) -> string[*] {
+    written: DecoratorValue[*]: []
     for [_, entry] in module_program.decorator_values {
         written.push(entry)
     }
     in_order :: sort(written, (a: DecoratorValue, b: DecoratorValue) -> written_before(a.use.written.span, b.use.written.span))
-    out: string[]: []
+    out: string[*]: []
     for entry in in_order {
         value :: one_line(display_value(entry.value))
         written_at :: entry.use.written
@@ -89,8 +89,8 @@ written_before :: fn(a: Span, b: Span) -> bool {
     return a.start.offset < b.start.offset
 }
 
-const_items :: fn(module_program: EvaluatedProgram) -> string[] {
-    entries: [string, string][]: []
+const_items :: fn(module_program: EvaluatedProgram) -> string[*] {
+    entries: [string, string][*]: []
     typed :: module_program.typed
     for [symbol_id, value] in module_program.comptime_decls {
         name :: lookup_comptime_decl_name(typed, symbol_id)
@@ -100,7 +100,7 @@ const_items :: fn(module_program: EvaluatedProgram) -> string[] {
         entries.push([name, "${decl}, ${route_word(route)}"])
     }
     by_name :: sort(entries, (a: [string, string], b: [string, string]) -> compare_ascending(a.0, b.0))
-    out: string[]: []
+    out: string[*]: []
     for entry in by_name {
         out.push(entry.1)
     }

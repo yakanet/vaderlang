@@ -14,7 +14,7 @@ Clash implements SourceStage {
     run :: fn(self, input: Sources) -> Generated = Generated {}
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Clash {})

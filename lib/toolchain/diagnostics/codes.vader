@@ -177,6 +177,7 @@ export TypecheckCode :: enum(CodeInfo) {
     AliasRefersToItself             { .id = "T3152", .message = "a type alias or a distinct type refers to itself" },
     RefusedForeignFunction          { .id = "T3153", .message = "a foreign function its binding refuses is used" },
     InvalidCLength                  { .id = "T3154", .message = "invalid `@c_length` default" },
+    ArrayImplNotOnSlice             { .id = "T3155", .message = "an impl on an array is written on a slice" },
 }
 
 // Parser-pass codes.

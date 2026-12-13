@@ -68,7 +68,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i64"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -476,7 +477,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i64"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

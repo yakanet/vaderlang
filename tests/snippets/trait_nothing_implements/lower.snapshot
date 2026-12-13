@@ -1,10 +1,10 @@
 # Lower
 
 ## main
-  main.tell :: fn(listeners: Listener[], n: i32) -> i32 {  // main$tell
+  main.tell :: fn(listeners: Listener[*], n: i32) -> i32 {  // main$tell
       total: i32 = 0
       {
-          __for_arr_0: Listener[] = listeners
+          __for_arr_0: Listener[*] = listeners
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -18,7 +18,7 @@
       return total
   }
   main.main :: fn() -> i32 {  // main$main
-      nobody: Listener[] = [] :Listener[]
+      nobody: Listener[*] = [] :Listener[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
           __off_1: i64 = 0

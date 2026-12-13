@@ -55,8 +55,8 @@ export AdapterBuildError :: struct {
 ///                   cannot be written, or `cc` cannot be started or fails.
 export build_ffi_adapters :: fn(
     module: BytecodeModule,
-    adapted: i64[],
-    sources: string[],
+    adapted: i64[*],
+    sources: string[*],
     root: string,
     cc: string,
     quote_dir: string,
@@ -150,8 +150,8 @@ discard :: fn(dir: string) -> void {
 BUILT_MARK :: "built"
 
 // The command line of the adapter library, up to its sources.
-adapter_flags :: fn(cc: string, native: NativeFlags, rt: string, quote_dir: string) -> string[] {
-    argv: string[]: [cc, "-shared", "-O1"]
+adapter_flags :: fn(cc: string, native: NativeFlags, rt: string, quote_dir: string) -> string[*] {
+    argv: string[*]: [cc, "-shared", "-O1"]
     if current_os() != .Windows {
         argv.push("-fPIC")
     }
@@ -168,7 +168,7 @@ adapter_flags :: fn(cc: string, native: NativeFlags, rt: string, quote_dir: stri
 // What the adapter library links: the archives and `system` libraries of every
 // binding, and, for an adapted import of a library that ships no archive, the
 // library the interpreter would open by its name.
-adapter_links :: fn(module: BytecodeModule, adapted: i64[], native: NativeFlags) -> string[] {
+adapter_links :: fn(module: BytecodeModule, adapted: i64[*], native: NativeFlags) -> string[*] {
     links :: native.links.clone()
     for i in adapted {
         library :: module.imports[i].library else continue
@@ -184,23 +184,23 @@ adapter_links :: fn(module: BytecodeModule, adapted: i64[], native: NativeFlags)
 // header it may include, and of the compiler that wrote the C.
 fingerprint :: fn(
     units: AdapterUnits,
-    sources: string[],
-    flags: string[],
-    links: string[],
+    sources: string[*],
+    flags: string[*],
+    links: string[*],
     rt: string,
     quote_dir: string,
 ) -> string {
-    parts: string[]: []
+    parts: string[*]: []
     parts.push_all(flags)
     parts.push_all(links)
     for k in 0..<units.units.len() {
         parts.push(units.names[k])
         parts.push(units.units[k])
     }
-    stamped: string[]: [string(current_executable_location())]
+    stamped: string[*]: [string(current_executable_location())]
     stamped.push_all(sources)
     stamped.push_all(links.filter((link) -> !link.starts_with("-")).collect())
-    dirs: string[]: [rt, quote_dir]
+    dirs: string[*]: [rt, quote_dir]
     dirs.push_all(include_dirs(flags))
     for dir in dirs {
         stamped.push_all(headers_in(dir))
@@ -215,8 +215,8 @@ fingerprint :: fn(
 }
 
 // The folders the `-I` flags of `flags` name.
-include_dirs :: fn(flags: string[]) -> string[] {
-    dirs: string[]: []
+include_dirs :: fn(flags: string[*]) -> string[*] {
+    dirs: string[*]: []
     for k in 1..<flags.len() {
         if flags[k - 1] == "-I" {
             dirs.push(flags[k])
@@ -226,7 +226,7 @@ include_dirs :: fn(flags: string[]) -> string[] {
 }
 
 // The headers directly inside the folder `dir`.
-headers_in :: fn(dir: string) -> string[] {
+headers_in :: fn(dir: string) -> string[*] {
     entries :: read_dir(dir) else return []
     return entries.filter((name) -> name.ends_with(".h")).map((name) -> dir.join_path(name)).collect()
 }
@@ -255,7 +255,7 @@ export attach_ffi_adapters :: fn(
     state: VM.VmState,
     project_root: string | null,
     entry: Path,
-    sources: string[] = [],
+    sources: string[*] = [],
 ) -> void | VM.AdapterError {
     adapted :: VM.adapted_imports(state.bc)
     if adapted.len() == 0 && sources.len() == 0 {

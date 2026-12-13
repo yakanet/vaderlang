@@ -125,7 +125,7 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
     Fields {
         .name      = "fields",
         .result    = "field_array",
-        .signature = "@fields(T: type) -> Field[]",
+        .signature = "@fields(T: type) -> Field[*]",
         .doc       = "The fields of the struct `T`, each a `Field` with a `name` and a `type`. Unrolled per field by `@comptime for f in @fields(T)`.",
     },
     // `@type_args(T)`: generic type-args of a struct / trait instance
@@ -133,7 +133,7 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
     TypeArgs {
         .name      = "type_args",
         .result    = "type_array",
-        .signature = "@type_args(T: type) -> type[]",
+        .signature = "@type_args(T: type) -> type[*]",
         .doc       = "The type arguments of a generic struct or trait instance; `[]` for a non-generic type.",
     },
     // `@field(x, "name")`: dynamic-by-string field access. The second
@@ -201,7 +201,7 @@ export intrinsic_name :: fn(intrinsic: CompilerIntrinsic) -> string = IntrinsicI
 /// What `intrinsic` does with each of its arguments, in order.
 ///
 /// @param intrinsic  the intrinsic called.
-export intrinsic_args :: fn(intrinsic: CompilerIntrinsic) -> IntrinsicArgKind[] = match intrinsic {
+export intrinsic_args :: fn(intrinsic: CompilerIntrinsic) -> IntrinsicArgKind[*] = match intrinsic {
     .SizeOf       -> [.TypeValue]
     .AlignOf      -> [.Type]
     .TypeName     -> [.Type]

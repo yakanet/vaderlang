@@ -2,18 +2,18 @@
 
 ## snippet
   snippet.Rec :: struct { name: string }  // snippet$Rec
-  snippet.keys :: fn(r: Rec) -> string[] {  // snippet$keys
-      [r.name, concat_2(r.name, "!")] :string[]
+  snippet.keys :: fn(r: Rec) -> string[*] {  // snippet$keys
+      [r.name, concat_2(r.name, "!")] :string[*]
   }
   snippet.same :: fn(r: Rec) -> Rec {  // snippet$same
       r
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      rs: Rec[] = [Rec { .name = "a" }, Rec { .name = "b" }] :Rec[]
-      ks: string[][] = {
-          __fuse_arr_0: Rec[] = rs
+      rs: Rec[*] = [Rec { .name = "a" }, Rec { .name = "b" }] :Rec[*]
+      ks: string[*][*] = {
+          __fuse_arr_0: Rec[*] = rs
           f: fn(Rec) -> string[] = snippet.keys
-          out: string[][] = @array.reserve(@array.len(__fuse_arr_0))
+          out: string[][*] = @array.reserve(@array.len(__fuse_arr_0))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_0)
               __fuse_i_1: i64 = 0
@@ -41,10 +41,10 @@
           __off_6 = std.core.write_string_at(__buf_5, __off_6, __p_4)
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
-      ls: string[][] = {
-          __fuse_arr_7: Rec[] = rs
+      ls: string[*][*] = {
+          __fuse_arr_7: Rec[*] = rs
           f: fn(Rec) -> string[] = __lambda_snippet_0
-          out: string[][] = @array.reserve(@array.len(__fuse_arr_7))
+          out: string[][*] = @array.reserve(@array.len(__fuse_arr_7))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_7)
               __fuse_i_1: i64 = 0
@@ -69,10 +69,10 @@
           __off_12 = std.core.write_string_at(__buf_11, __off_12, __p_10)
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
-      ss: Rec[] = {
-          __fuse_arr_13: Rec[] = rs
+      ss: Rec[*] = {
+          __fuse_arr_13: Rec[*] = rs
           f: fn(Rec) -> Rec = snippet.same
-          out: Rec[] = @array.reserve(@array.len(__fuse_arr_13))
+          out: Rec[*] = @array.reserve(@array.len(__fuse_arr_13))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_13)
               __fuse_i_1: i64 = 0
@@ -89,7 +89,7 @@
       std.console.println<string>(concat_2("struct: ", ss[1].name))
       return 0
   }
-  __lambda_snippet_0 :: fn(r: Rec) -> string[] {
+  __lambda_snippet_0 :: fn(r: Rec) -> string[*] {
       snippet.keys(r)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {

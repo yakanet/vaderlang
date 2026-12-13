@@ -97,7 +97,7 @@ export serve :: fn(
     handler: Handler | HandlerFn,
     options: ServeOptions = ServeOptions {},
 ) -> IOError {
-    serving: Connection[]: []
+    serving: Connection[*]: []
     defer cut(serving)
     accept :: () -> listener.accept()
     for {
@@ -131,7 +131,7 @@ ROOM_PAUSE_MILLIS: i64: 10
 // Forget the connections of `serving` that ended, and wait while `most` are
 // still served, unless `listener` is closed meanwhile: the next `accept` then
 // says so.
-make_room :: fn(listener: TcpListener, serving: Connection[], most: i64 | null) -> void {
+make_room :: fn(listener: TcpListener, serving: Connection[*], most: i64 | null) -> void {
     for {
         serving.remove_where((connection) -> connection.task.is_ready())
         if most == null || serving.len() < max(most, 1) || listener.is_closed() {
@@ -199,7 +199,7 @@ linger :: fn(stream: TcpStream, time: Duration | null) -> void {
         return
     }
     stream.read_by(instant_in(time))
-    dropped: u8[]: [0] * COPY_CHUNK
+    dropped: u8[*]: [0] * COPY_CHUNK
     for {
         got :: stream.read(dropped)
         if got !is i64 {
@@ -253,8 +253,8 @@ is_last :: fn(pace: Pace, taken: i64, began: Monotonic) -> bool {
 // Stop the connections of `serving`: those waiting for a request at once,
 // the others after the exchange they serve. They are waited for, `grace` in
 // all; `cut` ends those still served after it.
-wind_down :: fn(serving: Connection[], grace: Duration | null) -> void {
-    tasks: Task<void>[]: []
+wind_down :: fn(serving: Connection[*], grace: Duration | null) -> void {
+    tasks: Task<void>[*]: []
     for connection in serving {
         halt(connection)
         tasks.push(connection.task)
@@ -302,7 +302,7 @@ instant_in :: fn(timeout: Duration | null) -> Monotonic | null {
 // closed. All are cancelled first, so that they unwind together. A task
 // cancelled before it started runs nothing, its `defer` included: its stream
 // is closed here.
-cut :: fn(serving: Connection[]) -> void {
+cut :: fn(serving: Connection[*]) -> void {
     for connection in serving {
         connection.task.cancel()
     }
@@ -372,7 +372,7 @@ read_to_the_end :: fn(stream: TcpStream) -> string {
 
 // The next `count` bytes `stream` carries.
 some_of :: fn(stream: TcpStream, count: i64) -> string {
-    into: u8[]: [0] * count
+    into: u8[*]: [0] * count
     seen: i64 = 0
     for seen < count {
         got :: stream.read(into[seen..<count])
@@ -454,7 +454,7 @@ test_what_a_handler_keeps_is_shared_by_the_connections :: fn() -> void {
             },
         ),
     )
-    answers: string[]: []
+    answers: string[*]: []
     for _ in 0..<3 {
         stream :: calling(address) else return
         assert_succeeds(stream.write(get("/", true)))
@@ -675,7 +675,7 @@ test_a_connection_cut_before_it_was_served_is_closed :: fn() -> void {
 
 @test
 test_a_process_out_of_descriptors_is_waited_for :: fn() -> void {
-    asked: i64[]: [0]
+    asked: i64[*]: [0]
     short :: IOError { .msg = "too many open files", .kind = .NoDescriptor }
     gone :: IOError { .msg = "socket is closed", .kind = .BadHandle }
     began :: monotonic()
@@ -806,7 +806,7 @@ test_a_client_that_stops_reading_is_let_go :: fn() -> void {
 Endless :: struct {}
 
 Endless implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         for i in 0..<into.len() {
             into[i] = 'x'
         }
@@ -817,7 +817,7 @@ Endless implements Reader {
 // Send `wire` to `stream` a byte at a time, `every` apart, until the server
 // answers; then what it answers, to the end of the connection.
 dripped :: fn(stream: TcpStream, wire: string, every: Duration) -> string {
-    first: u8[]: [0] * 1
+    first: u8[*]: [0] * 1
     for byte in wire.bytes() {
         assert_succeeds(stream.write([byte]))
         stream.read_by(instant_in(every))

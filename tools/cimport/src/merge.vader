@@ -25,8 +25,8 @@ export View :: struct {
     os: string
     translator: Translator
     /// The functions kept, already filtered.
-    functions: CFunction[]
-    macros: CMacro[]
+    functions: CFunction[*]
+    macros: CMacro[*]
     /// The size of each record the translator lends as bytes, by key.
     sizes: Map<string, i64> = Map<string, i64> {}
 }
@@ -50,11 +50,11 @@ Binding :: struct {
 /// @param settings      the options that generate the module again, recorded
 ///                      for `--update` to read back; none when empty.
 export module_text :: fn(
-    views: View[],
+    views: View[*],
     module: string,
     library_name: string,
-    headers: string[],
-    settings: string[],
+    headers: string[*],
+    settings: string[*],
 ) -> string {
     // Mapped before any type is renamed: the types each view crosses, and the
     // names every view shares, which a dispatch takes.
@@ -111,8 +111,8 @@ TypeDeclaration :: struct {
 }
 
 // The types `t` writes: handles, then enums, then mirrors.
-declarations :: fn(t: Translator) -> TypeDeclaration[] {
-    out: TypeDeclaration[]: []
+declarations :: fn(t: Translator) -> TypeDeclaration[*] {
+    out: TypeDeclaration[*]: []
     for h in t.handles {
         out.push(TypeDeclaration { .name = h, .text = "export ${renamed(t, h)} :: CPointer\n" })
     }
@@ -139,7 +139,7 @@ texts_of :: fn(v: View) -> Map<string, string> {
 // Give every type the views declare apart a name per OS, until no type that
 // holds one of them is left declared alike. A handle on one target and a
 // mirror on another differ like any two declarations.
-rename_differing_types :: fn(views: View[]) -> void {
+rename_differing_types :: fn(views: View[*]) -> void {
     changed := true
     for changed {
         changed = false
@@ -162,14 +162,14 @@ rename_differing_types :: fn(views: View[]) -> void {
     }
 }
 
-is_renamed :: fn(views: View[], name: string) -> bool = views[0].translator.type_names[name] != null
+is_renamed :: fn(views: View[*], name: string) -> bool = views[0].translator.type_names[name] != null
 
 // The agreed names of the types some view declares, in the order met.
-declared_names :: fn(views: View[]) -> string[] =
+declared_names :: fn(views: View[*]) -> string[*] =
     views.flat_map(v -> declarations(v.translator).map(d -> d.name).collect()).distinct().collect()
 
 // Each type: once, or once per OS beside the `@alias` that chooses.
-types_text :: fn(views: View[]) -> string {
+types_text :: fn(views: View[*]) -> string {
     texts :: views.map(v -> texts_of(v)).collect()
     sb :: StringBuilder {}
     for name in declared_names(views) {
@@ -190,7 +190,7 @@ types_text :: fn(views: View[]) -> string {
 
 // The value of `values` the target takes, each for the OS at its index; the
 // last one stands for every OS not listed.
-target_choice :: fn(oses: string[], values: string[]) -> string {
+target_choice :: fn(oses: string[*], values: string[*]) -> string {
     if values.len() == 1 {
         return values[0]
     }
@@ -212,11 +212,11 @@ target_choice :: fn(oses: string[], values: string[]) -> string {
 // The declarations of every function some view keeps, in the order met.
 //
 // @param shared  each view's functions mapped before any type was renamed.
-functions_text :: fn(views: View[], shared: Map<string, FnShape>[]) -> string[] {
+functions_text :: fn(views: View[*], shared: Map<string, FnShape>[*]) -> string[*] {
     by_name :: views.map(v -> functions_by_name(v)).collect()
-    out: string[]: []
+    out: string[*]: []
     for name in views.flat_map(v -> v.functions.map(f -> f.name).collect()).distinct() {
-        bindings: Binding[]: []
+        bindings: Binding[*]: []
         for i in 0..<views.len() {
             v :: views[i]
             f :: by_name[i][name] else continue
@@ -243,7 +243,7 @@ functions_text :: fn(views: View[], shared: Map<string, FnShape>[]) -> string[] 
 
 // Give the parameters of each binding the names of the one that names the
 // most: a header may leave them out (`arg0`), and a name is no part of the ABI.
-agree_on_names :: fn(bindings: Binding[]) -> void {
+agree_on_names :: fn(bindings: Binding[*]) -> void {
     best :: bindings.max_by(b -> named_count(b.own)) else return
     for b in bindings {
         if b.own.params.len() != best.own.params.len() {
@@ -258,7 +258,7 @@ agree_on_names :: fn(bindings: Binding[]) -> void {
 
 // Parameter `i` of `params`, named as `best[i]` and counting the array `best[i]`
 // counts: only a name reveals a length, so the view that names it decides for all.
-agreed :: fn(params: Parameter[], i: i64, best: Parameter[]) -> Parameter {
+agreed :: fn(params: Parameter[*], i: i64, best: Parameter[*]) -> Parameter {
     length_of :: best[i].mapped.length_of
     counts :: length_of != "" && params[i - 1].mapped.text.ends_with("[]")
     return Parameter {
@@ -301,7 +301,7 @@ shapes_of :: fn(v: View) -> Map<string, FnShape> {
 // view takes and returns the same Vader types and only their `@c` differs;
 // otherwise one `@extern` per OS, and the declaration that dispatches to them
 // when one signature can stand for all.
-per_target_text :: fn(bindings: Binding[], name: string) -> string {
+per_target_text :: fn(bindings: Binding[*], name: string) -> string {
     if has_one_signature(bindings) {
         return extern_bodies_text(bindings, name)
     }
@@ -329,7 +329,7 @@ own_name :: fn(name: string, v: View) -> string = "${name}_${v.os.to_lower()}"
 // Whether every binding takes and returns the same Vader types, under the
 // names every view shares, whatever its `@c`: a call returns the outputs and
 // cells its `@c` makes, so those must agree too.
-has_one_signature :: fn(bindings: Binding[]) -> bool {
+has_one_signature :: fn(bindings: Binding[*]) -> bool {
     first :: bindings[0].shared
     return bindings.all_match(b -> {
         plain_signature(b.shared) == plain_signature(first)
@@ -352,7 +352,7 @@ plain_signature :: fn(shape: FnShape) -> string {
 
 // The declaration, then one `@extern` body per distinct way the views bind it,
 // for the OSes that bind it so.
-extern_bodies_text :: fn(bindings: Binding[], name: string) -> string {
+extern_bodies_text :: fn(bindings: Binding[*], name: string) -> string {
     sb :: StringBuilder {}
     sb.append("@target\nexport ${name} :: ${plain_signature(bindings[0].shared)}\n")
     // Bodies that differ in their notes alone stay apart: each keeps its own.
@@ -374,7 +374,7 @@ extern_bodies_text :: fn(bindings: Binding[], name: string) -> string {
 // widest integer where only the width differs. Its parameters are the call's
 // arguments, outputs left out, and its result what the call returns. Null when
 // the types differ otherwise.
-dispatch_shape :: fn(bindings: Binding[]) -> FnShape | null {
+dispatch_shape :: fn(bindings: Binding[*]) -> FnShape | null {
     first :: bindings[0].shared
     for b in bindings {
         if b.shared.params.len() != first.params.len() {
@@ -386,7 +386,7 @@ dispatch_shape :: fn(bindings: Binding[]) -> FnShape | null {
             }
         }
     }
-    params: Parameter[]: []
+    params: Parameter[*]: []
     for i in 0..<first.params.len() {
         if is_output(first.params[i]) {
             continue
@@ -420,7 +420,7 @@ is_returned :: fn(p: Parameter) -> bool {
 // The type a call of `shape` returns: C's own result unless `void`, then what
 // each output and cell holds, several as a tuple.
 returned_text :: fn(shape: FnShape) -> string {
-    parts: string[]: []
+    parts: string[*]: []
     if shape.result.text != "void" {
         parts.push(shape.result.text)
     }
@@ -436,7 +436,7 @@ returned_text :: fn(shape: FnShape) -> string {
     return "[${parts.join(", ")}]"
 }
 
-common_type :: fn(texts: string[]) -> string | null {
+common_type :: fn(texts: string[*]) -> string | null {
     first :: texts[0]
     if texts.all_match(text -> text == first) {
         return first
@@ -459,7 +459,7 @@ integer_bits :: fn(text: string) -> i32 = match text {
 // The body of the dispatch for the OS of `b`: a call to its own `@extern`,
 // each integer converted where its width differs from the dispatch's.
 dispatch_call :: fn(b: Binding, dispatch: FnShape, callee: string) -> string {
-    arguments: string[]: []
+    arguments: string[*]: []
     for p in b.shared.params {
         wanted :: dispatch.params.find(d -> d.name == p.name) else continue
         arguments.push(converted(p.name, p.mapped.text, wanted.mapped.text))
@@ -482,13 +482,13 @@ converted :: fn(value: string, to: string, from: string) -> string {
 // or once per OS under a suffixed name where some view lacks it. Its type is
 // C's where the views agree on one (`common_type`), as wide as its values
 // otherwise.
-constants_text :: fn(views: View[]) -> string {
+constants_text :: fn(views: View[*]) -> string {
     sb :: StringBuilder {}
     by_name :: views.map(v -> macros_by_name(v)).collect()
     for name in views.flat_map(v -> v.macros.map(m -> m.name).collect()).distinct() {
-        oses: string[]: []
-        values: i64[]: []
-        types: string[]: []
+        oses: string[*]: []
+        values: i64[*]: []
+        types: string[*]: []
         for i in 0..<views.len() {
             m :: by_name[i][name] else continue
             oses.push(views[i].os)
@@ -518,11 +518,11 @@ constants_text :: fn(views: View[]) -> string {
 // type there (`posix_spawn_file_actions_t` is a `void *` on Darwin), binds
 // nothing that reads the constant: the constant keeps one name, its doc the
 // OSes it holds for.
-sizes_text :: fn(views: View[]) -> string {
+sizes_text :: fn(views: View[*]) -> string {
     sb :: StringBuilder {}
     for key in views.flat_map(v -> v.translator.buffers).distinct() {
-        lending: View[]: []
-        texts: string[]: []
+        lending: View[*]: []
+        texts: string[*]: []
         for v in views {
             size :: v.sizes[key] else continue
             lending.push(v)
@@ -571,7 +571,7 @@ integer_text :: fn(value: i64, width: string) -> string {
 }
 
 // A `#define` has no type: an `i32` where every value fits, as C's `int`.
-constant_type :: fn(values: i64[]) -> string {
+constant_type :: fn(values: i64[*]) -> string {
     if values.all_match(value -> value >= -2147483648 && value <= 2147483647) {
         return "i32"
     }
@@ -579,7 +579,7 @@ constant_type :: fn(values: i64[]) -> string {
 }
 
 // What each view skipped, once, with the OSes that skipped it unless all did.
-skipped_text :: fn(views: View[]) -> string {
+skipped_text :: fn(views: View[*]) -> string {
     sb :: StringBuilder {}
     for line in views.flat_map(v -> v.translator.skipped).distinct() {
         oses :: views.filter(v -> v.translator.skipped.contains(line)).map(v -> v.os).collect()
@@ -597,7 +597,7 @@ skipped_text :: fn(views: View[]) -> string {
 import "std/testing"
 
 // A view for `os` of the header `sample_translator` builds, keeping `functions`.
-view_of :: fn(os: string, functions: CFunction[]) -> View {
+view_of :: fn(os: string, functions: CFunction[*]) -> View {
     t :: sample_translator()
     return View {
         .os,
@@ -607,7 +607,7 @@ view_of :: fn(os: string, functions: CFunction[]) -> View {
     }
 }
 
-function_of :: fn(name: string, type: string, params: string[]) -> CFunction = CFunction {
+function_of :: fn(name: string, type: string, params: string[*]) -> CFunction = CFunction {
     .name,
     .type,
     .params = params.map(p -> CParam { .name = p, .type = "" }).collect(),
@@ -617,7 +617,7 @@ function_of :: fn(name: string, type: string, params: string[]) -> CFunction = C
 }
 
 // The section `name` of the module `views` make, without its banner.
-section_of :: fn(views: View[], name: string) -> string {
+section_of :: fn(views: View[*], name: string) -> string {
     text :: module_text(views, "m", "", ["t.h"], [])
     [_, after] :: text.split_first("// ---- ${name} ") else return text
     [_, body] :: after.split_first("\n") else return after
@@ -626,7 +626,7 @@ section_of :: fn(views: View[], name: string) -> string {
 }
 
 // Make the linux view of `views` declare the complete record `key`.
-with_linux_record :: fn(views: View[], key: string, fields: CField[]) -> void {
+with_linux_record :: fn(views: View[*], key: string, fields: CField[*]) -> void {
     views[1].translator.header.records[key] = CRecord {
         .key,
         .is_union = false,
@@ -637,7 +637,7 @@ with_linux_record :: fn(views: View[], key: string, fields: CField[]) -> void {
 }
 
 // The views of one function, as darwin and linux write it.
-darwin_and_linux :: fn(darwin: CFunction, linux: CFunction) -> View[] =
+darwin_and_linux :: fn(darwin: CFunction, linux: CFunction) -> View[*] =
     [view_of("Darwin", [darwin]), view_of("Linux", [linux])]
 
 @test

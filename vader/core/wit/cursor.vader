@@ -18,7 +18,7 @@ WitParser :: struct {
     line: i32 = 1
     column: i32 = 1
     // The `///` lines read since the last item.
-    doc: string[] = []
+    doc: string[*] = []
 }
 
 span :: fn(p: WitParser) -> WitSpan = WitSpan {
@@ -209,7 +209,7 @@ package_name :: fn(p: WitParser) -> WitPackageName | WitError {
 
 // `ns:name`, without the version: a `use` writes it after the interface.
 namespaced_name :: fn(p: WitParser) -> WitPackageName | WitError {
-    parts: string[]: []
+    parts: string[*]: []
     first :: p.identifier() else return first
     parts.push(first)
     for p.skip(':') {

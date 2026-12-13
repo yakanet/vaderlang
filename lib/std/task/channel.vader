@@ -339,7 +339,7 @@ test_unbounded_channel_grows_past_a_wrapped_ring :: fn() -> void {
     for n in 3..=6 {
         channel.send(n)
     }
-    out: string[]: []
+    out: string[*]: []
     for _ in 0..<5 {
         out.push("${channel.receive()}")
     }
@@ -431,7 +431,7 @@ test_cancelled_sender_in_the_middle_is_passed_over :: fn() -> void {
     third :: launch(() -> channel.send(3))
     yield_now()
     second.cancel()
-    out: string[]: []
+    out: string[*]: []
     for _ in 0..<3 {
         out.push("${channel.receive()}")
     }

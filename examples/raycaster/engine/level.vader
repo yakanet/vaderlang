@@ -115,15 +115,15 @@ export Level :: struct {
     width: i32
     height: i32
     /// Row-major, `width * height` cells.
-    cells: Cell[]
-    doors: Door[]
+    cells: Cell[*]
+    doors: Door[*]
     /// Per cell, the index of its door in `doors`, `-1` for a cell that is not one.
-    door_index: i32[]
-    things: Thing[]
+    door_index: i32[*]
+    things: Thing[*]
     /// The zombies, each where it stands and what it is doing.
-    enemies: Enemy[]
+    enemies: Enemy[*]
     /// What the shots left, for a moment.
-    effects: Effect[] = []
+    effects: Effect[*] = []
     start_x: f64
     start_y: f64
 }
@@ -160,7 +160,7 @@ DOOR_PASSABLE :: 0.9
 
 /// The levels, in the order they are played, read and checked when the program
 /// is compiled. The first, the hangar, is the one `frames` walks through.
-export LEVELS: Level[]: @comptime [
+export LEVELS: Level[*]: @comptime [
     load_level("../assets/levels/hangar.txt"),
     load_level("../assets/levels/depot.txt"),
 ]
@@ -172,7 +172,7 @@ export LEVELS: Level[]: @comptime [
 // several, stops the build, naming the file and why.
 load_level :: fn(path: string) -> Level {
     text :: read_file_string(path) else panic("cannot read `${path}`: ${text.message()}")
-    rows: string[]: []
+    rows: string[*]: []
     for line in text.split("\n") {
         row :: line.right_trim()
         if row.len() > 0 {
@@ -191,7 +191,7 @@ load_level :: fn(path: string) -> Level {
 // to south. Refused when the rows differ in length, when a character is not in
 // `LEGEND`, when the border has a gap, when a door has no wall on either side,
 // or when there is not exactly one start.
-parse_level :: fn(rows: string[]) -> Level | LevelError {
+parse_level :: fn(rows: string[*]) -> Level | LevelError {
     if rows.len() == 0 {
         return LevelError {
             .message = "no rows",
@@ -201,10 +201,10 @@ parse_level :: fn(rows: string[]) -> Level | LevelError {
     }
     width :: i32(rows[0].len())
     height :: i32(rows.len())
-    cells: Cell[]: [] * i64(width * height)
-    things: Thing[]: []
-    enemies: Enemy[]: []
-    starts: [i32, i32][]: []
+    cells: Cell[*]: [] * i64(width * height)
+    things: Thing[*]: []
+    enemies: Enemy[*]: []
+    starts: [i32, i32][*]: []
     for y in 0..<height {
         row :: rows[i64(y)]
         if i32(row.len()) != width {
@@ -411,7 +411,7 @@ TINY :: ["#####", "#@.B#", "##D##", "#.Z.#", "#####"]
 tiny :: fn() -> Level = parsed(TINY)
 
 // The level of `rows`, which the test that writes them knows to be right.
-parsed :: fn(rows: string[]) -> Level {
+parsed :: fn(rows: string[*]) -> Level {
     level :: parse_level(rows)
     if level is LevelError {
         panic("a test level is refused: ${level}")

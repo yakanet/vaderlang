@@ -7,7 +7,7 @@ import "std/console"
 import "std/iter"
 
 /// An index below the length the loop compares against: proven.
-export indexed_loop :: fn(xs: i32[]) -> i32 {
+export indexed_loop :: fn(xs: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total += xs[i]
@@ -16,7 +16,7 @@ export indexed_loop :: fn(xs: i32[]) -> i32 {
 }
 
 /// Indices below a length an early return bounds from below: proven.
-export early_exit :: fn(xs: i32[]) -> i32 {
+export early_exit :: fn(xs: i32[*]) -> i32 {
     if xs.len() < 2 {
         return 0
     }
@@ -33,7 +33,7 @@ export counter_below_bound :: fn(n: i32) -> i32 {
 }
 
 /// A push only grows the array, so the length fact survives it: proven.
-export push_keeps_length :: fn(xs: i32[]) -> i32 {
+export push_keeps_length :: fn(xs: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         xs.push(1)
@@ -43,7 +43,7 @@ export push_keeps_length :: fn(xs: i32[]) -> i32 {
 }
 
 /// `println` ends in foreign code, lent a buffer, never its length: proven.
-export println_keeps_length :: fn(xs: i32[]) -> i32 {
+export println_keeps_length :: fn(xs: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         println("step")
@@ -53,7 +53,7 @@ export println_keeps_length :: fn(xs: i32[]) -> i32 {
 }
 
 /// A callee that shortens no array keeps the length fact: proven.
-export call_keeps_length :: fn(xs: i32[]) -> i32 {
+export call_keeps_length :: fn(xs: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total = scramble(total)
@@ -67,7 +67,7 @@ scramble :: fn(x: i32) -> i32 = x *% 31
 
 /// A callee that shortens an array, another one here, drops every length fact:
 /// unproven.
-export callee_shortens :: fn(xs: i32[], stack: i32[]) -> i32 {
+export callee_shortens :: fn(xs: i32[*], stack: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         pop(stack)
@@ -76,12 +76,12 @@ export callee_shortens :: fn(xs: i32[], stack: i32[]) -> i32 {
     return total
 }
 
-pop :: fn(stack: i32[]) -> void {
+pop :: fn(stack: i32[*]) -> void {
     _ :: stack.remove_last()
 }
 
 /// A recursive callee that shortens no array keeps the length fact: proven.
-export recursive_callee_keeps_length :: fn(xs: i32[]) -> i32 {
+export recursive_callee_keeps_length :: fn(xs: i32[*]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total = countdown(total)
@@ -112,7 +112,7 @@ Square implements Shape {
 
 /// A virtual call none of whose implementations shortens an array keeps the
 /// length fact: proven.
-export virtual_call_keeps_length :: fn(xs: i32[], s: Shape) -> i32 {
+export virtual_call_keeps_length :: fn(xs: i32[*], s: Shape) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total = s.area()
@@ -127,7 +127,7 @@ export unit_square :: fn() -> Shape = Square { .side = 1 }
 
 /// An indirect call may run any function a value is taken of, `pop` among them:
 /// unproven.
-export indirect_call_drops_length :: fn(xs: i32[], f: fn(i32) -> i32) -> i32 {
+export indirect_call_drops_length :: fn(xs: i32[*], f: fn(i32) -> i32) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total = f(total)
@@ -137,7 +137,7 @@ export indirect_call_drops_length :: fn(xs: i32[], f: fn(i32) -> i32) -> i32 {
 }
 
 /// Takes `pop` as a value.
-export shortening_callback :: fn() -> fn(i32[]) -> void = pop
+export shortening_callback :: fn() -> fn(i32[*]) -> void = pop
 
 /// An unsigned decrement behind `n > 0`: proven.
 export guarded_decrement :: fn(n: u64) -> u64 {
@@ -159,7 +159,7 @@ export always_overflows :: fn(x: u8) -> u8 {
 }
 
 /// An access behind `n < 0` on a `u64`: unreachable.
-export impossible_branch :: fn(xs: i32[], n: u64) -> i32 {
+export impossible_branch :: fn(xs: i32[*], n: u64) -> i32 {
     if n < 0 {
         return xs[n]
     }
@@ -167,18 +167,18 @@ export impossible_branch :: fn(xs: i32[], n: u64) -> i32 {
 }
 
 /// An index that is always `-1`: a certain fault.
-export negative_index :: fn(xs: i32[]) -> i32 {
+export negative_index :: fn(xs: i32[*]) -> i32 {
     i: i32: -1
     return xs[i]
 }
 
 /// The last index of an array that may be empty: unproven, and so is the
 /// `len - 1` that computes it.
-export last_element :: fn(xs: i32[]) -> i32 = xs[xs.len() - 1]
+export last_element :: fn(xs: i32[*]) -> i32 = xs[xs.len() - 1]
 
 /// The last index of an array known not to be empty: proven, and so is the
 /// `len - 1`, a second read of the length being at least the first.
-export guarded_last :: fn(xs: i32[]) -> i32 {
+export guarded_last :: fn(xs: i32[*]) -> i32 {
     if xs.len() > 0 {
         return xs[xs.len() - 1]
     }
@@ -187,7 +187,7 @@ export guarded_last :: fn(xs: i32[]) -> i32 {
 
 /// An access behind a passed one at a larger index: proven, the passed access
 /// leaving its index at most the length.
-export behind_access :: fn(xs: i32[], i: i64, j: i64) -> i32 {
+export behind_access :: fn(xs: i32[*], i: i64, j: i64) -> i32 {
     first :: xs[i]
     if j >= 0 && j < i {
         return first + xs[j]
@@ -197,7 +197,7 @@ export behind_access :: fn(xs: i32[], i: i64, j: i64) -> i32 {
 
 /// A scan between two indexes already read: proven, the first not negative and
 /// the second at most the length.
-export scan_between :: fn(xs: i32[], lo: i64, hi: i64) -> i32 {
+export scan_between :: fn(xs: i32[*], lo: i64, hi: i64) -> i32 {
     total := xs[lo] + xs[hi]
     for k in lo..<hi {
         total += xs[k]
@@ -207,12 +207,12 @@ export scan_between :: fn(xs: i32[], lo: i64, hi: i64) -> i32 {
 
 /// A write back at the index just read: unproven, a passed access leaving its
 /// index at most the length, not below it.
-export bump :: fn(xs: i32[], i: i64) -> void {
+export bump :: fn(xs: i32[*], i: i64) -> void {
     xs[i] += 1
 }
 
 /// The element a foreach reads: proven.
-export foreach_element :: fn(xs: i32[]) -> i32 {
+export foreach_element :: fn(xs: i32[*]) -> i32 {
     total := 0
     for x in xs {
         total += x
@@ -221,7 +221,7 @@ export foreach_element :: fn(xs: i32[]) -> i32 {
 }
 
 /// The element a fused `map` reads, its callback a call: proven.
-export fused_map_element :: fn(xs: i32[]) -> i32 {
+export fused_map_element :: fn(xs: i32[*]) -> i32 {
     total := 0
     for y in xs.map(double) {
         total += y
@@ -232,7 +232,7 @@ export fused_map_element :: fn(xs: i32[]) -> i32 {
 double :: fn(x: i32) -> i32 = x + x
 
 /// The elements of both arrays a fused `chain` reads: proven.
-export fused_chain_elements :: fn(xs: i32[], ys: i32[]) -> i32 {
+export fused_chain_elements :: fn(xs: i32[*], ys: i32[*]) -> i32 {
     total := 0
     for z in xs.chain(ys) {
         total += z

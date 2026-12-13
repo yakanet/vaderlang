@@ -210,7 +210,7 @@ export connect_host :: fn(host: string, port: u16, within: Duration | null = nul
 }
 
 TcpStream implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         // Before the checks: the stream may be closed, or its deadline pass,
         // while others run.
         give_way_now_and_then()
@@ -229,7 +229,7 @@ TcpStream implements Reader {
 }
 
 TcpStream implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         // Before the checks, as `read` does.
         give_way_now_and_then()
         if self.closed.load() {
@@ -493,7 +493,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
     }
     // A wait ends for more than the end of the attempt: the socket tells
     // whether it is over, and how it went.
-    happened: i32[]: [0] * NETWORK_EVENTS_CELLS
+    happened: i32[*]: [0] * NETWORK_EVENTS_CELLS
     for happened[0] & FD_CONNECT == 0 {
         if !wait_writable_for(handle, time_left(deadline).nanos()) {
             return abandoning(handle, not_connected_in_time(address))
@@ -550,7 +550,7 @@ send_at_once :: fn(socket: Socket) -> void {
 @target
 system_receive :: fn(
     socket: Socket,
-    into: u8[],
+    into: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError
@@ -558,7 +558,7 @@ system_receive :: fn(
 @target(.Linux, .Darwin)
 system_receive :: fn(
     socket: Socket,
-    into: u8[],
+    into: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError {
@@ -583,7 +583,7 @@ system_receive :: fn(
 @target(.Windows)
 system_receive :: fn(
     socket: Socket,
-    into: u8[],
+    into: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError {
@@ -609,7 +609,7 @@ system_receive :: fn(
 @target
 system_send :: fn(
     socket: Socket,
-    bytes: u8[],
+    bytes: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError
@@ -617,7 +617,7 @@ system_send :: fn(
 @target(.Linux, .Darwin)
 system_send :: fn(
     socket: Socket,
-    bytes: u8[],
+    bytes: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError {
@@ -647,7 +647,7 @@ system_send :: fn(
 @target(.Windows)
 system_send :: fn(
     socket: Socket,
-    bytes: u8[],
+    bytes: u8[*],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError {
@@ -679,7 +679,7 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError
 
 @target(.Linux, .Darwin)
 system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
-    encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
+    encoded: u8[*]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
         getpeername(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
     } else {
@@ -694,7 +694,7 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
 @target(.Windows)
 system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
     handle :: handle_of(socket)
-    encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
+    encoded: u8[*]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
         getpeername(handle, encoded, i32(SOCKADDR_IN6_BYTES))
     } else {
@@ -848,7 +848,7 @@ WINSOCK_CHUNK: i64: 0x4000_0000
 
 // What one Winsock call is handed of `bytes`: a slice only past `WINSOCK_CHUNK`,
 // since a slice is an allocation.
-one_call :: fn(bytes: u8[]) -> u8[] =
+one_call :: fn(bytes: u8[*]) -> u8[*] =
     if bytes.len() <= WINSOCK_CHUNK { bytes } else { bytes[0..<WINSOCK_CHUNK] }
 
 // Park the running task until `socket` has something to read, or takes a
@@ -883,7 +883,7 @@ import "std/time"
 
 // Send back what `stream` sends until it ends; the bytes sent back.
 echo :: fn(stream: TcpStream) -> i64 {
-    buffer: u8[]: [0] * 64
+    buffer: u8[*]: [0] * 64
     total: i64 = 0
     for {
         got :: stream.read(buffer)
@@ -900,7 +900,7 @@ echo :: fn(stream: TcpStream) -> i64 {
 // Serve `connections` connections of `listener`, each in a task; the bytes
 // sent back in all.
 serve :: fn(listener: TcpListener, connections: i64) -> i64 {
-    serving: Task<i64>[]: []
+    serving: Task<i64>[*]: []
     for serving.len() < connections {
         stream :: listener.accept() else break
         serving.push(launch(() -> echo(stream)))
@@ -1011,7 +1011,7 @@ test_connections_are_served_at_the_same_time :: fn() -> void {
 
 // Write `count` bytes on `stream`, then say nothing more comes.
 send_bytes :: fn(stream: TcpStream, count: i64) -> void {
-    payload: u8[]: ['x'] * count
+    payload: u8[*]: ['x'] * count
     assert_succeeds(stream.write(payload))
     _ :: stream.close_write()
 }
@@ -1026,7 +1026,7 @@ test_a_write_larger_than_the_socket_holds_goes_through :: fn() -> void {
     // this end still writes, and this end to read while the server writes back.
     size: i64: 4 * 1024 * 1024
     sender :: launch(() -> send_bytes(stream, size))
-    buffer: u8[]: [0] * 65536
+    buffer: u8[*]: [0] * 65536
     received: i64 = 0
     for {
         got :: stream.read(buffer)
@@ -1072,7 +1072,7 @@ test_one_task_connects_accepts_and_reads :: fn() -> void {
     client :: connection_to(address) else return
     server :: listener.accept() else return assert(false, "no connection: ${server.msg}")
     assert_succeeds(client.write("ping"))
-    buffer: u8[]: [0] * 16
+    buffer: u8[*]: [0] * 16
     got :: server.read(buffer)
     if got !is i64 {
         return assert(false, "nothing read")
@@ -1189,7 +1189,7 @@ test_a_listener_on_an_ipv6_address_takes_ipv6_alone :: fn() -> void {
 // How a read of `stream` into a small buffer went: what it read, or the kind
 // of its failure.
 read_of :: fn(stream: TcpStream) -> string {
-    buffer: u8[]: [0] * 16
+    buffer: u8[*]: [0] * 16
     got :: stream.read(buffer) else is IOError { return "${got.kind}" }
     if got == null {
         return "the end"
@@ -1237,7 +1237,7 @@ test_a_read_served_before_its_deadline_is_a_read :: fn() -> void {
 @test
 test_a_write_nobody_reads_fails_at_its_deadline :: fn() -> void {
     ends :: connected_ends() else return
-    piece: u8[]: ['x'] * 65536
+    piece: u8[*]: ['x'] * 65536
     began :: monotonic()
     ends.client.write_by(began + 50.millis())
     // The other end reads none: the system takes what it has room for, then a
@@ -1393,7 +1393,7 @@ test_ipv6_loopback_carries_bytes :: fn() -> void {
 test_a_stream_closed_while_its_reader_gives_way_reads_as_closed :: fn() -> void {
     ends :: connected_ends() else return
     assert_succeeds(ends.client.write("x" * 4096))
-    one: u8[]: [0] * 1
+    one: u8[*]: [0] * 1
     // The bytes are there: the reads that follow find one each, and do not
     // wait. One of them gives way, and the stream is closed meanwhile.
     assert_eq(read_of_one(ends.server, one), "x")
@@ -1413,7 +1413,7 @@ test_a_stream_closed_while_its_reader_gives_way_reads_as_closed :: fn() -> void 
 }
 
 // What one read of `stream` into `into` gives, as text.
-read_of_one :: fn(stream: TcpStream, into: u8[]) -> string {
+read_of_one :: fn(stream: TcpStream, into: u8[*]) -> string {
     got :: stream.read(into)
     if got !is i64 {
         return "no byte"

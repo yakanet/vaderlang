@@ -27,7 +27,7 @@ export Header :: struct {
 ///   headers.get("content-type")   // "text/plain"
 export Headers :: struct {
     @internal
-    lines: Header[] = []
+    lines: Header[*] = []
 }
 
 /// The field lines of `headers`, in the order they were written.
@@ -48,7 +48,7 @@ export fields :: fn(headers: Headers) -> Iterator<Header> {
 // Fields equal to `headers` that share nothing with them: a change to either,
 // a line of it included, leaves the other as it was.
 copied :: fn(headers: Headers) -> Headers {
-    lines: Header[]: []
+    lines: Header[*]: []
     for line in headers.lines {
         lines.push(Header { ...line })
     }
@@ -77,8 +77,8 @@ export get :: fn(headers: Headers, name: string) -> string | null {
 ///
 /// @param headers  the fields to search.
 /// @param name     the name looked for, in any case.
-export get_all :: fn(headers: Headers, name: string) -> string[] {
-    values: string[]: []
+export get_all :: fn(headers: Headers, name: string) -> string[*] {
+    values: string[*]: []
     for line in headers.lines {
         if same_field_name(line.name, name) {
             values.push(line.value)
@@ -110,7 +110,7 @@ export lists :: fn(headers: Headers, name: string, member: string) -> bool {
 
 // Whether one of the members of the list `value` is `wanted`, whatever its
 // case.
-has_member :: fn(value: u8[], wanted: u8[]) -> bool {
+has_member :: fn(value: u8[*], wanted: u8[*]) -> bool {
     start: i64 = 0
     for start <= value.len() {
         end :: member_end(value, start)
@@ -125,7 +125,7 @@ has_member :: fn(value: u8[], wanted: u8[]) -> bool {
 // Where the member of `value` that starts at `from` ends: at the next comma
 // outside a quoted string, in which a backslash takes the byte after it as it
 // is, or where `value` does.
-member_end :: fn(value: u8[], from: i64) -> i64 {
+member_end :: fn(value: u8[*], from: i64) -> i64 {
     quoted := false
     at: i64 = from
     for at < value.len() {
@@ -170,7 +170,7 @@ export set :: fn(headers: Headers, name: string, value: string) -> void {
 /// @param headers  the fields to change.
 /// @param name     the name to remove, in any case.
 export remove :: fn(headers: Headers, name: string) -> void {
-    kept: Header[]: []
+    kept: Header[*]: []
     for line in headers.lines {
         if !same_field_name(line.name, name) {
             kept.push(line)
@@ -187,7 +187,7 @@ export remove :: fn(headers: Headers, name: string) -> void {
 export same_field_name :: fn(a: string, b: string) -> bool = same_bytes(a.bytes(), b.bytes())
 
 // Whether `left` and `right` differ at most by the case of their ASCII letters.
-same_bytes :: fn(left: u8[], right: u8[]) -> bool {
+same_bytes :: fn(left: u8[*], right: u8[*]) -> bool {
     if left.len() != right.len() {
         return false
     }

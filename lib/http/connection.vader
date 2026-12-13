@@ -62,7 +62,7 @@ lasts :: fn(version: HttpVersion, headers: Headers) -> bool {
 // `persists` is asked first: the body of a request that was never told to
 // send its content is not one to wait for.
 drain :: fn(body: Reader, limits: Limits = Limits {}) -> bool {
-    chunk: u8[]: [0] * COPY_CHUNK
+    chunk: u8[*]: [0] * COPY_CHUNK
     left: i64 = limits.unread_body
     for {
         got :: body.read(chunk) else is IOError { return false }
@@ -148,7 +148,7 @@ ExchangeBody :: struct {
 }
 
 ExchangeBody implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         if self.exchange.over {
             return IOError { .msg = "the body of a request is read while it is served, not after" }
         }
@@ -166,7 +166,7 @@ ExchangeBody implements Reader {
     }
 }
 
-read_once :: fn(body: ExchangeBody, into: u8[]) -> i64 | null | IOError {
+read_once :: fn(body: ExchangeBody, into: u8[*]) -> i64 | null | IOError {
     writer :: body.exchange.continue_on
     if writer != null {
         if body.exchange.answered {
@@ -439,7 +439,7 @@ test_a_request_answered_before_its_body_was_read_ends_the_connection :: fn() -> 
     wire :: "HTTP/1.1 403 Forbidden\r\nContent-Length: 2\r\nConnection: close\r\n\r\nno"
     assert_eq(out.written.bytes_to_string(), wire)
     assert(!persists(request, refused), "content that may follow or not")
-    buffer: u8[]: [0] * 8
+    buffer: u8[*]: [0] * 8
     assert(request.body.read(buffer) is IOError, "the body is not read after the response")
     assert(!drain(request.body), "nor read past")
     assert_eq(out.written.bytes_to_string(), wire)
@@ -490,7 +490,7 @@ test_a_request_is_answered_once :: fn() -> void {
 test_a_client_that_is_gone_fails_the_read_of_the_body :: fn() -> void {
     request :: request_of(whole(EXPECTING))
     request.bind_body(FailingWriter { .sink = BytesWriter {}, .calls = 0 })
-    buffer: u8[]: [0] * 8
+    buffer: u8[*]: [0] * 8
     assert(request.body.read(buffer) is IOError, "the 100 could not be written")
 }
 

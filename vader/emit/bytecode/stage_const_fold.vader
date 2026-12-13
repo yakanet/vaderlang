@@ -8,9 +8,9 @@ import "vader/core/bytecode"
 fold_constants :: fn(function: BcFunction) -> BcFunction {
     body :: function.body
     n :: body.len()
-    out: Op[]: []
+    out: Op[*]: []
     out_len: i64 = 0
-    old_to_new: i32[]: [-1] * n
+    old_to_new: i32[*]: [-1] * n
     for i in 0..<n {
         op :: body[i]
         folded :: try_fold_arith(op, out, out_len)
@@ -41,7 +41,7 @@ fold_constants :: fn(function: BcFunction) -> BcFunction {
 // and floats carry NaN / signed-zero / precision drift. A checked op folds only
 // when it stays in range, and is otherwise left to stop the run. Returns the
 // folded `I32Const` / `I64Const` on a hit, null otherwise.
-try_fold_arith :: fn(op: Op, out: Op[], out_len: i64) -> Op | null {
+try_fold_arith :: fn(op: Op, out: Op[*], out_len: i64) -> Op | null {
     if out_len < 2 { return null }
     right :: out[out_len - 1]
     left  :: out[out_len - 2]

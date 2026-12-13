@@ -30,7 +30,7 @@ Threads :: struct {
     /// The thread waiting in `join_all`, or -1.
     joiner: i64 = -1
     /// The threads waiting in `wait_for_release`.
-    waiting: i64[] = []
+    waiting: i64[*] = []
     released: bool = false
 }
 
@@ -185,7 +185,7 @@ worker_twice :: fn(id: i64, gate: Channel<i64>) -> void {
 // new chains, and main makes garbage and collects before it wakes them. Each
 // thread has a gate of its own, so that it parks again whatever the others do.
 parked_twice :: fn() -> void {
-    gates: Channel<i64>[]: []
+    gates: Channel<i64>[*]: []
     for _ in 0..<3 {
         gates.push(Channel<i64> { .capacity = 1 })
     }
@@ -280,7 +280,7 @@ panic_alone :: fn() -> void {
 
 @extern(PROCESS, "qsort")
 c_qsort :: fn(
-    @c(.Writes) base: i32[],
+    @c(.Writes) base: i32[*],
     count: u64,
     size: u64,
     compare: fn(CPointer, CPointer) -> i32,
@@ -296,7 +296,7 @@ compare_and_yield :: fn(a: CPointer, b: CPointer) -> i32 {
 
 // A switch after the call is free; one inside it stops the program.
 switch_in_callback :: fn() -> void {
-    values: i32[]: [3, 1, 2]
+    values: i32[*]: [3, 1, 2]
     c_qsort(values, 3, 4, compare_nothing)
     yield_now()
     println("back from qsort")
@@ -325,7 +325,7 @@ take_turns :: fn() -> void {
 // Under the virtual clock: the shortest sleep ends first, whatever the order
 // the threads fell asleep in.
 sleep_order :: fn() -> void {
-    durations: i64[]: [30, 10, 20]
+    durations: i64[*]: [30, 10, 20]
     for ms in durations {
         spawn(fn() {
             sleep_for(ms * 1_000_000)
@@ -487,10 +487,10 @@ spawn_drains :: fn() -> void {
 
 // A child that writes 100 000 bytes on its stdout.
 @target
-chatty_child :: fn() -> string[] = ["sh", "-c", "yes | head -c 100000"]
+chatty_child :: fn() -> string[*] = ["sh", "-c", "yes | head -c 100000"]
 
 @target(.Windows)
-chatty_child :: fn() -> string[] = [
+chatty_child :: fn() -> string[*] = [
     "powershell", "-NoProfile", "-Command", "[Console]::Out.Write('y' * 100000)",
 ]
 
@@ -512,10 +512,10 @@ child_under_a_timeout :: fn() -> void {
 
 // A child that writes after 200 ms.
 @target
-slow_child :: fn() -> string[] = ["sh", "-c", "sleep 0.2; echo answered"]
+slow_child :: fn() -> string[*] = ["sh", "-c", "sleep 0.2; echo answered"]
 
 @target(.Windows)
-slow_child :: fn() -> string[] = [
+slow_child :: fn() -> string[*] = [
     "powershell", "-NoProfile", "-Command", "Start-Sleep -Milliseconds 200; 'answered'",
 ]
 
@@ -687,11 +687,11 @@ exit_with_live_thread :: fn() -> void {
 // workers, the threads of the last tasks may still be leaving the runtime, and
 // main names none of them.
 exit_after_joins :: fn() -> void {
-    gates: Channel<i64>[]: []
+    gates: Channel<i64>[*]: []
     for _ in 0..<64 {
         gates.push(Channel<i64> { .capacity = 1 })
     }
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for gate in gates {
         tasks.push(launch(() -> waits_for(gate)))
     }
@@ -784,7 +784,7 @@ bursts :: fn() -> void {
 churn :: fn(seed: i64, rounds: i64) -> i64 {
     total: i64 = 0
     for round in 0..<rounds {
-        junk: i64[][]: []
+        junk: i64[*][*]: []
         for i in 0..<300 {
             junk.push([seed, i, round])
         }
@@ -794,7 +794,7 @@ churn :: fn(seed: i64, rounds: i64) -> i64 {
 }
 
 // Stop when a row of `rows` is not the one `young_rows` made.
-check_rows :: fn(rows: i64[][]) -> void {
+check_rows :: fn(rows: i64[*][*]) -> void {
     for i in 0..<rows.len() {
         row :: rows[i]
         if row.len() != 21 || row[20] != i {
@@ -804,10 +804,10 @@ check_rows :: fn(rows: i64[][]) -> void {
 }
 
 // A hundred rows of 21, the last element of each its index.
-young_rows :: fn() -> i64[][] {
-    rows: i64[][]: []
+young_rows :: fn() -> i64[*][*] {
+    rows: i64[*][*]: []
     for i in 0..<100 {
-        row: i64[]: []
+        row: i64[*]: []
         for j in 0..<20 {
             row.push(j)
         }
@@ -831,7 +831,7 @@ holds_rows_under_the_monitor :: fn() -> i64 {
 // A task holds young rows under the monitor and sleeps while the tasks of its
 // worker fill the young generation.
 born_under_monitor :: fn() -> void {
-    tasks: Task<i64>[]: [launch(holds_rows_under_the_monitor)]
+    tasks: Task<i64>[*]: [launch(holds_rows_under_the_monitor)]
     for seed in 0..<12 {
         tasks.push(launch(() -> churn(seed, 400)))
     }
@@ -846,11 +846,11 @@ born_under_monitor :: fn() -> void {
 // `race` takes the monitor and waits.
 races_over_young_arrays :: fn() -> i64 {
     for _ in 0..<20 {
-        launched: Task<i64>[]: [launch(() -> churn(0, 1))]
+        launched: Task<i64>[*]: [launch(() -> churn(0, 1))]
         for seed in 1..<12 {
             launched.push(launch(() -> churn(seed, 200)))
         }
-        racers: Task<i64>[]: []
+        racers: Task<i64>[*]: []
         for task in launched {
             racers.push(task)
         }
@@ -862,7 +862,7 @@ races_over_young_arrays :: fn() -> i64 {
 // Eight tasks race at once, while the racers fill the young generation of the
 // workers.
 race_young_array :: fn() -> void {
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for _ in 0..<8 {
         tasks.push(launch(races_over_young_arrays))
     }
@@ -882,7 +882,7 @@ set_soon :: fn(flag: AtomicBool) -> bool {
 
 // Hold the lock of `mine`, say so through `holding`, and wait for the task
 // holding another cell to say so through `seen`: whether it did.
-holds_until_seen :: fn(mine: Shared<i64[]>, holding: AtomicBool, seen: AtomicBool) -> bool {
+holds_until_seen :: fn(mine: Shared<i64[*]>, holding: AtomicBool, seen: AtomicBool) -> bool {
     return mine.locked(fn(cells) -> bool {
         holding.store(true)
         return set_soon(seen)
@@ -891,7 +891,7 @@ holds_until_seen :: fn(mine: Shared<i64[]>, holding: AtomicBool, seen: AtomicBoo
 
 // Once the other task holds its cell, say so through `seen`, holding the lock of
 // `mine`.
-says_under_its_lock :: fn(mine: Shared<i64[]>, holding: AtomicBool, seen: AtomicBool) -> bool {
+says_under_its_lock :: fn(mine: Shared<i64[*]>, holding: AtomicBool, seen: AtomicBool) -> bool {
     if !set_soon(holding) {
         return false
     }
@@ -945,7 +945,7 @@ takes_after :: fn(parking: ParkingLock, phase: AtomicInt, delay: i64) -> i64 {
 lock_held_asleep :: fn() -> void {
     parking :: ParkingLock {}
     phase :: AtomicInt {}
-    tasks: Task<i64>[]: [launch(() -> holds_asleep(parking, phase))]
+    tasks: Task<i64>[*]: [launch(() -> holds_asleep(parking, phase))]
     tasks.push(launch(() -> takes_after(parking, phase, 20_000_000)))
     for seed in 0..<6 {
         tasks.push(launch(() -> churn(seed, 200)))

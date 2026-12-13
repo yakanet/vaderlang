@@ -291,7 +291,7 @@ export CallIndirect :: struct { type_id: i32 }
 export VirtualCall :: struct {
     parameter_count: i32
     vtable_key: string
-    results: ValType[]
+    results: ValType[*]
 }
 
 /// Allocate a struct of type `type_id`. Pops `field_count` values (in

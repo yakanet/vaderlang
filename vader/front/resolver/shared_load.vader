@@ -51,14 +51,14 @@ import "vader/support/target"
 export add_document :: fn(
     project: LoadedProject,
     entry_path: string,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     overlay: Map<string, string>,
 ) -> string | null {
     ctx :: project.state else return null
     if !project.late_fns.is_empty() {
         return null
     }
-    scan: Diagnostic[]: []
+    scan: Diagnostic[*]: []
     entry :: entry_path.to_posix()
     roots :: search_roots(entry, include_path_flags, ctx.project_root, overlay, scan)
     module :: roots.entry else return null
@@ -161,7 +161,7 @@ resolves_alike :: fn(
     overlay: Map<string, string>,
 ) -> bool {
     index :: Map<string, DiscoveredModule> {}
-    scratch: Diagnostic[]: []
+    scratch: Diagnostic[*]: []
     for m in reached_from(id, module_dependencies(project)) {
         loaded :: project.modules[m] else continue
         if m == BAKED_FOLDER {
@@ -316,8 +316,8 @@ export module_of_file :: fn(project: LoadedProject, path: string) -> string | nu
 ///
 /// @param project  a load.
 /// @param ids      module ids of the load.
-export readers_of :: fn(project: LoadedProject, ids: string[]) -> string[] {
-    readers :: Map<string, string[]> {}
+export readers_of :: fn(project: LoadedProject, ids: string[*]) -> string[*] {
+    readers :: Map<string, string[*]> {}
     for [m, targets] in module_dependencies(project) {
         for t in targets {
             listed :: readers[t] else []
@@ -336,9 +336,9 @@ export readers_of :: fn(project: LoadedProject, ids: string[]) -> string[] {
 
 // What the load `project` reported in `modules`, import cycles included, in the
 // order of the modules.
-reported_in :: fn(project: LoadedProject, modules: Map<string, LoadedModule>) -> Diagnostic[] {
+reported_in :: fn(project: LoadedProject, modules: Map<string, LoadedModule>) -> Diagnostic[*] {
     ctx :: project.state else return []
-    out: Diagnostic[]: []
+    out: Diagnostic[*]: []
     for [id, loaded] in modules {
         out.push_all(loaded.diags)
         out.push_all(ctx.cycles[id] else [])
@@ -355,7 +355,7 @@ LoadChange :: struct {
     project: LoadedProject
     ctx: LoadState
     /// The modules read and not yet collected, as they were.
-    deferred: DeferredModule[]
+    deferred: DeferredModule[*]
     /// Where the modules the change reads start in `deferred` of the load.
     from: i64
     overlay: Map<string, string>
@@ -436,8 +436,8 @@ read_of :: fn(ctx: LoadState, id: string) -> DeferredModule | null {
 }
 
 // The modules the imports of `sources` name, as the load resolved them.
-imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModule[] {
-    out: DiscoveredModule[]: []
+imported_modules :: fn(ctx: LoadState, sources: SourceFile[*]) -> DiscoveredModule[*] {
+    out: DiscoveredModule[*]: []
     for edge in import_paths_of(sources) {
         out.push(ctx.index[edge.path] else continue)
     }
@@ -448,13 +448,13 @@ imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModul
 // the interceptors it did: those decide what the stages and the interceptors
 // write into every module.
 declares_the_same :: fn(before: DeferredModule, after: DeferredModule) -> bool {
-    scratch: Diagnostic[]: []
+    scratch: Diagnostic[*]: []
     return declared_text(before, scratch) == declared_text(after, scratch)
 }
 
 // The decorators and the interceptors `m` declares, one per line, sorted.
-declared_text :: fn(m: DeferredModule, diags: Diagnostic[]) -> string {
-    lines: string[]: []
+declared_text :: fn(m: DeferredModule, diags: Diagnostic[*]) -> string {
+    lines: string[*]: []
     for [_, names] in declared_decorators([m]) {
         for name in names {
             lines.push("decorator ${name}")
@@ -511,13 +511,13 @@ abandoned :: fn(change: LoadChange) -> void {
 }
 
 // Whether two lists of import paths name the same modules.
-same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
+same_imports :: fn(a: ImportPath[*], b: ImportPath[*]) -> bool {
     left :: imported_paths(a)
     right :: imported_paths(b)
     return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
 }
 
-imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
+imported_paths :: fn(edges: ImportPath[*]) -> Set<string> {
     paths :: Set<string> {}
     for edge in edges {
         paths.add(edge.path)
@@ -527,7 +527,7 @@ imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
 
 // The roots `paths` of a load as one key, the namespace of its entry left out
 // (`include_paths` puts it first).
-roots_key :: fn(paths: IncludePath[]) -> string {
+roots_key :: fn(paths: IncludePath[*]) -> string {
     plain :: paths[min(1, paths.len())..<paths.len()]
     return plain.map((p) -> "${p.dir}|${p.prefix}|${p.origin}|${p.merge}").collect().join("\n")
 }
@@ -603,7 +603,7 @@ load_of_app :: fn(p: SharedProject) -> LoadedProject {
 // the top of its files, sorted.
 declared_names :: fn(project: LoadedProject, p: SharedProject, name: string) -> string {
     module :: project.modules["${p.root}/${name}"] else return "no module `${name}`"
-    names: string[]: []
+    names: string[*]: []
     for f in module.module.files {
         for d in f.program.decls.filter_is<FnDecl>() {
             names.push(d.name)

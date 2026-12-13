@@ -28,12 +28,12 @@ ANY_PHASE :: "*"
 record_line :: fn(case: string, phase: string) -> string = "${case}\t${phase}"
 
 // The lines the last runs left failing; none when no run left a record.
-read_record :: fn() -> string[] {
+read_record :: fn() -> string[*] {
     text :: read_file_string(FAILED_FILE) else return []
     return text.lines().filter((line) -> line != "").collect()
 }
 
-write_record :: fn(lines: string[]) -> void {
+write_record :: fn(lines: string[*]) -> void {
     written :: write_file(FAILED_FILE, lines.map((line) -> "${line}\n").collect().join(""))
     if written is IOError {
         eprintln("testrunner: ${FAILED_FILE}: ${written.msg}")
@@ -42,7 +42,7 @@ write_record :: fn(lines: string[]) -> void {
 
 // The record after a run of `cases` that found `failing`: those lines, and of
 // the `previous` record the stages the run did not run again.
-next_record :: fn(previous: string[], cases: Case[], failing: string[]) -> string[] {
+next_record :: fn(previous: string[*], cases: Case[*], failing: string[*]) -> string[*] {
     if previous.len() == 0 {
         return failing
     }
@@ -58,10 +58,10 @@ next_record :: fn(previous: string[], cases: Case[], failing: string[]) -> strin
 }
 
 // The cases of `cases` that `record` names, each narrowed to its recorded stages.
-recorded_cases :: fn(cases: Case[], record: string[]) -> Case[] {
+recorded_cases :: fn(cases: Case[*], record: string[*]) -> Case[*] {
     named :: Set<string> {}
     named.add_all(record)
-    out: Case[]: []
+    out: Case[*]: []
     for case in cases {
         path :: case_path(case)
         whole :: record_line(path, ANY_PHASE) in named

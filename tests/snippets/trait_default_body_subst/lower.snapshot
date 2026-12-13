@@ -22,8 +22,8 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
-  snippet.A.pair :: fn(self: A) -> i32[] {  // snippet$A$Widget$pair
-      [snippet.A.base(self), snippet.A.base(self) + 1] :i32[]
+  snippet.A.pair :: fn(self: A) -> i32[*] {  // snippet$A$Widget$pair
+      [snippet.A.base(self), snippet.A.base(self) + 1] :i32[*]
   }
   snippet.A.above :: fn(self: A, other: A) -> bool {  // snippet$A$Widget$above
       snippet.A.base(self) > snippet.A.base(other)
@@ -46,8 +46,8 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
-  snippet.B.pair :: fn(self: B) -> i32[] {  // snippet$B$Widget$pair
-      [snippet.B.base(self), snippet.B.base(self) + 1] :i32[]
+  snippet.B.pair :: fn(self: B) -> i32[*] {  // snippet$B$Widget$pair
+      [snippet.B.base(self), snippet.B.base(self) + 1] :i32[*]
   }
   snippet.B.above :: fn(self: B, other: B) -> bool {  // snippet$B$Widget$above
       snippet.B.base(self) > snippet.B.base(other)
@@ -74,14 +74,14 @@
       if snippet.B.label(b) != "w:2" {
           ok = false
       }
-      pa: i32[] = snippet.A.pair(a)
+      pa: i32[*] = snippet.A.pair(a)
       if pa[0] != 1 {
           ok = false
       }
       if pa[1] != 2 {
           ok = false
       }
-      pb: i32[] = snippet.B.pair(b)
+      pb: i32[*] = snippet.B.pair(b)
       if pb[0] != 2 {
           ok = false
       }

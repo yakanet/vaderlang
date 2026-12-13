@@ -46,7 +46,7 @@ lower_range_expr :: fn(ctx: FnLowerCtx, expr: RangeExpr, result_type: Type) -> L
 build_range_lit :: fn(ctx: FnLowerCtx, expr: RangeExpr, result_type: Type) -> LoweredExpr {
     span :: expr.span
     // `start` and `cursor` both take the lower bound, which is evaluated once.
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     lower_value :: lower_expr(ctx, expr.lower)
     upper_bound :: lower_expr(ctx, expr.upper)
     lower_bound :: bind_unless_stable(ctx, lower_value, "range_lo", span, stmts)

@@ -221,7 +221,7 @@ export Response :: struct {
 /// @param method   what is asked.
 /// @param target   what it is asked about, as `Request.target` describes.
 /// @param content  the body, as bytes or as the UTF-8 bytes of a string.
-export new_request :: fn(method: Method, target: string, content: u8[] | string) -> Request {
+export new_request :: fn(method: Method, target: string, content: u8[*] | string) -> Request {
     request :: Request {
         .method,
         .target,
@@ -235,7 +235,7 @@ export new_request :: fn(method: Method, target: string, content: u8[] | string)
 ///
 /// @param status   how the request went.
 /// @param content  the body, as bytes or as the UTF-8 bytes of a string.
-export new_response :: fn(status: Status, content: u8[] | string) -> Response {
+export new_response :: fn(status: Status, content: u8[*] | string) -> Response {
     response :: Response { .status, .body = BytesReader { .content } }
     response.headers.set(CONTENT_LENGTH, "${content.bytes_of().len()}")
     return response

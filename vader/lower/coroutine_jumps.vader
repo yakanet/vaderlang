@@ -21,17 +21,17 @@ DISPATCH_LABEL :: "dispatch$"
 // What each jump means in the state machine, as the statements that end the
 // state. A jump written as a statement and a nested one both go through these.
 
-gb_continue_to :: fn(gb: GenBuild, frame: LoopFrame) -> LoweredStmt[] {
-    out: LoweredStmt[]: []
+gb_continue_to :: fn(gb: GenBuild, frame: LoopFrame) -> LoweredStmt[*] {
+    out: LoweredStmt[*]: []
     out.push_all(frame.step)
     out.push(gb_set_state(gb, frame.header))
     return out
 }
 
-gb_break_to :: fn(gb: GenBuild, frame: LoopFrame) -> LoweredStmt[] = [gb_set_state(gb, frame.exit)]
+gb_break_to :: fn(gb: GenBuild, frame: LoopFrame) -> LoweredStmt[*] = [gb_set_state(gb, frame.exit)]
 
 // A `return` completes the coroutine: a generator stops its stream.
-gb_complete :: fn(gb: GenBuild) -> LoweredStmt[] =
+gb_complete :: fn(gb: GenBuild) -> LoweredStmt[*] =
     [gb_set_state(gb, i64(DONE_STATE)), gb_done_return(gb)]
 
 // ---- retarget -------------------------------------------------------------
@@ -92,13 +92,13 @@ gb_retarget_stmt :: fn(gb: GenBuild, s: LoweredStmt) -> LoweredStmt = match s {
 }
 
 // `transition`, then back to the dispatch loop, which runs the state it names.
-gb_reenter :: fn(gb: GenBuild, transition: LoweredStmt[]) -> LoweredStmt {
+gb_reenter :: fn(gb: GenBuild, transition: LoweredStmt[*]) -> LoweredStmt {
     transition.push(LoweredContinue { .span = gb.span, .label = DISPATCH_LABEL })
     return wrap_stmts(gb.span, transition)
 }
 
 gb_retarget_block :: fn(gb: GenBuild, b: LoweredBlock) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     for st in b.stmts {
         stmts.push(gb_retarget_stmt(gb, st))
     }
@@ -108,8 +108,8 @@ gb_retarget_block :: fn(gb: GenBuild, b: LoweredBlock) -> LoweredBlock {
 gb_retarget_opt :: fn(gb: GenBuild, e: LoweredExpr | null) -> LoweredExpr | null =
     if e == null { null } else { gb_retarget_expr(gb, e) }
 
-gb_retarget_exprs :: fn(gb: GenBuild, es: LoweredExpr[]) -> LoweredExpr[] {
-    out: LoweredExpr[]: []
+gb_retarget_exprs :: fn(gb: GenBuild, es: LoweredExpr[*]) -> LoweredExpr[*] {
+    out: LoweredExpr[*]: []
     for e in es {
         out.push(gb_retarget_expr(gb, e))
     }
@@ -149,7 +149,7 @@ gb_retarget_expr :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredExpr = match e {
         .right = gb_retarget_expr(gb, e.right),
     }
     is LoweredStructLit -> {
-        fields: LoweredStructLitField[]: []
+        fields: LoweredStructLitField[*]: []
         for f in e.fields {
             fields.push(LoweredStructLitField { ...f, .value = gb_retarget_expr(gb, f.value) })
         }

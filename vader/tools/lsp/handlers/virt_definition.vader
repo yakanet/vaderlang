@@ -89,7 +89,7 @@ operand_line :: fn(listing: Virt.VirtListing, function: i64, k: i64, operand: i6
     }
 }
 
-pool_line :: fn(lines: i64[], index: i64) -> i64 | null = if index < lines.len() { lines[index] } else { null }
+pool_line :: fn(lines: i64[*], index: i64) -> i64 | null = if index < lines.len() { lines[index] } else { null }
 
 // A parameter is declared by the `fn` header ; a local by its `local` line.
 local_line :: fn(lines: Virt.VirtFunctionLines, param_count: i64, slot: i64) -> i64 | null {
@@ -101,7 +101,7 @@ local_line :: fn(lines: Virt.VirtFunctionLines, param_count: i64, slot: i64) -> 
 }
 
 // The index of the op on `line`, or null when the line holds none.
-op_at :: fn(ops: i64[], line: i64) -> i64 | null {
+op_at :: fn(ops: i64[*], line: i64) -> i64 | null {
     for k in 0..<ops.len() {
         if ops[k] == line {
             return k
@@ -115,7 +115,7 @@ op_at :: fn(ops: i64[], line: i64) -> i64 | null {
 // first one named `label` for a branch, whichever is innermost for an `end`.
 opener_line :: fn(
     li: LineIndex,
-    ops: i64[],
+    ops: i64[*],
     k: i64,
     closes: bool,
     label: string,

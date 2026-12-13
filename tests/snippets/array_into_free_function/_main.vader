@@ -7,7 +7,7 @@ import "std/console"
 import "std/iter"
 
 Reversed :: struct {
-    items: i32[]
+    items: i32[*]
     pos:   i32 = 0
 }
 
@@ -21,11 +21,11 @@ Reversed implements Iterator<i32> {
     }
 }
 
-into :: fn(xs: i32[]) -> Reversed = Reversed { .items = xs }
+into :: fn(xs: i32[*]) -> Reversed = Reversed { .items = xs }
 
 main :: fn() -> i32 {
     xs :: [1, 2, 3]
-    walked: i32[]: []
+    walked: i32[*]: []
     for x in into(xs) {
         walked.push(x)
     }

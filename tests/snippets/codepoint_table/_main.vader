@@ -53,13 +53,13 @@ main :: fn() -> i32 {
     boxed :: Boxed { .code = 0x21 }
     println("${char(code)} ${char(glyph)} ${char(boxed)} gap ${'a' - 'A'}")
 
-    crossing: string[]: []
+    crossing: string[*]: []
     for c in '\u{D7FE}'..='\u{E001}' {
         crossing.push(walk_codes(c))
     }
     println("in place: ${crossing.join(" ")}")
 
-    stepped: string[]: []
+    stepped: string[*]: []
     span :: '\u{D7FE}'..<'\u{E001}'
     for c in span {
         stepped.push(walk_codes(c))
@@ -73,7 +73,7 @@ main :: fn() -> i32 {
     // one ending on U+E000 stops there.
     upper: char: '\u{E001}'
     stop: char: '\u{E000}'
-    hopped: string[]: []
+    hopped: string[*]: []
     for c in '\u{D7FE}'..=upper {
         hopped.push(walk_codes(c))
     }
@@ -82,7 +82,7 @@ main :: fn() -> i32 {
     }
     println("hopped: ${hopped.join(" ")}")
 
-    letters: string[]: []
+    letters: string[*]: []
     for c in 'a'..='e' {
         letters.push("${c}")
     }

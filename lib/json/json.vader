@@ -47,7 +47,7 @@ export JsonBool :: bool
 export JsonNull :: struct {}
 
 /// JSON array: ordered list of `JsonValue`s.
-export JsonArray :: struct { items: JsonValue[] }
+export JsonArray :: struct { items: JsonValue[*] }
 
 /// JSON object: string-keyed map of `JsonValue`s. Insertion order is
 /// preserved by the parser ; lookup is O(1) average via `Map`.
@@ -377,7 +377,7 @@ decode_unicode_escape :: fn(p: Parser, sb: StringBuilder) -> bool {
 
 parse_array :: fn(p: Parser, depth: i32) -> JsonArray | JsonError {
     opening :: expect_byte(p, '[') else return opening
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     skip_ws(p)
     if !at_end(p) && peek_byte(p) == ']' {
         advance(p)
@@ -649,8 +649,8 @@ export number_member :: fn(value: JsonValue, key: string) -> f64 | null {
 ///
 /// @param value  the value to read, an object or any other shape.
 /// @param key    the name of the member.
-export strings_member :: fn(value: JsonValue, key: string) -> string[] {
-    out: string[]: []
+export strings_member :: fn(value: JsonValue, key: string) -> string[*] {
+    out: string[*]: []
     found :: member(value, key)
     if found is JsonArray {
         for item in found.items {
@@ -669,11 +669,11 @@ export strings_member :: fn(value: JsonValue, key: string) -> string[] {
 /// @example
 ///   strings_of(JsonArray { .items = [JsonString("a")] })   // ["a"]
 ///   strings_of(JsonArray { .items = [JsonNull {}] })                   // null
-export strings_of :: fn(value: JsonValue) -> string[] | null {
+export strings_of :: fn(value: JsonValue) -> string[*] | null {
     if value !is JsonArray {
         return null
     }
-    out: string[]: []
+    out: string[*]: []
     for item in value.items {
         if item !is JsonString {
             return null
@@ -688,8 +688,8 @@ export strings_of :: fn(value: JsonValue) -> string[] | null {
 ///
 /// @param value  the object to check.
 /// @param known  the keys it may hold.
-export unknown_keys :: fn(value: JsonObject, known: string[]) -> string[] {
-    out: string[]: []
+export unknown_keys :: fn(value: JsonObject, known: string[*]) -> string[*] {
+    out: string[*]: []
     for key in value.entries.keys() {
         if key !in known {
             out.push(key)
@@ -707,7 +707,7 @@ export unknown_keys :: fn(value: JsonObject, known: string[]) -> string[] {
 ///   # config :: parse(r"""{"build": {"out": "dist"}}""") else JsonNull {}
 ///   member_at(config, ["build", "out"])    // the string "dist"
 ///   member_at(config, ["build", "mode"])   // null
-export member_at :: fn(value: JsonValue, path: string[]) -> JsonValue | null {
+export member_at :: fn(value: JsonValue, path: string[*]) -> JsonValue | null {
     current: JsonValue = value
     for key in path {
         current = member(current, key) else return null
@@ -720,7 +720,7 @@ export member_at :: fn(value: JsonValue, path: string[]) -> JsonValue | null {
 ///
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first.
-export string_at :: fn(value: JsonValue, path: string[]) -> string | null {
+export string_at :: fn(value: JsonValue, path: string[*]) -> string | null {
     found :: member_at(value, path)
     if found is JsonString {
         return string(found)
@@ -733,7 +733,7 @@ export string_at :: fn(value: JsonValue, path: string[]) -> string | null {
 ///
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first.
-export number_at :: fn(value: JsonValue, path: string[]) -> f64 | null {
+export number_at :: fn(value: JsonValue, path: string[*]) -> f64 | null {
     found :: member_at(value, path)
     if found is JsonNumber {
         return f64(found)
@@ -747,7 +747,7 @@ export number_at :: fn(value: JsonValue, path: string[]) -> f64 | null {
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first: none reads `value`
 ///               itself.
-export items_at :: fn(value: JsonValue, path: string[]) -> JsonValue[] | null {
+export items_at :: fn(value: JsonValue, path: string[*]) -> JsonValue[*] | null {
     found :: member_at(value, path)
     if found is JsonArray {
         return found.items

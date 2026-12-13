@@ -62,11 +62,11 @@ export CEmitOptions :: struct {
     /// on one target shifts every id after it, and the C of two targets differs
     /// by renumbering alone. Emitting every target against one universe makes the
     /// ids agree, so the C then differs only where the code does.
-    atom_universe: string[] = []
+    atom_universe: string[*] = []
     /// The globals the C declares, sorted by name. Empty (the default) means
     /// "this module's own globals". It exists for the seed: a target declares the
     /// globals of every target, so the globals unit and the header agree.
-    global_universe: CGlobalSlot[] = []
+    global_universe: CGlobalSlot[*] = []
     /// The functions, by mangled name, that some target of a seed does not hold:
     /// their declarations go to the imports header, which each target has its
     /// own of, so that the shared header is the same for every target.
@@ -87,25 +87,25 @@ export EmitCtx :: struct {
     module: BytecodeModule
     /// `vader_struct_<sanitised>_t` per BcStruct slot, `""` elsewhere.
     /// Indexed by type slot. Computed by `new_ctx`.
-    struct_c_names: string[]
+    struct_c_names: string[*]
     /// Runtime atom id per string-literal pool index (parallel to
     /// `module.strings`). Empty string -> 0 (VADER_ATOM_EMPTY) ; every
     /// other literal -> a contiguous id `1..M`. `string.const` inlines
     /// the id at its use site. Computed by `new_ctx`.
-    atom_ids: i32[]
+    atom_ids: i32[*]
     /// The literals the emitted table holds, in id order (id k is at index
     /// k - 1). The module's own non-empty literals, or `opts.atom_universe`.
-    atom_table: string[]
+    atom_table: string[*]
     /// The module's own globals, by slot: what a `global.get` reads.
-    slot_globals: CGlobalSlot[]
+    slot_globals: CGlobalSlot[*]
     /// The globals the C declares: `slot_globals`, or `opts.global_universe`.
-    globals: CGlobalSlot[]
+    globals: CGlobalSlot[*]
     /// The functions the shared header declares, sorted by name, so that the
     /// order does not depend on where the function table puts them.
-    header_fns: i32[]
+    header_fns: i32[*]
     /// The functions of `CEmitOptions.target_only_functions`, which the imports
     /// header declares, sorted by name.
-    imports_fns: i32[]
+    imports_fns: i32[*]
     /// BcType index of the `null` primitive (`0` when absent). Tags the
     /// boxed null literal. Cached so per-op const emit stays a field read.
     null_tag: i32
@@ -122,10 +122,10 @@ export EmitCtx :: struct {
     /// fn that may not skips the shadow-stack prologue ; one that may skips
     /// it only as a tail forwarder (`needs_frame`). Computed by
     /// `compute_may_alloc`.
-    may_alloc: bool[]
+    may_alloc: bool[*]
     /// Per import of `module.imports`, whether calling it can trigger a
     /// collection. Computed by `imports_may_collect`.
-    import_may_collect: bool[]
+    import_may_collect: bool[*]
     /// External-linkage mode: drops `static` on every emitted def and adds
     /// closure forward decls, so the output can be split across TUs. Mirrors
     /// `CEmitOptions.split`. Read by `wrapper_storage`.
@@ -135,17 +135,17 @@ export EmitCtx :: struct {
     /// `module.functions`; EMPTY means "no analysis ran", which is the
     /// monolithic build (everything is already `static` there) and any caller
     /// that has not computed it. Filled by `split.vader::internal_fn_flags`.
-    internal_fns: bool[]
+    internal_fns: bool[*]
     /// Mirrors `CEmitOptions.verify_bounds`. Read by `emit_slot_array_local`.
     verify_bounds: bool
     /// Mirrors `CEmitOptions.library_units`. Read by `emit_import_shims`.
     library_units: bool
     /// Erased layout siblings per type slot (`find_layout_siblings`), empty
     /// for most. Read by `push_struct_field` at every field access.
-    layout_siblings: i32[][]
+    layout_siblings: i32[*][*]
 }
 
-new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[] = []) -> EmitCtx {
+new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[*] = []) -> EmitCtx {
     names :: struct_c_names_of(m.types)
     string_tag :: scalar_type_index(m.types, .String) else -1
     string_array_tag :: array_type_index(m.types, string_tag) else -1
@@ -180,8 +180,8 @@ new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[] = []) 
 /// `vader_struct_<sanitised>_t` per `BcStruct` slot of `types`, `""` elsewhere.
 ///
 /// @param types  a module type table.
-struct_c_names_of :: fn(types: BcType[]) -> string[] {
-    names: string[]: []
+struct_c_names_of :: fn(types: BcType[*]) -> string[*] {
+    names: string[*]: []
     for t in types {
         match t {
             is BcStruct -> names.push(struct_c_name(t.name))
@@ -228,9 +228,9 @@ module_function_storage :: fn(ctx: EmitCtx, index: i32) -> CStorage {
 ///
 /// @param strings  the bytecode string-literal pool.
 /// @return         atom ids parallel to `strings`.
-compute_atom_ids :: fn(strings: string[], universe: string[]) -> i32[] {
+compute_atom_ids :: fn(strings: string[*], universe: string[*]) -> i32[*] {
     if universe.is_empty() {
-        ids: i32[]: []
+        ids: i32[*]: []
         next_id: i32 = 1
         for i in 0..<strings.len() {
             if strings[i] == "" {
@@ -250,7 +250,7 @@ compute_atom_ids :: fn(strings: string[], universe: string[]) -> i32[] {
     for i in 0..<universe.len() {
         index.get_or_put(universe[i], i32(i) + 1)
     }
-    ids: i32[]: []
+    ids: i32[*]: []
     for i in 0..<strings.len() {
         if strings[i] == "" {
             ids.push(0)
@@ -263,11 +263,11 @@ compute_atom_ids :: fn(strings: string[], universe: string[]) -> i32[] {
 
 // The literals the table holds, in id order: the universe when one is given,
 // otherwise this module's own non-empty literals in pool order.
-atom_table_of :: fn(strings: string[], universe: string[]) -> string[] {
+atom_table_of :: fn(strings: string[*], universe: string[*]) -> string[*] {
     if universe.len() != 0 {
         return universe
     }
-    out: string[]: []
+    out: string[*]: []
     for i in 0..<strings.len() {
         if strings[i] != "" {
             out.push(strings[i])
@@ -284,12 +284,12 @@ atom_table_of :: fn(strings: string[], universe: string[]) -> string[] {
 /// @param strings   a module's literal pool.
 /// @param universe  the shared atom universe.
 /// @return          the uncovered literals, empty when the universe is complete.
-export atom_universe_gaps :: fn(strings: string[], universe: string[]) -> string[] {
+export atom_universe_gaps :: fn(strings: string[*], universe: string[*]) -> string[*] {
     have :: Set<string> {}
     for u in universe {
         have.add(u)
     }
-    out: string[]: []
+    out: string[*]: []
     for s in strings {
         if s != "" && !have.contains(s) {
             out.push(s)
@@ -383,10 +383,10 @@ emit_type_decls :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 /// @param resources  whether to emit `CResource` beside the mirrors.
 /// @param printer    receives the typedefs and definitions.
 emit_mirrored_struct_typedefs :: fn(
-    types: BcType[], names: string[], resources: bool, printer: CPrinter,
+    types: BcType[*], names: string[*], resources: bool, printer: CPrinter,
 ) -> void {
-    forwards: CTopLevel[]: []
-    definitions: CTopLevel[]: []
+    forwards: CTopLevel[*]: []
+    definitions: CTopLevel[*]: []
     for i in 0..<types.len() {
         s :: types[i]
         if s is BcStruct {
@@ -411,8 +411,8 @@ emit_struct_typedefs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // declare it, and the shared header has to read the same for every target.
     // In a single file there is nowhere else to put it, and the type table
     // takes `sizeof` on it, so it stays here.
-    forwards: CTopLevel[]: []
-    definitions: CTopLevel[]: []
+    forwards: CTopLevel[*]: []
+    definitions: CTopLevel[*]: []
     for i in 0..<ctx.module.types.len() {
         s :: ctx.module.types[i]
         if s is BcStruct {
@@ -449,7 +449,7 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
                 .value = initializer_list([empty]),
             },
         }
-        items: CTopLevel[]: [placeholder, atom_count_define(ctx)]
+        items: CTopLevel[*]: [placeholder, atom_count_define(ctx)]
         printer.print_section(CSection { .comment, .items })
         return
     }
@@ -461,8 +461,8 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // `data[len]` reads NUL ; C concatenates the adjacent literals into one
     // `.rodata` array. Each entry is one PERM owner pointing into the blob.
     storage :: global_storage(ctx.split)
-    literals: string[]: []
-    entries: CExpression[]: []
+    literals: string[*]: []
+    entries: CExpression[*]: []
     offset: i64 = 0
     for s in ctx.atom_table {
         byte_len :: s.byte_len()
@@ -541,8 +541,8 @@ external :: fn(
 /// @param names       its struct C names (`struct_c_names_of`).
 /// @param s           the struct decl to render.
 /// @param type_index  index of `s` in `types`.
-struct_definition :: fn(types: BcType[], names: string[], s: BcStruct, type_index: i64) -> CStructDefinition {
-    fields: CField[]: [CField { .type = "vader_obj_header_t", .name = "header" }]
+struct_definition :: fn(types: BcType[*], names: string[*], s: BcStruct, type_index: i64) -> CStructDefinition {
+    fields: CField[*]: [CField { .type = "vader_obj_header_t", .name = "header" }]
     for f in s.fields {
         // A `void` field (a type parameter bound to `void`) holds nothing.
         if class_of_row(types[f.type_index]) != .Void {
@@ -560,7 +560,7 @@ emit_data_pool :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     if ctx.module.data_pool.len() == 0 && ctx.globals.len() == 0 {
         return
     }
-    items: CTopLevel[]: []
+    items: CTopLevel[*]: []
     // The `BcDataEntry` carries no array type_id (the op does) ; recover it by
     // scanning the module's `data.const` ops once, pool_index -> type_id.
     type_ids :: data_pool_type_ids(ctx.module)
@@ -616,11 +616,11 @@ PoolArray :: struct {
 /// @param kind       the storage kind stamped on the buffer.
 /// @param slots      the slot initializers, in order.
 push_pool_array :: fn(
-    items: CTopLevel[],
+    items: CTopLevel[*],
     array: PoolArray,
     slot_type: string,
     kind: ArrayKind,
-    slots: CExpression[],
+    slots: CExpression[*],
 ) -> void {
     n :: slots.len()
     buffer :: "${array.name}_buf"
@@ -665,14 +665,14 @@ object_header :: fn(tag: CExpression) -> CExpression = call("VADER_STATIC_HEADER
 // frame chain by `main`. A global belongs to no other root set (the frame chain and
 // the defer stack are it), so each slot is listed by what it holds, as a function's
 // locals are: a boxed value, a raw reference, an atom id.
-emit_global_roots :: fn(ctx: EmitCtx, items: CTopLevel[]) -> void {
+emit_global_roots :: fn(ctx: EmitCtx, items: CTopLevel[*]) -> void {
     if ctx.globals.len() == 0 {
         return
     }
     boxes :: global_slot_addresses(ctx.globals, .Any)
     raws :: global_slot_addresses(ctx.globals, .Ref)
     atoms :: global_slot_addresses(ctx.globals, .String)
-    fields: CExpression[]: [
+    fields: CExpression[*]: [
         NULL_POINTER,
         unsigned(boxes.len()),
         unsigned(raws.len()),
@@ -718,7 +718,7 @@ export global_c_name :: fn(g: BcGlobal) -> string =
 /// The globals of `module`, in slot order, as the C declares them.
 ///
 /// @param module  the program whose `globals` are read.
-export global_slots_of :: fn(module: BytecodeModule) -> CGlobalSlot[] =
+export global_slots_of :: fn(module: BytecodeModule) -> CGlobalSlot[*] =
     module.globals.map(
         (g) -> CGlobalSlot {
             .name = global_c_name(g),
@@ -740,9 +740,9 @@ export GlobalClash :: struct {
 /// @param modules  the program of each target.
 /// @return         the union.
 /// @error          `GlobalClash` when two programs hold a global at two classes.
-export union_of_globals :: fn(modules: BytecodeModule[]) -> CGlobalSlot[] | GlobalClash {
+export union_of_globals :: fn(modules: BytecodeModule[*]) -> CGlobalSlot[*] | GlobalClash {
     seen :: Map<string, ValType> {}
-    out: CGlobalSlot[]: []
+    out: CGlobalSlot[*]: []
     for m in modules {
         for g in global_slots_of(m) {
             known :: seen[g.name]
@@ -761,7 +761,7 @@ export union_of_globals :: fn(modules: BytecodeModule[]) -> CGlobalSlot[] | Glob
 /// another does not: the `target_only_functions` of a seed.
 ///
 /// @param modules  the program of each target.
-export functions_some_target_lacks :: fn(modules: BytecodeModule[]) -> Set<string> {
+export functions_some_target_lacks :: fn(modules: BytecodeModule[*]) -> Set<string> {
     counts :: Map<string, i32> {}
     for m in modules {
         for f in m.functions {
@@ -778,7 +778,7 @@ export functions_some_target_lacks :: fn(modules: BytecodeModule[]) -> Set<strin
 }
 
 // The globals the C declares: `universe` when one is given, else the module's `own`.
-declared_globals :: fn(own: CGlobalSlot[], universe: CGlobalSlot[]) -> CGlobalSlot[] {
+declared_globals :: fn(own: CGlobalSlot[*], universe: CGlobalSlot[*]) -> CGlobalSlot[*] {
     if universe.len() > 0 {
         return universe
     }
@@ -787,7 +787,7 @@ declared_globals :: fn(own: CGlobalSlot[], universe: CGlobalSlot[]) -> CGlobalSl
 
 // One C global per declared global, at its type's zero value: the null box for
 // a boxed value, `0` for anything else.
-emit_global_slots :: fn(ctx: EmitCtx, items: CTopLevel[]) -> void {
+emit_global_slots :: fn(ctx: EmitCtx, items: CTopLevel[*]) -> void {
     for g in ctx.globals {
         items.push(CGlobal {
             .storage = global_storage(ctx.split),
@@ -806,13 +806,13 @@ zero_of :: fn(val: ValType) -> CExpression {
 }
 
 // The address of every global of class `val`.
-global_slot_addresses :: fn(globals: CGlobalSlot[], val: ValType) -> CExpression[] =
+global_slot_addresses :: fn(globals: CGlobalSlot[*], val: ValType) -> CExpression[*] =
     globals.filter((g) -> g.val == val).map((g) -> address_of(verbatim(g.name))).collect()
 
 // A root array of the permanent frame: a `type` array named `name` listing
 // `addresses`, emitted into `items`, or `NULL` when there is none to list.
 root_list :: fn(
-    items: CTopLevel[], type: string, name: string, addresses: CExpression[],
+    items: CTopLevel[*], type: string, name: string, addresses: CExpression[*],
 ) -> CExpression {
     if addresses.len() == 0 {
         return NULL_POINTER
@@ -834,13 +834,13 @@ root_list :: fn(
 // (children before parents) so the C forward-refs resolve.
 emit_agg_data_entry :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     array: PoolArray,
     ad: BcAggregateData,
     atom_of: Map<string,
     i32>,
 ) -> void {
-    slots: CExpression[]: []
+    slots: CExpression[*]: []
     for k in 0..<ad.elements.len() {
         slots.push(box_slot(ctx, items, ad.elements[k], "${array.name}_e${k}", atom_of))
     }
@@ -853,7 +853,7 @@ emit_agg_data_entry :: fn(
 // arrays emit their own static and return its address (cast to the slot type).
 emit_data_value :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     v: BcDataValue,
     name: string,
     atom_of: Map<string,
@@ -865,7 +865,7 @@ emit_data_value :: fn(
     if v is BcValStruct {
         type_id :: v.type_id
         type :: "struct ${ctx.struct_c_names[type_id]}"
-        members: CExpression[]: [object_header(unsigned(i64(type_id)))]
+        members: CExpression[*]: [object_header(unsigned(i64(type_id)))]
         bcs :: ctx.module.types[type_id]
         if bcs is BcStruct {
             for k in 0..<v.fields.len() {
@@ -901,7 +901,7 @@ emit_data_value :: fn(
 // the elements, so an empty `i32[]` is packed and an `(i32 | string)[]` boxed.
 emit_nested_array :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     a: BcValArray,
     name: string,
     atom_of: Map<string,
@@ -916,7 +916,7 @@ emit_nested_array :: fn(
         .type_id = a.type_id,
         .element_tag,
     }
-    slots: CExpression[]: []
+    slots: CExpression[*]: []
     for k in 0..<a.elements.len() {
         slots.push(nested_slot(ctx, items, kind, a.elements[k], "${name}_x${k}", atom_of))
     }
@@ -927,7 +927,7 @@ emit_nested_array :: fn(
 // One slot of a nested array whose elements are stored as `kind`.
 nested_slot :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     kind: ArrayKind,
     element: BcDataValue,
     name: string,
@@ -951,7 +951,7 @@ nested_slot :: fn(
 // fields are stored as a raw `void*` to the field value's own static.
 struct_field_init :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     v: BcDataValue,
     name: string,
     field_tid: i32,
@@ -979,7 +979,7 @@ struct_field_init :: fn(
 // pointer to its static in `.obj`.
 box_slot :: fn(
     ctx: EmitCtx,
-    items: CTopLevel[],
+    items: CTopLevel[*],
     v: BcDataValue,
     name: string,
     atom_of: Map<string,
@@ -1000,11 +1000,11 @@ box_slot :: fn(
 
 // The tag a boxed baked number carries: an enum's own (`BcValPrim.tag`), else
 // its kind's scalar.
-prim_tag :: fn(types: BcType[], v: BcValPrim) -> i32 =
+prim_tag :: fn(types: BcType[*], v: BcValPrim) -> i32 =
     if v.tag >= 0 { v.tag } else { scalar_tag(types, v.kind) }
 
 // Type-table index of the scalar a baked number of `kind` is, or 0.
-scalar_tag :: fn(types: BcType[], kind: ArrayKind) -> i32 {
+scalar_tag :: fn(types: BcType[*], kind: ArrayKind) -> i32 {
     for i in 0..<types.len() {
         p :: types[i]
         if p is BcScalar {
@@ -1030,7 +1030,7 @@ boxed_scalar :: fn(tag: i32, kind: ArrayKind, bits: u64) -> CExpression {
 }
 
 // `.i = (<casts>) value`, the casts applied right to left.
-integer_payload :: fn(casts: string[], value: CExpression) -> CExpression =
+integer_payload :: fn(casts: string[*], value: CExpression) -> CExpression =
     designated(".i", CCast { .types = casts, .value })
 
 // `{ tag, 0u, { .obj = (void*) pointer } }`: a box holding a static object.
@@ -1045,8 +1045,8 @@ boxed_string :: fn(tag: i32, atom: i32) -> CExpression = initializer_list([
 
 // One primitive-element `.rodata` buffer + array header. Concrete-typed slots so
 // the initialiser is a plain C aggregate.
-emit_prim_data_entry :: fn(items: CTopLevel[], array: PoolArray, pd: BcPrimData) -> void {
-    slots: CExpression[]: []
+emit_prim_data_entry :: fn(items: CTopLevel[*], array: PoolArray, pd: BcPrimData) -> void {
+    slots: CExpression[*]: []
     for bits in pd.items {
         slots.push(data_slot(pd.kind, bits))
     }
@@ -1057,13 +1057,13 @@ emit_prim_data_entry :: fn(items: CTopLevel[], array: PoolArray, pd: BcPrimData)
 // atom id, so the elements live in `vader_box_t` slots (element_kind Boxed): each
 // box tagged with the string element type, payload `.s` = the interned atom id.
 emit_str_data_entry :: fn(
-    items: CTopLevel[],
+    items: CTopLevel[*],
     array: PoolArray,
     sd: BcStrData,
     atom_of: Map<string,
     i32>,
 ) -> void {
-    slots: CExpression[]: []
+    slots: CExpression[*]: []
     for value in sd.values {
         slots.push(boxed_string(array.element_tag, atom_for(atom_of, value)))
     }
@@ -1081,7 +1081,7 @@ build_string_atom_map :: fn(ctx: EmitCtx) -> Map<string, i32> {
 }
 
 // Does the pool hold any string array ? Gates the (whole-string-table) map build.
-has_str_data :: fn(data_pool: BcDataEntry[]) -> bool {
+has_str_data :: fn(data_pool: BcDataEntry[*]) -> bool {
     for e in data_pool {
         if e is BcStrData { return true }
         if e is BcAggregateData { return true }
@@ -1136,8 +1136,8 @@ c_type_for_array_kind :: fn(k: ArrayKind) -> string = match k {
 /// @param ctx      the emit context.
 /// @param printer  receives the declarations.
 /// @param fns      the functions to declare: `ctx.header_fns` or `ctx.imports_fns`.
-emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[]) -> void {
-    prototypes: CTopLevel[]: []
+emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[*]) -> void {
+    prototypes: CTopLevel[*]: []
     for i in fns {
         storage :: module_function_storage(ctx, i)
         if storage == .External || !ctx.split {
@@ -1196,7 +1196,7 @@ export out_param_name :: fn(i: i64) -> string = "__o${i}"
 emit_fn_sig_typedefs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // Canonical erased fn-pointer signatures per arity, from 0 : a module
     // with no fn type still gets the 0-arity one.
-    typedefs: CTopLevel[]: []
+    typedefs: CTopLevel[*]: []
     for n in 0..=max_fn_arity(ctx.module.types) {
         typedefs.push(CFunctionPointerTypedef {
             .result = "vader_box_t",
@@ -1209,7 +1209,7 @@ emit_fn_sig_typedefs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 
 /// Highest arity across every `BcFn` type in the module. Returns `0`
 /// for an empty type table so the 0-arity typedef is always emitted.
-max_fn_arity :: fn(types: BcType[]) -> i64 {
+max_fn_arity :: fn(types: BcType[*]) -> i64 {
     best: i64 = 0
     for t in types {
         if t is BcFn && t.params.len() > best {
@@ -1225,7 +1225,7 @@ max_fn_arity :: fn(types: BcType[]) -> i64 {
 /// match their definitions.
 ///
 /// @param count  the boxed slots after `env`.
-erased_parameters :: fn(count: i64) -> CParameter[] = boxed_parameters(
+erased_parameters :: fn(count: i64) -> CParameter[*] = boxed_parameters(
     CParameter { .type = "void*", .name = "env" },
     count,
 )
@@ -1234,8 +1234,8 @@ erased_parameters :: fn(count: i64) -> CParameter[] = boxed_parameters(
 ///
 /// @param first  the leading parameter.
 /// @param count  the boxed slots after it.
-boxed_parameters :: fn(first: CParameter, count: i64) -> CParameter[] {
-    parameters: CParameter[]: [first]
+boxed_parameters :: fn(first: CParameter, count: i64) -> CParameter[*] {
+    parameters: CParameter[*]: [first]
     for j in 0..<count {
         parameters.push(CParameter { .type = "vader_box_t", .name = "a${j}" })
     }
@@ -1246,8 +1246,8 @@ boxed_parameters :: fn(first: CParameter, count: i64) -> CParameter[] {
 ///
 /// @param slots   the parameters' stack classes.
 /// @param prefix  the name every parameter shares, before its index.
-value_parameters :: fn(slots: ValType[], prefix: string) -> CParameter[] {
-    parameters: CParameter[]: []
+value_parameters :: fn(slots: ValType[*], prefix: string) -> CParameter[*] {
+    parameters: CParameter[*]: []
     for i in 0..<slots.len() {
         // A `void` parameter (a type parameter bound to `void`) holds nothing.
         if slots[i] == .Void {
@@ -1285,7 +1285,7 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         if t is BcFn    { has_fn = true }
         if t is BcArray { has_array = true }
     }
-    shared: CTopLevel[]: []
+    shared: CTopLevel[*]: []
     if has_fn {
         shared.push(single_offset_list("vader_fn_ref_offsets", "offsetof(vader_fn_t, env)"))
     }
@@ -1298,7 +1298,7 @@ emit_type_info_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // primitives / unions / refs only set `slot_size` and keep the zero-init
     // `VADER_TYPE_KIND_NONE` (so the GC scanner short-circuits without reading
     // the payload).
-    rows: CExpression[]: []
+    rows: CExpression[*]: []
     for j in 0..<count {
         match entry :: types[j] {
             is BcStruct -> rows.push(
@@ -1375,9 +1375,9 @@ single_reference_row :: fn(
     type: string,
     slot_size: i32,
     offsets: string,
-    more: CExpression[],
+    more: CExpression[*],
 ) -> CExpression {
-    members: CExpression[]: [
+    members: CExpression[*]: [
         designated(".kind", verbatim("VADER_TYPE_KIND_${kind}")),
         designated(".size", verbatim("sizeof(${type})")),
         designated(".slot_size", number(i64(slot_size))),
@@ -1389,7 +1389,7 @@ single_reference_row :: fn(
 }
 
 // `[index] = { members... }`: one row of the type-info table.
-info_row :: fn(index: i64, members: CExpression[]) -> CExpression = designated(
+info_row :: fn(index: i64, members: CExpression[*]) -> CExpression = designated(
     "[${index}]",
     initializer_list(members),
 )
@@ -1399,18 +1399,18 @@ info_row :: fn(index: i64, members: CExpression[]) -> CExpression = designated(
 /// holds `offsetof` expressions.
 StructOffsets :: struct {
     /// Box-bearing fields.
-    ptr_offsets: string[]
+    ptr_offsets: string[*]
     /// Raw `vader_string_t` fields: the string GC marks them independently of
     /// the box-aliased Cheney walk.
-    str_offsets: string[]
+    str_offsets: string[*]
     /// Fields holding a raw `void*` to a concrete object (`.Ref`).
-    ref_offsets: string[]
+    ref_offsets: string[*]
 }
 
 empty_struct_offsets :: fn() -> StructOffsets {
-    p: string[]: []
-    s: string[]: []
-    r: string[]: []
+    p: string[*]: []
+    s: string[*]: []
+    r: string[*]: []
     return StructOffsets { .ptr_offsets = p, .str_offsets = s, .ref_offsets = r }
 }
 
@@ -1458,7 +1458,7 @@ struct_info_row :: fn(
     // field order: the committed seed is compiled against the header of the
     // tree, and a positional row would shift under any new field. An empty
     // offset list is left out : it stays zero, which is `NULL` / 0.
-    members: CExpression[]: [
+    members: CExpression[*]: [
         designated(".kind", verbatim("VADER_TYPE_KIND_STRUCT")),
         designated(".size", verbatim("sizeof(${ctx.struct_c_names[type_index]})")),
         designated(".slot_size", number(i64(size_of_bc_type(s)))),
@@ -1475,7 +1475,7 @@ struct_info_row :: fn(
 // `.<prefix>_offsets = (const uint16_t[]){ offsets... }, .<prefix>_count = N`,
 // nothing when `offsets` is empty. The list is a compound literal : static
 // storage, used by this row alone, so it needs no name.
-push_offset_list :: fn(members: CExpression[], prefix: string, offsets: string[]) -> void {
+push_offset_list :: fn(members: CExpression[*], prefix: string, offsets: string[*]) -> void {
     if offsets.len() == 0 {
         return
     }
@@ -1521,7 +1521,7 @@ emit_main :: fn(ctx: EmitCtx, printer: CPrinter, entry_mangled: string) -> void 
 // cannot spell most of a command line: a program linked with `-municode` enters
 // through `wmain` instead, which hands `main` the UTF-8 of the UTF-16 it gets.
 // Linked without it, a program enters through `main` as before.
-wide_entry :: fn() -> CTopLevel[] {
+wide_entry :: fn() -> CTopLevel[*] {
     signature :: CSignature {
         .result = "int",
         .name = "wmain",
@@ -1540,8 +1540,8 @@ wide_entry :: fn() -> CTopLevel[] {
 }
 
 // The statements of `int main`.
-main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
-    unused_arguments: CStatement[]: [
+main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[*] {
+    unused_arguments: CStatement[*]: [
         CExpressionStatement { .expression = cast("void", verbatim("argc")) },
         CExpressionStatement { .expression = cast("void", verbatim("argv")) },
     ]
@@ -1554,11 +1554,11 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
     takes_argv :: function.signature.params.len() == 1
     // Atom table init must precede any string interning. `atexit`
     // handlers fire LIFO, so atom shutdown runs after gc shutdown.
-    atom_table: CExpression[]: [
+    atom_table: CExpression[*]: [
         verbatim("vader_atom_comptime_table"),
         verbatim("VADER_COMPTIME_ATOM_COUNT"),
     ]
-    body: CStatement[]: [perform("vader_atom_init_with_comptime", atom_table)]
+    body: CStatement[*]: [perform("vader_atom_init_with_comptime", atom_table)]
     // Before any Vader code runs, so the very first collection already sees them.
     // The frame becomes the BASE of the chain: every later frame links onto it and
     // nothing ever pops below it.
@@ -1577,7 +1577,7 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
     // shutdown's `atexit`, so that what the init registers runs before it.
     body.push(perform("vader_gc_init", []))
 
-    arguments: CExpression[]: []
+    arguments: CExpression[*]: []
     if takes_argv {
         string_tag :: ctx.string_tag
         array_tag :: ctx.string_array_tag
@@ -1629,7 +1629,7 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
 import "std/testing"
 
 // A program holding `globals`, over a table of two classes: `0` an `i64`, `1` a box.
-program_of_globals :: fn(globals: BcGlobal[]) -> BytecodeModule = BytecodeModule {
+program_of_globals :: fn(globals: BcGlobal[*]) -> BytecodeModule = BytecodeModule {
     .name = "p",
     .types = [BcScalar { .val = .I64 }, BcScalar { .val = .Any }],
     .strings = [],

@@ -88,10 +88,10 @@ declared_bindings :: fn(
     callee_id: i32,
     decl: AST.FnDecl,
     owner: TypedProgram,
-) -> Symbol[] = project.instance_bindings.get_or_put_with(
+) -> Symbol[*] = project.instance_bindings.get_or_put_with(
     callee_id,
     fn() {
-        found: Symbol[]: []
+        found: Symbol[*]: []
         for [_, symbol] in ensure_local_symbol_index(project, owner.resolved) {
             if !is_local_binding(symbol.kind) {
                 continue
@@ -244,7 +244,7 @@ leave_instance :: fn(instance: InlineInstance, span: Span) -> LoweredStmt {
 /// @param instance  the inlined instance.
 /// @param span      span of the block when one is built.
 /// @param stmts     the instance's emitted statements.
-wrap_instance_exit :: fn(instance: InlineInstance, span: Span, stmts: LoweredStmt[]) -> LoweredStmt[] {
+wrap_instance_exit :: fn(instance: InlineInstance, span: Span, stmts: LoweredStmt[*]) -> LoweredStmt[*] {
     if !instance.exited {
         return stmts
     }
@@ -256,7 +256,7 @@ wrap_instance_exit :: fn(instance: InlineInstance, span: Span, stmts: LoweredStm
 /// @param label  the block's label.
 /// @param span   the block's span.
 /// @param stmts  the block's statements.
-labelled_block :: fn(label: string, span: Span, stmts: LoweredStmt[]) -> LoweredStmt =
+labelled_block :: fn(label: string, span: Span, stmts: LoweredStmt[*]) -> LoweredStmt =
     LoweredLabelledBlock { .span, .label, .body = mk_void_block(stmts, span) }
 
 // ---- tests ----------------------------------------------------------------

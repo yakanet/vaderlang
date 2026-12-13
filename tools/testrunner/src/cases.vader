@@ -23,7 +23,7 @@ Stage :: struct {
     snapshot: string
 }
 
-STAGES: Stage[]: [
+STAGES: Stage[*]: [
     Stage {
         .phase = "lexer",
         .dump = "lexer",
@@ -228,8 +228,8 @@ Case :: struct {
     /// The snapshot of `dir` it checks when `dir` holds one per case, which then
     /// names it in the report; null elsewhere.
     snapshot: string | null = null
-    phases: string[]
-    modules: string[] = []
+    phases: string[*]
+    modules: string[*] = []
     /// The platform it is compiled for.
     target: Target = SNAPSHOT_TARGET
     /// Whether its run on the VM runs the image `vader build --emit=bytecode-text`
@@ -253,8 +253,8 @@ stage_named :: fn(phase: string) -> Stage | null {
 
 // The snippets of a run, and the folders that could not be read as one.
 Discovery :: struct {
-    cases: Case[] = []
-    problems: string[] = []
+    cases: Case[*] = []
+    problems: string[*] = []
 }
 
 // The modules, the driven projects, the examples, the snippets, then the
@@ -262,7 +262,7 @@ Discovery :: struct {
 // first: a module is compiled whole with what it imports, a project by its
 // driver, and an example by a `vader` of its own, the longest cases of a run,
 // which a pool should not start last.
-find_cases :: fn(phases: string[]) -> Discovery {
+find_cases :: fn(phases: string[*]) -> Discovery {
     found :: Discovery {}
     if phases.contains(TESTS_PHASE) {
         find_module_tests(found)
@@ -296,11 +296,11 @@ find_cases :: fn(phases: string[]) -> Discovery {
 }
 
 // The folders under `root` holding a `_main.vader`, in name order.
-case_folders :: fn(found: Discovery, root: string) -> string[] =
+case_folders :: fn(found: Discovery, root: string) -> string[*] =
     entry_folders(found, root, SNIPPET_ENTRY)
 
 // The folders under `root` holding a file named `entry`, in name order.
-entry_folders :: fn(found: Discovery, root: string, entry: string) -> string[] =
+entry_folders :: fn(found: Discovery, root: string, entry: string) -> string[*] =
     entries_where(found, root, (path) -> exists("${path}/${entry}"))
 
 // The file of `case` its stages compile.
@@ -315,7 +315,7 @@ case_path :: fn(case: Case) -> string {
 
 // The entries of `root` whose path `keep` takes, in name order; the problem of a
 // `root` that cannot be read goes to `found`.
-entries_where :: fn(found: Discovery, root: string, keep: fn(string) -> bool) -> string[] {
+entries_where :: fn(found: Discovery, root: string, keep: fn(string) -> bool) -> string[*] {
     listed :: read_dir(root) else {
         found.problems.push("${root}: ${listed.msg}")
         return []
@@ -326,7 +326,7 @@ entries_where :: fn(found: Discovery, root: string, keep: fn(string) -> bool) ->
 
 // The snippets under `SNIPPETS`, with the phases of `phases` their `_config.json`
 // lets run.
-find_snippets :: fn(found: Discovery, phases: string[]) -> void {
+find_snippets :: fn(found: Discovery, phases: string[*]) -> void {
     for name in case_folders(found, SNIPPETS) {
         dir :: "${SNIPPETS}/${name}"
         config :: read_config(dir)
@@ -365,8 +365,8 @@ find_snippets :: fn(found: Discovery, phases: string[]) -> void {
 
 // The dump phases of `phases` the snippet's `config` lets run, in the order of
 // `STAGES`: all of them when it names none.
-phases_of :: fn(config: SnippetConfig, phases: string[]) -> string[] {
-    kept: string[]: []
+phases_of :: fn(config: SnippetConfig, phases: string[*]) -> string[*] {
+    kept: string[*]: []
     for stage in STAGES {
         if stage.dump != null && phases.contains(stage.phase) && covers(config, stage.phase) {
             kept.push(stage.phase)
@@ -421,7 +421,7 @@ host_platform :: fn() -> string = match host_target().os {
 
 // The C files beside the snippet in `dir` that define the foreign symbols of its
 // `@extern` declarations, in name order.
-helper_c_files :: fn(dir: string) -> string[] {
+helper_c_files :: fn(dir: string) -> string[*] {
     listed :: read_dir(dir) else return []
     helpers :: listed.filter(is_helper_c)
     return sort(helpers.map((name) -> "${dir}/${name}").collect(), (a, b) -> a < b)

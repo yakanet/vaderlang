@@ -60,9 +60,9 @@
       return __lambda_snippet_2
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      shapes: Shape[] = [Square { .side = 3 }, Square { .side = 1 }, 41, 1.5] :Shape[]
+      shapes: Shape[*] = [Square { .side = 3 }, Square { .side = 1 }, 41, 1.5] :Shape[*]
       {
-          __for_arr_0: Shape[] = shapes
+          __for_arr_0: Shape[*] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -123,7 +123,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

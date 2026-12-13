@@ -26,15 +26,15 @@ export Map :: struct<K: Hash & Equals, V> {
     /// Dense entry keys in insertion order. `ekeys[i]` pairs with `evals[i]`.
     /// `[size, ekeys.len())` are spare slots freed by `remove`, reused by `put`.
     @internal
-    ekeys: K[] = []
+    ekeys: K[*] = []
     /// Dense entry values, parallel to `ekeys`.
     @internal
-    evals: V[] = []
+    evals: V[*] = []
     /// Open-addressed hash table : slot -> entry position + 1 ; `EMPTY_SLOT`
     /// (0) = free, `TOMB_SLOT` (-1) = tombstone. Length is a power of two,
     /// lazily allocated to `MINIMAL_INDEX_COUNT` on first insert.
     @internal
-    index: i32[] = []
+    index: i32[*] = []
     /// `index.len() - 1`, the bitmask for the power-of-two slot count; 0 while
     /// `index` is empty.
     @internal
@@ -71,7 +71,7 @@ next_slot :: fn(s: i64, perturb: u64, mask: i64) -> i64 = (s *% 5 +% i64(perturb
 // each live key. Clears all tombstones. The dense `ekeys` / `evals` are never
 // touched (entries don't move), so growth allocates no entries.
 rehash :: fn<K: Hash & Equals, V>(self: Map<K, V>, new_count: i64) -> void {
-    fresh: i32[]: []
+    fresh: i32[*]: []
     for 0..<new_count { fresh.push(EMPTY_SLOT) }
     new_mask :: new_count - 1
     for e in 0..<self.size {
@@ -475,7 +475,7 @@ export clone :: fn<K: Hash & Equals, V>(self: Map<K, V>) -> Map<K, V> = Map<K, V
 ///   b :: a.clone_lists()
 ///   (b["x"] else []).push(2)
 ///   (a["x"] else []).len()   // 1
-export clone_lists :: fn<K: Hash & Equals, V>(self: Map<K, V[]>) -> Map<K, V[]> {
+export clone_lists :: fn<K: Hash & Equals, V>(self: Map<K, V[*]>) -> Map<K, V[*]> {
     out :: self.clone()
     for [key, list] in self {
         out[key] = list.clone()
@@ -691,7 +691,7 @@ test_map_put_absent_grows_on_the_insertion_past_three_quarters :: fn() -> void {
 
 @test
 test_map_get_or_put_with_builds_only_on_a_miss :: fn() -> void {
-    m :: Map<string, string[]> {}
+    m :: Map<string, string[*]> {}
     built: i32 = 0
     m.get_or_put_with("a", fn() {
         built += 1
@@ -771,7 +771,7 @@ test_map_keys_walk_in_insertion_order :: fn() -> void {
     m["b"] = 1
     m["a"] = 2
     m["c"] = 3
-    seen: string[]: []
+    seen: string[*]: []
     for k in m.keys() {
         seen.push(k)
     }
@@ -784,7 +784,7 @@ test_map_values_walk_in_the_order_of_the_keys :: fn() -> void {
     m["b"] = 1
     m["a"] = 2
     m["c"] = 3
-    seen: i32[]: []
+    seen: i32[*]: []
     for v in m.values() {
         seen.push(v)
     }
@@ -805,7 +805,7 @@ test_map_keys_walk_allows_writing_present_keys :: fn() -> void {
 
 @test
 test_map_clone_lists_copies_each_list :: fn() -> void {
-    a :: Map<string, i32[]> {}
+    a :: Map<string, i32[*]> {}
     a["x"] = [1]
     b :: a.clone_lists()
     (b["x"] else []).push(2)

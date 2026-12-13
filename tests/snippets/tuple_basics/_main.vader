@@ -45,12 +45,12 @@ main :: fn() -> i32 {
     e :: Entry { .id = 1, .coord = [3.5, 7.25] }
     println("field: id=${e.id} x=${e.coord.0 == 3.5} y=${e.coord.1 == 7.25}")
 
-    rows: [i32, string][]: [[1, "one"], [2, "two"], [3, "three"]]
+    rows: [i32, string][*]: [[1, "one"], [2, "two"], [3, "three"]]
     for row in rows {
         println("row: ${row.0} -> ${row.1}")
     }
 
-    pairs: [string, i32][]: [["a", 1], ["b", 2], ["c", 3]]
+    pairs: [string, i32][*]: [["a", 1], ["b", 2], ["c", 3]]
     for [k, v] in pairs {
         println("for destructure: ${k}=${v}")
     }

@@ -21,14 +21,14 @@
   expr 16:40    CallExpr       :: i32
   expr 16:40    FieldExpr      :: fn() -> i32
   expr 16:40    IdentExpr      :: Self
-  expr 17:35    SeqLitExpr     :: i32[]
-  expr 17:36    CallExpr       :: i32
-  expr 17:36    FieldExpr      :: fn() -> i32
-  expr 17:36    IdentExpr      :: Self
-  expr 17:49    BinaryExpr     :: i32
-  expr 17:49    CallExpr       :: i32
-  expr 17:49    FieldExpr      :: fn() -> i32
-  expr 17:49    IdentExpr      :: Self
+  expr 17:36    SeqLitExpr     :: i32[*]
+  expr 17:37    CallExpr       :: i32
+  expr 17:37    FieldExpr      :: fn() -> i32
+  expr 17:37    IdentExpr      :: Self
+  expr 17:50    BinaryExpr     :: i32
+  expr 17:50    CallExpr       :: i32
+  expr 17:50    FieldExpr      :: fn() -> i32
+  expr 17:50    IdentExpr      :: Self
   expr 18:46    BinaryExpr     :: bool
   expr 18:46    CallExpr       :: i32
   expr 18:46    FieldExpr      :: fn() -> i32
@@ -82,31 +82,31 @@
   expr 36:8     CallExpr       :: string
   expr 36:8     FieldExpr      :: fn() -> string
   expr 36:8     IdentExpr      :: B
-  expr 37:11    CallExpr       :: i32[]
-  expr 37:11    FieldExpr      :: fn() -> i32[]
+  expr 37:11    CallExpr       :: i32[*]
+  expr 37:11    FieldExpr      :: fn() -> i32[*]
   expr 37:11    IdentExpr      :: A
   expr 38:21    IdentExpr      :: bool
   expr 38:5     IfExpr         :: void
   expr 38:8     BinaryExpr     :: bool
-  expr 38:8     IdentExpr      :: i32[]
+  expr 38:8     IdentExpr      :: i32[*]
   expr 38:8     IndexExpr      :: i32
   expr 39:21    IdentExpr      :: bool
   expr 39:5     IfExpr         :: void
   expr 39:8     BinaryExpr     :: bool
-  expr 39:8     IdentExpr      :: i32[]
+  expr 39:8     IdentExpr      :: i32[*]
   expr 39:8     IndexExpr      :: i32
-  expr 40:11    CallExpr       :: i32[]
-  expr 40:11    FieldExpr      :: fn() -> i32[]
+  expr 40:11    CallExpr       :: i32[*]
+  expr 40:11    FieldExpr      :: fn() -> i32[*]
   expr 40:11    IdentExpr      :: B
   expr 41:21    IdentExpr      :: bool
   expr 41:5     IfExpr         :: void
   expr 41:8     BinaryExpr     :: bool
-  expr 41:8     IdentExpr      :: i32[]
+  expr 41:8     IdentExpr      :: i32[*]
   expr 41:8     IndexExpr      :: i32
   expr 42:21    IdentExpr      :: bool
   expr 42:5     IfExpr         :: void
   expr 42:8     BinaryExpr     :: bool
-  expr 42:8     IdentExpr      :: i32[]
+  expr 42:8     IdentExpr      :: i32[*]
   expr 42:8     IndexExpr      :: i32
   expr 43:12    StructLitExpr  :: A
   expr 44:13    StructLitExpr  :: B

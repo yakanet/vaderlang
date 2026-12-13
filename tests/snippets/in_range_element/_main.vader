@@ -30,7 +30,7 @@ is_digit :: fn(c: char) -> bool = c in '0'..='9'
 is_alpha :: fn(c: char) -> bool = c in 'a'..='z' || c in 'A'..='Z'
 
 Bag :: struct {
-    items: i64[]
+    items: i64[*]
 }
 
 Bag implements Contains<i64> {
@@ -60,7 +60,7 @@ listed :: fn(n: i64, m: Meters) -> bool = n in [1, 2] && m in [3, 4]
 
 main :: fn() -> i32 {
     r: Range<i64>: 0..<5_000_000_000
-    xs: i64[]: [5_000_000_000, 7]
+    xs: i64[*]: [5_000_000_000, 7]
     println("i64 bounds: ${wide(5_500_000_000)} ${wide(1_500_000_000)}")
     println("u8 bounds: ${byte('q')} ${byte(255)} ${byte(100)}")
     println("distinct bounds: ${near(Meters(5))} ${near(Meters(15))}")

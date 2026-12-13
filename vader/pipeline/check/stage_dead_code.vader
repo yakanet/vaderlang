@@ -13,9 +13,9 @@ DeadCode :: struct {}
 DeadCode implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "dead_code", .per = .Module }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         loaded :: input.program.project.modules[input.key.module] else return []
-        out: Diagnostic[]: []
+        out: Diagnostic[*]: []
         check_dead_code(
             concat_file_decls(loaded.module.files),
             loaded.module.module_name,

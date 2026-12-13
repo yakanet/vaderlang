@@ -24,7 +24,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "decorators": []
       },
@@ -108,7 +109,8 @@
                                 "element": {
                                   "kind": "IdentExpr",
                                   "name": "i32"
-                                }
+                                },
+                                "suffix": "[*]"
                               },
                               "args": [
                                 {
@@ -390,7 +392,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "decorators": []
       },

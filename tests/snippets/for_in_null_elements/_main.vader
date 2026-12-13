@@ -22,7 +22,7 @@ maybe :: fn() -> Iterator<i32 | null> {
 }
 
 main :: fn() -> i32 {
-    xs: (i32 | null)[]: [1, null, 3, null, 5]
+    xs: (i32 | null)[*]: [1, null, 3, null, 5]
     seen := 0
     nulls := 0
     sum := 0

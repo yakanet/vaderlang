@@ -6,7 +6,7 @@
       self.r == other.r
   }
   snippet.Row.equals :: fn(self: Row, other: Row) -> bool {  // snippet$Row$std_core$Equals$equals
-      std.core.content_equals<i32>(i32[](self), i32[](other))
+      std.core.content_equals<i32>(i32[*](self), i32[*](other))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
@@ -46,7 +46,7 @@
           } :bool)
           std.core.finish_buffer(__buf_10, __off_11)
       } :string)
-      std.console.println<string>(std.core.i32[].to_string(i32[](Row([1, 2] :Row))))
+      std.console.println<string>(std.core.i32[].to_string(i32[*](Row([1, 2] :Row))))
       return 0
   }
   concat_2 :: fn(p0: string, p1: string) -> string {

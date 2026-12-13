@@ -6,7 +6,7 @@
   FnDecl         run                  :: fn(Pair | Wrap, bool, bool) -> i32
   ConstDecl      U                    :: type
   StructDecl     Wrap                 :: Wrap
-  expr 23:14    SeqLitExpr     :: i32[]
+  expr 23:14    SeqLitExpr     :: i32[*]
   expr 25:11    IdentExpr      :: Pair | Wrap
   expr 25:5     MatchExpr      :: void
   expr 26:12    IdentExpr      :: Pair
@@ -22,7 +22,7 @@
   expr 30:8     IdentExpr      :: bool
   expr 31:12    IdentExpr      :: bool
   expr 31:9     IfExpr         :: void
-  expr 32:23    IdentExpr      :: i32[]
+  expr 32:23    IdentExpr      :: i32[*]
   expr 33:17    IfExpr         :: void
   expr 33:20    BinaryExpr     :: bool
   expr 33:20    IdentExpr      :: i32

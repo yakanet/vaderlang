@@ -341,7 +341,7 @@ AUTHORIZATION :: "Authorization"
 COOKIE        :: "Cookie"
 LOCATION      :: "Location"
 
-CONTENT_FIELDS: string[]: [
+CONTENT_FIELDS: string[*]: [
     CONTENT_LENGTH,
     "Content-Type",
     "Content-Encoding",

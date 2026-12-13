@@ -72,7 +72,7 @@ The rules: §4 *Enums*.
 ```vader
 # module "main"
 # import "std/console"
-find :: fn(names: string[], wanted: string) -> i32 | null {
+find :: fn(names: string[*], wanted: string) -> i32 | null {
     for i in 0..<names.len() {
         if names[i] == wanted {
             return i32(i)

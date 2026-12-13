@@ -330,7 +330,7 @@ comptime_value_to_lowered :: fn(
         is ArrayValue  -> {
             array_type :: baked_array_type(v, type_hint)
             element_type :: array_element_type(array_type)
-            elements: LoweredExpr[]: []
+            elements: LoweredExpr[*]: []
             for e in v.elements {
                 elements.push(comptime_value_to_lowered(ctx, e, element_type, span))
             }
@@ -351,7 +351,7 @@ baked_struct :: fn(ctx: FnLowerCtx, v: StructValue, span: Span) -> LoweredExpr {
     if tuple != null {
         return baked_tuple(ctx, v, tuple, span)
     }
-    fields: LoweredStructLitField[]: []
+    fields: LoweredStructLitField[*]: []
     for [name, value] in v.fields {
         field_type :: declared_struct_field_type(v.type, name, ctx.typed) else TY_UNRESOLVED
         fields.push(LoweredStructLitField {
@@ -365,7 +365,7 @@ baked_struct :: fn(ctx: FnLowerCtx, v: StructValue, span: Span) -> LoweredExpr {
 // A baked tuple of type `v.type`, backed by `tuple`, its elements in position
 // order, each at the type of its slot.
 baked_tuple :: fn(ctx: FnLowerCtx, v: StructValue, tuple: TupleType, span: Span) -> LoweredExpr {
-    fields: LoweredStructLitField[]: []
+    fields: LoweredStructLitField[*]: []
     for i in 0..<tuple.elements.len() {
         name :: "_${i}"
         value :: v.fields[name] else continue
@@ -756,7 +756,7 @@ lower_fallback :: fn(ctx: FnLowerCtx, e: FallbackExpr) -> LoweredExpr {
         .type = left_ty, .value = left,
     }
     tmp_ref :: LoweredIdent { .span = e.span, .type = left_ty, .symbol = tmp }
-    stmts: LoweredStmt[]: [let_stmt]
+    stmts: LoweredStmt[*]: [let_stmt]
     // `x :: e else ...` binds `x` to the one evaluation above, in a slot of its own :
     // a lambda in a clause may capture it, while the tests need the bare value. An
     // unread `x` takes no slot, and none in the state of a generator.
@@ -842,7 +842,7 @@ lower_fallback_body :: fn(ctx: FnLowerCtx, f: FallbackBody, result: Type) -> Low
 }
 
 fallback_diverge_block :: fn(ctx: FnLowerCtx, s: Stmt, result: Type) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     lower_stmt_into(ctx, s, stmts)
     return LoweredBlock {
         .span = s.span, .type = result, .stmts,

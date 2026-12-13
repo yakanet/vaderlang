@@ -36,7 +36,7 @@ infer_field :: fn(
     e: AST.FieldExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     // Namespace-import field access: `mod.foo` where `mod` is an
     // import binding. Runs before the recursive target check.
@@ -125,7 +125,7 @@ try_impl_method_ufcs :: fn(
     e: AST.FieldExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     // A free numeric literal receiver (`42.to_string()`) carries no impl methods
     // of its own: every impl is keyed on the concrete default (`i32`/`f64`/`char`,
@@ -161,16 +161,16 @@ try_impl_method_ufcs :: fn(
 // fits the function type of the slot it fills. T3032 when no slot, or several
 // members, fit.
 settle_member_in_slot :: fn(
-    candidates: ImplMethod[],
+    candidates: ImplMethod[*],
     e: AST.FieldExpr,
     target_ty: Type,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     slot :: slot_fn_type(settled_slot(expected, typed))
-    sigs: Type[]: []
-    fitting: ImplMethod[]: []
+    sigs: Type[*]: []
+    fitting: ImplMethod[*]: []
     for m in candidates {
         sig :: impl_member_type(m, target_ty, typed)
         sigs.push(sig)
@@ -187,7 +187,7 @@ settle_member_in_slot :: fn(
 }
 
 // Whether `members` all come from impls of one trait.
-of_one_trait :: fn(members: ImplMethod[]) -> bool {
+of_one_trait :: fn(members: ImplMethod[*]) -> bool {
     for m in members {
         if m.trait_key != members[0].trait_key {
             return false
@@ -209,7 +209,7 @@ settle_impl_member :: fn(
     e: AST.FieldExpr,
     target_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if rejects_static_member(chosen.decl, e, typed, diags) {
         return TY_UNRESOLVED
@@ -316,8 +316,8 @@ own_params :: fn(chosen: ImplMethod, typed: TypedProgram) -> Set<i32> | null {
 }
 
 // T3032 : the members `sigs` several impls offer as `field` all `what`.
-member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[], what: string) -> Diagnostic {
-    names: string[]: []
+member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[*], what: string) -> Diagnostic {
+    names: string[*]: []
     for s in sigs {
         names.push("`${display_type(s)}`")
     }
@@ -339,7 +339,7 @@ member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[], what: string) -
 /// @return           true when reported.
 reject_unmet_impl_bounds :: fn(
     receiver: Type, trait_key: string, code: TypecheckCode, span: Span,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> bool {
     unmet :: blocking_bound(receiver, trait_key, typed) else return false
     diags.push(
@@ -356,7 +356,7 @@ try_typeparam_bound_method :: fn(
     target_ty: Type,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if target_ty !is TypeParamType {
         return null
@@ -380,7 +380,7 @@ settle_dispatched_member :: fn(
     member: TypeMember,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if rejects_static_member(member.decl, e, typed, diags) {
         return TY_UNRESOLVED
@@ -403,7 +403,7 @@ dispatched_member :: fn(
     name: string,
     span: Span,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> TypeMember | null =
     // @partial: only these three receivers dispatch through a trait at run time.
     @partial match recv {
@@ -434,7 +434,7 @@ TypeMember :: struct {
     decl: AST.FnDecl
     trait_key: string
     /// The trait's arguments : the bound's for a type parameter, the impl's else.
-    trait_args: Type[] = []
+    trait_args: Type[*] = []
     /// A dispatch by the tag of a union or a trait value was refused, and reported
     /// (`union_trait_member`, `trait_value_member`) : the use site types `?` and
     /// says nothing more about it.
@@ -457,7 +457,7 @@ try_static_member :: fn(
     e: AST.FieldExpr,
     target_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     owner :: static_owner(e.target, target_ty, typed) else return null
     member :: type_member(owner, e.field, e.span.start.file, typed) else return null
@@ -626,7 +626,7 @@ rejects_static_member :: fn(
     decl: AST.FnDecl | null,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     if decl is null || has_self_param(decl) {
         return false
@@ -651,7 +651,7 @@ try_free_fn_ufcs_dispatch :: fn(
     e: AST.FieldExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     free_ufcs :: try_free_fn_ufcs_with_first(e.field, target_ty, e.span.start.file, typed) else return null
     if free_ufcs.rival != null {
@@ -703,7 +703,7 @@ try_free_fn_ufcs_dispatch :: fn(
 // Settle a free-numeric receiver of a free-fn UFCS call at the fn's first
 // parameter (just recorded in `ufcs_receiver_types`), as a call settles its
 // arguments: `50.millis()` lowers its receiver as the `i64` `millis` takes.
-repin_free_ufcs_receiver :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[]) -> void {
+repin_free_ufcs_receiver :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     first_param :: typed.ufcs_receiver_types[e.id] else return
     settle_free_at_slot(e.target, first_param, typed, diags)
 }
@@ -714,7 +714,7 @@ settle_free_at_slot :: fn(
     e: AST.Expr,
     slot: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     recorded :: typed.expr_types[e.id] else return
     if !is_free_numeric(recorded) {
@@ -728,7 +728,7 @@ settle_free_at_slot :: fn(
 // rule as an argument (`union_literal_member`), T3089 included : `42.0.f()` into
 // `i32 | f32` is the `f32`.
 union_member_for_free :: fn(
-    free_ty: Type, first_param: Type, receiver: AST.Expr, diags: Diagnostic[],
+    free_ty: Type, first_param: Type, receiver: AST.Expr, diags: Diagnostic[*],
 ) -> Type {
     if first_param !is UnionType {
         return first_param
@@ -757,7 +757,7 @@ try_dispatched_method :: fn(
     target_ty: Type,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if target_ty !is TraitType && target_ty !is UnionType {
         return null
@@ -796,7 +796,7 @@ try_default_trait_method_dispatch :: fn(
 try_tuple_index_dispatch :: fn(
     target_ty: Type,
     e: AST.FieldExpr,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     // `tuple_backing` accepts a tuple-backed distinct newtype too, so `coord.0`
     // forwards to the backing tuple's positional slots while the distinct keeps
@@ -820,7 +820,7 @@ try_union_common_field_dispatch :: fn(
     target_ty: Type,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if target_ty !is UnionType {
         return null
@@ -847,7 +847,7 @@ check_internal_union_field :: fn(
     u: UnionType,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for v in u.variants {
         if v !is StructType {
@@ -868,7 +868,7 @@ try_enum_variant_dispatch :: fn(
     e: AST.FieldExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if target_ty !is EnumType {
         return null
@@ -921,7 +921,7 @@ try_enum_variant_dispatch :: fn(
 // `v.field` on an enum VALUE whose header declares variant data : the type of
 // that field of the data struct. Null when the enum carries no data or when the
 // struct has no such field.
-enum_data_field :: fn(target_ty: EnumType, e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type | null {
+enum_data_field :: fn(target_ty: EnumType, e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     data :: target_ty.data else return null
     field :: struct_field_info(typed, data.symbol.id, e.field) else return null
     check_internal_field(field, e.field_span, typed, diags)
@@ -995,7 +995,7 @@ report_namespace_alias_method :: fn(
     e: AST.FieldExpr,
     target_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     targets :: typed.import_targets else return false
     for [sym_id, mod_id] in targets.namespace_targets {
@@ -1024,7 +1024,7 @@ report_namespace_alias_method :: fn(
 
 // Whether one of `overloads` takes `receiver` as its first argument, as the UFCS
 // dispatch tests it.
-takes_receiver :: fn(overloads: FnCandidate[], receiver: Type, typed: TypedProgram) -> bool {
+takes_receiver :: fn(overloads: FnCandidate[*], receiver: Type, typed: TypedProgram) -> bool {
     for candidate in overloads {
         if try_curry_receiver(candidate.ty, receiver, typed) != null {
             return true
@@ -1096,7 +1096,7 @@ resolve_struct_field :: fn(
     target_ty: Type,
     e: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     // `struct_backing` accepts a struct-backed distinct newtype (`Color :: Rgb`)
     // too : `color.r` forwards to the backing struct's fields while the distinct
@@ -1172,7 +1172,7 @@ report_gen_state_member :: fn(
     e: AST.FieldExpr,
     st: StructType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     receiver :: display_type(st)
     if ufcs_name_has_candidates(e.field, e.span.start.file, typed) {
@@ -1236,7 +1236,7 @@ check_internal_field :: fn(
     field: StructFieldInfo,
     span: Span,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     if !field_hidden_here(field, typed) {
         return false
@@ -1290,7 +1290,7 @@ substitute_struct_args :: fn(t: Type, st: StructType, typed: TypedProgram) -> Ty
 /// @param args   the arguments, one per parameter ; fewer leaves the rest.
 /// @param typed  the program whose shared parameter table is read.
 substitute_type_params :: fn(
-    t: Type, tps: AST.TypeParam[], args: Type[], typed: TypedProgram,
+    t: Type, tps: AST.TypeParam[*], args: Type[*], typed: TypedProgram,
 ) -> Type {
     // A function type's quantifier may name the parameters its signature does not.
     if tps.len() == 0 || args.len() == 0 || (t !is FnType && !type_contains_type_param(t)) {
@@ -1308,7 +1308,7 @@ substitute_type_params :: fn(
 ///               out.
 /// @param typed  the program whose shared parameter table is read.
 export type_param_bindings :: fn(
-    tps: AST.TypeParam[], args: Type[], typed: TypedProgram,
+    tps: AST.TypeParam[*], args: Type[*], typed: TypedProgram,
 ) -> Map<i32, Type> {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(tps.len(), args.len()) {
@@ -1325,7 +1325,7 @@ check_trait_ambiguity :: fn(
     e: AST.FieldExpr,
     target_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     offered :: impl_side_list(typed, typed.impl_tables.impl_method_traits, target_ty, "::${e.field}")
     if offered.len() < 2 {
@@ -1351,12 +1351,12 @@ check_trait_ambiguity :: fn(
 
 // The traits of `keys` by name, a name two of them share qualified by its module
 // (`snippet/tr_a.Describe`), so the message tells homonymous traits apart.
-trait_names_apart :: fn(keys: string[], typed: TypedProgram) -> string[] {
-    short: string[]: []
+trait_names_apart :: fn(keys: string[*], typed: TypedProgram) -> string[*] {
+    short: string[*]: []
     for key in keys {
         short.push(trait_key_name(key))
     }
-    out: string[]: []
+    out: string[*]: []
     for i in 0..<keys.len() {
         if short_name_count(short, short[i]) > 1 {
             out.push(qualified_trait_name(keys[i], typed) else short[i])
@@ -1367,7 +1367,7 @@ trait_names_apart :: fn(keys: string[], typed: TypedProgram) -> string[] {
     return out
 }
 
-short_name_count :: fn(names: string[], name: string) -> i64 =
+short_name_count :: fn(names: string[*], name: string) -> i64 =
     names.filter((candidate) -> candidate == name).count()
 
 // `module.Name` of the trait whose key is `key`. The key's module segment is
@@ -1442,9 +1442,9 @@ union_field_read :: fn(
 
 // The types of `st`'s fields up to and including `name`, as `st`'s arguments
 // make them ; null when `st` has no field `name`.
-field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[] | null {
+field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[*] | null {
     fields :: typed.struct_fields[st.symbol.id] else return null
-    out: Type[]: []
+    out: Type[*]: []
     for [field_name, field] in fields {
         out.push(substitute_struct_args(field.ty, st, typed))
         if field_name == name {
@@ -1458,9 +1458,9 @@ field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[] 
 // declare, the field being last in each ; null when they agree.
 layout_clash :: fn(
     a: StructType,
-    a_types: Type[],
+    a_types: Type[*],
     b: StructType,
-    b_types: Type[],
+    b_types: Type[*],
 ) -> LayoutClash | null {
     last :: a_types.len() - 1
     if b_types.len() != a_types.len() {
@@ -1556,7 +1556,7 @@ substitute_trait_typeparams :: fn(
     // The impl args are recorded in the implementing struct's own parameters
     // (`Range<T> implements<T> Iterator<T>` records `[T]`, Range's). Resolve those
     // against the receiver's concrete args first, so `Range<i32>` gives `i32`.
-    resolved_args: Type[]: []
+    resolved_args: Type[*]: []
     for a in impl_args {
         resolved_args.push(substitute_struct_args(a, target_ty, typed))
     }
@@ -1584,14 +1584,14 @@ find_trait_id :: fn(key: string, typed: TypedProgram) -> i32 | null {
 // fewer than the trait declares. A `Self` default resolves to `TY_SELF` here ;
 // the caller's `substitute_self(target_ty)` then maps it to the receiver type.
 pad_trait_default_args :: fn(
-    args: Type[],
-    tps: AST.TypeParam[],
+    args: Type[*],
+    tps: AST.TypeParam[*],
     resolved: ResolvedModule,
-) -> Type[] {
+) -> Type[*] {
     if args.len() >= tps.len() {
         return args
     }
-    out: Type[]: [] * tps.len()
+    out: Type[*]: [] * tps.len()
     // final size is args + filled defaults, <= tps.len()
     out.push_all(args)
     for i in args.len()..<tps.len() {
@@ -1631,7 +1631,7 @@ try_trait_method :: fn(
 /// @param typed     any module of the project: the traits are shared.
 export trait_member_type :: fn(trait_id: i32, m: AST.FnDecl, typed: TypedProgram) -> FnType {
     owner_resolved :: typed.trait_decl_owners[trait_id] else typed.resolved
-    params: Type[]: []
+    params: Type[*]: []
     for i in receiver_count(m)..<m.params.len() {
         // A parameter without a type is T3024 at the trait.
         written :: m.params[i].ty else {
@@ -1665,7 +1665,7 @@ trait_member_return :: fn(
 
 // A written type with `Self` read as `self_ty`.
 type_with_self :: fn(
-    written: AST.TypeExpr, self_ty: Type, resolved: ResolvedModule, diags: Diagnostic[],
+    written: AST.TypeExpr, self_ty: Type, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type = substitute_self(type_from_expr(written, resolved, diags), self_ty)
 
 UfcsResult :: struct {
@@ -1702,7 +1702,7 @@ try_free_fn_ufcs_with_first :: fn(
 // module import different things (SPEC §"Modules"). With `converting`, each
 // candidate sees what the receiver becomes through its `Into` toward the param.
 ranked_ufcs_candidate :: fn(
-    candidates: FnCandidate[],
+    candidates: FnCandidate[*],
     target_ty: Type,
     converting: bool,
     typed: TypedProgram,
@@ -1758,8 +1758,8 @@ export UfcsMethod :: struct {
 /// @param file       the file the completion fires in: imports are file-scoped,
 ///                   so a sibling file's imports must not be offered here.
 /// @param typed      the module's typechecked program.
-export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram) -> UfcsMethod[] {
-    out: UfcsMethod[]: []
+export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram) -> UfcsMethod[*] {
+    out: UfcsMethod[*]: []
     seen :: Map<string, bool> {}
     for [name, bucket] in typed.resolved.fn_overloads {
         for sym in bucket {
@@ -1858,7 +1858,7 @@ parse_tuple_index :: fn(s: string) -> i32 {
     return n
 }
 
-try_namespace_field :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type | null {
+try_namespace_field :: fn(e: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     mod_id :: namespace_call_mod_id(e, typed) else return null
     exports :: typed.namespace_exports[mod_id] else return null
     result :: exports[e.field]
@@ -1938,8 +1938,8 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
 ///
 /// @param tp     the type parameter the receiver is typed as.
 /// @param typed  the module the receiver is written in.
-export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[] {
-    out: string[]: []
+export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[*] {
+    out: string[*]: []
     bound :: typed.type_param_bound_traits[tp.symbol.id] else return out
     for t in bound.traits {
         push_trait_member_names(t, typed, out)
@@ -1948,7 +1948,7 @@ export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram
 }
 
 // Append the name of every member `t` declares into `out`.
-push_trait_member_names :: fn(t: TraitType, typed: TypedProgram, out: string[]) -> void {
+push_trait_member_names :: fn(t: TraitType, typed: TypedProgram, out: string[*]) -> void {
     decl :: typed.trait_decls[t.symbol.id] else return
     for m in decl.members {
         out.push(m.name)
@@ -1970,7 +1970,7 @@ first_field_in_last_fn :: fn(src: string) -> FieldFixture {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     if last is AST.FnDecl {
@@ -2013,7 +2013,7 @@ get_x :: fn(p: Point) -> i32 { return p.x }
     match f :: fx.field {
         is null          -> { assert(false, "expected a field expr") }
         is AST.FieldExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             assert_eq(display_type(infer_field(f, null, fx.typed, diags)), "i32")
             assert_eq(diags.len(), 0)
         }
@@ -2032,7 +2032,7 @@ get_z :: fn(p: Point) -> i32 { return p.z }
     match f :: fx.field {
         is null          -> { assert(false, "expected a field expr") }
         is AST.FieldExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_field(f, null, fx.typed, diags)
             assert(diags.len() >= 1, "expected a diagnostic")
             assert_eq(diags[0].code.id, "T3009")
@@ -2049,7 +2049,7 @@ f :: fn(n: i32) -> i32 { return n.x }
     match f :: fx.field {
         is null          -> { assert(false, "expected a field expr") }
         is AST.FieldExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_field(f, null, fx.typed, diags)
             assert(diags.len() >= 1, "expected a diagnostic")
             assert_eq(diags[0].code.id, "T3009")

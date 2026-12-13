@@ -24,14 +24,14 @@ CASE_TIMEOUT_SECONDS: i64: 300
 // event it has not finished writing.
 Worker :: struct {
     child: ChildProcess
-    err: u8[] = []
-    pending: u8[] = []
+    err: u8[*] = []
+    pending: u8[*] = []
 }
 
 // What a worker reported on one case.
 Reports :: struct {
-    stages: StageReport[] = []
-    errors: string[] = []
+    stages: StageReport[*] = []
+    errors: string[*] = []
     done: bool = false
     /// The case ran past `CASE_TIMEOUT_SECONDS`, and its worker was killed.
     timed_out: bool = false
@@ -42,7 +42,7 @@ Reports :: struct {
 // A task's worker, started on first use and after each crash.
 Slot :: struct {
     /// The argv a worker starts with.
-    command: string[]
+    command: string[*]
     /// Write each snapshot that differs or is missing, as the workers do.
     update: bool
     worker: Worker | null = null
@@ -50,7 +50,7 @@ Slot :: struct {
 
 // Take indices of `cases` from `queue` until it is closed, run each case on the
 // slot's worker, and tell `events` what happens.
-serve :: fn(slot: Slot, cases: Case[], queue: Channel<i64>, events: Channel<Progress>) -> void {
+serve :: fn(slot: Slot, cases: Case[*], queue: Channel<i64>, events: Channel<Progress>) -> void {
     for i in queue {
         run_case(slot, cases[i], events)
     }
@@ -165,7 +165,7 @@ take_events :: fn(worker: Worker, from: i64, reports: Reports) -> void {
         }
     }
     if start > 0 {
-        rest: u8[]: []
+        rest: u8[*]: []
         rest.push_all(pending[start..<pending.len()])
         worker.pending = rest
     }

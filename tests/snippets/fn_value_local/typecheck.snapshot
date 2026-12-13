@@ -33,16 +33,16 @@
   expr 31:32    IdentExpr      :: fn(i32) -> i32
   expr 31:5     CallExpr       :: void
   expr 31:5     IdentExpr      :: fn(T) -> void
-  expr 32:11    SeqLitExpr     :: (fn(i32) -> i32)[]
+  expr 32:11    SeqLitExpr     :: (fn(i32) -> i32)[*]
   expr 32:12    IdentExpr      :: fn(i32) -> i32
   expr 32:17    IdentExpr      :: fn(i32) -> i32
   expr 33:13    StringLitExpr  :: string
   expr 33:23    BinaryExpr     :: i32
   expr 33:23    CallExpr       :: i32
-  expr 33:23    IdentExpr      :: (fn(i32) -> i32)[]
+  expr 33:23    IdentExpr      :: (fn(i32) -> i32)[*]
   expr 33:23    IndexExpr      :: fn(i32) -> i32
   expr 33:34    CallExpr       :: i32
-  expr 33:34    IdentExpr      :: (fn(i32) -> i32)[]
+  expr 33:34    IdentExpr      :: (fn(i32) -> i32)[*]
   expr 33:34    IndexExpr      :: fn(i32) -> i32
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void

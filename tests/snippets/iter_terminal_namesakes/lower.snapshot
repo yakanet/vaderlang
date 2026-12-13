@@ -7,14 +7,14 @@
   snippet.any_match :: fn(it: Iterator<i32>, pred: fn(i32) -> bool) -> bool {  // snippet$any_match
       false
   }
-  snippet.collect :: fn(it: Iterator<i32>) -> i32[] {  // snippet$collect
-      [0] :i32[]
+  snippet.collect :: fn(it: Iterator<i32>) -> i32[*] {  // snippet$collect
+      [0] :i32[*]
   }
   snippet.count :: fn(it: Iterator<i32>) -> i64 {  // snippet$count
       i64(99)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3, 4] :i32[]
+      xs: i32[*] = [1, 2, 3, 4] :i32[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0

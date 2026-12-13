@@ -211,7 +211,7 @@ settled_bound_member :: fn(
 ) -> UfcsMember | null {
     // A trait without arguments is implemented once on a type.
     if callee.trait_args.len() > 0 {
-        args: Type[]: []
+        args: Type[*]: []
         for a in callee.trait_args {
             args.push(ctx.types.apply(a))
         }
@@ -297,7 +297,7 @@ recorded_bindings :: fn(ctx: FnLowerCtx, node: Expr, role: CallRole) -> Map<i32,
 /// @param fn_sym  the fn it designates.
 recorded_type_args :: fn(
     ctx: FnLowerCtx, node: Expr, role: CallRole, fn_sym: Symbol,
-) -> Type[] | null {
+) -> Type[*] | null {
     callee :: recorded_callee(ctx, node, role)
     if callee !is DirectFn || callee.decl.type_params.len() == 0 {
         return null
@@ -308,7 +308,7 @@ recorded_type_args :: fn(
     if node is CallExpr && leaves_unbound(declared, bindings) {
         bind_at_instance(ctx, node, fn_signature(owner, fn_sym), bindings)
     }
-    out: Type[]: []
+    out: Type[*]: []
     for tp in declared {
         out.push(bindings[tp.id] else return null)
     }
@@ -338,7 +338,7 @@ is_fn_alias :: fn(ctx: FnLowerCtx, name_span: Span) -> bool {
 }
 
 // Whether `bindings` leaves one of `declared` unbound.
-leaves_unbound :: fn(declared: Symbol[], bindings: Map<i32, Type>) -> bool {
+leaves_unbound :: fn(declared: Symbol[*], bindings: Map<i32, Type>) -> bool {
     for tp in declared {
         if bindings[tp.id] == null {
             return true
@@ -359,7 +359,7 @@ bind_at_instance :: fn(
     if callee_type !is FnType {
         return
     }
-    args: Expr[]: []
+    args: Expr[*]: []
     if call.callee is FieldExpr && ctx.typed.ufcs_receiver_types[call.callee.id] != null {
         args.push(call.callee.target)
     }

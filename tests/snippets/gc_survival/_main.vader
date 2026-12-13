@@ -87,7 +87,7 @@ chain_survives_three_collections :: fn() -> i32 {
 }
 
 array_survives :: fn() -> i32 {
-    list: i32[]: []
+    list: i32[*]: []
     for i in 0..<200 {
         list.push(i)
     }

@@ -13,7 +13,7 @@ Level :: struct {
 }
 
 Registry :: struct {
-    levels: Level[] = []
+    levels: Level[*] = []
 }
 
 register :: fn(r: Registry, l: Level) -> void {

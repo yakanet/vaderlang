@@ -33,13 +33,13 @@ export EvaluatedPipeline :: struct {
     /// `check_project_with_bodies` already resolves every module ; this
     /// pipeline just collects the per-module bag so downstream stages
     /// surface the same `# Diagnostics` block as the resolver stage.
-    resolver_diags:  Diagnostic[]
-    typecheck_diags: Diagnostic[]
-    comptime_diags:  Diagnostic[]
+    resolver_diags:  Diagnostic[*]
+    typecheck_diags: Diagnostic[*]
+    comptime_diags:  Diagnostic[*]
     /// What the front end was asked: a `@comptime` value computed after it
     /// (`bake_awaited_values`) may need the load done again under another view.
     file:               Path
-    include_path_flags: string[]
+    include_path_flags: string[*]
     view:               Selection | null
     build:              Build = .Debug
 }
@@ -54,7 +54,7 @@ export EvaluatedPipeline :: struct {
 // vaderdoc of every declaration, which a driven build answers questions with.
 // `build` is how the build is made, which `VADER_BUILD` holds.
 export prepare_evaluated_project_with :: fn(
-    file: Path, include_path_flags: string[],
+    file: Path, include_path_flags: string[*],
     project_root: string | null,
     view: Selection | null = null,
     under_test: bool = false,
@@ -82,12 +82,12 @@ export prepare_evaluated_project_with :: fn(
         build = build,
     )
     Prof.prof_end(.Load)
-    typecheck_diags: Diagnostic[]: []
+    typecheck_diags: Diagnostic[*]: []
     Prof.prof_begin(.Typecheck)
     checked :: check_project(loaded, typecheck_diags)
     resolver_diags :: collect_body_diags(checked.result)
     Prof.prof_end(.Typecheck)
-    comptime_diags: Diagnostic[]: []
+    comptime_diags: Diagnostic[*]: []
     Prof.prof_begin(.Comptime)
     // The tree-walk `evaluate_project` always runs : it finds the `@comptime`
     // cycles (C4009), folds tree-walkable `@comptime` decls, and force-loads
@@ -161,7 +161,7 @@ project_defers_a_value :: fn(loaded: LoadedProject, evaluated: EvaluatedProject)
 /// @param owners    the modules declaring the awaited values.
 /// @error           C4002 when a value panics, C4016 when it calls a host a
 ///                  `@comptime` evaluation may not.
-export bake_awaited_values :: fn(pipeline: EvaluatedPipeline, owners: string[]) -> void {
+export bake_awaited_values :: fn(pipeline: EvaluatedPipeline, owners: string[*]) -> void {
     bake_deferred_values(
         pipeline.file,
         pipeline.include_path_flags,
@@ -185,9 +185,9 @@ export bake_awaited_values :: fn(pipeline: EvaluatedPipeline, owners: string[]) 
 // `owners` are the modules whose values are baked, every module when null. A
 // declared decorator that waits for one of them is evaluated after.
 bake_deferred_values :: fn(
-    file: Path, include_path_flags: string[], view: Selection | null, build: Build,
-    loaded: LoadedProject, evaluated: EvaluatedProject, owners: string[] | null,
-    diags: Diagnostic[],
+    file: Path, include_path_flags: string[*], view: Selection | null, build: Build,
+    loaded: LoadedProject, evaluated: EvaluatedProject, owners: string[*] | null,
+    diags: Diagnostic[*],
 ) -> void {
     bake_on_the_vm(file, include_path_flags, view, build, loaded, evaluated, owners, diags)
     evaluate_awaiting_decorator_uses(evaluated, owners, diags)
@@ -195,13 +195,13 @@ bake_deferred_values :: fn(
 
 bake_on_the_vm :: fn(
     file: Path,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     view: Selection | null,
     build: Build,
     loaded: LoadedProject,
     evaluated: EvaluatedProject,
-    owners: string[] | null,
-    diags: Diagnostic[],
+    owners: string[*] | null,
+    diags: Diagnostic[*],
 ) -> void {
     if evaluated.vm_required.len() == 0 || view !is Target || view == host_target() {
         bake_with_own_bodies(loaded, evaluated, owners, diags)
@@ -239,8 +239,8 @@ bake_on_the_vm :: fn(
 // Bake the deferred values `owners` declare in `evaluated` on the VM, with the
 // bodies `loaded` selected.
 bake_with_own_bodies :: fn(
-    loaded: LoadedProject, evaluated: EvaluatedProject, owners: string[] | null,
-    diags: Diagnostic[],
+    loaded: LoadedProject, evaluated: EvaluatedProject, owners: string[*] | null,
+    diags: Diagnostic[*],
 ) -> void {
     Prof.prof_begin(.Comptime)
     resolve_vm_required_decls(loaded, evaluated.typed, evaluated, owners, diags)
@@ -260,7 +260,7 @@ bake_with_own_bodies :: fn(
 export bake_own_values_on_host :: fn(
     loaded: LoadedProject,
     evaluated: EvaluatedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if !bakes_own_values(loaded, evaluated, !any_error_diag(diags)) {
         return
@@ -274,8 +274,8 @@ export bake_own_values_on_host :: fn(
 /// forwarded by `check_project_with_bodies` into `typecheck_diags`
 /// (orchestrate.vader), so we'd double-fire if we pushed them
 /// here too.
-export collect_body_diags :: fn(result: CheckResult) -> Diagnostic[] {
-    out: Diagnostic[]: []
+export collect_body_diags :: fn(result: CheckResult) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     if result.all_modules.is_empty() { return out }
     for [module_id, module_typed] in result.all_modules {
         if module_id == result.typed.resolved.path { continue }

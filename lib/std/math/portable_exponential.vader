@@ -102,7 +102,7 @@ scaled_exp_out_of_range :: fn(sum: f64, scale_bits: u64, k_bits: u64) -> f64 {
 
 // 2^(k/128) ~ scale (1 + tail): entry 2k holds the bits of tail, entry 2k + 1
 // those of scale less k 2^45, which the caller adds back.
-EXP_TABLE: u64[]: [
+EXP_TABLE: u64[*]: [
     0x0000_0000_0000_0000, 0x3FF0_0000_0000_0000, 0x3C9B_3B4F_1A88_BF6E, 0x3FEF_F63D_A9FB_3335,
     0xBC71_6013_9CD8_DC5D, 0x3FEF_EC9A_3E77_8061, 0xBC90_5E7A_1087_66D1, 0x3FEF_E315_E86E_7F85,
     0x3C8C_D252_3567_F613, 0x3FEF_D9B0_D315_8574, 0xBC8B_CE80_23F9_8EFA, 0x3FEF_D06B_29DD_F6DE,
@@ -336,7 +336,7 @@ power_of_normal :: fn(x_bits: u64, y: f64, negative: bool) -> f64 {
 // 1/c, log(c) and its tail for the centers c of the subintervals of
 // [OFFSET, 2 OFFSET), 1/c being a multiple of 1/128 or 1/256 so that z/c - 1 is
 // exact.
-POW_INVERSE_CENTER: f64[]: [
+POW_INVERSE_CENTER: f64[*]: [
     1.4140625, 1.40625, 1.3984375, 1.390625,
     1.3828125, 1.375, 1.3671875, 1.359375,
     1.3515625, 1.34375, 1.3359375, 1.3359375,
@@ -370,7 +370,7 @@ POW_INVERSE_CENTER: f64[]: [
     0.73828125, 0.734375, 0.73046875, 0.7265625,
     0.72265625, 0.71875, 0.71484375, 0.7109375,
 ]
-POW_LOG_OF_CENTER: f64[]: [
+POW_LOG_OF_CENTER: f64[*]: [
     -0.3464667673462145, -0.34092658697056777, -0.3353555419211034,
     -0.3297532863724655, -0.32411946865420305, -0.31845373111855224,
     -0.31275571000389846, -0.3070250352949415, -0.3012613305781997,
@@ -415,7 +415,7 @@ POW_LOG_OF_CENTER: f64[]: [
     0.31943077076641657, 0.3248216194012912, 0.33024168687052224,
     0.3356912916381134, 0.3411707574027787,
 ]
-POW_LOG_OF_CENTER_TAIL: f64[]: [
+POW_LOG_OF_CENTER_TAIL: f64[*]: [
     5.929407345889625e-15, -2.544157440035963e-14, -3.443525940775045e-14,
     -2.500123826022799e-15, -8.929337133850617e-15, 1.7625431312172662e-14,
     1.5688303180062087e-15, 2.9655274673691784e-14, 3.7923164802093147e-14,
@@ -467,7 +467,7 @@ import "std/testing"
 
 // The doubles where `pow` has a rule of its own, with neighbours of 1 and of
 // an integer.
-SPECIAL_POW_OPERANDS: f64[]: [
+SPECIAL_POW_OPERANDS: f64[*]: [
     0.0, -0.0, 1.0, -1.0, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1.0000000000000002,
     0.9999999999999999, 2.5, 1e-310, -1e-310, 1e300, -1e300,
 ]
@@ -492,12 +492,12 @@ test_portable_exp_known_values :: fn() -> void {
 
 @test
 test_portable_pow_matches_libm_on_special_operands :: fn() -> void {
-    operands: f64[]: [INFINITY_VALUE, -INFINITY_VALUE, invalid(0.0)]
+    operands: f64[*]: [INFINITY_VALUE, -INFINITY_VALUE, invalid(0.0)]
     for x in SPECIAL_POW_OPERANDS {
         operands.push(x)
     }
-    bases: f64[]: []
-    exponents: f64[]: []
+    bases: f64[*]: []
+    exponents: f64[*]: []
     for x in operands {
         for y in operands {
             bases.push(x)
@@ -518,8 +518,8 @@ test_portable_pow_matches_libm :: fn() -> void {
     for y in [0.5, -0.5, 1.0 / 3.0, 1e-20, 1e20, 1075.0, -1075.0] {
         exponents.push(y)
     }
-    bases: f64[]: []
-    paired: f64[]: []
+    bases: f64[*]: []
+    paired: f64[*]: []
     for i in 0..<samples.len() {
         for y in [exponents[i % exponents.len()], exponents[(i * 7 + 3) % exponents.len()]] {
             bases.push(samples[i])

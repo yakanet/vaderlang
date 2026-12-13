@@ -37,10 +37,10 @@ export TypecheckedMessage :: struct {
     /// The module's declared name, as an `import` spells it and `emit_module`
     /// takes it: `"app"`, `"app/model"`.
     module_name:  string
-    declarations: AST.Decl[]
+    declarations: AST.Decl[*]
     /// The decorators written above the `module` line of its files, each naming
     /// the module that declares it.
-    decorators:   AST.Decorator[] = []
+    decorators:   AST.Decorator[*] = []
 }
 
 /// The pipeline crossed a stage boundary.

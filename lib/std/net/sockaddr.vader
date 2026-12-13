@@ -37,9 +37,9 @@ family_of :: fn(address: SocketAddress) -> i32 =
     if address.ip is Ipv4 { FAMILY_IPV4 } else { FAMILY_IPV6 }
 
 // The bytes of the `sockaddr_in` or the `sockaddr_in6` of `address`.
-sockaddr_of :: fn(address: SocketAddress) -> u8[] {
+sockaddr_of :: fn(address: SocketAddress) -> u8[*] {
     ip :: address.ip
-    out: u8[]: []
+    out: u8[*]: []
     if ip is Ipv4 {
         out.push_family(FAMILY_IPV4, SOCKADDR_IN_BYTES)
         out.push_port(address.port)
@@ -56,14 +56,14 @@ sockaddr_of :: fn(address: SocketAddress) -> u8[] {
 }
 
 // Zeros until `out` is `length` bytes: the fields nothing sets.
-pad_to :: fn(out: u8[], length: i64) -> void {
+pad_to :: fn(out: u8[*], length: i64) -> void {
     for out.len() < length {
         out.push(0)
     }
 }
 
 // The address the bytes `encoded` hold, which a socket call filled.
-address_of :: fn(encoded: u8[]) -> SocketAddress | IOError {
+address_of :: fn(encoded: u8[*]) -> SocketAddress | IOError {
     family :: family_in(encoded)
     port :: (u16(encoded[2]) << 8) | u16(encoded[3])
     if family == FAMILY_IPV4 {
@@ -79,7 +79,7 @@ address_of :: fn(encoded: u8[]) -> SocketAddress | IOError {
 
 // The two bytes a struct of `length` bytes opens with: its length and its
 // family on Darwin, its family as a 16-bit number elsewhere.
-push_family :: fn(out: u8[], family: i32, length: i64) -> void {
+push_family :: fn(out: u8[*], family: i32, length: i64) -> void {
     if VADER_OS == .Darwin {
         out.push(u8(length))
         out.push(u8(family))
@@ -89,14 +89,14 @@ push_family :: fn(out: u8[], family: i32, length: i64) -> void {
     out.push(0)
 }
 
-family_in :: fn(encoded: u8[]) -> i32 {
+family_in :: fn(encoded: u8[*]) -> i32 {
     if VADER_OS == .Darwin {
         return i32(encoded[1])
     }
     return i32(encoded[0])
 }
 
-push_port :: fn(out: u8[], port: u16) -> void {
+push_port :: fn(out: u8[*], port: u16) -> void {
     out.push(u8(port >> 8))
     out.push(u8(port & 0xFF))
 }

@@ -99,7 +99,7 @@ is_checked_access :: fn(ins: Instruction) = ins is InstrArrayGet | InstrArraySet
 
 // `b` with each access `proven` names marked `bounds_safe`.
 mark_block :: fn(b: BasicBlock, proven: Set<i64>) -> BasicBlock {
-    marked: Instruction[]: []
+    marked: Instruction[*]: []
     for position in 0..<b.instructions.len() {
         ins :: b.instructions[position]
         if pos_key(b.id, position) in proven {

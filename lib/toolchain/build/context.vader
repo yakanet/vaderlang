@@ -8,7 +8,7 @@
 //
 //     import "toolchain/build"
 //
-//     build :: fn(args: string[]) -> i32 {
+//     build :: fn(args: string[*]) -> i32 {
 //         ctx :: new_build_context(args)
 //         ctx.add_entry("app", "src/main.vader")
 //         for msg in ctx.messages() { ... }
@@ -57,7 +57,7 @@ export BuildContext :: struct {
     /// `vader.json`: each relative to `project_root`, or under the toolchain's
     /// folder when it starts with `$VADER_HOME`, searched after the project
     /// folder. Left empty by `new_build_context`.
-    include_paths:  string[]
+    include_paths:  string[*]
     /// What the command running the driver asks of it, read from `args`.
     @internal
     asked_mode:     DriverMode = .Build
@@ -73,21 +73,21 @@ export BuildContext :: struct {
     /// before each event: those of the current round are written once it
     /// reaches `BeforeEmit`.
     @internal
-    pending:        Protocol.EmitModuleFrame[] = []
+    pending:        Protocol.EmitModuleFrame[*] = []
     /// Generated files the build wrote, in the order they landed, known once
     /// the stream ended. The sweep runs before the first round, so this set is
     /// authoritative for this run.
     @internal
-    generated:      string[] = []
+    generated:      string[*] = []
     /// Entries, in the order `add_entry` added them. Read by the driver loop,
     /// never written directly: the order is what makes a build reproducible,
     /// so it stays behind `add_entry`.
     @internal
-    entries:        ManifestEntry[] = []
+    entries:        ManifestEntry[*] = []
     /// Files and folders a build copies beside the binaries, relative to
     /// `project_root`.
     @internal
-    assets:         string[] = []
+    assets:         string[*] = []
     /// The file that describes the project, which a diagnostic about the
     /// driver's behaviour is anchored at.
     @internal
@@ -95,22 +95,22 @@ export BuildContext :: struct {
     /// The driver's own reports, which the build takes before each event and
     /// at the driver's exit, and prints with its own diagnostics.
     @internal
-    diagnostics:    Diagnostic[] = []
+    diagnostics:    Diagnostic[*] = []
     /// How many of `diagnostics` the build took or the driver's exit printed,
     /// so none prints twice.
     @internal
     printed:        i64 = 0
     /// The plugins `use` received, in that order (`plugin.vader`).
     @internal
-    plugins:        BuildPlugin[] = []
+    plugins:        BuildPlugin[*] = []
     /// The source stages `use` received, in that order, which the build runs
     /// while it loads the project.
     @internal
-    stages:         SourceStage[] = []
+    stages:         SourceStage[*] = []
     /// The body stages `use` received, in that order, which the build runs once
     /// the comptime has.
     @internal
-    body_stages:    BodyStage[] = []
+    body_stages:    BodyStage[*] = []
     /// The build the last `messages()` opened, which takes what the driver does
     /// until it is stopped: by another build opening, or the driver's exit.
     @internal
@@ -156,7 +156,7 @@ export new_build_context :: fn(args: string[]) -> BuildContext {
 // (`run_driver`), and the fingerprint of the `lib/toolchain` it was compiled
 // from.
 DriverProcess :: struct {
-    contexts: BuildContext[] = []
+    contexts: BuildContext[*] = []
     fingerprint: string = ""
 }
 
@@ -256,7 +256,7 @@ export report :: fn(ctx: BuildContext, span: Span, message: string) -> void {
 ///
 /// @return the driver's diagnostics. The end of the stream and the driver's exit
 ///         put them on the wire.
-export reports_of :: fn(ctx: BuildContext) -> Diagnostic[] = ctx.diagnostics
+export reports_of :: fn(ctx: BuildContext) -> Diagnostic[*] = ctx.diagnostics
 
 // Print the reports not printed yet, in the compiler's own diagnostic format, at
 // the driver's exit (`run_driver`): those of a context no build took them

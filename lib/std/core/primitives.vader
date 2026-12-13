@@ -199,7 +199,7 @@ export bytes_to_string :: fn(bs: u8[]) -> string = Runtime.bytes_to_string(bs)
 /// the string itself.
 /// @param s  source string.
 /// @return   a read-only `u8[]` over the UTF-8 bytes of `s`.
-export bytes :: fn(s: string) -> u8[] = Runtime.bytes(s)
+export bytes :: fn(s: string) -> u8[*] = Runtime.bytes(s)
 
 i8     implements Display -> format_signed(i64(self))
 i16    implements Display -> format_signed(i64(self))

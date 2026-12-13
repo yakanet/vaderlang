@@ -16,7 +16,7 @@ UnusedExports implements CheckStage {
         .needs = .Loaded,
     }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         return dead_export_diags(dead_exports_in(export_refs_of_project(input.program.project)))
     }
 }

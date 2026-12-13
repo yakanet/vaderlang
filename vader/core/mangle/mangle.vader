@@ -35,7 +35,7 @@ import "vader/support/text"
 /// @example
 ///   mangle_module_id("wasi:cli/stdout@0.3.0")   // "wasi_0cli_stdout_10_23_20"
 export mangle_module_id :: fn(module_id: string) -> string {
-    out: u8[]: [] * module_id.byte_len()
+    out: u8[*]: [] * module_id.byte_len()
     for i in 0..<module_id.byte_len() {
         b :: module_id.byte_at(i)
         if b == '_' {
@@ -135,7 +135,7 @@ export impl_overload_suffix :: fn(earlier: i64) -> string = if earlier == 0 { ""
 /// The suffix of an instance, one segment per type argument: `__i32__string`.
 ///
 /// @param segments  the arguments, each already a segment (`mangle_type_arg`).
-export instance_suffix :: fn(segments: string[]) -> string {
+export instance_suffix :: fn(segments: string[*]) -> string {
     sb :: StringBuilder {}
     for segment in segments {
         sb.append(INSTANCE_SEPARATOR)
@@ -314,7 +314,7 @@ lifted_prefix :: fn(kind: LiftedKind, is_env: bool) -> string = match kind {
 }
 
 // Every kind of lifted function.
-LIFTED_KINDS: LiftedKind[]: [.Lambda, .Defer, .Generator, .Method]
+LIFTED_KINDS: LiftedKind[*]: [.Lambda, .Defer, .Generator, .Method]
 
 /// The name of the state struct of the generator function `fn_name`, its
 /// overload suffix after: `$genstate_count`. The leading `$` keeps it from any

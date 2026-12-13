@@ -52,11 +52,11 @@ export CProgram :: struct {
     /// `IMPORTS_HEADER_SUFFIX`.
     imports: string
     globals: string
-    units:   string[]
+    units:   string[*]
     /// The module each unit holds, parallel to `units`. Callers name files by
     /// this rather than by index: an index shifts every later unit the moment a
     /// module is added, which renames and rewrites files that did not change.
-    unit_names: string[]
+    unit_names: string[*]
 }
 
 /// A program's C as one unit, but for the shims that get a unit of their own
@@ -66,8 +66,8 @@ export CUnits :: struct {
     main:  string
     /// The foreign units' names, as files are named after them
     /// (`library_unit_name`).
-    names: string[]
-    units: string[]
+    names: string[*]
+    units: string[*]
 }
 
 /// Emit `m` as one unit plus its foreign units (`foreign_units`).
@@ -76,8 +76,8 @@ export CUnits :: struct {
 /// @param opts  emit-time switches ; `entry_mangled` resolves `main`.
 export emit_c_units :: fn(m: BytecodeModule, opts: CEmitOptions) -> CUnits {
     ctx :: new_ctx(m, CEmitOptions { ...opts, .library_units = true })
-    names: string[]: []
-    units: string[]: []
+    names: string[*]: []
+    units: string[*]: []
     push_foreign_units(ctx, names, units)
     return CUnits {
         .main = single_unit(ctx, opts.entry_mangled),
@@ -93,7 +93,7 @@ export emit_c_units :: fn(m: BytecodeModule, opts: CEmitOptions) -> CUnits {
 export library_unit_name :: fn(library: string) -> string = "_ffi_${sanitise_ident(library)}"
 
 // Append to `names` and `units` each foreign unit of `ctx`'s program.
-push_foreign_units :: fn(ctx: EmitCtx, names: string[], units: string[]) -> void {
+push_foreign_units :: fn(ctx: EmitCtx, names: string[*], units: string[*]) -> void {
     for unit in foreign_units(ctx.module) {
         names.push(unit)
         units.push(emit_foreign_unit(ctx, unit))
@@ -194,7 +194,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
     // ---- function TUs : one per MODULE, plus unit 0 for the fixed code ----
     names :: unit_names_of(m.functions, buckets)
     usage :: scan_fn_value_usage(m.functions)
-    units: string[]: []
+    units: string[*]: []
     for k in 0..<buckets.len() {
         unit :: including(header_name)
         // Prototypes for this unit's OWN internal functions: the shared header
@@ -242,8 +242,8 @@ including :: fn(header_name: string) -> CPrinter {
 /// @param ctx      the emit context, for the per-fn linkage decision.
 /// @param bucket   function indices belonging to this unit.
 /// @param printer  receives the declarations.
-emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[], printer: CPrinter) -> void {
-    prototypes: CTopLevel[]: []
+emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[*], printer: CPrinter) -> void {
+    prototypes: CTopLevel[*]: []
     for idx in bucket {
         if module_function_storage(ctx, idx) == .Internal {
             prototypes.push(CPrototype { .signature = signature_for(ctx, idx) })
@@ -274,10 +274,10 @@ emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[], printer: CPrinter
 /// @param buckets        unit -> function indices, from `partition_functions`.
 /// @param entry_mangled  mangled name of the entry fn, `""` when there is none.
 /// @return               flags parallel to `m.functions`.
-internal_fn_flags :: fn(m: BytecodeModule, buckets: i32[][], entry_mangled: string) -> bool[] {
+internal_fn_flags :: fn(m: BytecodeModule, buckets: i32[*][*], entry_mangled: string) -> bool[*] {
     n :: m.functions.len()
-    unit_of: i32[]: [-1] * n
-    external: bool[]: [false] * n
+    unit_of: i32[*]: [-1] * n
+    external: bool[*]: [false] * n
     for u in 0..<buckets.len() {
         for idx in buckets[u] {
             unit_of[idx] = i32(u)
@@ -312,7 +312,7 @@ internal_fn_flags :: fn(m: BytecodeModule, buckets: i32[][], entry_mangled: stri
         }
     }
 
-    out: bool[]: []
+    out: bool[*]: []
     for i in 0..<n {
         out.push(!external[i])
     }
@@ -338,7 +338,7 @@ callee_index_of :: fn(op: Op) -> i32 {
 /// (`main`). `vader_type_info_table` and its
 /// count are already declared by `vader.h`.
 emit_data_global_externs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
-    declarations: CTopLevel[]: []
+    declarations: CTopLevel[*]: []
     for i in 0..<ctx.module.data_pool.len() {
         declarations.push(external("vader_array_t", "vader_data_${i}", null, true))
     }
@@ -370,7 +370,7 @@ emit_data_global_externs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 ///
 /// @param fns  the module's functions (index == position).
 /// @return     bucket 0 (empty, for the fixed code) then one per module.
-partition_functions :: fn(fns: BcFunction[]) -> i32[][] {
+partition_functions :: fn(fns: BcFunction[*]) -> i32[*][*] {
     // GROUPED, not run-detected. Sorting by mangled name does NOT make a
     // module's functions contiguous: a name with no module (`main`, `concat_3`,
     // a lifted lambda) sorts among the module-qualified ones by its own first
@@ -379,11 +379,11 @@ partition_functions :: fn(fns: BcFunction[]) -> i32[][] {
     // file and lost every function but the last: a link failure listing
     // undefined `vader_fn_lift_*`, and only in projects with enough bare names
     // to straddle a module.
-    of_module :: Map<string, i32[]> {}
+    of_module :: Map<string, i32[*]> {}
     for idx in sorted_fn_indices(fns) {
         of_module.get_or_put_with(unit_module_of(fns[idx].name), () -> []).push(idx)
     }
-    buckets: i32[][]: [[]]
+    buckets: i32[*][*]: [[]]
     for m in sorted_module_stems(of_module) {
         buckets.push(of_module[m] else [])
     }
@@ -403,8 +403,8 @@ unit_module_of :: fn(mangled: string) -> string {
 }
 
 // The module stems, sorted: the deterministic unit order.
-sorted_module_stems :: fn(of_module: Map<string, i32[]>) -> string[] {
-    stems: string[]: []
+sorted_module_stems :: fn(of_module: Map<string, i32[*]>) -> string[*] {
+    stems: string[*]: []
     for [m, _] in of_module {
         stems.push(m)
     }
@@ -422,8 +422,8 @@ sorted_module_stems :: fn(of_module: Map<string, i32[]>) -> string[] {
 // from back when runs were detected instead of grouped. Grouping closed the
 // route that produced several `_root`s; the check closes the one a module
 // literally stemmed `_glue` or `_root` would still take.
-unit_names_of :: fn(fns: BcFunction[], buckets: i32[][]) -> string[] {
-    out: string[]: [GLUE_UNIT]
+unit_names_of :: fn(fns: BcFunction[*], buckets: i32[*][*]) -> string[*] {
+    out: string[*]: [GLUE_UNIT]
     for k in 1..<buckets.len() {
         stem :: unit_module_of(fns[buckets[k][0]].name)
         // A stem names a MODULE, so every byte of it is an identifier byte. An
@@ -452,8 +452,8 @@ unit_names_of :: fn(fns: BcFunction[], buckets: i32[][]) -> string[] {
 }
 
 /// Fn indices sorted by mangled name: the deterministic visit order.
-sorted_fn_indices :: fn(fns: BcFunction[]) -> i32[] {
-    idxs: i32[]: []
+sorted_fn_indices :: fn(fns: BcFunction[*]) -> i32[*] {
+    idxs: i32[*]: []
     for i in 0..<fns.len() { idxs.push(i32(i)) }
     return sort(idxs, (a: i32, b: i32) -> compare_ascending(fns[a].name, fns[b].name))
 }

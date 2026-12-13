@@ -49,7 +49,7 @@ PUFF_OFFSET :: 0.05
 
 /// Move every effect of `level` on by `seconds`, and drop the ones done.
 export update_effects :: fn(level: Level, seconds: f64) -> void {
-    kept: Effect[]: [] * level.effects.len()
+    kept: Effect[*]: [] * level.effects.len()
     for effect in level.effects {
         effect.time += seconds
         if effect.time < f64(effect.kind.frames) * effect.kind.frame_time {

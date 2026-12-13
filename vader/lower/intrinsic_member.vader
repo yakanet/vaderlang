@@ -118,7 +118,7 @@ lower_intrinsic_member :: fn(
     ctx: FnLowerCtx,
     member: FnDecl,
     signature: FnType,
-    operands: LoweredExpr[],
+    operands: LoweredExpr[*],
     type: Type,
     span: Span,
     callee_span: Span,
@@ -149,7 +149,7 @@ lower_intrinsic_member :: fn(
 
 // The types the operation `op` reads its operands at : the copying operations'
 // only (`array_op`).
-copied_operand_types :: fn(op: ArrayOp, signature: FnType) -> Type[] {
+copied_operand_types :: fn(op: ArrayOp, signature: FnType) -> Type[*] {
     if op != .PushAll && op != .CopyTo {
         return []
     }
@@ -232,8 +232,8 @@ intrinsic_instance_name :: fn(
 /// @return             one declaration per member reached and not surfaced yet.
 surface_intrinsic_members :: fn(
     trait_decl: TraitDecl, typed: TypedProgram, project_ctx: LowerProjectCtx,
-) -> LoweredDecl[] {
-    out: LoweredDecl[]: []
+) -> LoweredDecl[*] {
+    out: LoweredDecl[*]: []
     if toolchain_trait_of(trait_decl, typed) == null {
         return out
     }
@@ -256,7 +256,7 @@ intrinsic_member_decl :: fn(
     mangled: string,
     typed: TypedProgram,
 ) -> LoweredFnDecl {
-    params: LoweredParam[]: []
+    params: LoweredParam[*]: []
     for i in 0..<member.params.len() {
         name :: member.params[i].name
         params.push(LoweredParam {

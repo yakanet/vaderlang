@@ -30,17 +30,17 @@ import "vader/front/resolver"
 /// load.
 export DocInputs :: struct {
     /// The modules documented (`doc_scope`).
-    scope: DiscoveredModule[]
+    scope: DiscoveredModule[*]
     /// The file the load starts from.
     entry: string
     /// The search roots before every other (`--include-paths`).
-    include_path_flags: string[]
+    include_path_flags: string[*]
     /// The project folder, null for none.
     project_root: string | null
     /// The lines of the key beside the files: the compiler, the entry, the
     /// project and its `vader.json`, the roots searched, the scope. Empty when
     /// the compiler cannot be read: no stamp is then written or matched.
-    header: string[]
+    header: string[*]
 }
 
 /// Take what the data of `scope` depends on, beside the files the load reads.
@@ -53,9 +53,9 @@ export DocInputs :: struct {
 /// @param compiler            a digest of the running compiler, null when it
 ///                            cannot be read.
 export doc_inputs :: fn(
-    scope: DiscoveredModule[],
+    scope: DiscoveredModule[*],
     entry: string,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     project_root: string | null,
     compiler: string | null,
 ) -> DocInputs {
@@ -75,7 +75,7 @@ export doc_inputs :: fn(
     // The synthetic entry is no file: the folder `search_roots` takes from it
     // would put the working directory in the key.
     entry_folder :: normalized_path(dir_of(entry))
-    ignored: Diagnostic[]: []
+    ignored: Diagnostic[*]: []
     for searched in search_roots(entry, include_path_flags, project_root, doc_overlay(), ignored).paths {
         folder :: normalized_path(searched.dir)
         if entry != SYNTHETIC_ENTRY || folder != entry_folder {
@@ -96,7 +96,7 @@ export doc_inputs :: fn(
 /// @param inputs  what the data depends on beside the files the load reads.
 /// @return        one line per module left out, null when the data is not up to
 ///                date.
-export fresh_doc_data :: fn(dir: string, inputs: DocInputs) -> string[] | null {
+export fresh_doc_data :: fn(dir: string, inputs: DocInputs) -> string[*] | null {
     if inputs.header.len() == 0 || !exists(join_path(dir, INDEX_FILE)) {
         return null
     }
@@ -129,13 +129,13 @@ export write_stamp :: fn(
     dir: string,
     inputs: DocInputs,
     checked: DocCheck,
-    left_out: string[],
+    left_out: string[*],
 ) -> void {
     if inputs.header.len() == 0 {
         return
     }
     seen :: loaded_lines(checked)
-    lines: string[]: [input_key(inputs, seen.lines)]
+    lines: string[*]: [input_key(inputs, seen.lines)]
     lines.push_all(seen.folders)
     lines.push_all(left_out.map((l: string) -> LEFT_OUT_LINE + l).collect())
     // A stamp we cannot write only costs the next run a rebuild.
@@ -154,8 +154,8 @@ LEFT_OUT_LINE :: "left out "
 Stamp :: struct {
     key: string
     /// The folders of the files the load read, sorted.
-    folders: string[]
-    left_out: string[]
+    folders: string[*]
+    left_out: string[*]
 }
 
 // The stamp under `dir`, null when there is none.
@@ -177,8 +177,8 @@ read_stamp :: fn(dir: string) -> Stamp | null {
 // The folders of the files a load read, and the lines of the key that describe
 // what they hold.
 FolderLines :: struct {
-    folders: string[]
-    lines: string[]
+    folders: string[*]
+    lines: string[*]
 }
 
 // What `checked` read: each folder on disk holding a file it read, then each of
@@ -186,7 +186,7 @@ FolderLines :: struct {
 // up (the entry without a project, the baked target constants) has no folder on
 // disk, and is left out.
 loaded_lines :: fn(checked: DocCheck) -> FolderLines {
-    by_folder :: Map<string, SourceFile[]> {}
+    by_folder :: Map<string, SourceFile[*]> {}
     for [_, loaded] in checked.project.modules {
         for file in loaded.module.files {
             folder :: normalized_path(dir_of(file.path))
@@ -196,7 +196,7 @@ loaded_lines :: fn(checked: DocCheck) -> FolderLines {
         }
     }
     folders :: sort(by_folder.keys().collect(), compare_ascending)
-    lines: string[]: []
+    lines: string[*]: []
     for folder in folders {
         lines.push("folder ${folder}")
         files :: by_folder[folder] else []
@@ -210,8 +210,8 @@ loaded_lines :: fn(checked: DocCheck) -> FolderLines {
 // What `folders` hold now, in the lines `loaded_lines` writes: their source
 // files as the loader takes them, an empty or unreadable one left out as it
 // leaves it out. A folder gone holds nothing.
-disk_lines :: fn(folders: string[]) -> string[] {
-    lines: string[]: []
+disk_lines :: fn(folders: string[*]) -> string[*] {
+    lines: string[*]: []
     for folder in folders {
         lines.push("folder ${folder}")
         names :: read_dir(folder) else continue
@@ -236,7 +236,7 @@ file_line :: fn(path: string, content: string) -> string =
 
 // The key of the data a run on `inputs` writes, the folders of the files it read
 // holding what `lines` say.
-input_key :: fn(inputs: DocInputs, lines: string[]) -> string =
+input_key :: fn(inputs: DocInputs, lines: string[*]) -> string =
     sha256(inputs.header.join("\n") + "\n" + lines.join("\n"))
 
 // The hash of the `vader.json` of the project `root`, "" without one.

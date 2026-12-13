@@ -33,7 +33,7 @@ test_graph_draws_every_module_and_every_import_edge :: fn() -> void {
     }
     // A transitive edge invented would be a fourth arrow.
     edges :: sort(lines.filter((line) -> "-->" in line).collect(), compare_ascending)
-    expected: string[]: [
+    expected: string[*]: [
         "chain --> chain_alpha",
         "chain --> chain_beta",
         "chain_alpha --> chain_beta",

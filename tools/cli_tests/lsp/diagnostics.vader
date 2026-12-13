@@ -18,13 +18,13 @@ import "tools/cli_tests/rpc"
 
 // The diagnostics of the last publication for `source`, opened as the document
 // `lint-me.vader` of a fresh project named after `name`.
-diagnostics_for :: fn(name: string, source: string) -> JsonValue[] {
+diagnostics_for :: fn(name: string, source: string) -> JsonValue[*] {
     dir :: scratch_dir("lsp_diagnostics_${name}")
     file :: "${dir}/lint-me.vader"
     assert_succeeds(write_file(file, source))
     uri :: file_uri(file)
     sent :: [initialize(1, dir), INITIALIZED, did_open(uri, source), SHUTDOWN, EXIT]
-    last: JsonValue[] = []
+    last: JsonValue[*] = []
     for message in exchange(server_args(), sent) {
         if publishes_for(message, uri) {
             last = array_at(message, ["params", "diagnostics"])
@@ -34,7 +34,7 @@ diagnostics_for :: fn(name: string, source: string) -> JsonValue[] {
 }
 
 // The codes of `diagnostics` the evaluation at compile time reports, sorted.
-comptime_codes :: fn(diagnostics: JsonValue[]) -> string {
+comptime_codes :: fn(diagnostics: JsonValue[*]) -> string {
     found :: diagnostics.map(code_of).filter((c) -> c.starts_with("C")).collect()
     return sort(found, compare_ascending).join(" ")
 }
@@ -201,7 +201,7 @@ test_the_server_publishes_each_diagnostic_once_as_the_command_prints_it :: fn() 
         module "snippet"
         Vector2 implements Add<Vector2> -> Vector2 { .x = self.x + other.x }
         """
-    keys: string[]: []
+    keys: string[*]: []
     for d in diagnostics_for("once", source) {
         start :: ["range", "start"]
         line :: int_at(d, start + ["line"])

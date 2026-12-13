@@ -74,10 +74,10 @@ dispatched :: fn<T>(body: fn() -> T) -> T {
 }
 
 // Hand `msg` to each of `plugins`, in order.
-tell_plugins :: fn(ctx: BuildContext, plugins: BuildPlugin[], msg: Message) -> void =
+tell_plugins :: fn(ctx: BuildContext, plugins: BuildPlugin[*], msg: Message) -> void =
     dispatched(() -> tell_each(ctx, plugins, msg))
 
-tell_each :: fn(ctx: BuildContext, plugins: BuildPlugin[], msg: Message) -> void {
+tell_each :: fn(ctx: BuildContext, plugins: BuildPlugin[*], msg: Message) -> void {
     for plugin in plugins {
         match msg {
             is TypecheckedMessage -> plugin.on_module(ctx, msg)
@@ -95,7 +95,7 @@ import "toolchain/protocol"
 // Writes down what it is told, after a name, so a test reads the order.
 Recorder :: struct {
     name: string
-    log: string[]
+    log: string[*]
 }
 
 Recorder implements BuildPlugin {
@@ -110,7 +110,7 @@ Recorder implements BuildPlugin {
 // Starts a build of its own, on a context of its own, once the build it is
 // plugged into is over, and keeps what that build reported.
 Nested :: struct {
-    reported: string[]
+    reported: string[*]
 }
 
 Nested implements BuildPlugin {
@@ -126,7 +126,7 @@ Nested implements BuildPlugin {
 @test
 test_plugins_hear_the_stream_in_the_order_they_were_plugged :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 1 }] })
-    log: string[]: []
+    log: string[*]: []
     ctx.use(Recorder { .name = "a", .log })
     ctx.use(Recorder { .name = "b", .log })
     for _ in ctx.messages() {}
@@ -138,7 +138,7 @@ test_plugins_hear_the_stream_in_the_order_they_were_plugged :: fn() -> void {
 @test
 test_a_build_started_from_a_plugin_is_refused :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 0 }] })
-    reported: string[]: []
+    reported: string[*]: []
     ctx.use(Nested { .reported })
     ctx.emit_native()
     assert_eq(reported.len(), 1)
@@ -175,7 +175,7 @@ test_a_value_plugin_and_stages_is_plugged_as_each :: fn() -> void {
 test_a_description_tells_the_plugins_nothing :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 0 }] })
     ctx.asked_mode = .Describe
-    log: string[]: []
+    log: string[*]: []
     ctx.use(Recorder { .name = "a", .log })
     for _ in ctx.messages() {}
     assert_eq(log.len(), 0)

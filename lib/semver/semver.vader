@@ -55,7 +55,7 @@ export VersionRange :: struct {
     // field opts out of the public surface ; construct via `parse_range` and
     // query through the range methods rather than reading `clauses` directly.
     @internal
-    clauses: RangeClause[]
+    clauses: RangeClause[*]
 }
 
 // ---- internal types (NOT exported) ----------------------------------------
@@ -63,7 +63,7 @@ export VersionRange :: struct {
 // One AND-conjunction of terms. Members live in `terms` ; a clause is
 // satisfied by a `Version` iff every term is satisfied.
 RangeClause :: struct {
-    terms: RangeTerm[]
+    terms: RangeTerm[*]
 }
 
 // A single `(op, version)` constraint such as `>=1.2.3`. Combined into
@@ -128,7 +128,7 @@ export parse_range :: fn(s: string) -> VersionRange | ParseError {
         // Empty range == `*` per node-semver: matches any non-pre-release.
         return wildcard_range()
     }
-    out_clauses: RangeClause[]: []
+    out_clauses: RangeClause[*]: []
     for cstr in trimmed.split("||") {
         cl :: parse_clause(cstr.trim())
         match cl {
@@ -178,7 +178,7 @@ parse_core :: fn(core: string) -> Version | ParseError {
     if pieces.len() != 3 {
         return ParseError { .msg = "version core must be M.N.P" }
     }
-    triple: i32[]: []
+    triple: i32[*]: []
     for piece in pieces {
         value :: parse_numeric_id(piece)
             else return ParseError { .msg = "version core: ${value.message()}" }
@@ -437,7 +437,7 @@ bump_patch :: fn(patch: i32) -> Version | null = if patch == I32_MAX { null } el
 
 // `>=lo` plus an optional exclusive `<upper` term ; a null upper (bump overflow)
 // leaves the range unbounded above.
-bounded :: fn(lo: Version, upper: Version | null) -> RangeTerm[] {
+bounded :: fn(lo: Version, upper: Version | null) -> RangeTerm[*] {
     if upper == null {
         return [RangeTerm { .op = .Gte, .version = lo }]
     }
@@ -450,7 +450,7 @@ bounded :: fn(lo: Version, upper: Version | null) -> RangeTerm[] {
 // `^X.Y.Z` desugars to `>=X.Y.Z <U-0` where U bumps the left-most
 // non-zero component. Partial input is treated like x-range :
 // `^1.2.x` == `^1.2.0`, `^0.0.x` == `>=0.0.0 <0.1.0-0`.
-expand_caret :: fn(p: PartialVersion) -> RangeTerm[] | ParseError {
+expand_caret :: fn(p: PartialVersion) -> RangeTerm[*] | ParseError {
     return bounded(partial_to_lower(p), caret_upper(p))
 }
 
@@ -468,14 +468,14 @@ caret_upper :: fn(p: PartialVersion) -> Version | null {
 
 // `~X.Y.Z` desugars to `>=X.Y.Z <X.(Y+1).0-0` ; `~X.Y` and `~X` are
 // identical to their x-range expansions.
-expand_tilde :: fn(p: PartialVersion) -> RangeTerm[] | ParseError {
+expand_tilde :: fn(p: PartialVersion) -> RangeTerm[*] | ParseError {
     maj :: if p.major >= 0 { p.major } else { 0 }
     upper :: if p.minor >= 0 { bump_minor(maj, p.minor) } else { bump_major(maj) }
     return bounded(partial_to_lower(p), upper)
 }
 
 // `1.2.x` / `1.x` / `*` desugar without operator prefix.
-expand_xrange :: fn(p: PartialVersion) -> RangeTerm[] {
+expand_xrange :: fn(p: PartialVersion) -> RangeTerm[*] {
     lo :: partial_to_lower(p)
     if p.major < 0 {
         // `*`: any release >= 0.0.0. No upper bound. Pre-release
@@ -489,7 +489,7 @@ expand_xrange :: fn(p: PartialVersion) -> RangeTerm[] {
 // Hyphen range `A - B`. Lower bound : `>=A.B.C` (zeros filled in).
 // Upper bound : `<=A.B.C` when complete, else bump the smallest
 // missing slot and use `<X-0`.
-expand_hyphen :: fn(lo: PartialVersion, hi: PartialVersion) -> RangeTerm[] {
+expand_hyphen :: fn(lo: PartialVersion, hi: PartialVersion) -> RangeTerm[*] {
     lo_v :: partial_to_lower(lo)
     if hi.major < 0 {
         return [RangeTerm { .op = .Gte, .version = lo_v }]   // `A - *` : no upper
@@ -516,7 +516,7 @@ expand_hyphen :: fn(lo: PartialVersion, hi: PartialVersion) -> RangeTerm[] {
 // Parse a primitive comparator with a leading operator (`>=`, `<=`,
 // `>`, `<`, `=`). The version following the op must be complete
 // (M.N.P): partials with primitives aren't supported.
-parse_comparator_token :: fn(op: TermOp, rest: string) -> RangeTerm[] | ParseError {
+parse_comparator_token :: fn(op: TermOp, rest: string) -> RangeTerm[*] | ParseError {
     if rest.is_empty() {
         return ParseError { .msg = "primitive comparator missing version" }
     }
@@ -526,7 +526,7 @@ parse_comparator_token :: fn(op: TermOp, rest: string) -> RangeTerm[] | ParseErr
 
 // Decode the operator (if any) and the residual version-text portion.
 // Returns `(op, rest)` ; `op` is `null` for bare tokens.
-parse_token :: fn(t: string) -> RangeTerm[] | ParseError {
+parse_token :: fn(t: string) -> RangeTerm[*] | ParseError {
     if t.is_empty() {
         return ParseError { .msg = "empty range token" }
     }
@@ -574,7 +574,7 @@ parse_clause :: fn(s: string) -> RangeClause | ParseError {
     if tokens.len() == 0 {
         return ParseError { .msg = "empty clause" }
     }
-    terms: RangeTerm[]: []
+    terms: RangeTerm[*]: []
     n :: tokens.len()
     i: i64 = 0
     for i < n {

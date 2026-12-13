@@ -18,9 +18,9 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       ints: Map<i32, i32> = Map<i32, i32> {
-          .ekeys = [] :i32[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :i32[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -50,9 +50,9 @@
       std.collections.Map<i32, i32>.set_at(ints, 1, 999)
       snippet.show("i32 keys: 1 updated", std.collections.Map<i32, i32>.at(ints, 1))
       words: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -87,11 +87,11 @@
       if !std.collections.Map<string, i32>.contains(words, "z") {
           std.console.println<string>("string keys: z !in")
       }
-      keys: string[] = ["alpha", "beta", "gamma", "collection", "x", "hello world", "a", ""] :string[]
+      keys: string[*] = ["alpha", "beta", "gamma", "collection", "x", "hello world", "a", ""] :string[*]
       table: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -99,7 +99,7 @@
       }
       i: i32 = 0
       {
-          __for_arr_8: string[] = keys
+          __for_arr_8: string[*] = keys
           __for_len_9: i64 = @array.len(__for_arr_8)
           __for_i_10: i64 = 0
           for __for_i_10 < __for_len_9 {
@@ -111,7 +111,7 @@
           }
       }
       {
-          __for_arr_11: string[] = keys
+          __for_arr_11: string[*] = keys
           __for_len_12: i64 = @array.len(__for_arr_11)
           __for_i_13: i64 = 0
           for __for_i_13 < __for_len_12 {
@@ -129,9 +129,9 @@
           std.core.finish_buffer(__buf_14, __off_15)
       } :string)
       ordered: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -143,8 +143,8 @@
       sum: i32 = 0
       {
           self: Map<string, i32> = ordered
-          keys: string[] = self.ekeys
-          values: i32[] = self.evals
+          keys: string[*] = self.ekeys
+          values: i32[*] = self.evals
           {
               i: i64 = 0
               __for_hi_0: i64 = self.size
@@ -177,9 +177,9 @@
       } :string)
       s: Set<i32> = Set<i32> {
           .inner = Map<i32, bool> {
-              .ekeys = [] :i32[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :i32[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),

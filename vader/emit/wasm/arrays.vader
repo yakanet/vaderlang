@@ -44,7 +44,7 @@ HEADER_SHARED: i32: 6
 REFERENCE_ELEMENT: i32: -1
 
 // The ways of storing elements, an array type each.
-STORAGES: WasmStorageType[]: [.I8, .I16, .I32, .I64, .F32, .F64, .EqRef]
+STORAGES: WasmStorageType[*]: [.I8, .I16, .I32, .I64, .F32, .F64, .EqRef]
 
 // Add the storage types, then the header, and list the boxed classes `m` makes
 // arrays of: an erased access reaches no other.
@@ -52,7 +52,7 @@ add_array_types :: fn(gc: GcTypes, m: Bc.BytecodeModule) -> void {
     for storage in STORAGES {
         gc.storages[storage] = gc.add_type(WasmArrayType { .element = storage })
     }
-    header: WasmField[]: [
+    header: WasmField[*]: [
         WasmField { .type = .I32 },
         WasmField { .type = .I32 },
         WasmField { .type = .I64 },
@@ -70,7 +70,7 @@ add_array_types :: fn(gc: GcTypes, m: Bc.BytecodeModule) -> void {
 }
 
 // Whether `t` is an array type whose elements are of the class `class`.
-stores_class :: fn(types: Bc.BcType[], t: Bc.BcType, class: Bc.ValType) -> bool {
+stores_class :: fn(types: Bc.BcType[*], t: Bc.BcType, class: Bc.ValType) -> bool {
     if t !is Bc.BcArray {
         return false
     }
@@ -223,7 +223,7 @@ push_array_op :: fn(
     ctx: ModuleCtx,
     scratch: Scratch,
     stack: OperandStack,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: ArrayOp,
     function: string,
 ) -> void | WasmUnsupported {
@@ -292,7 +292,7 @@ push_array_op :: fn(
 }
 
 // Where the integers `op` reads sit, counted from the top of the stack.
-integer_depths :: fn(op: ArrayOp) -> i64[] = match op {
+integer_depths :: fn(op: ArrayOp) -> i64[*] = match op {
     is Bc.ArrayGet | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64 | Bc.ArrayReserve
         | Bc.ArrayRepeat -> [0]
     is Bc.ArraySet | Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64 -> [1]
@@ -306,10 +306,10 @@ integer_depths :: fn(op: ArrayOp) -> i64[] = match op {
 // bytecode pushed as an `i32`. The values above the deepest wait in scratch
 // locals meanwhile, each its own.
 push_widened :: fn(
-    out: WasmInstr[],
+    out: WasmInstr[*],
     scratch: Scratch,
     stack: OperandStack,
-    depths: i64[],
+    depths: i64[*],
     function: string,
 ) -> void | WasmUnsupported {
     count :: stack.types.len()
@@ -328,7 +328,7 @@ push_widened :: fn(
     if deepest < 0 {
         return
     }
-    widen: WasmInstr[]: [Plain { .op = .I64ExtendI32S }]
+    widen: WasmInstr[*]: [Plain { .op = .I64ExtendI32S }]
     out.push_fixed_below(
         scratch,
         stack,
@@ -340,7 +340,7 @@ push_widened :: fn(
 // The header of a new array of `length` elements, of the type `type_id`, its
 // storage on the stack.
 push_header :: fn(
-    out: WasmInstr[],
+    out: WasmInstr[*],
     ctx: ModuleCtx,
     scratch: Scratch,
     type_id: i32,
@@ -455,7 +455,7 @@ define_push :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i32 
         },
         i32_wrap_i64(local_get(length)),
     )
-    grow: WasmExpression[]: [
+    grow: WasmExpression[*]: [
         local_set(capacity, i32_shl(i32_wrap_i64(local_get(length)), i32_const(1))),
         when(i32_lt_u(local_get(capacity), i32_const(4)), [local_set(capacity, i32_const(4))]),
         local_set(grown, array_new_default(storage_index, local_get(capacity))),
@@ -471,7 +471,7 @@ define_push :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i32 
         position_in(gc, array, length),
         local_get(element),
     )
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         when(i64_eq(header_field(gc, array, HEADER_CAPACITY), local_get(length)), grow),
         store,
@@ -499,7 +499,7 @@ define_reserve :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i
         .capacity = local_get(count),
         .storage = array_new_default(storage_type(ctx.gc, storage), i32_wrap_i64(local_get(count))),
     }
-    body: WasmExpression[]: [clamp(count, i64_const(0), .I64LtS), new_header(ctx.gc, header)]
+    body: WasmExpression[*]: [clamp(count, i64_const(0), .I64LtS), new_header(ctx.gc, header)]
     return ctx.define_tree_helper(key, frame, body)
 }
 
@@ -562,12 +562,12 @@ define_recorded :: fn(
 ) -> i32 {
     array :: 0
     element :: frame.local(.I32)
-    body: WasmExpression[]: [local_set(element, header_field(ctx.gc, array, HEADER_ELEMENT))]
+    body: WasmExpression[*]: [local_set(element, header_field(ctx.gc, array, HEADER_ELEMENT))]
     for class in ctx.gc.array_classes {
         body.push(when(is_element(local_get(element), class), [return_([typed(class)])]))
     }
     body.push(trap_if(ctx, i32_ne(local_get(element), i32_const(REFERENCE_ELEMENT))))
-    parameters: WasmExpression[]: []
+    parameters: WasmExpression[*]: []
     for parameter in 0..<frame.signature.params.len() {
         parameters.push(local_get(i32(parameter)))
     }
@@ -593,7 +593,7 @@ define_remove_last :: fn(ctx: ModuleCtx) -> i32 {
     length :: frame.local(.I64)
     last :: frame.local(.EqRef)
     before_end :: i64_sub(local_get(length), i64_const(1))
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         when(
             i64_eqz(local_tee(length, header_field(gc, array, HEADER_LENGTH))),
             [return_([ref_null()])],
@@ -612,7 +612,7 @@ array_clear :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["array.clear"] else defin
 define_clear :: fn(ctx: ModuleCtx) -> i32 {
     array :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], []) }
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         header_set(ctx.gc, array, HEADER_LENGTH, i64_const(0)),
         shrunk(ctx.gc, array),
     ]
@@ -650,7 +650,7 @@ define_slice :: fn(ctx: ModuleCtx) -> i32 {
         .storage = header_field(gc, array, HEADER_STORAGE),
         .shared = i32_const(1),
     }
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         clamp(lo, i64_const(0), .I64LtS),
         clamp(lo, local_get(length), .I64GtS),
@@ -676,7 +676,7 @@ define_push_all :: fn(ctx: ModuleCtx) -> i32 {
     count :: frame.local(.I64)
     counter :: frame.local(.I64)
     element :: call(ctx.recorded_array_get(), [local_get(source), local_get(counter)])
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(count, header_field(ctx.gc, source, HEADER_LENGTH)),
         repeat(
             .I64,
@@ -712,7 +712,7 @@ define_repeat :: fn(ctx: ModuleCtx) -> i32 {
         .capacity = local_get(capacity),
         .storage = local_get(storage),
     }
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         clamp(count, i64_const(0), .I64LtS),
         when(i64_eqz(header_field(gc, array, HEADER_LENGTH)), [local_set(count, i64_const(0))]),
         too_many(local_get(count)),
@@ -770,7 +770,7 @@ define_copy :: fn(ctx: ModuleCtx) -> i32 {
     counter :: frame.local(.I64)
     element :: frame.local(.I32)
     references :: storage_type(gc, .EqRef)
-    copy_as :: fn(storage: WasmStorageType) -> WasmExpression[] {
+    copy_as :: fn(storage: WasmStorageType) -> WasmExpression[*] {
         storage_index :: storage_type(gc, storage)
         to :: ArraySpan {
             .array = storage_in(gc, destination),
@@ -782,7 +782,7 @@ define_copy :: fn(ctx: ModuleCtx) -> i32 {
         }
         return [array_copy(storage_index, to, from, i32_wrap_i64(local_get(count))), return_()]
     }
-    alike: WasmExpression[]: []
+    alike: WasmExpression[*]: []
     for class in gc.array_classes {
         alike.push(when(is_element(local_get(element), class), copy_as(storage_of(class))))
     }
@@ -804,7 +804,7 @@ define_copy :: fn(ctx: ModuleCtx) -> i32 {
             array_get(references, local_get(window), at),
         ],
     )
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         clamp(count, i64_const(0), .I64LtS),
         clamp(source_start, i64_const(0), .I64LtS),
         clamp(destination_start, i64_const(0), .I64LtS),
@@ -838,7 +838,7 @@ define_is :: fn(ctx: ModuleCtx) -> i32 {
     type_id :: 1
     frame :: HelperFrame { .signature = func_of([.EqRef, .I32], [.I32]) }
     made_as :: i32_eq(struct_get(header, HEADER_TYPE, local_get(value)), local_get(type_id))
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         when(ref_test(header, local_get(value)), [return_([made_as])]),
         i32_const(0),
     ]
@@ -892,7 +892,7 @@ full_fields :: fn(type_id: i32, access: ElementAccess, length: i64, storage: Was
 
 // A new header of `fields`.
 new_header :: fn(gc: GcTypes, fields: HeaderFields) -> WasmExpression {
-    values: WasmExpression[]: [
+    values: WasmExpression[*]: [
         fields.type_id,
         fields.element,
         fields.length,
@@ -930,7 +930,7 @@ import "std/testing"
 
 // A program whose `main` runs `body`, over `types`: `i32`, `u8`, `u8[]`, the
 // struct `A { x: i32 }`, `A[]`, then a second `u8[]`.
-program_over_arrays :: fn(body: Bc.Op[]) -> Bc.BytecodeModule {
+program_over_arrays :: fn(body: Bc.Op[*]) -> Bc.BytecodeModule {
     program :: straight(body)
     a :: Bc.BcStruct {
         .name = "A",
@@ -951,7 +951,7 @@ program_over_arrays :: fn(body: Bc.Op[]) -> Bc.BytecodeModule {
 
 @test
 test_an_array_of_structs_stores_references :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 1 },
         Bc.StructNew { .type_id = 3, .stack = false },
         Bc.ArrayNew { .type_id = 4, .length = 1 },
@@ -968,7 +968,7 @@ test_an_array_of_structs_stores_references :: fn() -> void {
 
 // `u8[]` read at an `i32` index: the main body, then the read it calls.
 u8_read :: fn() -> WasmModule {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 7 },
         Bc.ArrayNew { .type_id = 2, .length = 1 },
         Bc.I32Const { .value = 0 },
@@ -999,7 +999,7 @@ test_an_i32_index_widens_before_an_access :: fn() -> void {
 
 @test
 test_a_pool_array_is_built_once :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.DataConst { .pool_index = 0, .type_id = 2 },
         Bc.Drop {},
         Bc.DataConst { .pool_index = 0, .type_id = 2 },
@@ -1017,7 +1017,7 @@ test_a_pool_array_is_built_once :: fn() -> void {
 
 @test
 test_a_pool_read_at_two_types_shares_its_storage :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.DataConst { .pool_index = 0, .type_id = 2 },
         Bc.Drop {},
         Bc.DataConst { .pool_index = 0, .type_id = 5 },
@@ -1033,7 +1033,7 @@ test_a_pool_read_at_two_types_shares_its_storage :: fn() -> void {
 
 @test
 test_a_copy_widens_each_i32_integer :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 7 },
         Bc.ArrayNew { .type_id = 2, .length = 1 },
         Bc.I32Const { .value = 0 },

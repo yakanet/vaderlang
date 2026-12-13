@@ -9,8 +9,8 @@ module "snippet"
 import "std/task"
 
 Connection :: struct {
-    read_buffer: string[] = []
-    write_buffer: string[] = []
+    read_buffer: string[*] = []
+    write_buffer: string[*] = []
 }
 
 // Takes a line off the read buffer.

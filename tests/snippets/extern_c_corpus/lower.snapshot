@@ -5,14 +5,14 @@
     const PROCESS: CLibrary  data pool #0, element 0
   snippet.release :: fn(p: CPointer) -> void  // snippet$release
   snippet.released :: fn() -> i32  // snippet$released
-  snippet.fill :: fn(buf: u8[], count: u64) -> i64 {  // snippet$fill
+  snippet.fill :: fn(buf: u8[*], count: u64) -> i64 {  // snippet$fill
       if (i64(count) < i64(0)) || (@array.len(buf) < i64(count)) {
           @unreachable("`fill`: `buf` holds fewer elements than `count` says, or `count` is negative")
       }
       snippet$fill$extern_import(buf, count)
   }
   snippet.unload_data :: fn(data: CPointer) -> void  // snippet$unload_data
-  snippet.load_data :: fn(name: string) -> u8[] {  // snippet$load_data
+  snippet.load_data :: fn(name: string) -> u8[*] {  // snippet$load_data
       out1: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$load_data$extern_import(name, out1)
       {
@@ -21,16 +21,16 @@
               if count != i64(0) {
                   @unreachable("`load_data` returned NULL, which its declaration does not allow")
               }
-              [] :u8[]
+              [] :u8[*]
           } else {
               if count < i64(0) {
                   @unreachable("`load_data`: `size` is negative")
               }
-              copied: u8[] = __c_elements_at_u8__(i64(CPointer(returned)), count)
+              copied: u8[*] = __c_elements_at_u8__(i64(CPointer(returned)), count)
               snippet.unload_data(CPointer(returned))
               copied
-          } :u8[]
-      } :u8[]
+          } :u8[*]
+      } :u8[*]
   }
   snippet.duplicate :: fn(s: string) -> string {  // snippet$duplicate
       returned: CPointer | null = snippet$duplicate$extern_import(s)
@@ -78,7 +78,7 @@
       [returned, i32(out0[i64(0)])] :[i32, i32]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      buf: u8[] = @array.repeat([u8(0)] :u8[], 4)
+      buf: u8[*] = @array.repeat([u8(0)] :u8[*], 4)
       std.console.println<string>({
           __p_0: i64 = snippet.fill(buf, u64(3))
           __p_1: string = std.core.u8[].to_string(buf)
@@ -148,13 +148,13 @@
       } :string)
       return 0
   }
-  snippet$fill$extern_import :: fn(buf: u8[], count: u64) -> i64
+  snippet$fill$extern_import :: fn(buf: u8[*], count: u64) -> i64
   snippet$load_data$extern_import :: fn(name: string, size: i64[]) -> CPointer | null
   snippet$duplicate$extern_import :: fn(s: string) -> CPointer | null
   snippet$make_name$extern_import :: fn(key: i32, name: (CPointer | null)[]) -> i32
   snippet$lookup_label$extern_import :: fn(key: i32, label: (CPointer | null)[]) -> void
   snippet$bump$extern_import :: fn(counter: i64[]) -> i32
-  __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[]
+  __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[*]
   __c_string_at :: fn(address: i64) -> string
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

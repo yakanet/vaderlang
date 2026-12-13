@@ -216,7 +216,7 @@ test_vector2_compound_assignment :: fn() -> void {
 
 @test
 test_vector2_sum :: fn() -> void {
-    vectors: Vector2[]: [Vector2 { .x = 1.0, .y = 2.0 }, Vector2 { .x = 3.0, .y = 4.0 }]
+    vectors: Vector2[*]: [Vector2 { .x = 1.0, .y = 2.0 }, Vector2 { .x = 3.0, .y = 4.0 }]
     assert_eq(vectors.sum(), Vector2 { .x = 4.0, .y = 6.0 })
 }
 

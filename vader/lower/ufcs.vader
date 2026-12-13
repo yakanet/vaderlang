@@ -76,7 +76,7 @@ FreeFnTarget :: struct {
     /// The fn, as its declaring module names it.
     symbol: Symbol
     /// Its declared parameters, the receiver's first.
-    params: Type[]
+    params: Type[*]
 }
 
 /// A function that only forwards to a primitive operation (`forwarding_of`): the
@@ -95,7 +95,7 @@ IntrinsicTarget :: struct {
 VirtualTarget :: struct {
     trait_key: string
     /// The member's parameters, without its receiver.
-    params: Type[]
+    params: Type[*]
 }
 
 /// The `equals` the comparison primop answers.
@@ -188,7 +188,7 @@ call_operands :: fn(
     field: FieldExpr,
     receiver: LoweredExpr,
     target: MethodTarget,
-) -> LoweredExpr[] = match target {
+) -> LoweredExpr[*] = match target {
     is IntrinsicTarget -> {
         build_ufcs_args(ctx, field.target, receiver, call, target.signature.params, 1)
     }
@@ -212,7 +212,7 @@ build_method_call :: fn(
     role: CallRole,
     target: MethodTarget,
     field: FieldExpr,
-    operands: LoweredExpr[],
+    operands: LoweredExpr[*],
     ret: Type,
 ) -> LoweredExpr {
     span :: node.span
@@ -248,7 +248,7 @@ build_method_call :: fn(
 }
 
 // The parameters of the member `field` names, without its receiver.
-member_params :: fn(ctx: FnLowerCtx, field: FieldExpr) -> Type[] =
+member_params :: fn(ctx: FnLowerCtx, field: FieldExpr) -> Type[*] =
     param_types_of(ctx.types.expr_type(field))
 
 // The type the impl member a method-form site reaches is looked up for : an enum's
@@ -264,7 +264,7 @@ impl_lookup_type :: fn(surface: Type, receiver: Type) -> Type {
 
 // Declared param types of a UFCS-resolved free fn, receiver slot first. Empty
 // when the symbol carries no fn type: arg preparation then leaves the call alone.
-ufcs_param_types :: fn(ctx: FnLowerCtx, sym: Symbol) -> Type[] {
+ufcs_param_types :: fn(ctx: FnLowerCtx, sym: Symbol) -> Type[*] {
     ft :: lookup_fn_type_anywhere(ctx, sym)
     if ft is FnType { return ft.params }
     return []
@@ -286,10 +286,10 @@ build_ufcs_args :: fn(
     target: Expr,
     receiver: LoweredExpr,
     call: CallExpr,
-    params: Type[],
+    params: Type[*],
     first_slot: i64,
-) -> LoweredExpr[] {
-    args: LoweredExpr[]: []
+) -> LoweredExpr[*] {
+    args: LoweredExpr[*]: []
     if first_slot == 1 && params.len() > 0 {
         args.push(prepare_into(ctx, target, receiver, params[0], call.span))
     } else {

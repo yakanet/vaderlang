@@ -18,10 +18,10 @@ Cell :: i32 | string
 
 show :: fn(c: Cell) -> string = if c is i32 { "int ${c}" } else { "text ${c}" }
 
-first_name :: fn(names: (string | null)[]) -> string | null = names[0]
+first_name :: fn(names: (string | null)[*]) -> string | null = names[0]
 
 main :: fn() -> i32 {
-    cells: Cell[]: [4, "four"]
+    cells: Cell[*]: [4, "four"]
     cells[1] = 6
     cells.push(5)
     cells.push("five")
@@ -29,7 +29,7 @@ main :: fn() -> i32 {
         println("alias element: ${show(c)}")
     }
 
-    xs: (i32 | string)[]: [1, 2, 3]
+    xs: (i32 | string)[*]: [1, 2, 3]
     xs.push("hi")
     for x in xs {
         if x is string {
@@ -39,7 +39,7 @@ main :: fn() -> i32 {
         }
     }
 
-    names: string[]: ["ten", "twenty"]
+    names: string[*]: ["ten", "twenty"]
     first :: first_name(names)
     if first is string {
         println("widened argument: ${first}")

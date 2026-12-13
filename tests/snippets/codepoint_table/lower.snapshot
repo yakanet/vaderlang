@@ -60,7 +60,7 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       {
-          __for_arr_2: i32[] = [-1, 0, 55295, 55296, 57343, 57344, 1114111, 1114112] :i32[]
+          __for_arr_2: i32[*] = [-1, 0, 55295, 55296, 57343, 57344, 1114111, 1114112] :i32[*]
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {
@@ -104,7 +104,7 @@
           __off_10 = std.core.write_int(__buf_9, __off_10, 'a' - 'A')
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      crossing: string[] = [] :string[]
+      crossing: string[*] = [] :string[*]
       {
           c: char = '\u{d7fe}'
           for c <= '\u{e001}' {
@@ -117,7 +117,7 @@
           }
       }
       std.console.println<string>(concat_2("in place: ", std.string.join(crossing, " ")))
-      stepped: string[] = [] :string[]
+      stepped: string[*] = [] :string[*]
       span: Range<char> = Range<char> {
           .start = '\u{d7fe}',
           .end = '\u{e001}',
@@ -164,7 +164,7 @@
       } :string)
       upper: char = '\u{e001}'
       stop: char = '\u{e000}'
-      hopped: string[] = [] :string[]
+      hopped: string[*] = [] :string[*]
       {
           c: char = '\u{d7fe}'
           for c <= upper {
@@ -191,7 +191,7 @@
           }
       }
       std.console.println<string>(concat_2("hopped: ", std.string.join(hopped, " ")))
-      letters: string[] = [] :string[]
+      letters: string[*] = [] :string[*]
       {
           c: char = 'a'
           for c <= 'e' {

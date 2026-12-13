@@ -35,7 +35,7 @@ mask32 :: fn(x: u32) -> u32 = x & MASK_U32
 rotr32 :: fn(x: u32, n: u32) -> u32 = (x >> n) | mask32(x << (32 - n))
 
 // Write the two lowercase hex digits of `x` at `out[at]` and `out[at + 1]`.
-put_hex_u8 :: fn(out: u8[], at: i64, x: u8) -> void {
+put_hex_u8 :: fn(out: u8[*], at: i64, x: u8) -> void {
     out[at] = u8(hex_digit(u64(x) >> 4))
     out[at + 1] = u8(hex_digit(u64(x) & 0xF))
 }
@@ -46,7 +46,7 @@ put_hex_u8 :: fn(out: u8[], at: i64, x: u8) -> void {
 /// Operates on the UTF-8 bytes of the source string ; non-ASCII content
 /// hashes consistently with `shasum -a 256` provided the caller hasn't
 /// re-encoded the input upstream.
-export sha256 :: fn(input: string | u8[]) -> string = hex_of_bytes(sha256_bytes(input))
+export sha256 :: fn(input: string | u8[*]) -> string = hex_of_bytes(sha256_bytes(input))
 
 /// SHA-256 digest as the raw 32-byte hash: the byte-level core that `sha256`
 /// hex-encodes and `hmac_sha256` chains. Use this when a downstream primitive
@@ -56,11 +56,11 @@ export sha256 :: fn(input: string | u8[]) -> string = hex_of_bytes(sha256_bytes(
 ///
 /// @param input  the message : a `string` or a `u8[]` (e.g. `s.bytes()`).
 /// @return       the 32-byte big-endian digest.
-export sha256_bytes :: fn(input: string | u8[]) -> u8[] {
+export sha256_bytes :: fn(input: string | u8[*]) -> u8[*] {
     data :: to_bytes(input)
     // The eight working hash values (SHA-256 initial constants : the first 32
     // bits of the fractional parts of the square roots of the first 8 primes).
-    h: u32[]: [
+    h: u32[*]: [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ]
@@ -70,7 +70,7 @@ export sha256_bytes :: fn(input: string | u8[]) -> u8[] {
     blocks :: msg.len() / 64
     for block_idx in 0..<blocks {
         block_offset :: block_idx * 64
-        w: u32[]: []
+        w: u32[*]: []
         for i in i64(0)..<16 {
             b0 :: u32(msg[block_offset + i * 4 + 0])
             b1 :: u32(msg[block_offset + i * 4 + 1])
@@ -111,13 +111,13 @@ export sha256_bytes :: fn(input: string | u8[]) -> u8[] {
         for i in i64(0)..<8 { h[i] = mask32(h[i] +% v[i]) }
     }
 
-    out: u8[]: []
+    out: u8[*]: []
     for i in i64(0)..<8 { append_u32_be(out, h[i]) }
     return out
 }
 
 // Push `x` as four big-endian bytes onto `out`.
-append_u32_be :: fn(out: u8[], x: u32) -> void {
+append_u32_be :: fn(out: u8[*], x: u32) -> void {
     out.push(u8((x >> 24) & 0xFF))
     out.push(u8((x >> 16) & 0xFF))
     out.push(u8((x >> 8)  & 0xFF))
@@ -130,8 +130,8 @@ append_u32_be :: fn(out: u8[], x: u32) -> void {
 ///
 /// @param bytes  the bytes to render.
 /// @return       a `2 * bytes.len()`-char lowercase hex string.
-export hex_of_bytes :: fn(bytes: u8[]) -> string {
-    out: u8[]: [0] * (bytes.len() * 2)
+export hex_of_bytes :: fn(bytes: u8[*]) -> string {
+    out: u8[*]: [0] * (bytes.len() * 2)
     for i in 0..<bytes.len() {
         put_hex_u8(out, i * 2, bytes[i])
     }
@@ -146,13 +146,13 @@ export hex_of_bytes :: fn(bytes: u8[]) -> string {
 /// @param key  the secret key : a `string` or raw bytes (`u8[]`).
 /// @param msg  the message : a `string` or raw bytes.
 /// @return     the 32-byte HMAC.
-export hmac_sha256 :: fn(key: string | u8[], msg: string | u8[]) -> u8[] {
+export hmac_sha256 :: fn(key: string | u8[*], msg: string | u8[*]) -> u8[*] {
     BLOCK : i64 : 64
     kb :: to_bytes(key)
     mb :: to_bytes(msg)
     // Normalise the key to exactly one block : hash it down if oversized, then
     // zero-pad. RFC 2104 §2.
-    k0: u8[]: []
+    k0: u8[*]: []
     if kb.len() > BLOCK {
         for b in sha256_bytes(kb) {
             k0.push(b)
@@ -166,8 +166,8 @@ export hmac_sha256 :: fn(key: string | u8[], msg: string | u8[]) -> u8[] {
         k0.push(0)
     }
     // inner = H((k0 ^ ipad) || msg) ; outer = H((k0 ^ opad) || inner).
-    inner_in: u8[]: []
-    outer_in: u8[]: []
+    inner_in: u8[*]: []
+    outer_in: u8[*]: []
     for i in 0..<BLOCK {
         inner_in.push(k0[i] ^ 0x36)
         outer_in.push(k0[i] ^ 0x5c)
@@ -184,7 +184,7 @@ export hmac_sha256 :: fn(key: string | u8[], msg: string | u8[]) -> u8[] {
 // Coerce a `string | u8[]` hash/HMAC input to bytes: a string
 // contributes its UTF-8 bytes; raw bytes pass through. Shared by sha256_bytes
 // and hmac_sha256 so both accept either form.
-to_bytes :: fn(x: string | u8[]) -> u8[] {
+to_bytes :: fn(x: string | u8[*]) -> u8[*] {
     if x is string { return x.bytes() }
     return x
 }
@@ -200,7 +200,7 @@ to_bytes :: fn(x: string | u8[]) -> u8[] {
 // values against host-libm `pow` drift across platforms.
 SHA256_K :: @comptime {
     // First 64 primes, by trial division.
-    primes: i32[]: []
+    primes: i32[*]: []
     cand := 2
     for primes.len() < 64 {
         prime := true
@@ -212,7 +212,7 @@ SHA256_K :: @comptime {
         cand = cand + 1
     }
     // K[i] = floor(frac(cbrt(prime)) * 2^32). No `cbrt` intrinsic -> `pow(_, 1/3)`.
-    k: u32[]: []
+    k: u32[*]: []
     for p in primes {
         c :: pow(f64(p), 1.0 / 3.0)
         frac :: c - floor(c)
@@ -223,7 +223,7 @@ SHA256_K :: @comptime {
 
 // SHA-256 padding : append `0x80`, then zeros until length ≡ 56 mod 64,
 // then the message-length-in-bits as a big-endian 64-bit suffix.
-pad_sha256_bytes :: fn(ib: u8[]) -> u8[] {
+pad_sha256_bytes :: fn(ib: u8[*]) -> u8[*] {
     n :: ib.len()
     bit_len :: u64(n) * 8
     out :: ib.clone()
@@ -259,7 +259,7 @@ export md5 :: fn(input: string) -> string {
     blocks :: msg.len() / 64
     for block_idx in 0..<blocks {
         block_offset :: block_idx * 64
-        m: u32[]: []
+        m: u32[*]: []
         for i in i64(0)..<16 {
             byte0 :: u32(msg[block_offset + i * 4 + 0])
             byte1 :: u32(msg[block_offset + i * 4 + 1])
@@ -303,7 +303,7 @@ export md5 :: fn(input: string) -> string {
     }
 
     // Output : a0, b0, c0, d0 as 16 bytes little-endian.
-    out: u8[]: [0] * 32
+    out: u8[*]: [0] * 32
     put_hex_u32_le(out, 0, a0)
     put_hex_u32_le(out, 8, b0)
     put_hex_u32_le(out, 16, c0)
@@ -314,7 +314,7 @@ export md5 :: fn(input: string) -> string {
 rotl32 :: fn(x: u32, n: u32) -> u32 = mask32(x << n) | (x >> (32 - n))
 
 // Write the eight hex digits of `x`, its bytes low first, from `out[at]` on.
-put_hex_u32_le :: fn(out: u8[], at: i64, x: u32) -> void {
+put_hex_u32_le :: fn(out: u8[*], at: i64, x: u32) -> void {
     for i in 0..<4 {
         put_hex_u8(out, at + i * 2, u8((x >> u32(8 * i)) & 0xFF))
     }
@@ -328,7 +328,7 @@ put_hex_u32_le :: fn(out: u8[], at: i64, x: u32) -> void {
 MD5_S :: @comptime {
     // Round r's four shifts live at base[r*4 .. r*4+3].
     base :: [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]
-    s: u32[]: []
+    s: u32[*]: []
     for r in 0..<4 {
         for step in 0..<16 {
             s.push(u32(base[r * 4 + step % 4]))
@@ -347,7 +347,7 @@ MD5_S :: @comptime {
 // (`test_md5_*`) guard the baked values against host-libm `sin` drift across
 // platforms.
 MD5_K :: @comptime {
-    k: u32[]: []
+    k: u32[*]: []
     for i in 0..<64 {
         s :: abs(sin(f64(i) + 1.0))
         k.push(u32(u64(floor(s * 4294967296.0))))   // 2^32 = 4294967296
@@ -357,7 +357,7 @@ MD5_K :: @comptime {
 
 // MD5 padding : append `0x80`, then zeros until length ≡ 56 mod 64,
 // then 8-byte little-endian bit length.
-pad_md5 :: fn(input: string) -> u8[] {
+pad_md5 :: fn(input: string) -> u8[*] {
     ib :: input.bytes()
     n :: ib.len()
     bit_len :: u64(n) * 8
@@ -445,7 +445,7 @@ import "std/testing"
 @test test_hmac_sha256_long_key_hashed_down :: fn() -> void {
     // A key longer than the 64-byte block is hashed down to 32 bytes first, so
     // HMAC(longKey, m) == HMAC(sha256(longKey), m).
-    long_key: u8[]: []
+    long_key: u8[*]: []
     for 0..<70 { long_key.push('a') }
     hashed :: sha256_bytes(long_key)
     from_long   :: hmac_sha256(long_key, "message")

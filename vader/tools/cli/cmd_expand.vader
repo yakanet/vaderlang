@@ -21,7 +21,7 @@ import "vader/pipeline"
 ///
 /// @param args  positional args ; `args[0]` is the entry file or project folder.
 /// @return      0 on success, 1 on a missing argument or a load error.
-cmd_expand :: fn(args: string[]) -> i32 {
+cmd_expand :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("expand", args)
     if parsed is i32 {
         return parsed
@@ -52,8 +52,8 @@ cmd_expand :: fn(args: string[]) -> i32 {
 
 // `sources`, each under a line naming the file a build writes it to, from `root`,
 // in the order of those names.
-expanded_text :: fn(sources: GeneratedSource[], root: string) -> string {
-    named: [string, string][]: []
+expanded_text :: fn(sources: GeneratedSource[*], root: string) -> string {
+    named: [string, string][*]: []
     for source in sources {
         name :: expanded_name(source.file, root) else continue
         named.push([name, source.content])

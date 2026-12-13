@@ -45,7 +45,7 @@ export BuildFiles :: trait {
     /// The text of the file `path`, what an editor holds of it first.
     read_text :: fn(self, path: string) -> string | IOError
     /// The names of the entries of the folder `path`.
-    list_folder :: fn(self, path: string) -> string[] | IOError
+    list_folder :: fn(self, path: string) -> string[*] | IOError
 }
 
 /// A folder a module stage looks in.
@@ -60,7 +60,7 @@ export ModuleRequest :: struct {
     /// The path the import writes, which is the module's name.
     name: string
     /// The folders the stage looks in, in order: the toolchain's first.
-    roots: ModuleRoot[]
+    roots: ModuleRoot[*]
     files: BuildFiles
 }
 
@@ -71,7 +71,7 @@ export ModuleSource :: struct {
     /// Whether it comes from a folder the toolchain ships.
     of_toolchain: bool = false
     /// What the stage reports.
-    diagnostics: Diagnostic[] = []
+    diagnostics: Diagnostic[*] = []
 }
 
 /// A stage that writes a module the build finds on no disk; null when it finds no

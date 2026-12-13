@@ -6,7 +6,7 @@
   ConstDecl      PROCESS              :: CLibrary
   FnDecl         zero_pair            :: fn(Pair, i32, i64) -> CPointer
   expr 18:12    StructLitExpr  :: CLibrary
-  expr 18:34    SeqLitExpr     :: string[]
+  expr 18:34    SeqLitExpr     :: string[*]
   expr 18:35    StringLitExpr  :: string
   expr 20:20    StringLitExpr  :: string
   expr 26:18    StringLitExpr  :: string

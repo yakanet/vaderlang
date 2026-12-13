@@ -12,7 +12,7 @@
   snippet.I8_SUM: i8: -126  // snippet$I8_SUM
   snippet.U16_PRODUCT: u16: 24464  // snippet$U16_PRODUCT
   snippet.U32_BELOW: u32: 4294967295  // snippet$U32_BELOW
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       one: i32 = i32(@array.len(argv))
       top: i32 = 2147483647
       std.console.println<string>({

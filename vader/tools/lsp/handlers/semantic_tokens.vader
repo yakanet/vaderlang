@@ -60,7 +60,7 @@ export handle_semantic_tokens_delta :: fn(state: ServerState, params: JsonValue)
     if previous == null || previous.id != get_string(params, "previousResultId") {
         return tokens_result(state, uri, data)
     }
-    edits: JsonValue[]: []
+    edits: JsonValue[*]: []
     edit :: tokens_edit(previous.data, data)
     if edit != null {
         edits.push(edit)
@@ -107,13 +107,13 @@ live_index :: fn(state: ServerState, uri: string) -> DocIndex | null {
 }
 
 // The encoded tokens of the document `uri`, or null when it is unknown or empty.
-tokens_data :: fn(state: ServerState, uri: string) -> i32[] | null {
+tokens_data :: fn(state: ServerState, uri: string) -> i32[*] | null {
     idx :: live_index(state, uri) else return null
     return encode_delta(document_tokens(idx, project_idents(state, idx)))
 }
 
 // `{ resultId, data }` for the tokens `data` of the document `uri`, remembered.
-tokens_result :: fn(state: ServerState, uri: string, data: i32[]) -> JsonValue =
+tokens_result :: fn(state: ServerState, uri: string, data: i32[*]) -> JsonValue =
     tokens_answer("data", numbers_json(data), remember_tokens(state, uri, data))
 
 // An answer carrying `value` at `key`, under the result id `id` when one is given.
@@ -127,7 +127,7 @@ tokens_answer :: fn(key: string, value: JsonValue, id: string = "") -> JsonValue
 }
 
 // Remember `data` as the tokens last sent for `uri`, under a fresh result id.
-remember_tokens :: fn(state: ServerState, uri: string, data: i32[]) -> string {
+remember_tokens :: fn(state: ServerState, uri: string, data: i32[*]) -> string {
     state.semantic_tokens_results += 1
     id :: "${state.semantic_tokens_results}"
     state.semantic_tokens_sent[uri] = SentTokens { .id, .data }
@@ -136,7 +136,7 @@ remember_tokens :: fn(state: ServerState, uri: string, data: i32[]) -> string {
 
 // The one edit that turns `before` into `after`: what lies between their common
 // head and their common tail. Null when they are equal.
-tokens_edit :: fn(before: i32[], after: i32[]) -> JsonValue | null {
+tokens_edit :: fn(before: i32[*], after: i32[*]) -> JsonValue | null {
     shortest :: min(before.len(), after.len())
     head: i64 = 0
     for head < shortest && before[head] == after[head] {
@@ -157,8 +157,8 @@ tokens_edit :: fn(before: i32[], after: i32[]) -> JsonValue | null {
 }
 
 // `data` as a JSON array of numbers.
-numbers_json :: fn(data: i32[]) -> JsonValue {
-    items: JsonValue[]: []
+numbers_json :: fn(data: i32[*]) -> JsonValue {
+    items: JsonValue[*]: []
     for n in data {
         items.push(JsonNumber(f64(n)))
     }
@@ -170,8 +170,8 @@ numbers_json :: fn(data: i32[]) -> JsonValue {
 // Every token of the document `idx` holds, from all three producers, with its
 // column and length in the encoding of its line index, in document order.
 // `project` resolves the names the file alone does not, null when none is cached.
-document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[] {
-    tokens: RawToken[]: []
+document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[*] {
+    tokens: RawToken[*]: []
     collect_token_kinds(idx.tokens, tokens)
     collect_comment_kinds(idx, tokens)
     collect_ast_idents(idx, project, tokens)
@@ -182,7 +182,7 @@ document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[
 // Derive every token's `column` + `length` from its byte offsets in the negotiated
 // encoding. Run once, after all producers have filled the offsets. This is the
 // sole place the position encoding is applied: producers stay encoding-agnostic.
-reencode_columns :: fn(out: RawToken[], li: LineIndex) -> void {
+reencode_columns :: fn(out: RawToken[*], li: LineIndex) -> void {
     for i in 0..<out.len() {
         column :: li_character(li, out[i].line, out[i].start_offset)
         out[i].column = column
@@ -192,7 +192,7 @@ reencode_columns :: fn(out: RawToken[], li: LineIndex) -> void {
 
 // ---- lexer tokens -> semantic tokens --------------------------------------
 
-collect_token_kinds :: fn(lexed: Token[], out: RawToken[]) -> void {
+collect_token_kinds :: fn(lexed: Token[*], out: RawToken[*]) -> void {
     for i in 0..<lexed.len() {
         token_type :: semantic_type_at(lexed, i) else continue
         push_span(out, lexed[i].span, token_type)
@@ -202,7 +202,7 @@ collect_token_kinds :: fn(lexed: Token[], out: RawToken[]) -> void {
 // The semantic type of `tokens[i]`. The `!` of `!is` / `!in` is part of the
 // negated operator, so it is a keyword too: as an operator, the two halves would
 // colour differently (mirrors the `!is` / `!in` patterns in the TextMate grammar).
-semantic_type_at :: fn(tokens: Token[], i: i64) -> TokenType | null {
+semantic_type_at :: fn(tokens: Token[*], i: i64) -> TokenType | null {
     t :: tokens[i]
     negates :: i + 1 < tokens.len() && (tokens[i + 1].kind == .KwIs || tokens[i + 1].kind == .KwIn)
     if t.kind == .Bang && negates {
@@ -258,7 +258,7 @@ classify_token :: fn(t: Token) -> TokenType | null = match t.kind {
 
 // ---- comments -> semantic tokens ------------------------------------------
 
-collect_comment_kinds :: fn(idx: DocIndex, out: RawToken[]) -> void {
+collect_comment_kinds :: fn(idx: DocIndex, out: RawToken[*]) -> void {
     for c in comments_of(idx.source, idx.comments).comments {
         out.push_all(comment_to_raw(c))
     }
@@ -270,8 +270,8 @@ collect_comment_kinds :: fn(idx: DocIndex, out: RawToken[]) -> void {
 //     comment (documentation modifier), `@param`/`@return`/etc. as
 //     decorator (documentation modifier), `@param`'s name as parameter
 //     (documentation modifier).
-comment_to_raw :: fn(c: Comment) -> RawToken[] {
-    out: RawToken[]: []
+comment_to_raw :: fn(c: Comment) -> RawToken[*] {
+    out: RawToken[*]: []
     // Base case : non-doc comments emit a single comment-typed token.
     match c.kind {
         .Line | .Block -> {
@@ -307,7 +307,7 @@ make_comment_token :: fn(c: Comment) -> RawToken = RawToken {
 // prefix and narrative therefore keep their TextMate coloring from
 // `comment.line.documentation.vader` ; only the tag fragments receive
 // semantic-token treatment.
-collect_doc_line_tokens :: fn(c: Comment, out: RawToken[]) -> void {
+collect_doc_line_tokens :: fn(c: Comment, out: RawToken[*]) -> void {
     text :: c.text
     n :: text.byte_len()
     body :: text.byte_slice(3, n).left_trim()
@@ -345,12 +345,12 @@ doc_tag_token :: fn(c: Comment, start: i64, end: i64, kind: TokenType) -> RawTok
 // `tokens` in the order `encode_delta` reads them: by line, then by column. Each
 // producer emits in source order, one after the other. Stable: tokens at one
 // position keep their order.
-in_document_order :: fn(tokens: RawToken[]) -> RawToken[] =
+in_document_order :: fn(tokens: RawToken[*]) -> RawToken[*] =
     sort(tokens, (a, b) -> a.line < b.line || (a.line == b.line && a.column < b.column))
 
 // `tokens`, in document order, as the 5-tuples the protocol carries.
-encode_delta :: fn(tokens: RawToken[]) -> i32[] {
-    out: i32[]: []
+encode_delta :: fn(tokens: RawToken[*]) -> i32[*] {
+    out: i32[*]: []
     previous_line: i32 = 0
     previous_column: i32 = 0
     for r in tokens {
@@ -376,7 +376,7 @@ import "toolchain/span"
 // The tokens `handle_semantic_tokens_full` encodes, so tests can inspect classifications +
 // overlaps. The colocated tests assert codepoint-equivalent columns, so index in
 // utf-16 (BMP codepoint == 1 utf-16 unit).
-build_sorted_for_test :: fn(source: string, uri: string) -> RawToken[] =
+build_sorted_for_test :: fn(source: string, uri: string) -> RawToken[*] =
     document_tokens(build_index(uri, source, .Utf16), null)
 
 // A one-character keyword token at `line`, `column`: `encode_delta` reads no
@@ -406,13 +406,13 @@ test_delta_column_is_relative_on_a_line_and_absolute_on_the_next :: fn() -> void
 
 // The first documentation-modifier token of `kind` on `line`, `null` if none.
 // Test helper for doc-comment tag positioning.
-doc_token :: fn(toks: RawToken[], line: i32, kind: TokenType) -> RawToken | null =
+doc_token :: fn(toks: RawToken[*], line: i32, kind: TokenType) -> RawToken | null =
     toks.find(t -> t.line == line && t.token_type == kind && t.modifiers != 0)
 
 // Count tokens that start inside the extent of an earlier token on the same
 // line. The LSP semantic-tokens spec forbids overlap ; clients render it
 // inconsistently, so this must stay zero.
-count_token_overlaps :: fn(toks: RawToken[]) -> i32 {
+count_token_overlaps :: fn(toks: RawToken[*]) -> i32 {
     overlaps := 0
     cur_line: i32 = -1
     line_end: i32 = 0
@@ -496,7 +496,7 @@ test_doc_tag_inside_prose_is_not_a_tag :: fn() -> void {
 }
 
 // Is there a token of `kind` at exactly (`line`, `column`) spanning `length`?
-token_at :: fn(toks: RawToken[], line: i32, column: i32, length: i32, kind: TokenType) -> bool =
+token_at :: fn(toks: RawToken[*], line: i32, column: i32, length: i32, kind: TokenType) -> bool =
     toks.any_match(t -> t.line == line && t.column == column
         && t.length == length && t.token_type == kind)
 
@@ -527,7 +527,7 @@ test_match_binding_names_are_tagged :: fn() -> void {
 }
 
 // The token starting at (`line`, `column`), `null` if there is none.
-token_starting_at :: fn(toks: RawToken[], line: i32, column: i32) -> RawToken | null =
+token_starting_at :: fn(toks: RawToken[*], line: i32, column: i32) -> RawToken | null =
     toks.find(t -> t.line == line && t.column == column)
 
 // Struct fields carry `Property`, not the `Variable` catch-all: in all three
@@ -634,7 +634,7 @@ test_yield_const_classified_as_keyword :: fn() -> void {
 }
 
 // The semantic type of the token starting at byte `offset`, or `null` if none.
-token_type_at :: fn(toks: RawToken[], offset: i64) -> TokenType | null {
+token_type_at :: fn(toks: RawToken[*], offset: i64) -> TokenType | null {
     token :: toks.find(t -> t.start_offset == offset) else return null
     return token.token_type
 }
@@ -651,7 +651,7 @@ test_bang_is_in_paint_as_keyword :: fn() -> void {
 
 // The type the lexer-driven pass gives the token at `offset` of `src`.
 lexer_kind_at :: fn(src: string, offset: i64) -> TokenType | null {
-    out: RawToken[]: []
+    out: RawToken[*]: []
     collect_token_kinds(tokenize(src, "t.vader").tokens, out)
     return token_type_at(out, offset)
 }
@@ -669,7 +669,7 @@ test_resolver_refines_param_use :: fn() -> void {
 }
 
 // The edit `tokens_edit` gives from `before` to `after`, as JSON.
-edit_between :: fn(before: i32[], after: i32[]) -> string {
+edit_between :: fn(before: i32[*], after: i32[*]) -> string {
     edit :: tokens_edit(before, after) else return "null"
     return stringify(edit)
 }

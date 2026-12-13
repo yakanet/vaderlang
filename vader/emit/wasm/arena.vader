@@ -72,7 +72,7 @@ allocator_function :: fn(slot: i32) -> WasmFunction {
         CallIndirect { .type_index = ALLOCATE_TYPE_INDEX },
         [local_get(size), local_get(alignment), i32_const(slot)],
     )
-    body: WasmExpression[]: [when(local_get(old_size), [unreachable()]), allocated]
+    body: WasmExpression[*]: [when(local_get(old_size), [unreachable()]), allocated]
     instructions :: flatten(frame, body)
     return WasmFunction { .type_index = 0, .locals = frame.locals, .body = instructions }
 }
@@ -109,7 +109,7 @@ define_allocate :: fn(ctx: ModuleCtx) -> i32 {
     )
     // A segment large enough for the room whatever its alignment, which keeps
     // the room it leaves.
-    next_segment: WasmExpression[]: [
+    next_segment: WasmExpression[*]: [
         local_set(
             segment,
             call(
@@ -130,7 +130,7 @@ define_allocate :: fn(ctx: ModuleCtx) -> i32 {
         store(.I32Store, local_get(block), local_get(end), ARENA_END),
         local_set(address, aligned(plus(segment, SEGMENT_HEADER))),
     ]
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(block, ctx.block_address()),
         local_set(top, i32_load(local_get(block), ARENA_TOP)),
         when_else(
@@ -174,7 +174,7 @@ define_release :: fn(ctx: ModuleCtx) -> i32 {
             i32_add(local_get(segment), i32_load(local_get(segment), SEGMENT_SIZE)),
         ),
     )
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(segment, i32_load(local_get(block), ARENA_SEGMENT)),
         loop_until(
             i32_or(i32_eqz(local_get(segment)), within),
@@ -215,7 +215,7 @@ define_take :: fn(ctx: ModuleCtx) -> i32 {
     segment :: frame.local(.I32)
     pages :: frame.local(.I32)
     large_enough :: binary(.I32GeU, i32_load(local_get(segment), SEGMENT_SIZE), local_get(size))
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(link, i32_const(FREE_SEGMENTS)),
         local_set(segment, i32_load(i32_const(FREE_SEGMENTS))),
         loop_until(
@@ -254,7 +254,7 @@ GIVE_SEGMENT: string: "canonical.give-segment"
 define_give :: fn(ctx: ModuleCtx) -> i32 {
     segment :: 0
     frame :: HelperFrame { .signature = func_of([.I32], []) }
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         store(.I32Store, local_get(segment), i32_load(i32_const(FREE_SEGMENTS)), SEGMENT_TOP),
         i32_store(i32_const(FREE_SEGMENTS), local_get(segment)),
     ]
@@ -288,7 +288,7 @@ define_block :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([], [.I32]) }
     block :: frame.local(.I32)
     taken :: call(ctx.take_segment(), [i32_const(SEGMENT_HEADER + BLOCK_SIZE)])
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(block, call(builtin(ctx, .ContextGetBlock, null), [])),
         when(
             i32_eq(local_get(block), i32_const(NO_THREAD_BLOCK)),
@@ -314,7 +314,7 @@ THREAD_BLOCK_END: string: "thread.block-end"
 define_block_end :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([], []) }
     block :: frame.local(.I32)
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(block, call(builtin(ctx, .ContextGetBlock, null), [])),
         when(
             i32_ne(local_get(block), i32_const(NO_THREAD_BLOCK)),
@@ -334,10 +334,10 @@ room_for :: fn(ctx: ModuleCtx, t: WitType) -> WasmExpression =
 
 // `body`, then the arena taken back to where it was before it: what `body` takes
 // in the arena is handed back.
-arena_scope :: fn(ctx: ModuleCtx, frame: HelperFrame, body: WasmExpression[]) -> WasmExpression[] {
+arena_scope :: fn(ctx: ModuleCtx, frame: HelperFrame, body: WasmExpression[*]) -> WasmExpression[*] {
     block :: frame.local(.I32)
     mark :: frame.local(.I32)
-    out: WasmExpression[]: [
+    out: WasmExpression[*]: [
         local_set(block, ctx.block_address()),
         local_set(mark, i32_load(local_get(block), ARENA_TOP)),
     ]

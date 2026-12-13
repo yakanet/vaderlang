@@ -121,7 +121,7 @@ emit_array_get :: fn(s: FnState, op: Bc.ArrayGet) -> void {
 // A later widening to a box takes `class_tag_of(val)`, the first scalar of that
 // class, so only that scalar may travel unboxed: a `u32` read as `.I32`, or a
 // distinct type over `bool`, must keep the tag the read gives it.
-reboxes_to_own_tag :: fn(types: BcType[], elem_tag: i32, val: ValType) -> bool =
+reboxes_to_own_tag :: fn(types: BcType[*], elem_tag: i32, val: ValType) -> bool =
     class_tag_of(types, val) == elem_tag
 
 /// `array.set`: pop value + index + array, store the value in place. A Boxed
@@ -379,7 +379,7 @@ emit_array_clear :: fn(s: FnState) -> void {
 /// Element BcType index of array type `type_index` (the `BcArray.element`),
 /// or `type_index` itself when it isn't an array (defensive: the lowerer
 /// only emits these ops on array types).
-array_element_tag :: fn(types: BcType[], type_index: i32) -> i32 {
+array_element_tag :: fn(types: BcType[*], type_index: i32) -> i32 {
     t :: types[type_index]
     if t is BcArray {
         return t.element

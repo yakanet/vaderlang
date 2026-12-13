@@ -135,7 +135,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",

@@ -4,7 +4,7 @@
   snippet.Point :: struct { x: f64, y: f64 }  // snippet$Point
   snippet.main :: fn() -> i32 {  // snippet$main
       p: Point = Point { .x = 1.5, .y = -2.0 }
-      l: List<i32> = List<i32> { .items = [1, 2, 3] :i32[], .len = u32(3) }
+      l: List<i32> = List<i32> { .items = [1, 2, 3] :i32[*], .len = u32(3) }
       std.console.println<string>({
           __p_0: string = std.core.f64.to_string(p.x)
           __p_1: string = std.core.f64.to_string(p.y)
@@ -21,7 +21,7 @@
       } :string)
       return 0
   }
-  snippet.List<i32> :: struct { items: i32[], len: u32 }  // snippet$List__i32
+  snippet.List<i32> :: struct { items: i32[*], len: u32 }  // snippet$List__i32
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -40,7 +40,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

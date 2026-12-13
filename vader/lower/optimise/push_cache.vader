@@ -53,8 +53,8 @@ export push_cache_tag :: fn(project: LoweredProject) -> void {
 // down and refined statement by statement, which is what makes the answer
 // flow-sensitive: `return out` AFTER the loop is harmless (the write-back has
 // run), the same `return` before it would not be.
-pc_scan_block :: fn(ctx: PurityCtx, b: LoweredBlock, live: i32[]) -> void {
-    working: i32[]: []
+pc_scan_block :: fn(ctx: PurityCtx, b: LoweredBlock, live: i32[*]) -> void {
+    working: i32[*]: []
     working.push_all(live)
     for st in b.stmts {
         pc_scan_stmt(ctx, st, working)
@@ -68,8 +68,8 @@ pc_scan_block :: fn(ctx: PurityCtx, b: LoweredBlock, live: i32[]) -> void {
 
 // Apply one statement to the live set: first drop whatever it handed away, then
 // admit the array it mints, if it mints one.
-pc_update_live :: fn(live: i32[], st: LoweredStmt) -> void {
-    kept: i32[]: []
+pc_update_live :: fn(live: i32[*], st: LoweredStmt) -> void {
+    kept: i32[*]: []
     for sym in live {
         if !stmt_mentions_symbol(st, sym, ESCAPE_ONLY) {
             kept.push(sym)
@@ -104,8 +104,8 @@ is_fresh_array :: fn(value: LoweredExpr) -> bool {
 // Entering a loop, an array minted OUTSIDE it loses its standing if anything in
 // the body hands it away: the body runs again with that reference still live,
 // where a statement after a non-loop keeps its ordering.
-pc_live_entering :: fn(live: i32[], lp: LoweredLoop) -> i32[] {
-    kept: i32[]: []
+pc_live_entering :: fn(live: i32[*], lp: LoweredLoop) -> i32[*] {
+    kept: i32[*]: []
     for sym in live {
         if !stmt_mentions_symbol(lp, sym, ESCAPE_ONLY) {
             kept.push(sym)
@@ -114,7 +114,7 @@ pc_live_entering :: fn(live: i32[], lp: LoweredLoop) -> i32[] {
     return kept
 }
 
-pc_scan_stmt :: fn(ctx: PurityCtx, st: LoweredStmt, live: i32[]) -> void {
+pc_scan_stmt :: fn(ctx: PurityCtx, st: LoweredStmt, live: i32[*]) -> void {
     if st is LoweredLoop {
         inner :: pc_live_entering(live, st)
         pc_try_cache(ctx, st, inner)
@@ -152,7 +152,7 @@ pc_scan_stmt :: fn(ctx: PurityCtx, st: LoweredStmt, live: i32[]) -> void {
     }
 }
 
-pc_scan_expr :: fn(ctx: PurityCtx, e: LoweredExpr, live: i32[]) -> void {
+pc_scan_expr :: fn(ctx: PurityCtx, e: LoweredExpr, live: i32[*]) -> void {
     match e {
         is LoweredBlock -> { pc_scan_block(ctx, e, live) }
         is LoweredIf    -> {
@@ -169,8 +169,8 @@ pc_scan_expr :: fn(ctx: PurityCtx, e: LoweredExpr, live: i32[]) -> void {
 // ---- decide, then mark ----------------------------------------------------
 
 // Every condition the lifted form needs, in the order that rejects fastest.
-pc_try_cache :: fn(ctx: PurityCtx, lp: LoweredLoop, live: i32[]) -> void {
-    pushes: LoweredArrayPush[]: []
+pc_try_cache :: fn(ctx: PurityCtx, lp: LoweredLoop, live: i32[*]) -> void {
+    pushes: LoweredArrayPush[*]: []
     pc_collect_pushes(lp.body, pushes)
     for st in lp.step {
         pc_collect_in_stmt(st, pushes)
@@ -213,7 +213,7 @@ pc_try_cache :: fn(ctx: PurityCtx, lp: LoweredLoop, live: i32[]) -> void {
 
 // The pushes this loop owns. A nested loop's pushes are its own candidates:
 // descending into one would mark a push whose enclosing region is not this body.
-pc_collect_pushes :: fn(b: LoweredBlock, out: LoweredArrayPush[]) -> void {
+pc_collect_pushes :: fn(b: LoweredBlock, out: LoweredArrayPush[*]) -> void {
     for st in b.stmts {
         pc_collect_in_stmt(st, out)
     }
@@ -223,7 +223,7 @@ pc_collect_pushes :: fn(b: LoweredBlock, out: LoweredArrayPush[]) -> void {
     }
 }
 
-pc_collect_in_stmt :: fn(st: LoweredStmt, out: LoweredArrayPush[]) -> void {
+pc_collect_in_stmt :: fn(st: LoweredStmt, out: LoweredArrayPush[*]) -> void {
     match st {
         is LoweredExprStmt -> {
             pc_collect_in_expr(st.expr, out)
@@ -241,7 +241,7 @@ pc_collect_in_stmt :: fn(st: LoweredStmt, out: LoweredArrayPush[]) -> void {
     }
 }
 
-pc_collect_in_expr :: fn(e: LoweredExpr, out: LoweredArrayPush[]) -> void {
+pc_collect_in_expr :: fn(e: LoweredExpr, out: LoweredArrayPush[*]) -> void {
     match e {
         is LoweredArrayPush -> { out.push(e) }
         is LoweredBlock     -> { pc_collect_pushes(e, out) }
@@ -261,7 +261,7 @@ pc_collect_in_expr :: fn(e: LoweredExpr, out: LoweredArrayPush[]) -> void {
 // arrives as a cell ; one copied into a closure's env dropped out of `live` when
 // the closure was made. "None" is null rather than `-1`: that is
 // the id of the first synthetic local lower mints (a fused `collect`'s accumulator).
-pc_single_target :: fn(pushes: LoweredArrayPush[]) -> i32 | null {
+pc_single_target :: fn(pushes: LoweredArrayPush[*]) -> i32 | null {
     id: i32 | null = null
     for p in pushes {
         t :: p.target

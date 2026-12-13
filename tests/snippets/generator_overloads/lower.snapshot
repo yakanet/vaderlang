@@ -112,10 +112,10 @@
               }
           }
       }
-      lengths: i64[] = {
+      lengths: i64[*] = {
           s: string = "pq"
           f: fn(string) -> i64 = __lambda_snippet_0
-          out: i64[] = [] :i64[]
+          out: i64[*] = [] :i64[*]
           {
               {
                   i: i64 = 0
@@ -316,7 +316,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

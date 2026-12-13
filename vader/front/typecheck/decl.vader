@@ -36,10 +36,10 @@ import "toolchain/span"
 /// `typed.decl_types`. The pass is single-shot: re-running it is
 /// idempotent if `decl_types` is cleared first.
 declare_module :: fn(
-    program_decls: AST.Decl[],
+    program_decls: AST.Decl[*],
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for decl in program_decls {
         record_type_param_symbols(decl, resolved, typed)
@@ -56,7 +56,7 @@ register_deprecated :: fn(decl: AST.Decl, resolved: ResolvedModule) -> void {
     resolved.deprecated_messages[sym.id] = msg
 }
 
-deprecated_message :: fn(decs: AST.Decorator[]) -> string | null {
+deprecated_message :: fn(decs: AST.Decorator[*]) -> string | null {
     for d in decs {
         if !AST.is_compiler(d, .Deprecated) {
             continue
@@ -70,7 +70,7 @@ declare_decl :: fn(
     decl: AST.Decl,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     match decl {
         is AST.FnDecl     -> {
@@ -119,7 +119,7 @@ declare_decl :: fn(
             // `struct_spread.vader` gives the struct its bases' fields once every
             // module is declared.
             if decl.spreads.len() > 0 {
-                bases: Type[]: []
+                bases: Type[*]: []
                 for spread in decl.spreads {
                     bases.push(type_from_expr(spread.base, resolved, diags))
                 }
@@ -154,8 +154,8 @@ record_type_param_symbols :: fn(
     }
 }
 
-listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[] {
-    out: AST.TypeParam[]: []
+listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[*] {
+    out: AST.TypeParam[*]: []
     match decl {
         is AST.FnDecl        -> { out.push_all(decl.type_params) }
         is AST.StructDecl    -> { out.push_all(decl.type_params) }
@@ -182,9 +182,9 @@ listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[] {
 /// type parameters themselves (`declared_type_args`).
 declare_named_with_args :: fn(
     sym: Symbol,
-    type_params: AST.TypeParam[],
+    type_params: AST.TypeParam[*],
     typed: TypedProgram,
-    mk: fn(Symbol, Type[]) -> Type,
+    mk: fn(Symbol, Type[*]) -> Type,
 ) -> void {
     args :: declared_type_args(type_params, typed) else return
     typed.decl_types[sym.id] = mk(sym, args)
@@ -192,8 +192,8 @@ declare_named_with_args :: fn(
 
 // `tps` as the declaration's own fields and members write them : each under the
 // symbol the resolver gave it. Null when one has none.
-declared_type_args :: fn(tps: AST.TypeParam[], typed: TypedProgram) -> Type[] | null {
-    out: Type[]: []
+declared_type_args :: fn(tps: AST.TypeParam[*], typed: TypedProgram) -> Type[*] | null {
+    out: Type[*]: []
     for tp in tps {
         sym :: typed.type_param_symbols[tp.span.hash()] else return null
         out.push(mk_type_param(sym))
@@ -207,9 +207,9 @@ declare_fn :: fn(
     decl: AST.FnDecl,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
-    params: Type[]: []
+    params: Type[*]: []
     for p in decl.params {
         params.push(declare_fn_param(p, resolved, typed, diags))
     }
@@ -286,8 +286,8 @@ declare_fn :: fn(
 ///
 /// @param params    the written parameters.
 /// @param resolved  the module declaring them, whose `idents` bind the names.
-quantifier_of :: fn(params: AST.TypeParam[], resolved: ResolvedModule) -> TypeParamType[] {
-    out: TypeParamType[]: []
+quantifier_of :: fn(params: AST.TypeParam[*], resolved: ResolvedModule) -> TypeParamType[*] {
+    out: TypeParamType[*]: []
     for tp in params {
         sym :: resolved.idents[tp.span.hash()] else continue
         out.push(TypeParamType { .symbol = sym })
@@ -297,7 +297,7 @@ quantifier_of :: fn(params: AST.TypeParam[], resolved: ResolvedModule) -> TypePa
 
 // A `@singleton` function builds one instance for the whole program: an argument or
 // a type argument would ask for one per value, and a generator for one per run.
-check_singleton_shape :: fn(decl: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_singleton_shape :: fn(decl: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     detail :: singleton_shape_fault(decl, typed) else return
     diags.push(typecheck_error(.MisshapedSingleton, decl.name_span, "`${decl.name}` ${detail}"))
 }
@@ -332,7 +332,7 @@ report_private_leak :: fn(
     span: Span,
     owner_name: string,
     role: string,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     leak :: first_unexported_type(ty) else return
     diags.push(
@@ -350,9 +350,9 @@ report_private_leak :: fn(
 // corresponds to `decl.params[i]` (built in the same order by `declare_fn`).
 check_public_fn_visibility :: fn(
     decl: AST.FnDecl,
-    params: Type[],
+    params: Type[*],
     return_type: Type,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if decl.visibility != .Public {
         return
@@ -430,7 +430,7 @@ export first_unexported_type :: fn(t: Type) -> Symbol | null {
     }
 }
 
-first_unexported_in :: fn(types: Type[]) -> Symbol | null {
+first_unexported_in :: fn(types: Type[*]) -> Symbol | null {
     for t in types {
         r :: first_unexported_type(t)
         if r != null {
@@ -488,7 +488,7 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 /// @param decl       the fn whose parameters to check.
 /// @param is_extern  whether the declaration carries `@extern`.
 /// @param diags      accumulator for T3079 and T3154.
-validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagnostic[]) -> void {
+validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagnostic[*]) -> void {
     for pm in decl.params {
         if !is_extern && AST.is_length_param(pm) {
             diags.push(typecheck_error(.InvalidCLength, default_span(pm),
@@ -518,7 +518,7 @@ is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
 
 // A `@c` that gives none of its fields, on a parameter of `decl` or its result,
 // says nothing of what C does.
-refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
+refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[*]) -> void {
     sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
     for decorators in sites {
         for d in decorators {
@@ -535,10 +535,10 @@ refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
 // compiler sees: `meaning` says what it does for C.
 refuse_without_extern :: fn(
     decl: AST.FnDecl,
-    decorators: AST.Decorator[],
+    decorators: AST.Decorator[*],
     which: AST.CompilerDecorator,
     meaning: string,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     d :: AST.find_compiler_decorator(decorators, which) else return
     diags.push(typecheck_error(
@@ -552,7 +552,7 @@ refuse_without_extern :: fn(
 /// @param decl         the fn declaration.
 /// @param return_type  its declared result type.
 /// @param diags        accumulator for T3050.
-validate_result_c_type :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> void {
+validate_result_c_type :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[*]) -> void {
     written :: AST.c_field(decl.result_decorators, "type") else return
     if !is_c_integer(return_type) {
         detail :: "`type` respells an integer for C, got a `${display_type(return_type)}` result"
@@ -610,7 +610,7 @@ validate_mirror_fields :: fn(
     typed: TypedProgram,
     resources: bool,
     seen: Set<i32>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if t !is StructType {
         return
@@ -693,7 +693,7 @@ pinned_header :: fn(e: EnumType) -> string {
 
 // The index of the first parameter of `params` that takes a function, null for
 // none.
-first_callback :: fn(params: Type[]) -> i64 | null {
+first_callback :: fn(params: Type[*]) -> i64 | null {
     for i in 0..<params.len() {
         if params[i] is FnType {
             return i
@@ -706,7 +706,7 @@ first_callback :: fn(params: Type[]) -> i64 | null {
 // that may cross; null otherwise. Such an enum reaches C through a Vader
 // function that converts its rank, which would receive the callback as a value,
 // and C calls only a named function (T3080).
-callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
+callback_beside_enum_values :: fn(params: Type[*]) -> i64 | null {
     callback: i64 | null = null
     values := false
     for i in 0..<params.len() {
@@ -728,9 +728,9 @@ callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
 // (`validate_extern_types`).
 validate_extern :: fn(
     decl: AST.FnDecl,
-    params: Type[],
+    params: Type[*],
     return_type: Type,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if decl.body !is null {
         diags.push(
@@ -768,7 +768,7 @@ validate_extern :: fn(
 ///
 /// @param typed  the module, its declarations declared.
 /// @param diags  accumulator for T3050 and T3079.
-export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
+export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
     for [id, decl] in typed.fn_decls {
         // A refused declaration is never called: what crosses it is not checked.
         if AST.has_compiler_decorator(decl.decorators, .Extern) && refused_reason(decl) == null {
@@ -785,7 +785,7 @@ validate_extern_signature :: fn(
     decl: AST.FnDecl,
     signature: FnType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if imports_from_interface(decl, typed) {
         // The module of a WIT interface takes its types from its `.wit`.
@@ -938,9 +938,9 @@ validate_extern_signature :: fn(
 // each is declared as C receives it ; an output is not one of them.
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
-    params: Type[],
+    params: Type[*],
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     start :: AST.c_variadic_start(decl)
     if start < 0 {
@@ -1027,7 +1027,7 @@ narrower_than_int :: fn(bits: i64) -> string {
 export check_extern_source :: fn(
     decl: AST.FnDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     written :: AST.find_compiler_decorator(decl.decorators, .Extern) else return
     argument :: AST.extern_arguments(written).from else return
@@ -1054,7 +1054,7 @@ export check_extern_source :: fn(
 export check_c_struct_source :: fn(
     decl: AST.StructDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     written :: AST.find_compiler_decorator(decl.decorators, .CStruct) else return
     argument :: AST.c_struct_library(written) else return
@@ -1079,7 +1079,7 @@ export check_c_struct_source :: fn(
 export check_c_pad_fields :: fn(
     decl: AST.StructDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     mirror :: AST.has_compiler_decorator(decl.decorators, .CStruct)
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
@@ -1108,7 +1108,7 @@ source_constant :: fn(
     wanted: string,
     example: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Symbol | null {
     named :: source_name(argument, wanted, example, typed, diags) else return null
     symbol :: declared_symbol(named, typed)
@@ -1131,7 +1131,7 @@ source_name :: fn(
     wanted: string,
     example: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Symbol | null {
     if argument is AST.IdentExpr {
         return typed.resolved.idents[argument.span.hash()]
@@ -1339,9 +1339,9 @@ is_string_array :: fn(t: Type) -> bool {
 // `string[]` arg: emitters wire the entry point assuming both.
 check_main_signature :: fn(
     decl: AST.FnDecl,
-    params: Type[],
+    params: Type[*],
     return_type: Type,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if primitive_name(return_type) != "i32" {
         diags.push(typecheck_error(.InvalidMainSignature, decl.span, "main must return i32"))
@@ -1377,7 +1377,7 @@ declare_fn_param :: fn(
     p: AST.FnParam,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     ty :: p.ty else {
         // `self` carries the implicit `Self` type, bound at body time.
@@ -1435,7 +1435,7 @@ record_param :: fn(typed: TypedProgram, p: AST.FnParam, type: Type) -> void {
 declare_fn_return :: fn(
     decl: AST.FnDecl,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     rt :: decl.return_type else {
         // `@no_return` gives the type itself, for every reader, before any body.
@@ -1456,7 +1456,7 @@ declare_enum :: fn(
     decl: AST.EnumDecl,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     sym :: symbol_declared_at(resolved, decl.name_span) else return
     typed.enum_decls[sym.id] = decl
@@ -1469,7 +1469,7 @@ declare_type_alias :: fn(
     decl: AST.TypeAliasDecl,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     aliased :: type_from_expr(decl.aliased, resolved, diags)
     // Index by alias symbol id ; `decl_types` and `alias_types` share
@@ -1484,7 +1484,7 @@ declare_const :: fn(
     decl: AST.ConstDecl,
     resolved: ResolvedModule,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     sym :: symbol_declared_at(resolved, decl.name_span) else return
     typed.const_decls[sym.id] = decl
@@ -1515,7 +1515,7 @@ check_target_alternatives :: fn(
     value: AST.Expr,
     chosen: AST.Expr,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     // What chooses nothing is its own choice.
     if chosen.span == value.span {
@@ -1635,7 +1635,7 @@ distinct_backing :: fn(alias_ty: Type) -> bool {
 /// @return          the enum type ; a malformed header still yields one,
 ///                  backed by `i32`, so the rest of the module keeps checking.
 build_enum_type :: fn(
-    sym: Symbol, decl: AST.EnumDecl, resolved: ResolvedModule, diags: Diagnostic[],
+    sym: Symbol, decl: AST.EnumDecl, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
     header :: classify_enum_header(decl, resolved, diags)
     indices :: resolve_enum_indices(decl, header.width, diags)
@@ -1659,7 +1659,7 @@ build_data_enum_type :: fn(
     sym: Symbol, decl: AST.EnumDecl, header: EnumHeader, written: Map<string, i64>,
 ) -> EnumType {
     ranks :: Map<string, i64> {}
-    values: i64[]: []
+    values: i64[*]: []
     for variant in decl.variants {
         rank :: values.len()
         ranks[variant.name] = rank
@@ -1684,7 +1684,7 @@ EnumHeader :: struct {
 
 // A lone argument is the data when it is a struct and the width otherwise ;
 // two arguments are `(data, width)`.
-classify_enum_header :: fn(decl: AST.EnumDecl, resolved: ResolvedModule, diags: Diagnostic[]) -> EnumHeader {
+classify_enum_header :: fn(decl: AST.EnumDecl, resolved: ResolvedModule, diags: Diagnostic[*]) -> EnumHeader {
     if decl.header.len() == 0 {
         return EnumHeader {}
     }
@@ -1704,7 +1704,7 @@ classify_enum_header :: fn(decl: AST.EnumDecl, resolved: ResolvedModule, diags: 
 }
 
 // The integer a width names: directly, or through a distinct over one.
-enum_width :: fn(ty: Type, written: AST.TypeExpr, diags: Diagnostic[]) -> MachineInteger {
+enum_width :: fn(ty: Type, written: AST.TypeExpr, diags: Diagnostic[*]) -> MachineInteger {
     found :: machine_integer_named(primitive_name(strip_distinct(ty)))
     if found != null {
         return found
@@ -1725,7 +1725,7 @@ declared_type :: fn(src: string, name: string) -> string {
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
     typed :: new_typed_program(rm)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     declare_module(parsed.program.decls, rm, typed, diags)
     for s in rm.symbols {
         if s.name != name {

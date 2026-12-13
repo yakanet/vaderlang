@@ -26,7 +26,7 @@ Family :: struct {
     letter: string
 }
 
-FAMILIES: Family[]: [
+FAMILIES: Family[*]: [
     Family { .enum_name = "LexerCode", .letter = "L" },
     Family { .enum_name = "ParserCode", .letter = "P" },
     Family { .enum_name = "ResolverCode", .letter = "R" },
@@ -45,8 +45,8 @@ RegisteredCode :: struct {
 }
 
 // Every code the registry `text` declares.
-registry_codes :: fn(text: string) -> RegisteredCode[] {
-    out: RegisteredCode[]: []
+registry_codes :: fn(text: string) -> RegisteredCode[*] {
+    out: RegisteredCode[*]: []
     current: string | null = null
     for line in text.lines() {
         header :: enum_header(line)
@@ -99,8 +99,8 @@ has_four_digits_at :: fn(text: string, at: i64) -> bool =
 
 // The diagnostic codes `text` names: a letter of `letters` and four digits,
 // a word of its own.
-cited_codes :: fn(text: string, letters: string) -> string[] {
-    out: string[]: []
+cited_codes :: fn(text: string, letters: string) -> string[*] {
+    out: string[*]: []
     for i in 0..<text.byte_len() - 4 {
         if letters.contains_char(char(text.byte_at(i))) && is_code_at(text, i) {
             out.push(text.byte_slice(i, i + 5))
@@ -131,7 +131,7 @@ test_every_registry_enum_holds_only_codes_of_its_own_family :: fn() -> void {
     codes :: registry_codes(registry)
     assert(codes.len() > 0, "the registry declares codes")
     families :: FAMILIES
-    misfiled: string[]: []
+    misfiled: string[*]: []
     for code in codes {
         family :: families.find((f) -> f.enum_name == code.enum_name)
         if family == null || !code.id.starts_with(family.letter) {

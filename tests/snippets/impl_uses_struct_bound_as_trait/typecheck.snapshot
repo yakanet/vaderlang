@@ -30,7 +30,7 @@
   expr 39:52    CallExpr       :: string
   expr 39:52    FieldExpr      :: fn() -> string
   expr 39:52    IdentExpr      :: Named
-  expr 46:37    FieldExpr      :: i64[]
+  expr 46:37    FieldExpr      :: i64[*]
   expr 46:37    IdentExpr      :: Row
   expr 46:37    IndexExpr      :: i64
   expr 46:48    IdentExpr      :: i64
@@ -47,7 +47,7 @@
   expr 63:5     IdentExpr      :: fn(T) -> void
   expr 64:10    StructLitExpr  :: Grid<Row>
   expr 64:29    StructLitExpr  :: Row
-  expr 64:44    SeqLitExpr     :: i64[]
+  expr 64:44    SeqLitExpr     :: i64[*]
   expr 65:13    StringLitExpr  :: string
   expr 65:16    CallExpr       :: i64
   expr 65:16    FieldExpr      :: fn() -> i64

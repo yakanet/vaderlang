@@ -47,7 +47,7 @@ export FileFacts :: struct {
     /// Whether a line of the file opens with `@test`.
     has_tests:      bool = false
     /// The names of its tests, read from the source without parsing it.
-    test_names:     string[] = []
+    test_names:     string[*] = []
     /// Whether `test_names` holds every test: false when a `@test` is followed
     /// by no line that reads as `<name> :: ...`. `--filter` leaves a module out
     /// on the names of its tests only when they are all known.
@@ -61,13 +61,13 @@ file_name :: fn(t: DiscoveredTest) -> string = t.path.filename()
 /// `target` itself when it is a single `.vader` file.
 ///
 /// @param target  a folder, or a file.
-export discover_vader_files :: fn(target: Path) -> Path[] {
-    out: Path[]: []
+export discover_vader_files :: fn(target: Path) -> Path[*] {
+    out: Path[*]: []
     if !exists(target) {
         return out
     }
     if is_dir(target) {
-        walk_source_folders(target, fn(_: string, files: string[]) {
+        walk_source_folders(target, fn(_: string, files: string[*]) {
             for f in files {
                 out.push(f.to_path())
             }
@@ -85,7 +85,7 @@ export discover_vader_files :: fn(target: Path) -> Path[] {
 /// @param target   the path the run was given.
 /// @param files    the `.vader` files under it (`discover_vader_files`).
 /// @param filters  `--filter`: a module they cannot keep a test of is left out.
-export test_entries :: fn(target: Path, files: Path[], filters: TestFilter[]) -> TestEntry[] {
+export test_entries :: fn(target: Path, files: Path[*], filters: TestFilter[*]) -> TestEntry[*] {
     if target.extension() == "vader" {
         return files.map((f) -> TestEntry { .path = f, .module = file_facts(f).declared }).collect()
     }
@@ -95,12 +95,12 @@ export test_entries :: fn(target: Path, files: Path[], filters: TestFilter[]) ->
 // One entry per module that holds a test. Only the entry module of a compile is
 // lowered with its bodies, so a module's tests run only when it is the entry:
 // none runs through a module that imports it.
-pick_module_representatives :: fn(files: Path[], filters: TestFilter[]) -> TestEntry[] {
-    by_dir :: Map<string, Path[]> {}
+pick_module_representatives :: fn(files: Path[*], filters: TestFilter[*]) -> TestEntry[*] {
+    by_dir :: Map<string, Path[*]> {}
     for f in files {
         by_dir.get_or_put_with(string(f.containing_folder()), () -> []).push(f)
     }
-    out: TestEntry[]: []
+    out: TestEntry[*]: []
     for [d, group] in by_dir {
         for entry in group_representatives(d, group, group.map(file_facts).collect(), filters) {
             out.push(entry)
@@ -118,10 +118,10 @@ pick_module_representatives :: fn(files: Path[], filters: TestFilter[]) -> TestE
 /// @param filters  `--filter`: a module they cannot keep a test of is left out.
 group_representatives :: fn(
     dir: string,
-    group: Path[],
-    facts: FileFacts[],
-    filters: TestFilter[] = [],
-) -> TestEntry[] {
+    group: Path[*],
+    facts: FileFacts[*],
+    filters: TestFilter[*] = [],
+) -> TestEntry[*] {
     if group.len() > 1 && is_folder_module(facts) {
         module :: facts[0].declared
         for i in 0..<group.len() {
@@ -131,7 +131,7 @@ group_representatives :: fn(
         }
         return []
     }
-    out: TestEntry[]: []
+    out: TestEntry[*]: []
     for i in 0..<group.len() {
         if may_hold(filters, facts[i].declared, group[i], facts[i]) {
             out.push(TestEntry { .path = group[i], .module = facts[i].declared })
@@ -144,7 +144,7 @@ group_representatives :: fn(
 /// the `.vader` files of a folder, in name order, or the file itself.
 ///
 /// @param entry  the path of a `TestEntry`.
-export entry_files :: fn(entry: Path) -> Path[] {
+export entry_files :: fn(entry: Path) -> Path[*] {
     folder :: string(entry)
     if !is_dir(folder) {
         return [entry]
@@ -234,7 +234,7 @@ note_test :: fn(facts: FileFacts, text: string) -> void {
 // of a folder module (a folder holds at most one module; mixed names are R2022).
 // A folder module is compiled once, as its directory: taking each of its files
 // for a module of its own would compile the whole folder once per file.
-is_folder_module :: fn(facts: FileFacts[]) -> bool {
+is_folder_module :: fn(facts: FileFacts[*]) -> bool {
     if facts.len() == 0 {
         return false
     }
@@ -263,7 +263,7 @@ test_discovery_skips_the_folders_the_loader_skips :: fn() -> void {
         assert_succeeds(create_dir("${root}/${dir}"))
         assert_succeeds(write_file("${root}/${dir}/probe.vader", ""))
     }
-    found: string[]: []
+    found: string[*]: []
     for p in discover_vader_files(root.to_path()) {
         found.push(p)
     }

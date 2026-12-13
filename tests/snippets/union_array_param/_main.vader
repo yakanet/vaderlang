@@ -6,13 +6,13 @@ module "snippet"
 
 import "std/console"
 
-byte_count :: fn(x: string | u8[]) -> i64 {
+byte_count :: fn(x: string | u8[*]) -> i64 {
     if x is string { return x.bytes().len() }
     return x.len()
 }
 
 main :: fn() -> i32 {
-    a: u8[]: [1, 2, 3, 4]
+    a: u8[*]: [1, 2, 3, 4]
     println("${byte_count("hi")} ${byte_count("hi".bytes())} ${byte_count(a)}")
     return 0
 }

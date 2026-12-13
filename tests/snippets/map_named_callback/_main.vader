@@ -8,7 +8,7 @@ import "std/iter"
 
 Rec :: struct { name: string }
 
-keys :: fn(r: Rec) -> string[] = [r.name, "${r.name}!"]
+keys :: fn(r: Rec) -> string[*] = [r.name, "${r.name}!"]
 
 same :: fn(r: Rec) -> Rec = r
 

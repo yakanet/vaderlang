@@ -4,9 +4,9 @@ module "snippet"
 import "std/console"
 
 Decl :: struct { name: string, id: i32 }
-FileMod :: struct { decls: Decl[] }
+FileMod :: struct { decls: Decl[*] }
 
-concat_decls :: fn(files: FileMod[]) -> Iterator<Decl> {
+concat_decls :: fn(files: FileMod[*]) -> Iterator<Decl> {
     for f in files {
         for d in f.decls { yield d }
     }

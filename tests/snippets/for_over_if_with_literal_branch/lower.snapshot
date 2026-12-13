@@ -3,11 +3,11 @@
 ## snippet
   snippet.A :: struct { n: i32 }  // snippet$A
   snippet.B :: struct { m: i32 }  // snippet$B
-  snippet.Group :: struct { items: (A | B)[] }  // snippet$Group
+  snippet.Group :: struct { items: (A | B)[*] }  // snippet$Group
   snippet.count :: fn(g: Group, one: A | B, many: bool) -> i32 {  // snippet$count
       total: i32 = 0
       {
-          __for_arr_0: (A | B)[] = if many { g.items } else { [one] :(A | B)[] }
+          __for_arr_0: (A | B)[*] = if many { g.items } else { [one] :(A | B)[*] }
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -20,7 +20,7 @@
       return total
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      g: Group = Group { .items = [A { .n = 1 }, B { .m = 2 }] :(A | B)[] }
+      g: Group = Group { .items = [A { .n = 1 }, B { .m = 2 }] :(A | B)[*] }
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0

@@ -34,7 +34,7 @@ export StringBuilder :: struct {
     /// any module (the `@internal` field needs a default to stay constructible
     /// across the module boundary: SPEC §"Field defaults").
     @internal
-    parts: string[] = []
+    parts: string[*] = []
 }
 
 /// Byte length of what the builder holds: the `byte_len` of its `to_string`,

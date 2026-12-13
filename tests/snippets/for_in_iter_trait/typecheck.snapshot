@@ -26,7 +26,7 @@
   expr 39:19    RangeExpr      :: Range<i32>
   expr 40:10    CallExpr       :: i32
   expr 40:10    IdentExpr      :: fn(Iterator<i32>) -> i32
-  expr 40:19    SeqLitExpr     :: i32[]
+  expr 40:19    SeqLitExpr     :: i32[*]
   expr 41:13    StringLitExpr  :: string
   expr 41:29    IdentExpr      :: i32
   expr 41:5     CallExpr       :: void

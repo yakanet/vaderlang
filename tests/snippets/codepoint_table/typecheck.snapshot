@@ -44,7 +44,7 @@
   expr 46:46    IdentExpr      :: char
   expr 46:5     CallExpr       :: void
   expr 46:5     IdentExpr      :: fn(T) -> void
-  expr 47:14    SeqLitExpr     :: i32[]
+  expr 47:14    SeqLitExpr     :: i32[*]
   expr 48:17    CallExpr       :: string
   expr 48:17    IdentExpr      :: fn(i64) -> string
   expr 48:26    IdentExpr      :: i32
@@ -79,22 +79,22 @@
   expr 54:5     IdentExpr      :: fn(T) -> void
   expr 54:50    IdentExpr      :: Boxed
   expr 54:64    BinaryExpr     :: {integer}
-  expr 56:25    SeqLitExpr     :: string[]
+  expr 56:26    SeqLitExpr     :: string[*]
   expr 57:14    RangeExpr      :: Range<char>
   expr 58:23    CallExpr       :: string
   expr 58:23    IdentExpr      :: fn(char) -> string
   expr 58:34    IdentExpr      :: char
   expr 58:9     CallExpr       :: void
   expr 58:9     FieldExpr      :: fn(string) -> void
-  expr 58:9     IdentExpr      :: string[]
+  expr 58:9     IdentExpr      :: string[*]
   expr 60:13    StringLitExpr  :: string
   expr 60:26    CallExpr       :: string
   expr 60:26    FieldExpr      :: fn(string) -> string
-  expr 60:26    IdentExpr      :: string[]
+  expr 60:26    IdentExpr      :: string[*]
   expr 60:40    StringLitExpr  :: string
   expr 60:5     CallExpr       :: void
   expr 60:5     IdentExpr      :: fn(T) -> void
-  expr 62:24    SeqLitExpr     :: string[]
+  expr 62:25    SeqLitExpr     :: string[*]
   expr 63:13    RangeExpr      :: Range<char>
   expr 64:14    IdentExpr      :: Range<char>
   expr 65:22    CallExpr       :: string
@@ -102,11 +102,11 @@
   expr 65:33    IdentExpr      :: char
   expr 65:9     CallExpr       :: void
   expr 65:9     FieldExpr      :: fn(string) -> void
-  expr 65:9     IdentExpr      :: string[]
+  expr 65:9     IdentExpr      :: string[*]
   expr 67:13    StringLitExpr  :: string
   expr 67:25    CallExpr       :: string
   expr 67:25    FieldExpr      :: fn(string) -> string
-  expr 67:25    IdentExpr      :: string[]
+  expr 67:25    IdentExpr      :: string[*]
   expr 67:38    StringLitExpr  :: string
   expr 67:5     CallExpr       :: void
   expr 67:5     IdentExpr      :: fn(T) -> void
@@ -123,7 +123,7 @@
   expr 70:23    IdentExpr      :: u32
   expr 70:5     CallExpr       :: void
   expr 70:5     IdentExpr      :: fn(T) -> void
-  expr 76:23    SeqLitExpr     :: string[]
+  expr 76:24    SeqLitExpr     :: string[*]
   expr 77:14    RangeExpr      :: Range<char>
   expr 77:27    IdentExpr      :: char
   expr 78:21    CallExpr       :: string
@@ -131,7 +131,7 @@
   expr 78:32    IdentExpr      :: char
   expr 78:9     CallExpr       :: void
   expr 78:9     FieldExpr      :: fn(string) -> void
-  expr 78:9     IdentExpr      :: string[]
+  expr 78:9     IdentExpr      :: string[*]
   expr 80:14    RangeExpr      :: Range<char>
   expr 80:27    IdentExpr      :: char
   expr 81:21    CallExpr       :: string
@@ -139,25 +139,25 @@
   expr 81:32    IdentExpr      :: char
   expr 81:9     CallExpr       :: void
   expr 81:9     FieldExpr      :: fn(string) -> void
-  expr 81:9     IdentExpr      :: string[]
+  expr 81:9     IdentExpr      :: string[*]
   expr 83:13    StringLitExpr  :: string
   expr 83:24    CallExpr       :: string
   expr 83:24    FieldExpr      :: fn(string) -> string
-  expr 83:24    IdentExpr      :: string[]
+  expr 83:24    IdentExpr      :: string[*]
   expr 83:36    StringLitExpr  :: string
   expr 83:5     CallExpr       :: void
   expr 83:5     IdentExpr      :: fn(T) -> void
-  expr 85:24    SeqLitExpr     :: string[]
+  expr 85:25    SeqLitExpr     :: string[*]
   expr 86:14    RangeExpr      :: Range<char>
   expr 87:22    StringLitExpr  :: string
   expr 87:25    IdentExpr      :: char
   expr 87:9     CallExpr       :: void
   expr 87:9     FieldExpr      :: fn(string) -> void
-  expr 87:9     IdentExpr      :: string[]
+  expr 87:9     IdentExpr      :: string[*]
   expr 89:13    StringLitExpr  :: string
   expr 89:25    CallExpr       :: string
   expr 89:25    FieldExpr      :: fn(string) -> string
-  expr 89:25    IdentExpr      :: string[]
+  expr 89:25    IdentExpr      :: string[*]
   expr 89:38    StringLitExpr  :: string
   expr 89:5     CallExpr       :: void
   expr 89:5     IdentExpr      :: fn(T) -> void

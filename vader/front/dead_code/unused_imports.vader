@@ -43,7 +43,7 @@ AST :: import "toolchain/ast"
 export check_unused_imports :: fn(
     project: LoadedProject,
     checked: CheckResult,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     shown: Set<string> | null = null,
 ) -> void {
     by_name :: Map<string, LoadedModule> {}
@@ -115,8 +115,8 @@ is_shown :: fn(shown: Set<string> | null, id: string) -> bool {
 
 // The names the declarations `decls` of one file write, its imports left out: a
 // name bound by an import is not a use of it.
-names_written :: fn(decls: AST.Decl[]) -> Set<string> {
-    written: string[]: []
+names_written :: fn(decls: AST.Decl[*]) -> Set<string> {
+    written: string[*]: []
     for d in decls {
         if d !is AST.ImportDecl {
             collect_names(d, written)
@@ -131,7 +131,7 @@ names_written :: fn(decls: AST.Decl[]) -> Set<string> {
 
 // Add to `names` those the declaration `d` writes.
 add_names :: fn(d: AST.Decl, names: Set<string>) -> void {
-    written: string[]: []
+    written: string[*]: []
     collect_names(d, written)
     for name in written {
         names.add(name)
@@ -144,7 +144,7 @@ ImplsRun :: struct {
     modules: Set<string> = Set<string> {}
     /// The traits whose member a site reaches through a bound or a trait value:
     /// which impl runs is settled later, so every impl of the trait counts.
-    trait_keys: string[] = []
+    trait_keys: string[*] = []
     /// A site calls a member an impl takes from its trait as it stands: the
     /// declaration is the trait's, and does not say which impl.
     inherited: bool = false
@@ -172,7 +172,7 @@ impls_run :: fn(
 // Note what the node `n` runs, when one of `tables` holds a site at it.
 note_site :: fn(
     n: AST.Node,
-    tables: Map<i64, Callee>[],
+    tables: Map<i64, Callee>[*],
     module_of_file: Map<string, string>,
     run: ImplsRun,
 ) -> AST.Walk {
@@ -234,7 +234,7 @@ may_run_an_impl_of :: fn(run: ImplsRun, trait_name: string) -> bool =
 // Whether `names` holds a name the import `d` of the module `imported` brings:
 // its alias, a name it rebinds, or an export its wildcard exposes.
 brings_a_name :: fn(d: AST.ImportDecl, imported: LoadedModule, names: Set<string>) -> bool {
-    dropped: string[]: []
+    dropped: string[*]: []
     match binding :: d.binding {
         is AST.NamedNamespaceImport -> return binding.name in names
         is AST.DestructureImport -> {
@@ -295,7 +295,7 @@ loaded_from :: fn(
     reached :: Set<string> {}
     entry :: project.modules[project.entry] else return reached
     walk_imports(by_name, entry.module.module_name, null, "", reached)
-    forced: string[]: []
+    forced: string[*]: []
     for [name, _] in by_name {
         if name !in reached {
             forced.push(name)
@@ -324,7 +324,7 @@ walk_imports :: fn(
     path: string,
     reached: Set<string>,
 ) -> void {
-    work: string[]: [start]
+    work: string[*]: [start]
     cursor: i64 = 0
     for cursor < work.len() {
         name :: work[cursor]

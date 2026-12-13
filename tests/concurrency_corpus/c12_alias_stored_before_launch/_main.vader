@@ -12,7 +12,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 Player :: struct {
@@ -44,7 +44,7 @@ spawn_bot :: fn() -> Bot = Bot {}
 
 main :: fn() -> i32 {
     level :: Level { .bots = [Bot {}] }
-    history: Level[]: []
+    history: Level[*]: []
     history.push(level)
     ai :: launch(() -> think(level))
     history[0].bots.clear()

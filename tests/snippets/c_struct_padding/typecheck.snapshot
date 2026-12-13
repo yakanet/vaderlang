@@ -7,7 +7,7 @@
   ConstDecl      PROCESS              :: CLibrary
   FnDecl         sum_gap              :: fn(Gap) -> i64
   expr 11:12    StructLitExpr  :: CLibrary
-  expr 11:34    SeqLitExpr     :: string[]
+  expr 11:34    SeqLitExpr     :: string[*]
   expr 11:35    StringLitExpr  :: string
   expr 13:20    StringLitExpr  :: string
   expr 25:19    DotVariantExpr :: CAccess

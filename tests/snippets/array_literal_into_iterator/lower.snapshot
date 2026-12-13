@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.empty :: fn() -> Iterator<i32> {  // snippet$empty
-      std.core.i32[].into([] :i32[])
+      std.core.i32[].into([] :i32[*])
   }
   snippet.total :: fn(it: Iterator<i64>) -> i64 {  // snippet$total
       sum: i64 = 0
@@ -44,7 +44,7 @@
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
           __off_9: i64 = 0
           __off_9 = std.core.write_int(__buf_8, __off_9, {
-              __fuse_arr_4: i64[] = [] :i64[]
+              __fuse_arr_4: i64[*] = [] :i64[*]
               sum: i64 = 0
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_4)
@@ -60,7 +60,7 @@
           } :i64)
           __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
           __off_9 = std.core.write_int(__buf_8, __off_9, {
-              __fuse_arr_6: i64[] = [i64(1), i64(2), i64(3)] :i64[]
+              __fuse_arr_6: i64[*] = [i64(1), i64(2), i64(3)] :i64[*]
               sum: i64 = 0
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_6)
@@ -76,7 +76,7 @@
           } :i64)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      wide: Iterator<i64> = std.core.i64[].into([i64(4000000000), i64(5)] :i64[])
+      wide: Iterator<i64> = std.core.i64[].into([i64(4000000000), i64(5)] :i64[*])
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_11: i64 = 0
@@ -89,7 +89,7 @@
           __off_17 = std.core.write_int(__buf_16, __off_17, snippet.count_it<string>(snippet.nothing<string>("a")))
           __off_17 = std.core.write_string_at(__buf_16, __off_17, " ")
           __off_17 = std.core.write_int(__buf_16, __off_17, {
-              __fuse_arr_12: i32[] = [1, 2] :i32[]
+              __fuse_arr_12: i32[*] = [1, 2] :i32[*]
               n: i32 = 0
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_12)
@@ -105,7 +105,7 @@
           } :i32)
           __off_17 = std.core.write_string_at(__buf_16, __off_17, " ")
           __off_17 = std.core.write_int(__buf_16, __off_17, {
-              __fuse_arr_14: string[] = ["x"] :string[]
+              __fuse_arr_14: string[*] = ["x"] :string[*]
               n: i32 = 0
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_14)
@@ -124,7 +124,7 @@
       return 0
   }
   snippet.nothing<string> :: fn(x: string) -> Iterator<string> {  // snippet$nothing__string
-      std.core.string[].into([] :string[])
+      std.core.string[].into([] :string[*])
   }
   snippet.count_it<string> :: fn(it: Iterator<string>) -> i32 {  // snippet$count_it__string
       n: i32 = 0

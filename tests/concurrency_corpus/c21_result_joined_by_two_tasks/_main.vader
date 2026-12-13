@@ -10,10 +10,10 @@ import "std/abort"
 import "std/task"
 
 Index :: struct {
-    words: string[] = []
+    words: string[*] = []
 }
 
-build_index :: fn(files: string[]) -> Index = Index { .words = ["vader"] }
+build_index :: fn(files: string[*]) -> Index = Index { .words = ["vader"] }
 
 // Writes the index.
 add_synonyms :: fn(index: Index) -> i64 {
@@ -25,7 +25,7 @@ add_synonyms :: fn(index: Index) -> i64 {
 search :: fn(index: Index, word: string) -> i64 = index.words.len()
 
 main :: fn() -> i32 {
-    files: string[]: ["a"]
+    files: string[*]: ["a"]
     index :: launch(() -> build_index(files))
     a :: launch(() -> add_synonyms(index.join() else panic("the task was cancelled")))
     b :: launch(() -> search(index.join() else panic("the task was cancelled"), "vader"))

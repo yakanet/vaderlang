@@ -30,9 +30,9 @@ note_fieldless_identity :: fn(
     left: Type,
     right: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
-    names: string[]: []
+    names: string[*]: []
     for st in common_structs(left, right) {
         if is_shareable_struct(st, typed) {
             typed.identity_compared.add(st.symbol.id)

@@ -99,7 +99,7 @@ export allow_unused :: decorator(.Function, .Struct, .Enum, .Trait, .Constant, .
 /// optionally the general body. With operating systems, it marks a body for them.
 export target :: decorator(.Function) {
     /// The operating systems the body is for; none marks the declaration.
-    ...oses: Os[]
+    ...oses: Os[*]
 }
 
 /// What C does with a `@c` parameter, mostly through its address. Left out, the

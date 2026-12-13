@@ -23,8 +23,8 @@ export lookup_keyword :: fn(text: string) -> TokenKind {
 /// Every keyword's source text, in declaration order: the list tooling consults
 /// for the keyword set (LSP completion, ...). Excludes the `module` soft
 /// keyword, which no `TokenKind` spells (it is contextual).
-export KEYWORDS: string[]: @comptime {
-    out: string[]: []
+export KEYWORDS: string[*]: @comptime {
+    out: string[*]: []
     for k in KEYWORD_KINDS {
         out.push(k.keyword)
     }
@@ -33,7 +33,7 @@ export KEYWORDS: string[]: @comptime {
 
 // The keyword kinds, in declaration order.
 KEYWORD_KINDS :: @comptime {
-    out: TokenKind[]: []
+    out: TokenKind[*]: []
     for k in TokenKind {
         if is_keyword(k) {
             out.push(k)

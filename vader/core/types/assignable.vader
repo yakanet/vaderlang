@@ -263,7 +263,7 @@ fn_param_compatible :: fn(a: Type, b: Type) -> bool {
 ///
 /// @param a  the arguments of the value's type.
 /// @param b  the arguments of the slot's type.
-export struct_args_compatible :: fn(a: Type[], b: Type[]) -> bool {
+export struct_args_compatible :: fn(a: Type[*], b: Type[*]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if equals_type(a[i], b[i]) { continue }
@@ -317,7 +317,7 @@ export default_free_members :: fn(t: Type) -> Type {
     if free_member(t) == null {
         return t
     }
-    out: Type[]: []
+    out: Type[*]: []
     for v in variants {
         out.push(default_if_free(v))
     }
@@ -370,8 +370,8 @@ export union_literal_member :: fn(got: Type, u: UnionType) -> Type | null {
 ///
 /// @param got  the literal's free type.
 /// @param u    the union it flows into.
-export union_literal_candidates :: fn(got: Type, u: UnionType) -> Type[] {
-    out: Type[]: []
+export union_literal_candidates :: fn(got: Type, u: UnionType) -> Type[*] {
+    out: Type[*]: []
     for v in u.variants {
         if literal_takes(got, v) {
             out.push(v)

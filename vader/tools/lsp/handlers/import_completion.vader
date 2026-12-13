@@ -35,7 +35,7 @@ AST :: import "toolchain/ast"
 ///                   offered at all, as its import would make the name ambiguous.
 export import_candidate_items :: fn(
     state: ServerState, file_path: string | null, idx: DocIndex, offset: i64, seen: Map<string, bool>,
-) -> JsonValue[] {
+) -> JsonValue[*] {
     path :: file_path else return []
     typed :: idx.source.byte_slice(ident_start(idx.source, offset), offset)
     if typed.byte_len() == 0 {
@@ -43,7 +43,7 @@ export import_candidate_items :: fn(
     }
     universe :: universe_for(state, path) else return []
     wanted :: typed.to_lower()
-    found: ImportCandidate[]: []
+    found: ImportCandidate[*]: []
     for [module, library] in importable(universe, idx) {
         if shadows_a_name_in_scope(library, seen) {
             continue
@@ -87,11 +87,11 @@ export import_method_items :: fn(
     typed: string,
     offered: Map<string, bool>,
     scope: fn() -> Map<string, bool>,
-) -> JsonValue[] {
+) -> JsonValue[*] {
     universe :: universe_for(state, file_path) else return []
     target :: in_universe(universe, receiver) else return []
     wanted :: typed.to_lower()
-    found: ImportCandidate[]: []
+    found: ImportCandidate[*]: []
     for [module, library] in importable(universe, idx) {
         for [name, overloads] in library.fns {
             if offered[name] != null {
@@ -126,7 +126,7 @@ typed_score :: fn(name: string, typed: string, wanted: string) -> i32 {
 
 // Whether one of `overloads` takes `target`, a type of the universe's load, as its
 // first parameter.
-takes_receiver :: fn(overloads: FnCandidate[], target: Type, typed: TypedProgram) -> bool {
+takes_receiver :: fn(overloads: FnCandidate[*], target: Type, typed: TypedProgram) -> bool {
     for overload in overloads {
         if try_curry_receiver(overload.ty, target, typed) != null {
             return true
@@ -137,9 +137,9 @@ takes_receiver :: fn(overloads: FnCandidate[], target: Type, typed: TypedProgram
 
 // The libraries the document may import, by module name: not the ones it imports
 // already, nor its own.
-importable :: fn(universe: Universe, idx: DocIndex) -> [string, LibraryModule][] {
+importable :: fn(universe: Universe, idx: DocIndex) -> [string, LibraryModule][*] {
     imported :: imported_modules(idx)
-    out: [string, LibraryModule][]: []
+    out: [string, LibraryModule][*]: []
     for module in universe.modules {
         if module in imported {
             continue
@@ -164,8 +164,8 @@ ImportCandidate :: struct {
 }
 
 // The proposals of `found`, the best first, as many as one answer holds.
-candidate_items :: fn(idx: DocIndex, found: ImportCandidate[]) -> JsonValue[] {
-    items: JsonValue[]: []
+candidate_items :: fn(idx: DocIndex, found: ImportCandidate[*]) -> JsonValue[*] {
+    items: JsonValue[*]: []
     for candidate in sort(found, ranks_first) {
         if items.len() == MAX_IMPORT_CANDIDATES {
             break
@@ -186,7 +186,7 @@ ranks_first :: fn(a: ImportCandidate, b: ImportCandidate) -> bool {
 // The proposal of `candidate`, with the edit that imports its module.
 candidate_item :: fn(idx: DocIndex, candidate: ImportCandidate) -> JsonValue {
     item :: completion_item(candidate.name, candidate.kind, "import \"${candidate.module}\"")
-    edits: JsonValue[]: [import_edit(idx.program, candidate.module)]
+    edits: JsonValue[*]: [import_edit(idx.program, candidate.module)]
     item.entries["additionalTextEdits"] = JsonArray { .items = edits }
     return ranked(item, .ToImport, "${candidate.score}")
 }
@@ -228,7 +228,7 @@ shadows_a_name_in_scope :: fn(library: LibraryModule | null, scope: Map<string, 
 /// @param uri     the document's URI.
 /// @param idx     the document's index.
 /// @param offset  the cursor, a byte offset into the document.
-export import_path_items :: fn(state: ServerState, uri: string, idx: DocIndex, offset: i64) -> JsonValue[] | null {
+export import_path_items :: fn(state: ServerState, uri: string, idx: DocIndex, offset: i64) -> JsonValue[*] | null {
     for d in import_run(idx.program.decls) {
         [start, end] :: path_interior(d, idx.source) else continue
         if offset < start || offset > end {
@@ -243,8 +243,8 @@ export import_path_items :: fn(state: ServerState, uri: string, idx: DocIndex, o
             .end_line = line,
             .end_character = li_character(idx.line_index, line, end),
         }
-        items: JsonValue[]: []
-        walk_module_folders(roots_of(state, path).paths, (module: string, _: string[]) -> {
+        items: JsonValue[*]: []
+        walk_module_folders(roots_of(state, path).paths, (module: string, _: string[*]) -> {
             if module != CORE_MODULE && module != idx.module && module.starts_with(typed) {
                 items.push(path_item(module, replaced))
             }

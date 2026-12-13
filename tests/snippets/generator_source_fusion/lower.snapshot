@@ -26,10 +26,10 @@
   snippet.double :: fn(x: i32) -> i32 {  // snippet$double
       x * 2
   }
-  snippet.sum_of :: fn(w: i32[]) -> i32 {  // snippet$sum_of
+  snippet.sum_of :: fn(w: i32[*]) -> i32 {  // snippet$sum_of
       total: i32 = 0
       {
-          __for_arr_0: i32[] = w
+          __for_arr_0: i32[*] = w
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -66,10 +66,10 @@
       } :i64
   }
   snippet.ODD_SQUARES: i64: 3  // snippet$ODD_SQUARES
-  snippet.show :: fn(label: string, xs: i32[]) -> void {  // snippet$show
+  snippet.show :: fn(label: string, xs: i32[*]) -> void {  // snippet$show
       out: string = concat_2(label, ":")
       {
-          __for_arr_0: i32[] = xs
+          __for_arr_0: i32[*] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -94,7 +94,7 @@
           n: i32 = 5
           stop: i32 = 3
           f: fn(i32) -> i32 = snippet.double
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               $exit$i38: {
                   {
@@ -123,12 +123,12 @@
               }
           }
           out
-      } :i32[])
+      } :i32[*])
       lazy_pairs: Iterator<i32> = snippet.pairs_until(5, 3)
       snippet.show("pairs lazy", {
           self: Iterator<i32> = lazy_pairs
           f: fn(i32) -> i32 = snippet.double
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               {
                   __iter_0: Iterator<i32> = self
@@ -145,7 +145,7 @@
               }
           }
           out
-      } :i32[])
+      } :i32[*])
       std.console.println<string>({
           __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(39))
           __off_4: i64 = 0
@@ -295,19 +295,19 @@
           __off_13 = std.core.write_int(__buf_12, __off_13, total)
           std.core.finish_buffer(__buf_12, __off_13)
       } :string)
-      xs: i32[] = [1, 2, 3, 4, 5] :i32[]
+      xs: i32[*] = [1, 2, 3, 4, 5] :i32[*]
       snippet.show("window fused", {
-          self: i32[] = xs
+          self: i32[*] = xs
           size: i64 = 3
           f: fn(i32[]) -> i32 = snippet.sum_of
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               n: i64 = @array.len(self)
               count: i64 = if (size > i64(0)) && (n >= size) { (n - size) + i64(1) } else { i64(0) }
               {
                   start: i64 = 0
                   for start < count {
-                      x: i32[] = self[start..<start + size]
+                      x: i32[*] = self[start..<start + size]
                       x: i32 = snippet.sum_of(x)
                       @array.push(out, x)
                   } @step {
@@ -316,12 +316,12 @@
               }
           }
           out
-      } :i32[])
-      lazy_window: Iterator<i32[]> = std.iter.window<i32>(xs, i64(3))
+      } :i32[*])
+      lazy_window: Iterator<i32[*]> = std.iter.window<i32>(xs, i64(3))
       snippet.show("window lazy", {
           self: Iterator<i32[]> = lazy_window
           f: fn(i32[]) -> i32 = snippet.sum_of
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               {
                   __iter_0: Iterator<i32[]> = self
@@ -338,7 +338,7 @@
               }
           }
           out
-      } :i32[])
+      } :i32[*])
       std.console.println<string>({
           __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
           __off_17: i64 = 0

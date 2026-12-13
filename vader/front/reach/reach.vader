@@ -24,7 +24,7 @@ AST :: import "toolchain/ast"
 ///
 /// @param n    the node to walk.
 /// @param out  receives the names, one per reference.
-export collect_names :: fn(n: AST.Node, out: string[]) -> void {
+export collect_names :: fn(n: AST.Node, out: string[*]) -> void {
     AST.inspect(n, (m) -> referenced_name(m, out))
 }
 
@@ -38,7 +38,7 @@ export collect_names :: fn(n: AST.Node, out: string[]) -> void {
 export collect_names_through :: fn(
     n: AST.Node,
     aliases: Map<string, string>,
-    out: string[],
+    out: string[*],
 ) -> void {
     AST.inspect(n, (m) -> name_through(m, aliases, out))
 }
@@ -52,7 +52,7 @@ export qualified_name :: fn(module: string, name: string) -> string = "${module}
 
 // `Alias.member` through a namespace alias, which names the member of one
 // module ; any other node as `referenced_name` reads it.
-name_through :: fn(n: AST.Node, aliases: Map<string, string>, out: string[]) -> AST.Walk {
+name_through :: fn(n: AST.Node, aliases: Map<string, string>, out: string[*]) -> AST.Walk {
     if n is AST.FieldExpr {
         target :: n.target
         if target is AST.IdentExpr {
@@ -72,7 +72,7 @@ name_through :: fn(n: AST.Node, aliases: Map<string, string>, out: string[]) -> 
 ///
 /// @param decorators  the decorators to read.
 /// @param out         receives the names, one per reference.
-export collect_decorator_names :: fn(decorators: AST.Decorator[], out: string[]) -> void {
+export collect_decorator_names :: fn(decorators: AST.Decorator[*], out: string[*]) -> void {
     for d in decorators {
         out.push(d.name)
         qualifier :: d.qualifier
@@ -88,7 +88,7 @@ export collect_decorator_names :: fn(decorators: AST.Decorator[], out: string[])
 // An identifier, a field access and the decorators of a declaration carry a name
 // of their own ; every other node is walked for its children. A compiler
 // decorator's name counts too, which over-approximates on the safe side.
-referenced_name :: fn(n: AST.Node, out: string[]) -> AST.Walk {
+referenced_name :: fn(n: AST.Node, out: string[*]) -> AST.Walk {
     if n is AST.IdentExpr {
         out.push(n.name)
     } else if n is AST.FieldExpr {
@@ -115,7 +115,7 @@ referenced_name :: fn(n: AST.Node, out: string[]) -> AST.Walk {
 ///
 /// @param decorators  the decorators of the declaration.
 /// @param name        the name it declares.
-export is_wired_root :: fn(decorators: AST.Decorator[], name: string) -> bool {
+export is_wired_root :: fn(decorators: AST.Decorator[*], name: string) -> bool {
     if name == "main" {
         return true
     }
@@ -139,7 +139,7 @@ export is_wired_root :: fn(decorators: AST.Decorator[], name: string) -> bool {
 /// @param module_name  the module that declares it.
 export is_module_root :: fn(
     public: bool,
-    decorators: AST.Decorator[],
+    decorators: AST.Decorator[*],
     name: string,
     module_name: string,
 ) -> bool = public || is_wired_root(decorators, name) || module_name == DRIVER_MODULE && name == DRIVER_ENTRY
@@ -162,7 +162,7 @@ wires_a_root :: fn(dec: AST.Decorator) -> bool {
 /// @param edges  the names each name references.
 /// @param name   the referencing name.
 /// @param refs   what it references ; kept as the edge list when `name` is new.
-export register_refs :: fn(edges: Map<string, string[]>, name: string, refs: string[]) -> void {
+export register_refs :: fn(edges: Map<string, string[*]>, name: string, refs: string[*]) -> void {
     current :: edges.put_absent(name, refs) else return
     for r in refs {
         current.push(r)
@@ -177,9 +177,9 @@ export register_refs :: fn(edges: Map<string, string[]>, name: string, refs: str
 ///                      own, reached as well.
 /// @param refs_by_name  the names each name references (`register_refs`).
 export bfs_reachable :: fn(
-    root_names: string[],
-    seed_refs: string[],
-    refs_by_name: Map<string, string[]>,
+    root_names: string[*],
+    seed_refs: string[*],
+    refs_by_name: Map<string, string[*]>,
 ) -> Set<string> {
     reachable :: Set<string> {}
     // `work` grows as names are discovered: the cursor re-reads its length.

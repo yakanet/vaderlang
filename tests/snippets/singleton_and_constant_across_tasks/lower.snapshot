@@ -107,7 +107,7 @@
   snippet.next :: fn() -> i32 {  // snippet$next
       snippet.LOOP + 1
   }
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       first: Task<string> = std.task.launch<string>(__lambda_snippet_0, SourceLocation {
           .function = "main",
           .module = "snippet",
@@ -289,7 +289,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.Cancelled.to_string  // std_core$Cancelled$Display$to_string
     fn std.core.SourceLocation.to_string  // std_core$SourceLocation$Display$to_string
     fn std.core.b2u  // std_core$b2u

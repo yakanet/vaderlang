@@ -19,7 +19,7 @@ applied :: fn<T>(f: fn(T) -> T | null, x: T) -> T | null = f(x)
 held :: fn<T>(h: Holder<T>) -> T | null = h.value
 
 main :: fn() -> i32 {
-    written: void[]: [nothing(), nothing()]
+    written: void[*]: [nothing(), nothing()]
     println(written.len())
     written.push(nothing())
     written[0] = nothing()

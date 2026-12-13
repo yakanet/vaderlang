@@ -19,29 +19,29 @@ release :: fn(p: CPointer) -> void
 released :: fn() -> i32
 
 @extern(PROCESS)
-samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[*]
 
 @extern(PROCESS, "samples")
-temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) Celsius[]
+temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) Celsius[*]
 
 @extern(PROCESS)
-first_primes :: fn(n: i64) -> @c(length = n) i32[]
+first_primes :: fn(n: i64) -> @c(length = n) i32[*]
 
 @extern(PROCESS)
-rgb :: fn() -> @c(length = 3) u8[]
+rgb :: fn() -> @c(length = 3) u8[*]
 
 @extern(PROCESS)
 @c_blocking
-flags :: fn(@c(.Out) count: i32) -> @c(length = count) bool[]
+flags :: fn(@c(.Out) count: i32) -> @c(length = count) bool[*]
 
 @extern(PROCESS, "list_of")
-maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[] | null
+maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[*] | null
 
 @extern(PROCESS, "list_of")
-list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
+list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[*]
 
 @extern(PROCESS)
-broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
+broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) i32[*]
 
 main :: fn() -> i32 {
     println("samples: ${samples()}")

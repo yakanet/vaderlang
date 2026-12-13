@@ -17,7 +17,7 @@ Shape :: trait {
         is Square { side }    -> side * self.size()
         is i32                -> v
     }
-    total :: fn(self, pairs: i32[][]) -> i32 {
+    total :: fn(self, pairs: i32[*][*]) -> i32 {
         acc := 0
         for [x, i] in pairs {
             acc += x * self.size() + i

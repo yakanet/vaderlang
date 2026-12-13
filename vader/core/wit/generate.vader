@@ -104,7 +104,7 @@ declaration :: fn(g: Generation, t: WitNamedType) -> string | NoForm {
 }
 
 record_declaration :: fn(g: Generation, name: string, r: WitRecord) -> string | NoForm {
-    fields: string[]: []
+    fields: string[*]: []
     for f in r.fields {
         t :: g.type_text(f.type) else return t
         fields.push("    ${snake_name(f.name)}: ${t}\n")
@@ -113,7 +113,7 @@ record_declaration :: fn(g: Generation, name: string, r: WitRecord) -> string | 
 }
 
 // An enum of the cases, the width of the canonical ABI's case.
-enum_declaration :: fn(name: string, cases: string[]) -> string {
+enum_declaration :: fn(name: string, cases: string[*]) -> string {
     written :: cases.map((c) -> "    ${pascal_name(c)},\n").collect()
     return "export ${name} :: enum(u${enum_case_bits(cases.len())}) {\n${written.join("")}}\n"
 }
@@ -131,7 +131,7 @@ variant_declaration :: fn(g: Generation, name: string, v: WitVariant) -> string 
     if bare.len() == v.cases.len() {
         return enum_declaration(name, bare)
     }
-    members: string[]: []
+    members: string[*]: []
     out :: StringBuilder {}
     if bare.len() > 0 {
         members.push("${name}Case")
@@ -148,11 +148,11 @@ variant_declaration :: fn(g: Generation, name: string, v: WitVariant) -> string 
 }
 
 // The names of the cases of `v` without payload, which its enum holds.
-bare_cases :: fn(v: WitVariant) -> string[] =
+bare_cases :: fn(v: WitVariant) -> string[*] =
     v.cases.filter((c) -> c.type == null).map((c) -> c.name).collect()
 
 // The cases of `v` with a payload, each a struct of its own.
-payload_cases :: fn(v: WitVariant) -> WitCase[] = v.cases.filter((c) -> c.type != null).collect()
+payload_cases :: fn(v: WitVariant) -> WitCase[*] = v.cases.filter((c) -> c.type != null).collect()
 
 case_struct_name :: fn(variant: string, c: WitCase) -> string = "${variant}${pascal_name(c.name)}"
 
@@ -277,7 +277,7 @@ variant_error_impl :: fn(name: string, v: WitVariant) -> string {
     return out.to_string()
 }
 
-enum_error_impl :: fn(name: string, cases: string[]) -> string {
+enum_error_impl :: fn(name: string, cases: string[*]) -> string {
     arms :: cases.map((c) -> "        .${pascal_name(c)} -> \"${c}\"\n").collect()
     return "\n${name} implements Error {\n"
         + "    message :: fn(self) -> string = match self {\n${arms.join("")}    }\n}\n"
@@ -323,8 +323,8 @@ MAX_LINE :: 100
 left_out :: fn(f: WitNamedFunction, missing: NoForm) -> string =
     "// `${f.name}` is left out: ${missing.message()}.\n"
 
-parameters_text :: fn(g: Generation, f: WitNamedFunction) -> string[] | NoForm {
-    params: string[]: []
+parameters_text :: fn(g: Generation, f: WitNamedFunction) -> string[*] | NoForm {
+    params: string[*]: []
     for p in f.type.params {
         t :: g.parameter_text(f, p.type) else return t
         params.push("${snake_name(p.name)}: ${t}")
@@ -380,7 +380,7 @@ returned_text :: fn(g: Generation, t: WitType) -> string | NoForm {
         return "WasmFuture<${value}>"
     }
     if t is WitTuple {
-        elements: string[]: []
+        elements: string[*]: []
         for e in t.elements {
             written :: g.returned_text(e) else return written
             elements.push(written)
@@ -463,13 +463,13 @@ function_words :: fn(f: WitNamedFunction) -> string {
 // The run-time tags a union tells a value of `t` apart by, as `union_tag_name`
 // gives them: an enum, a scalar, a list or a tuple as itself, a named struct as
 // itself. A union contributes the tags of its sides.
-tags_of :: fn(t: WitType) -> string[] {
-    out: string[]: []
+tags_of :: fn(t: WitType) -> string[*] {
+    out: string[*]: []
     push_tags(t, out)
     return out
 }
 
-push_tags :: fn(t: WitType, out: string[]) -> void {
+push_tags :: fn(t: WitType, out: string[*]) -> void {
     match t {
         is WitScalar      -> out.push(scalar_text(t))
         is WitEnum        -> out.push(enum_tag(t.owner, t.name))
@@ -504,7 +504,7 @@ push_tags :: fn(t: WitType, out: string[]) -> void {
 }
 
 // A variant is an enum of its bare cases and one struct per case with a payload.
-push_variant_tags :: fn(v: WitVariant, out: string[]) -> void {
+push_variant_tags :: fn(v: WitVariant, out: string[*]) -> void {
     bare :: bare_cases(v)
     if bare.len() > 0 {
         out.push(enum_tag(v.owner, "${v.name} cases"))
@@ -531,7 +531,7 @@ enum_tag :: fn(owner: WitOwner | null, name: string) -> string =
 
 shares_tag :: fn(a: WitType, b: WitType) -> bool = tags_meet(tags_of(a), tags_of(b))
 
-tags_meet :: fn(a: string[], b: string[]) -> bool = a.any_match((t) -> t in b)
+tags_meet :: fn(a: string[*], b: string[*]) -> bool = a.any_match((t) -> t in b)
 
 // ---- types ------------------------------------------------------------------
 
@@ -558,7 +558,7 @@ type_text :: fn(g: Generation, t: WitType) -> string | NoForm {
             "${grouped(value)} | null"
         }
         is WitTuple              -> {
-            elements: string[]: []
+            elements: string[*]: []
             for e in t.elements {
                 written :: g.type_text(e) else return written
                 elements.push(written)

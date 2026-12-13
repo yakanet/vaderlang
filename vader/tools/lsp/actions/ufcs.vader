@@ -83,7 +83,7 @@ import "std/testing"
 // with the other actions via `registry::t_find_expr`.
 tu_is_call :: fn(e: AST.Expr) -> bool = e is AST.CallExpr
 
-tu_find_call :: fn(decls: AST.Decl[]) -> AST.CallExpr | null {
+tu_find_call :: fn(decls: AST.Decl[*]) -> AST.CallExpr | null {
     e :: t_find_expr(decls, tu_is_call)
     if e is AST.CallExpr { return e }
     return null

@@ -27,7 +27,7 @@ counting :: fn(n: i64) -> void {
     println("map.take(${n}), pulls: ${fused} | ${pulls}")
 }
 
-spread :: fn(x: i32) -> i32[] = [10 * x, 10 * x + 1, 10 * x + 2]
+spread :: fn(x: i32) -> i32[*] = [10 * x, 10 * x + 1, 10 * x + 2]
 
 through_flat_map :: fn() -> void {
     fused := ""

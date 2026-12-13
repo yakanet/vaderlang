@@ -6,7 +6,7 @@
   StructDecl     Opaque               :: Opaque
   ConstDecl      PROCESS              :: CLibrary
   expr 10:12    StructLitExpr  :: CLibrary
-  expr 10:34    SeqLitExpr     :: string[]
+  expr 10:34    SeqLitExpr     :: string[*]
   expr 10:35    StringLitExpr  :: string
   expr 16:12    StringLitExpr  :: string
   expr 17:18    StringLitExpr  :: string

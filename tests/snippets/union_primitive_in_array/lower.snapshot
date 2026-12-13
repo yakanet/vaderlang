@@ -14,16 +14,16 @@
           concat_2("text ", string(c))
       } :string
   }
-  snippet.first_name :: fn(names: (null | string)[]) -> null | string {  // snippet$first_name
+  snippet.first_name :: fn(names: (null | string)[*]) -> null | string {  // snippet$first_name
       names[0]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      cells: (i32 | string)[] = [4, "four"] :(i32 | string)[]
+      cells: (i32 | string)[*] = [4, "four"] :(i32 | string)[*]
       cells[1] = 6
       @array.push(cells, 5)
       @array.push(cells, "five")
       {
-          __for_arr_0: (i32 | string)[] = cells
+          __for_arr_0: (i32 | string)[*] = cells
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -33,10 +33,10 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      xs: (i32 | string)[] = [1, 2, 3] :(i32 | string)[]
+      xs: (i32 | string)[*] = [1, 2, 3] :(i32 | string)[*]
       @array.push(xs, "hi")
       {
-          __for_arr_3: (i32 | string)[] = xs
+          __for_arr_3: (i32 | string)[*] = xs
           __for_len_4: i64 = @array.len(__for_arr_3)
           __for_i_5: i64 = 0
           for __for_i_5 < __for_len_4 {
@@ -56,7 +56,7 @@
               __for_i_5 = __for_i_5 +% i64(1)
           }
       }
-      names: string[] = ["ten", "twenty"] :string[]
+      names: string[*] = ["ten", "twenty"] :string[*]
       first: null | string = snippet.first_name(names)
       if first is string {
           std.console.println<string>(concat_2("widened argument: ", string(first)))

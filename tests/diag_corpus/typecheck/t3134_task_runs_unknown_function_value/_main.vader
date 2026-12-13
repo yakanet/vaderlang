@@ -5,7 +5,7 @@ module "snippet"
 import "std/task"
 
 Registry :: struct {
-    jobs: (fn() -> i64)[] = []
+    jobs: (fn() -> i64)[*] = []
 }
 
 main :: fn() -> i32 {

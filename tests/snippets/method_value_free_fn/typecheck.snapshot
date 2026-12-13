@@ -72,16 +72,16 @@
   expr 33:5     IdentExpr      :: fn(T) -> void
   expr 34:13    CallExpr       :: Iterator<Point>
   expr 34:13    CallExpr       :: Iterator<string>
-  expr 34:13    CallExpr       :: string[]
-  expr 34:13    FieldExpr      :: fn() -> string[]
+  expr 34:13    CallExpr       :: string[*]
+  expr 34:13    FieldExpr      :: fn() -> string[*]
   expr 34:13    FieldExpr      :: fn(fn(Point) -> string) -> Iterator<string>
   expr 34:13    FieldExpr      :: fn(fn(i32) -> Point) -> Iterator<Point>
-  expr 34:13    SeqLitExpr     :: i32[]
+  expr 34:13    SeqLitExpr     :: i32[*]
   expr 34:24    FieldExpr      :: fn(i32) -> Point
   expr 34:24    IdentExpr      :: Point
   expr 34:37    IdentExpr      :: fn(Point) -> string
   expr 35:13    StringLitExpr  :: string
-  expr 35:23    IdentExpr      :: string[]
+  expr 35:23    IdentExpr      :: string[*]
   expr 35:5     CallExpr       :: void
   expr 35:5     IdentExpr      :: fn(T) -> void
   expr 36:35    FieldExpr      :: fn(string) -> string

@@ -30,7 +30,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
+                },
+                "suffix": "[*]"
               },
               "right": {
                 "kind": "IdentExpr",
@@ -153,7 +154,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false

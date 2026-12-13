@@ -38,7 +38,7 @@ export EscapeStats :: struct {
     /// an attempt: whatever route left `stack` false, this allocation costs a
     /// `vader_gc_alloc` and a shadow-stack root. Only filled when the report is
     /// on (`vader/support/opt_report`).
-    heap_sites: EscapeSite[] = []
+    heap_sites: EscapeSite[*] = []
 }
 
 /// One struct allocation the escape pass could not put on the stack.
@@ -63,10 +63,10 @@ export annotate_escape :: fn(p: CFGProject) -> AnnotatedProject {
     // Recording every heap site costs one push per allocation, so it is gated on
     // the same env the lowering report uses.
     want_sites :: opt_report_enabled()
-    heap_sites: EscapeSite[]: []
+    heap_sites: EscapeSite[*]: []
     modules :: Map<string, CFGModule> {}
     for [_, m] in p.modules {
-        functions: CFGFunction[]: []
+        functions: CFGFunction[*]: []
         for fn_ in m.functions {
             annotated :: annotate_function(fn_)
             for b in annotated.blocks {
@@ -89,7 +89,7 @@ export annotate_escape :: fn(p: CFGProject) -> AnnotatedProject {
 }
 
 annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
-    struct_news: LocalId[]: []
+    struct_news: LocalId[*]: []
     for b in fn_.blocks {
         for ins in b.instructions.filter_is<InstrStructNew>() {
             struct_news.push(ins.dst)
@@ -102,7 +102,7 @@ annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
     // with any non-stack source stays out: one heap origin requires
     // the barrier.
     stack_origin :: Set<LocalId> {}
-    worklist: LocalId[]: []
+    worklist: LocalId[*]: []
     for dst in struct_news {
         if res.escaping.contains(dst) { continue }
         if carried.contains(dst) { continue }
@@ -134,10 +134,10 @@ annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
     }
     // Rewrite blocks if any flag changed.
     mutated := false
-    new_blocks: BasicBlock[]: []
+    new_blocks: BasicBlock[*]: []
     for b in fn_.blocks {
         block_mutated := false
-        new_instrs: Instruction[]: []
+        new_instrs: Instruction[*]: []
         for ins in b.instructions {
             match ins {
                 is InstrStructNew -> {
@@ -174,7 +174,7 @@ annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
 
 // ---- loop-carried detection ----------------------------------------------
 
-compute_carried_across_loop_headers :: fn(fn_: CFGFunction, alias_of: Map<LocalId, LocalId[]>) -> Set<LocalId> {
+compute_carried_across_loop_headers :: fn(fn_: CFGFunction, alias_of: Map<LocalId, LocalId[*]>) -> Set<LocalId> {
     carried :: Set<LocalId> {}
     preds :: predecessors_of(fn_)
     idom :: compute_dominators(fn_, preds)
@@ -202,7 +202,7 @@ compute_carried_across_loop_headers :: fn(fn_: CFGFunction, alias_of: Map<LocalI
         }
     }
     // Backward-propagate via alias_of.
-    work: LocalId[]: []
+    work: LocalId[*]: []
     for l in carried { work.push(l) }
     for {
         cur :: work.remove_last() else break
@@ -222,14 +222,14 @@ compute_carried_across_loop_headers :: fn(fn_: CFGFunction, alias_of: Map<LocalI
 
 EscapeResult :: struct {
     escaping: Set<LocalId>
-    alias_of: Map<LocalId, LocalId[]>
-    alias_from: Map<LocalId, LocalId[]>
+    alias_of: Map<LocalId, LocalId[*]>
+    alias_from: Map<LocalId, LocalId[*]>
 }
 
 compute_escaping :: fn(fn_: CFGFunction) -> EscapeResult {
     escaping :: Set<LocalId> {}
-    alias_of :: Map<LocalId, LocalId[]> {}
-    alias_from :: Map<LocalId, LocalId[]> {}
+    alias_of :: Map<LocalId, LocalId[*]> {}
+    alias_from :: Map<LocalId, LocalId[*]> {}
     for b in fn_.blocks {
         for ins in b.instructions {
             @partial match ins {
@@ -296,7 +296,7 @@ compute_escaping :: fn(fn_: CFGFunction) -> EscapeResult {
         }
     }
     // Backward propagation : if dst escapes and aliases src, src escapes too.
-    work: LocalId[]: []
+    work: LocalId[*]: []
     for l in escaping { work.push(l) }
     for {
         cur :: work.remove_last() else break
@@ -327,7 +327,7 @@ read_may_carry_ref :: fn(t: Type) -> bool {
     return v == .Ref || v == .Any
 }
 
-append_alias :: fn(map: Map<LocalId, LocalId[]>, dst: LocalId, src: LocalId) -> void {
+append_alias :: fn(map: Map<LocalId, LocalId[*]>, dst: LocalId, src: LocalId) -> void {
     existing :: map[dst]
     match existing {
         is null -> map[dst] = [src]
@@ -335,7 +335,7 @@ append_alias :: fn(map: Map<LocalId, LocalId[]>, dst: LocalId, src: LocalId) -> 
     }
 }
 
-record_alias :: fn(alias_of: Map<LocalId, LocalId[]>, alias_from: Map<LocalId, LocalId[]>, dst: LocalId, src: LocalId) -> void {
+record_alias :: fn(alias_of: Map<LocalId, LocalId[*]>, alias_from: Map<LocalId, LocalId[*]>, dst: LocalId, src: LocalId) -> void {
     append_alias(alias_of, dst, src)
     append_alias(alias_from, src, dst)
 }

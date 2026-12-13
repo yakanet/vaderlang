@@ -59,7 +59,7 @@ test_each_runtime_part_parses_on_its_own :: fn() -> void {
         compare_ascending,
     )
     assert(parts.len() > 0, "the runtime has parts")
-    problems: string[]: []
+    problems: string[*]: []
     for part in parts {
         problem :: part_problem("${RUNTIME_PARTS}/${part}")
         if problem != null {

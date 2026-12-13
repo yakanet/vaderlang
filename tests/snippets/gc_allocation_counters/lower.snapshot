@@ -5,7 +5,7 @@
       std_core$Runtime$count_allocations()
       allocations_before: i64 = std.runtime.allocations()
       bytes_before: i64 = std.runtime.allocated_bytes()
-      buffer: u8[] = @array.repeat([u8(0)] :u8[], 100000)
+      buffer: u8[*] = @array.repeat([u8(0)] :u8[*], 100000)
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_1: i64 = 0

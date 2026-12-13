@@ -21,7 +21,7 @@ export EmitOptions :: struct {
     /// top of main / the export table / vtable targets). `vader test` passes the
     /// `@test` fn mangles here so they survive to the bytecode and can be run
     /// by name ; empty for normal builds.
-    keep_mangles: string[]
+    keep_mangles: string[*]
     /// Populate the per-op `debug: (DebugPos | null)[]` table with source
     /// positions. The C emitter writes a `#line` wherever one is set, so this
     /// is `!release` on the C-build path, `--line-directives` on
@@ -49,14 +49,14 @@ export default_emit_options :: fn() -> EmitOptions = EmitOptions { .optimize = t
 export EmitterCtx :: struct {
     /// The module's global slots (`BytecodeModule.globals`), their types interned
     /// before the bodies are emitted.
-    globals: BcGlobal[] = []
+    globals: BcGlobal[*] = []
     /// The instances a trait value dispatches by, each to its trait
     /// (`CFGProject.dispatched_instances`).
     dispatched_instances: Map<string, string> = Map<string, string> {}
     /// Type table being built. Index 0 is reserved for the `null`
     /// primitive so unboxed nulls have a well-defined tag at runtime
     /// (matches `VADER_BOX_TAG_NULL = 0` in `runtime/c/vader.h`).
-    types: BcType[]
+    types: BcType[*]
     /// `type_intern_key(t)` -> index into `types`. Pre-loaded with
     /// `"null"` at index 0 by `new_emitter_ctx`.
     type_key: Map<string, i32>
@@ -70,17 +70,17 @@ export EmitterCtx :: struct {
     /// The type each SLOT was minted for: the verifier's subject. An array
     /// indexed by slot, not a second map: the verify already knows the index, so
     /// probing a second hash table for it doubles the lookup it is guarding.
-    type_by_slot: Type[]
+    type_by_slot: Type[*]
 
     /// String literal pool. Deduplicated by content via `string_key`.
-    strings: string[]
+    strings: string[*]
     /// `string content` -> index into `strings`.
     string_key: Map<string, i32>
 
     /// Function table. Each entry mirrors a top-level `LoweredFnDecl`
     /// (regular fns) ; `is_extern`-flagged decls route to `imports`
     /// instead.
-    functions: BcFunction[]
+    functions: BcFunction[*]
     /// `MonoEntry.symbol.id` -> index into `functions`. Lets call sites
     /// resolve target fn slots through the symbol id rather than the
     /// mangled name.
@@ -95,7 +95,7 @@ export EmitterCtx :: struct {
     /// Host-side import table (`@extern` decls and the members of
     /// `Intrinsic`). Each entry's `signature` mirrors what the host expects at
     /// the C-ABI boundary.
-    imports: BcImport[]
+    imports: BcImport[*]
     /// `MonoEntry.symbol.id` -> index into `imports`. Same role as
     /// `function_index_by_symbol_id` for the import side.
     import_index_by_symbol_id: Map<i32, i32>
@@ -107,14 +107,14 @@ export EmitterCtx :: struct {
 
     /// The symbols exposed to the host linker. C-emit's `main`
     /// shim consults this to pick the program entry point.
-    exports: BcExport[]
+    exports: BcExport[*]
 
     /// Type indices that aren't directly referenced by any op or fn
     /// signature but must survive `prune_unused_types`, and that aren't
     /// scoped to a single function (the vtable-receiver pins from the
     /// Pass-4 prune setup, already gated on used vtable keys).
     /// Per-call arg/result pins live in `pinned_types_by_fn` instead.
-    pinned_types: i32[]
+    pinned_types: i32[*]
 
     /// Set once `prune_unused_types` has run. Past that point the table is
     /// FINAL: a slot minted afterwards is invisible to the prune, so it survives
@@ -134,7 +134,7 @@ export EmitterCtx :: struct {
     /// the op). A global list would keep dead types (and the impl rows /
     /// monomorphised `Range` types they anchor) alive in every program.
     /// `prune_unused_functions` re-keys this by the post-prune index.
-    pinned_types_by_fn: Map<i32, i32[]>
+    pinned_types_by_fn: Map<i32, i32[*]>
 }
 
 /// Construct a fresh `EmitterCtx`. Reserves type-table slot 0 for the
@@ -143,7 +143,7 @@ export EmitterCtx :: struct {
 ///
 /// @return  a fresh emitter context ready for `emit_bytecode_from_cfg` to fill.
 export new_emitter_ctx :: fn() -> EmitterCtx {
-    types: BcType[]: []
+    types: BcType[*]: []
     types.push(BcScalar { .val = .Null })
     types.push(BcScalar { .val = .Void })
     type_key :: Map<string, i32> {}
@@ -152,7 +152,7 @@ export new_emitter_ctx :: fn() -> EmitterCtx {
     type_hash :: Map<u64, i32> {}
     type_hash[type_intern_hash(TY_NULL)] = 0
     type_hash[type_intern_hash(TY_VOID)] = 1
-    type_by_slot: Type[]: [TY_NULL, TY_VOID]
+    type_by_slot: Type[*]: [TY_NULL, TY_VOID]
     return EmitterCtx {
         .types,
         .type_key,
@@ -168,7 +168,7 @@ export new_emitter_ctx :: fn() -> EmitterCtx {
         .import_index_by_mangle      = Map<string, i32> {},
         .exports                     = [],
         .pinned_types                = [],
-        .pinned_types_by_fn          = Map<i32, i32[]> {},
+        .pinned_types_by_fn          = Map<i32, i32[*]> {},
     }
 }
 
@@ -299,7 +299,7 @@ export intern_cell_type :: fn(slot_type: Type, ctx: EmitterCtx) -> i32 {
         return existing
     }
     field :: BcField { .name = "value", .type_index = slot_index }
-    fields: BcField[]: []
+    fields: BcField[*]: []
     fields.push(field)
     // Name keys on the inner type's intern key (`cell_shape_name`), not on the
     // slot, which DCE remaps : a closure capturing the same T materialises
@@ -346,13 +346,13 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         is TraitType     -> return BcRef { .trait_name = trait_ref_name(t, ctx) }
         is ArrayType     -> return BcArray { .element = intern_type(t.element, ctx) }
         is UnionType     -> {
-            variant_indices: i32[]: []
+            variant_indices: i32[*]: []
             // A union lists the tags its values carry, an enum's own among them.
             for v in t.variants { variant_indices.push(intern_box_tag(v, ctx)) }
             return BcUnion { .variants = variant_indices, .val = val_type_of_type(t) }
         }
         is FnType -> {
-            param_indices: i32[]: []
+            param_indices: i32[*]: []
             for p in t.params { param_indices.push(intern_type(p, ctx)) }
             return BcFn {
                 .params = param_indices,
@@ -369,7 +369,7 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         // same key `intern_type` dedupes on, so two tuples share a name exactly
         // when they share a slot.
         is TupleType -> {
-            fields: BcField[]: []
+            fields: BcField[*]: []
             for i in 0..<t.elements.len() {
                 fields.push(BcField {
                     .name       = "_${i}",
@@ -463,7 +463,7 @@ test_an_interned_row_holds_its_value_as_its_type_does :: fn() -> void {
     meters :: mk_distinct(row_test_symbol(9102, "Meters"), TY_I64)
     pair :: mk_tuple([TY_I32, TY_STRING])
     callback: Type: mk_fn([TY_I32], TY_BOOL)
-    samples: Type[]: [
+    samples: Type[*]: [
         TY_I32,
         TY_STRING,
         TY_NULL,
@@ -518,7 +518,7 @@ export record_slot_type :: fn(ctx: EmitterCtx, index: i32, t: Type) -> void {
 /// @param ctx    the emit context ; `type_key`, `type_hash` and `type_by_slot`
 ///               are rewritten.
 /// @param remap  old row index -> new one, `-1` for a pruned row.
-renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[]) -> void {
+renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[*]) -> void {
     keys :: Map<string, i32> {}
     for [key, old_index] in ctx.type_key {
         index :: remap_idx(remap, old_index)
@@ -535,7 +535,7 @@ renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[]) -> void {
         }
     }
     ctx.type_hash = hashes
-    slots: Type[]: []
+    slots: Type[*]: []
     for i in 0..<remap.len() {
         if remap[i] >= 0 {
             slots.push(recorded_slot_type(ctx, i))

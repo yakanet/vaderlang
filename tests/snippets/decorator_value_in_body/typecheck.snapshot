@@ -10,9 +10,9 @@
   StructDecl     Route                :: Route
   FnDecl         versioned            :: fn(string) -> string
   expr 10:22    StringLitExpr  :: string
-  expr 11:22    SeqLitExpr     :: string[]
+  expr 11:23    SeqLitExpr     :: string[*]
   expr 15:12    StringLitExpr  :: string
-  expr 16:17    SeqLitExpr     :: string[]
+  expr 16:17    SeqLitExpr     :: string[*]
   expr 16:18    StringLitExpr  :: string
   expr 16:25    IdentExpr      :: string
   expr 17:15    BinaryExpr     :: string
@@ -26,7 +26,7 @@
   expr 25:18    IdentExpr      :: fn(string) -> string
   expr 25:28    StringLitExpr  :: string
   expr 25:49    StringLitExpr  :: string
-  expr 25:64    SeqLitExpr     :: string[]
+  expr 25:64    SeqLitExpr     :: string[*]
   expr 25:65    StringLitExpr  :: string
   expr 25:73    StringLitExpr  :: string
   expr 25:8     CallExpr       :: string
@@ -40,7 +40,7 @@
   expr 28:61    IdentExpr      :: Route
   expr 28:75    CallExpr       :: i64
   expr 28:75    FieldExpr      :: fn() -> i64
-  expr 28:75    FieldExpr      :: string[]
+  expr 28:75    FieldExpr      :: string[*]
   expr 28:75    IdentExpr      :: Route
   expr 31:13    CallExpr       :: string
   expr 31:13    IdentExpr      :: fn(Route) -> string

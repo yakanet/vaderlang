@@ -17,8 +17,8 @@ import "vader/front/resolver"
 
 // What `index.json` lists.
 DocIndex :: struct {
-    modules: IndexModule[]
-    entries: IndexEntry[]
+    modules: IndexModule[*]
+    entries: IndexEntry[*]
 }
 
 // A module as the index lists it.
@@ -44,7 +44,7 @@ IndexEntry :: struct {
 /// readable index.
 ///
 /// @param dir  the folder of the data.
-export documented_modules :: fn(dir: string) -> string[] {
+export documented_modules :: fn(dir: string) -> string[*] {
     index :: read_doc_index(dir) else return []
     return index.modules.map((m: IndexModule) -> m.path).collect()
 }
@@ -143,7 +143,7 @@ parameter_of_json :: fn(value: JsonValue) -> DocParameter = DocParameter {
 }
 
 // The segments under `key` of `value`.
-segments_at :: fn(value: JsonValue | null, key: string) -> DocSegment[] =
+segments_at :: fn(value: JsonValue | null, key: string) -> DocSegment[*] =
     items_at(value, key).map(segment_of).collect()
 
 // The segment `value` holds.
@@ -207,7 +207,7 @@ value_at :: fn(value: JsonValue | null, key: string) -> JsonValue | null {
 text_at :: fn(value: JsonValue | null, key: string) -> string = string_of(value_at(value, key))
 
 // The items of the array under `key` of `value`, none when it holds no array.
-items_at :: fn(value: JsonValue | null, key: string) -> JsonValue[] {
+items_at :: fn(value: JsonValue | null, key: string) -> JsonValue[*] {
     found :: value_at(value, key)
     if found is JsonArray {
         return found.items
@@ -216,7 +216,7 @@ items_at :: fn(value: JsonValue | null, key: string) -> JsonValue[] {
 }
 
 // The strings of the array under `key` of `value`.
-texts_at :: fn(value: JsonValue | null, key: string) -> string[] =
+texts_at :: fn(value: JsonValue | null, key: string) -> string[*] =
     items_at(value, key).map(string_of).collect()
 
 // The whole number under `key` of `value`, 0 when it holds none.

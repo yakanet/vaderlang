@@ -52,7 +52,7 @@ export CMacroStatement :: struct {
 /// `type d1, d2 = v, d3[n] = { ... };`: one type, several declarators.
 export CDeclaration :: struct {
     type: string
-    declarators: CDeclarator[]
+    declarators: CDeclarator[*]
 }
 
 /// One name of a `CDeclaration` : `name`, `name[length]`, `name = value`.
@@ -74,7 +74,7 @@ export UNSIZED :: CUnsized {}
 /// locals and setting up its GC frame, then its body.
 export CFunction :: struct {
     signature: CSignature
-    prologue: CStatement[] = []
+    prologue: CStatement[*] = []
     body: CBlock
 }
 
@@ -87,7 +87,7 @@ export CDirective :: struct {
 /// A statement that leaves the function : out-param stores, then `return`.
 export CReturn :: struct {
     /// Assignments run before leaving: a multi-value return's `*outN = v`.
-    stores: CAssign[] = []
+    stores: CAssign[*] = []
     /// The returned expression ; null for a void return.
     value: CExpression | null = null
     /// The C type `value` is read into before the GC frame is popped, because
@@ -101,7 +101,7 @@ export CReturn :: struct {
 /// A sequence of statements, written one level deeper than the construct that
 /// holds it.
 export CBlock :: struct {
-    body: CStatement[]
+    body: CStatement[*]
 }
 
 /// `if (condition) { ... } else { ... }`. An `else` whose only statement is an
@@ -126,14 +126,14 @@ export CGoto :: struct {
 /// clauses never fall through.
 export CSwitch :: struct {
     subject: CExpression
-    cases: CCase[]
-    default_body: CCaseStatement[] | null = null
+    cases: CCase[*]
+    default_body: CCaseStatement[*] | null = null
 }
 
 /// `case value: body`.
 export CCase :: struct {
     value: CExpression
-    body: CCaseStatement[]
+    body: CCaseStatement[*]
 }
 
 /// A statement a switch clause may hold : one that fits on the `case` line.
@@ -238,7 +238,7 @@ export CNumber :: struct {
 /// `callee(arguments...)`.
 export CCall :: struct {
     callee: string
-    arguments: CExpression[]
+    arguments: CExpression[*]
 }
 
 /// `designator = value` inside an initializer : `.field = v`, `[3] = v`.
@@ -250,24 +250,24 @@ export CDesignated :: struct {
 /// `(type){ elements... }`.
 export CCompoundLiteral :: struct {
     type: string
-    elements: CExpression[]
+    elements: CExpression[*]
 }
 
 /// Adjacent C string literals, concatenated by the compiler : `"ab" "\0" "cd"`.
 /// Each entry is already spelled as C source.
 export CStringLiterals :: struct {
-    literals: string[]
+    literals: string[*]
 }
 
 /// `{ elements... }`: an aggregate initializer.
 export CInitializerList :: struct {
-    elements: CExpression[]
+    elements: CExpression[*]
 }
 
 /// `(T1)(T2) value` : the casts in `types` apply right to left, written with
 /// no space between them.
 export CCast :: struct {
-    types: string[]
+    types: string[*]
     value: CExpression
 }
 
@@ -357,7 +357,7 @@ export CConditional :: struct {
 
 /// The concatenation of `parts`, for a shape with no node of its own.
 export CSequence :: struct {
-    parts: CExpression[]
+    parts: CExpression[*]
 }
 
 /// `CVerbatim` over `text`.
@@ -377,7 +377,7 @@ export around :: fn(prefix: string, inner: CExpression, suffix: string) -> CExpr
 /// `parts[0] || parts[1] || ...`, unparenthesised.
 ///
 /// @param parts  the disjuncts, left to right ; must not be empty.
-export any_of :: fn(parts: CExpression[]) -> CExpression {
+export any_of :: fn(parts: CExpression[*]) -> CExpression {
     disjunction := parts[0]
     for k in 1..<parts.len() {
         disjunction = CBinary { .operator = .LogicalOr, .left = disjunction, .right = parts[k] }
@@ -400,7 +400,7 @@ export declaration :: fn(type: string, name: string, value: CExpression | null =
 /// @param type      the element type.
 /// @param name      the declared array.
 /// @param elements  its initializers.
-export array_declaration :: fn(type: string, name: string, elements: CExpression[]) -> CStatement {
+export array_declaration :: fn(type: string, name: string, elements: CExpression[*]) -> CStatement {
     initializer :: CInitializerList { .elements }
     declarator :: CDeclarator { .name, .length = i32(elements.len()), .value = initializer }
     return CDeclaration { .type, .declarators = [declarator] }
@@ -409,7 +409,7 @@ export array_declaration :: fn(type: string, name: string, elements: CExpression
 /// `{ elements... }`.
 ///
 /// @param elements  the initializers, in order.
-export initializer_list :: fn(elements: CExpression[]) -> CExpression = CInitializerList {
+export initializer_list :: fn(elements: CExpression[*]) -> CExpression = CInitializerList {
     .elements,
 }
 
@@ -442,7 +442,7 @@ export NULL_POINTER :: CVerbatim { .text = "NULL" }
 ///
 /// @param callee     the function called for its effect.
 /// @param arguments  its arguments, left to right.
-export perform :: fn(callee: string, arguments: CExpression[]) -> CStatement = CExpressionStatement {
+export perform :: fn(callee: string, arguments: CExpression[*]) -> CStatement = CExpressionStatement {
     .expression = call(callee, arguments),
 }
 
@@ -450,7 +450,7 @@ export perform :: fn(callee: string, arguments: CExpression[]) -> CStatement = C
 ///
 /// @param callee     the function whose result is returned.
 /// @param arguments  its arguments, left to right.
-export returning :: fn(callee: string, arguments: CExpression[]) -> CStatement = CReturn {
+export returning :: fn(callee: string, arguments: CExpression[*]) -> CStatement = CReturn {
     .value = call(callee, arguments),
 }
 
@@ -469,7 +469,7 @@ export FRAME_RESTORE :: CAssign {
 ///
 /// @param callee     the function or macro called.
 /// @param arguments  its arguments, left to right.
-export call :: fn(callee: string, arguments: CExpression[]) -> CExpression = CCall {
+export call :: fn(callee: string, arguments: CExpression[*]) -> CExpression = CCall {
     .callee,
     .arguments,
 }
@@ -534,8 +534,8 @@ I32_MIN: i64: -0x8000_0000
 /// away from its neighbours ; a section with no item prints nothing.
 export CSection :: struct {
     /// The comment above the items, one entry per line ; empty for none.
-    comment: string[] = []
-    items: CTopLevel[]
+    comment: string[*] = []
+    items: CTopLevel[*]
 }
 
 /// One top-level item of a C translation unit.
@@ -577,7 +577,7 @@ export CStructForward :: struct {
 /// `struct name { fields... };`.
 export CStructDefinition :: struct {
     name: string
-    fields: CField[]
+    fields: CField[*]
 }
 
 /// One member of a `CStructDefinition`.
@@ -619,7 +619,7 @@ export CSignature :: struct {
     result: string
     name: string
     /// Empty for `(void)`.
-    parameters: CParameter[] = []
+    parameters: CParameter[*] = []
 }
 
 /// One parameter : `type name`, or `type` alone in a declaration that names
@@ -633,7 +633,7 @@ export CParameter :: struct {
 export CFunctionPointerTypedef :: struct {
     result: string
     name: string
-    parameters: CParameter[]
+    parameters: CParameter[*]
 }
 
 /// `_Static_assert(condition, message);`: a check `cc` spends at build time.
@@ -751,7 +751,7 @@ export same_expression :: fn(a: CExpression, b: CExpression) -> bool = match a {
 }
 
 // `a` and `b` pairwise the same.
-same_expressions :: fn(a: CExpression[], b: CExpression[]) -> bool {
+same_expressions :: fn(a: CExpression[*], b: CExpression[*]) -> bool {
     if a.len() != b.len() {
         return false
     }
@@ -764,7 +764,7 @@ same_expressions :: fn(a: CExpression[], b: CExpression[]) -> bool {
 }
 
 // Whether any of `expressions` reads local `l<slot>`.
-any_mentions_local :: fn(expressions: CExpression[], slot: i32) -> bool {
+any_mentions_local :: fn(expressions: CExpression[*], slot: i32) -> bool {
     for expression in expressions {
         if mentions_local(expression, slot) {
             return true
@@ -774,7 +774,7 @@ any_mentions_local :: fn(expressions: CExpression[], slot: i32) -> bool {
 }
 
 // The number of `#line` directives `statements` starts with.
-leading_directives :: fn(statements: CStatement[]) -> i64 {
+leading_directives :: fn(statements: CStatement[*]) -> i64 {
     n: i64 = 0
     for n < statements.len() && statements[n] is CDirective {
         n += 1
@@ -783,7 +783,7 @@ leading_directives :: fn(statements: CStatement[]) -> i64 {
 }
 
 // The number of `#line` directives `statements[from...]` ends with.
-trailing_directives :: fn(statements: CStatement[], from: i64) -> i64 {
+trailing_directives :: fn(statements: CStatement[*], from: i64) -> i64 {
     n: i64 = 0
     for statements.len() - n > from && statements[statements.len() - 1 - n] is CDirective {
         n += 1

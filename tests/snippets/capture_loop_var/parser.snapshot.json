@@ -178,7 +178,8 @@
                     "kind": "IdentExpr",
                     "name": "void"
                   }
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -389,7 +390,8 @@
                     "kind": "IdentExpr",
                     "name": "void"
                   }
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

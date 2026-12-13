@@ -28,7 +28,7 @@ import "vader/front/resolver"
 /// @param args  the action's zone, then the folder, the current one by default.
 /// @return      0, or 1 when the folder holds no `vader.json` to eject, already
 ///              holds a `build.vader`, or a file could not be written or removed.
-cmd_eject :: fn(args: string[]) -> i32 {
+cmd_eject :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("eject", args)
     if parsed is i32 {
         return parsed
@@ -88,9 +88,9 @@ ejectable_manifest :: fn(dir: string) -> Manifest | null {
 }
 
 // The `.vader` files directly inside `dir`, by name.
-sources_at_root :: fn(dir: string) -> string[] {
+sources_at_root :: fn(dir: string) -> string[*] {
     names :: read_dir(dir) else return []
-    sources: string[]: []
+    sources: string[*]: []
     for name in names {
         if name.ends_with(".vader") && !is_dir(join_path(dir, name)) {
             sources.push(name)

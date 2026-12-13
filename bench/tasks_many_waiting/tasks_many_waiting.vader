@@ -24,8 +24,8 @@ answer :: fn(inbox: Channel<i64>, replies: Channel<i64>) -> void {
 
 main :: fn() -> i32 {
     replies :: Channel<i64> { .capacity = 1_024 }
-    inboxes: Channel<i64>[]: []
-    waiters: Task<void>[]: []
+    inboxes: Channel<i64>[*]: []
+    waiters: Task<void>[*]: []
     for _ in 0..<WAITERS {
         inboxes.push(Channel<i64> { .capacity = 1 })
     }

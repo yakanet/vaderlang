@@ -41,7 +41,7 @@
           __off_7 = std.core.write_int(__buf_6, __off_7, s)
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
-      arr: i32[] = [10, 20, 30] :i32[]
+      arr: i32[*] = [10, 20, 30] :i32[*]
       v: i32 = snippet.first<i32>(arr, 0)
       std.console.println<string>({
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
@@ -95,7 +95,7 @@
   snippet.pick_second<i32, i32> :: fn(a: i32, b: i32) -> i32 {  // snippet$pick_second__i32__i32
       b
   }
-  snippet.first<i32> :: fn(arr: i32[], fallback: i32) -> i32 {  // snippet$first__i32
+  snippet.first<i32> :: fn(arr: i32[*], fallback: i32) -> i32 {  // snippet$first__i32
       if @array.len(arr) > i64(0) {
           return arr[0]
       }

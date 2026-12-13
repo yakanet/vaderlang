@@ -30,7 +30,7 @@ late_body :: fn() -> void {
     entries["age"] = DerivedJson.JsonNumber(f64(self.age))
     entries["active"] = DerivedJson.JsonBool(self.active)
     entries["home"] = DerivedJson.ToJson.to_json_value(self.home)
-    items_tags: DerivedJson.JsonValue[]: []
+    items_tags: DerivedJson.JsonValue[*]: []
     for element in self.tags {
         items_tags.push(DerivedJson.JsonString(element))
     }

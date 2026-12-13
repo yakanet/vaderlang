@@ -52,7 +52,7 @@ talking :: fn() -> Talk | null {
         assert(false, "the server does not start: ${server.msg}")
         return null
     }
-    printed: u8[]: []
+    printed: u8[*]: []
     for "\n" !in printed.bytes_to_string() {
         taken :: server.read_output()
         printed.push_all(taken.out)
@@ -66,8 +66,8 @@ talking :: fn() -> Talk | null {
 
 // What `curl` printed, run with `flags` on the targets `targets` of the server
 // of `talk`, in one run.
-asked :: fn(talk: Talk, flags: string[], targets: string[]) -> string {
-    argv: string[]: [CURL, "--silent", "--show-error", "--max-time", "20"]
+asked :: fn(talk: Talk, flags: string[*], targets: string[*]) -> string {
+    argv: string[*]: [CURL, "--silent", "--show-error", "--max-time", "20"]
     argv.push_all(flags)
     for target in targets {
         argv.push("${talk.base}${target}")

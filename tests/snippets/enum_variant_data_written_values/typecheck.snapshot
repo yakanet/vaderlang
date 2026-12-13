@@ -31,14 +31,14 @@
   expr 47:75    IdentExpr      :: Reply
   expr 4:39     MatchExpr      :: string
   expr 4:45     IdentExpr      :: HttpStatus
-  expr 50:17    SeqLitExpr     :: HttpStatus[]
+  expr 50:17    SeqLitExpr     :: HttpStatus[*]
   expr 50:18    FieldExpr      :: HttpStatus
   expr 50:18    IdentExpr      :: HttpStatus
   expr 50:33    FieldExpr      :: HttpStatus
   expr 50:33    IdentExpr      :: HttpStatus
   expr 50:54    FieldExpr      :: HttpStatus
   expr 50:54    IdentExpr      :: HttpStatus
-  expr 51:14    IdentExpr      :: HttpStatus[]
+  expr 51:14    IdentExpr      :: HttpStatus[*]
   expr 52:17    StringLitExpr  :: string
   expr 52:29    CallExpr       :: i32
   expr 52:29    IdentExpr      :: type
@@ -53,7 +53,7 @@
   expr 52:76    IdentExpr      :: HttpStatus
   expr 52:9     CallExpr       :: void
   expr 52:9     IdentExpr      :: fn(T) -> void
-  expr 54:18    SeqLitExpr     :: Level[]
+  expr 54:18    SeqLitExpr     :: Level[*]
   expr 54:19    FieldExpr      :: Level
   expr 54:19    IdentExpr      :: Level
   expr 54:32    FieldExpr      :: Level
@@ -75,14 +75,14 @@
   expr 58:26    FieldExpr      :: HttpStatus
   expr 58:26    IdentExpr      :: HttpStatus
   expr 58:50    BinaryExpr     :: bool
-  expr 58:50    IdentExpr      :: HttpStatus[]
+  expr 58:50    IdentExpr      :: HttpStatus[*]
   expr 58:50    IndexExpr      :: HttpStatus
   expr 58:65    DotVariantExpr :: HttpStatus
   expr 58:78    IntrinsicCallExpr :: i64
   expr 58:87    IdentExpr      :: HttpStatus
   expr 58:9     StringLitExpr  :: string
   expr 5:16     StringLitExpr  :: string
-  expr 60:14    SeqLitExpr     :: Reply[]
+  expr 60:14    SeqLitExpr     :: Reply[*]
   expr 60:15    FieldExpr      :: Reply
   expr 60:15    IdentExpr      :: Reply
   expr 60:25    FieldExpr      :: Reply

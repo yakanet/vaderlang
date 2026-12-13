@@ -13,7 +13,7 @@ Job :: struct {
 }
 
 Queue :: struct {
-    jobs: Job[] = []
+    jobs: Job[*] = []
 }
 
 main :: fn() -> i32 {

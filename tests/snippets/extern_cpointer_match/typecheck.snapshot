@@ -6,7 +6,7 @@
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
   expr 27:12    StructLitExpr  :: CLibrary
-  expr 27:34    SeqLitExpr     :: string[]
+  expr 27:34    SeqLitExpr     :: string[*]
   expr 27:35    StringLitExpr  :: string
   expr 29:18    StringLitExpr  :: string
   expr 32:18    StringLitExpr  :: string
@@ -15,7 +15,7 @@
   expr 36:16    IdentExpr      :: fn() -> Path
   expr 37:14    CallExpr       :: IOError | void
   expr 37:14    FallbackExpr   :: void
-  expr 37:14    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
+  expr 37:14    IdentExpr      :: fn(string, string | u8[*]) -> IOError | void
   expr 37:25    IdentExpr      :: string
   expr 37:31    StringLitExpr  :: string
   expr 385:60   StructLitExpr  :: RemoveOptions

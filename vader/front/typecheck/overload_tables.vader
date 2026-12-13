@@ -23,7 +23,7 @@ import "vader/support/target"
 // divergence SPEC §UFCS rules out ("resolves ... exactly as `foo(x)` would").
 populate_imported_fn_overloads :: fn(
     entry_typed: TypedProgram,
-    wildcards: FileImports[],
+    wildcards: FileImports[*],
     typed_by_name: Map<string, TypedProgram>,
 ) -> void {
     // Loop-invariant : the prelude is the same module for every file.
@@ -70,9 +70,9 @@ populate_imported_fn_overloads :: fn(
 file_overload_table :: fn(
     typed: TypedProgram,
     file: string,
-) -> Map<string, FnCandidate[]> = typed.imported_fn_overloads.get_or_put_with(
+) -> Map<string, FnCandidate[*]> = typed.imported_fn_overloads.get_or_put_with(
     file,
-    () -> Map<string, FnCandidate[]> {},
+    () -> Map<string, FnCandidate[*]> {},
 )
 
 // `import "p" { foo as bar }`: dispatch `bar` via UFCS on its declared first
@@ -112,8 +112,8 @@ push_renamed_imports :: fn(entry_typed: TypedProgram) -> void {
 push_module_exported_fns :: fn(
     from: TypedProgram,
     into: TypedProgram,
-    table: Map<string, FnCandidate[]>,
-    excluded: string[],
+    table: Map<string, FnCandidate[*]>,
+    excluded: string[*],
 ) -> void {
     if from.resolved.path == into.resolved.path {
         return
@@ -174,7 +174,7 @@ push_module_exported_fns :: fn(
 // wins, and a renamed import (bound under a name other than its own) shadows the
 // wildcards. One of another module stays beside it, so a call both answer is
 // ambiguous (T3032).
-push_overload :: fn(table: Map<string, FnCandidate[]>, name: string, ft: FnCandidate) -> void {
+push_overload :: fn(table: Map<string, FnCandidate[*]>, name: string, ft: FnCandidate) -> void {
     shadows :: ft.symbol.module_name == CORE_MODULE || ft.symbol.name != name
     bucket :: table.get_or_put_with(name, () -> [])
     for i in 0..<bucket.len() {

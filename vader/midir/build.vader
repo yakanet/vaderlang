@@ -27,7 +27,7 @@ import "std/abort"
 /// Project-level interning context: accumulates strings into a single
 /// pool shared by every fn's CFG.
 ProjectCtx :: struct {
-    strings:      string[]
+    strings:      string[*]
     string_index: Map<string, i32>
     /// Const symbol id -> accessor fn (`accessor` bucket), forwarded from the
     /// `LoweredProject` so `build_ident` can lower a const reference to a
@@ -53,15 +53,15 @@ ProjectCtx :: struct {
     /// recovery value is a `TermUnreachable` that replaces the whole entry block:
     /// the surrounding code vanishes with nothing to read. `lower_ident` was
     /// made loud for that exact reason after two bisections ; this is its twin.
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
     /// The global slots of the program (`LoweredProject.globals`).
-    globals: GlobalSlot[]
+    globals: GlobalSlot[*]
     /// What each struct's fields and each function's parameters are held as
     /// (`storage.vader`).
     slots: SlotTypes
     /// The program's data pool (`LoweredProject.data_pool`), which holds the one
     /// object of each shared struct.
-    data_pool: DataPoolEntry[]
+    data_pool: DataPoolEntry[*]
     /// `LoweredProject.identity_compared`: the structs whose literals are not
     /// shared.
     identity_compared: Set<i32>
@@ -70,7 +70,7 @@ ProjectCtx :: struct {
     shared_structs: Map<string, i64> = Map<string, i64> {}
 }
 
-new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[]) -> ProjectCtx {
+new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[*]) -> ProjectCtx {
     externs :: Map<i32, Set<i64>> {}
     // The callback ranks of an import, and the Vader function around an import,
     // by the node id of their declaration.
@@ -110,7 +110,7 @@ note_slot_types :: fn(
     if d is LoweredStructDecl {
         note_struct_fields(slots, make_struct_decl(d))
     } else if d is LoweredFnDecl {
-        params: Type[]: []
+        params: Type[*]: []
         for p in d.params {
             params.push(p.type)
         }
@@ -132,7 +132,7 @@ intern_string_pool :: fn(ctx: ProjectCtx, s: string) -> i32 {
 /// `terminator` (set once). `freeze_block` converts to the final form.
 MutableBlock :: struct {
     id:           BlockId
-    instructions: Instruction[]
+    instructions: Instruction[*]
     terminator:   Terminator | null
     span:         Span
 }
@@ -143,7 +143,7 @@ LoopFrame :: struct {
     header_id: BlockId      // continue target
     exit_id:   BlockId      // break target
     /// Runs before every jump to the header, see `build_back_edge`.
-    step:      LoweredStmt[]
+    step:      LoweredStmt[*]
     /// A `LoweredLabelledBlock`: only a `break` naming it reaches it, so a bare
     /// jump looks past it and `header_id` is unused.
     block:     bool = false
@@ -157,11 +157,11 @@ FnCtx :: struct {
     mangled:         string
     origin:          MonoEntry
     return_type:     Type
-    params:          CFGParam[]
-    locals:          CFGLocal[]
+    params:          CFGParam[*]
+    locals:          CFGLocal[*]
     local_by_sym_id: Map<i32, LocalId>
-    blocks:          MutableBlock[]
-    loop_stack:      LoopFrame[]
+    blocks:          MutableBlock[*]
+    loop_stack:      LoopFrame[*]
     current:         BlockId | null
 }
 
@@ -174,13 +174,13 @@ FnCtx :: struct {
 /// @param diags  accumulator for what the build reports: an identifier it cannot
 ///               place (M5007), with an `unreachable` put in its place.
 /// @return       a fresh `CFGProject` with one entry per lowered module.
-export build_cfg_project :: fn(lp: LoweredProject, diags: Diagnostic[]) -> CFGProject {
+export build_cfg_project :: fn(lp: LoweredProject, diags: Diagnostic[*]) -> CFGProject {
     ctx :: new_project_ctx(lp, diags)
     modules :: Map<string, CFGModule> {}
     for [module_id, m] in lp.modules {
-        functions: CFGFunction[]: []
-        externs: CFGExternDecl[]: []
-        struct_decls: CFGStructDecl[]: []
+        functions: CFGFunction[*]: []
+        externs: CFGExternDecl[*]: []
+        struct_decls: CFGStructDecl[*]: []
         for d in m.decls {
             match d {
                 is LoweredFnDecl -> {
@@ -256,7 +256,7 @@ fn_metadata :: fn(d: LoweredFnDecl) -> FnMetadata {
 
 make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
     origin :: origin_struct(d)
-    fields: CFGStructField[]: []
+    fields: CFGStructField[*]: []
     for f in d.fields {
         fields.push(CFGStructField {
             .name = f.name,
@@ -273,7 +273,7 @@ make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
 
 // The headers of the library the `@c_struct` of `d` names, which declare the C
 // type it mirrors: empty for any other struct.
-mirror_headers :: fn(d: LoweredStructDecl, libraries: Map<i64, CLibrary>) -> string[] {
+mirror_headers :: fn(d: LoweredStructDecl, libraries: Map<i64, CLibrary>) -> string[*] {
     decl :: origin_struct(d) else return []
     library :: libraries[decl.id] else return []
     return library.headers
@@ -305,7 +305,7 @@ is_padding :: fn(origin: StructDecl | null, name: string) -> bool {
 make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
     meta :: fn_metadata(d)
     library :: of_declaration(d, lp.libraries)
-    params: CFGParam[]: []
+    params: CFGParam[*]: []
     for i in 0..<d.params.len() {
         p :: d.params[i]
         params.push(CFGParam {
@@ -347,8 +347,8 @@ convert_function :: fn(d: LoweredFnDecl, project: ProjectCtx) -> CFGFunction | n
     if d.body is null { return null }
     body :: d.body
 
-    params: CFGParam[]: []
-    locals: CFGLocal[]: []
+    params: CFGParam[*]: []
+    locals: CFGLocal[*]: []
     local_by_sym_id :: Map<i32, LocalId> {}
 
     // Params occupy local slots 0..N-1.
@@ -392,7 +392,7 @@ convert_function :: fn(d: LoweredFnDecl, project: ProjectCtx) -> CFGFunction | n
         }
     }
 
-    frozen: BasicBlock[]: []
+    frozen: BasicBlock[*]: []
     for b in fn_ctx.blocks { frozen.push(freeze_block(b)) }
     return CFGFunction {
         .mangled     = d.mangled,
@@ -432,7 +432,7 @@ build_block_body :: fn(fn_ctx: FnCtx, b: LoweredBlock) -> LocalId | null =
 // null when it has none or control left mid-body.
 // A fn that returns nothing hands back no value, even when its body ends on one:
 // that last expression was built for its effect.
-implicit_return_values :: fn(trailing: LocalId | null, return_type: Type) -> LocalId[] {
+implicit_return_values :: fn(trailing: LocalId | null, return_type: Type) -> LocalId[*] {
     if trailing == null || is_void(return_type) {
         return []
     }
@@ -442,7 +442,7 @@ implicit_return_values :: fn(trailing: LocalId | null, return_type: Type) -> Loc
 // What a return hands back when it has no value: nothing from a fn that
 // returns nothing, the one `void` value from a fn whose result is a union
 // holding `void`. Control that already left builds nothing.
-void_if_none :: fn(fn_ctx: FnCtx, values: LocalId[], return_type: Type, span: Span) -> LocalId[] {
+void_if_none :: fn(fn_ctx: FnCtx, values: LocalId[*], return_type: Type, span: Span) -> LocalId[*] {
     if values.len() > 0 || !admits_void(return_type) {
         return values
     }
@@ -529,7 +529,7 @@ build_stmt :: fn(fn_ctx: FnCtx, s: LoweredStmt) -> void {
             build_expr(fn_ctx, s.expr)
         }
         is LoweredReturn -> {
-            values: LocalId[]: []
+            values: LocalId[*]: []
             if s.value !is null {
                 // A value that produced no local (control left inside it) is none.
                 built :: build_held(fn_ctx, s.value, fn_ctx.return_type)
@@ -671,7 +671,7 @@ build_loop :: fn(fn_ctx: FnCtx, s: LoweredLoop) -> void {
         build_back_edge(fn_ctx, frame, s.span)
     }
     // pop loop frame
-    new_stack: LoopFrame[]: []
+    new_stack: LoopFrame[*]: []
     for i in 0..<fn_ctx.loop_stack.len() - 1 {
         new_stack.push(fn_ctx.loop_stack[i])
     }
@@ -842,7 +842,7 @@ build_module_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
     wrap :: fn_ctx.project.const_fn_wrap[e.symbol.id]
     if wrap != null {
         dst :: fresh_tmp(fn_ctx, "const_init", wrap.call_type)
-        no_args: LocalId[]: []
+        no_args: LocalId[*]: []
         emit(fn_ctx, InstrCall {
             .dsts = [dst],
             .callee = wrap.fn_symbol,
@@ -938,12 +938,12 @@ end_after_no_return :: fn(fn_ctx: FnCtx, e: LoweredCall, dst: LocalId | null) ->
 /// @param callee  the callee's name, for the failure message.
 build_extern_args :: fn(
     fn_ctx: FnCtx,
-    args: LoweredExpr[],
-    params: Type[],
+    args: LoweredExpr[*],
+    params: Type[*],
     slots: Set<i64>,
     callee: string,
-) -> LocalId[] | null {
-    out: LocalId[]: []
+) -> LocalId[*] | null {
+    out: LocalId[*]: []
     for i in 0..<args.len() {
         a :: args[i]
         if !slots.contains(i) {
@@ -1042,8 +1042,8 @@ record_wrapped_callbacks :: fn(
 }
 
 // Each of `args` as the parameter of `params` it fills holds it, where known.
-build_args :: fn(fn_ctx: FnCtx, args: LoweredExpr[], params: Type[]) -> LocalId[] | null {
-    out: LocalId[]: []
+build_args :: fn(fn_ctx: FnCtx, args: LoweredExpr[*], params: Type[*]) -> LocalId[*] | null {
+    out: LocalId[*]: []
     for i in 0..<args.len() {
         built :: held_or_nothing(fn_ctx, args[i], type_at(params, i))
         local :: kept_in(fn_ctx, built, args, i, args[i].span) else return null
@@ -1511,9 +1511,9 @@ build_struct_lit :: fn(fn_ctx: FnCtx, e: LoweredStructLit) -> LocalId | null {
     if shared != null {
         return build_expr(fn_ctx, shared)
     }
-    field_locals: LocalId[]: []
+    field_locals: LocalId[*]: []
     field_slots :: literal_slots(fn_ctx.project.slots, e.type)
-    values: LoweredExpr[]: []
+    values: LoweredExpr[*]: []
     for f in e.fields {
         values.push(f.value)
     }
@@ -1583,7 +1583,7 @@ check_unshared_identity :: fn(ctx: ProjectCtx, e: LoweredBinary) -> void {
 }
 
 build_array_lit :: fn(fn_ctx: FnCtx, e: LoweredArrayLit) -> LocalId | null {
-    elems: LocalId[]: []
+    elems: LocalId[*]: []
     slot :: element_slot(e.type)
     for i in 0..<e.elements.len() {
         el :: e.elements[i]

@@ -6,7 +6,7 @@ module "snippet"
 
 import "std/console"
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     below: i64: i64(argv.len()) - 2
     xs :: [10, 20, 30]
     println("repeat ${([7] * below).len()}")

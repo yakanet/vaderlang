@@ -42,8 +42,8 @@ define_helper :: fn(
     ctx: ModuleCtx,
     key: string,
     signature: WasmFuncType,
-    locals: WasmValType[],
-    body: WasmInstr[],
+    locals: WasmValType[*],
+    body: WasmInstr[*],
 ) -> i32 {
     helper :: WasmFunction {
         .type_index = ctx.types.intern(signature),
@@ -62,7 +62,7 @@ define_helper :: fn(
 reserve_helper :: fn(ctx: ModuleCtx, key: string, signature: WasmFuncType) -> i32 =
     ctx.define_helper(key, signature, [], [])
 
-fill_helper :: fn(ctx: ModuleCtx, index: i32, locals: WasmValType[], body: WasmInstr[]) -> void {
+fill_helper :: fn(ctx: ModuleCtx, index: i32, locals: WasmValType[*], body: WasmInstr[*]) -> void {
     reserved :: ctx.helper_functions[index - ctx.first_helper]
     reserved.locals = locals
     reserved.body = body
@@ -93,7 +93,7 @@ define_checked_neg :: fn(ctx: ModuleCtx, key: string, kind: Bc.ValType) -> i32 {
     } else {
         i64_eq(local_get(LEFT), i64_const(I64_LEAST))
     }
-    body: WasmExpression[]: [trap_if(ctx, overflows), i64_sub(i64_const(0), local_get(LEFT))]
+    body: WasmExpression[*]: [trap_if(ctx, overflows), i64_sub(i64_const(0), local_get(LEFT))]
     return ctx.define_tree_helper(key, frame, body)
 }
 
@@ -116,7 +116,7 @@ bounded :: fn(
     kind: Bc.ValType,
     exact: WasmExpression,
     result: i32,
-) -> WasmExpression[] {
+) -> WasmExpression[*] {
     bits :: Bc.integer_bits(kind)
     one: i64: 1
     least :: if Bc.is_unsigned_val(kind) { 0 } else { -(one << (bits - 1)) }
@@ -142,12 +142,12 @@ wide_body :: fn(
     kind: Bc.ValType,
     op: Bc.CheckedOp,
     result: i32,
-) -> WasmExpression[] {
+) -> WasmExpression[*] {
     unsigned :: kind == .U64
     a :: local_get(LEFT)
     b :: local_get(RIGHT)
     exact :: local_get(result)
-    overflow: WasmExpression[]: match op {
+    overflow: WasmExpression[*]: match op {
         // `u64`: the result is below an operand. `i64`: both operands differ in
         // sign from the result.
         .Add -> [
@@ -170,7 +170,7 @@ wide_body :: fn(
         ]
         .Mul -> ctx.mul_overflow(unsigned, result)
     }
-    body: WasmExpression[]: [local_set(result, binary(i64_op(op), a, b))]
+    body: WasmExpression[*]: [local_set(result, binary(i64_op(op), a, b))]
     body.push_all(overflow)
     body.push(exact)
     return body
@@ -180,7 +180,7 @@ wide_body :: fn(
 // is not 0. `i64` also overflows on -1 times the least value, which the
 // division would trap on: that case is tested first, and `a` = -1 skips the
 // division.
-mul_overflow :: fn(ctx: ModuleCtx, unsigned: bool, result: i32) -> WasmExpression[] {
+mul_overflow :: fn(ctx: ModuleCtx, unsigned: bool, result: i32) -> WasmExpression[*] {
     a :: local_get(LEFT)
     b :: local_get(RIGHT)
     divided :: binary(if unsigned { .I64DivU } else { .I64DivS }, local_get(result), a)

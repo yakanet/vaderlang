@@ -66,7 +66,7 @@ Tick :: struct {}
 // What the run found.
 Tally :: struct {
     same: i64 = 0
-    written: string[] = []
+    written: string[*] = []
     /// The stages whose build the case does not take.
     skipped: i64 = 0
     /// The stages that differ from their snapshot, have none, or failed.
@@ -75,9 +75,9 @@ Tally :: struct {
     errors: i64 = 0
     /// The line of each case that failed and of each problem of the discovery,
     /// which the tally prints again at the end.
-    failed: string[] = []
+    failed: string[*] = []
     /// The stages that failed, crashed or could not run, for `--failed`.
-    failing: string[] = []
+    failing: string[*] = []
     /// The time the stages of each phase took, summed over the workers.
     phase_micros: Map<string, i64> = Map<string, i64> {}
 }
@@ -86,9 +86,9 @@ Tally :: struct {
 CaseRun :: struct {
     began: Monotonic
     /// The stages that passed, in the order they ended.
-    passed: string[] = []
+    passed: string[*] = []
     /// What failed, each a label line and what shows it.
-    problems: string[] = []
+    problems: string[*] = []
 }
 
 // Take what the tasks tell on `events` until it is closed, and print it as it
@@ -199,7 +199,7 @@ indented :: fn(text: string) -> string = "  ${text.replace_all("\n", "\n  ")}"
 // The cases of `running` that started more than `PROGRESS_SECONDS` ago, with how
 // long they have run; null when none has.
 long_running_line :: fn(running: Map<string, CaseRun>) -> string | null {
-    long: string[]: []
+    long: string[*]: []
     for [case, run] in running {
         seconds :: run.began.since().to_seconds()
         if seconds >= PROGRESS_SECONDS {
@@ -256,7 +256,7 @@ PhaseTime :: struct {
 // The time the stages of each phase took, summed over the workers, the longest
 // first; null when no stage ran.
 phase_times_line :: fn(phase_micros: Map<string, i64>) -> string | null {
-    times: PhaseTime[]: []
+    times: PhaseTime[*]: []
     for [phase, spent] in phase_micros {
         times.push(PhaseTime { .phase, .micros = spent })
     }

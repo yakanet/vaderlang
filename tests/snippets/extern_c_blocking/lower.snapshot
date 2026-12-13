@@ -4,20 +4,20 @@
   storage
     const STRING_H: CLibrary  data pool #0, element 0
   snippet.relayed_length :: fn(text: string) -> i64  // snippet$relayed_length
-  snippet.relayed_fill :: fn(into: u8[], byte: i32, count: i64) -> void  // snippet$relayed_fill
+  snippet.relayed_fill :: fn(into: u8[*], byte: i32, count: i64) -> void  // snippet$relayed_fill
   snippet.main :: fn() -> i32 {  // snippet$main
       gate: Channel<i64> = Channel<i64> {
           .capacity = i64(1),
           .mutex = Mutex { .word = u32(0) },
           .messages = Queue<i64> {
-              .items = [] :i64[],
+              .items = [] :i64[*],
               .head = i64(0),
               .size = i64(0),
           },
           .closed = false,
           .senders = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
@@ -25,7 +25,7 @@
           },
           .receivers = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
@@ -46,7 +46,7 @@
           __off_2 = std.core.write_int(__buf_1, __off_2, snippet.relayed_length("hello"))
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
-      buf: u8[] = [u8(0), u8(0), u8(0)] :u8[]
+      buf: u8[*] = [u8(0), u8(0), u8(0)] :u8[*]
       snippet.relayed_fill(buf, 7, i64(3))
       std.console.println<string>(concat_2("memset: ", std.core.u8[].to_string(buf)))
       std.task.send<i64>(gate, i64(1))

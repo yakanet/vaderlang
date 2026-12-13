@@ -18,7 +18,7 @@ AST :: import "toolchain/ast"
 /// Type-check an `@name(...)` call, argument by argument as the intrinsic's spec
 /// says. A `.Type` argument bypasses `check_expr`: no `expr_types` entry is made
 /// for its inner ident.
-infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     info :: AST.intrinsic_info(e.intrinsic)
     for i in 0..<e.args.len() {
         match kind :: AST.arg_kind(e.intrinsic, i) {
@@ -76,7 +76,7 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
 // and the call sits in a function body, where the value is computed by the time
 // it runs. The decorator it reads is recorded for the lowerer (`decorator_reads`).
 infer_decorator_intrinsic :: fn(
-    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     wanted :: typed.type_expr_types[e.args[1].span.hash()] else return TY_UNRESOLVED
     if wanted !is StructType || !wanted.symbol.is_decorator {
@@ -97,8 +97,8 @@ infer_decorator_intrinsic :: fn(
             "the first argument names no function of this module"))
         return wanted
     }
-    sink: Diagnostic[]: []
-    matching: AST.Decorator[]: []
+    sink: Diagnostic[*]: []
+    matching: AST.Decorator[*]: []
     for d in written.decorators {
         sym :: decorator_symbol(d, typed, sink) else continue
         if sym.id == wanted.symbol.id {
@@ -131,11 +131,11 @@ decorated_function :: fn(target: AST.Expr, typed: TypedProgram) -> AST.FnDecl | 
 // `@size_of(null)`) is recorded as a `.Type` argument is, so the lowerer folds it
 // statically; any other must be a `type` when `kind` is `.TypeValue`.
 check_intrinsic_value :: fn(
-    arg: AST.Expr, kind: AST.IntrinsicArgKind, typed: TypedProgram, diags: Diagnostic[],
+    arg: AST.Expr, kind: AST.IntrinsicArgKind, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     got :: check_expr(arg, null, typed, diags)
     if is_type_operand(arg, typed.resolved) {
-        scratch: Diagnostic[]: []
+        scratch: Diagnostic[*]: []
         resolved :: type_from_expr(arg, typed.resolved, scratch)
         typed.type_expr_types[arg.span.hash()] = resolved
         observe_reflected_type(resolved, typed)
@@ -157,7 +157,7 @@ observe_reflected_type :: fn(t: Type | null, typed: TypedProgram) -> void {
 
 // A `.TypeValue` argument must be a `type`: `@size_of(h)` on an `i64` has no width
 // to read, and both backends would stop on it at run time.
-check_type_value :: fn(arg: AST.Expr, got: Type, diags: Diagnostic[]) -> void {
+check_type_value :: fn(arg: AST.Expr, got: Type, diags: Diagnostic[*]) -> void {
     if got is TypeMetaType | UnresolvedType {
         return
     }
@@ -169,7 +169,7 @@ check_type_value :: fn(arg: AST.Expr, got: Type, diags: Diagnostic[]) -> void {
 // `@comptime for` unrolls, or a receiver that is neither (a type parameter), types
 // as unresolved : lowering resolves it once the name or the type is known.
 infer_field_intrinsic :: fn(
-    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     recv_ty :: typed.expr_types[e.args[0].id] else return TY_UNRESOLVED
     if recv_ty !is UnionType && struct_backing(recv_ty) == null {
@@ -190,7 +190,7 @@ infer_field_intrinsic :: fn(
 // `@fields(T)` and `@field_index(T, ...)` read the fields of a struct: a `T` known
 // to be something else is a type mismatch, at the type.
 check_struct_argument :: fn(
-    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     owner :: typed.type_expr_types[e.args[0].span.hash()] else return
     if is_known_non_struct(owner) {
@@ -215,7 +215,7 @@ is_known_non_struct :: fn(t: Type) -> bool = match t {
 // both. The comptime evaluator counts on this check: it reports nothing for such
 // a name (`REPORTED_BY_TYPECHECK`).
 check_field_index :: fn(
-    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     owner :: typed.type_expr_types[e.args[0].span.hash()] else return
     name :: AST.string_literal_text(e.args[1]) else return
@@ -244,7 +244,7 @@ type_for_result :: fn(name: string, typed: TypedProgram) -> Type {
     if name == "bool"       { return TY_BOOL }
     if name == "string"     { return TY_STRING }
     if name == "type"       { return TY_TYPE }
-    if name == "type_array" { return mk_array(TY_TYPE) }
+    if name == "type_array" { return mk_dynamic_array(TY_TYPE) }
     if name == "call_site"  { return call_site_type(typed) }
     if name == "field_array" {
         // `@fields(T) -> Field[]`: `Field` lives in std/core
@@ -253,7 +253,7 @@ type_for_result :: fn(name: string, typed: TypedProgram) -> Type {
         field_sym :: typed.field_symbol
         match field_sym {
             is null -> return TY_UNRESOLVED
-            is Symbol -> return mk_array(mk_struct(field_sym, []))
+            is Symbol -> return mk_dynamic_array(mk_struct(field_sym, []))
         }
     }
     return TY_UNRESOLVED

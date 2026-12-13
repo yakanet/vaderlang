@@ -37,8 +37,8 @@ TYPE_PREFIX :: "${PROBE_PREFIX}type_"
 /// @param text      the output of `cc -dM -E`.
 /// @param prefixes  the names to keep, by prefix (`--macros`).
 /// @param names     the names to keep whole (`--only`).
-export macro_names :: fn(text: string, prefixes: string[], names: string[]) -> string[] {
-    out: string[]: []
+export macro_names :: fn(text: string, prefixes: string[*], names: string[*]) -> string[*] {
+    out: string[*]: []
     for line in text.split("\n") {
         if !line.starts_with("#define ") {
             continue
@@ -60,7 +60,7 @@ export macro_names :: fn(text: string, prefixes: string[], names: string[]) -> s
 /// typedef `__cimport_type_<i>` names its type.
 ///
 /// @param names  the macros to evaluate.
-export probe_source :: fn(names: string[]) -> string {
+export probe_source :: fn(names: string[*]) -> string {
     sb :: StringBuilder {}
     for i in 0..<names.len() {
         name :: names[i]
@@ -77,7 +77,7 @@ export probe_source :: fn(names: string[]) -> string {
 /// @param names  the macros `probe_source` was given.
 /// @return       every macro whose value is an integer constant.
 /// @error        `JsonError` when `dump` does not parse.
-export probed_macros :: fn(dump: string, names: string[]) -> CMacro[] | JsonError {
+export probed_macros :: fn(dump: string, names: string[*]) -> CMacro[*] | JsonError {
     // Each object opens and closes at the first column, on any line ending.
     objects :: dump.replace_all("\r\n", "\n").trim().replace_all("\n}\n{", "\n},\n{")
     root :: parse("[${objects}]") else return root
@@ -97,7 +97,7 @@ export probed_macros :: fn(dump: string, names: string[]) -> CMacro[] | JsonErro
             types[index] = type_spelling(node) else continue
         }
     }
-    out: CMacro[]: []
+    out: CMacro[*]: []
     for i in 0..<names.len() {
         value :: values[i] else continue
         c_type :: types[i] else continue

@@ -19,7 +19,7 @@ Box :: struct { v: i32 }
 f :: fn(x: i32) -> i32 = x + 1
 
 no_equals   :: fn() -> [i32, Box] = [1, Box { .v = 2 }]
-with_array  :: fn() -> [i32, i32[]] = [1, [2, 3]]
+with_array  :: fn() -> [i32, i32[*]] = [1, [2, 3]]
 with_fn     :: fn() -> [i32, fn(i32) -> i32] = [1, f]
 
 via_param :: fn<T>(a: [T, i32], b: [T, i32]) -> bool = a == b

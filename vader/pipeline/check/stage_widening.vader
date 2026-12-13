@@ -11,7 +11,7 @@ Widening :: struct {}
 Widening implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "widening" }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         effects :: input.program.effects else return []
         result :: input.program.result else return []
         return Fx.widening_diagnostics(effects, result)

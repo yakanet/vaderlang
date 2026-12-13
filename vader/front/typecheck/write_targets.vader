@@ -22,7 +22,7 @@ import "vader/core/types"
 check_destructuring_assign :: fn(
     s: AST.DestructureAssignStmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     // `[] = v`: P1023 already reported it.
     if s.targets.len() == 0 {
@@ -63,7 +63,7 @@ check_destructuring_assign :: fn(
         }
         return
     }
-    slot_types: Type[]: []
+    slot_types: Type[*]: []
     for t in s.targets {
         match t {
             is AST.PlaceTarget    -> {
@@ -106,7 +106,7 @@ check_destructuring_assign :: fn(
 // The slot a destructuring place offers, typed before the source so the source
 // takes its shape. An index place is a write : it offers what its receiver stores,
 // never what an `Index` read gives back: `check_destructure_target` judges it.
-place_slot :: fn(place: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+place_slot :: fn(place: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     if place !is AST.IndexExpr {
         return declared_lvalue_type(place, check_expr(place, null, typed, diags), typed)
     }
@@ -118,7 +118,7 @@ place_slot :: fn(place: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> T
 /// when `value_ty` cannot be destructured that way. A tuple answers per position
 /// and must match `count` exactly ; an array answers its element type for every
 /// position.
-destructure_element_types :: fn(value_ty: Type, count: i64) -> Type[] | null {
+destructure_element_types :: fn(value_ty: Type, count: i64) -> Type[*] | null {
     backing :: tuple_backing(value_ty)
     if backing is TupleType {
         if backing.elements.len() != count {
@@ -128,7 +128,7 @@ destructure_element_types :: fn(value_ty: Type, count: i64) -> Type[] | null {
     }
     arr :: array_backing(value_ty)
     if arr is ArrayType {
-        out: Type[]: []
+        out: Type[*]: []
         for _ in 0..<count {
             out.push(arr.element)
         }
@@ -142,7 +142,7 @@ destructure_element_types :: fn(value_ty: Type, count: i64) -> Type[] | null {
 // element, else the `IndexSet` value of a receiver dispatching through the trait
 // (`dispatched_index_args`) or of its own impl. Null when the receiver is
 // unresolved or the write is refused: reported.
-index_write_slot :: fn(ix: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type | null {
+index_write_slot :: fn(ix: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     set_trait :: INDEX_SET_TRAIT_KEY
     receiver_ty :: check_expr(ix.target, null, typed, diags)
     // Each route below files what it runs.
@@ -202,7 +202,7 @@ index_write_slot :: fn(ix: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic
 // The slot an element write into an array fills : the backing's element, recorded
 // on `ix`, never what a distinct's own `Index` would read there (`index_route`).
 array_write_slot :: fn(
-    ix: AST.IndexExpr, arr: ArrayType, index_ty: Type, typed: TypedProgram, diags: Diagnostic[],
+    ix: AST.IndexExpr, arr: ArrayType, index_ty: Type, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     if !is_integer_index(index_ty) && index_ty !is UnresolvedType {
         diags.push(typecheck_error(.TypeMismatch, ix.index.span,
@@ -217,7 +217,7 @@ array_write_slot :: fn(
 /// the CONTAINER first records its type, which the checks read.
 ///
 /// @return  whether one reported, the write then going no further.
-reject_field_write :: fn(field: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[]) -> bool {
+reject_field_write :: fn(field: AST.FieldExpr, typed: TypedProgram, diags: Diagnostic[*]) -> bool {
     // `M.NAME = v` would rebind a declaration of the module `M` names: T3041. The
     // alias is no value to check (T3116), and types as `?`.
     if namespace_base_mod_id(field.target, typed) != null {
@@ -247,7 +247,7 @@ reject_field_write :: fn(field: AST.FieldExpr, typed: TypedProgram, diags: Diagn
 report_variant_data_write :: fn(
     field: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     owner :: typed.expr_types[field.target.id]
     if owner !is EnumType {
@@ -271,7 +271,7 @@ report_variant_data_write :: fn(
 report_tuple_element_write :: fn(
     field: AST.FieldExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     owner :: typed.expr_types[field.target.id] else return false
     tuple :: tuple_backing(owner) else return false
@@ -291,7 +291,7 @@ check_destructure_target :: fn(
     target: AST.Expr,
     elem_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if target is AST.IdentExpr {
         if reject_const_reassign(target, typed, diags)

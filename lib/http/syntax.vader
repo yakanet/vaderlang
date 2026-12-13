@@ -28,7 +28,7 @@ is_token_byte :: fn(b: u8) -> bool {
 
 // Whether `bytes` are a token of RFC 9110: what a method and a field name are
 // made of.
-is_token :: fn(bytes: u8[]) -> bool {
+is_token :: fn(bytes: u8[*]) -> bool {
     if bytes.len() == 0 {
         return false
     }
@@ -42,7 +42,7 @@ is_token :: fn(bytes: u8[]) -> bool {
 
 // Whether `bytes` may be a request target: not empty, and visible ASCII alone,
 // which is all a URI is written in.
-is_target :: fn(bytes: u8[]) -> bool {
+is_target :: fn(bytes: u8[*]) -> bool {
     if bytes.len() == 0 {
         return false
     }
@@ -56,7 +56,7 @@ is_target :: fn(bytes: u8[]) -> bool {
 
 // Whether `bytes` may be a field value: no control byte but the tab. The bytes
 // above ASCII are taken as they come.
-is_field_value :: fn(bytes: u8[]) -> bool {
+is_field_value :: fn(bytes: u8[*]) -> bool {
     for b in bytes {
         if b < ' ' && b != '\t' || b == 0x7F {
             return false

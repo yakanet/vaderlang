@@ -30,20 +30,20 @@ export SPAWN_ACTIONS_BYTES: i64: 128
 ///
 /// @param file_actions  `SPAWN_ACTIONS_BYTES` of scratch.
 @extern(SPAWN, "posix_spawn_file_actions_init")
-export posix_spawn_file_actions_init :: fn(@c(.Writes) file_actions: u8[]) -> i32
+export posix_spawn_file_actions_init :: fn(@c(.Writes) file_actions: u8[*]) -> i32
 
 /// `posix_spawn_file_actions_destroy(3)`. Pairs with the init.
 ///
 /// @param file_actions  the buffer the init filled.
 @extern(SPAWN, "posix_spawn_file_actions_destroy")
-export posix_spawn_file_actions_destroy :: fn(@c(.Writes) file_actions: u8[]) -> i32
+export posix_spawn_file_actions_destroy :: fn(@c(.Writes) file_actions: u8[*]) -> i32
 
 /// `posix_spawn_file_actions_addclose(3)`: close `fd` in the child.
 ///
 /// @param file_actions  the actions buffer.
 /// @param fd            the descriptor to close in the child.
 @extern(SPAWN, "posix_spawn_file_actions_addclose")
-export posix_spawn_file_actions_addclose :: fn(@c(.Writes) file_actions: u8[], fd: i32) -> i32
+export posix_spawn_file_actions_addclose :: fn(@c(.Writes) file_actions: u8[*], fd: i32) -> i32
 
 /// `posix_spawn_file_actions_adddup2(3)`: `dup2(fd, newfd)` in the child.
 ///
@@ -51,7 +51,7 @@ export posix_spawn_file_actions_addclose :: fn(@c(.Writes) file_actions: u8[], f
 /// @param fd            the source descriptor.
 /// @param newfd         where it lands in the child.
 @extern(SPAWN, "posix_spawn_file_actions_adddup2")
-export posix_spawn_file_actions_adddup2 :: fn(@c(.Writes) file_actions: u8[], fd: i32, newfd: i32) -> i32
+export posix_spawn_file_actions_adddup2 :: fn(@c(.Writes) file_actions: u8[*], fd: i32, newfd: i32) -> i32
 
 /// `posix_spawn_file_actions_addchdir_np(3)`: `chdir(path)` in the child, before
 /// it runs the program.
@@ -59,7 +59,7 @@ export posix_spawn_file_actions_adddup2 :: fn(@c(.Writes) file_actions: u8[], fd
 /// @param file_actions  the actions buffer.
 /// @param path          the working directory of the child.
 @extern(SPAWN, "posix_spawn_file_actions_addchdir_np")
-export posix_spawn_file_actions_addchdir_np :: fn(@c(.Writes) file_actions: u8[], path: string) -> i32
+export posix_spawn_file_actions_addchdir_np :: fn(@c(.Writes) file_actions: u8[*], path: string) -> i32
 
 /// `posix_spawnp(3)`: launch `file`, resolved through `PATH`.
 ///
@@ -77,10 +77,10 @@ export posix_spawn_file_actions_addchdir_np :: fn(@c(.Writes) file_actions: u8[]
 export posix_spawnp :: fn(
     @c(.Out, type = "pid_t") pid: i32,
     file: string,
-    file_actions: u8[],
+    file_actions: u8[*],
     attrp: CPointer | null,
-    argv: string[],
-    envp: string[],
+    argv: string[*],
+    envp: string[*],
 ) -> i32
 
 /// `WNOHANG`: return immediately rather than waiting.

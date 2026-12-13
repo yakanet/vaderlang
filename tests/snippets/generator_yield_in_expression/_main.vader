@@ -115,7 +115,7 @@ counted_down :: fn() -> Iterator<i32> {
 
 // The element written to is chosen before the value yields.
 written :: fn() -> Iterator<i32> {
-    cells: i32[]: [0, 0]
+    cells: i32[*]: [0, 0]
     at := 0
     cells[at] = {
         at = 1
@@ -137,7 +137,7 @@ main :: fn() -> i32 {
     // Taken from an array, a stream is boxed: a generator its consumer calls
     // directly is fused into it instead.
     labels :: ["marked", "filled", "classified", "match", "order", "short", "countdown", "written"]
-    streams: Iterator<i32>[]: [
+    streams: Iterator<i32>[*]: [
         evens_marked(5),
         evens_filled(4),
         classified(5),

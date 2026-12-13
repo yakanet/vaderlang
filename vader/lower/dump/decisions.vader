@@ -14,8 +14,8 @@ import "vader/lower/ir"
 
 // Where the module's constants and global slots live : the constants by name,
 // then the slots by number. Pool indices and slot numbers are project-wide.
-storage_lines :: fn(project: LoweredProject, module_id: string) -> string[] {
-    constants: string[]: []
+storage_lines :: fn(project: LoweredProject, module_id: string) -> string[*] {
+    constants: string[*]: []
     for route in project.const_routes {
         if route.symbol.module == module_id {
             declared :: "${route.symbol.name}: ${display_type(route.type)}"
@@ -48,8 +48,8 @@ pooled_text :: fn(pooled: PooledConst) -> string {
 }
 
 // The vtable rows the module's functions fill.
-vtable_lines :: fn(names: DumpNames, module: LoweredModule) -> string[] {
-    rows: string[]: []
+vtable_lines :: fn(names: DumpNames, module: LoweredModule) -> string[*] {
+    rows: string[*]: []
     for decl in module.decls {
         if decl !is LoweredFnDecl {
             continue
@@ -73,8 +73,8 @@ instance_note :: fn(entry: LoweredVtableEntry) -> string {
 // its constants and slots, then its functions and structs.
 dependency_lines :: fn(
     names: DumpNames, project: LoweredProject, module: LoweredModule,
-) -> string[] {
-    lowered: string[]: []
+) -> string[*] {
+    lowered: string[*]: []
     for decl in module.decls {
         lowered.push(dependency_line(names, decl) else continue)
     }

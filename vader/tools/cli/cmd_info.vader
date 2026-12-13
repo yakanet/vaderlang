@@ -30,7 +30,7 @@ import "vader/pipeline"
 ///
 /// @param args  the action's zone, then the folder, the current one by default.
 /// @return      0, or 1 when the folder describes no project.
-cmd_info :: fn(args: string[]) -> i32 {
+cmd_info :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("info", args)
     if parsed is i32 {
         return parsed
@@ -59,7 +59,7 @@ ProjectInfo :: struct {
     /// What it declares, in the shape of a `vader.json`.
     manifest:     Manifest
     /// The source stages its driver adds to a load, in the order they run.
-    stages:       ListedStage[] = []
+    stages:       ListedStage[*] = []
 }
 
 // What the project folder `dir` describes, or the exit code after saying it
@@ -144,7 +144,7 @@ stage_line :: fn(stage: ListedStage) -> string {
     return line.to_string()
 }
 
-displayed_givens :: fn(givens: Given[]) -> string = givens.map(display_given).collect().join(", ")
+displayed_givens :: fn(givens: Given[*]) -> string = givens.map(display_given).collect().join(", ")
 
 // A decorator a stage reads or writes: `@displayable`, or `@Greeting of `app``.
 display_given :: fn(given: Given) -> string = match given {
@@ -193,8 +193,8 @@ resolution_json :: fn(resolution: Resolution) -> Json.JsonValue {
 // the decorators it reads (`given`) and writes (`generates`), each a `decorator`
 // and, when a module declares it, its `module`, and whether a body stage of its
 // name follows it (`bodies`).
-stages_json :: fn(stages: ListedStage[]) -> Json.JsonValue {
-    items: Json.JsonValue[]: []
+stages_json :: fn(stages: ListedStage[*]) -> Json.JsonValue {
+    items: Json.JsonValue[*]: []
     for stage in stages {
         item :: Map<string, Json.JsonValue> {}
         item["name"] = Json.JsonString(stage.spec.name)
@@ -208,8 +208,8 @@ stages_json :: fn(stages: ListedStage[]) -> Json.JsonValue {
 
 // The decorators of `givens` in the JSON report, each its `decorator`, then the
 // `module` that declares it, none for the compiler's.
-givens_json :: fn(givens: Given[]) -> Json.JsonValue {
-    items: Json.JsonValue[]: []
+givens_json :: fn(givens: Given[*]) -> Json.JsonValue {
+    items: Json.JsonValue[*]: []
     for given in givens {
         item :: Map<string, Json.JsonValue> {}
         if given is DecoratedWith {
@@ -224,8 +224,8 @@ givens_json :: fn(givens: Given[]) -> Json.JsonValue {
 }
 
 // `paths` as a JSON array, what the project writes for each under `label`.
-paths_json :: fn(paths: ResolvedPath[], label: string) -> Json.JsonValue {
-    items: Json.JsonValue[]: []
+paths_json :: fn(paths: ResolvedPath[*], label: string) -> Json.JsonValue {
+    items: Json.JsonValue[*]: []
     for p in paths {
         item :: Map<string, Json.JsonValue> {}
         item[label] = Json.JsonString(p.declared)
@@ -270,24 +270,24 @@ ResolvedPath :: struct {
 
 // Where the paths of a project lead: the text and the JSON report read the same.
 Resolution :: struct {
-    entries:        ResolvedPath[]
-    roots:          ResolvedPath[]
-    assets:         ResolvedPath[]
+    entries:        ResolvedPath[*]
+    roots:          ResolvedPath[*]
+    assets:         ResolvedPath[*]
     debug_output:   string
     release_output: string
 }
 
 resolve_paths :: fn(info: ProjectInfo) -> Resolution {
-    entries: ResolvedPath[]: []
+    entries: ResolvedPath[*]: []
     for entry in info.manifest.entries {
         entries.push(resolved(entry.name, join_path(info.root, entry.path)))
     }
     bundled :: sidecar_root(LIBRARY_ROOT_DIR, LIBRARY_ROOT_MARKER)
-    roots: ResolvedPath[]: []
+    roots: ResolvedPath[*]: []
     for root in info.manifest.include_paths {
         roots.push(resolved_root(root, manifest_root(info.root, root, bundled)))
     }
-    assets: ResolvedPath[]: []
+    assets: ResolvedPath[*]: []
     for asset in info.manifest.assets {
         assets.push(resolved(asset, join_path(info.root, asset)))
     }

@@ -326,8 +326,8 @@ test_definition_answers_a_location_link_when_the_client_supports_it :: fn() -> v
 @test
 test_definition_into_a_sibling_file_reads_its_unsaved_text :: fn() -> void {
     source :: "module \"t\"\n\nmain :: fn() -> i32 = helper()\n"
-    saved: [string, string][]: [["helper.vader", "module \"t\"\n\nhelper :: fn() -> i32 = 0\n"]]
-    edited: [string, string][]: [
+    saved: [string, string][*]: [["helper.vader", "module \"t\"\n\nhelper :: fn() -> i32 = 0\n"]]
+    edited: [string, string][*]: [
         ["helper.vader", "module \"t\"\n\n\n\n\n\nhelper :: fn() -> i32 = 0\n"],
     ]
     results :: drive(
@@ -352,7 +352,7 @@ OVERLOADS_SOURCE :: r"""
     digits :: fn(s: string) -> i32 = digits(s.bytes())
 
     /// Of its bytes.
-    digits :: fn(b: u8[]) -> i32 = i32(b.len())
+    digits :: fn(b: u8[*]) -> i32 = i32(b.len())
     """
 
 // The call in the body of the `string` overload passes a `u8[]`: it runs the
@@ -375,7 +375,7 @@ test_definition_and_hover_on_an_overloaded_call_name_the_overload_it_runs :: fn(
 @test
 test_definition_on_a_call_reaches_the_overload_a_sibling_file_declares :: fn() -> void {
     source :: "module \"t\"\n\ncount :: fn(s: string) -> i32 = digits(s.bytes())\n"
-    sibling: [string, string][]: [
+    sibling: [string, string][*]: [
         [
             "digits.vader",
             "module \"t\"\n\ndigits :: fn(s: string) -> i32 = 0\n\ndigits :: fn(b: u8[]) -> i32 = 1\n",

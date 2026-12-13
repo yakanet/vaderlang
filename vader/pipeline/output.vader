@@ -35,10 +35,10 @@ export BuildRequest :: struct {
     /// The C compiler, `""` for the default one.
     cc:            string = ""
     ldflags:       string = ""
-    include_paths: string[] = []
+    include_paths: string[*] = []
     target:        Target | null = null
     /// `--seed-targets`, empty without it.
-    seed_targets:  Target[] = []
+    seed_targets:  Target[*] = []
     no_split:      bool = false
     /// The project the entry belongs to, null for a file compiled on its own
     /// (`search_roots`).
@@ -239,7 +239,7 @@ write_wasm :: fn(b: CfgBytecode, stem: Path, request: BuildRequest) -> i32 {
 }
 
 // The bytes of the core module `core`, optimized by wasm-opt for a release.
-core_module_bytes :: fn(core: Wasm.WasmModule, release: bool) -> u8[] | WasmToolProblem {
+core_module_bytes :: fn(core: Wasm.WasmModule, release: bool) -> u8[*] | WasmToolProblem {
     bytes :: Wasm.encode_module(core)
     if !release {
         return bytes
@@ -264,7 +264,7 @@ export WASMTIME_EXECUTABLE :: "wasmtime"
 /// The program's arguments follow it.
 ///
 /// @param component  the `.wasm` a `wasi-wasm32` build wrote.
-export wasmtime_command :: fn(component: string) -> string[] = [
+export wasmtime_command :: fn(component: string) -> string[*] = [
     WASMTIME_EXECUTABLE,
     "run",
     "-S",

@@ -52,7 +52,7 @@ parser_stage :: fn(input: DumpInput) -> StageOutput {
 resolver_stage :: fn(input: DumpInput) -> StageOutput {
     fc :: input.checked()
     scope :: entry_scope(input, fc)
-    modules: ResolvedModule[]: []
+    modules: ResolvedModule[*]: []
     for [_, typed] in fc.result.all_modules {
         if module_in_scope(typed.resolved.display_path, scope) {
             modules.push(typed.resolved)
@@ -103,7 +103,7 @@ checked :: fn(input: DumpInput) -> FileCheck = check_file(
 
 // The scope of a dump of `fc`: the `--module` list of `input`, else the entry's
 // subtree.
-entry_scope :: fn(input: DumpInput, fc: FileCheck) -> string[] =
+entry_scope :: fn(input: DumpInput, fc: FileCheck) -> string[*] =
     scope_or_entry(input.modules, fc.result.typed.resolved.display_path)
 
 // The evaluated constants of the modules in scope, as Markdown, then the
@@ -146,7 +146,7 @@ targets_stage :: fn(input: DumpInput) -> StageOutput {
     }
     out.append("\n# Selected body\n")
     cwd :: current_working_directory()
-    lines: string[]: []
+    lines: string[*]: []
     for [_, lm] in project.modules {
         for f in lm.module.files {
             for d in f.program.decls {

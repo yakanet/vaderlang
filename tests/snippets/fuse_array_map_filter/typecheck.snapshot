@@ -13,7 +13,7 @@
   expr 14:14    CallExpr       :: Iterator<i32>
   expr 14:14    FieldExpr      :: fn(fn(i32) -> bool) -> Iterator<i32>
   expr 14:14    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
-  expr 14:14    SeqLitExpr     :: i32[]
+  expr 14:14    SeqLitExpr     :: i32[*]
   expr 14:37    IdentExpr      :: fn(i32) -> i32
   expr 14:52    IdentExpr      :: fn(i32) -> bool
   expr 15:17    StringLitExpr  :: string

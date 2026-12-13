@@ -4,16 +4,16 @@
   ConstDecl      Celsius              :: type
   ConstDecl      Histogram            :: type
   FnDecl         main                 :: fn() -> i32
-  expr 23:21    SeqLitExpr     :: u32[]
+  expr 23:22    SeqLitExpr     :: u32[*]
   expr 24:18    RangeExpr      :: Range<i64>
   expr 24:22    ArrayTypeExpr  :: type
   expr 24:22    CallExpr       :: i64
-  expr 24:22    CallExpr       :: u32[]
+  expr 24:22    CallExpr       :: u32[*]
   expr 24:22    FieldExpr      :: fn() -> i64
-  expr 24:28    IdentExpr      :: Histogram
+  expr 24:29    IdentExpr      :: Histogram
   expr 25:13    CallExpr       :: void
   expr 25:13    FieldExpr      :: fn(u32) -> void
-  expr 25:13    IdentExpr      :: u32[]
+  expr 25:13    IdentExpr      :: u32[*]
   expr 25:22    BinaryExpr     :: u32
   expr 25:22    IdentExpr      :: Histogram
   expr 25:22    IndexExpr      :: u32
@@ -21,17 +21,17 @@
   expr 25:32    IdentExpr      :: u32
   expr 27:16    CallExpr       :: Histogram
   expr 27:16    IdentExpr      :: type
-  expr 27:26    IdentExpr      :: u32[]
-  expr 33:21    SeqLitExpr     :: u32[]
+  expr 27:26    IdentExpr      :: u32[*]
+  expr 33:22    SeqLitExpr     :: u32[*]
   expr 34:18    RangeExpr      :: Range<i64>
   expr 34:22    ArrayTypeExpr  :: type
   expr 34:22    CallExpr       :: i64
-  expr 34:22    CallExpr       :: u32[]
+  expr 34:22    CallExpr       :: u32[*]
   expr 34:22    FieldExpr      :: fn() -> i64
-  expr 34:28    IdentExpr      :: Histogram
+  expr 34:29    IdentExpr      :: Histogram
   expr 35:13    CallExpr       :: void
   expr 35:13    FieldExpr      :: fn(u32) -> void
-  expr 35:13    IdentExpr      :: u32[]
+  expr 35:13    IdentExpr      :: u32[*]
   expr 35:22    BinaryExpr     :: u32
   expr 35:22    IdentExpr      :: Histogram
   expr 35:22    IndexExpr      :: u32
@@ -40,15 +40,15 @@
   expr 37:16    SeqLitExpr     :: [Histogram, u32]
   expr 37:17    CallExpr       :: Histogram
   expr 37:17    IdentExpr      :: type
-  expr 37:27    IdentExpr      :: u32[]
+  expr 37:27    IdentExpr      :: u32[*]
   expr 37:33    BinaryExpr     :: u32
   expr 37:33    IdentExpr      :: Histogram
   expr 37:33    IndexExpr      :: u32
   expr 37:43    IdentExpr      :: u32
   expr 45:19    SeqLitExpr     :: Histogram
-  expr 46:11    IdentExpr      :: Histogram
+  expr 46:12    IdentExpr      :: Histogram
   expr 46:5     ArrayTypeExpr  :: type
-  expr 46:5     CallExpr       :: u32[]
+  expr 46:5     CallExpr       :: u32[*]
   expr 46:5     CallExpr       :: void
   expr 46:5     FieldExpr      :: fn(u32) -> void
   expr 47:15    BinaryExpr     :: Histogram
@@ -80,9 +80,9 @@
   expr 50:5     IdentExpr      :: fn(T) -> void
   expr 50:53    ArrayTypeExpr  :: type
   expr 50:53    CallExpr       :: i64
-  expr 50:53    CallExpr       :: u32[]
+  expr 50:53    CallExpr       :: u32[*]
   expr 50:53    FieldExpr      :: fn() -> i64
-  expr 50:59    IdentExpr      :: Histogram
+  expr 50:60    IdentExpr      :: Histogram
   expr 52:16    IdentExpr      :: Histogram
   expr 52:20    IdentExpr      :: u32
   expr 52:28    BinaryExpr     :: u32

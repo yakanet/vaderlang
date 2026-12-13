@@ -71,7 +71,7 @@ side_of :: fn<T>(x: T) -> i32 {
 }
 
 main :: fn() -> i32 {
-    shapes: Shape[]: [Square { .side = 3 }, Square { .side = 1 }, 41, 1.5]
+    shapes: Shape[*]: [Square { .side = 3 }, Square { .side = 1 }, 41, 1.5]
     for s in shapes {
         println(describe(s))
         println(measure(s))

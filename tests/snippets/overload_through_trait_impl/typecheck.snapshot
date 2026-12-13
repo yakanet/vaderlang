@@ -11,7 +11,7 @@
   FnDecl         shown                :: fn(T) -> string
   FnDecl         shown                :: fn(Display) -> string
   FnDecl         shown                :: fn(Meters) -> string
-  FnDecl         tally                :: fn(T[]) -> i32
+  FnDecl         tally                :: fn(T[*]) -> i32
   FnDecl         tally                :: fn(Iterator<T>) -> i32
   StructDecl     V                    :: V
   expr 20:39    StringLitExpr  :: string
@@ -42,8 +42,8 @@
   expr 45:16    IdentExpr      :: fn(Iterator<T>) -> i32
   expr 45:22    RangeExpr      :: Range<i32>
   expr 45:32    CallExpr       :: i32
-  expr 45:32    IdentExpr      :: fn(T[]) -> i32
-  expr 45:38    SeqLitExpr     :: i32[]
+  expr 45:32    IdentExpr      :: fn(T[*]) -> i32
+  expr 45:38    SeqLitExpr     :: i32[*]
   expr 45:49    CallExpr       :: i32
   expr 45:49    IdentExpr      :: fn(Iterator<T>) -> i32
   expr 45:5     CallExpr       :: void
@@ -62,8 +62,8 @@
   expr 46:5     CallExpr       :: void
   expr 46:5     IdentExpr      :: fn(T) -> void
   expr 46:51    CallExpr       :: i64
-  expr 46:51    IdentExpr      :: fn(T[]) -> i64
-  expr 46:57    SeqLitExpr     :: i32[]
+  expr 46:51    IdentExpr      :: fn(T[*]) -> i64
+  expr 46:57    SeqLitExpr     :: i32[*]
   expr 47:13    CallExpr       :: string
   expr 47:13    IdentExpr      :: fn(Meters) -> string
   expr 47:19    StructLitExpr  :: Meters
@@ -81,10 +81,10 @@
   expr 50:13    StringLitExpr  :: string
   expr 50:16    CallExpr       :: i32
   expr 50:16    IdentExpr      :: fn(Iterator<T>) -> i32
-  expr 50:22    SeqLitExpr     :: i32[]
+  expr 50:22    SeqLitExpr     :: i32[*]
   expr 50:33    CallExpr       :: i32
   expr 50:33    FieldExpr      :: fn() -> i32
-  expr 50:33    SeqLitExpr     :: i32[]
+  expr 50:33    SeqLitExpr     :: i32[*]
   expr 50:5     CallExpr       :: void
   expr 50:5     IdentExpr      :: fn(T) -> void
   expr 51:13    CallExpr       :: string

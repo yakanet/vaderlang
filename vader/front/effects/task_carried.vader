@@ -29,7 +29,7 @@ Carried :: struct {
     /// The body of the loop that crosses the door again.
     loop_body: Span
     /// The local's rebinds past the door that run on every path back to it.
-    rebinds: Span[]
+    rebinds: Span[*]
 }
 
 // What the loop around `door` carries of the local the door hands ; null when a
@@ -51,7 +51,7 @@ carried_of :: fn(body: TaskBody, door: Door, region: Region) -> Carried | null {
     if body.shape.repeats.any_match(nested) || holds_defer(loop.body) {
         return null
     }
-    rebinds: Span[]: []
+    rebinds: Span[*]: []
     for r in body.s.rebinds {
         if r.slot != slot || !inside(repeats, r.at) {
             continue

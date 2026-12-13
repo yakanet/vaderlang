@@ -33,7 +33,7 @@ import "vader/support/integer"
 /// narrowing type ; it's also written into `typed.expr_types`.
 check_expr :: fn(
     expr: AST.Expr, expected: Type | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     inferred :: infer_expr(expr, expected, typed, diags)
     got := inferred
@@ -53,13 +53,13 @@ check_expr :: fn(
 /// @param expr   the expression.
 /// @param typed  the module.
 /// @param diags  the diagnostics.
-check_keeping_quantifier :: fn(expr: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> Type =
+check_keeping_quantifier :: fn(expr: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> Type =
     finish_check(expr, infer_expr(expr, null, typed, diags), null, typed, diags)
 
 // Settle `got` against `expected` and record it as `expr`'s type. An empty-array
 // local takes the array type of the slot it flows into.
 finish_check :: fn(
-    expr: AST.Expr, got: Type, expected: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    expr: AST.Expr, got: Type, expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     if expected is ArrayType && widen_empty_array_local(typed, expr, got, expected) {
         record_expr(typed, expr, expected)
@@ -87,7 +87,7 @@ check_literal_bounds :: fn(
     expr: AST.Expr,
     final: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if final is RangeType {
         if expr is AST.CharLitExpr && !literal_fits(u64(expr.value), false, final.bounds) {
@@ -117,7 +117,7 @@ check_literal_bounds :: fn(
 // (`binary.vader::op_expected_ctx`). A block, an `if` or a `match` typed as a union
 // holding a free literal (`{integer} | null`) records the union with `t` in place
 // of that member, and its branches are settled in turn.
-settle_free_value :: fn(e: AST.Expr, t: Type, typed: TypedProgram, diags: Diagnostic[]) -> void {
+settle_free_value :: fn(e: AST.Expr, t: Type, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     recorded :: typed.expr_types[e.id] else return
     if primitive_name(t) == "" {
         return
@@ -173,7 +173,7 @@ settles_through :: fn(e: AST.Expr) -> bool =
 // the member of a union (`{integer} | null` is `u8 | null`) ; null when it holds no
 // such literal.
 settled_type :: fn(recorded: Type, t: Type) -> Type | null {
-    variants: Type[]: []
+    variants: Type[*]: []
     found := false
     for v in union_variants(recorded) else [recorded] {
         if literal_family_holds(v, t) {
@@ -193,7 +193,7 @@ settled_type :: fn(recorded: Type, t: Type) -> Type | null {
 // typed: no context pinned it, so it lowers at the `i32` it defaults to, wherever
 // it sits (`big :: 9_000_000_000`, `[9_000_000_000]`, `9_000_000_000 + 1`). A
 // literal a later context repinned has its concrete type recorded by then.
-report_literals_past_default :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
+report_literals_past_default :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
     for [id, literal] in typed.literals_past_default {
         recorded :: typed.expr_types[id] else continue
         if recorded !is FreeIntType {
@@ -210,7 +210,7 @@ report_literals_past_default :: fn(typed: TypedProgram, diags: Diagnostic[]) -> 
 // among them is T3089. It recovers as the first candidate, so the error does not
 // cascade into a mismatch against the literal's `i32` default.
 settle_ambiguous_literal :: fn(
-    expr: AST.Expr, got: Type, u: UnionType, diags: Diagnostic[],
+    expr: AST.Expr, got: Type, u: UnionType, diags: Diagnostic[*],
 ) -> Type {
     candidates :: union_literal_candidates(got, u)
     if candidates.len() < 2 {
@@ -262,7 +262,7 @@ export expr_kind_name :: fn(e: AST.Expr) -> string = match e {
 
 infer_expr :: fn(
     expr: AST.Expr, expected: Type | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     // Every Expr variant has a dedicated arm: the match is exhaustive, so
     // T3013 now guards it: a new Expr variant trips the check here.
@@ -360,7 +360,7 @@ mark_display_dispatch :: fn(type: Type, typed: TypedProgram) -> void {
 //
 // Returns what renders the value (`display_callee`), `ErroneousCallee` once refused.
 check_interpolated_part :: fn(
-    type: Type, part: AST.Expr, typed: TypedProgram, diags: Diagnostic[],
+    type: Type, part: AST.Expr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Callee {
     if has_display(type, typed) {
         boxed :: boxed_without_identity(type, typed) else return display_callee(typed, type)
@@ -401,7 +401,7 @@ has_display :: fn(t: Type, typed: TypedProgram) -> bool = match t {
     is TupleType | FnType | TypeMetaType -> false
 }
 
-all_display :: fn(types: Type[], typed: TypedProgram) -> bool {
+all_display :: fn(types: Type[*], typed: TypedProgram) -> bool {
     for t in types {
         if !has_display(t, typed) {
             return false
@@ -433,7 +433,7 @@ test_check_expr_writes_into_expr_types :: fn() -> void {
         .span = empty_span(), .id = AST.UNASSIGNED_NODE_ID,
         .value = 42,
     }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     check_expr(e, null, typed, diags)
     hit :: typed.expr_types[e.id]
     match hit {
@@ -451,7 +451,7 @@ test_check_expr_narrows_free_int_to_expected_primitive :: fn() -> void {
         .span = empty_span(), .id = AST.UNASSIGNED_NODE_ID,
         .value = 42,
     }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     expected: Type: TY_I64
     result :: check_expr(e, expected, typed, diags)
     assert_eq(display_type(result), "i64")
@@ -464,7 +464,7 @@ test_check_expr_keeps_free_float_when_no_expected :: fn() -> void {
         .span = empty_span(), .id = AST.UNASSIGNED_NODE_ID,
         .value = 1.5,
     }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_expr(e, null, typed, diags)
     assert(result is FreeFloatType, "unconstrained float stays FreeFloat")
 }
@@ -485,7 +485,7 @@ test_check_expr_narrows_through_block :: fn() -> void {
         .span = empty_span(), .id = AST.UNASSIGNED_NODE_ID,
         .stmts = [], .trailing = inner,
     }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     expected: Type: TY_I64
     assert_eq(display_type(check_expr(block, expected, typed, diags)), "i64")
 }

@@ -10,11 +10,11 @@ export Wide :: enum(u16) { A, B }
 export Path :: string
 export Meters :: f64
 export Seconds :: f64
-export Bits :: u8[]
+export Bits :: u8[*]
 export Hour :: Int in 0..=23
 export Point :: struct { x: i32 }
 
-export distinct_and_backing :: fn(v: Bits | u8[]) -> void {}
+export distinct_and_backing :: fn(v: Bits | u8[*]) -> void {}
 export range_and_integer :: fn(v: Hour | u8) -> void {}
 
 export kept_apart :: fn(v: Fruit | Color | Wide | u8 | Path | Meters | Seconds | Point | string | null) -> void {}

@@ -9,7 +9,7 @@ A function or a struct may take types as parameters, written `<T>`. A bound, `<T
 ```vader
 # module "main"
 # import "std/console"
-last :: fn<T>(items: T[], fallback: T) -> T {
+last :: fn<T>(items: T[*], fallback: T) -> T {
     if items.len() == 0 {
         return fallback
     }
@@ -38,7 +38,7 @@ Inside a generic body, a value of type `T` can do only what its bound allows: `T
 ```vader
 # module "main"
 # import "std/console"
-largest :: fn<T: Comparable>(items: T[]) -> T | null {
+largest :: fn<T: Comparable>(items: T[*]) -> T | null {
     if items.len() == 0 {
         return null
     }

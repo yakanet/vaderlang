@@ -33,7 +33,7 @@ module_header :: fn(module: Module) -> string {
 // The `//` lines above the `module` line of `file`, markers stripped; a blank
 // comment line or a gap between two comments is an empty line.
 file_header :: fn(file: SourceFile) -> string {
-    lines: string[]: []
+    lines: string[*]: []
     previous_line: i32 = 0
     for c in scan_comments(file.content.byte_slice(0, header_end(file))).comments {
         if c.kind != .Line || c.text.starts_with("#!") {

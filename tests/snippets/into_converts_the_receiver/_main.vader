@@ -20,7 +20,7 @@ Celsius implements Into<Label> {
 
 shout :: fn(l: Label) -> string = l.text.to_upper()
 
-Bag :: struct { items: i32[] }
+Bag :: struct { items: i32[*] }
 
 Bag implements Into<Iterator<i32>> {
     into :: fn(self) -> Iterator<i32> {

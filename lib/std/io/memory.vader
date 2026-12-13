@@ -19,13 +19,13 @@ import "std/math"
 ///   reader.read_line()   // "GET / HTTP/1.1"
 export BytesReader :: struct {
     /// What is read: an array, or the UTF-8 bytes of a string.
-    content: u8[] | string
+    content: u8[*] | string
     @internal
     position: i64 = 0
 }
 
 BytesReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         if into.len() == 0 {
             return 0
         }
@@ -50,11 +50,11 @@ BytesReader implements Reader {
 ///   out.written.bytes_to_string()   // "status: 200"
 export BytesWriter :: struct {
     /// Every byte written so far, in order.
-    written: u8[] = []
+    written: u8[*] = []
 }
 
 BytesWriter implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         self.written.push_all(content.bytes_of())
     }
 }
@@ -77,7 +77,7 @@ export FragmentedReader :: struct {
 }
 
 FragmentedReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError =
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError =
         self.source.read(into[0..<min(into.len(), self.size)])
 }
 
@@ -97,7 +97,7 @@ export FailingReader :: struct {
 }
 
 FailingReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         if self.seen >= self.calls {
             // A copy: an impl hands back nothing it keeps.
             return IOError { ...self.failure }
@@ -120,7 +120,7 @@ export FailingWriter :: struct {
 }
 
 FailingWriter implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         if self.seen >= self.calls {
             // A copy: an impl hands back nothing it keeps.
             return IOError { ...self.failure }
@@ -139,9 +139,9 @@ import "std/testing"
 
 // What a read gave, as a text: the bytes as UTF-8, the end and a failure as
 // words no content spells.
-shown :: fn(got: string | u8[] | null | IOError) -> string = match got {
+shown :: fn(got: string | u8[*] | null | IOError) -> string = match got {
     is string  -> got
-    is u8[]    -> got.bytes_to_string()
+    is u8[*]    -> got.bytes_to_string()
     is IOError -> "<failed: ${got.kind}>"
     is null    -> "<end>"
 }
@@ -156,7 +156,7 @@ count_of :: fn(got: i64 | null | IOError) -> i64 = match got {
 @test
 test_bytes_reader_reads_an_array_to_its_end :: fn() -> void {
     r :: BytesReader { .content = ['a', 'b', 'c'] }
-    into: u8[]: [0] * 2
+    into: u8[*]: [0] * 2
     assert_eq(count_of(r.read(into)), 2)
     assert_eq(shown(into), "ab")
     assert_eq(count_of(r.read(into)), 1)
@@ -168,7 +168,7 @@ test_bytes_reader_reads_an_array_to_its_end :: fn() -> void {
 @test
 test_bytes_reader_reads_the_bytes_of_a_string :: fn() -> void {
     r :: BytesReader { .content = "hé" }
-    into: u8[]: [0] * 8
+    into: u8[*]: [0] * 8
     assert_eq(count_of(r.read(into)), 3)
     assert_eq(shown(into[0..<3]), "hé")
 }
@@ -176,7 +176,7 @@ test_bytes_reader_reads_the_bytes_of_a_string :: fn() -> void {
 @test
 test_bytes_reader_gives_zero_to_an_empty_array :: fn() -> void {
     r :: BytesReader { .content = "" }
-    none: u8[]: []
+    none: u8[*]: []
     assert_eq(count_of(r.read(none)), 0)
 }
 
@@ -191,7 +191,7 @@ test_bytes_writer_keeps_text_and_bytes_in_order :: fn() -> void {
 @test
 test_fragmented_reader_hands_out_its_size_at_most :: fn() -> void {
     r :: FragmentedReader { .source = BytesReader { .content = "abcde" }, .size = 2 }
-    into: u8[]: [0] * 8
+    into: u8[*]: [0] * 8
     assert_eq(count_of(r.read(into)), 2)
     assert_eq(count_of(r.read(into)), 2)
     assert_eq(count_of(r.read(into)), 1)
@@ -201,7 +201,7 @@ test_fragmented_reader_hands_out_its_size_at_most :: fn() -> void {
 @test
 test_failing_reader_fails_after_its_calls :: fn() -> void {
     r :: FailingReader { .source = BytesReader { .content = "abcd" }, .calls = 1 }
-    into: u8[]: [0] * 2
+    into: u8[*]: [0] * 2
     assert_eq(count_of(r.read(into)), 2)
     failed :: r.read(into)
     assert(failed is IOError, "the second read fails")

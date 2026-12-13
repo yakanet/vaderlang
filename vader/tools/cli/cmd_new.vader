@@ -77,7 +77,7 @@ ENTRY_PATH :: "${SOURCE_DIR}/${ENTRY_FILENAME}"
 /// @return      0 when every file was written, 1 on a rejected target or a
 ///              failed write. A `--git` that could not run is a warning, not a
 ///              failure: the project is already on disk by then.
-cmd_new :: fn(args: string[]) -> i32 {
+cmd_new :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("new", args)
     if parsed is i32 {
         return parsed
@@ -184,7 +184,7 @@ choose_build :: fn(parsed: ParsedArgs) -> BuildSetup | PromptError {
 
 // The prompt's options, rendered FROM the flag's declared values rather than
 // restated beside them, so that a shape and its flag cannot drift apart.
-build_choices :: fn() -> Choice[] =
+build_choices :: fn() -> Choice[*] =
     NEW_BUILD_SETUPS.map((v) -> Choice { .label = v.name, .hint = v.help }).collect()
 
 // The flag's value, and the prompt's answer: both arrive as a name from
@@ -423,8 +423,8 @@ report_heading :: fn(project: NewProject) -> string {
 }
 
 // One line per file written, with what it is for.
-report_files :: fn(setup: BuildSetup, git_initialised: bool) -> string[] {
-    lines: string[]: []
+report_files :: fn(setup: BuildSetup, git_initialised: bool) -> string[*] {
+    lines: string[*]: []
     if setup == .Manifest {
         purpose :: "declares the program; `vader build` writes it to build/"
         lines.push(file_line(MANIFEST_FILENAME, purpose))
@@ -444,8 +444,8 @@ report_files :: fn(setup: BuildSetup, git_initialised: bool) -> string[] {
 file_line :: fn(file: string, purpose: string) -> string = "${file.pad_end(16, ' ')}${purpose}"
 
 // What to type next, one command each.
-next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[] {
-    commands: string[]: []
+next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[*] {
+    commands: string[*]: []
     if !project.in_place {
         commands.push("cd ${project.dir.to_native()}")
     }
@@ -549,7 +549,7 @@ import "std/testing"
     // entry shim beside it that shares this module.
     src :: render_driver(scaffolded_manifest("demo"))
     assert("module \"build\"" in src, "the driver declares `module \"build\"`")
-    assert("build :: fn(args: string[]) -> i32" in src, "with the reserved shape")
+    assert("build :: fn(args: string[*]) -> i32" in src, "with the reserved shape")
     assert("add_entry(\"demo\", \"src/main.vader\")" in src, "and adds the entry, named after the project")
     assert("return ctx.emit_native()" in src, "and returns what the build answered")
 }

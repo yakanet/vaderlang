@@ -40,7 +40,7 @@ import "vader/support/target"
 /// @return      0 when the front end is clean, 1 on any error-severity
 ///              diagnostic, a missing file or a folder that names no entry, 2 on
 ///              a malformed `--target` or an `--entry` given with a file.
-export cmd_check :: fn(args: string[]) -> i32 {
+export cmd_check :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("check", args)
     if parsed is i32 {
         return parsed
@@ -87,7 +87,7 @@ export cmd_check :: fn(args: string[]) -> i32 {
 // Run the front end and the lowering over `file`, within `project_root` (null
 // for a file on its own), print what they report, and say whether nothing among
 // it is an error.
-check_entry :: fn(file: Path, include_path_flags: string[], target: Target | null, project_root: string | null) -> bool {
+check_entry :: fn(file: Path, include_path_flags: string[*], target: Target | null, project_root: string | null) -> bool {
     // Lowering too, not just the front end. It needs no toolchain (it produces
     // IR, not C) and without it the gate answered "the Windows code resolves
     // and type-checks", which is not what `vader check` promises: a diagnostic

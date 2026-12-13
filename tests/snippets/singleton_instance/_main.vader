@@ -19,7 +19,7 @@ counter :: fn() -> Counter {
 }
 
 @singleton
-log :: fn() -> string[] = []
+log :: fn() -> string[*] = []
 
 @singleton
 start :: fn() -> Counter = DEFAULT

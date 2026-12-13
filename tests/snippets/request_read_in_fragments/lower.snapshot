@@ -7,7 +7,7 @@
           .source = FragmentedReader { .source = BytesReader { .content = request, .position = i64(0) }, .size = i64(3) },
           .capacity = i64(16),
           .error = null,
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
           .next = i64(0),
           .filled = i64(0),
       }
@@ -24,16 +24,16 @@
           .source = BytesReader { .content = "a body past its limit", .position = i64(0) },
           .capacity = i64(8192),
           .error = null,
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
           .next = i64(0),
           .filled = i64(0),
       }
       std.console.println<string>(concat_2("too long: ", snippet.bytes_text(std.io.read_to_end(long, i64(4)))))
-      answer: BytesWriter = BytesWriter { .written = [] :u8[] }
+      answer: BytesWriter = BytesWriter { .written = [] :u8[*] }
       writer: BufferedWriter = BufferedWriter {
           .sink = answer,
           .capacity = i64(16),
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
       }
       std.testing.assert_succeeds(std.io.BufferedWriter.write(writer, "HTTP/1.1 "))
       std.console.println<string>({
@@ -51,7 +51,7 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(answer.written))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      std.testing.assert_succeeds(std.io.BufferedWriter.write(writer, [u8(13), u8(10)] :u8[]))
+      std.testing.assert_succeeds(std.io.BufferedWriter.write(writer, [u8(13), u8(10)] :u8[*]))
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(38))
           __off_5: i64 = 0
@@ -71,7 +71,7 @@
           .source = BytesReader { .content = answer.written, .position = i64(0) },
           .capacity = i64(8192),
           .error = null,
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
           .next = i64(0),
           .filled = i64(0),
       }
@@ -108,7 +108,7 @@
           },
           .capacity = i64(8192),
           .error = null,
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
           .next = i64(0),
           .filled = i64(0),
       }
@@ -116,7 +116,7 @@
       std.console.println<string>(concat_2("the failure: ", snippet.line_text(std.io.read_line(broken, i64(1048576)))))
       refused: BufferedWriter = BufferedWriter {
           .sink = FailingWriter {
-              .sink = BytesWriter { .written = [] :u8[] },
+              .sink = BytesWriter { .written = [] :u8[*] },
               .calls = i64(0),
               .failure = IOError {
                   .msg = "the peer left",
@@ -126,7 +126,7 @@
               .seen = i64(0),
           },
           .capacity = i64(8192),
-          .buffer = [] :u8[],
+          .buffer = [] :u8[*],
       }
       std.console.println<string>(concat_2("gathered: ", snippet.outcome(std.io.BufferedWriter.write(refused, "late"))))
       std.console.println<string>(concat_2("flushed: ", snippet.outcome(std.io.flush(refused))))
@@ -138,9 +138,9 @@
       }
       return snippet.outcome((IOError | null)(line))
   }
-  snippet.bytes_text :: fn(bytes: IOError | null | u8[]) -> string {  // snippet$bytes_text
-      if bytes is u8[] {
-          return std_core$Runtime$bytes_to_string(u8[](bytes))
+  snippet.bytes_text :: fn(bytes: IOError | null | u8[*]) -> string {  // snippet$bytes_text
+      if bytes is u8[*] {
+          return std_core$Runtime$bytes_to_string(u8[*](bytes))
       }
       return snippet.outcome((IOError | null)(bytes))
   }

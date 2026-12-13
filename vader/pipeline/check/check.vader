@@ -39,7 +39,7 @@ export CheckedProject :: struct {
 /// @return            the typed program and its effect summary.
 export check_project :: fn(
     project: LoadedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     scope: CheckScope = CheckScope {},
 ) -> CheckedProject {
     result :: typed_project(project, diags)
@@ -52,7 +52,7 @@ export check_project :: fn(
 // `project` typed in one stage, or one module at a time when `VADER_CHECK_BY_MODULE`
 // is set and no function waits for the comptime to get its body: the typing a
 // cache of typed modules does, which the whole suite checks under that variable.
-typed_project :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult {
+typed_project :: fn(project: LoadedProject, diags: Diagnostic[*]) -> CheckResult {
     if get_env("VADER_CHECK_BY_MODULE") != null && project.late_fns.is_empty() {
         return check_project_by_module(project, diags)
     }
@@ -65,7 +65,7 @@ checked_over :: fn(
     project: LoadedProject,
     result: CheckResult,
     effects: Fx.EffectSummary,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     scope: CheckScope,
 ) -> CheckedProject {
     input :: CheckInput {
@@ -107,7 +107,7 @@ typed_project_of :: fn(result: CheckResult, fresh: FreshReads) -> TypedProject {
 export evaluate_checked :: fn(
     loaded: LoadedProject,
     checked: CheckedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> EvaluatedProject = evaluate_project(loaded, assemble_typed_project(checked), diags)
 
 /// Load + typecheck one entry file, returning the project, the typed result,
@@ -124,7 +124,7 @@ export FileCheck :: struct {
     /// Loader diagnostics (parse / discovery / import-path / collect) followed
     /// by typecheck diagnostics, in that order: the same merge the CLI's
     /// `dump --stage=typed-ast` performs.
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
 }
 
 /// Load `entry_path` and run the full multi-module typecheck, merging every
@@ -145,10 +145,10 @@ export FileCheck :: struct {
 export check_file :: fn(
     entry_path: string,
     overlay: Map<string, string>,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     project_root: string | null,
     selection: Selection | null = null,
-    extra_seeds: string[] = [],
+    extra_seeds: string[*] = [],
     under_test: bool = false,
     scope: CheckScope = CheckScope {},
 ) -> FileCheck {
@@ -157,7 +157,7 @@ export check_file :: fn(
         overlay = overlay,
         under_test = under_test,
     )
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     return file_check(project, check_project(project, diags, scope), diags)
 }
 
@@ -170,7 +170,7 @@ export check_file :: fn(
 export file_check :: fn(
     project: LoadedProject,
     checked: CheckedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> FileCheck = FileCheck {
     .project,
     .result = checked.result,

@@ -55,9 +55,9 @@
       h.l = snippet$Celsius$std_core$Into$into(Celsius { .v = 6 })
       std.console.println<string>(concat_3("field [", h.l.text, "]"))
       m: Map<string, Label> = Map<string, AnyObject> {
-          .ekeys = [] :string[],
-          .evals = [] :AnyObject[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :AnyObject[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -88,7 +88,7 @@
           __off_6 = std.core.write_int(__buf_5, __off_6, n)
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
-      xs: Label[] = [] :Label[]
+      xs: Label[*] = [] :Label[*]
       @array.push(xs, snippet$Celsius$std_core$Into$into(Celsius { .v = 14 }))
       std.console.println<string>(concat_3("push [", xs[0].text, "]"))
       std.console.println<string>(concat_3("fallback [", snippet.fallback(null).text, "]"))

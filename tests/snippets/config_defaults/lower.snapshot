@@ -16,9 +16,9 @@
           if __fallback_0 is null { 0 } else { i32(__fallback_0) } :i32
       } :i32
   }
-  snippet.first_present :: fn(keys: string[]) -> i32 {  // snippet$first_present
+  snippet.first_present :: fn(keys: string[*]) -> i32 {  // snippet$first_present
       {
-          __for_arr_0: string[] = keys
+          __for_arr_0: string[*] = keys
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -39,10 +39,10 @@
       }
       return -1
   }
-  snippet.sum_prefix :: fn(keys: string[]) -> i32 {  // snippet$sum_prefix
+  snippet.sum_prefix :: fn(keys: string[*]) -> i32 {  // snippet$sum_prefix
       total: i32 = 0
       {
-          __for_arr_0: string[] = keys
+          __for_arr_0: string[*] = keys
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -73,10 +73,10 @@
           } :i32
       } :i32
   }
-  snippet.count_missing :: fn(keys: string[]) -> i32 {  // snippet$count_missing
+  snippet.count_missing :: fn(keys: string[*]) -> i32 {  // snippet$count_missing
       missing: i32 = 0
       {
-          __for_arr_0: string[] = keys
+          __for_arr_0: string[*] = keys
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -122,14 +122,14 @@
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
           __off_3: i64 = 0
           __off_3 = std.core.write_string_at(__buf_2, __off_3, "first=")
-          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.first_present(["depth", "height", "width"] :string[]))
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.first_present(["depth", "height", "width"] :string[*]))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
           __off_5: i64 = 0
           __off_5 = std.core.write_string_at(__buf_4, __off_5, "sum=")
-          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.sum_prefix(["width", "height", "depth", "width"] :string[]))
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.sum_prefix(["width", "height", "depth", "width"] :string[*]))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       std.console.println<string>({
@@ -145,7 +145,7 @@
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
           __off_9: i64 = 0
           __off_9 = std.core.write_string_at(__buf_8, __off_9, "missing=")
-          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.count_missing(["width", "depth", "height"] :string[]))
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.count_missing(["width", "depth", "height"] :string[*]))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
       scaled: i32 = ({

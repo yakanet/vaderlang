@@ -52,8 +52,8 @@ Capture :: struct {
 /// so it needs no qualification.
 ClosureAnalysis :: struct {
     cell_symbols: Set<i32>
-    lambda_captures:  Map<string, Capture[]>
-    defer_captures:   Map<string, Capture[]>
+    lambda_captures:  Map<string, Capture[*]>
+    defer_captures:   Map<string, Capture[*]>
 }
 
 /// Module-qualified key for the closure-analysis capture maps. Combines the
@@ -67,8 +67,8 @@ capture_key :: fn(module_path: string, node_id: i64) -> string = "${module_path}
 new_closure_analysis :: fn() -> ClosureAnalysis {
     return ClosureAnalysis {
         .cell_symbols = Set<i32> {},
-        .lambda_captures  = Map<string, Capture[]> {},
-        .defer_captures   = Map<string, Capture[]> {},
+        .lambda_captures  = Map<string, Capture[*]> {},
+        .defer_captures   = Map<string, Capture[*]> {},
     }
 }
 
@@ -114,7 +114,7 @@ LowerProjectCtx :: struct {
     opt_report:          bool = false
     /// Where an optimisation pass handed over to its general path. Only filled
     /// when `opt_report` is on ; never a diagnostic, never gates a build.
-    opt_misses:          OptMiss[] = []
+    opt_misses:          OptMiss[*] = []
     /// The callee verifier's state, null unless `$VADER_VERIFY_CALLEES` is set. See
     /// `verify_callees.vader`.
     callee_verifier:     CalleeVerifier | null = null
@@ -122,7 +122,7 @@ LowerProjectCtx :: struct {
     /// The bindings each inlined callee declares, keyed by its id (its symbol's,
     /// or an impl member's from `impl_member_ids`), gathered once per callee
     /// (`declared_bindings`).
-    instance_bindings:   Map<i32, Symbol[]> = Map<i32, Symbol[]> {}
+    instance_bindings:   Map<i32, Symbol[*]> = Map<i32, Symbol[*]> {}
     /// The callees whose body is being inlined right now: generators and
     /// iterator consumers alike. Inlining one of them again, from inside its own
     /// body, would never end.
@@ -170,10 +170,10 @@ LowerProjectCtx :: struct {
     /// `lower.vader::lower_module` brackets each module's walk with a window and
     /// `finish.vader::drain_synth_window` pushes the window's decls into
     /// that module, so the emit picks them up alongside user decls.
-    synth_decls:         LoweredDecl[]
+    synth_decls:         LoweredDecl[*]
     /// The global slots the lowering mints (`singleton.vader`), carried to
     /// `LoweredProject.globals`.
-    globals:             GlobalSlot[] = []
+    globals:             GlobalSlot[*] = []
 
     /// Synthetic `concat_N` fns, keyed by arity. The string `+`-concat and
     /// all-string `${}` lowering route an N-leaf chain to one shared
@@ -190,7 +190,7 @@ LowerProjectCtx :: struct {
     /// inside a deduped generic instance would be stranded). They are collected here
     /// and drained ONCE, unconditionally, into the entry module after the lowering
     /// fixpoint (`drain_entry_decls`).
-    entry_decls:         LoweredDecl[]
+    entry_decls:         LoweredDecl[*]
     /// Field-default thunks, by name (`field_default.vader`).
     default_thunks:      Map<string, DefaultThunk> = Map<string, DefaultThunk> {}
     /// The imports of `Runtime.c_string_at` and of each `Runtime.c_elements_at`
@@ -277,7 +277,7 @@ LowerProjectCtx :: struct {
     /// (`mark_awaiting_values`). One the program reads is not lowered: it goes to
     /// `awaited_consts`, and `finish_lowering` lowers it once it has its value.
     awaiting_value:                  Set<i32> = Set<i32> {}
-    awaited_consts:                  Symbol[] = []
+    awaited_consts:                  Symbol[*] = []
 
     /// Erasure-dedupe of impl-member emissions: keyed by
     /// `"<impl-decl-span>::<member-name>"`. The first instance of a
@@ -374,14 +374,14 @@ LowerProjectCtx :: struct {
     /// joint fixpoint ; the flush sorts + erasure-dedups + pushes it ONCE after
     /// the fixpoint converges, so emission order is a single deterministic sort.
     @internal
-    generic_collected:   PendingFnInstance[]
+    generic_collected:   PendingFnInstance[*]
 
     /// The impl members with type parameters of their own, at the types a call
     /// gives them, queued by the call and materialised in the same fixpoint as
     /// the generic fn instances.
     member_instance_queue: Queue<MemberInstance> = Queue<MemberInstance> {}
 
-    diags:               Diagnostic[]
+    diags:               Diagnostic[*]
 }
 
 /// An impl member with type parameters of its own (`conv :: fn<U>(self, x: U)`),
@@ -392,7 +392,7 @@ MemberInstance :: struct {
     /// The receiver the impl is written for.
     target:    Type
     /// The type each of the member's own type parameters takes, in order.
-    type_args: Type[]
+    type_args: Type[*]
     /// The type each type parameter takes, the member's own and the impl's.
     bindings:  Map<i32, Type>
     mangled:   string
@@ -405,7 +405,7 @@ MemberInstance :: struct {
 /// downstream consumers (bytecode emit, vtable build) can route by id.
 GenericFnInstance :: struct {
     fn_symbol:    Symbol
-    type_args:    Type[]
+    type_args:    Type[*]
     mangled:      string
     owner_module: string
     /// `<fn_symbol.id>::<mangle suffix>`: what tells two instances apart, in
@@ -460,7 +460,7 @@ new_lower_project_ctx :: fn(evaluated: EvaluatedProject, loaded: LoadedProject, 
 /// encountered in source order ; every block-exit edge replays it in
 /// reverse.
 BlockCtx :: struct {
-    defers: Stmt[] = []
+    defers: Stmt[*] = []
     /// The `ForStmt.id` of the loop this block is the body of; null for any
     /// other block. A jump drains defers up to the body of the loop it targets.
     loop_id: i64 | null = null
@@ -506,7 +506,7 @@ FnLowerCtx :: struct {
     types:              EntryTypes
 
     return_type:        Type
-    blocks:             BlockCtx[]
+    blocks:             BlockCtx[*]
 
     /// The function as written that the body belongs to, which `@call_site()`
     /// names: a lambda or a `defer` lifted out of a function keeps its name.
@@ -562,7 +562,7 @@ FnLowerCtx :: struct {
     /// The loops whose body is being lowered for splicing into a producer's code,
     /// innermost last (`fusion_jumps.vader`). Each describes one module's loops:
     /// a context lowering another module's code starts with none.
-    jump_frames:        JumpFrame[] = []
+    jump_frames:        JumpFrame[*] = []
 }
 
 /// The consumer side of a generator inline. Installed on

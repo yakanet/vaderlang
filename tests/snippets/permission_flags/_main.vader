@@ -16,7 +16,7 @@ import "std/console"
 Permissions :: u32
 
 // Array-backed -> `in` falls back to the array `Contains` blanket.
-Palette :: u8[]
+Palette :: u8[*]
 
 main :: fn() -> i32 {
     r :: Permissions(0b110)         // read + write

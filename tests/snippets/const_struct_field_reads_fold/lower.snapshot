@@ -8,7 +8,7 @@
     const STYLE: Style  data pool #1, element 0
     const SWATCH: Swatch  data pool #2, element 0
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
-  snippet.Style :: struct { name: string, width: f64, bold: bool, origin: Point, maybe: i32 | null, tags: string[] }  // snippet$Style
+  snippet.Style :: struct { name: string, width: f64, bold: bool, origin: Point, maybe: i32 | null, tags: string[*] }  // snippet$Style
   snippet.Swatch :: struct { color: Color, alpha: u8 }  // snippet$Swatch
   snippet.Either :: struct { value: i32 | string }  // snippet$Either
   snippet.main :: fn() -> i32 {  // snippet$main
@@ -99,7 +99,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #5
+    const POW5_128: u64[*]  data pool #5
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

@@ -10,7 +10,7 @@ import "std/console"
 
 // A tiny cell over a backing array : `at` reads a slot, `set_at` writes one.
 Cell :: struct {
-    slots: i32[]
+    slots: i32[*]
 }
 
 Cell implements Index<i64, i32> {

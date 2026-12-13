@@ -13,7 +13,7 @@ module "snippet"
 import "std/console"
 import "std/iter"
 
-spread :: fn(x: i32) -> i32[] = [x, x + 1]
+spread :: fn(x: i32) -> i32[*] = [x, x + 1]
 
 until_over :: fn(self: Iterator<i32>, limit: i32) -> Iterator<i32> {
     for x in self {

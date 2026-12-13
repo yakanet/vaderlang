@@ -12,12 +12,12 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS) take :: fn(@c(.Out) items: CPointer | null, count: u64 = @c_length(items)) -> void
 
-@extern(PROCESS) grow :: fn(bytes: u8[], count: u64 = @c_length(count)) -> void
+@extern(PROCESS) grow :: fn(bytes: u8[*], count: u64 = @c_length(count)) -> void
 
-@extern(PROCESS) spell :: fn(bytes: u8[], count: string = @c_length(bytes)) -> void
+@extern(PROCESS) spell :: fn(bytes: u8[*], count: string = @c_length(bytes)) -> void
 
-@extern(PROCESS) read :: fn(bytes: u8[], @c(.Out) count: u64 = @c_length(bytes)) -> void
+@extern(PROCESS) read :: fn(bytes: u8[*], @c(.Out) count: u64 = @c_length(bytes)) -> void
 
-measure :: fn(bytes: u8[], count: i64 = @c_length(bytes)) -> i64 = count
+measure :: fn(bytes: u8[*], count: i64 = @c_length(bytes)) -> i64 = count
 
 main :: fn() -> i32 = i32(measure([1, 2]))

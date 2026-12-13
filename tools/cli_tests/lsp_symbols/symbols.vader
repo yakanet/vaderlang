@@ -21,7 +21,7 @@ search_for :: fn(method: string, search: string) -> Query =
     Query { ...ask(method, 0, 0), .search }
 
 // The `name` of each item of `items`.
-names_of :: fn(items: JsonValue[]) -> string[] =
+names_of :: fn(items: JsonValue[*]) -> string[*] =
     items.map((item) -> string_member(item, "name") else "").collect()
 
 // The name and the kind of `item`, as `<name>:<kind>`.
@@ -29,7 +29,7 @@ name_and_kind :: fn(item: JsonValue) -> string =
     "${string_member(item, "name") else ""}:${int_at(item, ["kind"])}"
 
 // The target of the first link of `links` that starts on `line`; null when none does.
-target_at :: fn(links: JsonValue[], line: i64) -> string | null {
+target_at :: fn(links: JsonValue[*], line: i64) -> string | null {
     for link in links {
         if int_at(link, ["range", "start", "line"]) == line {
             return string_member(link, "target")
@@ -250,7 +250,7 @@ test_code_lens_runs_each_test_and_the_module_through_the_client_command :: fn() 
         @test
         test_one :: fn() -> void {}
         """
-    files: [string, string][]: [["vader.json", "{ \"name\": \"lens\" }\n"]]
+    files: [string, string][*]: [["vader.json", "{ \"name\": \"lens\" }\n"]]
     results :: drive(
         "code_lens",
         source,
@@ -301,7 +301,7 @@ test_code_lens_leads_from_an_interceptor_to_its_decorator_and_its_around :: fn()
         @Logged
         twice :: fn(x: i32) -> i32 = x * 2
         """
-    files: [string, string][]: [["vader.json", "{ \"name\": \"lens\" }\n"]]
+    files: [string, string][*]: [["vader.json", "{ \"name\": \"lens\" }\n"]]
     results :: drive(
         "interceptor_lens",
         source,
@@ -329,7 +329,7 @@ test_code_lens_leads_from_an_interceptor_to_its_decorator_and_its_around :: fn()
 @test
 test_a_project_module_outranks_a_shipped_namespace_of_the_same_name :: fn() -> void {
     source :: "module \"t\"\n\nimport \"json\"\n\nmain :: fn() -> i32 = 0\n"
-    files: [string, string][]: [
+    files: [string, string][*]: [
         // The manifest is what makes the folder a project root at all.
         ["vader.json", "{ \"name\": \"collide\" }\n"],
         ["json/json.vader", "module \"json\"\n\nexport mine :: fn() -> i32 = 1\n"],
@@ -350,7 +350,7 @@ test_a_project_module_outranks_a_shipped_namespace_of_the_same_name :: fn() -> v
 @test
 test_the_library_root_is_searched_before_the_project :: fn() -> void {
     source :: "module \"t\"\n\nimport \"json\"\n\nmain :: fn() -> i32 = 0\n"
-    files: [string, string][]: [
+    files: [string, string][*]: [
         ["vader.json", "{ \"name\": \"collide\" }\n"],
         ["json/json.vader", "module \"json\"\n\nexport mine :: fn() -> i32 = 1\n"],
     ]
@@ -390,7 +390,7 @@ TARGET_GROUP_WINDOWS :: r"""
 
 @test
 test_implementation_lists_every_target_body_including_a_foreign_one :: fn() -> void {
-    files: [string, string][]: [["lsp-windows.vader", TARGET_GROUP_WINDOWS]]
+    files: [string, string][*]: [["lsp-windows.vader", TARGET_GROUP_WINDOWS]]
     results :: drive(
         "implementation_target_group",
         TARGET_GROUP_SOURCE,
@@ -421,7 +421,7 @@ test_implementation_lists_every_target_body_including_a_foreign_one :: fn() -> v
 SELECTION_SOURCE :: r"""
     module "lsptest"
 
-    total :: fn(xs: i32[]) -> i32 {
+    total :: fn(xs: i32[*]) -> i32 {
         sum := 0
         for x in xs {
             sum += x * 2
@@ -438,7 +438,7 @@ test_the_selection_grows_from_the_word_to_its_declaration :: fn() -> void {
         src,
         [ask_at("textDocument/selectionRange", position_of(src, "x * 2"))],
     )
-    chain: string[]: []
+    chain: string[*]: []
     level: JsonValue = array_at(results[0], [])[0]
     for level is JsonObject {
         chain.push(text_at(src, member(level, "range") else JsonNull {}))

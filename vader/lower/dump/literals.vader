@@ -47,13 +47,13 @@ literal_text :: fn(bare: string, t: Type, bare_type: string) -> string {
 struct_lit_text :: fn(names: DumpNames, e: LoweredStructLit, indent: string) -> string {
     inner :: "${indent}${INDENT_STEP}"
     if e.type is TupleType {
-        elements: LoweredExpr[]: []
+        elements: LoweredExpr[*]: []
         for field in e.fields {
             elements.push(field.value)
         }
         return typed_value("[${list_text(names, elements, indent)}]", e.type)
     }
-    fields: string[]: []
+    fields: string[*]: []
     for field in e.fields {
         fields.push(".${field.name} = ${expr_text(names, field.value, inner)}")
     }

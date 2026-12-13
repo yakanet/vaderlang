@@ -87,7 +87,7 @@ release_major :: fn(printed: string) -> i32 | null {
 
 /// The features wasm-opt is told the core module uses: those the emitter writes.
 /// `--all-features` would let it write some that wasmtime does not read.
-WASM_OPT_FEATURES: string[]: [
+WASM_OPT_FEATURES: string[*]: [
     "--enable-gc",
     "--enable-reference-types",
     "--enable-exception-handling",
@@ -105,7 +105,7 @@ WASM_OPT_FEATURES: string[]: [
 ///              exports.
 /// @error       `WasmToolProblem` when wasm-opt does not run, or fails on the
 ///              module.
-export optimize_core_module :: fn(core: u8[]) -> u8[] | WasmToolProblem {
+export optimize_core_module :: fn(core: u8[*]) -> u8[*] | WasmToolProblem {
     work :: create_unique_dir(temp_dir(), "vader-wasm-opt.") else {
         return WasmToolProblem { .message = "no folder for wasm-opt to work in: ${work.message()}" }
     }

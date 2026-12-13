@@ -14,7 +14,7 @@ Point :: struct {
 
 Shape :: struct {
     name: string
-    corners: Point[]
+    corners: Point[*]
     origin: Point
     alias: Point
 }

@@ -447,7 +447,7 @@ import "toolchain/parser"
 STATEMENTS :: """
     module "app"
 
-    RUN :: [(items: i64[], pairs: Map<string, i64>) -> {
+    RUN :: [(items: i64[*], pairs: Map<string, i64>) -> {
         total := 0
         [first, ...rest] :: items
         [total, _] = [1, 2]

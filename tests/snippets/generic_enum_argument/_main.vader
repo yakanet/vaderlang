@@ -54,11 +54,11 @@ main :: fn() -> i32 {
     reasons[.NotFound] = "gone"
     reasons[.Ok] = "here"
     println("${reasons[.NotFound] else "?"} ${reasons[.Ok] else "?"} ${reasons.len()}")
-    shades: Color[]: [.Red, .Green]
+    shades: Color[*]: [.Red, .Green]
     boxed :: Box<Direction> { .value = .East }
     println("${shades.content_equals([.Red, .Green])} ${boxed}")
     tinted :: Box<Color> { .value = .Green }
-    shown: Display[]: [boxed, tinted]
+    shown: Display[*]: [boxed, tinted]
     held: Box<Direction> | Box<Color>: boxed
     println("${shown[1].to_string()} ${held is Box<Color>}")
     return 0

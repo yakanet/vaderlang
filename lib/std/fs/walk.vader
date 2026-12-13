@@ -41,14 +41,14 @@ export WalkOptions :: struct {
 export Walker :: struct {
     /// The directories the walk could not read and skipped, one error each, in
     /// the order it met them. A second `for` over the walker starts it over.
-    errors:  IOError[] = []
+    errors:  IOError[*] = []
     @internal
     root:    string = ""
     @internal
     options: WalkOptions = WalkOptions {}
     /// The root's entries, as `walk` listed them.
     @internal
-    listed:  ListedEntry[] = []
+    listed:  ListedEntry[*] = []
 }
 
 /// Walk the tree under the directory `root`: every entry at every depth, the
@@ -86,7 +86,7 @@ Walker implements Into<Iterator<WalkEntry>> {
     into :: fn(self) -> Iterator<WalkEntry> {
         self.errors.clear()
         // A stack: the entry to yield next is the last one.
-        pending: WalkEntry[]: []
+        pending: WalkEntry[*]: []
         pending.push_entries(self.listed, self.root, "", 1)
         for {
             entry :: pending.remove_last() else break
@@ -107,8 +107,8 @@ every_directory :: fn(entry: WalkEntry) -> bool = true
 // Push the entries `listed` of the directory `dir`, `relative` under the root,
 // on `pending`: the first by name last, so that it comes off first.
 push_entries :: fn(
-    pending: WalkEntry[],
-    listed: ListedEntry[],
+    pending: WalkEntry[*],
+    listed: ListedEntry[*],
     dir: string,
     relative: string,
     depth: i64,
@@ -142,10 +142,10 @@ by_name_descending :: fn(a: ListedEntry, b: ListedEntry) -> bool = a.name > b.na
 ///                 `root` cannot be listed.
 /// @example
 ///   sources :: glob_files("src", "**/*.vader")
-export glob_files :: fn(root: string, pattern: string) -> string[] | GlobError | IOError {
+export glob_files :: fn(root: string, pattern: string) -> string[*] | GlobError | IOError {
     glob :: parse_glob(pattern) else return glob
     w :: walk(root) else return w
-    found: string[]: []
+    found: string[*]: []
     for entry in w {
         if entry.kind != .Directory && glob.matches(entry.relative) {
             found.push(entry.path)
@@ -176,7 +176,7 @@ probe_tree :: fn(name: string) -> string {
 // The relative paths a walk of `root` yields with their depths, in its order.
 walked :: fn(root: string, options: WalkOptions = WalkOptions {}) -> string {
     w :: walk(root, options) else return "error: ${w.msg}"
-    out: string[]: []
+    out: string[*]: []
     for entry in w {
         out.push("${entry.relative}:${entry.depth}")
     }

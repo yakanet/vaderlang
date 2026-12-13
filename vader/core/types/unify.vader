@@ -126,7 +126,7 @@ export unify_type_param :: fn(
     }
 }
 
-unify_args :: fn(p_args: Type[], a_args: Type[], out: Map<i32, Type>) -> void {
+unify_args :: fn(p_args: Type[*], a_args: Type[*], out: Map<i32, Type>) -> void {
     n :: min(p_args.len(), a_args.len())
     for i in 0..<n { unify_type_param(p_args[i], a_args[i], out) }
 }
@@ -155,9 +155,9 @@ export UnionLeftover :: struct {
 /// @param actual   the argument's variants: a single one for an argument that is
 ///                 not a union (`union_variants(t) else [t]`).
 /// @return         the pairs to unify, in pattern order.
-export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[] {
+export union_leftovers :: fn(pattern: Type[*], actual: Type[*]) -> UnionLeftover[*] {
     used :: actual.len().filled(() -> false)
-    left_pattern: Type[]: []
+    left_pattern: Type[*]: []
     for pv in pattern {
         idx :: find_unused_equal(actual, used, pv)
         if idx >= 0 {
@@ -169,7 +169,7 @@ export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[]
     if left_pattern.len() == 0 {
         return []
     }
-    left_actual: Type[]: []
+    left_actual: Type[*]: []
     for i in 0..<actual.len() {
         if !used[i] {
             left_actual.push(actual[i])
@@ -179,7 +179,7 @@ export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[]
     if one_param && left_actual.len() > 1 {
         return [UnionLeftover { .pattern = left_pattern[0], .actual = union_of(left_actual) }]
     }
-    out: UnionLeftover[]: []
+    out: UnionLeftover[*]: []
     for i in 0..<min(left_pattern.len(), left_actual.len()) {
         out.push(UnionLeftover { .pattern = left_pattern[i], .actual = left_actual[i] })
     }
@@ -194,7 +194,7 @@ export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[]
 /// @param used    parallel flags: entries already paired off are skipped.
 /// @param target  the variant to find a structural match for.
 /// @return        the matching index, or -1 when none is free + equal.
-find_unused_equal :: fn(types: Type[], used: bool[], target: Type) -> i32 {
+find_unused_equal :: fn(types: Type[*], used: bool[*], target: Type) -> i32 {
     for i in 0..<types.len() {
         if !used[i] && equals_type(types[i], target) { return i32(i) }
     }
@@ -272,8 +272,8 @@ export unify_infer :: fn(
 /// @param solutions  the bindings so far, by variable id ; extended in place.
 /// @param held       the variables an explicit `<...>` fixed. Null holds none.
 export unify_infer_each :: fn(
-    patterns: Type[],
-    actuals: Type[],
+    patterns: Type[*],
+    actuals: Type[*],
     solutions: Map<i32, Type>,
     held: Set<i32> | null,
 ) -> void {
@@ -352,7 +352,7 @@ holds_infer_var :: fn(t: Type, id: i32) -> bool {
     }
 }
 
-any_holds_infer_var :: fn(ts: Type[], id: i32) -> bool {
+any_holds_infer_var :: fn(ts: Type[*], id: i32) -> bool {
     for t in ts {
         if holds_infer_var(t, id) {
             return true
@@ -394,8 +394,8 @@ zonk_var :: fn(v: InferVar, solutions: Map<i32, Type>) -> Type {
     return zonk_in(solved, solutions)
 }
 
-zonk_each :: fn(types: Type[], solutions: Map<i32, Type>) -> Type[] {
-    out: Type[]: []
+zonk_each :: fn(types: Type[*], solutions: Map<i32, Type>) -> Type[*] {
+    out: Type[*]: []
     for t in types {
         out.push(zonk_in(t, solutions))
     }
@@ -407,8 +407,8 @@ zonk_each :: fn(types: Type[], solutions: Map<i32, Type>) -> Type[] {
 import "std/string"
 import "std/testing"
 
-display_leftovers :: fn(pairs: UnionLeftover[]) -> string {
-    parts: string[]: []
+display_leftovers :: fn(pairs: UnionLeftover[*]) -> string {
+    parts: string[*]: []
     for p in pairs {
         parts.push("${display_type(p.pattern)} <- ${display_type(p.actual)}")
     }

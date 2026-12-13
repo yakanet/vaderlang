@@ -3,7 +3,7 @@
 // string is T3063, and the index of an array store must be an integer.
 module "snippet"
 
-Names :: i32[]
+Names :: i32[*]
 
 Names implements Index<i64, string> {
     at :: fn(self, i: i64) -> string = "n${i}"

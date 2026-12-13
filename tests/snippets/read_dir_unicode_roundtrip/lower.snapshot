@@ -5,7 +5,7 @@
       name: string = "vader_rd_café_日本.txt"
       path: string = concat_3(std.env.temp_dir(), "/", name)
       written: void = {
-          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(105)] :u8[])
+          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(105)] :u8[*])
           written: IOError | void = __fallback_0
           if __fallback_0 is Error {
               {
@@ -16,22 +16,22 @@
               void(__fallback_0)
           }
       }
-      entries: string[] = {
-          __fallback_1: IOError | string[] = std.fs.read_dir(std.env.temp_dir())
-          entries: IOError | string[] = __fallback_1
+      entries: string[*] = {
+          __fallback_1: IOError | string[*] = std.fs.read_dir(std.env.temp_dir())
+          entries: IOError | string[*] = __fallback_1
           if __fallback_1 is IOError {
               {
                   std.console.println<string>(concat_2("read_dir failed: ", IOError(entries).msg))
                   return 1
               }
           } else {
-              string[](__fallback_1)
-          } :string[]
+              string[*](__fallback_1)
+          } :string[*]
       }
       listed: bool = false
       reopened: bool = false
       {
-          __for_arr_2: string[] = entries
+          __for_arr_2: string[*] = entries
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {

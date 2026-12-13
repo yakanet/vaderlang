@@ -90,7 +90,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             if arguments.more == .Nothing {
                 return completion_list(arguments.items)
             }
-            items: JsonValue[]: arguments.items
+            items: JsonValue[*]: arguments.items
             seen :: Map<string, bool> {}
 
             // The typed cache lets us show a binding's *inferred* type
@@ -155,7 +155,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
 
 // What an argument naming a function takes among `items`: the functions, beside
 // the names of the decorator's fields.
-functions_and_fields :: fn(items: JsonValue[]) -> JsonValue[] = items
+functions_and_fields :: fn(items: JsonValue[*]) -> JsonValue[*] = items
     .filter(item -> has_kind(item, .Function) || has_kind(item, .Field))
     .collect()
 
@@ -167,7 +167,7 @@ has_kind :: fn(item: JsonValue, kind: CompletionItemKind) -> bool =
 // `typed_project_for` lookup.
 DetailCtx :: struct {
     typed: TypedProgram | null
-    decls: AST.Decl[]
+    decls: AST.Decl[*]
 }
 
 // Resolve the `DetailCtx` for the document at `fp`. `typed` is null / `decls`
@@ -193,7 +193,7 @@ detail_ctx :: fn(state: ServerState, fp: string | null) -> DetailCtx {
 // AST (by cursor position, file-independent), since the index is a separate
 // parse. Everything else keeps the index's signature (decl heads, annotated
 // params, imports).
-decl_detail :: fn(d: DeclEntry, decls: AST.Decl[], typed: TypedProgram | null) -> string {
+decl_detail :: fn(d: DeclEntry, decls: AST.Decl[*], typed: TypedProgram | null) -> string {
     // Functions: drop the redundant `<name> :: ` prefix (the label already
     // carries the name) leaving just the signature (`fn(ctx: ...) -> Symbol`).
     if d.kind == .Fn { return strip_binding_prefix(d.signature) }
@@ -229,7 +229,7 @@ is_c_function :: fn(fn_decl: AST.FnDecl) =
     fn_decl.body == null && AST.has_compiler_decorator(fn_decl.decorators, .Extern)
 
 // The function of `decls` whose name starts where `d`'s does.
-top_level_fn_of :: fn(decls: AST.Decl[], d: DeclEntry) -> AST.FnDecl | null {
+top_level_fn_of :: fn(decls: AST.Decl[*], d: DeclEntry) -> AST.FnDecl | null {
     for fn_decl in decls.filter_is<AST.FnDecl>() {
         at :: fn_decl.name_span.start
         if at.line == d.name_span.start.line && at.column == d.name_span.start.column {
@@ -249,7 +249,7 @@ top_level_fn_of :: fn(decls: AST.Decl[], d: DeclEntry) -> AST.FnDecl | null {
 // against the scope + renamed names already offered.
 append_wildcard_completions :: fn(
     state: ServerState, fp: string | null, idx: DocIndex,
-    seen: Map<string, bool>, items: JsonValue[],
+    seen: Map<string, bool>, items: JsonValue[*],
 ) -> void {
     if fp == null || idx.wildcards.paths.len() == 0 { return }
     for [path, sym] in wildcard_symbols(typed_project_for(state, fp), idx) {
@@ -265,8 +265,8 @@ append_wildcard_completions :: fn(
 // cache ; each wildcard path names a module whose public, wildcard-exposable
 // exports (fn / struct / enum / trait / alias / const) enter scope: the same
 // predicate the resolver's scope seeding uses.
-wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][] {
-    out: [string, Symbol][]: []
+wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][*] {
+    out: [string, Symbol][*]: []
     for path in idx.wildcards.paths {
         target :: cached.module_name_index[path] else continue
         dropped :: idx.wildcards.excludes[path]
@@ -281,8 +281,8 @@ wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][
 
 // The symbols `keep` accepts among those the module of `idx` declares and those
 // its wildcard imports bring into scope.
-symbols_in_scope :: fn(cached: ProjectCache, idx: DocIndex, keep: fn(Symbol) -> bool) -> Symbol[] {
-    out: Symbol[]: []
+symbols_in_scope :: fn(cached: ProjectCache, idx: DocIndex, keep: fn(Symbol) -> bool) -> Symbol[*] {
+    out: Symbol[*]: []
     for [_, sym] in cached.result.typed.resolved.declarations {
         if keep(sym) {
             out.push(sym)
@@ -380,7 +380,7 @@ member_completion :: fn(
     if ns_mod != null {
         exports :: cached.result.typed.namespace_exports[ns_mod]
         if exports != null {
-            ns_items: JsonValue[]: []
+            ns_items: JsonValue[*]: []
             for [name, ty] in exports {
                 ns_items.push(completion_item(name, import_ci_kind(name), display_type(ty)))
             }
@@ -389,7 +389,7 @@ member_completion :: fn(
     }
     recv_type :: cached.result.typed.expr_types[recv.id] else return completion_list([])
 
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     seen :: Map<string, bool> {}
 
     // Struct fields: look up the receiver type's fields in the project-wide
@@ -510,14 +510,14 @@ dot_after_brace_or_comma :: fn(source: string, dot_off: i64) -> bool {
 // (after `{` / `,`) or an enum literal (elsewhere). The enum side covers a fn
 // parameter's default value, a fn-call argument slot, a match-arm pattern and an
 // equality's other operand.
-leading_dot_completion :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, col: i32, struct_key: bool) -> JsonValue {
+leading_dot_completion :: fn(decls: AST.Decl[*], typed: TypedProgram, line: i32, col: i32, struct_key: bool) -> JsonValue {
     // `S { .field }`: the enclosing struct literal's field names.
     if struct_key {
         si :: struct_lit_field_items(decls, typed, line, col)
         if si != null { return completion_list(si) }
     }
     // Otherwise an enum literal, from the slot the typecheck checked it against.
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for et in slot_enums_at(decls, line, col, typed) {
         items.push_all(enum_variant_items(et))
     }
@@ -525,8 +525,8 @@ leading_dot_completion :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, 
 }
 
 // The variants of `et`, as written after a leading dot, but those in `written`.
-enum_variant_items :: fn(et: EnumType, written: string[] = []) -> JsonValue[] {
-    items: JsonValue[]: []
+enum_variant_items :: fn(et: EnumType, written: string[*] = []) -> JsonValue[*] {
+    items: JsonValue[*]: []
     for [name, _] in et.indices {
         if !(name in written) {
             items.push(completion_item(name, .EnumMember, ""))
@@ -538,7 +538,7 @@ enum_variant_items :: fn(et: EnumType, written: string[] = []) -> JsonValue[] {
 // Field items of the struct literal enclosing `(line, col)`, or null when the
 // cursor isn't inside a typed struct literal. Mirrors the struct-field block of
 // `member_completion` (the `struct_fields` entry, its type for the detail).
-struct_lit_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, col: i32) -> JsonValue[] | null {
+struct_lit_field_items :: fn(decls: AST.Decl[*], typed: TypedProgram, line: i32, col: i32) -> JsonValue[*] | null {
     chain :: enclosing_exprs(decls, line, col)
     for i in 0..<chain.len() {
         e :: chain[i]
@@ -561,7 +561,7 @@ struct_lit_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, 
 // the block is a struct literal of the enum's data type ; null outside an enum.
 // A variant's span covers its name alone, so its block is not looked for: in an
 // enum, a key's dot can only sit in one.
-variant_data_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, col: i32) -> JsonValue[] | null {
+variant_data_field_items :: fn(decls: AST.Decl[*], typed: TypedProgram, line: i32, col: i32) -> JsonValue[*] | null {
     for d in decls.filter_is<AST.EnumDecl>() {
         if span_contains(d.span, line, col) {
             data :: declared_enum_data(d, typed) else return null
@@ -573,9 +573,9 @@ variant_data_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32
 
 // The fields of `t`, each with its type as the detail ; null when the struct
 // records none.
-field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[] | null {
+field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[*] | null {
     fields :: typed.struct_fields[t.symbol.id] else return null
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for [name, field] in fields {
         items.push(completion_item(name, .Field, display_type(field.ty)))
     }
@@ -585,10 +585,10 @@ field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[] | null {
 // The enums a leading dot at `(line, col)` may name: those of the slot the
 // typecheck checked the `.Variant` there against, an expression's expected type
 // or a pattern's scrutinee (`dot_variant_slots`) ; each enum a union slot holds.
-slot_enums_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> EnumType[] {
+slot_enums_at :: fn(decls: AST.Decl[*], line: i32, col: i32, typed: TypedProgram) -> EnumType[*] {
     id :: dot_variant_at(decls, line, col) else return []
     slot :: typed.dot_variant_slots[id] else return []
-    out: EnumType[]: []
+    out: EnumType[*]: []
     for member in union_variants(slot) else [slot] {
         en :: as_enum_type(member, typed) else continue
         out.push(en)
@@ -598,8 +598,8 @@ slot_enums_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram)
 
 // The id of the `.Variant` at `(line, col)`, an expression's or a pattern's ; null
 // when the cursor is on none.
-dot_variant_at :: fn(decls: AST.Decl[], line: i32, col: i32) -> i64 | null {
-    hits: i64[]: []
+dot_variant_at :: fn(decls: AST.Decl[*], line: i32, col: i32) -> i64 | null {
+    hits: i64[*]: []
     for d in decls {
         if AST.inspect(d, (n) -> dot_variant_step(n, line, col, hits)) {
             return hits[0]
@@ -610,7 +610,7 @@ dot_variant_at :: fn(decls: AST.Decl[], line: i32, col: i32) -> i64 | null {
 
 // The step of `dot_variant_at` at `n`: a `.Variant` around the cursor ends the
 // walk, a node away from it is not descended.
-dot_variant_step :: fn(n: AST.Node, line: i32, col: i32, hits: i64[]) -> AST.Walk {
+dot_variant_step :: fn(n: AST.Node, line: i32, col: i32, hits: i64[*]) -> AST.Walk {
     if !span_contains(n.span, line, col) {
         return .Skip
     }
@@ -629,8 +629,8 @@ as_enum_type :: fn(t: Type, typed: TypedProgram) -> EnumType | null {
 
 /// Declarations reachable at `(line, col)` : every file-wide decl plus the
 /// intra-file bindings whose `scope_span` covers the cursor. 1-based coords.
-visible_decls :: fn(idx: DocIndex, line: i32, col: i32) -> DeclEntry[] {
-    out: DeclEntry[]: []
+visible_decls :: fn(idx: DocIndex, line: i32, col: i32) -> DeclEntry[*] {
+    out: DeclEntry[*]: []
     for d in idx.decls {
         // A field or a variant is not a name in scope: writing it bare is
         // R2006. Offering them here took `codes.vader` from 43 completions to
@@ -754,8 +754,8 @@ follows_at_sign :: fn(source: string, offset: i64) -> bool {
 }
 
 // The intrinsics, each with its signature and its documentation.
-builtin_items :: fn() -> JsonValue[] {
-    out: JsonValue[]: []
+builtin_items :: fn() -> JsonValue[*] {
+    out: JsonValue[*]: []
     for intrinsic in AST.CompilerIntrinsic {
         info :: AST.intrinsic_info(intrinsic)
         out.push(documented_item(info.name, .Function, info.signature, info.doc))
@@ -772,7 +772,7 @@ documented_item :: fn(
     return item
 }
 
-completion_list :: fn(items: JsonValue[], incomplete: bool = false) -> JsonValue {
+completion_list :: fn(items: JsonValue[*], incomplete: bool = false) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["isIncomplete"] = JsonBool(incomplete)
     obj["items"]        = JsonArray { .items }
@@ -784,7 +784,7 @@ completion_list :: fn(items: JsonValue[], incomplete: bool = false) -> JsonValue
 import "std/testing"
 
 // True when some visible decl is named `name`.
-has_decl :: fn(decls: DeclEntry[], name: string) -> bool {
+has_decl :: fn(decls: DeclEntry[*], name: string) -> bool {
     for d in decls {
         if d.name == name { return true }
     }

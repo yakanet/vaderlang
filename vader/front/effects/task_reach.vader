@@ -21,14 +21,14 @@ AST :: import "toolchain/ast"
 Reach :: struct {
     /// The calls down to a `@main_thread` C function, the function itself first ;
     /// empty when it reaches none.
-    main_thread: string[] = []
+    main_thread: string[*] = []
     /// The calls down to a primitive that parks ; empty when it reaches none.
-    parks: string[] = []
+    parks: string[*] = []
     /// What it does to the singletons.
-    singletons: SingletonTouch[] = []
+    singletons: SingletonTouch[*] = []
     /// The calls down to a call of a function value whose body the check cannot
     /// see, the function itself first ; empty when it reaches none.
-    unknown: string[] = []
+    unknown: string[*] = []
 }
 
 /// What a function does to a singleton.
@@ -41,10 +41,10 @@ SingletonTouch :: struct {
 
 // The reach of every node: what the functions it calls declare, carried
 // up to its callers, and to the functions that hand it to a callee that runs it.
-settle_reach :: fn(ctx: TaskCtx, callers: i32[][]) -> Reach[] {
-    reach: Reach[]: ctx.skeletons.len().filled(() -> Reach {})
-    handed_by: i32[][]: ctx.skeletons.len().filled(() -> [])
-    work: i32[]: []
+settle_reach :: fn(ctx: TaskCtx, callers: i32[*][*]) -> Reach[*] {
+    reach: Reach[*]: ctx.skeletons.len().filled(() -> Reach {})
+    handed_by: i32[*][*]: ctx.skeletons.len().filled(() -> [])
+    work: i32[*]: []
     for node in 0..<ctx.skeletons.len() {
         f :: ctx.index.functions[node]
         r :: reach[node]
@@ -65,7 +65,7 @@ settle_reach :: fn(ctx: TaskCtx, callers: i32[][]) -> Reach[] {
     }
     for work.len() > 0 {
         callee :: work.remove_last() else break
-        up: i32[]: []
+        up: i32[*]: []
         up.push_all(callers[callee])
         up.push_all(handed_by[callee])
         for caller in up {
@@ -79,9 +79,9 @@ settle_reach :: fn(ctx: TaskCtx, callers: i32[][]) -> Reach[] {
 }
 
 // What the body of `node` itself does to the singletons it calls.
-own_singleton_touches :: fn(ctx: TaskCtx, node: i32) -> SingletonTouch[] {
+own_singleton_touches :: fn(ctx: TaskCtx, node: i32) -> SingletonTouch[*] {
     body :: ctx.body_of(node)
-    out: SingletonTouch[]: []
+    out: SingletonTouch[*]: []
     for t in body.touches {
         if t.root < body.singleton_base {
             continue
@@ -121,14 +121,14 @@ took :: fn(r: Reach, callee: Reach, name: string) -> bool {
 }
 
 // The calls from `name` down through `chain`.
-calls_down :: fn(name: string, chain: string[]) -> string[] {
-    out: string[]: [name]
+calls_down :: fn(name: string, chain: string[*]) -> string[*] {
+    out: string[*]: [name]
     out.push_all(chain)
     return out
 }
 
 // Add `t` to `touches` ; false when it held it.
-include_touch :: fn(touches: SingletonTouch[], t: SingletonTouch) -> bool {
+include_touch :: fn(touches: SingletonTouch[*], t: SingletonTouch) -> bool {
     held :: touches.any_match(
         (u) -> u.singleton == t.singleton && u.path == t.path && u.kind == t.kind,
     )
@@ -161,13 +161,13 @@ reached_chain :: fn(
     ctx: TaskCtx,
     typed: TypedProgram,
     site: Site,
-    pick: fn(Reach) -> string[],
-) -> string[] {
+    pick: fn(Reach) -> string[*],
+) -> string[*] {
     own :: pick(ctx.index.summarised_reach(site.callee))
     if own.len() > 0 {
         return own
     }
-    nodes: i32[]: []
+    nodes: i32[*]: []
     for target in site.targets.filter_is<CalleeNode>() {
         nodes.push(target.node)
     }
@@ -185,7 +185,7 @@ reached_chain :: fn(
 }
 
 // How a detail names a chain of calls: `a`, then what each step calls.
-display_chain :: fn(chain: string[]) -> string {
+display_chain :: fn(chain: string[*]) -> string {
     out := "`${chain[0]}`"
     for i in 1..<chain.len() {
         out = "${out}, which calls `${chain[i]}`"
@@ -197,7 +197,7 @@ display_chain :: fn(chain: string[]) -> string {
 
 // A task that reaches a `@main_thread` fn: each call of its lambda that does, or
 // the fn it runs.
-check_main_thread :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: TaskFault[]) -> void {
+check_main_thread :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: TaskFault[*]) -> void {
     line :: door.site.at.start.line
     entry :: door.entry else {
         q :: door.param else return
@@ -221,7 +221,7 @@ check_main_thread :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: TaskFault
     }
 }
 
-main_thread_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = TaskFault {
+main_thread_fault :: fn(at: Span, line: i32, chain: string[*]) -> TaskFault = TaskFault {
     .kind = .MainThreadInTask,
     .span = at,
     .detail = "the task launched at line ${line} calls ${display_chain(chain)}, which runs "
@@ -231,7 +231,7 @@ main_thread_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = Tas
 
 // Each block a call runs holding a lock: it may not park, and nothing of the value
 // it is handed may outlive it.
-check_exclusive :: fn(ctx: TaskCtx, body: TaskBody, out: TaskFault[]) -> void {
+check_exclusive :: fn(ctx: TaskCtx, body: TaskBody, out: TaskFault[*]) -> void {
     for site in body.s.sites {
         for q in 0..<site.sources.len() {
             if !ctx.index.holds_lock_for(site.callee, q) {
@@ -245,7 +245,7 @@ check_exclusive :: fn(ctx: TaskCtx, body: TaskBody, out: TaskFault[]) -> void {
 }
 
 // Each call of `block` that may park.
-check_parks :: fn(ctx: TaskCtx, body: TaskBody, block: AST.LambdaExpr, out: TaskFault[]) -> void {
+check_parks :: fn(ctx: TaskCtx, body: TaskBody, block: AST.LambdaExpr, out: TaskFault[*]) -> void {
     for site in body.s.sites {
         if !inside(block.span, site.at) {
             continue
@@ -278,7 +278,7 @@ outside_lock_help :: fn(body: TaskBody, site: Site, callee: string) -> string {
 
 // What `block` keeps of the value it is handed: what it returns of it, keeps
 // through a callee, or stores in a value bound outside it.
-check_kept :: fn(ctx: TaskCtx, body: TaskBody, block: AST.LambdaExpr, out: TaskFault[]) -> void {
+check_kept :: fn(ctx: TaskCtx, body: TaskBody, block: AST.LambdaExpr, out: TaskFault[*]) -> void {
     guarded :: body.lambda_param_roots(block)
     if guarded.len() == 0 {
         return
@@ -305,7 +305,7 @@ check_kept_store :: fn(
     guarded: Set<i64>,
     flow: Flow,
     at: Span,
-    out: TaskFault[],
+    out: TaskFault[*],
 ) -> void {
     if !inside(block.span, at) {
         return

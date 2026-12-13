@@ -26,7 +26,7 @@ through_bound :: fn<T: Visit>(t: T) -> i32 {
     return made.n
 }
 
-through_lambda :: fn<T>(xs: T[], v: T) -> void {
+through_lambda :: fn<T>(xs: T[*], v: T) -> void {
     keep :: (y: T) -> {
         xs.push(y)
     }
@@ -45,7 +45,7 @@ through_trait_value :: fn<T>(s: Sink<T>, v: T) -> void {
 }
 
 Bag :: struct<T> {
-    items: T[]
+    items: T[*]
 }
 
 Bag<T> implements<T> Sink<T> {
@@ -59,7 +59,7 @@ Bag<T> implements<T> Sink<T> {
 }
 
 main :: fn() -> i32 {
-    ints: i32[]: []
+    ints: i32[*]: []
     through_lambda(ints, 1)
     through_trait_value(Bag<i32> { .items = [] }, 2)
     return through_bound(Inner { .n = 7 })

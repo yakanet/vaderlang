@@ -65,7 +65,7 @@ export publish_diagnostics_for_uri :: fn(
     // `vader build` never runs (W0012 unused-export). The lint walks the already-loaded project graph (no reload) and
     // `publish`'s per-file filter scopes its findings to the open document, so
     // the analysis stays project-wide while the display is per-file, as W0007.
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     diags.push_all(cached.diags)
     checked :: CheckedProject { .result = cached.result, .effects = cached.effects }
     evaluated :: evaluate_checked(cached.project, checked, diags)
@@ -105,12 +105,12 @@ export clear_diagnostics_for_uri :: fn(uri: string) -> void =
 /// compiler detects, cascade noise included :
 /// the diagnostics come straight from the shared `check_file`, the same path
 /// `vader dump --stage=typed-ast` uses.
-publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnostic[]) -> void {
+publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnostic[*]) -> void {
     // Every published diagnostic is filtered to `file_path` below, so one index
     // for the open document encodes them all.
     li :: self.line_index_for_path(file_path)
     analysed :: self.analysed_path(file_path)
-    shown: Diagnostic[]: []
+    shown: Diagnostic[*]: []
     for d in diags {
         if d.primary.start.file == analysed {
             shown.push(d)
@@ -130,7 +130,7 @@ publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnost
     }
     published :: dedup_diagnostics(shown)
     self.published[uri] = published
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for d in published {
         items.push(diagnostic_json(self, d, li))
     }
@@ -151,7 +151,7 @@ shown_at_origin :: fn(d: Diagnostic, origin: Related) -> Diagnostic {
     }
 }
 
-send_diagnostics :: fn(uri: string, items: JsonValue[]) -> void {
+send_diagnostics :: fn(uri: string, items: JsonValue[*]) -> void {
     params :: Map<string, JsonValue> {}
     params["uri"]         = JsonString(uri)
     params["diagnostics"] = JsonArray { .items }

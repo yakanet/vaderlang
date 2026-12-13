@@ -115,7 +115,7 @@
   expr 59:35    StringLitExpr  :: string
   expr 59:9     BinaryExpr     :: bool
   expr 59:9     IntrinsicCallExpr :: string
-  expr 60:35    StringLitExpr  :: string
+  expr 60:36    StringLitExpr  :: string
   expr 60:9     BinaryExpr     :: bool
   expr 60:9     IntrinsicCallExpr :: string
   expr 61:35    StringLitExpr  :: string

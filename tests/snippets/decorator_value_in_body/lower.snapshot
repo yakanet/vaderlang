@@ -3,11 +3,11 @@
 ## snippet
   storage
     const __decorator_argument__main_0: string  inline
-  snippet.Route :: struct { path: string, method: string, tags: string[] }  // snippet$Route
+  snippet.Route :: struct { path: string, method: string, tags: string[*] }  // snippet$Route
   snippet.versioned :: fn(path: string) -> string {  // snippet$versioned
       out: string = ""
       {
-          __for_arr_0: string[] = ["/v2", path] :string[]
+          __for_arr_0: string[*] = ["/v2", path] :string[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -47,12 +47,12 @@
       std.console.println<string>(snippet.describe(Route {
           .path = "/users",
           .method = "GET",
-          .tags = [] :string[],
+          .tags = [] :string[*],
       }))
       std.console.println<string>(snippet.describe(Route {
           .path = "/v2/orders",
           .method = "POST",
-          .tags = ["shop", "write"] :string[],
+          .tags = ["shop", "write"] :string[*],
       }))
       return 0
   }

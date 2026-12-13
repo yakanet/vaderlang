@@ -63,7 +63,7 @@ export Middleware :: trait {
 ///       handle :: fn(self, request: Request) -> Response | Error = new_response(STATUS_OK, "hello\n")
 ///   }
 ///   with_middlewares(Hello {}, [])
-export with_middlewares :: fn(handler: Handler, middlewares: Middleware[]) -> Handler {
+export with_middlewares :: fn(handler: Handler, middlewares: Middleware[*]) -> Handler {
     chained := handler
     for i in 0..<middlewares.len() {
         chained = Link { .middleware = middlewares[middlewares.len() - 1 - i], .next = chained }
@@ -109,7 +109,7 @@ export Extension :: trait {}
 /// The values handed on with a request, one per type.
 export Extensions :: struct {
     @internal
-    values: Extension[] = []
+    values: Extension[*] = []
 }
 
 /// Hand `value` on with `request`, to what runs after: it takes the place of
@@ -169,7 +169,7 @@ Echo implements Handler {
 // runs a middleware in several tasks at once: what it notes goes in a `Shared`.
 Noting :: struct {
     name: string
-    trace: Shared<string[]>
+    trace: Shared<string[*]>
 }
 
 Noting implements Middleware {
@@ -184,7 +184,7 @@ Noting implements Middleware {
 }
 
 // What `trace` noted, in order.
-noted :: fn(trace: Shared<string[]>) -> string = trace.locked((names) -> names.join(", "))
+noted :: fn(trace: Shared<string[*]>) -> string = trace.locked((names) -> names.join(", "))
 
 // A middleware that answers alone.
 Refusing :: struct {}
@@ -263,7 +263,7 @@ test_with_no_middleware_the_handler_answers :: fn() -> void {
 
 @test
 test_the_first_middleware_is_the_outermost :: fn() -> void {
-    names: string[]: []
+    names: string[*]: []
     trace :: shared(names)
     chained :: with_middlewares(
         Echo {},
@@ -275,7 +275,7 @@ test_the_first_middleware_is_the_outermost :: fn() -> void {
 
 @test
 test_a_middleware_answers_without_what_follows :: fn() -> void {
-    names: string[]: []
+    names: string[*]: []
     trace :: shared(names)
     chained :: with_middlewares(Echo {}, [Refusing {}, Noting { .name = "after", .trace }])
     assert_eq(asked(chained, "/a"), "403 ")

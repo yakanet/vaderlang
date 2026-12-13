@@ -14,7 +14,7 @@ Widget :: trait {
     boxed :: fn(self) -> Box    = Box { .v = self.base() + 100 }   // StructLitExpr
     wide  :: fn(self) -> i64    = i64(self.base()) * 2             // CastExpr
     label :: fn(self) -> string = "w:${self.base()}"              // StringLitExpr (interp)
-    pair  :: fn(self) -> i32[]  = [self.base(), self.base() + 1]   // SeqLitExpr
+    pair  :: fn(self) -> i32[*]  = [self.base(), self.base() + 1]   // SeqLitExpr
     above :: fn(self, other: Self) -> bool = self.base() > other.base()
 }
 

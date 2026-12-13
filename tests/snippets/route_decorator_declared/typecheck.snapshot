@@ -7,7 +7,7 @@
   EnumDecl       Method               :: Method
   StructDecl     Route                :: Route
   expr 13:20    DotVariantExpr :: DecoratorTarget
-  expr 16:22    SeqLitExpr     :: string[]
+  expr 16:23    SeqLitExpr     :: string[*]
   expr 23:13    IfExpr         :: string
   expr 23:16    BinaryExpr     :: bool
   expr 23:16    FieldExpr      :: Method
@@ -21,7 +21,7 @@
   expr 24:23    IdentExpr      :: Route
   expr 24:33    CallExpr       :: i64
   expr 24:33    FieldExpr      :: fn() -> i64
-  expr 24:33    FieldExpr      :: string[]
+  expr 24:33    FieldExpr      :: string[*]
   expr 24:33    IdentExpr      :: Route
   expr 28:13    CallExpr       :: string
   expr 28:13    IdentExpr      :: fn(Route) -> string
@@ -37,6 +37,6 @@
   expr 29:5     CallExpr       :: void
   expr 29:5     IdentExpr      :: fn(T) -> void
   expr 29:55    StringLitExpr  :: string
-  expr 29:73    SeqLitExpr     :: string[]
+  expr 29:73    SeqLitExpr     :: string[*]
   expr 29:74    StringLitExpr  :: string
   expr 30:10    StructLitExpr  :: Marker

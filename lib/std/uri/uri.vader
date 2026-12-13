@@ -345,7 +345,7 @@ parse_port :: fn(text: string, from: i64, to: i64) -> i64 | null | UriError {
 // upper case, an unreserved character decoded. A byte `allowed` refuses, or a
 // `%` without two hexadecimal digits, is an error at its offset.
 normalized :: fn(text: string, from: i64, to: i64, allowed: fn(u8) -> bool) -> string | UriError {
-    out: u8[]: []
+    out: u8[*]: []
     i: i64 = from
     for i < to {
         b :: text.byte_at(i)
@@ -380,7 +380,7 @@ escape_at :: fn(text: string, i: i64, to: i64) -> u8 | null {
 
 // Append `value` as a normalised escape: itself when it is unreserved, `%XX`
 // in upper case otherwise.
-push_escape :: fn(out: u8[], value: u8) -> void {
+push_escape :: fn(out: u8[*], value: u8) -> void {
     if is_unreserved(value) {
         out.push(value)
         return
@@ -389,7 +389,7 @@ push_escape :: fn(out: u8[], value: u8) -> void {
 }
 
 // Append `%XX` for `value`, its hexadecimal in upper case.
-push_hex_escape :: fn(out: u8[], value: u8) -> void {
+push_hex_escape :: fn(out: u8[*], value: u8) -> void {
     out.push('%')
     out.push(HEX_DIGITS.byte_at(i64(value >> 4)))
     out.push(HEX_DIGITS.byte_at(i64(value & 0xF)))
@@ -400,7 +400,7 @@ HEX_DIGITS :: "0123456789ABCDEF"
 // `text` with its ASCII letters in lower case, but those of its escapes, which
 // stay in upper case.
 lower_outside_escapes :: fn(text: string) -> string {
-    out: u8[]: []
+    out: u8[*]: []
     escape: i64 = 0
     for b in text.bytes() {
         if b == '%' {
@@ -483,7 +483,7 @@ export percent_encode :: fn(text: string) -> string =
 /// @example
 ///   percent_encode_where("a b/c", b -> b == ' ')   // "a%20b/c"
 export percent_encode_where :: fn(text: string, escaped: fn(u8) -> bool) -> string {
-    out: u8[]: []
+    out: u8[*]: []
     for b in text.bytes() {
         if escaped(b) {
             out.push_hex_escape(b)
@@ -501,7 +501,7 @@ export percent_encode_where :: fn(text: string, escaped: fn(u8) -> bool) -> stri
 /// @example
 ///   percent_decode("a%20b%2Fc")   // "a b/c"
 export percent_decode :: fn(text: string) -> string {
-    out: u8[]: []
+    out: u8[*]: []
     n :: text.byte_len()
     i: i64 = 0
     for i < n {

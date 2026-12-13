@@ -32,12 +32,12 @@ AST :: import "toolchain/ast"
 /// @param values  the expression each branch gives, in source order.
 /// @param types   the branches' types, in the same order.
 join_branch_types :: fn(
-    values: AST.Expr[],
-    types: Type[],
+    values: AST.Expr[*],
+    types: Type[*],
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
-    settled: Type[]: []
+    settled: Type[*]: []
     for i in 0..<types.len() {
         settled.push(settle_branch(values[i], types[i], types, typed, diags))
     }
@@ -52,9 +52,9 @@ join_branch_types :: fn(
 settle_branch :: fn(
     value: AST.Expr,
     t: Type,
-    siblings: Type[],
+    siblings: Type[*],
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     free :: free_member(t) else return t
     if t is UnionType && !settles_through(value) {
@@ -92,7 +92,7 @@ family_member :: fn(sibling: Type, free: Type) -> Type | null {
 /// `let x: i64 = if c { 1 } else { 2 }` narrows each literal to i64.
 infer_if :: fn(
     e: AST.IfExpr, expected: Type | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> Type {
     cond_ty :: check_expr(e.cond, TY_BOOL, typed, diags)
@@ -133,7 +133,7 @@ collapse_if_unresolved :: fn(joined: Type, a: Type, b: Type) -> Type {
 
 check_else_with_narrow :: fn(
     block: AST.BlockExpr, cond: AST.Expr,
-    expected: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> Type {
     pushed :: push_cond_narrows(cond, false, typed, diag_sink())
@@ -144,7 +144,7 @@ check_else_with_narrow :: fn(
 
 check_else_branch_expr :: fn(
     inner: AST.Expr, cond: AST.Expr,
-    expected: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     pushed :: push_cond_narrows(cond, false, typed, diag_sink())
     result :: check_expr(inner, expected, typed, diags)
@@ -197,7 +197,7 @@ same_slot :: fn(a: IsNarrow, b: IsNarrow) = a.sym_id == b.sym_id && a.field_key 
 // The leaves of a `||` chain (nested `||` flattened), or null as soon as one
 // operand narrows nothing: a true disjunction then says nothing about any slot.
 // Detection only : the operands were type-checked by the caller.
-or_leaves :: fn(cond: AST.Expr, typed: TypedProgram, out: IsNarrow[]) -> bool {
+or_leaves :: fn(cond: AST.Expr, typed: TypedProgram, out: IsNarrow[*]) -> bool {
     if cond is AST.BinaryExpr {
         if cond.op == .Or {
             return or_leaves(cond.left, typed, out) && or_leaves(cond.right, typed, out)
@@ -227,14 +227,14 @@ or_leaves :: fn(cond: AST.Expr, typed: TypedProgram, out: IsNarrow[]) -> bool {
 /// @param diags  receives what detecting a LONE leaf reports ; the leaves of a
 ///               compound condition report to a sink, their operands having
 ///               been checked already.
-push_cond_narrows :: fn(cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[]) -> PushedNarrow[] {
-    pushed: PushedNarrow[]: []
+push_cond_narrows :: fn(cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[*]) -> PushedNarrow[*] {
+    pushed: PushedNarrow[*]: []
     push_cond_narrows_into(cond, truth, typed, diags, pushed)
     return pushed
 }
 
 push_cond_narrows_into :: fn(
-    cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[], pushed: PushedNarrow[],
+    cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[*], pushed: PushedNarrow[*],
 ) -> void {
     if cond is AST.UnaryExpr {
         if cond.op == .Not {
@@ -270,12 +270,12 @@ push_cond_narrows_into :: fn(
 
 // A true `||` narrows only when every operand tests the SAME slot : then to the
 // union of what they matched (`union_of_paths`).
-push_or_true :: fn(cond: AST.Expr, typed: TypedProgram, pushed: PushedNarrow[]) -> void {
-    leaves: IsNarrow[]: []
+push_or_true :: fn(cond: AST.Expr, typed: TypedProgram, pushed: PushedNarrow[*]) -> void {
+    leaves: IsNarrow[*]: []
     if !or_leaves(cond, typed, leaves) {
         return
     }
-    tys: Type[]: []
+    tys: Type[*]: []
     for n in leaves {
         if !same_slot(n, leaves[0]) {
             return
@@ -310,7 +310,7 @@ push_one_narrow :: fn(
 
 // Unwind in reverse (LIFO) so stacked pushes on the same slot restore cleanly.
 // Shared by the then and else sides: a pushed record carries everything needed.
-pop_narrows :: fn(pushed: PushedNarrow[], typed: TypedProgram) -> void {
+pop_narrows :: fn(pushed: PushedNarrow[*], typed: TypedProgram) -> void {
     for k in 0..<pushed.len() {
         rec :: pushed[pushed.len() - 1 - k]
         if rec.field_key == "" { pop_narrow(typed, rec.sym_id, rec.prev) }
@@ -319,7 +319,7 @@ pop_narrows :: fn(pushed: PushedNarrow[], typed: TypedProgram) -> void {
 }
 
 detect_is_narrow :: fn(
-    cond: AST.Expr, typed: TypedProgram, diags: Diagnostic[],
+    cond: AST.Expr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> IsNarrow | null {
     // A comparison narrowing a range (`h < 12`), a call to a guard ; under a `!`,
     // reached by the swap below.
@@ -468,7 +468,7 @@ import "std/testing"
 
 // The type `infer_if` gives, with no expected type, the first `if` in the body
 // of the last function of `src`.
-infer_first_if :: fn(src: string, diags: Diagnostic[]) -> Type {
+infer_first_if :: fn(src: string, diags: Diagnostic[*]) -> Type {
     checked :: check_test_module(src)
     last :: checked.program.decls[checked.program.decls.len() - 1]
     if last is AST.FnDecl {
@@ -487,21 +487,21 @@ infer_first_if :: fn(src: string, diags: Diagnostic[]) -> Type {
 @test
 test_if_both_branches_int_returns_int :: fn() -> void {
     src :: "f :: fn(c: bool, a: i32, b: i32) -> i32 { return if c { a } else { b } }"
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     assert_eq(display_type(infer_first_if(src, diags)), "i32")
     assert_eq(diags.len(), 0)
 }
 
 @test
 test_if_without_else_yields_union_with_void :: fn() -> void {
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     ty :: infer_first_if("f :: fn(c: bool) -> void { if c { 1 } }", diags)
     assert_eq(display_type(ty), "void | {integer}")
 }
 
 @test
 test_if_cond_not_bool_emits_T3019 :: fn() -> void {
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     infer_first_if("f :: fn() -> i32 { return if 1 { 1 } else { 2 } }", diags)
     assert(diags.any_match((d) -> d.code.id == "T3019"), "expected T3019 on a non-bool condition")
 }

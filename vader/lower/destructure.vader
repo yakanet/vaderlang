@@ -14,7 +14,7 @@ import "vader/lower/ir"
 // the target ident's `_<i>` field (tuples) or `[i]` index (arrays).
 emit_let_binding_leaves :: fn(
     ctx: FnLowerCtx, binding: TupleBinding, target: LoweredExpr,
-    target_type: Type, span: Span, out: LoweredStmt[],
+    target_type: Type, span: Span, out: LoweredStmt[*],
 ) -> void {
     // A tuple- or array-backed distinct newtype (`Coord :: [i32, i32]`,
     // `BigInt :: u32[]`) destructures through its backing composite: unwrap the
@@ -70,7 +70,7 @@ emit_let_binding_leaves :: fn(
 // names when the `into` of that arity has a body that is a tuple literal of plain
 // `self.<field>` reads (the zero-alloc inline case) and null otherwise. Mirror of
 // the typer's `into_tuple_target`, which picks the first `Into` of that arity too.
-into_tuple_fields :: fn(ctx: FnLowerCtx, target_type: Type, arity: i64) -> string[] | null {
+into_tuple_fields :: fn(ctx: FnLowerCtx, target_type: Type, arity: i64) -> string[*] | null {
     for entry in ctx.project.impls.impls_for(target_type, INTO_TRAIT_KEY) {
         for m in entry.decl.members {
             if m.name != METHOD_INTO { continue }
@@ -85,12 +85,12 @@ into_tuple_fields :: fn(ctx: FnLowerCtx, target_type: Type, arity: i64) -> strin
 // Returns null unless the body is exactly a tuple/array literal of `self.<f>`
 // field reads (no stmts, no computed elements): anything else routes through
 // the allocating `into()` fallback, not this zero-alloc inline.
-seq_self_field_names :: fn(m: FnDecl) -> string[] | null {
+seq_self_field_names :: fn(m: FnDecl) -> string[*] | null {
     body :: m.body else return null
     if body.stmts.len() != 0 { return null }
     trailing :: body.trailing else return null
     if trailing is SeqLitExpr {
-        names: string[]: []
+        names: string[*]: []
         for el in trailing.elements {
             name :: self_field_name(el)
             if name == "" { return null }
@@ -125,7 +125,7 @@ rest_leaf_index :: fn(binding: TupleBinding) -> i64 {
 // loop pushing `arr[i]` for `i` in `rest_index..<arr.len()`.
 emit_array_destructure :: fn(
     ctx: FnLowerCtx, binding: TupleBinding, rest_index: i64,
-    target: LoweredExpr, arr: ArrayType, span: Span, out: LoweredStmt[],
+    target: LoweredExpr, arr: ArrayType, span: Span, out: LoweredStmt[*],
 ) -> void {
     elem_type :: ctx.types.apply(arr.element)
     for i in 0..<rest_index {
@@ -151,7 +151,7 @@ emit_array_destructure :: fn(
 // destructure.
 emit_rest_loop :: fn(
     ctx: FnLowerCtx, rest: RestBinding, rest_index: i64,
-    target: LoweredExpr, elem_type: Type, span: Span, out: LoweredStmt[],
+    target: LoweredExpr, elem_type: Type, span: Span, out: LoweredStmt[*],
 ) -> void {
     // The resolver indexes a rest binding's Symbol by `span` (not
     // `name_span` like simple bindings, see resolver `bind_let_binding`).
@@ -173,7 +173,7 @@ emit_rest_loop :: fn(
 /// @param elem_type   the source's element type.
 emit_tail_copy :: fn(
     ctx: FnLowerCtx, dest: LoweredExpr, rest_index: i64,
-    target: LoweredExpr, elem_type: Type, span: Span, out: LoweredStmt[],
+    target: LoweredExpr, elem_type: Type, span: Span, out: LoweredStmt[*],
 ) -> void {
     idx_sym :: fresh_synthetic_symbol(ctx, "i")
     out.push(LoweredLet {
@@ -192,7 +192,7 @@ emit_tail_copy :: fn(
         .span, .target = idx_ref,
         .value = mk_i64_plus_one(idx_ref, span),
     }
-    loop_stmts: LoweredStmt[]: []
+    loop_stmts: LoweredStmt[*]: []
     loop_stmts.push(push_stmt)
     loop_stmts.push(inc_stmt)
     loop_body :: mk_void_block(loop_stmts, span)
@@ -229,7 +229,7 @@ read_local_cell_aware :: fn(ctx: FnLowerCtx, sym: Symbol, type: Type, span: Span
 // nested tuples recurse.
 emit_let_leaf_array :: fn(
     ctx: FnLowerCtx, leaf: LetBinding, access: LoweredExpr, elem_type: Type,
-    span: Span, out: LoweredStmt[],
+    span: Span, out: LoweredStmt[*],
 ) -> void {
     match leaf {
         is SimpleBinding -> {
@@ -245,8 +245,8 @@ emit_let_leaf_array :: fn(
 
 emit_let_leaf :: fn(
     ctx: FnLowerCtx, leaf: LetBinding, target: LoweredExpr,
-    target_type: Type, index: i64, span: Span, out: LoweredStmt[],
-    field_names: string[] | null,
+    target_type: Type, index: i64, span: Span, out: LoweredStmt[*],
+    field_names: string[*] | null,
 ) -> void {
     match leaf {
         is WildcardBinding -> {}
@@ -327,7 +327,7 @@ destructure_backing :: fn(t: Type) -> Type {
 // names, not `._0` / `._1`).
 build_leaf_access :: fn(
     target: LoweredExpr, target_type: Type, elem_type: Type, span: Span, index: i64,
-    field_names: string[] | null,
+    field_names: string[*] | null,
 ) -> LoweredExpr {
     if target_type is ArrayType {
         return LoweredIndex {
@@ -345,7 +345,7 @@ build_leaf_access :: fn(
 
 // The field a leaf reads : the `Into<[...]>` impl's `field_names[index]` when
 // present, else the positional tuple field `_<index>`.
-leaf_field_name :: fn(field_names: string[] | null, index: i64) -> string {
+leaf_field_name :: fn(field_names: string[*] | null, index: i64) -> string {
     if field_names == null { return "_${index}" }
     if index >= field_names.len() { return "_${index}" }
     return field_names[index]

@@ -14,7 +14,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 Player :: struct {

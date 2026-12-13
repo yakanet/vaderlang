@@ -3,15 +3,15 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       m: Map<i32, i32 | Wrap> = Map<i32, Any | AnyObject> {
-          .ekeys = [] :i32[],
-          .evals = [] :Any[],
-          .index = [] :i32[],
+          .ekeys = [] :i32[*],
+          .evals = [] :Any[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
           .tombs = i64(0),
       }
-      std.collections.Map<i32, Any | AnyObject>.set_at(m, 1, Wrap { .items = [42, 7] :i32[] })
+      std.collections.Map<i32, Any | AnyObject>.set_at(m, 1, Wrap { .items = [42, 7] :i32[*] })
       r: null | Out = snippet.lib.pick(m, 1)
       if r is null {
           std.console.println<string>("null")
@@ -45,7 +45,7 @@
       }
       return Out { .first = Wrap(v).items[0] }
   }
-  snippet.lib.Wrap :: struct { items: i32[] }  // snippet_lib$Wrap
+  snippet.lib.Wrap :: struct { items: i32[*] }  // snippet_lib$Wrap
   snippet.lib.Out :: struct { first: i32 }  // snippet_lib$Out
 
 ## lowered in dependencies

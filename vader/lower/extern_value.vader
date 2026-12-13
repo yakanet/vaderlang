@@ -41,8 +41,8 @@ value_fn_symbol :: fn(ctx: FnLowerCtx, symbol: Symbol, type: Type) -> Symbol {
     span :: fn_decl.span
     mangled :: derived_mangle(stub_entry(fn_decl, program.typed).mangled, .ExternValue)
     fn_symbol :: synth_entry_symbol(ctx, .Fn, mangled)
-    params: LoweredParam[]: []
-    args: LoweredExpr[]: []
+    params: LoweredParam[*]: []
+    args: LoweredExpr[*]: []
     for i in 0..<type.params.len() {
         param_symbol :: synth_entry_symbol(ctx, .Synthetic, "p${i}")
         params.push(LoweredParam {

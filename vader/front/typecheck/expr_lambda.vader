@@ -19,7 +19,7 @@ import "vader/front/resolver"
 /// What checking a body that runs later than it is written sets aside, put back
 /// by `leave_later_body`.
 LaterBody :: struct {
-    loops:  EnclosingLoop[]
+    loops:  EnclosingLoop[*]
     fn_ctx: FnContext | null
     aside:  NarrowingsAside
 }
@@ -56,10 +56,10 @@ leave_later_body :: fn(typed: TypedProgram, later: LaterBody) -> void {
 /// Type-check a `LambdaExpr`. Returns `fn(params...) -> body`.
 infer_lambda :: fn(
     e: AST.LambdaExpr, expected: Type | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     expected_fn :: slot_fn_type(expected)
-    param_types: Type[]: []
+    param_types: Type[*]: []
     for i in 0..<e.params.len() {
         param :: e.params[i]
         t :: infer_param(param, i, expected_fn, typed, diags)
@@ -125,7 +125,7 @@ is_concrete_promise :: fn(t: Type) -> bool =
 
 infer_param :: fn(
     p: AST.FnParam, idx: i64, expected_fn: FnType | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     if p.ty !is null {
         t :: type_from_expr(p.ty, typed.resolved, diags)
@@ -154,7 +154,7 @@ described_param :: fn(p: AST.FnParam) -> string =
 
 pick_return :: fn(
     annot: AST.TypeExpr | null, expected_fn: FnType | null,
-    resolved: ResolvedModule, diags: Diagnostic[],
+    resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type | null {
     if annot !is null {
         return type_from_expr(annot, resolved, diags)

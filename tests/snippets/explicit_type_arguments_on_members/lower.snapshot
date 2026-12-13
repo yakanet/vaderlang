@@ -27,9 +27,9 @@
   }
   snippet.Box<i64> :: struct { v: i64 }  // snippet$Box__i64
   snippet$Bag$Make$make__f64__i64 :: fn(v: i64) -> Bag<f64> {
-      Bag<f64> { .items = [] :f64[] }
+      Bag<f64> { .items = [] :f64[*] }
   }
-  snippet.Bag<f64> :: struct { items: f64[] }  // snippet$Bag__f64
+  snippet.Bag<f64> :: struct { items: f64[*] }  // snippet$Bag__f64
   snippet.widen<i64, string> :: fn(x: i64, y: string) -> string {  // snippet$widen__i64__string
       "i64 string"
   }

@@ -15,7 +15,7 @@ import "toolchain/span"
 import "vader/core/symbol"
 import "vader/core/types"
 
-check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     ann: Type | null = null
     written_ty :: s.ty
     if written_ty !is null {
@@ -74,7 +74,7 @@ check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[]) -> voi
 // The type of `s`'s value. A `::` binding with no annotation keeps the quantifier of
 // a generic function its value names : it aliases the function.
 check_let_value :: fn(
-    s: AST.LetStmt, ann: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    s: AST.LetStmt, ann: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     if s.mutable || ann != null {
         return check_expr(s.value, ann, typed, diags)
@@ -100,7 +100,7 @@ record_empty_array_init :: fn(s: AST.LetStmt, declared: Type, typed: TypedProgra
     typed.empty_array_inits[s.binding.name_span.hash()] = s.value.id
 }
 
-check_assign :: fn(s: AST.AssignStmt, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_assign :: fn(s: AST.AssignStmt, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     // T3041 : bare-ident assignment to a `::`-bound local, a `for ... in` variable or
     // a module constant.
     // Surface the diag and skip the value-side typing so the dump doesn't carry
@@ -203,7 +203,7 @@ emit_assign_mismatch_if :: fn(
     value: AST.Expr,
     hint: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if expected == null || flows_into(got, expected, value, typed) {
         return
@@ -235,7 +235,7 @@ unwritten_local_hint :: fn(target: AST.Expr, declared: Type, typed: TypedProgram
 reject_const_reassign :: fn(
     ident: AST.IdentExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     detail :: const_reassign_detail(ident, typed) else return false
     diags.push(typecheck_error(.CannotReassignConst, ident.span, detail))

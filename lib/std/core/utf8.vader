@@ -30,12 +30,12 @@ export is_utf8_continuation :: fn(b: u8) -> bool = (b & 0xC0) == 0x80
 /// `codepoint_at_byte` reads back what this writes.
 /// @param c  the codepoint to encode.
 /// @return   the 1 to 4 UTF-8 bytes encoding `c`.
-export utf8_encode :: fn(c: char) -> u8[] {
+export utf8_encode :: fn(c: char) -> u8[*] {
     cp :: u32(c)
     if cp < 0x80 {
         return [u8(cp)]
     }
-    out: u8[]: []
+    out: u8[*]: []
     if cp < 0x800 {
         out.push(u8(0xC0 | (cp >> 6)))
         out.push(u8(0x80 | (cp & 0x3F)))
@@ -285,7 +285,7 @@ import "std/testing"
 }
 
 // Assert that `s` decodes to exactly `want`, one `codepoint_at_byte` step each.
-assert_decodes :: fn(s: string, want: char[]) -> void {
+assert_decodes :: fn(s: string, want: char[*]) -> void {
     i: i64 = 0
     k: i64 = 0
     for i < s.byte_len() {

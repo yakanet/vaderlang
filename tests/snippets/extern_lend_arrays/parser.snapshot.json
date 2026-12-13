@@ -111,7 +111,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "bool"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -138,7 +139,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "bool"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -200,7 +202,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "char"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -227,7 +230,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "char"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -289,7 +293,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "f32"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -316,7 +321,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "f32"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -378,7 +384,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "f64"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -405,7 +412,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "f64"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -467,7 +475,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "u32"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -763,7 +772,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "f32"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

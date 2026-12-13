@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       late: Hour = snippet.clamp_to<Hour>(i64(30))
       early: Month = snippet.clamp_to<Month>(i64(-4))
       byte: u8 = snippet.clamp_to<u8>(i64(1000))
@@ -28,7 +28,7 @@
           __off_3 = std.core.write_unsigned(__buf_2, __off_3, snippet.wrap_next<u8>(byte))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      hours: Hour[] = [Hour(9), Hour(4), Hour(12)] :Hour[]
+      hours: Hour[*] = [Hour(9), Hour(4), Hour(12)] :Hour[*]
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(53))
           __off_5: i64 = 0
@@ -115,10 +115,10 @@
   snippet.span_of<Hour> :: fn(a: Hour, b: Hour) -> i64 {  // snippet$span_of__Int_in_0___23
       b - a
   }
-  snippet.lowest<Hour> :: fn(xs: Hour[]) -> Hour {  // snippet$lowest__Int_in_0___23
+  snippet.lowest<Hour> :: fn(xs: Hour[*]) -> Hour {  // snippet$lowest__Int_in_0___23
       best: Hour = 23
       {
-          __for_arr_0: Hour[] = xs
+          __for_arr_0: Hour[*] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

@@ -11,7 +11,7 @@ UncoveredUses :: struct {}
 UncoveredUses implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "uncovered_uses" }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         if !input.program.uses_of_holes {
             return []
         }

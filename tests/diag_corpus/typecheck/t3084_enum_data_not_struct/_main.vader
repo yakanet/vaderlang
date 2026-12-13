@@ -14,7 +14,7 @@ Info :: struct {
 Byte :: u8
 
 // Data first, width second : the first argument is not a struct.
-Listed :: enum(i32[], u8) { A }
+Listed :: enum(i32[*], u8) { A }
 
 // Quiet: a width, a distinct width, data, and data with a width.
 Plain :: enum(u16) { A }

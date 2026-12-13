@@ -33,7 +33,7 @@ import "toolchain/span"
 export handle_document_link :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     uri :: position_uri(params)
     idx :: state.index_for(uri) else return JsonArray { .items = [] }
-    links: JsonValue[]: []
+    links: JsonValue[*]: []
     // Once, not per import: finding the roots walks up to `vader.json`, reads it
     // and scans the document's folder.
     roots :: document_roots(state, uri) else return JsonArray { .items = [] }
@@ -48,7 +48,7 @@ export handle_document_link :: fn(state: ServerState, params: JsonValue) -> Json
 
 // One `DocumentLink` for an import, or null when no root holds its module.
 import_link :: fn(
-    state: ServerState, imp: ImportDecl, source: string, paths: IncludePath[], li: LineIndex,
+    state: ServerState, imp: ImportDecl, source: string, paths: IncludePath[*], li: LineIndex,
 ) -> JsonValue | null {
     module :: module_named(state, imp.path, paths) else return null
     if module.files.len() == 0 {

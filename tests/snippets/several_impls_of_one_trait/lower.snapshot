@@ -8,7 +8,7 @@
   snippet$Vec2$std_core$Mul$mul$1 :: fn(self: Vec2, o: Vec2) -> Vec2 {
       Vec2 { .x = self.x * o.x, .y = self.y * o.y }
   }
-  snippet.Grid :: struct { cells: i32[], names: string[] }  // snippet$Grid
+  snippet.Grid :: struct { cells: i32[*], names: string[*] }  // snippet$Grid
   snippet$Grid$std_core$Index$at :: fn(self: Grid, i: i32) -> i32 {
       self.cells[i]
   }
@@ -63,7 +63,7 @@
   snippet$Mon$std_core$Into$into$1 :: fn(self: Mon) -> Tag {
       Tag { .n = 100 + self.v }
   }
-  snippet.Sheet :: struct { cells: i32[] }  // snippet$Sheet
+  snippet.Sheet :: struct { cells: i32[*] }  // snippet$Sheet
   snippet$Sheet$std_core$Index$at :: fn(self: Sheet, i: i32) -> i32 {
       self.cells[i]
   }
@@ -89,7 +89,7 @@
       return self.n
   }
   snippet.Counter.into :: fn(self: Counter) -> Iterator<string> {  // snippet$Counter$std_core$Into$into
-      std.core.string[].into(["a", "b"] :string[])
+      std.core.string[].into(["a", "b"] :string[*])
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       v: Vec2 = Vec2 { .x = 1.0, .y = 2.0 }
@@ -98,7 +98,7 @@
       c: Vec2 = snippet$Vec2$std_core$Mul$mul(v, 10.0)
       d: Vec2 = snippet.twice<Vec2>(v)
       std.console.println<string>(concat_7(std.core.f64.to_string(a.x), " ", std.core.f64.to_string(b.y), " ", std.core.f64.to_string(c.x), " ", std.core.f64.to_string(d.x)))
-      g: Grid = Grid { .cells = [1, 2, 3] :i32[], .names = ["a"] :string[] }
+      g: Grid = Grid { .cells = [1, 2, 3] :i32[*], .names = ["a"] :string[*] }
       snippet$Grid$std_core$IndexSet$set_at(g, 1, 20)
       snippet$Grid$std_core$IndexSet$set_at$1(g, "k", "v")
       std.console.println<string>({
@@ -151,7 +151,7 @@
       w: Wrap<Vec2> = Wrap<Vec2> { .inner = v }
       built_vec: Vec2 = snippet.built<Vec2>()
       std.console.println<string>(concat_5(std.core.f64.to_string(snippet.Wrap<Vec2>.scaled(w).x), " ", snippet.Wrap<Vec2>.show(w), " ", std.core.f64.to_string(built_vec.x)))
-      sheet: Sheet = Sheet { .cells = [1, 2, 3] :i32[] }
+      sheet: Sheet = Sheet { .cells = [1, 2, 3] :i32[*] }
       snippet.Sheet.set_at(sheet, 1, 20)
       std.console.println<string>({
           __p_12: i32 = snippet$Sheet$std_core$Index$at(sheet, 1)
@@ -322,7 +322,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

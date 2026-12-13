@@ -67,7 +67,7 @@ export handle_outgoing_calls :: fn(state: ServerState, params: JsonValue) -> Jso
     target :: fn_target(item_target(state, params)) else return JsonArray { .items = [] }
     // The calls in the body first, then the declaration of each callee : one
     // pass over the project's sites for each, not one per call.
-    calls: RefSite[]: []
+    calls: RefSite[*]: []
     callees :: Set<i64> {}
     for s in target.index.sites {
         in_body :: inside(s.span, target.decl_path, target.decl.full_span)
@@ -138,7 +138,7 @@ CallGroup :: struct {
     /// The file declaring `peer`.
     path:  string
     peer:  DeclEntry
-    calls: Span[] = []
+    calls: Span[*] = []
 }
 
 // Record a call at `call` to or from the fn `f`, declared in `path`.
@@ -150,9 +150,9 @@ record_call :: fn(self: CallGroups, path: string, f: DeclEntry, call: Span) -> v
 // `[{ <side>: item, fromRanges: Range[] }]`, `side` being `from` or `to`. The
 // ranges are those of the calls, in the file that holds them.
 calls_json :: fn(self: CallGroups, target: DeclTarget, side: string) -> JsonValue {
-    out: JsonValue[]: []
+    out: JsonValue[*]: []
     for [_, group] in self.groups {
-        ranges: JsonValue[]: []
+        ranges: JsonValue[*]: []
         for call in group.calls {
             ranges.push(range_json(call.span_to_range_json(target.line_index_for(call.start.file))))
         }

@@ -70,10 +70,10 @@ export CalleeNode :: struct {
 /// A function the compiler knows the effects of without a body: an intrinsic, an
 /// `@extern`. One set per parameter.
 export KnownEffects :: struct {
-    params: ParamEffects[]
+    params: ParamEffects[*]
     /// The parameters whose function value the call may run before it returns, by
     /// position: the callbacks of an `@extern`, which C may call.
-    runs: i64[] = []
+    runs: i64[*] = []
 }
 
 /// A call nothing is known of: a function value, a site the record could not
@@ -89,7 +89,7 @@ export CalledParam :: struct {
 /// An argument that is a lambda written at the call: the slots of its parameters,
 /// which receive what the callee hands its function value.
 LambdaArg :: struct {
-    params: i64[]
+    params: i64[*]
 }
 
 /// An argument that is a function value parameter of the body, by its position.
@@ -101,8 +101,8 @@ ParamArg :: struct {
 /// parameter's position, null when the argument holds nothing lent), and the slot
 /// that receives its result.
 Site :: struct {
-    targets: CallTarget[]
-    args: (i64 | null)[]
+    targets: CallTarget[*]
+    args: (i64 | null)[*]
     /// A slot of its own, minted by `add_site`: no argument is it, so the roots of
     /// the arguments hold still while the call collects what its callees return.
     result: i64
@@ -114,10 +114,10 @@ Site :: struct {
     at: Span
     /// The expression each parameter receives, where the walk has it: the task
     /// check (`tasks.vader`) reads what a door is handed.
-    sources: (AST.Expr | null)[] = []
+    sources: (AST.Expr | null)[*] = []
     /// What each parameter receives as a function value, where the walk knows:
     /// what a callee hands its function value parameter goes there.
-    fn_args: (LambdaArg | ParamArg | null)[] = []
+    fn_args: (LambdaArg | ParamArg | null)[*] = []
 }
 
 /// A name the body reads or rebinds, for the task check.
@@ -141,9 +141,9 @@ Skeleton :: struct {
     /// The function's parameters, which are its first slots.
     params: i64
     slots: i64
-    flows: Flow[] = []
-    sites: Site[] = []
-    marks: Mark[] = []
+    flows: Flow[*] = []
+    sites: Site[*] = []
+    marks: Mark[*] = []
     /// How many roots the skeleton holds besides its parameters.
     extra: i64 = 0
     /// How many arguments its calls pass, all calls together.
@@ -154,20 +154,20 @@ Skeleton :: struct {
     /// What the task check reads besides the constraints: the names the body
     /// reads, those it rebinds, its locals, and the stores it makes into a value it
     /// holds, `p.f = v` making `v` a part of `p`. The summary itself reads none.
-    uses: Use[] = []
-    rebinds: Use[] = []
-    locals: Local[] = []
-    stores: Flow[] = []
+    uses: Use[*] = []
+    rebinds: Use[*] = []
+    locals: Local[*] = []
+    stores: Flow[*] = []
     /// Where each store is: what the summary records there as kept is that store.
-    stored_at: Span[] = []
+    stored_at: Span[*] = []
     /// What the literals of the body hold, a field value below its struct, an
     /// element below its array. The summary records each value as kept, by the
     /// marks at `held_marks` ; the task check follows it into the literal.
-    held: Flow[] = []
-    held_marks: i64[] = []
+    held: Flow[*] = []
+    held_marks: i64[*] = []
     /// The traits whose impls' members its calls may run, a call that finds no
     /// impl included: an impl added to one changes the walk.
-    dispatches: string[] = []
+    dispatches: string[*] = []
 }
 
 /// The skeleton of a function of `params` parameters, before its body is walked.
@@ -254,12 +254,12 @@ add_mark :: fn(
 /// @return         the slot of the call's result.
 add_site :: fn(
     s: Skeleton,
-    targets: CallTarget[],
-    args: (i64 | null)[],
+    targets: CallTarget[*],
+    args: (i64 | null)[*],
     callee: Callee,
     at: Span,
-    sources: (AST.Expr | null)[] = [],
-    fn_args: (LambdaArg | ParamArg | null)[] = [],
+    sources: (AST.Expr | null)[*] = [],
+    fn_args: (LambdaArg | ParamArg | null)[*] = [],
 ) -> i64 {
     result :: s.fresh_slot()
     site :: Site {
@@ -282,9 +282,9 @@ add_site :: fn(
 /// What an evaluation reads besides the skeleton.
 EvalCtx :: struct {
     /// Per node of the call graph, what the function does with each parameter.
-    facts: ParamEffects[][]
+    facts: ParamEffects[*][*]
     /// Per node, its strongly connected component ; empty when unknown.
-    components: i32[] = []
+    components: i32[*] = []
     /// The node being evaluated.
     node: i32 = 0
     /// What a callee nothing is known of does with each argument (`CalleeIndex.any`).
@@ -294,7 +294,7 @@ EvalCtx :: struct {
 /// The roots of every slot during one evaluation, each root of a slot once.
 SlotRoots :: struct {
     /// Null until the slot gets its first root.
-    roots: (Root[] | null)[]
+    roots: (Root[*] | null)[*]
     /// The skeleton's root count, which spaces the keys of `seen`.
     root_count: i64
     seen: Set<i64> = Set<i64> {}
@@ -313,19 +313,19 @@ SlotRoots :: struct {
 /// @param out  one set per parameter, which may be the function's own fact: a call
 ///             back into the function then reads what this evaluation has added.
 /// @return     whether a set of `out` grew.
-evaluate :: fn(s: Skeleton, ctx: EvalCtx, out: ParamEffects[]) -> bool =
+evaluate :: fn(s: Skeleton, ctx: EvalCtx, out: ParamEffects[*]) -> bool =
     apply_constraints(s, settled_slots(s, ctx, false), ctx, out, out)
 
 /// What the function does with each of its extra roots, by its own writes and
 /// through the calls it lends them to.
 RootEffects :: struct {
     /// By the body's own constraints: a write, a store, a return. Indexed by root.
-    marked: ParamEffects[]
+    marked: ParamEffects[*]
     /// Through the calls the body makes.
-    lent: ParamEffects[]
+    lent: ParamEffects[*]
     /// Per copy root, the seeded roots it took the place of, each at the path the
     /// copy holds below it.
-    took: Map<i64, Root[]>
+    took: Map<i64, Root[*]>
     /// The copy roots whose binding let another root through besides.
     mixed: Set<i64>
 }
@@ -341,7 +341,7 @@ evaluate_roots :: fn(s: Skeleton, ctx: EvalCtx) -> RootEffects {
     marked :: count.filled(() -> ParamEffects {})
     lent :: count.filled(() -> ParamEffects {})
     apply_constraints(s, slots, ctx, marked, lent)
-    took :: Map<i64, Root[]> {}
+    took :: Map<i64, Root[*]> {}
     mixed :: Set<i64> {}
     for f in s.flows {
         copy :: f.copy else continue
@@ -369,8 +369,8 @@ apply_constraints :: fn(
     s: Skeleton,
     slots: SlotRoots,
     ctx: EvalCtx,
-    marked: ParamEffects[],
-    lent: ParamEffects[],
+    marked: ParamEffects[*],
+    lent: ParamEffects[*],
 ) -> bool {
     grew := false
     for i in 0..<s.marks.len() {
@@ -411,12 +411,12 @@ settled_slots :: fn(s: Skeleton, ctx: EvalCtx, extra: bool) -> SlotRoots {
 
 // Carry the roots `slots` holds along `flows` and through the calls of `s` until
 // none moves.
-spread :: fn(slots: SlotRoots, s: Skeleton, ctx: EvalCtx, flows: Flow[]) -> void {
+spread :: fn(slots: SlotRoots, s: Skeleton, ctx: EvalCtx, flows: Flow[*]) -> void {
     // How many roots of its source each flow has carried, and each argument of each
     // call has had collected: a round reads only the roots that arrived since, those
     // before it land where they already are. The callees' facts hold still meanwhile.
-    flowed: i64[]: [0] * flows.len()
-    collected: i64[]: [0] * s.arguments
+    flowed: i64[*]: [0] * flows.len()
+    collected: i64[*]: [0] * s.arguments
     for {
         grew := false
         for i in 0..<flows.len() {
@@ -634,7 +634,7 @@ reroot_below :: fn(
 // gained since the last round, as many as `collected` counts for each, and the
 // parameters of a lambda it hands them what they hand the lambda ; true when a slot
 // gained a root.
-collect_returned :: fn(slots: SlotRoots, site: Site, ctx: EvalCtx, collected: i64[]) -> bool {
+collect_returned :: fn(slots: SlotRoots, site: Site, ctx: EvalCtx, collected: i64[*]) -> bool {
     grew := false
     for target in site.targets {
         recursive :: ctx.recursive(target)
@@ -703,7 +703,7 @@ fn_value_of :: fn(site: Site, target: CallTarget, a: Access) -> LambdaArg | Para
 // not an effect on the argument: the caller holds it through the result, whose
 // slot carries it on. The roots below `params` are the body's parameters.
 apply_site :: fn(
-    out: ParamEffects[],
+    out: ParamEffects[*],
     slots: SlotRoots,
     site: Site,
     index: i64,
@@ -744,8 +744,8 @@ apply_site :: fn(
 // body's own callers settle ; a root that is no parameter, or a function value the
 // walk does not know, is handed to unknown code.
 mark_handed :: fn(
-    out: ParamEffects[],
-    roots: Root[],
+    out: ParamEffects[*],
+    roots: Root[*],
     a: Access,
     value: LambdaArg | ParamArg | null,
     params: i64,
@@ -780,7 +780,7 @@ mark_handed :: fn(
 // What the callee does with each of its parameters ; null for a callee nothing is
 // known of, which a function value the body holds is to code that does not resolve
 // it (`target_effects`).
-known_params :: fn(target: CallTarget, facts: ParamEffects[][]) -> ParamEffects[] | null =
+known_params :: fn(target: CallTarget, facts: ParamEffects[*][*]) -> ParamEffects[*] | null =
     match target {
         is CalleeNode              -> facts[target.node]
         is KnownEffects            -> target.params
@@ -792,7 +792,7 @@ known_params :: fn(target: CallTarget, facts: ParamEffects[][]) -> ParamEffects[
 // parameter of the body holds. The keys of an origin are those of this set.
 target_effects :: fn(
     target: CallTarget,
-    facts: ParamEffects[][],
+    facts: ParamEffects[*][*],
     q: i64,
     any: ParamEffects,
 ) -> ParamEffects {
@@ -807,7 +807,7 @@ target_effects :: fn(
 // The accesses a callee makes through its parameter `q` ; those of `any` when
 // nothing is known of the callee, or of that parameter.
 effects_of_param :: fn(
-    params: ParamEffects[] | null, q: i64, any: ParamEffects,
+    params: ParamEffects[*] | null, q: i64, any: ParamEffects,
 ) -> ParamEffects {
     if params == null || q >= params.len() {
         return any
@@ -819,8 +819,8 @@ effects_of_param :: fn(
 // constraint `how` carrying the callee's access `then` ; true when a set grew. A
 // value returned lies in the result where the value it is a part of does.
 mark_roots :: fn(
-    out: ParamEffects[],
-    roots: Root[],
+    out: ParamEffects[*],
+    roots: Root[*],
     a: Access,
     recursive: bool,
     how: i64,
@@ -914,19 +914,19 @@ import "std/testing"
 UNSET :: UnsettledCallee {}
 
 // What an evaluation against `facts` reads, every callee alone in its component.
-test_ctx :: fn(facts: ParamEffects[][]) -> EvalCtx =
+test_ctx :: fn(facts: ParamEffects[*][*]) -> EvalCtx =
     EvalCtx { .facts, .any = any_effects() }
 
 // What the function does with each of its parameters, from empty sets.
-evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[] {
+evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[*] {
     out :: s.params.filled(() -> ParamEffects {})
     s.evaluate(ctx, out)
     return out
 }
 
 // The accesses of parameter `param` in `effects`, as the dump writes them.
-rendered :: fn(t: PathTable, effects: ParamEffects[], param: i64) -> string {
-    out: string[]: []
+rendered :: fn(t: PathTable, effects: ParamEffects[*], param: i64) -> string {
+    out: string[*]: []
     for a in sorted_accesses(t, effects[param]) {
         out.push(access_label(t, a, ""))
     }

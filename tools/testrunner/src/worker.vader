@@ -31,7 +31,7 @@ import "vader/tools/dump"
 
 // Where a program looks for its temporary folder: `TMPDIR` on POSIX, `TMP` then
 // `TEMP` on Windows.
-TEMP_VARIABLES: string[]: ["TMPDIR", "TMP", "TEMP"]
+TEMP_VARIABLES: string[*]: ["TMPDIR", "TMP", "TEMP"]
 
 // What the cases a worker runs share.
 WorkerContext :: struct {
@@ -262,7 +262,7 @@ ast_as_json :: fn(dump: string) -> string {
     }
     body :: dump.trim_prefix(head)
     halves :: body.split_first("\n# Diagnostics\n") else [body, ""]
-    lines: JsonValue[]: []
+    lines: JsonValue[*]: []
     for line in halves.1.split("\n") {
         if line != "" {
             lines.push(JsonString(line))

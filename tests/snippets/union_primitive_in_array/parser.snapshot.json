@@ -136,7 +136,8 @@
                   "kind": "IdentExpr",
                   "name": "null"
                 }
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -197,7 +198,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Cell"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -368,7 +370,8 @@
                     "kind": "IdentExpr",
                     "name": "string"
                   }
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -527,7 +530,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

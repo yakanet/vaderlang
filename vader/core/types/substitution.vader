@@ -95,7 +95,7 @@ export substitute_map :: fn(t: Type, subst: Map<i32, Type>) -> Type =
 ///
 /// @param types  the types to substitute_in.
 /// @param subst  the bindings, by type parameter symbol id.
-export substitute_each_map :: fn(types: Type[], subst: Map<i32, Type>) -> Type[] =
+export substitute_each_map :: fn(types: Type[*], subst: Map<i32, Type>) -> Type[*] =
     substitute_each_in(types, subst, null)
 
 /// `f` with every bound type parameter replaced: `substitute_map` on a fn type,
@@ -132,11 +132,11 @@ substitute_in :: fn(
 }
 
 substitute_each_in :: fn(
-    types: Type[],
+    types: Type[*],
     bindings: Map<i32, Type> | null,
     self_type: Type | null,
-) -> Type[] {
-    out: Type[]: []
+) -> Type[*] {
+    out: Type[*]: []
     for t in types {
         out.push(substitute_in(t, bindings, self_type))
     }
@@ -166,13 +166,13 @@ binding_of :: fn(tp: TypeParamType, bindings: Map<i32, Type> | null) -> Type {
 // The parameters of `quantifier` that `bindings` leaves unbound: `quantifier`
 // itself, not a copy, when it binds none of them.
 unbound_quantifier :: fn(
-    quantifier: TypeParamType[],
+    quantifier: TypeParamType[*],
     bindings: Map<i32, Type> | null,
-) -> TypeParamType[] {
+) -> TypeParamType[*] {
     if bindings == null || !binds_any(quantifier, bindings) {
         return quantifier
     }
-    out: TypeParamType[]: []
+    out: TypeParamType[*]: []
     for tp in quantifier {
         if tp.symbol.id !in bindings {
             out.push(tp)
@@ -181,7 +181,7 @@ unbound_quantifier :: fn(
     return out
 }
 
-binds_any :: fn(quantifier: TypeParamType[], bindings: Map<i32, Type>) -> bool {
+binds_any :: fn(quantifier: TypeParamType[*], bindings: Map<i32, Type>) -> bool {
     for tp in quantifier {
         if tp.symbol.id in bindings {
             return true
@@ -247,7 +247,7 @@ export type_contains_type_param :: fn(t: Type) -> bool = @partial match t {
 /// (`type_contains_type_param`).
 ///
 /// @param ts  the types to scan.
-export any_contains_type_param :: fn(ts: Type[]) -> bool = ts.any_match(type_contains_type_param)
+export any_contains_type_param :: fn(ts: Type[*]) -> bool = ts.any_match(type_contains_type_param)
 
 // ---- tests ----------------------------------------------------------------
 

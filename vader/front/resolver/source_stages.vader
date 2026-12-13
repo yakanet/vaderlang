@@ -35,15 +35,15 @@ import "toolchain/stage"
 Prof :: import "vader/support/profile"
 
 /// The source stages of the compiler, in the order they are registered.
-source_stages :: fn() -> SourceStage[] = [DisplayableStage {}, TestsStage {}]
+source_stages :: fn() -> SourceStage[*] = [DisplayableStage {}, TestsStage {}]
 
 /// The body stages of the compiler.
-body_stages :: fn() -> BodyStage[] = []
+body_stages :: fn() -> BodyStage[*] = []
 
 // The stages the driver of a project plugged.
 DriverStages :: struct {
-    sources: SourceStage[]
-    bodies: BodyStage[]
+    sources: SourceStage[*]
+    bodies: BodyStage[*]
 }
 
 // The stages the driver of each project being built plugged, by project folder.
@@ -60,8 +60,8 @@ driver_stages :: fn() -> Map<string, DriverStages> = Map<string, DriverStages> {
 /// @param bodies        the body stages, each named like one of `stages`.
 export register_project_stages :: fn(
     project_root: string,
-    stages: SourceStage[],
-    bodies: BodyStage[],
+    stages: SourceStage[*],
+    bodies: BodyStage[*],
 ) -> void {
     driver_stages()[project_root.to_posix()] = DriverStages {
         .sources = stages.clone(),
@@ -82,7 +82,7 @@ export forget_project_stages :: fn(project_root: string) -> void {
 ///
 /// @param stages  the driver's source stages, in the order it plugged them.
 /// @param bodies  its body stages.
-export project_stages_problem :: fn(stages: SourceStage[], bodies: BodyStage[]) -> string {
+export project_stages_problem :: fn(stages: SourceStage[*], bodies: BodyStage[*]) -> string {
     planned :: plan_stages(with_compiler_stages(stages)) else return planned.message
     sources :: Set<string> {}
     for stage in stages {
@@ -114,7 +114,7 @@ export ListedStage :: struct {
 /// out: they run in every project.
 ///
 /// @param project  the project folder, posix, null for a file on its own.
-export listed_driver_stages :: fn(project: string | null) -> ListedStage[] {
+export listed_driver_stages :: fn(project: string | null) -> ListedStage[*] {
     compiler :: Set<string> {}
     for stage in source_stages() {
         compiler.add(stage.describe().name)
@@ -123,7 +123,7 @@ export listed_driver_stages :: fn(project: string | null) -> ListedStage[] {
     for stage in body_stages_of_driver(project) {
         bodies.add(stage.describe().name)
     }
-    listed: ListedStage[]: []
+    listed: ListedStage[*]: []
     // The plan, not the driver's list: a stage that reads what another writes
     // runs after it, whatever order the driver plugged them in.
     for stage in planned_source_stages(project) {
@@ -137,7 +137,7 @@ export listed_driver_stages :: fn(project: string | null) -> ListedStage[] {
 
 // The stages of the driver of `project`, plugged or replayed. Without a project,
 // the records are read under the working directory, as the generated modules are.
-stages_of_driver :: fn(project: string | null) -> SourceStage[] {
+stages_of_driver :: fn(project: string | null) -> SourceStage[*] {
     if project == null {
         return replayed_stages("")
     }
@@ -150,14 +150,14 @@ stages_of_driver :: fn(project: string | null) -> SourceStage[] {
 ///
 /// @param project  the project the load belongs to, posix, null for a file on
 ///                 its own.
-planned_body_stages :: fn(project: string | null) -> BodyStage[] {
+planned_body_stages :: fn(project: string | null) -> BodyStage[*] {
     stages :: body_stages()
     stages.push_all(body_stages_of_driver(project))
     return stages
 }
 
 // The body stages of the driver of `project`, plugged or replayed.
-body_stages_of_driver :: fn(project: string | null) -> BodyStage[] {
+body_stages_of_driver :: fn(project: string | null) -> BodyStage[*] {
     if project == null {
         return replayed_body_stages("")
     }
@@ -166,7 +166,7 @@ body_stages_of_driver :: fn(project: string | null) -> BodyStage[] {
 }
 
 // The compiler's source stages, then `driver`'s.
-with_compiler_stages :: fn(driver: SourceStage[]) -> SourceStage[] {
+with_compiler_stages :: fn(driver: SourceStage[*]) -> SourceStage[*] {
     stages :: source_stages()
     stages.push_all(driver)
     return stages
@@ -180,7 +180,7 @@ with_compiler_stages :: fn(driver: SourceStage[]) -> SourceStage[] {
 ///
 /// @param project  the project the load belongs to, posix, null for a file on
 ///                 its own: the working directory's records are replayed then.
-planned_source_stages :: fn(project: string | null) -> SourceStage[] {
+planned_source_stages :: fn(project: string | null) -> SourceStage[*] {
     driver :: stages_of_driver(project)
     planned :: plan_stages(with_compiler_stages(driver)) else {
         panic("source stages: ${planned.message}")
@@ -230,12 +230,12 @@ export late_fn_label :: fn(decl: FnDecl, owner: ImplDecl | null) -> string {
 /// @error          H6017 at a function written without a body by a stage no body
 ///                 stage is named like.
 run_source_stages :: fn(
-    modules: DeferredModule[],
+    modules: DeferredModule[*],
     first: i64,
-    stages: SourceStage[],
+    stages: SourceStage[*],
     bodies: Set<string>,
     ids: NodeIdFactory,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     specs :: stages.map((stage) -> stage.describe()).collect()
     declared :: declared_by(modules, specs)
@@ -245,7 +245,7 @@ run_source_stages :: fn(
         for i in 0..<stages.len() {
             stage :: stages[i]
             spec :: specs[i]
-            files: Program[]: []
+            files: Program[*]: []
             for source in m.sources {
                 if writes_given(source.program, m.found.name, spec.given, declared) {
                     files.push(source.program)
@@ -293,8 +293,8 @@ run_source_stages :: fn(
 
 // The functions of `program`, which the stage `stage` wrote into the module
 // `module`, that have no body: top-level, then impl members, in source order.
-late_fns_of :: fn(program: Program, module: string, stage: string) -> LateFn[] {
-    out: LateFn[]: []
+late_fns_of :: fn(program: Program, module: string, stage: string) -> LateFn[*] {
+    out: LateFn[*]: []
     late :: (decl: FnDecl, owner: ImplDecl | null) -> {
         if decl.body == null && !decl.decorators.has_compiler_decorator(.Extern) {
             out.push(LateFn {
@@ -351,7 +351,7 @@ name_sites :: fn(
 
 // The decorators each module of `modules` declares, when one of `specs` is given
 // a declared decorator: empty otherwise, which no stage then reads.
-declared_by :: fn(modules: DeferredModule[], specs: SourceSpec[]) -> Map<string, Set<string>> {
+declared_by :: fn(modules: DeferredModule[*], specs: SourceSpec[*]) -> Map<string, Set<string>> {
     if !specs.any_match((spec) -> spec.given.any_match((g) -> g is DecoratorOrigin)) {
         return Map<string, Set<string>> {}
     }
@@ -363,7 +363,7 @@ declared_by :: fn(modules: DeferredModule[], specs: SourceSpec[]) -> Map<string,
 writes_given :: fn(
     program: Program,
     module_name: string,
-    given: Given[],
+    given: Given[*],
     declared: Map<string, Set<string>>,
 ) -> bool {
     for d in program.decls {
@@ -393,8 +393,8 @@ names_given :: fn(
 
 // Give each impl of `program`, which the stage `stage` wrote, the span of its
 // anchor, in order: the origin of each impl so anchored.
-anchor_impls :: fn(program: Program, anchors: Span[], stage: string) -> CodeOrigin[] {
-    origins: CodeOrigin[]: []
+anchor_impls :: fn(program: Program, anchors: Span[*], stage: string) -> CodeOrigin[*] {
+    origins: CodeOrigin[*]: []
     message :: "the code `${stage}` writes here"
     i: i64 = 0
     for d in program.decls.filter_is<ImplDecl>() {
@@ -432,7 +432,7 @@ RouterStage implements SourceStage {
 
 @test
 test_source_plan_runs_a_generator_before_its_reader :: fn() -> void {
-    stages: SourceStage[]: [DisplayableStage {}, RouterStage {}]
+    stages: SourceStage[*]: [DisplayableStage {}, RouterStage {}]
     planned :: plan_stages(stages) else return assert_eq(planned.message, "")
     assert_eq(planned.map((s) -> s.describe().name).collect().join(", "), "router, displayable")
 }

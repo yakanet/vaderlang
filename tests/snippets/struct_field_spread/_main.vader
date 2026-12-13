@@ -20,7 +20,7 @@ Pair :: struct<T> {
 }
 
 Chain :: struct<U> {
-    ...Pair<U[]>
+    ...Pair<U[*]>
     depth: i32 = 0
 }
 

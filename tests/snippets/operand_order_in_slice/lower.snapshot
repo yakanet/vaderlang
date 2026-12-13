@@ -5,9 +5,9 @@
       std.console.println<string>(label)
       return value
   }
-  snippet.pool :: fn(label: string) -> i32[] {  // snippet$pool
+  snippet.pool :: fn(label: string) -> i32[*] {  // snippet$pool
       std.console.println<string>(label)
-      return [1, 2, 3] :i32[]
+      return [1, 2, 3] :i32[*]
   }
   snippet.window :: fn(label: string) -> Range<i64> {  // snippet$window
       std.console.println<string>(label)
@@ -32,9 +32,9 @@
       } :bool { "not in: yes" } else { "not in: no" } :string)
       seen: Set<i32> = Set<i32> {
           .inner = Map<i32, bool> {
-              .ekeys = [] :i32[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :i32[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
@@ -43,8 +43,8 @@
       }
       std.collections.add<i32>(seen, 2)
       std.console.println<string>(if std.collections.Set<i32>.contains(seen, snippet.say("x", 2)) { "set: yes" } else { "set: no" } :string)
-      part: i32[] = {
-          __slice_target_2: i32[] = snippet.pool("target")
+      part: i32[*] = {
+          __slice_target_2: i32[*] = snippet.pool("target")
           __slice_r_3: Range<i64> = snippet.window("range")
           __slice_target_2[__slice_r_3.start..<__slice_r_3.end +% (if __slice_r_3.inclusive { i64(1) } else { i64(0) } :i64)]
       }

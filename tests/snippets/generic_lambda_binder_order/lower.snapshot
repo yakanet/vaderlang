@@ -15,23 +15,23 @@
       } :string)
       return 0
   }
-  __lambda_snippet_0 :: fn() -> string[] {
-      [] :string[]
+  __lambda_snippet_0 :: fn() -> string[*] {
+      [] :string[*]
   }
   __lambda_snippet_1 :: fn(s: string) -> i64 {
       std.core.len(s)
   }
-  __lambda_snippet_2 :: fn() -> string[] {
-      ["ab", "cde"] :string[]
+  __lambda_snippet_2 :: fn() -> string[*] {
+      ["ab", "cde"] :string[*]
   }
   __lambda_snippet_3 :: fn(s: string) -> i64 {
       std.core.len(s)
   }
-  snippet.zip_with<string> :: fn(make: fn() -> string[], probe: fn(string) -> i64) -> i64 {  // snippet$zip_with__string
-      rows: string[] = make()
+  snippet.zip_with<string> :: fn(make: fn() -> string[*], probe: fn(string) -> i64) -> i64 {  // snippet$zip_with__string
+      rows: string[*] = make()
       total: i64 = 0
       {
-          __for_arr_0: string[] = rows
+          __for_arr_0: string[*] = rows
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

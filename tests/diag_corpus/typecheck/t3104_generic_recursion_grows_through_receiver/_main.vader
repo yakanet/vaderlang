@@ -39,7 +39,7 @@ Box<T> implements<T> Nest {
         if n == 0 {
             return 0
         }
-        inner :: Box<T[]> { .v = [self.v] }
+        inner :: Box<T[*]> { .v = [self.v] }
         return inner.nest(n - 1) + 1
     }
 }

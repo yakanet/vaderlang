@@ -20,7 +20,7 @@ import "std/string"
 import "vader/tools/testing"
 
 // The folders whose modules' tests run.
-TEST_ROOTS: string[]: ["lib", "vader", "tools"]
+TEST_ROOTS: string[*]: ["lib", "vader", "tools"]
 
 // The modules of `TEST_ROOTS` that hold a test, pushed on `found` in path order.
 find_module_tests :: fn(found: Discovery) -> void {
@@ -48,13 +48,13 @@ find_module_tests :: fn(found: Discovery) -> void {
 
 // The `.vader` files under `root` that hold a test and are not among `walked`,
 // the files of the folders the loader walks; or why `root` cannot be read.
-unwalked_tests :: fn(root: string, walked: Path[]) -> string[] | IOError {
+unwalked_tests :: fn(root: string, walked: Path[*]) -> string[*] | IOError {
     walker :: walk(root) else return walker
     known :: Set<string> {}
     for path in walked {
         known.add(string(path))
     }
-    out: string[]: []
+    out: string[*]: []
     for entry in walker {
         if entry.name.ends_with(".vader") && entry.path !in known
             && file_facts(entry.path.to_path()).has_tests {

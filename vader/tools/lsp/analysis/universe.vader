@@ -29,7 +29,7 @@ export Universe :: struct {
     /// Each of their files, and its modification time when they were typed.
     stamps: Map<string, i64>
     /// The candidate modules, by name, in the order the roots list them.
-    modules: string[]
+    modules: string[*]
     /// What each module exports, by module name.
     libraries: Map<string, LibraryModule>
     /// The load that typed them: its symbols are the ones its types name.
@@ -41,9 +41,9 @@ export Universe :: struct {
 /// What a library module exports.
 export LibraryModule :: struct {
     /// Every name it exports.
-    exports: LibraryExport[]
+    exports: LibraryExport[*]
     /// Its exported fns, by name, every overload.
-    fns: Map<string, FnCandidate[]>
+    fns: Map<string, FnCandidate[*]>
 }
 
 /// A name a library module exports.
@@ -65,9 +65,9 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
     project_root :: project_of_document(file_path)
     project :: project_root else ""
     stamps :: Map<string, i64> {}
-    modules: string[]: []
+    modules: string[*]: []
     seen :: Set<string> {}
-    walk_module_folders(absolute_roots(library_roots(project_root, state.include_flags)), (module: string, files: string[]) -> {
+    walk_module_folders(absolute_roots(library_roots(project_root, state.include_flags)), (module: string, files: string[*]) -> {
         // The prelude is in scope already: importing it is an error.
         if module == CORE_MODULE || !seen.add(module) {
             return
@@ -106,7 +106,7 @@ libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<stri
     out :: Map<string, LibraryModule> {}
     for [id, loaded] in project.modules {
         exports :: typed.namespace_exports[id] else continue
-        listed: LibraryExport[]: []
+        listed: LibraryExport[*]: []
         for [name, ty] in exports {
             listed.push(LibraryExport {
                 .name,
@@ -114,7 +114,7 @@ libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<stri
                 .is_fn = ty is FnType,
             })
         }
-        fns :: typed.namespace_fn_overloads[id] else Map<string, FnCandidate[]> {}
+        fns :: typed.namespace_fn_overloads[id] else Map<string, FnCandidate[*]> {}
         out[loaded.module.module_name] = LibraryModule { .exports = listed, .fns }
     }
     return out
@@ -191,8 +191,8 @@ union_in_universe :: fn(universe: Universe, t: UnionType) -> Type | null {
 }
 
 // Each of `types` in the universe ; null when one of them is not.
-all_in_universe :: fn(universe: Universe, types: Type[]) -> Type[] | null {
-    out: Type[]: []
+all_in_universe :: fn(universe: Universe, types: Type[*]) -> Type[*] | null {
+    out: Type[*]: []
     for t in types {
         out.push(in_universe(universe, t) else return null)
     }
@@ -224,8 +224,8 @@ UNIVERSE_MODULE :: "lsp_universe"
 /// own: an alias brings no name into scope, so no two of them clash.
 ///
 /// @param modules  the modules imported, by name.
-export universe_source :: fn(modules: string[]) -> string {
-    lines: string[]: ["module \"${UNIVERSE_MODULE}\""]
+export universe_source :: fn(modules: string[*]) -> string {
+    lines: string[*]: ["module \"${UNIVERSE_MODULE}\""]
     for i in 0..<modules.len() {
         lines.push("M${i} :: import \"${modules[i]}\"")
     }

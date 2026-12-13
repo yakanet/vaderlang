@@ -253,8 +253,8 @@ DESTRUCTURED_PARAMETER_SOURCE :: r"""
 @test
 test_hover_on_a_destructured_name_shows_its_own_type :: fn() -> void {
     source :: DESTRUCTURED_PARAMETER_SOURCE
-    names: string[]: ["total]", "total)", "seen]", "size]"]
-    types: string[]: ["total: i32", "total: i32", "seen: i32", "size: i64"]
+    names: string[*]: ["total]", "total)", "seen]", "size]"]
+    types: string[*]: ["total: i32", "total: i32", "seen: i32", "size: i64"]
     results :: drive(
         "hover_destructured_name",
         source,
@@ -340,8 +340,8 @@ WIDE_REACH_SOURCE :: r"""
     """
 
 // The text each selection range of the chain `result` covers, innermost first.
-selection_chain :: fn(source: string, result: JsonValue) -> string[] {
-    chain: string[]: []
+selection_chain :: fn(source: string, result: JsonValue) -> string[*] {
+    chain: string[*]: []
     ranges :: array_at(result, [])
     if ranges.len() == 0 {
         return chain
@@ -468,7 +468,7 @@ SIGNATURE_SOURCE :: r"""
     pick :: fn(a: i32) -> i32 = a
     pick :: fn(s: string) -> i32 = 0
 
-    fill :: fn(xs: i32[], n: i32) -> i32 = n
+    fill :: fn(xs: i32[*], n: i32) -> i32 = n
 
     main :: fn() -> i32 {
         n :: pick("s")
@@ -539,7 +539,7 @@ test_signature_help_before_the_first_argument :: fn() -> void {
         SIGNATURE_SOURCE,
         [ask("textDocument/signatureHelp", 13, 28)],
     )
-    assert_eq(signature_label(results[0]), "fill(xs: i32[], n: i32) -> i32")
+    assert_eq(signature_label(results[0]), "fill(xs: i32[*], n: i32) -> i32")
     assert_eq(int_at(results[0], ["activeParameter"]), 0)
 }
 
@@ -582,11 +582,11 @@ EXTERN_SIGNATURE_SOURCE :: r"""
     scaled :: fn(@c(.Out) low: i32, factor: i32) -> void
 
     @extern(PROCESS)
-    fill :: fn(@c(.Writes, length = count) buffer: u8[], count: u64) -> i64
+    fill :: fn(@c(.Writes, length = count) buffer: u8[*], count: u64) -> i64
 
     main :: fn() -> i32 {
         [rc, a, b] :: split_pair("1 2.5")
-        buffer: u8[]: [0] * 4
+        buffer: u8[*]: [0] * 4
         return rc + a + scaled(77) + i32(fill(buffer, 4))
     }
     """
@@ -628,7 +628,7 @@ test_signature_help_of_an_extern_leaves_out_what_c_does :: fn() -> void {
         src,
         [ask_at("textDocument/signatureHelp", position_of(src, "buffer, 4", 0))],
     )
-    assert_eq(signature_label(results[0]), "fill(buffer: u8[], count: u64) -> i64")
+    assert_eq(signature_label(results[0]), "fill(buffer: u8[*], count: u64) -> i64")
 }
 
 SHADOWED_SOURCE :: r"""
@@ -652,7 +652,7 @@ test_highlight_keeps_to_the_target_under_the_cursor :: fn() -> void {
         src,
         [ask_at("textDocument/documentHighlight", position_of(src, "x :: 2", 0))],
     )
-    lines: string[]: []
+    lines: string[*]: []
     for h in array_at(results[0], []) {
         lines.push("${int_at(h, ["range", "start", "line"])}")
     }
@@ -667,10 +667,10 @@ TOKEN_OPERATOR: i64: 9
 // Each token of a `semanticTokens/full` answer: its line, column, length, kind
 // and modifiers. Each 5-tuple starts with a line relative to the token before,
 // and a column relative to it on the same line, absolute on a new one.
-token_fields :: fn(answer: JsonValue) -> i64[][] {
+token_fields :: fn(answer: JsonValue) -> i64[*][*] {
     data :: array_at(answer, ["data"])
     assert_eq(data.len() % 5, 0)
-    tokens: i64[][]: []
+    tokens: i64[*][*]: []
     line: i64 = 0
     column: i64 = 0
     for i in 0..<data.len() / 5 {
@@ -686,7 +686,7 @@ token_fields :: fn(answer: JsonValue) -> i64[][] {
 }
 
 // Each token of a `semanticTokens/full` answer as `<line>:<column>:<length>:<kind>`.
-decoded_tokens :: fn(answer: JsonValue) -> string[] =
+decoded_tokens :: fn(answer: JsonValue) -> string[*] =
     token_fields(answer).map((t) -> "${t[0]}:${t[1]}:${t[2]}:${t[3]}").collect()
 
 // The server colours an open document.
@@ -778,7 +778,7 @@ ROUTE_USE_SOURCE :: r"""
     Route :: decorator(.Function) {
         path: string
         /// Where the route is listed.
-        tags: string[] = []
+        tags: string[*] = []
     }
 
     /// A label drawn beside a field.
@@ -819,7 +819,7 @@ test_hover_on_a_named_argument_shows_its_field :: fn() -> void {
         [ask_at("textDocument/hover", position_of(src, "tags =", 1))],
     )
     shown :: hover_value(results[0])
-    assert("tags: string[] = []" in shown, shown)
+    assert("tags: string[*] = []" in shown, shown)
     assert("Where the route is listed." in shown, shown)
 }
 
@@ -861,7 +861,7 @@ ROUTE_SIGNATURE_SOURCE :: r"""
 
     Route :: decorator(.Function) {
         path: string
-        tags: string[] = []
+        tags: string[*] = []
     }
 
     @Route("/a", tags = [])
@@ -881,7 +881,7 @@ test_signature_help_inside_decorator_arguments_shows_its_fields :: fn() -> void 
             ask_at("textDocument/signatureHelp", position_of(src, "tags = [", 8)),
         ],
     )
-    assert_eq(signature_label(results[0]), "@Route(path: string, tags: string[] = [])")
+    assert_eq(signature_label(results[0]), "@Route(path: string, tags: string[*] = [])")
     assert_eq(int_at(results[0], ["activeParameter"]), 0)
     assert_eq(int_at(results[1], ["activeParameter"]), 1)
 }

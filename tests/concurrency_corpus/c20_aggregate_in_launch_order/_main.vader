@@ -22,8 +22,8 @@ merge :: fn(total: Map<string, i64>, part: Map<string, i64>) -> void {
 }
 
 main :: fn() -> i32 {
-    files: string[]: ["a", "b"]
-    tasks: Task<Map<string, i64>>[]: []
+    files: string[*]: ["a", "b"]
+    tasks: Task<Map<string, i64>>[*]: []
     for f in files {
         tasks.push(launch(() -> count_words(f)))
     }

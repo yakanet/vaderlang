@@ -10,7 +10,7 @@ import "std/abort"
 import "std/task"
 
 Grid :: struct {
-    cells: i64[] = []
+    cells: i64[*] = []
 }
 
 load_grid :: fn(path: string) -> Grid = Grid { .cells = [1, 2, 3] }

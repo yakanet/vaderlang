@@ -18,8 +18,8 @@ Bc :: import "vader/core/bytecode"
 /// @example
 ///   bytes :: encode_module(WasmModule { .types = [], .functions = [], .exports = [] })
 ///   bytes.len()   // 8: the magic and the version alone
-export encode_module :: fn(m: WasmModule) -> u8[] {
-    out: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+export encode_module :: fn(m: WasmModule) -> u8[*] {
+    out: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     if m.gc_types.len() + m.types.len() > 0 {
         out.push_section(.Type, type_section(m.gc_types, m.types))
     }
@@ -45,7 +45,7 @@ export encode_module :: fn(m: WasmModule) -> u8[] {
         out.push_section(.Element, element_section(m.table))
     }
     if m.data.len() > 0 {
-        count: u8[]: []
+        count: u8[*]: []
         count.push_count(m.data.len())
         out.push_section(.DataCount, count)
     }
@@ -102,32 +102,32 @@ EXTERNAL_FUNCTION: u8: 0x00
 EXTERNAL_TABLE: u8: 0x01
 EXTERNAL_MEMORY: u8: 0x02
 // The limits of a memory of one page at least and no maximum.
-ONE_PAGE_OR_MORE: u8[]: [0x00, 0x01]
+ONE_PAGE_OR_MORE: u8[*]: [0x00, 0x01]
 // The byte that closes an expression, a function body included.
 END: u8: 0x0B
 
-push_section :: fn(out: u8[], id: SectionId, content: u8[]) -> void {
+push_section :: fn(out: u8[*], id: SectionId, content: u8[*]) -> void {
     out.push(u8(id))
     out.push_sized(content)
 }
 
 // One table of functions, of exactly as many slots as `table` holds.
-table_section :: fn(table: i32[]) -> u8[] {
-    out: u8[]: [0x01]
+table_section :: fn(table: i32[*]) -> u8[*] {
+    out: u8[*]: [0x01]
     out.push_table_type(table.len())
     return out
 }
 
 // A table of functions of exactly `slots` slots.
-push_table_type :: fn(out: u8[], slots: i64) -> void {
+push_table_type :: fn(out: u8[*], slots: i64) -> void {
     out.push_all([FUNCTION_REFERENCE, 0x01])
     out.push_count(slots)
     out.push_count(slots)
 }
 
 // Each tag an exception, of the function type it names.
-tag_section :: fn(tags: i32[]) -> u8[] {
-    out: u8[]: []
+tag_section :: fn(tags: i32[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(tags.len())
     for t in tags {
         out.push(TAG_EXCEPTION)
@@ -145,8 +145,8 @@ EMPTY_BLOCK: u8: 0x40
 CATCH_TAG: u8: 0x00
 
 // One active segment that fills the table from its first slot with `table`.
-element_section :: fn(table: i32[]) -> u8[] {
-    out: u8[]: [0x01, 0x00, 0x41, 0x00, 0x0B]
+element_section :: fn(table: i32[*]) -> u8[*] {
+    out: u8[*]: [0x01, 0x00, 0x41, 0x00, 0x0B]
     out.push_count(table.len())
     for function in table {
         out.push_count(i64(function))
@@ -155,18 +155,18 @@ element_section :: fn(table: i32[]) -> u8[] {
 }
 
 // `content` preceded by its byte size, as a section or a function body is.
-push_sized :: fn(out: u8[], content: u8[]) -> void {
+push_sized :: fn(out: u8[*], content: u8[*]) -> void {
     out.push_count(content.len())
     out.push_all(content)
 }
 
 // The length of a vector, or any other count.
-push_count :: fn(out: u8[], count: i64) -> void = out.push_unsigned(u64(count))
+push_count :: fn(out: u8[*], count: i64) -> void = out.push_unsigned(u64(count))
 
 // The struct and array types as one recursion group, then each function type
 // alone.
-type_section :: fn(gc_types: WasmGcType[], types: WasmFuncType[]) -> u8[] {
-    out: u8[]: []
+type_section :: fn(gc_types: WasmGcType[*], types: WasmFuncType[*]) -> u8[*] {
+    out: u8[*]: []
     group_count: i64: if gc_types.len() > 0 { 1 } else { 0 }
     out.push_count(group_count + types.len())
     if gc_types.len() > 0 {
@@ -184,7 +184,7 @@ type_section :: fn(gc_types: WasmGcType[], types: WasmFuncType[]) -> u8[] {
     return out
 }
 
-push_gc_type :: fn(out: u8[], t: WasmGcType) -> void {
+push_gc_type :: fn(out: u8[*], t: WasmGcType) -> void {
     if t is WasmArrayType {
         out.push_all([ARRAY_TYPE, storage_type_byte(t.element), MUTABLE])
         return
@@ -218,9 +218,9 @@ storage_type_byte :: fn(t: WasmStorageType) -> u8 = match t {
 
 // The memory first when there is one, then the table when it is imported:
 // neither takes a function index.
-import_section :: fn(m: WasmModule) -> u8[] {
+import_section :: fn(m: WasmModule) -> u8[*] {
     memory_import :: m.memory_import
-    out: u8[]: []
+    out: u8[*]: []
     out.push_count(m.imports.len() + count_of(memory_import != null) + count_of(m.table_import))
     if memory_import != null {
         out.push_name(memory_import)
@@ -262,22 +262,22 @@ count_of :: fn(present: bool) -> i64 = if present { 1 } else { 0 }
 ///                        null when the host writes none.
 /// @param table_slots     the slots of the table of functions it defines and
 ///                        exports too, null for none.
-export encode_memory_module :: fn(allocator_slot: i32 | null, table_slots: i64 | null) -> u8[] {
-    out: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+export encode_memory_module :: fn(allocator_slot: i32 | null, table_slots: i64 | null) -> u8[*] {
+    out: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     with_allocator :: allocator_slot != null
     if with_allocator {
         out.push_section(.Type, type_section([], [ALLOCATOR_TYPE, ALLOCATE_TYPE]))
         out.push_section(.Function, [1, 0])
     }
     if table_slots != null {
-        tables: u8[]: [1]
+        tables: u8[*]: [1]
         tables.push_table_type(table_slots)
         out.push_section(.Table, tables)
     }
-    memories: u8[]: [1]
+    memories: u8[*]: [1]
     memories.push_all(ONE_PAGE_OR_MORE)
     out.push_section(.Memory, memories)
-    exports: u8[]: []
+    exports: u8[*]: []
     exports.push_count(1 + count_of(with_allocator) + count_of(table_slots != null))
     exports.push_name(MEMORY_NAME)
     exports.push_all([EXTERNAL_MEMORY, 0])
@@ -298,8 +298,8 @@ export encode_memory_module :: fn(allocator_slot: i32 | null, table_slots: i64 |
 
 // Each segment passive (flag 1): `array.new_data` reads it, nothing copies it
 // into a memory.
-data_section :: fn(segments: u8[][]) -> u8[] {
-    out: u8[]: []
+data_section :: fn(segments: u8[*][*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(segments.len())
     for segment in segments {
         out.push(1)
@@ -310,8 +310,8 @@ data_section :: fn(segments: u8[][]) -> u8[] {
 }
 
 // Each global mutable, its initial value the zero or the null of its type.
-global_section :: fn(globals: WasmValType[]) -> u8[] {
-    out: u8[]: []
+global_section :: fn(globals: WasmValType[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(globals.len())
     for t in globals {
         out.push_all([value_type_byte(t), MUTABLE])
@@ -321,7 +321,7 @@ global_section :: fn(globals: WasmValType[]) -> u8[] {
     return out
 }
 
-push_zero :: fn(out: u8[], t: WasmValType) -> void = match t {
+push_zero :: fn(out: u8[*], t: WasmValType) -> void = match t {
     .I32   -> { out.push_all([0x41, 0x00]) }
     .I64   -> { out.push_all([0x42, 0x00]) }
     .F32   -> { out.push_all([0x43, 0x00, 0x00, 0x00, 0x00]) }
@@ -329,8 +329,8 @@ push_zero :: fn(out: u8[], t: WasmValType) -> void = match t {
     .EqRef -> { out.push_all([0xD0, HEAP_EQ]) }
 }
 
-function_section :: fn(functions: WasmFunction[]) -> u8[] {
-    out: u8[]: []
+function_section :: fn(functions: WasmFunction[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(functions.len())
     for f in functions {
         out.push_count(i64(f.type_index))
@@ -338,8 +338,8 @@ function_section :: fn(functions: WasmFunction[]) -> u8[] {
     return out
 }
 
-export_section :: fn(exports: WasmExport[]) -> u8[] {
-    out: u8[]: []
+export_section :: fn(exports: WasmExport[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(exports.len())
     for e in exports {
         out.push_name(e.name)
@@ -349,8 +349,8 @@ export_section :: fn(exports: WasmExport[]) -> u8[] {
     return out
 }
 
-code_section :: fn(functions: WasmFunction[]) -> u8[] {
-    out: u8[]: []
+code_section :: fn(functions: WasmFunction[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(functions.len())
     for f in functions {
         out.push_sized(function_body(f))
@@ -360,9 +360,9 @@ code_section :: fn(functions: WasmFunction[]) -> u8[] {
 
 // The locals of `f`, one run of a type per entry, then its instructions and
 // the `end` that closes them.
-function_body :: fn(f: WasmFunction) -> u8[] {
+function_body :: fn(f: WasmFunction) -> u8[*] {
     runs :: local_runs(f.locals)
-    out: u8[]: []
+    out: u8[*]: []
     out.push_count(runs.len())
     for run in runs {
         out.push_count(run.count)
@@ -381,8 +381,8 @@ LocalRun :: struct {
     value_type: WasmValType
 }
 
-local_runs :: fn(locals: WasmValType[]) -> LocalRun[] {
-    runs: LocalRun[]: []
+local_runs :: fn(locals: WasmValType[*]) -> LocalRun[*] {
+    runs: LocalRun[*]: []
     for t in locals {
         if runs.len() > 0 && runs[runs.len() - 1].value_type == t {
             runs[runs.len() - 1].count += 1
@@ -393,7 +393,7 @@ local_runs :: fn(locals: WasmValType[]) -> LocalRun[] {
     return runs
 }
 
-push_instr :: fn(out: u8[], instr: WasmInstr) -> void {
+push_instr :: fn(out: u8[*], instr: WasmInstr) -> void {
     match instr {
         is I32Const        -> {
             out.push(0x41)
@@ -493,7 +493,7 @@ array_get_code :: fn(extension: Extension) -> u8 = match extension {
 }
 
 // A Wasm GC instruction and its index immediates.
-push_gc :: fn(out: u8[], code: u8, immediates: i32[]) -> void {
+push_gc :: fn(out: u8[*], code: u8, immediates: i32[*]) -> void {
     out.push(GC_PREFIX)
     out.push_count(i64(code))
     for i in immediates {
@@ -503,7 +503,7 @@ push_gc :: fn(out: u8[], code: u8, immediates: i32[]) -> void {
 
 // A Wasm GC instruction on the heap type of a struct: a signed LEB128, which a
 // type index, never negative, writes as its value.
-push_heap_typed :: fn(out: u8[], code: u8, type_index: i32) -> void {
+push_heap_typed :: fn(out: u8[*], code: u8, type_index: i32) -> void {
     out.push_gc(code, [])
     out.push_signed(i64(type_index))
 }
@@ -512,7 +512,7 @@ push_heap_typed :: fn(out: u8[], code: u8, type_index: i32) -> void {
 EMPTY_BLOCK_TYPE: u8: 0x40
 
 // An opcode, then the index it names.
-push_indexed :: fn(out: u8[], code: u8, index: i32) -> void {
+push_indexed :: fn(out: u8[*], code: u8, index: i32) -> void {
     out.push(code)
     out.push_count(i64(index))
 }
@@ -617,7 +617,7 @@ opcode :: fn(op: WasmOp) -> u8 = match op {
     .RefEq             -> 0xD3
 }
 
-push_value_types :: fn(out: u8[], types: WasmValType[]) -> void {
+push_value_types :: fn(out: u8[*], types: WasmValType[*]) -> void {
     out.push_count(types.len())
     for t in types {
         out.push(value_type_byte(t))
@@ -640,8 +640,8 @@ FUNCTION_NAMES: u8: 1
 // The `name` custom section, whose function names a backtrace shows: each
 // import's as `module#name`, then each defined function that has one. Empty
 // when no function is named.
-name_section :: fn(m: WasmModule) -> u8[] {
-    entries: u8[]: []
+name_section :: fn(m: WasmModule) -> u8[*] {
+    entries: u8[*]: []
     count: i64 = 0
     for i in 0..<m.imports.len() {
         entries.push_count(i)
@@ -660,10 +660,10 @@ name_section :: fn(m: WasmModule) -> u8[] {
     if count == 0 {
         return []
     }
-    function_names: u8[]: []
+    function_names: u8[*]: []
     function_names.push_count(count)
     function_names.push_all(entries)
-    out: u8[]: []
+    out: u8[*]: []
     out.push_name(NAME_SECTION)
     out.push(FUNCTION_NAMES)
     out.push_sized(function_names)
@@ -671,7 +671,7 @@ name_section :: fn(m: WasmModule) -> u8[] {
 }
 
 // A name is a vector of UTF-8 bytes.
-push_name :: fn(out: u8[], name: string) -> void {
+push_name :: fn(out: u8[*], name: string) -> void {
     out.push_count(name.byte_len())
     out.push_all(name.bytes())
 }
@@ -680,7 +680,7 @@ push_name :: fn(out: u8[], name: string) -> void {
 
 // Seven bits per byte, the low ones first; the high bit says another byte
 // follows.
-push_unsigned :: fn(out: u8[], value: u64) -> void {
+push_unsigned :: fn(out: u8[*], value: u64) -> void {
     rest := value
     for rest >= 0x80 {
         out.push(u8(rest & 0x7F) | 0x80)
@@ -691,7 +691,7 @@ push_unsigned :: fn(out: u8[], value: u64) -> void {
 
 // Seven bits per byte as unsigned, and the last byte ends where the bits left
 // are all copies of its sign bit (0x40).
-push_signed :: fn(out: u8[], value: i64) -> void {
+push_signed :: fn(out: u8[*], value: i64) -> void {
     rest := value
     done := false
     for !done {
@@ -709,20 +709,20 @@ continued_byte :: fn(low: i64, last: bool) -> i64 = if last { low } else { low |
 
 import "std/testing"
 
-unsigned_bytes :: fn(value: u64) -> u8[] {
-    out: u8[]: []
+unsigned_bytes :: fn(value: u64) -> u8[*] {
+    out: u8[*]: []
     out.push_unsigned(value)
     return out
 }
 
-signed_bytes :: fn(value: i64) -> u8[] {
-    out: u8[]: []
+signed_bytes :: fn(value: i64) -> u8[*] {
+    out: u8[*]: []
     out.push_signed(value)
     return out
 }
 
 // `assert_eq` takes no array: an array has no `Equals`.
-assert_bytes :: fn(actual: u8[], expected: u8[]) -> void =
+assert_bytes :: fn(actual: u8[*], expected: u8[*]) -> void =
     assert(actual.content_equals(expected), "expected ${expected}, got ${actual}")
 
 @test
@@ -775,7 +775,7 @@ test_encode_module_returning_a_constant :: fn() -> void {
         ],
         .exports = [WasmExport { .name = "main", .function_index = 0 }],
     }
-    expected: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+    expected: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     expected.push_all([0x01, 0x05, 0x01, 0x60, 0x00, 0x01, 0x7F])
     expected.push_all([0x03, 0x02, 0x01, 0x00])
     expected.push_all([0x07, 0x08, 0x01, 0x04, 0x6D, 0x61, 0x69, 0x6E, 0x00, 0x00])
@@ -787,7 +787,7 @@ test_encode_module_returning_a_constant :: fn() -> void {
 // for the same WAT: a body with no local, the instructions, its `end`.
 @test
 test_encode_every_instruction :: fn() -> void {
-    plain: WasmOp[]: [
+    plain: WasmOp[*]: [
         .Unreachable,
         .Return,
         .Drop,
@@ -850,7 +850,7 @@ test_encode_every_instruction :: fn() -> void {
         .End,
         .End,
     ]
-    body: WasmInstr[]: []
+    body: WasmInstr[*]: []
     for op in plain {
         body.push(Plain { .op })
     }
@@ -864,7 +864,7 @@ test_encode_every_instruction :: fn() -> void {
         ],
     )
     f :: WasmFunction { .type_index = 0, .locals = [], .body }
-    expected: u8[]: [0x00, 0x00, 0x0F, 0x1A]
+    expected: u8[*]: [0x00, 0x00, 0x0F, 0x1A]
     expected.push_all([0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F])
     expected.push_all([0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A])
     expected.push_all(
@@ -885,7 +885,7 @@ test_encode_every_instruction :: fn() -> void {
 
 @test
 test_encode_memory_module_exports_one_page :: fn() -> void {
-    expected: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+    expected: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     expected.push_all([0x05, 0x03, 0x01, 0x00, 0x01])
     expected.push_all([0x07, 0x0A, 0x01, 0x06, 0x6D, 0x65, 0x6D, 0x6F, 0x72, 0x79, 0x02, 0x00])
     assert_bytes(encode_memory_module(null, null), expected)
@@ -893,7 +893,7 @@ test_encode_memory_module_exports_one_page :: fn() -> void {
 
 @test
 test_encode_memory_module_exports_the_table_of_threads :: fn() -> void {
-    expected: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+    expected: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     expected.push_all([0x04, 0x05, 0x01, 0x70, 0x01, 0x03, 0x03])
     expected.push_all([0x05, 0x03, 0x01, 0x00, 0x01])
     expected.push_all([0x07, 0x12, 0x02, 0x06, 0x6D, 0x65, 0x6D, 0x6F, 0x72, 0x79, 0x02, 0x00])
@@ -914,7 +914,7 @@ test_a_try_table_catches_one_tag_to_the_scope_around_it :: fn() -> void {
             Plain { .op = .End },
         ],
     }
-    expected: u8[]: [0x00, 0x02, 0x40, 0x1F, 0x40, 0x01, 0x00, 0x00, 0x00, 0x08, 0x00]
+    expected: u8[*]: [0x00, 0x02, 0x40, 0x1F, 0x40, 0x01, 0x00, 0x00, 0x00, 0x08, 0x00]
     expected.push_all([0x0B, 0x0B, 0x0B])
     assert_bytes(function_body(f), expected)
 }
@@ -927,7 +927,7 @@ test_a_tag_takes_its_section_before_the_globals :: fn() -> void {
         .exports = [],
         .tags = [0],
     }
-    expected: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
+    expected: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
     expected.push_all([0x01, 0x04, 0x01, 0x60, 0x00, 0x00])
     expected.push_all([0x0D, 0x03, 0x01, 0x00, 0x00])
     assert_bytes(encode_module(m), expected)
@@ -942,7 +942,7 @@ test_encode_module_imports_its_memory_first :: fn() -> void {
         .exports = [],
         .memory_import = "a",
     }
-    expected: u8[]: [0x02, 0x13, 0x02]
+    expected: u8[*]: [0x02, 0x13, 0x02]
     expected.push_all([0x01, 0x61, 0x06, 0x6D, 0x65, 0x6D, 0x6F, 0x72, 0x79, 0x02, 0x00, 0x01])
     expected.push_all([0x01, 0x61, 0x01, 0x66, 0x00, 0x00])
     bytes :: encode_module(m)
@@ -969,7 +969,7 @@ test_a_named_function_is_numbered_past_the_imports :: fn() -> void {
         ],
         .exports = [],
     }
-    expected: u8[]: [0x00, 0x10, 0x04, 'n', 'a', 'm', 'e', 0x01, 0x09, 0x02]
+    expected: u8[*]: [0x00, 0x10, 0x04, 'n', 'a', 'm', 'e', 0x01, 0x09, 0x02]
     expected.push_all([0x00, 0x03, 'a', '#', 'f', 0x02, 0x01, 'g'])
     bytes :: encode_module(m)
     assert_bytes(bytes[bytes.len() - expected.len()..<bytes.len()], expected)
@@ -977,21 +977,21 @@ test_a_named_function_is_numbered_past_the_imports :: fn() -> void {
 
 @test
 test_an_f64_constant_is_its_bits_lowest_first :: fn() -> void {
-    out: u8[]: []
+    out: u8[*]: []
     out.push_instr(F64Const { .value = 1.0 })
     assert_bytes(out, [0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F])
 }
 
 @test
 test_a_saturating_truncation_takes_the_prefix :: fn() -> void {
-    out: u8[]: []
+    out: u8[*]: []
     out.push_instr(Plain { .op = .I64TruncSatF64S })
     assert_bytes(out, [0xFC, 0x06])
 }
 
 @test
 test_a_subtype_names_its_supertype_before_its_fields :: fn() -> void {
-    out: u8[]: []
+    out: u8[*]: []
     out.push_gc_type(WasmStructType { .fields = [], .supertype = 3 })
     assert_bytes(out, [FINAL_SUBTYPE, 0x01, 0x03, STRUCT_TYPE, 0x00])
 }

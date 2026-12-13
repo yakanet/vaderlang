@@ -24,7 +24,7 @@ bc :: import "vader/core/bytecode"
 /// @param imp    an `@extern` import.
 /// @param types  the module type table, which says what a parameter mirrors.
 /// @return       the reason, worded to follow "extern `name`:".
-export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | null {
+export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[*]) -> string | null {
     library :: imp.library
     if library != null && library.archives.len() > 0 {
         return "its binding `${library.name}` ships static archives, which no library the interpreter opens holds"
@@ -83,8 +83,8 @@ export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | nu
 /// another system's included, which no adapter could compile here.
 ///
 /// @param module  the program.
-export adapted_imports :: fn(module: bc.BytecodeModule) -> i64[] {
-    candidates: i64[]: []
+export adapted_imports :: fn(module: bc.BytecodeModule) -> i64[*] {
+    candidates: i64[*]: []
     for i in 0..<module.imports.len() {
         imp :: module.imports[i]
         if imp.is_extern && adapter_reason(imp, module.types) != null {
@@ -114,7 +114,7 @@ AdapterError implements Error -> self.message
 /// @param adapted  the adapted imports (`adapted_imports`).
 /// @error          `AdapterError` when the library does not open or does not serve
 ///                 them all.
-export attach_adapters :: fn(state: VmState, path: string, adapted: i64[]) -> void | AdapterError {
+export attach_adapters :: fn(state: VmState, path: string, adapted: i64[*]) -> void | AdapterError {
     library :: ffi_open_path(path)
     if library == 0 {
         return AdapterError { .message = "cannot open `${path}`" }
@@ -141,7 +141,7 @@ adapter_of :: fn(state: VmState, index: i32) -> i64 {
 }
 
 // Per import of `module`, whether one of its functions calls it.
-called_imports :: fn(module: bc.BytecodeModule) -> bool[] {
+called_imports :: fn(module: bc.BytecodeModule) -> bool[*] {
     called :: module.imports.len().filled(() -> false)
     for f in module.functions {
         for op in f.body.filter_is<bc.CallImport>() {
@@ -163,7 +163,7 @@ import "std/testing"
 
 // An `@extern` taking `params` and returning `results`, none of them a type the
 // table describes.
-extern_of :: fn(params: bc.ValType[], results: bc.ValType[]) -> bc.BcImport = bc.BcImport {
+extern_of :: fn(params: bc.ValType[*], results: bc.ValType[*]) -> bc.BcImport = bc.BcImport {
     .extern_name = "f",
     .mangled_name = r"m$f",
     .signature = bc.BcSignature {

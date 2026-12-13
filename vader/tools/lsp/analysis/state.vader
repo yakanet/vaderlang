@@ -41,7 +41,7 @@ export ProjectCache :: struct {
     /// The effect summary of the project, which a build evaluates its constants
     /// with (`evaluate_checked`).
     effects:    Fx.EffectSummary
-    diags:      Diagnostic[]
+    diags:      Diagnostic[*]
     /// Module-name -> `LoadedModule` map (`module_index_by_name`), built once per
     /// cache entry so per-request consumers (wildcard completion) don't rebuild
     /// it. Keyed by the logical `module "..."` name (the string an `import`
@@ -92,7 +92,7 @@ export UnionCache :: struct {
 export SentTokens :: struct {
     id:   string
     /// The 5-tuples, as the protocol carries them.
-    data: i32[]
+    data: i32[*]
 }
 
 /// One LSP server instance's document table. The single shared state is
@@ -147,13 +147,13 @@ export ServerState :: struct {
     /// The open documents an edit of another may have changed, in the order they
     /// are analysed and published again while nothing else waits
     /// (`run_background`).
-    background:                 string[] = []
+    background:                 string[*] = []
     /// uri -> the files the last analysis of the document read, its own among
     /// them: saving one publishes the document again (`handle_did_save`).
     analysed_files:             Map<string, Set<string>> = Map<string, Set<string>> {}
     /// uri -> the diagnostics last published for the document, whose fixes the
     /// quick-fixes offer.
-    published:                  Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
+    published:                  Map<string, Diagnostic[*]> = Map<string, Diagnostic[*]> {}
     /// uri -> the semantic tokens last sent for the document, which a
     /// `semanticTokens/full/delta` request diffs against.
     semantic_tokens_sent:       Map<string, SentTokens> = Map<string, SentTokens> {}
@@ -163,7 +163,7 @@ export ServerState :: struct {
     /// loader takes as `--include-paths`, for the index and the typed project
     /// alike : `--library-root` alone, when given. Empty otherwise, and the roots
     /// are then the ones `vader build` would search for the same file.
-    include_flags:              string[]
+    include_flags:              string[*]
     /// True when the client advertised
     /// `capabilities.textDocument.definition.linkSupport = true` in
     /// `initialize`. Drives the definition response shape: `LocationLink[]`
@@ -202,7 +202,7 @@ export ServerState :: struct {
     defers_moved_edits:         bool = false
     /// The edits of the files the last `workspace/willRenameFiles` moves, by the
     /// path each file takes, until `workspace/didRenameFiles` finds them there.
-    pending_moved_edits:        Map<string, JsonValue[]> = Map<string, JsonValue[]> {}
+    pending_moved_edits:        Map<string, JsonValue[*]> = Map<string, JsonValue[*]> {}
     /// Monotonic id for server-INITIATED requests (the `*/refresh` pushes, the
     /// watcher registration). The client's response is ignored, so uniqueness
     /// is the only requirement.
@@ -425,7 +425,7 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
 export check_with_modules :: fn(
     self: ServerState,
     file_path: string,
-    extra_seeds: string[],
+    extra_seeds: string[*],
     scope: CheckScope = CheckScope {},
 ) -> FileCheck =
     check_file(
@@ -558,7 +558,7 @@ learn_expanded_copies :: fn(self: ServerState, loaded: LoadedProject, entry: str
 /// rather than another file's data.
 export source_file_for_path :: fn(
     self: ServerState,
-    files: SourceFile[],
+    files: SourceFile[*],
     file_path: string,
 ) -> SourceFile | null {
     analysed :: self.analysed_path(file_path)
@@ -642,8 +642,8 @@ mark_readers :: fn(self: ServerState, changed: string, path: string) -> void {
 }
 
 // The open documents but `changed` whose last analysis read the file `path`.
-readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[] {
-    readers: string[]: []
+readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[*] {
+    readers: string[*]: []
     for [uri, files] in self.analysed_files {
         if uri != changed && files.contains(path) {
             readers.push(uri)
@@ -861,7 +861,7 @@ export register_file_watchers :: fn(self: ServerState) -> void {
     if !self.watched_files_support {
         return
     }
-    watchers: JsonValue[]: []
+    watchers: JsonValue[*]: []
     for pattern in ["**/*.vader", "**/*.wit", "**/${MANIFEST_FILENAME}"] {
         watcher :: Map<string, JsonValue> {}
         watcher["globPattern"] = JsonString(pattern)
@@ -894,7 +894,7 @@ export handle_did_change_watched_files :: fn(self: ServerState, params: JsonValu
     if changes !is JsonArray {
         return
     }
-    changed: string[]: []
+    changed: string[*]: []
     for change in changes.items {
         uri :: canonical_uri(get_string(change, "uri"))
         path :: path_of_uri(uri) else continue
@@ -934,7 +934,7 @@ is_deletion :: fn(change: JsonValue, path: string) -> bool =
 // Whether one of the files `changed` can move the analysis of the document at
 // `path`: it sits in the document's project, or in its folder when it has none.
 // Each document marked costs a typecheck of its own.
-touches_document :: fn(changed: string[], path: string) -> bool {
+touches_document :: fn(changed: string[*], path: string) -> bool {
     scope :: project_or_folder_of_document(path)
     for file in changed {
         if file.starts_with("${scope}/") {

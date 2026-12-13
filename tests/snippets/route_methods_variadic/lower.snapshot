@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Route :: struct { path: string, methods: Method[] }  // snippet$Route
+  snippet.Route :: struct { path: string, methods: Method[*] }  // snippet$Route
   snippet.list_users :: fn() -> string {  // snippet$list_users
       "users"
   }

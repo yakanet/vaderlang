@@ -11,7 +11,7 @@ Hour :: Int in 0..=23
 
 LIMIT: i64: 256
 
-tally :: fn(xs: i64[]) -> i64 {
+tally :: fn(xs: i64[*]) -> i64 {
     total: i64 = 0
     for x in xs {
         if x in Hour {
@@ -37,7 +37,7 @@ below_limit :: fn(n: i64) -> bool {
 }
 
 main :: fn() -> i32 {
-    xs: i64[]: [0, 5, 12, 23, 24, -1, 30, 11]
+    xs: i64[*]: [0, 5, 12, 23, 24, -1, 30, 11]
     println("${tally(xs)}")
     println("${hour_of(17)}")
     println("${below_limit(7)} ${below_limit(300)}")

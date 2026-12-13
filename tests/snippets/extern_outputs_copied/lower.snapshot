@@ -47,7 +47,7 @@
           } :string
       } :string
   }
-  snippet.list_values :: fn(want: i32) -> [i32, f64[]] {  // snippet$list_values
+  snippet.list_values :: fn(want: i32) -> [i32, f64[*]] {  // snippet$list_values
       out1: (CPointer | null)[] = [null] :(CPointer | null)[]
       out2: u64[] = [u64(0)] :u64[]
       returned: i32 = snippet$list_values$extern_import(want, out1, out2)
@@ -59,19 +59,19 @@
                   if count != i64(0) {
                       @unreachable("`list_values` wrote NULL to `items`, which its declaration does not allow")
                   }
-                  [] :f64[]
+                  [] :f64[*]
               } else {
                   if count < i64(0) {
                       @unreachable("`list_values`: `count` is negative")
                   }
-                  copied: f64[] = __c_elements_at_f64__(i64(CPointer(written)), count)
+                  copied: f64[*] = __c_elements_at_f64__(i64(CPointer(written)), count)
                   snippet.release(CPointer(written))
                   copied
-              } :f64[]
-          } :f64[]
-      } :f64[]] :[i32, f64[]]
+              } :f64[*]
+          } :f64[*]
+      } :f64[*]] :[i32, f64[*]]
   }
-  snippet.maybe_values :: fn(want: i32) -> [i32, f64[] | null] {  // snippet$maybe_values
+  snippet.maybe_values :: fn(want: i32) -> [i32, f64[*] | null] {  // snippet$maybe_values
       out1: (CPointer | null)[] = [null] :(CPointer | null)[]
       out2: u64[] = [u64(0)] :u64[]
       returned: i32 = snippet$maybe_values$extern_import(want, out1, out2)
@@ -85,14 +85,14 @@
                   if count < i64(0) {
                       @unreachable("`maybe_values`: `count` is negative")
                   }
-                  copied: f64[] = __c_elements_at_f64__(i64(CPointer(written)), count)
+                  copied: f64[*] = __c_elements_at_f64__(i64(CPointer(written)), count)
                   snippet.release(CPointer(written))
                   copied
-              } :f64[] | null
-          } :f64[] | null
-      } :f64[] | null] :[i32, f64[] | null]
+              } :f64[*] | null
+          } :f64[*] | null
+      } :f64[*] | null] :[i32, f64[*] | null]
   }
-  snippet.digits :: fn() -> u8[] {  // snippet$digits
+  snippet.digits :: fn() -> u8[*] {  // snippet$digits
       out0: (CPointer | null)[] = [null] :(CPointer | null)[]
       snippet$digits$extern_import(out0)
       {
@@ -103,13 +103,13 @@
                   if count != i64(0) {
                       @unreachable("`digits` wrote NULL to `out`, which its declaration does not allow")
                   }
-                  [] :u8[]
+                  [] :u8[*]
               } else {
-                  copied: u8[] = __c_elements_at_u8__(i64(CPointer(written)), count)
+                  copied: u8[*] = __c_elements_at_u8__(i64(CPointer(written)), count)
                   copied
-              } :u8[]
-          } :u8[]
-      } :u8[]
+              } :u8[*]
+          } :u8[*]
+      } :u8[*]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       __tup_0: [i32, string] = snippet.make_name(7)
@@ -132,9 +132,9 @@
           __fallback_5: null | string = snippet.maybe_label(2)
           if __fallback_5 is null { "none" } else { string(__fallback_5) } :string
       } :string))
-      __tup_6: [i32, f64[]] = snippet.list_values(3)
+      __tup_6: [i32, f64[*]] = snippet.list_values(3)
       listed: i32 = __tup_6._0
-      items: f64[] = __tup_6._1
+      items: f64[*] = __tup_6._1
       std.console.println<string>({
           __p_7: string = std.core.f64[].to_string(items)
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_7))
@@ -144,9 +144,9 @@
           __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      __tup_10: [i32, f64[]] = snippet.list_values(0)
+      __tup_10: [i32, f64[*]] = snippet.list_values(0)
       none: i32 = __tup_10._0
-      empty: f64[] = __tup_10._1
+      empty: f64[*] = __tup_10._1
       std.console.println<string>({
           __p_11: string = std.core.f64[].to_string(empty)
           __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_11))
@@ -156,12 +156,12 @@
           __off_13 = std.core.write_string_at(__buf_12, __off_13, __p_11)
           std.core.finish_buffer(__buf_12, __off_13)
       } :string)
-      __tup_14: [i32, f64[] | null] = snippet.maybe_values(0)
-      absent: f64[] | null = __tup_14._1
+      __tup_14: [i32, f64[*] | null] = snippet.maybe_values(0)
+      absent: f64[*] | null = __tup_14._1
       std.console.println<string>(concat_2("absent: ", std.core.f64[].to_string({
-          __fallback_15: f64[] | null = absent
-          if __fallback_15 is null { [-1.0] :f64[] } else { f64[](__fallback_15) } :f64[]
-      } :f64[])))
+          __fallback_15: f64[*] | null = absent
+          if __fallback_15 is null { [-1.0] :f64[*] } else { f64[*](__fallback_15) } :f64[*]
+      } :f64[*])))
       std.console.println<string>(concat_2("digits: ", std.core.u8[].to_string(snippet.digits())))
       std.console.println<string>({
           __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
@@ -181,8 +181,8 @@
   snippet$maybe_values$extern_import :: fn(want: i32, items: (CPointer | null)[], count: u64[]) -> i32
   snippet$digits$extern_import :: fn(out: (CPointer | null)[]) -> void
   __c_string_at :: fn(address: i64) -> string
-  __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[]
-  __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[]
+  __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[*]
+  __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[*]
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -201,7 +201,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #1
+    const POW5_128: u64[*]  data pool #1
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

@@ -17,9 +17,9 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       seen: Map<Label | Point, string> = Map<AnyObject, string> {
-          .ekeys = [] :AnyObject[],
-          .evals = [] :string[],
-          .index = [] :i32[],
+          .ekeys = [] :AnyObject[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -33,7 +33,7 @@
           __fallback_1: null | string = std.collections.Map<AnyObject, string>.at(seen, Point { .x = 1 })
           if __fallback_1 is null { "absent" } else { string(__fallback_1) } :string
       } :string))
-      shapes: (Label | Point)[] = [Point { .x = 1 }] :(Label | Point)[]
+      shapes: (Label | Point)[*] = [Point { .x = 1 }] :(Label | Point)[*]
       label: Label | Point = Label { .n = 1 }
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
@@ -41,7 +41,7 @@
           __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(Label | Point)[].contains(shapes, label))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      numbers: (f64 | string)[] = [1.5, "a"] :(f64 | string)[]
+      numbers: (f64 | string)[*] = [1.5, "a"] :(f64 | string)[*]
       found: f64 | string = 1.5
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))

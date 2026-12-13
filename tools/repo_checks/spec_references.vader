@@ -32,7 +32,7 @@ SECTION_SIGN :: "§"
 SAME_CHAPTER_OPENING :: "(*"
 
 // What may close one, from the `*` of its title on.
-SAME_CHAPTER_CLOSINGS: string[]: ["*, below)", "*, above)"]
+SAME_CHAPTER_CLOSINGS: string[*]: ["*, below)", "*, above)"]
 
 /// The headings of SPEC.md, as citations name them.
 SpecOutline :: struct {
@@ -40,14 +40,14 @@ SpecOutline :: struct {
     /// chapter number; `""` for a chapter with none.
     titles: Map<string, Set<string>>
     /// The chapter each line of SPEC.md belongs to, by line index.
-    chapter_of_line: string[]
+    chapter_of_line: string[*]
 }
 
 /// A citation of a section of SPEC.md.
 Citation :: struct {
     chapter: string
     /// The titles cited after the chapter, as a reader sees them; none for `§4`.
-    titles: string[]
+    titles: string[*]
     /// The citation as written.
     text: string
 }
@@ -120,7 +120,7 @@ section_heading :: fn(line: string) -> string | null {
 
 // The forms a heading is cited by: its plain title, and the part before its
 // colon.
-cited_forms :: fn(heading: string) -> string[] {
+cited_forms :: fn(heading: string) -> string[*] {
     title :: plain(heading)
     halves :: title.split_first(": ") else return [title]
     return [title, halves.0]
@@ -130,8 +130,8 @@ cited_forms :: fn(heading: string) -> string[] {
 plain :: fn(text: string) -> string = text.replace_all("`", "").replace_all("*", "").trim()
 
 // The citations of sections `line` holds, `§4 *Title*`.
-citations :: fn(line: string) -> Citation[] {
-    out: Citation[]: []
+citations :: fn(line: string) -> Citation[*] {
+    out: Citation[*]: []
     for piece in after_each(line, SECTION_SIGN) {
         chapter :: run_at(piece, 0, is_digit_byte)
         if chapter == "" {
@@ -151,8 +151,8 @@ citations :: fn(line: string) -> Citation[] {
 
 // The titles cited from byte `at` of `text` on, ` *A*` then `, *B*` and so on,
 // and the offset where the last one ends.
-cited_titles :: fn(text: string, at: i64) -> [string[], i64] {
-    titles: string[]: []
+cited_titles :: fn(text: string, at: i64) -> [string[*], i64] {
+    titles: string[*]: []
     end := at
     separator := " *"
     for text.matches_at(end, separator) {
@@ -190,8 +190,8 @@ title_end :: fn(text: string, at: i64) -> i64 | null {
 
 // The citations of sections of the same chapter `line` holds,
 // `(*Title*, below)`, each its title and how it is written.
-same_chapter_citations :: fn(line: string) -> [string, string][] {
-    out: [string, string][]: []
+same_chapter_citations :: fn(line: string) -> [string, string][*] {
+    out: [string, string][*]: []
     for piece in after_each(line, SAME_CHAPTER_OPENING) {
         close :: title_end(piece, 0) else continue
         closing :: SAME_CHAPTER_CLOSINGS.find((c) -> piece.matches_at(close, c)) else continue
@@ -209,7 +209,7 @@ cites_existing :: fn(outline: SpecOutline, citation: Citation) -> bool {
 
 // Push on `found` each citation of `text`, the text of `file`, that names no
 // section of `outline`.
-check_citations :: fn(outline: SpecOutline, file: string, text: string, found: string[]) -> void {
+check_citations :: fn(outline: SpecOutline, file: string, text: string, found: string[*]) -> void {
     is_spec :: file == SPEC
     index := 0
     for line in text.lines() {
@@ -238,7 +238,7 @@ import "std/testing"
 test_every_section_a_file_cites_exists :: fn() -> void {
     spec :: read_or_fail(SPEC) else return
     outline :: spec_outline(spec)
-    check :: (file: string, text: string, found: string[]) -> check_citations(
+    check :: (file: string, text: string, found: string[*]) -> check_citations(
         outline,
         file,
         text,

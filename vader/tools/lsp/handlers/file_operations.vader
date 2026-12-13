@@ -50,7 +50,7 @@ import "vader/tools/lsp/protocol"
 export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     edits :: FileEdits {}
     moves :: Map<string, FileMove> {}
-    renamed: [string, string][]: []
+    renamed: [string, string][*]: []
     for [old, new] in renamed_paths(params) {
         if !state.in_workspace(old) {
             continue
@@ -91,7 +91,7 @@ export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> 
 /// @param params  the notification params (`files`, each an `oldUri` and a
 ///                `newUri`).
 export handle_did_rename_files :: fn(state: ServerState, params: JsonValue) -> void {
-    changes :: Map<string, JsonValue[]> {}
+    changes :: Map<string, JsonValue[*]> {}
     for [_, new] in renamed_paths(params) {
         for [path, list] in state.pending_moved_edits {
             if is_under(path, new) {
@@ -113,11 +113,11 @@ export handle_did_rename_files :: fn(state: ServerState, params: JsonValue) -> v
 // file keeps its text through the move, so the ranges hold at the new path.
 hold_moved_edits :: fn(
     state: ServerState,
-    changes: Map<string, JsonValue[]>,
-    renamed: [string, string][],
+    changes: Map<string, JsonValue[*]>,
+    renamed: [string, string][*],
 ) -> void {
     state.pending_moved_edits.clear()
-    left: string[]: []
+    left: string[*]: []
     for [path, list] in changes {
         for [old, new] in renamed {
             if is_under(path, old) {
@@ -143,7 +143,7 @@ export handle_did_create_files :: fn(state: ServerState, params: JsonValue) -> v
     if !state.apply_edit_support {
         return
     }
-    changes :: Map<string, JsonValue[]> {}
+    changes :: Map<string, JsonValue[*]> {}
     for f in file_params(params) {
         path :: uri_path(f, "uri") else continue
         if !path.ends_with(".vader") || !state.in_workspace(path) {
@@ -177,7 +177,7 @@ folder_module :: fn(state: ServerState, path: string) -> string | null {
 // The edits of one request, by file, and what they leave broken.
 FileEdits :: struct {
     /// file path -> its `TextEdit`s.
-    changes:  Map<string, JsonValue[]> = Map<string, JsonValue[]> {}
+    changes:  Map<string, JsonValue[*]> = Map<string, JsonValue[*]> {}
     /// One sentence per problem, each once.
     warnings: Set<string> = Set<string> {}
     /// The private declarations used across a move, each `name` (file), told in
@@ -190,7 +190,7 @@ FileEdits :: struct {
 // The files of one folder moved to the folder `to`.
 FileMove :: struct {
     to:    string
-    files: string[] = []
+    files: string[*] = []
 }
 
 // Replace the text `span` covers in its file with `text`.
@@ -208,7 +208,7 @@ push_edit :: fn(edits: FileEdits, path: string, edit: JsonValue) -> void =
 ///
 /// @param state    names the URI of each file (`uri_of`).
 /// @param changes  file path -> its `TextEdit`s.
-export workspace_edit_of :: fn(state: ServerState, changes: Map<string, JsonValue[]>) -> JsonValue {
+export workspace_edit_of :: fn(state: ServerState, changes: Map<string, JsonValue[*]>) -> JsonValue {
     by_uri :: Map<string, JsonValue> {}
     for [path, list] in changes {
         by_uri[state.uri_of(path)] = JsonArray { .items = list }
@@ -228,10 +228,10 @@ rename_folder :: fn(state: ServerState, edits: FileEdits, old: string, new: stri
     // A root inside the folder moves with it, and the names under it stay.
     moved_root :: (root: IncludePath) -> IncludePath { ...root, .dir = moved_path(root.dir, old, new) }
     moved :: roots.map(moved_root).collect()
-    folders: [string, string[]][]: []
-    walk_source_folders(old, (folder: string, files: string[]) -> folders.push([folder, files]))
+    folders: [string, string[*]][*]: []
+    walk_source_folders(old, (folder: string, files: string[*]) -> folders.push([folder, files]))
     renamed :: Map<string, string> {}
-    headers: [Span, string][]: []
+    headers: [Span, string][*]: []
     for [folder, files] in folders {
         name :: module_of_folder(roots, folder) else continue
         target :: moved_path(folder, old, new)
@@ -240,7 +240,7 @@ rename_folder :: fn(state: ServerState, edits: FileEdits, old: string, new: stri
             continue
         }
         // A folder whose files declare another name provides no module to rename.
-        declaring: [Span, string][]: []
+        declaring: [Span, string][*]: []
         for path in files {
             header :: parse_module_header(state.source_for_path(path), path) else continue
             if header.name == name {
@@ -276,8 +276,8 @@ is_under :: fn(path: string, root: string) -> bool = path == root || path.starts
 checked_name :: fn(
     state: ServerState,
     edits: FileEdits,
-    naming: IncludePath[],
-    roots: IncludePath[],
+    naming: IncludePath[*],
+    roots: IncludePath[*],
     folder: string,
     leaving: string,
 ) -> string | null {
@@ -299,13 +299,13 @@ checked_name :: fn(
 // Rewrite each import of a module `renamed` holds, under `roots`, to its new
 // name.
 rewrite_imports :: fn(
-    state: ServerState, edits: FileEdits, roots: IncludePath[], renamed: Map<string, string>,
+    state: ServerState, edits: FileEdits, roots: IncludePath[*], renamed: Map<string, string>,
 ) -> void {
     if renamed.is_empty() {
         return
     }
     spellings :: renamed.keys().map((name: string) -> "\"${name}\"").collect()
-    walk_module_folders(roots, (_: string, files: string[]) -> {
+    walk_module_folders(roots, (_: string, files: string[*]) -> {
         for path in files {
             text :: state.source_for_path(path)
             if !spellings.any_match((s: string) -> s in text) {
@@ -346,7 +346,7 @@ move_files :: fn(state: ServerState, edits: FileEdits, move: FileMove) -> void {
 // The module the folder `folder` holds, or will hold once files move there from
 // `leaving`: the one its files declare, else the one `checked_name` gives it.
 target_module :: fn(
-    state: ServerState, edits: FileEdits, roots: IncludePath[], folder: string, leaving: string,
+    state: ServerState, edits: FileEdits, roots: IncludePath[*], folder: string, leaving: string,
 ) -> string | null {
     declared :: declared_module(state, folder)
     if declared != null {
@@ -389,7 +389,7 @@ uses_across :: fn(
     move: FileMove,
     from: string,
     to: string,
-    roots: IncludePath[],
+    roots: IncludePath[*],
 ) -> UsesAcross {
     out :: UsesAcross {}
     wide :: state.check_with_modules(move.files[0], modules_spelling(state, roots, from))
@@ -455,7 +455,7 @@ PRIVATE_USES_SHOWN: i64: 5
 // The warning naming the private declarations `uses` lists, the first few by
 // name.
 private_uses_warning :: fn(uses: Set<string>) -> string {
-    listed: string[]: []
+    listed: string[*]: []
     for use in uses {
         listed.push(use)
     }
@@ -482,7 +482,7 @@ moved_file :: fn(
     if header != null && header.name == from {
         replace(edits, state, header.name_span, "\"${to}\"")
     }
-    kept: Decl[]: []
+    kept: Decl[*]: []
     for d in program.decls {
         if d is ImportDecl && d.path == to {
             push_edit(edits, path, line_removal(d.span, text))
@@ -556,8 +556,8 @@ line_removal :: fn(span: Span, text: string) -> JsonValue {
 // ---- params -----------------------------------------------------------------
 
 // The `[old, new]` paths of a `RenameFilesParams`.
-renamed_paths :: fn(params: JsonValue) -> [string, string][] {
-    out: [string, string][]: []
+renamed_paths :: fn(params: JsonValue) -> [string, string][*] {
+    out: [string, string][*]: []
     for f in file_params(params) {
         old :: uri_path(f, "oldUri") else continue
         new :: uri_path(f, "newUri") else continue
@@ -567,7 +567,7 @@ renamed_paths :: fn(params: JsonValue) -> [string, string][] {
 }
 
 // The `files` of the params of a file operation.
-file_params :: fn(params: JsonValue) -> JsonValue[] {
+file_params :: fn(params: JsonValue) -> JsonValue[*] {
     files :: params.get_field("files")
     if files is JsonArray {
         return files.items

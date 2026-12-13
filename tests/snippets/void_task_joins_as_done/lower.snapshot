@@ -34,21 +34,21 @@
           .column = 12,
       })
       std.console.println<string>(snippet.outcome_of(std.task.timeout<void>(two, std.time.seconds(i64(5)))))
-      tasks: Task<void>[] = [std.task.launch<void>(snippet.work, SourceLocation {
+      tasks: Task<void>[*] = [std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
           .line = 24,
-          .column = 27,
+          .column = 28,
       }), std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
           .line = 24,
-          .column = 41,
-      })] :Task<void>[]
+          .column = 42,
+      })] :Task<void>[*]
       {
-          __for_arr_0: (Cancelled | void)[] = std.task.join_all<void>(tasks)
+          __for_arr_0: (Cancelled | void)[*] = std.task.join_all<void>(tasks)
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

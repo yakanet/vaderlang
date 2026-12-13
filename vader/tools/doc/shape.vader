@@ -15,9 +15,9 @@ Ty :: import "vader/core/types"
 
 /// The parameters and the return of a fn or a method.
 export DocFunction :: struct {
-    parameters: DocParameter[]
+    parameters: DocParameter[*]
     /// What it returns, written or inferred; empty when it is neither.
-    return_type: DocSegment[]
+    return_type: DocSegment[*]
     /// Whether typing gave the return, which the head does not write.
     return_inferred: bool
 }
@@ -27,9 +27,9 @@ export DocParameter :: struct {
     name: string
     /// Its type, each name a reader can follow a link; empty when the head
     /// writes none (`self`).
-    param_type: DocSegment[]
+    param_type: DocSegment[*]
     /// Its default value, empty without one.
-    default: DocSegment[] = []
+    default: DocSegment[*] = []
     /// Whether it takes the rest of the arguments (`...name`).
     variadic: bool = false
 }
@@ -52,7 +52,7 @@ parameter_of :: fn(ctx: FileContext, p: FnParam) -> DocParameter = DocParameter 
 }
 
 // The type expression `t` as segments; null without one.
-written_type :: fn(ctx: FileContext, t: TypeExpr | null) -> DocSegment[] | null {
+written_type :: fn(ctx: FileContext, t: TypeExpr | null) -> DocSegment[*] | null {
     if t == null {
         return null
     }
@@ -60,7 +60,7 @@ written_type :: fn(ctx: FileContext, t: TypeExpr | null) -> DocSegment[] | null 
 }
 
 // The default value `e` as segments; none without one.
-default_segments :: fn(ctx: FileContext, e: Expr | null) -> DocSegment[] {
+default_segments :: fn(ctx: FileContext, e: Expr | null) -> DocSegment[*] {
     if e == null {
         return []
     }
@@ -71,7 +71,7 @@ default_segments :: fn(ctx: FileContext, e: Expr | null) -> DocSegment[] {
 // expression body, or taken from the trait an impl method implements. Empty when
 // the source writes it, and for a return a reader would not write (`void`,
 // `never`) or typing could not settle.
-unwritten_return :: fn(ctx: FileContext, fd: FnDecl) -> DocSegment[] {
+unwritten_return :: fn(ctx: FileContext, fd: FnDecl) -> DocSegment[*] {
     if fd.return_type != null || fd.comptime_synthetic {
         return []
     }
@@ -85,7 +85,7 @@ unwritten_return :: fn(ctx: FileContext, fd: FnDecl) -> DocSegment[] {
 
 // The type typing gave the declaration `d` when it is a constant whose source
 // writes none and whose value is no type; empty otherwise.
-unwritten_type :: fn(ctx: FileContext, d: Decl) -> DocSegment[] {
+unwritten_type :: fn(ctx: FileContext, d: Decl) -> DocSegment[*] {
     if d !is ConstDecl || d.ty != null || is_type_value(d.value) {
         return []
     }
@@ -96,7 +96,7 @@ unwritten_type :: fn(ctx: FileContext, d: Decl) -> DocSegment[] {
 
 // `t` as a reader sees it, its nominal names linked; empty for what a reader
 // would not write (`void`, `never`) and for what typing could not settle.
-shown_type :: fn(t: Ty.Type) -> DocSegment[] {
+shown_type :: fn(t: Ty.Type) -> DocSegment[*] {
     if t is Ty.UnresolvedType || t is Ty.NeverType || Ty.is_void(t) {
         return []
     }

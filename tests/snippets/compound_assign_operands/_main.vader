@@ -20,11 +20,11 @@ Counter :: struct {
 }
 
 Holder :: struct {
-    items: i32[]
+    items: i32[*]
 }
 
 Row :: struct {
-    cells: i32[]
+    cells: i32[*]
 }
 
 // Hands its argument back, so a receiver evaluated twice would still write it.
@@ -34,7 +34,7 @@ pick :: fn(c: Counter) -> Counter {
 }
 
 Cell :: struct {
-    slots: i32[]
+    slots: i32[*]
 }
 
 Cell implements Index<i64, i32> {
@@ -54,7 +54,7 @@ bump_nth :: fn<C: Index<i64, i32> & IndexSet<i64, i32>>(c: C, i: i64) {
 
 // Its read is an `at` call, so a place under it evaluates it once.
 Shelf :: struct {
-    items: Counter[]
+    items: Counter[*]
 }
 
 Shelf implements Index<i64, Counter> {
@@ -68,7 +68,7 @@ Shelf implements Index<i64, Counter> {
 // compound form, so it too evaluates the index once.
 Stepper :: trait {
     step :: fn(self) -> i32
-    advance :: fn(self, xs: i32[]) -> void {
+    advance :: fn(self, xs: i32[*]) -> void {
         xs[slot(0)] += self.step()
     }
 }
@@ -80,7 +80,7 @@ Two implements Stepper {
 }
 
 main :: fn() -> i32 {
-    a: i32[]: [10, 20, 30]
+    a: i32[*]: [10, 20, 30]
     a[slot(1)] += 1
     println("a = ${a[0]} ${a[1]} ${a[2]}")
 
@@ -88,7 +88,7 @@ main :: fn() -> i32 {
     holder.items[slot(0)] *= 7
     println("holder = ${holder.items[0]} ${holder.items[1]}")
 
-    rows: Row[]: [Row { .cells = [0, 0] }, Row { .cells = [0, 0] }]
+    rows: Row[*]: [Row { .cells = [0, 0] }, Row { .cells = [0, 0] }]
     rows[slot(1)].cells[slot(0)] += 5
     println("rows = ${rows[1].cells[0]}")
 
@@ -100,7 +100,7 @@ main :: fn() -> i32 {
     pick(shared).count += 3
     println("shared = ${shared.count}")
 
-    words: string[]: ["a", "b"]
+    words: string[*]: ["a", "b"]
     words[slot(1)] += "!"
     println("words = ${words[0]} ${words[1]}")
 

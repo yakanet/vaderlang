@@ -68,7 +68,7 @@ zero_value_lit :: fn(span: Span, ty: Type) -> LoweredExpr {
 // carries its `Iterator` vtable slot: what `collect_vtable_entries` reads.
 push_generator_decls :: fn(
     fn_ctx: FnLowerCtx, state_sym: Symbol, self_sym: Symbol, state_ty: Type,
-    step_type: Type, next_body: LoweredBlock, state_fields: LoweredStructField[],
+    step_type: Type, next_body: LoweredBlock, state_fields: LoweredStructField[*],
 ) -> void {
     module :: fn_ctx.typed.resolved.display_path
     next_mangled :: impl_member_mangle(module, state_sym.name, TRAIT_ITERATOR, METHOD_NEXT)
@@ -116,7 +116,7 @@ push_generator_decls :: fn(
 /// @param return_type   the declared `Iterator<T>` return type (source of `T`).
 /// @return              the rewritten `g` body.
 lower_generator_fn :: fn(
-    fn_ctx: FnLowerCtx, fn_decl: FnDecl, params: LoweredParam[],
+    fn_ctx: FnLowerCtx, fn_decl: FnDecl, params: LoweredParam[*],
     lowered_body: LoweredBlock, return_type: Type,
 ) -> LoweredBlock {
     span :: fn_decl.span
@@ -164,7 +164,7 @@ lower_generator_fn :: fn(
 
     // Synthesize the `g$State` struct (spilled fields + `state: i32` resume
     // discriminant) and its `$Iterator$next` fn.
-    state_fields: LoweredStructField[]: []
+    state_fields: LoweredStructField[*]: []
     for f in gb.fields { state_fields.push(f) }
     state_fields.push(LoweredStructField { .name = "state", .type = TY_I32 })
     push_generator_decls(fn_ctx, state_sym, self_sym, state_ty, shape.type, gb_next_body(gb), state_fields)
@@ -175,7 +175,7 @@ lower_generator_fn :: fn(
     // `next()` before first read, but `struct.new` needs every field). Field
     // order matches the struct decl (params, locals, state).
     nparams :: params.len()
-    construct_fields: LoweredStructLitField[]: []
+    construct_fields: LoweredStructLitField[*]: []
     for idx in 0..<gb.fields.len() {
         f :: gb.fields[idx]
         value :: if idx < nparams {

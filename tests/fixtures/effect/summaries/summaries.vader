@@ -16,7 +16,7 @@ export Point :: struct {
 
 export Holder :: struct {
     inner: Point
-    items: Point[]
+    items: Point[*]
 }
 
 export origin :: fn() -> Point = Point { .x = 0, .y = 0 }
@@ -33,19 +33,19 @@ export sets_nested_field :: fn(h: Holder) -> void {
     h.inner.x = 1
 }
 
-export sets_element :: fn(xs: Point[], p: Point) -> void {
+export sets_element :: fn(xs: Point[*], p: Point) -> void {
     xs[0] = p
 }
 
-export sets_element_field :: fn(xs: Point[]) -> void {
+export sets_element_field :: fn(xs: Point[*]) -> void {
     xs[0].x = 1
 }
 
-export pushes :: fn(xs: Point[], p: Point) -> void {
+export pushes :: fn(xs: Point[*], p: Point) -> void {
     xs.push(p)
 }
 
-export clears :: fn(xs: Point[]) -> void {
+export clears :: fn(xs: Point[*]) -> void {
     xs.clear()
 }
 
@@ -56,7 +56,7 @@ export through_local :: fn(h: Holder) -> void {
     items.push(origin())
 }
 
-export through_loop :: fn(xs: Point[]) -> void {
+export through_loop :: fn(xs: Point[*]) -> void {
     for p in xs {
         p.x = 0
     }
@@ -70,12 +70,12 @@ export through_narrowing :: fn(s: Point | Holder) -> void {
 
 export through_alias :: fn(s: Point | Holder) -> void {
     match found :: s.items_of() {
-        is Point[] -> { found.clear() }
+        is Point[*] -> { found.clear() }
         is null    -> {}
     }
 }
 
-export items_of :: fn(s: Point | Holder) -> Point[] | null {
+export items_of :: fn(s: Point | Holder) -> Point[*] | null {
     if s is Holder {
         return s.items
     }
@@ -110,13 +110,13 @@ export calls_a_function_value :: fn(p: Point, f: fn(Point) -> void) -> void {
     f(p)
 }
 
-export writes_then_recurses :: fn(xs: Point[], n: i32) -> void {
+export writes_then_recurses :: fn(xs: Point[*], n: i32) -> void {
     if n > 0 {
         recurses_back(xs, n - 1)
     }
 }
 
-export recurses_back :: fn(xs: Point[], n: i32) -> void {
+export recurses_back :: fn(xs: Point[*], n: i32) -> void {
     xs.clear()
     writes_then_recurses(xs, n)
 }
@@ -151,7 +151,7 @@ export into_a_map :: fn(m: Map<string, Point>, p: Point) -> void {
 
 // ---- implicit calls -------------------------------------------------------
 
-export concatenates :: fn(a: Point[], b: Point[]) -> Point[] = a + b
+export concatenates :: fn(a: Point[*], b: Point[*]) -> Point[*] = a + b
 
 export bumps_an_entry :: fn(m: Map<string, Point>) -> void {
     p :: m["a"] else return
@@ -182,19 +182,19 @@ export drains :: fn(it: Countdown) -> i32 {
 
 // ---- suspension and foreign code ------------------------------------------
 
-export yields_points :: fn(xs: Point[]) -> Iterator<Point> {
+export yields_points :: fn(xs: Point[*]) -> Iterator<Point> {
     for p in xs {
         yield p
     }
 }
 
-export writes_what_it_pulls :: fn(xs: Point[]) -> void {
+export writes_what_it_pulls :: fn(xs: Point[*]) -> void {
     for p in yields_points(xs) {
         p.x = 0
     }
 }
 
-export reads_what_it_pulls :: fn(xs: Point[]) -> i32 {
+export reads_what_it_pulls :: fn(xs: Point[*]) -> i32 {
     total := 0
     for p in yields_points(xs) {
         total += p.x

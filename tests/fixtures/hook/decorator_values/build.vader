@@ -10,7 +10,7 @@ import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     exit := 0
@@ -52,8 +52,8 @@ named :: fn(d: AST.Decl) -> string = @partial match d {
 described :: fn(dec: AST.Decorator) -> string =
     "@${dec.name} of `${dec.module_name}` (${arguments(dec.args)})"
 
-arguments :: fn(args: AST.CallArg[]) -> string {
-    shown: string[]: []
+arguments :: fn(args: AST.CallArg[*]) -> string {
+    shown: string[*]: []
     for a in args {
         name :: a.name else "_"
         shown.push("${name} = ${shape(a.value)}")

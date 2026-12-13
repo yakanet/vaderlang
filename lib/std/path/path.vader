@@ -372,7 +372,7 @@ export relative_to_on :: fn(path: string, base: string, os: Os) -> string | null
     if up.contains("..") {
         return null
     }
-    parts: string[]: []
+    parts: string[*]: []
     for _ in up {
         parts.push("..")
     }
@@ -385,8 +385,8 @@ export relative_to_on :: fn(path: string, base: string, os: Os) -> string | null
 
 // The segments of the normalized `s` after its root of `root` bytes; none for
 // `.`.
-segments_after :: fn(s: string, root: i64) -> string[] {
-    out: string[]: []
+segments_after :: fn(s: string, root: i64) -> string[*] {
+    out: string[*]: []
     for part in s.byte_slice(root, s.byte_len()).split("/") {
         if part != "" && part != "." {
             out.push(part)
@@ -481,7 +481,7 @@ export normalize_on :: fn(s: string, os: Os) -> string {
     }
     root :: root_length(s, os)
     anchored :: is_anchored(s, os)
-    kept: string[]: []
+    kept: string[*]: []
     start := root
     for start <= n {
         end :: next_separator(s, start) else n

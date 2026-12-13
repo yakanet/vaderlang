@@ -76,7 +76,7 @@ check_fail :: fn(name: string, summary: string, detail: string) = Check {
 ///
 /// @param args  the action's zone; `--json` and `--cc` are the only flags read.
 /// @return      1 when any check failed (or an argument was rejected), else 0.
-cmd_doctor :: fn(args: string[]) -> i32 {
+cmd_doctor :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("doctor", args)
     if parsed is i32 {
         return parsed
@@ -99,14 +99,14 @@ cmd_doctor :: fn(args: string[]) -> i32 {
 //
 // The executable location is asked once, so the report cannot contradict itself:
 // it is both what the probes used and what the "looked under ..." messages name.
-collect_checks :: fn(cc: string) -> Check[] {
+collect_checks :: fn(cc: string) -> Check[*] {
     exe_dir :: current_executable_location().parent()
     // `$VADER_HOME` as set, and what it resolves to: asked once, because two
     // checks report on it and a report that contradicts itself about which probe
     // answered is worse than no report.
     home :: get_env(TOOLCHAIN_HOME_VAR) else ""
     home_lib :: home_root(LIBRARY_ROOT_DIR, LIBRARY_ROOT_MARKER)
-    out: Check[]: [
+    out: Check[*]: [
         check_compiler(),
         check_cc(cc),
         check_toolchain_home(home, home_lib),
@@ -119,7 +119,7 @@ collect_checks :: fn(cc: string) -> Check[] {
     return out
 }
 
-has_failure :: fn(checks: Check[]) -> bool {
+has_failure :: fn(checks: Check[*]) -> bool {
     for c in checks {
         if c.status == .Fail {
             return true
@@ -189,10 +189,10 @@ check_cc :: fn(cc: string) -> Check {
 /// user reaching this list has already overridden the host default. MSVC's `cl` is
 /// deliberately absent: `build.ps1` states it is not supported, so naming it
 /// would send someone down a path the toolchain does not take.
-CC_CANDIDATES: string[]: ["cc", "gcc", "clang"]
+CC_CANDIDATES: string[*]: ["cc", "gcc", "clang"]
 
 // The first of `names` that resolves on PATH, or "" when none does.
-first_available :: fn(names: string[]) -> string {
+first_available :: fn(names: string[*]) -> string {
     for name in names {
         if resolve_program(name) != null {
             return name
@@ -365,14 +365,14 @@ NAME_COLUMN: i64: 18
 // columns plus its two-space gap, whatever the SGR bytes around it cost.
 DETAIL_INDENT :: "      "
 
-render_text :: fn(checks: Check[]) -> string {
+render_text :: fn(checks: Check[*]) -> string {
     width := NAME_COLUMN
     for c in checks {
         if c.name.len() > width {
             width = c.name.len()
         }
     }
-    lines: string[]: []
+    lines: string[*]: []
     for c in checks {
         name :: c.name.pad_end(width, ' ')
         lines.push("${status_label(c.status)}  ${name}  ${c.summary}")
@@ -385,7 +385,7 @@ render_text :: fn(checks: Check[]) -> string {
     return lines.join("\n")
 }
 
-verdict_line :: fn(checks: Check[]) -> string {
+verdict_line :: fn(checks: Check[*]) -> string {
     failures := 0
     warnings := 0
     for c in checks {
@@ -416,8 +416,8 @@ count :: fn(n: i32, noun: string) -> string {
     return "${n} ${noun}s"
 }
 
-render_json :: fn(checks: Check[]) -> string {
-    items: Json.JsonValue[]: []
+render_json :: fn(checks: Check[*]) -> string {
+    items: Json.JsonValue[*]: []
     for c in checks {
         entry :: Map<string, Json.JsonValue> {}
         entry["name"]    = Json.JsonString(c.name)

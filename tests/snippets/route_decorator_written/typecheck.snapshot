@@ -11,7 +11,7 @@
   expr 18:14    StringLitExpr  :: string
   expr 18:8     DotVariantExpr :: Method
   expr 19:14    StringLitExpr  :: string
-  expr 19:37    SeqLitExpr     :: string[]
+  expr 19:37    SeqLitExpr     :: string[*]
   expr 19:38    StringLitExpr  :: string
   expr 19:8     DotVariantExpr :: Method
   expr 20:38    StringLitExpr  :: string
@@ -39,7 +39,7 @@
   StructDecl     Hidden               :: Hidden
   EnumDecl       Method               :: Method
   StructDecl     Route                :: Route
-  expr 12:22    SeqLitExpr     :: string[]
+  expr 12:23    SeqLitExpr     :: string[*]
   expr 16:28    DotVariantExpr :: DecoratorTarget
   expr 16:39    DotVariantExpr :: DecoratorTarget
   expr 9:27     DotVariantExpr :: DecoratorTarget

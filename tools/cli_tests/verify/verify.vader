@@ -33,14 +33,14 @@ VERIFIER_FINDING :: "error[I7"
 CALLEE_SITES :: "tests/fixtures/callee/sites.vader"
 
 // The environment that turns the callee verifier on.
-VERIFY_CALLEES: [string, string | null][]: [["VADER_VERIFY_CALLEES", "1"]]
+VERIFY_CALLEES: [string, string | null][*]: [["VADER_VERIFY_CALLEES", "1"]]
 
 // A line of the report of the callee verifier: how many sites, then the
 // disagreement they share.
 REPORTED_LINE :: r"^    \d+ x (.*)$"
 
 // Each kind of disagreement the compiler is known to hold, with its reason.
-EXPLAINED: [string, string][]: [
+EXPLAINED: [string, string][*]: [
     [
         r"fn mul( \(per instance\))? / no call array\.(repeat|reserve)",
         "`[x] * n` emitted as the `array.repeat` intrinsic, `[] * n` as `array.reserve`",
@@ -54,7 +54,7 @@ EXPLAINED: [string, string][]: [
 // What an example is built as: one `--entry=` per entry of a project, as
 // `vader info` lists them (one `--out` serves one entry), nothing for a single
 // file or a project that names no entry.
-entry_flags :: fn(input: string) -> string[][] {
+entry_flags :: fn(input: string) -> string[*][*] {
     if !is_dir(input) {
         return [[]]
     }
@@ -69,7 +69,7 @@ entry_flags :: fn(input: string) -> string[][] {
 }
 
 // The examples the repository ships, as a command is handed them.
-example_inputs :: fn() -> string[] {
+example_inputs :: fn() -> string[*] {
     found :: read_dir(EXAMPLES) else panic(found.message())
     names :: sort(found, compare_ascending)
     return names.filter((name) -> is_dir("${EXAMPLES}/${name}")).map(example_input).collect()
@@ -80,16 +80,16 @@ example_inputs :: fn() -> string[] {
 build_verified :: fn(
     entry: string,
     out: string,
-    flags: string[] = [],
+    flags: string[*] = [],
 ) -> ProcessResult | ProcessError {
     argv :: ["build", "--emit=bytecode-text", "--out=${out}", "--verify"] + flags + [entry]
     return succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
 }
 
 // The disagreements the report of the callee verifier lists in `stderr`.
-disagreements :: fn(stderr: string) -> string[] {
+disagreements :: fn(stderr: string) -> string[*] {
     line :: compile(REPORTED_LINE) else panic(line.message())
-    listed: string[]: []
+    listed: string[*]: []
     for text in stderr.split("\n") {
         found :: line.find(text) else continue
         listed.push(found.groups[1])
@@ -168,7 +168,7 @@ test_the_callee_verifier_lists_the_sites_of_the_fixture_the_lowering_gets_wrong 
     own :: listed.filter((line) -> "[${CALLEE_SITES}:" in line).collect()
     // The generators are fused into the loop: their `next` runs in place, and a
     // string's `into` is one.
-    expected: string[]: [
+    expected: string[*]: [
         "virtual std_core\$Iterator.next / no call fused chain  [${CALLEE_SITES}:154:14]",
         "fn evens / no call fused chain  [${CALLEE_SITES}:297:14]",
         "fn into / no call fused chain  [${CALLEE_SITES}:305:14]",

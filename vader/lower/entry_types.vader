@@ -88,9 +88,9 @@ iterated_element :: fn(iter_type: Type, typed: TypedProgram) -> Type =
 /// @param trait_key  the trait.
 /// @param typed      the module being lowered.
 /// @return           null when it records no single argument list.
-recorded_trait_args :: fn(concrete: Type, trait_key: string, typed: TypedProgram) -> Type[] | null {
+recorded_trait_args :: fn(concrete: Type, trait_key: string, typed: TypedProgram) -> Type[*] | null {
     recorded :: lookup_struct_trait_args(concrete, trait_key, typed) else return null
-    laid_out: Type[]: []
+    laid_out: Type[*]: []
     for t in recorded {
         laid_out.push(laid_out_unions(t))
     }

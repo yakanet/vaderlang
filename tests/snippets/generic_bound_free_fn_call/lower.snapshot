@@ -24,7 +24,7 @@
       std.console.println<string>(concat_2("bound as return: ", snippet.show(snippet.returned<P>(P { .x = 3 }))))
       std.console.println<string>(concat_2("ufcs on T: ", snippet.shown<P>(P { .x = 2 })))
       std.console.println<string>(concat_2("ufcs on T in a lambda: ", snippet.shown_later<P>(P { .x = 3 })))
-      std.console.println<string>(concat_2("ufcs on a receiver holding T: ", snippet.shown_first<P>([P { .x = 4 }] :P[])))
+      std.console.println<string>(concat_2("ufcs on a receiver holding T: ", snippet.shown_first<P>([P { .x = 4 }] :P[*])))
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(45))
           __off_1: i64 = 0
@@ -66,7 +66,7 @@
       } :string)
       return 0
   }
-  snippet.shown_first<P> :: fn(xs: P[]) -> string {  // snippet$shown_first__snippet_P
+  snippet.shown_first<P> :: fn(xs: P[*]) -> string {  // snippet$shown_first__snippet_P
       snippet.first_shown<P>(xs)
   }
   snippet.summed<Range<i32>> :: fn(it: Range<i32>) -> i32 {  // snippet$summed__std_core_Range_i32_
@@ -132,7 +132,7 @@
   snippet.returned<P> :: fn(x: AnyObject) -> Display {  // snippet$returned__AnyObject
       x
   }
-  snippet.first_shown<P> :: fn(xs: P[]) -> string {  // snippet$first_shown__snippet_P
+  snippet.first_shown<P> :: fn(xs: P[*]) -> string {  // snippet$first_shown__snippet_P
       snippet.show(xs[0])
   }
   snippet.shown<P> :: fn(x: P) -> string {  // snippet$shown__snippet_P
@@ -174,7 +174,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.Range<i32>.contains  // std_core$Range$Contains$contains__i32
     fn std.core.Range<i32>.next  // std_core$Range$Iterator$next__i32
     fn std.core.b2u  // std_core$b2u

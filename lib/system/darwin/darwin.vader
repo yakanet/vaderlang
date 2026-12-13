@@ -21,7 +21,7 @@ export DARWIN: CLibrary: CLibrary { .headers = ["<mach-o/dyld.h>", "<mach/mach.h
 /// The path it gives may be relative or carry symlinks, so callers pass it
 /// through `realpath`.
 @extern(DARWIN, "_NSGetExecutablePath")
-export ns_get_executable_path :: fn(@c(.Writes) buf: u8[], @c(.Writes, type = "uint32_t") bufsize: u32) -> i32
+export ns_get_executable_path :: fn(@c(.Writes) buf: u8[*], @c(.Writes, type = "uint32_t") bufsize: u32) -> i32
 
 /// `MACH_TASK_BASIC_INFO`: the `task_info` flavor that fills a
 /// `struct mach_task_basic_info`. A `task_flavor_t`, as `task_info` takes it.
@@ -45,6 +45,6 @@ export KERN_SUCCESS: i32: 0
 export task_info :: fn(
     @c(type = "task_name_t") target_task: u32,
     @c(type = "task_flavor_t") flavor: u32,
-    @c(.Writes) task_info_out: u64[],
+    @c(.Writes) task_info_out: u64[*],
     @c(.Writes, type = "mach_msg_type_number_t") task_info_out_cnt: u32,
 ) -> @c(type = "kern_return_t") i32

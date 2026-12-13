@@ -48,7 +48,7 @@ export Comment :: struct {
 /// comment so the printer's `take_*` methods can advance through them in
 /// document order.
 export CommentMap :: struct {
-    comments: Comment[]
+    comments: Comment[*]
     cursor:   i64
 }
 
@@ -65,8 +65,8 @@ export scan_comments :: fn(source: string) -> CommentMap =
 ///
 /// @param source  the text of the file.
 /// @param spans   the comments' spans (`ParsedSource.comments`).
-export comments_of :: fn(source: string, spans: Span[]) -> CommentMap {
-    out: Comment[]: []
+export comments_of :: fn(source: string, spans: Span[*]) -> CommentMap {
+    out: Comment[*]: []
     for span in spans {
         out.push(comment_at(source, span))
     }
@@ -154,8 +154,8 @@ export first_line_before :: fn(self: CommentMap, before: i64) -> i32 | null {
 // cursor past them. The printer calls this just before emitting each
 // AST node so leading comments land at the right position.
 
-export take_before :: fn(self: CommentMap, before: i64) -> Comment[] {
-    out: Comment[]: []
+export take_before :: fn(self: CommentMap, before: i64) -> Comment[*] {
+    out: Comment[*]: []
     for self.cursor < self.comments.len() {
         c :: self.comments[self.cursor]
         if c.offset >= before { break }
@@ -167,7 +167,7 @@ export take_before :: fn(self: CommentMap, before: i64) -> Comment[] {
 
 // The comments of `all` that lie inside `span`, none of them taken.
 comments_within :: fn(all: CommentMap, span: Span) -> CommentMap {
-    inside: Comment[]: []
+    inside: Comment[*]: []
     for c in all.comments {
         if c.offset >= span.start.offset && c.end_offset <= span.end.offset {
             inside.push(c)
@@ -178,8 +178,8 @@ comments_within :: fn(all: CommentMap, span: Span) -> CommentMap {
 
 // Drain every remaining comment (used at end-of-file to flush trailing
 // comments after the last decl).
-export drain_remaining :: fn(self: CommentMap) -> Comment[] {
-    out: Comment[]: []
+export drain_remaining :: fn(self: CommentMap) -> Comment[*] {
+    out: Comment[*]: []
     for self.cursor < self.comments.len() {
         out.push(self.comments[self.cursor])
         self.cursor = self.cursor + 1

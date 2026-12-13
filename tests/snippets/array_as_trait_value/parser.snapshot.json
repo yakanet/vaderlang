@@ -433,7 +433,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -862,7 +863,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Poke"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

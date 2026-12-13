@@ -112,7 +112,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -133,7 +134,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -214,7 +216,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -536,7 +539,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Counter"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -702,7 +706,8 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "i32"
-                  }
+                  },
+                  "suffix": "[*]"
                 },
                 "defaultValue": null,
                 "variadic": false
@@ -866,7 +871,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -1199,7 +1205,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Row"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -1718,7 +1725,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

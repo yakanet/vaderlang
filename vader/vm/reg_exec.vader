@@ -22,20 +22,20 @@ import "std/path"
 
 // The register file and frame stack of one run.
 RegMachine :: struct {
-    bits:  i64[]
-    tags:  StackTag[]
-    refs:  Value[]
+    bits:  i64[*]
+    tags:  StackTag[*]
+    refs:  Value[*]
     run:   RunHost
     /// Holds a `Boxed` op's operands while `apply_boxed` runs it.
     scratch: Frame
     /// Per frame: the function, the first register of its window, and the pc its
     /// caller resumes at.
-    frame_code:   RegFunction[]
-    frame_base:   i64[]
-    frame_return: i64[]
+    frame_code:   RegFunction[*]
+    frame_base:   i64[*]
+    frame_return: i64[*]
     /// The closures `defer` pushed, for the whole run ; the live ones are
     /// `defers[0 ..< defer_count]`.
-    defers:      Value[]
+    defers:      Value[*]
     defer_count: i64
     /// The debugger driving the run, or `null`.
     debug: DebugSession | null
@@ -125,8 +125,8 @@ move_register :: fn(m: RegMachine, to: i64, from: i64) -> void {
 
 /// Run `code.functions[entry_index]` ; see `exec_entry` for the parameters.
 reg_run :: fn(
-    state: VmState, code: RegModule, entry_index: i32, host_argv: string[], capture: Value[] | null,
-    is_comptime: bool, debug: DebugController | null, given: Value[] | null,
+    state: VmState, code: RegModule, entry_index: i32, host_argv: string[*], capture: Value[*] | null,
+    is_comptime: bool, debug: DebugController | null, given: Value[*] | null,
 ) -> VmResult | StackOverflow {
     entry_function :: state.bc.functions[entry_index]
     args :: entry_args(entry_function, host_argv, given, state.string_array_type_id)
@@ -167,8 +167,8 @@ empty_machine :: fn(session: DebugSession | null) = RegMachine {
 
 // The functions of the frames `m` records, outermost first: its call stack when
 // a call has just overflowed it, every record then being a live frame.
-frame_names :: fn(m: RegMachine) -> string[] {
-    names: string[]: [] * m.frame_code.len()
+frame_names :: fn(m: RegMachine) -> string[*] {
+    names: string[*]: [] * m.frame_code.len()
     for f in m.frame_code {
         names.push(f.name)
     }
@@ -1088,7 +1088,7 @@ note_host_call :: fn(m: RegMachine, pc: i64, depth: i64) -> void {
 // lands in `at`.
 call_import :: fn(state: VmState, m: RegMachine, index: i32, at: i64, origin: i32, is_comptime: bool) -> void | Trap {
     info :: state.bc.imports[index]
-    args: Value[]: []
+    args: Value[*]: []
     for i in 0..<info.signature.params.len() {
         args.push(register_value(m, at + i))
     }
@@ -1105,7 +1105,7 @@ serve_import :: fn(
     m: RegMachine,
     index: i32,
     info: bc.BcImport,
-    args: Value[],
+    args: Value[*],
     origin: i32,
     is_comptime: bool,
 ) -> HostCallResult {
@@ -1199,7 +1199,7 @@ run_defers :: fn(
     }
     first :: m.defer_count - i64(count)
     // Copied out: a thunk's own `defer`s reuse the slots above `first`.
-    batch: FnVal[]: []
+    batch: FnVal[*]: []
     for k in first..<m.defer_count {
         thunk :: defer_thunk(state, m.defers[k], origin, "defer.pop_exec") else return thunk
         batch.push(thunk)
@@ -1284,7 +1284,7 @@ stop_at_line :: fn(state: VmState, m: RegMachine, session: DebugSession, f: RegF
 
 // The call stack of a debugged thread that does not run, innermost frame first;
 // empty for one that has not begun.
-parked_stack :: fn(state: VmState, m: RegMachine | null) -> PauseFrame[] {
+parked_stack :: fn(state: VmState, m: RegMachine | null) -> PauseFrame[*] {
     if m == null {
         return []
     }
@@ -1294,14 +1294,14 @@ parked_stack :: fn(state: VmState, m: RegMachine | null) -> PauseFrame[] {
 
 // The call stack of `m` at `pc` and `depth`, innermost frame first. A caller's pc
 // is the op after its call, so its line is the call site's.
-call_stack :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64) -> PauseFrame[] {
-    frames: PauseFrame[]: []
+call_stack :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64) -> PauseFrame[*] {
+    frames: PauseFrame[*]: []
     k := depth
     for k > 0 {
         k -= 1
         code :: m.frame_code[k]
         at :: if k == depth - 1 { pc } else { m.frame_return[k + 1] }
-        slots: Value[]: []
+        slots: Value[*]: []
         for s in 0..<code.slots {
             slots.push(register_value(m, m.frame_base[k] + s))
         }
@@ -1319,7 +1319,7 @@ grow_frame_records :: fn(m: RegMachine, code: RegFunction, base: i64, resume: i6
 }
 
 // The outermost frame returned, its value (if any) in register 0.
-finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[] | null) -> VmResult {
+finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[*] | null) -> VmResult {
     if capture != null {
         if has_value {
             capture[0] = register_value(m, 0)
@@ -1333,10 +1333,10 @@ finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[] | null) -> VmR
     return Ok { .value = i32(code) }
 }
 
-bits_of :: fn(bits: i64[], base: i64, register: i32) = bits[base + i64(register)]
+bits_of :: fn(bits: i64[*], base: i64, register: i32) = bits[base + i64(register)]
 
 // `op` on r[b] and r[c] read as the integer class `kind` (`checked_arith`).
-checked_registers :: fn(op: bc.CheckedOp, kind: bc.ValType, bits: i64[], base: i64, w: i64) -> i64 | null =
+checked_registers :: fn(op: bc.CheckedOp, kind: bc.ValType, bits: i64[*], base: i64, w: i64) -> i64 | null =
     bc.checked_arith(op, kind, bits_of(bits, base, operand_b(w)), bits_of(bits, base, operand_c(w)))
 
 // The trap of a checked `op` on a `kind` at `pc`.
@@ -1349,28 +1349,28 @@ checked_neg_trap :: fn(kind: bc.ValType, f: RegFunction, pc: i64) = Trap {
     .message = "${bc.checked_neg_message(kind)} at pc=${f.origin[pc]}",
 }
 
-i32_of :: fn(bits: i64[], base: i64, register: i32) = i32(bits[base + i64(register)])
+i32_of :: fn(bits: i64[*], base: i64, register: i32) = i32(bits[base + i64(register)])
 
-u64_of :: fn(bits: i64[], base: i64, register: i32) = u64(bits[base + i64(register)])
+u64_of :: fn(bits: i64[*], base: i64, register: i32) = u64(bits[base + i64(register)])
 
-u32_of :: fn(bits: i64[], base: i64, register: i32) = u32(i32(bits[base + i64(register)]))
+u32_of :: fn(bits: i64[*], base: i64, register: i32) = u32(i32(bits[base + i64(register)]))
 
-f64_of :: fn(bits: i64[], base: i64, register: i32) = (u64(bits[base + i64(register)])).from_bits()
+f64_of :: fn(bits: i64[*], base: i64, register: i32) = (u64(bits[base + i64(register)])).from_bits()
 
-set_i32 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: i32) -> void {
+set_i32 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: i32) -> void {
     at :: base + i64(register)
     bits[at] = i64(v)
     tags[at] = .I32
 }
 
-set_i64 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: i64) -> void {
+set_i64 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: i64) -> void {
     at :: base + i64(register)
     bits[at] = v
     tags[at] = .I64
 }
 
 // r[register] <- `v`, the result of a checked op on a `kind`, under that kind's tag.
-set_integer :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, kind: bc.ValType, v: i64) -> void {
+set_integer :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, kind: bc.ValType, v: i64) -> void {
     if bc.is_64_bit_int_val(kind) {
         set_i64(bits, tags, base, register, v)
     } else {
@@ -1378,7 +1378,7 @@ set_integer :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, kind:
     }
 }
 
-set_f64 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: f64) -> void {
+set_f64 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: f64) -> void {
     at :: base + i64(register)
     bits[at] = i64(v.to_bits())
     tags[at] = .F64
@@ -1386,14 +1386,14 @@ set_f64 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: f64) -
 
 // r[register] = the `char` of codepoint `code`, which the program's own conversion
 // checked before this op.
-set_char_code :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, code: u32) -> void {
+set_char_code :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, code: u32) -> void {
     at :: base + i64(register)
     bits[at] = i64(code)
     tags[at] = .Char
 }
 
 // r[register] as an i64, an `I32` holding an unsigned value zero-extended.
-zero_extended :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32) -> i64 {
+zero_extended :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32) -> i64 {
     at :: base + i64(register)
     if tags[at] == .I32 {
         return i64(u32(i32(bits[at])))
@@ -1401,7 +1401,7 @@ zero_extended :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32) -> 
     return bits[at]
 }
 
-set_bool :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: bool) -> void {
+set_bool :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: bool) -> void {
     at :: base + i64(register)
     bits[at] = if v { 1 } else { 0 }
     tags[at] = .Bool
@@ -1414,7 +1414,7 @@ import "std/testing"
 import "vader/front/virt"
 
 // A module whose `main` runs `ops`, its local 0 an `i32[]` holding `[1, 2, 3]`.
-array_module :: fn(ops: string[]) -> bc.BytecodeModule | null {
+array_module :: fn(ops: string[*]) -> bc.BytecodeModule | null {
     setup :: [
         "local a ref", "i32.const 1", "i32.const 2", "i32.const 3", "array.new 1 3", "local.set 0",
     ]
@@ -1437,7 +1437,7 @@ parse_test_module :: fn(text: string) -> bc.BytecodeModule | null {
 
 // The module of `header`, which ends by opening `fn 0 main` and declaring its
 // locals, then of `body`, the rest of `main`.
-main_module :: fn(header: string[], body: string[]) -> bc.BytecodeModule | null =
+main_module :: fn(header: string[*], body: string[*]) -> bc.BytecodeModule | null =
     parse_test_module("${header.join("\n")}\n  ${body.join("\n  ")}\nend\nexport main 0\n")
 
 // The message `module` traps with, or "" when it runs to its end.
@@ -1480,7 +1480,7 @@ test_array_element_write_out_of_bounds_traps :: fn() -> void {
 
 // A module whose `main` runs `body` with the string constant 0, "héllo" (68 C3 A9 6C
 // 6C 6F).
-string_module :: fn(body: string[]) -> bc.BytecodeModule | null {
+string_module :: fn(body: string[*]) -> bc.BytecodeModule | null {
     header :: [
         "module demo",
         "type 0 scalar i32",
@@ -1545,7 +1545,7 @@ main_runs :: fn(module: bc.BytecodeModule, op: RegOp) -> bool {
 
 // A module whose `main` runs `body` with the structs `Marker` (type 1) and `Other`
 // (type 2), its local 0 `any`.
-marker_module :: fn(body: string[]) -> bc.BytecodeModule | null {
+marker_module :: fn(body: string[*]) -> bc.BytecodeModule | null {
     header :: [
         "module demo",
         "type 0 scalar i32",

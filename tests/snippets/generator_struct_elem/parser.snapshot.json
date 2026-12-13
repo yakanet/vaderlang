@@ -54,7 +54,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Decl"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -75,7 +76,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "FileMod"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false

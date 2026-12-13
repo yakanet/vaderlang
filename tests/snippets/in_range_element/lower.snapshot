@@ -19,7 +19,7 @@
   snippet.is_alpha :: fn(c: char) -> bool {  // snippet$is_alpha
       (('a' <= c) && (c <= 'z')) || (('A' <= c) && (c <= 'Z'))
   }
-  snippet.Bag :: struct { items: i64[] }  // snippet$Bag
+  snippet.Bag :: struct { items: i64[*] }  // snippet$Bag
   snippet.Bag.contains :: fn(self: Bag, value: i64) -> bool {  // snippet$Bag$std_core$Contains$contains
       std.core.i64[].contains(self.items, value)
   }
@@ -45,7 +45,7 @@
           .done = false,
           .cursor = i64(0),
       }
-      xs: i64[] = [i64(5000000000), i64(7)] :i64[]
+      xs: i64[*] = [i64(5000000000), i64(7)] :i64[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
           __off_1: i64 = 0
@@ -93,7 +93,7 @@
           __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.listed(i64(3), Meters(i64(3))))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      bag: Bag = Bag { .items = [i64(4000000000), i64(7)] :i64[] }
+      bag: Bag = Bag { .items = [i64(4000000000), i64(7)] :i64[*] }
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
           __off_11: i64 = 0
@@ -132,7 +132,7 @@
           __off_17 = std.core.write_bool(__buf_16, __off_17, (0 <= 10) && (10 <= 10))
           std.core.finish_buffer(__buf_16, __off_17)
       } :string)
-      primes: i32[] = [2, 3, 5, 7, 11] :i32[]
+      primes: i32[*] = [2, 3, 5, 7, 11] :i32[*]
       std.console.println<string>({
           __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
           __off_19: i64 = 0
@@ -142,7 +142,7 @@
           __off_19 = std.core.write_bool(__buf_18, __off_19, !std.core.i32[].contains(primes, 4))
           std.core.finish_buffer(__buf_18, __off_19)
       } :string)
-      vowels: u8[] = std_core$Runtime$bytes("aeiou")
+      vowels: u8[*] = std_core$Runtime$bytes("aeiou")
       std.console.println<string>({
           __buf_20: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
           __off_21: i64 = 0

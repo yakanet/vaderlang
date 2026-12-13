@@ -8,7 +8,7 @@ module "snippet"
 import "std/task"
 
 Image :: struct {
-    rows: i64[] = []
+    rows: i64[*] = []
 }
 
 // Writes rows `from` to `to`.

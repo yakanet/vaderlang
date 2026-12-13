@@ -40,11 +40,11 @@ export ResolvedModule :: struct {
     display_path: string
     /// The module's declarations ; a file's import bindings are in
     /// `import_bindings`.
-    symbols: Symbol[] = []
+    symbols: Symbol[*] = []
     /// Every file's import bindings (namespace aliases and renames) in file
     /// order. Two files may each bind the same name ; a binding's span names its
     /// file.
-    import_bindings: Symbol[] = []
+    import_bindings: Symbol[*] = []
     idents:  Map<u64, Symbol> = Map<u64, Symbol> {}
     /// Local Symbol ids nothing may rebind, and why : a `name :: ...` binding (no
     /// `:=`), or the variable of a `for ... in`. Consumed by
@@ -63,7 +63,7 @@ export ResolvedModule :: struct {
     /// `fn_overloads[name]` carries every Symbol minted for a given
     /// fn name: only one of which lands in `symbols`. The typecheck
     /// dump iterates this to surface every overload.
-    fn_overloads: Map<string, Symbol[]> = Map<string, Symbol[]> {}
+    fn_overloads: Map<string, Symbol[*]> = Map<string, Symbol[*]> {}
     /// Every declaration's symbol under the hash of its name span, each fn
     /// overload included: the one way back from a declaration to its symbol
     /// (`symbol_declared_at`). A declaration the resolver gave no symbol of its own
@@ -84,7 +84,7 @@ export ResolvedModule :: struct {
     /// `alias_params[sym.id]` holds a generic alias's type parameters, in order,
     /// so `type_from_expr` can substitute them when the alias is instantiated
     /// (`Maybe(i32)` -> `i32 | null`).
-    alias_params: Map<i32, TypeParamType[]> = Map<i32, TypeParamType[]> {}
+    alias_params: Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
     /// The branch a type chosen by the target takes: the target whose `@target`
     /// bodies the load kept (`vader/front/typecheck/target_choice.vader`). Null
     /// folds for the host.
@@ -100,10 +100,10 @@ export ResolvedModule :: struct {
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
     /// The decorators written above `module` in each of its files, in file order:
     /// the module's, added up.
-    module_decorators: Decorator[] = []
+    module_decorators: Decorator[*] = []
     /// R-code diagnostics emitted during body resolution.
     /// Forwarded to the typecheck CLI's `# Diagnostics` block.
-    diags: Diagnostic[] = []
+    diags: Diagnostic[*] = []
     /// `Symbol.id -> message` for every decl annotated with
     /// `@deprecated("...")`. `expr.vader` reads this when an
     /// IdentExpr references a deprecated decl and emits W0001.
@@ -135,7 +135,7 @@ export ResolvedModule :: struct {
 }
 
 export ResolvedProject :: struct {
-    modules: ResolvedModule[]
+    modules: ResolvedModule[*]
 }
 
 /// Resolve a one-file module on its own : its declarations and the builtins,
@@ -176,15 +176,15 @@ export resolve_module :: fn(program: Program, module_path: string, factory: Symb
 /// @param core_seed     the shared core-prelude seed from `build_core_seed`.
 /// @return              the module's resolution, every file's merged.
 export resolve_module_files :: fn(
-    files: SourceFile[], module_path: string, display_path: string, factory: SymbolFactory,
+    files: SourceFile[*], module_path: string, display_path: string, factory: SymbolFactory,
     collected: CollectedModule, name_index: Map<string, LoadedModule>,
     core_seed: Map<string, Symbol>,
 ) -> ResolvedModule {
     builtins :: make_builtin_scope(factory)
     scopes :: Map<string, FileScope> {}
-    programs: Program[]: []
-    bindings: Symbol[]: []
-    clashes: Diagnostic[]: []
+    programs: Program[*]: []
+    bindings: Symbol[*]: []
+    clashes: Diagnostic[*]: []
     for file in files {
         imports :: file_imports(collected, file.program.file)
         scopes[file.program.file] = file_scope(imports, collected, name_index, core_seed, builtins)
@@ -211,7 +211,7 @@ export resolve_module_files :: fn(
         .declarations              = declaration_index(collected),
         .imports_to                = Map<i32, Symbol> {},
         .alias_types               = Map<i32, Type> {},
-        .alias_params              = Map<i32, TypeParamType[]> {},
+        .alias_params              = Map<i32, TypeParamType[*]> {},
         .type_param_bounds         = resolved.type_param_bounds,
         .trait_self_params         = resolved.trait_self_params,
         .diags                     = resolved.diags,
@@ -234,9 +234,9 @@ file_scope :: fn(
 ) -> FileScope {
     ambiguous :: wildcard_ambiguities(name_index, imports.paths, imports.excludes, core_seed)
     // The prelude is a wildcard import of `std/core` no file writes.
-    paths: string[]: [CORE_MODULE]
+    paths: string[*]: [CORE_MODULE]
     paths.push_all(imports.paths)
-    wildcards: LoadedModule[]: []
+    wildcards: LoadedModule[*]: []
     for path in paths {
         target :: name_index[path] else continue
         wildcards.push(target)
@@ -341,8 +341,8 @@ export file_root_scope :: fn(
 
 // R2011 for each import binding of a file that takes the name of a module
 // declaration other than a fn, in whichever file the declaration sits.
-binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagnostic[] {
-    out: Diagnostic[]: []
+binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     for [name, binding] in imports.bindings {
         declared :: collected.symbols[name] else continue
         span :: binding.defined_at else continue
@@ -354,11 +354,11 @@ binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagn
     return out
 }
 
-sort_by_name :: fn(syms: Symbol[]) -> Symbol[] {
+sort_by_name :: fn(syms: Symbol[*]) -> Symbol[*] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending(a.name, b.name))
 }
 
 /// The decorators written above the `module` line of each of `files`, in file
 /// order: the module's.
-export decorators_above_module :: fn(files: SourceFile[]) -> Decorator[] =
+export decorators_above_module :: fn(files: SourceFile[*]) -> Decorator[*] =
     files.flat_map((f) -> module_decorators(f.program)).collect()

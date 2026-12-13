@@ -315,9 +315,9 @@ T[] implements<T: Equals> Contains<T> {
 /// can't statically reach. The return is a fresh array the caller owns.
 /// Blanket impl (orphan rule : `Mul` is std/core's, `T[]` isn't), mirroring
 /// `Into` / `Contains`.
-T[] implements<T> Mul<i64> {
-    mul :: fn(self, other: i64) -> T[] {
-        out: T[]: []
+T[] implements<T> Mul<i64, T[*]> {
+    mul :: fn(self, other: i64) -> T[*] {
+        out: T[*]: []
         for 0..<other { out.push_all(self) }
         return out
     }
@@ -328,7 +328,7 @@ T[] implements<T> Mul<i64> {
 /// then written into one buffer sized to fit them all.
 T[] implements<T: Display> Display {
     to_string :: fn(self) -> string {
-        parts: string[]: []
+        parts: string[*]: []
         size: i64 = 2
         for item in self {
             part :: item.to_string()

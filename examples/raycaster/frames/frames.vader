@@ -37,7 +37,7 @@ Shot :: struct {
     minimap: bool = false
 }
 
-SHOTS: Shot[]: [
+SHOTS: Shot[*]: [
     Shot {
         .x = 1.5,
         .y = 1.5,
@@ -95,7 +95,7 @@ FIRE_UNTIL: i32: 90
 // The characters a thumbnail is drawn with, darker to brighter.
 RAMP :: " .:-=+*#%@"
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     out_dir :: argument_at(argv, 1)
     level :: LEVELS[0]
     lights :: light_map(level)
@@ -136,7 +136,7 @@ fight :: fn(lights: LightMap, frame: Frame) -> void {
     player :: new_player(level)
     player.x = 12.5
     player.y = 2.5
-    noises: Noise[]: []
+    noises: Noise[*]: []
     for step in 1..=FIGHT_STEPS {
         if step >= FIRE_FROM && step <= FIRE_UNTIL {
             player.fire(level, noises)
@@ -156,7 +156,7 @@ fight :: fn(lights: LightMap, frame: Frame) -> void {
 }
 
 // The argument at `index`, or `null` when there are fewer.
-argument_at :: fn(argv: string[], index: i64) -> string | null {
+argument_at :: fn(argv: string[*], index: i64) -> string | null {
     if argv.len() > index {
         return argv[index]
     }
@@ -194,7 +194,7 @@ thumbnail :: fn(frame: Frame, columns: i32, rows: i32) -> string {
 
 // Write the frame as a binary PPM file.
 write_ppm :: fn(frame: Frame, path: string) -> void | IOError {
-    raster: u8[]: [] * i64(frame.width * frame.height * 3)
+    raster: u8[*]: [] * i64(frame.width * frame.height * 3)
     for pixel in frame.pixels {
         [red, green, blue] :: channels(pixel)
         raster.push(u8(red))

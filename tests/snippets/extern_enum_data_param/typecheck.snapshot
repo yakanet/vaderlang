@@ -52,7 +52,7 @@
   expr 31:5     CallExpr       :: void
   expr 31:5     IdentExpr      :: fn(HttpStatus) -> void
   expr 6:12     StructLitExpr  :: CLibrary
-  expr 6:34     SeqLitExpr     :: string[]
+  expr 6:34     SeqLitExpr     :: string[*]
   expr 6:35     StringLitExpr  :: string
 
 ## tests/snippets/extern_enum_data_param/status
@@ -67,5 +67,5 @@
   expr 20:18    StringLitExpr  :: string
   expr 26:18    StringLitExpr  :: string
   expr 5:12     StructLitExpr  :: CLibrary
-  expr 5:34     SeqLitExpr     :: string[]
+  expr 5:34     SeqLitExpr     :: string[*]
   expr 5:35     StringLitExpr  :: string

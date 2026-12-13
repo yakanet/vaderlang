@@ -9,7 +9,7 @@ import "std/console"
 
 add_u8 :: fn(a: u8, b: u8) -> u8 = a +% b
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     a :: u8(argv.len() + 199)
     b: u8: 100
     println("u8 sum: ${a +% b}")
@@ -43,7 +43,7 @@ main :: fn(argv: string[]) -> i32 {
     println("i8 of u8: ${i8(u8(n + 100))}")
     println("u16 of i8: ${u16(i8(n - 301))}")
     println(if u8(n) == 44 { "compared cast: cut" } else { "compared cast: wide" })
-    cells: (u8 | string)[]: []
+    cells: (u8 | string)[*]: []
     cells.push(u8(n))
     println("cast in a union: ${cells[0]}")
     return 0

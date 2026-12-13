@@ -6,14 +6,14 @@ module "snippet"
 
 import "std/console"
 
-empty :: fn<U>() -> U[] = []
+empty :: fn<U>() -> U[*] = []
 
 Make :: trait {
     make :: fn(v: i32) -> Self
 }
 
 Bag :: struct<T> {
-    items: T[]
+    items: T[*]
 }
 
 Bag<T> implements<T> Make {
@@ -21,7 +21,7 @@ Bag<T> implements<T> Make {
 }
 
 grow :: fn<T>(x: T) -> i32 {
-    rows: T[]: empty()
+    rows: T[*]: empty()
     rows.push(x)
     rows.push(x)
     return i32(rows.len())

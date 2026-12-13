@@ -53,14 +53,14 @@ hashable :: fn(v: string | Point | Tagged) -> string = match v {
     is Point -> "point ${v.x}"
 }
 
-shown :: fn(v: i32[] | Point) -> string {
+shown :: fn(v: i32[*] | Point) -> string {
     if v is Display {
         return v.to_string()
     }
     return "point"
 }
 
-shown_points :: fn(v: Point[] | string) -> string {
+shown_points :: fn(v: Point[*] | string) -> string {
     if v is Display {
         return "display"
     }
@@ -83,7 +83,7 @@ displayed :: fn(v: Display | Point) -> string {
 
 as_display :: fn(n: i32) -> Display = n
 
-numbers_as_display :: fn(numbers: i32[]) -> Display = numbers
+numbers_as_display :: fn(numbers: i32[*]) -> Display = numbers
 
 main :: fn() -> i32 {
     println("${kind(.Red)} ${kind(1)} ${kind("s")}")

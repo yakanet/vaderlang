@@ -225,8 +225,8 @@ import "toolchain/span"
 // A driver that answers each event with the frames a test lined up, and writes
 // down what it was sent.
 ScriptedPeer :: struct {
-    answers: DriverFrame[]
-    sent: ServerFrame[] = []
+    answers: DriverFrame[*]
+    sent: ServerFrame[*] = []
     at: i64 = 0
 }
 

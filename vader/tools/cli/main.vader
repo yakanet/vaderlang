@@ -21,7 +21,7 @@ import "vader/support/version"
 
 // Every invocation is `vader <action> <options>`: the action comes first and
 // owns the whole tail. There is no global option zone ahead of it.
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     // Prints nothing unless `$VADER_PROFILE` is set and a pass was bracketed.
     defer Prof.prof_dump()
     // argv[0] is the binary path ; meaningful args start at index 1.
@@ -75,7 +75,7 @@ unknown_action :: fn(action: string) -> i32 {
 
 // Parse one action's zone against its own flags plus the common ones, reporting
 // every error under the action's name.
-parse_action :: fn(name: string, args: string[]) -> ParsedArgs | i32 {
+parse_action :: fn(name: string, args: string[*]) -> ParsedArgs | i32 {
     cmd :: find_command(name) else {
         eprintln("vader: unknown action \"${name}\"")
         return 1

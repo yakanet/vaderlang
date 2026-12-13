@@ -7,24 +7,24 @@
       std.console.println<i32>(snippet.fill<f64>(2.5))
       return 0
   }
-  snippet.Bag<f64> :: struct { items: f64[] }  // snippet$Bag__f64
+  snippet.Bag<f64> :: struct { items: f64[*] }  // snippet$Bag__f64
   snippet$Bag$Make$make__f64 :: fn(v: i32) -> Bag<f64> {
-      Bag<f64> { .items = [] :f64[] }
+      Bag<f64> { .items = [] :f64[*] }
   }
-  snippet.empty<i32> :: fn() -> i32[] {  // snippet$empty__i32
-      [] :i32[]
+  snippet.empty<i32> :: fn() -> i32[*] {  // snippet$empty__i32
+      [] :i32[*]
   }
-  snippet.empty<string> :: fn() -> string[] {  // snippet$empty__string
-      [] :string[]
+  snippet.empty<string> :: fn() -> string[*] {  // snippet$empty__string
+      [] :string[*]
   }
   snippet.grow<i32> :: fn(x: i32) -> i32 {  // snippet$grow__i32
-      rows: i32[] = snippet.empty<i32>()
+      rows: i32[*] = snippet.empty<i32>()
       @array.push(rows, x)
       @array.push(rows, x)
       return i32(@array.len(rows))
   }
   snippet.grow<string> :: fn(x: string) -> i32 {  // snippet$grow__string
-      rows: string[] = snippet.empty<string>()
+      rows: string[*] = snippet.empty<string>()
       @array.push(rows, x)
       @array.push(rows, x)
       return i32(@array.len(rows))

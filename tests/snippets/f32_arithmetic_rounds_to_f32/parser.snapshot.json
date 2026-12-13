@@ -409,7 +409,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "f32"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

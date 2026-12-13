@@ -17,18 +17,18 @@
   expr 18:37    CallExpr       :: i64
   expr 18:37    FieldExpr      :: fn() -> i64
   expr 18:37    IdentExpr      :: string[]
-  expr 22:20    SeqLitExpr     :: i32[]
-  expr 23:22    SeqLitExpr     :: string[]
-  expr 23:23    StringLitExpr  :: string
-  expr 23:28    StringLitExpr  :: string
+  expr 22:21    SeqLitExpr     :: i32[*]
+  expr 23:23    SeqLitExpr     :: string[*]
+  expr 23:24    StringLitExpr  :: string
+  expr 23:29    StringLitExpr  :: string
   expr 24:13    CallExpr       :: string
   expr 24:13    FieldExpr      :: fn(i32) -> string
-  expr 24:13    IdentExpr      :: i32[]
+  expr 24:13    IdentExpr      :: i32[*]
   expr 24:5     CallExpr       :: void
   expr 24:5     IdentExpr      :: fn(T) -> void
   expr 25:13    CallExpr       :: string
   expr 25:13    FieldExpr      :: fn(string) -> string
-  expr 25:13    IdentExpr      :: string[]
+  expr 25:13    IdentExpr      :: string[*]
   expr 25:25    StringLitExpr  :: string
   expr 25:5     CallExpr       :: void
   expr 25:5     IdentExpr      :: fn(T) -> void

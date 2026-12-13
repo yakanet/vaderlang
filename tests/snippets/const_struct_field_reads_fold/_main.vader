@@ -15,7 +15,7 @@ Style :: struct {
     bold: bool
     origin: Point
     maybe: i32 | null
-    tags: string[]
+    tags: string[*]
 }
 Color :: enum { Red, Green }
 Swatch :: struct { color: Color, alpha: u8 }

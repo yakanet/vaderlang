@@ -27,7 +27,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "u8"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -48,7 +49,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "u8"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -176,7 +178,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "T"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -269,7 +272,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "u8"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -326,8 +330,10 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "u8"
-                  }
-                }
+                  },
+                  "suffix": "[*]"
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -670,7 +676,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "u8"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "IdentExpr",
@@ -803,8 +810,10 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "u8"
-                  }
-                }
+                  },
+                  "suffix": "[*]"
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

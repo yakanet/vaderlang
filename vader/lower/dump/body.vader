@@ -22,7 +22,7 @@ INDENT_STEP :: "    "
 
 // ---- statements -----------------------------------------------------------
 
-emit_body :: fn(names: DumpNames, lines: string[], block: LoweredBlock, indent: string) -> void {
+emit_body :: fn(names: DumpNames, lines: string[*], block: LoweredBlock, indent: string) -> void {
     for stmt in block.stmts {
         lines.push("${indent}${stmt_text(names, stmt, indent)}")
     }
@@ -115,7 +115,7 @@ label_suffix :: fn(label: string | null) -> string {
 }
 
 braced_text :: fn(names: DumpNames, block: LoweredBlock, indent: string) -> string {
-    inner: string[]: []
+    inner: string[*]: []
     emit_body(names, inner, block, "${indent}${INDENT_STEP}")
     if inner.len() == 0 {
         return "{}"
@@ -205,8 +205,8 @@ conversion_name :: fn(t: Type) -> string {
 cast_text :: fn(names: DumpNames, e: LoweredCast, indent: string) -> string =
     "${conversion_name(e.type)}(${slot_value_text(names, e.value, e.type, indent)})"
 
-list_text :: fn(names: DumpNames, items: LoweredExpr[], indent: string) -> string {
-    shown: string[]: []
+list_text :: fn(names: DumpNames, items: LoweredExpr[*], indent: string) -> string {
+    shown: string[*]: []
     for item in items {
         shown.push(expr_text(names, item, indent))
     }
@@ -247,7 +247,7 @@ callee_text :: fn(names: DumpNames, callee: LoweredExpr, indent: string) -> stri
 }
 
 virtual_call_text :: fn(names: DumpNames, e: LoweredVirtualCall, indent: string) -> string {
-    operands: LoweredExpr[]: [e.receiver]
+    operands: LoweredExpr[*]: [e.receiver]
     operands.push_all(e.args)
     slot :: "${trait_text(names, e.trait_name)}.${e.method}"
     return "@vcall(${slot}, ${list_text(names, operands, indent)})"
@@ -322,7 +322,7 @@ lone_value :: fn(block: LoweredBlock) -> LoweredExpr | null {
 // takes one line when it has a lone value in each of two branches, each fitting
 // on one.
 if_text :: fn(names: DumpNames, e: LoweredIf, indent: string, may_inline: bool) -> string {
-    arms: string[]: []
+    arms: string[*]: []
     current := e
     for {
         head :: "if ${expr_text(names, current.cond, indent)}"

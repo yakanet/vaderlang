@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [10, 20, 30] :i32[]
+      xs: i32[*] = [10, 20, 30] :i32[*]
       xs[1] = 99
       @array.push(xs, 40)
       return ((xs[0] + xs[1]) + xs[3]) + i32(@array.len(xs))

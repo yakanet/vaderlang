@@ -11,7 +11,7 @@
       return v
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3] :i32[]
+      xs: i32[*] = [1, 2, 3] :i32[*]
       count: __method_env_snippet_1 = __method_env_snippet_1 { .receiver = xs }
       add: __method_env_snippet_3 = __method_env_snippet_3 { .receiver = xs }
       __method_snippet_2(add, 4)
@@ -42,15 +42,15 @@
       } :string)
       return 0
   }
-  __method_env_snippet_1 :: struct { receiver: i32[] }
+  __method_env_snippet_1 :: struct { receiver: i32[*] }
   __method_snippet_0 :: fn(__env_0: __method_env_snippet_1) -> i64 {
       @array.len(__env_0.receiver)
   }
-  __method_env_snippet_3 :: struct { receiver: i32[] }
+  __method_env_snippet_3 :: struct { receiver: i32[*] }
   __method_snippet_2 :: fn(__env_1: __method_env_snippet_3, __arg_2: i32) -> void {
       @array.push(__env_1.receiver, __arg_2)
   }
-  __method_env_snippet_5 :: struct { receiver: i32[] }
+  __method_env_snippet_5 :: struct { receiver: i32[*] }
   __method_snippet_4 :: fn(__env_5: __method_env_snippet_5) -> i32 {
       std.iter.sum<i32>(std.core.i32[].into(__env_5.receiver))
   }

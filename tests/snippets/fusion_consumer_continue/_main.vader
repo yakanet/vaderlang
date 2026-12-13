@@ -146,7 +146,7 @@ chars_indexed_continue :: fn() -> void {
     println("chars.indexed + continue, index sum: ${fused} | ${lazy}")
 }
 
-spread :: fn(x: i32) -> i32[] = [10 * x, 10 * x + 1]
+spread :: fn(x: i32) -> i32[*] = [10 * x, 10 * x + 1]
 
 drop_odd :: fn(self: Iterator<i32>) -> Iterator<i32> {
     for x in self {

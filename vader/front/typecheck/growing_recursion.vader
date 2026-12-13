@@ -32,7 +32,7 @@ AST :: import "toolchain/ast"
 // The graph of instantiations, over the parameters of each function.
 InstantiationGraph :: struct {
     nodes:      Map<u64, i32> = Map<u64, i32> {}
-    successors: i32[][] = []
+    successors: i32[*][*] = []
 }
 
 // A call that passes `from` on inside a larger type.
@@ -50,10 +50,10 @@ GrowingCall :: struct {
 /// @param per_module  every module's typed program, its bodies walked.
 /// @param diags       where the diagnostics go.
 reject_growing_recursion :: fn(
-    per_module: Map<string, TypedProgram>, diags: Diagnostic[],
+    per_module: Map<string, TypedProgram>, diags: Diagnostic[*],
 ) -> void {
     graph :: InstantiationGraph {}
-    growing: GrowingCall[]: []
+    growing: GrowingCall[*]: []
     for [_, typed] in per_module {
         sites :: typed.call_sites
         for table in instantiating_tables(sites) {
@@ -92,7 +92,7 @@ reject_growing_recursion :: fn(
 // parameter's instances, growing when it is nested.
 add_instantiation :: fn(
     graph: InstantiationGraph,
-    growing: GrowingCall[],
+    growing: GrowingCall[*],
     caller: i64,
     callee: AST.FnDecl,
     bindings: Map<i32, Type>,
@@ -134,8 +134,8 @@ node_of :: fn(graph: InstantiationGraph, key: u64) -> i32 {
 }
 
 // The type parameters `t` names.
-type_params_in :: fn(t: Type) -> Symbol[] {
-    out: Symbol[]: []
+type_params_in :: fn(t: Type) -> Symbol[*] {
+    out: Symbol[*]: []
     for_each_type(t, (x: Type) -> {
         if x is TypeParamType {
             out.push(x.symbol)

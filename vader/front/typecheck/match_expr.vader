@@ -30,7 +30,7 @@ check_pattern_bound_exprs :: fn(
     scrut: Type,
     rest: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     match pat {
         is AST.LiteralPattern -> {
@@ -61,7 +61,7 @@ infer_match :: fn(
     e: AST.MatchExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> Type {
     raw_scrut :: check_expr(e.scrutinee, null, typed, diags)
@@ -79,13 +79,13 @@ infer_match :: fn(
     }
     scrut_sym_id    :: if bound is Symbol { bound.id } else { scrutinee_sym_id(scrut, typed) }
     scrut_field_key :: if bound is Symbol { "" } else { scrutinee_field_key(scrut, typed) }
-    arm_types: Type[]: []
-    bodies: AST.Expr[]: []
+    arm_types: Type[*]: []
+    bodies: AST.Expr[*]: []
     // The types the arms holding a statement give: `never`, or `void`.
-    statement_types: Type[]: []
+    statement_types: Type[*]: []
     remaining := scrut_ty
     has_wildcard := false
-    covered_enum_variants: string[]: []
+    covered_enum_variants: string[*]: []
     // The integer type among the scrutinee's (itself, or a union's one integer
     // variant) and its values no unguarded arm took yet : its literal and range
     // arms cover it, and once they took every value it is matched.
@@ -333,7 +333,7 @@ infer_match :: fn(
     // `bc_type_of` footguns, so `never` is NOT exempt. Only a genuine void
     // statement match (`_ -> {}`, side-effects only) and open scrutinees
     // (i32 / string / ...) stay out of scope.
-    reached: Type[]: [join_branch_types(bodies, arm_types, typed, diags)]
+    reached: Type[*]: [join_branch_types(bodies, arm_types, typed, diags)]
     reached.push_all(statement_types)
     result_ty :: union_of_paths(reached)
     // `has_wildcard` is only set by a wildcard arm, so it already
@@ -358,11 +358,11 @@ infer_match :: fn(
 // by the arm's own check when no value is left at all ; values out of the type are
 // T3066's.
 covering :: fn(
-    uncovered: Interval[],
-    whole: Interval[],
+    uncovered: Interval[*],
+    whole: Interval[*],
     pattern: AST.Pattern,
-    diags: Diagnostic[],
-) -> Interval[] {
+    diags: Diagnostic[*],
+) -> Interval[*] {
     if pattern is AST.OrPattern {
         left := uncovered
         for sub in pattern.patterns {
@@ -387,7 +387,7 @@ covering :: fn(
 }
 
 // Whether `taken` shares a value with one of `set`.
-meets_any :: fn(set: Interval[], taken: Interval) -> bool {
+meets_any :: fn(set: Interval[*], taken: Interval) -> bool {
     for part in set {
         if interval_meet(part, taken) != null {
             return true
@@ -469,7 +469,7 @@ counted_integer :: fn(scrut: Type) -> Type | null {
 }
 
 // The values of `counted` (`integer_set`), null when there is none.
-integer_set_of :: fn(counted: Type | null) -> Interval[] | null {
+integer_set_of :: fn(counted: Type | null) -> Interval[*] | null {
     if counted == null {
         return null
     }
@@ -482,8 +482,8 @@ uncovered_variant_detail :: fn(
     remaining: Type,
     scrut: Type,
     counted: Type | null,
-    whole: Interval[] | null,
-    uncovered: Interval[] | null,
+    whole: Interval[*] | null,
+    uncovered: Interval[*] | null,
     typed: TypedProgram,
 ) -> string {
     if counted != null && whole != null && uncovered != null && took_some(whole, uncovered)
@@ -495,7 +495,7 @@ uncovered_variant_detail :: fn(
 }
 
 // Whether arms took some of the values `whole` : what is left differs from it.
-took_some :: fn(whole: Interval[], left: Interval[]) -> bool {
+took_some :: fn(whole: Interval[*], left: Interval[*]) -> bool {
     if whole.len() != left.len() {
         return true
     }
@@ -513,7 +513,7 @@ took_some :: fn(whole: Interval[], left: Interval[]) -> bool {
 missing_enum_variant_name :: fn(
     en: EnumType,
     typed: TypedProgram,
-    covered: string[],
+    covered: string[*],
 ) -> string {
     for [name, _] in en.indices {
         found := false
@@ -546,7 +546,7 @@ is_never :: fn(t: Type) -> bool {
 // branch under the VM that native never takes.
 //
 // An `is .X` pattern denotes the member its arm settled (`settle_member_patterns`).
-pattern_type_of :: fn(ty: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+pattern_type_of :: fn(ty: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     if ty is AST.IdentExpr && ty.implicit_dot {
         return typed.expr_types[ty.id] else TY_UNRESOLVED
     }
@@ -562,7 +562,7 @@ settle_member_patterns :: fn(
     p: AST.Pattern,
     scrut: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if p is AST.OrPattern {
         for sub in p.patterns {
@@ -606,7 +606,7 @@ arm_narrow_for :: fn(
     p: AST.Pattern,
     remaining: Type,
     counted: Type | null,
-    uncovered: Interval[] | null,
+    uncovered: Interval[*] | null,
     typed: TypedProgram,
 ) -> Type | null = match p {
     // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
@@ -648,7 +648,7 @@ arm_values :: fn(p: AST.Pattern) -> Interval | null {
 
 // What the wildcard narrows the scrutinee to : what the arms above leave, the one
 // interval of an integer scrutinee no arm took when that is all that is left.
-left_values :: fn(remaining: Type, counted: Type | null, uncovered: Interval[] | null) -> Type {
+left_values :: fn(remaining: Type, counted: Type | null, uncovered: Interval[*] | null) -> Type {
     if counted == null || uncovered == null || uncovered.len() != 1
         || !equals_type(remaining, counted) {
         return remaining
@@ -689,7 +689,7 @@ scrutinee_field_key :: fn(scrut: AST.Expr, typed: TypedProgram) -> string {
 /// Walk a match-arm pattern and record each binding's type in
 /// `typed.local_types`. Struct patterns bind through `bind_struct_pattern`.
 bind_pattern_types :: fn(
-    p: AST.Pattern, scrut: Type, typed: TypedProgram, diags: Diagnostic[],
+    p: AST.Pattern, scrut: Type, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     match p {
         is AST.IsPattern      -> {
@@ -719,7 +719,7 @@ bind_struct_pattern :: fn(
     sp: AST.StructPattern,
     scrut: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     st :: struct_backing(scrut) else {
         if scrut !is UnresolvedType {
@@ -765,7 +765,7 @@ check_pattern_literal :: fn(
     scrut: Type,
     rest: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     alone :: check_expr(literal, null, typed, diags)
     if rest is NeverType {
@@ -806,7 +806,7 @@ check_range_pattern :: fn(
     scrut: Type,
     rest: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     lower :: check_expr(pat.lower, null, typed, diags)
     upper :: check_expr(pat.upper, null, typed, diags)
@@ -844,7 +844,7 @@ report_range_scrutinee :: fn(
     scrut: Type,
     written: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     whole_target :: strip_distinct(scrut)
     if !offers_range(whole_target) {
@@ -903,7 +903,7 @@ range_variant :: fn(target: Type, low: Type) -> Type | null {
 
 is_integer_or_char :: fn(t: Type) -> bool = t is RangeType || is_char(t)
 
-scratch_diags :: fn() -> Diagnostic[] { return [] }
+scratch_diags :: fn() -> Diagnostic[*] { return [] }
 
 // Whether an `is T { ... }` pattern tests a field against a literal: it then
 // matches only some values of `T`.
@@ -937,7 +937,7 @@ expect_match :: fn(src: string) -> ExpectedMatch {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     match last {
@@ -979,7 +979,7 @@ synthetic_match :: fn() -> AST.MatchExpr {
 test_match_single_arm_returns_arm_type :: fn() -> void {
     src :: "f :: fn(x: i32) -> i32 { return match x { _ -> 42 } }"
     em :: expect_match(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     assert_eq(display_type(infer_match(em.m, null, em.typed, diags, null)), "{integer}")
 }
 
@@ -987,7 +987,7 @@ test_match_single_arm_returns_arm_type :: fn() -> void {
 test_match_two_arms_unions :: fn() -> void {
     src :: "f :: fn(x: i32) -> string | i32 { return match x { 0 -> \"zero\", _ -> 1 } }"
     em :: expect_match(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     ty :: infer_match(em.m, null, em.typed, diags, null)
     // union_of sorts by display (`s` < `{`), so `string | {integer}`.
     assert_eq(display_type(ty), "string | {integer}")
@@ -997,7 +997,7 @@ test_match_two_arms_unions :: fn() -> void {
 test_match_guard_non_bool_emits_T3019 :: fn() -> void {
     src :: "f :: fn(x: i32) -> i32 { return match x { _ if 1 -> 0, _ -> 1 } }"
     em :: expect_match(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     infer_match(em.m, null, em.typed, diags, null)
     found := false
     for d in diags {

@@ -19,8 +19,8 @@ register_project_impls :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
 ) -> void {
-    owners: TypedProgram[]: []
-    impls: RecordedImpl[][]: []
+    owners: TypedProgram[*]: []
+    impls: RecordedImpl[*][*]: []
     for [id, owner] in per_module {
         loaded :: project.modules[id] else continue
         found :: recorded_impls(concat_file_decls(loaded.module.files), owner)
@@ -56,8 +56,8 @@ publish_member_defaults :: fn(
 }
 
 // The members of the impls of `decls` that give a parameter a default.
-members_with_defaults :: fn(decls: AST.Decl[]) -> AST.FnDecl[] {
-    out: AST.FnDecl[]: []
+members_with_defaults :: fn(decls: AST.Decl[*]) -> AST.FnDecl[*] {
+    out: AST.FnDecl[*]: []
     for decl in decls.filter_is<AST.ImplDecl>() {
         for m in decl.members {
             if m.params.any_match((p) -> p.default_value != null) {
@@ -69,7 +69,7 @@ members_with_defaults :: fn(decls: AST.Decl[]) -> AST.FnDecl[] {
 }
 
 // Record the impls of one module checked alone, `decls` declared by `owner`.
-register_module_impls :: fn(decls: AST.Decl[], owner: TypedProgram, diags: Diagnostic[]) -> void {
+register_module_impls :: fn(decls: AST.Decl[*], owner: TypedProgram, diags: Diagnostic[*]) -> void {
     found :: recorded_impls(decls, owner)
     record_impl_memberships(owner, found)
     record_impls_members(owner, found, diags)
@@ -85,7 +85,7 @@ RecordedImpl :: struct {
 
 // Where the arguments `decl` gives its trait are written: the one it writes, or
 // its trait's name when they come from an alias.
-trait_args_span :: fn(decl: AST.ImplDecl, written_args: AST.TypeExpr[]) -> Span {
+trait_args_span :: fn(decl: AST.ImplDecl, written_args: AST.TypeExpr[*]) -> Span {
     if written_args.len() == 1 {
         return written_args[0].span
     }
@@ -93,14 +93,14 @@ trait_args_span :: fn(decl: AST.ImplDecl, written_args: AST.TypeExpr[]) -> Span 
 }
 
 // The impls of `decls` the tables record: neither one whose trait does not
-// resolve, nor one its module refuses for its shape (T3090, T3117).
-recorded_impls :: fn(decls: AST.Decl[], owner: TypedProgram) -> RecordedImpl[] {
-    out: RecordedImpl[]: []
+// resolve, nor one its module refuses for its shape (T3090, T3117, T3155).
+recorded_impls :: fn(decls: AST.Decl[*], owner: TypedProgram) -> RecordedImpl[*] {
+    out: RecordedImpl[*]: []
     for decl in decls.filter_is<AST.ImplDecl>() {
         for_ty :: type_from_expr(decl.for_type, owner.resolved, diag_sink())
         trait_sym :: impl_trait_symbol(decl, owner.resolved) else continue
-        partly_generic :: is_refused_array_impl(for_ty)
-        if !partly_generic && unbound_impl_params(decl, for_ty, owner.resolved).is_empty() {
+        refused :: is_refused_array_impl(for_ty)
+        if !refused && unbound_impl_params(decl, for_ty, owner.resolved).is_empty() {
             out.push(RecordedImpl {
                 .decl,
                 .for_ty,
@@ -112,7 +112,7 @@ recorded_impls :: fn(decls: AST.Decl[], owner: TypedProgram) -> RecordedImpl[] {
 }
 
 // What each of `impls`, declared by `owner`, makes its type implement.
-record_impl_memberships :: fn(owner: TypedProgram, impls: RecordedImpl[]) -> void {
+record_impl_memberships :: fn(owner: TypedProgram, impls: RecordedImpl[*]) -> void {
     for r in impls {
         record_impl_membership(owner, r.decl, r.for_ty, trait_key_of(r.trait_sym))
     }
@@ -122,8 +122,8 @@ record_impl_memberships :: fn(owner: TypedProgram, impls: RecordedImpl[]) -> voi
 // argument or a member signature go to `diags`.
 record_impls_members :: fn(
     owner: TypedProgram,
-    impls: RecordedImpl[],
-    diags: Diagnostic[],
+    impls: RecordedImpl[*],
+    diags: Diagnostic[*],
 ) -> void {
     for r in impls {
         record_impl_members(owner, r.decl, r.for_ty, r.trait_sym, diags)
@@ -163,7 +163,7 @@ record_impl_members :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
     trait_sym: Symbol,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     trait_key :: trait_key_of(trait_sym)
     // The impl's own parameters, as those of the struct it is written for : every
@@ -243,7 +243,7 @@ in_struct_frame :: fn(member_ty: FnType, as_struct: Map<i32, Type>) -> FnType {
     if as_struct.is_empty() {
         return member_ty
     }
-    quantifier: TypeParamType[]: []
+    quantifier: TypeParamType[*]: []
     for tp in member_ty.type_params {
         quantifier.push(renamed_param(tp, as_struct))
     }
@@ -281,7 +281,7 @@ add_impl_method :: fn(tables: ImplTables, key: string, entry: ImplMethod) -> voi
     members.push(entry)
 }
 
-diag_sink :: fn() -> Diagnostic[] { return [] }
+diag_sink :: fn() -> Diagnostic[*] { return [] }
 
 // Index an impl's `Iterator` / `Into` / `Index` / `IndexSet` trait args into the
 // element / key / target tables of the impl tables, so `for x in X`, `m[k]`
@@ -291,7 +291,7 @@ index_impl_metadata :: fn(
     tables: ImplTables,
     for_ty: Type,
     trait_key: string,
-    trait_args: Type[],
+    trait_args: Type[*],
 ) -> void {
     key :: impl_side_key(for_ty)
     if trait_key == ITERATOR_TRAIT_KEY && trait_args.len() == 1 {
@@ -328,7 +328,7 @@ has_iterator_impl :: fn(tables: ImplTables, key: string) -> bool {
 /// @param key        the implementing type's key in `m`.
 /// @param trait_key  the trait it implements.
 export add_trait_unique :: fn<K: Hash & Equals>(
-    m: Map<K, string[]>, key: K, trait_key: string,
+    m: Map<K, string[*]>, key: K, trait_key: string,
 ) -> void {
     bucket :: m.get_or_put_with(key, () -> [])
     for n in bucket {
@@ -364,12 +364,12 @@ record_impl_bounds :: fn(
     if args.is_empty() || is_instance_receiver(for_ty) {
         return
     }
-    bounds: ArgBound[]: []
+    bounds: ArgBound[*]: []
     for i in 0..<args.len() {
         arg :: args[i]
         if arg is TypeParamType {
             bound :: owner.resolved.type_param_bounds[arg.symbol.id] else continue
-            traits: TraitType[]: []
+            traits: TraitType[*]: []
             collect_bound_trait_types(bound, owner.resolved, traits)
             bounds.push(ArgBound {
                 .position = i,

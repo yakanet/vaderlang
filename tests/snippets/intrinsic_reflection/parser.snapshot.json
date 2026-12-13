@@ -360,7 +360,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
+                },
+                "suffix": "[*]"
               }
             ]
           },
@@ -1045,7 +1046,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "i32"
-                    }
+                    },
+                    "suffix": "[*]"
                   }
                 ]
               }
@@ -1305,7 +1307,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "i32"
-                    }
+                    },
+                    "suffix": "[*]"
                   }
                 ]
               }

@@ -15,7 +15,7 @@ import "std/collections"
 export DiscoveredModule :: struct {
     name:   string
     folder: string
-    files:  string[]
+    files:  string[*]
     /// Who provided it: the origin of the include-path root that declared it, see
     /// `ModuleOrigin`. Required, matching `Module.origin`: a default here would be
     /// the one kind of wrong answer that compiles.
@@ -30,5 +30,5 @@ export DiscoveredModule :: struct {
 /// it (else R2022).
 FolderBucket :: struct {
     name:  string
-    files: string[]
+    files: string[*]
 }

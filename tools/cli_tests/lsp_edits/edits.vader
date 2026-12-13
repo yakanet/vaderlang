@@ -18,13 +18,13 @@ import "tools/cli_tests/lsp"
 import "tools/cli_tests/rpc"
 
 // The start of each of `items`, sorted.
-starts :: fn(items: JsonValue[]) -> string[] = sorted(items.map(start_of).collect())
+starts :: fn(items: JsonValue[*]) -> string[*] = sorted(items.map(start_of).collect())
 
 // `keys` sorted.
-sorted :: fn(keys: string[]) -> string[] = sort(keys, compare_ascending)
+sorted :: fn(keys: string[*]) -> string[*] = sort(keys, compare_ascending)
 
 // The positions `spots`, sorted as `starts` sorts them, apart by a space.
-spots_shown :: fn(spots: Spot[]) -> string = sorted(spots.map(display_spot).collect()).join(" ")
+spots_shown :: fn(spots: Spot[*]) -> string = sorted(spots.map(display_spot).collect()).join(" ")
 
 // The last two segments of the URI `uri`: the folder and the file.
 tail_of :: fn(uri: string) -> string {
@@ -33,7 +33,7 @@ tail_of :: fn(uri: string) -> string {
 }
 
 // The files a workspace edit changes, as URIs.
-changed_files :: fn(edit: JsonValue) -> string[] {
+changed_files :: fn(edit: JsonValue) -> string[*] {
     changes :: member(edit, "changes") else panic("no `changes` in ${stringify(edit)}")
     if changes is JsonObject {
         return changes.entries.keys().collect()
@@ -43,15 +43,15 @@ changed_files :: fn(edit: JsonValue) -> string[] {
 
 // The edits of a refactor that changes one file. A map's key order carries no
 // meaning, so the count of files is pinned before the first is read.
-sole_file_edits :: fn(edit: JsonValue) -> JsonValue[] {
+sole_file_edits :: fn(edit: JsonValue) -> JsonValue[*] {
     files :: changed_files(edit)
     assert_eq(files.len(), 1)
     return array_at(edit, ["changes", files[0]])
 }
 
 // Every edit of a workspace edit, whatever the file.
-all_edits :: fn(edit: JsonValue) -> JsonValue[] {
-    out: JsonValue[]: []
+all_edits :: fn(edit: JsonValue) -> JsonValue[*] {
+    out: JsonValue[*]: []
     for file in changed_files(edit) {
         out.push_all(array_at(edit, ["changes", file]))
     }
@@ -71,7 +71,7 @@ has_match :: fn(text: string, pattern: string) -> bool {
 }
 
 // The range of each of `edits` reads `name` in `source`.
-assert_names :: fn(source: string, edits: JsonValue[], name: string) -> void {
+assert_names :: fn(source: string, edits: JsonValue[*], name: string) -> void {
     for edit in edits {
         range :: member(edit, "range") else panic("no range in ${stringify(edit)}")
         assert_eq(text_at(source, range), name)
@@ -288,16 +288,16 @@ COLLECT_LOOP_SOURCE :: r"""
         area :: fn(self) -> i64 = self.side * self.side
     }
 
-    doubled :: fn(xs: i64[]) -> i64[] {
-        out: i64[]: []
+    doubled :: fn(xs: i64[*]) -> i64[*] {
+        out: i64[*]: []
         for x in xs {
             out.push(x * 2)
         }
         return out
     }
 
-    positives :: fn(xs: i64[]) -> i64 {
-        kept: i64[]: []
+    positives :: fn(xs: i64[*]) -> i64 {
+        kept: i64[*]: []
         for x in xs {
             if x > 0 {
                 kept.push(x)
@@ -306,8 +306,8 @@ COLLECT_LOOP_SOURCE :: r"""
         return kept.len()
     }
 
-    present :: fn(xs: (i64 | null)[]) -> i64[] {
-        out: i64[]: []
+    present :: fn(xs: (i64 | null)[*]) -> i64[*] {
+        out: i64[*]: []
         for x in xs {
             if x != null {
                 out.push(x)
@@ -316,16 +316,16 @@ COLLECT_LOOP_SOURCE :: r"""
         return out
     }
 
-    squares :: fn(xs: i64[]) -> Shape[] {
-        out: Shape[]: []
+    squares :: fn(xs: i64[*]) -> Shape[*] {
+        out: Shape[*]: []
         for x in xs {
             out.push(Square { .side = x })
         }
         return out
     }
 
-    zeros :: fn(n: i64) -> i64[] {
-        out: i64[]: []
+    zeros :: fn(n: i64) -> i64[*] {
+        out: i64[*]: []
         for i in 0..<n {
             out.push(0)
         }
@@ -360,7 +360,7 @@ test_code_action_writes_a_pushing_loop_as_a_map :: fn() -> void {
 @test
 test_code_action_writes_a_guarded_push_as_a_filter :: fn() -> void {
     text :: collect_loop_rewrite("action_collect_filter", "kept.push(x)")
-    assert("    kept: i64[]: xs.filter(x -> x > 0).collect()\n    return kept.len()" in text, text)
+    assert("    kept: i64[*]: xs.filter(x -> x > 0).collect()\n    return kept.len()" in text, text)
 }
 
 // A test that narrows the pushed element becomes the filter that keeps the
@@ -409,7 +409,7 @@ test_code_action_leaves_a_loop_pushing_a_free_literal :: fn() -> void {
 test_find_usages_and_rename_reach_the_modules_importing_the_declarations :: fn() -> void {
     shapes :: "module \"shapes\"\n\nexport area :: fn(side: i32) -> i32 = side * side\n"
     app :: "module \"app\"\n\nimport \"shapes\"\n\nmain :: fn() -> i32 = area(2) + area(3)\n"
-    files: [string, string][]: [
+    files: [string, string][*]: [
         ["vader.json", "{ \"name\": \"usages\" }\n"],
         ["app/app.vader", app],
         ["fixtures/case/_main.vader", "module \"main\"\n\narea :: fn() -> i32 = 0\n"],
@@ -564,7 +564,7 @@ REF_SIBLING :: r"""
 
 @test
 test_references_stay_in_the_file_the_cursor_is_in :: fn() -> void {
-    files: [string, string][]: [["lsp-other.vader", REF_SIBLING]]
+    files: [string, string][*]: [["lsp-other.vader", REF_SIBLING]]
     results :: drive(
         "references_same_file",
         REF_OTHER_FILE_ONLY,
@@ -589,7 +589,7 @@ test_references_stay_in_the_file_the_cursor_is_in :: fn() -> void {
 // what makes the editor offer the rename: on a blank position it must offer none.
 @test
 test_rename_stays_in_the_file_the_cursor_is_in :: fn() -> void {
-    files: [string, string][]: [["lsp-other.vader", REF_SIBLING]]
+    files: [string, string][*]: [["lsp-other.vader", REF_SIBLING]]
     results :: drive(
         "rename_same_file",
         REF_OTHER_FILE_ONLY,
@@ -705,7 +705,7 @@ NAMESPACE_VALUE_SOURCE :: r"""
 @test
 test_a_namespace_member_is_referenced_and_renamed_as_a_value_too :: fn() -> void {
     src :: NAMESPACE_VALUE_SOURCE
-    files: [string, string][]: [
+    files: [string, string][*]: [
         ["util/util.vader", "module \"demo/util\"\n\nexport dbl :: fn(x: i32) -> i32 = x * 2\n"],
     ]
     results :: drive(
@@ -845,7 +845,7 @@ PARAM_SOURCE :: r"""
     ///
     /// @param factor  the multiplier.
     /// @param xs      the values.
-    scale :: fn(factor: i32, xs: i32[]) -> i32 {
+    scale :: fn(factor: i32, xs: i32[*]) -> i32 {
         total := 0
         for x in xs {
             total += x * factor
@@ -860,7 +860,7 @@ PARAM_SOURCE :: r"""
     """
 
 // The renamed `name` of `source` is written at the start of each of `needles`.
-assert_renamed :: fn(source: string, edit: JsonValue, name: string, needles: string[]) -> void {
+assert_renamed :: fn(source: string, edit: JsonValue, name: string, needles: string[*]) -> void {
     edits :: sole_file_edits(edit)
     expected :: needles.map((needle) -> display_spot(position_of(source, needle))).collect()
     assert_eq(starts(edits).join(" "), sorted(expected).join(" "))
@@ -875,13 +875,13 @@ test_a_parameter_is_renamed_and_hovered_from_its_declaration :: fn() -> void {
         src,
         [
             ask_at("textDocument/rename", position_of(src, "factor: i32")),
-            ask_at("textDocument/rename", position_of(src, "xs: i32[]")),
+            ask_at("textDocument/rename", position_of(src, "xs: i32[*]")),
             ask_at("textDocument/rename", position_of(src, "n: i32)")),
             ask_at("textDocument/hover", position_of(src, "factor: i32")),
         ],
     )
     assert_renamed(src, results[0], "factor", ["factor  the", "factor: i32", "factor\n"])
-    assert_renamed(src, results[1], "xs", ["xs      the", "xs: i32[]", "xs {"])
+    assert_renamed(src, results[1], "xs", ["xs      the", "xs: i32[*]", "xs {"])
     assert_renamed(src, results[2], "n", ["n: i32)", "n * 2"])
     assert_eq(string_at(results[3], ["contents", "value"]) else "", "```\nfactor: i32\n```")
 }
@@ -926,7 +926,7 @@ ROUTE_SOURCE :: r"""
 
     Route :: decorator(.Function, repeatable = true) {
         path: string
-        tags: string[] = []
+        tags: string[*] = []
     }
 
     @Route("/a", tags = ["x"])

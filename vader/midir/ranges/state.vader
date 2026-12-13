@@ -89,13 +89,13 @@ join_range_states :: fn(a: RangeState, b: RangeState) -> RangeState {
 /// @param new         `old` joined with what reached the header since, so it
 ///                    knows nothing `old` does not; widened in place.
 /// @param thresholds  the values worth stopping at, ascending.
-widen_range_states :: fn(old: RangeState, new: RangeState, thresholds: i64[]) -> void {
+widen_range_states :: fn(old: RangeState, new: RangeState, thresholds: i64[*]) -> void {
     // Written as it is walked: only keys already there, which the walk allows.
     for [local, iv] in new.intervals {
         before :: old.intervals[local] else continue
         new.intervals[local] = interval_widen(before, iv, thresholds)
     }
-    grown: u64[]: []
+    grown: u64[*]: []
     for [key, c] in new.differences {
         before :: old.differences[key] else continue
         if c > before {
@@ -170,7 +170,7 @@ forget_local :: fn(s: RangeState, local: LocalId) -> void {
     if !range_state_mentions(s, local) {
         return
     }
-    doomed: u64[]: []
+    doomed: u64[*]: []
     for [key, _] in s.differences {
         if fact_mentions(key, local) {
             doomed.push(key)
@@ -179,7 +179,7 @@ forget_local :: fn(s: RangeState, local: LocalId) -> void {
     for key in doomed {
         s.differences.remove(key)
     }
-    stale: LocalId[]: []
+    stale: LocalId[*]: []
     for [n, array] in s.lengths {
         if length_mentions(n, array, local) {
             stale.push(n)
@@ -259,7 +259,7 @@ test_same_range_state :: fn() -> void {
 
 @test
 test_widen_range_states_drops_a_growing_fact :: fn() -> void {
-    thresholds: i64[]: [10]
+    thresholds: i64[*]: [10]
     old :: new_range_state()
     old.intervals[LocalId(1)] = interval(0, 0)
     old.differences[fact_key(LocalId(1), LocalId(2))] = -1

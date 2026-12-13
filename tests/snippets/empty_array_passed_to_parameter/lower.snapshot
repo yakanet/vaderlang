@@ -1,8 +1,8 @@
 # Lower
 
 ## snippet
-  snippet.Holder :: struct { bytes: u8[] }  // snippet$Holder
-  snippet.append_word :: fn(out: u8[], index: i32) -> void {  // snippet$append_word
+  snippet.Holder :: struct { bytes: u8[*] }  // snippet$Holder
+  snippet.append_word :: fn(out: u8[*], index: i32) -> void {  // snippet$append_word
       {
           n: i32 = 0
           __for_hi_0: i32 = index + 2
@@ -13,16 +13,16 @@
           }
       }
   }
-  snippet.made :: fn() -> u8[] {  // snippet$made
-      fresh: u8[] = [] :u8[]
+  snippet.made :: fn() -> u8[*] {  // snippet$made
+      fresh: u8[*] = [] :u8[*]
       return fresh
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      words: u8[][] = @array.reserve(i64(3))
+      words: u8[*][*] = @array.reserve(i64(3))
       {
           index: i32 = 0
           for index < 3 {
-              word: u8[] = [] :u8[]
+              word: u8[*] = [] :u8[*]
               snippet.append_word(word, index)
               @array.push(words, word)
           } @step {
@@ -30,20 +30,20 @@
           }
       }
       {
-          __for_arr_0: u8[][] = words
+          __for_arr_0: u8[*][*] = words
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
-              w: u8[] = __for_arr_0[__for_i_2]
+              w: u8[*] = __for_arr_0[__for_i_2]
               std.console.println<string>(std_core$Runtime$bytes_to_string(w))
           } @step {
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      direct: u8[] = [] :u8[]
+      direct: u8[*] = [] :u8[*]
       snippet.append_word(direct, 12)
       std.console.println<string>(std_core$Runtime$bytes_to_string(direct))
-      shorts: u16[] = [] :u16[]
+      shorts: u16[*] = [] :u16[*]
       snippet.fill<u16>(shorts, u16(7), 20)
       std.console.println<string>({
           __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
@@ -53,16 +53,16 @@
           __off_4 = std.core.write_unsigned(__buf_3, __off_4, shorts[19])
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
-      held: u8[] = [] :u8[]
-      typed: u8[] = held
+      held: u8[*] = [] :u8[*]
+      typed: u8[*] = held
       snippet.append_word(typed, 9)
-      field: u8[] = [] :u8[]
+      field: u8[*] = [] :u8[*]
       holder: Holder = Holder { .bytes = field }
       snippet.append_word(holder.bytes, 10)
-      element: u8[] = [] :u8[]
-      outer: u8[][] = [element] :u8[][]
+      element: u8[*] = [] :u8[*]
+      outer: u8[*][*] = [element] :u8[*][*]
       snippet.append_word(outer[0], 11)
-      returned: u8[] = snippet.made()
+      returned: u8[*] = snippet.made()
       snippet.append_word(returned, 13)
       std.console.println<string>({
           __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
@@ -78,7 +78,7 @@
       } :string)
       return 0
   }
-  snippet.fill<u16> :: fn(out: u16[], x: u16, n: i32) -> void {  // snippet$fill__u16
+  snippet.fill<u16> :: fn(out: u16[*], x: u16, n: i32) -> void {  // snippet$fill__u16
       {
           _: i32 = 0
           for _ < n {

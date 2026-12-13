@@ -95,7 +95,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Mode"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -165,7 +166,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -234,7 +236,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "f64"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -264,7 +267,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "f32"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -290,7 +294,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -326,7 +331,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Spec"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -444,7 +450,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Rule"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -601,7 +608,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -643,7 +651,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -685,7 +694,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "bool"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -727,7 +737,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Spec"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",

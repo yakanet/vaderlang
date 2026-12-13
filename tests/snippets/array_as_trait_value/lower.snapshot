@@ -16,23 +16,23 @@
       }
       return @vcall(std.core.Display.to_string, Display(d))
   }
-  snippet.as_poke :: fn(xs: string[]) -> Poke {  // snippet$as_poke
+  snippet.as_poke :: fn(xs: string[*]) -> Poke {  // snippet$as_poke
       xs
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<string>(snippet.show([Tile { .id = 1 }] :Tile[]))
-      std.console.println<string>(snippet.show([1, 2, 3] :i32[]))
+      std.console.println<string>(snippet.show([Tile { .id = 1 }] :Tile[*]))
+      std.console.println<string>(snippet.show([1, 2, 3] :i32[*]))
       p: Poke = Word { .text = "w" }
       std.console.println<string>(@vcall(snippet.Poke.poke, p))
-      p = ["a", "b"] :string[]
+      p = ["a", "b"] :string[*]
       std.console.println<string>(@vcall(snippet.Poke.poke, p))
-      h: Holder = Holder { .item = [true] :bool[] }
+      h: Holder = Holder { .item = [true] :bool[*] }
       std.console.println<string>(@vcall(snippet.Poke.poke, h.item))
-      std.console.println<string>(@vcall(snippet.Poke.poke, snippet.as_poke(["x"] :string[])))
-      std.console.println<string>(snippet.render(["u", "v"] :string[]))
-      pokes: Poke[] = [[1.5] :f64[], [2.5, 3.5] :f64[]] :Poke[]
+      std.console.println<string>(@vcall(snippet.Poke.poke, snippet.as_poke(["x"] :string[*])))
+      std.console.println<string>(snippet.render(["u", "v"] :string[*]))
+      pokes: Poke[*] = [[1.5] :f64[*], [2.5, 3.5] :f64[*]] :Poke[*]
       {
-          __for_arr_0: Poke[] = pokes
+          __for_arr_0: Poke[*] = pokes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -42,7 +42,7 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      pair: [Poke, i32] = [['c', 'd', 'e'] :char[], 7] :[Poke, i32]
+      pair: [Poke, i32] = [['c', 'd', 'e'] :char[*], 7] :[Poke, i32]
       std.console.println<string>({
           __p_3: string = @vcall(snippet.Poke.poke, pair._0)
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_3))
@@ -133,7 +133,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

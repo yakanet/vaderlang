@@ -14,7 +14,7 @@ module "snippet"
 import "std/console"
 import "snippet/types"
 
-push_pet :: fn(arr: Pet[], p: Pet) -> void {
+push_pet :: fn(arr: Pet[*], p: Pet) -> void {
     arr.push(p)
 }
 
@@ -26,7 +26,7 @@ describe :: fn(p: Pet) -> string {
 }
 
 main :: fn() -> i32 {
-    pets: Pet[]: []
+    pets: Pet[*]: []
     push_pet(pets, Cat { .name = "Whiskers" })
     push_pet(pets, Dog { .name = "Rex" })
     for p in pets {

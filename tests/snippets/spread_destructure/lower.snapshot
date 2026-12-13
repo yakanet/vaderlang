@@ -2,8 +2,8 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
-      __tup_0: i32[] = arr
+      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
+      __tup_0: i32[*] = arr
       first: i32 = __tup_0[i64(0)]
       rest: i32[] = [] :i32[]
       __i_1: i64 = 1
@@ -21,7 +21,7 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       {
-          __for_arr_4: i32[] = rest
+          __for_arr_4: i32[*] = rest
           __for_len_5: i64 = @array.len(__for_arr_4)
           __for_i_6: i64 = 0
           for __for_i_6 < __for_len_5 {
@@ -37,7 +37,7 @@
               __for_i_6 = __for_i_6 +% i64(1)
           }
       }
-      __tup_9: i32[] = arr
+      __tup_9: i32[*] = arr
       a: i32 = __tup_9[i64(0)]
       b: i32 = __tup_9[i64(1)]
       tail: i32[] = [] :i32[]
@@ -57,7 +57,7 @@
           __off_12 = std.core.write_int(__buf_11, __off_12, @array.len(tail))
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
-      __tup_13: i32[] = arr
+      __tup_13: i32[*] = arr
       short: i32[] = [] :i32[]
       __i_14: i64 = 3
       for __i_14 < @array.len(__tup_13) {
@@ -72,7 +72,7 @@
           std.core.finish_buffer(__buf_15, __off_16)
       } :string)
       {
-          __for_arr_17: i32[] = short
+          __for_arr_17: i32[*] = short
           __for_len_18: i64 = @array.len(__for_arr_17)
           __for_i_19: i64 = 0
           for __for_i_19 < __for_len_18 {
@@ -88,7 +88,7 @@
               __for_i_19 = __for_i_19 +% i64(1)
           }
       }
-      __tup_22: i32[] = arr
+      __tup_22: i32[*] = arr
       c_first: i32 = __tup_22[i64(0)]
       c_rest: i32[] = [] :i32[]
       __i_23: i64 = 1
@@ -105,7 +105,7 @@
           __off_25 = std.core.write_int(__buf_24, __off_25, @array.len(c_rest))
           std.core.finish_buffer(__buf_24, __off_25)
       } :string)
-      __tup_26: i32[] = [99] :i32[]
+      __tup_26: i32[*] = [99] :i32[*]
       only: i32 = __tup_26[i64(0)]
       empty: i32[] = [] :i32[]
       __i_27: i64 = 1

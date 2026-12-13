@@ -16,9 +16,9 @@ ALPHABET :: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 /// encode text, pass `text.bytes()`.
 ///
 /// @param input  the raw bytes to encode.
-export encode :: fn(input: u8[]) -> string {
+export encode :: fn(input: u8[*]) -> string {
     n :: input.len()
-    out: u8[]: [0] * ((n + 2) / 3 * 4)
+    out: u8[*]: [0] * ((n + 2) / 3 * 4)
     whole :: n / 3
     for t in 0..<whole {
         i :: t * 3
@@ -83,7 +83,7 @@ decode_byte :: fn(b: u8) -> i32 = match b {
 /// @return       the decoded raw bytes.
 /// @error        Base64Error when `input.len()` isn't a multiple of 4, or any
 ///               non-alphabet character appears.
-export decode :: fn(input: string) -> u8[] | Base64Error {
+export decode :: fn(input: string) -> u8[*] | Base64Error {
     n :: input.byte_len()
     if n == 0 { return [] }
     if n % 4 != 0 {
@@ -106,7 +106,7 @@ export decode :: fn(input: string) -> u8[] | Base64Error {
     // earlier version returned a `string` built via `char()` + StringBuilder,
     // which UTF-8-encodes each codepoint, so every octet >= 0x80 was doubled,
     // corrupting binary payloads.
-    out: u8[]: []
+    out: u8[*]: []
     i: i64 = 0
     full_quads :: n - 4
     for i < full_quads {
@@ -243,7 +243,7 @@ expect_decode :: fn(encoded: string, expected: string) -> void {
     // Octets >= 0x80 round-trip exactly now that encode/decode are byte-oriented.
     // Asserting on the raw `u8[]` keeps this backend-agnostic (no `bytes_to_string`,
     // whose invalid-UTF-8 handling differs across backends).
-    raw: u8[]: [0x00, 0x80, 0xFF, 0xC3, 0x28, 0xA9]
+    raw: u8[*]: [0x00, 0x80, 0xFF, 0xC3, 0x28, 0xA9]
     out :: decode(encode(raw))
     if out is Base64Error {
         assert(false, "binary roundtrip failed")

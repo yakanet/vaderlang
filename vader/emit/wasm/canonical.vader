@@ -165,20 +165,20 @@ builtin_type :: fn(k: CanonicalKind) -> WasmFuncType = match k {
     .ContextSetBlock    -> func_of([.I32], [])
 }
 
-func_of :: fn(params: WasmValType[], results: WasmValType[]) -> WasmFuncType =
+func_of :: fn(params: WasmValType[*], results: WasmValType[*]) -> WasmFuncType =
     WasmFuncType { .params, .results }
 
 // The built-ins the adapter of `f` calls, and those that read and wait for the
 // streams and the futures it returns.
-builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[] {
-    out: CanonicalBuiltin[]: []
+builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[*] {
+    out: CanonicalBuiltin[*]: []
     for p in f.params.filter((p) -> p.type is WitStream) {
         out.push(CanonicalBuiltin { .kind = .StreamNew, .type = p.type })
         out.push(CanonicalBuiltin { .kind = .StreamWrite, .type = p.type })
         out.push(CanonicalBuiltin { .kind = .StreamDropWritable, .type = p.type })
     }
     for t in returned_handles(f.result) {
-        kinds: CanonicalKind[]: if t is WitStream { STREAM_READ_BUILTINS } else {
+        kinds: CanonicalKind[*]: if t is WitStream { STREAM_READ_BUILTINS } else {
             FUTURE_READ_BUILTINS
         }
         for kind in kinds {
@@ -198,18 +198,18 @@ builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[] {
     return out
 }
 
-STREAM_READ_BUILTINS: CanonicalKind[]: [.StreamRead, .StreamCancelRead, .StreamDropReadable]
-FUTURE_READ_BUILTINS: CanonicalKind[]: [.FutureRead, .FutureDropReadable]
+STREAM_READ_BUILTINS: CanonicalKind[*]: [.StreamRead, .StreamCancelRead, .StreamDropReadable]
+FUTURE_READ_BUILTINS: CanonicalKind[*]: [.FutureRead, .FutureDropReadable]
 
 // The streams and the futures `t` holds as the handles the host gives: `t`
 // itself, or the elements of a tuple.
-returned_handles :: fn(t: WitType | null) -> (WitStream | WitFuture)[] {
-    out: (WitStream | WitFuture)[]: []
+returned_handles :: fn(t: WitType | null) -> (WitStream | WitFuture)[*] {
+    out: (WitStream | WitFuture)[*]: []
     out.push_handles(t)
     return out
 }
 
-push_handles :: fn(out: (WitStream | WitFuture)[], t: WitType | null) -> void {
+push_handles :: fn(out: (WitStream | WitFuture)[*], t: WitType | null) -> void {
     if t is WitStream | WitFuture {
         out.push(t)
     } else if t is WitTuple {
@@ -219,7 +219,7 @@ push_handles :: fn(out: (WitStream | WitFuture)[], t: WitType | null) -> void {
     }
 }
 
-WAITABLE_SET_BUILTINS: CanonicalKind[]: [
+WAITABLE_SET_BUILTINS: CanonicalKind[*]: [
     .WaitableSetNew,
     .WaitableJoin,
     .WaitableSetWait,
@@ -274,7 +274,7 @@ canonical_adapter :: fn(ctx: ModuleCtx, index: i32, function: string) -> i32 | W
         .frame = HelperFrame { .signature = func_of(params, results) },
     }
     value :: a.push_call(wit, index, core_type) else is WasmUnsupported { return value }
-    body: WasmExpression[]: if uses_arena(wit, core_type) {
+    body: WasmExpression[*]: if uses_arena(wit, core_type) {
         a.ctx.arena_scope(a.frame, a.body)
     } else {
         a.body
@@ -291,7 +291,7 @@ Adapter :: struct {
     imp: Bc.BcImport
     function: string
     frame: HelperFrame
-    body: WasmExpression[] = []
+    body: WasmExpression[*] = []
 }
 
 // Whether a call to `f` of the core type `core_type` takes room in the arena: for
@@ -314,9 +314,9 @@ is_written_flat :: fn(t: WitType) -> bool = !is_flat_scalar(t) && t !is WitStrea
 // What an argument takes: what is done before the call, the core values passed,
 // what is done after the call.
 Lowered :: struct {
-    before: WasmExpression[] = []
-    arguments: WasmExpression[] = []
-    after: WasmExpression[] = []
+    before: WasmExpression[*] = []
+    arguments: WasmExpression[*] = []
+    after: WasmExpression[*] = []
 }
 
 // The local of no block: the parameters of the call pass flat.
@@ -335,8 +335,8 @@ push_call :: fn(
 ) -> i32 | null | WasmUnsupported {
     import_index :: a.ctx.imports.by_bytecode_index[index]
         else panic("wasm: an adapted import that is not imported")
-    arguments: WasmExpression[]: []
-    after: WasmExpression[]: []
+    arguments: WasmExpression[*]: []
+    after: WasmExpression[*]: []
     through_memory :: params_through_memory(wit)
     // The block the parameters are written to, when they go through the memory.
     block :: if through_memory { a.frame.local(.I32) } else { NO_BLOCK }
@@ -438,7 +438,7 @@ lower_param :: fn(a: Adapter, t: WitType, index: i32) -> Lowered | WasmUnsupport
     room :: a.frame.local(.I32)
     written :: a.store_param(t, index, local_get(room)) else return written
     loads :: flat_loads(t, local_get(room), a.function) else return loads
-    before: WasmExpression[]: [local_set(room, a.ctx.room_for(t))]
+    before: WasmExpression[*]: [local_set(room, a.ctx.room_for(t))]
     before.push_all(written.before)
     return Lowered { .before, .arguments = loads, .after = written.after }
 }
@@ -453,7 +453,7 @@ store_param :: fn(
 ) -> Lowered | WasmUnsupported {
     if t is WitStream {
         opened :: a.lower_stream(t, index) else return opened
-        before: WasmExpression[]: opened.before
+        before: WasmExpression[*]: opened.before
         before.push(i32_store(address, opened.arguments[0]))
         return Lowered { .before, .after = opened.after }
     }
@@ -512,7 +512,7 @@ define_wait :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([.I32], []) }
     set :: frame.local(.I32)
     wait :: call(ctx.builtin(.WaitableSetWait, null), [local_get(set), ctx.in_block(EVENT_OFFSET)])
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(set, call(ctx.builtin(.WaitableSetNew, null), [])),
         call(ctx.builtin(.WaitableJoin, null), [local_get(waitable), local_get(set)]),
         drop(wait),
@@ -558,7 +558,7 @@ define_write :: fn(ctx: ModuleCtx, key: string, stream: WitType) -> i32 {
         [local_get(writable), unwritten, i32_sub(local_get(chunk), local_get(done))],
     )
     written :: i32_shr_u(local_get(status), i32_const(COPY_COUNT_SHIFT))
-    write_some: WasmExpression[]: [
+    write_some: WasmExpression[*]: [
         local_set(status, write),
         when(
             i32_eq(local_get(status), i32_const(BLOCKED)),
@@ -571,7 +571,7 @@ define_write :: fn(ctx: ModuleCtx, key: string, stream: WitType) -> i32 {
         when(i32_and(local_get(status), i32_const(COPY_STATUS_MASK)), [return_()]),
         local_set(done, i32_add(local_get(done), written)),
     ]
-    each_chunk: WasmExpression[]: [
+    each_chunk: WasmExpression[*]: [
         local_set(chunk, i32_sub(local_get(length), local_get(sent))),
         when(
             i32_gt_s(local_get(chunk), i32_const(CHUNK_SIZE)),
@@ -582,7 +582,7 @@ define_write :: fn(ctx: ModuleCtx, key: string, stream: WitType) -> i32 {
         while_below(.I32, done, chunk, write_some),
         local_set(sent, i32_add(local_get(sent), local_get(chunk))),
     ]
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(chunk_at, ctx.in_block(CHUNK_OFFSET)),
         local_set(length, i32_wrap_i64(header_field(gc, items, HEADER_LENGTH))),
         local_set(offset, header_field(gc, items, HEADER_OFFSET)),

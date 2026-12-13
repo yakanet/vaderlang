@@ -11,7 +11,7 @@ import "std/task"
 scan :: fn(f: string) -> i64 = 1
 
 main :: fn() -> i32 {
-    files: string[]: ["a.txt", "b.txt"]
+    files: string[*]: ["a.txt", "b.txt"]
     for f in files {
         _ :: launch(() -> scan(f))
     }

@@ -87,7 +87,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "u8"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -314,7 +315,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "u8"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -617,7 +619,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Label"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -634,7 +637,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Label"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

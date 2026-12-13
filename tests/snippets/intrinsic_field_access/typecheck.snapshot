@@ -4,7 +4,7 @@
   FnDecl         derive_print         :: fn(User) -> void
   FnDecl         main                 :: fn() -> i32
   StructDecl     User                 :: User
-  expr 18:24    IntrinsicCallExpr :: Field[]
+  expr 18:24    IntrinsicCallExpr :: Field[*]
   expr 19:17    StringLitExpr  :: string
   expr 19:20    FieldExpr      :: string
   expr 19:20    IdentExpr      :: Field

@@ -48,7 +48,7 @@ within :: fn(at: Written, expr: Expr) -> Written = Written { .expr, .module = at
 // A walk of the trees of one function: the entries so far.
 WitWalk :: struct {
     modules: WitModules
-    entries: (Type | null)[] = []
+    entries: (Type | null)[*] = []
 }
 
 // The type that holds each node of the trees of each function of `functions`, by
@@ -58,8 +58,8 @@ wit_types_by_declaration :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     functions: Map<i64, WitFunction>,
-) -> Map<i64, (Type | null)[]> {
-    out :: Map<i64, (Type | null)[]> {}
+) -> Map<i64, (Type | null)[*]> {
+    out :: Map<i64, (Type | null)[*]> {}
     if functions.len() == 0 {
         return out
     }
@@ -126,7 +126,7 @@ wit_types_of :: fn(
     decl: FnDecl,
     module: string,
     modules: WitModules,
-) -> (Type | null)[] | null {
+) -> (Type | null)[*] | null {
     walk :: WitWalk { .modules }
     if decl.params.len() != f.params.len() {
         return null
@@ -353,7 +353,7 @@ declared_in :: fn(w: WitWalk, module: string, name: string) -> [Decl, string] | 
 // The type `at` writes, null when its module is not one of an interface.
 type_of :: fn(w: WitWalk, at: Written) -> Type | null {
     program :: w.modules.typed[at.module] else return null
-    diagnostics: Diagnostic[]: []
+    diagnostics: Diagnostic[*]: []
     return type_from_expr(at.expr, program.resolved, diagnostics)
 }
 

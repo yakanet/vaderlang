@@ -4,7 +4,7 @@
   snippet.Wrapper :: struct { inner: i32 }  // snippet$Wrapper
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: type[] = [@type(string), @type(i64)] :type[]
+          __for_arr_0: type[*] = [@type(string), @type(i64)] :type[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -20,7 +20,7 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      args: type[] = [] :type[]
+      args: type[*] = [] :type[*]
       std.console.println<string>({
           __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(38))
           __off_6: i64 = 0

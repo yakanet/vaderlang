@@ -25,11 +25,11 @@ Pair :: struct<T> {
 }
 
 Chain :: struct<U> {
-    ...Pair<U[]>
+    ...Pair<U[*]>
     depth: i32 = 0
 }
 
-lift :: fn<U>(p: Pair<U[]>) -> Chain<U> = Chain<U> { ...p, .depth = 1 }
+lift :: fn<U>(p: Pair<U[*]>) -> Chain<U> = Chain<U> { ...p, .depth = 1 }
 
 describe :: fn(r: Report) -> string = "${r.title}: ${r.width} ${r.indent} ${r.wrap}"
 
@@ -41,9 +41,9 @@ main :: fn() -> i32 {
     first :: Report { ...options, .title = "first" }
     println(describe(Report { ...first, ...layout }))
     println(describe(Report { ...layout, ...first, .indent = 0 }))
-    chain :: Chain<string> { ...Pair<string[]> { .first = ["a", "b"], .count = 2 } }
+    chain :: Chain<string> { ...Pair<string[*]> { .first = ["a", "b"], .count = 2 } }
     println("${chain.first.len()} ${chain.count} ${chain.depth}")
-    lifted :: lift(Pair<i32[]> { .first = [1, 2, 3] })
+    lifted :: lift(Pair<i32[*]> { .first = [1, 2, 3] })
     println("${lifted.first.len()} ${lifted.count} ${lifted.depth}")
     return 0
 }

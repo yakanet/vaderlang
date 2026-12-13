@@ -2,15 +2,15 @@
 
 ## snippet
   storage
-    const ITEMS: Item[]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
+    const ITEMS: Item[*]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
   snippet.Inner :: struct { tag: string }  // snippet$Inner
-  snippet.Item :: struct { name: string, inner: Inner[] }  // snippet$Item
-  __copy__snippet_Item__ :: fn(value: Item[]) -> Item[]
+  snippet.Item :: struct { name: string, inner: Inner[*] }  // snippet$Item
+  __copy__snippet_Item__ :: fn(value: Item[*]) -> Item[*]
   snippet.main :: fn() -> i32 {  // snippet$main
-      dst: Item[] = [Item { .name = "x", .inner = [] :Inner[] }, Item { .name = "y", .inner = [] :Inner[] }] :Item[]
+      dst: Item[*] = [Item { .name = "x", .inner = [] :Inner[*] }, Item { .name = "y", .inner = [] :Inner[*] }] :Item[*]
       @array.copy(@fresh(snippet.ITEMS), i64(0), dst, i64(0), i64(2))
       {
-          __for_arr_0: Item[] = dst
+          __for_arr_0: Item[*] = dst
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -28,7 +28,7 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      room: Item[] = [Item { .name = "keep", .inner = [] :Inner[] }, Item { .name = "overwrite", .inner = [] :Inner[] }] :Item[]
+      room: Item[*] = [Item { .name = "keep", .inner = [] :Inner[*] }, Item { .name = "overwrite", .inner = [] :Inner[*] }] :Item[*]
       @array.copy(@fresh(snippet.ITEMS), i64(1), room, i64(1), i64(1))
       std.console.println<string>(concat_3(room[0].name, " then ", room[1].name))
       return 0

@@ -16,7 +16,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 nudge :: fn(b: Bot) -> void {

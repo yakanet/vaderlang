@@ -2,7 +2,7 @@
 
 ## tests/snippets/union_primitive_in_array
   ConstDecl      Cell                 :: type
-  FnDecl         first_name           :: fn((null | string)[]) -> null | string
+  FnDecl         first_name           :: fn((null | string)[*]) -> null | string
   FnDecl         main                 :: fn() -> i32
   FnDecl         show                 :: fn(i32 | string) -> string
   expr 19:33    IfExpr         :: string
@@ -13,32 +13,32 @@
   expr 19:54    IdentExpr      :: i32
   expr 19:67    StringLitExpr  :: string
   expr 19:75    IdentExpr      :: string
-  expr 21:63    IdentExpr      :: (null | string)[]
-  expr 21:63    IndexExpr      :: null | string
-  expr 24:20    SeqLitExpr     :: (i32 | string)[]
-  expr 24:24    StringLitExpr  :: string
-  expr 25:5     IdentExpr      :: (i32 | string)[]
+  expr 21:64    IdentExpr      :: (null | string)[*]
+  expr 21:64    IndexExpr      :: null | string
+  expr 24:21    SeqLitExpr     :: (i32 | string)[*]
+  expr 24:25    StringLitExpr  :: string
+  expr 25:5     IdentExpr      :: (i32 | string)[*]
   expr 25:5     IndexExpr      :: i32 | string
   expr 26:5     CallExpr       :: void
   expr 26:5     FieldExpr      :: fn(i32 | string) -> void
-  expr 26:5     IdentExpr      :: (i32 | string)[]
+  expr 26:5     IdentExpr      :: (i32 | string)[*]
   expr 27:16    StringLitExpr  :: string
   expr 27:5     CallExpr       :: void
   expr 27:5     FieldExpr      :: fn(i32 | string) -> void
-  expr 27:5     IdentExpr      :: (i32 | string)[]
-  expr 28:14    IdentExpr      :: (i32 | string)[]
+  expr 27:5     IdentExpr      :: (i32 | string)[*]
+  expr 28:14    IdentExpr      :: (i32 | string)[*]
   expr 29:17    StringLitExpr  :: string
   expr 29:35    CallExpr       :: string
   expr 29:35    IdentExpr      :: fn(i32 | string) -> string
   expr 29:40    IdentExpr      :: i32 | string
   expr 29:9     CallExpr       :: void
   expr 29:9     IdentExpr      :: fn(T) -> void
-  expr 32:27    SeqLitExpr     :: (i32 | string)[]
+  expr 32:28    SeqLitExpr     :: (i32 | string)[*]
   expr 33:13    StringLitExpr  :: string
   expr 33:5     CallExpr       :: void
   expr 33:5     FieldExpr      :: fn(i32 | string) -> void
-  expr 33:5     IdentExpr      :: (i32 | string)[]
-  expr 34:14    IdentExpr      :: (i32 | string)[]
+  expr 33:5     IdentExpr      :: (i32 | string)[*]
+  expr 34:14    IdentExpr      :: (i32 | string)[*]
   expr 35:12    BinaryExpr     :: bool
   expr 35:12    IdentExpr      :: i32 | string
   expr 35:17    IdentExpr      :: string
@@ -51,12 +51,12 @@
   expr 38:13    IdentExpr      :: fn(T) -> void
   expr 38:21    StringLitExpr  :: string
   expr 38:46    IdentExpr      :: i32
-  expr 42:22    SeqLitExpr     :: string[]
-  expr 42:23    StringLitExpr  :: string
-  expr 42:30    StringLitExpr  :: string
+  expr 42:23    SeqLitExpr     :: string[*]
+  expr 42:24    StringLitExpr  :: string
+  expr 42:31    StringLitExpr  :: string
   expr 43:14    CallExpr       :: null | string
-  expr 43:14    IdentExpr      :: fn((null | string)[]) -> null | string
-  expr 43:25    IdentExpr      :: string[]
+  expr 43:14    IdentExpr      :: fn((null | string)[*]) -> null | string
+  expr 43:25    IdentExpr      :: string[*]
   expr 44:17    IdentExpr      :: string
   expr 44:5     IfExpr         :: void
   expr 44:8     BinaryExpr     :: bool

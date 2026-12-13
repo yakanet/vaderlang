@@ -27,16 +27,16 @@ export Manifest :: struct {
     /// project root. Joined onto the project root and searched (after the
     /// manifest dir itself) by lazy resolution: GCC `-I` style. E.g.
     /// `["lib"]` makes `module "std/io"` resolve at `<root>/lib/std/io`.
-    include_paths: string[] = []
+    include_paths: string[*] = []
     /// The programs the project builds (`entries` key), in declaration order.
-    entries: ManifestEntry[] = []
+    entries: ManifestEntry[*] = []
     /// Files and folders a build copies beside the project's binaries (`assets`
     /// key), each relative to the project root.
-    assets: string[] = []
+    assets: string[*] = []
     /// What the file gets wrong, each worded to follow the file's path. The
     /// loader reads what it can and ignores these; a command given the project
     /// refuses them.
-    problems: string[] = []
+    problems: string[*] = []
 }
 
 /// Read `vader.json` at `project_root` in one read + parse. Returns an empty
@@ -116,7 +116,7 @@ export parse_manifest :: fn(text: string) -> Manifest {
 
 // The string the key `key` of `object` holds, empty when the key is absent.
 // Anything else goes to `problems`.
-string_at :: fn(object: JsonObject, key: string, problems: string[]) -> string {
+string_at :: fn(object: JsonObject, key: string, problems: string[*]) -> string {
     found :: object.entries[key] else return ""
     if found !is JsonString {
         problems.push("`${key}` is not a string")
@@ -127,13 +127,13 @@ string_at :: fn(object: JsonObject, key: string, problems: string[]) -> string {
 
 // The strings the array `key` of `object` holds, empty when the key is absent.
 // What is not an array of strings goes to `problems`.
-string_list :: fn(object: JsonObject, key: string, problems: string[]) -> string[] {
+string_list :: fn(object: JsonObject, key: string, problems: string[*]) -> string[*] {
     found :: object.entries[key] else return []
     if found !is JsonArray {
         problems.push("`${key}` is not an array of strings")
         return []
     }
-    strings: string[]: []
+    strings: string[*]: []
     for item in found.items {
         if item is JsonString {
             strings.push(string(item))
@@ -179,8 +179,8 @@ export write_manifest_json :: fn(out: Map<string, JsonValue>, manifest: Manifest
 }
 
 // `strings` as a JSON array.
-string_array :: fn(strings: string[]) -> JsonValue {
-    items: JsonValue[]: []
+string_array :: fn(strings: string[*]) -> JsonValue {
+    items: JsonValue[*]: []
     for s in strings {
         items.push(JsonString(s))
     }

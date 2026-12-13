@@ -109,7 +109,7 @@ materialize_file_impl_members :: fn(
 check_short_impl_arity :: fn(
     impl_: AST.ImplDecl,
     trait_: AST.TraitDecl,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     required :: required_methods(trait_.members).len()
     if required == 1 {
@@ -137,7 +137,7 @@ check_short_impl_arity :: fn(
 /// True when `decls` declares at least one impl.
 ///
 /// @param decls  the declarations of one file.
-export has_impl_decl :: fn(decls: AST.Decl[]) -> bool = !decls.filter_is<AST.ImplDecl>().is_empty()
+export has_impl_decl :: fn(decls: AST.Decl[*]) -> bool = !decls.filter_is<AST.ImplDecl>().is_empty()
 
 // The declaration of the trait an impl in `loaded` names. Runs before the
 // resolver, so it walks the scope the resolver will build : `scope`
@@ -145,7 +145,7 @@ export has_impl_decl :: fn(decls: AST.Decl[]) -> bool = !decls.filter_is<AST.Imp
 // the prelude and the wildcard imports.
 find_impl_trait_decl :: fn(
     head: AST.Expr,
-    written: AST.TypeExpr[],
+    written: AST.TypeExpr[*],
     loaded: LoadedModule,
     scope: Map<string, Symbol>,
     name_index: Map<string, LoadedModule>,
@@ -180,7 +180,7 @@ find_impl_trait_decl :: fn(
 through_aliases :: fn(
     named: DeclaredTrait,
     owner: LoadedModule,
-    written: AST.TypeExpr[],
+    written: AST.TypeExpr[*],
     name_index: Map<string, LoadedModule>,
     project: LoadedProject,
     core_seed: Map<string, Symbol>,
@@ -285,5 +285,5 @@ TraitLookup :: struct {
     hidden: bool = false
     /// The arguments the impl gives `trait_decl`: those it writes, or for an
     /// alias, those the alias gives in its own terms, the impl's substituted.
-    args: AST.TypeExpr[] = []
+    args: AST.TypeExpr[*] = []
 }

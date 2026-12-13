@@ -24,7 +24,7 @@ import "std/math"
 /// A directed graph over the nodes `0..<successors.len()`; `successors[n]` lists
 /// the nodes `n` calls, possibly repeated, in any order.
 export Graph :: struct {
-    successors: i32[][]
+    successors: i32[*][*]
 }
 
 /// The strongly connected components of `g`, each one after every component it
@@ -37,7 +37,7 @@ export Graph :: struct {
 ///           traps on the index.
 /// @return   every node exactly once ; within a component, nodes in no promised
 ///           order.
-export components_bottom_up :: fn(g: Graph) -> i32[][] {
+export components_bottom_up :: fn(g: Graph) -> i32[*][*] {
     n :: g.successors.len()
     walk :: TarjanWalk {
         .order = [-1] * n,
@@ -47,7 +47,7 @@ export components_bottom_up :: fn(g: Graph) -> i32[][] {
         .frame_nodes = [],
         .frame_tried = [],
     }
-    out: i32[][]: []
+    out: i32[*][*]: []
     for root in 0..<n {
         if walk.order[root] != -1 {
             continue
@@ -87,12 +87,12 @@ export components_bottom_up :: fn(g: Graph) -> i32[][] {
 // on `stack`. Its own frames pair a node with how many of its successors it has
 // tried.
 TarjanWalk :: struct {
-    order: i32[]
-    low: i32[]
-    on_stack: bool[]
-    stack: i32[]
-    frame_nodes: i32[]
-    frame_tried: i64[]
+    order: i32[*]
+    low: i32[*]
+    on_stack: bool[*]
+    stack: i32[*]
+    frame_nodes: i32[*]
+    frame_tried: i64[*]
     next_rank: i32 = 0
 }
 
@@ -108,8 +108,8 @@ enter :: fn(walk: TarjanWalk, v: i32) -> void {
 }
 
 // The nodes above `root` on the stack, `root` included: one component, taken off.
-pop_component :: fn(walk: TarjanWalk, root: i32) -> i32[] {
-    component: i32[]: []
+pop_component :: fn(walk: TarjanWalk, root: i32) -> i32[*] {
+    component: i32[*]: []
     for {
         w :: walk.stack.remove_last() else panic("the component stack ran out before its root")
         walk.on_stack[w] = false
@@ -139,8 +139,8 @@ pop_component :: fn(walk: TarjanWalk, root: i32) -> i32[] {
 ///   g :: Graph { .successors = [[1], [0], []] }
 ///   reaches_two :: [false, false, true]
 ///   unsettled :: solve_bottom_up(g, reachability_step(g, reaches_two), 8)
-export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[] {
-    unsettled: i32[]: []
+export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[*] {
+    unsettled: i32[*]: []
     for component in components_bottom_up(g) {
         if !is_cycle(g, component) {
             step(component[0])
@@ -155,12 +155,12 @@ export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[]
 
 // Whether `component` can call back into itself: several nodes, or one that calls
 // itself.
-is_cycle :: fn(g: Graph, component: i32[]) -> bool =
+is_cycle :: fn(g: Graph, component: i32[*]) -> bool =
     component.len() > 1 || component[0] in g.successors[component[0]]
 
 // Sweep `component` until a sweep moves nothing ; false when `cap` sweeps did not
 // get there.
-sweep_until_settled :: fn(component: i32[], step: fn(i32) -> bool, cap: i32) -> bool {
+sweep_until_settled :: fn(component: i32[*], step: fn(i32) -> bool, cap: i32) -> bool {
     for 0..<cap {
         changed := false
         for node in component {
@@ -182,7 +182,7 @@ sweep_until_settled :: fn(component: i32[], step: fn(i32) -> bool, cap: i32) -> 
 /// @param g       the graph.
 /// @param marked  one flag per node, updated in place.
 /// @return        the step to hand to `solve_bottom_up`.
-export reachability_step :: fn(g: Graph, marked: bool[]) -> fn(i32) -> bool = fn(node: i32) {
+export reachability_step :: fn(g: Graph, marked: bool[*]) -> fn(i32) -> bool = fn(node: i32) {
     if marked[node] {
         return false
     }
@@ -200,7 +200,7 @@ export reachability_step :: fn(g: Graph, marked: bool[]) -> fn(i32) -> bool = fn
 /// @param g       the graph.
 /// @param marked  one flag per node: on entry the nodes that hold by themselves, on
 ///                return every node that reaches one.
-export solve_reachability :: fn(g: Graph, marked: bool[]) -> void {
+export solve_reachability :: fn(g: Graph, marked: bool[*]) -> void {
     cap :: i32(g.successors.len()) + 1
     for node in solve_bottom_up(g, reachability_step(g, marked), cap) {
         marked[node] = true
@@ -212,7 +212,7 @@ export solve_reachability :: fn(g: Graph, marked: bool[]) -> void {
 /// share one.
 ///
 /// @param g  the graph.
-export component_of_each_node :: fn(g: Graph) -> i32[] {
+export component_of_each_node :: fn(g: Graph) -> i32[*] {
     out :: g.successors.len().filled(() -> 0)
     components :: components_bottom_up(g)
     for c in 0..<components.len() {
@@ -230,11 +230,11 @@ import "std/testing"
 
 // The components of `g`, each sorted, so a test does not depend on the order
 // inside one.
-sorted_components :: fn(g: Graph) -> i32[][] =
+sorted_components :: fn(g: Graph) -> i32[*][*] =
     components_bottom_up(g).map((component) -> sort(component, (a, b) -> a < b)).collect()
 
 // The position of the component holding `node` in `components`.
-rank_of :: fn(components: i32[][], node: i32) -> i64 {
+rank_of :: fn(components: i32[*][*], node: i32) -> i64 {
     rank :: (0..<components.len()).find((i) -> node in components[i])
     return rank else components.len()
 }
@@ -279,7 +279,7 @@ test_components_nested_cycles :: fn() -> void {
 @test
 test_components_long_chain_needs_no_recursion :: fn() -> void {
     n :: 20_000
-    successors: i32[][]: []
+    successors: i32[*][*]: []
     for i in 0..<n - 1 {
         successors.push([i + 1])
     }

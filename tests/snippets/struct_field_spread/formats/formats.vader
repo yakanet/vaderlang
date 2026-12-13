@@ -13,7 +13,7 @@ export BaseFormat :: struct {
 }
 
 export Holder :: struct<T> {
-    items: T[] = []
+    items: T[*] = []
     label: string = "holder of ${DEFAULT_WIDTH}"
 }
 

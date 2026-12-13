@@ -1,20 +1,20 @@
 # Lower
 
 ## snippet
-  snippet.fill :: fn(x: i32[] | string[]) -> i64 {  // snippet$fill
-      if x is i32[] {
-          @array.push(i32[](x), 30)
-          @array.push(i32[](x), 40)
-          return @array.len(i32[](x))
+  snippet.fill :: fn(x: i32[*] | string[*]) -> i64 {  // snippet$fill
+      if x is i32[*] {
+          @array.push(i32[*](x), 30)
+          @array.push(i32[*](x), 40)
+          return @array.len(i32[*](x))
       }
-      @array.push(string[](x), "added")
-      return @array.len(string[](x))
+      @array.push(string[*](x), "added")
+      return @array.len(string[*](x))
   }
-  snippet.total :: fn(x: i32[] | string[]) -> i64 {  // snippet$total
-      if x is i32[] {
+  snippet.total :: fn(x: i32[*] | string[*]) -> i64 {  // snippet$total
+      if x is i32[*] {
           sum: i32 = 0
           {
-              __for_arr_0: i32[] = i32[](x)
+              __for_arr_0: i32[*] = i32[*](x)
               __for_len_1: i64 = @array.len(__for_arr_0)
               __for_i_2: i64 = 0
               for __for_i_2 < __for_len_1 {
@@ -26,11 +26,11 @@
           }
           return i64(sum)
       }
-      return @array.len(string[](x))
+      return @array.len(string[*](x))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      nums: i32[] = [10, 20] :i32[]
-      words: string[] = ["a", "b"] :string[]
+      nums: i32[*] = [10, 20] :i32[*]
+      words: string[*] = ["a", "b"] :string[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52))
           __off_1: i64 = 0

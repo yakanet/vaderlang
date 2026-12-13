@@ -29,9 +29,9 @@ export Diagnostic :: struct {
     /// The places the diagnostic leads to beside its own: the first declaration
     /// of a duplicate, the code a user wrote that asked for the code the
     /// compiler wrote it points into.
-    related:  Related[] = []
+    related:  Related[*] = []
     /// The ways to make it go away, each an edit of the source (`fix.vader`).
-    fixes:    Fix[] = []
+    fixes:    Fix[*] = []
 }
 
 /// A place a diagnostic leads to, and why.
@@ -48,7 +48,7 @@ export Related :: struct {
 ///
 /// @param diags  the accumulated diagnostics of a phase, or several merged.
 /// @return       true as soon as one carries `.Error` ; warnings do not count.
-export any_error_diag :: fn(diags: Diagnostic[]) -> bool {
+export any_error_diag :: fn(diags: Diagnostic[*]) -> bool {
     for d in diags {
         if d.severity == .Error {
             return true
@@ -100,7 +100,7 @@ export hook_error :: fn(code: HookCode, primary: Span, detail: string) -> Diagno
 ///
 /// @param name     the name the use writes.
 /// @param modules  the modules exporting it, as the user names them.
-export wildcard_clash_detail :: fn(name: string, modules: string[]) -> string {
+export wildcard_clash_detail :: fn(name: string, modules: string[*]) -> string {
     exporters :: "`${name}` is exported by ${modules.join(", ")}"
     via :: "qualify it through a namespace import (`Ns :: import \"...\"`, then `Ns.${name}`)"
     return "${exporters} ; ${via} or drop one with `{ ${name} as _ }`"

@@ -206,7 +206,7 @@ multiply_high_64 :: fn(a: u64, b: u64) -> u64 {
 // the start, and holds round(2^17 / (sqrt(lo) + sqrt(hi))), the value of least
 // relative error over it. A table, not a `@comptime` value: computing it takes
 // `sqrt`, which reads it where no libm is.
-RECIPROCAL_SQRT_TABLE: u16[]: [
+RECIPROCAL_SQRT_TABLE: u16[*]: [
     0xB451, 0xB2F0, 0xB196, 0xB044, 0xAEF9, 0xADB6, 0xAC79, 0xAB43,
     0xAA14, 0xA8EB, 0xA7C8, 0xA6AA, 0xA592, 0xA480, 0xA373, 0xA26B,
     0xA168, 0xA06A, 0x9F70, 0x9E7B, 0x9D8A, 0x9C9D, 0x9BB5, 0x9AD1,
@@ -284,8 +284,8 @@ import "std/testing"
 // A double of every kind: zeros, subnormals, the bounds of the normals, the
 // infinities and a NaN, the halves an integer sits between, the exponents where
 // the integers end, then a sweep of bit patterns over the whole range.
-sample_doubles :: fn() -> f64[] {
-    bits: u64[]: [
+sample_doubles :: fn() -> f64[*] {
+    bits: u64[*]: [
         0,
         1,
         MANTISSA_MASK,
@@ -294,7 +294,7 @@ sample_doubles :: fn() -> f64[] {
         F64_INFINITY,
         0x7FF8_0000_0000_0000,
     ]
-    mantissas: u64[]: [0, 1, 0x0008_0000_0000_0000, 0x0005_5555_5555_5555, MANTISSA_MASK]
+    mantissas: u64[*]: [0, 1, 0x0008_0000_0000_0000, 0x0005_5555_5555_5555, MANTISSA_MASK]
     for exponent in EXPONENT_BIAS - 32 ..= EXPONENT_BIAS + 64 {
         for mantissa in mantissas {
             bits.push((exponent << 52) | mantissa)
@@ -307,7 +307,7 @@ sample_doubles :: fn() -> f64[] {
         state = state ^ (state << 17)
         bits.push(state)
     }
-    out: f64[]: []
+    out: f64[*]: []
     for b in bits {
         out.push(b.from_bits())
         out.push((b ^ SIGN_BIT).from_bits())
@@ -322,10 +322,10 @@ sample_doubles :: fn() -> f64[] {
 }
 
 // `count` doubles evenly spread from `low` to `high`.
-sweep :: fn(low: f64, high: f64, count: i64) -> f64[] {
+sweep :: fn(low: f64, high: f64, count: i64) -> f64[*] {
     span :: high - low
     last :: f64(count - 1)
-    out: f64[]: []
+    out: f64[*]: []
     for i in 0..<count {
         out.push(low + span * f64(i) / last)
     }
@@ -355,7 +355,7 @@ within_two_ulps :: fn(a: f64, b: f64) -> bool = within_ulps(a, b, 2)
 // The first of `samples` on which `computed` and `expected` do not `agree`, as
 // text.
 first_difference :: fn(
-    samples: f64[],
+    samples: f64[*],
     computed: fn(f64) -> f64,
     expected: fn(f64) -> f64,
     agree: fn(f64, f64) -> bool,
@@ -425,8 +425,8 @@ test_reciprocal_sqrt_table_holds_the_value_of_least_error_over_each_interval :: 
 // The first pair of `firsts` and `seconds` on which `computed` and `expected`
 // do not `agree`, as text.
 first_pair_difference :: fn(
-    firsts: f64[],
-    seconds: f64[],
+    firsts: f64[*],
+    seconds: f64[*],
     computed: fn(f64, f64) -> f64,
     expected: fn(f64, f64) -> f64,
     agree: fn(f64, f64) -> bool,
@@ -446,8 +446,8 @@ first_pair_difference :: fn(
 @test
 test_portable_hypot_matches_libm :: fn() -> void {
     samples :: sample_doubles()
-    firsts: f64[]: []
-    seconds: f64[]: []
+    firsts: f64[*]: []
+    seconds: f64[*]: []
     for i in 0..<samples.len() {
         x :: samples[i]
         neighbour :: samples[(i + 1) % samples.len()]

@@ -33,7 +33,7 @@ DRIVER :: r"""
 
     import "toolchain/build"
 
-    build :: fn(args: string[]) -> i32 {
+    build :: fn(args: string[*]) -> i32 {
         ctx :: new_build_context(args)
         ctx.include_paths.push(".")
         ctx.add_entry("shapes", "app/main.vader")
@@ -62,8 +62,8 @@ data_of :: fn(dir: string, file: string) -> JsonValue {
 }
 
 // The member `field` of each object of the array `key` of `value`.
-fields_of :: fn(value: JsonValue, key: string, field: string) -> string[] {
-    out: string[]: []
+fields_of :: fn(value: JsonValue, key: string, field: string) -> string[*] {
+    out: string[*]: []
     found :: member(value, key)
     if found is JsonArray {
         for item in found.items {
@@ -74,8 +74,8 @@ fields_of :: fn(value: JsonValue, key: string, field: string) -> string[] {
 }
 
 // The files of every module of the index of the project in `dir`, in order.
-indexed_files :: fn(dir: string) -> string[] {
-    out: string[]: []
+indexed_files :: fn(dir: string) -> string[*] {
+    out: string[*]: []
     modules :: member(data_of(dir, "index.json"), "modules")
     if modules is JsonArray {
         for module in modules.items {
@@ -86,11 +86,11 @@ indexed_files :: fn(dir: string) -> string[] {
 }
 
 // The paths of the modules of the index of the project in `dir`.
-indexed_modules :: fn(dir: string) -> string[] =
+indexed_modules :: fn(dir: string) -> string[*] =
     fields_of(data_of(dir, "index.json"), "modules", "path")
 
 // The names of the declarations of the data of the module `file` of `dir`.
-declared :: fn(dir: string, file: string) -> string[] =
+declared :: fn(dir: string, file: string) -> string[*] =
     fields_of(data_of(dir, "modules/shapes/${file}"), "decls", "name")
 
 // Make a symbolic link at `link` to `target`. Windows grants one only to a
@@ -432,7 +432,7 @@ test_doc_o_and_open_say_they_need_node_when_none_is_on_the_path :: fn() -> void 
         dir :: staged("shapes", "no_node")
         // A cache of its own: one where the packages are installed already would
         // skip the check, and the site would be copied into the user's.
-        env: [string, string | null][]: [
+        env: [string, string | null][*]: [
             ["PATH", "${dir}/no-bin"],
             ["HOME", dir],
             ["LOCALAPPDATA", dir],

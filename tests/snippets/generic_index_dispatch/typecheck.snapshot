@@ -5,13 +5,13 @@
   FnDecl         main                 :: fn() -> i32
   FnDecl         read_nth             :: fn(C, i64) -> i32
   FnDecl         write_nth            :: fn(C, i64, i32) -> void
-  expr 17:37    FieldExpr      :: i32[]
+  expr 17:37    FieldExpr      :: i32[*]
   expr 17:37    IdentExpr      :: Cell
   expr 17:37    IndexExpr      :: i32
   expr 17:48    IdentExpr      :: i64
   expr 22:20    IdentExpr      :: i64
   expr 22:25    IdentExpr      :: i32
-  expr 22:9     FieldExpr      :: i32[]
+  expr 22:9     FieldExpr      :: i32[*]
   expr 22:9     IdentExpr      :: Cell
   expr 22:9     IndexExpr      :: i32
   expr 27:59    IdentExpr      :: C
@@ -21,7 +21,7 @@
   expr 31:5     IdentExpr      :: C
   expr 31:7     IdentExpr      :: i64
   expr 35:13    StructLitExpr  :: Cell
-  expr 35:29    SeqLitExpr     :: i32[]
+  expr 35:29    SeqLitExpr     :: i32[*]
   expr 38:13    StringLitExpr  :: string
   expr 38:28    IdentExpr      :: Cell
   expr 38:28    IndexExpr      :: i32

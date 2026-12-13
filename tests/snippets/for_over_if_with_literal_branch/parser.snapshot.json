@@ -82,7 +82,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Shape"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null

@@ -109,7 +109,7 @@ holds_view :: fn(c: RootCase) -> bool =
 
 // Whether a call of `callee`, which may run `targets`, hands back a view: `bytes()`,
 // or a function found to return one.
-makes_view :: fn(index: CalleeIndex, callee: Callee, targets: CallTarget[]) -> bool {
+makes_view :: fn(index: CalleeIndex, callee: Callee, targets: CallTarget[*]) -> bool {
     if callee is DirectFn && callee.decl.id in index.frozen_views {
         return true
     }
@@ -117,7 +117,7 @@ makes_view :: fn(index: CalleeIndex, callee: Callee, targets: CallTarget[]) -> b
 }
 
 // Whether one of `targets` is among `nodes`.
-runs_one_of :: fn(targets: CallTarget[], nodes: Set<i32>) -> bool =
+runs_one_of :: fn(targets: CallTarget[*], nodes: Set<i32>) -> bool =
     !nodes.is_empty() && targets.any_match((t) -> t is CalleeNode && t.node in nodes)
 
 // How a site names the call that makes a view.
@@ -136,8 +136,8 @@ view_label :: fn(callee: Callee) -> string = match callee {
 made_view :: fn(
     ctx: WalkCtx,
     callee: Callee,
-    targets: CallTarget[],
-    args: (i64 | null)[],
+    targets: CallTarget[*],
+    args: (i64 | null)[*],
     at: Span,
 ) -> i64 | null {
     if ctx.index.is_iterator_step(callee) {
@@ -236,10 +236,10 @@ step_of :: fn(index: CalleeIndex, built: StructType) -> AST.FnDecl | null {
 spread_views :: fn(
     index: CalleeIndex,
     frozen: FrozenSites,
-    skeletons: Skeleton[],
-    facts: ParamEffects[][],
-    components: i32[],
-    successors: i32[][],
+    skeletons: Skeleton[*],
+    facts: ParamEffects[*][*],
+    components: i32[*],
+    successors: i32[*][*],
 ) -> void {
     found := view_returners(index, frozen, facts, components)
     for !found.is_empty() {
@@ -252,7 +252,7 @@ spread_views :: fn(
         for caller in index.walked_again(successors, found) {
             f :: index.functions[caller]
             again :: FrozenSites {}
-            dropped: PendingWidening[]: []
+            dropped: PendingWidening[*]: []
             skeletons[caller] = skeleton_of(f.decl, f.typed, index, again, dropped, caller)
             for body in again.bodies {
                 frozen.replace_body(body)
@@ -265,9 +265,9 @@ spread_views :: fn(
 // The nodes a round of `spread_views` finds.
 FoundViews :: struct {
     /// The nodes that return a view.
-    returning: i32[] = []
+    returning: i32[*] = []
     /// The nodes that return an iterator that hands views out, or yield views.
-    handing: i32[] = []
+    handing: i32[*] = []
 }
 
 // Whether the round found nothing.
@@ -278,8 +278,8 @@ is_empty :: fn(found: FoundViews) -> bool = found.returning.is_empty() && found.
 view_returners :: fn(
     index: CalleeIndex,
     frozen: FrozenSites,
-    facts: ParamEffects[][],
-    components: i32[],
+    facts: ParamEffects[*][*],
+    components: i32[*],
 ) -> FoundViews {
     out :: FoundViews {}
     for body in frozen.bodies {
@@ -293,7 +293,7 @@ view_returners :: fn(
         }
         ctx :: body_ctx(body, facts, index, components)
         effects :: evaluate_roots(body.skeleton, ctx)
-        cases: RootCase[]: []
+        cases: RootCase[*]: []
         for r in body.roots {
             c :: root_case(body, r, effects, index.paths) else continue
             if c.holds_view() {
@@ -312,8 +312,8 @@ view_returners :: fn(
 
 // The nodes to walk again once `found` is known: those that call one of them, and
 // those that build an iterator a `next` among them serves.
-walked_again :: fn(index: CalleeIndex, successors: i32[][], found: FoundViews) -> i32[] {
-    nodes: i32[]: []
+walked_again :: fn(index: CalleeIndex, successors: i32[*][*], found: FoundViews) -> i32[*] {
+    nodes: i32[*]: []
     nodes.push_all(found.returning)
     nodes.push_all(found.handing)
     out :: callers_of(successors, nodes)
@@ -333,12 +333,12 @@ walked_again :: fn(index: CalleeIndex, successors: i32[][], found: FoundViews) -
 }
 
 // The nodes some call of which may run one of `nodes`.
-callers_of :: fn(successors: i32[][], nodes: i32[]) -> i32[] {
+callers_of :: fn(successors: i32[*][*], nodes: i32[*]) -> i32[*] {
     wanted :: Set<i32> {}
     for node in nodes {
         wanted.add(node)
     }
-    out: i32[]: []
+    out: i32[*]: []
     for caller in 0..<successors.len() {
         if successors[caller].any_match((node) -> node in wanted) {
             out.push(i32(caller))

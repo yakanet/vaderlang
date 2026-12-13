@@ -47,7 +47,7 @@ import "vader/support/text"
 export dump_typed_project :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[],
+    scope: string[*],
 ) -> string {
     sb :: StringBuilder {}
     sb.append("# Typecheck")
@@ -67,9 +67,9 @@ DumpedModule :: struct {
 modules_in_scope :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[],
-) -> DumpedModule[] {
-    selected: DumpedModule[]: []
+    scope: string[*],
+) -> DumpedModule[*] {
+    selected: DumpedModule[*]: []
     for [id, typed] in modules {
         loaded :: project.modules[id] else continue
         if module_in_scope(typed.resolved.display_path, scope) {
@@ -81,7 +81,7 @@ modules_in_scope :: fn(
 }
 
 // The expressions `decls` write, by node id.
-written_exprs :: fn(decls: AST.Decl[]) -> Map<i64, AST.Expr> {
+written_exprs :: fn(decls: AST.Decl[*]) -> Map<i64, AST.Expr> {
     out :: Map<i64, AST.Expr> {}
     for d in decls {
         AST.inspect(d, (n) -> {
@@ -110,7 +110,7 @@ module_section :: fn(m: DumpedModule) -> string {
     return sb.to_string()
 }
 
-build_decl_lines :: fn(typed: TypedProgram) -> string[] {
+build_decl_lines :: fn(typed: TypedProgram) -> string[*] {
     // Sort by symbol name (case-insensitive) rather than by the
     // formatted line:
     // otherwise `S`tructDecl always wins over `T`raitDecl regardless
@@ -119,7 +119,7 @@ build_decl_lines :: fn(typed: TypedProgram) -> string[] {
     // overload separately ; for non-fn kinds the primary entry is
     // emitted directly.
     syms :: sort_syms_by_name(typed.resolved.symbols)
-    out: string[]: []
+    out: string[*]: []
     for s in syms {
         kind_str :: ast_decl_kind(s)
         if kind_str == "" {
@@ -149,14 +149,14 @@ build_decl_lines :: fn(typed: TypedProgram) -> string[] {
     return out
 }
 
-sort_syms_by_name :: fn(syms: Symbol[]) -> Symbol[] {
+sort_syms_by_name :: fn(syms: Symbol[*]) -> Symbol[*] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending_ci(a.name, b.name))
 }
 
 // A line per expression of `m` the typecheck typed, its literals and blocks left
 // out.
-build_expr_lines :: fn(m: DumpedModule) -> string[] {
-    out: string[]: []
+build_expr_lines :: fn(m: DumpedModule) -> string[*] {
+    out: string[*]: []
     for [id, e] in m.exprs {
         ty :: m.typed.expr_types[id] else continue
         kind :: expr_kind_name(e)
@@ -171,7 +171,7 @@ build_expr_lines :: fn(m: DumpedModule) -> string[] {
     return sort(out, (a: string, b: string) -> compare_ascending(a, b))
 }
 
-SKIPPED_KINDS: string[]: [
+SKIPPED_KINDS: string[*]: [
     "IntLitExpr",
     "FloatLitExpr",
     "BoolLitExpr",
@@ -219,7 +219,7 @@ lookup_decl_type :: fn(typed: TypedProgram, s: Symbol) -> string {
 export dump_call_sites_project :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[],
+    scope: string[*],
 ) -> string {
     sb :: StringBuilder {}
     sb.append("# callees\n")
@@ -233,7 +233,7 @@ export dump_call_sites_project :: fn(
 // Every site of `m`, one line each in source order, then the count of sites the
 // record could not settle.
 dump_call_sites :: fn(m: DumpedModule) -> string {
-    sites: DumpedSite[]: []
+    sites: DumpedSite[*]: []
     for role in all_roles() {
         for [id, callee] in sites_of(m.typed.call_sites, role) {
             sites.push(DumpedSite { .span = node_span(m, id), .role, .callee })
@@ -289,7 +289,7 @@ dump_test :: fn(src: string) -> string {
     parsed :: parse_source(src, "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     m :: DumpedModule { .typed = result.typed, .exprs = written_exprs(parsed.program.decls) }
     return "# Typecheck${module_section(m)}"

@@ -69,7 +69,7 @@ evaluate_call_expr :: fn(
     for [k, bound] in context.bindings {
         bindings[k] = bound
     }
-    arguments: ComptimeValue[]: []
+    arguments: ComptimeValue[*]: []
     for arg in expr.args {
         arg_result :: evaluate_expr(arg.value, context)
         value :: arg_result.value else return arg_result
@@ -133,7 +133,7 @@ declaring_context :: fn(module: string, context: ComptimeContext) -> ComptimeCon
 /// @param span       the call, for a C4001.
 evaluate_with_arguments :: fn(
     fn_decl: AST.FnDecl,
-    arguments: ComptimeValue[],
+    arguments: ComptimeValue[*],
     bindings: Map<i32, ComptimeValue>,
     context: ComptimeContext,
     span: Span,

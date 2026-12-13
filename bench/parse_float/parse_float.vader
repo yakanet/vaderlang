@@ -26,8 +26,8 @@ import "std/string"
 INPUT_COUNT :: 4096
 PASS_COUNT  :: 160
 
-FRACTIONS: string[]: ["5", "25", "125", "0625", "1", "7", "142857", "33333333"]
-EXPONENTS: string[]: ["", "e3", "e-3", "e17", "e-17"]
+FRACTIONS: string[*]: ["5", "25", "125", "0625", "1", "7", "142857", "33333333"]
+EXPONENTS: string[*]: ["", "e3", "e-3", "e17", "e-17"]
 
 main :: fn() -> i32 {
     inputs :: build_inputs()
@@ -47,8 +47,8 @@ main :: fn() -> i32 {
     return 0
 }
 
-build_inputs :: fn() -> string[] {
-    out: string[]: []
+build_inputs :: fn() -> string[*] {
+    out: string[*]: []
     for index in 0..<INPUT_COUNT {
         mantissa :: i64(index) * 1103515245 % 1000003
         out.push("${mantissa}.${FRACTIONS[index % 8]}${EXPONENTS[index % 5]}")

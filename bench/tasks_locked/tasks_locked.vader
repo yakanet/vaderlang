@@ -13,7 +13,7 @@ ROUNDS: i64: 20_000
 STEPS: i64: 300
 
 /// Run `ROUNDS` bodies of `STEPS` steps under the lock of `cell`.
-bump :: fn(cell: Shared<i64[]>) -> i64 {
+bump :: fn(cell: Shared<i64[*]>) -> i64 {
     for i in 0..<ROUNDS {
         cell.locked(fn(counts) {
             for j in 0..<STEPS {
@@ -25,11 +25,11 @@ bump :: fn(cell: Shared<i64[]>) -> i64 {
 }
 
 main :: fn() -> i32 {
-    cells: Shared<i64[]>[]: []
+    cells: Shared<i64[*]>[*]: []
     for k in 0..<TASKS {
         cells.push(shared([i64(0)]))
     }
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for cell in cells {
         tasks.push(launch(() -> bump(cell)))
     }

@@ -2,10 +2,10 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      numbers: i32[] = snippet.empty_of<i32>()
+      numbers: i32[*] = snippet.empty_of<i32>()
       @array.push(numbers, 7)
       @array.push(numbers, 8)
-      words: string[] = snippet.empty_of<string>()
+      words: string[*] = snippet.empty_of<string>()
       @array.push(words, "hi")
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(69))
@@ -31,12 +31,12 @@
       } :string)
       return 0
   }
-  snippet.empty_of<i32> :: fn() -> i32[] {  // snippet$empty_of__i32
-      out: i32[] = [] :i32[]
+  snippet.empty_of<i32> :: fn() -> i32[*] {  // snippet$empty_of__i32
+      out: i32[*] = [] :i32[*]
       return out
   }
-  snippet.empty_of<string> :: fn() -> string[] {  // snippet$empty_of__string
-      out: string[] = [] :string[]
+  snippet.empty_of<string> :: fn() -> string[*] {  // snippet$empty_of__string
+      out: string[*] = [] :string[*]
       return out
   }
   concat_2 :: fn(p0: string, p1: string) -> string {

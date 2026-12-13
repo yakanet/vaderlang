@@ -73,8 +73,8 @@ line_text :: fn(line: string | null | IOError) -> string {
     return outcome(line)
 }
 
-bytes_text :: fn(bytes: u8[] | null | IOError) -> string {
-    if bytes is u8[] {
+bytes_text :: fn(bytes: u8[*] | null | IOError) -> string {
+    if bytes is u8[*] {
         return bytes.bytes_to_string()
     }
     return outcome(bytes)

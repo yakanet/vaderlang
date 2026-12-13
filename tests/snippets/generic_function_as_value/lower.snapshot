@@ -7,7 +7,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(snippet.apply(snippet.name_of<i32>, 5))
       {
-          __fuse_arr_0: f64[] = [1.5, 2.5] :f64[]
+          __fuse_arr_0: f64[*] = [1.5, 2.5] :f64[*]
           f: fn(f64) -> string = snippet.name_of<f64>
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
           __fuse_i_2: i64 = 0

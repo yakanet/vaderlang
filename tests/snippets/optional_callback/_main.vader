@@ -35,7 +35,7 @@ press :: fn(b: Button) -> string {
     return handler(b.label)
 }
 
-each :: fn<T>(items: T[], visit: (fn(T) -> void) | null) -> void {
+each :: fn<T>(items: T[*], visit: (fn(T) -> void) | null) -> void {
     if visit == null {
         return
     }

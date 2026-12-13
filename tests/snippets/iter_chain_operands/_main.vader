@@ -14,7 +14,7 @@ module "snippet"
 import "std/console"
 import "std/iter"
 
-source :: fn(name: string, xs: i32[]) -> i32[] {
+source :: fn(name: string, xs: i32[*]) -> i32[*] {
     println("source ${name}")
     return xs
 }
@@ -41,7 +41,7 @@ above :: fn(k: i32) -> fn(i32) -> bool {
 
 main :: fn() -> i32 {
     xs :: [1, 2, 3, 4, 5]
-    empty: i32[]: []
+    empty: i32[*]: []
 
     println("any_match = ${source("xs", xs).map(adder(1)).any_match(above(100))}")
     println("all_match = ${source("xs", xs).map(adder(1)).all_match(above(0))}")

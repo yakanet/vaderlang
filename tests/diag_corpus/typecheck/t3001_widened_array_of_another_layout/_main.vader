@@ -11,15 +11,15 @@ Circle :: struct {
     r: f64
 }
 
-count_mixed :: fn(xs: (i32 | string)[]) -> i64 = xs.len()
+count_mixed :: fn(xs: (i32 | string)[*]) -> i64 = xs.len()
 
-count_shapes :: fn(xs: (Circle | string)[]) -> i64 = xs.len()
+count_shapes :: fn(xs: (Circle | string)[*]) -> i64 = xs.len()
 
-count_nullable :: fn(xs: (Circle | null)[]) -> i64 = xs.len()
+count_nullable :: fn(xs: (Circle | null)[*]) -> i64 = xs.len()
 
-count_strings :: fn(xs: (string | null)[]) -> i64 = xs.len()
+count_strings :: fn(xs: (string | null)[*]) -> i64 = xs.len()
 
-count_pairs :: fn(xs: ([i32, i32] | null | string)[]) -> i64 = xs.len()
+count_pairs :: fn(xs: ([i32, i32] | null | string)[*]) -> i64 = xs.len()
 
 second :: fn(p: [i32 | string, i32]) -> i32 {
     [_, b] :: p
@@ -27,10 +27,10 @@ second :: fn(p: [i32 | string, i32]) -> i32 {
 }
 
 main :: fn() -> i32 {
-    nums: i32[]: [1, 2, 3]
-    circles: Circle[]: [Circle { .r = 1.0 }]
-    names: string[]: ["a"]
-    pairs: ([i32, i32] | null)[]: [[1, 2], null]
+    nums: i32[*]: [1, 2, 3]
+    circles: Circle[*]: [Circle { .r = 1.0 }]
+    names: string[*]: ["a"]
+    pairs: ([i32, i32] | null)[*]: [[1, 2], null]
     pair: [i32, i32]: [1, 2]
     total :: count_mixed(nums) + count_shapes(circles) + count_nullable(circles) + count_strings(names)
     return i32(total + count_pairs(pairs)) + second(pair)

@@ -20,10 +20,10 @@ import "std/string"
 // A snippet's `_config.json`.
 SnippetConfig :: struct {
     /// The phases its snapshots cover, null for every phase.
-    phases: string[] | null = null
+    phases: string[*] | null = null
     /// The modules the module-scoped dumps show, those under the entry module
     /// when empty.
-    modules: string[] = []
+    modules: string[*] = []
     native: RunConfig = RunConfig {}
     vm: RunConfig = RunConfig {}
     wasi: RunConfig = RunConfig {}
@@ -35,7 +35,7 @@ RunConfig :: struct {
     skipped: bool = false
     /// The platforms it is not checked on (`skip_on`), as Node's
     /// `process.platform` names them.
-    skipped_on: string[] = []
+    skipped_on: string[*] = []
     /// It runs the image a build links from source (`"from": "build"`): the run
     /// on the VM only.
     from_build: bool = false
@@ -46,19 +46,19 @@ RunConfig :: struct {
 
 // What is wrong with a `_config.json`.
 ConfigProblems :: struct {
-    messages: string[]
+    messages: string[*]
 }
 
 CONFIG_FILE :: "_config.json"
 
 // The keys of a `_config.json`, and those each run takes.
-CONFIG_KEYS: string[]: ["phases", "modules", "native", "vm", "wasi"]
-NATIVE_KEYS: string[]: ["skip", "skip_on"]
-VM_KEYS: string[]: ["skip", "skip_on", "from"]
-WASI_KEYS: string[]: ["skip", "differs"]
+CONFIG_KEYS: string[*]: ["phases", "modules", "native", "vm", "wasi"]
+NATIVE_KEYS: string[*]: ["skip", "skip_on"]
+VM_KEYS: string[*]: ["skip", "skip_on", "from"]
+WASI_KEYS: string[*]: ["skip", "differs"]
 
 // The platforms `skip_on` may name: the names `host_platform` gives.
-PLATFORMS: string[]: ["darwin", "linux", "win32"]
+PLATFORMS: string[*]: ["darwin", "linux", "win32"]
 
 // The `_config.json` of the snippet in `dir`, or what is wrong with it.
 read_config :: fn(dir: string) -> SnippetConfig | ConfigProblems {
@@ -74,7 +74,7 @@ read_config :: fn(dir: string) -> SnippetConfig | ConfigProblems {
     if parsed !is JsonObject {
         return ConfigProblems { .messages = ["the config is not an object"] }
     }
-    problems: string[]: []
+    problems: string[*]: []
     config :: config_of(parsed, problems)
     problems.push_all(file_problems(parsed, config, dir))
     if problems.len() > 0 {
@@ -84,7 +84,7 @@ read_config :: fn(dir: string) -> SnippetConfig | ConfigProblems {
 }
 
 // The config `raw` says, its problems pushed on `problems`.
-config_of :: fn(raw: JsonObject, problems: string[]) -> SnippetConfig {
+config_of :: fn(raw: JsonObject, problems: string[*]) -> SnippetConfig {
     for key in unknown_keys(raw, CONFIG_KEYS) {
         problems.push("unknown key `${key}`")
     }
@@ -98,7 +98,7 @@ config_of :: fn(raw: JsonObject, problems: string[]) -> SnippetConfig {
 }
 
 // The phases of the `phases` entry, `value`: null when the config has none.
-listed_phases :: fn(value: JsonValue | null, problems: string[]) -> string[] | null {
+listed_phases :: fn(value: JsonValue | null, problems: string[*]) -> string[*] | null {
     if value == null {
         return null
     }
@@ -111,13 +111,13 @@ listed_phases :: fn(value: JsonValue | null, problems: string[]) -> string[] | n
 }
 
 // The phases a dump of `vader dump` renders, which a config may name.
-dumped_phases :: fn() -> string[] {
+dumped_phases :: fn() -> string[*] {
     dumped :: STAGES.filter((stage) -> stage.dump != null)
     return dumped.map((stage) -> stage.phase).collect()
 }
 
 // The modules of the `modules` entry, `value`: none when the config has none.
-listed_modules :: fn(value: JsonValue | null, problems: string[]) -> string[] {
+listed_modules :: fn(value: JsonValue | null, problems: string[*]) -> string[*] {
     if value == null {
         return []
     }
@@ -132,8 +132,8 @@ listed_modules :: fn(value: JsonValue | null, problems: string[]) -> string[] {
 run_of :: fn(
     side: string,
     value: JsonValue | null,
-    keys: string[],
-    problems: string[],
+    keys: string[*],
+    problems: string[*],
 ) -> RunConfig {
     if value == null {
         return RunConfig {}
@@ -178,7 +178,7 @@ run_of :: fn(
 }
 
 // The platforms of the `skip_on` entry of the run `side`, `value`.
-skipped_platforms :: fn(side: string, value: JsonValue | null, problems: string[]) -> string[] {
+skipped_platforms :: fn(side: string, value: JsonValue | null, problems: string[*]) -> string[*] {
     if value == null {
         return []
     }
@@ -197,7 +197,7 @@ skipped_platforms :: fn(side: string, value: JsonValue | null, problems: string[
 
 // Push on `problems` that the entry at `path`, `value`, is no reason: a string
 // with more than blanks.
-check_reason :: fn(path: string, value: JsonValue, problems: string[]) -> void {
+check_reason :: fn(path: string, value: JsonValue, problems: string[*]) -> void {
     if value !is JsonString || string(value).trim().is_empty() {
         problems.push("`${path}` is its reason, a non-empty string")
     }
@@ -205,8 +205,8 @@ check_reason :: fn(path: string, value: JsonValue, problems: string[]) -> void {
 
 // Where the config `raw` reads as `config` and the files of the snippet in `dir`
 // disagree.
-file_problems :: fn(raw: JsonObject, config: SnippetConfig, dir: string) -> string[] {
-    out: string[]: []
+file_problems :: fn(raw: JsonObject, config: SnippetConfig, dir: string) -> string[*] {
+    out: string[*]: []
     phases :: config.phases
     if phases != null && !phases.contains(C_PHASE) && exists("${dir}/${C_SNAPSHOT}") {
         out.push("`phases` leaves out `${C_PHASE}`, so `${C_SNAPSHOT}` pins nothing: delete it")
@@ -237,8 +237,8 @@ object_of :: fn(text: string) -> JsonObject {
 }
 
 // The problems of the config `text`, its files left aside.
-problems_of :: fn(text: string) -> string[] {
-    problems: string[]: []
+problems_of :: fn(text: string) -> string[*] {
+    problems: string[*]: []
     config_of(object_of(text), problems)
     return problems
 }

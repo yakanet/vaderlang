@@ -5,7 +5,7 @@ module "snippet"
 
 UserId :: i64
 
-sum_ids :: fn(ids: UserId[]) -> i32 {
+sum_ids :: fn(ids: UserId[*]) -> i32 {
     total := 0
     for id in ids {
         total = total + i32(i64(id))
@@ -21,7 +21,7 @@ unwrap_or :: fn(x: UserId | null, fallback: i32) -> i32 {
 }
 
 main :: fn() -> i32 {
-    ids: UserId[]: [UserId(10), UserId(20)]
+    ids: UserId[*]: [UserId(10), UserId(20)]
     present :: unwrap_or(UserId(12), -1)
     return sum_ids(ids) + present
 }

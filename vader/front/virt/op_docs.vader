@@ -28,7 +28,7 @@ CHECKED_TYPE :: "<type>"
 export OpDoc :: struct {
     /// The forms the entry documents, as its heading writes them
     /// (`i32.add`, `i64.add`).
-    forms: string[]
+    forms: string[*]
     /// The entry's text, in Markdown.
     text: string
 }
@@ -72,9 +72,9 @@ doc_key :: fn(head: string) -> string {
 }
 
 // The forms a heading names : every span it writes between backticks.
-heading_forms :: fn(heading: string) -> string[] {
+heading_forms :: fn(heading: string) -> string[*] {
     parts :: heading.split("`")
-    forms: string[]: []
+    forms: string[*]: []
     for i in 0..<parts.len() / 2 {
         forms.push(parts[2 * i + 1])
     }
@@ -82,8 +82,8 @@ heading_forms :: fn(heading: string) -> string[] {
 }
 
 // The text under a heading : its lines up to the next heading of any level.
-entry_text :: fn(lines: string[], from: i64) -> string {
-    body: string[]: []
+entry_text :: fn(lines: string[*], from: i64) -> string {
+    body: string[*]: []
     for i in from..<lines.len() {
         if lines[i].starts_with("#") {
             break

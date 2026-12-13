@@ -39,9 +39,9 @@
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       by_color: Map<Color, i32> = Map<Color, i32> {
-          .ekeys = [] :Color[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :Color[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -69,9 +69,9 @@
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
       by_status: Map<HttpStatus, string> = Map<HttpStatus, string> {
-          .ekeys = [] :HttpStatus[],
-          .evals = [] :string[],
-          .index = [] :i32[],
+          .ekeys = [] :HttpStatus[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -107,9 +107,9 @@
           std.core.finish_buffer(__buf_17, __off_18)
       } :string)
       walked: Map<Color, i32> = Map<Color, i32> {
-          .ekeys = [] :Color[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :Color[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),

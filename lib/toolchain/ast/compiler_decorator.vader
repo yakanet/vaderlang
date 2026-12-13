@@ -93,21 +93,21 @@ export is_compiler :: fn(d: Decorator, which: CompilerDecorator) -> bool =
 /// @param decorators  the decorators of one place.
 /// @param which       a decorator of the compiler.
 export find_compiler_decorator :: fn(
-    decorators: Decorator[], which: CompilerDecorator,
+    decorators: Decorator[*], which: CompilerDecorator,
 ) -> Decorator | null = decorators.find((d) -> d.is_compiler(which))
 
 /// Whether `decorators` hold the decorator `which` of the compiler.
 ///
 /// @param decorators  the decorators of one place.
 /// @param which       a decorator of the compiler.
-export has_compiler_decorator :: fn(decorators: Decorator[], which: CompilerDecorator) -> bool =
+export has_compiler_decorator :: fn(decorators: Decorator[*], which: CompilerDecorator) -> bool =
     find_compiler_decorator(decorators, which) != null
 
 /// The decorators that speak of the result of `decl`: those above it, and those
 /// written between its `->` and its result type.
 ///
 /// @param decl  a function declaration.
-export decorators_on_result :: fn(decl: FnDecl) -> Decorator[] {
+export decorators_on_result :: fn(decl: FnDecl) -> Decorator[*] {
     if decl.result_decorators.len() == 0 {
         return decl.decorators
     }
@@ -119,7 +119,7 @@ export decorators_on_result :: fn(decl: FnDecl) -> Decorator[] {
 ///
 /// @param decl   a function declaration.
 /// @param index  the rank of one of its parameters, or null for the result.
-export decorators_at :: fn(decl: FnDecl, index: i64 | null) -> Decorator[] {
+export decorators_at :: fn(decl: FnDecl, index: i64 | null) -> Decorator[*] {
     if index == null {
         return decorators_on_result(decl)
     }
@@ -150,13 +150,13 @@ export CAccessWritten :: enum {
 /// The `@c` among `decorators`, null when there is none.
 ///
 /// @param decorators  the decorators of a parameter, or those on a result.
-export find_c :: fn(decorators: Decorator[]) -> Decorator | null =
+export find_c :: fn(decorators: Decorator[*]) -> Decorator | null =
     find_compiler_decorator(decorators, .C)
 
 /// The access the `@c` among `decorators` writes.
 ///
 /// @param decorators  the decorators of a parameter.
-export c_access :: fn(decorators: Decorator[]) -> CAccessWritten {
+export c_access :: fn(decorators: Decorator[*]) -> CAccessWritten {
     c :: find_c(decorators) else return .None
     value :: argument_named(c, "access", 0) else return .None
     if value !is DotVariantExpr {
@@ -176,7 +176,7 @@ export c_access :: fn(decorators: Decorator[]) -> CAccessWritten {
 /// `.Out`, whose value C writes into a one-element cell the call lends.
 ///
 /// @param decorators  the decorators of the parameter.
-export writes_through :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
+export writes_through :: fn(decorators: Decorator[*]) -> bool = match c_access(decorators) {
     .Writes | .Out                  -> true
     .None | .Reads | .Frees | .Lent -> false
 }
@@ -185,7 +185,7 @@ export writes_through :: fn(decorators: Decorator[]) -> bool = match c_access(de
 /// caller passes: `.Reads` or `.Writes`.
 ///
 /// @param decorators  the decorators of the parameter.
-export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
+export lends_address :: fn(decorators: Decorator[*]) -> bool = match c_access(decorators) {
     .Reads | .Writes              -> true
     .None | .Out | .Frees | .Lent -> false
 }
@@ -196,7 +196,7 @@ export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(dec
 ///
 /// @param decorators  the decorators of a parameter, or those on a result.
 /// @param name        the field.
-export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
+export c_field :: fn(decorators: Decorator[*], name: string) -> Expr | null {
     c :: find_c(decorators) else return null
     return argument_named(c, name, c_field_rank(name))
 }
@@ -235,7 +235,7 @@ export left_out_of_call :: fn(p: FnParam) -> bool =
 /// an integer literal.
 ///
 /// @param decorators  those on a result, or of an output.
-export c_invalid :: fn(decorators: Decorator[]) -> i64 | null {
+export c_invalid :: fn(decorators: Decorator[*]) -> i64 | null {
     written :: c_field(decorators, "invalid")
     if written is IntLitExpr {
         return int_literal_value(written)
@@ -260,7 +260,7 @@ import "std/testing"
 
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
-    every: CompilerDecorator[]: [
+    every: CompilerDecorator[*]: [
         .Alias, .AllowUnused, .Assert, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
         .Deprecated, .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,

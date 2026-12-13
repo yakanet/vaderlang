@@ -40,7 +40,7 @@ union_trait_member :: fn(
     method: string,
     span: Span,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> TypeMember | null {
     offered :: union_dispatch_traits(u, trait_key, method, typed)
     traits :: offered.filter((t) -> sees_trait(typed, span.start.file, t.symbol)).collect()
@@ -70,7 +70,7 @@ trait_value_member :: fn(
     name: string,
     span: Span,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> TypeMember | null {
     found :: tag_member(recv, recv, name, typed) else return null
     if found.self_hazard == "" {
@@ -158,8 +158,8 @@ union_dispatch_traits :: fn(
     trait_key: string,
     method: string,
     typed: TypedProgram,
-) -> TraitType[] {
-    out: TraitType[]: []
+) -> TraitType[*] {
+    out: TraitType[*]: []
     for m in impl_candidates(typed, u.variants[0], method) {
         sym :: m.trait_symbol else continue
         if trait_key != "" && m.trait_key != trait_key {
@@ -188,23 +188,23 @@ union_trait_instance :: fn(u: UnionType, sym: Symbol, typed: TypedProgram) -> Tr
     if typed.trait_decls[sym.id] == null {
         return null
     }
-    per_variant: Type[][]: []
+    per_variant: Type[*][*]: []
     for v in u.variants {
         written :: resolve_struct_trait_args(v, key, typed) else NO_TYPES
         per_variant.push(with_trait_defaults(v, written, sym, typed))
     }
-    args: Type[]: []
+    args: Type[*]: []
     for i in 0..<per_variant[0].len() {
         args.push(shared_argument(u.variants, per_variant, i) else return null)
     }
     return TraitType { .symbol = sym, .args }
 }
 
-NO_TYPES: Type[]: []
+NO_TYPES: Type[*]: []
 
 // The argument at `i` every variant's instance agrees on : one type, or each
 // variant itself, which the union reads as `Self`.
-shared_argument :: fn(variants: Type[], per_variant: Type[][], i: i64) -> Type | null {
+shared_argument :: fn(variants: Type[*], per_variant: Type[*][*], i: i64) -> Type | null {
     first :: per_variant[0][i]
     same := true
     itself := true
@@ -257,7 +257,7 @@ innermost_element :: fn(t: Type) -> Type =
 // The diagnostic a dispatch of `found` by the tag of a `u` cannot serve, or null.
 union_dispatch_refusal :: fn(
     u: UnionType,
-    traits: TraitType[],
+    traits: TraitType[*],
     found: TagMember,
     span: Span,
     typed: TypedProgram,
@@ -270,7 +270,7 @@ union_dispatch_refusal :: fn(
         }
     }
     if traits.len() > 1 {
-        names: string[]: []
+        names: string[*]: []
         for t in traits {
             names.push("`${display_type(t)}`")
         }

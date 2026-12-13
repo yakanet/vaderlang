@@ -19,7 +19,7 @@ import "vader/front/typecheck"
 import "vader/core/types"
 import "vader/core/symbol"
 
-all_concrete_args :: fn(args: Type[]) -> bool {
+all_concrete_args :: fn(args: Type[*]) -> bool {
     for a in args {
         if has_type_param(a) { return false }
     }
@@ -74,13 +74,13 @@ has_type_param :: fn(t: Type) -> bool {
 /// `materialize_struct_instance` and `shape_mangle` build their name
 /// here so the closure pass dedups field-referenced shapes against
 /// emitted decls by name.
-mangle_struct_instance :: fn(display_path: string, name: string, args: Type[]) =
+mangle_struct_instance :: fn(display_path: string, name: string, args: Type[*]) =
     declaration_mangle(display_path, name, args_suffix(args))
 
 materialize_struct_instance :: fn(
     inst: StructType, owner_typed: TypedProgram, project_ctx: LowerProjectCtx,
     project: LoweredProject,
-) -> LoweredStructField[] {
+) -> LoweredStructField[*] {
     decl :: owner_typed.struct_decls[inst.symbol.id] else return []
     declared :: owner_typed.struct_fields[inst.symbol.id] else return []
     // Non-generic structs fall through safely : empty `type_params`
@@ -106,7 +106,7 @@ materialize_struct_instance :: fn(
     // ref arg pre-erased), so only field types change.
     subst :: build_concrete_subst(decl.type_params, inst.args, owner_typed)
     erase :: build_mixed_subst(project_ctx.impls, decl.type_params, inst.args, owner_typed)
-    fields: LoweredStructField[]: []
+    fields: LoweredStructField[*]: []
     for [name, field] in declared {
         field_ty :: substitute(laid_out_unions(field.ty), erase)
         fields.push(LoweredStructField { .name, .type = field_ty })
@@ -148,8 +148,8 @@ close_over_field_shapes :: fn(
     typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject,
 ) -> void {
     materialized :: Set<string> {}
-    seen_pushed :: Map<i32, StructType[]> {}
-    worklist: StructType[]: []
+    seen_pushed :: Map<i32, StructType[*]> {}
+    worklist: StructType[*]: []
     collect :: (sub: Type) -> push_struct_shape(sub, worklist, seen_pushed)
     for [_, mod] in project.modules {
         for decl in mod.decls {
@@ -194,7 +194,7 @@ MAX_FIELD_SHAPES :: 4096
 /// `shape_mangle`. It may be FINER than the mangle: the surplus is dropped
 /// there. It must never be COARSER : that would drop a shape nothing
 /// materialises.
-push_struct_shape :: fn(t: Type, out: StructType[], seen: Map<i32, StructType[]>) -> void {
+push_struct_shape :: fn(t: Type, out: StructType[*], seen: Map<i32, StructType[*]>) -> void {
     if t !is StructType  { return }
     if has_type_param(t) { return }
     shapes :: seen[t.symbol.id]
@@ -227,9 +227,9 @@ shape_mangle :: fn(s: StructType, typed: TypedProject) -> string | null {
 /// fields. Thin wrapper over `materialize_struct_instance` that resolves
 /// the owning module's typed view from a bare symbol + args.
 materialize_shape :: fn(
-    sym: Symbol, args: Type[], typed: TypedProject, project_ctx: LowerProjectCtx,
+    sym: Symbol, args: Type[*], typed: TypedProject, project_ctx: LowerProjectCtx,
     project: LoweredProject,
-) -> LoweredStructField[] {
+) -> LoweredStructField[*] {
     owner_typed :: typed.modules[sym.module] else return []
     // The instance `queue_generic_impl_receiver` keys (`instance_types`).
     inst :: StructType { .symbol = sym, .args = instance_types(args) }

@@ -101,7 +101,7 @@ export update_player :: fn(player: Player, seconds: f64) -> void {
 /// `MAX_AMMO` bullets, a stimpack or a medikit below `FULL_HEALTH`.
 ///
 /// @param noises  what the player hears, appended to.
-export collect :: fn(player: Player, level: Level, noises: Noise[]) -> void {
+export collect :: fn(player: Player, level: Level, noises: Noise[*]) -> void {
     if player.health <= 0 {
         return
     }
@@ -123,7 +123,7 @@ needs :: fn(player: Player, kind: ThingKind) -> bool =
     (kind.ammo > 0 && player.ammo < MAX_AMMO) || (kind.health > 0 && player.health < FULL_HEALTH)
 
 // Take `damage` from the player's health; with none left, they fall.
-take_damage :: fn(player: Player, damage: i32, noises: Noise[]) -> void {
+take_damage :: fn(player: Player, damage: i32, noises: Noise[*]) -> void {
     if player.health <= 0 {
         return
     }
@@ -140,7 +140,7 @@ take_damage :: fn(player: Player, damage: i32, noises: Noise[]) -> void {
 /// the exit switch, which ends the level.
 ///
 /// @param noises  what the player hears, appended to.
-export use_ahead :: fn(player: Player, level: Level, noises: Noise[]) -> void {
+export use_ahead :: fn(player: Player, level: Level, noises: Noise[*]) -> void {
     cell_x :: i32(floor(player.x + player.direction_x * REACH))
     cell_y :: i32(floor(player.y + player.direction_y * REACH))
     door :: level.door_at(cell_x, cell_y)
@@ -200,7 +200,7 @@ test_player_walk_stops_at_a_zombie :: fn() -> void {
 @test
 test_player_falls_at_no_health :: fn() -> void {
     player :: new_player(tiny())
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.take_damage(FULL_HEALTH - 1, noises)
     player.take_damage(5, noises)
     assert_eq(player.health, 0)
@@ -211,7 +211,7 @@ test_player_falls_at_no_health :: fn() -> void {
 test_player_picks_up_what_they_need :: fn() -> void {
     level :: parsed(["#####", "#@AH#", "#####"])
     player :: new_player(level)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.x = 2.5
     player.collect(level, noises)
     assert_eq(player.ammo, START_AMMO + 10)
@@ -226,7 +226,7 @@ test_player_heals_up_to_full_health :: fn() -> void {
     level :: parsed(["####", "#@H#", "####"])
     player :: new_player(level)
     player.health = 90
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.x = 2.5
     player.collect(level, noises)
     assert_eq(player.health, FULL_HEALTH)
@@ -238,7 +238,7 @@ test_player_throws_the_exit_switch :: fn() -> void {
     level :: parsed(["#####", "#@.X#", "#####"])
     player :: new_player(level)
     player.x = 2.5
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.use_ahead(level, noises)
     assert(level.exited() && level.cell_at(3, 1) == .ExitOn, "the switch is thrown")
     assert_eq(noises.len(), 1)
@@ -250,7 +250,7 @@ test_player_works_the_door_ahead :: fn() -> void {
     player :: new_player(level)
     player.x = 2.5
     player.turn(PI / 2.0)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.use_ahead(level, noises)
     assert(level.doors[0].opening, "the door south of the player opens")
 }

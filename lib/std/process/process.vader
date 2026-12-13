@@ -90,10 +90,10 @@ export ChildProcess :: struct {
     exit_code: i32 = 0
     /// What the child wrote on stdout so far.
     @internal
-    out: u8[] = []
+    out: u8[*] = []
     /// What the child wrote on stderr so far.
     @internal
-    err: u8[] = []
+    err: u8[*] = []
     @internal
     process: Process
     /// The read end of the stdout pipe.
@@ -190,11 +190,11 @@ export SpawnOptions :: struct {
     /// Changes to the environment the child inherits, in order: a variable
     /// takes the value given, or is left out for a null one. On Windows, where
     /// the name of a variable has no case, a change reaches every spelling.
-    env: [string, string | null][] = []
+    env: [string, string | null][*] = []
     /// What the child reads on its stdin, which then ends: `spawn` writes it
     /// while it drains the child, so it may be of any size. Null: the child
     /// shares this process's stdin. Only `spawn` reads it.
-    input: u8[] | string | null = null
+    input: u8[*] | string | null = null
 }
 
 /// Launch `argv` without waiting, its stdout and stderr captured.
@@ -206,7 +206,7 @@ export SpawnOptions :: struct {
 /// @error          `ProcessError` when `argv` is empty or the program cannot be
 ///                 launched, its working directory included.
 export spawn_start :: fn(
-    argv: string[],
+    argv: string[*],
     options: SpawnOptions = SpawnOptions {},
 ) -> ChildProcess | ProcessError {
     launched :: launch_child(argv, false, options) else return launched
@@ -224,7 +224,7 @@ export spawn_start :: fn(
 /// @error          `ProcessError` when `argv` is empty or the program cannot be
 ///                 launched, its working directory included.
 export spawn_interactive :: fn(
-    argv: string[],
+    argv: string[*],
     options: SpawnOptions = SpawnOptions {},
 ) -> ChildProcess | ProcessError {
     launched :: launch_child(argv, true, options) else return launched
@@ -240,7 +240,7 @@ Launched :: struct {
 }
 
 launch_child :: fn(
-    argv: string[],
+    argv: string[*],
     piped_input: bool,
     options: SpawnOptions,
 ) -> Launched | ProcessError {
@@ -270,12 +270,12 @@ NO_CHILD :: "no process on this target: nothing launched one"
 /// @return             the child and the write end of its stdin, or null when it
 ///                     could not be launched.
 @target
-start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null =
+start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null =
     null
 
 // The `NAME=value` entries of the environment a child launched with `changes`
 // sees: this process's, each change applied in turn.
-child_environment :: fn(changes: [string, string | null][]) -> string[] {
+child_environment :: fn(changes: [string, string | null][*]) -> string[*] {
     vars := env_vars()
     for [name, value] in changes {
         vars = vars.filter((v) -> !same_variable(v.name, name)).collect()
@@ -315,10 +315,10 @@ poll_exit :: fn(child: ChildProcess) -> i32 = panic(NO_CHILD)
 export kill :: fn(child: ChildProcess) -> void = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
-start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
-    out_fds: i32[]: [0, 0]
-    err_fds: i32[]: [0, 0]
-    in_fds: i32[]: [0, 0]
+start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null {
+    out_fds: i32[*]: [0, 0]
+    err_fds: i32[*]: [0, 0]
+    in_fds: i32[*]: [0, 0]
     if pipe(out_fds) != 0 {
         return null
     }
@@ -340,7 +340,7 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     if piped_input {
         close_pair_on_exec(in_fds)
     }
-    actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
+    actions: u8[*]: [0] * SPAWN_ACTIONS_BYTES
     if !init_actions(actions, options.cwd) {
         close_pair(out_fds)
         close_pair(err_fds)
@@ -398,7 +398,7 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
 ///
 /// @param actions  `SPAWN_ACTIONS_BYTES` of scratch.
 /// @param cwd      the working directory of the child; null for this process's.
-init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
+init_actions :: fn(actions: u8[*], cwd: string | null) -> bool {
     if posix_spawn_file_actions_init(actions) != 0 {
         return false
     }
@@ -415,7 +415,7 @@ init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
 /// @param actions  what `init_actions` set up.
 /// @param changes  what `SpawnOptions.env` changes.
 /// @return         the pid of the child; null when it did not start.
-spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null][]) -> i32 | null {
+spawn_with :: fn(argv: string[*], actions: u8[*], changes: [string, string | null][*]) -> i32 | null {
     [rc, pid] :: posix_spawnp(argv[0], actions, null, argv, child_environment(changes))
     posix_spawn_file_actions_destroy(actions)
     if rc != 0 {
@@ -427,7 +427,7 @@ spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null]
 /// Close both ends of a pipe pair.
 ///
 /// @param fds  the two descriptors `pipe` filled.
-close_pair :: fn(fds: i32[]) -> void {
+close_pair :: fn(fds: i32[*]) -> void {
     close(fds[0])
     close(fds[1])
     return
@@ -436,7 +436,7 @@ close_pair :: fn(fds: i32[]) -> void {
 /// Close both ends of a pipe pair on exec.
 ///
 /// @param fds  the two descriptors `pipe` filled.
-close_pair_on_exec :: fn(fds: i32[]) -> void {
+close_pair_on_exec :: fn(fds: i32[*]) -> void {
     set_close_on_exec(fds[0])
     set_close_on_exec(fds[1])
 }
@@ -451,12 +451,12 @@ close_pair_on_exec :: fn(fds: i32[]) -> void {
 /// @param into  the accumulating buffer.
 /// @return      true once the writer is gone and the pipe is drained.
 @target
-drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool = panic(NO_CHILD)
+drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
-drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
+drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool {
     fd :: fd_of(pipe)
-    chunk: u8[]: [0] * DRAIN_CHUNK
+    chunk: u8[*]: [0] * DRAIN_CHUNK
     pfd :: Pollfd { .fd, .events = POLLIN, .revents = 0 }
     for {
         if poll(pfd, 1, 0) <= 0 {
@@ -589,7 +589,7 @@ close_descriptor :: fn(pipe: Descriptor) -> void {
 }
 
 @target(.Windows)
-start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
+start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null {
     out :: watched_pipe() else return null
     err :: watched_pipe() else {
         out.close_pipe()
@@ -723,7 +723,7 @@ startup_with :: fn(
 /// @param pi       filled with the handles and the ids of the child.
 /// @return         false when it did not start.
 create_child :: fn(
-    argv: string[],
+    argv: string[*],
     options: SpawnOptions,
     si: Startupinfow,
     pi: ProcessInformation,
@@ -745,8 +745,8 @@ create_child :: fn(
 ///
 /// @param argv  the words.
 /// @return      the command line, NUL-terminated.
-command_line_wide :: fn(argv: string[]) -> u16[] {
-    out: u8[]: []
+command_line_wide :: fn(argv: string[*]) -> u16[*] {
+    out: u8[*]: []
     for i in 0..<argv.len() {
         if i > 0 {
             out.push(' ')
@@ -760,8 +760,8 @@ command_line_wide :: fn(argv: string[]) -> u16[] {
 /// takes it: each `NAME=value` NUL-terminated, then one more NUL.
 ///
 /// @param changes  what `SpawnOptions.env` changes.
-environment_block :: fn(changes: [string, string | null][]) -> u16[] {
-    block: u16[]: []
+environment_block :: fn(changes: [string, string | null][*]) -> u16[*] {
+    block: u16[*]: []
     for entry in child_environment(changes) {
         block.push_all(to_wide(entry))
     }
@@ -786,7 +786,7 @@ environment_block :: fn(changes: [string, string | null][]) -> u16[] {
 ///
 /// @param word  the argument's bytes.
 /// @param out   the command line being built.
-push_quoted :: fn(word: u8[], out: u8[]) -> void {
+push_quoted :: fn(word: u8[*], out: u8[*]) -> void {
     if word.len() > 0 && !needs_quoting(word) {
         for b in word {
             out.push(b)
@@ -831,7 +831,7 @@ push_quoted :: fn(word: u8[], out: u8[]) -> void {
 /// whether or not anything else forces the quoting.
 ///
 /// @param word  the argument's bytes.
-needs_quoting :: fn(word: u8[]) -> bool {
+needs_quoting :: fn(word: u8[*]) -> bool {
     for b in word {
         if b == ' ' || b == '\t' || b == '\n' || b == 11 || b == '"' {
             return true
@@ -841,9 +841,9 @@ needs_quoting :: fn(word: u8[]) -> bool {
 }
 
 @target(.Windows)
-drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
+drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool {
     h :: pipe_handle_of(pipe)
-    chunk: u8[]: [0] * DRAIN_CHUNK
+    chunk: u8[*]: [0] * DRAIN_CHUNK
     for {
         [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
         if !peeked {
@@ -954,7 +954,7 @@ export poll :: fn(child: ChildProcess) -> ProcessResult | ProcessError | null {
 ///   b :: launch(() -> spawn(["cc", "-c", "b.c"]))
 ///   join_all([a, b])   // both compiles run at once
 export spawn :: fn(
-    argv: string[],
+    argv: string[*],
     options: SpawnOptions = SpawnOptions {},
 ) -> ProcessResult | ProcessError {
     input :: options.input
@@ -975,7 +975,7 @@ export spawn :: fn(
 
 // Write `input` on `pipe`, then close it. A failed write is no error: the
 // child's output and exit are the answer.
-feed :: fn(program: string, pipe: Descriptor, input: u8[] | string) -> void {
+feed :: fn(program: string, pipe: Descriptor, input: u8[*] | string) -> void {
     _ :: write_all(program, pipe, input.bytes_of())
     close_descriptor(pipe)
 }
@@ -1036,7 +1036,7 @@ await_child :: fn(child: ChildProcess) -> void {
 /// @error        `ProcessError` when the child has no stdin pipe (another
 ///               launch, or `close_input`), reads no more input (it closed its
 ///               stdin, or ended), or the write fails.
-export write_input :: fn(child: ChildProcess, data: u8[]) -> void | ProcessError {
+export write_input :: fn(child: ChildProcess, data: u8[*]) -> void | ProcessError {
     pipe :: child.in_pipe else return ProcessError {
         .msg = "\"${child.program}\" has no stdin to write",
     }
@@ -1044,7 +1044,7 @@ export write_input :: fn(child: ChildProcess, data: u8[]) -> void | ProcessError
 }
 
 // Write `data` on `pipe`, the stdin of the child `program` names.
-write_all :: fn(program: string, pipe: Descriptor, data: u8[]) -> void | ProcessError {
+write_all :: fn(program: string, pipe: Descriptor, data: u8[*]) -> void | ProcessError {
     rest := data
     for rest.len() > 0 {
         n :: write_some(pipe, rest)
@@ -1064,10 +1064,10 @@ write_all :: fn(program: string, pipe: Descriptor, data: u8[]) -> void | Process
 // Write the start of `bytes` on `pipe`, the task parked while the pipe is full:
 // how many bytes, or -1 on a failure, whose error `last_io_error` gives.
 @target
-write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 = panic(NO_CHILD)
+write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
-write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
+write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 {
     fd :: fd_of(pipe)
     for {
         written :: write(fd, bytes)
@@ -1084,7 +1084,7 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
 }
 
 @target(.Windows)
-write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
+write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 {
     [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, null)
     if !wrote {
         return -1
@@ -1105,9 +1105,9 @@ export close_input :: fn(child: ChildProcess) -> void {
 /// What a child wrote since the last `read_output`, and whether it has ended.
 export ChildOutput :: struct {
     /// Bytes from its stdout.
-    out: u8[]
+    out: u8[*]
     /// Bytes from its stderr.
-    err: u8[]
+    err: u8[*]
     /// Whether the child has ended: nothing follows these bytes, and `poll`
     /// gives its exit.
     ended: bool
@@ -1167,16 +1167,16 @@ has_news :: fn(child: ChildProcess) -> bool =
 /// @error       `ProcessError` when `argv` is empty, the program cannot be
 ///              launched, or a signal (an exception, on Windows) ended it.
 @target
-export run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError =
+export run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError =
     ProcessError { .msg = "no process can be launched on this target" }
 
 @target(.Linux, .Darwin)
-run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
+run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
     // No file action: the child keeps descriptors 0, 1 and 2 as they are here.
-    actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
+    actions: u8[*]: [0] * SPAWN_ACTIONS_BYTES
     if !init_actions(actions, cwd) {
         return cannot_launch(argv[0])
     }
@@ -1193,7 +1193,7 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
 }
 
 @target(.Windows)
-run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
+run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
@@ -1306,17 +1306,17 @@ test_no_spawned_process_inherits_the_pipes_of_another :: fn() -> void {
 
 // A command line that prints the working directory it starts in.
 @target
-working_directory_command :: fn() -> string[] = ["pwd"]
+working_directory_command :: fn() -> string[*] = ["pwd"]
 
 @target(.Windows)
-working_directory_command :: fn() -> string[] = ["cmd", "/c", "cd"]
+working_directory_command :: fn() -> string[*] = ["cmd", "/c", "cd"]
 
 // A command line that prints its environment, one `NAME=value` a line.
 @target
-environment_command :: fn() -> string[] = ["env"]
+environment_command :: fn() -> string[*] = ["env"]
 
 @target(.Windows)
-environment_command :: fn() -> string[] = ["cmd", "/c", "set"]
+environment_command :: fn() -> string[*] = ["cmd", "/c", "set"]
 
 // The last component of the folder a child prints: what a link on its way (the
 // temporary folder of macOS) leaves unchanged.
@@ -1338,7 +1338,7 @@ test_a_child_starts_in_the_folder_its_options_name :: fn() -> void {
 
 @test
 test_a_child_sees_the_environment_its_options_change :: fn() -> void {
-    changes: [string, string | null][]: [["VADER_SPAWN_TEST", "set"], ["PATH", null]]
+    changes: [string, string | null][*]: [["VADER_SPAWN_TEST", "set"], ["PATH", null]]
     listed :: spawn(environment_command(), SpawnOptions { .env = changes }) else {
         fail(listed.msg)
         return
@@ -1359,7 +1359,7 @@ test_an_interactive_child_reads_its_input_until_it_is_closed :: fn() -> void {
     defer child.kill()
     assert(child.write_input("b\r\na\r\n".bytes()) is void, "a running child takes its input")
     child.close_input()
-    out: u8[]: []
+    out: u8[*]: []
     for {
         taken :: child.read_output()
         out.push_all(taken.out)
@@ -1422,7 +1422,7 @@ test_spawn_feeds_its_input_while_it_drains_the_child :: fn() -> void {
     if VADER_OS == .Windows {
         return
     }
-    sent: u8[]: [120] * 1_000_000
+    sent: u8[*]: [120] * 1_000_000
     result :: spawn(["cat"], SpawnOptions { .input = sent }) else {
         fail(result.msg)
         return
@@ -1485,7 +1485,7 @@ test_write_input_of_a_child_without_a_stdin_pipe_is_an_error :: fn() -> void {
 
 // Read what `child` writes on its stdout until `want` bytes came or it ended.
 answer_of :: fn(child: ChildProcess, want: i64) -> string {
-    got: u8[]: []
+    got: u8[*]: []
     for got.len() < want {
         chunk :: child.read_output()
         got.push_all(chunk.out)

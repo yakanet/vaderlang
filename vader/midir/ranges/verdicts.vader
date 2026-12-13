@@ -52,7 +52,7 @@ RangeSite :: struct {
 FunctionRanges :: struct {
     mangled: string
     /// In source order.
-    sites: RangeSite[]
+    sites: RangeSite[*]
     /// The analysis did not settle within `MAX_ROUNDS`: no site is then proven.
     gave_up: bool
 }
@@ -68,7 +68,7 @@ analyse_function_ranges :: fn(
     with_arithmetic: bool = true,
 ) -> FunctionRanges {
     release :: range_context(fn_.locals, false, shrinks)
-    sites: RangeSite[]: []
+    sites: RangeSite[*]: []
     accesses :: has_sites(release, fn_, false)
     arithmetic :: with_arithmetic && has_sites(release, fn_, true)
     settled := true
@@ -117,9 +117,9 @@ block_has_sites :: fn(ctx: RangeContext, block: BasicBlock, arithmetic: bool) ->
 judge_sites :: fn(
     ctx: RangeContext,
     fn_: CFGFunction,
-    thresholds: i64[],
+    thresholds: i64[*],
     arithmetic: bool,
-    sites: RangeSite[],
+    sites: RangeSite[*],
 ) -> bool {
     states :: block_entry_states(ctx, fn_, thresholds)
     for block in fn_.blocks {
@@ -152,7 +152,7 @@ judge_sites :: fn(
 
 // A copy of the entry state of block `id`, to walk the block with; null when no
 // path reaches it or the analysis gave up.
-walking_state :: fn(states: (RangeState | null)[] | null, id: BlockId) -> RangeState | null {
+walking_state :: fn(states: (RangeState | null)[*] | null, id: BlockId) -> RangeState | null {
     if states == null {
         return null
     }

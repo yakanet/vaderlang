@@ -2,9 +2,9 @@
 
 ## snippet
   storage
-    const LIMITS: i32[]  data pool #0
+    const LIMITS: i32[*]  data pool #0
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
-  snippet.Shape :: struct { name: string, corners: Point[], origin: Point, alias: Point }  // snippet$Shape
+  snippet.Shape :: struct { name: string, corners: Point[*], origin: Point, alias: Point }  // snippet$Shape
   snippet.Node :: struct { label: string, next: Node | null }  // snippet$Node
   snippet.follow :: fn(n: Node) -> Node {  // snippet$follow
       {
@@ -16,7 +16,7 @@
       p: Point = Point { .x = 1, .y = 2 }
       s: Shape = Shape {
           .name = "tri",
-          .corners = [p, Point { .x = 3, .y = 4 }] :Point[],
+          .corners = [p, Point { .x = 3, .y = 4 }] :Point[*],
           .origin = p,
           .alias = p,
       }
@@ -81,9 +81,9 @@
           __off_12 = std.core.write_bool(__buf_11, __off_12, cb == b)
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
-      xs: i32[] = [10, 20, 30, 40] :i32[]
-      part: i32[] = xs[1..<3]
-      pc: i32[] = std_core$Runtime$deep_copy__i32__(part)
+      xs: i32[*] = [10, 20, 30, 40] :i32[*]
+      part: i32[*] = xs[1..<3]
+      pc: i32[*] = std_core$Runtime$deep_copy__i32__(part)
       pc[0] = 99
       std.console.println<string>({
           __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(88))
@@ -98,7 +98,7 @@
           __off_14 = std.core.write_int(__buf_13, __off_14, pc[1])
           std.core.finish_buffer(__buf_13, __off_14)
       } :string)
-      limits: i32[] = std_core$Runtime$deep_copy__i32__(snippet.LIMITS)
+      limits: i32[*] = std_core$Runtime$deep_copy__i32__(snippet.LIMITS)
       @array.push(limits, 40)
       limits[0] = 1
       std.console.println<string>({
@@ -114,7 +114,7 @@
           __off_16 = std.core.write_int(__buf_15, __off_16, limits[0])
           std.core.finish_buffer(__buf_15, __off_16)
       } :string)
-      bytes: u8[] = std_core$Runtime$deep_copy__u8__(std_core$Runtime$bytes("hey"))
+      bytes: u8[*] = std_core$Runtime$deep_copy__u8__(std_core$Runtime$bytes("hey"))
       @array.push(bytes, u8(33))
       std.console.println<string>({
           __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))

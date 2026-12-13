@@ -21,12 +21,12 @@ ForwardingGraph :: struct {
     /// Declaration id -> node.
     nodes: Map<i64, i32>
     /// Per node, its declaration id.
-    ids: i64[]
+    ids: i64[*]
     /// Per node, whether its function observes its type parameters.
-    observing: bool[]
-    successors: i32[][]
+    observing: bool[*]
+    successors: i32[*][*]
     /// Per node, the call behind each of its successors, in the same order.
-    calls: DirectFn[][]
+    calls: DirectFn[*][*]
     /// The module listing the calls of each node with any, by node.
     holders: Map<i32, TypedProgram>
 }
@@ -39,7 +39,7 @@ ForwardingGraph :: struct {
 // tests the forwarding calls hand on (`check_type_param_tests`) ; null when no
 // function observes.
 propagate_type_param_observation :: fn(
-    modules: Map<string, TypedProgram>, diags: Diagnostic[], visible: Map<string, TypedProgram>,
+    modules: Map<string, TypedProgram>, diags: Diagnostic[*], visible: Map<string, TypedProgram>,
 ) -> ForwardingGraph | null {
     forwarding :: forwarding_graph(modules, visible) else return null
     solve_reachability(Graph { .successors = forwarding.successors }, forwarding.observing)
@@ -59,7 +59,7 @@ propagate_type_param_observation :: fn(
 // to a function observing them : the impl's instances share the member's body,
 // which keeps no instance of its own to observe them in.
 reject_observing_impl_forwards :: fn(
-    modules: Map<string, TypedProgram>, forwarding: ForwardingGraph, diags: Diagnostic[],
+    modules: Map<string, TypedProgram>, forwarding: ForwardingGraph, diags: Diagnostic[*],
 ) -> void {
     for [_, typed] in modules {
         for [call, span] in typed.impl_param_forwards {

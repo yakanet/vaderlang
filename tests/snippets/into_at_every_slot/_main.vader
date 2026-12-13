@@ -65,7 +65,7 @@ main :: fn() -> i32 {
     pair :: [Celsius { .v = 13 }, 1]
     [l, n] = pair
     println("destructure [${l.text}] ${n}")
-    xs: Label[]: []
+    xs: Label[*]: []
     xs.push(Celsius { .v = 14 })
     println("push [${xs[0].text}]")
     println("fallback [${fallback(null).text}]")

@@ -30,7 +30,7 @@ lower_compound_assign :: fn(ctx: FnLowerCtx, s: AssignStmt) -> LoweredStmt {
     // is back before this statement's write lowers.
     outer :: ctx.bound_operands
     ctx.bound_operands = Map<i64, LoweredExpr> {}
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     bind_place_operands(ctx, s.target, stmts)
     value :: lower_converted(ctx, s.value)
     stmts.push(lower_assign_one(ctx, s.target, value, s.span))
@@ -40,7 +40,7 @@ lower_compound_assign :: fn(ctx: FnLowerCtx, s: AssignStmt) -> LoweredStmt {
 
 // Bind the operands of the place `target` : a field's receiver, an element's
 // receiver and index.
-bind_place_operands :: fn(ctx: FnLowerCtx, target: Expr, out: LoweredStmt[]) -> void {
+bind_place_operands :: fn(ctx: FnLowerCtx, target: Expr, out: LoweredStmt[*]) -> void {
     // @partial: only a field or an element has operands ; a bare name has none.
     @partial match target {
         is FieldExpr -> { bind_place_receiver(ctx, target.target, out) }
@@ -55,7 +55,7 @@ bind_place_operands :: fn(ctx: FnLowerCtx, target: Expr, out: LoweredStmt[]) -> 
 // A receiver that is itself a place (a name, a field, an array element) is read
 // again, so only its own operands are bound. Any other is bound whole, an element
 // an `Index` impl returns included : its read is a call.
-bind_place_receiver :: fn(ctx: FnLowerCtx, receiver: Expr, out: LoweredStmt[]) -> void {
+bind_place_receiver :: fn(ctx: FnLowerCtx, receiver: Expr, out: LoweredStmt[*]) -> void {
     // @partial: a name, a field or an element may be a place ; anything else is a value.
     @partial match receiver {
         is IdentExpr | FieldExpr -> { bind_place_operands(ctx, receiver, out) }
@@ -72,7 +72,7 @@ bind_place_receiver :: fn(ctx: FnLowerCtx, receiver: Expr, out: LoweredStmt[]) -
 
 // `rhs` runs between the read and the write, so the operand stays in place only
 // when nothing can rebind it.
-bind_place_operand :: fn(ctx: FnLowerCtx, operand: Expr, out: LoweredStmt[]) -> void {
+bind_place_operand :: fn(ctx: FnLowerCtx, operand: Expr, out: LoweredStmt[*]) -> void {
     value :: lower_expr(ctx, operand)
     bound :: bind_unless_invariant(ctx, value, "place_operand", value.span, out)
     ctx.bound_operands[operand.id] = bound
@@ -138,7 +138,7 @@ lower_destructuring_assign :: fn(ctx: FnLowerCtx, s: DestructureAssignStmt) -> L
     span :: s.span
     value_ty :: ctx.types.expr_type(s.value)
     src_sym :: fresh_synthetic_symbol(ctx, "destr_src")
-    stmts: LoweredStmt[]: [
+    stmts: LoweredStmt[*]: [
         LoweredLet {
             .span, .name = src_sym.name, .symbol = src_sym,
             .type = value_ty, .value = lower_expr(ctx, s.value),
@@ -146,8 +146,8 @@ lower_destructuring_assign :: fn(ctx: FnLowerCtx, s: DestructureAssignStmt) -> L
     ]
     src :: synth_ident(src_sym, value_ty, span)
     backing :: destructure_backing(value_ty)
-    writes: Expr[]: []
-    reads: LoweredExpr[]: []
+    writes: Expr[*]: []
+    reads: LoweredExpr[*]: []
     for i in 0..<s.targets.len() {
         match t :: s.targets[i] {
             is PlaceTarget    -> {
@@ -317,7 +317,7 @@ try_lower_range_slice :: fn(ctx: FnLowerCtx, expr: IndexExpr, type: Type) -> Low
     if idx_type is StructType {
         if !is_core_struct(idx_type, STRUCT_RANGE) { return null }
         span :: expr.span
-        stmts: LoweredStmt[]: []
+        stmts: LoweredStmt[*]: []
         // The target is evaluated ahead of the range, as written.
         target_value :: lower_expr(ctx, expr.target)
         range_value :: lower_expr(ctx, expr.index)
@@ -394,7 +394,7 @@ try_lower_index_set_assign :: fn(
             callee :: recorded_target(ctx, target, .IndexWrite, target_type)
             if callee is RecordedVirtual {
                 receiver :: lower_expr(ctx, target.target)
-                args: LoweredExpr[]: [lower_expr(ctx, target.index), value]
+                args: LoweredExpr[*]: [lower_expr(ctx, target.index), value]
                 method :: METHOD_SET_AT
                 call :: virtual_call(ctx, callee.trait_key, method, receiver, args, TY_VOID, span)
                 observe_lowered(ctx, target, .IndexWrite, call)

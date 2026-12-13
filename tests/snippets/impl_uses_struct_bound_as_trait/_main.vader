@@ -40,7 +40,7 @@ Shelf<T> implements<T> Size {
     }
 }
 
-Row :: struct { cells: i64[] }
+Row :: struct { cells: i64[*] }
 
 Row implements Index<i64, i64> {
     at :: fn(self, i: i64) -> i64 = self.cells[i]

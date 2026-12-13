@@ -40,14 +40,14 @@ export BcFunction :: struct {
     name: string
     is_main: bool
     signature: BcSignature
-    locals: BcLocal[]
-    body: Op[]
-    debug: (DebugPos | null)[]
-    jump_table: i32[]
+    locals: BcLocal[*]
+    body: Op[*]
+    debug: (DebugPos | null)[*]
+    jump_table: i32[*]
     /// The pc each op of `body` had as emitted, when the VM rewrote the body
     /// before running it (`vader/vm/inline_leaf.vader`) ; empty when `body` is as
     /// emitted. Trap messages name that pc, the one `vader dump` shows.
-    source_pc: i32[] = []
+    source_pc: i32[*] = []
 }
 
 /// Static signature of a fn-shaped slot. The VM only consults `params`
@@ -58,7 +58,7 @@ export BcFunction :: struct {
 /// arrays are parallel: `param_types[i]` is the `BcType` index of
 /// `params[i]`, and `result_types[i]` of `results[i]`.
 export BcSignature :: struct {
-    params: ValType[]
+    params: ValType[*]
     /// What the callee leaves on the operand stack, in the order the caller
     /// receives it.
     ///
@@ -72,20 +72,20 @@ export BcSignature :: struct {
     /// than as a heap object. It is also the shape WASM takes natively
     /// (`(func (result i32 i32))`), which is why the C backend is the one that
     /// degrades (to out-params) and not the IR.
-    results: ValType[]
-    param_types: i32[]               // parallel to params, length identical
+    results: ValType[*]
+    param_types: i32[*]               // parallel to params, length identical
     /// `BcType` indices, parallel to `results`.
-    result_types: i32[]
+    result_types: i32[*]
     /// Source parameter names, parallel to `params`: populated by the CFG
     /// emitter for the debugger's Variables view. Empty (not per-index) on
     /// paths that don't carry names (imports, synth wrappers, `.virt` reload) ;
     /// consumers fall back to `arg<i>`.
-    param_names: string[]
+    param_names: string[*]
     /// Per-parameter `@c(.Writes)`, parallel to `params`: C writes through the
     /// parameter. Empty when none. Read by the `@extern` shim, which must know
     /// whether C receives `const void*` or `void*`, and whether to copy a mirrored
     /// struct back.
-    param_c_out: bool[] = []
+    param_c_out: bool[*] = []
     /// Per-parameter, parallel to `params`: `@c(.Reads)`, or `@c(.Writes)` on a mirror.
     /// Empty when none.
     ///
@@ -93,11 +93,11 @@ export BcSignature :: struct {
     /// parameter's ADDRESS rather than its value, so the shim spills it to a
     /// stack temporary and passes `&tmp`. `param_c_out` then says whether C
     /// writes through it.
-    param_by_address: bool[] = []
+    param_by_address: bool[*] = []
     /// Per-parameter, parallel to `params`: `@c(.Reads)` on an array or a
     /// `string`. C only reads through the pointer, though its prototype does not
     /// declare it `const`, so the shim hands it one without. Empty when none.
-    param_reads_without_const: bool[] = []
+    param_reads_without_const: bool[*] = []
 }
 
 /// Whether C writes through parameter `j` of `sig`: it carries `@c(.Writes)`.
@@ -164,7 +164,7 @@ export bc_result_arity :: fn(sig: BcSignature) -> i64 = bc_results_arity(sig.res
 /// `bc_result_arity` for results spelled outside a signature, a `VirtualCall`'s.
 ///
 /// @param results  one `Void` entry for nothing, else one entry per value.
-export bc_results_arity :: fn(results: ValType[]) -> i64 {
+export bc_results_arity :: fn(results: ValType[*]) -> i64 {
     if results.len() == 1 && results[0] == .Void {
         return 0
     }
@@ -235,7 +235,7 @@ export BcImport :: struct {
     /// a node no type holds. A union keeps its variants flat: this table says which
     /// one holds which side of a `result`, the value of an `option` and each case
     /// of a `variant`. Empty when the front end recorded none.
-    wit_types: i32[] = []
+    wit_types: i32[*] = []
     /// How many of a VARIADIC callee's parameters are fixed, `-1` when it is not
     /// variadic: the parameters before the first `...` one.
     ///
@@ -248,7 +248,7 @@ export BcImport :: struct {
     /// foreign callee declares, or the one an array parameter points to ; `""`
     /// where the Vader type's own spelling, or `void`, is meant.
     /// Empty when no parameter carries one.
-    param_c_types: string[] = []
+    param_c_types: string[*] = []
     /// The `@c(type = ...)` of the declaration, the C type of its result ; `""` when the
     /// Vader type's own spelling is meant.
     result_c_type: string = ""
@@ -279,7 +279,7 @@ export library_name :: fn(imp: BcImport) -> string {
 /// none for an import no library supplies.
 ///
 /// @param imp  the import.
-export library_headers :: fn(imp: BcImport) -> string[] {
+export library_headers :: fn(imp: BcImport) -> string[*] {
     library :: imp.library else return []
     return library.headers
 }
@@ -369,7 +369,7 @@ export VtableEntry :: struct {
 /// One `(trait, method) -> entries[]` row of the vtable table.
 export VtableRow :: struct {
     key: string                      // "<trait_key>.<method>", `std/core.Display.to_string`
-    entries: VtableEntry[]
+    entries: VtableEntry[*]
 }
 
 /// Top-level holder. Read-only after construction.
@@ -395,15 +395,15 @@ export VtableRow :: struct {
 /// - `vtables`: per-(trait, method) virtual-dispatch table.
 export BytecodeModule :: struct {
     name: string
-    types: BcType[]
-    strings: string[]
-    data_pool: BcDataEntry[]
-    functions: BcFunction[]
-    imports: BcImport[]
-    exports: BcExport[]
-    impl_table: ImplEntry[]
-    vtables: VtableRow[]
-    globals: BcGlobal[] = []
+    types: BcType[*]
+    strings: string[*]
+    data_pool: BcDataEntry[*]
+    functions: BcFunction[*]
+    imports: BcImport[*]
+    exports: BcExport[*]
+    impl_table: ImplEntry[*]
+    vtables: VtableRow[*]
+    globals: BcGlobal[*] = []
 }
 
 /// Find the function a program starts at.
@@ -468,8 +468,8 @@ export BcGlobal :: struct {
 ///
 /// @param module  the module whose pool and fn bodies are scanned.
 /// @return        one type_id per `module.data_pool` entry.
-export data_pool_type_ids :: fn(module: BytecodeModule) -> i32[] {
-    out: i32[]: [0] * module.data_pool.len()
+export data_pool_type_ids :: fn(module: BytecodeModule) -> i32[*] {
+    out: i32[*]: [0] * module.data_pool.len()
     if out.len() == 0 {
         return out
     }
@@ -487,7 +487,7 @@ export data_pool_type_ids :: fn(module: BytecodeModule) -> i32[] {
 /// the VM then refuses to run rather than pick an arbitrary function.
 ///
 /// @param functions  the module's function table.
-export main_function_index :: fn(functions: BcFunction[]) -> i32 {
+export main_function_index :: fn(functions: BcFunction[*]) -> i32 {
     for i in 0..<functions.len() {
         if functions[i].is_main { return i32(i) }
     }
@@ -510,7 +510,7 @@ export main_function_name :: fn(module: BytecodeModule) -> string {
 ///
 /// @param functions  the module's function table.
 /// @param declared   the entry index the source named, `-1` when it named none.
-export mark_main_function :: fn(functions: BcFunction[], declared: i32) -> void {
+export mark_main_function :: fn(functions: BcFunction[*], declared: i32) -> void {
     if declared >= 0 && i64(declared) < functions.len() {
         functions[declared].is_main = true
     }

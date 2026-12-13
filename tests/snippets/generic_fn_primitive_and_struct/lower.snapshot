@@ -3,16 +3,16 @@
 ## snippet
   snippet.Point :: struct { x: i32 }  // snippet$Point
   snippet.main :: fn() -> i32 {  // snippet$main
-      nums: i32[] = [10, 20, 30] :i32[]
+      nums: i32[*] = [10, 20, 30] :i32[*]
       s: i32 = snippet.second<i32>(nums)
-      pts: Point[] = [Point { .x = 1 }, Point { .x = 2 }] :Point[]
+      pts: Point[*] = [Point { .x = 1 }, Point { .x = 2 }] :Point[*]
       p: Point = snippet.second<Point>(pts)
       return s + p.x
   }
-  snippet.second<Point> :: fn(xs: AnyObject[]) -> AnyObject {  // snippet$second__AnyObject
+  snippet.second<Point> :: fn(xs: AnyObject[*]) -> AnyObject {  // snippet$second__AnyObject
       xs[1]
   }
-  snippet.second<i32> :: fn(xs: i32[]) -> i32 {  // snippet$second__i32
+  snippet.second<i32> :: fn(xs: i32[*]) -> i32 {  // snippet$second__i32
       xs[1]
   }
 

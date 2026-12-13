@@ -39,7 +39,7 @@ import "vader/tools/lsp/analysis"
 /// @return        one completion item per decorator.
 declared_decorator_items :: fn(
     state: ServerState, uri: string, idx: DocIndex, offset: i64, alias: string | null,
-) -> JsonValue[] {
+) -> JsonValue[*] {
     file_path :: path_of_uri(uri) else return []
     cached :: typed_project_for(state, file_path)
     candidates :: decorators_in_scope(cached, idx, alias)
@@ -48,7 +48,7 @@ declared_decorator_items :: fn(
     }
     slot :: decorator_slot(idx, offset)
     indices :: Map<string, DocIndex> {}
-    out: JsonValue[]: []
+    out: JsonValue[*]: []
     for sym in candidates {
         item :: decorator_item(cached.result.typed, sym, slot) else continue
         item.entries["documentation"] = markup_json(declared_doc(state, indices, sym))
@@ -60,14 +60,14 @@ declared_decorator_items :: fn(
 // The decorators `@` may name: through `alias`, the public ones of its module ;
 // otherwise the compiler's, the module's own and those its wildcard imports
 // expose.
-decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | null) -> Symbol[] {
+decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | null) -> Symbol[*] {
     if alias != null {
         path :: idx.namespace_aliases[alias] else return []
         target :: cached.module_name_index[path] else return []
         exported :: target.collected.symbols.values()
         return exported.filter((sym: Symbol) -> sym.is_decorator && sym.visibility == .Public).collect()
     }
-    out: Symbol[]: cached.result.typed.compiler_decorator_symbols.values().collect()
+    out: Symbol[*]: cached.result.typed.compiler_decorator_symbols.values().collect()
     out.push_all(cached.symbols_in_scope(idx, (sym) -> sym.is_decorator))
     return out
 }
@@ -103,7 +103,7 @@ decorator_item :: fn(typed: TypedProgram, sym: Symbol, slot: DecoratorSlot) -> J
 
 // Whether a decorator declared for `places` may be written at `place`: no place
 // declared means anywhere, and an unknown `place` ("") anything.
-fits :: fn(places: string[], place: string) -> bool =
+fits :: fn(places: string[*], place: string) -> bool =
     places.len() == 0 || place == "" || place in places
 
 // ---- inside the arguments ---------------------------------------------------
@@ -127,8 +127,8 @@ alias_of :: fn(args: DecoratorArguments) -> string | null {
 }
 
 // The fields of the decorator `sym`, in order, with their types.
-decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructFieldInfo][] {
-    out: [string, StructFieldInfo][]: []
+decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructFieldInfo][*] {
+    out: [string, StructFieldInfo][*]: []
     fields :: typed.struct_fields[sym.id] else return out
     for [name, info] in fields {
         out.push([name, info])
@@ -138,7 +138,7 @@ decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructField
 
 // The rank among `fields` of the field the argument at the cursor fills: the one
 // it names, else the one at its rank ; -1 for none.
-active_field :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments) -> i64 {
+active_field :: fn(fields: [string, StructFieldInfo][*], args: DecoratorArguments) -> i64 {
     for i in 0..<fields.len() {
         if fields[i].0 == args.named {
             return i
@@ -160,7 +160,7 @@ active_field :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments
 /// What completion offers in the arguments of a decorator: the names an argument
 /// may still give, and the values the field it fills may take.
 DecoratorArgumentItems :: struct {
-    items: JsonValue[] = []
+    items: JsonValue[*] = []
     /// What the names in scope add to `items`.
     more:  ArgumentScope = .Everything
 }
@@ -217,8 +217,8 @@ decorator_argument_items :: fn(
 // The items `name = ` of the fields an argument may still give: none past an
 // argument's own `=` ; the positional arguments come first and fill the first
 // fields.
-field_name_items :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments) -> JsonValue[] {
-    out: JsonValue[]: []
+field_name_items :: fn(fields: [string, StructFieldInfo][*], args: DecoratorArguments) -> JsonValue[*] {
+    out: JsonValue[*]: []
     if args.named != "" {
         return out
     }
@@ -279,7 +279,7 @@ keyword_item :: fn(keyword: string) -> JsonValue = ranked(completion_item(keywor
 parameter_item :: fn(name: string) -> JsonValue = ranked(completion_item(name, .Variable, "parameter"), .Binding)
 
 // The variants of `et` as an argument writes them, after a leading dot.
-leading_dot_items :: fn(et: EnumType) -> JsonValue[] = enum_variant_items(et).map(with_leading_dot).collect()
+leading_dot_items :: fn(et: EnumType) -> JsonValue[*] = enum_variant_items(et).map(with_leading_dot).collect()
 
 // `item`, a variant, inserting its leading dot.
 with_leading_dot :: fn(item: JsonValue) -> JsonValue {
@@ -310,7 +310,7 @@ named_argument_item :: fn(name: string, detail: string) -> JsonValue {
 /// @param dot    the byte offset of the dot.
 decorator_variant_items :: fn(
     state: ServerState, uri: string, idx: DocIndex, dot: i64,
-) -> JsonValue[] | null {
+) -> JsonValue[*] | null {
     args :: idx.decorator_arguments_at(dot) else return null
     if args.named != "" && args.declaration {
         return null
@@ -343,14 +343,14 @@ DecoratorSlot :: struct {
     place: string = ""
     /// The decorators written above that declaration already, the one being
     /// written left out.
-    written: string[] = []
+    written: string[*] = []
 }
 
 // The slot of the `@` the cursor at `offset` follows: the decorators on its line
 // and on the lines of decorators around it, then the first line that is none,
 // which holds the declaration.
 decorator_slot :: fn(idx: DocIndex, offset: i64) -> DecoratorSlot {
-    by_line :: Map<i32, Token[]> {}
+    by_line :: Map<i32, Token[*]> {}
     typed_at: Token | null = null
     for t in idx.tokens {
         if t.kind == .Newline {
@@ -377,7 +377,7 @@ decorator_slot :: fn(idx: DocIndex, offset: i64) -> DecoratorSlot {
 
 // From `line`, by `step`, push the names of each line of decorators onto `names`;
 // the first line that is none is returned.
-walk_decorator_lines :: fn(by_line: Map<i32, Token[]>, line: i32, step: i32, names: string[]) -> i32 {
+walk_decorator_lines :: fn(by_line: Map<i32, Token[*]>, line: i32, step: i32, names: string[*]) -> i32 {
     at := line
     for {
         tokens :: by_line[at] else []
@@ -391,8 +391,8 @@ walk_decorator_lines :: fn(by_line: Map<i32, Token[]>, line: i32, step: i32, nam
 
 // The names `@Name` and `@Alias.Name` write on one line, the one at `skipped`
 // left out.
-decorator_names :: fn(line: Token[], skipped: Token | null) -> string[] {
-    out: string[]: []
+decorator_names :: fn(line: Token[*], skipped: Token | null) -> string[*] {
+    out: string[*]: []
     for i in 0..<line.len() {
         t :: line[i]
         if t.kind != .At || i + 1 >= line.len() || line[i + 1].kind != .Ident {
@@ -421,7 +421,7 @@ member_place_on :: fn(idx: DocIndex, owner: string) -> string {
 // The place of the declaration on `line`, whose tokens are `tokens`: the index's
 // entry there, a field or a declaration, else an import or an `implements` block,
 // which have no entry ; "" when none says.
-place_on_line :: fn(idx: DocIndex, tokens: Token[], line: i32) -> string {
+place_on_line :: fn(idx: DocIndex, tokens: Token[*], line: i32) -> string {
     for entry in idx.decls {
         sp :: entry.name_span
         if sp.start.line <= line && line <= sp.end.line {

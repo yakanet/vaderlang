@@ -2,10 +2,10 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[] = [10, 20, 30, 40] :i32[]
+      arr: i32[*] = [10, 20, 30, 40] :i32[*]
       sum: i32 = 0
       {
-          __for_arr_0: i32[] = arr
+          __for_arr_0: i32[*] = arr
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -22,10 +22,10 @@
           __off_4 = std.core.write_int(__buf_3, __off_4, sum)
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
-      empty: i32[] = [] :i32[]
+      empty: i32[*] = [] :i32[*]
       n: i32 = 0
       {
-          __for_arr_6: i32[] = empty
+          __for_arr_6: i32[*] = empty
           __for_len_7: i64 = @array.len(__for_arr_6)
           __for_i_8: i64 = 0
           for __for_i_8 < __for_len_7 {

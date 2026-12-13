@@ -49,15 +49,15 @@ comptime_table_program :: fn() -> string = """
 
     import "std/console"
 
-    multiples :: fn(n: i32) -> i32[] {
-        out: i32[]: [] * i64(n)
+    multiples :: fn(n: i32) -> i32[*] {
+        out: i32[*]: [] * i64(n)
         for i in 0..<n {
             out.push(i * 3)
         }
         return out
     }
 
-    TABLE: i32[]: @comptime multiples(${TABLE_ELEMENTS})
+    TABLE: i32[*]: @comptime multiples(${TABLE_ELEMENTS})
 
     main :: fn() -> i32 {
         copy :: TABLE

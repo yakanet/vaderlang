@@ -37,7 +37,7 @@ call_site_value :: fn(ctx: FnLowerCtx, span: Span) -> LoweredExpr {
     located :: find_core_type(ctx, STRUCT_SOURCE_LOCATION, [])
         else return stub(span, TY_UNRESOLVED, "std/core declares no SourceLocation")
     start :: span.start
-    fields: LoweredStructLitField[]: [
+    fields: LoweredStructLitField[*]: [
         text_field("function", ctx.function_name, span),
         text_field("module", ctx.typed.resolved.display_path, span),
         text_field("file", source_file_name(start.file, ctx.project.loaded.project_root), span),

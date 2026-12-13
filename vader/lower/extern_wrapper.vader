@@ -52,7 +52,7 @@ is_c_function :: fn(fn_decl: FnDecl) =
 /// @param fn_decl      the declaration.
 /// @param param_types  the types of its parameters.
 /// @param typed        the declaring module, to read an enum behind its symbol.
-needs_extern_wrapper :: fn(fn_decl: FnDecl, param_types: Type[], typed: TypedProgram) =
+needs_extern_wrapper :: fn(fn_decl: FnDecl, param_types: Type[*], typed: TypedProgram) =
     has_c_shape(fn_decl, typed)
         || fn_decl.params.any_match(has_length)
         || param_types.any_match((t) -> data_enum_of(t, typed) != null || resource_fields(t, typed).len() > 0)
@@ -121,7 +121,7 @@ lower_extern_wrapper :: fn(
     typed: TypedProgram,
     subst: Substitution,
     fn_decl: FnDecl,
-    params: LoweredParam[],
+    params: LoweredParam[*],
     return_type: Type,
 ) -> LoweredFnDecl {
     c_return :: c_result_of(entry, typed, return_type)
@@ -133,20 +133,20 @@ lower_extern_wrapper :: fn(
     // refuses the second definition.
     import_name :: derived_mangle(entry.mangled, .ExternImport)
     import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, import_name)
-    own_params: LoweredParam[]: []
+    own_params: LoweredParam[*]: []
     // What each parameter receives, by rank: the Vader function's copy ; nothing
     // for an output.
-    passed: (LoweredExpr | null)[]: []
-    import_params: LoweredParam[]: []
-    args: LoweredExpr[]: []
-    prelude: LoweredStmt[]: []
+    passed: (LoweredExpr | null)[*]: []
+    import_params: LoweredParam[*]: []
+    args: LoweredExpr[*]: []
+    prelude: LoweredStmt[*]: []
     // What each parameter holds once C returned: what it received, or what C
     // wrote into an output.
-    held: (LoweredExpr | null)[]: []
+    held: (LoweredExpr | null)[*]: []
     // The ranks of the outputs the call returns.
-    returned: i64[]: []
+    returned: i64[*]: []
     // What runs once C returned: the resources the call takes back marked freed.
-    after: LoweredStmt[]: []
+    after: LoweredStmt[*]: []
     for i in 0..<params.len() {
         p :: params[i]
         if is_length_param(fn_decl.params[i]) {
@@ -239,7 +239,7 @@ lower_extern_wrapper :: fn(
         prelude.push(length_check(fn_decl, i, lent, length, passed, params, span))
     }
     // An output's count may be a parameter after it: each is built once all are held.
-    outputs: LoweredExpr[]: []
+    outputs: LoweredExpr[*]: []
     for i in returned {
         written :: held[i] else panic("lower: an output holds nothing")
         kind :: resource_kind(params[i].type)
@@ -284,10 +284,10 @@ lower_extern_wrapper :: fn(
 // holds in `held`, and is handed as in `args`.
 measured_lengths :: fn(
     fn_decl: FnDecl,
-    params: LoweredParam[],
-    passed: (LoweredExpr | null)[],
-    held: (LoweredExpr | null)[],
-    args: LoweredExpr[],
+    params: LoweredParam[*],
+    passed: (LoweredExpr | null)[*],
+    held: (LoweredExpr | null)[*],
+    args: LoweredExpr[*],
     span: Span,
 ) -> void {
     for i in 0..<params.len() {
@@ -483,8 +483,8 @@ length_check :: fn(
     index: i64,
     lent: LoweredExpr,
     length: LengthOfParameter | FixedLength,
-    passed: (LoweredExpr | null)[],
-    params: LoweredParam[],
+    passed: (LoweredExpr | null)[*],
+    params: LoweredParam[*],
     span: Span,
 ) -> LoweredStmt {
     count :: length_count(length, passed, params, span)
@@ -509,8 +509,8 @@ length_check :: fn(
 // holds.
 length_count :: fn(
     length: LengthOfParameter | FixedLength,
-    values: (LoweredExpr | null)[],
-    params: LoweredParam[],
+    values: (LoweredExpr | null)[*],
+    params: LoweredParam[*],
     span: Span,
 ) -> LoweredExpr {
     if length is FixedLength {
@@ -541,8 +541,8 @@ length_shortfall :: fn(
 }
 
 // `block` with `prelude` run first.
-preceded :: fn(prelude: LoweredStmt[], block: LoweredBlock) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+preceded :: fn(prelude: LoweredStmt[*], block: LoweredBlock) -> LoweredBlock {
+    stmts: LoweredStmt[*]: []
     stmts.push_all(prelude)
     stmts.push_all(block.stmts)
     return LoweredBlock { ...block, .stmts }
@@ -555,14 +555,14 @@ returning_results :: fn(
     ctx: FnLowerCtx,
     call: LoweredExpr,
     copy: CopiedResult | null,
-    prelude: LoweredStmt[],
-    outputs: LoweredExpr[],
+    prelude: LoweredStmt[*],
+    outputs: LoweredExpr[*],
     result_type: Type,
     span: Span,
 ) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     stmts.push_all(prelude)
-    results: LoweredExpr[]: []
+    results: LoweredExpr[*]: []
     if is_void(call.type) {
         stmts.push(LoweredExprStmt { .span, .expr = call })
     } else {
@@ -608,8 +608,8 @@ copied_result :: fn(
     ctx: FnLowerCtx,
     fn_decl: FnDecl,
     call_result: Type,
-    held: (LoweredExpr | null)[],
-    params: LoweredParam[],
+    held: (LoweredExpr | null)[*],
+    params: LoweredParam[*],
     span: Span,
 ) -> CopiedResult | null {
     if !copies_result(fn_decl) {
@@ -627,8 +627,8 @@ copied_output :: fn(
     fn_decl: FnDecl,
     index: i64,
     declared: Type,
-    held: (LoweredExpr | null)[],
-    params: LoweredParam[],
+    held: (LoweredExpr | null)[*],
+    params: LoweredParam[*],
     span: Span,
 ) -> CopiedResult | null {
     if !is_copied_output(declared) {
@@ -644,8 +644,8 @@ copy_of :: fn(
     fn_decl: FnDecl,
     index: i64 | null,
     declared: Type,
-    held: (LoweredExpr | null)[],
-    params: LoweredParam[],
+    held: (LoweredExpr | null)[*],
+    params: LoweredParam[*],
     span: Span,
 ) -> CopiedResult {
     copy :: subtract_type(declared, TY_NULL)
@@ -709,7 +709,7 @@ copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Sp
     counted :: synth_entry_symbol(ctx, .Synthetic, "count")
     count :: synth_ident(counted, TY_I64, span)
     elements :: CopiedResult { ...copy, .count = count }
-    checks: LoweredStmt[]: []
+    checks: LoweredStmt[*]: []
     negative :: copy.negative
     if negative != null {
         checks.push(stop_if(bound_test(count, .Lt, 0, TY_I64, span), negative, span))
@@ -781,17 +781,17 @@ copy_then_free :: fn(
     ctx: FnLowerCtx,
     copy: CopiedResult,
     pointer: LoweredExpr,
-    first: LoweredStmt[],
+    first: LoweredStmt[*],
     span: Span,
 ) -> LoweredBlock {
     address :: LoweredCast { .span, .type = TY_I64, .value = pointer }
-    reader_args: LoweredExpr[]: [address]
+    reader_args: LoweredExpr[*]: [address]
     count :: copy.count
     if count != null {
         reader_args.push(count)
     }
     copied :: synth_entry_symbol(ctx, .Synthetic, "copied")
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     stmts.push_all(first)
     stmts.push(LoweredLet {
         .span,
@@ -832,7 +832,7 @@ c_reader :: fn(ctx: FnLowerCtx, copy: Type) -> Symbol {
         return known
     }
     address :: synth_entry_symbol(ctx, .Synthetic, "address")
-    params: LoweredParam[]: [LoweredParam { .name = address.name, .symbol = address, .type = TY_I64 }]
+    params: LoweredParam[*]: [LoweredParam { .name = address.name, .symbol = address, .type = TY_I64 }]
     is_string :: equals_type(copy, TY_STRING)
     name :: if is_string { "__c_string_at" } else { "__c_elements_at_${mangle_type_arg(copy)}" }
     symbol :: synth_entry_symbol(ctx, .Fn, name)
@@ -856,8 +856,8 @@ c_reader :: fn(ctx: FnLowerCtx, copy: Type) -> Symbol {
 }
 
 // The tuple of `values`, typed `type`.
-tuple_of :: fn(values: LoweredExpr[], type: Type, span: Span) -> LoweredExpr {
-    fields: LoweredStructLitField[]: []
+tuple_of :: fn(values: LoweredExpr[*], type: Type, span: Span) -> LoweredExpr {
+    fields: LoweredStructLitField[*]: []
     for i in 0..<values.len() {
         fields.push(LoweredStructLitField { .name = "_${i}", .value = values[i] })
     }
@@ -878,8 +878,8 @@ c_result_of :: fn(entry: MonoEntry, typed: TypedProgram, call_result: Type) -> T
 
 // C's own parameters for `entry`, whose parameters are `params`: a copied output
 // is the pointer C writes (`extern_c_shape`).
-c_params_of :: fn(entry: MonoEntry, typed: TypedProgram, params: LoweredParam[]) -> Type[] {
-    declared: Type[]: params.map((p) -> p.type).collect()
+c_params_of :: fn(entry: MonoEntry, typed: TypedProgram, params: LoweredParam[*]) -> Type[*] {
+    declared: Type[*]: params.map((p) -> p.type).collect()
     sym :: entry.symbol else return declared
     shape :: typed.extern_c_types[sym.id] else return declared
     if shape is FnType {

@@ -15,7 +15,7 @@ import "toolchain/ast"
 import "toolchain/stage"
 
 // The decorators each module of `modules` declares, by module name.
-declared_decorators :: fn(modules: DeferredModule[]) -> Map<string, Set<string>> {
+declared_decorators :: fn(modules: DeferredModule[*]) -> Map<string, Set<string>> {
     out :: Map<string, Set<string>> {}
     for m in modules {
         names :: out[m.found.name] else {

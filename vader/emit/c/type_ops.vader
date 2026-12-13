@@ -52,7 +52,7 @@ emit_type_check :: fn(s: FnState, op: Bc.TypeCheck) -> void {
         push_expr(s, .Bool, pointer_type_check(s, v, type_ids))
         return
     }
-    parts: CExpression[]: []
+    parts: CExpression[*]: []
     for id in type_ids {
         parts.push(one_variant_check(s, tag_of(v), id))
     }
@@ -61,10 +61,10 @@ emit_type_check :: fn(s: FnState, op: Bc.TypeCheck) -> void {
 
 // `<v> is` one of `type_ids`, `v` held as a pointer: `null` is `NULL`, and any other
 // type reads the header of a pointer that is not.
-pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[]) -> CExpression {
+pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[*]) -> CExpression {
     pointer :: expression_of(v)
-    parts: CExpression[]: []
-    headers: CExpression[]: []
+    parts: CExpression[*]: []
+    headers: CExpression[*]: []
     for id in type_ids {
         if is_scalar_at(s.ctx.module.types, id, .Null) {
             parts.push(binary(.Equal, pointer, NULL_POINTER))
@@ -80,7 +80,7 @@ pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[]) -> CExpressio
 }
 
 // `parts` ORed, parenthesised when there are several.
-either_of :: fn(parts: CExpression[]) -> CExpression {
+either_of :: fn(parts: CExpression[*]) -> CExpression {
     if parts.len() == 1 {
         return parts[0]
     }
@@ -108,7 +108,7 @@ tag_equals :: fn(tag: CExpression, type_id: i32) -> CExpression =
 /// like `Error` carry their own tag) plus every struct or array type implementing
 /// the trait (the module's `impl_table`).
 trait_check_expr :: fn(ctx: EmitCtx, tag_expr: CExpression, trait_name: string, ref_type_index: i32) -> CExpression {
-    parts: CExpression[]: [CParenthesized { .inner = tag_equals(tag_expr, ref_type_index) }]
+    parts: CExpression[*]: [CParenthesized { .inner = tag_equals(tag_expr, ref_type_index) }]
     for entry in ctx.module.impl_table {
         if entry.trait_name == trait_name {
             parts.push(CParenthesized { .inner = tag_equals(tag_expr, entry.type_index) })

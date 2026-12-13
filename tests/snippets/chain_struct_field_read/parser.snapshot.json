@@ -74,7 +74,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Rec"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -154,7 +155,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Rec"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -26,7 +26,7 @@ TTY :: import "std/tty"
 /// sole producer of the `lexer.snapshot` fixtures: keep its signature frozen.
 /// This is the machine channel : output is complete and byte-diffable, so it is
 /// never capped (dedup is lossless and still applies).
-export dump_diagnostics :: fn(diags: Diagnostic[]) -> string = render_diagnostics(diags, Channel {})
+export dump_diagnostics :: fn(diags: Diagnostic[*]) -> string = render_diagnostics(diags, Channel {})
 
 /// Render `diags` as a `# Diagnostics` Markdown section, for a dump written in
 /// Markdown: one list item per diagnostic, each a code span, in the order and
@@ -34,7 +34,7 @@ export dump_diagnostics :: fn(diags: Diagnostic[]) -> string = render_diagnostic
 /// related places and its fixes, are items nested under it, a code span each.
 ///
 /// @param diags  the diagnostics to render.
-export markdown_diagnostics :: fn(diags: Diagnostic[]) -> string {
+export markdown_diagnostics :: fn(diags: Diagnostic[*]) -> string {
     sb :: StringBuilder {}
     sb.append("\n# Diagnostics\n")
     for d in dedup_diagnostics(sort(diags, diag_less)) {
@@ -89,7 +89,7 @@ export diagnostic_line :: fn(d: Diagnostic) -> string {
 /// the file a `[line:col]` can't be traced back to a module. The dump stages run
 /// one file at a time and omit it so their snapshots stay machine-independent.
 /// This is the user-facing channel, so the block is capped.
-export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
+export dump_diagnostics_with_file :: fn(diags: Diagnostic[*]) -> string {
     // Read at RUNTIME, once per render. A module-level
     // `CWD :: current_working_directory()` would be comptime-folded and bake the
     // build machine's directory into the binary: the same trap that made
@@ -109,7 +109,7 @@ export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
 /// @param diags  the diagnostics to render.
 /// @param base   the folder the files are named from; a file outside it keeps
 ///               its whole path.
-export dump_diagnostics_with_paths :: fn(diags: Diagnostic[], base: string) -> string =
+export dump_diagnostics_with_paths :: fn(diags: Diagnostic[*], base: string) -> string =
     render_diagnostics(diags, Channel { .files = true, .base })
 
 // How a renderer writes its block.
@@ -133,7 +133,7 @@ MAX_SHOWN_DIAGNOSTICS: i64: 100
 // channel collapses the tail past `MAX_SHOWN_DIAGNOSTICS`; a machine channel's
 // contract is complete output. Duplicates are always dropped (lossless on any
 // channel).
-render_diagnostics :: fn(diags: Diagnostic[], channel: Channel) -> string {
+render_diagnostics :: fn(diags: Diagnostic[*], channel: Channel) -> string {
     sorted :: if channel.files { sort(diags, diag_less_with_file) } else { sort(diags, diag_less) }
     unique :: dedup_diagnostics(sorted)
     limit :: if channel.user { min(unique.len(), MAX_SHOWN_DIAGNOSTICS) } else { unique.len() }
@@ -156,9 +156,9 @@ render_diagnostics :: fn(diags: Diagnostic[], channel: Channel) -> string {
 ///
 /// @param diags  the diagnostics, in the order they are shown.
 /// @return       each distinct one once: same severity, code, span and detail.
-export dedup_diagnostics :: fn(diags: Diagnostic[]) -> Diagnostic[] {
+export dedup_diagnostics :: fn(diags: Diagnostic[*]) -> Diagnostic[*] {
     seen :: Set<string> {}
-    out: Diagnostic[]: []
+    out: Diagnostic[*]: []
     for d in diags {
         if seen.add(diag_key(d)) { out.push(d) }
     }
@@ -278,20 +278,20 @@ mk_diag_span :: fn(start: i32, end: i32) -> Span = Span {
     d1 :: lexer_error(.UnexpectedCharacter, sp, "x")
     d2 :: lexer_error(.UnexpectedCharacter, sp, "x")   // identical content
     d3 :: lexer_error(.StrayBackslash,      sp, "y")   // distinct code + detail
-    diags: Diagnostic[]: [d1, d2, d3]
+    diags: Diagnostic[*]: [d1, d2, d3]
     assert_eq(dedup_diagnostics(diags).len(), 2)
 }
 
 @test test_dedup_keeps_distinct_spans :: fn() -> void {
     a :: lexer_error(.UnexpectedCharacter, mk_diag_span(0, 1), "x")
     b :: lexer_error(.UnexpectedCharacter, mk_diag_span(5, 6), "x")   // same code/detail, different span
-    diags: Diagnostic[]: [a, b]
+    diags: Diagnostic[*]: [a, b]
     assert_eq(dedup_diagnostics(diags).len(), 2)
 }
 
 @test test_cap_collapses_tail :: fn() -> void {
     // The user-facing channel (with_file) caps at MAX_SHOWN_DIAGNOSTICS.
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     for i in 0..<150 {
         diags.push(lexer_error(.UnexpectedCharacter, mk_diag_span(i, i + 1), "e"))
     }
@@ -300,7 +300,7 @@ mk_diag_span :: fn(start: i32, end: i32) -> Span = Span {
 }
 
 @test test_no_cap_tail_under_limit :: fn() -> void {
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     for i in 0..<10 {
         diags.push(lexer_error(.UnexpectedCharacter, mk_diag_span(i, i + 1), "e"))
     }
@@ -314,7 +314,7 @@ mk_file_span :: fn(file: string) -> Span = Span {
 
 @test
 test_the_paths_channel_names_each_file_from_its_base :: fn() -> void {
-    diags: Diagnostic[]: [
+    diags: Diagnostic[*]: [
         lexer_error(.UnexpectedCharacter, mk_file_span("/repo/b/main.vader"), "x"),
         lexer_error(.UnexpectedCharacter, mk_file_span("/repo/a/main.vader"), "x"),
         lexer_error(.UnexpectedCharacter, mk_file_span("/elsewhere/c.vader"), "x"),
@@ -330,7 +330,7 @@ test_the_paths_channel_names_each_file_from_its_base :: fn() -> void {
 
 @test test_machine_channel_uncapped :: fn() -> void {
     // The snapshot/machine channel must stay complete: no cap, no collapse line.
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     for i in 0..<150 {
         diags.push(lexer_error(.UnexpectedCharacter, mk_diag_span(i, i + 1), "e"))
     }

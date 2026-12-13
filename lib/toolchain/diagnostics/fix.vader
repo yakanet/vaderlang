@@ -49,7 +49,7 @@ export Fix :: struct {
     /// What it does, said to the user: "declare it with `::`".
     title:         string
     applicability: Applicability = .Safe
-    edits:         Edit[]
+    edits:         Edit[*]
 }
 
 /// `d`, carrying `fix` after the fixes it has.
@@ -144,11 +144,11 @@ without_whitespace :: fn(s: string) -> string = s.split_where(is_white_char).joi
 export AppliedFixes :: struct {
     text:    string
     /// The fixes applied, in the order they were given.
-    applied: Fix[]
+    applied: Fix[*]
     /// The fixes left out: an edit of theirs names another file, does not
     /// settle, or overlaps an edit of a fix applied before. A new check offers
     /// them again.
-    skipped: Fix[]
+    skipped: Fix[*]
 }
 
 /// Apply `fixes` to `text`, the source of the file `file`, each one whole or not
@@ -164,10 +164,10 @@ export AppliedFixes :: struct {
 ///   edit :: Edit { .span = span, .new_text = "::", .expected = ":=" }
 ///   fix :: Fix { .title = "declare it with `::`", .edits = [edit] }
 ///   apply_fixes("x := 1", "a.vader", [fix]).text   // "x :: 1"
-export apply_fixes :: fn(text: string, file: string, fixes: Fix[]) -> AppliedFixes {
-    taken: SettledEdit[]: []
-    applied: Fix[]: []
-    skipped: Fix[]: []
+export apply_fixes :: fn(text: string, file: string, fixes: Fix[*]) -> AppliedFixes {
+    taken: SettledEdit[*]: []
+    applied: Fix[*]: []
+    skipped: Fix[*]: []
     for fix in fixes {
         settled :: settle_fix(text, file, fix, taken) else {
             skipped.push(fix)
@@ -186,12 +186,12 @@ export apply_fixes :: fn(text: string, file: string, fixes: Fix[]) -> AppliedFix
 // The edits of `fix` settled against `text`, or null when one names another file
 // than `file`, does not settle, or overlaps one of `taken` or of the fix itself.
 settle_fix :: fn(
-    text: string, file: string, fix: Fix, taken: SettledEdit[],
-) -> SettledEdit[] | null {
+    text: string, file: string, fix: Fix, taken: SettledEdit[*],
+) -> SettledEdit[*] | null {
     if fix_file(fix) != file {
         return null
     }
-    out: SettledEdit[]: []
+    out: SettledEdit[*]: []
     for edit in fix.edits {
         settled :: settle_edit(text, edit) else return null
         if overlaps_any(taken, settled) || overlaps_any(out, settled) {
@@ -203,7 +203,7 @@ settle_fix :: fn(
 }
 
 // Whether `edit` overlaps one of `edits`.
-overlaps_any :: fn(edits: SettledEdit[], edit: SettledEdit) -> bool {
+overlaps_any :: fn(edits: SettledEdit[*], edit: SettledEdit) -> bool {
     for e in edits {
         if overlaps(e, edit) {
             return true
@@ -218,7 +218,7 @@ overlaps :: fn(a: SettledEdit, b: SettledEdit) -> bool =
     (a.start < b.end && b.start < a.end) || a.start == b.start
 
 // `text` with `edits`, none overlapping another, applied.
-with_edits :: fn(text: string, edits: SettledEdit[]) -> string {
+with_edits :: fn(text: string, edits: SettledEdit[*]) -> string {
     sb :: StringBuilder {}
     at: i64 = 0
     for edit in sort(edits, (a, b) -> a.start < b.start) {
@@ -246,7 +246,7 @@ at_byte :: fn(offset: i64) -> Position = Position {
 edit_of :: fn(start: i64, end: i64, new_text: string) -> Edit =
     Edit { .span = Span { .start = at_byte(start), .end = at_byte(end) }, .new_text }
 
-fix_of :: fn(edits: Edit[]) -> Fix = Fix { .title = "fix", .edits }
+fix_of :: fn(edits: Edit[*]) -> Fix = Fix { .title = "fix", .edits }
 
 @test
 test_apply_fixes_writes_each_edit_in_place :: fn() -> void {

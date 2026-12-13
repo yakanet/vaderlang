@@ -15,13 +15,13 @@ relayed_length :: fn(text: string) -> i64
 
 @extern(STRING_H, "memset")
 @c_blocking
-relayed_fill :: fn(@c(.Writes) into: u8[], byte: i32, count: i64) -> void
+relayed_fill :: fn(@c(.Writes) into: u8[*], byte: i32, count: i64) -> void
 
 main :: fn() -> i32 {
     gate :: Channel<i64> { .capacity = 1 }
     waiting :: launch(() -> gate.receive())
     println("strlen: ${relayed_length("hello")}")
-    buf: u8[]: [0, 0, 0]
+    buf: u8[*]: [0, 0, 0]
     relayed_fill(buf, 7, 3)
     println("memset: ${buf}")
     gate.send(1)

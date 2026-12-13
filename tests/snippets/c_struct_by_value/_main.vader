@@ -108,7 +108,7 @@ main :: fn() -> i32 {
     println(
         "box2: origin ${grown.origin.x} ${grown.origin.y}, extent ${grown.extent.x} ${grown.extent.y}",
     )
-    kept: Box2[]: []
+    kept: Box2[*]: []
     for i in 0..<200000 {
         b :: box2_grow(box, f32(i / 1000 % 4))
         if i % 1000 == 0 {

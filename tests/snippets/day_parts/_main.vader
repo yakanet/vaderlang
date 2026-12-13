@@ -38,7 +38,7 @@ shift_of :: fn(h: Hour | null) -> string = match h {
     null    -> "off"
 }
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     h: Hour: 14
     println("${part_of_day(h)} ${part_of_day(3)} ${part_of_day(23)}")
     println("${high_bit(200)} ${high_bit(7)}")

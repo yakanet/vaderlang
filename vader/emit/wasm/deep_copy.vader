@@ -26,7 +26,7 @@ CopiedStruct :: struct {
     /// The type its references are replaced through: the supertype it shares
     /// with its layout siblings, whose fields are held alike, else its own.
     repointed_as: i32
-    fields: WasmField[]
+    fields: WasmField[*]
 }
 
 // The function a call to the `deep_copy` instance `imp` reaches: a scalar is
@@ -61,7 +61,7 @@ define_root :: fn(ctx: ModuleCtx) -> i32 {
     copy :: frame.local(.EqRef)
     scan :: frame.local(.I64)
     walked :: table_entry(ctx, i32_wrap_i64(local_get(scan)))
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         global_set(table, empty_reference_array(gc)),
         local_set(copy, call(ctx.deep_reach(), [local_get(value)])),
         local_set(scan, i64_const(1)),
@@ -96,7 +96,7 @@ define_reach :: fn(ctx: ModuleCtx) -> i32 {
     references :: storage_type(gc, .EqRef)
     entry :: fn(position: WasmExpression) -> WasmExpression =
         array_get(references, local_get(entries), position)
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         when(unary(.RefIsNull, local_get(value)), [return_([local_get(value)])]),
         local_set(count, i32_wrap_i64(table_length(ctx))),
         local_set(entries, header_get(gc, global_get(copy_table(ctx)), HEADER_STORAGE)),
@@ -112,7 +112,7 @@ define_reach :: fn(ctx: ModuleCtx) -> i32 {
         ),
     ]
     for copied in copied_structs(ctx) {
-        fields: WasmExpression[]: []
+        fields: WasmExpression[*]: []
         for field in 0..<copied.fields.len() {
             fields.push(struct_get(copied.type, i32(field), local_get(value)))
         }
@@ -137,15 +137,15 @@ define_fix :: fn(ctx: ModuleCtx) -> i32 {
     counter :: frame.local(.I64)
     length :: frame.local(.I64)
     reach :: ctx.deep_reach()
-    body: WasmExpression[]: []
-    tested: i32[]: []
+    body: WasmExpression[*]: []
+    tested: i32[*]: []
     for copied in copied_structs(ctx) {
         type :: copied.repointed_as
         if type in tested {
             continue
         }
         tested.push(type)
-        repointed: WasmExpression[]: []
+        repointed: WasmExpression[*]: []
         for field in 0..<copied.fields.len() {
             if copied.fields[field].type == .EqRef {
                 held :: struct_get(type, i32(field), local_get(copy))
@@ -162,7 +162,7 @@ define_fix :: fn(ctx: ModuleCtx) -> i32 {
     at :: i32_wrap_i64(local_get(counter))
     element :: array_set(references, storage, at, call(reach, [array_get(references, storage, at)]))
     of_references :: i32_eq(header_field(gc, copy, HEADER_ELEMENT), i32_const(REFERENCE_ELEMENT))
-    elements: WasmExpression[]: [
+    elements: WasmExpression[*]: [
         local_set(length, header_field(gc, copy, HEADER_LENGTH)),
         repeat(.I64, counter, length, [element]),
     ]
@@ -194,7 +194,7 @@ define_array :: fn(ctx: ModuleCtx) -> i32 {
         ctx.array_copy(),
         [local_get(array), i64_const(0), local_get(copy), i64_const(0), local_get(length)],
     )
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         local_set(capacity, local_get(length)),
         clamp(capacity, i64_const(4), .I64LtS),
@@ -216,7 +216,7 @@ define_note :: fn(ctx: ModuleCtx) -> i32 {
     copy :: 1
     frame :: HelperFrame { .signature = func_of([.EqRef, .EqRef], [.EqRef]) }
     push :: ctx.array_push(.EqRef)
-    body: WasmExpression[]: [
+    body: WasmExpression[*]: [
         call(push, [global_get(table), local_get(source)]),
         call(push, [global_get(table), local_get(copy)]),
         local_get(copy),
@@ -249,8 +249,8 @@ table_length :: fn(ctx: ModuleCtx) -> WasmExpression =
 
 // The struct types of the program the copy makes anew: all but the shared ones,
 // in the order of the bytecode types.
-copied_structs :: fn(ctx: ModuleCtx) -> CopiedStruct[] {
-    out: CopiedStruct[]: []
+copied_structs :: fn(ctx: ModuleCtx) -> CopiedStruct[*] {
+    out: CopiedStruct[*]: []
     for [t, i] in ctx.module.types.indexed() {
         if t !is Bc.BcStruct || t.shared {
             continue

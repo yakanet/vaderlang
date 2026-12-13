@@ -33,11 +33,11 @@
       std.console.println<string>(concat_2("returned ", snippet.label(snippet.scaler(p)(3))))
       h: Handler = Handler { .render = @closure(__method_snippet_6, __method_env_snippet_7 { .receiver = p }) }
       std.console.println<string>(concat_2("field ", h.render()))
-      by_x: string[] = {
-          __fuse_arr_3: i32[] = [1, 2] :i32[]
+      by_x: string[*] = {
+          __fuse_arr_3: i32[*] = [1, 2] :i32[*]
           f: __method_env_snippet_9 = __method_env_snippet_9 { .receiver = p }
           f: fn(Point) -> string = snippet.label
-          out: string[] = @array.reserve(@array.len(__fuse_arr_3))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_3))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_3)
               __fuse_i_1: i64 = 0

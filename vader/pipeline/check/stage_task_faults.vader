@@ -11,7 +11,7 @@ TaskFaults :: struct {}
 TaskFaults implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "task_faults" }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         effects :: input.program.effects else return []
         return Fx.task_diagnostics(effects)
     }

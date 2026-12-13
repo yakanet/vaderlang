@@ -31,8 +31,8 @@ Word :: enum(WordInfo) {
     Else { .keyword = "else" },
 }
 
-keywords :: fn() -> string[] {
-    out: string[]: []
+keywords :: fn() -> string[*] {
+    out: string[*]: []
     for w in Word {
         if w.keyword != "" {
             out.push(w.keyword)

@@ -61,7 +61,7 @@ trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
     if check !is TraitType {
         return check
     }
-    admitted: Type[]: []
+    admitted: Type[*]: []
     needs_trait_lookup := false
     for variant in union_variants(scrutinee) else [scrutinee] {
         if variant is StructType {
@@ -134,7 +134,7 @@ holds_type :: fn(ctx: FnLowerCtx, held: Type, check: Type) -> bool | null = matc
     is FreeIntType | FreeFloatType | FreeCharType -> null
 }
 
-holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[]) -> bool | null {
+holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[*]) -> bool | null {
     for variant in variants {
         answer :: holds_type(ctx, held, variant) else return null
         if answer {
@@ -146,8 +146,8 @@ holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[]) -> bool 
 
 // The scalar types a value held as a trait or as `any` may have : the machine
 // integers and every primitive with a value (`void` and `null` hold none).
-held_scalars :: fn() -> Type[] {
-    scalars: Type[]: []
+held_scalars :: fn() -> Type[*] {
+    scalars: Type[*]: []
     for m in MACHINE_INTEGERS {
         scalars.push(machine_integer_type(m))
     }
@@ -201,7 +201,7 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
         observe_contains(ctx, binary, contains)
         // `contains` takes the collection first: `x` is bound ahead of it unless
         // neither can change what the other reads.
-        prelude: LoweredStmt[]: []
+        prelude: LoweredStmt[*]: []
         element_value :: lower_expr(ctx, binary.left)
         coll :: lower_expr(ctx, binary.right)
         element :: if reads_independently(element_value, coll) {
@@ -257,7 +257,7 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
     // handled by `try_lower_op_overload` above).
     if binary.op == .Add && is_string_type(type) {
         observe_no_call(ctx, binary, .Operator, "concat")
-        operands: LoweredExpr[]: []
+        operands: LoweredExpr[*]: []
         collect_concat_operands(ctx, binary.left, operands)
         collect_concat_operands(ctx, binary.right, operands)
         return lower_concat_chain(ctx, operands, binary.span)
@@ -373,7 +373,7 @@ lower_in_literal_range :: fn(
     subject_first :: lowered_unless_name(ctx, binary.left)
     lo_value :: lower_expr(ctx, range_lit.lower)
     hi_value :: lower_expr(ctx, range_lit.upper)
-    bounds: LoweredStmt[]: []
+    bounds: LoweredStmt[*]: []
     held :: held_subject(ctx, subject_first, span, bounds)
     hoist :: !is_effect_free_read(hi_value)
     lo :: if hoist {
@@ -425,7 +425,7 @@ held_subject :: fn(
     ctx: FnLowerCtx,
     first: LoweredExpr | null,
     span: Span,
-    out: LoweredStmt[],
+    out: LoweredStmt[*],
 ) -> LoweredExpr | null {
     if first == null {
         return null
@@ -464,7 +464,7 @@ is_primitive_string_concat :: fn(ctx: FnLowerCtx, b: BinaryExpr) -> bool {
 // (`lower_in_order`). `((a + b) + c)` collects `[a, b, c]`. A nested node is
 // recursed into only when it is itself a primitive string `+` ; everything else
 // is an opaque leaf.
-collect_concat_operands :: fn(ctx: FnLowerCtx, e: Expr, out: LoweredExpr[]) -> void {
+collect_concat_operands :: fn(ctx: FnLowerCtx, e: Expr, out: LoweredExpr[*]) -> void {
     if e is BinaryExpr {
         if is_primitive_string_concat(ctx, e) {
             collect_concat_operands(ctx, e.left, out)
@@ -511,7 +511,7 @@ try_lower_op_overload :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> 
         observe_symbol(ctx, binary, .Operator, target.symbol)
         lowered_left :: lower_expr(ctx, binary.left)
         lowered_right :: lower_expr(ctx, binary.right)
-        call_args: LoweredExpr[]: [lowered_left, lowered_right]
+        call_args: LoweredExpr[*]: [lowered_left, lowered_right]
         // For Eq, the call's value IS the bool result. For Neq we wrap in `not`.
         // For Lt/Lte/Gt/Gte, we keep the outer BinaryOp with the call as left +
         // `0` as right (compare returns i32).
@@ -587,7 +587,7 @@ lower_op_overload_via_vcall :: fn(
 ) -> LoweredExpr | null {
     lowered_left :: lower_expr(ctx, binary.left)
     lowered_right :: lower_expr(ctx, binary.right)
-    args: LoweredExpr[]: [lowered_right]
+    args: LoweredExpr[*]: [lowered_right]
     // The call's own result : `compare`'s `i32`, `equals`' `bool`, else the
     // operator's (`Add`'s `Self`).
     result :: match oti.shape {
@@ -658,7 +658,7 @@ try_lower_null_eq :: fn(ctx: FnLowerCtx, binary: BinaryExpr) -> LoweredExpr | nu
     if !boxed && (holding_of(operand_type) != .Exact || is_null_type(operand_type)) {
         return null
     }
-    prelude: LoweredStmt[]: []
+    prelude: LoweredStmt[*]: []
     null_side :: if null_on_left { binary.left } else { binary.right }
     value :: lowered_beside_null(ctx, operand, null_side, null_on_left, prelude)
     if boxed {
@@ -695,7 +695,7 @@ lowered_beside_null :: fn(
     operand: Expr,
     null_side: Expr,
     null_on_left: bool,
-    prelude: LoweredStmt[],
+    prelude: LoweredStmt[*],
 ) -> LoweredExpr {
     effects :: null_side_effects(ctx, null_side) else return lower_expr(ctx, operand)
     ran :: LoweredExprStmt { .span = null_side.span, .expr = effects }

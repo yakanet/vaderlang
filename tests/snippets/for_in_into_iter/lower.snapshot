@@ -2,10 +2,10 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[] = [10, 20, 30, 40] :i32[]
+      arr: i32[*] = [10, 20, 30, 40] :i32[*]
       arr_total: i32 = 0
       {
-          __for_arr_0: i32[] = arr
+          __for_arr_0: i32[*] = arr
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -23,9 +23,9 @@
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
       m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -36,8 +36,8 @@
       map_total: i32 = 0
       {
           self: Map<string, i32> = m
-          keys: string[] = self.ekeys
-          values: i32[] = self.evals
+          keys: string[*] = self.ekeys
+          values: i32[*] = self.evals
           {
               i: i64 = 0
               __for_hi_0: i64 = self.size
@@ -59,9 +59,9 @@
       } :string)
       s: Set<i32> = Set<i32> {
           .inner = Map<i32, bool> {
-              .ekeys = [] :i32[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :i32[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
@@ -73,7 +73,7 @@
       set_total: i32 = 0
       {
           self: Set<i32> = s
-          keys: i32[] = self.inner.ekeys
+          keys: i32[*] = self.inner.ekeys
           {
               i: i64 = 0
               __for_hi_0: i64 = self.inner.size

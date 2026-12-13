@@ -1427,7 +1427,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Box2"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

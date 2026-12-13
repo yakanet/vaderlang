@@ -137,7 +137,7 @@ write_route :: fn(out: StringBuilder, f: AST.FnDecl, module: string) -> void {
     out.append("        return ${f.name}()\n    }\n")
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Router {})

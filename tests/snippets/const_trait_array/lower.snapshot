@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const SHAPES: Shape[]  data pool #0
+    const SHAPES: Shape[*]  data pool #0
   snippet.Circle :: struct { r: i32 }  // snippet$Circle
   snippet.Square :: struct { side: i32 }  // snippet$Square
   snippet.Circle.area :: fn(self: Circle) -> i32 {  // snippet$Circle$Shape$area
@@ -14,7 +14,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       total: i32 = 0
       {
-          __for_arr_0: Shape[] = snippet.SHAPES
+          __for_arr_0: Shape[*] = snippet.SHAPES
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

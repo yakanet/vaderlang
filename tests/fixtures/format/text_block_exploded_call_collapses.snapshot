@@ -3,7 +3,7 @@
 
 module "text_block_exploded_call_collapses"
 
-emit :: fn(parts: string[]) -> void {
+emit :: fn(parts: string[*]) -> void {
     parts.push("""
         local.get 0
         local.get 1

@@ -29,7 +29,7 @@ import "vader/lower/ir"
 CfAppend :: struct {
     span:   Span
     target: LoweredIdent
-    args:   LoweredExpr[]
+    args:   LoweredExpr[*]
 }
 
 /// Fuse the last two statements of `stmts` when both append to the same local.
@@ -41,7 +41,7 @@ CfAppend :: struct {
 /// @param ctx    the lowering context: `lower_concat_chain` mints the fused
 ///               arity's `concat_N` through it.
 /// @param stmts  the block's statements so far ; rewritten in place.
-fuse_concat_tail :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[]) -> void {
+fuse_concat_tail :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[*]) -> void {
     n :: stmts.len()
     if n < 2 {
         return
@@ -59,7 +59,7 @@ fuse_concat_tail :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[]) -> void {
     if exprs_mention_symbol(added, last.target.symbol.id, ANY_MENTION) {
         return
     }
-    merged: LoweredExpr[]: []
+    merged: LoweredExpr[*]: []
     merged.push_all(prev.args)
     merged.push_all(added)
     stmts[n - 2] = LoweredAssign {

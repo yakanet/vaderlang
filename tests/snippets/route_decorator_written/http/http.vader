@@ -9,7 +9,7 @@ export Method :: enum { Get, Post }
 export Route :: decorator(.Function, repeatable = true) {
     method: Method
     path: string
-    tags: string[] = []
+    tags: string[*] = []
 }
 
 /// A handler kept out of the public listing.

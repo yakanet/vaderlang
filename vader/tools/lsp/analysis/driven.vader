@@ -37,7 +37,7 @@ export DrivenProject :: struct {
     /// description: a save of `build.vader` does not tell them again.
     warned:        bool = false
     /// The roots the last answer registered; null until the first one.
-    roots:         string[] | null = null
+    roots:         string[*] | null = null
     /// The `vader info` run in flight.
     job:           ChildProcess | null = null
 }
@@ -158,7 +158,7 @@ export is_decided :: fn(self: ServerState, root: string) -> bool {
 
 // The search roots a finished `vader info --json` run reports, or why it
 // reports none.
-description_of :: fn(finished: ProcessResult | ProcessError) -> string[] | string {
+description_of :: fn(finished: ProcessResult | ProcessError) -> string[*] | string {
     if finished is ProcessError {
         return "${finished.msg}\n${finished.stderr}".trim()
     }
@@ -183,7 +183,7 @@ warn_undescribed :: fn(root: string, why: string) -> void {
 // Take `roots` as the project's. When they differ from the ones its documents
 // were analysed with, register them, forget those analyses and mark the open
 // documents for the next diagnostics flush.
-settle :: fn(self: ServerState, root: string, known: DrivenProject, roots: string[]) -> void {
+settle :: fn(self: ServerState, root: string, known: DrivenProject, roots: string[*]) -> void {
     before :: known.roots
     known.roots = roots
     if before != null && before.content_equals(roots) {

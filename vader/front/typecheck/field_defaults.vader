@@ -21,11 +21,11 @@ import "vader/front/resolver"
 // A walk over the defaults literals fill in.
 DefaultFill :: struct {
     /// The defaults being filled in, outermost first.
-    filling: FillingDefault[] = []
+    filling: FillingDefault[*] = []
     /// The defaults filled in already, by their field's span hash.
     filled: Set<u64> = Set<u64> {}
     /// The consts the filled-in defaults name.
-    consts: AST.ConstDecl[] = []
+    consts: AST.ConstDecl[*] = []
 }
 
 FillingDefault :: struct {
@@ -41,7 +41,7 @@ FillingDefault :: struct {
 // `Q :: struct { n: i32 = D }` is a cycle (T3099). Outside a const's value, nothing
 // needs them before their turn.
 settle_literal_defaults :: fn(
-    struct_id: i32, provided: string[], span: Span, typed: TypedProgram,
+    struct_id: i32, provided: string[*], span: Span, typed: TypedProgram,
 ) -> void {
     if typed.const_walk.typing.len() == 0 {
         return
@@ -57,7 +57,7 @@ settle_literal_defaults :: fn(
 // `fill` is shared by the module's structs, so a cycle is reported once, at the
 // default that closes it.
 reject_default_cycle :: fn(
-    decl: AST.StructDecl, fill: DefaultFill, typed: TypedProgram, diags: Diagnostic[],
+    decl: AST.StructDecl, fill: DefaultFill, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
     closing :: fill_omitted_defaults(sym.id, [], fill, typed) else return
@@ -71,7 +71,7 @@ reject_default_cycle :: fn(
 
 // "`A.b` fills in `B.a`, which fills in `A.b`": the chain from `closing`.
 cycle_detail :: fn(fill: DefaultFill, closing: FillingDefault) -> string {
-    labels: string[]: []
+    labels: string[*]: []
     for d in fill.filling {
         if labels.len() > 0 || d.key == closing.key {
             labels.push("`${d.owner.name}.${d.field}`")
@@ -87,7 +87,7 @@ cycle_detail :: fn(fill: DefaultFill, closing: FillingDefault) -> string {
 // reached again while it is being filled in, `fill.filling` then ending with the
 // chain from it ; null when the filling ends.
 fill_omitted_defaults :: fn(
-    struct_id: i32, provided: string[], fill: DefaultFill, typed: TypedProgram,
+    struct_id: i32, provided: string[*], fill: DefaultFill, typed: TypedProgram,
 ) -> FillingDefault | null {
     fields :: typed.struct_fields[struct_id] else return null
     for [name, field] in fields {
@@ -138,8 +138,8 @@ literal_struct :: fn(lit: AST.StructLitExpr, typed: TypedProgram) -> StructType 
 
 // The fields `lit`, a literal of `st`, writes or takes from a spread of a base ; null when
 // a spread writes them all, or its source has no type yet.
-written_fields :: fn(lit: AST.StructLitExpr, st: StructType, typed: TypedProgram) -> string[] | null {
-    out: string[]: []
+written_fields :: fn(lit: AST.StructLitExpr, st: StructType, typed: TypedProgram) -> string[*] | null {
+    out: string[*]: []
     for item in lit.items {
         if item is AST.StructLitSpread {
             got :: typed.expr_types[item.expr.id] else return null
@@ -157,7 +157,7 @@ written_fields :: fn(lit: AST.StructLitExpr, st: StructType, typed: TypedProgram
 // types the `-1` as `i64`, not `{integer}`) and check that it fits. Runs after
 // the bodies, so a const declared below the struct has its type.
 check_field_defaults :: fn(
-    decl: AST.StructDecl, typed: TypedProgram, diags: Diagnostic[],
+    decl: AST.StructDecl, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
     // The defaults the declaration writes: each is checked once, where it is written.

@@ -25,7 +25,7 @@ import "vader/support/text"
 export ReferenceView :: struct {
     /// The document's project's references, or the wider project's.
     index: ReferenceIndex
-    sites: RefSite[]
+    sites: RefSite[*]
 }
 
 /// Every site of what `target` names, in the modules that import its own too.
@@ -73,7 +73,7 @@ export reference_view :: fn(
 /// @param target   the named site under the cursor, from `index`.
 export reference_sites :: fn(
     state: ServerState, uri: string, project: ProjectCache, index: ReferenceIndex, target: RefSite,
-) -> RefSite[] = reference_view(state, uri, project, index, target).sites
+) -> RefSite[*] = reference_view(state, uri, project, index, target).sites
 
 // The view from the project widened to the modules of the workspace naming the
 // target, or null when no module outside `project` does.
@@ -98,8 +98,8 @@ wider_view :: fn(
 ///
 /// @param index  the references of a project.
 /// @param key    a target's key (`RefSite.key`).
-export sites_of :: fn(index: ReferenceIndex, key: i64) -> RefSite[] {
-    out: RefSite[]: []
+export sites_of :: fn(index: ReferenceIndex, key: i64) -> RefSite[*] {
+    out: RefSite[*]: []
     for s in index.sites {
         if s.key == key {
             out.push(s)
@@ -136,9 +136,9 @@ span_text :: fn(state: ServerState, span: Span) -> string =
 /// @param loaded    the modules already in the document's project, by name.
 /// @return          the module names, each once, in walk order.
 export modules_mentioning :: fn(
-    state: ServerState, roots: IncludePath[], name: string, spelling: string,
+    state: ServerState, roots: IncludePath[*], name: string, spelling: string,
     loaded: Map<string, LoadedModule>,
-) -> string[] =
+) -> string[*] =
     // Nothing to learn from a module the document's project already holds.
     modules_with_a_file(
         state,
@@ -154,7 +154,7 @@ export modules_mentioning :: fn(
 /// @param state   the server state, whose overlay is read before the disk.
 /// @param roots   the roots to search.
 /// @param module  the module imported.
-export modules_spelling :: fn(state: ServerState, roots: IncludePath[], module: string) -> string[] {
+export modules_spelling :: fn(state: ServerState, roots: IncludePath[*], module: string) -> string[*] {
     spelling :: "\"${module}\""
     return modules_with_a_file(state, roots, (m: string) -> m == module, (text: string) -> spelling in text)
 }
@@ -162,10 +162,10 @@ export modules_spelling :: fn(state: ServerState, roots: IncludePath[], module: 
 // The modules under `roots`, but those `skipped` keeps out, with a file whose
 // text `holds` accepts and which declares the module its folder maps to.
 modules_with_a_file :: fn(
-    state: ServerState, roots: IncludePath[], skipped: fn(string) -> bool, holds: fn(string) -> bool,
-) -> string[] {
+    state: ServerState, roots: IncludePath[*], skipped: fn(string) -> bool, holds: fn(string) -> bool,
+) -> string[*] {
     found :: Set<string> {}
-    walk_module_folders(roots, (module: string, files: string[]) -> {
+    walk_module_folders(roots, (module: string, files: string[*]) -> {
         if skipped(module) || module in found {
             return
         }
@@ -181,7 +181,7 @@ modules_with_a_file :: fn(
             }
         }
     }, state.folder_listings)
-    out: string[]: []
+    out: string[*]: []
     for module in found {
         out.push(module)
     }

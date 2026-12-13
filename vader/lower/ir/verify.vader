@@ -35,7 +35,7 @@ import "vader/core/mono"
 ///                 into every detail so the report names the producer rather
 ///                 than the verifier.
 /// @param diags    accumulator ; violations are pushed as `I7xxx` errors.
-export verify_lowered :: fn(project: LoweredProject, after: string, diags: Diagnostic[]) -> void {
+export verify_lowered :: fn(project: LoweredProject, after: string, diags: Diagnostic[*]) -> void {
     verify_no_coroutine_markers(project, after, diags)
 }
 
@@ -46,7 +46,7 @@ export verify_lowered :: fn(project: LoweredProject, after: string, diags: Diagn
 // at the construct the transform failed to rewrite rather than at the
 // function that contains it.
 verify_no_coroutine_markers :: fn(
-    project: LoweredProject, after: string, diags: Diagnostic[],
+    project: LoweredProject, after: string, diags: Diagnostic[*],
 ) -> void {
     for [_module_id, m] in project.modules {
         for d in m.decls {
@@ -69,7 +69,7 @@ verify_no_coroutine_markers :: fn(
 ///
 /// @param project  the lowered IR. Read only.
 /// @param diags    accumulator ; one `I7012` per second body.
-export verify_functions_defined_once :: fn(project: LoweredProject, diags: Diagnostic[]) -> void {
+export verify_functions_defined_once :: fn(project: LoweredProject, diags: Diagnostic[*]) -> void {
     mangles :: Set<string> {}
     symbols :: Map<i32, string> {}
     for [_module_id, m] in project.modules {
@@ -109,7 +109,7 @@ export verify_functions_defined_once :: fn(project: LoweredProject, diags: Diagn
 ///                  assignment rebinds.
 /// @param diags     accumulator ; one `I7011` per bare binding.
 export verify_captured_cells :: fn(
-    project: LoweredProject, captured: Set<i32>, diags: Diagnostic[],
+    project: LoweredProject, captured: Set<i32>, diags: Diagnostic[*],
 ) -> void {
     if captured.len() == 0 {
         return
@@ -190,7 +190,7 @@ captured_let_project :: fn(value: LoweredExpr) -> LoweredProject {
 }
 
 // A project whose only module, `m`, holds `decls`.
-one_module_project :: fn(decls: LoweredDecl[]) -> LoweredProject {
+one_module_project :: fn(decls: LoweredDecl[*]) -> LoweredProject {
     project :: new_lowered_project()
     project.modules["m"] = LoweredModule {
         .module_id = "m",
@@ -214,7 +214,7 @@ test_verify_functions_defined_once_reports_the_second_body :: fn() -> void {
     first :: test_fn_decl(f, mk_void_block([], empty_span()))
     second :: test_fn_decl(f, mk_void_block([], empty_span()))
     project :: one_module_project([first, second])
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     verify_functions_defined_once(project, diags)
     assert_eq(diags.len(), 1)
     assert_eq(diags[0].code.id, "I7012")
@@ -227,7 +227,7 @@ test_verify_functions_defined_once_reports_one_symbol_under_two_names :: fn() ->
     original :: test_fn_decl(f, mk_void_block([], empty_span()))
     copy :: LoweredFnDecl { ...original, .mangled = "f_copy" }
     project :: one_module_project([first, copy])
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     verify_functions_defined_once(project, diags)
     assert_eq(diags.len(), 1)
     assert_eq(diags[0].code.id, "I7012")
@@ -235,7 +235,7 @@ test_verify_functions_defined_once_reports_one_symbol_under_two_names :: fn() ->
 
 @test
 test_verify_captured_cells_bare_value :: fn() -> void {
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     verify_captured_cells(captured_let_project(bare()), captured_one(), diags)
     assert_eq(diags.len(), 1)
     assert_eq(diags[0].code.id, "I7011")
@@ -246,14 +246,14 @@ test_verify_captured_cells_cell :: fn() -> void {
     cell :: LoweredCellNew {
         .span = empty_span(), .type = TY_UNRESOLVED, .value = bare(), .value_type = TY_BOOL,
     }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     verify_captured_cells(captured_let_project(cell), captured_one(), diags)
     assert_eq(diags.len(), 0)
 }
 
 @test
 test_verify_captured_cells_uncaptured :: fn() -> void {
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     verify_captured_cells(captured_let_project(bare()), Set<i32> {}, diags)
     assert_eq(diags.len(), 0)
 }

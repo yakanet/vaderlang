@@ -17,7 +17,7 @@ import "std/task"
 // Send back what `stream` sends until it ends; the bytes sent back.
 echo :: fn(stream: TcpStream) -> i64 {
     defer stream.close()
-    buffer: u8[]: [0] * 1024
+    buffer: u8[*]: [0] * 1024
     total: i64 = 0
     for {
         got :: stream.read(buffer)
@@ -33,7 +33,7 @@ echo :: fn(stream: TcpStream) -> i64 {
 // Serve `connections` connections of `listener`, each in its own task; the
 // bytes sent back in all.
 serve :: fn(listener: TcpListener, connections: i64) -> i64 {
-    serving: Task<i64>[]: []
+    serving: Task<i64>[*]: []
     for serving.len() < connections {
         stream :: listener.accept() else break
         serving.push(launch(() -> echo(stream)))
@@ -70,7 +70,7 @@ main :: fn() -> i32 {
     }
     messages :: ["first", "second", "third"]
     server :: launch(() -> serve(listener, messages.len()))
-    streams: TcpStream[]: []
+    streams: TcpStream[*]: []
     for _ in messages {
         stream :: connect(address) else {
             eprintln("cannot connect: ${stream.msg}")

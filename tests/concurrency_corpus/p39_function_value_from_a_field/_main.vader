@@ -13,14 +13,14 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 Hooks :: struct {
     on_bot: fn(Bot) -> void
 }
 
-each :: fn(bots: Bot[], f: fn(Bot) -> void) -> void {
+each :: fn(bots: Bot[*], f: fn(Bot) -> void) -> void {
     for b in bots {
         f(b)
     }

@@ -36,7 +36,7 @@ export LoweredTests :: struct {
     /// when the module declares none.
     runner:  string
     /// Every test of the entry module, each at its rank.
-    tests:   DiscoveredTest[]
+    tests:   DiscoveredTest[*]
 }
 
 /// Why the VM cannot run the tests of a module that compiles: it refuses the
@@ -63,9 +63,9 @@ export TestRun :: struct {
 /// @return                    null when one of them is an error.
 export lower_tests :: fn(
     entry: TestEntry,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     project_root: string | null,
-    diagnostics: Diagnostic[],
+    diagnostics: Diagnostic[*],
 ) -> LoweredTests | null {
     pipeline :: prepare_evaluated_project_with(
         entry.path,
@@ -81,7 +81,7 @@ export lower_tests :: fn(
         return null
     }
     runner :: runner_of(lowered.lowered)
-    roots: i64[]: []
+    roots: i64[*]: []
     if runner != null {
         roots.push(runner.origin.decl.id)
     }
@@ -100,8 +100,8 @@ export lower_tests :: fn(
 /// @param entry        the module (`test_entries`).
 /// @param diagnostics  takes what parsing its files reports.
 /// @return             null when a file cannot be read or does not parse.
-export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[]) -> DiscoveredTest[] | null {
-    programs: Program[]: []
+export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[*]) -> DiscoveredTest[*] | null {
+    programs: Program[*]: []
     for file in entry_files(entry.path) {
         path :: string(file)
         source :: read_file_string(path) else return null
@@ -116,8 +116,8 @@ export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[]) -> Discov
 }
 
 // The tests `declared` of the module of `entry`, each at its rank.
-discovered :: fn(entry: TestEntry, declared: DeclaredTest[]) -> DiscoveredTest[] {
-    tests: DiscoveredTest[]: []
+discovered :: fn(entry: TestEntry, declared: DeclaredTest[*]) -> DiscoveredTest[*] {
+    tests: DiscoveredTest[*]: []
     for [test, rank] in declared.indexed() {
         tests.push(DiscoveredTest {
             .rank,
@@ -132,7 +132,7 @@ discovered :: fn(entry: TestEntry, declared: DeclaredTest[]) -> DiscoveredTest[]
 
 // The tests of the entry module of `loaded`, each at the rank the entry the
 // compiler wrote calls it by.
-declared_in_entry :: fn(loaded: LoadedProject) -> DeclaredTest[] {
+declared_in_entry :: fn(loaded: LoadedProject) -> DeclaredTest[*] {
     module :: loaded.modules[loaded.entry] else return []
     return tests_declared(module.module.files.map((f) -> f.program).collect())
 }
@@ -162,7 +162,7 @@ runner_of :: fn(lp: LoweredProject) -> LoweredFnDecl | null {
 export compile_tests :: fn(
     lowered: LoweredTests,
     project_root: string | null,
-    diagnostics: Diagnostic[],
+    diagnostics: Diagnostic[*],
 ) -> VmState | ModuleRefused | null {
     // No `debug` table: the VM never reads it.
     module :: cfg_to_bytecode(

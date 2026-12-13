@@ -104,7 +104,7 @@
   expr 54:17    StringLitExpr  :: string
   expr 54:9     CallExpr       :: void
   expr 54:9     IdentExpr      :: fn(T) -> void
-  expr 57:13    SeqLitExpr     :: string[]
+  expr 57:13    SeqLitExpr     :: string[*]
   expr 57:14    StringLitExpr  :: string
   expr 57:23    StringLitExpr  :: string
   expr 57:31    StringLitExpr  :: string
@@ -114,13 +114,13 @@
   expr 57:74    StringLitExpr  :: string
   expr 57:79    StringLitExpr  :: string
   expr 58:14    StructLitExpr  :: Map<string, i32>
-  expr 60:14    IdentExpr      :: string[]
+  expr 60:14    IdentExpr      :: string[*]
   expr 61:15    IdentExpr      :: string
   expr 61:20    IdentExpr      :: i32
   expr 61:9     IdentExpr      :: Map<string, i32>
   expr 62:9     BinaryExpr     :: i32
   expr 62:9     IdentExpr      :: i32
-  expr 64:14    IdentExpr      :: string[]
+  expr 64:14    IdentExpr      :: string[*]
   expr 65:14    StringLitExpr  :: string
   expr 65:29    IdentExpr      :: string
   expr 65:35    IdentExpr      :: Map<string, i32>

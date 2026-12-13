@@ -32,11 +32,11 @@
       }
       return total
   }
-  snippet.drain :: fn(it: Iterator<i32>) -> i32[] {  // snippet$drain
+  snippet.drain :: fn(it: Iterator<i32>) -> i32[*] {  // snippet$drain
       return {
           self: Iterator<i32> = it
           f: fn(i32) -> i32 = snippet.triple
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               {
                   __iter_0: Iterator<i32> = self
@@ -53,11 +53,11 @@
               }
           }
           out
-      } :i32[]
+      } :i32[*]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      s: i32 = snippet.sum_tripled_hi(std.core.i32[].into([1, 2, 3, 4] :i32[]))
-      d: i32[] = snippet.drain(std.core.i32[].into([5, 6] :i32[]))
+      s: i32 = snippet.sum_tripled_hi(std.core.i32[].into([1, 2, 3, 4] :i32[*]))
+      d: i32[*] = snippet.drain(std.core.i32[].into([5, 6] :i32[*]))
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(99))
           __off_1: i64 = 0

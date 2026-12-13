@@ -27,7 +27,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -39,7 +40,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null

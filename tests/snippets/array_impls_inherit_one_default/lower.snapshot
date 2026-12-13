@@ -2,8 +2,8 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      counts: i32[] = [1, 2, 3] :i32[]
-      words: string[] = ["p", "q"] :string[]
+      counts: i32[*] = [1, 2, 3] :i32[*]
+      words: string[*] = ["p", "q"] :string[*]
       std.console.println<string>(snippet.i32[].label(counts, 40))
       std.console.println<string>(snippet.string[].label(words, "zz"))
       return 0

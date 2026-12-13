@@ -15,7 +15,7 @@ export greet :: fn(s: string = greeting()) -> string = s
 export apply :: fn(x: i32, f: fn(i32) -> i32 = (n: i32) -> { scale(n) }) -> i32 = f(x)
 
 // The default holds statements: a local, a loop, a match with a header binding.
-export total :: fn(xs: i32[], f: fn(i32[]) -> i32 = (items: i32[]) -> {
+export total :: fn(xs: i32[*], f: fn(i32[*]) -> i32 = (items: i32[*]) -> {
     sum := 0
     for item in items {
         step :: match doubled :: item * 2 {
@@ -28,8 +28,8 @@ export total :: fn(xs: i32[], f: fn(i32[]) -> i32 = (items: i32[]) -> {
 }) -> i32 = f(xs)
 
 // The default makes a closure per turn of a loop, each over its own variable.
-export turns :: fn(make: fn() -> (fn() -> i32)[] = () -> {
-    out: (fn() -> i32)[]: []
+export turns :: fn(make: fn() -> (fn() -> i32)[*] = () -> {
+    out: (fn() -> i32)[*]: []
     for i in 0..<3 {
         out.push(() -> i)
     }

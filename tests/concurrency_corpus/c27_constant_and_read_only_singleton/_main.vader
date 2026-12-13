@@ -8,7 +8,7 @@ module "snippet"
 import "std/abort"
 import "std/task"
 
-KEYWORDS: string[]: ["fn", "struct", "enum"]
+KEYWORDS: string[*]: ["fn", "struct", "enum"]
 
 Console :: struct {
     is_tty: bool = true

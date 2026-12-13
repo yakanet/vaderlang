@@ -32,7 +32,7 @@ export CheckResult :: struct {
 export check_module :: fn(
     program: Program,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> CheckResult {
     typed :: new_typed_program(resolved)
     record_type_param_bounds(resolved, typed.type_param_bound_traits)
@@ -55,7 +55,7 @@ run_check :: fn(src: string) -> CheckResult {
     parsed :: parse_source(src, "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     return check_module(parsed.program, rm, diags)
 }
 

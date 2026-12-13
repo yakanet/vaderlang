@@ -29,7 +29,7 @@ import "vader/front/resolver"
 ///               shared.
 /// @param diags  where T3141, T3142, T3143 and the argument errors go.
 export check_decorator_uses :: fn(
-    decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[],
+    decls: AST.Decl[*], typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     check_decorators_at(typed.resolved.module_decorators, "Module", typed, diags)
     for decl in decls {
@@ -41,7 +41,7 @@ export check_decorator_uses :: fn(
 }
 
 check_sites :: fn(
-    decl: AST.Decl, place: string, typed: TypedProgram, diags: Diagnostic[],
+    decl: AST.Decl, place: string, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     for site in AST.decorator_sites(decl, place) {
         check_decorators_at(site.decorators, site.place, typed, diags)
@@ -50,12 +50,12 @@ check_sites :: fn(
 
 // The decorators of one declaration, written at `place`.
 check_decorators_at :: fn(
-    decs: AST.Decorator[], place: string, typed: TypedProgram, diags: Diagnostic[],
+    decs: AST.Decorator[*], place: string, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     if decs.len() == 0 {
         return
     }
-    written: i32[]: []
+    written: i32[*]: []
     for d in decs {
         sym :: decorator_symbol(d, typed, diags) else continue
         declaration :: typed.struct_decls[sym.id]
@@ -78,7 +78,7 @@ check_decorators_at :: fn(
 // unresolved, which the resolver or the namespace lookup reports, and for a
 // decorator of the compiler while `std/core` itself is checked.
 decorator_symbol :: fn(
-    d: AST.Decorator, typed: TypedProgram, diags: Diagnostic[],
+    d: AST.Decorator, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Symbol | null {
     if is_compiler_decorator(d) {
         return typed.compiler_decorator_symbols[d.name]
@@ -103,8 +103,8 @@ decorator_symbol :: fn(
 ///
 /// @param declaration  a decorator declaration.
 /// @return             the variant names ; none means anywhere.
-export declared_places :: fn(declaration: AST.StructDecl) -> string[] {
-    out: string[]: []
+export declared_places :: fn(declaration: AST.StructDecl) -> string[*] {
+    out: string[*]: []
     for a in declaration.decorator_args else [] {
         place :: place_name(a.value)
         if a.name == null && place != "" {
@@ -115,7 +115,7 @@ export declared_places :: fn(declaration: AST.StructDecl) -> string[] {
 }
 
 check_place :: fn(
-    d: AST.Decorator, declaration: AST.StructDecl, place: string, diags: Diagnostic[],
+    d: AST.Decorator, declaration: AST.StructDecl, place: string, diags: Diagnostic[*],
 ) -> void {
     places :: declared_places(declaration)
     if places.len() == 0 || place in places {
@@ -150,7 +150,7 @@ place_phrase :: fn(place: string) -> string = match place {
 }
 
 // `phrases` as one alternative: `a, b or c`.
-either_of :: fn(phrases: string[]) -> string {
+either_of :: fn(phrases: string[*]) -> string {
     if phrases.len() == 1 {
         return phrases[0]
     }
@@ -179,7 +179,7 @@ export is_repeatable :: fn(declaration: AST.StructDecl) -> bool {
 // field are recorded for the comptime pass (`decorator_uses`), except those of a
 // decorator of the compiler, which nothing evaluates.
 check_decorator_arguments :: fn(
-    d: AST.Decorator, sym: Symbol, typed: TypedProgram, diags: Diagnostic[],
+    d: AST.Decorator, sym: Symbol, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     fields :: typed.struct_fields[sym.id] else return
     compiler :: is_compiler_decorator(d)
@@ -189,7 +189,7 @@ check_decorator_arguments :: fn(
         report_missing_fields(d, fields, Map<string, AST.Expr> {}, diags)
         return
     }
-    order: string[]: []
+    order: string[*]: []
     variadic: VariadicArguments | null = null
     element: Type | null = null
     for [name, field] in fields {
@@ -268,7 +268,7 @@ report_missing_fields :: fn(
     d: AST.Decorator,
     fields: Map<string, StructFieldInfo>,
     bound: Map<string, AST.Expr>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for [name, field] in fields {
         if field.decl.default == null && !field.decl.variadic && name !in bound {
@@ -288,7 +288,7 @@ check_argument :: fn(
     value: AST.Expr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if expected != null && is_compiler_field_type(expected) {
         return

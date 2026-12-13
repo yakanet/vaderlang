@@ -36,11 +36,11 @@ export LibraryConstant :: struct {
 ///                   when it has a name, and the headers, then one prototype per
 ///                   line followed by its Vader mangle.
 export dump_externs :: fn(
-    imports: BcImport[],
-    types: BcType[],
+    imports: BcImport[*],
+    types: BcType[*],
     constants: Map<string, LibraryConstant>,
 ) -> string {
-    listed: ListedExtern[]: []
+    listed: ListedExtern[*]: []
     for imp in imports {
         if imp.is_extern {
             listed.push(
@@ -110,9 +110,9 @@ library_owner :: fn(imp: BcImport, constant: LibraryConstant | null) -> string {
 
 // `imp` as a C prototype with its parameters named, then its Vader mangle and the
 // arguments it passes through `...`, which C names none of.
-extern_prototype :: fn(imp: BcImport, types: BcType[]) -> string {
+extern_prototype :: fn(imp: BcImport, types: BcType[*]) -> string {
     fixed :: fixed_parameters(imp)
-    parameters: CParameter[]: []
+    parameters: CParameter[*]: []
     for j in 0..<fixed {
         parameters.push(named_parameter(imp, types, j))
     }
@@ -142,8 +142,8 @@ fixed_parameters :: fn(imp: BcImport) -> i64 {
 
 // `, variadic: ` then the parameters of `imp` from `fixed` on, those it passes
 // through `...`: empty when there is none.
-variadic_arguments :: fn(imp: BcImport, types: BcType[], fixed: i64) -> string {
-    passed: string[]: []
+variadic_arguments :: fn(imp: BcImport, types: BcType[*], fixed: i64) -> string {
+    passed: string[*]: []
     for j in fixed..<imp.signature.params.len() {
         parameter :: named_parameter(imp, types, j)
         passed.push("${parameter.type} ${parameter.name}".trim())
@@ -155,7 +155,7 @@ variadic_arguments :: fn(imp: BcImport, types: BcType[], fixed: i64) -> string {
 }
 
 // Parameter `j` of `imp` with its C type, and its Vader name when it has one.
-named_parameter :: fn(imp: BcImport, types: BcType[], j: i64) -> CParameter {
+named_parameter :: fn(imp: BcImport, types: BcType[*], j: i64) -> CParameter {
     type :: extern_parameter_type(imp, types, j)
     names :: imp.signature.param_names
     if j >= names.len() {
@@ -173,11 +173,11 @@ import "std/testing"
 listed_extern :: fn(
     name: string,
     mangled: string,
-    params: ValType[],
-    names: string[],
+    params: ValType[*],
+    names: string[*],
     result: ValType,
 ) -> BcImport {
-    unknown: i32[]: []
+    unknown: i32[*]: []
     for _ in params {
         unknown.push(-1)
     }
@@ -241,7 +241,7 @@ test_dump_externs_skips_an_intrinsic :: fn() -> void {
 
 @test
 test_dump_externs_comments_the_variadic_arguments :: fn() -> void {
-    parameters: ValType[]: [.I32, .U64, .Pointer]
+    parameters: ValType[*]: [.I32, .U64, .Pointer]
     ioctl :: BcImport {
         ...listed_extern("ioctl", r"posix$ioctl", parameters, ["fd", "request", "arg"], .I32),
         .library = CLibrary { .name = "", .headers = ["<sys/ioctl.h>"] },

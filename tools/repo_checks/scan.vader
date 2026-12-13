@@ -25,19 +25,19 @@ BUILD_LIBRARY :: "lib/toolchain/build"
 /// Where a scan of the repository's text looks.
 ScanScope :: struct {
     /// The folders walked, those of them that exist.
-    roots: string[]
+    roots: string[*]
     /// The files of the root read beside them, those of them that exist.
-    files: string[]
+    files: string[*]
     /// The files and folders left out, by their path from the root.
-    skipped: string[]
+    skipped: string[*]
     /// What the name of a file read ends with: `.vader`, `.md`.
-    extensions: string[]
+    extensions: string[*]
 }
 
 // What `check` finds in each file `scope` reads, given its path and its text,
 // and every file or folder that cannot be read.
-findings_in :: fn(scope: ScanScope, check: fn(string, string, string[]) -> void) -> string[] {
-    found: string[]: []
+findings_in :: fn(scope: ScanScope, check: fn(string, string, string[*]) -> void) -> string[*] {
+    found: string[*]: []
     files :: scanned_files(scope) else {
         found.push(files.msg)
         return found
@@ -54,8 +54,8 @@ findings_in :: fn(scope: ScanScope, check: fn(string, string, string[]) -> void)
 
 // The files `scope` reads, or why a root cannot be walked. A snapshot is never
 // one: a run writes it, and it disappears with what it pins.
-scanned_files :: fn(scope: ScanScope) -> string[] | IOError {
-    out: string[]: []
+scanned_files :: fn(scope: ScanScope) -> string[*] | IOError {
+    out: string[*]: []
     for root in scope.roots {
         if !exists(root) {
             continue
@@ -100,7 +100,7 @@ run_at :: fn(text: string, at: i64, keeps: fn(u8) -> bool) -> string {
 
 // What follows each `opening` in `text`, up to the next; none when `text` holds
 // none, the case of almost every line, which then costs no split.
-after_each :: fn(text: string, opening: string) -> string[] {
+after_each :: fn(text: string, opening: string) -> string[*] {
     if opening !in text {
         return []
     }
@@ -114,7 +114,7 @@ import "std/testing"
 
 // Fail the running test with `found`, the lines that break the rule `rule`,
 // unless there are none.
-assert_none :: fn(found: string[], rule: string) -> void {
+assert_none :: fn(found: string[*], rule: string) -> void {
     if found.len() > 0 {
         fail("${rule}:\n${found.join("\n")}")
     }

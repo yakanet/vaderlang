@@ -1,4 +1,4 @@
-[50:66] error[T3102] array argument cannot be widened: a function value may do anything with it
+[50:68] error[T3102] array argument cannot be widened: a function value may do anything with it
 [55:16] error[T3102] array argument cannot be widened: `add_square` may grow `shapes`
 [56:5] error[T3102] array argument cannot be widened: `add_square` may grow `shapes`
 [57:16] error[T3102] array argument cannot be widened: `group` may keep `shapes`

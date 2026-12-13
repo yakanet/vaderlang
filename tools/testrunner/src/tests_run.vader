@@ -33,7 +33,7 @@ check_tests :: fn(case: Case) -> StageReport | CaseFailure {
         return tests_failure("no `.vader` file in `${case.dir}`")
     }
     entry :: TestEntry { .path = case.dir.to_path(), .module = facts[0].declared }
-    diagnostics: Diagnostic[]: []
+    diagnostics: Diagnostic[*]: []
     lowered :: entry.lower_tests([], REPOSITORY, diagnostics) else return does_not_compile(diagnostics)
     unfound :: not_found(facts, lowered.tests)
     if unfound.len() > 0 {
@@ -47,7 +47,7 @@ check_tests :: fn(case: Case) -> StageReport | CaseFailure {
     state.io = VM.ProgramIo {
         .write = (stream, text) -> print(output_record(case.name, stream, text)),
     }
-    failed: string[]: []
+    failed: string[*]: []
     for t in lowered.tests {
         failure :: lowered.run_test(state, t).failure
         if failure != null {
@@ -71,12 +71,12 @@ check_tests :: fn(case: Case) -> StageReport | CaseFailure {
 }
 
 // The tests `facts` name that are not among `tests`, those the compile found.
-not_found :: fn(facts: FileFacts[], tests: DiscoveredTest[]) -> string[] {
+not_found :: fn(facts: FileFacts[*], tests: DiscoveredTest[*]) -> string[*] {
     found :: Set<string> {}
     for t in tests {
         found.add(t.display)
     }
-    out: string[]: []
+    out: string[*]: []
     for f in facts {
         for name in f.test_names {
             if name !in found {
@@ -88,7 +88,7 @@ not_found :: fn(facts: FileFacts[], tests: DiscoveredTest[]) -> string[] {
 }
 
 // The failure of a module whose compile reports the errors among `diagnostics`.
-does_not_compile :: fn(diagnostics: Diagnostic[]) -> CaseFailure {
+does_not_compile :: fn(diagnostics: Diagnostic[*]) -> CaseFailure {
     errors :: diagnostics.filter((d) -> d.severity == .Error).collect()
     return tests_failure("the module does not compile\n${errors.dump_diagnostics_with_file()}")
 }

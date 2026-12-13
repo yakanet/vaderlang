@@ -11,7 +11,7 @@
       }
       std.console.println<string>(concat_2("get: ", value))
       {
-          __for_arr_1: EnvVar[] = std.env.env_vars()
+          __for_arr_1: EnvVar[*] = std.env.env_vars()
           __for_len_2: i64 = @array.len(__for_arr_1)
           __for_i_3: i64 = 0
           for __for_i_3 < __for_len_2 {

@@ -19,7 +19,7 @@ module "std/collections"
 export PriorityQueue :: struct<T: Comparable> {
     /// The heap order: no item is smaller than its parent at `(i - 1) / 2`.
     @internal
-    items: T[] = []
+    items: T[*] = []
 }
 
 /// Add `item`.
@@ -78,7 +78,7 @@ export pop :: fn<T: Comparable>(self: PriorityQueue<T>) -> T | null {
     }
 }
 
-swap_items :: fn<T>(items: T[], a: i64, b: i64) -> void {
+swap_items :: fn<T>(items: T[*], a: i64, b: i64) -> void {
     held :: items[a]
     items[a] = items[b]
     items[b] = held
@@ -100,7 +100,7 @@ test_priority_queue_pops_smallest_first :: fn() -> void {
     for x in [5, 1, 4, 2, 3, 2] {
         q.push(x)
     }
-    out: i64[]: []
+    out: i64[*]: []
     for {
         x :: q.pop() else break
         out.push(x)

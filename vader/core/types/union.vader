@@ -19,8 +19,8 @@ import "vader/support/integer"
 /// `display_type` output, then, for two that print alike, by their
 /// module-qualified name, then by `canonical_key`. Empty / all-Never input
 /// collapses to `Never`.
-export union_of :: fn(variants: Type[]) -> Type {
-    dedup: Type[]: []
+export union_of :: fn(variants: Type[*]) -> Type {
+    dedup: Type[*]: []
     for v in variants {
         v.collect_variant(dedup)
     }
@@ -38,9 +38,9 @@ export union_of :: fn(variants: Type[]) -> Type {
 /// its ranges apart (`union_of`).
 ///
 /// @param reached  the type of the value on each path.
-export union_of_paths :: fn(reached: Type[]) -> Type {
+export union_of_paths :: fn(reached: Type[*]) -> Type {
     hull: RangeType | null = null
-    rest: Type[]: []
+    rest: Type[*]: []
     for t in reached {
         refined :: refinement_of(t)
         if refined != null {
@@ -50,14 +50,14 @@ export union_of_paths :: fn(reached: Type[]) -> Type {
         }
     }
     // Flattened and deduplicated : a `match` of many arms gives one type many times.
-    variants: Type[]: []
+    variants: Type[*]: []
     for t in rest {
         t.collect_variant(variants)
     }
     if hull != null && !held_by_another(variants, hull) {
         variants.push(hull)
     }
-    kept: Type[]: []
+    kept: Type[*]: []
     for v in variants {
         if !absorbed(v, variants, rest) {
             kept.push(v)
@@ -69,7 +69,7 @@ export union_of_paths :: fn(reached: Type[]) -> Type {
 // Whether the integer primitive `v`, one of `variants`, goes into another of them
 // holding it. Only a value a path gives bare does : one inside a union keeps its
 // tag, which nothing converts (`u8 | null` is no `i32 | null`).
-absorbed :: fn(v: Type, variants: Type[], paths: Type[]) -> bool {
+absorbed :: fn(v: Type, variants: Type[*], paths: Type[*]) -> bool {
     if primitive_name(v) == "" || !held_by_another(variants, v) {
         return false
     }
@@ -83,7 +83,7 @@ absorbed :: fn(v: Type, variants: Type[], paths: Type[]) -> bool {
 
 // Whether one of `types` holds every value of the integer type `t` (`holds_integer`) :
 // `t` goes into it there, as an operand into the integer beside it.
-held_by_another :: fn(types: Type[], t: Type) -> bool {
+held_by_another :: fn(types: Type[*], t: Type) -> bool {
     for other in types {
         if holds_integer(other, t) {
             return true
@@ -114,7 +114,7 @@ joined_ranges :: fn(a: RangeType | null, b: RangeType) -> RangeType {
 // module-qualified name, then by `canonical_key` : a union's order never depends
 // on the order its variants arrived in, and on symbol ids, which an unrelated edit
 // shifts, only between two that qualify alike.
-sort_by_display_key :: fn(types: Type[]) -> Type[] {
+sort_by_display_key :: fn(types: Type[*]) -> Type[*] {
     // `T | null` and its kind are most of the unions built here ; at two
     // variants the index detour buys nothing.
     //
@@ -129,13 +129,13 @@ sort_by_display_key :: fn(types: Type[]) -> Type[] {
         }
         return types
     }
-    keys: string[]: []
-    order: i64[]: []
+    keys: string[*]: []
+    order: i64[*]: []
     for i in 0..<types.len() {
         keys.push(display_type(types[i]))
         order.push(i)
     }
-    out: Type[]: []
+    out: Type[*]: []
     in_union_order :: (a: i64, b: i64) -> comes_before(types[a], keys[a], types[b], keys[b])
     for i in sort(order, in_union_order) {
         out.push(types[i])
@@ -156,16 +156,26 @@ comes_before :: fn(a: Type, a_key: string, b: Type, b_key: string) -> bool {
     return canonical_key(a) < canonical_key(b)
 }
 
-collect_variant :: fn(v: Type, into: Type[]) -> void {
+collect_variant :: fn(v: Type, into: Type[*]) -> void {
     if v is NeverType { return }
     match v {
         is UnionType -> {
             for inner in v.variants { inner.collect_variant(into) }
         }
         _ -> {
-            for existing in into {
+            for i in 0..<into.len() {
+                existing :: into[i]
                 if equals_type(existing, v) {
                     return
+                }
+                // Every kind of array is held alike, so no value tells two kinds of
+                // one array apart: they meet in the slice that views both.
+                if existing is ArrayType && v is ArrayType {
+                    held :: slices_within(v)
+                    if equals_type(slices_within(existing), held) {
+                        into[i] = held
+                        return
+                    }
                 }
             }
             into.push(v)
@@ -214,8 +224,8 @@ erase_union :: fn(u: UnionType) -> Type {
     return UnionType { .variants = erase_ranges_each(u.variants) }
 }
 
-erase_ranges_each :: fn(types: Type[]) -> Type[] {
-    out: Type[]: []
+erase_ranges_each :: fn(types: Type[*]) -> Type[*] {
+    out: Type[*]: []
     for t in types {
         out.push(erase_ranges(t))
     }
@@ -251,8 +261,8 @@ export laid_out_unions :: fn(t: Type) -> Type {
     }
 }
 
-laid_out_unions_each :: fn(types: Type[]) -> Type[] {
-    out: Type[]: []
+laid_out_unions_each :: fn(types: Type[*]) -> Type[*] {
+    out: Type[*]: []
     for t in types {
         out.push(laid_out_unions(t))
     }
@@ -274,7 +284,7 @@ holds_refinement_union :: fn(t: Type) -> bool = match t {
      | NeverType | AnyType -> false
 }
 
-any_holds_refinement_union :: fn(types: Type[]) -> bool {
+any_holds_refinement_union :: fn(types: Type[*]) -> bool {
     for t in types {
         if holds_refinement_union(t) {
             return true
@@ -302,7 +312,7 @@ export contains_range :: fn(t: Type, refinements: bool = false) -> bool = match 
      | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType | NeverType | AnyType -> false
 }
 
-any_contains_range :: fn(types: Type[], refinements: bool) -> bool {
+any_contains_range :: fn(types: Type[*], refinements: bool) -> bool {
     for t in types {
         if contains_range(t, refinements) {
             return true
@@ -368,14 +378,14 @@ export types_overlap :: fn(a: Type, b: Type) -> bool {
 ///
 /// @param a  one type.
 /// @param b  the other.
-export common_structs :: fn(a: Type, b: Type) -> StructType[] {
-    common: StructType[]: []
-    on_a: StructType[]: []
+export common_structs :: fn(a: Type, b: Type) -> StructType[*] {
+    common: StructType[*]: []
+    on_a: StructType[*]: []
     collect_structs(a, on_a)
     if on_a.len() == 0 {
         return common
     }
-    on_b: StructType[]: []
+    on_b: StructType[*]: []
     collect_structs(b, on_b)
     for st in on_a {
         if on_b.any_match((other) -> other.symbol.id == st.symbol.id) {
@@ -386,7 +396,7 @@ export common_structs :: fn(a: Type, b: Type) -> StructType[] {
 }
 
 // Append to `out` the structs a value of `t` may be.
-collect_structs :: fn(t: Type, out: StructType[]) -> void {
+collect_structs :: fn(t: Type, out: StructType[*]) -> void {
     match t {
         is StructType -> { out.push(t) }
         is UnionType -> {
@@ -441,8 +451,8 @@ export compares_with :: fn(a: Type, b: Type) -> bool =
 ///
 /// @param left   one operand's type.
 /// @param right  the other operand's type.
-export compared_pairs :: fn(left: Type, right: Type) -> [Type, Type][] {
-    out: [Type, Type][]: []
+export compared_pairs :: fn(left: Type, right: Type) -> [Type, Type][*] {
+    out: [Type, Type][*]: []
     for l in union_variants(left) else [left] {
         for r in union_variants(right) else [right] {
             if compares_with(l, r) {
@@ -466,7 +476,7 @@ export admits_void :: fn(t: Type) -> bool = t is UnionType && t.variants.any_mat
 /// the false side / in code after a divergent guard.
 export subtract_type :: fn(from: Type, removed: Type) -> Type {
     if from is UnionType {
-        kept: Type[]: []
+        kept: Type[*]: []
         for v in from.variants {
             if !removed_covers(removed, v) { kept.push(v) }
         }
@@ -530,6 +540,19 @@ test_union_of_drops_never :: fn() -> void {
     // i32 | Never should collapse to i32
     u :: union_of([i32_t, never_t])
     assert(equals_type(u, TY_I32), "Never should be absorbed")
+}
+
+@test
+test_union_of_meets_two_array_kinds_in_the_slice :: fn() -> void {
+    joined :: union_of([mk_dynamic_array(TY_I32), mk_fixed_array(TY_I32, 3)])
+    assert_eq(display_type(joined), "i32[]")
+}
+
+@test
+test_union_of_meets_nested_array_kinds_in_the_slice :: fn() -> void {
+    rows :: mk_dynamic_array(mk_dynamic_array(TY_I32))
+    triples :: mk_dynamic_array(mk_fixed_array(TY_I32, 3))
+    assert_eq(display_type(union_of([rows, triples])), "i32[][]")
 }
 
 @test

@@ -32,7 +32,7 @@ WEAPON_HEIGHT :: 0.64
 /// bleeds; with none, the bullet puffs on the wall.
 ///
 /// @param noises  what the player hears, appended to.
-export fire :: fn(player: Player, level: Level, noises: Noise[]) -> void {
+export fire :: fn(player: Player, level: Level, noises: Noise[*]) -> void {
     if player.health <= 0 || player.ammo <= 0 || player.since_shot < FIRE_INTERVAL {
         return
     }
@@ -107,7 +107,7 @@ range_level :: fn() -> Level = parsed(["########", "#@..Z..#", "########"])
 test_weapon_bullet_strikes_the_zombie_ahead :: fn() -> void {
     level :: range_level()
     player :: new_player(level)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.fire(level, noises)
     assert_eq(level.enemies[0].health, ZOMBIE_HEALTH - 1)
     assert(noises[0] == .Shot && noises[1] == .EnemyHurt, "a shot, then the zombie flinches")
@@ -117,7 +117,7 @@ test_weapon_bullet_strikes_the_zombie_ahead :: fn() -> void {
 test_weapon_waits_between_shots :: fn() -> void {
     level :: range_level()
     player :: new_player(level)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.fire(level, noises)
     player.fire(level, noises)
     assert_eq(player.ammo, START_AMMO - 1)
@@ -131,7 +131,7 @@ test_weapon_misses_a_zombie_off_the_line_of_sight :: fn() -> void {
     level :: range_level()
     player :: new_player(level)
     player.turn(0.3)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     player.fire(level, noises)
     assert_eq(level.enemies[0].health, ZOMBIE_HEALTH)
 }

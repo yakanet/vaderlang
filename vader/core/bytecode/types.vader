@@ -288,7 +288,7 @@ export BcDataEntry :: BcPrimData | BcStrData | BcAggregateData
 /// IEEE 754 bit pattern.
 export BcPrimData :: struct {
     kind: ArrayKind         // never Boxed, primitive arrays only
-    items: u64[]
+    items: u64[*]
 }
 
 /// A pooled read-only `string[]`. `values` carries the element string values ; each
@@ -297,7 +297,7 @@ export BcPrimData :: struct {
 /// `StringVal` sharing the value). Stored as Boxed slots at runtime: a string
 /// is a `vader_string_t` atom id, never an inline primitive.
 export BcStrData :: struct {
-    values: string[]
+    values: string[*]
 }
 
 /// A pooled aggregate `T[]`: a struct / tuple array, or any array whose
@@ -307,7 +307,7 @@ export BcStrData :: struct {
 /// own materialised object). The array's own type is the one its `data.const`
 /// names.
 export BcAggregateData :: struct {
-    elements: BcDataValue[]
+    elements: BcDataValue[*]
 }
 
 /// A single recursive baked value: the element of a `BcAggregateData` or a field
@@ -339,7 +339,7 @@ export BcValStruct :: struct {
     /// of a generic struct, or a tuple, has a row of its own, where a symbol id
     /// would name every instance at once.
     type_id: i32
-    fields: BcDataValue[]
+    fields: BcDataValue[*]
 }
 
 /// A nested array value: the field of a baked struct, or the element of a baked
@@ -349,7 +349,7 @@ export BcValArray :: struct {
     /// static carries it as its header tag, which is what a read through an
     /// erased slot (a union, a trait value) dispatches on.
     type_id: i32
-    elements: BcDataValue[]
+    elements: BcDataValue[*]
 }
 
 // ---- Type-table entries ---------------------------------------------------
@@ -397,7 +397,7 @@ export BcField :: struct {
 ///
 /// @param types  a module's type table.
 /// @param val    the stack class looked for.
-export scalar_type_index :: fn(types: BcType[], val: ValType) -> i32 | null {
+export scalar_type_index :: fn(types: BcType[*], val: ValType) -> i32 | null {
     for i in 0..<types.len() {
         t :: types[i]
         if t is BcScalar && t.val == val {
@@ -412,7 +412,7 @@ export scalar_type_index :: fn(types: BcType[], val: ValType) -> i32 | null {
 ///
 /// @param types    a module's type table.
 /// @param element  the index of the element type.
-export array_type_index :: fn(types: BcType[], element: i32) -> i32 | null {
+export array_type_index :: fn(types: BcType[*], element: i32) -> i32 | null {
     for i in 0..<types.len() {
         t :: types[i]
         if t is BcArray && t.element == element {
@@ -427,7 +427,7 @@ export array_type_index :: fn(types: BcType[], element: i32) -> i32 | null {
 ///
 /// @param types  the module's type table.
 /// @return       the index, 0 when the table holds no `string` or no `string[]`.
-export find_string_array_type_id :: fn(types: BcType[]) -> i32 {
+export find_string_array_type_id :: fn(types: BcType[*]) -> i32 {
     string_index :: scalar_type_index(types, .String) else return 0
     return array_type_index(types, string_index) else 0
 }
@@ -437,7 +437,7 @@ export find_string_array_type_id :: fn(types: BcType[]) -> i32 {
 ///
 /// @param types       the module type table.
 /// @param type_index  the slot ; `-1` is absent.
-export struct_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
+export struct_at :: fn(types: BcType[*], type_index: i32) -> BcStruct | null {
     if type_index < 0 || i64(type_index) >= types.len() {
         return null
     }
@@ -453,7 +453,7 @@ export struct_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
 ///
 /// @param types       the module type table.
 /// @param type_index  the slot.
-export fn_at :: fn(types: BcType[], type_index: i32) -> BcFn | null {
+export fn_at :: fn(types: BcType[*], type_index: i32) -> BcFn | null {
     if type_index < 0 || i64(type_index) >= types.len() {
         return null
     }
@@ -468,7 +468,7 @@ export fn_at :: fn(types: BcType[], type_index: i32) -> BcFn | null {
 ///
 /// @param types       the module type table.
 /// @param type_index  the slot.
-export is_void_at :: fn(types: BcType[], type_index: i32) -> bool =
+export is_void_at :: fn(types: BcType[*], type_index: i32) -> bool =
     is_scalar_at(types, type_index, .Void)
 
 /// Whether the slot `type_index` holds the scalar of class `class`: false outside
@@ -477,7 +477,7 @@ export is_void_at :: fn(types: BcType[], type_index: i32) -> bool =
 /// @param types       the module type table.
 /// @param type_index  the slot.
 /// @param class       the scalar class looked for.
-export is_scalar_at :: fn(types: BcType[], type_index: i32, class: ValType) -> bool {
+export is_scalar_at :: fn(types: BcType[*], type_index: i32, class: ValType) -> bool {
     if type_index < 0 || i64(type_index) >= types.len() {
         return false
     }
@@ -494,7 +494,7 @@ export is_scalar_at :: fn(types: BcType[], type_index: i32, class: ValType) -> b
 /// @param type_index  the slot, `-1` when absent.
 /// @param val         the class of the variant beside `null`.
 /// @return            the variant's index ; null when the slot is not such a union.
-export nullable_variant :: fn(types: BcType[], type_index: i32, val: ValType) -> i32 | null {
+export nullable_variant :: fn(types: BcType[*], type_index: i32, val: ValType) -> i32 | null {
     if type_index < 0 || i64(type_index) >= types.len() {
         return null
     }
@@ -523,7 +523,7 @@ export nullable_variant :: fn(types: BcType[], type_index: i32, val: ValType) ->
 ///
 /// @param types       the module's type table.
 /// @param type_index  a slot of `types`.
-export lends_strings :: fn(types: BcType[], type_index: i32) -> bool {
+export lends_strings :: fn(types: BcType[*], type_index: i32) -> bool {
     if type_index < 0 || i64(type_index) >= types.len() {
         return false
     }
@@ -538,7 +538,7 @@ export lends_strings :: fn(types: BcType[], type_index: i32) -> bool {
 /// @param union_index  the slot of a `BcUnion`.
 /// @return             the first variant's slot, or `null` when `union_index` is no
 ///                     union or its first variant no struct.
-export union_layout_struct :: fn(types: BcType[], union_index: i32) -> i32 | null {
+export union_layout_struct :: fn(types: BcType[*], union_index: i32) -> i32 | null {
     u :: types[union_index]
     if u !is BcUnion || u.variants.len() == 0 {
         return null
@@ -558,7 +558,7 @@ export union_layout_struct :: fn(types: BcType[], union_index: i32) -> i32 | nul
 /// conversion.
 export BcStruct :: struct {
     name: string
-    fields: BcField[]
+    fields: BcField[*]
     /// C type this struct mirrors, from `@c_struct(CLOCK, "struct timespec")`: `""`
     /// for an ordinary Vader struct. The `@extern` shim declares a real one of
     /// these and marshals FIELD BY FIELD, which is why no offset is recorded
@@ -566,7 +566,7 @@ export BcStruct :: struct {
     c_name: string
     /// The headers declaring `c_name`, from the library its `@c_struct` names:
     /// the native build includes them wherever it asserts the layout.
-    c_headers: string[] = []
+    c_headers: string[*] = []
     symbol_id: i32          // -1 = unknown
     /// A struct tasks share by design (`is_task_shared`): a deep copy keeps it
     /// instead of copying it.
@@ -593,7 +593,7 @@ export BcUnion :: struct {
     /// First, where `BcScalar` and `BcNominal` hold theirs, so one `.val` reads
     /// all three.
     val:      ValType
-    variants: i32[]
+    variants: i32[*]
 }
 
 /// Open reference type: a trait value (`ref <trait>`), a slot no instance
@@ -619,7 +619,7 @@ export OBJECT_REF :: BcRef { .trait_name = "", .object = true }
 /// pointer cast. Param/return slots are type indices into the same
 /// type table.
 export BcFn :: struct {
-    params: i32[]
+    params: i32[*]
     return_type: i32
 }
 
@@ -691,7 +691,7 @@ export class_of_row :: fn(t: BcType) -> ValType = match t {
 ///
 /// @param types  the module's type table.
 /// @param index  the row of the slot.
-export is_boxed_row :: fn(types: BcType[], index: i32) -> bool = class_of_row(types[index]) == .Any
+export is_boxed_row :: fn(types: BcType[*], index: i32) -> bool = class_of_row(types[index]) == .Any
 
 /// Byte size of the slot that carries a `BcType`, the width of its class
 /// (`class_of_row`): the same answer the lowerer folds for a static `@size_of` ;
@@ -785,7 +785,7 @@ export array_kind_of_val :: fn(v: ValType) -> ArrayKind = match v {
 /// @param types  the module's type table.
 /// @param idx    the slot to name; out of range yields `"?"`.
 /// @return       a key equal for equal types across modules.
-export bc_type_key :: fn(types: BcType[], idx: i32) -> string {
+export bc_type_key :: fn(types: BcType[*], idx: i32) -> string {
     if idx < 0 || i64(idx) >= types.len() {
         return "?"
     }
@@ -805,8 +805,8 @@ export bc_type_key :: fn(types: BcType[], idx: i32) -> string {
 
 /// Join the keys of `indices` with `sep`: the shared shape behind a union's
 /// variants and a fn's parameters.
-key_join :: fn(types: BcType[], indices: i32[], sep: string) -> string {
-    parts: string[]: []
+key_join :: fn(types: BcType[*], indices: i32[*], sep: string) -> string {
+    parts: string[*]: []
     for i in indices {
         parts.push(bc_type_key(types, i))
     }

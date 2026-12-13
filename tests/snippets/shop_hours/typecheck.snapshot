@@ -3,7 +3,7 @@
 ## tests/snippets/shop_hours
   FnDecl         day_of               :: fn(i32) -> string
   EnumDecl       Discount             :: Discount
-  FnDecl         main                 :: fn(string[]) -> i32
+  FnDecl         main                 :: fn(string[*]) -> i32
   ConstDecl      Opening              :: type
   EnumDecl       Weekday              :: Weekday
   expr 10:17    StringLitExpr  :: string

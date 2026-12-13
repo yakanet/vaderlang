@@ -21,10 +21,10 @@ module "system/wasi"
 ///   [bytes, done] :: WasiStdin.read_via_stream()
 ///   chunk :: bytes.read(4096, -1)   // up to 4096 bytes, null at the end
 @target
-export read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[] | null
+export read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[*] | null
 
 @target(.Wasi)
-read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[] | null =
+read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[*] | null =
     Runtime.wasm_stream_read(stream, max, nanos)
 
 /// What `future` resolves to, waiting for it: a future is waited for once.

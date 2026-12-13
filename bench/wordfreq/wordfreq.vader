@@ -63,7 +63,7 @@ main :: fn() -> i32 {
 // Base-26 rendering of the scrambled index, little-endian. The scramble is what
 // makes consecutive vocabulary entries differ in every byte rather than only the
 // last one.
-append_word :: fn(out: u8[], index: i32) -> void {
+append_word :: fn(out: u8[*], index: i32) -> void {
     scrambled := i64(index) * SCRAMBLE_MULTIPLIER % VOCABULARY_SPACE
     for 0..<WORD_LENGTH {
         out.push(u8('a' + scrambled % 26))
@@ -75,18 +75,18 @@ append_word :: fn(out: u8[], index: i32) -> void {
 // every one back, so rendering on demand did the base-26 division 74 times per
 // distinct word: more than half the Bun-TS column, spent on setup rather than
 // on the map the row is named for.
-build_vocabulary :: fn() -> u8[][] {
-    out: u8[][]: []
+build_vocabulary :: fn() -> u8[*][*] {
+    out: u8[*][*]: []
     for index in 0..<VOCABULARY_SIZE {
-        word: u8[]: []
+        word: u8[*]: []
         word.append_word(index)
         out.push(word)
     }
     return out
 }
 
-build_corpus :: fn(vocabulary: u8[][]) -> u8[] {
-    out: u8[]: []
+build_corpus :: fn(vocabulary: u8[*][*]) -> u8[*] {
+    out: u8[*]: []
     for token_index in 0..<TOKEN_COUNT {
         word_index :: i32(i64(token_index) * VOCABULARY_STRIDE % i64(VOCABULARY_SIZE))
         out.push_all(vocabulary[word_index])

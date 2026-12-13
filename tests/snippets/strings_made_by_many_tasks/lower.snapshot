@@ -4,8 +4,8 @@
   storage
     const COUNT: i32  inline
   snippet.COUNT: i32: 20000  // snippet$COUNT
-  snippet.make :: fn() -> string[] {  // snippet$make
-      out: string[] = @array.reserve(i64(20000))
+  snippet.make :: fn() -> string[*] {  // snippet$make
+      out: string[*] = @array.reserve(i64(20000))
       {
           i: i32 = 0
           for i < 20000 {
@@ -33,11 +33,11 @@
       return out
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      tasks: Task<string[]>[] = @array.reserve(i64(8))
+      tasks: Task<string[*]>[*] = @array.reserve(i64(8))
       {
           _: i32 = 0
           for _ < 8 {
-              @array.push(tasks, std.task.launch<string[]>(__lambda_snippet_0, SourceLocation {
+              @array.push(tasks, std.task.launch<string[*]>(__lambda_snippet_0, SourceLocation {
                   .function = "main",
                   .module = "snippet",
                   .file = "tests/snippets/strings_made_by_many_tasks/_main.vader",
@@ -48,16 +48,16 @@
               _ = _ +% 1
           }
       }
-      made: string[][] = [] :string[][]
+      made: string[*][*] = [] :string[*][*]
       {
-          __for_arr_0: Task<string[]>[] = tasks
+          __for_arr_0: Task<string[*]>[*] = tasks
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
-              t: Task<string[]> = __for_arr_0[__for_i_2]
-              strings: Cancelled | string[] = std.task.join<string[]>(t)
-              if strings is string[] {
-                  @array.push(made, string[](strings))
+              t: Task<string[*]> = __for_arr_0[__for_i_2]
+              strings: Cancelled | string[*] = std.task.join<string[*]>(t)
+              if strings is string[*] {
+                  @array.push(made, string[*](strings))
               }
           } @step {
               __for_i_2 = __for_i_2 +% i64(1)
@@ -83,11 +83,11 @@
                   std.core.finish_buffer(__buf_5, __off_6)
               }
               {
-                  __for_arr_7: string[][] = made
+                  __for_arr_7: string[*][*] = made
                   __for_len_8: i64 = @array.len(__for_arr_7)
                   __for_i_9: i64 = 0
                   for __for_i_9 < __for_len_8 {
-                      strings: string[] = __for_arr_7[__for_i_9]
+                      strings: string[*] = __for_arr_7[__for_i_9]
                       if (strings[i] != whole) || (strings[20000 + i] != part) {
                           mismatches = mismatches + 1
                       }
@@ -112,7 +112,7 @@
       } :string)
       return 0
   }
-  __lambda_snippet_0 :: fn() -> string[] {
+  __lambda_snippet_0 :: fn() -> string[*] {
       snippet.make()
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
@@ -185,15 +185,15 @@
     fn __lambda_std_task_0
     fn std.task.Task<string[]>.equals  // std_task$Task$std_core$Equals$equals__string__
     fn std.task.Task<string[]>.to_string  // std_task$Task$std_core$Display$to_string__string__
-    fn std.task.end<string[]>  // std_task$end__string__
-    fn std.task.join<string[]>  // std_task$join__string__
-    fn std.task.launch<string[]>  // std_task$launch__string__
+    fn std.task.end<string[*]>  // std_task$end__string__
+    fn std.task.join<string[*]>  // std_task$join__string__
+    fn std.task.launch<string[*]>  // std_task$launch__string__
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
-    fn std.task.outcome<string[]>  // std_task$outcome__string__
-    fn std.task.run<string[]>  // std_task$run__string__
+    fn std.task.outcome<string[*]>  // std_task$outcome__string__
+    fn std.task.run<string[*]>  // std_task$run__string__
     fn std.task.started  // std_task$started
-    fn std.task.stop_waiting<string[]>  // std_task$stop_waiting__string__
+    fn std.task.stop_waiting<string[*]>  // std_task$stop_waiting__string__
     fn std_task$started$keep
     fn std_task$started$singleton
     struct __defer_env_std_task_3

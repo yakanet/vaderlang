@@ -67,7 +67,7 @@ export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
         under_test = true,
     )
     if !is_shareable(load) {
-        diags: Diagnostic[]: []
+        diags: Diagnostic[*]: []
         return file_check(load, check_project(load, diags, EDITOR_SCOPE), diags)
     }
     made :: SharedProject { .analysis = SharedAnalysis { .load } }
@@ -138,7 +138,7 @@ export note_changed_document :: fn(self: ServerState, uri: string) -> void {
 /// @param uri  a document's URI, already out of `self.docs`.
 export close_shared_document :: fn(self: ServerState, uri: string) -> void {
     path :: path_of_uri(uri) else return
-    gone: string[]: []
+    gone: string[*]: []
     for [key, project] in self.projects {
         project.changed.add(path)
         id :: project.documents[path] else continue
@@ -188,7 +188,7 @@ joined :: fn(
 // which only a new load tells.
 read_changes :: fn(project: SharedProject, overlay: Map<string, string>) -> bool {
     load :: project.analysis.load
-    ids: string[]: []
+    ids: string[*]: []
     for path in project.changed {
         if reads_text_of(load, path, overlay) {
             continue
@@ -257,8 +257,8 @@ first_difference :: fn(shared: string, whole: string) -> string {
 }
 
 // The diagnostics of `diags` in `files`, one line each, sorted.
-listed :: fn(diags: Diagnostic[], files: Set<string>) -> string {
-    lines: string[]: []
+listed :: fn(diags: Diagnostic[*], files: Set<string>) -> string {
+    lines: string[*]: []
     for d in dedup_diagnostics(diags) {
         if d.primary.start.file in files {
             start :: d.primary.start

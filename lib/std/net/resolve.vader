@@ -30,7 +30,7 @@ import "system/windows"
 ///              `.Other` when the resolver fails.
 /// @example
 ///   resolve("localhost", 8080)   // [127.0.0.1:8080, [::1]:8080]
-export resolve :: fn(host: string, port: u16) -> SocketAddress[] | IOError {
+export resolve :: fn(host: string, port: u16) -> SocketAddress[*] | IOError {
     inside :: inside_brackets(host)
     if inside != null {
         ip :: parse_ipv6(inside) else return IOError {
@@ -61,21 +61,21 @@ is_localhost :: fn(host: string) -> bool {
 MOST_ADDRESSES: i64: 32
 
 // The addresses the system's resolver gives for `host`, each given `port`.
-system_resolve :: fn(host: string, port: u16) -> SocketAddress[] | IOError {
-    slots: u8[]: [0] * (MOST_ADDRESSES * SOCKADDR_IN6_BYTES)
+system_resolve :: fn(host: string, port: u16) -> SocketAddress[*] | IOError {
+    slots: u8[*]: [0] * (MOST_ADDRESSES * SOCKADDR_IN6_BYTES)
     return resolved(host, port, slots, resolve_into(host, slots))
 }
 
 // Have the system's resolver write the addresses of `host` into `slots`: how
 // many, or a negative code, as `vader_resolve` says.
 @target
-resolve_into :: fn(host: string, slots: u8[]) -> i32
+resolve_into :: fn(host: string, slots: u8[*]) -> i32
 
 @target(.Linux, .Darwin)
-resolve_into :: fn(host: string, slots: u8[]) -> i32 = vader_resolve(host, slots)
+resolve_into :: fn(host: string, slots: u8[*]) -> i32 = vader_resolve(host, slots)
 
 @target(.Windows)
-resolve_into :: fn(host: string, slots: u8[]) -> i32 {
+resolve_into :: fn(host: string, slots: u8[*]) -> i32 {
     if !winsock_started() {
         return RESOLVER_FAILED
     }
@@ -89,7 +89,7 @@ RESOLVER_FAILED: i32: -2
 
 // The `count` addresses the resolver wrote to `slots` for `host`, each given
 // `port`; or why there are none.
-resolved :: fn(host: string, port: u16, slots: u8[], count: i32) -> SocketAddress[] | IOError {
+resolved :: fn(host: string, port: u16, slots: u8[*], count: i32) -> SocketAddress[*] | IOError {
     if count == 0 {
         return IOError { .msg = "`${host}` stands for no address", .kind = .NotFound }
     }
@@ -99,7 +99,7 @@ resolved :: fn(host: string, port: u16, slots: u8[], count: i32) -> SocketAddres
     if count < 0 {
         return IOError { .msg = "cannot resolve `${host}`" }
     }
-    out: SocketAddress[]: []
+    out: SocketAddress[*]: []
     for k in 0..<i64(count) {
         slot :: slots[k * SOCKADDR_IN6_BYTES..<(k + 1) * SOCKADDR_IN6_BYTES].clone()
         address :: address_of(slot) else return address
@@ -113,11 +113,11 @@ resolved :: fn(host: string, port: u16, slots: u8[], count: i32) -> SocketAddres
 import "std/testing"
 
 // `addresses` written out, a comma between two.
-written_out :: fn(addresses: SocketAddress[] | IOError) -> string {
+written_out :: fn(addresses: SocketAddress[*] | IOError) -> string {
     if addresses is IOError {
         return "${addresses.kind}"
     }
-    texts: string[]: []
+    texts: string[*]: []
     for address in addresses {
         texts.push("${address}")
     }
@@ -149,7 +149,7 @@ test_the_system_resolver_gives_each_address_the_port :: fn() -> void {
 
 @test
 test_a_name_of_no_address_is_not_found :: fn() -> void {
-    slots: u8[]: [0] * SOCKADDR_IN6_BYTES
+    slots: u8[*]: [0] * SOCKADDR_IN6_BYTES
     assert_eq(written_out(resolved("nowhere.invalid", 80, slots, 0)), "NotFound")
     assert_eq(written_out(resolved("nowhere.invalid", 80, slots, RESOLVER_FAILED)), "Other")
 }

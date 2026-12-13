@@ -37,7 +37,7 @@ export GuardState :: struct {
     candidates: Set<i64> = Set<i64> {}
     /// What each checked candidate proves, by node id ; nothing while its body is
     /// being checked.
-    facts: Map<i64, GuardFact[]> = Map<i64, GuardFact[]> {}
+    facts: Map<i64, GuardFact[*]> = Map<i64, GuardFact[*]> {}
     /// A contract of the fn whose body is being checked, `@returns` or `@ensures` :
     /// a write to one of its parameters, from a lambda in it too, is refused.
     verifying: GuardContract | null = null
@@ -67,7 +67,7 @@ export ContractTable :: struct {
 /// proves, over its parameters.
 export GuardContract :: struct {
     decl: AST.FnDecl
-    facts: GuardFact[]
+    facts: GuardFact[*]
     params: ParamSlots
 }
 
@@ -86,8 +86,8 @@ export GuardFact :: struct {
 
 /// The symbol and the declared type of each parameter of a fn, by position.
 export ParamSlots :: struct {
-    symbols: i32[]
-    declared: Type[]
+    symbols: i32[*]
+    declared: Type[*]
 }
 
 // ---- inferred guards ------------------------------------------------------
@@ -164,8 +164,8 @@ is_narrowable :: fn(t: Type) -> bool =
 ///
 /// @param fd    an inferred guard candidate (`is_guard_candidate`).
 /// @param body  its body, the condition its trailing expression.
-proved_facts :: fn(fd: AST.FnDecl, body: AST.BlockExpr, typed: TypedProgram) -> GuardFact[] {
-    facts: GuardFact[]: []
+proved_facts :: fn(fd: AST.FnDecl, body: AST.BlockExpr, typed: TypedProgram) -> GuardFact[*] {
+    facts: GuardFact[*]: []
     cond :: body.trailing else return facts
     recorded :: typed.expr_types[cond.id] else return facts
     if !is_bool(recorded) {
@@ -178,7 +178,7 @@ proved_facts :: fn(fd: AST.FnDecl, body: AST.BlockExpr, typed: TypedProgram) -> 
 // What the guard `decl` of this module proves : read off its checked body, which a
 // call written ahead of it checks now. Null while a const's value is typed : a fn
 // body is checked once every const it may read is set.
-guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
+guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[*] | null {
     known :: typed.guards.facts[decl.id]
     if known != null {
         return known
@@ -289,7 +289,7 @@ hold_to_contract :: fn(
     fd: AST.FnDecl,
     ctx: FnContext,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     cond :: guard_condition(fd) else return
     problem :: predicate_problem(fd, typed)
@@ -306,7 +306,7 @@ hold_to_ensures :: fn(
     fd: AST.FnDecl,
     ctx: FnContext,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     cond :: ensured_condition(fd) else return
     problem :: ensures_problem(fd, typed)
@@ -321,7 +321,7 @@ admitted :: fn(
     cond: AST.Expr,
     problem: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     read: fn() -> GuardContract | null,
 ) -> GuardContract | null {
     if problem != "" {
@@ -352,7 +352,7 @@ check_ensured :: fn(
     at: Span,
     how: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     params :: contract.params
     for fact in contract.facts {
@@ -380,12 +380,12 @@ check_ensured_value :: fn(
     returned: AST.Expr,
     how: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if typed.expr_types[returned.id] is NeverType {
         return
     }
-    pushed: PushedNarrow[]: []
+    pushed: PushedNarrow[*]: []
     if returned is AST.IfExpr {
         visit :: (v: AST.Expr) -> check_ensured_value(contract, v, how, typed, diags)
         if !push_past_divergent_if(returned, typed, pushed)
@@ -412,7 +412,7 @@ check_ensured_exit :: fn(
     at: Span,
     how: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     ensured :: contract else return
     if value != null {
@@ -434,7 +434,7 @@ check_guard_return :: fn(
     contract: GuardContract,
     returned: AST.Expr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if returned is AST.IfExpr && check_guard_branches(contract, returned, typed, diags) {
         return
@@ -463,7 +463,7 @@ check_guard_branches :: fn(
     contract: GuardContract,
     e: AST.IfExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool =
     each_branch_value(e, typed, (v: AST.Expr) -> check_guard_return(contract, v, typed, diags))
 
@@ -536,7 +536,7 @@ check_body_value :: fn(
     result: Type,
     ctx: FnContext | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if ctx == null {
         return
@@ -573,7 +573,7 @@ end_of :: fn(block: AST.BlockExpr) -> Span {
 /// @param target  the name an assignment writes.
 /// @return        whether the write was refused.
 /// @error         T3113.
-reject_guard_param_write :: fn(target: AST.IdentExpr, typed: TypedProgram, diags: Diagnostic[]) -> bool {
+reject_guard_param_write :: fn(target: AST.IdentExpr, typed: TypedProgram, diags: Diagnostic[*]) -> bool {
     contract :: typed.guards.verifying else return false
     sym :: typed.resolved.idents[target.span.hash()] else return false
     if sym.id !in contract.params.symbols {
@@ -608,11 +608,11 @@ param_slots :: fn(fd: AST.FnDecl, typed: TypedProgram) -> ParamSlots | null {
 
 // A fact for each parameter `cond` narrows, read where it is true and where it is
 // false.
-facts_of :: fn(cond: AST.Expr, params: ParamSlots, typed: TypedProgram) -> GuardFact[] {
+facts_of :: fn(cond: AST.Expr, params: ParamSlots, typed: TypedProgram) -> GuardFact[*] {
     declared :: params.declared
     then_tys :: narrowed_params(cond, true, params.symbols, declared, typed)
     else_tys :: narrowed_params(cond, false, params.symbols, declared, typed)
-    facts: GuardFact[]: []
+    facts: GuardFact[*]: []
     for i in 0..<declared.len() {
         if equals_type(then_tys[i], declared[i]) && equals_type(else_tys[i], declared[i]) {
             continue
@@ -632,12 +632,12 @@ facts_of :: fn(cond: AST.Expr, params: ParamSlots, typed: TypedProgram) -> Guard
 narrowed_params :: fn(
     cond: AST.Expr,
     truth: bool,
-    symbols: i32[],
-    declared: Type[],
+    symbols: i32[*],
+    declared: Type[*],
     typed: TypedProgram,
-) -> Type[] {
+) -> Type[*] {
     pushed :: push_cond_narrows(cond, truth, typed, diag_sink())
-    out: Type[]: []
+    out: Type[*]: []
     for i in 0..<declared.len() {
         out.push(narrow_for_binding(typed, symbols[i], declared[i]))
     }
@@ -662,7 +662,7 @@ side_of :: fn(truth: bool, then_ty: Type, else_ty: Type) -> Type {
 ///
 /// @param call  a call in a condition, already checked.
 /// @return      null when the callee is no guard here.
-guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[] | null {
+guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[*] | null {
     decl :: recorded_decl(typed, call) else return null
     facts :: callee_guard_facts(decl, typed) else return null
     return argument_narrowings(call, decl, facts, typed)
@@ -676,7 +676,7 @@ guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[] | 
 ///
 /// @param call    a call written as a statement, already checked.
 /// @param pushed  receives the records that unwind them (`pop_narrows`).
-push_ensured_call :: fn(call: AST.CallExpr, typed: TypedProgram, pushed: PushedNarrow[]) -> void {
+push_ensured_call :: fn(call: AST.CallExpr, typed: TypedProgram, pushed: PushedNarrow[*]) -> void {
     decl :: recorded_decl(typed, call) else return
     contract :: ensures_of(decl, typed) else return
     for n in argument_narrowings(call, decl, contract.facts, typed) {
@@ -692,11 +692,11 @@ push_ensured_call :: fn(call: AST.CallExpr, typed: TypedProgram, pushed: PushedN
 argument_narrowings :: fn(
     call: AST.CallExpr,
     decl: AST.FnDecl,
-    facts: GuardFact[],
+    facts: GuardFact[*],
     typed: TypedProgram,
-) -> IsNarrow[] {
+) -> IsNarrow[*] {
     offset :: receiver_offset(call, decl, typed)
-    out: IsNarrow[]: []
+    out: IsNarrow[*]: []
     for fact in facts {
         arg :: guard_argument(call, offset, fact.index) else continue
         slot :: slot_of(arg, typed) else continue
@@ -717,7 +717,7 @@ argument_narrowings :: fn(
 
 // What the fn `decl` a call names proves as a guard : its contract, in any module,
 // else what it proves as an inferred guard of this module.
-callee_guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
+callee_guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[*] | null {
     if decl.id in typed.guards.candidates {
         return guard_facts(decl, typed)
     }
@@ -738,7 +738,7 @@ guard_narrowing :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow | nul
 /// Push what a call to a guard narrows where it evaluated to `truth`.
 ///
 /// @param pushed  receives the records that unwind them (`pop_narrows`).
-push_guard_call :: fn(call: AST.CallExpr, truth: bool, typed: TypedProgram, pushed: PushedNarrow[]) -> void {
+push_guard_call :: fn(call: AST.CallExpr, truth: bool, typed: TypedProgram, pushed: PushedNarrow[*]) -> void {
     narrowings :: guard_narrowings(call, typed) else return
     for n in narrowings {
         side :: side_of(truth, n.then_ty, n.else_ty)

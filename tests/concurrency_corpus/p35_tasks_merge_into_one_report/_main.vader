@@ -23,7 +23,7 @@ merge :: fn(into: Report, path: string, n: i64) -> void {
 
 main :: fn() -> i32 {
     total :: Report {}
-    tasks: Task<void>[]: []
+    tasks: Task<void>[*]: []
     for path in ["/", "/api"] {
         tasks.push(launch(() -> total.merge(path, 1)))
     }

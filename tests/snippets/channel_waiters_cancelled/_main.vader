@@ -10,7 +10,7 @@ import "std/task"
 // the receivers took.
 receivers_round :: fn() -> i64 {
     ch :: Channel<i64> { .capacity = 1 }
-    tasks: Task<i64 | Closed>[]: []
+    tasks: Task<i64 | Closed>[*]: []
     for _ in 0..<8 {
         tasks.push(launch(() -> ch.receive()))
     }
@@ -38,7 +38,7 @@ receivers_round :: fn() -> i64 {
 senders_round :: fn() -> bool {
     ch :: Channel<i64> { .capacity = 1 }
     ch.send(1)
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for 0..<8 {
         tasks.push(launch(() -> {
             ch.send(1)

@@ -3,7 +3,7 @@
 ## tests/snippets/day_parts
   FnDecl         high_bit             :: fn(u8) -> bool
   ConstDecl      Hour                 :: type
-  FnDecl         main                 :: fn(string[]) -> i32
+  FnDecl         main                 :: fn(string[*]) -> i32
   FnDecl         part_of_day          :: fn(Hour) -> string
   FnDecl         plane                :: fn(char) -> i32
   FnDecl         shift_of             :: fn(Hour | null) -> string

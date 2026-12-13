@@ -33,7 +33,7 @@ longest_chain :: fn(lo: i64, hi: i64) -> i64 {
 }
 
 main :: fn() -> i32 {
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for k in 0..<TASKS {
         lo :: 1 + k * CHUNK
         tasks.push(launch(() -> longest_chain(lo, lo + CHUNK)))

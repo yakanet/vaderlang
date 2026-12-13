@@ -14,8 +14,8 @@ Node :: struct {
     v: i32
 }
 
-make_nodes :: fn(n: i32) -> Node[] {
-    nodes: Node[]: []
+make_nodes :: fn(n: i32) -> Node[*] {
+    nodes: Node[*]: []
     for i in 0..<n {
         nodes.push(Node { .v = i * 7 })
     }
@@ -25,14 +25,14 @@ make_nodes :: fn(n: i32) -> Node[] {
 // Collect, allocate enough to reuse what was freed, and collect again.
 collect_and_churn :: fn() -> void {
     collect()
-    junk: Node[]: []
+    junk: Node[*]: []
     for _ in 0..<100000 {
         junk.push(Node { .v = -1 })
     }
     collect()
 }
 
-print_nodes :: fn(label: string, nodes: Node[]) -> void {
+print_nodes :: fn(label: string, nodes: Node[*]) -> void {
     print(label)
     for n in nodes {
         print(" ${n.v}")

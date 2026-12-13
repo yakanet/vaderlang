@@ -31,7 +31,7 @@ export WitSource :: struct {
 /// A WIT package, each name its types write bound to the type it designates.
 export WitPackage :: struct {
     name: WitPackageName
-    interfaces: WitInterface[]
+    interfaces: WitInterface[*]
 }
 
 /// An interface of a package.
@@ -39,9 +39,9 @@ export WitInterface :: struct {
     owner: WitOwner
     /// Its named types, those its `use`s bring in first, then those it declares,
     /// in the order written.
-    types: WitNamedType[]
+    types: WitNamedType[*]
     /// Its functions, then those of its resources, each resource's drop last.
-    functions: WitNamedFunction[]
+    functions: WitNamedFunction[*]
 }
 
 /// A function of an interface, or of one of its resources.
@@ -78,8 +78,8 @@ export WitDependency :: fn(WitPackageName) -> WitPackage | WitError
 ///       .text = "package a:b; interface clock { now: func() -> u64; }",
 ///   }
 ///   read :: read_wit_package([source], (name) -> panic("no other package"))
-export read_wit_package :: fn(sources: WitSource[], dependency: WitDependency) -> WitPackage | WitError {
-    documents: WitDocument[]: []
+export read_wit_package :: fn(sources: WitSource[*], dependency: WitDependency) -> WitPackage | WitError {
+    documents: WitDocument[*]: []
     for source in sources {
         document :: read_wit_document(source.text, source.path) else return document
         documents.push(document)
@@ -111,7 +111,7 @@ export read_wit_package :: fn(sources: WitSource[], dependency: WitDependency) -
 
 // The name the `package` declarations of the folder give: any file may write
 // one, and those that do agree.
-package_of :: fn(documents: WitDocument[], sources: WitSource[]) -> WitPackageName | WitError {
+package_of :: fn(documents: WitDocument[*], sources: WitSource[*]) -> WitPackageName | WitError {
     found: WitPackageName | null = null
     for document in documents {
         declared :: document.package else continue
@@ -142,7 +142,7 @@ Resolution :: struct {
     dependency: WitDependency
     interfaces: Map<string, InterfaceScope> = Map<string, InterfaceScope> {}
     // The interfaces in the order written.
-    order: InterfaceScope[] = []
+    order: InterfaceScope[*] = []
     // The packages `dependency` gave, by their text: each is asked for once.
     dependencies: Map<string, WitPackage> = Map<string, WitPackage> {}
 }
@@ -154,7 +154,7 @@ InterfaceScope :: struct {
     declared: Map<string, WitTypeDecl> = Map<string, WitTypeDecl> {}
     used: Map<string, UsedName> = Map<string, UsedName> {}
     // The names in the order written, those of the `use`s first.
-    names: string[] = []
+    names: string[*] = []
     resolved: Map<string, WitNamedType> = Map<string, WitNamedType> {}
     // The names being resolved: one met again refers to itself.
     pending: Map<string, bool> = Map<string, bool> {}
@@ -202,7 +202,7 @@ interface_of :: fn(r: Resolution, scope: InterfaceScope) -> WitInterface | WitEr
         .types = [],
         .functions = [],
     }
-    methods: WitNamedFunction[]: []
+    methods: WitNamedFunction[*]: []
     for name in scope.names {
         t :: r.resolve_name(scope, name, scope.decl.span) else return t
         out.types.push(t)
@@ -223,7 +223,7 @@ interface_of :: fn(r: Resolution, scope: InterfaceScope) -> WitInterface | WitEr
 }
 
 // The stable methods the resource `name` of `scope` declares.
-resource_methods :: fn(scope: InterfaceScope, name: string) -> WitFunctionDecl[] {
+resource_methods :: fn(scope: InterfaceScope, name: string) -> WitFunctionDecl[*] {
     decl :: scope.declared[name] else return []
     definition :: decl.definition
     if definition !is WitResourceDef {
@@ -238,7 +238,7 @@ function_of :: fn(
     decl: WitFunctionDecl,
     resource: WitResource | null,
 ) -> WitNamedFunction | WitError {
-    params: WitParam[]: []
+    params: WitParam[*]: []
     if decl.kind == .Method && resource != null {
         params.push(
             WitParam {
@@ -420,7 +420,7 @@ declared_type :: fn(r: Resolution, scope: InterfaceScope, decl: WitTypeDecl) -> 
             }
         }
         is WitRecordDef   -> {
-            fields: WitParam[]: []
+            fields: WitParam[*]: []
             for field in definition.fields {
                 written :: field.type else return wit_error(field.span, "a field takes a type")
                 t :: r.type_of(scope, written) else return t
@@ -433,7 +433,7 @@ declared_type :: fn(r: Resolution, scope: InterfaceScope, decl: WitTypeDecl) -> 
             }
         }
         is WitVariantDef  -> {
-            cases: WitCase[]: []
+            cases: WitCase[*]: []
             for c in definition.cases {
                 t :: r.optional_type_of(scope, c.type) else is WitError { return t }
                 cases.push(WitCase { .name = c.name, .type = t })
@@ -491,7 +491,7 @@ type_of :: fn(r: Resolution, scope: InterfaceScope, written: WitTypeExpr) -> Wit
             WitResult { .ok, .error }
         }
         is WitTupleExpr  -> {
-            elements: WitType[]: []
+            elements: WitType[*]: []
             for e in written.elements {
                 t :: r.type_of(scope, e) else return t
                 elements.push(t)

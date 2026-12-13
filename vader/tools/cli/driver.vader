@@ -145,7 +145,7 @@ read_toolchain_fingerprint :: fn() -> string | IOError {
 /// the compiler decides what everything it builds or writes holds.
 compiler_digest :: fn() -> string | null =
     match exe :: read_file_bytes(current_executable_location(), READ_LIMIT_DEFAULT) {
-        is u8[]    -> sha256(exe)
+        is u8[*]    -> sha256(exe)
         is IOError -> null
     }
 
@@ -177,7 +177,7 @@ export render_driver_entry :: fn(fingerprint: string) -> string {
     out.append("\n")
     out.append("import \"${DRIVER_CONTRACT_MODULE}\"\n")
     out.append("\n")
-    out.append("main :: fn(args: string[]) -> i32 {\n")
+    out.append("main :: fn(args: string[*]) -> i32 {\n")
     out.append("    return run_driver(\"${fingerprint}\", build, args)\n")
     out.append("}\n")
     return out.to_string()
@@ -220,7 +220,7 @@ render_driver :: fn(manifest: Manifest) -> string {
     out.append("\n")
     out.append("import \"${DRIVER_CONTRACT_MODULE}\"\n")
     out.append("\n")
-    out.append("build :: fn(args: string[]) -> i32 {\n")
+    out.append("build :: fn(args: string[*]) -> i32 {\n")
     out.append("    ctx :: new_build_context(args)\n")
     for root in manifest.include_paths {
         out.append("    ctx.include_paths.push(${string_literal(root)})\n")
@@ -292,7 +292,7 @@ export validate_driver :: fn(path: string) -> Diagnostic | null {
     // Anchor on the file's first character: there is no declaration to point at,
     // and `empty_span()` would render as `<synthetic>`, naming no file at all.
     return hook_error(.MissingBuildEntry, file_head_span(path),
-        "add `${DRIVER_ENTRY} :: fn(args: string[]) -> void`")
+        "add `${DRIVER_ENTRY} :: fn(args: string[*]) -> void`")
 }
 
 // The generated entry hands `build` to `run_driver`, which calls it, so two
@@ -303,7 +303,7 @@ export validate_driver :: fn(path: string) -> Diagnostic | null {
 signature_problem :: fn(f: AST.FnDecl) -> Diagnostic | null {
     if f.params.len() != 1 {
         return hook_error(.InvalidBuildEntrySignature, f.name_span,
-            "`${DRIVER_ENTRY}` takes one parameter, `args: string[]`, and got ${f.params.len()}")
+            "`${DRIVER_ENTRY}` takes one parameter, `args: string[*]`, and got ${f.params.len()}")
     }
     if !returns_i32(f) {
         return hook_error(.InvalidBuildEntrySignature, f.name_span,
@@ -492,7 +492,7 @@ import "std/testing"
 @test test_entry_calls_build_and_returns :: fn() -> void {
     src :: render_driver_entry("9f86d081")
     assert("run_driver(\"9f86d081\", build, args)" in src, "entry runs build, fingerprinted")
-    assert("main :: fn(args: string[]) -> i32" in src, "entry declares the main the lowerer needs")
+    assert("main :: fn(args: string[*]) -> i32" in src, "entry declares the main the lowerer needs")
 }
 
 @test test_entry_is_marked_generated :: fn() -> void {
@@ -529,7 +529,7 @@ import "std/testing"
 @test test_validate_driver_accepts_the_expected_shape :: fn() -> void {
     path :: join_path(temp_dir(), "vader_driver_probe_ok.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> i32 { return 0 }\n"),
+        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[*]) -> i32 { return 0 }\n"),
     )
     assert(validate_driver(path) == null, "the documented shape validates")
 }
@@ -539,7 +539,7 @@ import "std/testing"
     // used to exit 0.
     path :: join_path(temp_dir(), "vader_driver_probe_void.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> void {}\n"),
+        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[*]) -> void {}\n"),
     )
     problem :: validate_driver(path)
     assert(problem is Diagnostic, "a void `build` cannot carry an exit status")
@@ -553,7 +553,7 @@ import "std/testing"
     // it twice would double every message.
     path :: join_path(temp_dir(), "vader_driver_probe_broken.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> i32 { (((\n"),
+        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[*]) -> i32 { (((\n"),
     )
     assert(validate_driver(path) == null, "parse errors are left to the real build")
 }

@@ -73,7 +73,7 @@
           }
       } :Report))
       chain: Chain<string> = {
-          __spread_7: Pair<string[]> = Pair<string[]> { .first = ["a", "b"] :string[], .count = 2 }
+          __spread_7: Pair<string[*]> = Pair<string[*]> { .first = ["a", "b"] :string[*], .count = 2 }
           Chain<string> {
               .first = __spread_7.first,
               .count = __spread_7.count,
@@ -90,7 +90,7 @@
           __off_9 = std.core.write_int(__buf_8, __off_9, chain.depth)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      lifted: Chain<i32> = snippet.lift<i32>(Pair<Any[]> { .first = [1, 2, 3] :i32[], .count = 0 })
+      lifted: Chain<i32> = snippet.lift<i32>(Pair<Any[*]> { .first = [1, 2, 3] :i32[*], .count = 0 })
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
           __off_11: i64 = 0
@@ -104,12 +104,12 @@
       return 0
   }
   snippet.Pair<string[]> :: struct { first: string[], count: i32 }  // snippet$Pair__string__
-  snippet.Chain<string> :: struct { first: string[], count: i32, depth: i32 }  // snippet$Chain__string
+  snippet.Chain<string> :: struct { first: string[*], count: i32, depth: i32 }  // snippet$Chain__string
   snippet.Pair<i32[]> :: struct { first: AnyObject, count: i32 }  // snippet$Pair__i32__
-  snippet.Chain<i32> :: struct { first: i32[], count: i32, depth: i32 }  // snippet$Chain__i32
-  snippet.lift<i32> :: fn(p: Pair<i32[]>) -> Chain<i32> {  // snippet$lift__i32
+  snippet.Chain<i32> :: struct { first: i32[*], count: i32, depth: i32 }  // snippet$Chain__i32
+  snippet.lift<i32> :: fn(p: Pair<i32[*]>) -> Chain<i32> {  // snippet$lift__i32
       {
-          __spread_0: Pair<i32[]> = p
+          __spread_0: Pair<i32[*]> = p
           Chain<i32> {
               .first = __spread_0.first,
               .count = __spread_0.count,

@@ -11,7 +11,7 @@ AST :: import "toolchain/ast"
 
 /// Type-check the read `target[index]` : an array's element, a bound's or an impl's
 /// `Index` result, a slice for a `Range` index on an array.
-infer_index :: fn(e: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_index :: fn(e: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     target :: check_expr(e.target, null, typed, diags)
     // Each route below files what it runs.
     record_site(typed, e, .IndexRead, UNSETTLED_CALLEE)
@@ -82,7 +82,7 @@ infer_index :: fn(e: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[]) ->
 // T3001 when the key of `x[k]` is no `key`, the key type the receiver's `Index` /
 // `IndexSet` takes ; a null `key` (an array) asks nothing more.
 reject_index_key :: fn(
-    index: AST.Expr, index_ty: Type, key: Type | null, diags: Diagnostic[],
+    index: AST.Expr, index_ty: Type, key: Type | null, diags: Diagnostic[*],
 ) -> void {
     if key == null || index_ty is UnresolvedType {
         return
@@ -112,8 +112,8 @@ dispatched_index_args :: fn(
     target: Type,
     trait_key: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
-) -> Type[] | null {
+    diags: Diagnostic[*],
+) -> Type[*] | null {
     method :: index_method(trait_key)
     args :: dispatched_trait_args(e, target, trait_key, method, typed, diags) else return null
     record_site(typed, e, index_role(trait_key), dispatched_callee(target, trait_key, method, args))
@@ -131,8 +131,8 @@ dispatched_trait_args :: fn(
     trait_key: string,
     method: string,
     typed: TypedProgram,
-    diags: Diagnostic[],
-) -> Type[] | null {
+    diags: Diagnostic[*],
+) -> Type[*] | null {
     if target is UnionType {
         span :: e.target.span
         member :: union_trait_member(target, trait_key, method, span, typed, diags) else return null
@@ -146,7 +146,7 @@ dispatched_trait_args :: fn(
 }
 
 // The `<key, value>` arguments of `trait_key` when `target` dispatches through it.
-trait_dispatch_args :: fn(target: Type, trait_key: string, typed: TypedProgram) -> Type[] | null {
+trait_dispatch_args :: fn(target: Type, trait_key: string, typed: TypedProgram) -> Type[*] | null {
     if target is TypeParamType {
         args :: param_trait_args(target, trait_key, typed) else return null
         return if args.len() < 2 { null } else { args }
@@ -201,7 +201,7 @@ export index_route :: fn(target: Type, trait_key: string, typed: TypedProgram) -
 /// @param typed      the module checking `tp`.
 /// @return           the trait's arguments, empty for a trait without any ; null when
 ///                   no bound names the trait.
-param_trait_args :: fn(tp: TypeParamType, trait_key: string, typed: TypedProgram) -> Type[] | null {
+param_trait_args :: fn(tp: TypeParamType, trait_key: string, typed: TypedProgram) -> Type[*] | null {
     bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
     found :: bound.traits.find((t) -> trait_key_of(t.symbol) == trait_key) else return null
     return found.args
@@ -236,12 +236,12 @@ index_key_expected :: fn(
 // The `Range` key of the only member of `members` taking one, when `index` is a
 // range literal ; null otherwise.
 range_literal_key :: fn(
-    index: AST.Expr, members: ImplMethod[], target: Type, typed: TypedProgram,
+    index: AST.Expr, members: ImplMethod[*], target: Type, typed: TypedProgram,
 ) -> Type | null {
     if index !is AST.RangeExpr {
         return null
     }
-    ranges: Type[]: []
+    ranges: Type[*]: []
     for m in members {
         sig :: impl_member_type(m, target, typed)
         if sig is FnType && sig.params.len() > 0 && is_range_type(sig.params[0]) {
@@ -277,7 +277,7 @@ pick_index_member :: fn(
     trait_key: string,
     key_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> FnType | UnresolvedType | null {
     members :: trait_members(typed, receiver, trait_key, index_method(trait_key))
     role :: index_role(trait_key)
@@ -287,7 +287,7 @@ pick_index_member :: fn(
     if members.len() < 2 {
         return null
     }
-    sigs: Type[]: []
+    sigs: Type[*]: []
     for m in members {
         sigs.push(impl_member_type(m, receiver, typed))
     }

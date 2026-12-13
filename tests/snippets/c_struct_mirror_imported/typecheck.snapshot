@@ -16,5 +16,5 @@
   expr 17:56    FieldExpr      :: i16
   expr 17:56    IdentExpr      :: Pollfd
   expr 6:12     StructLitExpr  :: CLibrary
-  expr 6:34     SeqLitExpr     :: string[]
+  expr 6:34     SeqLitExpr     :: string[*]
   expr 6:35     StringLitExpr  :: string

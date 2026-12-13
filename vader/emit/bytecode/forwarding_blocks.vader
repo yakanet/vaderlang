@@ -26,15 +26,15 @@ import "vader/midir"
 /// @return     the same function, its terminators retargeted.
 skip_forwarding_blocks :: fn(fn_: CFGFunction) -> CFGFunction {
     n :: fn_.blocks.len()
-    entries: i32[]: [0] * n
+    entries: i32[*]: [0] * n
     for b in fn_.blocks {
         for s in successors_of(b) {
             entries[i32(s)] += 1
         }
     }
-    hop: i32[]: [-1] * n
+    hop: i32[*]: [-1] * n
     forwards := false
-    shared: BlockId[]: []
+    shared: BlockId[*]: []
     for b in fn_.blocks {
         t :: b.terminator
         if b.instructions.len() == 0 && t is TermBranch {
@@ -60,7 +60,7 @@ skip_forwarding_blocks :: fn(fn_: CFGFunction) -> CFGFunction {
     if !forwards {
         return fn_
     }
-    blocks: BasicBlock[]: []
+    blocks: BasicBlock[*]: []
     for b in fn_.blocks {
         blocks.push(BasicBlock { ...b, .terminator = retargeted(hop, b.terminator) })
     }
@@ -73,7 +73,7 @@ skip_forwarding_blocks :: fn(fn_: CFGFunction) -> CFGFunction {
 goes_on_or_out :: fn(
     fn_: CFGFunction,
     loops: Map<BlockId, Set<BlockId>>,
-    sources: BlockId[],
+    sources: BlockId[*],
     target: BlockId,
 ) -> bool {
     innermost := BlockId(-1)
@@ -93,7 +93,7 @@ goes_on_or_out :: fn(
     return tests && !body.contains(target)
 }
 
-holds_all :: fn(body: Set<BlockId>, blocks: BlockId[]) -> bool {
+holds_all :: fn(body: Set<BlockId>, blocks: BlockId[*]) -> bool {
     for b in blocks {
         if !body.contains(b) {
             return false
@@ -102,7 +102,7 @@ holds_all :: fn(body: Set<BlockId>, blocks: BlockId[]) -> bool {
     return true
 }
 
-retargeted :: fn(hop: i32[], t: Terminator) -> Terminator = match t {
+retargeted :: fn(hop: i32[*], t: Terminator) -> Terminator = match t {
     is TermBranch                   -> TermBranch { ...t, .target = destination(hop, t.target) }
     is TermCondBranch               -> TermCondBranch {
         ...t,
@@ -114,7 +114,7 @@ retargeted :: fn(hop: i32[], t: Terminator) -> Terminator = match t {
 
 // The first block on from `b` that does something other than forward, or `b`
 // itself when the forwarding blocks from it loop.
-destination :: fn(hop: i32[], b: BlockId) -> BlockId {
+destination :: fn(hop: i32[*], b: BlockId) -> BlockId {
     at := b
     for _ in 0..<hop.len() {
         if hop[i32(at)] < 0 {

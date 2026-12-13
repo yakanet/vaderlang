@@ -1,0 +1,30 @@
+// T3155: a dynamic or a fixed array is seen as a slice, so an impl names the
+// slice and serves the three kinds. One on `i32[*]` or `i32[3]` is refused.
+module "snippet"
+
+Total :: trait {
+    total :: fn(self) -> i32
+}
+
+i32[*] implements Total {
+    total :: fn(self) -> i32 = 0
+}
+
+i32[3] implements Total {
+    total :: fn(self) -> i32 = 0
+}
+
+i32[] implements Total {
+    total :: fn(self) -> i32 {
+        sum: i32 = 0
+        for x in self {
+            sum += x
+        }
+        return sum
+    }
+}
+
+main :: fn() -> i32 {
+    grows: i32[*]: [1, 2]
+    return grows.total()
+}

@@ -19,9 +19,9 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       a: Day = 0
       std.console.println<string>(snippet.show_day(a))
-      days: Day[] = [Day(0), Day(2)] :Day[]
+      days: Day[*] = [Day(0), Day(2)] :Day[*]
       {
-          __for_arr_0: Day[] = days
+          __for_arr_0: Day[*] = days
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

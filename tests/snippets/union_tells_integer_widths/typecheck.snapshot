@@ -70,20 +70,20 @@
   expr 40:36    IdentExpr      :: type
   expr 40:5     CallExpr       :: void
   expr 40:5     IdentExpr      :: fn(T) -> void
-  expr 41:18    SeqLitExpr     :: u8[]
-  expr 42:20    SeqLitExpr     :: f32[]
-  expr 42:21    CallExpr       :: f32
-  expr 42:21    IdentExpr      :: type
+  expr 41:19    SeqLitExpr     :: u8[*]
+  expr 42:21    SeqLitExpr     :: f32[*]
+  expr 42:22    CallExpr       :: f32
+  expr 42:22    IdentExpr      :: type
   expr 43:13    StringLitExpr  :: string
   expr 43:16    BinaryExpr     :: bool
   expr 43:16    CallExpr       :: null | u8
   expr 43:16    FieldExpr      :: fn() -> null | u8
-  expr 43:16    IdentExpr      :: u8[]
+  expr 43:16    IdentExpr      :: u8[*]
   expr 43:39    IdentExpr      :: u8
   expr 43:45    BinaryExpr     :: bool
   expr 43:45    CallExpr       :: f32 | null
   expr 43:45    FieldExpr      :: fn() -> f32 | null
-  expr 43:45    IdentExpr      :: f32[]
+  expr 43:45    IdentExpr      :: f32[*]
   expr 43:5     CallExpr       :: void
   expr 43:5     IdentExpr      :: fn(T) -> void
   expr 43:69    IdentExpr      :: f32

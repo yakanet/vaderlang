@@ -44,10 +44,10 @@ LocalId implements Comparable -> i32(self).compare(i32(other))
 /// routing) so the emitter never has to walk back into the LoweredAST.
 export CFGFunction :: struct {
     mangled:     string
-    params:      CFGParam[]
+    params:      CFGParam[*]
     return_type: Type
-    locals:      CFGLocal[]
-    blocks:      BasicBlock[]
+    locals:      CFGLocal[*]
+    blocks:      BasicBlock[*]
     entry:       BlockId               // canonically 0
     origin:      MonoEntry              // mirrored from LoweredFnDecl.origin
     /// When non-empty, the values this fn hands back INSTEAD of the single
@@ -57,7 +57,7 @@ export CFGFunction :: struct {
     /// composite still IS, and a caller that needs the object rebuilds it from
     /// these. The bytecode signature is what carries the arity to the backends,
     /// and it is built from this list when it is set.
-    scalarised_results: Type[] = []
+    scalarised_results: Type[*] = []
 }
 
 /// The closest span a function has: a `CFGFunction` carries none of its own, so
@@ -75,7 +75,7 @@ export fn_span :: fn(function: CFGFunction) -> Span {
 /// registers these in the import table and never tries to emit a body.
 export CFGExternDecl :: struct {
     mangled:     string
-    params:      CFGParam[]
+    params:      CFGParam[*]
     return_type: Type
     origin:      MonoEntry
     extern_name: string
@@ -95,7 +95,7 @@ export CFGExternDecl :: struct {
     wit: WitFunction | null = null
     /// The type that holds each node of the trees of `wit`, as the lowering
     /// recorded them (`LoweredProject.wit_types`).
-    wit_types: (Type | null)[] = []
+    wit_types: (Type | null)[*] = []
     /// See `LoweredFnDecl.intrinsic`.
     intrinsic: string = ""
 }
@@ -105,11 +105,11 @@ export CFGExternDecl :: struct {
 /// import).
 export CFGStructDecl :: struct {
     mangled: string
-    fields:  CFGStructField[]
+    fields:  CFGStructField[*]
     origin:  MonoEntry
     /// The headers declaring the C type a `@c_struct` mirrors, from the library
     /// it names: empty for any other struct, and for a mirror that names none.
-    c_headers: string[] = []
+    c_headers: string[*] = []
 }
 
 export CFGStructField :: struct {
@@ -145,7 +145,7 @@ export CFGLocal :: struct {
 /// referenced.
 export BasicBlock :: struct {
     id:           BlockId
-    instructions: Instruction[]
+    instructions: Instruction[*]
     terminator:   Terminator
     span:         Span                  // representative ; per-instruction spans live on Instruction
 }
@@ -176,7 +176,7 @@ export TermReturn :: struct {
     /// cross in registers instead of as a heap object, and the arity has to reach
     /// the backends intact (see `hazard_ir_hint_plumbing`: a field that dies
     /// quietly between lower and emit is this IR's classic failure).
-    values: LocalId[]
+    values: LocalId[*]
 }
 
 /// The single value a `TermReturn` carries, or null when it carries none or
@@ -300,9 +300,9 @@ export InstrCall :: struct {
     /// Where the callee's results land, in the order it hands them back. EMPTY
     /// for a void call. More than one only for a callee the value-ABI pass
     /// scalarised (`value_return/value_return.vader`); every other call has at most one.
-    dsts:   LocalId[]
+    dsts:   LocalId[*]
     callee: Symbol
-    args:   LocalId[]
+    args:   LocalId[*]
     type:   Type
 }
 
@@ -323,7 +323,7 @@ export InstrCallIndirect :: struct {
     span:    Span
     dst:     LocalId | null
     callee:  LocalId
-    args:    LocalId[]
+    args:    LocalId[*]
     fn_type: Type                       // for type-table interning at emit time
     type:    Type                       // result type
 }
@@ -359,10 +359,10 @@ export InstrVirtualCall :: struct {
     trait_name: string
     method:     string
     receiver:   LocalId
-    args:       LocalId[]
+    args:       LocalId[*]
     type:       Type
     /// `LoweredVirtualCall.param_types`: what each arg's slot declares.
-    param_types: Type[]
+    param_types: Type[*]
 }
 
 export InstrFieldGet :: struct {
@@ -460,7 +460,7 @@ export InstrStructNew :: struct {
     dst:  LocalId
     type: Type
     /// Per-field initialiser locals, in declaration order.
-    fields: LocalId[]
+    fields: LocalId[*]
     /// True when the struct value never escapes its fn and is not carried across
     /// a loop header. Set by `optimise/escape.vader` ; false means a heap alloc.
     /// The bytecode `StructNew` carries it (`struct.new_stack`), and a native
@@ -473,7 +473,7 @@ export InstrArrayNew :: struct {
     dst:      LocalId
     type:     Type
     length:   i32
-    elements: LocalId[]
+    elements: LocalId[*]
 }
 
 /// Pre-materialised module-level read-only `T[]` literal. Pool entry built
@@ -566,9 +566,9 @@ export InstrIntrinsic :: struct {
     span:        Span
     dst:         LocalId | null
     name:        string
-    args:        LocalId[]
+    args:        LocalId[*]
     /// `LoweredIntrinsicCall.param_types`, which the arguments are held as.
-    param_types: Type[] = []
+    param_types: Type[*] = []
 }
 
 /// Local-to-local copy. Surfaces in lowered constructs like
@@ -609,23 +609,23 @@ export CFGProject :: struct {
     modules: Map<string, CFGModule>
     /// Same vtable entries the LoweredProject carries: bytecode emit
     /// reuses them as-is.
-    vtable_entries: LoweredVtableEntry[]
+    vtable_entries: LoweredVtableEntry[*]
     /// Project-level string pool. The converter interns each
     /// LoweredStringLit here ; ConstString stores the index. The
     /// emitter reuses this pool verbatim as `BcModule.strings`.
-    strings: string[]
+    strings: string[*]
     /// Mirrors `LoweredProject.data_pool`, carried verbatim: the bytecode
     /// emitter converts it, since a baked nested array names its type by an
     /// index in the table that emitter builds. InstrDataConst references
     /// entries by index.
-    data_pool: DataPoolEntry[]
+    data_pool: DataPoolEntry[*]
     /// Mirrors `LoweredProject.globals`: the type of each global slot.
-    globals: GlobalSlot[]
+    globals: GlobalSlot[*]
     /// `Symbol.id -> trait names`: frontend trait membership carried verbatim
     /// from `LoweredProject`, consumed by `build_impl_table_from_vtable` to
     /// emit `is Trait` rows for every interned struct tag (incl. generic
     /// instances + never-called impls the vtable-sourced path misses).
-    trait_membership: Map<i32, string[]>
+    trait_membership: Map<i32, string[*]>
     /// Mirrors `LoweredProject.dispatched_instances`.
     dispatched_instances: Map<string, string>
 }
@@ -633,12 +633,12 @@ export CFGProject :: struct {
 export CFGModule :: struct {
     module_id:    string
     display_path: string
-    functions:    CFGFunction[]
+    functions:    CFGFunction[*]
     /// Bodyless fn declarations (@extern stubs). Bytecode emit routes
     /// these to the import table ; no CFG body exists for them.
-    externs: CFGExternDecl[]
+    externs: CFGExternDecl[*]
     /// Struct declarations the bytecode emit needs to intern into the
     /// type table. Const decls don't appear here: they're inlined
     /// into every read site by the inline-consts lowering pass.
-    struct_decls: CFGStructDecl[]
+    struct_decls: CFGStructDecl[*]
 }

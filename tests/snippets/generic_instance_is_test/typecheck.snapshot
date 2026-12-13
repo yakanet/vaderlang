@@ -18,13 +18,13 @@
   expr 13:60    FieldExpr      :: string
   expr 13:60    IdentExpr      :: Spec<string>
   expr 13:8     GenericInstExpr :: Spec<string>
-  expr 17:43    SeqLitExpr     :: (Spec<bool> | Spec<string>)[]
+  expr 17:44    SeqLitExpr     :: (Spec<bool> | Spec<string>)[*]
   expr 18:30    StringLitExpr  :: string
   expr 18:9     StructLitExpr  :: Spec<bool>
   expr 19:32    StringLitExpr  :: string
   expr 19:46    StringLitExpr  :: string
   expr 19:9     StructLitExpr  :: Spec<string>
-  expr 21:14    IdentExpr      :: (Spec<bool> | Spec<string>)[]
+  expr 21:14    IdentExpr      :: (Spec<bool> | Spec<string>)[*]
   expr 22:12    BinaryExpr     :: bool
   expr 22:12    IdentExpr      :: Spec<bool> | Spec<string>
   expr 22:17    GenericInstExpr :: Spec<bool>

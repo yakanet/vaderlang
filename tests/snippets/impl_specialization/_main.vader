@@ -72,7 +72,7 @@ wrap :: fn<T>(x: T) -> Wrapper<T> = Wrapper<T> { .inner = x }
 
 relay :: fn<T>(x: T) -> string = show(wrap(x))
 
-pair :: fn<T>(x: T) -> T[] = [x, x]
+pair :: fn<T>(x: T) -> T[*] = [x, x]
 
 fancy_or_plain :: fn(x: Wrapper<MonType> | Wrapper<Other>) -> string {
     if x is Fancy {

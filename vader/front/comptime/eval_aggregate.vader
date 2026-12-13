@@ -226,12 +226,12 @@ ALREADY_REPORTED :: EvalResult { .value = null, .diag = null }
 ///
 /// @param names  the constants in the order each reads the next, the first one
 ///               again at the end.
-export display_cycle :: fn(names: string[]) -> string = names.join(" -> ")
+export display_cycle :: fn(names: string[*]) -> string = names.join(" -> ")
 
 // The constants from the one `symbol` names up to the last being evaluated: the
 // cycle `symbol` closes, empty when `symbol` is not being evaluated.
-cycle_closed_by :: fn(evaluating: Symbol[], symbol: Symbol) -> Symbol[] {
-    members: Symbol[]: []
+cycle_closed_by :: fn(evaluating: Symbol[*], symbol: Symbol) -> Symbol[*] {
+    members: Symbol[*]: []
     for s in evaluating {
         if members.len() > 0 || s.id == symbol.id {
             members.push(s)
@@ -269,7 +269,7 @@ evaluate_project_const :: fn(
     }
     cycle :: cycle_closed_by(project.evaluating, symbol)
     if cycle.len() > 0 {
-        names: string[]: []
+        names: string[*]: []
         for member in cycle {
             project.cycles.add(member.id)
             names.push(member.name)

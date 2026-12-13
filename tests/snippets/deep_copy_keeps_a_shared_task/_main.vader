@@ -8,7 +8,7 @@ import "std/task"
 
 Holder :: struct {
     task: Task<i32>
-    rows: i32[][]
+    rows: i32[*][*]
 }
 
 main :: fn() -> i32 {

@@ -7,7 +7,7 @@
   FnDecl         upper                :: fn(i32) -> i32
   expr 10:8     StructLitExpr  :: CLibrary
   expr 11:13    StringLitExpr  :: string
-  expr 12:16    SeqLitExpr     :: string[]
+  expr 12:16    SeqLitExpr     :: string[*]
   expr 12:17    StringLitExpr  :: string
   expr 12:30    StringLitExpr  :: string
   expr 15:14    StringLitExpr  :: string

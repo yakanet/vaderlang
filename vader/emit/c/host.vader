@@ -46,7 +46,7 @@ emit_import_shims :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         return
     }
     emit_import_group(ctx, printer, imports_of_unit(ctx.module, ""))
-    prototypes: CTopLevel[]: []
+    prototypes: CTopLevel[*]: []
     for imp in ctx.module.imports {
         if foreign_unit_of(imp) != "" {
             declared :: CSignature { ...shim_signature(ctx, imp), .storage = .Declaration }
@@ -89,14 +89,14 @@ emit_foreign_unit :: fn(ctx: EmitCtx, unit: string) -> string {
 }
 
 // What the unit of `imports`, one `foreign_units` lists, says it holds.
-foreign_unit_banner :: fn(imports: BcImport[]) -> string =
+foreign_unit_banner :: fn(imports: BcImport[*]) -> string =
     "Foreign library `${library_name(imports[0])}`."
 
 /// The foreign units the program's imports need (`foreign_unit_of`), sorted.
 ///
 /// @param module  the program.
-foreign_units :: fn(module: BytecodeModule) -> string[] {
-    names: string[]: []
+foreign_units :: fn(module: BytecodeModule) -> string[*] {
+    names: string[*]: []
     for imp in module.imports {
         unit :: foreign_unit_of(imp)
         if unit != "" && !(unit in names) {
@@ -107,11 +107,11 @@ foreign_units :: fn(module: BytecodeModule) -> string[] {
 }
 
 // The imports whose shims `unit` holds ("" for the imports header).
-imports_of_unit :: fn(module: BytecodeModule, unit: string) -> BcImport[] =
+imports_of_unit :: fn(module: BytecodeModule, unit: string) -> BcImport[*] =
     module.imports.filter((imp) -> foreign_unit_of(imp) == unit).collect()
 
 // The headers, `extern` declarations, assertions and shims of `imports`.
-emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) -> void {
+emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[*]) -> void {
     types :: ctx.module.types
     emit_foreign_declarations(printer, imports, types, mirror_crossings(imports, types))
     if imports.len() == 0 {
@@ -121,7 +121,7 @@ emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) ->
     // replacement may not exist on every OS version the program runs on). The
     // shims are `static inline` in the imports header, so a deprecation the
     // system header attaches would be reported once per unit of a split build.
-    shims: CTopLevel[]: [
+    shims: CTopLevel[*]: [
         CPragma { .text = "GCC diagnostic push" },
         CPragma { .text = "GCC diagnostic ignored \"-Wdeprecated-declarations\"" },
     ]
@@ -139,9 +139,9 @@ emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) ->
 // that hold the calls to them: the `@c(type = ...)` spellings, and the layout of
 // the mirrors that cross as `crossings` says.
 emit_foreign_declarations :: fn(
-    printer: CPrinter, imports: BcImport[], types: BcType[], crossings: MirrorCrossings,
+    printer: CPrinter, imports: BcImport[*], types: BcType[*], crossings: MirrorCrossings,
 ) -> void {
-    headers: string[]: []
+    headers: string[*]: []
     for imp in imports {
         if imp.is_extern {
             add_headers(headers, library_headers(imp))
@@ -151,7 +151,7 @@ emit_foreign_declarations :: fn(
     // the imports that cross it need not include: `memcpy` may copy a `z_stream`.
     add_mirror_headers(headers, crossings.lent, types)
     add_mirror_headers(headers, crossings.copied, types)
-    includes: CTopLevel[]: []
+    includes: CTopLevel[*]: []
     for h in headers {
         includes.push(include_of(h))
     }
@@ -180,7 +180,7 @@ emit_foreign_declarations :: fn(
 }
 
 // Add to `headers` each of `added` it lacks, in order.
-add_headers :: fn(headers: string[], added: string[]) -> void {
+add_headers :: fn(headers: string[*], added: string[*]) -> void {
     for header in added {
         if !(header in headers) {
             headers.push(header)
@@ -189,7 +189,7 @@ add_headers :: fn(headers: string[], added: string[]) -> void {
 }
 
 // Add to `headers` those of the library of each mirror in `crossed`.
-add_mirror_headers :: fn(headers: string[], crossed: Set<i32>, types: BcType[]) -> void {
+add_mirror_headers :: fn(headers: string[*], crossed: Set<i32>, types: BcType[*]) -> void {
     for type_index in crossed {
         t :: types[type_index]
         if t is BcStruct {
@@ -228,7 +228,7 @@ MirrorCrossings :: struct {
 ///
 /// @param imports  the imports scanned.
 /// @param types    the module type table.
-mirror_crossings :: fn(imports: BcImport[], types: BcType[]) -> MirrorCrossings {
+mirror_crossings :: fn(imports: BcImport[*], types: BcType[*]) -> MirrorCrossings {
     lent :: Set<i32> {}
     copied :: Set<i32> {}
     for imp in imports {
@@ -272,7 +272,7 @@ mirror_crossings :: fn(imports: BcImport[], types: BcType[]) -> MirrorCrossings 
 /// @param c_field  the C field's name.
 /// @return         the assert, or `null` for a non-integer field.
 signedness_assert :: fn(
-    types: BcType[],
+    types: BcType[*],
     f: BcField,
     c_name: string,
     c_field: string,
@@ -303,8 +303,8 @@ signedness_assert :: fn(
 /// @param out     accumulator: the statements before or after the call.
 /// @param depth   guards a malformed self-referential mirror.
 push_member_copies :: fn(
-    types: BcType[], fields: BcField[], c_expr: CExpression, v_expr: CExpression,
-    into_c: bool, out: CStatement[], depth: i32,
+    types: BcType[*], fields: BcField[*], c_expr: CExpression, v_expr: CExpression,
+    into_c: bool, out: CStatement[*], depth: i32,
 ) -> void {
     if depth >= NEST_CAP {
         return
@@ -357,8 +357,8 @@ push_member_copies :: fn(
 // wrapper of the call has put a resource of its own in every such field, so the
 // object is never NULL there.
 push_resource_copy :: fn(
-    types: BcType[], resource: BcStruct, c_member: CExpression, v_member: CExpression,
-    into_c: bool, out: CStatement[],
+    types: BcType[*], resource: BcStruct, c_member: CExpression, v_member: CExpression,
+    into_c: bool, out: CStatement[*],
 ) -> void {
     holder :: CParenthesized { .inner = cast("${struct_c_name(resource.name)}*", v_member) }
     address_field :: resource.fields[resource_address_rank(resource)]
@@ -411,21 +411,21 @@ pointer_of_box :: fn(box: CExpression) -> CExpression {
 /// @param mirror      its C type.
 /// @param forwarded   the call.
 mirror_result :: fn(
-    types: BcType[],
+    types: BcType[*],
     type_index: i32,
     mirror: string,
     forwarded: CExpression,
 ) -> ForwardedResult {
-    names: string[]: []
-    declarations: CStatement[]: []
-    allocations: CStatement[]: []
+    names: string[*]: []
+    declarations: CStatement[*]: []
+    allocations: CStatement[*]: []
     outermost :: push_mirror_allocation(types, type_index, names, declarations, allocations, 0)
-    settle: CStatement[]: []
+    settle: CStatement[*]: []
     settle.push_all(declarations)
     if names.len() == 1 {
         settle.push_all(allocations)
     } else {
-        roots: CExpression[]: []
+        roots: CExpression[*]: []
         for name in names[1..<names.len()] {
             roots.push(cast("void**", address_of(verbatim(name))))
         }
@@ -449,18 +449,18 @@ mirror_result :: fn(
 // outermost is `obj0`, then allocate its nested members and itself, and link
 // each member into it. Returns the local's name.
 push_mirror_allocation :: fn(
-    types: BcType[],
+    types: BcType[*],
     type_index: i32,
-    names: string[],
-    declarations: CStatement[],
-    allocations: CStatement[],
+    names: string[*],
+    declarations: CStatement[*],
+    allocations: CStatement[*],
     depth: i32,
 ) -> string {
     name :: "obj${names.len()}"
     names.push(name)
     vader_type :: struct_c_name(bc_struct_name(types, type_index))
     declarations.push(declaration("${vader_type}*", name, NULL_POINTER))
-    links: CStatement[]: []
+    links: CStatement[*]: []
     for f in bc_struct_fields(types, type_index) {
         if nested_mirror(f, types) == null || depth + 1 >= NEST_CAP {
             continue
@@ -500,8 +500,8 @@ push_mirror_allocation :: fn(
 /// @param out        accumulator for the asserts.
 /// @param depth      guards a malformed self-referential mirror.
 push_leaf_asserts :: fn(
-    types: BcType[], fields: BcField[], c_name: string, c_prefix: string,
-    vader_ty: string, base: i64, out: CTopLevel[], depth: i32,
+    types: BcType[*], fields: BcField[*], c_name: string, c_prefix: string,
+    vader_ty: string, base: i64, out: CTopLevel[*], depth: i32,
 ) -> void {
     if depth >= NEST_CAP {
         return
@@ -546,7 +546,7 @@ push_leaf_asserts :: fn(
 // What a leaf `f` of the mirror `vader_ty` crosses as, for `sizeof`: the Vader
 // field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one,
 // and for a resource, which crosses as the address it holds.
-leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression {
+leaf_c_width :: fn(types: BcType[*], f: BcField, vader_ty: string) -> CExpression {
     if is_nullable_pointer_field(f, types) || resource_at(f, types) != null {
         return verbatim("void*")
     }
@@ -577,8 +577,8 @@ leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression
 /// @param crossings  how each mirror crosses, which picks the mirrors asserted
 ///                   and their size asserts.
 /// @return           the asserts, empty when no struct mirrors a C type.
-c_struct_layout_asserts :: fn(types: BcType[], crossings: MirrorCrossings) -> CTopLevel[] {
-    out: CTopLevel[]: []
+c_struct_layout_asserts :: fn(types: BcType[*], crossings: MirrorCrossings) -> CTopLevel[*] {
+    out: CTopLevel[*]: []
     for type_index in 0..<types.len() {
         t :: types[type_index]
         if t !is BcStruct {
@@ -661,7 +661,7 @@ null_member :: fn(type: string, member: string) -> CExpression = pointer_member(
 )
 
 // The C type the foreign symbol declares for parameter `j` of `imp`.
-extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
+extern_parameter_type :: fn(imp: BcImport, types: BcType[*], j: i64) -> string {
     sig :: imp.signature
     writes :: param_is_c_out(sig, j)
     if lends_strings(types, sig.param_types[j]) {
@@ -708,7 +708,7 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
 // declares, but a pointer is held `const`, so that a callee returning
 // `const T*` fits as `T*` does. It is read without it: Vader writes through
 // neither.
-held_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
+held_result_type :: fn(imp: BcImport, types: BcType[*]) -> string {
     declared :: extern_result_type(imp, types)
     if declared == "void*" {
         return HELD_POINTER
@@ -720,7 +720,7 @@ held_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
 HELD_POINTER :: "const void*"
 
 // The C type the foreign symbol declares for the result of `imp`.
-extern_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
+extern_result_type :: fn(imp: BcImport, types: BcType[*]) -> string {
     result_type :: bc_single_result_type(imp.signature)
     if is_abi_nullable_pointer(types, result_type) {
         return "void*"
@@ -755,9 +755,9 @@ spilled_address :: fn(imp: BcImport, j: i64) -> CExpression {
 
 // One `_Static_assert` per distinct `@c(type = ...)` of the extern `imports` and the
 // Vader type it renames, or the array element it names.
-c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
-    out: CTopLevel[]: []
-    seen: string[]: []
+c_type_asserts :: fn(imports: BcImport[*], types: BcType[*]) -> CTopLevel[*] {
+    out: CTopLevel[*]: []
+    seen: string[*]: []
     for imp in imports {
         sig :: imp.signature
         for j in 0..<sig.params.len() {
@@ -786,7 +786,7 @@ c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
 }
 
 // Push the assert that `spelling` is an integer as wide as the Vader `val`.
-push_c_type_assert :: fn(spelling: string, val: ValType, seen: string[], out: CTopLevel[]) -> void {
+push_c_type_assert :: fn(spelling: string, val: ValType, seen: string[*], out: CTopLevel[*]) -> void {
     vader_type :: c_type_for_val_bare(val)
     // An integer type truncates `0.5` to `0` ; a floating one keeps it.
     integral :: binary(.Equal, cast(spelling, verbatim("0.5")), number(0))
@@ -801,8 +801,8 @@ push_c_type_assert :: fn(spelling: string, val: ValType, seen: string[], out: CT
 push_pointee_assert :: fn(
     spelling: string,
     val: ValType,
-    seen: string[],
-    out: CTopLevel[],
+    seen: string[*],
+    out: CTopLevel[*],
 ) -> void {
     vader_type :: c_type_for_val_bare(val)
     message :: "@c(type = ${spelling}) names the elements of ${vader_type}[]"
@@ -816,8 +816,8 @@ push_width_assert :: fn(
     vader_type: string,
     also: CExpression,
     message: string,
-    seen: string[],
-    out: CTopLevel[],
+    seen: string[*],
+    out: CTopLevel[*],
 ) -> void {
     if message in seen {
         return
@@ -871,7 +871,7 @@ pointer_to :: fn(type: string, writes: bool) -> string = if writes {
 /// @param types       the module's BcType table.
 /// @param type_index  the slot's BcType index, or `-1` when absent.
 /// @return            whether the slot needs the null/pointer conversion.
-is_abi_nullable_pointer :: fn(types: BcType[], type_index: i32) -> bool =
+is_abi_nullable_pointer :: fn(types: BcType[*], type_index: i32) -> bool =
     nullable_variant(types, type_index, .Pointer) != null
 
 /// Whether the slot at `type_index` is `string | null`: the shape a C function
@@ -880,7 +880,7 @@ is_abi_nullable_pointer :: fn(types: BcType[], type_index: i32) -> bool =
 /// @param types       the module's BcType table.
 /// @param type_index  the slot's BcType index, or `-1` when absent.
 /// @return            whether the slot is exactly `string | null`.
-is_abi_nullable_string :: fn(types: BcType[], type_index: i32) -> bool =
+is_abi_nullable_string :: fn(types: BcType[*], type_index: i32) -> bool =
     nullable_variant(types, type_index, .String) != null
 
 /// True when the import slot at `type_index` is a primitive-element array:
@@ -891,7 +891,7 @@ is_abi_nullable_string :: fn(types: BcType[], type_index: i32) -> bool =
 /// @param types       the module's BcType table.
 /// @param type_index  the slot's BcType index, or `-1` when absent.
 /// @return            whether the slot is lent as a pointer rather than a value.
-is_abi_array :: fn(types: BcType[], type_index: i32) -> bool {
+is_abi_array :: fn(types: BcType[*], type_index: i32) -> bool {
     if type_index < 0 {
         return false
     }
@@ -903,7 +903,7 @@ is_abi_array :: fn(types: BcType[], type_index: i32) -> bool {
 
 // The tag of the pointer an element of the array at `type_index` holds, when the
 // array is a `CPointer | null` one; null otherwise.
-lent_pointer_tag :: fn(types: BcType[], type_index: i32) -> i32 | null {
+lent_pointer_tag :: fn(types: BcType[*], type_index: i32) -> i32 | null {
     if type_index < 0 || i64(type_index) >= types.len() {
         return null
     }
@@ -966,7 +966,7 @@ shim_signature :: fn(ctx: EmitCtx, imp: BcImport) -> CSignature {
 }
 
 // The body of a shim opening a library through `opener`, named by the string `name`.
-library_open_shim :: fn(opener: string, name: CExpression) -> CStatement[] = [
+library_open_shim :: fn(opener: string, name: CExpression) -> CStatement[*] = [
     declaration("const char*", "c0", call("vader_string_to_cstr", [name])),
     declaration("void*", "r", call(opener, [verbatim("c0")])),
     perform("vader_cstr_free_for", [name, verbatim("c0")]),
@@ -978,7 +978,7 @@ library_open_shim :: fn(opener: string, name: CExpression) -> CStatement[] = [
 // VM's `dispatch_import`). Any other import goes to the @extern forwarder, or to
 // a loud trap (compiler/runtime version skew). Exhaustive, so a new service trips
 // T3013 here.
-shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
+shim_body :: fn(imp: BcImport, types: BcType[*]) -> CStatement[*] {
     service :: imp.service else return foreign_shim_body(imp, types)
     a0 :: argument(0)
     a1 :: argument(1)
@@ -1057,7 +1057,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         ]
     }
     .FfiCall -> {
-        arguments: CExpression[]: [
+        arguments: CExpression[*]: [
             integer_as_address(a0),
             cast("vader_array_t*", a1),
             cast("vader_array_t*", argument(2)),
@@ -1066,7 +1066,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         return [returning("vader_ffi_call_n", arguments)]
     }
     .FfiCallFrame -> {
-        arguments: CExpression[]: [
+        arguments: CExpression[*]: [
             integer_as_address(a0),
             cast("vader_array_t*", a1),
             cast("vader_array_t*", argument(2)),
@@ -1097,7 +1097,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
 // The body of the shim for `imp`, which names no service. A user `@extern`
 // forwards to the real C symbol ; anything else is a host fn the c-emit doesn't
 // recognise (version skew), which traps loudly.
-foreign_shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
+foreign_shim_body :: fn(imp: BcImport, types: BcType[*]) -> CStatement[*] {
     if imp.is_extern {
         return user_extern_shim(imp, types)
     }
@@ -1110,7 +1110,7 @@ argument :: fn(j: i64) -> CExpression = verbatim("a${j}")
 // What a `c_elements_at` host returns: the array of its result type holding the
 // `a1` elements C holds at `a0`. Each is a number, `bool` or `char`, which an
 // array keeps raw at the width C wrote it.
-elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
+elements_at_return :: fn(imp: BcImport, types: BcType[*]) -> CStatement {
     array :: imp.signature.result_types[0]
     element :: array_element_tag(types, array)
     kind :: array_kind_of(types[element])
@@ -1152,7 +1152,7 @@ monitor_give :: fn(carried: ValType) -> CStatement = match carried {
 // What publishing `a0`, carried as `carried`, performs: a reference or a box
 // goes to the runtime, which empties the young generation when it leads there;
 // any other value reaches none.
-publish :: fn(carried: ValType) -> CStatement[] = match carried {
+publish :: fn(carried: ValType) -> CStatement[*] = match carried {
     .Ref         -> [perform("vader_scheduler_publish_ref", [argument(0)])]
     .Any | .Null -> [perform("vader_scheduler_publish_box", [argument(0)])]
     .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 -> []
@@ -1184,14 +1184,14 @@ integer_as_address :: fn(value: CExpression) -> CExpression = cast("void*", cast
 /// dup by the atom id. A `string` result is INTERNED before the frees, not
 /// merely captured: the pointer can aim INTO an argument, so holding it across
 /// the free would read freed memory.
-user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
+user_extern_shim :: fn(imp: BcImport, types: BcType[*]) -> CStatement[*] {
     sig :: imp.signature
-    call_args: CExpression[]: []
-    before: CStatement[]: []
+    call_args: CExpression[*]: []
+    before: CStatement[*]: []
     // A relayed call first roots what may move, then empties the young
     // generation when C is lent an object of the heap (`vader_relay_begin`), and
     // only then converts: what C receives stays where it is while the task parks.
-    relay_roots: CExpression[]: []
+    relay_roots: CExpression[*]: []
     pinned := false
     if imp.blocking {
         for j in 0..<sig.params.len() {
@@ -1217,9 +1217,9 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         pins :: number(if pinned { 1 } else { 0 })
         before.push(declaration("int", "__relay", call("vader_relay_begin", [pins])))
     }
-    frees: CStatement[]: []
-    write_backs: CStatement[]: []
-    write_back_roots: CExpression[]: []
+    frees: CStatement[*]: []
+    write_backs: CStatement[*]: []
+    write_back_roots: CExpression[*]: []
     for j in 0..<sig.params.len() {
         a :: argument(j)
         pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
@@ -1318,7 +1318,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     // it, and carries any nested child with it: the parent's own ref slot is
     // updated in the same pass. A lent ARRAY is the other shape and is secured
     // in `vader_array_bytes` instead, because there C holds the address itself.
-    after: CStatement[]: []
+    after: CStatement[*]: []
     if write_back_roots.len() > 0 {
         count :: number(write_back_roots.len())
         before.push(array_declaration("void**", "__wb_roots", write_back_roots))
@@ -1378,18 +1378,18 @@ relay_runner_name :: fn(imp: BcImport) -> string = "${relay_frame_name(imp)}_run
 // The struct and the function of a relayed call of `imp`, a `@c_blocking`
 // `@extern`, written before its shim. Each field takes the type the prototype
 // gives the parameter, so a field holds what the direct call would pass.
-relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
+relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[*] {
     types :: ctx.module.types
     sig :: imp.signature
-    fields: CField[]: []
-    arguments: CExpression[]: []
+    fields: CField[*]: []
+    arguments: CExpression[*]: []
     for j in 0..<sig.params.len() {
         fields.push(CField { .type = extern_parameter_type(imp, types, j), .name = "a${j}" })
         arguments.push(verbatim("f->a${j}"))
     }
     forwarded :: call(imp.extern_name, arguments)
     frame :: "struct ${relay_frame_name(imp)}*"
-    run: CStatement[]: [declaration(frame, "f", cast(frame, verbatim("raw")))]
+    run: CStatement[*]: [declaration(frame, "f", cast(frame, verbatim("raw")))]
     if bc_single_result(sig) == .Void {
         run.push(CExpressionStatement { .expression = forwarded })
     } else {
@@ -1426,7 +1426,7 @@ read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
 
 // The C string of the `string` parameter `j`, `c{j}`, as the callee takes it:
 // without its `const` when `@c(.Reads)` says C only reads it all the same.
-read_string_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
+read_string_argument :: fn(imp: BcImport, types: BcType[*], j: i64) -> CExpression {
     held :: verbatim("c${j}")
     if !param_reads_without_const(imp.signature, j) {
         return held
@@ -1446,14 +1446,14 @@ ForwardedResult :: struct {
     /// The call itself, its result kept in `r` when there is one.
     capture: CStatement
     /// Convert `r` into `out` while the arguments are still alive.
-    settle: CStatement[] = []
+    settle: CStatement[*] = []
     /// The shim's return value ; null for a `void` shim.
     returned: CExpression | null = null
 }
 
 // The capture, conversion and return of an `@extern` call's result, by the
 // shape of the declared result type.
-forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> ForwardedResult {
+forwarded_result :: fn(imp: BcImport, types: BcType[*], forwarded: CExpression) -> ForwardedResult {
     sig :: imp.signature
     result :: verbatim("r")
     out :: verbatim("out")
@@ -1551,7 +1551,7 @@ interned :: fn(text: CExpression) -> CExpression =
 /// @param types       the module type table.
 /// @param type_index  the slot ; `-1` is absent.
 /// @return            e.g. `"struct timespec"`, or `""`.
-mirrored_c_struct :: fn(types: BcType[], type_index: i32) -> string {
+mirrored_c_struct :: fn(types: BcType[*], type_index: i32) -> string {
     mirror :: mirror_at(types, type_index) else return ""
     return mirror.c_name
 }
@@ -1561,7 +1561,7 @@ mirrored_c_struct :: fn(types: BcType[], type_index: i32) -> string {
 /// @param types       the module type table.
 /// @param type_index  the slot.
 /// @return            the mangled Vader name.
-bc_struct_name :: fn(types: BcType[], type_index: i32) -> string {
+bc_struct_name :: fn(types: BcType[*], type_index: i32) -> string {
     if type_index < 0 || i64(type_index) >= types.len() {
         return ""
     }
@@ -1577,7 +1577,7 @@ bc_struct_name :: fn(types: BcType[], type_index: i32) -> string {
 /// @param types       the module type table.
 /// @param type_index  the slot.
 /// @return            the field list, in declaration order.
-bc_struct_fields :: fn(types: BcType[], type_index: i32) -> BcField[] {
+bc_struct_fields :: fn(types: BcType[*], type_index: i32) -> BcField[*] {
     if type_index < 0 || i64(type_index) >= types.len() {
         return []
     }

@@ -11,11 +11,11 @@
       p.x * 2
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: Point[] = [snippet.ORIGIN, Point { .x = 4 }] :Point[]
-      doubled: i32[] = {
-          __fuse_arr_0: Point[] = xs
+      xs: Point[*] = [snippet.ORIGIN, Point { .x = 4 }] :Point[*]
+      doubled: i32[*] = {
+          __fuse_arr_0: Point[*] = xs
           f: fn(Point) -> i32 = snippet.double
-          out: i32[] = @array.reserve(@array.len(__fuse_arr_0))
+          out: i32[*] = @array.reserve(@array.len(__fuse_arr_0))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_0)
               __fuse_i_1: i64 = 0

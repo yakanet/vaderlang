@@ -88,7 +88,7 @@ register_generator_iter_impls :: fn(
 ) -> void {
     states :: base.generator_states.clone()
     for [_, owner] in per_module {
-        sink: Diagnostic[]: []
+        sink: Diagnostic[*]: []
         for [_, bucket] in owner.resolved.fn_overloads {
             for sym in bucket {
                 fn_decl :: owner.fn_decls[sym.id] else continue

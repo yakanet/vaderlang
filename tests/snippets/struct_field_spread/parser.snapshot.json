@@ -148,7 +148,8 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "U"
-                  }
+                  },
+                  "suffix": "[*]"
                 }
               ]
             },

@@ -88,7 +88,7 @@ use_decl :: fn(p: WitParser, gate: WitGate, span: WitSpan) -> WitUseDecl | WitEr
     path :: p.use_path() else return path
     dot :: p.expect('.') else return dot
     opening :: p.expect('{') else return opening
-    names: WitUseName[]: []
+    names: WitUseName[*]: []
     for !p.skip('}') {
         name_span :: p.span()
         name :: p.identifier() else return name
@@ -167,9 +167,9 @@ definition :: fn(p: WitParser, keyword: string) -> WitDefinition | WitError {
 
 // `{ a: ty, ... }` for a record, `{ a, b(ty), ... }` for a variant, `{ a, ... }`
 // for an enum or flags.
-members :: fn(p: WitParser, keyword: string) -> WitMemberDecl[] | WitError {
+members :: fn(p: WitParser, keyword: string) -> WitMemberDecl[*] | WitError {
     opening :: p.expect('{') else return opening
-    out: WitMemberDecl[]: []
+    out: WitMemberDecl[*]: []
     for !p.skip('}') {
         doc :: p.take_doc()
         span :: p.span()
@@ -269,9 +269,9 @@ function_decl :: fn(
 }
 
 // `(name: ty, ...)`.
-params :: fn(p: WitParser) -> WitParamDecl[] | WitError {
+params :: fn(p: WitParser) -> WitParamDecl[*] | WitError {
     opening :: p.expect('(') else return opening
-    out: WitParamDecl[]: []
+    out: WitParamDecl[*]: []
     for !p.skip(')') {
         name :: p.identifier() else return name
         colon :: p.expect(':') else return colon
@@ -378,7 +378,7 @@ result_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
 tuple_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
     p.word()
     opening :: p.expect('<') else return opening
-    elements: WitTypeExpr[]: []
+    elements: WitTypeExpr[*]: []
     for !p.skip('>') {
         element :: p.type_expr() else return element
         elements.push(element)

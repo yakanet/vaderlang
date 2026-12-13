@@ -222,7 +222,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -239,7 +240,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

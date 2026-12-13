@@ -68,7 +68,7 @@ Set<T> implements<T> Into<Iterator<T>> {
 /// Insert every value of `values`, as `add` does each.
 /// @param self    the set receiver.
 /// @param values  the elements to add; one already present stays once.
-export add_all :: fn<T: Hash & Equals>(self: Set<T>, values: T[]) -> void {
+export add_all :: fn<T: Hash & Equals>(self: Set<T>, values: T[*]) -> void {
     for value in values {
         self.add(value)
     }

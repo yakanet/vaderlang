@@ -2,7 +2,7 @@
 
 ## tests/snippets/trait_static_member
   TraitDecl      A                    :: A
-  FnDecl         areas                :: fn(Shape[]) -> i32
+  FnDecl         areas                :: fn(Shape[*]) -> i32
   TraitDecl      B                    :: B
   FnDecl         build                :: fn(i32) -> S
   FnDecl         is_zero              :: fn(Limbs) -> bool
@@ -24,21 +24,21 @@
   expr 100:5    IdentExpr      :: fn(T) -> void
   expr 101:13   ArrayTypeExpr  :: type
   expr 101:13   CallExpr       :: i64
-  expr 101:13   CallExpr       :: u32[]
+  expr 101:13   CallExpr       :: u32[*]
   expr 101:13   FieldExpr      :: fn() -> i64
-  expr 101:19   CallExpr       :: Limbs
-  expr 101:19   FieldExpr      :: fn() -> Limbs
-  expr 101:19   IdentExpr      :: type
+  expr 101:20   CallExpr       :: Limbs
+  expr 101:20   FieldExpr      :: fn() -> Limbs
+  expr 101:20   IdentExpr      :: type
   expr 101:5    CallExpr       :: void
   expr 101:5    IdentExpr      :: fn(T) -> void
   expr 102:13   CallExpr       :: i32
   expr 102:13   FieldExpr      :: fn() -> i32
-  expr 102:13   SeqLitExpr     :: i32[]
+  expr 102:13   SeqLitExpr     :: i32[*]
   expr 102:5    CallExpr       :: void
   expr 102:5    IdentExpr      :: fn(T) -> void
   expr 103:13   CallExpr       :: f64
   expr 103:13   FieldExpr      :: fn() -> f64
-  expr 103:13   SeqLitExpr     :: f64[]
+  expr 103:13   SeqLitExpr     :: f64[*]
   expr 103:5    CallExpr       :: void
   expr 103:5    IdentExpr      :: fn(T) -> void
   expr 104:13   CallExpr       :: bool
@@ -90,7 +90,7 @@
   expr 71:12    BinaryExpr     :: bool
   expr 71:12    IdentExpr      :: u32
   expr 71:9     IfExpr         :: void
-  expr 80:14    IdentExpr      :: Shape[]
+  expr 80:14    IdentExpr      :: Shape[*]
   expr 81:14    CallExpr       :: i32
   expr 81:14    FieldExpr      :: fn() -> i32
   expr 81:14    IdentExpr      :: Shape
@@ -108,18 +108,18 @@
   expr 88:12    IdentExpr      :: fn(i32) -> S
   expr 89:14    CallExpr       :: Rect
   expr 89:14    IdentExpr      :: fn(i32) -> S
-  expr 90:22    SeqLitExpr     :: Shape[]
+  expr 90:23    SeqLitExpr     :: Shape[*]
   expr 91:17    IdentExpr      :: Sq
   expr 91:5     CallExpr       :: void
   expr 91:5     FieldExpr      :: fn(Shape) -> void
-  expr 91:5     IdentExpr      :: Shape[]
+  expr 91:5     IdentExpr      :: Shape[*]
   expr 92:17    IdentExpr      :: Rect
   expr 92:5     CallExpr       :: void
   expr 92:5     FieldExpr      :: fn(Shape) -> void
-  expr 92:5     IdentExpr      :: Shape[]
+  expr 92:5     IdentExpr      :: Shape[*]
   expr 93:13    CallExpr       :: i32
-  expr 93:13    IdentExpr      :: fn(Shape[]) -> i32
-  expr 93:19    IdentExpr      :: Shape[]
+  expr 93:13    IdentExpr      :: fn(Shape[*]) -> i32
+  expr 93:19    IdentExpr      :: Shape[*]
   expr 93:5     CallExpr       :: void
   expr 93:5     IdentExpr      :: fn(T) -> void
   expr 94:13    CallExpr       :: i64
@@ -142,7 +142,7 @@
   expr 96:5     IdentExpr      :: fn(T) -> void
   expr 97:13    CallExpr       :: f64
   expr 97:13    FieldExpr      :: fn() -> f64
-  expr 97:13    SeqLitExpr     :: f64[]
+  expr 97:13    SeqLitExpr     :: f64[*]
   expr 97:5     CallExpr       :: void
   expr 97:5     IdentExpr      :: fn(T) -> void
   expr 98:11    CallExpr       :: P

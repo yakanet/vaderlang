@@ -4,10 +4,10 @@
   storage
     const BOX: Box<f64>  data pool #0, element 0
     const CIRCLE: Box<f64>  data pool #1, element 0
-    const ITEMS: Item[]  data pool #3
+    const ITEMS: Item[*]  data pool #3
     const METRE: Unit  data pool #4, element 0
     const PAIR: [i32, string]  data pool #2, element 0
-    const ROWS: Row[]  data pool #5
+    const ROWS: Row[*]  data pool #5
   snippet.Item :: struct { code: i32, parent: null | string }  // snippet$Item
   snippet.Unit :: struct { name: string, scale: i32 }  // snippet$Unit
   snippet.Row :: struct { code: i32, unit: Unit }  // snippet$Row
@@ -56,7 +56,7 @@
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
       {
-          __for_arr_7: Item[] = snippet.ITEMS
+          __for_arr_7: Item[*] = snippet.ITEMS
           __for_len_8: i64 = @array.len(__for_arr_7)
           __for_i_9: i64 = 0
           for __for_i_9 < __for_len_8 {
@@ -67,7 +67,7 @@
           }
       }
       {
-          __for_arr_10: Row[] = snippet.ROWS
+          __for_arr_10: Row[*] = snippet.ROWS
           __for_len_11: i64 = @array.len(__for_arr_10)
           __for_i_12: i64 = 0
           for __for_i_12 < __for_len_11 {
@@ -107,7 +107,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #6
+    const POW5_128: u64[*]  data pool #6
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

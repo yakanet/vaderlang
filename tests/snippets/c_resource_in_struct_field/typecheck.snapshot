@@ -13,7 +13,7 @@
   FnDecl         slot_same            :: fn(Slot) -> Slot
   FnDecl         slot_take            :: fn(i32) -> Slot
   expr 11:12    StructLitExpr  :: CLibrary
-  expr 11:34    SeqLitExpr     :: string[]
+  expr 11:34    SeqLitExpr     :: string[*]
   expr 11:35    StringLitExpr  :: string
   expr 15:20    StringLitExpr  :: string
   expr 29:35    DotVariantExpr :: CAccess

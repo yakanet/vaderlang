@@ -11,9 +11,9 @@ UnusedImports :: struct {}
 UnusedImports implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "unused_imports" }
 
-    run :: fn(self, input: Checked) -> Diagnostic[] {
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
         result :: input.program.result else return []
-        out: Diagnostic[]: []
+        out: Diagnostic[*]: []
         check_unused_imports(input.program.project, result, out, input.program.shown)
         return out
     }

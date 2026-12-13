@@ -5,9 +5,9 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       c: Counts = Counts {
           .by_name = Map<string, i32> {
-              .ekeys = [] :string[],
-              .evals = [] :i32[],
-              .index = [] :i32[],
+              .ekeys = [] :string[*],
+              .evals = [] :i32[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),

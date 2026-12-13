@@ -10,7 +10,7 @@ import "std/collections"
 import "std/console"
 
 Log :: struct {
-    lines: string[] = []
+    lines: string[*] = []
 }
 
 Log implements IndexSet<string, i32> {

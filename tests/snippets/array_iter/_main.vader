@@ -11,7 +11,7 @@ main :: fn() -> i32 {
     println("sum = ${sum}")
 
     // an empty array iterates 0 times
-    empty: i32[]: []
+    empty: i32[*]: []
     n := 0
     for empty {
         n += 1

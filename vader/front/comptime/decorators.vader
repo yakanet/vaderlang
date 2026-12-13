@@ -28,7 +28,7 @@ import "vader/front/typecheck"
 ///                   that reads one of another module, an enum variant or a struct.
 /// @param diags      where an argument that cannot be evaluated is reported.
 evaluate_decorator_uses :: fn(
-    program: EvaluatedProgram, constants: ProjectConstants, diags: Diagnostic[],
+    program: EvaluatedProgram, constants: ProjectConstants, diags: Diagnostic[*],
 ) -> void {
     context :: decorator_context(program, constants)
     for [_, use] in program.typed.decorator_uses {
@@ -48,7 +48,7 @@ evaluate_decorator_uses :: fn(
 ///                   module when null. The others keep waiting.
 /// @param diags      where an argument or a default that fails is reported.
 export evaluate_awaiting_decorator_uses :: fn(
-    evaluated: EvaluatedProject, owners: string[] | null, diags: Diagnostic[],
+    evaluated: EvaluatedProject, owners: string[*] | null, diags: Diagnostic[*],
 ) -> void {
     constants :: ProjectConstants { .typed = evaluated.typed }
     for [module_id, program] in evaluated.modules {
@@ -73,7 +73,7 @@ decorator_context :: fn(program: EvaluatedProgram, constants: ProjectConstants) 
 }
 
 record_decorator_value :: fn(
-    program: EvaluatedProgram, use: DecoratorUse, context: ComptimeContext, diags: Diagnostic[],
+    program: EvaluatedProgram, use: DecoratorUse, context: ComptimeContext, diags: Diagnostic[*],
 ) -> void {
     value :: decorator_value(use, context, diags) else return
     program.decorator_values[use.written.id] = DecoratorValue { .use, .value }
@@ -81,7 +81,7 @@ record_decorator_value :: fn(
 
 // The value `use` builds ; null when an argument or a default fails, reported.
 decorator_value :: fn(
-    use: DecoratorUse, context: ComptimeContext, diags: Diagnostic[],
+    use: DecoratorUse, context: ComptimeContext, diags: Diagnostic[*],
 ) -> StructValue | null {
     fields :: Map<string, ComptimeValue> {}
     failed := false
@@ -94,7 +94,7 @@ decorator_value :: fn(
     }
     variadic :: use.variadic
     if variadic != null {
-        elements: ComptimeValue[]: []
+        elements: ComptimeValue[*]: []
         for element in variadic.elements {
             value :: argument_value(element, context, diags) else {
                 failed = true
@@ -121,7 +121,7 @@ decorator_value :: fn(
 
 // The value of `argument`, null when its evaluation fails, which is reported.
 argument_value :: fn(
-    argument: AST.Expr, context: ComptimeContext, diags: Diagnostic[],
+    argument: AST.Expr, context: ComptimeContext, diags: Diagnostic[*],
 ) -> ComptimeValue | null {
     result :: evaluate_expr(argument, context)
     value :: result.value else {
@@ -133,7 +133,7 @@ argument_value :: fn(
 
 // A failed evaluation reports its diagnostic ; one with none was reported where it
 // failed.
-report_failure :: fn(result: EvalResult, diags: Diagnostic[]) -> void {
+report_failure :: fn(result: EvalResult, diags: Diagnostic[*]) -> void {
     diag :: result.diag else return
     diags.push(diag)
 }
@@ -155,7 +155,7 @@ is_computed :: fn(reference: AST.Expr, program: EvaluatedProgram) -> bool {
 /// A declared decorator, and the arguments it was written with.
 export WrittenArguments :: struct {
     written: AST.Decorator
-    args:    AST.CallArg[]
+    args:    AST.CallArg[*]
 }
 
 /// Make each declared decorator written in one of `paths` what a reader of its
@@ -174,9 +174,9 @@ export WrittenArguments :: struct {
 export deliver_decorators :: fn(
     typed: TypedProgram,
     evaluated: EvaluatedProgram | null,
-    paths: string[],
-) -> WrittenArguments[] {
-    out: WrittenArguments[]: []
+    paths: string[*],
+) -> WrittenArguments[*] {
+    out: WrittenArguments[*]: []
     for [_, use] in typed.decorator_uses {
         if use.written.span.start.file !in paths {
             continue
@@ -196,7 +196,7 @@ export deliver_decorators :: fn(
 /// Give each decorator of `written` back the arguments it was written with.
 ///
 /// @param written  what `deliver_decorators` returned.
-export restore_written_arguments :: fn(written: WrittenArguments[]) -> void {
+export restore_written_arguments :: fn(written: WrittenArguments[*]) -> void {
     for w in written {
         w.written.args = w.args
     }
@@ -214,8 +214,8 @@ export restore_written_arguments :: fn(written: WrittenArguments[]) -> void {
 ///                  holds) is left out.
 export value_arguments :: fn(
     written: AST.Decorator, value: StructValue, declared: Map<string, StructFieldInfo>,
-) -> AST.CallArg[] {
-    out: AST.CallArg[]: []
+) -> AST.CallArg[*] {
+    out: AST.CallArg[*]: []
     position: i64 = 0
     for [name, field] in declared {
         span :: written_span(written, name, position, field.decl.variadic)
@@ -283,7 +283,7 @@ string_literal :: fn(text: string, span: Span) -> AST.Expr = AST.StringLitExpr {
 
 // An array literal, null when one of its elements has none.
 array_literal :: fn(value: ArrayValue, span: Span) -> AST.Expr | null {
-    elements: AST.Expr[]: []
+    elements: AST.Expr[*]: []
     for element in value.elements {
         elements.push(literal_of(element, span) else return null)
     }

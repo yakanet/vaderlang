@@ -36,7 +36,7 @@ export SourceFile :: struct {
     program: Program
     /// For code the compiler wrote, the code a user wrote that asked for each
     /// part of it.
-    origins: CodeOrigin[] = []
+    origins: CodeOrigin[*] = []
 }
 
 /// A part of the code the compiler wrote, and the code a user wrote that asked
@@ -58,11 +58,11 @@ export CodeOrigin :: struct {
 /// @param files  the module's source files (`Module.files`).
 /// @return       every file's decls in file order ; the sole file's decls
 ///               verbatim for a single-file module.
-export concat_file_decls :: fn(files: SourceFile[]) -> Decl[] {
+export concat_file_decls :: fn(files: SourceFile[*]) -> Decl[*] {
     if files.len() == 1 {
         return files[0].program.decls
     }
-    out: Decl[]: []
+    out: Decl[*]: []
     for f in files {
         for d in f.program.decls {
             out.push(d)
@@ -123,7 +123,7 @@ export Module :: struct {
     /// defaulted list on `LoadedProject`, and a literal that omitted it answered
     /// "nothing came from the toolchain" rather than failing to compile.
     origin: ModuleOrigin
-    files: SourceFile[]
+    files: SourceFile[*]
 }
 
 // ---------------------------------------------------------------- discovery

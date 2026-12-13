@@ -32,7 +32,7 @@ module "build"
 
 import "toolchain/build"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     return ctx.emit_native()
@@ -75,7 +75,7 @@ Census implements BuildPlugin {
     }
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Census {})
@@ -127,7 +127,7 @@ Capitalised implements BuildPlugin {
     }
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Capitalised {})
@@ -198,7 +198,7 @@ described :: fn(s: AST.StructDecl) -> string {
     return out.to_string()
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Describe {})
@@ -239,7 +239,7 @@ module "build"
 import "json/derive"
 import "toolchain/build"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(JsonDerive {})

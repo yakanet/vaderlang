@@ -9,7 +9,7 @@ module "snippet"
 import "std/task"
 
 Log :: struct {
-    lines: string[] = []
+    lines: string[*] = []
 }
 
 @singleton

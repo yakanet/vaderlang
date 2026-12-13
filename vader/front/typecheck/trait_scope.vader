@@ -22,7 +22,7 @@ export TraitScope :: struct {
     /// The modules the file imports bare, by declared name.
     modules:  Set<string> = Set<string> {}
     /// The names each of those imports drops (`{ Loud as _ }`), by module name.
-    excludes: Map<string, string[]> = Map<string, string[]> {}
+    excludes: Map<string, string[*]> = Map<string, string[*]> {}
     /// The traits the file binds under a name of its own (`{ Loud as Shouty }`),
     /// by symbol id: the rename drops the source name from the wildcard.
     renamed:  Set<i32> = Set<i32> {}
@@ -109,8 +109,8 @@ imports_trait :: fn(scope: TraitScope, trait_sym: Symbol) -> bool {
 /// @param file     the file of the call.
 /// @param typed    the module checking the call.
 export members_in_scope :: fn(
-    members: ImplMethod[], file: string, typed: TypedProgram,
-) -> ImplMethod[] {
+    members: ImplMethod[*], file: string, typed: TypedProgram,
+) -> ImplMethod[*] {
     for m in members {
         if !member_in_scope(m, file, typed) {
             return seen_members(members, file, typed)
@@ -120,8 +120,8 @@ export members_in_scope :: fn(
 }
 
 // The members of `members` whose trait `file` sees, in a new array.
-seen_members :: fn(members: ImplMethod[], file: string, typed: TypedProgram) -> ImplMethod[] {
-    out: ImplMethod[]: []
+seen_members :: fn(members: ImplMethod[*], file: string, typed: TypedProgram) -> ImplMethod[*] {
+    out: ImplMethod[*]: []
     for m in members {
         if member_in_scope(m, file, typed) {
             out.push(m)
@@ -176,7 +176,7 @@ export report_member_out_of_scope :: fn(
     e: AST.FieldExpr,
     target_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     trait_sym :: unseen_trait_offering(e.field, target_ty, typed) else return false
     diags.push(out_of_scope_error(e, trait_sym, typed))
@@ -245,7 +245,7 @@ namespace_alias_of :: fn(module: string, typed: TypedProgram) -> Symbol | null {
 /// @error        T3003 when the call passes no receiver.
 /// @error        T3009 when the receiver's type implements no such member of the trait.
 export trait_qualified_member :: fn(
-    c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[],
+    c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type | null {
     field :: c.callee
     if field !is AST.FieldExpr {
@@ -261,7 +261,7 @@ export trait_qualified_member :: fn(
         return TY_UNRESOLVED
     }
     receiver :: default_if_free(check_expr(c.args[0].value, null, typed, []))
-    members: ImplMethod[]: []
+    members: ImplMethod[*]: []
     for m in impl_candidates(typed, receiver, field.field) {
         if declared_for(m, trait_sym) {
             members.push(m)
@@ -349,7 +349,7 @@ declares_member :: fn(trait_sym: Symbol | null, member: AST.FnDecl, typed: Typed
 ///           the toolchain implements.
 /// @error    T3009 when the trait has no member by that name.
 export toolchain_member_call :: fn(
-    c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[],
+    c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type | null {
     field :: c.callee
     if field !is AST.FieldExpr {
@@ -406,7 +406,7 @@ export with_receiver :: fn(signature: Type, receiver: Type) -> Type {
     if signature !is FnType {
         return signature
     }
-    params: Type[]: [receiver]
+    params: Type[*]: [receiver]
     params.push_all(signature.params)
     return FnType { ...signature, .params }
 }

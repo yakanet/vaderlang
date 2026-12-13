@@ -44,10 +44,10 @@ export LineIndex :: struct {
     /// Negotiated character-counting unit.
     encoding:    PositionEncoding
     /// Byte offset of each line's first byte.
-    line_starts: i64[]
+    line_starts: i64[*]
     /// For each line, the offset of the first non-ASCII byte from its start,
     /// or the text's length: up to it, a `character` is a byte.
-    ascii_until: i64[]
+    ascii_until: i64[*]
 }
 
 /// Build a `LineIndex` over `source` in one O(n) pass. Line breaks match the
@@ -58,10 +58,10 @@ export LineIndex :: struct {
 /// @return          an index ready for `li_character` / `li_offset`.
 export new_line_index :: fn(source: string, encoding: PositionEncoding) -> LineIndex {
     n :: source.byte_len()
-    starts: i64[]: [0]
+    starts: i64[*]: [0]
     // One entry per line, pushed for every line still without one when a
     // non-ASCII byte shows up, and for the rest at the end.
-    ascii_until: i64[]: []
+    ascii_until: i64[*]: []
     i: i64 = 0
     for i < n {
         b :: source.byte_at(i)

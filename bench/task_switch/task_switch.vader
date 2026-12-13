@@ -21,7 +21,7 @@ TRIPS: i64: 300_000
 launch_and_join :: fn() -> i64 {
     total: i64 = 0
     for batch in 0..<BATCHES {
-        tasks: Task<i64>[]: []
+        tasks: Task<i64>[*]: []
         for i in 0..<BATCH {
             n :: batch * BATCH + i
             tasks.push(launch(() -> n + 1))

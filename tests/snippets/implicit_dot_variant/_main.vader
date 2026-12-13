@@ -27,7 +27,7 @@ main :: fn() -> i32 {
     println(show_day(a))
 
     // Array literal of `Day`: every element uses the leading-dot form.
-    days: Day[]: [.Monday, .Wednesday]
+    days: Day[*]: [.Monday, .Wednesday]
     for d in days { println(show_day(d)) }
 
     // Tagged union : `is .Some` / `is .None` resolves against `Maybe`.

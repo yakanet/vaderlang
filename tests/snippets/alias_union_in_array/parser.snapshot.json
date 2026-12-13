@@ -35,7 +35,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Pet"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -208,7 +209,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Pet"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

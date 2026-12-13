@@ -91,15 +91,15 @@
   expr 56:72    CallExpr       :: i64
   expr 56:72    FieldExpr      :: fn() -> i64
   expr 56:72    IdentExpr      :: Map<HttpStatus, string>
-  expr 57:22    SeqLitExpr     :: Color[]
-  expr 57:23    DotVariantExpr :: Color
-  expr 57:29    DotVariantExpr :: Color
+  expr 57:23    SeqLitExpr     :: Color[*]
+  expr 57:24    DotVariantExpr :: Color
+  expr 57:30    DotVariantExpr :: Color
   expr 58:14    StructLitExpr  :: Box<Direction>
   expr 58:40    DotVariantExpr :: Direction
   expr 59:13    StringLitExpr  :: string
   expr 59:16    CallExpr       :: bool
   expr 59:16    FieldExpr      :: fn(Color[]) -> bool
-  expr 59:16    IdentExpr      :: Color[]
+  expr 59:16    IdentExpr      :: Color[*]
   expr 59:38    SeqLitExpr     :: Color[]
   expr 59:39    DotVariantExpr :: Color
   expr 59:45    DotVariantExpr :: Color
@@ -109,14 +109,14 @@
   expr 5:17     StringLitExpr  :: string
   expr 60:15    StructLitExpr  :: Box<Color>
   expr 60:37    DotVariantExpr :: Color
-  expr 61:23    SeqLitExpr     :: Display[]
-  expr 61:24    IdentExpr      :: Box<Direction>
-  expr 61:31    IdentExpr      :: Box<Color>
+  expr 61:24    SeqLitExpr     :: Display[*]
+  expr 61:25    IdentExpr      :: Box<Direction>
+  expr 61:32    IdentExpr      :: Box<Color>
   expr 62:40    IdentExpr      :: Box<Direction>
   expr 63:13    StringLitExpr  :: string
   expr 63:16    CallExpr       :: string
   expr 63:16    FieldExpr      :: fn() -> string
-  expr 63:16    IdentExpr      :: Display[]
+  expr 63:16    IdentExpr      :: Display[*]
   expr 63:16    IndexExpr      :: Display
   expr 63:40    BinaryExpr     :: bool
   expr 63:40    IdentExpr      :: Box<Color> | Box<Direction>

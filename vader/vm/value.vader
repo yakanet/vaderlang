@@ -48,8 +48,8 @@ export zero_value :: fn() -> Value { return I32Val(0) }
 ///                 module has no such entry (the value is then never
 ///                 matched against `string[]` so the tag is moot).
 /// @return         an `ArrayVal` whose elements are `StringVal`s of `items`.
-export string_array_to_value :: fn(items: string[], type_id: i32) -> ArrayVal {
-    elements: Value[]: []
+export string_array_to_value :: fn(items: string[*], type_id: i32) -> ArrayVal {
+    elements: Value[*]: []
     for s in items { elements.push(StringVal(s)) }
     return ArrayVal { .type_id, .elements }
 }
@@ -75,7 +75,7 @@ export bytes_to_value :: fn(s: string, type_id: i32) -> ArrayVal = ArrayVal {
 /// `u8[]` array entry exists. Compute once per run.
 /// @param types  the running module's type table.
 /// @return       the `u8[]` ArrayType index, or 0 when absent.
-export find_u8_array_type_id :: fn(types: bc.BcType[]) -> i32 {
+export find_u8_array_type_id :: fn(types: bc.BcType[*]) -> i32 {
     u8_index :: bc.scalar_type_index(types, .U8) else return 0
     return bc.array_type_index(types, u8_index) else 0
 }
@@ -414,7 +414,7 @@ primitive_type_id :: fn(state: VmState, v: Value) -> i32 {
 ///
 /// @param vtables  the module's vtable rows.
 /// @param key      a `"<trait_key>.<method>"` key.
-vtable_row_of :: fn(vtables: bc.VtableRow[], key: string) -> i32 {
+vtable_row_of :: fn(vtables: bc.VtableRow[*], key: string) -> i32 {
     for i in 0..<vtables.len() {
         if vtables[i].key == key {
             return i32(i)
@@ -429,7 +429,7 @@ vtable_row_of :: fn(vtables: bc.VtableRow[], key: string) -> i32 {
 /// @param vtables  the module's vtable rows.
 /// @param row      a row index from `vtable_row_of`, or `-1`.
 /// @param type_id  the receiver's type.
-lookup_vtable_row :: fn(vtables: bc.VtableRow[], row: i32, type_id: i32) -> i32 {
+lookup_vtable_row :: fn(vtables: bc.VtableRow[*], row: i32, type_id: i32) -> i32 {
     if row < 0 {
         return -1
     }
@@ -460,7 +460,7 @@ export rides_wrapped :: fn(v: bc.ValType) -> bool = match v {
 /// @param types    the module's type table.
 /// @param type_id  the array's row.
 /// @param v        the element as the array holds it.
-export boxed_element :: fn(types: bc.BcType[], type_id: i32, v: Value) -> Value {
+export boxed_element :: fn(types: bc.BcType[*], type_id: i32, v: Value) -> Value {
     array :: types[type_id]
     if array !is bc.BcArray {
         return v
@@ -488,7 +488,7 @@ scalar_matches :: fn(v: Value, val: bc.ValType, type_id: i32) -> bool {
 
 /// Match a value against a union's set of variant type ids by recursing
 /// through `type_matches` on each.
-export union_matches :: fn(state: VmState, v: Value, variant_type_ids: i32[]) -> bool {
+export union_matches :: fn(state: VmState, v: Value, variant_type_ids: i32[*]) -> bool {
     for i in 0..<variant_type_ids.len() {
         if type_matches(state, v, variant_type_ids[i]) { return true }
     }
@@ -550,7 +550,7 @@ export Value :: I32Val
 /// the i-th declared field.
 export StructVal :: struct {
     type_id: i32
-    fields: Value[]
+    fields: Value[*]
 }
 
 /// Heap-allocated array payload. `type_id` indexes into `Module.types` (an
@@ -560,7 +560,7 @@ export StructVal :: struct {
 /// which are the native build's (docs/adr/0122).
 export ArrayVal :: struct {
     type_id:  i32
-    elements: Value[]
+    elements: Value[*]
     /// The bytes of a string that a `u8[]` reads in place of `elements`, which
     /// is then empty, never copied, or null. A write or a push owns them first
     /// (`own_bytes`). A window, not a `u8[]` of the host: a string's bytes
@@ -579,7 +579,7 @@ export StringWindow :: struct {
 export byte_at :: fn(w: StringWindow, at: i64) -> u8 = w.text.byte_at(w.offset + at)
 
 /// The window's first `count` bytes, read in place.
-export first_bytes :: fn(w: StringWindow, count: i64) -> u8[] =
+export first_bytes :: fn(w: StringWindow, count: i64) -> u8[*] =
     w.text.bytes()[w.offset..<w.offset + count]
 
 /// Element `at` of `a`, counted from its first.
@@ -606,7 +606,7 @@ export element_count :: fn(a: ArrayVal) -> i64 {
 /// @param a  the array; mutated in place.
 export own_bytes :: fn(a: ArrayVal) -> void {
     raw :: a.raw else return
-    fresh: Value[]: [] * raw.length
+    fresh: Value[*]: [] * raw.length
     for j in 0..<raw.length {
         fresh.push(element_at(a, j))
     }
@@ -667,8 +667,8 @@ export representation_of :: fn(v: Value) -> Value = if v is NominalVal { v.inner
 export ObjVal :: struct {
     handle:  i32
     type_id: i32
-    bytes:   u8[]
-    slots:   Value[]
+    bytes:   u8[*]
+    slots:   Value[*]
 }
 
 // ---- Display impls on each `Value` variant --------------------------------

@@ -12,7 +12,7 @@ Handler :: trait {
     handle :: fn(self, path: string) -> i32
 }
 
-App :: struct { hits: Shared<i32[]> }
+App :: struct { hits: Shared<i32[*]> }
 
 App implements Handler {
     handle :: fn(self, path: string) -> i32 {
@@ -35,7 +35,7 @@ Logged implements Handler {
 }
 
 serve :: fn(handler: Handler) -> i32 {
-    tasks: Task<i32>[]: []
+    tasks: Task<i32>[*]: []
     for id in 0..<3 {
         tasks.push(launch(() -> handler.handle("/${id}")))
     }

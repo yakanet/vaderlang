@@ -125,7 +125,7 @@ Checked :: struct {
 }
 
 /// A check run on a program: its own diagnostics.
-CheckStage :: trait = Stage<Checked, Diagnostic[], CheckSpec>
+CheckStage :: trait = Stage<Checked, Diagnostic[*], CheckSpec>
 
 /// One invocation of the plan: a stage and the key it runs on.
 Invocation :: struct {
@@ -138,31 +138,31 @@ Invocation :: struct {
 /// The stages `purpose` runs, in the order they report.
 ///
 /// @param purpose  what the command runs the checks for.
-active_stages :: fn(purpose: Purpose) -> CheckStage[] =
+active_stages :: fn(purpose: Purpose) -> CheckStage[*] =
     check_stages().filter((stage) -> stage.describe().purpose == purpose).collect()
 
 /// Whether a stage of `stages` needs the program typed.
 ///
 /// @param stages  the stages of a plan.
-needs_typing :: fn(stages: CheckStage[]) -> bool =
+needs_typing :: fn(stages: CheckStage[*]) -> bool =
     stages.any_match((stage) -> stage.describe().needs == .Typed)
 
 /// The diagnostics of the checks `.Lint` runs on `project`, compiled only as far
 /// as they need: no stage of `.Lint` needs types today, so nothing is typed.
 ///
 /// @param project  the loaded project.
-export lint_project :: fn(project: LoadedProject) -> Diagnostic[] {
+export lint_project :: fn(project: LoadedProject) -> Diagnostic[*] {
     stages :: active_stages(.Lint)
     input :: input_for(project, stages)
     return run_checks(plan_checks(stages, input), input)
 }
 
 // What `stages` read of `project`: typed only when one of them needs it.
-input_for :: fn(project: LoadedProject, stages: CheckStage[]) -> CheckInput {
+input_for :: fn(project: LoadedProject, stages: CheckStage[*]) -> CheckInput {
     if !needs_typing(stages) {
         return CheckInput { .project }
     }
-    ignored: Diagnostic[]: []
+    ignored: Diagnostic[*]: []
     result :: check_project_with_bodies(project, ignored)
     return CheckInput {
         .project,
@@ -175,9 +175,9 @@ input_for :: fn(project: LoadedProject, stages: CheckStage[]) -> CheckInput {
 ///
 /// @param stages  the stages, in the order their diagnostics are reported.
 /// @param input   what they read: the keys of a stage come from its grain.
-plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[] {
+plan_checks :: fn(stages: CheckStage[*], input: CheckInput) -> Invocation[*] {
     planned :: plan_stages(stages) else panic("check stages: ${planned.message}")
-    plan: Invocation[]: []
+    plan: Invocation[*]: []
     for stage in planned {
         for key in keys_per(stage.describe().per, input) {
             plan.push(Invocation { .stage, .key })
@@ -187,21 +187,21 @@ plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[] {
 }
 
 // The keys a check of grain `per` runs on, in the order it reports.
-keys_per :: fn(per: Grain, input: CheckInput) -> StageKey[] = match per {
+keys_per :: fn(per: Grain, input: CheckInput) -> StageKey[*] = match per {
     .Program -> [PROGRAM_KEY]
     .Module  -> shown_modules(input).map((id) -> StageKey { .module = id }).collect()
 }
 
 // The modules a check run per module reads, among those `input` shows.
-shown_modules :: fn(input: CheckInput) -> string[] {
+shown_modules :: fn(input: CheckInput) -> string[*] {
     all :: checked_modules(input.project)
     shown :: input.shown else return all
     return all.filter((id) -> id in shown).collect()
 }
 
 // The modules a check reads: the entry first, then every module not trimmed.
-checked_modules :: fn(project: LoadedProject) -> string[] {
-    out: string[]: [project.entry]
+checked_modules :: fn(project: LoadedProject) -> string[*] {
+    out: string[*]: [project.entry]
     for [id, loaded] in project.modules {
         if id != project.entry && !loaded.trimmed {
             out.push(id)
@@ -214,8 +214,8 @@ checked_modules :: fn(project: LoadedProject) -> string[] {
 ///
 /// @param plan   the invocations.
 /// @param input  what they read.
-run_checks :: fn(plan: Invocation[], input: CheckInput) -> Diagnostic[] {
-    merged: Diagnostic[]: []
+run_checks :: fn(plan: Invocation[*], input: CheckInput) -> Diagnostic[*] {
+    merged: Diagnostic[*]: []
     for invocation in plan {
         merged.push_all(invocation.stage.run(Checked { .program = input, .key = invocation.key }))
     }
@@ -225,7 +225,7 @@ run_checks :: fn(plan: Invocation[], input: CheckInput) -> Diagnostic[] {
 // ---- the stages -----------------------------------------------------------
 
 /// The checks of a program, in the order they report.
-check_stages :: fn() -> CheckStage[] = [
+check_stages :: fn() -> CheckStage[*] = [
     UncoveredUses {},
     DeadCode {},
     UnusedImports {},

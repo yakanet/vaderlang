@@ -200,7 +200,7 @@ test_ray_distance_is_along_the_view :: fn() -> void {
 // Whether `player`, at the start of the level of `rows` and turned by `angle`,
 // sees the wall or the door ahead show its texture's columns in order from left
 // to right.
-reads_left_to_right :: fn(rows: string[], angle: f64) -> bool {
+reads_left_to_right :: fn(rows: string[*], angle: f64) -> bool {
     level :: parsed(rows)
     player :: new_player(level)
     player.turn(angle)

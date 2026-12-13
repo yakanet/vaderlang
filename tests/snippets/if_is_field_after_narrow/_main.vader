@@ -15,11 +15,11 @@ import "std/console"
 
 StructVal :: struct {
     type_id: i32
-    fields:  i32[]
+    fields:  i32[*]
 }
 ArrayVal :: struct {
     type_id: i32
-    items:   i32[]
+    items:   i32[*]
 }
 IntVal :: struct { value: i32 }
 Value  :: StructVal | ArrayVal | IntVal

@@ -2,7 +2,7 @@
 // T3063.
 module "snippet"
 
-Ids :: i32[]
+Ids :: i32[*]
 
 main :: fn() -> i32 {
     t: Ids: [1, 2, 3]

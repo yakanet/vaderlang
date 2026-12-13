@@ -17,7 +17,7 @@ export WasmGcType :: WasmStructType | WasmArrayType
 
 /// A struct type of Wasm GC.
 export WasmStructType :: struct {
-    fields: WasmField[]
+    fields: WasmField[*]
     /// The type it is a subtype of, declared before it.
     supertype: i32 | null = null
     /// Whether other types may declare it their supertype.
@@ -38,8 +38,8 @@ export WasmField :: struct {
 
 /// A function type: what a function takes, and what it leaves on the stack.
 export WasmFuncType :: struct {
-    params: WasmValType[]
-    results: WasmValType[]
+    params: WasmValType[*]
+    results: WasmValType[*]
 }
 
 /// One function the module defines.
@@ -47,10 +47,10 @@ export WasmFunction :: struct {
     /// Its type, an index into `WasmModule.types`.
     type_index: i32
     /// The locals declared past the parameters.
-    locals: WasmValType[]
+    locals: WasmValType[*]
     /// The instructions, without the `end` that closes the body: the encoder
     /// writes it.
-    body: WasmInstr[]
+    body: WasmInstr[*]
     /// The name a backtrace shows (`name_section`), `""` for none.
     name: string = ""
 }
@@ -77,17 +77,17 @@ export WasmExport :: struct {
 /// first, all in one recursion group so that two of one shape stay distinct,
 /// then the function types: a type index past the group names `types`.
 export WasmModule :: struct {
-    gc_types: WasmGcType[] = []
+    gc_types: WasmGcType[*] = []
     /// The globals, each mutable and zero or null until first written.
-    globals: WasmValType[] = []
-    types: WasmFuncType[]
-    imports: WasmImport[] = []
-    functions: WasmFunction[]
-    exports: WasmExport[]
+    globals: WasmValType[*] = []
+    types: WasmFuncType[*]
+    imports: WasmImport[*] = []
+    functions: WasmFunction[*]
+    exports: WasmExport[*]
     /// The passive data segments, which `array.new_data` reads.
-    data: u8[][] = []
+    data: u8[*][*] = []
     /// The functions of the one table, in the order of their slots.
-    table: i32[] = []
+    table: i32[*] = []
     /// Whether a `call_indirect` reads the table, which exists then even empty.
     table_read: bool = false
     /// Whether the table is imported, from `CANONICAL_MODULE`, rather than
@@ -100,7 +100,7 @@ export WasmModule :: struct {
     allocator_slot: i32 | null = null
     /// The exception tags, each the index of its function type, which takes no
     /// result.
-    tags: i32[] = []
+    tags: i32[*] = []
     /// The module name the linear memory is imported from, null for a module
     /// without one. The canonical ABI passes what is not a scalar through it
     /// (`canonical.vader`).

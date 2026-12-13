@@ -82,7 +82,7 @@ Money implements Equals {
 }
 
 export Grid :: struct {
-    cells: i32[]
+    cells: i32[*]
 }
 
 Grid implements Index<i64, i32> {
@@ -96,7 +96,7 @@ Grid implements IndexSet<i64, i32> {
 }
 
 export Bag :: struct {
-    items: i32[]
+    items: i32[*]
 }
 
 Bag implements Contains<i32> {
@@ -198,7 +198,7 @@ export cast :: fn(x: i32) -> i64 = i64(x)
 
 export enum_equals :: fn(c: Color) -> bool = c.equals(.Red)
 
-export array_op :: fn(xs: i32[]) -> i64 = xs.len()
+export array_op :: fn(xs: i32[*]) -> i64 = xs.len()
 
 export generic_ufcs :: fn<T>(x: T) -> T = x.same()
 
@@ -244,7 +244,7 @@ export index_update :: fn(g: Grid) -> void {
 
 export string_index :: fn(s: string) -> char = s[0]
 
-export array_index :: fn(xs: i32[]) -> i32 = xs[0]
+export array_index :: fn(xs: i32[*]) -> i32 = xs[0]
 
 export cast_through_into :: fn(m: Meters) -> i64 = i64(m)
 
@@ -260,7 +260,7 @@ export distinct_backing :: fn(t: Ticks) -> i64 {
     return x
 }
 
-export for_array :: fn(xs: i32[]) -> i64 {
+export for_array :: fn(xs: i32[*]) -> i64 {
     n: i64 = 0
     for _ in xs {
         n += 1
@@ -324,7 +324,7 @@ export for_bounded :: fn<T: Iterator<i32>>(t: T) -> i64 {
     return n
 }
 
-export for_array_sugar :: fn(xs: i32[]) -> i64 {
+export for_array_sugar :: fn(xs: i32[*]) -> i64 {
     n: i64 = 0
     for xs {
         n += 1

@@ -84,15 +84,15 @@ lower_converted :: fn(ctx: FnLowerCtx, value: Expr) -> LoweredExpr {
 /// @return            a fresh list, each argument lowered and prepared for its slot.
 lower_call_args :: fn(
     ctx: FnLowerCtx,
-    args: CallArg[],
-    params: Type[],
+    args: CallArg[*],
+    params: Type[*],
     first_slot: i64,
-) -> LoweredExpr[] {
-    lowered: LoweredExpr[]: []
+) -> LoweredExpr[*] {
+    lowered: LoweredExpr[*]: []
     for arg in args {
         lowered.push(lower_argument(ctx, arg))
     }
-    out: LoweredExpr[]: []
+    out: LoweredExpr[*]: []
     for i in 0..<lowered.len() {
         slot :: first_slot + i
         if slot >= params.len() {
@@ -110,8 +110,8 @@ lower_call_args :: fn(
 /// @param ctx       the fn-body context.
 /// @param operands  the expressions, in the order the source evaluates them.
 /// @return          each one lowered, in the same order.
-lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[]) -> LoweredExpr[] {
-    out: LoweredExpr[]: []
+lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[*]) -> LoweredExpr[*] {
+    out: LoweredExpr[*]: []
     for operand in operands {
         out.push(lower_expr(ctx, operand))
     }
@@ -146,7 +146,7 @@ fresh_synthetic_symbol :: fn(ctx: FnLowerCtx, hint: string) -> Symbol {
 /// @param span   span to attach to the wrapping stmt.
 /// @param stmts  statements to wrap.
 /// @return       a single stmt that runs every input stmt in order.
-wrap_stmts :: fn(span: Span, stmts: LoweredStmt[]) -> LoweredStmt {
+wrap_stmts :: fn(span: Span, stmts: LoweredStmt[*]) -> LoweredStmt {
     if stmts.len() == 1 { return stmts[0] }
     block :: mk_void_block(stmts, span)
     return LoweredExprStmt { .span, .expr = block }
@@ -158,9 +158,9 @@ wrap_stmts :: fn(span: Span, stmts: LoweredStmt[]) -> LoweredStmt {
 /// @param block  the block to re-shape.
 /// @return       the stmts list, with the trailing expression appended
 ///               as an `LoweredExprStmt` when one is present.
-block_stmts_with_trailing :: fn(block: LoweredBlock) -> LoweredStmt[] {
+block_stmts_with_trailing :: fn(block: LoweredBlock) -> LoweredStmt[*] {
     trailing :: block.trailing else return block.stmts
-    out: LoweredStmt[]: []
+    out: LoweredStmt[*]: []
     for stmt in block.stmts { out.push(stmt) }
     out.push(LoweredExprStmt { .span = trailing.span, .expr = trailing })
     return out
@@ -172,7 +172,7 @@ block_stmts_with_trailing :: fn(block: LoweredBlock) -> LoweredStmt[] {
 /// @param span   span attached to every synthesised binary node.
 /// @param parts  individual boolean expressions.
 /// @return       the OR-chained expression.
-or_all :: fn(span: Span, parts: LoweredExpr[]) -> LoweredExpr = chain_all(span, parts, .Or)
+or_all :: fn(span: Span, parts: LoweredExpr[*]) -> LoweredExpr = chain_all(span, parts, .Or)
 
 /// Combine a list of boolean expressions with short-circuit AND, left to
 /// right: a later part is only evaluated once every earlier one held. Empty
@@ -181,13 +181,13 @@ or_all :: fn(span: Span, parts: LoweredExpr[]) -> LoweredExpr = chain_all(span, 
 /// @param span   span attached to every synthesised binary node.
 /// @param parts  individual boolean expressions.
 /// @return       the AND-chained expression.
-and_all :: fn(span: Span, parts: LoweredExpr[]) -> LoweredExpr = chain_all(span, parts, .And)
+and_all :: fn(span: Span, parts: LoweredExpr[*]) -> LoweredExpr = chain_all(span, parts, .And)
 
 // A literal part that settles nothing (`true` in an AND) is dropped ; one that
 // settles the chain ends it, the parts after it never running.
-chain_all :: fn(span: Span, parts: LoweredExpr[], op: LoweredBinaryOp) -> LoweredExpr {
+chain_all :: fn(span: Span, parts: LoweredExpr[*], op: LoweredBinaryOp) -> LoweredExpr {
     neutral :: op == .And
-    kept: LoweredExpr[]: []
+    kept: LoweredExpr[*]: []
     for part in parts {
         if part is LoweredBoolLit {
             if part.value == neutral {
@@ -273,8 +273,8 @@ cell_aware_let :: fn(
 // slot) or, for a capture that lives in a cell, that cell. Computed once per
 // closure, so the env literal that writes a field and the lifted body that reads it
 // agree.
-env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[] {
-    slots: EnvSlot[]: []
+env_slots :: fn(ctx: FnLowerCtx, captures: Capture[*]) -> EnvSlot[*] {
+    slots: EnvSlot[*]: []
     for i in 0..<captures.len() {
         symbol :: captures[i].symbol
         value_type: Type | null: if lives_in_cell(ctx, symbol.id) {
@@ -288,8 +288,8 @@ env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[] {
 }
 
 // The env struct's fields, one per slot ; a cell is an opaque ref.
-env_struct_fields :: fn(slots: EnvSlot[]) -> LoweredStructField[] {
-    fields: LoweredStructField[]: []
+env_struct_fields :: fn(slots: EnvSlot[*]) -> LoweredStructField[*] {
+    fields: LoweredStructField[*]: []
     for slot in slots {
         field_type :: slot.value_type else TY_UNRESOLVED
         fields.push(LoweredStructField { .name = slot.field, .type = field_type })
@@ -299,8 +299,8 @@ env_struct_fields :: fn(slots: EnvSlot[]) -> LoweredStructField[] {
 
 // The env literal's fields: each capture's value, or its cell, as the fn being
 // lowered right now reaches it.
-env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[], slots: EnvSlot[]) -> LoweredStructLitField[] {
-    fields: LoweredStructLitField[]: []
+env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[*], slots: EnvSlot[*]) -> LoweredStructLitField[*] {
+    fields: LoweredStructLitField[*]: []
     for i in 0..<captures.len() {
         symbol :: captures[i].symbol
         value_type :: slots[i].value_type
@@ -319,7 +319,7 @@ env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[], slots: En
 }
 
 // The slots keyed by captured symbol id, for the lifted body.
-slots_by_symbol :: fn(captures: Capture[], slots: EnvSlot[]) -> Map<i32, EnvSlot> {
+slots_by_symbol :: fn(captures: Capture[*], slots: EnvSlot[*]) -> Map<i32, EnvSlot> {
     map :: Map<i32, EnvSlot> {}
     for i in 0..<captures.len() {
         map[captures[i].symbol.id] = slots[i]
@@ -367,9 +367,9 @@ env_field :: fn(lifted: LiftedFnContext, field: string, span: Span, type: Type) 
 /// @param block   the body to prepend onto.
 /// @return        a fresh `LoweredBlock` ; `block` is returned untouched when
 ///                `prefix` is empty.
-prepend_stmts_to_block :: fn(prefix: LoweredStmt[], block: LoweredBlock) -> LoweredBlock {
+prepend_stmts_to_block :: fn(prefix: LoweredStmt[*], block: LoweredBlock) -> LoweredBlock {
     if prefix.len() == 0 { return block }
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     stmts.push_all(prefix)
     stmts.push_all(block.stmts)
     return LoweredBlock { ...block, .stmts }
@@ -387,7 +387,7 @@ prepend_stmts_to_block :: fn(prefix: LoweredStmt[], block: LoweredBlock) -> Lowe
 // A fresh local bound to `value` in `out`, and the ident that reads it.
 bind_to_local :: fn(
     ctx: FnLowerCtx, value: LoweredExpr, type: Type, name: string, span: Span,
-    out: LoweredStmt[],
+    out: LoweredStmt[*],
 ) -> LoweredIdent {
     symbol :: fresh_synthetic_symbol(ctx, name)
     out.push(LoweredLet {
@@ -398,7 +398,7 @@ bind_to_local :: fn(
 
 // `value` itself when it is invariant, else a local bound to it in `out`.
 bind_unless_invariant :: fn(
-    ctx: FnLowerCtx, value: LoweredExpr, name: string, span: Span, out: LoweredStmt[],
+    ctx: FnLowerCtx, value: LoweredExpr, name: string, span: Span, out: LoweredStmt[*],
 ) -> LoweredExpr = if is_invariant_operand(ctx, value) {
     value
 } else {
@@ -407,7 +407,7 @@ bind_unless_invariant :: fn(
 
 // `value` itself when it is stable, else a local bound to it in `out`.
 bind_unless_stable :: fn(
-    ctx: FnLowerCtx, value: LoweredExpr, name: string, span: Span, out: LoweredStmt[],
+    ctx: FnLowerCtx, value: LoweredExpr, name: string, span: Span, out: LoweredStmt[*],
 ) -> LoweredExpr = if is_stable_operand(value) {
     value
 } else {
@@ -472,7 +472,7 @@ settled_as :: fn(e: LoweredExpr, value: bool) -> LoweredExpr {
 }
 
 // The statements a settled block runs before its value ; none for anything else.
-effects_of :: fn(e: LoweredExpr) -> LoweredStmt[] {
+effects_of :: fn(e: LoweredExpr) -> LoweredStmt[*] {
     if e is LoweredBlock {
         return e.stmts
     }
@@ -492,7 +492,7 @@ is_literal :: fn(value: LoweredExpr) -> bool = @partial match value {
 }
 
 // `value` alone when `prelude` is empty, else a block running `prelude` first.
-with_prelude :: fn(prelude: LoweredStmt[], value: LoweredExpr, span: Span) -> LoweredExpr {
+with_prelude :: fn(prelude: LoweredStmt[*], value: LoweredExpr, span: Span) -> LoweredExpr {
     if prelude.len() == 0 {
         return value
     }
@@ -517,7 +517,7 @@ import "std/testing"
 @test test_or_all_single_returns_input :: fn() -> void {
     span :: empty_span()
     only: LoweredExpr: LoweredBoolLit { .span, .type = TY_BOOL, .value = true }
-    parts: LoweredExpr[]: []
+    parts: LoweredExpr[*]: []
     parts.push(only)
     result :: or_all(span, parts)
     // single-element chain returns the input unchanged

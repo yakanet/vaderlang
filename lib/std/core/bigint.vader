@@ -28,7 +28,7 @@ module "std/core"
 /// `bigint * u32` (`Mul<u32>`) and `bigint / u32` -> `[quotient, remainder]`
 /// (`Div<u32, [BigInt, u32]>`). `mul_add_small` (x+add) has no operator form and
 /// stays a method.
-BigInt :: u32[]
+BigInt :: u32[*]
 
 /// Multiply by a small scalar and add a small scalar : `self * mul + add`.
 ///
@@ -40,7 +40,7 @@ BigInt :: u32[]
 /// @param add   a u32 addend folded into the low limb (carrying up).
 /// @return      `self * mul + add`, one limb wider when it overflows.
 mul_add_small :: fn(self: BigInt, mul: u32, add: u32) -> BigInt {
-    out: u32[]: []
+    out: u32[*]: []
     carry: u64 = u64(add)
     for limb in self {
         v :: u64(limb) * u64(mul) + carry
@@ -69,9 +69,9 @@ BigInt implements Zero -> []
 /// sticky-bit rounding in the slow-path float parser.
 BigInt implements Div<u32, [BigInt, u32]> {
     div :: fn(self, d: u32) -> [BigInt, u32] {
-        msb: u32[]: []           // quotient limbs, most-significant first
+        msb: u32[*]: []           // quotient limbs, most-significant first
         rem: u64 = 0
-        limbs :: u32[](self)
+        limbs :: u32[*](self)
         i := limbs.len() - 1
         for i >= 0 {
             cur :: (rem << 32) | u64(limbs[i])
@@ -79,7 +79,7 @@ BigInt implements Div<u32, [BigInt, u32]> {
             rem = cur % u64(d)
             i -= 1
         }
-        out: u32[]: []           // reverse to little-endian
+        out: u32[*]: []           // reverse to little-endian
         j := msb.len() - 1
         for j >= 0 {
             out.push(msb[j])
@@ -101,11 +101,11 @@ div_small :: fn(self: BigInt, d: u32) -> BigInt {
 /// @param bits  the shift amount in bits.
 /// @return      `self << bits`.
 shl :: fn(self: BigInt, bits: i32) -> BigInt {
-    out: u32[]: []
+    out: u32[*]: []
     for 0..<i64(bits / 32) { out.push(0) }
     bit_shift :: bits % 32
     if bit_shift == 0 {
-        out.push_all(u32[](self))
+        out.push_all(u32[*](self))
         return BigInt(out)
     }
     carry: u32 = 0
@@ -152,7 +152,7 @@ any_below :: fn(self: BigInt, pos: i32) -> bool {
 /// @param self  the operand.
 /// @return      the number of significant bits.
 bit_len :: fn(self: BigInt) -> i32 {
-    limbs :: u32[](self)
+    limbs :: u32[*](self)
     i: i32 = i32(limbs.len()) - 1
     for i >= 0 {
         if limbs[i] != 0 { return i * 32 + (32 - clz32(limbs[i])) }
@@ -196,7 +196,7 @@ top128 :: fn(self: BigInt) -> [u64, u64] {
 /// @param k  a non-negative exponent.
 /// @return   the power of two with bit `k` set and all others clear.
 two_pow :: fn(k: i32) -> BigInt {
-    out: u32[]: []
+    out: u32[*]: []
     for _z in 0..<(k / 32) { out.push(0) }
     out.push(u32(1) << u32(k % 32))
     return BigInt(out)
@@ -217,7 +217,7 @@ shl128 :: fn(hi: u64, lo: u64, s: i32) -> [u64, u64] {
 // ---- internal helpers -----------------------------------------------------
 
 // Limb `i` of `self`, or 0 outside it.
-limb :: fn(self: BigInt, i: i64) -> u64 = if i in 0..<u32[](self).len() { u64(self[i]) } else { u64(0) }
+limb :: fn(self: BigInt, i: i64) -> u64 = if i in 0..<u32[*](self).len() { u64(self[i]) } else { u64(0) }
 
 // Count leading zeros of a non-zero u32.
 clz32 :: fn(x: u32) -> i32 {

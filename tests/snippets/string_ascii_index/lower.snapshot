@@ -17,7 +17,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       snippet.show("literal", "hello")
       snippet.show("accented literal", "héllo")
-      snippet.show("built", std.string.join(["ab", "cd"] :string[], "-"))
+      snippet.show("built", std.string.join(["ab", "cd"] :string[*], "-"))
       mixed: string = "héllo wörld"
       snippet.show("ASCII slice of an accented string", std_core$Intrinsic$byte_slice(mixed, i64(3), i64(7)))
       snippet.show("slice ending inside a codepoint", std_core$Intrinsic$byte_slice(mixed, i64(3), i64(9)))
@@ -27,7 +27,7 @@
       {
           round: i32 = 0
           for round < 3 {
-              garbage: string[] = @array.reserve(i64(300))
+              garbage: string[*] = @array.reserve(i64(300))
               {
                   i: i32 = 0
                   for i < 300 {

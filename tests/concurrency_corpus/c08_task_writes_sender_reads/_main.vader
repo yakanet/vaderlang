@@ -13,12 +13,12 @@ Score :: struct {
 }
 
 // Pushes into the scores.
-fill_scores :: fn(scores: Score[]) -> void {
+fill_scores :: fn(scores: Score[*]) -> void {
     scores.push(Score { .points = 1 })
 }
 
 main :: fn() -> i32 {
-    scores: Score[]: []
+    scores: Score[*]: []
     t :: launch(() -> fill_scores(scores))
     println("${scores.len()} scores")
     _ :: t.join()

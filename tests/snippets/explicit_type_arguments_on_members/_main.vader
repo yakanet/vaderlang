@@ -16,7 +16,7 @@ Make :: trait {
 }
 
 Bag :: struct<T> {
-    items: T[]
+    items: T[*]
 }
 
 Bag<T> implements<T> Make {

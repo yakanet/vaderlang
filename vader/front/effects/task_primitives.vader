@@ -134,7 +134,7 @@ PrimitiveReading :: struct {
     fields: Map<string, StructFieldInfo>
     decl: AST.FnDecl
     /// The types of the parameters of `decl`.
-    params: Type[]
+    params: Type[*]
     typed: TypedProgram
     fault: string = ""
 }
@@ -281,7 +281,7 @@ primitive_read :: fn(primitives: string, name: string) -> TaskPrimitive | Malfor
     overlay :: Map<string, string> {}
     overlay[entry] = primitives_module(primitives)
     project :: load_project(entry, overlay = overlay)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     diags.push_all(project.diags)
     result :: check_project_with_bodies(project, diags)
     for d in diags.filter((d) -> d.severity == .Error) {
@@ -321,7 +321,7 @@ test_task_primitive_join_of_an_array :: fn() -> void {
         join :: fn(task: Task) -> i32 = task.result
 
         @task_primitive(joins = "tasks", parks = true)
-        join_all :: fn(tasks: Task[]) -> i64 = tasks.len()
+        join_all :: fn(tasks: Task[*]) -> i64 = tasks.len()
         """
     one :: primitive_of(source, "join")
     each :: primitive_of(source, "join_all")

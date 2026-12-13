@@ -4,10 +4,10 @@
 module "snippet"
 
 @singleton
-scaled :: fn(n: i32) -> i32[] = [n]
+scaled :: fn(n: i32) -> i32[*] = [n]
 
 @singleton
-empty :: fn<T>() -> T[] = []
+empty :: fn<T>() -> T[*] = []
 
 @singleton
 counting :: fn() -> Iterator<i32> {

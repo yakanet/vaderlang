@@ -85,7 +85,7 @@ export ScannedOutput :: struct {
     /// What the driver printed, to relay as it is.
     printed: string
     /// The frames the chunk completed, in order.
-    frames: DriverFrame[]
+    frames: DriverFrame[*]
 }
 
 /// Take the frames a chunk of a driver's stdout completes.
@@ -98,7 +98,7 @@ export ScannedOutput :: struct {
 /// @param chunk    the bytes `read_output` gave.
 /// @return         what the driver printed, and the frames it sent.
 /// @error          `ProtocolError` on a malformed frame.
-export scan_output :: fn(scanner: OutputScanner, chunk: u8[]) -> ScannedOutput | ProtocolError {
+export scan_output :: fn(scanner: OutputScanner, chunk: u8[*]) -> ScannedOutput | ProtocolError {
     scanner.pending.append(chunk.bytes_to_string())
     scanner.held += chunk.len()
     if scanner.held < scanner.awaited {
@@ -106,7 +106,7 @@ export scan_output :: fn(scanner: OutputScanner, chunk: u8[]) -> ScannedOutput |
     }
     text :: scanner.take_pending()
     printed :: StringBuilder {}
-    frames: DriverFrame[]: []
+    frames: DriverFrame[*]: []
     at: i64 = 0
     for at < text.byte_len() {
         start :: text.index_of(RECORD_SEPARATOR, at) else {
@@ -228,7 +228,7 @@ test_scan_output_takes_frames_split_at_every_byte :: fn() -> void {
     stream :: "a${encode_driver_frame(emitted)}b${encode_driver_frame(NextFrame {})}".bytes()
     scanner :: OutputScanner {}
     printed :: StringBuilder {}
-    frames: DriverFrame[]: []
+    frames: DriverFrame[*]: []
     for i in 0..<stream.len() {
         scanned :: scanner.scan_output(stream[i..<i + 1]) else panic("${scanned.msg}")
         printed.append(scanned.printed)

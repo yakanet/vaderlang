@@ -9,8 +9,8 @@
 ```vader
 # module "main"
 # import "std/console"
-squares :: fn(n: i32) -> i32[] {
-    out: i32[]: []
+squares :: fn(n: i32) -> i32[*] {
+    out: i32[*]: []
     for i in 0..<n {
         out.push(i * i)
     }
@@ -20,7 +20,7 @@ squares :: fn(n: i32) -> i32[] {
 SQUARES :: @comptime squares(10)
 
 FIZZ :: @comptime {
-    words: string[]: []
+    words: string[*]: []
     for i in 1..=5 {
         if i % 3 == 0 {
             words.push("fizz")
@@ -56,7 +56,7 @@ Secret :: struct { key: string }
 
 Point implements Display -> "(${self.x}, ${self.y})"
 
-facts :: fn() -> string[] = [
+facts :: fn() -> string[*] = [
     "${@size_of(u8)} byte for a u8, ${@size_of(Point)} for a ${@type_name(Point)}",
     "${@type_name(Point)} prints: ${@satisfies(Point, Display)}",
     "${@type_name(Secret)} prints: ${@satisfies(Secret, Display)}",

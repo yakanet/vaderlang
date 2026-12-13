@@ -31,7 +31,7 @@ odd :: fn(x: i32) -> bool = x % 2 == 1
 
 double :: fn(x: i32) -> i32 = x * 2
 
-sum_of :: fn(w: i32[]) -> i32 {
+sum_of :: fn(w: i32[*]) -> i32 {
     total := 0
     for x in w {
         total += x
@@ -42,7 +42,7 @@ sum_of :: fn(w: i32[]) -> i32 {
 // A fused source evaluated at compile time.
 ODD_SQUARES :: @comptime squares(5).filter(odd).count()
 
-show :: fn(label: string, xs: i32[]) -> void {
+show :: fn(label: string, xs: i32[*]) -> void {
     out := "${label}:"
     for x in xs {
         out = "${out} ${x}"
@@ -70,7 +70,7 @@ main :: fn() -> i32 {
         total += x
     }
     println("loop fused: ${total}")
-    xs: i32[]: [1, 2, 3, 4, 5]
+    xs: i32[*]: [1, 2, 3, 4, 5]
     show("window fused", xs.window(3).map(sum_of).collect())
     lazy_window :: xs.window(3)
     show("window lazy", lazy_window.map(sum_of).collect())

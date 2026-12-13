@@ -30,7 +30,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "T"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -47,7 +48,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "T"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -91,7 +93,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "CallExpr",
@@ -162,7 +165,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "CallExpr",

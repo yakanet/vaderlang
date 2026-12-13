@@ -105,7 +105,7 @@ apply :: fn(m: Mower, lawn: Lawn, cmd: Command) = match cmd {
     .Right   -> Mower { .x = m.x, .y = m.y, .dir = m.dir.turn_right() }
 }
 
-run_mower :: fn(start: Mower, lawn: Lawn, commands: Command[]) -> Mower {
+run_mower :: fn(start: Mower, lawn: Lawn, commands: Command[*]) -> Mower {
     mower := start
     for cmd in commands {
         mower = apply(mower, lawn, cmd)
@@ -160,8 +160,8 @@ parse_position :: fn(line: string, lawn: Lawn) -> Mower | ParseError {
     return Mower { .x, .y, .dir = d }
 }
 
-parse_commands :: fn(line: string) -> Command[] | ParseError {
-    out: Command[]: []
+parse_commands :: fn(line: string) -> Command[*] | ParseError {
+    out: Command[*]: []
     for c in line.trim().chars() {
         cmd :: parse_command(c) else return cmd
         out.push(cmd)
@@ -202,7 +202,7 @@ run :: fn(input: string) -> string | ParseError {
 
 // --- Entrypoint -----------------------------------------------------------
 
-load_input :: fn(argv: string[]) -> string | Error {
+load_input :: fn(argv: string[*]) -> string | Error {
     if argv.len() > 1 {
         r :: read_file_string(argv[1]) else return r
         return r
@@ -210,7 +210,7 @@ load_input :: fn(argv: string[]) -> string | Error {
     return DEFAULT_INPUT
 }
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     raw :: load_input(argv)
     match raw {
         is Error -> {

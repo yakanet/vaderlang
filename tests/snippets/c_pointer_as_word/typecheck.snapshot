@@ -37,5 +37,5 @@
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(CPointer) -> void
   expr 5:12     StructLitExpr  :: CLibrary
-  expr 5:34     SeqLitExpr     :: string[]
+  expr 5:34     SeqLitExpr     :: string[*]
   expr 5:35     StringLitExpr  :: string

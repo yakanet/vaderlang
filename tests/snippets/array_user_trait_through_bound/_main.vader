@@ -29,12 +29,12 @@ reset :: fn<T: Resettable>(x: T) -> void {
 
 pop :: fn<T: Popper>(x: T) -> i32 | null = x.remove_last()
 
-drop_all :: fn<T>(xs: T[]) -> void {
+drop_all :: fn<T>(xs: T[*]) -> void {
     xs.clear()
 }
 
 main :: fn() -> i32 {
-    xs: i32[]: [1, 2, 3]
+    xs: i32[*]: [1, 2, 3]
     reset(xs)
     println("after reset ${xs.len()}")
     println("pop ${pop(xs)} then ${xs.len()}")

@@ -15,8 +15,8 @@
       std.console.println<string>(snippet.show<string>("s"))
       std.console.println<string>(snippet.describe(1))
       std.console.println<string>(snippet.describe<string>("t"))
-      xs: i32[] = [1, 2, 3] :i32[]
-      snippet.wipe<i32[]>(xs)
+      xs: i32[*] = [1, 2, 3] :i32[*]
+      snippet.wipe<i32[*]>(xs)
       std.console.println<i64>(@array.len(xs))
       return 0
   }
@@ -38,11 +38,11 @@
   snippet.show<string> :: fn(value: string) -> string {  // snippet$show__string
       snippet.describe<string>(value)
   }
-  snippet.clear<i32[]> :: fn(self: AnyObject) -> void {  // snippet$clear__AnyObject
+  snippet.clear<i32[*]> :: fn(self: AnyObject) -> void {  // snippet$clear__AnyObject
       std.console.println<string>("generic clear")
   }
-  snippet.wipe<i32[]> :: fn(x: i32[]) -> void {  // snippet$wipe__i32__
-      snippet.clear<i32[]>(x)
+  snippet.wipe<i32[*]> :: fn(x: i32[*]) -> void {  // snippet$wipe__i32__
+      snippet.clear<i32[*]>(x)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

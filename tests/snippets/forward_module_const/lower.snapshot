@@ -3,8 +3,8 @@
 ## snippet
   storage
     const LIMIT: i32  inline
-    const NAMES: string[]  data pool #1
-    const NUMERIC: string[]  data pool #0
+    const NAMES: string[*]  data pool #1
+    const NUMERIC: string[*]  data pool #0
   snippet.kind :: fn(name: string) -> string {  // snippet$kind
       if std.core.string[].contains(snippet.NUMERIC, name) {
           return "number"
@@ -23,7 +23,7 @@
   snippet.joined :: fn() -> string {  // snippet$joined
       out: string = ""
       {
-          __for_arr_0: string[] = snippet.NAMES
+          __for_arr_0: string[*] = snippet.NAMES
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

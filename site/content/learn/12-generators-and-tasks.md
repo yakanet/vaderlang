@@ -48,7 +48,7 @@ What a generator returns is an iterator like any other. Here it walks nested dat
 # import "std/console"
 # import "std/iter"
 # import "std/string"
-words_of :: fn(lines: string[]) -> Iterator<string> {
+words_of :: fn(lines: string[*]) -> Iterator<string> {
     for line in lines {
         for word in line.split(" ") {
             if word != "" {

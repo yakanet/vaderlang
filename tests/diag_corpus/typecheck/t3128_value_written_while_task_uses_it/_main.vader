@@ -5,23 +5,23 @@ module "snippet"
 import "std/task"
 import "std/time"
 
-fill :: fn(scores: i64[]) -> void {
+fill :: fn(scores: i64[*]) -> void {
     scores.push(1)
 }
 
-counted :: fn(scores: i64[]) -> i64 {
+counted :: fn(scores: i64[*]) -> i64 {
     scores.push(1)
     return 1
 }
 
 joined_on_the_left_of_else :: fn() -> i64 {
-    scores: i64[]: []
+    scores: i64[*]: []
     got :: launch(() -> counted(scores)).timeout(1.seconds()) else return -1
     return scores.len() + got
 }
 
 main :: fn() -> i32 {
-    scores: i64[]: []
+    scores: i64[*]: []
     t :: launch(() -> fill(scores))
     n :: scores.len()
     _ :: t.join()

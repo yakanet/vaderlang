@@ -8,7 +8,7 @@ Range :: struct {
 }
 
 main :: fn() -> i32 {
-    xs: i32[]: [1, 2, 3]
+    xs: i32[*]: [1, 2, 3]
     r :: Range { .lo = 1 }
     first :: xs[r]
     return first

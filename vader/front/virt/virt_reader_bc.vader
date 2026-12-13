@@ -92,9 +92,9 @@ export VirtFunctionLines :: struct {
     /// unnamed, are declared.
     header: i64
     /// Each `local` line, in slot order after the parameters.
-    locals: i64[]
+    locals: i64[*]
     /// Each op's line, in body order.
-    ops:    i64[]
+    ops:    i64[*]
 }
 
 /// A `.virt` dump read back, with the 0-based line every indexed entry came
@@ -102,17 +102,17 @@ export VirtFunctionLines :: struct {
 export VirtListing :: struct {
     module:    BytecodeModule
     /// One per function, by function index.
-    functions: VirtFunctionLines[]
+    functions: VirtFunctionLines[*]
     /// The `type N` line of each type, by type index.
-    types:     i64[]
+    types:     i64[*]
     /// The `string N` line of each pool string, by string index.
-    strings:   i64[]
+    strings:   i64[*]
     /// The `import N` line of each host import, by import index.
-    imports:   i64[]
+    imports:   i64[*]
     /// The `data N` line of each data-pool entry, by pool index.
-    data:      i64[]
+    data:      i64[*]
     /// The `global N` line of each global slot, by slot index.
-    globals:   i64[]
+    globals:   i64[*]
 }
 
 /// Parse a full `.virt` text dump into a `BytecodeModule` ready for `emit_c`.
@@ -147,15 +147,15 @@ export parse_virt_bc :: fn(source: string) -> BytecodeModule | VirtParseError {
 ///                every index after it shifted.
 export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError {
     module_name := ""
-    strings: string[]: []
-    types: BcType[]: []
-    imports: BcImport[]: []
-    exports: BcExport[]: []
-    impl_table: ImplEntry[]: []
-    vtables: VtableRow[]: []
-    data_pool: BcDataEntry[]: []
-    globals: BcGlobal[]: []
-    functions: BcFunction[]: []
+    strings: string[*]: []
+    types: BcType[*]: []
+    imports: BcImport[*]: []
+    exports: BcExport[*]: []
+    impl_table: ImplEntry[*]: []
+    vtables: VtableRow[*]: []
+    data_pool: BcDataEntry[*]: []
+    globals: BcGlobal[*]: []
+    functions: BcFunction[*]: []
     main_index := -1
 
     current_name := ""
@@ -166,16 +166,16 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
         .result_types = [0],
         .param_names = [],
     }
-    current_locals: BcLocal[] = []
+    current_locals: BcLocal[*] = []
     current_header: i64 = 0
-    current_local_lines: i64[] = []
-    current_lines: i64[] = []
-    function_lines: VirtFunctionLines[]: []
-    type_lines: i64[]: []
-    string_lines: i64[]: []
-    import_lines: i64[]: []
-    data_lines: i64[]: []
-    global_lines: i64[]: []
+    current_local_lines: i64[*] = []
+    current_lines: i64[*] = []
+    function_lines: VirtFunctionLines[*]: []
+    type_lines: i64[*]: []
+    string_lines: i64[*]: []
+    import_lines: i64[*]: []
+    data_lines: i64[*]: []
+    global_lines: i64[*]: []
     in_function := false
 
     state :: ParserState {
@@ -298,7 +298,7 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
             continue
         }
         if cleaned == "end" && state.scope_sp[0] == 0 {
-            debug: (DebugPos | null)[]: []
+            debug: (DebugPos | null)[*]: []
             for _ in 0..<state.ops.len() { debug.push(null) }
             functions.push(BcFunction {
                 .name       = current_name,
@@ -363,7 +363,7 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
 // ---- module-level directive parsers ---------------------------------------
 
 // Parse `global N <type> <module> <name>` into `globals`, in slot order.
-parse_global_decl_bc :: fn(cleaned: string, globals: BcGlobal[]) -> void | DirectiveError {
+parse_global_decl_bc :: fn(cleaned: string, globals: BcGlobal[*]) -> void | DirectiveError {
     words :: cleaned.split(" ")
     if words.len() != 5 {
         return DirectiveError { .reason = "expected `global <index> <type> <module> <name>`" }
@@ -395,7 +395,7 @@ parse_module_name :: fn(cleaned: string) -> string {
 /// @param cleaned  the `type ...` line, comment already stripped.
 /// @param types    the type table, appended to in ordinal order.
 /// @error          `DirectiveError` saying why the type could not be appended.
-parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveError {
+parse_type_decl_bc :: fn(cleaned: string, types: BcType[*]) -> void | DirectiveError {
     after_type :: cleaned.trim_prefix("type ").trim()
     first_space :: after_type.index_of(' ') else {
         return DirectiveError {
@@ -515,7 +515,7 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
         raw_name.byte_slice(0, marker)
     }
     name :: unquote_name(bare)
-    fields: BcField[]: []
+    fields: BcField[*]: []
     if open != null {
         close :: after_struct.index_of('}')
         if close == null || close <= open + 1 {
@@ -556,7 +556,7 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
 // The C type a struct line mirrors, and the headers declaring it.
 Mirror :: struct {
     c_name: string = ""
-    c_headers: string[] = []
+    c_headers: string[*] = []
 }
 
 // The mirror `described` names after its marker ` as "` at `marker`
@@ -581,7 +581,7 @@ mirror_named :: fn(described: string, marker: i64 | null) -> Mirror {
 parse_fn_type_bc :: fn(rest: string) -> BcFn {
     open :: rest.index_of('(')
     close :: rest.index_of(')')
-    params: i32[]: if open != null && close != null && close > open + 1 {
+    params: i32[*]: if open != null && close != null && close > open + 1 {
         parse_int_list(rest.byte_slice(open + 1, close).trim())
     } else {
         []
@@ -612,7 +612,7 @@ parse_union_type_bc :: fn(rest: string) -> BcUnion | DirectiveError {
 /// Parse `import N [extern ]EXTERN_NAME MANGLED (sig) -> ret`. The `extern`
 /// keyword (when present) shifts the name/mangled tokens by one.
 parse_import_decl_bc :: fn(
-    cleaned: string, imports: BcImport[], types: BcType[],
+    cleaned: string, imports: BcImport[*], types: BcType[*],
 ) -> void | DirectiveError {
     after :: cleaned.trim_prefix("import ")
     open :: after.index_of('(')
@@ -652,11 +652,11 @@ parse_import_decl_bc :: fn(
     // one does not shift the others.
     c_variadic_fixed: i32 = -1
     result_type: i32 = 0
-    param_types: i32[]: []
-    param_c_out: bool[] = []
-    param_by_address: bool[] = []
-    param_reads_without_const: bool[] = []
-    param_c_types: string[] = []
+    param_types: i32[*]: []
+    param_c_out: bool[*] = []
+    param_by_address: bool[*] = []
+    param_reads_without_const: bool[*] = []
+    param_c_types: string[*] = []
     result_c_type := ""
     blocking := false
     member := ""
@@ -665,7 +665,7 @@ parse_import_decl_bc :: fn(
     interface_name := ""
     interface_version := ""
     wit: WitFunction | null = null
-    wit_types: i32[]: []
+    wit_types: i32[*]: []
     library :: read_library(raw_name)
     for i in (name_i + 2)..<parts.len() {
         attr :: parts[i]
@@ -792,8 +792,8 @@ parse_import_decl_bc :: fn(
 }
 
 // The flags of a `0,1,0` attribute value, one per parameter.
-flags_of :: fn(text: string) -> bool[] {
-    flags: bool[]: []
+flags_of :: fn(text: string) -> bool[*] {
+    flags: bool[*]: []
     for field in text.split(",") {
         flags.push(field == "1")
     }
@@ -802,7 +802,7 @@ flags_of :: fn(text: string) -> bool[] {
 
 // `flags` when it describes each of `count` parameters, `fallback` otherwise: the
 // flags are read positionally, so a partial list would misalign them.
-covering_flags :: fn(flags: bool[], count: i64, fallback: bool[]) -> bool[] =
+covering_flags :: fn(flags: bool[*], count: i64, fallback: bool[*]) -> bool[*] =
     if flags.len() == count { flags } else { fallback }
 
 // The interface the `interface_*` attributes of an import name, null for an
@@ -841,7 +841,7 @@ read_library_attribute :: fn(library: CLibrary, attr: string) -> void {
     }
 }
 
-parse_impl_decl_bc :: fn(cleaned: string, impl_table: ImplEntry[]) -> void | DirectiveError {
+parse_impl_decl_bc :: fn(cleaned: string, impl_table: ImplEntry[*]) -> void | DirectiveError {
     after :: cleaned.trim_prefix("impl ").trim()
     space :: after.index_of(' ') else {
         return DirectiveError { .reason = "expected `impl <type-index> <trait>`, got `${after}`" }
@@ -854,7 +854,7 @@ parse_impl_decl_bc :: fn(cleaned: string, impl_table: ImplEntry[]) -> void | Dir
     impl_table.push(ImplEntry { .type_index = i32(parsed), .trait_name })
 }
 
-parse_vtable_decl_bc :: fn(cleaned: string, vtables: VtableRow[]) -> void | DirectiveError {
+parse_vtable_decl_bc :: fn(cleaned: string, vtables: VtableRow[*]) -> void | DirectiveError {
     after :: cleaned.trim_prefix("vtable ").trim()
     last_space :: after.last_index_of(' ') else {
         return DirectiveError {
@@ -883,17 +883,17 @@ parse_vtable_decl_bc :: fn(cleaned: string, vtables: VtableRow[]) -> void | Dire
     })
 }
 
-register_vtable_row :: fn(vtables: VtableRow[], key: string, entry: VtableEntry) -> void {
+register_vtable_row :: fn(vtables: VtableRow[*], key: string, entry: VtableEntry) -> void {
     for i in 0..<vtables.len() {
         if vtables[i].key == key { vtables[i].entries.push(entry) return }
     }
-    fresh: VtableEntry[]: [entry]
+    fresh: VtableEntry[*]: [entry]
     vtables.push(VtableRow { .key, .entries = fresh })
 }
 
 /// Parse `export NAME N`. Returns the fn index when `NAME == "main"` (the
 /// entry directive), otherwise records a `BcExport` row and returns `-1`.
-parse_export_decl_bc :: fn(cleaned: string, exports: BcExport[]) -> i32 {
+parse_export_decl_bc :: fn(cleaned: string, exports: BcExport[*]) -> i32 {
     after :: cleaned.trim_prefix("export ").trim()
     parts :: after.split(" ")
     if parts.len() < 2 { return -1 }
@@ -909,7 +909,7 @@ parse_export_decl_bc :: fn(cleaned: string, exports: BcExport[]) -> i32 {
 /// `virt_reader::parse_data_decl` but keeps the unmaterialised form `emit_c`
 /// lowers to `.rodata` (the VM reader materialises to values in `reduce_data_pool`).
 parse_data_decl_bc :: fn(
-    cleaned: string, data_pool: BcDataEntry[], strings: string[],
+    cleaned: string, data_pool: BcDataEntry[*], strings: string[*],
 ) -> void | DirectiveError {
     after :: cleaned.trim_prefix("data ")
     sp1 :: after.index_of(' ') else {
@@ -947,7 +947,7 @@ parse_data_decl_bc :: fn(
     hex_body :: payload.byte_slice(4, payload.byte_len() - 1)
     kind :: array_kind_from_name(kind_name)
     esz :: i64(array_kind_element_size(kind))
-    items: u64[] = []
+    items: u64[*] = []
     if esz > 0 {
         bytes_arr :: hex_to_bytes(hex_body)
         items = filled_indexed(bytes_arr.len() / esz, (i) -> read_le(bytes_arr, i * esz, esz))
@@ -959,8 +959,8 @@ parse_data_decl_bc :: fn(
 /// is `emit/virt::quote_string`-escaped ; `\"` / `\\` / `\n` ... are honoured via the same
 /// `decode_escapes` the `string N "..."` section uses, so a value containing a
 /// quote round-trips. Whitespace between tokens is skipped.
-parse_quoted_strings :: fn(s: string) -> string[] {
-    out: string[]: []
+parse_quoted_strings :: fn(s: string) -> string[*] {
+    out: string[*]: []
     n :: s.byte_len()
     i: i64 = 0
     for i < n {
@@ -988,14 +988,14 @@ parse_quoted_strings :: fn(s: string) -> string[] {
 // Parse the `agg` payload `<count> <value>...` into a `BcAggregateData`. Values
 // are count-prefixed (no paren balancing), see `emit/virt::write_data_value`.
 // `strings` resolves any `strref <i>` leaf back to its pooled value.
-parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
+parse_agg_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData {
     tokens :: tokenize_agg(payload)
     if tokens.len() < 1 {
         return BcAggregateData { .elements = [] }
     }
     count :: token_to_int(tokens[0])
-    pos: i32[]: [1]
-    elements: BcDataValue[]: []
+    pos: i32[*]: [1]
+    elements: BcDataValue[*]: []
     for _ in 0..<count { elements.push(parse_data_value(tokens, pos, strings)) }
     return BcAggregateData { .elements }
 }
@@ -1003,7 +1003,7 @@ parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
 // Parse the compact homogeneous-struct form `<typeidx> <nfields> <count> <field>...`
 // (the dumper's `structs` header). Every element is a `BcValStruct` of the
 // hoisted type ; its `nfields` field values are read flat from the stream.
-parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
+parse_structs_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData {
     tokens :: tokenize_agg(payload)
     if tokens.len() < 3 {
         return BcAggregateData { .elements = [] }
@@ -1011,10 +1011,10 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
     type_id :: token_to_int(tokens[0])
     nfields :: token_to_int(tokens[1])
     count :: token_to_int(tokens[2])
-    pos: i32[]: [3]
-    elements: BcDataValue[]: []
+    pos: i32[*]: [3]
+    elements: BcDataValue[*]: []
     for _ in 0..<count {
-        fields: BcDataValue[]: []
+        fields: BcDataValue[*]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
         elements.push(BcValStruct { .type_id, .fields })
     }
@@ -1023,7 +1023,7 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
 
 // Recursive descent over the token stream (`pos` is a 1-element mutable cursor).
 // `strings` resolves a `strref <i>` leaf to the `string N` pool value.
-parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDataValue {
+parse_data_value :: fn(tokens: string[*], pos: i32[*], strings: string[*]) -> BcDataValue {
     tag :: take_token(tokens, pos)
     if tag == "str" { return BcValStr { .value = take_token(tokens, pos) } }
     if tag == "null" { return BcValNull {} }
@@ -1035,14 +1035,14 @@ parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDat
     if tag == "struct" {
         type_id :: token_to_int(take_token(tokens, pos))
         nfields :: token_to_int(take_token(tokens, pos))
-        fields: BcDataValue[]: []
+        fields: BcDataValue[*]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
         return BcValStruct { .type_id, .fields }
     }
     if tag == "array" {
         type_id :: token_to_int(take_token(tokens, pos))
         n :: token_to_int(take_token(tokens, pos))
-        elems: BcDataValue[]: []
+        elems: BcDataValue[*]: []
         for _ in 0..<n { elems.push(parse_data_value(tokens, pos, strings)) }
         return BcValArray { .type_id, .elements = elems }
     }
@@ -1076,7 +1076,7 @@ widened_bits :: fn(kind: ArrayKind, bits: u64, esz: i64) -> u64 {
 }
 
 // Read the token at the cursor and advance it ; "" past the end.
-take_token :: fn(tokens: string[], pos: i32[]) -> string {
+take_token :: fn(tokens: string[*], pos: i32[*]) -> string {
     if !(i64(pos[0]) in 0..<tokens.len()) { return "" }
     t :: tokens[pos[0]]
     pos[0] = pos[0] + 1
@@ -1090,8 +1090,8 @@ token_to_int :: fn(s: string) -> i32 {
 }
 
 // Quoted-aware whitespace tokeniser : a `"..."` run (escape-decoded) is one token.
-tokenize_agg :: fn(s: string) -> string[] {
-    out: string[]: []
+tokenize_agg :: fn(s: string) -> string[*] {
+    out: string[*]: []
     n :: s.byte_len()
     i: i64 = 0
     for i < n {
@@ -1131,11 +1131,11 @@ tokenize_agg :: fn(s: string) -> string[] {
 /// The `.virt` carries only ValType names ; `param_types` / `result_type`
 /// (BcType indices) are reconstructed via `class_tag_of` : exact for
 /// scalar slots, `0` for ref/any (which `c_emit` doesn't tag).
-parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
+parse_signature_bc :: fn(line: string, types: BcType[*]) -> BcSignature {
     open :: line.index_of('(')
     close :: line.index_of(')')
-    params: ValType[]: []
-    param_types: i32[]: []
+    params: ValType[*]: []
+    param_types: i32[*]: []
     if open != null && close != null && close > open + 1 {
         inner :: line.byte_slice(open + 1, close)
         for p in inner.split(",") {
@@ -1146,7 +1146,7 @@ parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
         }
     }
     results :: results_after_arrow(line)
-    result_types: i32[]: []
+    result_types: i32[*]: []
     for r in results {
         tag :: scalar_type_index(types, r) else 0
         result_types.push(tag)
@@ -1162,17 +1162,17 @@ parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
 
 // The results a line declares after its `->`; a single `Void` without one, as
 // the representation spells a call that leaves nothing.
-results_after_arrow :: fn(line: string) -> ValType[] {
+results_after_arrow :: fn(line: string) -> ValType[*] {
     arrow :: line.index_of('>') else return [.Void]
     return results_written(line.byte_slice(arrow + 1, line.byte_len()))
 }
 
 // Results as the writer spells them: one bare (`i32`), several in parentheses
 // (`(i32,i32)`).
-results_written :: fn(text: string) -> ValType[] {
+results_written :: fn(text: string) -> ValType[*] {
     rtext :: text.trim()
     if rtext.starts_with("(") && rtext.ends_with(")") {
-        results: ValType[]: []
+        results: ValType[*]: []
         for r in rtext[1..<rtext.len() - 1].split(",") {
             results.push(vt_or_void(r.trim()))
         }

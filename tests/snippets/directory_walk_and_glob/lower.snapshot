@@ -15,7 +15,7 @@
           {
               self: Walker = Walker(w)
               @array.clear(self.errors)
-              pending: WalkEntry[] = [] :WalkEntry[]
+              pending: WalkEntry[*] = [] :WalkEntry[*]
               std.fs.push_entries(pending, self.listed, self.root, "", i64(1))
               for {
                   entry: WalkEntry = {
@@ -42,17 +42,17 @@
                       std.core.finish_buffer(__buf_3, __off_4)
                   } :string)
                   if (entry.kind == EntryKind(1)) && self.options.descend(entry) {
-                      listed: ListedEntry[] = {
-                          __fallback_1: IOError | ListedEntry[] = std.fs.list_dir(std.fs.in_working_directory(entry.path))
-                          listed: IOError | ListedEntry[] = __fallback_1
+                      listed: ListedEntry[*] = {
+                          __fallback_1: IOError | ListedEntry[*] = std.fs.list_dir(std.fs.in_working_directory(entry.path))
+                          listed: IOError | ListedEntry[*] = __fallback_1
                           if __fallback_1 is IOError {
                               {
                                   @array.push(self.errors, IOError(listed))
                                   continue
                               }
                           } else {
-                              ListedEntry[](__fallback_1)
-                          } :ListedEntry[]
+                              ListedEntry[*](__fallback_1)
+                          } :ListedEntry[*]
                       }
                       std.fs.push_entries(pending, listed, entry.path, entry.relative, entry.depth + i64(1))
                   }
@@ -66,10 +66,10 @@
               std.core.finish_buffer(__buf_5, __off_6)
           } :string)
       }
-      sources: GlobError | IOError | string[] = std.fs.glob_files(root, "**/*.vader")
-      if sources is string[] {
+      sources: GlobError | IOError | string[*] = std.fs.glob_files(root, "**/*.vader")
+      if sources is string[*] {
           {
-              __for_arr_7: string[] = string[](sources)
+              __for_arr_7: string[*] = string[*](sources)
               __for_len_8: i64 = @array.len(__for_arr_7)
               __for_i_9: i64 = 0
               for __for_i_9 < __for_len_8 {

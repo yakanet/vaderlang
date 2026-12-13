@@ -11,7 +11,7 @@
           __off_1 = std.core.write_unsigned(__buf_0, __off_1, snippet.later<Hour>(start, short))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      lengths: Hour[] = [Hour(2), Hour(3), Hour(4)] :Hour[]
+      lengths: Hour[*] = [Hour(2), Hour(3), Hour(4)] :Hour[*]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
           __off_3: i64 = 0
@@ -24,7 +24,7 @@
           __off_7: i64 = 0
           __off_7 = std.core.write_string_at(__buf_6, __off_7, "long shifts ")
           __off_7 = std.core.write_unsigned(__buf_6, __off_7, {
-              __fuse_arr_4: Hour[] = lengths
+              __fuse_arr_4: Hour[*] = lengths
               pred: fn(Hour) -> bool = __lambda_snippet_0
               s: Hour = {
                   __in_range_0: u8 = std_core$u8$Zero$zero()
@@ -97,7 +97,7 @@
   snippet.later<u8> :: fn(start: u8, length: u8) -> u8 {  // snippet$later__u8
       start + length
   }
-  snippet.total<Hour> :: fn(lengths: Hour[]) -> Hour {  // snippet$total__Int_in_0___23
+  snippet.total<Hour> :: fn(lengths: Hour[*]) -> Hour {  // snippet$total__Int_in_0___23
       sum: Hour = {
           __in_range_0: u8 = std_core$u8$Zero$zero()
           if __in_range_0 > u8(23) {
@@ -106,7 +106,7 @@
           __in_range_0
       }
       {
-          __for_arr_1: Hour[] = lengths
+          __for_arr_1: Hour[*] = lengths
           __for_len_2: i64 = @array.len(__for_arr_1)
           __for_i_3: i64 = 0
           for __for_i_3 < __for_len_2 {

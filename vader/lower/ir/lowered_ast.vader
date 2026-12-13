@@ -32,7 +32,7 @@ export LoweredVtableEntry :: struct {
     instance_key: string | null
     /// The traits whose vtable rows the entry fills, and which a run-time `is`
     /// test finds its receiver under: `trait_name`, then `instance_key` if any.
-    row_traits: string[]
+    row_traits: string[*]
 }
 
 /// A global slot: its type, and a name for the dumps.
@@ -88,14 +88,14 @@ export DataPoolEntry :: PrimDataPoolEntry | StrDataPoolEntry | AggregateDataPool
 /// reinterprets them per `element_type_name` into a `BcPrimData { items: u64[] }`.
 export PrimDataPoolEntry :: struct {
     element_type_name: string
-    items: i64[]
+    items: i64[*]
 }
 
 /// A pooled `string[]`. Carries the element string values verbatim ;
 /// the bytecode emitter interns them into the module string table (so the comptime
 /// atom table covers them) and lowers to a `BcStrData { values }`.
 export StrDataPoolEntry :: struct {
-    values: string[]
+    values: string[*]
 }
 
 /// A pooled aggregate `T[]`: struct / tuple / nested-array elements.
@@ -160,12 +160,12 @@ export LoweredProject :: struct {
     /// to its reachable set, the entry keeps its whole surface in a no-main
     /// build). Set by `lower_project` ; empty for a freshly-constructed project.
     entry:          string
-    vtable_entries: LoweredVtableEntry[]
-    data_pool:      DataPoolEntry[]
+    vtable_entries: LoweredVtableEntry[*]
+    data_pool:      DataPoolEntry[*]
     /// The global slots of the program: storage that outlives every call, written
     /// only by code the compiler generates. A slot holds its type's zero value
     /// until written.
-    globals:        GlobalSlot[] = []
+    globals:        GlobalSlot[*] = []
     /// The library each `@extern` naming a `CLibrary` comes from, keyed by the
     /// declaration's node id (`EvaluatedProject.libraries`).
     libraries:      Map<i64, CLibrary> = Map<i64, CLibrary> {}
@@ -177,7 +177,7 @@ export LoweredProject :: struct {
     wit_functions:  Map<i64, WitFunction> = Map<i64, WitFunction> {}
     /// The type that holds each node of the trees of those functions, by the same
     /// key (`wit_types_of`, `vader/lower/wit_types.vader`).
-    wit_types:      Map<i64, (Type | null)[]> = Map<i64, (Type | null)[]> {}
+    wit_types:      Map<i64, (Type | null)[*]> = Map<i64, (Type | null)[*]> {}
     /// Const symbol id -> accessor fn, populated by `inline_consts` for a
     /// value that runs code or a literal the data pool refuses (`accessor`
     /// bucket). `build_ident` emits a 0-arg `call` to the accessor. The
@@ -195,7 +195,7 @@ export LoweredProject :: struct {
     const_fresh_copy: Map<i32, ConstFnWrap> = Map<i32, ConstFnWrap> {}
     /// The storage of every module constant, in the order `inline_consts` met
     /// them. Read by the lowered dump.
-    const_routes: ConstRoute[] = []
+    const_routes: ConstRoute[*] = []
     /// The structs with no field some `===` or `!==` compares, by symbol id: their
     /// literals keep an object each, where every other literal of a struct with no
     /// field is one shared object (`vader/midir/build.vader`).
@@ -204,7 +204,7 @@ export LoweredProject :: struct {
     /// membership (from `ImplTables.struct_traits_by_sym`), threaded to the
     /// bytecode emitter to seed `is Trait` impl_table rows per interned struct
     /// tag.
-    trait_membership: Map<i32, string[]>
+    trait_membership: Map<i32, string[*]>
     /// The instances a trait value dispatches by, each to its trait (ADR 0158): a
     /// run-time `is` test of one reads the instance's row.
     dispatched_instances: Map<string, string>
@@ -215,7 +215,7 @@ export LoweredProject :: struct {
 export LoweredModule :: struct {
     module_id:    string
     display_path: string
-    decls:        LoweredDecl[]
+    decls:        LoweredDecl[*]
 }
 
 /// Tagged union of every lowered top-level decl shape.
@@ -226,7 +226,7 @@ export LoweredDecl ::
 
 export LoweredFnDecl :: struct {
     mangled:     string
-    params:      LoweredParam[]
+    params:      LoweredParam[*]
     return_type: Type
     /// `null` for `@extern` / signature-only fns.
     body:        LoweredBlock | null
@@ -239,7 +239,7 @@ export LoweredFnDecl :: struct {
 
 export LoweredStructDecl :: struct {
     mangled: string
-    fields:  LoweredStructField[]
+    fields:  LoweredStructField[*]
     origin:  MonoEntry
 }
 
@@ -367,7 +367,7 @@ export LoweredLoop :: struct {
     /// Runs after the body, and wherever a `continue` targets this loop, before
     /// `cond` is tested again: a counted loop's increment. Straight-line code:
     /// no jump, no `yield`. Empty for a loop with no step.
-    step:  LoweredStmt[]
+    step:  LoweredStmt[*]
     /// How many turns the loop runs, when the emitter that built it knows ; null
     /// for any other loop.
     turns: LoopTurns | null = null
@@ -495,7 +495,7 @@ export LoweredCall :: struct {
     span:   Span
     type:   Type
     callee: LoweredExpr
-    args:   LoweredExpr[]
+    args:   LoweredExpr[*]
 }
 
 /// Virtual dispatch on a trait-typed receiver: the runtime indexes a
@@ -508,11 +508,11 @@ export LoweredVirtualCall :: struct {
     trait_name: string
     method:     string
     receiver:   LoweredExpr
-    args:       LoweredExpr[]
+    args:       LoweredExpr[*]
     /// The method's declared parameter types, `self` excluded, parallel to
     /// `args`: midir tags a scalar entering a union one. Empty on a synthesised
     /// call, whose parameters are erased.
-    param_types: Type[]
+    param_types: Type[*]
 }
 
 export LoweredFieldAccess :: struct {
@@ -682,14 +682,14 @@ export LoweredIf :: struct {
 export LoweredBlock :: struct {
     span:     Span
     type:     Type
-    stmts:    LoweredStmt[]
+    stmts:    LoweredStmt[*]
     trailing: LoweredExpr | null
 }
 
 export LoweredStructLit :: struct {
     span:   Span
     type:   Type
-    fields: LoweredStructLitField[]
+    fields: LoweredStructLitField[*]
 }
 
 export LoweredStructLitField :: struct {
@@ -700,7 +700,7 @@ export LoweredStructLitField :: struct {
 export LoweredArrayLit :: struct {
     span:     Span
     type:     Type
-    elements: LoweredExpr[]
+    elements: LoweredExpr[*]
 }
 
 /// A read-only `T[]` module-level literal that lives in the project's data
@@ -791,10 +791,10 @@ export LoweredIntrinsicCall :: struct {
     span:        Span
     type:        Type
     name:        string
-    args:        LoweredExpr[]
+    args:        LoweredExpr[*]
     /// The type each argument goes in as, parallel to `args` : what the CFG holds
     /// it as. Empty when the operation takes its arguments as they are.
-    param_types: Type[] = []
+    param_types: Type[*] = []
 }
 
 /// Allocate a new closure cell holding `value`. Cells are 1-slot heap
@@ -916,7 +916,7 @@ export mk_pooled_struct_read :: fn(type: Type, pool_index: i64, span: Span) -> L
 ///
 /// @param stmts  the statements.
 /// @param span   the source construct.
-export mk_void_block :: fn(stmts: LoweredStmt[], span: Span) -> LoweredBlock =
+export mk_void_block :: fn(stmts: LoweredStmt[*], span: Span) -> LoweredBlock =
     LoweredBlock { .span, .type = TY_VOID, .stmts, .trailing = null }
 
 /// A direct call to `sym` typed `ret`, its callee ident carrying the same span and
@@ -927,7 +927,7 @@ export mk_void_block :: fn(stmts: LoweredStmt[], span: Span) -> LoweredBlock =
 /// @param ret   the call's result type.
 /// @param span  the call's span.
 export mk_lowered_call :: fn(
-    sym: Symbol, args: LoweredExpr[], ret: Type, span: Span,
+    sym: Symbol, args: LoweredExpr[*], ret: Type, span: Span,
 ) -> LoweredExpr = LoweredCall {
     .span,
     .type = ret,
@@ -1003,7 +1003,7 @@ export vtable_entry_of :: fn(d: LoweredDecl) -> LoweredVtableEntry | null {
 // The traits whose vtable rows an impl member of `slot` fills: its trait's, then
 // the instance of it the impl implements, when a value of that instance
 // dispatches by it.
-row_traits_of :: fn(slot: VtableSlot) -> string[] {
+row_traits_of :: fn(slot: VtableSlot) -> string[*] {
     instance :: slot.instance_key else return [slot.trait_key]
     return [slot.trait_key, instance]
 }
@@ -1041,7 +1041,7 @@ export new_lowered_project :: fn() -> LoweredProject {
         .data_pool      = [],
         .const_fn_wrap  = Map<i32, ConstFnWrap> {},
         .const_inline   = Map<i32, LoweredExpr> {},
-        .trait_membership = Map<i32, string[]> {},
+        .trait_membership = Map<i32, string[*]> {},
         .dispatched_instances = Map<string, string> {},
     }
 }

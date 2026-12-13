@@ -46,7 +46,7 @@ KEY_BLUE: u32: 255
 Picture :: struct {
     width: i32
     height: i32
-    pixels: u32[]
+    pixels: u32[*]
 }
 
 // The picture in the PPM file at `path`, relative to this source file. A file
@@ -58,7 +58,7 @@ load_picture :: fn(path: string) -> Picture {
         panic("`${path}` has maxval ${image.maxval}: expected 255")
     }
     count :: i64(image.width) * i64(image.height)
-    pixels: u32[]: [] * count
+    pixels: u32[*]: [] * count
     for texel in 0..<count {
         red :: u32(image.pixels[texel * 3])
         green :: u32(image.pixels[texel * 3 + 1])
@@ -83,7 +83,7 @@ keyed_pixel :: fn(red: u32, green: u32, blue: u32) -> u32 {
 
 // The wall, floor or ceiling texture in the PPM file at `path`: one that is not
 // `TEXTURE_SIZE` square stops the build.
-load_texture :: fn(path: string) -> u32[] {
+load_texture :: fn(path: string) -> u32[*] {
     picture :: load_picture(path)
     if picture.width != TEXTURE_SIZE || picture.height != TEXTURE_SIZE {
         size :: "${picture.width}x${picture.height}"
@@ -96,7 +96,7 @@ load_texture :: fn(path: string) -> u32[] {
 // on a transparent square canvas, centred and standing on its bottom edge: a
 // sprite is drawn one cell tall, so a picture shorter than the canvas stands
 // shorter than that. One that does not fit stops the build.
-load_sprite :: fn(path: string, scale: f64) -> u32[] {
+load_sprite :: fn(path: string, scale: f64) -> u32[*] {
     picture :: load_picture(path)
     width :: i32(f64(picture.width) * scale)
     height :: i32(f64(picture.height) * scale)
@@ -105,7 +105,7 @@ load_sprite :: fn(path: string, scale: f64) -> u32[] {
     }
     left :: (TEXTURE_SIZE - width) / 2
     top :: TEXTURE_SIZE - height
-    canvas: u32[]: [TRANSPARENT] * i64(TEXTURE_SIZE * TEXTURE_SIZE)
+    canvas: u32[*]: [TRANSPARENT] * i64(TEXTURE_SIZE * TEXTURE_SIZE)
     for y in 0..<height {
         for x in 0..<width {
             source :: picture.pixels[i64(i32(f64(y) / scale) * picture.width + i32(f64(x) / scale))]
@@ -118,10 +118,10 @@ load_sprite :: fn(path: string, scale: f64) -> u32[] {
 // ---- mipmaps --------------------------------------------------------------
 
 // The texture in the PPM file at `path`, with its mipmaps.
-load_mipmapped :: fn(path: string) -> u32[] = with_mipmaps(load_texture(path))
+load_mipmapped :: fn(path: string) -> u32[*] = with_mipmaps(load_texture(path))
 
 // `texture` followed by its smaller levels, each half the size of the one before.
-with_mipmaps :: fn(texture: u32[]) -> u32[] {
+with_mipmaps :: fn(texture: u32[*]) -> u32[*] {
     out :: texture.clone()
     above := texture
     size := TEXTURE_SIZE
@@ -136,9 +136,9 @@ with_mipmaps :: fn(texture: u32[]) -> u32[] {
 
 // The `size`-square picture `texture` at half its size, each texel the average of
 // the four it covers.
-halved :: fn(texture: u32[], size: i32) -> u32[] {
+halved :: fn(texture: u32[*], size: i32) -> u32[*] {
     half :: size / 2
-    out: u32[]: [] * i64(half * half)
+    out: u32[*]: [] * i64(half * half)
     for y in 0..<half {
         for x in 0..<half {
             corner :: i64(2 * y * size + 2 * x)
@@ -197,8 +197,8 @@ level_start :: fn(level: i32) -> i64 {
 // A door made from the metal plate `base`: a dark frame, a seam down the middle
 // where the two halves meet, two handles, and yellow and black hazard stripes
 // across its foot.
-compose_door :: fn(base: u32[]) -> u32[] {
-    door: u32[]: [] * base.len()
+compose_door :: fn(base: u32[*]) -> u32[*] {
+    door: u32[*]: [] * base.len()
     for y in 0..<TEXTURE_SIZE {
         for x in 0..<TEXTURE_SIZE {
             door.push(door_texel(base, x, y))
@@ -207,7 +207,7 @@ compose_door :: fn(base: u32[]) -> u32[] {
     return door
 }
 
-door_texel :: fn(base: u32[], x: i32, y: i32) -> u32 {
+door_texel :: fn(base: u32[*], x: i32, y: i32) -> u32 {
     plate :: base[i64(y * TEXTURE_SIZE + x)]
     edge :: min(min(x, TEXTURE_SIZE - 1 - x), min(y, TEXTURE_SIZE - 1 - y))
     if edge < 4 {
@@ -248,7 +248,7 @@ MUZZLE_COLUMN: i32: 61
 
 // The pistol `gun` (a canvas from `load_sprite`) firing: the flash in the PPM
 // file at `path` drawn over its muzzle.
-compose_shot :: fn(gun: u32[], path: string) -> u32[] {
+compose_shot :: fn(gun: u32[*], path: string) -> u32[*] {
     flash :: load_picture(path)
     shot :: gun.clone()
     shot.stamp(flash, MUZZLE_COLUMN - flash.width / 2, FLASH_TOP, flash.width, flash.height)
@@ -262,7 +262,7 @@ PANEL_TOP: i32: 64
 
 // The exit switch: the EXIT sign and the switch's panel in the PPM file at
 // `panel_path` (Freedoom's patches), drawn on a bare steel plate.
-compose_exit :: fn(panel_path: string) -> u32[] {
+compose_exit :: fn(panel_path: string) -> u32[*] {
     exit :: load_texture("../assets/textures/Metal021.ppm")
     exit.stamp_centred(load_picture("../assets/patches/exit1.ppm"), SIGN_TOP)
     exit.stamp_centred(load_picture(panel_path), PANEL_TOP)
@@ -273,7 +273,7 @@ compose_exit :: fn(panel_path: string) -> u32[] {
 // at row `top`, twice as wide as it is. The plate stretches over the whole
 // height of a wall (`Cell.Exit`), so the picture is drawn shorter by as much, to
 // keep its pixels square.
-stamp_centred :: fn(exit: u32[], picture: Picture, top: i32) -> void {
+stamp_centred :: fn(exit: u32[*], picture: Picture, top: i32) -> void {
     width :: picture.width * 2
     height :: i32(round(f64(picture.height * 2) / WALL_HEIGHT))
     exit.stamp(picture, (TEXTURE_SIZE - width) / 2, top, width, height)
@@ -283,7 +283,7 @@ stamp_centred :: fn(exit: u32[], picture: Picture, top: i32) -> void {
 // `width` by `height` texels, its top left corner at `(left, top)`; its
 // transparent texels leave the texture showing.
 stamp :: fn(
-    texture: u32[],
+    texture: u32[*],
     picture: Picture,
     left: i32,
     top: i32,
@@ -305,7 +305,7 @@ stamp :: fn(
 
 // The walls, indexed by `CellInfo.texture`, mipmapped: the door first, then one
 // per kind of wall cell, the exit switch last, off then on.
-WALL_TEXTURES: u32[][]: @comptime [
+WALL_TEXTURES: u32[*][*]: @comptime [
     with_mipmaps(compose_door(load_texture("../assets/textures/MetalPlates014.ppm"))),
     load_mipmapped("../assets/textures/Bricks106A.ppm"),
     load_mipmapped("../assets/textures/Bricks105.ppm"),
@@ -319,20 +319,20 @@ WALL_TEXTURES: u32[][]: @comptime [
     with_mipmaps(compose_exit("../assets/patches/sw2s1.ppm")),
 ]
 // Steel floor plates, mipmapped.
-FLOOR_TEXTURE: u32[]: @comptime load_mipmapped("../assets/textures/MetalPlates006.ppm")
+FLOOR_TEXTURE: u32[*]: @comptime load_mipmapped("../assets/textures/MetalPlates006.ppm")
 // Bare concrete overhead, mipmapped.
-CEILING_TEXTURE: u32[]: @comptime load_mipmapped("../assets/textures/Concrete031.ppm")
+CEILING_TEXTURE: u32[*]: @comptime load_mipmapped("../assets/textures/Concrete031.ppm")
 // The sprites: the things', indexed by `ThingInfo.sprite`, then the zombie's
 // (`ZOMBIE_WALK` and after, in `enemies.vader`).
-SPRITE_TEXTURES: u32[][]: @comptime sprite_textures()
+SPRITE_TEXTURES: u32[*][*]: @comptime sprite_textures()
 
 // The sprites in the order `SPRITE_TEXTURES` keeps them: the things, each step
 // of the zombie's walk seen from its `ROTATIONS` sides (Freedoom's rotations 1
 // to 8, the first facing the eye), then its aim, its shot and its flinch, seen
 // from the front, and its fall, the same from every side; then the effects'
 // pictures, each in the order it shows them.
-sprite_textures :: fn() -> u32[][] {
-    sprites: u32[][]: [
+sprite_textures :: fn() -> u32[*][*] {
+    sprites: u32[*][*]: [
         load_sprite("../assets/sprites/bar1a0.ppm", 2.0),
         load_sprite("../assets/sprites/col1a0.ppm", 2.0),
         load_sprite("../assets/sprites/colua0.ppm", 2.0),
@@ -361,7 +361,7 @@ sprite_textures :: fn() -> u32[][] {
 ZOMBIE_SCALE :: 1.7
 
 // The pistol: at rest, then the three pictures of its recoil (`weapon.vader`).
-WEAPON_TEXTURES: u32[][]: @comptime [
+WEAPON_TEXTURES: u32[*][*]: @comptime [
     load_sprite("../assets/sprites/pisga0.ppm", 1.0),
     compose_shot(load_sprite("../assets/sprites/pisgb0.ppm", 1.0), "../assets/sprites/pisfa0.ppm"),
     load_sprite("../assets/sprites/pisgc0.ppm", 1.0),

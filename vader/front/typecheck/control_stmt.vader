@@ -15,7 +15,7 @@ import "vader/core/types"
 check_return :: fn(
     s: AST.ReturnStmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> void {
     effective :: resolve_ctx(ctx, typed)
@@ -80,7 +80,7 @@ check_return :: fn(
 check_yield :: fn(
     s: AST.YieldStmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> void {
     effective :: resolve_ctx(ctx, typed)
@@ -127,7 +127,7 @@ check_loop_jump :: fn(
     label: string | null,
     typed: TypedProgram,
     ctx: FnContext | null,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     // A bare `break`/`continue` targets the innermost loop (no diagnostic: reader
     // clarity is served by the LSP go-to-loop). A `break <name>` must resolve to an
@@ -197,7 +197,7 @@ check_loop_jump :: fn(
 // The nearest enclosing loop whose iteration variable OR label is `name`
 // (innermost-first), or null. Mirrors the backward loop-stack scan of
 // `resolve_loop_frame` (midir) / `gb_resolve_loop_frame` (lower/coroutine.vader).
-resolve_loop_target :: fn(stack: EnclosingLoop[], name: string) -> EnclosingLoop | null {
+resolve_loop_target :: fn(stack: EnclosingLoop[*], name: string) -> EnclosingLoop | null {
     i := stack.len()
     for i > 0 {
         i = i - 1
@@ -219,7 +219,7 @@ resolve_loop_target :: fn(stack: EnclosingLoop[], name: string) -> EnclosingLoop
 check_defer :: fn(
     s: AST.DeferStmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> void {
     // `defer` inside a generator is forbidden: a generator can be abandoned

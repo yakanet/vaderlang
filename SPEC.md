@@ -569,10 +569,10 @@ An alias that names itself, directly or through other aliases and distinct types
 
 ```vader
 Value :: List | i32          // error: `Value` names `List`, which names `Value`
-List  :: Value[]
+List  :: Value[*]
 
 Tree :: Node | i32           // a struct on the way: allowed
-Node :: struct { children: Tree[] }
+Node :: struct { children: Tree[*] }
 ```
 
 #### Distinct types
@@ -584,7 +584,7 @@ On the right, a bracketed list of two or more types is a tuple; with a value amo
 ```vader
 Celsius :: f64            // distinct, not interchangeable with f64
 Handle  :: i32            // distinct
-BigInt  :: u32[]          // distinct, over an array
+BigInt  :: u32[*]          // distinct, over an array
 Color   :: Rgb            // distinct, over a struct
 Coord   :: [i32, i32]     // distinct, over a tuple
 Mixed   :: i32 | string   // transparent alias (union)
@@ -660,8 +660,8 @@ An operation or comparison between two integer types is computed in the type tha
 Among overloads, the parameter that holds the argument most tightly, in the fewest bits, wins. Two parameters of as many bits tie.
 
 ```vader
-bytes: u8[]: [1, 2]
-ints: i32[]: bytes               // error: no widening inside an array
+bytes: u8[*]: [1, 2]
+ints: i32[*]: bytes               // error: no widening inside an array
 maybe: i32 | null: b             // a bare u8 goes into i32 | null
 r: f64: i                        // error: an integer into a float takes f64(i)
 ```
@@ -876,8 +876,8 @@ for c in greeting {               // c: char, one code point at a time
     ...
 }
 
-bytes :: greeting.bytes()         // the UTF-8 bytes, a frozen u8[] view
-copy :: bytes.clone()             // a u8[] of its own, which may be written
+bytes :: greeting.bytes()         // the UTF-8 bytes, a frozen u8[*] view
+copy :: bytes.clone()             // a u8[*] of its own, which may be written
 greeting.byte_at(1)               // 195, the first byte of é
 ```
 
@@ -913,19 +913,21 @@ xs.push(0)                // xs is [11, 21, 30, 0], an array of its own
 view[3]                   // still 40
 ```
 
-- `T[]` is an array whose length is known at run time; `i32[][]` is an array of `i32` arrays.
+- `T[]` is a view on an array whose length is known at run time: it reads and writes the elements, and never grows. `i32[][]` is a view on `i32` arrays.
 - `T[*]` is an array that grows, and `T[N]`, for an integer literal `N`, an array of `N` elements: `u8[256]`. Each suffix applies to what stands on its left, so `i32[2][*]` is a growing array of `i32[2]`.
 - A `T[*]` or a `T[N]` goes where a `T[]` is expected, as a view on its elements: a function that takes an `i32[]` reads both. The other way is an error, as is a `T[N]` where another length is expected.
-- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected.
+- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected. A literal whose slot gives no type is a `T[*]`.
+- `push`, `push_all`, `remove_last` and `clear` take a `T[*]`. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
+- An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error.
 - A push never changes an element another array reads. The first push to a slice, or to an array that was sliced and has since shrunk (`remove_last`, `clear`), gives it elements of its own: its writes stop reaching the other.
 - `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 too, and `arr[r].clone()` gives an independent copy.
 
 ```vader
-a: i32 | string[]: 5             // an i32, or an array of strings
-b: (i32 | string)[]: [1, "a"]    // an array of i32 | string
+a: i32 | string[*]: 5             // an i32, or an array of strings
+b: (i32 | string)[*]: [1, "a"]    // an array of i32 | string
 ```
 
-Postfix `[]` binds tighter than `|`, and parentheses group. An array type may be any member of a union (`A | T[] | B`).
+An array suffix binds tighter than `|`, and parentheses group. An array type may be any member of a union (`A | T[] | B`).
 
 #### Variance
 
@@ -935,7 +937,7 @@ Passed as an argument, an array may widen its element, at any depth: a `Circle[]
 
 ```vader
 total :: fn(shapes: Shape[]) -> f64 { ... }      // reads only
-add_square :: fn(shapes: Shape[]) -> void {      // grows the array
+add_square :: fn(shapes: Shape[*]) -> void {     // grows the array
     shapes.push(Square { .side = 1.0 })
 }
 
@@ -951,18 +953,18 @@ The parameter's element must also take the argument's elements as they are store
 
 A distinct type is in the group of its backing. A reference element takes a reference or a mixed argument element, a mixed element only a mixed one, and a scalar element only its own type: `string[]` passes for `(string | null)[]`, but `i32[]` for `(i32 | string)[]` and `Circle[]` for `(Circle | string)[]` are errors.
 
-A fresh literal is built with the slot's element type, so `xs: (i32 | string)[] = [1, 2, 3]` compiles.
+A fresh literal is built with the slot's element type, so `xs: (i32 | string)[*] = [1, 2, 3]` compiles.
 
 #### Array constants
 
 A module constant is frozen (§5 *Frozen values*): nothing can write it. A module keeps its state in a `@singleton` function (§12).
 
 ```vader
-DIGITS: string[]: ["0", "1", "2"]   // frozen, built at compile time
+DIGITS: string[*]: ["0", "1", "2"]   // frozen, built at compile time
 LIMITS :: [10, 20, 30]              // same storage, inferred
 
 @singleton
-counts :: fn() -> i32[] = [0, 0, 0] // state: one instance, built on first call
+counts :: fn() -> i32[*] = [0, 0, 0] // state: one instance, built on first call
 
 bump :: fn(i: i64) -> void { counts()[i] += 1 }   // persists across calls
 ```
@@ -983,16 +985,16 @@ pair  :: [7, 9] * 2       // [7, 9, 7, 9]
 `[] * n` is an empty array with room reserved for `n` elements, the way to preallocate (there is no `with_capacity`).
 
 ```vader
-buf: i32[]: [] * 1024    // capacity 1024
+buf: i32[*]: [] * 1024   // capacity 1024
 for x in src { buf.push(x) }   // no reallocation up to 1024 elements
 ```
 
 - `([] * n)[0]` stops the program: the reserved room becomes readable only as `push` and `push_all` grow the length. `[v] * n` gives `n` readable elements.
-- The element type comes from the left side, or from the slot when the left side is empty or a free literal (`[] * n` or `[0] * n` into an annotated `T[]`).
+- The element type comes from the left side, or from the slot when the left side is empty or a free literal (`[] * n` or `[0] * n` into an annotated `T[*]`).
 - The left side is evaluated once, so a reference element is shared by every slot: after `rows :: [[]] * 3`, `rows[0].push(x)` grows all three. The compiler warns when that element is freshly allocated (an array or struct literal, a constructor call). `filled(n, make)` (`std/core`, in the prelude) calls `make` once per slot, in order, and `filled_indexed(n, make)` passes it each slot's index:
 
 ```vader
-rows: i32[][]: filled(3, () -> [])            // 3 distinct arrays
+rows: i32[*][*]: filled(3, () -> [])            // 3 distinct arrays
 seen :: filled(n, new_visited_set)             // `make` may be any `fn() -> T`
 squares :: filled_indexed(n, (i) -> i32(i * i))   // per-slot index
 grid :: 3.filled(() -> [])                     // UFCS on the count reads fine too
@@ -1010,7 +1012,7 @@ dst.clear()                       // []
 dst.remove_last()                 // null: dst is empty
 [9].copy_to(0, dst, 0, 1)         // stops the program: dst is too short
 
-buf: u8[]: []
+buf: u8[*]: []
 buf.push_all("hé".bytes())        // [104, 195, 169]: a string's bytes may be read
 "hé".bytes().clear()              // error: a string's bytes cannot be written
 ```
@@ -1087,7 +1089,7 @@ A destructuring declaration may end with `...rest`, which collects the rest of a
 
 ```vader
 arr :: [10, 20, 30, 40, 50]
-[first, ...rest] :: arr                // first: i32, rest: i32[] = [20,30,40,50]
+[first, ...rest] :: arr                // first: i32, rest: i32[*] = [20,30,40,50]
 [a, b, ...tail] :: arr                 // a, b consume the head; tail = [30,40,50]
 [_, _, ...short] :: arr                // wildcards combine with rest
 ```
@@ -1767,17 +1769,17 @@ LOCAL :: 64                              // private: an i32
 
 ```vader
 first :: fn<T>(xs: T[]) -> T = xs[0]
-empty_of :: fn<T>() -> T[] = []
+empty_of :: fn<T>() -> T[*] = []
 tag :: fn<T>() -> string = "tag"
 
 first([1, 2])                 // T = i32, from the argument
 first(["a"])                  // T = string: each call binds afresh
-rows: i32[]: empty_of()       // T = i32, from the slot the result fills
+rows: i32[*]: empty_of()      // T = i32, from the slot the result fills
 empty_of<string>()            // T = string, written
 tag()                         // error: nothing binds T
 
-repeat :: fn<T>(x: T) -> T[] {
-    out: T[]: empty_of()      // binds empty_of's T to this body's T
+repeat :: fn<T>(x: T) -> T[*] {
+    out: T[*]: empty_of()     // binds empty_of's T to this body's T
     out.push(x)
     return out
 }
@@ -1876,8 +1878,8 @@ A call writes explicit type arguments after the callee's name, in any call form 
 Generic functions and structs:
 
 ```vader
-map :: fn<T, U>(items: T[], f: fn(T) -> U) -> U[] {
-    result: U[]: []
+map :: fn<T, U>(items: T[*], f: fn(T) -> U) -> U[*] {
+    result: U[*]: []
     for x in items {
         result.push(f(x))
     }
@@ -1885,7 +1887,7 @@ map :: fn<T, U>(items: T[], f: fn(T) -> U) -> U[] {
 }
 
 List :: struct<T> {
-    items: T[]
+    items: T[*]
     len: u32
 }
 ```
@@ -2003,7 +2005,7 @@ Zero :: trait {
 
 i64 implements Zero -> 0
 
-sum :: fn<T: Add & Zero>(xs: T[]) -> T {
+sum :: fn<T: Add & Zero>(xs: T[*]) -> T {
     s := T.zero()
     for x in xs {
         s += x
@@ -2610,7 +2612,7 @@ The program starts at the top-level function `main`. It has one of two signature
 
 ```vader
 main :: fn() -> i32                 // ignore argv
-main :: fn(argv: string[]) -> i32   // receive process args
+main :: fn(argv: string[*]) -> i32   // receive process args
 ```
 
 - `argv[0]` is implementation-defined: the script path under `vader run`, the binary path natively. The user's arguments start at `argv[1]`.
@@ -3461,14 +3463,14 @@ A driver's `ctx.emit_module("app", ...)` can therefore extend the project's own 
 
 A project drives its own build with a `build.vader` at its root, which the command compiles and runs as a program of its own (`docs/TOOLING.md` *Build drivers*). The driver decides what to compile, and the command compiles it. Its folder is the project of the entries it adds.
 
-`build.vader` declares `module "build"` and `build :: fn(args: string[]) -> i32`. The name is reserved, as `main` is in a program. A `build.vader` that declares another module is an ordinary source file of its folder, not a driver.
+`build.vader` declares `module "build"` and `build :: fn(args: string[*]) -> i32`. The name is reserved, as `main` is in a program. A `build.vader` that declares another module is an ordinary source file of its folder, not a driver.
 
 ```vader
 module "build"
 
 import "toolchain/build"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("myapp", "src/main.vader")
     return ctx.emit_native()
@@ -3530,7 +3532,7 @@ StructNames implements BuildPlugin {
     }
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("myapp", "src/main.vader")
     ctx.use(StructNames {})
@@ -3576,7 +3578,7 @@ Greeter implements SourceStage {
     }
 }
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Greeter {})
@@ -3706,7 +3708,7 @@ Method :: enum { Get, Post }
 export Route :: decorator(.Function, repeatable = true) {
     method: Method
     path: string
-    tags: string[] = []
+    tags: string[*] = []
 }
 
 /// A mark with no data, written anywhere.
@@ -3817,7 +3819,7 @@ A module holds constants and functions, no variables. Its state lives in a `@sin
 
 ```vader
 @singleton
-log :: fn() -> string[] = []
+log :: fn() -> string[*] = []
 
 log().push("x")            // every later `log()` sees "x"
 ```
@@ -3930,7 +3932,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ```vader
 @extern(LIBC, "read")
-read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(buf)) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[*], count: u64 = @c_length(buf)) -> i64
 
 @extern(LIBC, "frexp")
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
@@ -4013,7 +4015,7 @@ Before the result type, `length` says how many elements the array result points 
 
 ```vader
 @extern(GEO, "geo_samples")
-samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[*]
 
 values :: samples()
 ```
@@ -4028,7 +4030,7 @@ An integer parameter whose default is `@c_length(buffer)` is the length of the a
 
 ```vader
 @extern(LIBC, "write")
-write :: fn(fd: i32, buf: u8[], @c(type = "size_t") count: u64 = @c_length(buf)) -> i64
+write :: fn(fd: i32, buf: u8[*], @c(type = "size_t") count: u64 = @c_length(buf)) -> i64
 
 written :: write(1, bytes)
 rest :: write(1, bytes[done..<bytes.len()])
@@ -4064,7 +4066,7 @@ On an array parameter, `type` names one element, the `T` of `T *x` in the table 
 
 ```vader
 @extern(KERNEL32, "GetConsoleMode")
-get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[]) -> bool
+get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[*]) -> bool
 ```
 
 The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `type`: C receives a `void *`.
@@ -4119,7 +4121,7 @@ Where a function hands out an address beside NULL for no resource, as `FindFirst
 FindHandle :: CResource
 
 @extern(KERNEL32, "FindFirstFileW")
-find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> @c(invalid = -1) FindHandle | null
+find_first_file :: fn(pattern: u16[*], @c(.Writes) data: u16[*]) -> @c(invalid = -1) FindHandle | null
 
 @extern(KERNEL32, "FindClose")
 find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
@@ -4158,7 +4160,7 @@ Nothing else compares a declaration with the C function it binds, so a library a
 TIME: CLibrary: CLibrary { .headers = ["<time.h>"] }
 
 @extern(TIME, "clock_gettime")
-sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[]) -> i32
+sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[*]) -> i32
 ```
 
 `vader run` does not read headers: a declaration that disagrees with its header runs there with the declared types.
@@ -4338,7 +4340,7 @@ SPAWN: CLibrary: CLibrary { .name = "", .headers = ["<sys/wait.h>"] }
 
 @extern(SPAWN, "waitpid")
 @c_blocking
-wait_for_child :: fn(pid: i32, @c(.Writes) status: i32[], options: i32) -> i32
+wait_for_child :: fn(pid: i32, @c(.Writes) status: i32[*], options: i32) -> i32
 ```
 
 - The call behaves as before for the program: same arguments, same result, and `errno` (`GetLastError` on Windows) as C left it.
@@ -4418,8 +4420,8 @@ How a function is exposed to the host, beside the entry, is not designed yet.
 `@comptime` computes a value at compile time:
 
 ```vader
-build_lookup_table :: fn() -> u32[] {
-    result: u32[]: []
+build_lookup_table :: fn() -> u32[*] {
+    result: u32[*]: []
     for i in 0..<256 {
         result.push(u32(i * i))
     }
@@ -4435,7 +4437,7 @@ The call runs during compilation, and `TABLE` is a constant computed once. The v
 
 ```vader
 TABLE :: @comptime {
-    result: u32[]: []
+    result: u32[*]: []
     for i in 0..<256 {
         result.push(u32(i * i))
     }
@@ -4443,7 +4445,7 @@ TABLE :: @comptime {
 }
 
 // typed form: built at compile time
-SQUARES: u32[]: @comptime { ... }
+SQUARES: u32[*]: @comptime { ... }
 ```
 
 A block runs as a function body, where `return` or a trailing expression gives the value. The typed form `NAME: T: @comptime <expr>` gives the value the type `T`.
@@ -4485,8 +4487,8 @@ An argument `T: type` is a type, a value of the metatype `type` (§4), fixed at 
 | `@field_index(T: type, name: string) -> i64` | Position of a field in the struct `T`. |
 | `@satisfies(T: type, Trait: type) -> bool` | Whether `T` implements `Trait`. |
 | `@type_of(x) -> type` | Static type of `x`, unevaluated. |
-| `@fields(T: type) -> Field[]` | Fields of the struct `T`. |
-| `@type_args(T: type) -> type[]` | Type arguments of a generic struct or trait instance, else `[]`. |
+| `@fields(T: type) -> Field[*]` | Fields of the struct `T`. |
+| `@type_args(T: type) -> type[*]` | Type arguments of a generic struct or trait instance, else `[]`. |
 | `@field(x, name: string) -> <field type>` | Field `name` of `x`. |
 | `@decorator(f, D: type) -> D` | The decorator `D` written on the function `f`, every field filled (*`@decorator`*, below). |
 | `@call_site() -> SourceLocation \| null` | The place of each call, as the default of a parameter (§17 *The place of a call: `@call_site()`*). |
@@ -4556,7 +4558,7 @@ main :: fn() -> i32 {
 
 `@fields` and `@field_index` take a struct; a `T` known to be another type is an error.
 
-- `@fields(T)` gives a `Field[]` (`std/core`), each with a `name: string` and a `type: type`.
+- `@fields(T)` gives a `Field[*]` (`std/core`), each with a `name: string` and a `type: type`.
 - `@field_index(T, "name")` counts from 0, and `name` is a string literal naming a field of `T`.
 - `@field(x, "name")` reads `x.name`, under the same type, `@internal` and narrowing rules; `name` is a string literal, or `f.name` in `@comptime for f in @fields(T)`.
 
@@ -4713,7 +4715,7 @@ Iterator :: trait<T> {
 `T[]` implements `Into<Iterator<T>>`, so an array goes wherever an `Iterator<T>` is expected, as the receiver of a function over `Iterator<T>` too (§6 *UFCS (Uniform Function Call Syntax)*). Each conversion gives a fresh iterator, and an impl on the array's own type, such as `i32[] implements Into<Iterator<i32>>`, comes before the generic one (§4 *Specialization: the instance wins*). `arr.map(f)` returns an `Iterator<U>`, not an array; `.collect()` builds the array:
 
 ```vader
-arr.map(f).filter(p).take(10).collect()     // arr : T[] ; `arr.map(f)` is lazy, `.collect()` yields the T[]
+arr.map(f).filter(p).take(10).collect()     // arr : T[] ; `arr.map(f)` is lazy, `.collect()` yields a T[*]
 for x in arr.filter(p) { ... }              // a lazy chain also drives for-in directly
 ```
 

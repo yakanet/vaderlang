@@ -27,11 +27,11 @@ FORMAT_CORPUS :: "tests/fixtures/format"
 
 // The sources held to the stage, one case per folder: the libraries the toolchain
 // ships, and the compiler.
-FORMAT_ROOTS: string[]: ["lib", "vader"]
+FORMAT_ROOTS: string[*]: ["lib", "vader"]
 
 // The files of `FORMAT_ROOTS` that `vader fmt` leaves byte for byte, a
 // comment moved or a line rewrapped included; to grow as the formatter does.
-NO_OP_FILES: string[]: ["lib/std/math/math.vader", "lib/std/runtime/runtime.vader"]
+NO_OP_FILES: string[*]: ["lib/std/math/math.vader", "lib/std/runtime/runtime.vader"]
 
 // The fixtures of `FORMAT_CORPUS` and the folders of `FORMAT_ROOTS`, pushed
 // on `found`; the snippets take the stage with their others (`find_snippets`).
@@ -82,7 +82,7 @@ check_folder :: fn(case: Case) -> StageReport | CaseFailure {
     began :: monotonic()
     listed :: read_dir(case.dir) else return format_failure("`${case.dir}`: ${listed.msg}")
     sources :: sort(listed.filter((name) -> name.ends_with(".vader")).collect(), (a, b) -> a < b)
-    problems: string[]: []
+    problems: string[*]: []
     for name in sources {
         path :: "${case.dir}/${name}"
         formatted :: formatted_file(path)

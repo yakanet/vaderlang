@@ -4,7 +4,7 @@
 module "snippet"
 
 Info :: struct {
-    xs: i32[]
+    xs: i32[*]
 }
 
 Kind :: enum(Info) {

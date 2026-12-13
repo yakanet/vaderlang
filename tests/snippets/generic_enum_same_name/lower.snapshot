@@ -11,18 +11,18 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       by_alpha: Map<Status, i64> = Map<Status, i64> {
-          .ekeys = [] :Status[],
-          .evals = [] :i64[],
-          .index = [] :i32[],
+          .ekeys = [] :Status[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
           .tombs = i64(0),
       }
       by_beta: Map<Status, i64> = Map<Status, i64> {
-          .ekeys = [] :Status[],
-          .evals = [] :i64[],
-          .index = [] :i32[],
+          .ekeys = [] :Status[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),

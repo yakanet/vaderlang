@@ -11,14 +11,14 @@
   snippet.label :: fn(n: Named) -> string {  // snippet$label
       @vcall(snippet.Named.name, n)
   }
-  snippet.Row :: struct { cells: i64[] }  // snippet$Row
+  snippet.Row :: struct { cells: i64[*] }  // snippet$Row
   snippet.Row.at :: fn(self: Row, i: i64) -> i64 {  // snippet$Row$std_core$Index$at
       self.cells[i]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       s: Shelf<Book> = Shelf<AnyObject> { .item = Book { .title = "dune" } }
       std.console.println<string>(snippet.Shelf<AnyObject>.show(s))
-      g: Grid<Row> = Grid<AnyObject> { .row = Row { .cells = [i64(7), i64(8)] :i64[] } }
+      g: Grid<Row> = Grid<AnyObject> { .row = Row { .cells = [i64(7), i64(8)] :i64[*] } }
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0
@@ -75,7 +75,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

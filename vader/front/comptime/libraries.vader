@@ -31,7 +31,7 @@ import "vader/front/typecheck"
 evaluate_extern_libraries :: fn(
     constants: ProjectConstants,
     project: EvaluatedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     first_of_name :: Map<string, NamedLibrary> {}
     evaluate :: (symbol: Symbol) -> {
@@ -63,7 +63,7 @@ evaluate_extern_libraries :: fn(
 evaluate_extern_interfaces :: fn(
     constants: ProjectConstants,
     project: EvaluatedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     evaluate :: (symbol: Symbol) -> evaluate_constant_as<WasmInterface>(
         symbol,
@@ -142,7 +142,7 @@ check_one_binary_per_name :: fn(
     symbol: Symbol,
     library: CLibrary,
     first_of_name: Map<string, NamedLibrary>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if library.name == "" {
         return
@@ -164,8 +164,8 @@ check_one_binary_per_name :: fn(
 
 // The fields describing the binary on which `a` and `b` differ, each in
 // backticks. `archives` are compared in order, which is the link's.
-differing_binary_fields :: fn(a: CLibrary, b: CLibrary) -> string[] {
-    out: string[]: []
+differing_binary_fields :: fn(a: CLibrary, b: CLibrary) -> string[*] {
+    out: string[*]: []
     if a.include != b.include {
         out.push("`include`")
     }
@@ -185,7 +185,7 @@ evaluate_constant_as :: fn<T>(
     constants: ProjectConstants,
     type_name: string,
     convert: fn(ComptimeValue) -> T | null,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> T | null {
     owner :: constants.typed.modules[symbol.module] else return null
     declaration :: owner.const_decls[symbol.id] else return null
@@ -301,12 +301,12 @@ string_field :: fn(value: StructValue, name: string) -> string | null {
 
 // The strings of the array field `name` of `value`, or null when it is absent or
 // not an array of strings.
-strings_field :: fn(value: StructValue, name: string) -> string[] | null {
+strings_field :: fn(value: StructValue, name: string) -> string[*] | null {
     field :: value.fields[name] else return null
     if field !is ArrayValue {
         return null
     }
-    out: string[]: []
+    out: string[*]: []
     for element in field.elements {
         if element !is StringValue {
             return null

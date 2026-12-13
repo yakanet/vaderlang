@@ -8,10 +8,10 @@ import "std/console"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-DIGITS: u8[]: [1, 2, 3, 4]
+DIGITS: u8[*]: [1, 2, 3, 4]
 
 @extern(PROCESS)
-sum_bytes :: fn(@c(.Reads, length = count) data: u8[], count: i32) -> i32
+sum_bytes :: fn(@c(.Reads, length = count) data: u8[*], count: i32) -> i32
 
 @extern(PROCESS)
 count_letter :: fn(@c(.Reads) text: string, letter: char) -> i32

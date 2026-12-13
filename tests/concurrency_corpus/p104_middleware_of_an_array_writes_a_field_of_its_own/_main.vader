@@ -22,7 +22,7 @@ Middleware :: trait {
 
 // The handler a middleware runs next: the rest of the chain.
 Rest :: struct {
-    middlewares: Middleware[]
+    middlewares: Middleware[*]
     at: i64
     handler: Handler
 }
@@ -37,10 +37,10 @@ Rest implements Handler {
     }
 }
 
-with_middlewares :: fn(handler: Handler, middlewares: Middleware[]) -> Handler =
+with_middlewares :: fn(handler: Handler, middlewares: Middleware[*]) -> Handler =
     Rest { .middlewares = middlewares, .at = 0, .handler = handler }
 
-App :: struct { hits: Shared<i32[]> }
+App :: struct { hits: Shared<i32[*]> }
 
 App implements Handler {
     handle :: fn(self, request: Request) -> Response {
@@ -51,7 +51,7 @@ App implements Handler {
     }
 }
 
-Logging :: struct { seen: Shared<i32[]> }
+Logging :: struct { seen: Shared<i32[*]> }
 
 Logging implements Middleware {
     around :: fn(self, request: Request, next: Handler) -> Response {
@@ -63,7 +63,7 @@ Logging implements Middleware {
     }
 }
 
-Deny :: struct { prefix: string, refused: i32[] }
+Deny :: struct { prefix: string, refused: i32[*] }
 
 Deny implements Middleware {
     around :: fn(self, request: Request, next: Handler) -> Response {
@@ -76,7 +76,7 @@ Deny implements Middleware {
 }
 
 serve :: fn(handler: Handler) -> i32 {
-    tasks: Task<i32>[]: []
+    tasks: Task<i32>[*]: []
     for id in 0..<3 {
         tasks.push(launch(() -> handler.handle(Request { .path = "/${id}" }).status))
     }

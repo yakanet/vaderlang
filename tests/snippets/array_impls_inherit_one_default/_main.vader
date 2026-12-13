@@ -19,8 +19,8 @@ string[] implements Tag<string> {
 }
 
 main :: fn() -> i32 {
-    counts: i32[]: [1, 2, 3]
-    words: string[]: ["p", "q"]
+    counts: i32[*]: [1, 2, 3]
+    words: string[*]: ["p", "q"]
     println(counts.label(40))
     println(words.label("zz"))
     return 0

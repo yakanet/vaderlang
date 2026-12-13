@@ -39,8 +39,8 @@ next_seed :: fn(seed: i64) -> i64 = (seed * 1_103_515_245 + 12_345) % 2_147_483_
 
 main :: fn() -> i32 {
     replies :: Channel<i64> { .capacity = ACTIVE }
-    inboxes: Channel<i64>[]: []
-    servers: Task<void>[]: []
+    inboxes: Channel<i64>[*]: []
+    servers: Task<void>[*]: []
     for _ in 0..<SERVERS {
         inboxes.push(Channel<i64> { .capacity = 1 })
     }

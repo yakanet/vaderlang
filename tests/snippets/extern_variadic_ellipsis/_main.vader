@@ -12,7 +12,7 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS, "format_into")
 format_ints :: fn(
-    @c(.Writes, length = size) buf: u8[],
+    @c(.Writes, length = size) buf: u8[*],
     size: u64,
     format: string,
     ...,
@@ -20,20 +20,20 @@ format_ints :: fn(
     b: i32,
 ) -> i32
 
-format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 =
+format_pair :: fn(buf: u8[*], size: u64, a: i32, b: i32) -> i32 =
     format_ints(buf, size, "%d|%d", a, b)
 
 @extern(PROCESS, "format_into")
-format_real :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ..., x: f64) -> i32
+format_real :: fn(@c(.Writes, length = size) buf: u8[*], size: u64, format: string, ..., x: f64) -> i32
 
 @extern(PROCESS, "format_into")
-format_plain :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ...) -> i32
+format_plain :: fn(@c(.Writes, length = size) buf: u8[*], size: u64, format: string, ...) -> i32
 
 // The text C wrote: `written` bytes of `buf`.
-text_of :: fn(buf: u8[], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
+text_of :: fn(buf: u8[*], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
 
 main :: fn() -> i32 {
-    buf: u8[]: [0] * 32
+    buf: u8[*]: [0] * 32
     pair :: format_pair(buf, 32, 7, -2)
     println("pair ${text_of(buf, pair)}")
     real :: format_real(buf, 32, "%.2f", 2.5)

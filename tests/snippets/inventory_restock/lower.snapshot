@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      shelf: i32[] = [0, 0, 0] :i32[]
+      shelf: i32[*] = [0, 0, 0] :i32[*]
       aisle: i32 = 1
       stock: i32 = 10
       shelf[aisle] = stock

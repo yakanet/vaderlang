@@ -57,7 +57,7 @@ export parse_int_in_base :: fn(s: string, base: i32) -> i64 | ParseError =
 ///                value past the greatest `i64` (carries `.msg = "overflow"`).
 /// @example
 ///   parse_int_in_base("ff".bytes(), 16)   // 255
-export parse_int_in_base :: fn(digits: u8[], base: i32) -> i64 | ParseError {
+export parse_int_in_base :: fn(digits: u8[*], base: i32) -> i64 | ParseError {
     magnitude :: parse_uint_in_base(digits, base) else return magnitude
     if magnitude > u64(@max(i64)) {
         return ParseError { .msg = "overflow" }
@@ -85,7 +85,7 @@ export parse_uint_in_base :: fn(s: string, base: i32) -> u64 | ParseError =
 /// @return        the parsed `u64`.
 /// @error         `ParseError` on empty input, any out-of-base digit, or a
 ///                magnitude exceeding `u64.MAX` (carries `.msg = "overflow"`).
-export parse_uint_in_base :: fn(digits: u8[], base: i32) -> u64 | ParseError {
+export parse_uint_in_base :: fn(digits: u8[*], base: i32) -> u64 | ParseError {
     if digits.is_empty() {
         return ParseError { .msg = "empty input" }
     }
@@ -148,7 +148,7 @@ digits_in_base :: fn(n: u64, base: u64, uppercase: bool) -> string {
         return "0"
     }
     // Digits come least significant first, so they are read back from the end.
-    reversed: char[]: []
+    reversed: char[*]: []
     x := n
     for x > 0 {
         reversed.push(digit_char(x % base, uppercase))
@@ -261,12 +261,12 @@ import "std/testing"
 }
 
 @test test_parse_int_in_base_reads_bytes :: fn() -> void {
-    letters: u8[]: ['f', 'F']
+    letters: u8[*]: ['f', 'F']
     hex :: parse_int_in_base(letters, 16)
     assert(hex is i64 && hex == 255, "hex digits of both cases read")
     out_of_base :: parse_int_in_base("19".bytes(), 8)
     assert(out_of_base is ParseError, "a digit past the base is refused")
-    empty: u8[]: []
+    empty: u8[*]: []
     assert(parse_int_in_base(empty, 10) is ParseError, "no digit is refused")
 }
 

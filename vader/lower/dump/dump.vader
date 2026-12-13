@@ -45,10 +45,10 @@ import "vader/support/text"
 /// @param typed    the typed project it was lowered from, which names its declarations.
 /// @param scope    in-scope module ids / prefixes (see `module_in_scope`).
 /// @return         the formatted dump (no trailing newline).
-export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: string[]) -> string {
-    lines: string[]: []
+export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: string[*]) -> string {
+    lines: string[*]: []
     lines.push("# Lower")
-    dependencies: string[]: []
+    dependencies: string[*]: []
     names :: new_dump_names(project, typed)
     for module_id in sort(project.modules.keys().collect(), compare_ascending) {
         module :: project.modules[module_id] else continue
@@ -80,13 +80,13 @@ export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: s
     return lines.join("\n")
 }
 
-push_indented :: fn(lines: string[], items: string[], indent: string) -> void {
+push_indented :: fn(lines: string[*], items: string[*], indent: string) -> void {
     for item in items {
         lines.push("${indent}${item}")
     }
 }
 
-emit_decl :: fn(names: DumpNames, lines: string[], decl: LoweredDecl, indent: string) -> void {
+emit_decl :: fn(names: DumpNames, lines: string[*], decl: LoweredDecl, indent: string) -> void {
     match decl {
         is LoweredFnDecl -> {
             emit_fn(names, lines, decl, indent)
@@ -105,7 +105,7 @@ emit_decl :: fn(names: DumpNames, lines: string[], decl: LoweredDecl, indent: st
 }
 
 // A function without a body (`@extern`, a member of `Intrinsic`) prints its signature alone.
-emit_fn :: fn(names: DumpNames, lines: string[], decl: LoweredFnDecl, indent: string) -> void {
+emit_fn :: fn(names: DumpNames, lines: string[*], decl: LoweredFnDecl, indent: string) -> void {
     signature :: "fn(${params_text(decl.params)}) -> ${display_type(decl.return_type)}"
     head :: "${indent}${declared_text(names, decl.mangled)} :: ${signature}"
     comment :: mangle_comment(names, decl.mangled)
@@ -118,19 +118,19 @@ emit_fn :: fn(names: DumpNames, lines: string[], decl: LoweredFnDecl, indent: st
     lines.push("${indent}}")
 }
 
-params_text :: fn(params: LoweredParam[]) -> string {
-    shown: string[]: []
+params_text :: fn(params: LoweredParam[*]) -> string {
+    shown: string[*]: []
     for param in params {
         shown.push("${param.name}: ${display_type(param.type)}")
     }
     return shown.join(", ")
 }
 
-fields_text :: fn(fields: LoweredStructField[]) -> string {
+fields_text :: fn(fields: LoweredStructField[*]) -> string {
     if fields.len() == 0 {
         return "{}"
     }
-    shown: string[]: []
+    shown: string[*]: []
     for field in fields {
         shown.push("${field.name}: ${display_type(field.type)}")
     }

@@ -4,7 +4,7 @@
   FnDecl         apply                :: fn(i32, fn(i32) -> void | null) -> void
   StructDecl     Button               :: Button
   FnDecl         describe             :: fn(fn(i64) -> string | string, i64) -> string
-  FnDecl         each                 :: fn(T[], fn(T) -> void | null) -> void
+  FnDecl         each                 :: fn(T[*], fn(T) -> void | null) -> void
   StructDecl     Gauge                :: Gauge
   FnDecl         main                 :: fn() -> i32
   FnDecl         press                :: fn(Button) -> string
@@ -40,7 +40,7 @@
   expr 39:5     IfExpr         :: void
   expr 39:8     BinaryExpr     :: bool
   expr 39:8     IdentExpr      :: fn(T) -> void | null
-  expr 42:17    IdentExpr      :: T[]
+  expr 42:17    IdentExpr      :: T[*]
   expr 43:15    IdentExpr      :: T
   expr 43:9     CallExpr       :: void
   expr 43:9     IdentExpr      :: fn(T) -> void
@@ -111,7 +111,7 @@
   expr 74:48    StringLitExpr  :: string
   expr 74:5     CallExpr       :: void
   expr 74:5     IdentExpr      :: fn(T) -> void
-  expr 75:10    SeqLitExpr     :: string[]
+  expr 75:10    SeqLitExpr     :: string[*]
   expr 75:11    StringLitExpr  :: string
   expr 75:16    StringLitExpr  :: string
   expr 75:22    LambdaExpr     :: fn(string) -> void
@@ -120,7 +120,7 @@
   expr 75:37    StringLitExpr  :: string
   expr 75:45    IdentExpr      :: string
   expr 75:5     CallExpr       :: void
-  expr 75:5     IdentExpr      :: fn(T[], fn(T) -> void | null) -> void
+  expr 75:5     IdentExpr      :: fn(T[*], fn(T) -> void | null) -> void
   expr 76:13    CallExpr       :: string
   expr 76:13    IdentExpr      :: fn(fn(i64) -> string | string, i64) -> string
   expr 76:22    LambdaExpr     :: fn(i64) -> string

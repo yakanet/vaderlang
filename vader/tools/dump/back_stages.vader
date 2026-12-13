@@ -59,7 +59,7 @@ cfg_stage :: fn(input: DumpInput) -> StageOutput {
     le :: input.lowered_entry()
     scope :: input.scope_of()
     cfg := ""
-    cfg_diags: Diagnostic[]: []
+    cfg_diags: Diagnostic[*]: []
     if !any_error_diag(le.pre_diags) {
         opts :: DumpCfgOptions { .scope, .include_strings = false }
         cfg = dump_cfg_project(build_cfg_project(le.lowered, cfg_diags), opts)
@@ -74,7 +74,7 @@ ranges_stage :: fn(input: DumpInput) -> StageOutput {
     le :: input.lowered_entry()
     scope :: input.scope_of()
     ranges := ""
-    cfg_diags: Diagnostic[]: []
+    cfg_diags: Diagnostic[*]: []
     if !any_error_diag(le.pre_diags) {
         pruned :: prune_unreachable_fns(le.lowered)
         ranges = dump_ranges_project(
@@ -135,7 +135,7 @@ externs_stage :: fn(input: DumpInput) -> StageOutput {
     le :: input.lowered_entry()
     scope :: input.scope_of()
     externs := ""
-    back_end_diags: Diagnostic[]: []
+    back_end_diags: Diagnostic[*]: []
     if !any_error_diag(le.pre_diags) {
         // The lowering prune keeps every `@extern` as a root; only the `optimize`
         // passes of the emit drop the imports nothing calls.
@@ -178,10 +178,10 @@ library_constants :: fn(
 // The imports among `imports` that a module of `scope` declares, those of a
 // component interface aside: they have no C prototype.
 imports_in_scope :: fn(
-    imports: BcImport[],
+    imports: BcImport[*],
     lowered: LoweredProject,
-    scope: string[],
-) -> BcImport[] {
+    scope: string[*],
+) -> BcImport[*] {
     declared :: Set<string> {}
     for [_, m] in lowered.modules {
         if module_in_scope(m.display_path, scope) {
@@ -190,7 +190,7 @@ imports_in_scope :: fn(
             }
         }
     }
-    kept: BcImport[]: []
+    kept: BcImport[*]: []
     for imp in imports {
         if imp.mangled_name in declared && imp.wasm_interface == null {
             kept.push(imp)

@@ -25,7 +25,7 @@ import "toolchain/span"
 /// between the lines and the declaration detaches them; blank lines do not.
 export DocComment :: struct {
     /// One per `///` line, in source order. Never empty.
-    lines: DocCommentLine[]
+    lines: DocCommentLine[*]
 }
 
 /// One `///` line of a `DocComment`.
@@ -45,7 +45,7 @@ export doc_text :: fn(doc: DocComment | null) -> string {
     if doc == null {
         return ""
     }
-    out: string[]: []
+    out: string[*]: []
     for line in doc.lines {
         out.push(line.text.trim_prefix(" "))
     }
@@ -76,13 +76,13 @@ export DocSections :: struct {
     /// them: CommonMark.
     prose: string
     /// One per `@param`, in source order.
-    params: DocParam[]
+    params: DocParam[*]
     /// One text per `@return`.
-    returns: string[]
+    returns: string[*]
     /// One text per `@error`.
-    errors: string[]
+    errors: string[*]
     /// The lines under `@example`, as written: indented, hidden ones included.
-    example: string[]
+    example: string[*]
 }
 
 /// What one `@param` says.
@@ -107,14 +107,14 @@ export DocParam :: struct {
 ///   s :: doc_sections("Add.\n\n@param a  the first.\n@return the sum.")
 ///   println(s.params[0].name + ": " + s.returns[0])
 export doc_sections :: fn(text: string) -> DocSections {
-    prose: string[]: []
-    params: string[]: []
-    returns: string[]: []
-    errors: string[]: []
-    example: string[]: []
+    prose: string[*]: []
+    params: string[*]: []
+    returns: string[*]: []
+    errors: string[*]: []
+    example: string[*]: []
     // The entries the last tag opened, which its continuation lines extend;
     // null in the prose.
-    current: string[] | null = null
+    current: string[*] | null = null
     in_example := false
     for ln in text.split("\n") {
         rest :: ln.trim()
@@ -213,10 +213,10 @@ export ExampleLine :: struct {
 ///
 /// @param sections  a split vaderdoc.
 /// @return          none without an example.
-export example_lines :: fn(sections: DocSections) -> ExampleLine[] {
+export example_lines :: fn(sections: DocSections) -> ExampleLine[*] {
     shown :: sections.example.filter((ln: string) -> !is_hidden_example_line(ln)).collect()
     common :: common_indent(shown)
-    lines: ExampleLine[]: []
+    lines: ExampleLine[*]: []
     for ln in sections.example {
         if is_hidden_example_line(ln) {
             lines.push(ExampleLine { .text = unmarked(outdented(ln, common)), .hidden = true })
@@ -228,7 +228,7 @@ export example_lines :: fn(sections: DocSections) -> ExampleLine[] {
 }
 
 // The entries `tag` adds to.
-tag_entries :: fn(tag: string, params: string[], returns: string[], errors: string[]) -> string[] {
+tag_entries :: fn(tag: string, params: string[*], returns: string[*], errors: string[*]) -> string[*] {
     if tag == "@param" {
         return params
     }
@@ -278,7 +278,7 @@ is_hidden_example_line :: fn(line: string) -> bool {
 }
 
 // The indentation the non-blank lines of `lines` share, in bytes; 0 without any.
-common_indent :: fn(lines: string[]) -> i64 {
+common_indent :: fn(lines: string[*]) -> i64 {
     common: i64 = -1
     for ln in lines {
         if ln.trim().byte_len() > 0 {
@@ -314,7 +314,7 @@ unmarked :: fn(line: string) -> string {
 }
 
 // `lines` without the blank lines they open and end with.
-without_blank_ends :: fn(lines: ExampleLine[]) -> ExampleLine[] {
+without_blank_ends :: fn(lines: ExampleLine[*]) -> ExampleLine[*] {
     start: i64 = 0
     end :: lines.len()
     for start < end && lines[start].text.trim() == "" {

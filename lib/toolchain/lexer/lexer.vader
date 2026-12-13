@@ -48,7 +48,7 @@ Lexer :: struct {
     // Unclosed `(` and `[` since the innermost unclosed `{`.
     paren_depth: i32 = 0
     // `paren_depth` outside each unclosed `{`, restored by its `}`.
-    enclosing_paren_depths: i32[] = []
+    enclosing_paren_depths: i32[*] = []
     // `.Newline` at the start, so that the first-token rules fire.
     last_kind: TokenKind = .Newline
     // A statement-ending line break not emitted yet : the next token decides
@@ -59,20 +59,20 @@ Lexer :: struct {
     // and keeps no GC frame.
     malformed_utf8_runs: i32 = 0
     malformed_utf8_at: i64 = 0
-    tokens: Token[] = []
-    errors: Diagnostic[] = []
-    interpolation_stack: InterpolationFrame[] = []
+    tokens: Token[*] = []
+    errors: Diagnostic[*] = []
+    interpolation_stack: InterpolationFrame[*] = []
     // Set by `tokenize_with_docs` : every run of `///` lines is then kept in
     // `doc_runs`, and the span of every comment in `comments`. The token stream is
     // the same either way.
     include_doc_comments: bool = false
     // Set by `tokenize_compiler_written` : a name may end in `$$` and a word.
     compiler_written: bool = false
-    doc_runs: DocRun[] = []
+    doc_runs: DocRun[*] = []
     // The `///` lines read since the last token ; null when there are none, or when
     // a plain comment came after them.
     open_doc: AST.DocComment | null = null
-    comments: Span[] = []
+    comments: Span[*] = []
 }
 
 /// A run of `///` lines with nothing but blank lines between them and the token
@@ -1174,13 +1174,13 @@ export LexedSource :: struct {
     /// The path the tokens' spans name.
     file: string
     /// The tokens, the closing `Eof` included.
-    tokens: Token[]
-    errors: Diagnostic[]
+    tokens: Token[*]
+    errors: Diagnostic[*]
     /// The `///` runs, empty unless the lexing kept them (`tokenize_with_docs`).
-    doc_runs: DocRun[]
+    doc_runs: DocRun[*]
     /// The span of every comment, the `#!` line included, empty unless the lexing
     /// kept them (`tokenize_with_docs`).
-    comments: Span[]
+    comments: Span[*]
 }
 
 /// Lex `source` into its tokens and the diagnostics met on the way.
@@ -1226,7 +1226,7 @@ export tokenize_compiler_written :: fn(source: string, file: string) -> LexedSou
 /// @param source  the text of the file.
 /// @param file    the path its spans name.
 /// @param count   how many tokens to lex at least, unless the file ends first.
-export tokenize_opening :: fn(source: string, file: string, count: i64) -> Token[] {
+export tokenize_opening :: fn(source: string, file: string, count: i64) -> Token[*] {
     l :: Lexer { .src = source, .file }
     l.skip_opening()
     for !l.at_end() && l.tokens.len() < count {
@@ -1587,7 +1587,7 @@ count_newlines :: fn(l: LexedSource) -> i64 {
 }
 
 token_lines :: fn(l: LexedSource) -> string {
-    out: string[]: []
+    out: string[*]: []
     for t in l.tokens {
         out.push("${t.span.start.offset}-${t.span.end.offset} ${t.kind} ${t.text}")
     }

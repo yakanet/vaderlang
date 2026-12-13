@@ -75,7 +75,7 @@ export ShorthandHalf :: enum {
 /// target under the cursor, then collect its sites), both bounded by project
 /// size, which is fine for an on-demand request.
 export ReferenceIndex :: struct {
-    sites:    RefSite[]
+    sites:    RefSite[*]
     /// The targets whose name a rename may not change : an impl member, whose
     /// name its trait fixes, and what the library declares (`i32`, `println`),
     /// which is not the project's.
@@ -316,7 +316,7 @@ is_comptime_helper :: fn(typed: TypedProgram, sym: Symbol) -> bool {
 // The sites gathered so far, the spans already holding a named site, and the
 // targets whose name a trait fixes.
 IndexBuilder :: struct {
-    sites:    RefSite[] = []
+    sites:    RefSite[*] = []
     named:    Set<u64> = Set<u64> {}
     /// The spans of the `.x` struct literal fields, whose field site leaves the
     /// span free for the value's.
@@ -365,10 +365,10 @@ target_key :: fn(typed: TypedProgram, sym: Symbol) -> i64 {
 // The fns the record names at one node : the call's or the method value's, and
 // those run without being named.
 RecordedFns :: struct {
-    called: AST.FnDecl[] = []
-    implicit: AST.FnDecl[] = []
+    called: AST.FnDecl[*] = []
+    implicit: AST.FnDecl[*] = []
     /// A generic fn named as a value at the node.
-    referenced: AST.FnDecl[] = []
+    referenced: AST.FnDecl[*] = []
 }
 
 // The fns the typecheck recorded in `typed`, by node : one pass over the record's
@@ -401,13 +401,13 @@ recorded_fns :: fn(
 // The fns `callee` names : those `named_decls` gives, and for a member reached
 // through a trait (on a bounded `T`, on `self` in a default body, on a trait
 // value), the member that trait declares.
-callee_decls :: fn(callee: Callee, traits: Map<string, AST.TraitDecl>) -> AST.FnDecl[] {
+callee_decls :: fn(callee: Callee, traits: Map<string, AST.TraitDecl>) -> AST.FnDecl[*] {
     if callee is BoundMember | TraitMember {
         member :: lookup_trait_method(traits[callee.trait_key], callee.member) else return []
         return [member]
     }
     if callee is EachOf {
-        out: AST.FnDecl[]: []
+        out: AST.FnDecl[*]: []
         for part in callee.callees {
             out.push_all(callee_decls(part, traits))
         }
@@ -440,7 +440,7 @@ traits_by_key :: fn(result: CheckResult) -> Map<string, AST.TraitDecl> {
 add_recorded_sites :: fn(
     index: IndexBuilder, typed: TypedProgram, e: AST.Expr, at: RecordedFns,
 ) -> void {
-    listed: i64[]: []
+    listed: i64[*]: []
     if names_through_alias(typed, e) {
         add_implicit_sites(index, e, at.called, listed)
         add_implicit_sites(index, e, at.referenced, listed)
@@ -460,7 +460,7 @@ add_recorded_sites :: fn(
 
 // An implicit site at `e` for each of `decls` not `listed` yet.
 add_implicit_sites :: fn(
-    index: IndexBuilder, e: AST.Expr, decls: AST.FnDecl[], listed: i64[],
+    index: IndexBuilder, e: AST.Expr, decls: AST.FnDecl[*], listed: i64[*],
 ) -> void {
     for decl in decls {
         key :: fn_key(decl)
@@ -601,8 +601,8 @@ add_field_site :: fn(
 
 // The keys of the field `name` of the struct `t` is, or of each struct of the
 // union `t` is, each once.
-fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[] {
-    out: i64[]: []
+fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[*] {
+    out: i64[*]: []
     if t is UnionType {
         for variant in t.variants {
             for key in fields_named(typed, variant, name) {
@@ -629,11 +629,11 @@ fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[] {
 // member a source declares.
 
 Collected :: struct {
-    spans: Span[] = []
-    nodes: AST.Expr[] = []
-    members: AST.FnDecl[] = []
-    params: AST.FnParam[] = []
-    patterns: TypedPattern[] = []
+    spans: Span[*] = []
+    nodes: AST.Expr[*] = []
+    members: AST.FnDecl[*] = []
+    params: AST.FnParam[*] = []
+    patterns: TypedPattern[*] = []
 }
 
 // A `{ ... }` pattern, and the expression whose type is the struct it reads : the
@@ -713,7 +713,7 @@ collect_decl_idents :: fn(d: AST.Decl, out: Collected) -> void {
     }
 }
 
-collect_decorators :: fn(ds: AST.Decorator[], out: Collected) -> void {
+collect_decorators :: fn(ds: AST.Decorator[*], out: Collected) -> void {
     for deco in ds {
         collect_opt_expr(deco.qualifier, out)
         for a in deco.args {
@@ -725,7 +725,7 @@ collect_decorators :: fn(ds: AST.Decorator[], out: Collected) -> void {
 // A type parameter's DECL name isn't collected : `TypeParam.span` covers the
 // whole `T: Bound` slot, so it is neither a clean rename target nor a precise
 // reference range. Its uses are still collected.
-collect_type_params :: fn(ps: AST.TypeParam[], out: Collected) -> void {
+collect_type_params :: fn(ps: AST.TypeParam[*], out: Collected) -> void {
     for p in ps { collect_opt_type(p.bound, out) }
 }
 
@@ -973,7 +973,7 @@ collect_opt_type :: fn(e: AST.Expr | null, out: Collected) -> void {
     }
 }
 
-collect_struct_lit_items :: fn(items: AST.StructLitItem[], out: Collected) -> void {
+collect_struct_lit_items :: fn(items: AST.StructLitItem[*], out: Collected) -> void {
     for it in items {
         if it is AST.StructLitField {
             collect_expr(it.value, out)

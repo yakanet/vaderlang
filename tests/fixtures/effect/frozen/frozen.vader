@@ -20,7 +20,7 @@ export Holder :: struct {
 }
 
 export CFG :: Cfg { .n = 1 }
-export TABLE: Cfg[]: [Cfg { .n = 1 }]
+export TABLE: Cfg[*]: [Cfg { .n = 1 }]
 export UNTOUCHED :: Untouched { .n = 1 }
 
 export writes_a_field :: fn() -> void {
@@ -109,7 +109,7 @@ export fills_a_constant :: fn() -> void {
 
 export Node :: struct {
     v: i32
-    kids: Node[]
+    kids: Node[*]
 }
 
 export TREE :: Node { .v = 0, .kids = [Node { .v = 1, .kids = [] }] }
@@ -135,19 +135,19 @@ export writes_a_view :: fn(s: string) -> void {
 }
 
 export Bytes :: struct {
-    b: u8[]
+    b: u8[*]
 }
 
 export keeps_a_view :: fn(s: string) -> Bytes = Bytes { .b = s.bytes() }
 
-export hands_a_view :: fn(s: string) -> u8[] = s.bytes()
+export hands_a_view :: fn(s: string) -> u8[*] = s.bytes()
 
 export grows_a_handed_view :: fn(s: string) -> void {
     hands_a_view(s).push(0)
 }
 
 // A copy is the way out: its bytes are its own.
-export writes_a_copy_of_a_view :: fn(s: string) -> u8[] {
+export writes_a_copy_of_a_view :: fn(s: string) -> u8[*] {
     c :: s.bytes().clone()
     c[0] = 1
     return c
@@ -157,7 +157,7 @@ export Failure :: struct {
     msg: string
 }
 
-export view_or_failure :: fn(s: string, fail: bool) -> u8[] | Failure {
+export view_or_failure :: fn(s: string, fail: bool) -> u8[*] | Failure {
     if fail {
         return Failure { .msg = "no" }
     }
@@ -166,7 +166,7 @@ export view_or_failure :: fn(s: string, fail: bool) -> u8[] | Failure {
 
 // A read narrowed to a type no byte array is: what it does is not done to the view
 // the name may hold.
-export keeps_a_failure :: fn(s: string, out: Failure[]) -> void {
+export keeps_a_failure :: fn(s: string, out: Failure[*]) -> void {
     r :: view_or_failure(s, true)
     if r is Failure {
         r.msg = "kept"

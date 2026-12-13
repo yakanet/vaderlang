@@ -7,16 +7,16 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       counts: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
           .tombs = i64(0),
       }
       {
-          __for_arr_0: string[] = ["a", "b", "a", "c", "a", "b"] :string[]
+          __for_arr_0: string[*] = ["a", "b", "a", "c", "a", "b"] :string[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -29,11 +29,11 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      top: [string, i32][] = std.sort.sort_by<[string, i32], i32>(std.collections.Map<string, i32>.into(counts), __lambda_snippet_0)
+      top: [string, i32][*] = std.sort.sort_by<[string, i32], i32>(std.collections.Map<string, i32>.into(counts), __lambda_snippet_0)
       std.console.println<string>(std.core.string[].to_string({
-          __fuse_arr_4: [string, i32][] = top
+          __fuse_arr_4: [string, i32][*] = top
           f: fn([string, i32]) -> string = __lambda_snippet_1
-          out: string[] = @array.reserve(@array.len(__fuse_arr_4))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_4))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_4)
               __fuse_i_1: i64 = 0
@@ -46,12 +46,12 @@
               }
           }
           out
-      } :string[]))
+      } :string[*]))
       std.console.println<i32>(std.iter.fold<[string, i32], i32>(std.collections.Map<string, i32>.into(counts), 0, __lambda_snippet_2))
-      labels: string[] = {
+      labels: string[*] = {
           self: Iterator<[string, i32]> = std.collections.Map<string, i32>.into(counts)
           f: fn([string, i32]) -> string = __lambda_snippet_3
-          out: string[] = [] :string[]
+          out: string[*] = [] :string[*]
           {
               {
                   __iter_0: Iterator<[string, i32]> = self
@@ -70,10 +70,10 @@
           out
       }
       std.console.println<string>(std.core.string[].to_string(labels))
-      typed: string[] = {
-          __fuse_arr_7: [string, i32][] = [["x", 1] :[string, i32], ["y", 2] :[string, i32]] :[string, i32][]
+      typed: string[*] = {
+          __fuse_arr_7: [string, i32][*] = [["x", 1] :[string, i32], ["y", 2] :[string, i32]] :[string, i32][*]
           f: fn([string, i32]) -> string = __lambda_snippet_4
-          out: string[] = @array.reserve(@array.len(__fuse_arr_7))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_7))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_7)
               __fuse_i_1: i64 = 0
@@ -89,14 +89,14 @@
       }
       std.console.println<string>(std.core.string[].to_string(typed))
       std.console.println<string>(std.core.i32[].to_string({
-          __fuse_arr_9: [i32, i32[]][] = [[1, [2, 3] :i32[]] :[i32, i32[]], [4, [5, 6] :i32[]] :[i32, i32[]]] :[i32, i32[]][]
+          __fuse_arr_9: [i32, i32[*]][*] = [[1, [2, 3] :i32[*]] :[i32, i32[*]], [4, [5, 6] :i32[*]] :[i32, i32[*]]] :[i32, i32[*]][*]
           f: fn([i32, i32[]]) -> i32 = __lambda_snippet_5
-          out: i32[] = @array.reserve(@array.len(__fuse_arr_9))
+          out: i32[*] = @array.reserve(@array.len(__fuse_arr_9))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_9)
               __fuse_i_1: i64 = 0
               for __fuse_i_1 < __fuse_len_0 {
-                  x: [i32, i32[]] = __fuse_arr_9[__fuse_i_1]
+                  x: [i32, i32[*]] = __fuse_arr_9[__fuse_i_1]
                   x: i32 = __lambda_snippet_5(x)
                   @array.push(out, x)
               } @step {
@@ -104,17 +104,17 @@
               }
           }
           out
-      } :i32[]))
+      } :i32[*]))
       offset: i32 = 100
       std.console.println<string>(std.core.i32[].to_string({
-          __fuse_arr_11: i32[][] = [[1, 2] :i32[]] :i32[][]
+          __fuse_arr_11: i32[*][*] = [[1, 2] :i32[*]] :i32[*][*]
           f: __lambda_env_snippet_7 = __lambda_env_snippet_7 { .cap_0 = offset }
-          out: i32[] = @array.reserve(@array.len(__fuse_arr_11))
+          out: i32[*] = @array.reserve(@array.len(__fuse_arr_11))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_11)
               __fuse_i_1: i64 = 0
               for __fuse_i_1 < __fuse_len_0 {
-                  x: i32[] = __fuse_arr_11[__fuse_i_1]
+                  x: i32[*] = __fuse_arr_11[__fuse_i_1]
                   x: i32 = __lambda_snippet_6(f, x)
                   @array.push(out, x)
               } @step {
@@ -122,11 +122,11 @@
               }
           }
           out
-      } :i32[]))
+      } :i32[*]))
       std.console.println<string>(std.core.string[].to_string({
-          __fuse_arr_14: Pair[] = [Pair { .name = "p", .count = 7 }] :Pair[]
+          __fuse_arr_14: Pair[*] = [Pair { .name = "p", .count = 7 }] :Pair[*]
           f: fn(Pair) -> string = __lambda_snippet_8
-          out: string[] = @array.reserve(@array.len(__fuse_arr_14))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_14))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_14)
               __fuse_i_1: i64 = 0
@@ -139,16 +139,16 @@
               }
           }
           out
-      } :string[]))
-      products: (fn() -> i32)[] = {
-          __fuse_arr_16: i32[][] = [[1, 2] :i32[], [3, 4] :i32[]] :i32[][]
+      } :string[*]))
+      products: (fn() -> i32)[*] = {
+          __fuse_arr_16: i32[*][*] = [[1, 2] :i32[*], [3, 4] :i32[*]] :i32[*][*]
           f: fn(i32[]) -> fn() -> i32 = __lambda_snippet_9
-          out: (fn() -> i32)[] = @array.reserve(@array.len(__fuse_arr_16))
+          out: (fn() -> i32)[*] = @array.reserve(@array.len(__fuse_arr_16))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_16)
               __fuse_i_1: i64 = 0
               for __fuse_i_1 < __fuse_len_0 {
-                  x: i32[] = __fuse_arr_16[__fuse_i_1]
+                  x: i32[*] = __fuse_arr_16[__fuse_i_1]
                   x: fn() -> i32 = __lambda_snippet_9(x)
                   @array.push(out, x)
               } @step {
@@ -159,14 +159,14 @@
       }
       std.console.println<i32>(products[1]())
       std.console.println<string>(std.core.i32[].to_string({
-          __fuse_arr_18: i32[][] = [[5, 2] :i32[]] :i32[][]
+          __fuse_arr_18: i32[*][*] = [[5, 2] :i32[*]] :i32[*][*]
           f: fn(i32[]) -> i32 = __lambda_snippet_12
-          out: i32[] = @array.reserve(@array.len(__fuse_arr_18))
+          out: i32[*] = @array.reserve(@array.len(__fuse_arr_18))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_18)
               __fuse_i_1: i64 = 0
               for __fuse_i_1 < __fuse_len_0 {
-                  x: i32[] = __fuse_arr_18[__fuse_i_1]
+                  x: i32[*] = __fuse_arr_18[__fuse_i_1]
                   x: i32 = __lambda_snippet_12(x)
                   @array.push(out, x)
               } @step {
@@ -174,7 +174,7 @@
               }
           }
           out
-      } :i32[]))
+      } :i32[*]))
       return 0
   }
   __lambda_snippet_0 :: fn(_: [string, i32]) -> i32 {
@@ -215,13 +215,13 @@
           std.core.finish_buffer(__buf_1, __off_2)
       } :string
   }
-  __lambda_snippet_5 :: fn(_: [i32, i32[]]) -> i32 {
+  __lambda_snippet_5 :: fn(_: [i32, i32[*]]) -> i32 {
       a: i32 = _._0
       b: i32 = _._1[i64(0)]
       a + b
   }
   __lambda_env_snippet_7 :: struct { cap_0: i32 }
-  __lambda_snippet_6 :: fn(__env_12: __lambda_env_snippet_7, _: i32[]) -> i32 {
+  __lambda_snippet_6 :: fn(__env_12: __lambda_env_snippet_7, _: i32[*]) -> i32 {
       a: i32 = _[i64(0)]
       b: i32 = _[i64(1)]
       (a + b) + __env_12.cap_0
@@ -243,12 +243,12 @@
   __lambda_snippet_10 :: fn(__env_0: __lambda_env_snippet_11) -> i32 {
       __env_0.cap_0 * __env_0.cap_1
   }
-  __lambda_snippet_9 :: fn(_: i32[]) -> fn() -> i32 {
+  __lambda_snippet_9 :: fn(_: i32[*]) -> fn() -> i32 {
       a: i32 = _[i64(0)]
       b: i32 = _[i64(1)]
       @closure(__lambda_snippet_10, __lambda_env_snippet_11 { .cap_0 = a, .cap_1 = b })
   }
-  __lambda_snippet_12 :: fn(_: i32[]) -> i32 {
+  __lambda_snippet_12 :: fn(_: i32[*]) -> i32 {
       a: i32 = _[i64(0)]
       b: i32 = _[i64(1)]
       return a - b

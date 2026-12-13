@@ -27,7 +27,7 @@ export Reader :: trait {
     ///              empty, and `null` once the source has ended.
     /// @error       `IOError` when the source cannot be read. The next call asks
     ///              it again.
-    read :: fn(self, into: u8[]) -> i64 | null | IOError
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError
 }
 
 // ---- the buffered reader --------------------------------------------------
@@ -57,7 +57,7 @@ export BufferedReader :: struct {
     error: IOError | null = null
     /// `buffer[next..<filled]` is read from `source` and not yet handed out.
     @internal
-    buffer: u8[] = []
+    buffer: u8[*] = []
     @internal
     next: i64 = 0
     @internal
@@ -65,7 +65,7 @@ export BufferedReader :: struct {
 }
 
 BufferedReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         if into.len() == 0 {
             return 0
         }
@@ -112,7 +112,7 @@ export read_line :: fn(
 
 // How many bytes the line break `line` ends with takes: 0 for a last line that
 // has none.
-line_break_of :: fn(line: u8[]) -> i64 {
+line_break_of :: fn(line: u8[*]) -> i64 {
     count :: line.len()
     if count == 0 || line[count - 1] != '\n' {
         return 0
@@ -149,7 +149,7 @@ export lines :: fn(r: BufferedReader, max: i64 = LINE_LIMIT_DEFAULT) -> Iterator
 ///                   has ended with nothing left.
 /// @error            `IOError` when the source cannot be read, and
 ///                   `.InvalidInput` for a run longer than `max`.
-export read_until :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | IOError {
+export read_until :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | null | IOError {
     run :: r.take_through(delimiter, max) else is null { return null }
     if run is IOError {
         return run
@@ -173,7 +173,7 @@ export read_until :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | nu
 ///   reader :: BufferedReader { .source = BytesReader { .content = "a\r\nb" } }
 ///   reader.read_through('\n', 16)   // [97, 13, 10]
 ///   reader.read_through('\n', 16)   // [98]: the source ended first
-export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | IOError {
+export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | null | IOError {
     run :: r.take_through(delimiter, max) else is null { return null }
     if run is IOError {
         return run
@@ -185,8 +185,8 @@ export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | 
 // short by the end of the source lacks; `max` counts the bytes before it. A run
 // that sits whole in the buffer comes as a slice of it: the next read of `r`
 // writes over it, so the caller copies it first.
-take_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | IOError {
-    run: u8[]: []
+take_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | null | IOError {
+    run: u8[*]: []
     for {
         if r.next == r.filled {
             got :: r.refill() else is IOError { return got }
@@ -225,11 +225,11 @@ take_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | 
 /// @error        `IOError` when the source cannot be read, `.EndOfInput` when it
 ///               ends before `count` bytes, and `.InvalidInput` for a negative
 ///               `count`.
-export read_exact :: fn(r: BufferedReader, count: i64) -> u8[] | IOError {
+export read_exact :: fn(r: BufferedReader, count: i64) -> u8[*] | IOError {
     if count < 0 {
         return IOError { .msg = "negative read size", .kind = .InvalidInput }
     }
-    out: u8[]: [0] * count
+    out: u8[*]: [0] * count
     done: i64 = 0
     for done < count {
         got :: r.read(out[done..<count]) else is IOError { return got }
@@ -250,8 +250,8 @@ export read_exact :: fn(r: BufferedReader, count: i64) -> u8[] | IOError {
 /// @return     every byte left, empty when the source had already ended.
 /// @error      `IOError` when the source cannot be read, and `.InvalidInput`
 ///             when more than `max` bytes are left.
-export read_to_end :: fn(r: BufferedReader, max: i64) -> u8[] | IOError {
-    out: u8[]: []
+export read_to_end :: fn(r: BufferedReader, max: i64) -> u8[*] | IOError {
+    out: u8[*]: []
     for {
         if r.next == r.filled {
             got :: r.refill() else is null { break }
@@ -277,7 +277,7 @@ export read_to_end :: fn(r: BufferedReader, max: i64) -> u8[] | IOError {
 ///               before that, and `null` once it has ended with nothing left.
 /// @error        `IOError` when the source cannot be read, and `.InvalidInput`
 ///               for a `count` that is negative or above `r.capacity`.
-export peek :: fn(r: BufferedReader, count: i64) -> u8[] | null | IOError {
+export peek :: fn(r: BufferedReader, count: i64) -> u8[*] | null | IOError {
     if count < 0 || count > r.capacity {
         return IOError {
             .msg = "cannot look ${count} bytes ahead with a buffer of ${r.capacity}",
@@ -344,7 +344,7 @@ cut :: fn(text: string, size: i64, capacity: i64) = BufferedReader {
 }
 
 // Every way of cutting a short source that a test is run under.
-CUTS: i64[]: [1, 2, 3, 7, 64]
+CUTS: i64[*]: [1, 2, 3, 7, 64]
 
 @test
 test_read_line_takes_each_line_without_its_break :: fn() -> void {
@@ -386,7 +386,7 @@ test_read_line_refuses_a_line_past_its_limit :: fn() -> void {
 test_lines_yields_to_the_end :: fn() -> void {
     for size in CUTS {
         r :: cut("a\nb\nc", size, 4)
-        seen: string[]: []
+        seen: string[*]: []
         for line in r.lines() {
             seen.push(line)
         }
@@ -403,7 +403,7 @@ test_lines_keeps_the_error_that_ended_them :: fn() -> void {
             .calls = 1,
         },
     }
-    seen: string[]: []
+    seen: string[*]: []
     for line in r.lines() {
         seen.push(line)
     }
@@ -487,7 +487,7 @@ test_peek_refuses_more_than_the_buffer_holds :: fn() -> void {
 @test
 test_read_into_an_empty_array_is_zero :: fn() -> void {
     r :: cut("abc", 2, 4)
-    none: u8[]: []
+    none: u8[*]: []
     assert_eq(count_of(r.read(none)), 0)
     assert_eq(shown(r.read_exact(3)), "abc")
 }
@@ -495,7 +495,7 @@ test_read_into_an_empty_array_is_zero :: fn() -> void {
 @test
 test_read_writes_the_slice_it_is_given :: fn() -> void {
     r :: cut("abcd", 64, 2)
-    into: u8[]: ['.'] * 6
+    into: u8[*]: ['.'] * 6
     assert_eq(count_of(r.read(into[1..<5])), 4)
     assert_eq(shown(into), ".abcd.")
 }

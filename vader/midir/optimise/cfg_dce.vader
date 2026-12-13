@@ -25,7 +25,7 @@ import "vader/midir/select"
 export eliminate_dead_cfg :: fn(p: CFGProject) -> CFGProject {
     new_modules :: Map<string, CFGModule> {}
     for [module_id, m] in p.modules {
-        new_fns: CFGFunction[]: []
+        new_fns: CFGFunction[*]: []
         for f in m.functions { new_fns.push(optimise_function(f)) }
         new_modules[module_id] = CFGModule { ...m, .functions = new_fns }
     }
@@ -41,12 +41,12 @@ optimise_function :: fn(f: CFGFunction) -> CFGFunction = compact_locals(fold_mov
 
 fold_moves :: fn(f: CFGFunction) -> CFGFunction {
     use_count :: count_uses(f)
-    is_param: bool[]: [false] * f.locals.len()
+    is_param: bool[*]: [false] * f.locals.len()
     for p in f.params {
         is_param[i64(p.local)] = true
     }
 
-    new_blocks: BasicBlock[]: []
+    new_blocks: BasicBlock[*]: []
     for b in f.blocks {
         new_blocks.push(BasicBlock {
             ...b,
@@ -58,11 +58,11 @@ fold_moves :: fn(f: CFGFunction) -> CFGFunction {
 
 fold_moves_in_block :: fn(
     b: BasicBlock,
-    locals: CFGLocal[],
-    use_count: i32[],
-    is_param: bool[],
-) -> Instruction[] {
-    folded: Instruction[]: []
+    locals: CFGLocal[*],
+    use_count: i32[*],
+    is_param: bool[*],
+) -> Instruction[*] {
+    folded: Instruction[*]: []
     for i in 0..<b.instructions.len() {
         ins :: b.instructions[i]
         if !(ins is InstrMove) {
@@ -93,7 +93,7 @@ fold_moves_in_block :: fn(
             // Reused mutable cell for the closure below: declared once, reset
             // per iteration (a fresh `[false]` per step would heap-allocate on
             // every backward step).
-            reads_cell: bool[]: [false]
+            reads_cell: bool[*]: [false]
             j: i64 = folded.len() - 1
             for j >= 0 {
                 cand :: folded[j]
@@ -128,7 +128,7 @@ must_run :: fn(ins: Instruction) -> bool =
     instruction_has_side_effect(ins) || instruction_may_trap(ins)
 
 // Flag the local `l` as read in `referenced`, one flag per local.
-mark_referenced :: fn(referenced: bool[], l: LocalId) -> void {
+mark_referenced :: fn(referenced: bool[*], l: LocalId) -> void {
     if i64(l) in 0..<referenced.len() {
         referenced[i64(l)] = true
     }
@@ -144,7 +144,7 @@ mark_referenced :: fn(referenced: bool[], l: LocalId) -> void {
 // whose dst renumbered to -1 (unused) drops entirely.
 compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     n :: f.locals.len()
-    referenced: bool[]: [false] * n
+    referenced: bool[*]: [false] * n
     keep :: (l: LocalId) -> mark_referenced(referenced, l)
     // Params keep their slots regardless.
     for p in f.params {
@@ -177,8 +177,8 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     if !dropped_any { return f }
 
     // Build remap + new locals.
-    remap: i32[]: [] * n
-    new_locals: CFGLocal[]: [] * n
+    remap: i32[*]: [] * n
+    new_locals: CFGLocal[*]: [] * n
     for i in 0..<n {
         if !referenced[i] { remap.push(-1)  continue }
         remap.push(i32(new_locals.len()))
@@ -186,7 +186,7 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     }
 
     // Remap params via the same map.
-    new_params: CFGParam[]: [] * f.params.len()
+    new_params: CFGParam[*]: [] * f.params.len()
     for p in f.params {
         new_params.push(CFGParam {
             .name = p.name, .symbol = p.symbol, .type = p.type,
@@ -195,9 +195,9 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     }
 
     // Drop pure instructions whose dst -> -1 ; remap survivors.
-    new_blocks: BasicBlock[]: [] * f.blocks.len()
+    new_blocks: BasicBlock[*]: [] * f.blocks.len()
     for b in f.blocks {
-        out: Instruction[]: [] * b.instructions.len()
+        out: Instruction[*]: [] * b.instructions.len()
         for ins in b.instructions {
             d :: dst_of(ins)
             if d is LocalId {
@@ -217,26 +217,26 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     return CFGFunction { ...f, .params = new_params, .locals = new_locals, .blocks = new_blocks }
 }
 
-remap_local :: fn(m: i32[], l: LocalId) -> LocalId {
+remap_local :: fn(m: i32[*], l: LocalId) -> LocalId {
     if i64(l) in 0..<m.len() { return LocalId(m[i64(l)]) }
     return l
 }
 
-remap_local_opt :: fn(m: i32[], l: LocalId | null) -> LocalId | null {
+remap_local_opt :: fn(m: i32[*], l: LocalId | null) -> LocalId | null {
     if l is null { return null }
     if l is LocalId { return remap_local(m, l) }
     return null
 }
 
-remap_locals :: fn(m: i32[], ls: LocalId[]) -> LocalId[] {
-    out: LocalId[]: []
+remap_locals :: fn(m: i32[*], ls: LocalId[*]) -> LocalId[*] {
+    out: LocalId[*]: []
     for l in ls { out.push(remap_local(m, l)) }
     return out
 }
 
 // Each rebuild lists its fields instead of spreading `ins`: an operand added
 // without a default then breaks the build here rather than escaping the remap.
-remap_instr :: fn(ins: Instruction, m: i32[]) -> Instruction = match ins {
+remap_instr :: fn(ins: Instruction, m: i32[*]) -> Instruction = match ins {
     is InstrConst         -> InstrConst {
         .span = ins.span,
         .dst = remap_local(m, ins.dst),
@@ -448,7 +448,7 @@ remap_instr :: fn(ins: Instruction, m: i32[]) -> Instruction = match ins {
 }
 
 // Fields listed, not spread: same reason as `remap_instr`.
-remap_terminator :: fn(t: Terminator, m: i32[]) -> Terminator {
+remap_terminator :: fn(t: Terminator, m: i32[*]) -> Terminator {
     if t is TermBranch          { return t }
     if t is TermUnreachable     { return t }
     if t is TermCondBranch {
@@ -501,7 +501,7 @@ with_dst :: fn(ins: Instruction, new_dst: LocalId) -> Instruction = match ins {
 ///
 /// @param locals  the function's locals, indexed by slot.
 /// @param m       the move to judge.
-move_retags :: fn(locals: CFGLocal[], m: InstrMove) -> bool =
+move_retags :: fn(locals: CFGLocal[*], m: InstrMove) -> bool =
     is_boxed_slot(locals[i64(m.dst)].type)
         && is_scalar_class(val_type_of_type(locals[i64(m.src)].type))
 
@@ -538,7 +538,7 @@ fm_call :: fn(dst: LocalId, arg: LocalId) -> Instruction = InstrCall {
     .type = TY_I32,
 }
 
-fm_block :: fn(instrs: Instruction[]) -> BasicBlock = BasicBlock {
+fm_block :: fn(instrs: Instruction[*]) -> BasicBlock = BasicBlock {
     .id = BlockId(0), .instructions = instrs,
     .terminator = TermUnreachable { .span = empty_span(), .reason = "test fixture" },
     .span = empty_span(),
@@ -546,21 +546,21 @@ fm_block :: fn(instrs: Instruction[]) -> BasicBlock = BasicBlock {
 
 /// Use counts of the `fm_locals` as `count_uses` would report them, spelled
 /// out per test so each case states the single-use precondition it depends on.
-fm_uses :: fn(pairs: [LocalId, i32][]) -> i32[] {
-    counts: i32[]: [0] * fm_locals().len()
+fm_uses :: fn(pairs: [LocalId, i32][*]) -> i32[*] {
+    counts: i32[*]: [0] * fm_locals().len()
     for [l, n] in pairs {
         counts[i64(l)] = n
     }
     return counts
 }
 
-fm_no_params :: fn() -> bool[] = [false] * fm_locals().len()
+fm_no_params :: fn() -> bool[*] = [false] * fm_locals().len()
 
 /// Four `i32` locals, `t0` to `t3`: every fixture below stays within them.
-fm_locals :: fn() -> CFGLocal[] = fm_locals_typed(TY_I32, TY_I32)
+fm_locals :: fn() -> CFGLocal[*] = fm_locals_typed(TY_I32, TY_I32)
 
 /// `t0` and `t1` are `i32`, `t2` and `t3` take the given types.
-fm_locals_typed :: fn(t2: Type, t3: Type) -> CFGLocal[] = [
+fm_locals_typed :: fn(t2: Type, t3: Type) -> CFGLocal[*] = [
     CFGLocal { .name = "t0", .type = TY_I32, .symbol = null },
     CFGLocal { .name = "t1", .type = TY_I32, .symbol = null },
     CFGLocal { .name = "t2", .type = t2, .symbol = null },

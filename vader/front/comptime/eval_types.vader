@@ -45,7 +45,7 @@ ProjectConstants :: struct {
     values:  Map<i32, ComptimeValue> = Map<i32, ComptimeValue> {}
     /// The constants being evaluated, the outermost first: one read again while
     /// it is evaluated depends on itself.
-    evaluating: Symbol[] = []
+    evaluating: Symbol[*] = []
     /// The constants whose value faults (`fault_of`): the first evaluation
     /// reports it, a later read gives up silently.
     faulted: Set<i32> = Set<i32> {}

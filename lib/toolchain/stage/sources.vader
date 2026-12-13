@@ -46,7 +46,7 @@ same_given :: fn(written: Given, read: Given) -> bool = match written {
 export Sources :: struct {
     module_name: string
     /// The files its description gives it, at least one.
-    files: Program[]
+    files: Program[*]
 }
 
 /// What a source stage adds to a module.
@@ -56,19 +56,19 @@ export Generated :: struct {
     /// The span each impl of `text` reports at, in their order: the code that
     /// asked for it, since its own spans name no file on disk. Shorter than the
     /// impls when the rest keep their own.
-    anchors: Span[] = []
+    anchors: Span[*] = []
     /// What the stage reports.
-    diagnostics: Diagnostic[] = []
+    diagnostics: Diagnostic[*] = []
 }
 
 /// What a source stage describes of itself.
 export SourceSpec :: struct {
     name: string
     /// The decorators whose declarations it reads.
-    given: Given[] = []
+    given: Given[*] = []
     /// The decorators what it writes may hold: a stage given one of them runs
     /// after it and reads its file.
-    generates: Given[] = []
+    generates: Given[*] = []
 }
 
 SourceSpec implements Placed {

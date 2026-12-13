@@ -26,9 +26,9 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       reasons: Map<HttpStatus, string> = Map<HttpStatus, string> {
-          .ekeys = [] :HttpStatus[],
-          .evals = [] :string[],
-          .index = [] :i32[],
+          .ekeys = [] :HttpStatus[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -54,7 +54,7 @@
           __off_9 = std.core.write_int(__buf_8, __off_9, std.collections.len<HttpStatus, string>(reasons))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      shades: Color[] = [Color(7), Color(9)] :Color[]
+      shades: Color[*] = [Color(7), Color(9)] :Color[*]
       boxed: Box<Direction> = Box<Direction> { .value = Direction(1) }
       std.console.println<string>({
           __p_10: bool = std.core.content_equals<Color>(shades, [Color(7), Color(9)] :Color[])
@@ -67,7 +67,7 @@
           std.core.finish_buffer(__buf_12, __off_13)
       } :string)
       tinted: Box<Color> = Box<Color> { .value = Color(9) }
-      shown: Display[] = [boxed, tinted] :Display[]
+      shown: Display[*] = [boxed, tinted] :Display[*]
       held: Box<Color> | Box<Direction> = boxed
       std.console.println<string>({
           __p_14: string = @vcall(std.core.Display.to_string, shown[1])
@@ -195,7 +195,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #1
+    const POW5_128: u64[*]  data pool #1
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

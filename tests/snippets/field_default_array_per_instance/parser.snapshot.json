@@ -23,7 +23,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "string"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -44,7 +45,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": {
@@ -68,7 +70,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": {
@@ -238,7 +241,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Log"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

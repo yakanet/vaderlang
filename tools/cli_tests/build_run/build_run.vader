@@ -159,7 +159,7 @@ test_an_executable_for_another_platform_needs_a_c_compiler_for_it :: fn() -> voi
     // `CC` emptied: a host that exports one, as the CI of Windows does, would
     // pass the check.
     dir :: staged("cross", program("app", 0))
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     cross :: vader_in(dir, ["build", "--target=${other_platform()}", "main.vader"], no_cc)
     assert(cross.exit == 2, "`${other_platform()}` exits with 2: ${cross.stderr}")
     said :: "name a compiler for `${other_platform()}` with `--cc`"
@@ -189,7 +189,7 @@ test_an_executable_for_wasm_is_a_component_that_needs_no_c_compiler :: fn() -> v
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     argv :: ["build", "--target=wasi-wasm32", "--out=${dir}/main.wasm", "main.vader"]
     built :: vader_in(dir, argv, no_cc)
     assert(built.exit == 0, built.stderr)
@@ -221,7 +221,7 @@ test_a_wasm_build_calls_a_function_of_an_imported_interface :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     argv :: ["build", "--target=wasi-wasm32", "--out=${dir}/main.wasm", "main.vader"]
     built :: vader_in(dir, argv, no_cc)
     assert(built.exit == 0, built.stderr)
@@ -243,7 +243,7 @@ test_a_wasm_build_calls_an_interface_imported_without_its_version :: fn() -> voi
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     argv :: ["build", "--target=wasi-wasm32", "--out=${dir}/main.wasm", "main.vader"]
     built :: vader_in(dir, argv, no_cc)
     assert(built.exit == 0, built.stderr)
@@ -269,7 +269,7 @@ test_a_wasm_build_keeps_apart_two_functions_of_one_name :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     argv :: ["build", "--target=wasi-wasm32", "--out=${dir}/main.wasm", "main.vader"]
     built :: vader_in(dir, argv, no_cc)
     assert(built.exit == 0, built.stderr)
@@ -292,13 +292,13 @@ test_run_runs_a_wasm_build_under_wasmtime :: fn() -> void {
 
         import "std/console"
 
-        main :: fn(args: string[]) -> i32 {
+        main :: fn(args: string[*]) -> i32 {
             println(args[1])
             return i32(args.len()) - 2
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     once :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader", "hello"], no_cc)
     assert_eq(once.exit, 0)
     assert_eq(once.stdout, "hello\n")
@@ -336,7 +336,7 @@ test_a_wasm_build_lists_its_preopened_directories :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     run :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader"], no_cc)
     assert_eq(run.exit, 0)
     // The temporary folder is lent too, under its own path.
@@ -393,7 +393,7 @@ test_a_wasm_build_reads_the_status_of_a_file :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     run :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader"], no_cc)
     assert_eq(run.exit, 0)
     // `regular-file` is the case 5 of `descriptor-type`, `directory` the case 2;
@@ -438,7 +438,7 @@ test_a_wasm_build_reads_files_through_std_fs :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     run :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader"], no_cc)
     assert_eq(run.exit, 0)
     assert_eq(run.stdout, "read true\ntrue\ntrue\ntrue true false\ntrue\ntrue true\n")
@@ -509,7 +509,7 @@ test_a_wasm_build_resolves_paths_against_its_working_directory :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     run :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader"], no_cc)
     assert_eq(run.exit, 0)
     assert_eq(run.stdout, "true false\n")
@@ -541,7 +541,7 @@ test_a_wasm_build_gives_its_handles_back :: fn() -> void {
                     found += 1
                 }
                 f :: open("probe.txt") else return 2
-                buffer: u8[]: [0] * 4
+                buffer: u8[*]: [0] * 4
                 _ :: f.read(buffer)
                 _ :: f.seek(0, .Start)
                 f.close() else return 3
@@ -551,7 +551,7 @@ test_a_wasm_build_gives_its_handles_back :: fn() -> void {
         }
         """,
     )
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     run :: vader_in(dir, ["build", "--target=wasi-wasm32", "--run", "main.vader"], no_cc)
     assert_eq(run.exit, 0)
     assert_eq(run.stdout, "found 20000\n")
@@ -565,7 +565,7 @@ test_a_wasm_release_build_runs_optimized :: fn() -> void {
         return
     }
     dir :: staged("wasm_release", program("optimized", 0))
-    no_cc: [string, string | null][]: [["CC", ""]]
+    no_cc: [string, string | null][*]: [["CC", ""]]
     args :: ["build", "--target=wasi-wasm32", "--release", "--run", "main.vader"]
     run :: vader_in(dir, args, no_cc)
     assert(run.exit == 0, run.stdout + run.stderr)
@@ -576,7 +576,7 @@ test_a_wasm_release_build_runs_optimized :: fn() -> void {
 @test
 test_a_wasm_release_build_needs_wasm_opt :: fn() -> void {
     dir :: staged("wasm_release_no_tool", program("app", 0))
-    no_tools: [string, string | null][]: [["CC", ""], ["PATH", dir]]
+    no_tools: [string, string | null][*]: [["CC", ""], ["PATH", dir]]
     built :: vader_in(dir, ["build", "--target=wasi-wasm32", "--release", "main.vader"], no_tools)
     assert_eq(built.exit, 2)
     assert("`wasm-opt` optimizes a `wasi-wasm32` build" in built.stderr, built.stderr)

@@ -99,7 +99,7 @@ The rules: §15 *Iteration*.
 # import "std/sort"
 Person :: struct { name: string, age: i32 }
 
-youngest_first :: fn(people: Person[]) -> Person[] = people.sort((a, b) -> a.age < b.age)
+youngest_first :: fn(people: Person[*]) -> Person[*] = people.sort((a, b) -> a.age < b.age)
 # main :: fn() -> i32 {
 #     people :: [
 #         Person { .name = "grace", .age = 85 },

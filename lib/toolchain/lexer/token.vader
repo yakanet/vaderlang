@@ -119,7 +119,7 @@ export Token :: struct {
 ///
 /// @param tokens  the tokens of a source, or of its opening.
 /// @param at      where the line would open.
-export opens_module_line :: fn(tokens: Token[], at: i64) -> bool {
+export opens_module_line :: fn(tokens: Token[*], at: i64) -> bool {
     if at < 0 || at + 1 >= tokens.len() || tokens[at + 1].kind != .StringBegin {
         return false
     }

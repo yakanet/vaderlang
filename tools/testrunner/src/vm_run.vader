@@ -83,7 +83,7 @@ run_program :: fn(case: Case, text: string) -> string {
         print(output_record(case.name, stream, bytes))
     }
     path :: Path("${case.dir}/${BYTECODE_SNAPSHOT}")
-    no_args: string[]: []
+    no_args: string[*]: []
     ran :: run_virt_text(text, path, no_args, VM.ProgramIo { .write }, helper_c_files(case.dir))
     return run_text(streams.stdout.to_string(), streams.stderr.to_string(), ran)
 }

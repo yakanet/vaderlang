@@ -98,7 +98,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Listener"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -240,7 +241,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Listener"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

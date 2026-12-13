@@ -12,7 +12,7 @@ Code implements Display {
     to_string :: fn(self) -> string = "code ${i32(self)}"
 }
 
-pick :: fn(found: bool) -> Code[] | null = if found { [Code(404)] } else { null }
+pick :: fn(found: bool) -> Code[*] | null = if found { [Code(404)] } else { null }
 
 main :: fn() -> i32 {
     v :: pick(true)

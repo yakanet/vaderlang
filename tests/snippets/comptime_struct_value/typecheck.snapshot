@@ -2,14 +2,14 @@
 
 ## tests/snippets/comptime_struct_value
   FnDecl         __comptime_CARD      :: fn() -> Card
-  FnDecl         __comptime_LABELS    :: fn() -> Label[]
+  FnDecl         __comptime_LABELS    :: fn() -> Label[*]
   FnDecl         __comptime_PAIR      :: fn() -> [i32, string]
   FnDecl         __comptime_SLOT      :: fn() -> Slot
   FnDecl         __comptime_SQUARE    :: fn() -> Box<i64> | null
   FnDecl         __comptime_WORD_BOX  :: fn() -> Box<string>
   StructDecl     Box                  :: Box<T>
   FnDecl         build_card           :: fn() -> Card
-  FnDecl         build_labels         :: fn() -> Label[]
+  FnDecl         build_labels         :: fn() -> Label[*]
   FnDecl         build_pair           :: fn() -> [i32, string]
   FnDecl         build_slot           :: fn() -> Slot
   FnDecl         build_word_box       :: fn() -> Box<string>
@@ -19,7 +19,7 @@
   FnDecl         first_wide_square    :: fn() -> Box<i64> | null
   ConstDecl      Hour                 :: type
   StructDecl     Label                :: Label
-  ConstDecl      LABELS               :: Label[]
+  ConstDecl      LABELS               :: Label[*]
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PAIR                 :: [i32, string]
   FnDecl         show                 :: fn(Display) -> string
@@ -53,7 +53,7 @@
   expr 109:5    CallExpr       :: void
   expr 109:5    IdentExpr      :: fn(T) -> void
   expr 109:58   DotVariantExpr :: Color
-  expr 109:67   FieldExpr      :: u8[]
+  expr 109:67   FieldExpr      :: u8[*]
   expr 109:67   IdentExpr      :: Card
   expr 109:67   IndexExpr      :: u8
   expr 109:86   FieldExpr      :: u64
@@ -79,15 +79,15 @@
   expr 116:13   StringLitExpr  :: string
   expr 116:23   CallExpr       :: i64
   expr 116:23   FieldExpr      :: fn() -> i64
-  expr 116:23   IdentExpr      :: Label[]
+  expr 116:23   IdentExpr      :: Label[*]
   expr 116:39   FieldExpr      :: string
-  expr 116:39   IdentExpr      :: Label[]
+  expr 116:39   IdentExpr      :: Label[*]
   expr 116:39   IndexExpr      :: Label
   expr 116:5    CallExpr       :: void
   expr 116:5    IdentExpr      :: fn(T) -> void
   expr 116:57   BinaryExpr     :: bool
   expr 116:57   FieldExpr      :: Color
-  expr 116:57   IdentExpr      :: Label[]
+  expr 116:57   IdentExpr      :: Label[*]
   expr 116:57   IndexExpr      :: Label
   expr 116:74   DotVariantExpr :: Color
   expr 117:13   CallExpr       :: string
@@ -115,7 +115,7 @@
   expr 29:39    StringLitExpr  :: string
   expr 29:46    FieldExpr      :: T
   expr 29:46    IdentExpr      :: Box<T>
-  expr 40:20    SeqLitExpr     :: u8[]
+  expr 40:21    SeqLitExpr     :: u8[*]
   expr 41:14    RangeExpr      :: Range<i32>
   expr 42:22    CallExpr       :: u8
   expr 42:22    IdentExpr      :: type
@@ -123,12 +123,12 @@
   expr 42:25    IdentExpr      :: i32
   expr 42:9     CallExpr       :: void
   expr 42:9     FieldExpr      :: fn(u8) -> void
-  expr 42:9     IdentExpr      :: u8[]
+  expr 42:9     IdentExpr      :: u8[*]
   expr 44:12    StructLitExpr  :: Card
   expr 45:18    StructLitExpr  :: Label
   expr 45:34    StringLitExpr  :: string
   expr 45:49    DotVariantExpr :: Color
-  expr 46:20    IdentExpr      :: u8[]
+  expr 46:20    IdentExpr      :: u8[*]
   expr 47:19    StringLitExpr  :: string
   expr 52:14    RangeExpr      :: Range<i32>
   expr 53:12    BinaryExpr     :: bool
@@ -141,7 +141,7 @@
   expr 54:39    CallExpr       :: i64
   expr 54:39    IdentExpr      :: type
   expr 54:43    IdentExpr      :: i32
-  expr 61:19    SeqLitExpr     :: Label[]
+  expr 61:20    SeqLitExpr     :: Label[*]
   expr 62:14    RangeExpr      :: Range<i32>
   expr 63:18    StructLitExpr  :: Label
   expr 63:34    StringLitExpr  :: string
@@ -149,8 +149,8 @@
   expr 63:55    DotVariantExpr :: Color
   expr 63:9     CallExpr       :: void
   expr 63:9     FieldExpr      :: fn(Label) -> void
-  expr 63:9     IdentExpr      :: Label[]
-  expr 65:12    IdentExpr      :: Label[]
+  expr 63:9     IdentExpr      :: Label[*]
+  expr 65:12    IdentExpr      :: Label[*]
   expr 69:13    StringLitExpr  :: string
   expr 70:14    RangeExpr      :: Range<i32>
   expr 71:16    StringLitExpr  :: string
@@ -182,7 +182,7 @@
   expr 96:11    CallExpr       :: Box<i64> | null
   expr 96:21    CallExpr       :: Box<i64> | null
   expr 96:21    IdentExpr      :: fn() -> Box<i64> | null
-  expr 98:1     IdentExpr      :: fn() -> Label[]
-  expr 98:11    CallExpr       :: Label[]
-  expr 98:21    CallExpr       :: Label[]
-  expr 98:21    IdentExpr      :: fn() -> Label[]
+  expr 98:1     IdentExpr      :: fn() -> Label[*]
+  expr 98:11    CallExpr       :: Label[*]
+  expr 98:21    CallExpr       :: Label[*]
+  expr 98:21    IdentExpr      :: fn() -> Label[*]

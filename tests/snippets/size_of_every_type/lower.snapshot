@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.Point :: struct { x: i32 }  // snippet$Point
-  snippet.Every :: struct { f_i8: i8, f_i16: i16, f_i32: i32, f_i64: i64, f_u8: u8, f_u16: u16, f_u32: u32, f_u64: u64, f_f32: f32, f_f64: f64, f_bool: bool, f_char: char, f_string: string, f_pointer: CPointer | null, f_hour: Hour, f_color: Color, f_wide: Wide, f_meters: Meters, f_point: Point, f_array: i32[], f_pair: Pair, f_fn: fn(i32) -> i32, f_either: i32 | string, f_maybe: null | Point, f_display: Display }  // snippet$Every
+  snippet.Every :: struct { f_i8: i8, f_i16: i16, f_i32: i32, f_i64: i64, f_u8: u8, f_u16: u16, f_u32: u32, f_u64: u64, f_f32: f32, f_f64: f64, f_bool: bool, f_char: char, f_string: string, f_pointer: CPointer | null, f_hour: Hour, f_color: Color, f_wide: Wide, f_meters: Meters, f_point: Point, f_array: i32[*], f_pair: Pair, f_fn: fn(i32) -> i32, f_either: i32 | string, f_maybe: null | Point, f_display: Display }  // snippet$Every
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44))
@@ -255,7 +255,7 @@
           std.core.finish_buffer(__buf_54, __off_55)
       } :string)
       {
-          __for_arr_56: Field[] = [Field { .name = "f_i8", .type = @type(i8) }, Field { .name = "f_i16", .type = @type(i16) }, Field { .name = "f_i32", .type = @type(i32) }, Field { .name = "f_i64", .type = @type(i64) }, Field { .name = "f_u8", .type = @type(u8) }, Field { .name = "f_u16", .type = @type(u16) }, Field { .name = "f_u32", .type = @type(u32) }, Field { .name = "f_u64", .type = @type(u64) }, Field { .name = "f_f32", .type = @type(f32) }, Field { .name = "f_f64", .type = @type(f64) }, Field { .name = "f_bool", .type = @type(bool) }, Field { .name = "f_char", .type = @type(char) }, Field { .name = "f_string", .type = @type(string) }, Field { .name = "f_pointer", .type = @type(CPointer | null) }, Field { .name = "f_hour", .type = @type(Hour) }, Field { .name = "f_color", .type = @type(Color) }, Field { .name = "f_wide", .type = @type(Wide) }, Field { .name = "f_meters", .type = @type(Meters) }, Field { .name = "f_point", .type = @type(Point) }, Field { .name = "f_array", .type = @type(i32[]) }, Field { .name = "f_pair", .type = @type(Pair) }, Field { .name = "f_fn", .type = @type(fn(i32) -> i32) }, Field { .name = "f_either", .type = @type(i32 | string) }, Field { .name = "f_maybe", .type = @type(null | Point) }, Field { .name = "f_display", .type = @type(Display) }] :Field[]
+          __for_arr_56: Field[*] = [Field { .name = "f_i8", .type = @type(i8) }, Field { .name = "f_i16", .type = @type(i16) }, Field { .name = "f_i32", .type = @type(i32) }, Field { .name = "f_i64", .type = @type(i64) }, Field { .name = "f_u8", .type = @type(u8) }, Field { .name = "f_u16", .type = @type(u16) }, Field { .name = "f_u32", .type = @type(u32) }, Field { .name = "f_u64", .type = @type(u64) }, Field { .name = "f_f32", .type = @type(f32) }, Field { .name = "f_f64", .type = @type(f64) }, Field { .name = "f_bool", .type = @type(bool) }, Field { .name = "f_char", .type = @type(char) }, Field { .name = "f_string", .type = @type(string) }, Field { .name = "f_pointer", .type = @type(CPointer | null) }, Field { .name = "f_hour", .type = @type(Hour) }, Field { .name = "f_color", .type = @type(Color) }, Field { .name = "f_wide", .type = @type(Wide) }, Field { .name = "f_meters", .type = @type(Meters) }, Field { .name = "f_point", .type = @type(Point) }, Field { .name = "f_array", .type = @type(i32[*]) }, Field { .name = "f_pair", .type = @type(Pair) }, Field { .name = "f_fn", .type = @type(fn(i32) -> i32) }, Field { .name = "f_either", .type = @type(i32 | string) }, Field { .name = "f_maybe", .type = @type(null | Point) }, Field { .name = "f_display", .type = @type(Display) }] :Field[*]
           __for_len_57: i64 = @array.len(__for_arr_56)
           __for_i_58: i64 = 0
           for __for_i_58 < __for_len_57 {
@@ -293,7 +293,7 @@
           .f_wide = Wide(1),
           .f_meters = Meters(i64(10)),
           .f_point = Point { .x = 11 },
-          .f_array = [12] :i32[],
+          .f_array = [12] :i32[*],
           .f_pair = Pair { ._0 = 13, ._1 = "p" },
           .f_fn = __lambda_snippet_0,
           .f_either = 14,

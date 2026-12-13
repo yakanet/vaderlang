@@ -1,11 +1,11 @@
 # Lower
 
 ## snippet
-  snippet.pop :: fn(xs: i32[]) -> void {  // snippet$pop
+  snippet.pop :: fn(xs: i32[*]) -> void {  // snippet$pop
       @array.remove_last(xs)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3, 4, 5] :i32[]
+      xs: i32[*] = [1, 2, 3, 4, 5] :i32[*]
       for @array.len(xs) > i64(2) {
           snippet.pop(xs)
       }

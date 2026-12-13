@@ -27,7 +27,7 @@ export StageBase :: struct {
     modules:                 Map<string, TypedProgram> = Map<string, TypedProgram> {}
     impl_tables:             ImplTables = ImplTables {}
     alias_types:             Map<i32, Type> = Map<i32, Type> {}
-    alias_params:            Map<i32, TypeParamType[]> = Map<i32, TypeParamType[]> {}
+    alias_params:            Map<i32, TypeParamType[*]> = Map<i32, TypeParamType[*]> {}
     import_targets:          ImportTargetTable = ImportTargetTable {}
     struct_decls:            Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
     struct_fields:           Map<i32, Map<string, StructFieldInfo>> =
@@ -39,7 +39,7 @@ export StageBase :: struct {
     trait_decl_owners:       Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
     fn_decls:                Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
     type_param_bound_traits: Map<i32, TypeParamBound> = Map<i32, TypeParamBound> {}
-    struct_bounds:           Map<i32, ArgBound[]> = Map<i32, ArgBound[]> {}
+    struct_bounds:           Map<i32, ArgBound[*]> = Map<i32, ArgBound[*]> {}
     generator_states:        Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
 }
 
@@ -82,9 +82,9 @@ export clone_import_targets :: fn(t: ImportTargetTable) -> ImportTargetTable = I
 }
 
 clone_trait_args :: fn(
-    m: Map<string, Map<string, Type[][]>>,
-) -> Map<string, Map<string, Type[][]>> {
-    out :: Map<string, Map<string, Type[][]>> {}
+    m: Map<string, Map<string, Type[*][*]>>,
+) -> Map<string, Map<string, Type[*][*]>> {
+    out :: Map<string, Map<string, Type[*][*]>> {}
     for [k, by_trait] in m {
         out[k] = by_trait.clone_lists()
     }
@@ -160,9 +160,9 @@ guards_added :: fn(after: SharedGuards, before: SharedGuards) -> SharedGuards = 
 
 // What a stage added to the impl tables `before` to make `after`.
 impl_tables_added :: fn(after: ImplTables, before: ImplTables) -> ImplTables {
-    trait_args :: Map<string, Map<string, Type[][]>> {}
+    trait_args :: Map<string, Map<string, Type[*][*]>> {}
     for [key, by_trait] in after.struct_trait_args {
-        grown :: appended(by_trait, before.struct_trait_args[key] else Map<string, Type[][]> {})
+        grown :: appended(by_trait, before.struct_trait_args[key] else Map<string, Type[*][*]> {})
         if !grown.is_empty() {
             trait_args[key] = grown
         }
@@ -199,7 +199,7 @@ add_impl_tables :: fn(into: ImplTables, c: ImplTables) -> void {
     append_lists(into.struct_implemented_traits, c.struct_implemented_traits)
     append_lists(into.struct_traits_by_sym, c.struct_traits_by_sym)
     for [key, by_trait] in c.struct_trait_args {
-        held :: into.struct_trait_args[key] else Map<string, Type[][]> {}
+        held :: into.struct_trait_args[key] else Map<string, Type[*][*]> {}
         append_lists(held, by_trait)
         into.struct_trait_args[key] = held
     }
@@ -228,8 +228,8 @@ added :: fn<K: Hash & Equals, V>(after: Map<K, V>, before: Map<K, V>) -> Map<K, 
 }
 
 // The elements each list of `after` holds past those its list in `before` holds.
-appended :: fn<K: Hash & Equals, V>(after: Map<K, V[]>, before: Map<K, V[]>) -> Map<K, V[]> {
-    out :: Map<K, V[]> {}
+appended :: fn<K: Hash & Equals, V>(after: Map<K, V[*]>, before: Map<K, V[*]>) -> Map<K, V[*]> {
+    out :: Map<K, V[*]> {}
     for [key, list] in after {
         had :: (before[key] else []).len()
         if list.len() > had {
@@ -248,7 +248,7 @@ merge :: fn<K: Hash & Equals, V>(into: Map<K, V>, from: Map<K, V>) -> void {
 
 // Append each list of `from` to the list of its key in `into`. A list `into`
 // lacks is copied: `into` never holds a list of `from`, which another base reads.
-append_lists :: fn<K: Hash & Equals, V>(into: Map<K, V[]>, from: Map<K, V[]>) -> void {
+append_lists :: fn<K: Hash & Equals, V>(into: Map<K, V[*]>, from: Map<K, V[*]>) -> void {
     for [key, list] in from {
         held :: into[key]
         if held == null {

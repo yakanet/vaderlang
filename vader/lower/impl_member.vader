@@ -26,7 +26,7 @@ UfcsMember :: struct {
     /// can prepare each one for its slot (`helpers::lower_call_args`).
     /// Sourced from `impl_member_arg_types` ; empty when the member's signature
     /// isn't in the frontend table, and callers then pass their args through as-is.
-    arg_types: Type[] = []
+    arg_types: Type[*] = []
     /// The primitive operation the member only forwards its parameters to
     /// (`forwarding_of`) ; a call to it is the operation.
     forwarding: Forwarding | null = null
@@ -54,7 +54,7 @@ is_identity_member :: fn(m: FnDecl) -> bool {
 build_member_call_or_inline :: fn(
     ctx: FnLowerCtx,
     member: UfcsMember,
-    args: LoweredExpr[],
+    args: LoweredExpr[*],
     ret: Type,
     span: Span,
 ) -> LoweredExpr {
@@ -72,7 +72,7 @@ build_member_call_or_inline :: fn(
 member_call :: fn(
     ctx: FnLowerCtx,
     member: UfcsMember,
-    args: LoweredExpr[],
+    args: LoweredExpr[*],
     ret: Type,
     span: Span,
 ) -> LoweredExpr {
@@ -114,11 +114,11 @@ resolve_impl_member :: fn(
     target_type: Type,
     trait_key: string,
     name: string,
-    own_args: Type[] | null = null,
+    own_args: Type[*] | null = null,
 ) -> UfcsMember | null {
     if type_surface_name(target_type) == "" { return null }
     target :: impl_base_key(target_type)
-    candidates: ImplEntry[]: if trait_key == "" { ctx.project.impls.impls_on(target) } else {
+    candidates: ImplEntry[*]: if trait_key == "" { ctx.project.impls.impls_on(target) } else {
         ctx.project.impls.impls_of(target, trait_key)
     }
     for entry in covering_first(candidates, target_type) {
@@ -269,7 +269,7 @@ build_ufcs_member :: fn(
 /// @param is_identity  whether the member returns its receiver unchanged.
 /// @param arg_types    its arguments' types, receiver excluded.
 ufcs_member_named :: fn(
-    ctx: FnLowerCtx, mangled: string, is_identity: bool, arg_types: Type[],
+    ctx: FnLowerCtx, mangled: string, is_identity: bool, arg_types: Type[*],
 ) -> UfcsMember = UfcsMember {
     .symbol = named_fn_symbol(ctx, mangled),
     .is_identity,
@@ -304,7 +304,7 @@ impl_member_arg_types :: fn(
     recv_type: Type,
     member: FnDecl,
     entry: ImplEntry,
-) -> Type[] {
+) -> Type[*] {
     entry_typed :: ctx.project.typed.modules[ctx.project.loaded.entry] else return []
     candidates :: impl_candidates(entry_typed, recv_type, member.name)
     if candidates.len() == 0 {
@@ -387,10 +387,10 @@ virtual_call :: fn(
     trait_key: string,
     method: string,
     receiver: LoweredExpr,
-    args: LoweredExpr[],
+    args: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[] = [],
+    param_types: Type[*] = [],
 ) -> LoweredVirtualCall {
     ctx.project.virtually_dispatched_traits.add(trait_key)
     surface_array_variants(ctx, receiver.type, trait_key, method)
@@ -421,7 +421,7 @@ member_named :: fn(
     entry: ImplEntry,
     receiver: Type,
     name: string,
-    own_args: Type[] | null = null,
+    own_args: Type[*] | null = null,
 ) -> UfcsMember | null {
     m :: select_member(entry, name) else return null
     return member_or_instance(ctx, receiver, m, entry, own_args)
@@ -430,7 +430,7 @@ member_named :: fn(
 // The member `m` of `entry`'s impl on `target`, at `own_args` when it has type
 // parameters of its own.
 member_or_instance :: fn(
-    ctx: FnLowerCtx, target: Type, m: FnDecl, entry: ImplEntry, own_args: Type[] | null,
+    ctx: FnLowerCtx, target: Type, m: FnDecl, entry: ImplEntry, own_args: Type[*] | null,
 ) -> UfcsMember | null {
     if m.type_params.len() > 0 {
         return member_instance(ctx, target, m, entry, own_args else [])

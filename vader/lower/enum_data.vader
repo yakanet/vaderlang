@@ -70,9 +70,9 @@ lower_enum_data_read :: fn(
     }
     data :: enum_type.data else return slot
     declared :: ctx.typed.struct_fields[data.symbol.id] else return slot
-    prelude: LoweredStmt[]: []
+    prelude: LoweredStmt[*]: []
     source :: bind_to_local(ctx, slot, data, "data", span, prelude)
-    fields: LoweredStructLitField[]: []
+    fields: LoweredStructLitField[*]: []
     for [name, _] in declared {
         fields.push(LoweredStructLitField {
             .name,
@@ -140,7 +140,7 @@ lower_enum_value :: fn(
 rank_of :: fn(value: LoweredExpr, span: Span) -> LoweredExpr =
     LoweredCast { .span, .type = TY_I64, .value }
 
-is_consecutive :: fn(values: i64[]) -> bool {
+is_consecutive :: fn(values: i64[*]) -> bool {
     for rank in 0..<values.len() {
         if values[rank] != values[0] + rank {
             return false
@@ -216,7 +216,7 @@ lower_data_table :: fn(
     table_type :: mk_array(data)
     entry :: table_entry(decl, due, typed)
     fn_ctx :: new_fn_lower_ctx(project_ctx, entry, typed, entry.subst, table_type)
-    elements: LoweredExpr[]: []
+    elements: LoweredExpr[*]: []
     for v in decl.variants {
         literal :: StructLitExpr {
             .span      = v.span,
@@ -241,7 +241,7 @@ lower_data_table :: fn(
 lower_value_table :: fn(decl: EnumDecl, due: EnumTable, typed: TypedProgram) -> LoweredConstDecl {
     values :: due.enum_type.values
     element :: machine_integer_type(narrowest_width(values))
-    elements: LoweredExpr[]: []
+    elements: LoweredExpr[*]: []
     for value in values {
         elements.push(LoweredIntLit { .span = decl.span, .type = element, .value })
     }
@@ -254,7 +254,7 @@ table_entry :: fn(decl: EnumDecl, due: EnumTable, typed: TypedProgram) = MonoEnt
     .symbol  = due.symbol,
 }
 
-table_decl :: fn(decl: EnumDecl, entry: MonoEntry, type: Type, elements: LoweredExpr[]) = LoweredConstDecl {
+table_decl :: fn(decl: EnumDecl, entry: MonoEntry, type: Type, elements: LoweredExpr[*]) = LoweredConstDecl {
     .mangled = entry.mangled,
     .type,
     .value   = LoweredArrayLit { .span = decl.span, .type, .elements },

@@ -26,7 +26,7 @@ AST :: import "toolchain/ast"
 /// @param paths   the summary's paths.
 /// @param p       what the primitive is to a task.
 /// @param params  how many parameters it declares.
-primitive_effects :: fn(paths: PathTable, p: TaskPrimitive, params: i64) -> ParamEffects[] =
+primitive_effects :: fn(paths: PathTable, p: TaskPrimitive, params: i64) -> ParamEffects[*] =
     (0..<params).map((q) -> lent_effects(paths, p, q)).collect()
 
 // What the primitive `p` does with its parameter `q`: what it hands back of the task

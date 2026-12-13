@@ -8,7 +8,7 @@
   FnDecl         main                 :: fn() -> i32
   StructDecl     MonType              :: MonType
   StructDecl     Other                :: Other
-  FnDecl         pair                 :: fn(T) -> T[]
+  FnDecl         pair                 :: fn(T) -> T[*]
   TraitDecl      Poke                 :: Poke
   FnDecl         relay                :: fn(T) -> string
   FnDecl         show                 :: fn(Poke) -> string
@@ -56,9 +56,9 @@
   expr 73:39    CallExpr       :: Wrapper<T>
   expr 73:39    IdentExpr      :: fn(T) -> Wrapper<T>
   expr 73:44    IdentExpr      :: T
-  expr 75:30    SeqLitExpr     :: T[]
-  expr 75:31    IdentExpr      :: T
-  expr 75:34    IdentExpr      :: T
+  expr 75:31    SeqLitExpr     :: T[*]
+  expr 75:32    IdentExpr      :: T
+  expr 75:35    IdentExpr      :: T
   expr 78:13    IdentExpr      :: Fancy
   expr 78:5     IfExpr         :: void
   expr 78:8     BinaryExpr     :: bool
@@ -129,45 +129,45 @@
   expr 90:63    IdentExpr      :: fn(T) -> string
   expr 90:68    CallExpr       :: Wrapper<i32>
   expr 90:68    IdentExpr      :: fn(T) -> Wrapper<T>
-  expr 91:11    SeqLitExpr     :: MonType[]
+  expr 91:11    SeqLitExpr     :: MonType[*]
   expr 91:12    IdentExpr      :: MonType
-  expr 92:11    SeqLitExpr     :: Other[]
+  expr 92:11    SeqLitExpr     :: Other[*]
   expr 92:12    IdentExpr      :: Other
   expr 92:15    IdentExpr      :: Other
   expr 93:13    StringLitExpr  :: string
   expr 93:16    CallExpr       :: string
   expr 93:16    FieldExpr      :: fn() -> string
-  expr 93:16    IdentExpr      :: MonType[]
+  expr 93:16    IdentExpr      :: MonType[*]
   expr 93:29    CallExpr       :: string
   expr 93:29    FieldExpr      :: fn() -> string
-  expr 93:29    IdentExpr      :: Other[]
-  expr 93:42    CallExpr       :: MonType[]
+  expr 93:29    IdentExpr      :: Other[*]
+  expr 93:42    CallExpr       :: MonType[*]
   expr 93:42    CallExpr       :: string
   expr 93:42    FieldExpr      :: fn() -> string
-  expr 93:42    IdentExpr      :: fn(T) -> T[]
+  expr 93:42    IdentExpr      :: fn(T) -> T[*]
   expr 93:47    IdentExpr      :: MonType
   expr 93:5     CallExpr       :: void
   expr 93:5     IdentExpr      :: fn(T) -> void
-  expr 93:60    CallExpr       :: Other[]
+  expr 93:60    CallExpr       :: Other[*]
   expr 93:60    CallExpr       :: string
   expr 93:60    FieldExpr      :: fn() -> string
-  expr 93:60    IdentExpr      :: fn(T) -> T[]
+  expr 93:60    IdentExpr      :: fn(T) -> T[*]
   expr 93:65    IdentExpr      :: Other
   expr 94:13    StringLitExpr  :: string
   expr 94:16    CallExpr       :: string
   expr 94:16    IdentExpr      :: fn(Poke) -> string
-  expr 94:21    IdentExpr      :: MonType[]
+  expr 94:21    IdentExpr      :: MonType[*]
   expr 94:28    CallExpr       :: string
   expr 94:28    IdentExpr      :: fn(Poke) -> string
-  expr 94:33    IdentExpr      :: Other[]
+  expr 94:33    IdentExpr      :: Other[*]
   expr 94:40    CallExpr       :: string
   expr 94:40    IdentExpr      :: fn(T) -> string
-  expr 94:48    IdentExpr      :: MonType[]
+  expr 94:48    IdentExpr      :: MonType[*]
   expr 94:5     CallExpr       :: void
   expr 94:5     IdentExpr      :: fn(T) -> void
   expr 94:55    CallExpr       :: string
   expr 94:55    IdentExpr      :: fn(T) -> string
-  expr 94:63    IdentExpr      :: Other[]
+  expr 94:63    IdentExpr      :: Other[*]
   expr 95:13    StringLitExpr  :: string
   expr 95:16    CallExpr       :: string
   expr 95:16    IdentExpr      :: fn(Wrapper<MonType> | Wrapper<Other>) -> string

@@ -30,14 +30,14 @@ GenBuild :: struct {
     step: StepShape
     span:     Span
     /// Finalized states: `states[k]` is the if-arm body for `self.state == k`.
-    states:   LoweredStmt[][]
+    states:   LoweredStmt[*][*]
     /// Spilled symbol id -> its `g$State` field name (params + all locals).
     field_map: Map<i32, string>
     /// `g$State` fields for the spilled symbols (in declaration order),
     /// excluding the trailing `state: i32`.
-    fields:    LoweredStructField[]
+    fields:    LoweredStructField[*]
     /// Enclosing-loop targets for `break` / `continue` resolution.
-    loop_stack: LoopFrame[]
+    loop_stack: LoopFrame[*]
     /// The fn-lowering context the body was lowered in.
     fn_ctx:    FnLowerCtx
 }
@@ -53,7 +53,7 @@ LoopFrame :: struct {
     exit:   i64
     /// Runs before every jump to `header`. Leaves only, so it joins the state
     /// that reaches the jump instead of costing a dispatch round of its own.
-    step:   LoweredStmt[]
+    step:   LoweredStmt[*]
     /// A loop inside the statement being retargeted (`coroutine_jumps.vader`): it
     /// runs within one state, so a jump that resolves to it stays as written, and
     /// `header` / `exit` / `step` are unused.
@@ -129,7 +129,7 @@ gb_done_return :: fn(gb: GenBuild) -> LoweredStmt =
 // ---- block-split (structured-lowered-CFG -> numbered states) ---------------
 
 // Append a filled state, returning its index.
-gb_new_state :: fn(gb: GenBuild, stmts: LoweredStmt[]) -> i64 {
+gb_new_state :: fn(gb: GenBuild, stmts: LoweredStmt[*]) -> i64 {
     idx :: gb.states.len()
     gb.states.push(stmts)
     return idx
@@ -143,7 +143,7 @@ gb_reserve :: fn(gb: GenBuild) -> i64 {
     return idx
 }
 
-gb_fill :: fn(gb: GenBuild, idx: i64, stmts: LoweredStmt[]) -> void {
+gb_fill :: fn(gb: GenBuild, idx: i64, stmts: LoweredStmt[*]) -> void {
     gb.states[idx] = stmts
 }
 
@@ -166,9 +166,9 @@ gb_is_leaf :: fn(s: LoweredStmt) -> bool {
 
 // Compile a stmt list so that, when it finishes, control goes to state `cont`.
 // Returns the ENTRY state index. Leading leaves batch into one state.
-gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[], cont: i64) -> i64 {
+gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[*], cont: i64) -> i64 {
     // Split off the leading run of leaves.
-    leaves: LoweredStmt[]: []
+    leaves: LoweredStmt[*]: []
     i: i64 = 0
     for i < stmts.len() && gb_is_leaf(stmts[i]) {
         leaves.push(gb_retarget_stmt(gb, stmts[i]))
@@ -180,7 +180,7 @@ gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[], cont: i64) -> i64 {
         return gb_new_state(gb, leaves)
     }
     // Compile the rest after the control stmt, then the control stmt itself.
-    rest: LoweredStmt[]: []
+    rest: LoweredStmt[*]: []
     for j in (i + 1)..<stmts.len() { rest.push(stmts[j]) }
     rest_entry :: gb_compile_seq(gb, rest, cont)
     ctrl_entry :: gb_compile_ctrl(gb, stmts[i], rest_entry)
@@ -229,7 +229,7 @@ gb_compile_ctrl :: fn(gb: GenBuild, s: LoweredStmt, cont: i64) -> i64 {
         gb.loop_stack.push(LoopFrame {
             .label = s.label, .header, .exit = cont, .step = s.step,
         })
-        body_stmts: LoweredStmt[]: []
+        body_stmts: LoweredStmt[*]: []
         body_stmts.push_all(block_stmts_with_trailing(s.body))
         body_stmts.push_all(s.step)
         body_entry :: gb_compile_seq(gb, body_stmts, header)   // fall-off = back-edge -> header
@@ -281,7 +281,7 @@ gb_build :: fn(gb: GenBuild, body: LoweredBlock) -> i64 =
 gb_wrap :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredBlock =
     mk_void_block([LoweredExprStmt { .span = gb.span, .expr = e }], gb.span)
 
-gb_block :: fn(gb: GenBuild, stmts: LoweredStmt[]) -> LoweredBlock =
+gb_block :: fn(gb: GenBuild, stmts: LoweredStmt[*]) -> LoweredBlock =
     mk_void_block(stmts, gb.span)
 
 // Build `if state==i { states[i] } else if state==i+1 { ... } else { return null }`.
@@ -413,7 +413,7 @@ gb_add_field :: fn(gb: GenBuild, sym: Symbol, ty: Type) -> void {
 // ---- routing (spilled local/param refs -> self.<field>) --------------------
 
 gb_route_block :: fn(gb: GenBuild, block: LoweredBlock) -> LoweredBlock {
-    out: LoweredStmt[]: []
+    out: LoweredStmt[*]: []
     for s in block.stmts { gb_route_stmt(gb, s, out) }
     new_trailing :: if block.trailing == null { null } else { gb_route_expr(gb, block.trailing) }
     return LoweredBlock { .span = block.span, .type = block.type, .stmts = out, .trailing = new_trailing }
@@ -421,7 +421,7 @@ gb_route_block :: fn(gb: GenBuild, block: LoweredBlock) -> LoweredBlock {
 
 // Each rebuild lists its fields instead of spreading the node: a child added
 // without a default then breaks the build here rather than escaping the routing.
-gb_route_stmt :: fn(gb: GenBuild, s: LoweredStmt, out: LoweredStmt[]) -> void {
+gb_route_stmt :: fn(gb: GenBuild, s: LoweredStmt, out: LoweredStmt[*]) -> void {
     match s {
         is LoweredLet -> {
             // Every local is spilled -> `self.<field> = value`.
@@ -449,7 +449,7 @@ gb_route_stmt :: fn(gb: GenBuild, s: LoweredStmt, out: LoweredStmt[]) -> void {
         is LoweredYield -> { out.push(LoweredYield { .span = s.span, .value = gb_route_expr(gb, s.value) }) }
         is LoweredLoop  -> {
             new_cond :: if s.cond == null { null } else { gb_route_expr(gb, s.cond) }
-            new_step: LoweredStmt[]: []
+            new_step: LoweredStmt[*]: []
             for st in s.step {
                 gb_route_stmt(gb, st, new_step)
             }
@@ -489,12 +489,12 @@ gb_route_expr :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredExpr {
             return gb_field(gb, name, field_ty)
         }
         is LoweredCall -> {
-            new_args: LoweredExpr[]: []
+            new_args: LoweredExpr[*]: []
             for a in e.args { new_args.push(gb_route_expr(gb, a)) }
             return LoweredCall { .span = e.span, .type = e.type, .callee = gb_route_expr(gb, e.callee), .args = new_args }
         }
         is LoweredVirtualCall -> {
-            new_args: LoweredExpr[]: []
+            new_args: LoweredExpr[*]: []
             for a in e.args { new_args.push(gb_route_expr(gb, a)) }
             return LoweredVirtualCall {
                 .span = e.span, .type = e.type, .trait_name = e.trait_name, .method = e.method,
@@ -518,12 +518,12 @@ gb_route_expr :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredExpr {
         }
         is LoweredBlock -> gb_route_block(gb, e)
         is LoweredStructLit -> {
-            new_fields: LoweredStructLitField[]: []
+            new_fields: LoweredStructLitField[*]: []
             for f in e.fields { new_fields.push(LoweredStructLitField { .name = f.name, .value = gb_route_expr(gb, f.value) }) }
             return LoweredStructLit { .span = e.span, .type = e.type, .fields = new_fields }
         }
         is LoweredArrayLit -> {
-            new_elements: LoweredExpr[]: []
+            new_elements: LoweredExpr[*]: []
             for el in e.elements { new_elements.push(gb_route_expr(gb, el)) }
             return LoweredArrayLit { .span = e.span, .type = e.type, .elements = new_elements }
         }
@@ -533,7 +533,7 @@ gb_route_expr :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredExpr {
         is LoweredCast -> LoweredCast { .span = e.span, .type = e.type, .value = gb_route_expr(gb, e.value) }
         is LoweredTypeCheck -> LoweredTypeCheck { .span = e.span, .type = e.type, .value = gb_route_expr(gb, e.value), .check_type = e.check_type }
         is LoweredIntrinsicCall -> {
-            new_args: LoweredExpr[]: []
+            new_args: LoweredExpr[*]: []
             for a in e.args { new_args.push(gb_route_expr(gb, a)) }
             return LoweredIntrinsicCall { ...e, .args = new_args }
         }

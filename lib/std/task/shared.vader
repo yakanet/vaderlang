@@ -174,7 +174,7 @@ test_locked_hands_back_what_its_body_returns :: fn() -> void {
 }
 
 // Add 1 to the count of `hits` `n` times, giving way to the other tasks between two.
-count_hits :: fn(hits: Shared<i32[]>, n: i32) -> i32 {
+count_hits :: fn(hits: Shared<i32[*]>, n: i32) -> i32 {
     for _ in 0..<n {
         hits.locked(fn(counts) {
             counts[0] += 1

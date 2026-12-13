@@ -51,9 +51,9 @@ StackCell :: struct {
 
 /// The sorted intervals, their tree depth, and the walk's reusable stack.
 ImplicitIntervalTree :: struct {
-    intervals: Interval[]
+    intervals: Interval[*]
     depth: i64
-    stack: StackCell[]
+    stack: StackCell[*]
 }
 
 larger :: fn(a: u64, b: u64) = if a > b { a } else { b }
@@ -71,8 +71,8 @@ highest_bit :: fn(x: u64) -> i64 {
     return bit
 }
 
-generate_intervals :: fn(num: i64, rng: SplitMix32, start_bits: u64, len_bits: u64) -> Interval[] {
-    intervals: Interval[]: [] * num
+generate_intervals :: fn(num: i64, rng: SplitMix32, start_bits: u64, len_bits: u64) -> Interval[*] {
+    intervals: Interval[*]: [] * num
     start_mask :: (1 << start_bits) - 1
     len_mask :: (1 << len_bits) - 1
     for ii in 0..<num {
@@ -88,7 +88,7 @@ generate_intervals :: fn(num: i64, rng: SplitMix32, start_bits: u64, len_bits: u
     return intervals
 }
 
-inplace_radix_sort :: fn(intervals: Interval[]) -> void {
+inplace_radix_sort :: fn(intervals: Interval[*]) -> void {
     max_start := intervals[0].start
     for interval in intervals {
         max_start = larger(max_start, interval.start)
@@ -101,7 +101,7 @@ inplace_radix_sort :: fn(intervals: Interval[]) -> void {
 }
 
 // Sorts `intervals[lo, hi)` on `bit`, then each half on the bits below it.
-radix_sort_recursive :: fn(intervals: Interval[], lo: i64, hi: i64, bit: u64) -> void {
+radix_sort_recursive :: fn(intervals: Interval[*], lo: i64, hi: i64, bit: u64) -> void {
     if hi - lo <= 1 {
         return
     }
@@ -138,7 +138,7 @@ radix_sort_recursive :: fn(intervals: Interval[], lo: i64, hi: i64, bit: u64) ->
     }
 }
 
-make_implicit_interval_tree :: fn(intervals: Interval[]) -> ImplicitIntervalTree {
+make_implicit_interval_tree :: fn(intervals: Interval[*]) -> ImplicitIntervalTree {
     inplace_radix_sort(intervals)
     stack :: STACK_DEPTH.filled(() -> StackCell { .x = 0, .k = 0, .w = 0 })
     n :: intervals.len()
@@ -197,7 +197,7 @@ set_cell :: fn(cell: StackCell, x: i64, k: i64, w: i64) -> void {
 
 // Collects into `overlaps` every interval of the tree overlapping `[start, end)`,
 // in tree order.
-find_overlaps :: fn(tree: ImplicitIntervalTree, start: u64, end: u64, overlaps: Interval[]) -> void {
+find_overlaps :: fn(tree: ImplicitIntervalTree, start: u64, end: u64, overlaps: Interval[*]) -> void {
     max_depth :: tree.depth
     intervals :: tree.intervals
     stack :: tree.stack
@@ -252,7 +252,7 @@ main :: fn() -> i32 {
         INTERVAL_LENGTH_BITS,
     )
     total_coverage: u64 = 0
-    overlaps: Interval[]: [] * i64(1 << INTERVAL_LENGTH_BITS)
+    overlaps: Interval[*]: [] * i64(1 << INTERVAL_LENGTH_BITS)
     for interval in intervals_to_check {
         current_start :: interval.start
         current_end :: interval.end

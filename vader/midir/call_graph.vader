@@ -42,7 +42,7 @@ CallNode :: CFGFunction | CFGExternDecl | IndirectCalls | ForeignCallbacks | Unk
 CalleeIndex :: struct {
     resolution: CfgResolution
     /// `vtable_key` -> the nodes a virtual call through that key may land on.
-    virtual_targets: Map<string, i32[]>
+    virtual_targets: Map<string, i32[*]>
     indirect: i32
     foreign_callbacks: i32
     unknown: i32
@@ -51,7 +51,7 @@ CalleeIndex :: struct {
 /// The call graph of a CFG project.
 CallGraph :: struct {
     graph: Graph
-    nodes: CallNode[]
+    nodes: CallNode[*]
     index: CalleeIndex
 }
 
@@ -60,7 +60,7 @@ CallGraph :: struct {
 /// @param p  the CFG ; read only.
 build_call_graph :: fn(p: CFGProject) -> CallGraph {
     resolution :: build_cfg_resolution(p)
-    nodes: CallNode[]: []
+    nodes: CallNode[*]: []
     nodes.push_all(resolution.functions)
     nodes.push_all(resolution.externs)
     indirect :: i32(nodes.len())
@@ -69,7 +69,7 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
     nodes.push(UnknownCallee {})
     index :: CalleeIndex {
         .resolution,
-        .virtual_targets = Map<string, i32[]> {},
+        .virtual_targets = Map<string, i32[*]> {},
         .indirect,
         .foreign_callbacks = indirect + 1,
         .unknown = indirect + 2,
@@ -81,7 +81,7 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
             targets.push(callee_node(index, e.fn_symbol))
         }
     }
-    successors: i32[][]: []
+    successors: i32[*][*]: []
     taken :: TakenFunctions { .as_values = Set<i32> {}, .as_addresses = Set<i32> {} }
     for node in nodes {
         successors.push(node_callees(index, node, taken))
@@ -102,7 +102,7 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
 /// @param p      the CFG ; read only.
 /// @param roots  mangled names of functions of `p`.
 /// @return       one set per root, in order; empty for a root `p` does not define.
-export functions_run_from :: fn(p: CFGProject, roots: string[]) -> Set<string>[] {
+export functions_run_from :: fn(p: CFGProject, roots: string[*]) -> Set<string>[*] {
     calls :: build_call_graph(p)
     node_of :: Map<string, i32> {}
     for i in 0..<calls.nodes.len() {
@@ -111,7 +111,7 @@ export functions_run_from :: fn(p: CFGProject, roots: string[]) -> Set<string>[]
             node_of[node.mangled] = i32(i)
         }
     }
-    out: Set<string>[]: []
+    out: Set<string>[*]: []
     for root in roots {
         out.push(mangles_reached(calls, node_of[root]))
     }
@@ -127,7 +127,7 @@ mangles_reached :: fn(calls: CallGraph, start: i32 | null) -> Set<string> {
     }
     seen :: Set<i32> {}
     seen.add(start)
-    work: i32[]: [start]
+    work: i32[*]: [start]
     cursor: i64 = 0
     for cursor < work.len() {
         node :: calls.nodes[work[cursor]]
@@ -170,7 +170,7 @@ callee_node :: fn(index: CalleeIndex, callee: Symbol) -> i32 {
 ///
 /// @param ins  any instruction of a function of the project `index` was built
 ///             from.
-instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[] = match ins {
+instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[*] = match ins {
     is InstrCall -> [callee_node(index, ins.callee)]
     is InstrVirtualCall -> virtual_callees(index, ins)
     is InstrCallIndirect | InstrDeferPopExec -> [index.indirect]
@@ -185,12 +185,12 @@ instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[] = match
 
 // The nodes a virtual call may land on. A key no vtable row carries lands on
 // nothing the graph can see.
-virtual_callees :: fn(index: CalleeIndex, ins: InstrVirtualCall) -> i32[] =
+virtual_callees :: fn(index: CalleeIndex, ins: InstrVirtualCall) -> i32[*] =
     index.virtual_targets[vtable_key(ins.trait_name, ins.method)] else [index.unknown]
 
 // The callees of one node, each once, in the order its body first reaches them ;
 // the functions it takes as a value or an address go into `taken`.
-node_callees :: fn(index: CalleeIndex, node: CallNode, taken: TakenFunctions) -> i32[] {
+node_callees :: fn(index: CalleeIndex, node: CallNode, taken: TakenFunctions) -> i32[*] {
     if node is CFGExternDecl {
         return [index.foreign_callbacks]
     }
@@ -198,7 +198,7 @@ node_callees :: fn(index: CalleeIndex, node: CallNode, taken: TakenFunctions) ->
         return []
     }
     seen :: Set<i32> {}
-    callees: i32[]: []
+    callees: i32[*]: []
     for block in node.blocks {
         for ins in block.instructions {
             for callee in instruction_callees(index, ins) {
@@ -246,8 +246,8 @@ taken_node :: fn(index: CalleeIndex, target: Symbol) -> i32 =
     function_called(index.resolution.slots.callees, target) else index.unknown
 
 // The members of `set`, in the order they were added.
-nodes_of :: fn(set: Set<i32>) -> i32[] {
-    nodes: i32[]: []
+nodes_of :: fn(set: Set<i32>) -> i32[*] {
+    nodes: i32[*]: []
     for n in set {
         nodes.push(n)
     }

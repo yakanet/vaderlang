@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
           __off_1: i64 = 0
@@ -11,7 +11,7 @@
       } :string)
       first: bool = true
       {
-          __for_arr_2: string[] = argv
+          __for_arr_2: string[*] = argv
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {

@@ -19,7 +19,7 @@ import "vader/core/types"
 /// @return         a `StructValue` for a tuple, an `ArrayValue` for an array, or
 ///                 the first element's failure.
 evaluate_seq_lit :: fn(expr: AST.SeqLitExpr, context: ComptimeContext) -> EvalResult {
-    elements: ComptimeValue[]: []
+    elements: ComptimeValue[*]: []
     for el in expr.elements {
         r :: evaluate_expr(el, context)
         value :: r.value else return r

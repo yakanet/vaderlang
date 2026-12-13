@@ -28,7 +28,7 @@ show :: fn<T: Display>(value: T) -> string = "<${value}>"
 
 pair :: fn<T: Display>(a: T, b: T) -> string = "${a}/${b}"
 
-listed :: fn<T: Display>(values: T[]) -> string = "${values}"
+listed :: fn<T: Display>(values: T[*]) -> string = "${values}"
 
 maybe_direction :: fn(found: bool) -> Direction | null = if found { .East } else { null }
 

@@ -47,7 +47,7 @@ STRING_FOR :: r"""
 UNREAD_CHECKS_PROGRAM :: "tests/snippets/unused_value_still_traps/_main.vader"
 
 // Each case, and what both backends say when it stops.
-UNREAD_CHECKS: [string, string][]: [
+UNREAD_CHECKS: [string, string][*]: [
     ["index", "out of bounds"],
     ["divide", "i32.div by zero"],
     ["remainder", "i32.mod by zero"],
@@ -170,15 +170,15 @@ LEFT_RUNNING :: r"""
 // binary with `args`, and say what it did; or why it could not be built.
 build_and_run :: fn(
     name: string,
-    flags: string[],
+    flags: string[*],
     source: string,
-    args: string[] = [],
+    args: string[*] = [],
 ) -> Ran | ProcessError {
     binary :: build_binary(name, flags, source) else return binary
     return ran_of(run_command([binary] + args))
 }
 
-vm_run :: fn(program: string, args: string[] = []) -> Ran =
+vm_run :: fn(program: string, args: string[*] = []) -> Ran =
     ran_of(run_vader(["run", program] + args, RunOptions { .timeout = LONG_TIMEOUT }))
 
 // The `# stdout` section of the `vm.snapshot` of the snippet in `dir`.
@@ -254,7 +254,7 @@ test_a_for_over_a_string_steps_no_iterator :: fn() -> void {
 
 // Check that each case run by `run_case` stops after its first line, saying why,
 // but those `wraps` names, which run to their end.
-assert_each_check :: fn(run_case: fn(string) -> Ran, wraps: string[]) -> void {
+assert_each_check :: fn(run_case: fn(string) -> Ran, wraps: string[*]) -> void {
     for check in UNREAD_CHECKS {
         ran :: run_case(check.0)
         if wraps.contains(check.0) {
@@ -344,7 +344,7 @@ test_a_singleton_called_again_by_its_own_body_stops_a_native_build :: fn() -> vo
 }
 
 // The C `vader build --emit=c` writes for `source`, with `flags`.
-emitted_c :: fn(name: string, flags: string[], source: string) -> string {
+emitted_c :: fn(name: string, flags: string[*], source: string) -> string {
     out :: "${scratch_dir(name)}/program.c"
     argv :: ["build", "--emit=c", "--no-split", "--out=${out}"] + flags + [source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))

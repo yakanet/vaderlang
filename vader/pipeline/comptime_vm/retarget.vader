@@ -73,7 +73,7 @@ retargeted_type :: fn(t: Type, into: TypedProject) -> Type = match t {
         | FreeFloatType | FreeCharType | NeverType | AnyType | RangeType | InferVar -> t
 }
 
-retargeted_types :: fn(types: Type[], into: TypedProject) -> Type[] =
+retargeted_types :: fn(types: Type[*], into: TypedProject) -> Type[*] =
     types.map((t) -> retargeted_type(t, into)).collect()
 
 retargeted_struct :: fn(t: StructType, into: TypedProject) -> StructType = StructType {

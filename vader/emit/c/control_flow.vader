@@ -35,10 +35,10 @@ ScopeInfo :: struct {
 /// not a scope of its own ; it is handled at emit time. Branch targets
 /// live in `function.jump_table`, resolved against this table by
 /// `branch_target`.
-precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[] {
-    scopes: ScopeInfo[]: []
-    open_pc: i32[] = []
-    open_kind: ScopeKind[] = []
+precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[*] {
+    scopes: ScopeInfo[*]: []
+    open_pc: i32[*] = []
+    open_kind: ScopeKind[*] = []
     body :: function.body
     for pc in 0..<body.len() {
         op :: body[pc]
@@ -74,16 +74,16 @@ precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[] {
 /// `end_<o>:`). Kept separate so a loop targeted only by a continue doesn't
 /// emit an unused `end_` label (and vice versa).
 BranchTargets :: struct {
-    continue_targets: i32[]
-    break_targets: i32[]
+    continue_targets: i32[*]
+    break_targets: i32[*]
 }
 
 /// One pass over the body collecting both label families from the resolved
 /// `br` / `br_if` targets (`function.jump_table` via `branch_target`), so a
 /// C label is emitted only where referenced (an unused label warns).
-precompute_branch_targets :: fn(function: BcFunction, scopes: ScopeInfo[]) -> BranchTargets {
-    continue_t: i32[]: []
-    break_t: i32[]: []
+precompute_branch_targets :: fn(function: BcFunction, scopes: ScopeInfo[*]) -> BranchTargets {
+    continue_t: i32[*]: []
+    break_t: i32[*]: []
     body :: function.body
     jump_table :: function.jump_table
     for pc in 0..<body.len() {
@@ -117,7 +117,7 @@ is_continue_branch :: fn(sc: ScopeInfo, target: i32) -> bool = sc.kind == .Loop 
 /// `end` (`end + 1`: break out of a block / loop, or jump past an `if`).
 /// Continue wins when a pc is ambiguously both. Returns `null` for an
 /// unresolved target (malformed bytecode).
-branch_target :: fn(scopes: ScopeInfo[], target: i32) -> ScopeInfo | null {
+branch_target :: fn(scopes: ScopeInfo[*], target: i32) -> ScopeInfo | null {
     for i in 0..<scopes.len() {
         if is_continue_branch(scopes[i], target) {
             return scopes[i]
@@ -133,7 +133,7 @@ branch_target :: fn(scopes: ScopeInfo[], target: i32) -> ScopeInfo | null {
 
 /// The scope OPENED at `pc`: the mirror of `scope_ending_at`, for a caller
 /// that holds an opener and wants the region it covers.
-scope_ending_for_opener :: fn(scopes: ScopeInfo[], opener_pc: i32) -> ScopeInfo | null {
+scope_ending_for_opener :: fn(scopes: ScopeInfo[*], opener_pc: i32) -> ScopeInfo | null {
     for i in 0..<scopes.len() {
         if scopes[i].opener_pc == opener_pc {
             return scopes[i]
@@ -144,7 +144,7 @@ scope_ending_for_opener :: fn(scopes: ScopeInfo[], opener_pc: i32) -> ScopeInfo 
 
 /// The scope closed by the `end` op at `pc`, or `null` if none (malformed
 /// bytecode: every `end` pairs with an opener in `precompute_scopes`).
-scope_ending_at :: fn(scopes: ScopeInfo[], pc: i32) -> ScopeInfo | null {
+scope_ending_at :: fn(scopes: ScopeInfo[*], pc: i32) -> ScopeInfo | null {
     for i in 0..<scopes.len() {
         if scopes[i].end_pc == pc {
             return scopes[i]
@@ -290,14 +290,14 @@ emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
     // holds nothing: no value was pushed for it, and the C function does not
     // declare it.
     n :: sig.params.len()
-    popped: CExpression[]: [verbatim("")] * n
+    popped: CExpression[*]: [verbatim("")] * n
     for k in 0..<n {
         slot :: n - 1 - k
         if sig.params[slot] != .Void {
             popped[slot] = coerced_as(s, pop(s), sig.params[slot])
         }
     }
-    args: CExpression[]: []
+    args: CExpression[*]: []
     for slot in 0..<n {
         if sig.params[slot] != .Void {
             args.push(popped[slot])
@@ -320,10 +320,10 @@ emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
 // non-reference primitive, which is what keeps the caller from having to root
 // the address it takes.
 emit_multi_call :: fn(
-    s: FnState, callee_name: string, args: CExpression[], sig: BcSignature,
+    s: FnState, callee_name: string, args: CExpression[*], sig: BcSignature,
 ) -> void {
     results :: sig.results
-    temporaries: CTemporary[]: []
+    temporaries: CTemporary[*]: []
     for i in 0..<results.len() {
         temporary :: new_temporary(s, results[i])
         temporaries.push(temporary)
@@ -397,7 +397,7 @@ emit_multi_return :: fn(s: FnState) -> void {
         unreachable(s, "unreachable return in ${s.function.name}")
         return
     }
-    stores: CAssign[]: []
+    stores: CAssign[*]: []
     for i in 0..<arity {
         // Popped from the top, so this is result `arity - 1 - i`, which is also
         // the order the assignments go out in.

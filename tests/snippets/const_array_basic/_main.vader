@@ -7,7 +7,7 @@ import "std/console"
 
 DIGITS :: [10, 20, 30]
 
-read_first :: fn(a: i32[]) -> i32 {
+read_first :: fn(a: i32[*]) -> i32 {
     return a[0]
 }
 

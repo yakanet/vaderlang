@@ -55,7 +55,7 @@ export CfgPassOptions :: struct {
 export build_optimised_cfg :: fn(
     pruned: LoweredProject,
     opts: CfgPassOptions,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> CFGProject {
     measure_begin(opts, .CfgBuild)
     cfg :: build_cfg_project(pruned, diags)
@@ -106,7 +106,7 @@ export build_optimised_cfg :: fn(
 through_value_returns :: fn(
     opts: CfgPassOptions,
     cfg: CFGProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> CFGProject {
     if opts.plain_returns {
         return cfg
@@ -125,7 +125,7 @@ verify_after :: fn(
     opts: CfgPassOptions,
     cfg: CFGProject,
     pass: string,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if opts.verify {
         verify_cfg(cfg, pass, diags)

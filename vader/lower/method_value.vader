@@ -32,10 +32,10 @@ try_lower_method_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: FnType) -> Low
     env :: fresh_method_symbol(ctx, true)
     env_type :: mk_struct(env, [])
     env_param :: synth_env_param_symbol(ctx)
-    params: LoweredParam[]: [
+    params: LoweredParam[*]: [
         LoweredParam { .name = env_param.name, .symbol = env_param, .type = env_type },
     ]
-    args: LoweredExpr[]: []
+    args: LoweredExpr[*]: []
     for param_type in type.params {
         symbol :: fresh_synthetic_symbol(ctx, "arg")
         params.push(LoweredParam { .name = symbol.name, .symbol, .type = param_type })
@@ -94,7 +94,7 @@ method_call :: fn(
     e: FieldExpr,
     callee: Callee,
     held: LoweredExpr,
-    args: LoweredExpr[],
+    args: LoweredExpr[*],
     ret: Type,
 ) -> LoweredExpr {
     target :: method_target(ctx, callee, e, held, args.len()) else {
@@ -104,7 +104,7 @@ method_call :: fn(
             .reason = "no member `${e.field}` for `${display_type(held.type)}`",
         }
     }
-    operands: LoweredExpr[]: [held]
+    operands: LoweredExpr[*]: [held]
     operands.push_all(args)
     if target is FreeFnTarget && target.params.len() > 0 {
         operands[0] = prepare_into(ctx, e.target, held, target.params[0], e.span)

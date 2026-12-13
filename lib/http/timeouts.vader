@@ -73,7 +73,7 @@ import "std/testing"
 
 // Deadlines that note each time they are given, in seconds.
 NotedDeadlines :: struct {
-    noted: string[] = []
+    noted: string[*] = []
 }
 
 NotedDeadlines implements Deadlines {
@@ -87,7 +87,7 @@ NotedDeadlines implements Deadlines {
 
 // What `deadlines` noted, a step given again at once counted for one.
 steps :: fn(deadlines: NotedDeadlines) -> string {
-    kept: string[]: []
+    kept: string[*]: []
     for step in deadlines.noted {
         last :: kept.last()
         if last == null || last != step {
@@ -112,7 +112,7 @@ StallingReader :: struct {
 }
 
 StallingReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         got :: self.content.read(into) else is null {
             return IOError { .msg = "timed out", .kind = .TimedOut }
         }
@@ -162,7 +162,7 @@ test_a_server_holds_its_clients_to_time_unless_told_otherwise :: fn() -> void {
 
 @test
 test_a_connection_ends_with_the_last_request_it_may_carry :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     seeing :: fn(request: Request) -> Response {
         targets.push(request.target)
         return Response {}
@@ -284,7 +284,7 @@ test_a_connection_that_asks_nothing_in_time_is_answered_nothing :: fn() -> void 
 
 @test
 test_a_head_not_finished_in_time_is_answered_408 :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     late :: stalled_after(
         "GET /a HTTP/1.1\r\nHo",
         fn(request: Request) -> Response {
@@ -320,11 +320,11 @@ test_a_body_not_sent_in_time_ends_its_connection :: fn() -> void {
 
 @test
 test_a_handler_is_told_its_body_timed_out :: fn() -> void {
-    seen: string[]: []
+    seen: string[*]: []
     stalled_after(
         "POST /a HTTP/1.1\r\nHost: h\r\nContent-Length: 10\r\n\r\nhel",
         fn(request: Request) -> Response {
-            buffer: u8[]: [0] * 16
+            buffer: u8[*]: [0] * 16
             for {
                 got :: request.body.read(buffer) else is IOError {
                     seen.push("${got.kind}")

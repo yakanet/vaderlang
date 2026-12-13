@@ -3,18 +3,18 @@
 ## tests/snippets/strings_made_by_many_tasks
   ConstDecl      COUNT                :: i32
   FnDecl         main                 :: fn() -> i32
-  FnDecl         make                 :: fn() -> string[]
-  expr 13:20    SeqLitExpr     :: string[]
+  FnDecl         make                 :: fn() -> string[*]
+  expr 13:21    SeqLitExpr     :: string[*]
   expr 14:14    RangeExpr      :: Range<i32>
   expr 14:18    IdentExpr      :: i32
   expr 15:18    StringLitExpr  :: string
   expr 15:22    IdentExpr      :: i32
   expr 15:9     CallExpr       :: void
   expr 15:9     FieldExpr      :: fn(string) -> void
-  expr 15:9     IdentExpr      :: string[]
+  expr 15:9     IdentExpr      :: string[*]
   expr 17:14    RangeExpr      :: Range<i32>
   expr 17:18    IdentExpr      :: i32
-  expr 18:18    IdentExpr      :: string[]
+  expr 18:18    IdentExpr      :: string[*]
   expr 18:18    IndexExpr      :: string
   expr 18:22    IdentExpr      :: i32
   expr 19:18    CallExpr       :: string
@@ -26,47 +26,47 @@
   expr 19:38    IdentExpr      :: string
   expr 19:9     CallExpr       :: void
   expr 19:9     FieldExpr      :: fn(string) -> void
-  expr 19:9     IdentExpr      :: string[]
-  expr 21:12    IdentExpr      :: string[]
-  expr 25:30    SeqLitExpr     :: Task<string[]>[]
+  expr 19:9     IdentExpr      :: string[*]
+  expr 21:12    IdentExpr      :: string[*]
+  expr 25:32    SeqLitExpr     :: Task<string[*]>[*]
   expr 26:14    RangeExpr      :: Range<i32>
-  expr 27:20    CallExpr       :: Task<string[]>
+  expr 27:20    CallExpr       :: Task<string[*]>
   expr 27:20    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
-  expr 27:27    LambdaExpr     :: fn() -> string[]
-  expr 27:33    CallExpr       :: string[]
-  expr 27:33    IdentExpr      :: fn() -> string[]
+  expr 27:27    LambdaExpr     :: fn() -> string[*]
+  expr 27:33    CallExpr       :: string[*]
+  expr 27:33    IdentExpr      :: fn() -> string[*]
   expr 27:9     CallExpr       :: void
-  expr 27:9     FieldExpr      :: fn(Task<string[]>) -> void
-  expr 27:9     IdentExpr      :: Task<string[]>[]
-  expr 29:23    SeqLitExpr     :: string[][]
-  expr 30:14    IdentExpr      :: Task<string[]>[]
-  expr 31:20    CallExpr       :: Cancelled | string[]
-  expr 31:20    FieldExpr      :: fn() -> Cancelled | string[]
-  expr 31:20    IdentExpr      :: Task<string[]>
+  expr 27:9     FieldExpr      :: fn(Task<string[*]>) -> void
+  expr 27:9     IdentExpr      :: Task<string[*]>[*]
+  expr 29:25    SeqLitExpr     :: string[*][*]
+  expr 30:14    IdentExpr      :: Task<string[*]>[*]
+  expr 31:20    CallExpr       :: Cancelled | string[*]
+  expr 31:20    FieldExpr      :: fn() -> Cancelled | string[*]
+  expr 31:20    IdentExpr      :: Task<string[*]>
   expr 32:12    BinaryExpr     :: bool
-  expr 32:12    IdentExpr      :: Cancelled | string[]
-  expr 32:23    ArrayTypeExpr  :: string[]
+  expr 32:12    IdentExpr      :: Cancelled | string[*]
+  expr 32:23    ArrayTypeExpr  :: string[*]
   expr 32:9     IfExpr         :: void
   expr 33:13    CallExpr       :: void
-  expr 33:13    FieldExpr      :: fn(string[]) -> void
-  expr 33:13    IdentExpr      :: string[][]
-  expr 33:23    IdentExpr      :: string[]
+  expr 33:13    FieldExpr      :: fn(string[*]) -> void
+  expr 33:13    IdentExpr      :: string[*][*]
+  expr 33:23    IdentExpr      :: string[*]
   expr 37:14    RangeExpr      :: Range<i32>
   expr 37:18    IdentExpr      :: i32
   expr 38:18    StringLitExpr  :: string
   expr 38:22    IdentExpr      :: i32
   expr 39:17    StringLitExpr  :: string
   expr 39:21    IdentExpr      :: i32
-  expr 40:24    IdentExpr      :: string[][]
+  expr 40:24    IdentExpr      :: string[*][*]
   expr 41:13    IfExpr         :: void
   expr 41:16    BinaryExpr     :: bool
   expr 41:16    BinaryExpr     :: bool
-  expr 41:16    IdentExpr      :: string[]
+  expr 41:16    IdentExpr      :: string[*]
   expr 41:16    IndexExpr      :: string
   expr 41:24    IdentExpr      :: i32
   expr 41:30    IdentExpr      :: string
   expr 41:39    BinaryExpr     :: bool
-  expr 41:39    IdentExpr      :: string[]
+  expr 41:39    IdentExpr      :: string[*]
   expr 41:39    IndexExpr      :: string
   expr 41:47    BinaryExpr     :: i32
   expr 41:47    IdentExpr      :: i32
@@ -77,7 +77,7 @@
   expr 46:13    StringLitExpr  :: string
   expr 46:22    CallExpr       :: i64
   expr 46:22    FieldExpr      :: fn() -> i64
-  expr 46:22    IdentExpr      :: string[][]
+  expr 46:22    IdentExpr      :: string[*][*]
   expr 46:44    BinaryExpr     :: i32
   expr 46:44    IdentExpr      :: i32
   expr 46:5     CallExpr       :: void

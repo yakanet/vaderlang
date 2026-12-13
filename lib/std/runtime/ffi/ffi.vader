@@ -55,10 +55,10 @@ ffi_symbol :: fn(lib: i64, symbol: string) -> i64 = Runtime.ffi_symbol(lib, symb
 /// @return        the interned string for a `string`-returning callee, the empty
 ///                string otherwise.
 @target
-export ffi_call :: fn(fn_ptr: i64, desc: u8[], frame: u8[], nfixed: i64) -> string
+export ffi_call :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*], nfixed: i64) -> string
 
 @target(.Linux, .Darwin, .Windows)
-ffi_call :: fn(fn_ptr: i64, desc: u8[], frame: u8[], nfixed: i64) -> string =
+ffi_call :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*], nfixed: i64) -> string =
     Runtime.ffi_call(fn_ptr, desc, frame, nfixed)
 
 /// One call to a generated adapter, a C function of the frame alone
@@ -70,8 +70,8 @@ ffi_call :: fn(fn_ptr: i64, desc: u8[], frame: u8[], nfixed: i64) -> string =
 /// @return        the interned string for a `string` result, the empty string
 ///                otherwise.
 @target
-export ffi_call_frame :: fn(fn_ptr: i64, desc: u8[], frame: u8[]) -> string
+export ffi_call_frame :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*]) -> string
 
 @target(.Linux, .Darwin, .Windows)
-ffi_call_frame :: fn(fn_ptr: i64, desc: u8[], frame: u8[]) -> string =
+ffi_call_frame :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*]) -> string =
     Runtime.ffi_call_frame(fn_ptr, desc, frame)

@@ -42,8 +42,8 @@ import "std/string"
 // A build that answers each pull with the next event a test lined up, and
 // writes down what the driver told it.
 ScriptedLink :: struct {
-    events: ServerFrame[]
-    told: DriverFrame[] = []
+    events: ServerFrame[*]
+    told: DriverFrame[*] = []
     at: i64 = 0
 }
 
@@ -69,7 +69,7 @@ scripted_context :: fn(link: ScriptedLink) -> BuildContext {
 
 // What the driver told the build, a word per frame.
 told :: fn(link: ScriptedLink) -> string {
-    words: string[]: []
+    words: string[*]: []
     for frame in link.told {
         words.push(told_word(frame))
     }

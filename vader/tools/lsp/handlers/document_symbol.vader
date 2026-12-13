@@ -39,8 +39,8 @@ export handle_document_symbol :: fn(state: ServerState, params: JsonValue) -> Js
 /// nest under it (`members_of`). A method of a type declared elsewhere (`i32
 /// implements Display`) stays at the top. Intra-file bindings (params / locals /
 /// for-in vars) carry a `scope_span` and are filtered out.
-toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[] {
-    out: DeclEntry[]: []
+toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[*] {
+    out: DeclEntry[*]: []
     for d in idx.decls {
         if d.scope_span != null || is_member_kind(d.kind) {
             continue
@@ -58,8 +58,8 @@ toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[] {
 ///
 /// @param idx    the document's index.
 /// @param owner  the type's name.
-members_of :: fn(idx: DocIndex, owner: string) -> DeclEntry[] {
-    out: DeclEntry[]: []
+members_of :: fn(idx: DocIndex, owner: string) -> DeclEntry[*] {
+    out: DeclEntry[*]: []
     for d in idx.decls {
         if d.owner == owner {
             out.push(d)
@@ -103,9 +103,9 @@ lsp_symbol_kind :: fn(k: DeclKind) -> i32 = match k {
 // The outline of the document : its top-level declarations, each type with its
 // members as children.
 outline_json :: fn(idx: DocIndex) -> JsonValue {
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for e in toplevel_symbols(idx) {
-        children: JsonValue[]: []
+        children: JsonValue[*]: []
         if is_type_decl(e.kind) {
             for m in members_of(idx, e.name) {
                 children.push(symbol_json(m, idx.line_index, []))
@@ -118,7 +118,7 @@ outline_json :: fn(idx: DocIndex) -> JsonValue {
 
 // `range` spans the whole declaration ; `selectionRange` is just the name (what
 // the editor reveals + selects on pick).
-symbol_json :: fn(e: DeclEntry, li: LineIndex, children: JsonValue[]) -> JsonValue {
+symbol_json :: fn(e: DeclEntry, li: LineIndex, children: JsonValue[*]) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["name"]           = JsonString(e.name)
     obj["kind"]           = JsonNumber(f64(symbol_kind(e.kind, e.owner)))
@@ -153,7 +153,7 @@ import "std/testing"
 
 // `name` of the i-th top-level symbol, or "" out of range: keeps the asserts
 // terse without a find helper.
-sym_name_at :: fn(syms: DeclEntry[], i: i64) -> string {
+sym_name_at :: fn(syms: DeclEntry[*], i: i64) -> string {
     if i >= syms.len() { return "" }
     return syms[i].name
 }

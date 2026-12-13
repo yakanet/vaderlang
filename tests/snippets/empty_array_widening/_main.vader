@@ -12,7 +12,7 @@ import "std/console"
 //
 // Every count below is deliberately past that first growth.
 
-sum_of :: fn(xs: i32[]) -> i32 {
+sum_of :: fn(xs: i32[*]) -> i32 {
     total := 0
     for v in xs {
         total += v
@@ -45,7 +45,7 @@ main :: fn() -> i32 {
     println("direct len=${direct.len()} first=${direct[0]} last=${direct[4]}")
 
     // The annotated form, as the control: it never lost its element type.
-    annotated: i32[]: []
+    annotated: i32[*]: []
     for i in 0..<9 {
         annotated.push(i * 2)
     }

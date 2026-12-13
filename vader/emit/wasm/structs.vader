@@ -21,7 +21,7 @@ import "vader/core/mangle"
 /// The struct and array types of a module, and where each Vader type finds its
 /// own.
 export GcTypes :: struct {
-    types: WasmGcType[] = []
+    types: WasmGcType[*] = []
     /// The WASM type of each `BcStruct`, by its index in the bytecode types.
     of_struct: Map<i32, i32> = Map<i32, i32> {}
     /// The supertype a struct shares with its layout siblings, by its index in
@@ -41,7 +41,7 @@ export GcTypes :: struct {
     array_header: i32 = -1
     /// The boxed classes some array type of the module has for elements, in the
     /// order of `BOXED_CLASSES`.
-    array_classes: Bc.ValType[] = []
+    array_classes: Bc.ValType[*] = []
     /// The struct type of an entry of the atom table (`strings.vader`).
     atom: i32 = -1
     /// The struct type of a function value (`closures.vader`).
@@ -54,7 +54,7 @@ export GcTypes :: struct {
 }
 
 // The scalar classes a box exists for.
-BOXED_CLASSES: Bc.ValType[]: [
+BOXED_CLASSES: Bc.ValType[*]: [
     .I8,
     .I16,
     .I32,
@@ -136,8 +136,8 @@ export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
 }
 
 // How each field of `t` is held.
-fields_of :: fn(m: Bc.BytecodeModule, t: Bc.BcStruct) -> WasmField[] {
-    fields: WasmField[]: []
+fields_of :: fn(m: Bc.BytecodeModule, t: Bc.BcStruct) -> WasmField[*] {
+    fields: WasmField[*]: []
     for f in t.fields {
         fields.push(WasmField { .type = field_type_of(m.types[f.type_index]) })
     }
@@ -173,7 +173,7 @@ layout_group :: fn(t: Bc.BcStruct) -> string | null {
     return null
 }
 
-add :: fn(gc: GcTypes, fields: WasmField[]) -> i32 = gc.add_type(
+add :: fn(gc: GcTypes, fields: WasmField[*]) -> i32 = gc.add_type(
     WasmStructType { .fields },
 )
 
@@ -282,7 +282,7 @@ class_changed :: fn(
 
 // The value on the stack, as `adapted` brings it.
 push_adapted :: fn(
-    body: WasmInstr[],
+    body: WasmInstr[*],
     ctx: ModuleCtx,
     from: WasmValType,
     class: Bc.ValType,
@@ -315,7 +315,7 @@ layout_type :: fn(ctx: ModuleCtx, type_id: i32, function: string) -> i32 | WasmU
 // `struct.get` of a bytecode struct, the reference on the stack.
 push_field_read :: fn(
     ctx: ModuleCtx,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     type_id: i32,
     field_index: i32,
     function: string,
@@ -331,7 +331,7 @@ push_field_read :: fn(
 push_field_write :: fn(
     ctx: ModuleCtx,
     scratch: Scratch,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.StructSet,
     function: string,
 ) -> void | WasmUnsupported {
@@ -384,7 +384,7 @@ union_field :: fn(
     }
     value :: 0
     field :: 1
-    body: WasmExpression[]: []
+    body: WasmExpression[*]: []
     for variant in union.variants {
         cast :: layout_type(ctx, variant, function) else return cast
         tested :: single_test(ctx, local_get(value), variant, function) else return tested
@@ -417,7 +417,7 @@ size_of_type :: fn(ctx: ModuleCtx) -> i32 {
     if known != null {
         return known
     }
-    sizes: WasmExpression[]: []
+    sizes: WasmExpression[*]: []
     for t in ctx.module.types {
         sizes.push(i64_const(Bc.size_of_bc_type(t)))
     }
@@ -426,7 +426,7 @@ size_of_type :: fn(ctx: ModuleCtx) -> i32 {
     named :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], [.I64]) }
     type_id :: struct_get(ctx.gc.type_value, 0, local_get(named))
-    body: WasmExpression[]: [array_get(storage, call(table, []), type_id)]
+    body: WasmExpression[*]: [array_get(storage, call(table, []), type_id)]
     return ctx.define_tree_helper("size_of.type", frame, body)
 }
 
@@ -436,7 +436,7 @@ size_of_type :: fn(ctx: ModuleCtx) -> i32 {
 // alike. `source` is how the value on the stack is held, null on an empty stack.
 push_pin :: fn(
     ctx: ModuleCtx,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.RefCast,
     source: WasmValType | null,
     function: string,
@@ -466,7 +466,7 @@ push_pin :: fn(
 // erased array say, holds the enum in the box of its class: it moves to its own.
 push_retag :: fn(
     ctx: ModuleCtx,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.Retag,
     source: WasmValType | null,
     function: string,
@@ -484,7 +484,7 @@ push_retag :: fn(
 }
 
 // The box a `retag` to `types[index]` makes.
-retag_box :: fn(gc: GcTypes, types: Bc.BcType[], index: i32) -> i32 | null {
+retag_box :: fn(gc: GcTypes, types: Bc.BcType[*], index: i32) -> i32 | null {
     nominal :: gc.of_nominal[index]
     if nominal != null {
         return nominal
@@ -547,7 +547,7 @@ scalar_test :: fn(ctx: ModuleCtx, class: Bc.ValType) -> i32 {
         return known
     }
     value :: 0
-    body: WasmExpression[]: []
+    body: WasmExpression[*]: []
     for [index, box] in ctx.gc.of_nominal {
         if nominal_class(ctx, index) == class {
             body.push(answer_if(ref_test(box, local_get(value)), 0))
@@ -562,7 +562,7 @@ scalar_test :: fn(ctx: ModuleCtx, class: Bc.ValType) -> i32 {
 // The value on the stack, tested as `single_test` tests it.
 push_single_test :: fn(
     ctx: ModuleCtx,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     type_id: i32,
     function: string,
 ) -> void | WasmUnsupported {
@@ -585,9 +585,9 @@ type_test :: fn(ctx: ModuleCtx, type_id: i32, function: string) -> i32 | WasmUns
     }
     value :: 0
     target :: ctx.module.types[type_id]
-    body: WasmExpression[]: []
+    body: WasmExpression[*]: []
     if target is Bc.BcRef && target.trait_name == "" {
-        boxes: i32[]: [ctx.gc.void_box, ctx.gc.type_value]
+        boxes: i32[*]: [ctx.gc.void_box, ctx.gc.type_value]
         for class in BOXED_CLASSES {
             box :: ctx.gc.of_box[class] else continue
             boxes.push(box)
@@ -610,11 +610,11 @@ type_test :: fn(ctx: ModuleCtx, type_id: i32, function: string) -> i32 | WasmUns
 
 // The types a value of `t` may be: a union's variants, or the types that
 // implement a trait.
-members_of :: fn(m: Bc.BytecodeModule, t: Bc.BcType) -> i32[] {
+members_of :: fn(m: Bc.BytecodeModule, t: Bc.BcType) -> i32[*] {
     if t is Bc.BcUnion {
         return t.variants
     }
-    out: i32[]: []
+    out: i32[*]: []
     if t is Bc.BcRef {
         for row in m.impl_table {
             if row.trait_name == t.trait_name {
@@ -636,7 +636,7 @@ reference_equality :: fn(ctx: ModuleCtx) -> i32 =
 define_reference_equality :: fn(ctx: ModuleCtx) -> i32 {
     a :: local_get(0)
     b :: local_get(1)
-    body: WasmExpression[]: [answer_if(binary(.RefEq, a, b), 1)]
+    body: WasmExpression[*]: [answer_if(binary(.RefEq, a, b), 1)]
     // Two enums of one type compare their integers ; an enum equals nothing else.
     for [index, box] in ctx.gc.of_nominal {
         class :: nominal_class(ctx, index)
@@ -692,7 +692,7 @@ test_each_scalar_class_has_a_box_of_its_own :: fn() -> void {
 
 // A program whose `main` runs `body`, over `types`: an `i32`, then the struct
 // `A { x: i32 }` and its twin `B`, then the union `A | B`.
-program_over_structs :: fn(body: Bc.Op[]) -> Bc.BytecodeModule {
+program_over_structs :: fn(body: Bc.Op[*]) -> Bc.BytecodeModule {
     program :: straight(body)
     field :: Bc.BcField { .name = "x", .type_index = 0 }
     a :: Bc.BcStruct {
@@ -708,7 +708,7 @@ program_over_structs :: fn(body: Bc.Op[]) -> Bc.BytecodeModule {
 
 @test
 test_a_field_read_casts_the_reference_first :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 1, .stack = false },
         Bc.StructGet { .type_id = 1, .field_index = 0 },
@@ -724,7 +724,7 @@ test_a_field_read_casts_the_reference_first :: fn() -> void {
 
 @test
 test_a_field_write_keeps_the_value_aside :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 1, .stack = false },
         Bc.I32Const { .value = 4 },
@@ -741,7 +741,7 @@ test_a_field_write_keeps_the_value_aside :: fn() -> void {
 
 @test
 test_an_is_on_a_union_tests_each_variant :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 2, .stack = false },
         Bc.TypeCheck { .type_id = 3 },
@@ -756,7 +756,7 @@ test_an_is_on_a_union_tests_each_variant :: fn() -> void {
 // The value a cast reads is the one on top of the stack, whichever op pushed it.
 @test
 test_a_cast_reads_the_value_under_a_drop :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.Retag { .type_id = 0 },
         Bc.LocalSet { .slot = 0 },
@@ -778,7 +778,7 @@ test_a_cast_reads_the_value_under_a_drop :: fn() -> void {
 // field read casts to, while each keeps its own type for `is`.
 @test
 test_layout_siblings_share_the_supertype_a_read_casts_to :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 1, .stack = false },
         Bc.StructGet { .type_id = 2, .field_index = 0 },
@@ -804,7 +804,7 @@ test_layout_siblings_share_the_supertype_a_read_casts_to :: fn() -> void {
 // value is.
 @test
 test_a_union_field_read_tests_each_variant :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 2, .stack = false },
         Bc.UnionFieldGet { .type_id = 3, .field_index = 0 },
@@ -823,7 +823,7 @@ test_a_union_field_read_tests_each_variant :: fn() -> void {
 // A value is of a trait when the impl table says its type implements it.
 @test
 test_a_trait_test_tests_each_implementer :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 3 },
         Bc.StructNew { .type_id = 2, .stack = false },
         Bc.TypeCheck { .type_id = 4 },

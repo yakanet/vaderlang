@@ -15,7 +15,7 @@ AST :: import "toolchain/ast"
 
 /// Type-check a `StructLitExpr`. Always returns the struct type even
 /// when the body has errors so downstream passes keep flowing.
-infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     ty :: type_from_expr(e.type_name, typed.resolved, diags)
     // A struct-backed distinct newtype (`Color :: Rgb`) constructs through the
     // backing struct's fields but keeps its nominal identity: check the body
@@ -42,7 +42,7 @@ infer_struct_lit :: fn(e: AST.StructLitExpr, typed: TypedProgram, diags: Diagnos
 // infers the rest : a literal (`Pair<i32> { ... }`), whose fields bind none once some
 // are written, or the owner of a static member (`Pair<f64>.make(1)`).
 reject_partial_type_args :: fn(
-    name: AST.Expr, st: StructType, typed: TypedProgram, diags: Diagnostic[],
+    name: AST.Expr, st: StructType, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     if name !is AST.GenericInstExpr {
         return
@@ -64,7 +64,7 @@ reject_partial_type_args :: fn(
 // T3006: a literal is where a value of `Wrapper<X>` comes to exist, so `X` meets the
 // bounds the struct declares on its type arguments there.
 reject_unmet_struct_bounds :: fn(
-    st: StructType, span: Span, typed: TypedProgram, diags: Diagnostic[],
+    st: StructType, span: Span, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     if st.args.len() == 0 {
         return
@@ -85,16 +85,16 @@ reject_unmet_struct_bounds :: fn(
 /// @param st     the struct the items build.
 /// @return       `st`.
 check_struct_items :: fn(
-    items: AST.StructLitItem[],
+    items: AST.StructLitItem[*],
     span: Span,
     st: StructType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     decl :: typed.struct_decls[st.symbol.id]
-    provided: string[]: []
+    provided: string[*]: []
     // The fields the spreads of a base give, made at the first one.
-    covered: string[] | null = null
+    covered: string[*] | null = null
     whole_spread := false
     for item in items {
         match item {
@@ -125,7 +125,7 @@ check_struct_items :: fn(
 }
 
 // The fields a literal fills : those it names, and those its spreads of a base give.
-filled_fields :: fn(provided: string[], covered: string[] | null) -> string[] {
+filled_fields :: fn(provided: string[*], covered: string[*] | null) -> string[*] {
     if covered == null {
         return provided
     }
@@ -142,8 +142,8 @@ spread_source_fields :: fn(
     st: StructType,
     decl: AST.StructDecl | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
-) -> string[] | null {
+    diags: Diagnostic[*],
+) -> string[*] | null {
     if is_assignable(got, st) {
         return null
     }
@@ -167,7 +167,7 @@ base_spread_fields :: fn(
     st: StructType,
     decl: AST.StructDecl | null,
     typed: TypedProgram,
-) -> string[] | null {
+) -> string[*] | null {
     if got !is StructType {
         return null
     }
@@ -195,7 +195,7 @@ leaves_type_args_unbound :: fn(st: StructType, decl: AST.StructDecl | null) -> b
 
 check_field :: fn(
     f: AST.StructLitField, st: StructType, decl: AST.StructDecl | null,
-    typed: TypedProgram, diags: Diagnostic[], provided: string[],
+    typed: TypedProgram, diags: Diagnostic[*], provided: string[*],
 ) -> void {
     expected: Type | null = null
     field :: struct_field_info(typed, st.symbol.id, f.name)
@@ -236,10 +236,10 @@ check_field :: fn(
 }
 
 check_missing_fields :: fn(
-    span: Span, st: StructType, provided: string[], typed: TypedProgram, diags: Diagnostic[],
+    span: Span, st: StructType, provided: string[*], typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     fields :: typed.struct_fields[st.symbol.id] else return
-    missing: string[]: []
+    missing: string[*]: []
     for [name, field] in fields {
         if field.decl.default == null && name !in provided {
             missing.push("`${name}`")
@@ -253,7 +253,7 @@ check_missing_fields :: fn(
 }
 
 check_item_no_expected :: fn(
-    item: AST.StructLitItem, typed: TypedProgram, diags: Diagnostic[],
+    item: AST.StructLitItem, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     match item {
         is AST.StructLitField  -> { check_expr(item.value, null, typed, diags) }
@@ -279,7 +279,7 @@ expect_struct_lit :: fn(src: string) -> ExpectedSL {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     match last {
@@ -319,7 +319,7 @@ Point :: struct {
 f :: fn() -> Point { return Point { .x = 1, .y = 2 } }
 """
     eb :: expect_struct_lit(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     assert_eq(display_type(infer_struct_lit(eb.sl, eb.typed, diags)), "Point")
     assert_eq(diags.len(), 0)
 }
@@ -331,7 +331,7 @@ Point :: struct { x: i32 }
 f :: fn() -> Point { return Point { .x = 1, .z = 2 } }
 """
     eb :: expect_struct_lit(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     infer_struct_lit(eb.sl, eb.typed, diags)
     found := false
     for d in diags { if d.code.id == "T3009" { found = true } }
@@ -348,7 +348,7 @@ Point :: struct {
 f :: fn() -> Point { return Point { .x = 1 } }
 """
     eb :: expect_struct_lit(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     infer_struct_lit(eb.sl, eb.typed, diags)
     found := false
     for d in diags { if d.code.id == "T3037" { found = true } }
@@ -362,7 +362,7 @@ Point :: struct { x: i32 }
 f :: fn() -> Point { return Point { .x = "hello" } }
 """
     eb :: expect_struct_lit(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     infer_struct_lit(eb.sl, eb.typed, diags)
     found := false
     for d in diags { if d.code.id == "T3001" { found = true } }

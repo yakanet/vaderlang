@@ -2,10 +2,10 @@
 
 ## tests/snippets/distinct_collections
   FnDecl         main                 :: fn() -> i32
-  FnDecl         sum_ids              :: fn(UserId[]) -> i32
+  FnDecl         sum_ids              :: fn(UserId[*]) -> i32
   FnDecl         unwrap_or            :: fn(null | UserId, i32) -> i32
   ConstDecl      UserId               :: type
-  expr 10:15    IdentExpr      :: UserId[]
+  expr 10:15    IdentExpr      :: UserId[*]
   expr 11:17    BinaryExpr     :: i32
   expr 11:17    IdentExpr      :: i32
   expr 11:25    CallExpr       :: i32
@@ -24,17 +24,17 @@
   expr 20:16    CallExpr       :: i64
   expr 20:16    IdentExpr      :: type
   expr 20:20    IdentExpr      :: UserId
-  expr 24:20    SeqLitExpr     :: UserId[]
-  expr 24:21    CallExpr       :: UserId
-  expr 24:21    IdentExpr      :: type
-  expr 24:33    CallExpr       :: UserId
-  expr 24:33    IdentExpr      :: type
+  expr 24:21    SeqLitExpr     :: UserId[*]
+  expr 24:22    CallExpr       :: UserId
+  expr 24:22    IdentExpr      :: type
+  expr 24:34    CallExpr       :: UserId
+  expr 24:34    IdentExpr      :: type
   expr 25:16    CallExpr       :: i32
   expr 25:16    IdentExpr      :: fn(null | UserId, i32) -> i32
   expr 25:26    CallExpr       :: UserId
   expr 25:26    IdentExpr      :: type
   expr 26:12    BinaryExpr     :: i32
   expr 26:12    CallExpr       :: i32
-  expr 26:12    IdentExpr      :: fn(UserId[]) -> i32
-  expr 26:20    IdentExpr      :: UserId[]
+  expr 26:12    IdentExpr      :: fn(UserId[*]) -> i32
+  expr 26:20    IdentExpr      :: UserId[*]
   expr 26:27    IdentExpr      :: i32

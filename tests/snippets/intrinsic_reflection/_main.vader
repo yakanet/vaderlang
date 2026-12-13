@@ -57,7 +57,7 @@ Wide  :: enum(i32) { A, B }
 @assert(@align_of(i64) == 8)
 
 @assert(@type_kind(i32)        == "primitive")
-@assert(@type_kind(i32[])      == "array")
+@assert(@type_kind(i32[*])      == "array")
 @assert(@type_kind([i32, i32]) == "tuple")
 
 @assert(@type_name(i32)    == "i32")
@@ -92,7 +92,7 @@ main :: fn() -> i32 {
     println("size_of enum: u8=${narrow} i32=${wide} inferred=${inferred}")
 
     ref    :: @size_of(Pair)
-    arr    :: @size_of(i32[])
+    arr    :: @size_of(i32[*])
     erased :: @size_of(i32 | string)
     println("size_of reference: struct=${ref} array=${arr} erased=${erased}")
 
@@ -103,7 +103,7 @@ main :: fn() -> i32 {
 
     kp :: @type_kind(i32)
     ks :: @type_kind(Pair)
-    ka :: @type_kind(i32[])
+    ka :: @type_kind(i32[*])
     kt :: @type_kind([i32, i32])
     println("type_kind: ${kp} ${ks} ${ka} ${kt}")
     matches :: kp == "primitive" && ks == "struct" && ka == "array" && kt == "tuple"

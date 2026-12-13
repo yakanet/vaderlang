@@ -39,7 +39,7 @@ Every :: struct {
     f_wide:     Wide
     f_meters:   Meters
     f_point:    Point
-    f_array:    i32[]
+    f_array:    i32[*]
     f_pair:     Pair
     f_fn:       fn(i32) -> i32
     f_either:   Either
@@ -69,7 +69,7 @@ main :: fn() -> i32 {
     println("Color ${@size_of(Color)}/${@align_of(Color)}")
     println("Wide ${@size_of(Wide)}/${@align_of(Wide)}")
     println("Point ${@size_of(Point)}/${@align_of(Point)}")
-    println("i32[] ${@size_of(i32[])}/${@align_of(i32[])}")
+    println("i32[] ${@size_of(i32[*])}/${@align_of(i32[*])}")
     println("Pair ${@size_of(Pair)}/${@align_of(Pair)}")
     println("Either ${@size_of(Either)}/${@align_of(Either)}")
     println("MaybePoint ${@size_of(MaybePoint)}/${@align_of(MaybePoint)}")

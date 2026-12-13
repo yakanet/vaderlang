@@ -33,7 +33,7 @@ import "vader/tools/testing"
 /// @return      0 when every test passed, 1 on any failure, a module that does
 ///              not compile or an invalid filter, 2 when no `.vader` files / no
 ///              `@test` fns were found, or none the filter keeps.
-cmd_test :: fn(args: string[]) -> i32 {
+cmd_test :: fn(args: string[*]) -> i32 {
     began :: monotonic()
     parsed :: parse_action("test", args)
     if parsed is i32 {
@@ -70,7 +70,7 @@ cmd_test :: fn(args: string[]) -> i32 {
     files_with_tests := 0
     for entry in entries {
         rep :: entry.path
-        diagnostics: Diagnostic[]: []
+        diagnostics: Diagnostic[*]: []
         if reporter.listing {
             listed :: listed_tests(entry, diagnostics)
             print_diagnostics(diagnostics)
@@ -103,7 +103,7 @@ cmd_test :: fn(args: string[]) -> i32 {
         }
         files_with_tests += 1
         reporter.module_header(entry.module, rep)
-        compile_diagnostics: Diagnostic[]: []
+        compile_diagnostics: Diagnostic[*]: []
         state :: lowered.compile_tests(project_root, compile_diagnostics)
         print_diagnostics(compile_diagnostics)
         if state == null {
@@ -151,8 +151,8 @@ cmd_test :: fn(args: string[]) -> i32 {
 
 // The tests of `tests` one of `filters` keeps that no module of the run gave
 // before, noted in `seen`: each test runs once across the whole invocation.
-kept_once :: fn(tests: DiscoveredTest[], filters: TestFilter[], seen: Set<string>) -> DiscoveredTest[] {
-    kept: DiscoveredTest[]: []
+kept_once :: fn(tests: DiscoveredTest[*], filters: TestFilter[*], seen: Set<string>) -> DiscoveredTest[*] {
+    kept: DiscoveredTest[*]: []
     for t in tests {
         if keeps(filters, t) && seen.add("${t.path}:${t.line}") {
             kept.push(t)
@@ -173,7 +173,7 @@ DOES_NOT_PARSE :: "a file of the module cannot be read or parsed"
 // The filters of `--filter`, or null after saying which value is none. Each
 // value is one filter, but `-` stands for the lines of stdin, a blank line
 // none.
-read_test_filters :: fn(values: string[]) -> TestFilter[] | null {
+read_test_filters :: fn(values: string[*]) -> TestFilter[*] | null {
     texts :: filter_texts(values) else {
         eprintln("vader test: --filter -: ${texts.msg}")
         return null
@@ -187,12 +187,12 @@ read_test_filters :: fn(values: string[]) -> TestFilter[] | null {
 }
 
 // The `--filter` options `values` come from, for a message.
-filter_options :: fn(values: string[]) -> string =
+filter_options :: fn(values: string[*]) -> string =
     values.map((value) -> "`--filter ${value}`").collect().join(" or ")
 
 // The values of `--filter`, `-` replaced by the lines of stdin.
-filter_texts :: fn(values: string[]) -> string[] | IOError {
-    texts: string[]: []
+filter_texts :: fn(values: string[*]) -> string[*] | IOError {
+    texts: string[*]: []
     for value in values {
         if value != "-" {
             texts.push(value)

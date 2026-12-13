@@ -9,7 +9,7 @@ import "std/console"
 A :: struct { n: i32 }
 B :: struct { m: i32 }
 Shape :: A | B
-Group :: struct { items: Shape[] }
+Group :: struct { items: Shape[*] }
 
 count :: fn(g: Group, one: Shape, many: bool) -> i32 {
     total := 0

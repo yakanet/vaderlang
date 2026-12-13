@@ -99,7 +99,7 @@ intrinsic_value :: fn(ctx: WalkCtx, e: AST.IntrinsicCallExpr) -> i64 | null {
 // anything below it when its fields are not known.
 any_field :: fn(ctx: WalkCtx, source: AST.Expr, target: i64 | null) -> i64 | null {
     fields :: ctx.struct_fields_of(source) else return ctx.path_slot(target, EVERYWHERE)
-    held: (i64 | null)[]: []
+    held: (i64 | null)[*]: []
     for [name, field] in fields {
         if holds_references(field.ty) {
             held.push(ctx.step_slot(target, name))
@@ -167,8 +167,8 @@ index_value :: fn(ctx: WalkCtx, e: AST.IndexExpr) -> i64 | null {
 call_value :: fn(ctx: WalkCtx, c: AST.CallExpr) -> i64 | null {
     callee :: ctx.site_callee(.Call, c.id) else UnsettledCallee {}
     sources :: ctx.call_sources(c, callee)
-    args: (i64 | null)[]: []
-    fn_args: (LambdaArg | ParamArg | null)[]: []
+    args: (i64 | null)[*]: []
+    fn_args: (LambdaArg | ParamArg | null)[*]: []
     for q in 0..<sources.len() {
         ctx.binds_lambda_params = sources[q] is AST.LambdaExpr
         args.push(ctx.value(sources[q]))
@@ -208,8 +208,8 @@ called_param :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> i64 | null 
 // The expression each parameter of the callee receives, by position: the receiver
 // of a method-form call first, when the callee takes it. A callee expression that
 // is not an argument is walked here.
-call_sources :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> AST.Expr[] {
-    sources: AST.Expr[]: []
+call_sources :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> AST.Expr[*] {
+    sources: AST.Expr[*]: []
     method :: c.callee
     if method is AST.FieldExpr {
         if ctx.passes_receiver(c, method, callee) {
@@ -239,7 +239,7 @@ passes_receiver :: fn(
 }
 
 // The one argument of a conversion.
-single :: fn(args: (i64 | null)[]) -> i64 | null {
+single :: fn(args: (i64 | null)[*]) -> i64 | null {
     if args.len() == 1 {
         return args[0]
     }
@@ -266,7 +266,7 @@ fallback_expr_value :: fn(ctx: WalkCtx, e: AST.FallbackExpr) -> i64 | null {
     if e.binding != null {
         ctx.bind(e.binding, left)
     }
-    values: (i64 | null)[]: [left]
+    values: (i64 | null)[*]: [left]
     for c in e.clauses {
         values.push(ctx.branch_value(c.body))
     }
@@ -301,7 +301,7 @@ match_value :: fn(ctx: WalkCtx, e: AST.MatchExpr) -> i64 | null {
     if e.binding != null {
         ctx.bind(e.binding, scrutinee)
     }
-    arms: (i64 | null)[]: []
+    arms: (i64 | null)[*]: []
     for arm in e.arms {
         ctx.bind_pattern(arm.pattern, scrutinee)
         guard :: arm.guard
@@ -350,7 +350,7 @@ block_value :: fn(ctx: WalkCtx, b: AST.BlockExpr) -> i64 | null {
 // A lambda's own parameters hold nothing lent: whoever calls it is a function value
 // call, which lends it anything. What it returns leaves for that caller.
 lambda_value :: fn(ctx: WalkCtx, l: AST.LambdaExpr) -> i64 | null {
-    bound: i64[]: []
+    bound: i64[*]: []
     if ctx.binds_lambda_params {
         ctx.binds_lambda_params = false
         for p in l.params {

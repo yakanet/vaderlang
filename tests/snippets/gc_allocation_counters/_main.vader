@@ -10,7 +10,7 @@ main :: fn() -> i32 {
     count_allocations()
     allocations_before :: allocations()
     bytes_before :: allocated_bytes()
-    buffer: u8[]: [0] * 100_000
+    buffer: u8[*]: [0] * 100_000
     println("counted the allocation: ${allocations() > allocations_before}")
     println("counted its bytes: ${allocated_bytes() - bytes_before >= 100_000}")
     println("length: ${buffer.len()}")

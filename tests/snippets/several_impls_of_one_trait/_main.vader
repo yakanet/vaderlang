@@ -26,8 +26,8 @@ Vec2 implements Mul<Vec2> {
 twice :: fn<T: Mul<f64>>(v: T) -> T = v * 2.0
 
 Grid :: struct {
-    cells: i32[]
-    names: string[]
+    cells: i32[*]
+    names: string[*]
 }
 
 Grid implements Index<i32, i32> {
@@ -134,7 +134,7 @@ Wrap<T> implements<T: Describe<string>> Show {
 built :: fn<T: Make<string>>() -> T = T.make("s")
 
 Sheet :: struct {
-    cells: i32[]
+    cells: i32[*]
 }
 
 Sheet implements Index<i32, i32> {

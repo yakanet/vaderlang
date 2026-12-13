@@ -42,8 +42,8 @@ Fold :: struct {
 
 // The regions of the file-wide declarations whose body spans more than one
 // line. One-line decls (`MAX :: 10`) and scoped intra-file bindings are skipped.
-folds :: fn(idx: DocIndex) -> Fold[] {
-    out: Fold[]: []
+folds :: fn(idx: DocIndex) -> Fold[*] {
+    out: Fold[*]: []
     for d in idx.decls {
         if d.scope_span != null {
             continue
@@ -70,8 +70,8 @@ ends_on_a_lone_bracket :: fn(source: string, span: Span) -> bool {
     return opens_its_line(source, closing)
 }
 
-folding_range_json :: fn(regions: Fold[]) -> JsonValue {
-    items: JsonValue[]: []
+folding_range_json :: fn(regions: Fold[*]) -> JsonValue {
+    items: JsonValue[*]: []
     for f in regions {
         items.push(fold_json(f))
     }

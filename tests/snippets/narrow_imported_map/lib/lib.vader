@@ -6,7 +6,7 @@ module "snippet/lib"
 
 import "std/collections"
 
-export Wrap  :: struct { items: i32[] }
+export Wrap  :: struct { items: i32[*] }
 export Out   :: struct { first: i32 }
 export Thing :: Wrap | i32
 

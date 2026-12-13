@@ -21,9 +21,9 @@ kind :: fn<U, T>(x: T) -> string = match x {
 
 relay :: fn<V>(p: Pet) -> bool = is_a<V, Pet>(p)
 
-export birds :: fn(pets: Pet[]) -> i64 = pets.filter_is<Bird>().count()
+export birds :: fn(pets: Pet[*]) -> i64 = pets.filter_is<Bird>().count()
 
-export cats :: fn(pets: Pet[]) -> i64 = pets.filter_is<Cat>().count()
+export cats :: fn(pets: Pet[*]) -> i64 = pets.filter_is<Cat>().count()
 
 export is_bird :: fn(p: Pet) -> bool = is_a<Bird, Pet>(p)
 

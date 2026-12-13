@@ -5,7 +5,7 @@
 module "snippet"
 
 export Value :: List | i32
-export List :: Value[]
+export List :: Value[*]
 
 export Callback :: fn(Callback) -> void
 
@@ -13,7 +13,7 @@ export Box :: struct<T> { item: T | null }
 export Wrapper :: Box<Wrapper>
 
 export Tree :: Node | i32
-export Node :: struct { children: Tree[] }
+export Node :: struct { children: Tree[*] }
 
 main :: fn() -> i32 {
     return 0

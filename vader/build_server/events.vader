@@ -43,7 +43,7 @@ export ModuleTypechecked :: struct {
     module_name: string
     /// As the loader read them, their parsed tree included. A module a round
     /// generated into comes back with the generated file alone.
-    files: SourceFile[]
+    files: SourceFile[*]
 }
 
 // ---- the stream -----------------------------------------------------------
@@ -269,7 +269,7 @@ binary_folder :: fn(out_flag: string, output_dir: string) -> string {
 // Write the description the command asked for, the project as declared with
 // `entries`: 0, or 1 after saying why it could not be written. Nothing to do
 // when none was asked.
-write_description :: fn(session: BuildSession, entries: ManifestEntry[]) -> i32 {
+write_description :: fn(session: BuildSession, entries: ManifestEntry[*]) -> i32 {
     path :: session.request.description
     if path == "" {
         return 0
@@ -289,7 +289,7 @@ write_description :: fn(session: BuildSession, entries: ManifestEntry[]) -> i32 
 // The entries this build compiles: every one, or the one `--entry` names. Null
 // after reporting H6009 when it names none. Only the driver knows its entries,
 // so it chooses; the CLI takes the answer as it comes.
-chosen_entries :: fn(session: BuildSession) -> ManifestEntry[] | null {
+chosen_entries :: fn(session: BuildSession) -> ManifestEntry[*] | null {
     selected :: session.request.selected
     if selected == "" {
         return session.entries
@@ -307,8 +307,8 @@ chosen_entries :: fn(session: BuildSession) -> ManifestEntry[] | null {
 
 // The files not delivered yet, marking them delivered as it goes. Empty when the
 // module has nothing new.
-undelivered_files :: fn(files: SourceFile[], delivered: Set<string>) -> SourceFile[] {
-    fresh: SourceFile[]: []
+undelivered_files :: fn(files: SourceFile[*], delivered: Set<string>) -> SourceFile[*] {
+    fresh: SourceFile[*]: []
     for f in files {
         if delivered.add(f.path) {
             fresh.push(f)

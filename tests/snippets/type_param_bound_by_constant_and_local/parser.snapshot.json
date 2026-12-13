@@ -195,7 +195,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",

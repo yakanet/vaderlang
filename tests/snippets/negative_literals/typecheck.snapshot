@@ -42,7 +42,7 @@
   expr 28:13    StringLitExpr  :: string
   expr 28:16    IdentExpr      :: i32
   expr 28:25    IndexExpr      :: i32
-  expr 28:25    SeqLitExpr     :: i32[]
+  expr 28:25    SeqLitExpr     :: i32[*]
   expr 28:40    CallExpr       :: string
   expr 28:40    IdentExpr      :: fn(i32) -> string
   expr 28:5     CallExpr       :: void

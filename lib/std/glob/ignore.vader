@@ -19,7 +19,7 @@ import "std/string"
 ///   rules.is_ignored("keep.log")           // false: re-included
 export IgnoreRules :: struct {
     @internal
-    rules: IgnoreRule[] = []
+    rules: IgnoreRule[*] = []
 }
 
 // One line of an ignore file.
@@ -47,7 +47,7 @@ IgnoreRule :: struct {
 ///
 /// @param text  the content of the file; lines may end in `\r\n`.
 export parse_ignore_rules :: fn(text: string) -> IgnoreRules {
-    rules: IgnoreRule[]: []
+    rules: IgnoreRule[*]: []
     for line in text.split("\n") {
         rule :: ignore_rule(line) else continue
         rules.push(rule)

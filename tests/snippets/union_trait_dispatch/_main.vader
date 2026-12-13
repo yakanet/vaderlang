@@ -33,7 +33,7 @@ f64[] implements Shape {
     area :: fn(self) -> f64 = 0.5
 }
 
-area_of :: fn(u: Sq | Circle | f64[]) -> f64 = u.area()
+area_of :: fn(u: Sq | Circle | f64[*]) -> f64 = u.area()
 
 Loud :: trait {
     loud :: fn(self) -> string
@@ -50,7 +50,7 @@ string implements Loud {
 shout :: fn(x: i32 | string) -> string = x.loud()
 
 Log :: struct {
-    lines: string[]
+    lines: string[*]
 }
 
 Log implements IndexSet<string, i32> {
@@ -79,7 +79,7 @@ Tally implements IndexSet<string, i32> {
 }
 
 Cell :: struct {
-    cells: i32[]
+    cells: i32[*]
 }
 
 Cell implements Index<string, i32> {
@@ -105,9 +105,9 @@ Odd implements Contains<i64> {
     contains :: fn(self, x: i64) -> bool = x % 2 == 1
 }
 
-holds :: fn(c: i64[] | Odd, k: i64) -> bool = k in c
+holds :: fn(c: i64[*] | Odd, k: i64) -> bool = k in c
 
-lacks :: fn(c: i64[] | Odd, k: i64) -> bool = k !in c
+lacks :: fn(c: i64[*] | Odd, k: i64) -> bool = k !in c
 
 holds_value :: fn(c: Contains<i64>, k: i64) -> bool = k in c
 
@@ -141,7 +141,7 @@ main :: fn() -> i32 {
     t :: Tally { .counts = Map<string, i32> {} }
     c :: Cell { .cells = [5] }
     println("${bump(t)} ${bump(c)}")
-    xs: i64[]: [4, 8]
+    xs: i64[*]: [4, 8]
     odd :: Odd { .n = 0 }
     println("${holds(xs, 8)} ${holds(odd, 5)} ${lacks(xs, 5)} ${holds_value(odd, 4)}")
     println("${plus_five(1)} ${plus_five(Money { .c = 1 })} ${plus_one(Money { .c = 2 })}")

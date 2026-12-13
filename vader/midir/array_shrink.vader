@@ -28,7 +28,7 @@ export ShrinkSummary :: struct {
     @internal
     calls: CallGraph
     @internal
-    may_shrink: bool[]
+    may_shrink: bool[*]
 }
 
 /// Work out, for every function of `p`, whether calling it may shorten an array.
@@ -36,7 +36,7 @@ export ShrinkSummary :: struct {
 /// @param p  the CFG ; read only.
 export summarise_array_shrinking :: fn(p: CFGProject) -> ShrinkSummary {
     calls :: build_call_graph(p)
-    may_shrink: bool[]: []
+    may_shrink: bool[*]: []
     for node in calls.nodes {
         may_shrink.push(node_shrinks_by_itself(node))
     }

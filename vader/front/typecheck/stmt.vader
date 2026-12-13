@@ -26,13 +26,13 @@ check_block :: fn(
     block: AST.BlockExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> Type {
     // Track flow-narrowing pushed by divergent guards (`if x is T
     // { return ... }`) so subsequent stmts see the complement type ; each
     // entry holds what to restore on block exit.
-    divergent_narrows: PushedNarrow[]: []
+    divergent_narrows: PushedNarrow[*]: []
     // W0002: track the first stmt past a divergent guard so we can
     // warn once per block.
     first_unreachable_span: Span | null = null
@@ -86,7 +86,7 @@ check_block :: fn(
 check_stmt :: fn(
     stmt: AST.Stmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> void {
     match stmt {
@@ -117,7 +117,7 @@ check_stmt :: fn(
 /// (plus a T3056 diagnostic) when the return type isn't a valid
 /// `Iterator<T>`. A function that `yield`s must honour it with an
 /// `Iterator<T>` return.
-generator_element_type :: fn(fn_decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> Type | null {
+generator_element_type :: fn(fn_decl: AST.FnDecl, return_type: Type, diags: Diagnostic[*]) -> Type | null {
     element :: core_trait_arg(return_type, TRAIT_ITERATOR)
     if element != null {
         return element
@@ -140,7 +140,7 @@ check_fn_body :: fn(
     fn_decl: AST.FnDecl,
     body: AST.BlockExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     return_type :: lookup_return_type(fn_decl, typed)
     is_generator :: fn_is_generator(typed, fn_decl)
@@ -276,7 +276,7 @@ emit_return_mismatch_if :: fn(
     span: Span,
     value: AST.Expr | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void = emit_mismatch_if(got, expected, span, value, .BodyReturnIncompatible, typed, diags)
 
 // The one coercion gate shared by let / return / yield / assign : `got` flows
@@ -310,7 +310,7 @@ emit_mismatch_if :: fn(
     value: AST.Expr | null,
     code: TypecheckCode,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if !fits_slot(got, expected, value, typed) {
         diags.push(mismatch_diagnostic(got, expected, span, code, typed))
@@ -343,20 +343,20 @@ import "toolchain/parser"
 // statement tests of the sibling files share it.
 CheckedSource :: struct {
     typed: TypedProgram
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
 }
 
 check_source_bodies :: fn(src: string) -> CheckedSource {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     walk_bodies(parsed.program.decls, result.typed, diags)
     return CheckedSource { .typed = result.typed, .diags }
 }
 
-has_code :: fn(diags: Diagnostic[], code: string) -> bool {
+has_code :: fn(diags: Diagnostic[*], code: string) -> bool {
     for d in diags {
         if d.code.id == code {
             return true

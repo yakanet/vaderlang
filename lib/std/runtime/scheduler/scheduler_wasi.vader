@@ -59,7 +59,7 @@ WasiThread :: struct {
 // The threads that have not ended, the main thread first, in the order they
 // began.
 WasiScheduler :: struct {
-    threads: WasiThread[] = []
+    threads: WasiThread[*] = []
     next_handle: i64 = 1
     /// `main` returned, and waits for the threads it cancelled.
     exiting: bool = false

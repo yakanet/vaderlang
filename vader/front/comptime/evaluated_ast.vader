@@ -56,14 +56,14 @@ export EvaluatedProgram :: struct {
     routes: Map<i32, ComptimeRoute> = Map<i32, ComptimeRoute> {}
 
     /// Each top-level `@assert` of the module and what its evaluation gave.
-    asserts: AssertCheck[] = []
+    asserts: AssertCheck[*] = []
 
     /// Each declared decorator written in the module, by node id, with its value.
     decorator_values: Map<i64, DecoratorValue> = Map<i64, DecoratorValue> {}
 
     /// The declared decorators whose `@comptime` argument waits for the VM: they
     /// are evaluated once it has run (`evaluate_awaiting_decorator_uses`).
-    awaiting_decorators: DecoratorUse[] = []
+    awaiting_decorators: DecoratorUse[*] = []
 }
 
 /// A declared decorator written, and the value of the decorator it builds.
@@ -114,7 +114,7 @@ export EvaluatedProject :: struct {
     /// `evaluate_project` ; consumed by the `pipeline/comptime_vm` pass, which bakes
     /// each into the owning module's `comptime_decls`.
     /// Empty for projects with no VM-required comptime decls.
-    vm_required: VmRequiredDecl[]
+    vm_required: VmRequiredDecl[*]
 
     /// The library each `@extern` naming a `CLibrary` comes from, keyed by the
     /// declaration's node id: the constant as evaluated for the build target,

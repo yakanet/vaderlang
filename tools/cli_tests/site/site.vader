@@ -34,7 +34,7 @@ CONTENT :: "site/content"
 FENCE :: "```"
 
 // The environment every program and build of the site runs in.
-VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
+VIRTUAL_CLOCK: [string, string | null][*]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
 // A fenced block of a page.
 Block :: struct {
@@ -60,9 +60,9 @@ Program :: struct {
 }
 
 // The fenced blocks of `text`, in order; one that is never closed is none.
-blocks_of :: fn(text: string) -> Block[] {
+blocks_of :: fn(text: string) -> Block[*] {
     lines :: text.split("\n")
-    out: Block[]: []
+    out: Block[*]: []
     adjacent := false
     i: i64 = 0
     for i < lines.len() {
@@ -74,7 +74,7 @@ blocks_of :: fn(text: string) -> Block[] {
             continue
         }
         opened :: i
-        body: string[]: []
+        body: string[*]: []
         i += 1
         for i < lines.len() && lines[i] != FENCE {
             body.push(lines[i])
@@ -111,9 +111,9 @@ fence_info :: fn(line: string) -> string | null {
 }
 
 // The programs of the page `page` of `CONTENT`, whose text is `text`.
-programs_of :: fn(page: string, text: string) -> Program[] {
+programs_of :: fn(page: string, text: string) -> Program[*] {
     blocks :: blocks_of(text)
-    shown: Program[]: []
+    shown: Program[*]: []
     for i in 0..<blocks.len() {
         if blocks[i].info == "vader" {
             shown.push(
@@ -130,8 +130,8 @@ programs_of :: fn(page: string, text: string) -> Program[] {
 
 // The programs `shown`, each build driver given the program before it, which a
 // driver right after it builds instead of running it on its own.
-with_drivers :: fn(shown: Program[]) -> Program[] {
-    out: Program[]: []
+with_drivers :: fn(shown: Program[*]) -> Program[*] {
+    out: Program[*]: []
     program: Program | null = null
     for i in 0..<shown.len() {
         p :: shown[i]
@@ -154,7 +154,7 @@ is_driver :: fn(source: string) -> bool =
 
 // What the block at `next` of `blocks` says the program before it prints: a
 // `text` block right after it; null for any other.
-output_after :: fn(blocks: Block[], next: i64) -> string | null {
+output_after :: fn(blocks: Block[*], next: i64) -> string | null {
     if next < blocks.len() && blocks[next].info == "text" && blocks[next].adjacent {
         return blocks[next].body
     }
@@ -164,8 +164,8 @@ output_after :: fn(blocks: Block[], next: i64) -> string | null {
 // The places of the blocks of the page `page`, whose text is `text`, that open
 // on `vader` but neither run nor say `norun`: a typo there would hide a program
 // from the test while the site still shows it.
-misfenced_of :: fn(page: string, text: string) -> string[] {
-    out: string[]: []
+misfenced_of :: fn(page: string, text: string) -> string[*] {
+    out: string[*]: []
     for b in blocks_of(text) {
         if b.info.starts_with("vader") && b.info != "vader" && b.info != "vader norun" {
             out.push("${page}:${b.line}: `${b.info}`")
@@ -175,8 +175,8 @@ misfenced_of :: fn(page: string, text: string) -> string[] {
 }
 
 // The pages of `CONTENT`, as paths relative to it, in name order.
-site_pages :: fn() -> string[] {
-    pages: string[]: []
+site_pages :: fn() -> string[*] {
+    pages: string[*]: []
     entries :: walk(CONTENT) else panic(entries.message())
     for entry in entries {
         if entry.name.ends_with(".md") {
@@ -193,8 +193,8 @@ page_text :: fn(page: string) -> string {
 }
 
 // The programs of every page of `CONTENT`, the pages in name order.
-site_programs :: fn() -> Program[] {
-    out: Program[]: []
+site_programs :: fn() -> Program[*] {
+    out: Program[*]: []
     for page in site_pages() {
         out.push_all(programs_of(page, page_text(page)))
     }
@@ -238,7 +238,7 @@ driver_problem :: fn(driver: Program, index: i64) -> string | null {
     if built.exit != 0 && diagnostics.len() == 0 {
         return "${driver.place}: exit ${built.exit}\n${built.stderr}"
     }
-    printed: string[]: []
+    printed: string[*]: []
     if built.stdout.trim() != "" {
         printed.push(built.stdout.right_trim())
     }
@@ -306,7 +306,7 @@ test_a_vader_block_of_another_info_is_misfenced :: fn() -> void {
 
 @test
 test_every_vader_block_of_the_site_runs_or_says_norun :: fn() -> void {
-    misfenced: string[]: []
+    misfenced: string[*]: []
     for page in site_pages() {
         misfenced.push_all(misfenced_of(page, page_text(page)))
     }
@@ -327,7 +327,7 @@ test_a_build_driver_builds_the_program_before_it :: fn() -> void {
 test_every_program_of_the_site_runs_and_prints_what_the_site_says :: fn() -> void {
     programs :: site_programs()
     assert(programs.len() > 0, "the site shows programs")
-    problems: string[]: []
+    problems: string[*]: []
     for i in 0..<programs.len() {
         problem :: run_problem(programs[i], i)
         if problem != null {

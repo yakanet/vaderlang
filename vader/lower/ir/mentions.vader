@@ -82,7 +82,7 @@ expr_mentions :: fn(e: LoweredExpr, symbol_id: i32, kinds: MentionKinds) -> bool
 /// @param symbol_id  the symbol looked for.
 /// @param kinds      which positions count.
 export exprs_mention_symbol :: fn(
-    items: LoweredExpr[], symbol_id: i32, kinds: MentionKinds,
+    items: LoweredExpr[*], symbol_id: i32, kinds: MentionKinds,
 ) -> bool {
     for it in items {
         if expr_mentions(it, symbol_id, kinds) {
@@ -92,7 +92,7 @@ export exprs_mention_symbol :: fn(
     return false
 }
 
-fields_mention :: fn(fields: LoweredStructLitField[], symbol_id: i32, kinds: MentionKinds) -> bool {
+fields_mention :: fn(fields: LoweredStructLitField[*], symbol_id: i32, kinds: MentionKinds) -> bool {
     for f in fields {
         if expr_mentions(f.value, symbol_id, kinds) {
             return true
@@ -178,11 +178,11 @@ mention_test_lit :: fn(value: string) -> LoweredExpr = LoweredStringLit {
 mention_test_target :: fn() -> LoweredExpr = mention_test_ident("s", MENTION_TEST_ID)
 mention_test_other :: fn() -> LoweredExpr = mention_test_ident("other", MENTION_TEST_ID + 1)
 
-mention_test_call :: fn(args: LoweredExpr[]) -> LoweredExpr = mk_lowered_call(
+mention_test_call :: fn(args: LoweredExpr[*]) -> LoweredExpr = mk_lowered_call(
     synthetic_symbol(MENTION_TEST_ID + 1, .Fn, "other"), args, TY_STRING, empty_span(),
 )
 
-mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> LoweredBlock =
+mention_test_block :: fn(stmts: LoweredStmt[*], trailing: LoweredExpr | null) -> LoweredBlock =
     LoweredBlock { .span = empty_span(), .type = TY_STRING, .stmts, .trailing }
 
 @test test_mentions_the_target_ident :: fn() -> void {
@@ -199,7 +199,7 @@ mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> 
 
 // The operand that matters in practice: `s = s + f(s)`.
 @test test_mentions_through_call_args :: fn() -> void {
-    args: LoweredExpr[]: [mention_test_lit("a"), mention_test_target()]
+    args: LoweredExpr[*]: [mention_test_lit("a"), mention_test_target()]
     assert(mentions_s(mention_test_call(args)), "`s` buried in an argument is a read")
 }
 
@@ -214,7 +214,7 @@ mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> 
 // A block reaches the walker as an expression ; its trailing value is the part
 // a naive walk forgets.
 @test test_mentions_a_block_trailing :: fn() -> void {
-    empty: LoweredStmt[]: []
+    empty: LoweredStmt[*]: []
     assert(
         mentions_s(mention_test_block(empty, mention_test_target())),
         "`s` as a block's trailing value is a read",
@@ -222,8 +222,8 @@ mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> 
 }
 
 @test test_mentions_inside_a_loop_body :: fn() -> void {
-    inner: LoweredStmt[]: [LoweredExprStmt { .span = empty_span(), .expr = mention_test_target() }]
-    outer: LoweredStmt[]: [LoweredLoop {
+    inner: LoweredStmt[*]: [LoweredExprStmt { .span = empty_span(), .expr = mention_test_target() }]
+    outer: LoweredStmt[*]: [LoweredLoop {
         .span = empty_span(), .cond = null, .body = mention_test_block(inner, null), .label = "",
         .step = [],
     }]
@@ -232,7 +232,7 @@ mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> 
 }
 
 @test test_mentions_a_nested_block_without_the_target :: fn() -> void {
-    inner: LoweredStmt[]: [LoweredExprStmt { .span = empty_span(), .expr = mention_test_other() }]
+    inner: LoweredStmt[*]: [LoweredExprStmt { .span = empty_span(), .expr = mention_test_other() }]
     assert(
         !mentions_s(mention_test_block(inner, mention_test_lit("z"))),
         "a block mentioning neither `s` nor anything holding it reads nothing",

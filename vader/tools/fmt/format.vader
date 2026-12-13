@@ -15,7 +15,7 @@ export FormatResult :: ParseFailure | Formatted
 /// The parser emitted at least one error ; formatting was skipped because
 /// round-trip parity can't hold on a partial AST.
 export ParseFailure :: struct {
-    diagnostics: Diagnostic[]
+    diagnostics: Diagnostic[*]
 }
 
 /// Successful format: `output` is the canonical text of the input source.
@@ -138,7 +138,7 @@ test_fmt_leaves_a_member_chain_broken_before_each_dot :: fn() -> void {
     fmt_leaves(r"""
         module "t"
 
-        f :: fn(counts: i32[]) -> i32[] {
+        f :: fn(counts: i32[*]) -> i32[*] {
             top :: counts.sort_by((n) -> -n)
                 // the two largest
                 .take(2)
@@ -150,7 +150,7 @@ test_fmt_leaves_a_member_chain_broken_before_each_dot :: fn() -> void {
             return top
         }
 
-        g :: fn(xs: i32[]) -> i32 = xs
+        g :: fn(xs: i32[*]) -> i32 = xs
             .map((v) -> v + 1)
             .fold(0, (acc, v) -> acc + v)
         """)
@@ -167,7 +167,7 @@ test_fmt_measures_the_arguments_of_a_member_from_its_line :: fn() -> void {
     fmt_leaves(r"""
         module "t"
 
-        f :: fn(xs: i32[]) -> i32 = xs.map((v) -> v + 1000000).filter((v) -> v % 2 == 0)
+        f :: fn(xs: i32[*]) -> i32 = xs.map((v) -> v + 1000000).filter((v) -> v % 2 == 0)
             .fold(0, (acc, v) -> acc + v * 1000 + v * 100 + v * 10 + v)
         """)
 }
@@ -360,7 +360,7 @@ test_fmt_keeps_a_comment_after_the_last_item_of_a_list :: fn() -> void {
             use(a)
         }
 
-        out: i32[]: [
+        out: i32[*]: [
             // filled below
         ]
         """)
@@ -404,7 +404,7 @@ test_fmt_leaves_a_comment_before_an_expression_body_to_the_body :: fn() -> void 
             // explain h
             x + 1
 
-        twice :: fn(xs: i32[]) -> i32[] = xs.map((x) ->
+        twice :: fn(xs: i32[*]) -> i32[*] = xs.map((x) ->
             // doubled
             x * 2).collect()
         """)

@@ -14,7 +14,7 @@ describe :: fn(r: Reading) -> string = match r {
 }
 
 main :: fn() -> i32 {
-    readings: Reading[]: [Celsius(21.5), Label("offline")]
+    readings: Reading[*]: [Celsius(21.5), Label("offline")]
     for r in readings {
         println(describe(r))
     }

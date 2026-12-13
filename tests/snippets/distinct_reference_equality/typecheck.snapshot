@@ -12,12 +12,12 @@
   expr 14:36    IdentExpr      :: Rgb
   expr 20:26    ArrayTypeExpr  :: type
   expr 20:26    CallExpr       :: bool
-  expr 20:26    CallExpr       :: i32[]
+  expr 20:26    CallExpr       :: i32[*]
   expr 20:26    FieldExpr      :: fn(i32[]) -> bool
-  expr 20:32    IdentExpr      :: Row
-  expr 20:53    ArrayTypeExpr  :: type
-  expr 20:53    CallExpr       :: i32[]
-  expr 20:59    IdentExpr      :: Row
+  expr 20:33    IdentExpr      :: Row
+  expr 20:54    ArrayTypeExpr  :: type
+  expr 20:54    CallExpr       :: i32[*]
+  expr 20:61    IdentExpr      :: Row
   expr 23:13    StringLitExpr  :: string
   expr 23:16    BinaryExpr     :: bool
   expr 23:16    CallExpr       :: Row
@@ -60,9 +60,9 @@
   expr 25:61    StructLitExpr  :: Rgb
   expr 26:13    StringLitExpr  :: string
   expr 26:16    ArrayTypeExpr  :: type
-  expr 26:16    CallExpr       :: i32[]
-  expr 26:22    CallExpr       :: Row
-  expr 26:22    IdentExpr      :: type
-  expr 26:26    SeqLitExpr     :: Row
+  expr 26:16    CallExpr       :: i32[*]
+  expr 26:23    CallExpr       :: Row
+  expr 26:23    IdentExpr      :: type
+  expr 26:27    SeqLitExpr     :: Row
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void

@@ -38,7 +38,7 @@ export is_empty :: fn<T>(it: Iterator<T>) -> bool {
 /// How many elements `arr` holds: its length, O(1).
 ///
 /// @param arr  source array.
-export count :: fn<T>(arr: T[]) -> i64 = arr.len()
+export count :: fn<T>(arr: T[*]) -> i64 = arr.len()
 
 /// Drain `it`, returning how many elements it yielded: O(n).
 ///
@@ -68,8 +68,8 @@ export last :: fn<T>(it: Iterator<T>) -> T | null {
 /// Drain `it` into a fresh array. Pair with the lazy combinators
 /// (`it.filter(p).map(f).collect()`) when a snapshot is required ;
 /// `for x in it` consumes directly without the intermediate array.
-export collect :: fn<T>(it: Iterator<T>) -> T[] {
-    out: T[]: []
+export collect :: fn<T>(it: Iterator<T>) -> T[*] {
+    out: T[*]: []
     for x in it {
         out.push(x)
     }
@@ -134,7 +134,7 @@ export product :: fn<T: Mul & One>(self: Iterator<T>) -> T {
 /// @param other  right source array.
 /// @return       a lazy `Iterator([T, U])`: `(self[0], other[0])`, ... capped at
 ///               `min(self.len(), other.len())`.
-export zip :: fn<T, U>(self: T[], other: U[]) -> Iterator<[T, U]> {
+export zip :: fn<T, U>(self: T[*], other: U[*]) -> Iterator<[T, U]> {
     n :: if self.len() < other.len() { self.len() } else { other.len() }
     for i in 0..<n {
         yield [self[i], other[i]]
@@ -157,7 +157,7 @@ export zip :: fn<T, U>(self: T[], other: U[]) -> Iterator<[T, U]> {
 ///              while the window fits.
 /// @example
 ///   for w in [1, 2, 3, 4, 5].window(3) { println("${w}") }   // [1,2,3] [2,3,4] [3,4,5]
-export window :: fn<T>(self: T[], size: i64) -> Iterator<T[]> {
+export window :: fn<T>(self: T[*], size: i64) -> Iterator<T[*]> {
     n :: self.len()
     count :: if size > 0 && n >= size { n - size + 1 } else { 0 }
     for start in 0..<count {
@@ -204,13 +204,13 @@ CHUNK_RESERVE_CAP: i64: 1024
 ///              run, ... , then the shorter remainder if any.
 /// @example
 ///   for c in [1, 2, 3, 4, 5].chunked(2) { println("${c}") }   // [1, 2] [3, 4] [5]
-export chunked :: fn<T>(self: Iterator<T>, size: i64) -> Iterator<T[]> {
+export chunked :: fn<T>(self: Iterator<T>, size: i64) -> Iterator<T[*]> {
     if size == 0 {
         return
     }
     // Capped : a huge `size` over a short stream must not reserve it whole.
     reserve :: if size < CHUNK_RESERVE_CAP { size } else { CHUNK_RESERVE_CAP }
-    chunk: T[] = [] * reserve
+    chunk: T[*] = [] * reserve
     for x in self {
         chunk.push(x)
         if chunk.len() == size {
@@ -281,7 +281,7 @@ export filter_is :: fn<U, T>(self: Iterator<T>) -> Iterator<U> {
 /// @param self  source iterator.
 /// @param f     mapper from one element to an array of outputs.
 /// @return      an iterator over `f(x0)` then `f(x1)` then ... , flattened.
-export flat_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U[]) -> Iterator<U> {
+export flat_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U[*]) -> Iterator<U> {
     for x in self {
         for y in f(x) {
             yield y
@@ -585,7 +585,7 @@ import "std/testing"
 
 @test test_sum :: fn() -> void {
     assert_eq(sum([1, 2, 3, 4]), 10)
-    empty: i32[]: []
+    empty: i32[*]: []
     assert_eq(sum(empty), 0)
 }
 
@@ -619,7 +619,7 @@ import "std/testing"
 }
 
 @test test_window :: fn() -> void {
-    windows: i32[][]: []
+    windows: i32[*][*]: []
     for w in [1, 2, 3, 4, 5].window(3) {
         windows.push(w)
     }
@@ -630,14 +630,14 @@ import "std/testing"
     assert_eq(windows[2][2], 5)
 
     // no partial windows : size > len yields nothing
-    over: i32[][]: []
+    over: i32[*][*]: []
     for w in [1, 2, 3].window(5) {
         over.push(w)
     }
     assert_eq(over.len(), 0)
 
     // size 0 yields nothing
-    zero: i32[][]: []
+    zero: i32[*][*]: []
     for w in [1, 2, 3].window(0) {
         zero.push(w)
     }
@@ -645,7 +645,7 @@ import "std/testing"
 }
 
 @test test_chain :: fn() -> void {
-    out: i32[]: []
+    out: i32[*]: []
     for x in chain([1, 2], [3, 4, 5]) {
         out.push(x)
     }
@@ -655,8 +655,8 @@ import "std/testing"
 }
 
 @test test_indexed :: fn() -> void {
-    idxs: i64[]: []
-    vals: string[]: []
+    idxs: i64[*]: []
+    vals: string[*]: []
     for [s, i] in ["a", "b", "c"].indexed() {
         idxs.push(i)
         vals.push(s)
@@ -686,7 +686,7 @@ import "std/testing"
 }
 
 @test test_chunked_empty :: fn() -> void {
-    empty: i32[]: []
+    empty: i32[*]: []
     assert_eq(empty.chunked(3).count(), 0)
 }
 
@@ -703,32 +703,32 @@ import "std/testing"
 }
 
 @test test_filter_not_null :: fn() -> void {
-    maybe: (i32 | null)[]: [1, null, 3, null]
+    maybe: (i32 | null)[*]: [1, null, 3, null]
     assert_eq(maybe.filter_not_null().sum(), 4)
 }
 
 @test test_filter_is_keeps_one_variant :: fn() -> void {
-    mixed: (i32 | string)[]: [1, "a", 2, "b", 3]
+    mixed: (i32 | string)[*]: [1, "a", 2, "b", 3]
     assert_eq(mixed.filter_is<i32>().sum(), 6)
     assert_eq(mixed.filter_is<string>().fold("", (acc: string, s: string) -> acc + s), "ab")
 }
 
 @test test_filter_is_keeps_a_union :: fn() -> void {
-    mixed: (i32 | string | f64)[]: [1, "a", 2.5, 3]
+    mixed: (i32 | string | f64)[*]: [1, "a", 2.5, 3]
     assert_eq(mixed.filter_is<i32 | f64>().count(), 3)
 }
 
 @test test_any_match :: fn() -> void {
     assert([1, 2, 3].any_match((x: i32) -> x == 2), "should find 2")
     assert(![1, 2, 3].any_match((x: i32) -> x == 9), "should not find 9")
-    empty: i32[]: []
+    empty: i32[*]: []
     assert(!empty.any_match((x: i32) -> true), "an empty array never matches")
 }
 
 @test test_all_match :: fn() -> void {
     assert([2, 4, 6].all_match((x: i32) -> x % 2 == 0), "all even")
     assert(![2, 3, 6].all_match((x: i32) -> x % 2 == 0), "3 is odd")
-    empty: i32[]: []
+    empty: i32[*]: []
     assert(empty.all_match((x: i32) -> false), "an empty array always matches (vacuous)")
 }
 
@@ -859,7 +859,7 @@ test_max_by_keeps_the_first_of_equal_keys :: fn() -> void {
 
 @test
 test_min_by_of_nothing_is_null :: fn() -> void {
-    empty: string[]: []
+    empty: string[*]: []
     assert(empty.min_by((s: string) -> s.byte_len()) == null, "no element, no least key")
 }
 
@@ -908,7 +908,7 @@ test_scan_yields_each_state :: fn() -> void {
 
 @test
 test_scan_of_nothing_yields_nothing :: fn() -> void {
-    empty: i32[]: []
+    empty: i32[*]: []
     assert_eq(empty.scan(0, (total: i32, x: i32) -> total + x).count(), 0)
 }
 

@@ -10,4 +10,4 @@ export Cfg :: struct {
 export CFG :: Cfg { .n = 1 }
 
 @singleton
-export counts :: fn() -> i32[] = [0, 0]
+export counts :: fn() -> i32[*] = [0, 0]

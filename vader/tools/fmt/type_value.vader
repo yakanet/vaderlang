@@ -70,7 +70,7 @@ is_type_join :: fn(e: p.BinaryExpr) -> bool {
 is_type_operand :: fn(e: p.Expr) -> bool = e is p.NullLitExpr || is_type_value(e)
 
 // Whether `elements` spell a tuple type : two types or more.
-is_tuple_type :: fn(elements: p.Expr[]) -> bool {
+is_tuple_type :: fn(elements: p.Expr[*]) -> bool {
     if elements.len() < 2 {
         return false
     }

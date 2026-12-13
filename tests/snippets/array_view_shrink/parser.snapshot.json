@@ -61,7 +61,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Node"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -78,7 +79,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Node"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -200,7 +202,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Node"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -300,7 +303,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Node"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false

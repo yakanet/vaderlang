@@ -293,7 +293,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "T"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null

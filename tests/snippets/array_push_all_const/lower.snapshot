@@ -2,12 +2,12 @@
 
 ## snippet
   storage
-    const ITEMS: Item[]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
+    const ITEMS: Item[*]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
   snippet.Inner :: struct { tag: string }  // snippet$Inner
-  snippet.Item :: struct { name: string, inner: Inner[] }  // snippet$Item
-  __copy__snippet_Item__ :: fn(value: Item[]) -> Item[]
+  snippet.Item :: struct { name: string, inner: Inner[*] }  // snippet$Item
+  __copy__snippet_Item__ :: fn(value: Item[*]) -> Item[*]
   snippet.main :: fn() -> i32 {  // snippet$main
-      dst: Item[] = [] :Item[]
+      dst: Item[*] = [] :Item[*]
       @array.push_all(dst, @fresh(snippet.ITEMS))
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
@@ -17,7 +17,7 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       {
-          __for_arr_2: Item[] = dst
+          __for_arr_2: Item[*] = dst
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {

@@ -1791,7 +1791,8 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "u8"
-                  }
+                  },
+                  "suffix": "[*]"
                 },
                 "right": {
                   "kind": "IdentExpr",
@@ -1830,7 +1831,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "u8"
-                    }
+                    },
+                    "suffix": "[*]"
                   }
                 },
                 "then": {

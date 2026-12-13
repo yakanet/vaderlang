@@ -34,7 +34,7 @@ MAX_FIX_ROUNDS: i32: 8
 /// @return      0 once no fix is left, 1 when the input names nothing to check,
 ///              a file cannot be written, or a fix broke the program, 2 on an
 ///              `--entry` given with a file.
-export cmd_fix :: fn(args: string[]) -> i32 {
+export cmd_fix :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("fix", args)
     if parsed is i32 {
         return parsed
@@ -57,7 +57,7 @@ export cmd_fix :: fn(args: string[]) -> i32 {
             return fix_entries([input.file], input.project_root, scope, request)
         }
         is ManifestProject -> {
-            entries: Path[]: []
+            entries: Path[*]: []
             for entry in input.entries {
                 entries.push(entry.file)
             }
@@ -72,7 +72,7 @@ export cmd_fix :: fn(args: string[]) -> i32 {
 
 // What `vader fix` was asked, beside its input.
 FixRequest :: struct {
-    include_path_flags: string[]
+    include_path_flags: string[*]
     /// The codes whose fixes apply, `--only` ; empty for every code.
     only:               Set<string>
     /// `--dry-run`: say what the first round would apply, and write nothing.
@@ -101,7 +101,7 @@ FixRound :: struct {
 // Check `entries` and apply their fixes to the files under `scope`, round after
 // round, until none is left.
 fix_entries :: fn(
-    entries: Path[], project_root: string | null, scope: string, request: FixRequest,
+    entries: Path[*], project_root: string | null, scope: string, request: FixRequest,
 ) -> i32 {
     root :: real_path(scope) else Path(scope)
     applied := 0
@@ -143,9 +143,9 @@ fix_entries :: fn(
 
 // The diagnostics a check of `entries` reports, as `vader check` prints them.
 checked_diagnostics :: fn(
-    entries: Path[], project_root: string | null, request: FixRequest,
-) -> Diagnostic[] {
-    all: Diagnostic[]: []
+    entries: Path[*], project_root: string | null, request: FixRequest,
+) -> Diagnostic[*] {
+    all: Diagnostic[*]: []
     for entry in entries {
         le :: lower_to_entry_with(entry, request.include_path_flags, project_root)
         all.push_all(le.pre_diags)
@@ -155,7 +155,7 @@ checked_diagnostics :: fn(
 }
 
 // How many errors of each code `diags` holds.
-error_counts :: fn(diags: Diagnostic[]) -> Map<string, i32> {
+error_counts :: fn(diags: Diagnostic[*]) -> Map<string, i32> {
     counts :: Map<string, i32> {}
     for d in diags {
         if d.severity == .Error {
@@ -178,8 +178,8 @@ new_error :: fn(before: Map<string, i32>, after: Map<string, i32>) -> string | n
 // The safe fixes of `diags` that `request` keeps, by the file their edits name:
 // a fix naming a file outside `root`, code the compiler wrote, or more than one
 // file is left out.
-fixes_by_file :: fn(diags: Diagnostic[], root: Path, request: FixRequest) -> Map<string, Fix[]> {
-    out :: Map<string, Fix[]> {}
+fixes_by_file :: fn(diags: Diagnostic[*], root: Path, request: FixRequest) -> Map<string, Fix[*]> {
+    out :: Map<string, Fix[*]> {}
     // Whether each file met lies under `root`, resolved once.
     under :: Map<string, bool> {}
     for d in diags {
@@ -216,7 +216,7 @@ WrittenRound :: struct {
 // Apply `by_file`, each file read and written once, and say what was written ;
 // null when a file could not be read or written, every file written so far put
 // back.
-apply_round :: fn(by_file: Map<string, Fix[]>, root: string) -> WrittenRound | null {
+apply_round :: fn(by_file: Map<string, Fix[*]>, root: string) -> WrittenRound | null {
     applied := 0
     originals :: Map<string, string> {}
     for [file, fixes] in by_file {
@@ -251,7 +251,7 @@ restore :: fn(originals: Map<string, string>) -> void {
 }
 
 // Print what a first round would apply, file by file.
-print_planned :: fn(by_file: Map<string, Fix[]>, root: string) -> void {
+print_planned :: fn(by_file: Map<string, Fix[*]>, root: string) -> void {
     for [file, fixes] in by_file {
         for fix in fixes {
             println("${relative_to(file, root)}: would ${fix.title}")

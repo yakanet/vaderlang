@@ -23,13 +23,13 @@ import "vader/core/bytecode"
 /// @param new_len     length of the rewritten body.
 /// @return            a fresh debug table of length `new_len`.
 remap_debug :: fn(
-    old_debug: (DebugPos | null)[],
-    old_to_new: i32[],
+    old_debug: (DebugPos | null)[*],
+    old_to_new: i32[*],
     new_len: i64,
-) -> (DebugPos | null)[] {
+) -> (DebugPos | null)[*] {
     // `old_debug` and `old_to_new` are always parallel to the old body (both
     // grown one entry per op), so a plain walk over `old_debug` is safe.
-    new_debug: (DebugPos | null)[]: [null] * new_len
+    new_debug: (DebugPos | null)[*]: [null] * new_len
     for i in 0..<old_debug.len() {
         np :: old_to_new[i]
         if np < 0 { continue }
@@ -45,7 +45,7 @@ remap_debug :: fn(
 
 /// Append `value` when the cursor is at the end ; overwrite in place
 /// otherwise: the write primitive every peephole in this file goes through.
-push_or_assign :: fn(items: Op[], sp: i64, value: Op) -> void {
+push_or_assign :: fn(items: Op[*], sp: i64, value: Op) -> void {
     if sp == items.len() {
         items.push(value)
     } else {
@@ -59,7 +59,7 @@ push_or_assign :: fn(items: Op[], sp: i64, value: Op) -> void {
 /// that forgets leaves a stale number behind; the emitter checks the hint
 /// against the array it actually pops and declines to lift on a mismatch, so the
 /// cost of forgetting is a missed optimisation, not a miscompile.
-remap_push_cache_slot :: fn(op: Op, remap: i32[]) -> Op {
+remap_push_cache_slot :: fn(op: Op, remap: i32[*]) -> Op {
     if !(op is ArrayPush) {
         return op
     }
@@ -99,10 +99,10 @@ import "std/testing"
 }
 
 @test test_remap_debug_identity_preserves_positions :: fn() -> void {
-    old_debug: (DebugPos | null)[]: []
+    old_debug: (DebugPos | null)[*]: []
     old_debug.push(DebugPos { .file = "f", .line = 1, .column = 1 })
     old_debug.push(DebugPos { .file = "f", .line = 2, .column = 1 })
-    old_to_new: i32[]: []
+    old_to_new: i32[*]: []
     old_to_new.push(0)
     old_to_new.push(1)
     out :: remap_debug(old_debug, old_to_new, 2)
@@ -114,10 +114,10 @@ import "std/testing"
 
 @test test_remap_debug_fold_keeps_first_nonnull :: fn() -> void {
     // Two old ops fold onto the same new pc ; the head's real position wins.
-    old_debug: (DebugPos | null)[]: []
+    old_debug: (DebugPos | null)[*]: []
     old_debug.push(DebugPos { .file = "f", .line = 10, .column = 1 })
     old_debug.push(DebugPos { .file = "f", .line = 20, .column = 1 })
-    old_to_new: i32[]: []
+    old_to_new: i32[*]: []
     old_to_new.push(0)
     old_to_new.push(0)
     out :: remap_debug(old_debug, old_to_new, 1)
@@ -130,10 +130,10 @@ import "std/testing"
     // A synthetic (null) head must not shadow a later real position on the
     // same folded slot: first NON-NULL wins.
     synthetic: DebugPos | null: null
-    old_debug: (DebugPos | null)[]: []
+    old_debug: (DebugPos | null)[*]: []
     old_debug.push(synthetic)
     old_debug.push(DebugPos { .file = "f", .line = 42, .column = 1 })
-    old_to_new: i32[]: []
+    old_to_new: i32[*]: []
     old_to_new.push(0)
     old_to_new.push(0)
     out :: remap_debug(old_debug, old_to_new, 1)
@@ -143,10 +143,10 @@ import "std/testing"
 }
 
 @test test_remap_debug_drops_removed_ops :: fn() -> void {
-    old_debug: (DebugPos | null)[]: []
+    old_debug: (DebugPos | null)[*]: []
     old_debug.push(DebugPos { .file = "f", .line = 5, .column = 1 })
     old_debug.push(DebugPos { .file = "f", .line = 6, .column = 1 })
-    old_to_new: i32[]: []
+    old_to_new: i32[*]: []
     old_to_new.push(-1)   // dropped
     old_to_new.push(0)
     out :: remap_debug(old_debug, old_to_new, 1)

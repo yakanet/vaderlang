@@ -4,8 +4,8 @@
   FnDecl         clamp_to             :: fn(i64) -> T
   FnDecl         exactly              :: fn(i64) -> T
   ConstDecl      Hour                 :: type
-  FnDecl         lowest               :: fn(T[]) -> T
-  FnDecl         main                 :: fn(string[]) -> i32
+  FnDecl         lowest               :: fn(T[*]) -> T
+  FnDecl         main                 :: fn(string[*]) -> i32
   ConstDecl      Month                :: type
   FnDecl         show                 :: fn(T) -> string
   FnDecl         span_of              :: fn(T, T) -> i64
@@ -38,7 +38,7 @@
   expr 27:44    IdentExpr      :: T
   expr 27:48    IdentExpr      :: T
   expr 30:13    IntrinsicCallExpr :: T
-  expr 31:14    IdentExpr      :: T[]
+  expr 31:14    IdentExpr      :: T[*]
   expr 32:12    BinaryExpr     :: bool
   expr 32:12    IdentExpr      :: T
   expr 32:16    IdentExpr      :: T
@@ -77,11 +77,11 @@
   expr 49:63    CallExpr       :: u8
   expr 49:63    IdentExpr      :: fn(T) -> T
   expr 49:73    IdentExpr      :: u8
-  expr 50:20    SeqLitExpr     :: Hour[]
+  expr 50:21    SeqLitExpr     :: Hour[*]
   expr 51:13    StringLitExpr  :: string
   expr 51:23    CallExpr       :: Hour
   expr 51:23    FieldExpr      :: fn() -> Hour
-  expr 51:23    IdentExpr      :: Hour[]
+  expr 51:23    IdentExpr      :: Hour[*]
   expr 51:46    CallExpr       :: i64
   expr 51:46    IdentExpr      :: fn(T, T) -> i64
   expr 51:5     CallExpr       :: void
@@ -89,7 +89,7 @@
   expr 51:54    IdentExpr      :: Hour
   expr 51:60    CallExpr       :: Hour
   expr 51:60    FieldExpr      :: fn() -> Hour
-  expr 51:60    IdentExpr      :: Hour[]
+  expr 51:60    IdentExpr      :: Hour[*]
   expr 52:13    CallExpr       :: string
   expr 52:13    IdentExpr      :: fn(T) -> string
   expr 52:18    IdentExpr      :: Month
@@ -98,7 +98,7 @@
   expr 53:14    BinaryExpr     :: i64
   expr 53:14    CallExpr       :: i64
   expr 53:14    FieldExpr      :: fn() -> i64
-  expr 53:14    IdentExpr      :: string[]
+  expr 53:14    IdentExpr      :: string[*]
   expr 54:17    CallExpr       :: Month
   expr 54:17    IdentExpr      :: fn(i64) -> T
   expr 54:25    BinaryExpr     :: i64

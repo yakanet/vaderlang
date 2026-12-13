@@ -4,7 +4,7 @@
 
 module "text_block_hugged_call_stays"
 
-emit :: fn(parts: string[], n: i32) -> void {
+emit :: fn(parts: string[*], n: i32) -> void {
     parts.push("""
         block ${n}
           local.get 0

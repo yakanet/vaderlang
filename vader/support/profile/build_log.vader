@@ -36,13 +36,13 @@ BuildLog :: struct {
     /// The step under way (`step_of`), -1 between two programs.
     step: i32 = -1
     /// The passes of the step under way, in the order they first ran.
-    passes: PassTime[] = []
+    passes: PassTime[*] = []
     /// What the step under way counted (`note_step`), shown instead of its passes.
     note: string = ""
     /// The stages run since the last step printed.
-    stages: StageTime[] = []
+    stages: StageTime[*] = []
     /// The names of the programs written, for the last line.
-    built: string[] = []
+    built: string[*] = []
 }
 
 @singleton
@@ -195,7 +195,7 @@ SHOWN_NS: i64: 100_000
 
 // What a stage took for its sources and for its bodies: `sources 2.0 ms`.
 stage_detail :: fn(stage: StageTime) -> string {
-    parts: string[]: []
+    parts: string[*]: []
     if stage.sources_ns > 0 {
         parts.push("sources ${display_duration(stage.sources_ns)}")
     }

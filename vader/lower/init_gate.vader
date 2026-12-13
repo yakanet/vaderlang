@@ -55,12 +55,12 @@ gated_build :: fn(
     build: Symbol,
     reentered: LoweredStmt,
     span: Span,
-) -> LoweredStmt[] {
+) -> LoweredStmt[*] {
     make :: gate_fn_type(project_ctx, fns.gate_or_new)
     gate_type :: make.return_type
     slot :: new_global(project_ctx, module, "${name}.gate", make.params[0], span)
     gate :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Local, "gate")
-    run_args: LoweredExpr[]: [
+    run_args: LoweredExpr[*]: [
         LoweredIdent { .span, .type = gate_type, .symbol = gate },
         LoweredIdent { .span, .type = mk_fn([], TY_VOID), .symbol = build },
     ]
@@ -89,7 +89,7 @@ gated_build :: fn(
 // The function `build`, mangled `mangled`, that runs `stmts` under the gate of the
 // value `origin` is the entry of.
 gate_build_fn :: fn(
-    origin: MonoEntry, mangled: string, build: Symbol, stmts: LoweredStmt[], span: Span,
+    origin: MonoEntry, mangled: string, build: Symbol, stmts: LoweredStmt[*], span: Span,
 ) -> LoweredFnDecl = LoweredFnDecl {
     .mangled,
     .params      = [],

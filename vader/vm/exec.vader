@@ -45,9 +45,9 @@ STEP_BUDGET_UNREACHABLE: i64: 1 << 62
 Frame :: struct {
     /// Live handles, not copies: an `ArrayVal` here is the object `array.push`
     /// grows in place.
-    stack:          Value[]
-    payload:        i64[]
-    tag:            StackTag[]
+    stack:          Value[*]
+    payload:        i64[*]
+    tag:            StackTag[*]
     sp:             i64
     pc:             i32
 }
@@ -213,7 +213,7 @@ peek_array_mut :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> Array
 /// @param fn_body  the frame's function.
 /// @param slots    its parameters then locals, in slot order.
 /// @param at_pc    the op it stands at, in `fn_body.body`'s pc space.
-pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Value[], at_pc: i32) -> PauseFrame {
+pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Value[*], at_pc: i32) -> PauseFrame {
     file := ""
     line := 0
     if at_pc >= 0 && i64(at_pc) < fn_body.debug.len() {
@@ -240,15 +240,15 @@ DEBUG_MAX_ELEMS: i64: 64
 // `[0..params)` are params (no source names in `BcSignature` -> `arg0`, `arg1`,
 // ...) ; `locals[k]` lives at slot `params + k`. Accurate when the target is
 // compiled `optimize = false` (no slot coalescing): the DAP compile's mode.
-project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod: bc.BytecodeModule) -> PauseVar[] {
+project_locals :: fn(slots: Value[*], at_pc: i32, fn_body: bc.BcFunction, bc_mod: bc.BytecodeModule) -> PauseVar[*] {
     param_count :: fn_body.signature.params.len()
     total_slots :: param_count + fn_body.locals.len()
     // Per-slot [first, last] touch pc: a slot's live window. A local shows only
     // when the current pc is inside it (`optimize = false` gives each source
     // local its own slot, so the window ≈ its lexical scope). This hides
     // not-yet-declared locals and the `v` of already-finished sibling loops.
-    first: i32[]: [-1] * total_slots
-    last:  i32[]: [-1] * total_slots
+    first: i32[*]: [-1] * total_slots
+    last:  i32[*]: [-1] * total_slots
     for pc in 0..<fn_body.body.len() {
         s :: bc.slot_touched(fn_body.body[pc])
         if s >= 0 && i64(s) < total_slots {
@@ -257,7 +257,7 @@ project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod:
         }
     }
 
-    out: PauseVar[]: []
+    out: PauseVar[*]: []
     // Params live the whole frame: always shown, named from the signature
     // (`param_names`, empty on name-less paths -> `arg<i>`).
     for p in 0..<param_count {
@@ -278,7 +278,7 @@ project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod:
 }
 
 // True when `slot`'s live window (`[first, last]` touch pc) contains `pc`.
-slot_in_scope :: fn(first: i32[], last: i32[], slot: i64, pc: i32) -> bool {
+slot_in_scope :: fn(first: i32[*], last: i32[*], slot: i64, pc: i32) -> bool {
     if first[slot] < 0 { return false }
     return first[slot] <= pc && pc <= last[slot]
 }
@@ -295,7 +295,7 @@ param_display_name :: fn(sig: bc.BcSignature, p: i64) -> string {
 // children. Depth-bounded (which also breaks cycles) ; arrays cap at
 // `DEBUG_MAX_ELEMS`.
 project_var :: fn(name: string, v: Value, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar {
-    children: PauseVar[] = []
+    children: PauseVar[*] = []
     if depth < DEBUG_MAX_DEPTH {
         if v is ArrayVal {
             shown :: min(element_count(v), DEBUG_MAX_ELEMS)
@@ -312,9 +312,9 @@ project_var :: fn(name: string, v: Value, bc_mod: bc.BytecodeModule, depth: i32)
 // Project a struct's fields, naming each from the module type table's
 // `BcStruct.fields` (falling back to `field<i>` if the entry isn't a struct or
 // is shorter than the value's field list).
-project_struct_fields :: fn(s: StructVal, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar[] {
-    out: PauseVar[]: []
-    names: string[]: []
+project_struct_fields :: fn(s: StructVal, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar[*] {
+    out: PauseVar[*]: []
+    names: string[*]: []
     if in_range(s.type_id, bc_mod.types.len()) {
         entry :: bc_mod.types[s.type_id]
         if entry is bc.BcStruct {
@@ -340,7 +340,7 @@ project_struct_fields :: fn(s: StructVal, bc_mod: bc.BytecodeModule, depth: i32)
 ///                        (`"call.indirect"`, `"defer.pop_exec"`, ...).
 /// @error                 a `Trap` if out of range.
 /// @error                 `function_index < 0` or `>= functions.len()`.
-validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[], at_pc: i32, op_label: string) -> void | Trap {
+validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[*], at_pc: i32, op_label: string) -> void | Trap {
     if is_fn_index_out_of_range(function_index, functions) {
         return fn_index_trap(function_index, at_pc, op_label)
     }
@@ -349,7 +349,7 @@ validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[], at_pc: 
 // `VirtualCall` tests with this predicate and builds the trap only on failure: a
 // fn that may build a `Trap` carries a GC frame, so calling `validate_fn_index`
 // on the hot path pays that frame on every call.
-is_fn_index_out_of_range :: fn(function_index: i32, functions: bc.BcFunction[]) = function_index < 0 || i64(function_index) >= functions.len()
+is_fn_index_out_of_range :: fn(function_index: i32, functions: bc.BcFunction[*]) = function_index < 0 || i64(function_index) >= functions.len()
 
 fn_index_trap :: fn(function_index: i32, at_pc: i32, op_label: string) = Trap {
     .message = "${op_label} function ${function_index} out of range at pc=${at_pc}",
@@ -405,10 +405,10 @@ apply_eq_binop :: fn(frame: Frame, op_label: string, negate: bool) -> void | Tra
 ///                               parameter, or one that cannot hold a `string[]`.
 build_main_args :: fn(
     entry: bc.BcFunction,
-    host_argv: string[],
+    host_argv: string[*],
     string_array_type_id: i32,
-) -> Value[] | Trap {
-    out: Value[]: []
+) -> Value[*] | Trap {
+    out: Value[*]: []
     params :: entry.signature.params
     if params.len() == 0 {
         return out
@@ -435,10 +435,10 @@ build_main_args :: fn(
 // them, else the command line a `main` takes (`build_main_args`).
 entry_args :: fn(
     entry: bc.BcFunction,
-    host_argv: string[],
-    given: Value[] | null,
+    host_argv: string[*],
+    given: Value[*] | null,
     string_array_type_id: i32,
-) -> Value[] | Trap {
+) -> Value[*] | Trap {
     if given == null {
         return build_main_args(entry, host_argv, string_array_type_id)
     }
@@ -456,7 +456,7 @@ entry_args :: fn(
 /// @param host_argv  forwarded CLI argv for a one-parameter `main`.
 /// @return           `Ok(value)` when `main` returns ; the `Trap` of any VM-level
 ///                   error otherwise.
-export exec :: fn(state: VmState, host_argv: string[]) -> VmResult = exec_entry(state, state.main_index, host_argv, null, false, null)
+export exec :: fn(state: VmState, host_argv: string[*]) -> VmResult = exec_entry(state, state.main_index, host_argv, null, false, null)
 
 /// Run the fn named `mangled` as the entry: used by `vader test` to run each
 /// test in isolation. A `Trap` (e.g. a failed `assert`) is the test failure ;
@@ -468,9 +468,9 @@ export exec :: fn(state: VmState, host_argv: string[]) -> VmResult = exec_entry(
 /// @param args     its arguments, one per parameter.
 /// @return         the run outcome, or a `Trap` when no such fn exists or it
 ///                 takes another number of arguments.
-export exec_fn :: fn(state: VmState, mangled: string, args: Value[] = []) -> VmResult {
+export exec_fn :: fn(state: VmState, mangled: string, args: Value[*] = []) -> VmResult {
     idx :: entry_named(state, mangled) else return idx
-    no_args: string[]: []
+    no_args: string[*]: []
     ran :: run_entry(state, idx, no_args, null, false, null, args)
     outcome :: without_frames(after_entry(ran, "the test"))
     // Only its own: the tests of a process may run side by side.
@@ -495,8 +495,8 @@ export exec_fn :: fn(state: VmState, mangled: string, args: Value[] = []) -> VmR
 ///                 budget, a refused host, a global slot, or a VM-level error).
 export exec_comptime_value :: fn(state: VmState, mangled: string) -> ValueResult | StackOverflow {
     idx :: entry_named(state, mangled) else return idx
-    no_args: string[]: []
-    capture: Value[]: [zero_value()]
+    no_args: string[*]: []
+    capture: Value[*]: [zero_value()]
     ran :: run_entry(state, idx, no_args, capture, true, null)
     outcome :: after_entry(ran, "the evaluation")
     if outcome is Trap | StackOverflow {
@@ -509,7 +509,7 @@ export exec_comptime_value :: fn(state: VmState, mangled: string) -> ValueResult
 export StackOverflow :: struct {
     trap: Trap
     /// The functions on the call stack, outermost first.
-    frames: string[]
+    frames: string[*]
 }
 
 // The index of the fn named `mangled`, or the trap of a name no fn carries.
@@ -570,7 +570,7 @@ slot_valtype :: fn(body: bc.BcFunction, slot: i32) -> bc.ValType {
 // A non-primitive field returns `Ref` (never narrow), so `narrow_mask` no-ops.
 // Backs the `struct.new` narrow-field mask : a struct literal builds its fields
 // straight from the stack (`build_struct`) with no intervening narrow `local.set`.
-field_valtype :: fn(types: bc.BcType[], type_index: i32) -> bc.ValType {
+field_valtype :: fn(types: bc.BcType[*], type_index: i32) -> bc.ValType {
     if type_index < 0 || i64(type_index) >= types.len() { return .Ref }
     t :: types[type_index]
     if t is bc.BcScalar { return t.val }
@@ -591,7 +591,7 @@ field_valtype :: fn(types: bc.BcType[], type_index: i32) -> bc.ValType {
 ///                     comes from `prepare_debug`.
 /// @return             the exit code, or the trap that stopped the run.
 export exec_entry :: fn(
-    state: VmState, entry_index: i32, host_argv: string[], capture: Value[] | null, is_comptime: bool,
+    state: VmState, entry_index: i32, host_argv: string[*], capture: Value[*] | null, is_comptime: bool,
     debug: DebugController | null,
 ) -> VmResult {
     // The program run before in the process has ended. Its slots stayed bound for
@@ -612,8 +612,8 @@ without_frames :: fn(outcome: VmResult | StackOverflow) -> VmResult {
 // `exec_entry`, a call past `MAX_FRAME_DEPTH` keeping the call stack. The entry
 // takes `given` when the host passes its arguments, the command line otherwise.
 run_entry :: fn(
-    state: VmState, entry_index: i32, host_argv: string[], capture: Value[] | null, is_comptime: bool,
-    debug: DebugController | null, given: Value[] | null = null,
+    state: VmState, entry_index: i32, host_argv: string[*], capture: Value[*] | null, is_comptime: bool,
+    debug: DebugController | null, given: Value[*] | null = null,
 ) -> VmResult | StackOverflow {
     if entry_index < 0 || i64(entry_index) >= state.bc.functions.len() {
         return Trap { .message = "no entry function (index=${entry_index})" }
@@ -641,7 +641,7 @@ build_array :: fn(type_id: i32, length: i32, frame: Frame) -> void | Trap {
     }
     needed :: i64(length)
     arg_base :: frame.sp - needed
-    elements: Value[]: [] * needed
+    elements: Value[*]: [] * needed
     for element_index in 0..<needed {
         elements.push(peek_owned(frame, arg_base + element_index))
     }
@@ -664,14 +664,14 @@ build_array :: fn(type_id: i32, length: i32, frame: Frame) -> void | Trap {
 /// @error          `type_id` out of range ; type-table entry isn't a
 ///                 `BcStruct` ; stack carries fewer than `field_count`
 ///                 values.
-build_struct :: fn(types: bc.BcType[], type_id: i32, frame: Frame) -> void | Trap {
+build_struct :: fn(types: bc.BcType[*], type_id: i32, frame: Frame) -> void | Trap {
     type_decl :: types[type_id]
     if !(type_decl is bc.BcStruct) {
         return Trap { .message = "struct.new type ${type_id} is not a struct at pc=${frame.pc}" }
     }
     field_count :: type_decl.fields.len()
     arg_base :: frame.sp - field_count
-    fields: Value[]: []
+    fields: Value[*]: []
     for field_index in 0..<field_count {
         // Narrow-typed field => truncate to width, mirroring a C narrow struct
         // field ; the literal's field value comes straight off the stack with no
@@ -703,7 +703,7 @@ build_struct :: fn(types: bc.BcType[], type_id: i32, frame: Frame) -> void | Tra
 /// @error              a `Trap` on stack underflow /
 ///                     negative size.
 /// @error              empty stack ; negative size.
-build_buffer :: fn(frame: Frame, handle_cell: i32[]) -> void | Trap {
+build_buffer :: fn(frame: Frame, handle_cell: i32[*]) -> void | Trap {
     size_unwrap :: read_i32(peek_val(frame, frame.sp - 1), frame.pc, "buffer.new size")
         else return size_unwrap
     if size_unwrap < 0 {
@@ -711,7 +711,7 @@ build_buffer :: fn(frame: Frame, handle_cell: i32[]) -> void | Trap {
             .message = "buffer.new size ${i32(size_unwrap)} is negative at pc=${frame.pc}",
         }
     }
-    bytes: u8[]: [] * i64(size_unwrap)
+    bytes: u8[*]: [] * i64(size_unwrap)
     for _ in 0..<i64(size_unwrap) {
         bytes.push(0)
     }
@@ -830,7 +830,7 @@ do_memory_copy :: fn(frame: Frame) -> void | Trap {
     if dst_off + n > dst_unwrap.bytes.len() {
         return Trap { .message = "memory_copy dest range [${dst_off}, ${dst_off + n}) exceeds ${dst_unwrap.bytes.len()} at pc=${frame.pc}" }
     }
-    snapshot: u8[]: [] * n
+    snapshot: u8[*]: [] * n
     for i in 0..<n {
         snapshot.push(src_unwrap.bytes[src_off + i])
     }
@@ -847,8 +847,8 @@ do_memory_copy :: fn(frame: Frame) -> void | Trap {
 /// `std/runtime` reads and the handle source of `buffer.new`. Boxed cells, since
 /// `dispatch_import` and `build_buffer` update them in place.
 RunHost :: struct {
-    gc_state:    i64[]
-    obj_handles: i32[]
+    gc_state:    i64[*]
+    obj_handles: i32[*]
 }
 
 new_run_host :: fn() -> RunHost = RunHost { .gc_state = [0], .obj_handles = [0] }

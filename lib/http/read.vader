@@ -62,7 +62,7 @@ RequestLine :: struct {
 LEADING_EMPTY_LINES: i64: 4
 
 // The request line, null when the source ended before it.
-read_request_line :: fn(reader: BufferedReader, limits: Limits) -> u8[] | null | HttpError {
+read_request_line :: fn(reader: BufferedReader, limits: Limits) -> u8[*] | null | HttpError {
     for _ in 0..=LEADING_EMPTY_LINES {
         line :: read_head_line(reader, limits.start_line, .TargetTooLong) else is null {
             return null
@@ -79,7 +79,7 @@ read_request_line :: fn(reader: BufferedReader, limits: Limits) -> u8[] | null |
 
 // `method SP request-target SP HTTP-version`, one space each. A space too
 // many lands in the version, which is refused with it.
-parse_request_line :: fn(line: u8[]) -> RequestLine | HttpError {
+parse_request_line :: fn(line: u8[*]) -> RequestLine | HttpError {
     first :: line.index_of(' ') else return malformed("a request line has three parts")
     rest :: line[first + 1..<line.len()]
     second :: rest.index_of(' ') else return malformed("a request line has three parts")
@@ -154,7 +154,7 @@ response :: fn(start: StatusLine, headers: Headers, body: Reader) -> Response = 
 STATUS_LINE_HEAD: i64: 13
 
 // `HTTP-version SP status-code SP [ reason-phrase ]`.
-parse_status_line :: fn(line: u8[]) -> StatusLine | HttpError {
+parse_status_line :: fn(line: u8[*]) -> StatusLine | HttpError {
     if line.len() < STATUS_LINE_HEAD || line[8] != ' ' || line[12] != ' ' {
         return malformed("a status line is a version, three digits and a space")
     }
@@ -194,7 +194,7 @@ read_head_line :: fn(
     reader: BufferedReader,
     max: i64,
     too_long: HttpErrorKind,
-) -> u8[] | null | HttpError {
+) -> u8[*] | null | HttpError {
     // The carriage return is one of the bytes before the line feed.
     run :: reader.read_through('\n', max + 1) else is IOError {
         if run.kind == .InvalidInput {
@@ -221,7 +221,7 @@ read_head_line :: fn(
 
 // `HTTP/` DIGIT `.` DIGIT, in upper case. Any 1.x from 1.1 on is read as 1.1:
 // a later minor version only adds what an older reader may ignore.
-parse_version :: fn(text: u8[]) -> HttpVersion | HttpError {
+parse_version :: fn(text: u8[*]) -> HttpVersion | HttpError {
     if text.len() != 8
         || text[0] != 'H'
         || text[1] != 'T'
@@ -292,7 +292,7 @@ read_fields :: fn(reader: BufferedReader, limits: Limits, unfold: bool) -> Heade
 
 // `field-name ":" OWS field-value OWS`. Whitespace before the colon is no part
 // of a token, so it is refused with the name.
-parse_field :: fn(line: u8[]) -> Header | HttpError {
+parse_field :: fn(line: u8[*]) -> Header | HttpError {
     colon :: line.index_of(':') else return malformed("a field line has no colon")
     name :: line[0..<colon]
     if !is_token(name) {
@@ -306,7 +306,7 @@ parse_field :: fn(line: u8[]) -> Header | HttpError {
 }
 
 // `bytes` without the spaces and tabs at either end.
-trimmed :: fn(bytes: u8[]) -> u8[] {
+trimmed :: fn(bytes: u8[*]) -> u8[*] {
     from: i64 = 0
     to: i64 = bytes.len()
     for from < to && is_blank(bytes[from]) {
@@ -330,7 +330,7 @@ cut :: fn(text: string, size: i64) = BufferedReader {
 
 // Every way of cutting a message that a test is run under: a parser that
 // reads ahead breaks where a line break or a field is cut in two.
-CUTS: i64[]: [1, 2, 3, 7, 4096]
+CUTS: i64[*]: [1, 2, 3, 7, 4096]
 
 whole :: fn(text: string) = cut(text, 4096)
 
@@ -570,7 +570,7 @@ test_a_body_shorter_than_declared_fails_where_it_ends :: fn() -> void {
     if request !is Request {
         return assert(false, "the head is whole")
     }
-    buffer: u8[]: [0] * 16
+    buffer: u8[*]: [0] * 16
     got :: request.body.read(buffer)
     assert(got is i64 && got == 5, "the five bytes that came")
     ended :: request.body.read(buffer)

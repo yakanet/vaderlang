@@ -29,7 +29,7 @@ WasmExpression :: Apply
 // `instruction` over the values of `operands`, the first pushed first.
 Apply :: struct {
     instruction: WasmInstr
-    operands: WasmExpression[] = []
+    operands: WasmExpression[*] = []
 }
 
 // The local `local` set to `value`.
@@ -40,15 +40,15 @@ Assign :: struct {
 
 // The locals `locals` set to the values `value` leaves, the first to the first.
 Unpack :: struct {
-    locals: i32[]
+    locals: i32[*]
     value: WasmExpression
 }
 
 // `then` when `condition` is not zero, else `otherwise`; leaves nothing.
 When :: struct {
     condition: WasmExpression
-    then: WasmExpression[]
-    otherwise: WasmExpression[] = []
+    then: WasmExpression[*]
+    otherwise: WasmExpression[*] = []
 }
 
 // The value of `then` when `condition` is not zero, else of `otherwise`, both of
@@ -66,26 +66,26 @@ Repeat :: struct {
     type: WasmValType
     counter: i32
     limit: i32
-    body: WasmExpression[]
+    body: WasmExpression[*]
 }
 
 // `body` until `exit_when` holds, tested before each turn. `body` leaves nothing
 // and branches nowhere, or returns.
 Loop :: struct {
     exit_when: WasmExpression
-    body: WasmExpression[]
+    body: WasmExpression[*]
 }
 
 // `body`, again while `condition` holds, tested after each turn. `body` leaves
 // nothing and branches nowhere, or returns.
 DoWhile :: struct {
-    body: WasmExpression[]
+    body: WasmExpression[*]
     condition: WasmExpression
 }
 
 // `body`, in order: the values they leave, left.
 Sequence :: struct {
-    body: WasmExpression[]
+    body: WasmExpression[*]
 }
 
 // The value already on the stack, where the translation of a bytecode op
@@ -95,7 +95,7 @@ OnStack :: struct {}
 // The parameters and locals of a helper being written.
 HelperFrame :: struct {
     signature: WasmFuncType
-    locals: WasmValType[] = []
+    locals: WasmValType[*] = []
     /// False for an expression flattened over the stack (`push_on_stack`), which
     /// has no frame of its own to take a local in.
     takes_locals: bool = true
@@ -111,19 +111,19 @@ local :: fn(frame: HelperFrame, t: WasmValType) -> i32 {
 }
 
 // The instructions of `body`, the locals they take added to `frame`.
-flatten :: fn(frame: HelperFrame, body: WasmExpression[]) -> WasmInstr[] {
-    out: WasmInstr[]: []
+flatten :: fn(frame: HelperFrame, body: WasmExpression[*]) -> WasmInstr[*] {
+    out: WasmInstr[*]: []
     out.push_body(frame, body)
     return out
 }
 
-push_body :: fn(out: WasmInstr[], frame: HelperFrame, body: WasmExpression[]) -> void {
+push_body :: fn(out: WasmInstr[*], frame: HelperFrame, body: WasmExpression[*]) -> void {
     for e in body {
         out.push_expression(frame, e)
     }
 }
 
-push_expression :: fn(out: WasmInstr[], frame: HelperFrame, e: WasmExpression) -> void = match e {
+push_expression :: fn(out: WasmInstr[*], frame: HelperFrame, e: WasmExpression) -> void = match e {
     is Apply    -> {
         for operand in e.operands {
             out.push_expression(frame, operand)
@@ -189,7 +189,7 @@ fill_tree_helper :: fn(
     ctx: ModuleCtx,
     index: i32,
     frame: HelperFrame,
-    body: WasmExpression[],
+    body: WasmExpression[*],
 ) -> void {
     instructions :: flatten(frame, body)
     ctx.fill_helper(index, frame.locals, instructions)
@@ -197,7 +197,7 @@ fill_tree_helper :: fn(
 
 // The instructions of `e`, an expression over the value on the stack
 // (`on_stack`), which takes no local.
-push_on_stack :: fn(out: WasmInstr[], e: WasmExpression) -> void {
+push_on_stack :: fn(out: WasmInstr[*], e: WasmExpression) -> void {
     if e is OnStack {
         return
     }
@@ -210,7 +210,7 @@ define_tree_helper :: fn(
     ctx: ModuleCtx,
     key: string,
     frame: HelperFrame,
-    body: WasmExpression[],
+    body: WasmExpression[*],
 ) -> i32 {
     instructions :: flatten(frame, body)
     return ctx.define_helper(key, frame.signature, frame.locals, instructions)
@@ -222,10 +222,10 @@ define_tree_helper :: fn(
 on_stack :: fn() -> WasmExpression = OnStack {}
 
 // `body`, in order.
-sequence :: fn(body: WasmExpression[]) -> WasmExpression = Sequence { .body }
+sequence :: fn(body: WasmExpression[*]) -> WasmExpression = Sequence { .body }
 
 // `instruction` over `operands`.
-apply :: fn(instruction: WasmInstr, operands: WasmExpression[]) -> WasmExpression =
+apply :: fn(instruction: WasmInstr, operands: WasmExpression[*]) -> WasmExpression =
     Apply { .instruction, .operands }
 
 // `i32.const value`.
@@ -260,7 +260,7 @@ local_tee :: fn(index: i32, value: WasmExpression) -> WasmExpression =
     apply(LocalTee { .index }, [value])
 
 // The locals `locals` set to the values `value` leaves.
-unpack :: fn(locals: i32[], value: WasmExpression) -> WasmExpression =
+unpack :: fn(locals: i32[*], value: WasmExpression) -> WasmExpression =
     Unpack { .locals, .value }
 
 // `global.get index`.
@@ -384,11 +384,11 @@ memory_size :: fn() -> WasmExpression = Apply { .instruction = Plain { .op = .Me
 memory_grow :: fn(pages: WasmExpression) -> WasmExpression = unary(.MemoryGrow, pages)
 
 // `call function` with `arguments`.
-call :: fn(function: i32, arguments: WasmExpression[]) -> WasmExpression =
+call :: fn(function: i32, arguments: WasmExpression[*]) -> WasmExpression =
     Apply { .instruction = Call { .function_index = function }, .operands = arguments }
 
 // `return`, leaving `values`.
-return_ :: fn(values: WasmExpression[] = []) -> WasmExpression =
+return_ :: fn(values: WasmExpression[*] = []) -> WasmExpression =
     apply(Plain { .op = .Return }, values)
 
 // `drop` of `value`.
@@ -425,7 +425,7 @@ ref_test :: fn(type: i32, reference: WasmExpression) -> WasmExpression =
 unreachable :: fn() -> WasmExpression = Apply { .instruction = Plain { .op = .Unreachable } }
 
 // `struct.new type` of `fields`, the first pushed first.
-struct_new :: fn(type: i32, fields: WasmExpression[]) -> WasmExpression =
+struct_new :: fn(type: i32, fields: WasmExpression[*]) -> WasmExpression =
     apply(StructNew { .type_index = type }, fields)
 
 // `struct.get type field` of `reference`, cast to `type` first.
@@ -441,7 +441,7 @@ array_new_default :: fn(type: i32, length: WasmExpression) -> WasmExpression =
     apply(ArrayNewDefault { .type_index = type }, [length])
 
 // `array.new_fixed type` of `elements`, the first pushed first.
-array_new_fixed :: fn(type: i32, elements: WasmExpression[]) -> WasmExpression =
+array_new_fixed :: fn(type: i32, elements: WasmExpression[*]) -> WasmExpression =
     apply(ArrayNewFixed { .type_index = type, .length = i32(elements.len()) }, elements)
 
 // `array.len` of `array`, cast to the array type `type` first.
@@ -504,7 +504,7 @@ array_set :: fn(
 
 // `body` for each value of the local `x` below the local `limit`, both of the
 // integer type `type`: `body` moves `x` on.
-while_below :: fn(type: WasmValType, x: i32, limit: i32, body: WasmExpression[]) -> WasmExpression =
+while_below :: fn(type: WasmValType, x: i32, limit: i32, body: WasmExpression[*]) -> WasmExpression =
     Loop { .exit_when = binary(at_least_of(type), local_get(x), local_get(limit)), .body }
 
 add_of :: fn(t: WasmValType) -> WasmOp = if t == .I64 { .I64Add } else { .I32Add }
@@ -512,14 +512,14 @@ add_of :: fn(t: WasmValType) -> WasmOp = if t == .I64 { .I64Add } else { .I32Add
 at_least_of :: fn(t: WasmValType) -> WasmOp = if t == .I64 { .I64GeS } else { .I32GeS }
 
 // `then` when `condition` holds.
-when :: fn(condition: WasmExpression, then: WasmExpression[]) -> WasmExpression =
+when :: fn(condition: WasmExpression, then: WasmExpression[*]) -> WasmExpression =
     When { .condition, .then }
 
 // `then` when `condition` holds, else `otherwise`.
 when_else :: fn(
     condition: WasmExpression,
-    then: WasmExpression[],
-    otherwise: WasmExpression[],
+    then: WasmExpression[*],
+    otherwise: WasmExpression[*],
 ) -> WasmExpression =
     When {
         .condition,
@@ -529,21 +529,21 @@ when_else :: fn(
 
 // `body` inside a `try_table` that catches the exception of the tag `tag`: what
 // it throws of `tag` lands past the scope around it.
-catching :: fn(tag: i32, body: WasmExpression[]) -> WasmExpression {
-    opened: WasmExpression[]: [
+catching :: fn(tag: i32, body: WasmExpression[*]) -> WasmExpression {
+    opened: WasmExpression[*]: [
         apply(Plain { .op = .Block }, []),
         apply(TryTable { .tag }, []),
     ]
-    closed: WasmExpression[]: [apply(Plain { .op = .End }, []), apply(Plain { .op = .End }, [])]
+    closed: WasmExpression[*]: [apply(Plain { .op = .End }, []), apply(Plain { .op = .End }, [])]
     return sequence(opened + body + closed)
 }
 
 // `body` until `condition` holds, tested before each turn.
-loop_until :: fn(condition: WasmExpression, body: WasmExpression[]) -> WasmExpression =
+loop_until :: fn(condition: WasmExpression, body: WasmExpression[*]) -> WasmExpression =
     Loop { .exit_when = condition, .body }
 
 // `body`, again while `condition` holds.
-do_while :: fn(body: WasmExpression[], condition: WasmExpression) -> WasmExpression =
+do_while :: fn(body: WasmExpression[*], condition: WasmExpression) -> WasmExpression =
     DoWhile { .body, .condition }
 
 // The value of `then` when `condition` holds, else of `otherwise`.
@@ -565,7 +565,7 @@ repeat :: fn(
     type: WasmValType,
     counter: i32,
     limit: i32,
-    body: WasmExpression[],
+    body: WasmExpression[*],
 ) -> WasmExpression =
     Repeat {
         .type,

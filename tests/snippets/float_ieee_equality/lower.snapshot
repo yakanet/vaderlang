@@ -26,14 +26,14 @@
           __off_1 = std.core.write_bool(__buf_0, __off_1, !((((n is f64) && (n is f64)) && (f64(n) == f64(n))) || (((n is string) && (n is string)) && (string(n) == string(n)))))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      us: (f64 | string)[] = [w] :(f64 | string)[]
+      us: (f64 | string)[*] = [w] :(f64 | string)[*]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
           __off_3: i64 = 0
           __off_3 = std.core.write_string_at(__buf_2, __off_3, "in       : ")
           __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains(us, u))
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains([n] :(f64 | string)[], n))
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains([n] :(f64 | string)[*], n))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       std.console.println<string>(concat_4("match    : ", snippet.pick(u), " ", snippet.pick(n)))

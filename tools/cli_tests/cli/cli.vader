@@ -27,7 +27,7 @@ export RunOptions :: struct {
     /// The working directory of the command; the test's when null.
     cwd: string | null = null
     /// Changes to its environment, made once `VADER_HOME` is left out.
-    env: [string, string | null][] = []
+    env: [string, string | null][*] = []
     /// What it reads on its stdin, which is closed after; nothing when null.
     stdin: string | null = null
     /// A line its stdin holds once its stdout shows a cue, which a program that
@@ -66,7 +66,7 @@ export toolchain_home :: fn() -> string = current_working_directory()
 
 /// The change to the environment of a command that points it at the toolchain
 /// of the repository: what a project outside it builds against.
-export toolchain_env :: fn() -> [string, string | null][] = [[HOME_VARIABLE, toolchain_home()]]
+export toolchain_env :: fn() -> [string, string | null][*] = [[HOME_VARIABLE, toolchain_home()]]
 
 /// The path of the executable a linker writes for `base`: `.exe` on Windows.
 ///
@@ -85,7 +85,7 @@ executable_path :: fn(base: string) -> string = "${base}.exe"
 /// @error          `ProcessError` when it cannot be launched, a signal ends it
 ///                 or it outlives `options.timeout`.
 export run_vader :: fn(
-    args: string[],
+    args: string[*],
     options: RunOptions = RunOptions {},
 ) -> ProcessResult | ProcessError = run_command([vader_binary()] + args, options)
 
@@ -100,8 +100,8 @@ export run_vader :: fn(
 /// @return         what it wrote and its exit code.
 export vader_in :: fn(
     dir: string,
-    args: string[],
-    env: [string, string | null][] = [],
+    args: string[*],
+    env: [string, string | null][*] = [],
     timeout: Duration = DEFAULT_TIMEOUT,
 ) -> ProcessResult {
     options :: RunOptions {
@@ -121,14 +121,14 @@ export vader_in :: fn(
 ///                 `stdin`, `feed` and `timeout` are the test's to handle.
 /// @error          `ProcessError` when it cannot be launched.
 export spawn_vader :: fn(
-    args: string[],
+    args: string[*],
     options: RunOptions = RunOptions {},
 ) -> ChildProcess | ProcessError = spawn_command([vader_binary()] + args, options)
 
 // Start `argv` where `options` says, its environment without `VADER_HOME` but
 // for the changes of `options`.
-spawn_command :: fn(argv: string[], options: RunOptions) -> ChildProcess | ProcessError {
-    changes: [string, string | null][]: [[HOME_VARIABLE, null]]
+spawn_command :: fn(argv: string[*], options: RunOptions) -> ChildProcess | ProcessError {
+    changes: [string, string | null][*]: [[HOME_VARIABLE, null]]
     spawned :: SpawnOptions { .cwd = options.cwd, .env = changes + options.env }
     return spawn_interactive(argv, spawned)
 }
@@ -141,7 +141,7 @@ spawn_command :: fn(argv: string[], options: RunOptions) -> ChildProcess | Proce
 /// @error          `ProcessError` when it cannot be launched, a signal ends it
 ///                 or it outlives `options.timeout`.
 export run_command :: fn(
-    argv: string[],
+    argv: string[*],
     options: RunOptions = RunOptions {},
 ) -> ProcessResult | ProcessError {
     child :: spawn_command(argv, options) else return child
@@ -167,8 +167,8 @@ fed_and_waited :: fn(child: ChildProcess, feed: Feed | null) -> ProcessResult | 
     if feed == null {
         return child.wait()
     }
-    out: u8[]: []
-    err: u8[]: []
+    out: u8[*]: []
+    err: u8[*]: []
     for feed.cue !in out.bytes_to_string() {
         taken :: child.read_output()
         out.push_all(taken.out)
@@ -296,7 +296,7 @@ export ran_of :: fn(ran: ProcessResult | ProcessError) -> Ran {
 /// @param source  the program built.
 /// @return        the path of the binary.
 /// @error         `ProcessError` when the build fails, its stderr in the message.
-export build_binary :: fn(name: string, flags: string[], source: string) -> string | ProcessError {
+export build_binary :: fn(name: string, flags: string[*], source: string) -> string | ProcessError {
     binary :: executable_path("${scratch_dir(name)}/${name}")
     argv :: ["build"] + flags + ["--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
@@ -411,7 +411,7 @@ export has_wasm_opt :: fn() -> bool {
 REBUILD :: "build it with `bash bootstrap/build.sh`"
 
 // The folders `vader` is built from.
-SOURCES: string[]: ["vader", "lib"]
+SOURCES: string[*]: ["vader", "lib"]
 
 /// Why `vader` cannot be run as the repository's: it is missing, or older than
 /// one of its sources; null when it can.
@@ -431,7 +431,7 @@ export stale_vader :: fn() -> string | null {
 /// @param roots   the folders it is built from, those of them that exist.
 /// @return        the path of that file; null when none is newer, or when
 ///                `binary` cannot be read.
-export newer_source :: fn(binary: string, roots: string[]) -> string | null {
+export newer_source :: fn(binary: string, roots: string[*]) -> string | null {
     built :: modification_time(binary) else return null
     for root in roots {
         walker :: walk(root) else continue
@@ -499,7 +499,7 @@ test_a_command_that_outlives_its_timeout_is_given_up :: fn() -> void {
 
 // A command that runs for longer than a test waits.
 @target
-sleep_command :: fn() -> string[] = ["sleep", "5"]
+sleep_command :: fn() -> string[*] = ["sleep", "5"]
 
 @target(.Windows)
-sleep_command :: fn() -> string[] = ["ping", "-n", "6", "127.0.0.1"]
+sleep_command :: fn() -> string[*] = ["ping", "-n", "6", "127.0.0.1"]

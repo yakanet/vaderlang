@@ -15,7 +15,7 @@ module "tools/repo_checks"
 import "std/iter"
 import "std/string"
 
-CHECKED_TREES: string[]: [
+CHECKED_TREES: string[*]: [
     "vader/midir",
     "vader/emit",
     "vader/lower/ir",
@@ -24,7 +24,7 @@ CHECKED_TREES: string[]: [
 ]
 
 // The libraries a checked tree may import.
-LIBRARIES: string[]: ["std", "toolchain", "json"]
+LIBRARIES: string[*]: ["std", "toolchain", "json"]
 
 // What an import opens with, after its alias if it has one.
 IMPORT_OPENING :: "import \""
@@ -66,7 +66,7 @@ import_start :: fn(line: string) -> i64 {
 
 // Push on `found` each import of `text`, the text of `file`, that a checked
 // tree may not make.
-check_imports :: fn(file: string, text: string, found: string[]) -> void {
+check_imports :: fn(file: string, text: string, found: string[*]) -> void {
     for line in text.lines() {
         path :: imported_path(line) else continue
         if !is_allowed(path) {

@@ -26,7 +26,7 @@ main :: fn() -> i32 {
         println("errors: ${w.errors.len()}")
     }
     sources :: glob_files(root, "**/*.vader")
-    if sources is string[] {
+    if sources is string[*] {
         for path in sources {
             println("source ${path.byte_slice(root.byte_len() + 1, path.byte_len())}")
         }

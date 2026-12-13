@@ -16,7 +16,7 @@ import "std/string"
 import "vader/tools/lsp/analysis"
 
 // The skeletons a keyword opens: label, detail, body.
-KEYWORD_SNIPPETS: [string, string, string][]: [
+KEYWORD_SNIPPETS: [string, string, string][*]: [
     ["fn", "function declaration", "\${1:name} :: fn(\${2}) -> \${3:void} {\n\t\$0\n}"],
     ["test", "test function", "@test\ntest_\${1:subject} :: fn() -> void {\n\t\$0\n}"],
     ["struct", "struct declaration", "\${1:Name} :: struct {\n\t\$0\n}"],
@@ -34,8 +34,8 @@ INLINE_FIELDS: i64: 2
 /// place of its keyword, whose label it marks in `seen`.
 ///
 /// @param seen  the labels already offered.
-export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[] {
-    items: JsonValue[]: []
+export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[*] {
+    items: JsonValue[*]: []
     for [label, detail, body] in KEYWORD_SNIPPETS {
         if seen[label] != null {
             continue
@@ -51,9 +51,9 @@ export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[] {
 ///
 /// @param cached  the typed project of the document.
 /// @param idx     the index of the document.
-export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonValue[] {
+export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonValue[*] {
     typed :: cached.result.typed
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for sym in symbols_in_scope(cached, idx, (s) -> s.kind == .Struct && !s.is_decorator) {
         fields :: typed.struct_fields[sym.id] else continue
         required :: fields.values().filter((f) -> f.decl.default == null).map((f) -> f.decl.name).collect()
@@ -66,7 +66,7 @@ export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonVa
 
 // The snippet of a literal of `name` writing `fields`: on one line up to
 // `INLINE_FIELDS` of them, one per line with a trailing comma past it.
-literal_body :: fn(name: string, fields: string[]) -> string {
+literal_body :: fn(name: string, fields: string[*]) -> string {
     if fields.is_empty() {
         return "${name} {}"
     }

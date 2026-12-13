@@ -68,10 +68,10 @@ Interceptor :: struct {
 /// @param from     the first module of `modules` wrapped: those before it declare
 ///                 interceptors and decorators, wrapped by an earlier call.
 intercept_functions :: fn(
-    modules: DeferredModule[],
+    modules: DeferredModule[*],
     project: string | null,
     ids: NodeIdFactory,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     from: i64 = 0,
 ) -> void {
     interceptors :: declared_interceptors(modules, diags)
@@ -81,7 +81,7 @@ intercept_functions :: fn(
     declared :: declared_decorators(modules)
     for at in from..<modules.len() {
         m :: modules[at]
-        glue_files: SourceFile[]: []
+        glue_files: SourceFile[*]: []
         for source in m.sources {
             glue :: wrap_file(source, m.found.name, project, interceptors, declared, ids, diags)
             if glue != null {
@@ -93,8 +93,8 @@ intercept_functions :: fn(
 }
 
 // The interceptors `modules` declare.
-declared_interceptors :: fn(modules: DeferredModule[], diags: Diagnostic[]) -> Interceptor[] {
-    out: Interceptor[]: []
+declared_interceptors :: fn(modules: DeferredModule[*], diags: Diagnostic[*]) -> Interceptor[*] {
+    out: Interceptor[*]: []
     for m in modules {
         for source in m.sources {
             for d in source.program.decls.filter_is<StructDecl>() {
@@ -130,16 +130,16 @@ wrap_file :: fn(
     source: SourceFile,
     module_name: string,
     project: string | null,
-    interceptors: Interceptor[],
+    interceptors: Interceptor[*],
     declared: Map<string, Set<string>>,
     ids: NodeIdFactory,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> SourceFile | null {
     program :: source.program
     header :: framed_source(INTERCEPT_KIND, source.path, module_name, imports_text(source))
     glue :: StringBuilder {}
-    origins: CodeOrigin[]: []
-    wrapped: FnDecl[]: []
+    origins: CodeOrigin[*]: []
+    wrapped: FnDecl[*]: []
     for f in program.decls.filter_is<FnDecl>() {
         interceptions :: interceptions_of(program, module_name, f, interceptors, declared)
         if interceptions.is_empty() {
@@ -215,10 +215,10 @@ interceptions_of :: fn(
     program: Program,
     module_name: string,
     f: FnDecl,
-    interceptors: Interceptor[],
+    interceptors: Interceptor[*],
     declared: Map<string, Set<string>>,
-) -> Interception[] {
-    out: Interception[]: []
+) -> Interception[*] {
+    out: Interception[*]: []
     for d in f.decorators {
         origin :: written_origin(program, module_name, d, declared) else continue
         for i in interceptors {
@@ -242,7 +242,7 @@ qualifier_of :: fn(d: Decorator) -> string {
 }
 
 // Why `f`, marked by `interceptions`, cannot be wrapped, null when it can.
-refusal :: fn(f: FnDecl, interceptions: Interception[]) -> string | null {
+refusal :: fn(f: FnDecl, interceptions: Interception[*]) -> string | null {
     repeated :: repeated_interceptor(interceptions)
     if repeated != null {
         return "`${f.name}` is marked twice by `${repeated}`, which wraps a function once"
@@ -269,7 +269,7 @@ refusal :: fn(f: FnDecl, interceptions: Interception[]) -> string | null {
 }
 
 // The name of the interceptor written twice in `interceptions`, null when none is.
-repeated_interceptor :: fn(interceptions: Interception[]) -> string | null {
+repeated_interceptor :: fn(interceptions: Interception[*]) -> string | null {
     for i in 1..<interceptions.len() {
         origin :: interceptions[i].interceptor.origin
         for j in 0..<i {
@@ -302,7 +302,7 @@ layer_text :: fn(
     file: string,
     f: FnDecl,
     result: TypeExpr,
-    interceptions: Interception[],
+    interceptions: Interception[*],
     depth: i64,
 ) -> string {
     content :: source.content
@@ -349,7 +349,7 @@ layer_text :: fn(
 // The type the parameters of `f` travel as: the one's, or their tuple. Each is
 // written, which `refusal` requires.
 arguments_type :: fn(content: string, f: FnDecl) -> string {
-    types: string[]: []
+    types: string[*]: []
     for p in f.params {
         written_type :: p.ty else continue
         types.push(written_type.span.text_in(content))
@@ -358,7 +358,7 @@ arguments_type :: fn(content: string, f: FnDecl) -> string {
 }
 
 // `items` as one value: the one item, or their tuple. `spread` takes it apart.
-tupled :: fn(items: string[]) -> string {
+tupled :: fn(items: string[*]) -> string {
     if items.len() == 1 {
         return items[0]
     }

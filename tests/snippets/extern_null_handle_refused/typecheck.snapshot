@@ -27,5 +27,5 @@
   expr 23:5     CallExpr       :: Handle
   expr 23:5     IdentExpr      :: fn(i32) -> Handle
   expr 9:12     StructLitExpr  :: CLibrary
-  expr 9:34     SeqLitExpr     :: string[]
+  expr 9:34     SeqLitExpr     :: string[*]
   expr 9:35     StringLitExpr  :: string

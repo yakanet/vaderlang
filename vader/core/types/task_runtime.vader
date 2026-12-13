@@ -116,10 +116,10 @@ test_task_shared_struct_is_told_by_its_decorator :: fn() -> void {
 test_task_struct_is_a_shared_struct_holding_the_result :: fn() -> void {
     source :: """
         @task_shared
-        Task :: struct { result: i32[] }
+        Task :: struct { result: i32[*] }
         @task_shared
-        Channel :: struct { messages: i32[] }
-        Plain :: struct { result: i32[] }
+        Channel :: struct { messages: i32[*] }
+        Plain :: struct { result: i32[*] }
         """
     factory :: SymbolFactory {}
     task :: factory.make(.Struct, "Task", "std/task", "std/task", .Private, null)

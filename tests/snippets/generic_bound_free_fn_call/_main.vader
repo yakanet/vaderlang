@@ -35,13 +35,13 @@ passed :: fn<T: Display>(x: T) -> string = show(x)
 
 returned :: fn<T: Display>(x: T) -> Display = x
 
-first_shown :: fn<U: Display>(xs: U[]) -> string = xs[0].show()
+first_shown :: fn<U: Display>(xs: U[*]) -> string = xs[0].show()
 
 shown :: fn<T: Display>(x: T) -> string = x.show()
 
 shown_later :: fn<T: Display>(x: T) -> string = apply(() -> x.show())
 
-shown_first :: fn<T: Display>(xs: T[]) -> string = xs.first_shown()
+shown_first :: fn<T: Display>(xs: T[*]) -> string = xs.first_shown()
 
 summed :: fn<I: Iterator<i32>>(it: I) -> i32 = it.sum()
 

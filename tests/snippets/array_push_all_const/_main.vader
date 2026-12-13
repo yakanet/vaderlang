@@ -30,16 +30,16 @@ Inner :: struct {
 
 Item :: struct {
     name:  string
-    inner: Inner[]
+    inner: Inner[*]
 }
 
-ITEMS: Item[]: [
+ITEMS: Item[*]: [
     Item { .name = "first", .inner = [Inner { .tag = "a" }] },
     Item { .name = "second", .inner = [] },
 ]
 
 main :: fn() -> i32 {
-    dst: Item[]: []
+    dst: Item[*]: []
     dst.push_all(ITEMS)
     println("len=${dst.len()}")
     for it in dst {

@@ -142,7 +142,7 @@ try_lower_static_member_call :: fn(
 // `Trait.member(x, rest)` as the method call `x.member(rest)` it runs: the access
 // keeps its node, whose callee the typecheck recorded.
 as_method_call :: fn(call: CallExpr, field: FieldExpr) -> CallExpr {
-    rest: CallArg[]: []
+    rest: CallArg[*]: []
     for i in 1..<call.args.len() {
         rest.push(call.args[i])
     }
@@ -340,10 +340,10 @@ ArrayOp :: enum {
 ///                     the runtime reading the element's kind off the array.
 array_op :: fn(
     op: ArrayOp,
-    operands: LoweredExpr[],
+    operands: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[],
+    param_types: Type[*],
 ) -> LoweredExpr = match op {
     .Len        -> LoweredArrayLen { .span, .type, .target = operands[0] }
     .Push       -> LoweredArrayPush {
@@ -360,10 +360,10 @@ array_op :: fn(
 
 array_intrinsic :: fn(
     name: string,
-    args: LoweredExpr[],
+    args: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[],
+    param_types: Type[*],
 ) -> LoweredIntrinsicCall = LoweredIntrinsicCall {
     .span,
     .type,

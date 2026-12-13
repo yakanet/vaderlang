@@ -33,7 +33,7 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, snippet.apply(snippet.inc, 41))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      fs: (fn(i32) -> i32)[] = [snippet.inc, snippet.double] :(fn(i32) -> i32)[]
+      fs: (fn(i32) -> i32)[*] = [snippet.inc, snippet.double] :(fn(i32) -> i32)[*]
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
           __off_5: i64 = 0

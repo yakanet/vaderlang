@@ -21,7 +21,7 @@ AST :: import "toolchain/ast"
 // The constant locals of a body, by the values they are bound to.
 Bindings :: struct {
     typed: TypedProgram
-    lets: AST.LetStmt[]
+    lets: AST.LetStmt[*]
 }
 
 bindings :: fn(body: TaskBody) -> Bindings =
@@ -39,7 +39,7 @@ LambdaCalls :: struct {
     lambda: AST.LambdaExpr
     /// What the first call names, for a detail: `bump`, `button.on_click`.
     label: string
-    runs: LambdaRun[] = []
+    runs: LambdaRun[*] = []
 }
 
 // Make what the lambdas the body runs touch happen at their calls. A lambda ends
@@ -59,7 +59,7 @@ note_lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> void {
     }
     for g in sort(groups, (a, b) -> a.lambda.span.end.offset < b.lambda.span.end.offset) {
         span :: g.lambda.span
-        inner: Touch[]: body.touches.filter((t) -> inside(span, t.at)).collect()
+        inner: Touch[*]: body.touches.filter((t) -> inside(span, t.at)).collect()
         if body.only_called(g, reads) {
             body.touches = body.touches.filter((t) -> !inside(span, t.at)).collect()
         }
@@ -84,9 +84,9 @@ called_touch :: fn(t: Touch, at: Span, label: string) -> Touch = Touch {
 }
 
 // The calls of the body that run a lambda of it, by lambda.
-lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> LambdaCalls[] {
+lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> LambdaCalls[*] {
     names :: body.bindings()
-    out: LambdaCalls[]: []
+    out: LambdaCalls[*]: []
     for site in body.s.sites {
         for read in ctx.run_values(body.shape, site) {
             lambda :: names.called_lambda(read) else continue
@@ -97,7 +97,7 @@ lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> LambdaCalls[] {
 }
 
 // Add `run` to the calls of `groups` that run `lambda`.
-add_run :: fn(groups: LambdaCalls[], lambda: AST.LambdaExpr, run: LambdaRun) -> void {
+add_run :: fn(groups: LambdaCalls[*], lambda: AST.LambdaExpr, run: LambdaRun) -> void {
     group :: groups.find((g) -> same_span(g.lambda.span, lambda.span))
     if group != null {
         group.runs.push(run)
@@ -113,8 +113,8 @@ add_run :: fn(groups: LambdaCalls[], lambda: AST.LambdaExpr, run: LambdaRun) -> 
 
 // What `site`, a call of a body of shape `shape`, runs as function values: its
 // callee when it calls one, and each argument it hands a callee that runs it.
-run_values :: fn(ctx: TaskCtx, shape: BodyShape, site: Site) -> AST.Expr[] {
-    out: AST.Expr[]: []
+run_values :: fn(ctx: TaskCtx, shape: BodyShape, site: Site) -> AST.Expr[*] {
+    out: AST.Expr[*]: []
     if site.callee is FnValue {
         call :: shape.calls.find((c) -> same_span(c.span, site.at))
         if call != null {
@@ -259,8 +259,8 @@ slot_used_at :: fn(body: TaskBody, at: Span) -> i64 | null {
 
 // The code of the body the task whose lambda is `entry` runs: that lambda, and the
 // lambdas of the body it runs, as far as their own calls go.
-task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[] {
-    spans: Span[]: [entry.span]
+task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[*] {
+    spans: Span[*]: [entry.span]
     grew := true
     for grew {
         grew = false
@@ -278,4 +278,4 @@ task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[] {
 }
 
 // Whether code at `at` lies in one of `spans`.
-runs_in :: fn(spans: Span[], at: Span) -> bool = spans.any_match((s) -> inside(s, at))
+runs_in :: fn(spans: Span[*], at: Span) -> bool = spans.any_match((s) -> inside(s, at))

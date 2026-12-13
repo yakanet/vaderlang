@@ -6,7 +6,7 @@
   ConstDecl      Cell                 :: type
   EnumDecl       Color                :: Color
   StructDecl     Holder               :: Holder
-  FnDecl         main                 :: fn(string[]) -> i32
+  FnDecl         main                 :: fn(string[*]) -> i32
   FnDecl         nine                 :: fn() -> string | u8
   FnDecl         pick                 :: fn(i32) -> string | u8
   StructDecl     Plain                :: Plain
@@ -59,7 +59,7 @@
   expr 57:10    IdentExpr      :: type
   expr 57:14    CallExpr       :: i64
   expr 57:14    FieldExpr      :: fn() -> i64
-  expr 57:14    IdentExpr      :: string[]
+  expr 57:14    IdentExpr      :: string[*]
   expr 58:13    CallExpr       :: string
   expr 58:13    IdentExpr      :: fn(string | u8) -> string
   expr 58:23    CallExpr       :: u8
@@ -122,7 +122,7 @@
   expr 73:22    BinaryExpr     :: bool
   expr 73:22    CallExpr       :: i64
   expr 73:22    FieldExpr      :: fn() -> i64
-  expr 73:22    IdentExpr      :: string[]
+  expr 73:22    IdentExpr      :: string[*]
   expr 73:51    StringLitExpr  :: string
   expr 74:13    CallExpr       :: string
   expr 74:13    IdentExpr      :: fn(string | u8) -> string
@@ -138,7 +138,7 @@
   expr 75:28    IdentExpr      :: type
   expr 75:32    CallExpr       :: i64
   expr 75:32    FieldExpr      :: fn() -> i64
-  expr 75:32    IdentExpr      :: string[]
+  expr 75:32    IdentExpr      :: string[*]
   expr 75:5     CallExpr       :: void
   expr 75:5     IdentExpr      :: fn(T) -> void
   expr 76:14    CallExpr       :: Iterator<string | u8>
@@ -180,17 +180,17 @@
   expr 91:23    DotVariantExpr :: Color
   expr 91:5     CallExpr       :: void
   expr 91:5     IdentExpr      :: fn(T) -> void
-  expr 92:20    SeqLitExpr     :: (Color | string)[]
-  expr 92:21    DotVariantExpr :: Color
-  expr 92:27    StringLitExpr  :: string
+  expr 92:21    SeqLitExpr     :: (Color | string)[*]
+  expr 92:22    DotVariantExpr :: Color
+  expr 92:28    StringLitExpr  :: string
   expr 93:16    DotVariantExpr :: Color
   expr 93:5     CallExpr       :: void
   expr 93:5     FieldExpr      :: fn(Color | string) -> void
-  expr 93:5     IdentExpr      :: (Color | string)[]
+  expr 93:5     IdentExpr      :: (Color | string)[*]
   expr 94:16    DotVariantExpr :: Color
-  expr 94:5     IdentExpr      :: (Color | string)[]
+  expr 94:5     IdentExpr      :: (Color | string)[*]
   expr 94:5     IndexExpr      :: Color | string
-  expr 95:14    IdentExpr      :: (Color | string)[]
+  expr 95:14    IdentExpr      :: (Color | string)[*]
   expr 96:17    CallExpr       :: string
   expr 96:17    IdentExpr      :: fn(Color | string) -> string
   expr 96:27    IdentExpr      :: Color | string

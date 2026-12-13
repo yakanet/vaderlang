@@ -4,7 +4,7 @@
   snippet.indexed_continue :: fn() -> void {  // snippet$indexed_continue
       fused: string = ""
       {
-          __fuse_arr_3: i32[] = [10, 20, 30, 40] :i32[]
+          __fuse_arr_3: i32[*] = [10, 20, 30, 40] :i32[*]
           i: i64 = 0
           __fuse_len_5: i64 = @array.len(__fuse_arr_3)
           __fuse_i_6: i64 = 0
@@ -31,7 +31,7 @@
           }
       }
       lazy: string = ""
-      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([10, 20, 30, 40] :i32[]))
+      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([10, 20, 30, 40] :i32[*]))
       {
           __iter_8: Iterator<[i32, i64]> = it
           for {
@@ -60,7 +60,7 @@
   snippet.take_continue :: fn() -> void {  // snippet$take_continue
       fused: i32 = 0
       {
-          __fuse_arr_0: i32[] = [1, 2, 3, 4] :i32[]
+          __fuse_arr_0: i32[*] = [1, 2, 3, 4] :i32[*]
           n: i64 = 2
           $exit$i39: {
               if n <= i64(0) {
@@ -88,7 +88,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[]), i64(2))
+      it: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[*]), i64(2))
       {
           __iter_3: Iterator<i32> = it
           for {
@@ -275,7 +275,7 @@
   snippet.take_continue_outer :: fn() -> void {  // snippet$take_continue_outer
       fused: i32 = 0
       {
-          __fuse_arr_3: i32[] = [1, 2, 3, 4] :i32[]
+          __fuse_arr_3: i32[*] = [1, 2, 3, 4] :i32[*]
           n: i64 = 2
           $exit$i73: {
               if n <= i64(0) {
@@ -289,7 +289,7 @@
                   y: i32 = x
                   $resume77: {
                       {
-                          __for_arr_0: i32[] = [7, 8] :i32[]
+                          __for_arr_0: i32[*] = [7, 8] :i32[*]
                           __for_len_1: i64 = @array.len(__for_arr_0)
                           __for_i_2: i64 = 0
                           for __for_i_2 < __for_len_1 {
@@ -311,7 +311,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[]), i64(2))
+      it: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[*]), i64(2))
       {
           __iter_6: Iterator<i32> = it
           y: for {
@@ -321,7 +321,7 @@
               } else {
                   y: i32 = i32(__step_7)
                   {
-                      __for_arr_8: i32[] = [7, 8] :i32[]
+                      __for_arr_8: i32[*] = [7, 8] :i32[*]
                       __for_len_9: i64 = @array.len(__for_arr_8)
                       __for_i_10: i64 = 0
                       for __for_i_10 < __for_len_9 {
@@ -398,8 +398,8 @@
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
   }
-  snippet.spread :: fn(x: i32) -> i32[] {  // snippet$spread
-      [10 * x, (10 * x) + 1] :i32[]
+  snippet.spread :: fn(x: i32) -> i32[*] {  // snippet$spread
+      [10 * x, (10 * x) + 1] :i32[*]
   }
   snippet.drop_odd :: fn(self: Iterator<i32>) -> Iterator<i32> {  // snippet$drop_odd
       return $genstate_drop_odd {
@@ -413,7 +413,7 @@
   snippet.stage_continue_over_take :: fn() -> void {  // snippet$stage_continue_over_take
       fused: string = ""
       {
-          __fuse_arr_2: i32[] = [1, 2, 3, 4, 5, 6] :i32[]
+          __fuse_arr_2: i32[*] = [1, 2, 3, 4, 5, 6] :i32[*]
           n: i64 = 3
           $exit$i111: {
               if n <= i64(0) {
@@ -448,7 +448,7 @@
           }
       }
       lazy: string = ""
-      it: Iterator<i32> = snippet.drop_odd(std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6] :i32[]), i64(3)))
+      it: Iterator<i32> = snippet.drop_odd(std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6] :i32[*]), i64(3)))
       {
           __iter_5: Iterator<i32> = it
           for {
@@ -475,7 +475,7 @@
   snippet.fallback_continue :: fn() -> void {  // snippet$fallback_continue
       fused: string = ""
       {
-          __fuse_arr_4: i32[] = [1, 2, 3, 4] :i32[]
+          __fuse_arr_4: i32[*] = [1, 2, 3, 4] :i32[*]
           i: i64 = 0
           __fuse_len_6: i64 = @array.len(__fuse_arr_4)
           __fuse_i_7: i64 = 0
@@ -510,7 +510,7 @@
           }
       }
       lazy: string = ""
-      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[]))
+      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([1, 2, 3, 4] :i32[*]))
       {
           __iter_9: Iterator<[i32, i64]> = it
           for {
@@ -547,14 +547,14 @@
   snippet.flat_map_continue :: fn() -> void {  // snippet$flat_map_continue
       fused: i32 = 0
       {
-          __fuse_arr_0: i32[] = [1, 2] :i32[]
-          f: fn(i32) -> i32[] = snippet.spread
+          __fuse_arr_0: i32[*] = [1, 2] :i32[*]
+          f: fn(i32) -> i32[*] = snippet.spread
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
           __fuse_i_2: i64 = 0
           for __fuse_i_2 < __fuse_len_1 {
               x: i32 = __fuse_arr_0[__fuse_i_2]
               {
-                  __for_arr_0: i32[] = snippet.spread(x)
+                  __for_arr_0: i32[*] = snippet.spread(x)
                   __for_len_1: i64 = @array.len(__for_arr_0)
                   __for_i_2: i64 = 0
                   for __for_i_2 < __for_len_1 {
@@ -575,7 +575,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.flat_map<i32, i32>(std.core.i32[].into([1, 2] :i32[]), snippet.spread)
+      it: Iterator<i32> = std.iter.flat_map<i32, i32>(std.core.i32[].into([1, 2] :i32[*]), snippet.spread)
       {
           __iter_3: Iterator<i32> = it
           for {
@@ -604,8 +604,8 @@
   snippet.chain_continue :: fn() -> void {  // snippet$chain_continue
       fused: i32 = 0
       {
-          __fuse_arr_0: i32[] = [1, 2] :i32[]
-          __fuse_arr_1: i32[] = [3, 4] :i32[]
+          __fuse_arr_0: i32[*] = [1, 2] :i32[*]
+          __fuse_arr_1: i32[*] = [3, 4] :i32[*]
           __fuse_len_2: i64 = @array.len(__fuse_arr_0)
           __fuse_i_3: i64 = 0
           for __fuse_i_3 < __fuse_len_2 {
@@ -632,7 +632,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.chain<i32>(std.core.i32[].into([1, 2] :i32[]), std.core.i32[].into([3, 4] :i32[]))
+      it: Iterator<i32> = std.iter.chain<i32>(std.core.i32[].into([1, 2] :i32[*]), std.core.i32[].into([3, 4] :i32[*]))
       {
           __iter_6: Iterator<i32> = it
           for {
@@ -661,8 +661,8 @@
   snippet.chain_continue_by_name :: fn() -> void {  // snippet$chain_continue_by_name
       fused: i32 = 0
       {
-          __fuse_arr_3: i32[] = [1, 2] :i32[]
-          __fuse_arr_4: i32[] = [3, 4] :i32[]
+          __fuse_arr_3: i32[*] = [1, 2] :i32[*]
+          __fuse_arr_4: i32[*] = [3, 4] :i32[*]
           __fuse_len_5: i64 = @array.len(__fuse_arr_3)
           __fuse_i_6: i64 = 0
           for __fuse_i_6 < __fuse_len_5 {
@@ -670,7 +670,7 @@
               x: i32 = x
               $resume184: {
                   {
-                      __for_arr_0: i32[] = [10, 20] :i32[]
+                      __for_arr_0: i32[*] = [10, 20] :i32[*]
                       __for_len_1: i64 = @array.len(__for_arr_0)
                       __for_i_2: i64 = 0
                       for __for_i_2 < __for_len_1 {
@@ -694,7 +694,7 @@
               x: i32 = y
               $resume184: {
                   {
-                      __for_arr_0: i32[] = [10, 20] :i32[]
+                      __for_arr_0: i32[*] = [10, 20] :i32[*]
                       __for_len_1: i64 = @array.len(__for_arr_0)
                       __for_i_2: i64 = 0
                       for __for_i_2 < __for_len_1 {
@@ -713,7 +713,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.chain<i32>(std.core.i32[].into([1, 2] :i32[]), std.core.i32[].into([3, 4] :i32[]))
+      it: Iterator<i32> = std.iter.chain<i32>(std.core.i32[].into([1, 2] :i32[*]), std.core.i32[].into([3, 4] :i32[*]))
       {
           __iter_9: Iterator<i32> = it
           x: for {
@@ -723,7 +723,7 @@
               } else {
                   x: i32 = i32(__step_10)
                   {
-                      __for_arr_11: i32[] = [10, 20] :i32[]
+                      __for_arr_11: i32[*] = [10, 20] :i32[*]
                       __for_len_12: i64 = @array.len(__for_arr_11)
                       __for_i_13: i64 = 0
                       for __for_i_13 < __for_len_12 {

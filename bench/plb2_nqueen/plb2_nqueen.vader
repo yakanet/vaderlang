@@ -13,10 +13,10 @@ N: i64: 15
 NQ_MAX: i64: 32
 
 nq_solve :: fn(n: i64) -> i64 {
-    a: i64[]: [0] * NQ_MAX
-    l: i64[]: [0] * NQ_MAX
-    c: i64[]: [0] * NQ_MAX
-    r: i64[]: [0] * NQ_MAX
+    a: i64[*]: [0] * NQ_MAX
+    l: i64[*]: [0] * NQ_MAX
+    c: i64[*]: [0] * NQ_MAX
+    r: i64[*]: [0] * NQ_MAX
     for i in 0..<n {
         a[i] = -1
     }

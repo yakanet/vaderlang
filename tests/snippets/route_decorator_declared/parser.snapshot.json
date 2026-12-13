@@ -64,7 +64,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": {

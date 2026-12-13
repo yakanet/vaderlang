@@ -21,7 +21,7 @@ AST :: import "toolchain/ast"
 ///        scalar to scalar (numeric / char / enum), a distinct to or from what
 ///        its backing converts with, an assignable/subtype pair, or an `Into<T>`
 ///        impl.
-infer_cast :: fn(e: AST.CastExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_cast :: fn(e: AST.CastExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     target :: type_from_expr(e.target, typed.resolved, diags)
     // Cast target flows as expected to the value so `i64(-250)`'s
     // operand narrows to i64 instead of staying FreeInt.

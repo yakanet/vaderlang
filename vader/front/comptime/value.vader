@@ -61,7 +61,7 @@ export VoidValue :: struct {}
 
 /// A `T[]` literal evaluated at comptime.
 export ArrayValue :: struct {
-    elements: ComptimeValue[]
+    elements: ComptimeValue[*]
     /// The array type the value is an instance of ; a constant declared at a
     /// union bakes the variant it holds.
     type:     Type
@@ -244,14 +244,14 @@ test_display_int_past_i64_unsigned :: fn() -> void {
 }
 
 @test test_display_array :: fn() -> void {
-    elements: ComptimeValue[]: [int_val(1), int_val(2), int_val(3)]
+    elements: ComptimeValue[*]: [int_val(1), int_val(2), int_val(3)]
     array_value :: ArrayValue { .elements, .type = mk_array(TY_I32) }
     assert_eq(display_value(array_value), "[1_i32, 2_i32, 3_i32]")
 }
 
 @test test_display_array_truncated :: fn() -> void {
     // Arrays longer than ARRAY_DISPLAY_CAP show the first 8 + the total length.
-    elements: ComptimeValue[]: []
+    elements: ComptimeValue[*]: []
     for i in 0..<20 { elements.push(int_val(i64(i))) }
     array_value :: ArrayValue { .elements, .type = mk_array(TY_I32) }
     assert_eq(

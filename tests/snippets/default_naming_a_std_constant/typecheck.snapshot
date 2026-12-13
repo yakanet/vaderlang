@@ -7,7 +7,7 @@
   expr 19:16    IdentExpr      :: fn() -> Path
   expr 20:14    CallExpr       :: IOError | void
   expr 20:14    FallbackExpr   :: void
-  expr 20:14    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
+  expr 20:14    IdentExpr      :: fn(string, string | u8[*]) -> IOError | void
   expr 20:25    IdentExpr      :: string
   expr 20:31    StringLitExpr  :: string
   expr 21:17    StringLitExpr  :: string

@@ -74,8 +74,8 @@ export get_bool :: fn(v: JsonValue, key: string) -> bool {
 }
 
 /// A JSON array of the strings `items`.
-export string_array :: fn(items: string[]) -> JsonValue {
-    out: JsonValue[]: []
+export string_array :: fn(items: string[*]) -> JsonValue {
+    out: JsonValue[*]: []
     for s in items {
         out.push(JsonString(s))
     }

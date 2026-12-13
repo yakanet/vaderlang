@@ -20,8 +20,8 @@ import "vader/front/typecheck"
 /// @param summary  the effect summary, whose index knows the functions that copy
 ///                 deeply.
 /// @param checked  its typecheck, which recorded the calls.
-export deep_copy_diagnostics :: fn(summary: EffectSummary, checked: CheckResult) -> Diagnostic[] {
-    out: Diagnostic[]: []
+export deep_copy_diagnostics :: fn(summary: EffectSummary, checked: CheckResult) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     copies :: summary.index.deep_copies
     if copies.is_empty() {
         return out
@@ -95,7 +95,7 @@ tuple_path :: fn(walk: FunctionSearch, t: TupleType) -> string | null {
 
 // The first of `variants` that can hold a function value: a union holds one of
 // them, and the path is the same.
-first_path :: fn(walk: FunctionSearch, variants: Type[]) -> string | null {
+first_path :: fn(walk: FunctionSearch, variants: Type[*]) -> string | null {
     for v in variants {
         found :: walk.function_path(v) else continue
         return found

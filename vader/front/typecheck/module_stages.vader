@@ -32,10 +32,10 @@ import "vader/support/fixpoint"
 /// @param diags       receives the diagnostics of every stage.
 /// @return            the result of the entry's stage, as `check_project_with_bodies`
 ///                    gives it.
-export check_project_by_module :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult {
+export check_project_by_module :: fn(project: LoadedProject, diags: Diagnostic[*]) -> CheckResult {
     graph :: module_groups(project)
     seed :: project_seed(project)
-    contributions: StageBase[]: []
+    contributions: StageBase[*]: []
     entry_result: CheckResult | null = null
     for g in 0..<graph.groups.len() {
         stage :: Set<string> {}
@@ -73,13 +73,13 @@ export TypedModules :: struct {
 /// dependencies.
 export TypedGroup :: struct {
     /// Its modules, by id.
-    members: string[]
+    members: string[*]
     /// The read of each, in the order of `members`.
-    reads: i64[]
+    reads: i64[*]
     /// What its stage added to the base of its dependencies.
     contribution: StageBase
     /// What its typing reported.
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
     /// Its rank among the groups the cache typed: another group, or the same
     /// typed again, has another.
     serial: i64
@@ -116,7 +116,7 @@ export forget_dead_reads :: fn(self: TypedModules, live: Set<i64>) -> void {
 export check_view :: fn(
     view: LoadedProject,
     cache: TypedModules,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> CheckResult {
     walk :: walk_groups(view, cache, null)
     group :: walk.entry_group else return check_project_with_bodies(view, diags)
@@ -144,7 +144,7 @@ export type_next_group :: fn(view: LoadedProject, cache: TypedModules) -> bool =
 // What `walk_groups` saw.
 GroupWalk :: struct {
     /// The contribution of each group walked, bottom up.
-    contributions: StageBase[] = []
+    contributions: StageBase[*] = []
     /// The group of the view's entry, when the walk reached it.
     entry_group: TypedGroup | null = null
     /// How many groups the walk typed.
@@ -196,7 +196,7 @@ group_of :: fn(cache: TypedModules, view: LoadedProject, id: string) -> TypedGro
 /// @param view   the project of a document, typed (`check_view`).
 /// @param cache  the groups typed so far.
 export layer_key :: fn(view: LoadedProject, cache: TypedModules) -> string {
-    serials: i64[]: []
+    serials: i64[*]: []
     for [id, _] in view.modules {
         group :: group_of(cache, view, id) else continue
         if !group.members.contains(view.entry) && !serials.contains(group.serial) {
@@ -248,7 +248,7 @@ copies_sharing :: fn(base: StageBase) -> Map<string, TypedProgram> {
 // The group of `members` as `cache` keeps it, typed from the reads `view` holds
 // of them ; null when it keeps none: one of them was read again since, or the
 // group is another.
-kept_group :: fn(cache: TypedModules, view: LoadedProject, members: string[]) -> TypedGroup | null {
+kept_group :: fn(cache: TypedModules, view: LoadedProject, members: string[*]) -> TypedGroup | null {
     group :: group_of(cache, view, members[0]) else return null
     if group.reads.len() != members.len() {
         return null
@@ -270,7 +270,7 @@ type_group :: fn(
     cache: TypedModules,
     view: LoadedProject,
     seed: ProjectSeed,
-    members: string[],
+    members: string[*],
     base: StageBase,
 ) -> TypedGroup {
     entry :: if view.entry in members { view.entry } else { members[0] }
@@ -278,7 +278,7 @@ type_group :: fn(
     stage.add_all(members)
     // What the members' impls report as they are filled goes to `project.diags`.
     project :: LoadedProject { ...view, .entry, .diags = [] }
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     checked :: check_seeded_stage(project, seed, diags, stage, base)
     diags.push_all(project.diags)
     for member in members {
@@ -302,7 +302,7 @@ type_group :: fn(
 }
 
 // The base `contributions` make, composed in their order.
-composed :: fn(contributions: StageBase[]) -> StageBase {
+composed :: fn(contributions: StageBase[*]) -> StageBase {
     whole :: StageBase {}
     for c in contributions {
         add_contribution(whole, c)
@@ -313,24 +313,24 @@ composed :: fn(contributions: StageBase[]) -> StageBase {
 // The modules of a project grouped by strong connection, bottom up: each group
 // reads the groups before it alone.
 ModuleGroups :: struct {
-    ids: string[]
-    groups: i32[][]
-    successors: i32[][]
-    group_of: i32[]
+    ids: string[*]
+    groups: i32[*][*]
+    successors: i32[*][*]
+    group_of: i32[*]
 }
 
 // The groups of the modules of `project`.
 module_groups :: fn(project: LoadedProject) -> ModuleGroups {
-    ids: string[]: []
+    ids: string[*]: []
     position :: Map<string, i32> {}
     for [id, _] in project.modules {
         position[id] = i32(ids.len())
         ids.push(id)
     }
     dependencies :: module_dependencies(project)
-    successors: i32[][]: []
+    successors: i32[*][*]: []
     for id in ids {
-        reads: i32[]: []
+        reads: i32[*]: []
         named :: dependencies[id] else []
         for d in named {
             reads.push(position[d] else continue)
@@ -353,12 +353,12 @@ module_groups :: fn(project: LoadedProject) -> ModuleGroups {
 }
 
 // The ids of the modules of the group `g`.
-members :: fn(self: ModuleGroups, g: i64) -> string[] =
+members :: fn(self: ModuleGroups, g: i64) -> string[*] =
     self.groups[g].map((n) -> self.ids[n]).collect()
 
 // The base the group `g` is typed over: the contributions of the groups it reads,
 // of `contributions`, one per group before it.
-base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[]) -> StageBase {
+base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[*]) -> StageBase {
     below :: groups_below(self.groups[g], self.successors, self.group_of)
     base :: StageBase {}
     for h in 0..<g {
@@ -371,11 +371,11 @@ base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[]) -> StageBa
 
 // The groups the modules `members` reach through their dependencies, their own
 // left out.
-groups_below :: fn(members: i32[], successors: i32[][], group_of: i32[]) -> Set<i32> {
+groups_below :: fn(members: i32[*], successors: i32[*][*], group_of: i32[*]) -> Set<i32> {
     own :: group_of[members[0]]
     out :: Set<i32> {}
     seen :: Set<i32> {}
-    pending: i32[]: members.clone()
+    pending: i32[*]: members.clone()
     for !pending.is_empty() {
         node :: pending.remove_last() else break
         if node in seen {

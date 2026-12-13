@@ -51,7 +51,7 @@ export handle_implementation :: fn(state: ServerState, params: JsonValue) -> Jso
     if name == "" {
         return trait_implementations(state, params)
     }
-    out: JsonValue[]: []
+    out: JsonValue[*]: []
     for [_, lm] in project.modules {
         for f in lm.module.files {
             for d in f.program.decls.filter_is<AST.FnDecl>() {
@@ -81,7 +81,7 @@ export handle_implementation :: fn(state: ServerState, params: JsonValue) -> Jso
 // implements it.
 trait_implementations :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     target :: cursor_target(state, params) else return JsonNull {}
-    out: JsonValue[]: []
+    out: JsonValue[*]: []
     if target.decl.kind == .Trait {
         for impl in (TypeWalk { .target }).impls_of() {
             out.push(span_location(target, impl.for_type.span))
@@ -152,7 +152,7 @@ target_group_name_at :: fn(
 // How many OS selectors a `@target` carries: 0 for the bare form (THE
 // declaration), more for a body. Returns 0 when there is no `@target` at all:
 // callers pair it with `AST.has_compiler_decorator`, which separates the two cases.
-target_selector_count :: fn(decorators: AST.Decorator[]) -> i64 {
+target_selector_count :: fn(decorators: AST.Decorator[*]) -> i64 {
     target :: AST.find_compiler_decorator(decorators, .Target) else return 0
     return target.args.len()
 }

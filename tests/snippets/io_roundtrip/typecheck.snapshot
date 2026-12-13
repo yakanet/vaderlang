@@ -3,7 +3,7 @@
 ## tests/snippets/io_roundtrip
   FnDecl         main                 :: fn() -> i32
   expr 12:21    CallExpr       :: IOError | void
-  expr 12:21    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
+  expr 12:21    IdentExpr      :: fn(string, string | u8[*]) -> IOError | void
   expr 12:32    IdentExpr      :: string
   expr 12:38    StringLitExpr  :: string
   expr 12:5     CallExpr       :: void

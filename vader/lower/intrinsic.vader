@@ -78,7 +78,7 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
 /// see). Returns null when the pattern doesn't match ; caller falls
 /// through to the runtime `LoweredIntrinsicCall`.
 try_late_fold_type_arg :: fn(
-    intrinsic: CompilerIntrinsic, args: LoweredExpr[], span: Span, type: Type,
+    intrinsic: CompilerIntrinsic, args: LoweredExpr[*], span: Span, type: Type,
 ) -> LoweredExpr | null {
     if args.len() != 1 {
         return null
@@ -92,7 +92,7 @@ try_late_fold_type_arg :: fn(
 
 // The name of the runtime intrinsic a call to `intrinsic` lowers to: `@size_of`
 // over a `type` value has its own.
-runtime_intrinsic_name :: fn(intrinsic: CompilerIntrinsic, args: LoweredExpr[]) -> string {
+runtime_intrinsic_name :: fn(intrinsic: CompilerIntrinsic, args: LoweredExpr[*]) -> string {
     if intrinsic == .SizeOf && args.len() == 1 {
         return INTRINSIC_SIZE_OF_TYPE
     }
@@ -263,7 +263,7 @@ try_fold_type_of :: fn(
 
 // The type arguments of a resolved intrinsic type argument: a struct's or a
 // trait's, else empty. Read-only : they are borrowed straight from the type.
-type_args_of :: fn(arg_or_null: Type | null) -> Type[] {
+type_args_of :: fn(arg_or_null: Type | null) -> Type[*] {
     if arg_or_null is null { return [] }
     ty :: arg_ty_or_unresolved(arg_or_null)
     if ty is StructType { return ty.args }
@@ -280,7 +280,7 @@ try_fold_type_args :: fn(
     if intrinsic.args.len() != 1 { return null }
     arg_or_null :: resolve_intrinsic_type_arg(ctx, intrinsic.args[0])
     args :: type_args_of(arg_or_null)
-    elements: LoweredExpr[]: []
+    elements: LoweredExpr[*]: []
     for a in args {
         elements.push(LoweredTypeConst {
             .span = intrinsic.span, .type = TY_TYPE, .value = a,
@@ -336,7 +336,7 @@ try_fold_fields :: fn(
     // helper that the generic-instance materialiser uses.
     subst :: build_concrete_subst(decl.type_params, target_struct.args, ctx.typed)
     string_type :: TY_STRING
-    elements: LoweredExpr[]: []
+    elements: LoweredExpr[*]: []
     for [name, field] in declared {
         substituted :: substitute(laid_out_unions(field.ty), subst)
         field_lit_fields :: [

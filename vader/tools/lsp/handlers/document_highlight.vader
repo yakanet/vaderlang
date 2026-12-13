@@ -30,7 +30,7 @@ export handle_document_highlight :: fn(state: ServerState, params: JsonValue) ->
     [line, column] :: state.span_point(file_path, position_line(params), position_character(params))
     target :: site_at(index, file, line, column) else return JsonNull {}
     li :: state.line_index_for_path(file)
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     for s in sites_of(index, target.key) {
         if !s.implicit && s.span.start.file == file {
             items.push(highlight_item_json(s.span, li))

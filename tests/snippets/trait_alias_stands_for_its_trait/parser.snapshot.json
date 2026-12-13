@@ -121,14 +121,16 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "T"
-              }
+              },
+              "suffix": "[*]"
             },
             {
               "kind": "ArrayTypeExpr",
               "element": {
                 "kind": "IdentExpr",
                 "name": "T"
-              }
+              },
+              "suffix": "[*]"
             }
           ]
         },
@@ -300,7 +302,8 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "string"
-                  }
+                  },
+                  "suffix": "[*]"
                 },
                 "defaultValue": null,
                 "variadic": false
@@ -311,7 +314,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              }
+              },
+              "suffix": "[*]"
             },
             "body": {
               "kind": "BlockExpr",
@@ -328,7 +332,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "string"
-                    }
+                    },
+                    "suffix": "[*]"
                   },
                   "value": {
                     "kind": "SeqLitExpr",
@@ -470,7 +475,8 @@
                     "name": "Out"
                   }
                 ]
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -490,7 +496,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Out"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -507,7 +514,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Out"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -606,7 +614,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Numbers"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -700,7 +709,8 @@
                       "name": "string"
                     }
                   ]
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

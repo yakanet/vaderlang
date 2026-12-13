@@ -7,7 +7,7 @@
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
   expr 13:12    StructLitExpr  :: CLibrary
-  expr 13:34    SeqLitExpr     :: string[]
+  expr 13:34    SeqLitExpr     :: string[*]
   expr 13:35    StringLitExpr  :: string
   expr 13:47    StringLitExpr  :: string
   expr 16:18    StringLitExpr  :: string

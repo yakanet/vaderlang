@@ -36,22 +36,22 @@ export Updated :: struct {
     /// The module as the developer left it, then what it lacked.
     text: string
     /// What the headers declare that the module lacked, by C symbol or name.
-    added: string[]
+    added: string[*]
     /// What the additions take of the module's own types that may not serve
     /// them, one line per type.
-    warnings: string[] = []
+    warnings: string[*] = []
 }
 
 /// What stops an update: the declarations of the module that no longer match
 /// the headers, one line each.
 export UpdateConflict :: struct {
-    lines: string[]
+    lines: string[*]
 }
 
 /// The options `text` records, or null when it records none.
 ///
 /// @param text  a module cimport generated.
-export recorded_settings :: fn(text: string) -> string[] | null {
+export recorded_settings :: fn(text: string) -> string[*] | null {
     line :: text.split("\n").find(l -> l.starts_with(SETTINGS_PREFIX)) else return null
     return line.trim_prefix(SETTINGS_PREFIX).split(" ").filter(a -> a != "").collect()
 }
@@ -93,14 +93,14 @@ export updated_module :: fn(
             known[name] = d
         }
     }
-    conflicts: string[]: []
+    conflicts: string[*]: []
     for f in mine.program.decls.filter_is<FnDecl>() {
         if is_lost(f, symbols, library) {
             conflicts.push("`${extern_symbol_of(f)}`: no header declares it any more")
         }
     }
-    additions: Addition[]: []
-    kept_fresh: Decl[]: []
+    additions: Addition[*]: []
+    kept_fresh: Decl[*]: []
     at := end_of_module(fresh.program)
     for d in fresh.program.decls {
         piece :: generated.byte_slice(at, d.span.end.offset)
@@ -144,7 +144,7 @@ export updated_module :: fn(
 // the module keeps names is left out, the module's own form naming its own
 // types, unless an addition names it, or a type an addition names does. So is
 // the size of a record only the notes of a kept declaration name.
-needed :: fn(all: Addition[], kept: Decl[]) -> Addition[] {
+needed :: fn(all: Addition[*], kept: Decl[*]) -> Addition[*] {
     additions :: all.filter(a -> !is_size(a) || is_noted(all, decl_name(a.decl))).collect()
     types :: Map<string, Addition> {}
     for a in additions {
@@ -168,13 +168,13 @@ needed :: fn(all: Addition[], kept: Decl[]) -> Addition[] {
 is_size :: fn(a: Addition) -> bool = a.decl is ConstDecl && decl_name(a.decl).ends_with(SIZE_SUFFIX)
 
 // Whether the notes of some addition name the size `name`.
-is_noted :: fn(additions: Addition[], name: string) -> bool =
+is_noted :: fn(additions: Addition[*], name: string) -> bool =
     additions.any_match(a -> !is_size(a) && a.text.contains("`${name}`"))
 
 // The types `roots` name, followed through the declarations of `types`: a
 // root that is a type included.
-reached_from :: fn(roots: Decl[], types: Map<string, Addition>) -> Set<string> {
-    names: string[]: []
+reached_from :: fn(roots: Decl[*], types: Map<string, Addition>) -> Set<string> {
+    names: string[*]: []
     for d in roots {
         if is_type(d) {
             names.push(decl_name(d))
@@ -195,7 +195,7 @@ reached_from :: fn(roots: Decl[], types: Map<string, Addition>) -> Set<string> {
     return reached
 }
 
-push_named_types :: fn(d: Decl, names: string[]) -> void {
+push_named_types :: fn(d: Decl, names: string[*]) -> void {
     for name in named_types(d) {
         names.push(name)
     }
@@ -241,8 +241,8 @@ is_lost :: fn(f: FnDecl, symbols: Set<string>, library: string) -> bool {
 
 // What the additions take of the module's types that may not serve them. Every
 // addition is exported, as cimport writes them all.
-warnings_of :: fn(mine: Decl[], additions: Addition[], typedefs: Map<string, string>) -> string[] {
-    out: string[]: []
+warnings_of :: fn(mine: Decl[*], additions: Addition[*], typedefs: Map<string, string>) -> string[*] {
+    out: string[*]: []
     for d in mine {
         name :: decl_name(d)
         if name != "" && is_private_type(d) {
@@ -281,7 +281,7 @@ warnings_of :: fn(mine: Decl[], additions: Addition[], typedefs: Map<string, str
 }
 
 // The keys of the additions `test` accepts, an `@extern` by its symbol alone.
-keys_where :: fn(additions: Addition[], test: fn(Addition) -> bool) -> string[] =
+keys_where :: fn(additions: Addition[*], test: fn(Addition) -> bool) -> string[*] =
     additions.filter(test).map(a -> a.key.trim_prefix("extern ")).collect()
 
 // The types `d` names in its parameters, its result or its fields.
@@ -355,7 +355,7 @@ empty_defaults :: fn(d: Decl) -> Set<string> {
 }
 
 // `keys` as a phrase: the first three, and how many more.
-listed :: fn(keys: string[]) -> string {
+listed :: fn(keys: string[*]) -> string {
     if keys.len() == 1 {
         return "`${keys[0]}`"
     }
@@ -468,7 +468,7 @@ SYMBOLS :: ["db_open", "db_close", "db_count"]
 
 // What stops the update of `current` to `generated`, one line each; "" when
 // nothing does.
-conflict_of :: fn(current: string, generated: string, symbols: string[]) -> string {
+conflict_of :: fn(current: string, generated: string, symbols: string[*]) -> string {
     known :: Set<string> {}
     known.add_all(symbols)
     r :: updated_module(current, generated, known, Map<string, string> {}, "LIB")

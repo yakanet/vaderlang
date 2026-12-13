@@ -4,10 +4,10 @@
   storage
     const CLOCK: CLibrary  data pool #1, element 0
     const MATH: CLibrary  data pool #0, element 0
-  snippet.split_float :: fn(x: f64, exponent: i32[]) -> f64  // snippet$split_float
-  snippet.now :: fn(at: i64[]) -> i64  // snippet$now
+  snippet.split_float :: fn(x: f64, exponent: i32[*]) -> f64  // snippet$split_float
+  snippet.now :: fn(at: i64[*]) -> i64  // snippet$now
   snippet.main :: fn() -> i32 {  // snippet$main
-      exponent: i32[] = [0] :i32[]
+      exponent: i32[*] = [0] :i32[*]
       mantissa: f64 = snippet.split_float(8.0, exponent)
       std.console.println<string>({
           __p_0: string = std.core.f64.to_string(mantissa)
@@ -18,7 +18,7 @@
           __off_2 = std.core.write_int(__buf_1, __off_2, exponent[0])
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
-      at: i64[] = [i64(0)] :i64[]
+      at: i64[*] = [i64(0)] :i64[*]
       returned: i64 = snippet.now(at)
       std.console.println<string>({
           __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
@@ -48,7 +48,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #2
+    const POW5_128: u64[*]  data pool #2
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

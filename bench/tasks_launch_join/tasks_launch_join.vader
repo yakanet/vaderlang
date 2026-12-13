@@ -27,7 +27,7 @@ chain :: fn(base: i64) -> i64 {
 }
 
 main :: fn() -> i32 {
-    chains: Task<i64>[]: []
+    chains: Task<i64>[*]: []
     for c in 0..<CHAINS {
         chains.push(launch(() -> chain(c * TASKS)))
     }

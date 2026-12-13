@@ -98,7 +98,7 @@ note_run_at_once :: fn(ctx: TaskCtx, implemented: TraitType, door: Span) -> void
 // Push onto `out` each write a member of an implementation of a trait several
 // tasks run at once makes below its `self` and that no struct tasks share by
 // design holds. A field of another trait makes that trait one too.
-check_run_at_once :: fn(ctx: TaskCtx, out: TaskFault[]) -> void {
+check_run_at_once :: fn(ctx: TaskCtx, out: TaskFault[*]) -> void {
     seen :: Set<string> {}
     i := 0
     for i < ctx.run_at_once.len() {
@@ -119,7 +119,7 @@ check_member :: fn(
     run: RunAtOnce,
     for_type: Type,
     member: AST.FnDecl,
-    out: TaskFault[],
+    out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
     if !has_self_param(member) {

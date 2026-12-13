@@ -31,7 +31,7 @@ export PrimitiveType :: struct {
 
 export StructType :: struct {
     symbol: Symbol
-    args:   Type[]
+    args:   Type[*]
 }
 
 export EnumType :: struct {
@@ -48,7 +48,7 @@ export EnumType :: struct {
     data:          StructType | null = null
     /// Written value per rank, for an enum with variant data ; empty for any
     /// other enum, whose stored integer IS the value.
-    values:        i64[] = []
+    values:        i64[*] = []
     /// The width the header writes, or null when it leaves it out: `repr` for
     /// an enum without variant data, the width of the written values for one
     /// with variant data, whose rank is stored at an inferred width.
@@ -86,20 +86,20 @@ export RangeType :: struct {
 
 export TraitType :: struct {
     symbol:    Symbol
-    args:      Type[]
+    args:      Type[*]
 }
 
 export UnionType :: struct {
     /// Canonical : sorted by `display_type` output, deduped.
-    variants: Type[]
+    variants: Type[*]
 }
 
 export FnType :: struct {
-    params:      Type[]
+    params:      Type[*]
     return_type: Type
     /// The parameters this signature quantifies over : each use instantiates them
     /// afresh. Empty for a monomorphic signature, and for an instance.
-    type_params: TypeParamType[] = []
+    type_params: TypeParamType[*] = []
 }
 
 export ArrayType :: struct {
@@ -113,7 +113,7 @@ export ArrayType :: struct {
 
 export TupleType :: struct {
     /// Heterogeneous fixed-arity sequence (>= 2 elements).
-    elements: Type[]
+    elements: Type[*]
 }
 
 export TypeParamType :: struct {
@@ -207,11 +207,11 @@ export mk_primitive :: fn(name: string) -> Type {
 }
 
 /// A nominal struct type.
-export mk_struct :: fn(symbol: Symbol, args: Type[]) -> Type =
+export mk_struct :: fn(symbol: Symbol, args: Type[*]) -> Type =
     StructType { .symbol, .args }
 
 /// A trait type, instantiated at `args`.
-export mk_trait :: fn(symbol: Symbol, args: Type[]) -> Type =
+export mk_trait :: fn(symbol: Symbol, args: Type[*]) -> Type =
     TraitType { .symbol, .args }
 
 /// Distinct (newtype) over `backing`, see `DistinctType`. `backing` is a
@@ -241,11 +241,11 @@ export mk_fn_drop_self :: fn(src: FnType) -> FnType = FnType {
 }
 
 /// A tuple type, one element type per position.
-export mk_tuple :: fn(elements: Type[]) -> Type = TupleType { .elements }
+export mk_tuple :: fn(elements: Type[*]) -> Type = TupleType { .elements }
 
 /// A function type, quantified over `type_params` when it is generic.
 export mk_fn :: fn(
-    params: Type[], return_type: Type, type_params: TypeParamType[] = [],
+    params: Type[*], return_type: Type, type_params: TypeParamType[*] = [],
 ) -> FnType = FnType {
     .params,
     .return_type,
@@ -255,7 +255,7 @@ export mk_fn :: fn(
 /// The parameter types of a callee's fn type.
 ///
 /// @param callee_type  the callee's type ; anything but a fn type has none.
-export param_types_of :: fn(callee_type: Type | null) -> Type[] {
+export param_types_of :: fn(callee_type: Type | null) -> Type[*] {
     if callee_type is FnType {
         return callee_type.params
     }
@@ -264,7 +264,7 @@ export param_types_of :: fn(callee_type: Type | null) -> Type[] {
 
 /// Raw union constructor. Callers that need flattening + dedup must go
 /// through `union_of` (`union.vader`).
-export mk_union :: fn(variants: Type[]) -> Type = UnionType { .variants }
+export mk_union :: fn(variants: Type[*]) -> Type = UnionType { .variants }
 
 export mk_type_param :: fn(symbol: Symbol) -> Type = TypeParamType { .symbol }
 
@@ -390,7 +390,7 @@ export NamedRange :: struct {
 export TypeDisplay :: struct {
     text:  string
     /// In the order they are written.
-    names: NamedRange[]
+    names: NamedRange[*]
 }
 
 /// `t` rendered as `display_type` renders it, with where each nominal type's
@@ -399,7 +399,7 @@ export TypeDisplay :: struct {
 ///
 /// @param t  the type to render.
 export display_type_names :: fn(t: Type) -> TypeDisplay {
-    names: NamedRange[]: []
+    names: NamedRange[*]: []
     w :: TypeWriter { .sb = StringBuilder {}, .names }
     w.write_type(t)
     return TypeDisplay { .text = w.sb.to_string(), .names }
@@ -444,8 +444,8 @@ export mangle_type_arg :: fn(t: Type) -> string =
 ///
 /// @param trait_key  the trait.
 /// @param args       its arguments, concrete.
-export trait_instance_key :: fn(trait_key: string, args: Type[]) -> string {
-    segments: string[]: []
+export trait_instance_key :: fn(trait_key: string, args: Type[*]) -> string {
+    segments: string[*]: []
     for arg in args {
         segments.push(mangle_type_arg(arg))
     }
@@ -459,7 +459,7 @@ export trait_instance_key :: fn(trait_key: string, args: Type[]) -> string {
 /// @param args        its arguments, as a value or an impl names them.
 /// @param dispatched  the instances a trait value dispatches by, each to its trait.
 export dispatched_instance_key :: fn(
-    trait_key: string, args: Type[], dispatched: Map<string, string>,
+    trait_key: string, args: Type[*], dispatched: Map<string, string>,
 ) -> string | null {
     if dispatched.is_empty() || args.len() == 0 || any_contains_type_param(args) {
         return null
@@ -544,7 +544,7 @@ TypeWriter :: struct {
     /// (`qualified_display_type`).
     qualified: bool = false
     /// The nominal names written so far, null when nobody asked.
-    names: NamedRange[] | null = null
+    names: NamedRange[*] | null = null
 }
 
 write_type :: fn(w: TypeWriter, t: Type) -> void {
@@ -595,7 +595,7 @@ write_type :: fn(w: TypeWriter, t: Type) -> void {
 // A generator's call types as its state carrying the element: it reads as the
 // `Iterator<E>` its source declares. The struct the lowering builds carries no
 // argument and keeps its name, as does an instance name (`qualified`).
-write_named :: fn(w: TypeWriter, sym: Symbol, args: Type[]) -> void {
+write_named :: fn(w: TypeWriter, sym: Symbol, args: Type[*]) -> void {
     if sym.kind == .GeneratorState && args.len() > 0 && !w.qualified {
         w.sb.append(TRAIT_ITERATOR)
     } else {
@@ -625,7 +625,7 @@ write_nominal :: fn(w: TypeWriter, sym: Symbol) -> void {
     })
 }
 
-write_type_list :: fn(w: TypeWriter, items: Type[], sep: string) -> void {
+write_type_list :: fn(w: TypeWriter, items: Type[*], sep: string) -> void {
     first := true
     for it in items {
         if !first {
@@ -681,7 +681,7 @@ export equals_type :: fn(a: Type, b: Type) -> bool = match a {
     is DistinctType  -> b is DistinctType && a.symbol.id == b.symbol.id
 }
 
-nominal_eq :: fn(a_id: i32, a_args: Type[], b_id: i32, b_args: Type[]) -> bool {
+nominal_eq :: fn(a_id: i32, a_args: Type[*], b_id: i32, b_args: Type[*]) -> bool {
     if a_id != b_id { return false }
     return type_list_equals(a_args, b_args)
 }
@@ -689,7 +689,7 @@ nominal_eq :: fn(a_id: i32, a_args: Type[], b_id: i32, b_args: Type[]) -> bool {
 /// Element-wise structural equality of two type lists (params, tuple
 /// elements, union variants). Companion to `equals_type`: same per-element
 /// `equals_type` comparison, length-checked first.
-export type_list_equals :: fn(a: Type[], b: Type[]) -> bool {
+export type_list_equals :: fn(a: Type[*], b: Type[*]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if !equals_type(a[i], b[i]) { return false }
@@ -701,7 +701,7 @@ export type_list_equals :: fn(a: Type[], b: Type[]) -> bool {
 /// `union_variants(t) else [t]` reads any type as its list of variants.
 ///
 /// @param t  the type to read.
-export union_variants :: fn(t: Type) -> Type[] | null {
+export union_variants :: fn(t: Type) -> Type[*] | null {
     if t is UnionType { return t.variants }
     return null
 }
@@ -710,14 +710,14 @@ export union_variants :: fn(t: Type) -> Type[] | null {
 /// an array's element. Empty for any other type.
 ///
 /// @param t  the implementing type.
-export type_arguments :: fn(t: Type) -> Type[] {
+export type_arguments :: fn(t: Type) -> Type[*] {
     if t is StructType {
         return t.args
     }
     if t is ArrayType {
         return [t.element]
     }
-    no_arguments: Type[]: []
+    no_arguments: Type[*]: []
     return no_arguments
 }
 
@@ -768,7 +768,7 @@ range_key :: fn(r: RangeType) -> string {
 
 /// Compose an arg-list canonical key: used as the inner key in
 /// mono-instance DCE and impl-method indexing.
-export canonical_args_key :: fn(args: Type[]) -> string {
+export canonical_args_key :: fn(args: Type[*]) -> string {
     if args.len() == 0 { return "" }
     sb :: StringBuilder {}
     first := true
@@ -822,7 +822,7 @@ export any_type :: fn(t: Type, pred: fn(Type) -> bool) -> bool {
     }
 }
 
-any_type_each :: fn(ts: Type[], pred: fn(Type) -> bool) -> bool {
+any_type_each :: fn(ts: Type[*], pred: fn(Type) -> bool) -> bool {
     for t in ts {
         if any_type(t, pred) {
             return true
@@ -861,15 +861,68 @@ export strip_distinct :: fn(t: Type) -> Type = collapse_distinct(t, false)
 /// heap object collapsed to its backing, a scalar distinct (`is_scalar_distinct`)
 /// kept as itself at any depth. `Box<Meters>` and `Box<f64>` are two instances,
 /// each reaching the impls of its own argument; a value stays its backing in both.
+/// Every array is keyed as a slice: the three kinds are held alike, so one instance
+/// serves them.
 ///
 /// @param t  a concrete type argument.
-export instance_type :: fn(t: Type) -> Type = collapse_distinct(t, true)
+export instance_type :: fn(t: Type) -> Type = slices_within(collapse_distinct(t, true))
 
 /// Map `instance_type` over a type-arg list: every site that registers or keys a
 /// generic instance goes through it.
 ///
 /// @param args  the concrete type arguments.
-export instance_types :: fn(args: Type[]) -> Type[] = collapse_each(args, true)
+export instance_types :: fn(args: Type[*]) -> Type[*] = slices_within_each(collapse_each(args, true))
+
+/// `t` with every array in it, at any depth, read as a slice: the type `t` is held
+/// as, since the three kinds of an array are held alike. What keys an impl or an
+/// instance, and where two kinds of one array meet.
+///
+/// @param t  any type.
+/// @return   `t` itself when it holds no dynamic or fixed array.
+export slices_within :: fn(t: Type) -> Type {
+    if t is PrimitiveType | RangeType || !any_type(t, is_dynamic_or_fixed_array) {
+        return t
+    }
+    // @partial: only these types hold an array a value can carry.
+    return @partial match t {
+        is ArrayType  -> mk_array(slices_within(t.element))
+        is StructType -> mk_struct(t.symbol, slices_within_each(t.args))
+        is TraitType  -> TraitType { ...t, .args = slices_within_each(t.args) }
+        is TupleType  -> mk_tuple(slices_within_each(t.elements))
+        is FnType     -> mk_fn(slices_within_each(t.params), slices_within(t.return_type))
+        is UnionType  -> mk_union(slices_within_each(t.variants))
+        _ -> t
+    }
+}
+
+/// `slices_within` over each of `types`.
+///
+/// @param types  any types.
+/// @return       `types` itself when none holds a dynamic or fixed array.
+export slices_within_each :: fn(types: Type[*]) -> Type[*] {
+    if !holds_dynamic_or_fixed_array(types) {
+        return types
+    }
+    out: Type[*]: []
+    for t in types {
+        out.push(slices_within(t))
+    }
+    return out
+}
+
+holds_dynamic_or_fixed_array :: fn(types: Type[*]) -> bool {
+    for t in types {
+        if any_type(t, is_dynamic_or_fixed_array) {
+            return true
+        }
+    }
+    return false
+}
+
+/// Whether `t` is an array that grows or one of a fixed length, not a slice.
+///
+/// @param t  any type.
+export is_dynamic_or_fixed_array :: fn(t: Type) -> bool = t is ArrayType && t.kind != .Slice
 
 /// Whether `t` is a distinct over a primitive, an enum or a machine integer: a
 /// generic instance keeps it as itself (`instance_type`).
@@ -911,8 +964,8 @@ collapse_distinct :: fn(t: Type, keep_scalar: bool) -> Type {
     return t
 }
 
-collapse_each :: fn(args: Type[], keep_scalar: bool) -> Type[] {
-    out: Type[]: []
+collapse_each :: fn(args: Type[*], keep_scalar: bool) -> Type[*] {
+    out: Type[*]: []
     for a in args {
         out.push(collapse_distinct(a, keep_scalar))
     }

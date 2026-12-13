@@ -28,7 +28,7 @@ import "toolchain/span"
 /// onto `diags`. The map still includes every variant even on error so
 /// downstream phases don't cascade with "unknown variant" noise.
 resolve_enum_indices :: fn(
-    decl: EnumDecl, width: MachineInteger | null, diags: Diagnostic[],
+    decl: EnumDecl, width: MachineInteger | null, diags: Diagnostic[*],
 ) -> Map<string, i64> {
     out :: Map<string, i64> {}
     seen_values :: Set<i64> {}
@@ -78,7 +78,7 @@ find_owner :: fn(out: Map<string, i64>, target: i64) -> string {
 /// @error       T3085 for a block on an enum whose header declares no data ;
 ///              T3037 for a variant, with or without a block, that leaves a
 ///              required field unset.
-check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     data :: declared_enum_data(decl, typed) else {
         for v in decl.variants {
             if v.data !is null {
@@ -88,7 +88,7 @@ check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[
         return
     }
     for v in decl.variants {
-        items: StructLitItem[]: v.data else []
+        items: StructLitItem[*]: v.data else []
         check_struct_items(items, v.span, data, typed, diags)
     }
     reject_variant_data_reference(decl, data, typed, diags)
@@ -98,7 +98,7 @@ check_variant_data :: fn(decl: EnumDecl, typed: TypedProgram, diags: Diagnostic[
 // effect summary does not follow it: a field holding a reference would hand that
 // table out to be written. Values only: numbers, strings, enums.
 reject_variant_data_reference :: fn(
-    decl: EnumDecl, data: StructType, typed: TypedProgram, diags: Diagnostic[],
+    decl: EnumDecl, data: StructType, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     fields :: typed.struct_fields[data.symbol.id] else return
     for [name, field] in fields {
@@ -156,7 +156,7 @@ Color :: enum {
     match enum_decl {
         is null -> { assert(false, "Color enum should parse") }
         is EnumDecl -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             indices :: resolve_enum_indices(enum_decl, null, diags)
             expect_index(indices, "Red",   0)
             expect_index(indices, "Green", 1)
@@ -181,7 +181,7 @@ Flag :: enum {
     match enum_decl {
         is null -> { assert(false, "Flag enum should parse") }
         is EnumDecl -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             indices :: resolve_enum_indices(enum_decl, null, diags)
             expect_index(indices, "A",   5)
             expect_index(indices, "B",   6)
@@ -204,7 +204,7 @@ Bad :: enum {
     match enum_decl {
         is null -> { assert(false, "Bad enum should parse") }
         is EnumDecl -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             resolve_enum_indices(enum_decl, null, diags)
             assert_eq(diags.len(), 1)
             assert_eq(diags[0].code.id, "T3031")
@@ -224,7 +224,7 @@ Overflow :: enum {
     match enum_decl {
         is null -> { assert(false, "Overflow enum should parse") }
         is EnumDecl -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             resolve_enum_indices(enum_decl, machine_integer_named("u8"), diags)
             assert_eq(diags.len(), 1)
             assert_eq(diags[0].code.id, "T3030")
@@ -232,5 +232,5 @@ Overflow :: enum {
     }
 }
 
-find_enum :: fn(decls: Decl[], name: string) -> EnumDecl | null =
+find_enum :: fn(decls: Decl[*], name: string) -> EnumDecl | null =
     decls.filter_is<EnumDecl>().find(d -> d.name == name)

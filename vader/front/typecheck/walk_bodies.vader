@@ -34,7 +34,7 @@ leaves_export_return_to_inference :: fn(fd: AST.FnDecl, visibility: AST.Visibili
 reject_inferred_export_return :: fn(
     fd: AST.FnDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     fn_type :: declared_fn_type(typed, fd)
     if fn_type !is FnType {
@@ -64,7 +64,7 @@ return_to_write :: fn(ret: Type) -> string {
 /// declared type (post `default_if_free`) so `IdentExpr` lookups
 /// against it return a concrete type. Ends with the free literals past
 /// their default (`report_literals_past_default`).
-walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -> void {
+walk_bodies :: fn(decls: AST.Decl[*], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     // Pre-pass : the member declarations and the checks of every impl of the
     // module, before any fn body is walked, so a body that references an impl
     // member declared later in file order resolves. The impl tables are filled
@@ -155,8 +155,12 @@ impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> {
 // Every array type shares the impls `T[] implements<T> ...` writes, and a concrete
 // array (`i32[]`, `MonType[]`) adds its own, which win for it. An element built
 // from a type parameter without being one (`T[][]`, `[T, i32][]`) would be a second
-// generic impl on arrays, overlapping `T[]`.
-is_refused_array_impl :: fn(t: Type) =
+// generic impl on arrays, overlapping `T[]` (T3090). A dynamic or fixed array is
+// seen as a slice, so the slice's impl serves it: one of its own would share the
+// slice's entry in the impl tables (T3155).
+is_refused_array_impl :: fn(t: Type) = is_partly_generic_array(t) || is_dynamic_or_fixed_array(t)
+
+is_partly_generic_array :: fn(t: Type) =
     t is ArrayType && t.element !is TypeParamType && type_contains_type_param(t)
 
 // The parameters of `implements<...>` that `for_ty` does not mention (T3117). A
@@ -166,8 +170,8 @@ unbound_impl_params :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
     resolved: ResolvedModule,
-) -> AST.TypeParam[] {
-    unbound: AST.TypeParam[]: []
+) -> AST.TypeParam[*] {
+    unbound: AST.TypeParam[*]: []
     if type_contains_unresolved(for_ty) {
         return unbound
     }
@@ -189,10 +193,16 @@ unbound_impl_params :: fn(
 declare_and_check_impl :: fn(
     id: AST.ImplDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for_ty :: type_from_expr(id.for_type, typed.resolved, diags)
-    if is_refused_array_impl(for_ty) {
+    if for_ty is ArrayType && is_dynamic_or_fixed_array(for_ty) {
+        slice :: display_type(mk_array(for_ty.element))
+        detail :: "`${display_type(for_ty)}` (write it on `${slice}`, which serves every kind)"
+        diags.push(typecheck_error(.ArrayImplNotOnSlice, id.for_type.span, detail))
+        return
+    }
+    if is_partly_generic_array(for_ty) {
         diags.push(
             typecheck_error(
                 .ArrayImplPartlyGeneric,
@@ -254,7 +264,7 @@ declare_and_check_impl :: fn(
 walk_default_bodies :: fn(
     d: AST.TraitDecl,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if !d.members.any_match((m) -> m.body != null) {
         return
@@ -281,7 +291,7 @@ walk_default_body :: fn(
     m: AST.FnDecl,
     self_sym: Symbol,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if needs_return_inference(m) && m.id in typed.return_walk.walked {
         return
@@ -334,7 +344,7 @@ declare_inherited_member :: fn(
     typed: TypedProgram,
 ) -> void {
     rest :: inherited_signature(m, trait_type, for_ty, typed) else return
-    params: Type[]: []
+    params: Type[*]: []
     if receiver_count(m) > 0 {
         params.push(for_ty)
     }
@@ -361,7 +371,7 @@ inherited_signature :: fn(
 // Where a member of an impl reports its declaration. A member declared for the impl
 // from its trait (`materialized`) reports nothing : its signature is the trait's,
 // checked there.
-member_diags :: fn(m: AST.FnDecl, diags: Diagnostic[]) -> Diagnostic[] {
+member_diags :: fn(m: AST.FnDecl, diags: Diagnostic[*]) -> Diagnostic[*] {
     if m.materialized {
         return []
     }
@@ -372,7 +382,7 @@ member_diags :: fn(m: AST.FnDecl, diags: Diagnostic[]) -> Diagnostic[] {
 // cannot tell apart: the body was checked once in its trait, where the trait's
 // parameters erase nothing (`default_body_params`), so its tests are read again
 // with the types the impl binds them to, as the impl's own member would be.
-check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     if !impl_.members.any_match((m) -> m.inherits != null) {
         return
     }
@@ -384,7 +394,7 @@ check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Dia
     for m in impl_.members {
         inherited :: m.inherits else continue
         body :: inherited.body else continue
-        tested: AST.TypeExpr[]: []
+        tested: AST.TypeExpr[*]: []
         AST.inspect(body, (n) -> collect_tested_type(n, tested))
         for t in tested {
             read :: substitute_map(type_from_expr(t, owner, []), bindings)
@@ -394,7 +404,7 @@ check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Dia
 }
 
 // Note the type `n` tests a value against, an `is` test's or a pattern's.
-collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[]) -> AST.Walk {
+collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[*]) -> AST.Walk {
     if n is AST.BinaryExpr && n.op == .Is {
         tested.push(n.right)
     } else if n is AST.IsPattern {
@@ -411,7 +421,7 @@ collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[]) -> AST.Walk {
 /// @param late   functions of the module, their bodies attached.
 /// @param typed  the module's typed program, written in place.
 /// @param diags  receives what the bodies' typing reports.
-export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[]) -> void {
+export check_late_bodies :: fn(late: LateFn[*], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     typed.return_walk = ReturnWalk { .diags }
     files :: Set<string> {}
     for l in late {
@@ -427,14 +437,14 @@ export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagn
         typed.enclosing_impl_params = Set<i32> {}
         files.add(given.span.start.file)
     }
-    settled: Diagnostic[]: []
+    settled: Diagnostic[*]: []
     report_literals_past_default(typed, settled)
     settle_fn_references(typed, settled)
     zonk_module_tables(typed)
     diags.push_all(settled.filter((d) -> d.primary.start.file in files).collect())
 }
 
-walk_fn_body :: fn(fd: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+walk_fn_body :: fn(fd: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     // SAM short-impl synthetics carry no real body to type ; skip them.
     if fd.materialized && fd.sam_synthetic {
         return

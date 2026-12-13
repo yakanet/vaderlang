@@ -31,7 +31,7 @@ with_integers :: fn(src: string) -> string {
 /// The first function among `decls`, past the integers `with_integers` declares.
 ///
 /// @param decls  a parsed test program's declarations.
-first_fn_decl :: fn(decls: AST.Decl[]) -> AST.FnDecl | null {
+first_fn_decl :: fn(decls: AST.Decl[*]) -> AST.FnDecl | null {
     for d in decls.filter_is<AST.FnDecl>() {
         return d
     }
@@ -56,7 +56,7 @@ check_test_module :: fn(src: string) -> CheckedSrc {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     return CheckedSrc { .program = parsed.program, .typed = result.typed }
 }

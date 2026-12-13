@@ -54,7 +54,7 @@ lent_word :: fn(
 // an address, a descriptor and a frame, passed on as real byte arrays. An adapter
 // takes no `nfixed`: `-1`.
 hosted_frame_call :: fn(
-    stack: Value[],
+    stack: Value[*],
     arg_base: i64,
     at_pc: i32,
     label: string,
@@ -70,7 +70,7 @@ hosted_frame_call :: fn(
     desc :: array_bytes(desc_arr, element_count(desc_arr), at_pc, "${label} desc byte")
         else return desc
     own_bytes(frame_arr)
-    frame: u8[]: []
+    frame: u8[*]: []
     for i in 0..<frame_arr.elements.len() {
         b :: read_i64(frame_arr.elements[i], at_pc, "${label} frame byte") else return b
         frame.push(u8(b))
@@ -122,9 +122,9 @@ hosted_frame_call :: fn(
 ///                  generic `C4002`.
 export dispatch_import :: fn(
     info: bc.BcImport,
-    stack: Value[],
+    stack: Value[*],
     arg_base: i64,
-    gc_state: i64[],
+    gc_state: i64[*],
     at_pc: i32,
     string_array_type_id: i32,
     u8_array_type_id: i32,
@@ -283,12 +283,12 @@ export unbound_import :: fn(info: bc.BcImport, at_pc: i32) -> Trap =
 
 // The first `count` bytes of `a` as a `u8[]`: the bytes it reads in place when it
 // views a string, else its boxed slots gathered.
-array_bytes :: fn(a: ArrayVal, count: i64, at_pc: i32, label: string) -> u8[] | Trap {
+array_bytes :: fn(a: ArrayVal, count: i64, at_pc: i32, label: string) -> u8[*] | Trap {
     raw :: a.raw
     if raw != null {
         return raw.first_bytes(count)
     }
-    bs: u8[]: []
+    bs: u8[*]: []
     for i in 0..<count {
         b :: read_i64(a.elements[i], at_pc, label) else return b
         bs.push(u8(b))
@@ -409,7 +409,7 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
 
 // `variant`, the index of a type in `types`, when it is a distinct type; null
 // otherwise.
-nominal_variant :: fn(types: bc.BcType[], variant: i32 | null) -> i32 | null {
+nominal_variant :: fn(types: bc.BcType[*], variant: i32 | null) -> i32 | null {
     if variant != null && types[variant] is bc.BcNominal {
         return variant
     }
@@ -460,8 +460,8 @@ names_running_process :: fn(info: bc.BcImport) -> bool = bc.library_name(info) =
 // The shared libraries the symbol of `info` is looked up in, in turn: the one
 // its library's `name` opens, then each other one `system` lists, by name or as
 // a framework.
-shared_libraries :: fn(info: bc.BcImport) -> string[] {
-    names: string[]: [bc.library_name(info)]
+shared_libraries :: fn(info: bc.BcImport) -> string[*] {
+    names: string[*]: [bc.library_name(info)]
     library :: info.library else return names
     for entry in library.system {
         if entry !in names {
@@ -485,13 +485,13 @@ open_shared_library :: fn(entry: string) -> i64 {
 call_foreign :: fn(
     callee: i64,
     through_adapter: bool,
-    desc: u8[],
-    frame: u8[],
+    desc: u8[*],
+    frame: u8[*],
     nfixed: i64,
 ) -> string = panic("call_foreign: this host loads no shared library, so it resolves no callee")
 
 @target(.Linux, .Darwin, .Windows)
-call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[], frame: u8[], nfixed: i64) -> string {
+call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[*], frame: u8[*], nfixed: i64) -> string {
     if through_adapter {
         return ffi_call_frame(callee, desc, frame)
     }
@@ -524,7 +524,7 @@ call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[], frame: u8[], 
 dispatch_extern :: fn(
     state: VmState,
     index: i32,
-    stack: Value[],
+    stack: Value[*],
     arg_base: i64,
     at_pc: i32,
 ) -> HostCallResult {
@@ -552,12 +552,12 @@ dispatch_extern :: fn(
     // The call is described by DATA, not by its shape: one class per slot, then
     // a flat frame of eight-byte slots followed by whatever an ADDR slot points
     // into. `runtime/c/rt/ffi.c` owns the classes and the dispatch.
-    desc: u8[]: [call.result_class]
-    slot_words: i64[]: []
-    addr_slots: i64[]: []
-    data: u8[]: []
-    borrowed: LentArray[]: []
-    lent_structs: LentStruct[]: []
+    desc: u8[*]: [call.result_class]
+    slot_words: i64[*]: []
+    addr_slots: i64[*]: []
+    data: u8[*]: []
+    borrowed: LentArray[*]: []
+    lent_structs: LentStruct[*]: []
     for i in 0..<params.len() {
         v :: stack[arg_base + i]
         // A callback: C receives the address of a slot that runs the function
@@ -734,7 +734,7 @@ dispatch_extern :: fn(
     for si in addr_slots {
         slot_words[si] = slot_words[si] + base
     }
-    frame: u8[]: []
+    frame: u8[*]: []
     for w in slot_words {
         push_little_endian(frame, w, 8)
     }
@@ -854,7 +854,7 @@ LentStruct :: struct {
     target: StructVal
     /// Offset of the block inside the frame's data area.
     at:     i64
-    fields: bc.BcField[]
+    fields: bc.BcField[*]
 }
 
 /// The mirrored struct's fields for parameter `i`, or `null` when the type table
@@ -862,7 +862,7 @@ LentStruct :: struct {
 ///
 /// `param_types` is absent from a `.virt` re-read, which is why this returns an
 /// option rather than trapping on an index.
-mirrored_struct_fields :: fn(types: bc.BcType[], param_types: i32[], i: i64) -> bc.BcField[] | null {
+mirrored_struct_fields :: fn(types: bc.BcType[*], param_types: i32[*], i: i64) -> bc.BcField[*] | null {
     if i >= param_types.len() {
         return null
     }
@@ -871,7 +871,7 @@ mirrored_struct_fields :: fn(types: bc.BcType[], param_types: i32[], i: i64) -> 
 }
 
 /// A mirrored field's own value class, for the sign of the read-back.
-field_val_type :: fn(types: bc.BcType[], f: bc.BcField) -> bc.ValType =
+field_val_type :: fn(types: bc.BcType[*], f: bc.BcField) -> bc.ValType =
     bc.c_field_val_type(f, types) else .I64
 
 /// Read a mirrored struct back out of the frame block, descending into a nested
@@ -884,8 +884,8 @@ field_val_type :: fn(types: bc.BcType[], f: bc.BcField) -> bc.ValType =
 /// @param fields  the mirror's fields at this level.
 /// @param depth   guards a malformed self-referential mirror.
 read_back_mirror :: fn(
-    frame: u8[], base: i64, target: StructVal, fields: bc.BcField[],
-    types: bc.BcType[], depth: i32,
+    frame: u8[*], base: i64, target: StructVal, fields: bc.BcField[*],
+    types: bc.BcType[*], depth: i32,
 ) -> void {
     if depth >= bc.NEST_CAP {
         return
@@ -923,7 +923,7 @@ read_back_mirror :: fn(
 
 // The scalar of class `val` C left in the `width` bytes at `at` of `buf`, a
 // mirror field or an element of a lent array.
-written_scalar :: fn(buf: u8[], at: i64, width: i64, val: bc.ValType) -> Value {
+written_scalar :: fn(buf: u8[*], at: i64, width: i64, val: bc.ValType) -> Value {
     if bc.is_float_val(val) {
         return F64Val(read_float(buf, at, width))
     }
@@ -946,7 +946,7 @@ scalar_value :: fn(val: bc.ValType, raw: i64) -> Value = match val {
 
 // A fresh value of the mirror `mirror`, of type `type_index`, read from the
 // block at `base`: what C returned by value.
-mirror_value :: fn(frame: u8[], base: i64, type_index: i32, mirror: bc.BcStruct, types: bc.BcType[]) -> StructVal {
+mirror_value :: fn(frame: u8[*], base: i64, type_index: i32, mirror: bc.BcStruct, types: bc.BcType[*]) -> StructVal {
     value :: zeroed_mirror(type_index, mirror, types, 0)
     read_back_mirror(frame, base, value, mirror.fields, types, 0)
     return value
@@ -954,8 +954,8 @@ mirror_value :: fn(frame: u8[], base: i64, type_index: i32, mirror: bc.BcStruct,
 
 // A value of the mirror `mirror`, of type `type_index`, whose fields are all
 // zero, nested mirrors included.
-zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], depth: i32) -> StructVal {
-    fields: Value[]: []
+zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[*], depth: i32) -> StructVal {
+    fields: Value[*]: []
     for f in mirror.fields {
         nested :: bc.nested_mirror(f, types)
         if nested != null && depth < bc.NEST_CAP {
@@ -968,7 +968,7 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], de
 }
 
 // The C float of `width` bytes at `at` in `buf`.
-read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 =
+read_float :: fn(buf: u8[*], at: i64, width: i64) -> f64 =
     float_from_bits(bc.read_le(buf, at, width), width)
 
 // The C float of `width` bytes whose bits are the low ones of `bits`.
@@ -980,7 +980,7 @@ float_from_bits :: fn(bits: u64, width: i64) -> f64 {
 }
 
 // Write `value` into `buf` at `at` as the C float of `width` bytes.
-write_float :: fn(buf: u8[], at: i64, value: f64, width: i64) -> void =
+write_float :: fn(buf: u8[*], at: i64, value: f64, width: i64) -> void =
     bc.write_le(buf, at, width, float_bits(value, width))
 
 // The bits of `value` as a C float of `width` bytes.
@@ -1005,7 +1005,7 @@ float_bits :: fn(value: f64, width: i64) -> u64 {
 /// @param depth   guards a malformed self-referential mirror.
 /// @error         a `Trap` naming the field otherwise.
 serialise_mirror :: fn(
-    data: u8[], base: i64, sv: StructVal, fields: bc.BcField[], types: bc.BcType[],
+    data: u8[*], base: i64, sv: StructVal, fields: bc.BcField[*], types: bc.BcType[*],
     at_pc: i32, extern_name: string, depth: i32,
 ) -> void | Trap {
     if depth >= bc.NEST_CAP {
@@ -1066,7 +1066,7 @@ held_address :: fn(held: Value, resource: bc.BcStruct) -> i64 {
 }
 
 /// Write `value` into `buf` at `at`, little-endian, over `width` bytes.
-write_little_endian :: fn(buf: u8[], at: i64, value: i64, width: i64) -> void {
+write_little_endian :: fn(buf: u8[*], at: i64, value: i64, width: i64) -> void {
     v :: u64(value)
     for k in 0..<width {
         buf[at + k] = u8((v >> u64(k * 8)) & 0xFF)
@@ -1094,7 +1094,7 @@ LentArray :: struct {
 /// @param types          the module type table.
 /// @param array_type_id  the `ArrayVal`'s own type index.
 /// @return               the element's value class, or `null` when not lendable.
-lent_element_val_type :: fn(types: bc.BcType[], array_type_id: i32) -> bc.ValType | null {
+lent_element_val_type :: fn(types: bc.BcType[*], array_type_id: i32) -> bc.ValType | null {
     if array_type_id < 0 || i64(array_type_id) >= types.len() {
         return null
     }
@@ -1122,7 +1122,7 @@ lent_element_val_type :: fn(types: bc.BcType[], array_type_id: i32) -> bc.ValTyp
 
 // Whether the array of type `array_type_id` holds `CPointer | null` elements,
 // which the lend passes as C pointers.
-lends_nullable_pointers :: fn(types: bc.BcType[], array_type_id: i32) -> bool {
+lends_nullable_pointers :: fn(types: bc.BcType[*], array_type_id: i32) -> bool {
     if array_type_id < 0 || i64(array_type_id) >= types.len() {
         return false
     }
@@ -1156,7 +1156,7 @@ is_lendable_element :: fn(val: bc.ValType) -> bool =
 /// @param width   how many bytes it occupies.
 /// @param signed  whether to sign-extend a narrow value.
 /// @return        the integer C left there.
-read_little_endian :: fn(buf: u8[], at: i64, width: i64, signed: bool) -> i64 =
+read_little_endian :: fn(buf: u8[*], at: i64, width: i64, signed: bool) -> i64 =
     at_width(i64(bc.read_le(buf, at, width)), width, signed)
 
 // The low `width` bytes of `value`, extended to a word: by its sign when
@@ -1194,7 +1194,7 @@ word_of_class :: fn(value: i64, val: bc.ValType) -> i64 {
 /// @param buf    the flat lend buffer, appended to.
 /// @param value  the scalar to spill.
 /// @param width  how many bytes the foreign parameter occupies.
-push_little_endian :: fn(buf: u8[], value: i64, width: i64) -> void {
+push_little_endian :: fn(buf: u8[*], value: i64, width: i64) -> void {
     for k in 0..<width {
         buf.push(u8((value >> i64(k * 8)) & 0xFF))
     }
@@ -1408,8 +1408,8 @@ import "std/testing"
     assert(sym != 0, "strlen must resolve")
 
     // One address argument; the slot area is 8 bytes, so the string starts at 8.
-    desc: u8[]: [1, 3]
-    frame: u8[]: []
+    desc: u8[*]: [1, 3]
+    frame: u8[*]: []
     push_little_endian(frame, 8, 8)
     frame.push_all([104, 101, 108, 108, 111, 0])
     ffi_call(sym, desc, frame, -1)
@@ -1422,8 +1422,8 @@ import "std/testing"
 
     // The slot carries an OFFSET, not a value: measuring from the fourth byte
     // of the data. A wrong offset would read the leading zeros and report 0.
-    desc: u8[]: [1, 3]
-    frame: u8[]: []
+    desc: u8[*]: [1, 3]
+    frame: u8[*]: []
     push_little_endian(frame, 8 + 3, 8)
     frame.push_all([0, 0, 0, 104, 105, 0])
     ffi_call(sym, desc, frame, -1)
@@ -1437,8 +1437,8 @@ import "std/testing"
     // `memset(buf, 65, 4)`: the lend has to travel BOTH ways. The frame is a
     // copy of the caller's bytes, so without the write-back this would read
     // back what it sent.
-    desc: u8[]: [1, 3, 1, 1]
-    frame: u8[]: []
+    desc: u8[*]: [1, 3, 1, 1]
+    frame: u8[*]: []
     push_little_endian(frame, 24, 8)
     push_little_endian(frame, 65, 8)
     push_little_endian(frame, 4, 8)
@@ -1453,8 +1453,8 @@ import "std/testing"
     assert(sym != 0, "memcpy must resolve")
 
     // ONE frame serving two address slots: destination at 24, source at 27.
-    desc: u8[]: [1, 3, 3, 1]
-    frame: u8[]: []
+    desc: u8[*]: [1, 3, 3, 1]
+    frame: u8[*]: []
     push_little_endian(frame, 24, 8)
     push_little_endian(frame, 27, 8)
     push_little_endian(frame, 3, 8)
@@ -1470,8 +1470,8 @@ import "std/testing"
 
     // `strchr("hello", 'l')`: a string result (class 4) is the call's value,
     // since an atom id cannot travel back through the frame.
-    desc: u8[]: [4, 3, 1]
-    frame: u8[]: []
+    desc: u8[*]: [4, 3, 1]
+    frame: u8[*]: []
     push_little_endian(frame, 16, 8)
     push_little_endian(frame, 'l', 8)
     frame.push_all([104, 101, 108, 108, 111, 0])
@@ -1491,8 +1491,8 @@ import "std/testing"
     // `snprintf(buffer, 8, "%d", 42)`: three fixed parameters. On darwin-arm64 a
     // variadic argument travels on the stack, so a call that does not say where
     // the fixed ones end formats whatever sits there instead of 42.
-    desc: u8[]: [1, 3, 1, 3, 1]
-    frame: u8[]: []
+    desc: u8[*]: [1, 3, 1, 3, 1]
+    frame: u8[*]: []
     push_little_endian(frame, 32, 8)
     push_little_endian(frame, 8, 8)
     push_little_endian(frame, 40, 8)
@@ -1509,8 +1509,8 @@ import "std/testing"
     sym :: ffi_symbol(ffi_open(""), "sqrt")
     assert(sym != 0, "sqrt must resolve")
 
-    desc: u8[]: [2, 2]
-    frame: u8[]: []
+    desc: u8[*]: [2, 2]
+    frame: u8[*]: []
     push_little_endian(frame, i64(4.0.to_bits()), 8)
     ffi_call(sym, desc, frame, -1)
     assert_eq(u64(read_little_endian(frame, 0, 8, false)).from_bits(), 2.0)

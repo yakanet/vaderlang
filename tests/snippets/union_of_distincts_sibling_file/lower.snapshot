@@ -13,9 +13,9 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      readings: (Celsius | Label)[] = [Celsius(21.5), Label("offline")] :(Celsius | Label)[]
+      readings: (Celsius | Label)[*] = [Celsius(21.5), Label("offline")] :(Celsius | Label)[*]
       {
-          __for_arr_0: (Celsius | Label)[] = readings
+          __for_arr_0: (Celsius | Label)[*] = readings
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -59,7 +59,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

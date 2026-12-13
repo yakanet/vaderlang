@@ -44,7 +44,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: i32[] = [10, 99] :i32[]
+          __for_arr_0: i32[*] = [10, 99] :i32[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

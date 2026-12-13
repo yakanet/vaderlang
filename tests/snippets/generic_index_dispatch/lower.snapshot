@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Cell :: struct { slots: i32[] }  // snippet$Cell
+  snippet.Cell :: struct { slots: i32[*] }  // snippet$Cell
   snippet.Cell.at :: fn(self: Cell, i: i64) -> i32 {  // snippet$Cell$std_core$Index$at
       self.slots[i]
   }
@@ -9,7 +9,7 @@
       self.slots[i] = v
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      cell: Cell = Cell { .slots = [10, 20, 30] :i32[] }
+      cell: Cell = Cell { .slots = [10, 20, 30] :i32[*] }
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(32))
           __off_1: i64 = 0

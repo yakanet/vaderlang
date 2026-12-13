@@ -37,7 +37,7 @@ exec_array_copy :: fn(frame: Frame) -> void | Trap {
         return Trap { .message = "array.copy destination range out of bounds (dst must already be long enough) at pc=${frame.pc}" }
     }
     // Overlap-safe : snapshot the source window before writing.
-    window: Value[]: [] * n
+    window: Value[*]: [] * n
     for j in 0..<n {
         window.push(element_at(src_unwrap, ss + j))
     }
@@ -110,7 +110,7 @@ exec_array_push_all :: fn(frame: Frame) -> void | Trap {
 exec_array_reserve :: fn(frame: Frame, instr: bc.ArrayReserve) -> void | Trap {
     count_unwrap :: read_i32(peek_val(frame, frame.sp - 1), frame.pc, "array.reserve count")
         else return count_unwrap
-    reserved: Value[]: [] * clamp_nonneg(i32(count_unwrap))
+    reserved: Value[*]: [] * clamp_nonneg(i32(count_unwrap))
     push_val(frame, frame.sp - 1, ArrayVal { .type_id = instr.type_id, .elements = reserved })
     frame.pc = frame.pc + 1
 }
@@ -123,7 +123,7 @@ exec_array_repeat :: fn(frame: Frame) -> void | Trap {
         else return array_unwrap
     count :: clamp_nonneg(i32(count_unwrap))
     length :: element_count(array_unwrap)
-    repeated: Value[]: [] * (count * length)
+    repeated: Value[*]: [] * (count * length)
     for _ in 0..<count {
         for j in 0..<length {
             repeated.push(element_at(array_unwrap, j))

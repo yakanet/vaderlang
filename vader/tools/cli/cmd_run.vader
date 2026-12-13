@@ -22,7 +22,7 @@ import "vader/vm"
 //   vader run compiler.virt dump --stage=bytecode vader/tools/cli/main.vader
 // A `--` is still accepted, but as a zone-closer BEFORE the path, which is how a
 // path starting with a dash is named (`vader run -- -weird.vader`).
-cmd_run :: fn(args: string[]) -> i32 {
+cmd_run :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("run", args)
     if parsed is i32 {
         return parsed
@@ -38,7 +38,7 @@ cmd_run :: fn(args: string[]) -> i32 {
 
 // The arguments the program run from `path` is given: the path first, which the
 // program itself skips, then what follows it.
-program_arguments :: fn(parsed: ParsedArgs, path: Path) -> string[] {
+program_arguments :: fn(parsed: ParsedArgs, path: Path) -> string[*] {
     if parsed.positionals.is_empty() {
         return [string(path)]
     }
@@ -51,8 +51,8 @@ program_arguments :: fn(parsed: ParsedArgs, path: Path) -> string[] {
 // within `project_root` (null for a file on its own).
 run_file :: fn(
     path: Path,
-    forward: string[],
-    include_path_flags: string[],
+    forward: string[*],
+    include_path_flags: string[*],
     project_root: string | null,
 ) -> i32 {
     if path.filename().ends_with(".virt") {
@@ -64,7 +64,7 @@ run_file :: fn(
 // Run the `.virt` text bytecode module at `path`, with the adapters of its
 // `@extern`s, as a source run has. The exit code of its `main`, or 1 after
 // saying why it could not run.
-run_virt :: fn(path: Path, forward: string[]) -> i32 {
+run_virt :: fn(path: Path, forward: string[*]) -> i32 {
     source :: read_file_string(path) else {
         eprintln("vader run: cannot read ${path.to_native()}")
         return 1
@@ -74,8 +74,8 @@ run_virt :: fn(path: Path, forward: string[]) -> i32 {
 
 run_source :: fn(
     file: Path,
-    host_argv: string[],
-    include_path_flags: string[],
+    host_argv: string[*],
+    include_path_flags: string[*],
     project_root: string | null,
 ) -> i32 {
     // `lower_to_entry_with` drops the typed/evaluated/loaded pipeline (its per-module

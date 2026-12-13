@@ -20,7 +20,7 @@ AST :: import "toolchain/ast"
 /// @param diags     receives what the type's arguments get wrong.
 /// @return          the instance : `Bag<f64>`, or `fn(i32) -> i32` for `id<i32>`.
 infer_generic_inst :: fn(
-    e: AST.GenericInstExpr, expected: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.GenericInstExpr, expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     named :: check_keeping_quantifier(e.callee, typed, diags)
     if named is FnType && named.type_params.len() > 0 {

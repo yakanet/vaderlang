@@ -8,7 +8,7 @@
   }
   snippet.apply :: fn(f: fn(i32) -> i32, x: i32) -> i32  // snippet$apply
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [10, 20, 30] :i32[]
+      xs: i32[*] = [10, 20, 30] :i32[*]
       first: i32 = xs[0]
       second: i32 = snippet.apply(snippet.twice, xs[1])
       std.console.println<string>({

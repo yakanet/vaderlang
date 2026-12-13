@@ -16,12 +16,12 @@ import "vader/core/types"
 check_for :: fn(
     s: AST.ForStmt,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     ctx: FnContext | null,
 ) -> void {
     binding: string | null = null
     // The body runs only once the condition holds, as an `if`'s then-block does.
-    body_narrows: PushedNarrow[]: []
+    body_narrows: PushedNarrow[*]: []
     // What the loop repeats (a condition, the body) runs after the body's own
     // writes, so the narrowings they may falsify retire first ; an `in`
     // iterable runs once, before them.
@@ -100,7 +100,7 @@ in_for_element :: fn(
     s: AST.ForStmt,
     w: AST.InFor,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if is_type_expr(w.iter, typed.resolved) {
         retire_narrowings_entering_loop(s, typed)
@@ -144,7 +144,7 @@ in_for_element :: fn(
 /// @param iter  the type expression the loop walks.
 /// @error       T3088 for any other type, `u64` and `i64` included, whose values
 ///              reach past `i64`.
-walked_type :: fn(iter: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+walked_type :: fn(iter: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     t :: type_operand(iter, typed, diags)
     if t is UnresolvedType {
         return t
@@ -291,7 +291,7 @@ import "toolchain/parser"
 
 @test
 test_for_in_array_narrows_binding :: fn() -> void {
-    src :: "f :: fn(xs: i32[]) -> void { for x in xs { } }"
+    src :: "f :: fn(xs: i32[*]) -> void { for x in xs { } }"
     out :: check_source_bodies(src)
     sp :: first_for_in_binding_span(src) else {
         assert(false, "expected a for-in")

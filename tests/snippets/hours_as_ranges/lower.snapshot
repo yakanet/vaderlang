@@ -41,12 +41,12 @@
   snippet.six_later :: fn(h: Hour) -> Hour {  // snippet$six_later
       (h + (u8(2) * u8(3))) % u8(24)
   }
-  snippet.first_free :: fn(taken: Hour[]) -> null | u8 {  // snippet$first_free
+  snippet.first_free :: fn(taken: Hour[*]) -> null | u8 {  // snippet$first_free
       {
           h: i32 = 0
           for h < 24 {
               if !({
-                  __fuse_arr_0: Hour[] = taken
+                  __fuse_arr_0: Hour[*] = taken
                   pred: __lambda_env_snippet_1 = __lambda_env_snippet_1 { .cap_0 = h }
                   __consumed_2: bool = false
                   $exit$i4: {
@@ -135,7 +135,7 @@
           __off_10 = std.core.write_unsigned(__buf_9, __off_10, snippet.six_later(Hour(20)))
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      taken: Hour[] = [Hour(0), Hour(1), Hour(2)] :Hour[]
+      taken: Hour[*] = [Hour(0), Hour(1), Hour(2)] :Hour[*]
       std.console.println<string>({
           __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))
           __off_13: i64 = 0

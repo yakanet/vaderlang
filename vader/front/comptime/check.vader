@@ -30,11 +30,11 @@ AST :: import "toolchain/ast"
 ///                or divides by zero).
 /// @return        the evaluated project, ready to feed the dumper.
 export evaluate_project :: fn(
-    loaded: LoadedProject, typed: TypedProject, diags: Diagnostic[],
+    loaded: LoadedProject, typed: TypedProject, diags: Diagnostic[*],
 ) -> EvaluatedProject {
     project :: new_evaluated_project(typed)
     constants :: ProjectConstants { .typed }
-    decls_by_module :: Map<string, AST.Decl[]> {}
+    decls_by_module :: Map<string, AST.Decl[*]> {}
     for [module_id, module_typed] in typed.modules {
         program :: new_evaluated_program(module_typed)
         decls :: lookup_module_decls(loaded, module_id)
@@ -67,7 +67,7 @@ export evaluate_project :: fn(
 // drops a 2nd file's decls, so the comptime const-bake never folds a const
 // living there (e.g. a std/core formatter table moved to a sibling file) and its
 // readers emit an unreachable. Mirrors `lower.vader::module_decls`.
-lookup_module_decls :: fn(loaded: LoadedProject, module_id: string) -> AST.Decl[] | null {
+lookup_module_decls :: fn(loaded: LoadedProject, module_id: string) -> AST.Decl[*] | null {
     module_loaded :: loaded.modules[module_id] else return null
     files :: module_loaded.module.files
     if files.len() == 0 { return null }
@@ -75,8 +75,8 @@ lookup_module_decls :: fn(loaded: LoadedProject, module_id: string) -> AST.Decl[
 }
 
 evaluate_module_decls :: fn(
-    decls: AST.Decl[], program: EvaluatedProgram, project: EvaluatedProject,
-    module_id: string, constants: ProjectConstants, diags: Diagnostic[],
+    decls: AST.Decl[*], program: EvaluatedProgram, project: EvaluatedProject,
+    module_id: string, constants: ProjectConstants, diags: Diagnostic[*],
 ) -> void {
     typed :: program.typed
     context :: module_context(program, constants)
@@ -142,8 +142,8 @@ evaluate_declared :: fn(decl: AST.ConstDecl, symbol: Symbol | null, context: Com
 // constant would stop the program. It is reported by the first constant whose
 // evaluation meets it, a later one reading the same constant gives up silently.
 fold_plain_constants :: fn(
-    decls: AST.Decl[], program: EvaluatedProgram, constants: ProjectConstants,
-    diags: Diagnostic[],
+    decls: AST.Decl[*], program: EvaluatedProgram, constants: ProjectConstants,
+    diags: Diagnostic[*],
 ) -> void {
     typed :: program.typed
     context :: module_context(program, constants)

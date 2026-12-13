@@ -32,7 +32,7 @@ AST :: import "toolchain/ast"
 // alone would share it with the layer the copy extends.
 export CalleeIndex :: struct {
     /// Per node, the function and the module that typed it.
-    functions: Function[] = []
+    functions: Function[*] = []
     /// Declaration id -> node, for each function with a body.
     nodes: Map<i64, i32> = Map<i64, i32> {}
     /// A trait default's declaration id -> the node every impl inheriting it runs.
@@ -66,9 +66,9 @@ export CalleeIndex :: struct {
     /// (`deep_copy_check.vader`).
     deep_copies: Set<i64> = Set<i64> {}
     /// Every module constant's initialiser, which may hand a frozen value on.
-    constants: Initialiser[] = []
+    constants: Initialiser[*] = []
     /// Every struct field default, which every struct built without the field keeps.
-    defaults: Initialiser[] = []
+    defaults: Initialiser[*] = []
     /// The impls of every module, each resolved in the module that declares it.
     impls: ImplRegistry = ImplRegistry {}
     /// Every path the summary names.
@@ -80,10 +80,10 @@ export CalleeIndex :: struct {
     /// The loaded project, whose modules hold the symbols a namespace alias names.
     project: LoadedProject
     /// `trait_key.member` -> the members of that name of every impl of the trait.
-    members: Map<string, CallTarget[]> = Map<string, CallTarget[]> {}
+    members: Map<string, CallTarget[*]> = Map<string, CallTarget[*]> {}
     /// Bodyless functions the compiler knows nothing of while they are lent a value
     /// that holds references: each is assumed to do anything with it.
-    unknown: string[] = []
+    unknown: string[*] = []
     /// The members of `std/core`'s `Intrinsic` and `Runtime`, by declaration id.
     intrinsics: Map<i64, ToolchainMember> = Map<i64, ToolchainMember> {}
     /// The declarations no body covers for the target, by id: none of them runs,
@@ -217,7 +217,7 @@ clone_index :: fn(index: CalleeIndex, project: LoadedProject) -> CalleeIndex {
         .defaults = index.defaults.clone(),
         .impls = clone_registry(index.impls),
         .paths = clone_paths(index.paths),
-        .members = Map<string, CallTarget[]> {},
+        .members = Map<string, CallTarget[*]> {},
         .unknown = index.unknown.clone(),
         .intrinsics = index.intrinsics.clone(),
         .holes = index.holes.clone(),
@@ -334,7 +334,7 @@ forwarded_effects :: fn(
     index: CalleeIndex,
     decl: AST.FnDecl,
     forwarding: Forwarding | null,
-) -> ParamEffects[] | null {
+) -> ParamEffects[*] | null {
     member :: forwarding else return null
     if member is ForwardedOperator {
         return null
@@ -409,8 +409,8 @@ returned_array :: fn(declared: Type | null) -> ArrayType | null {
 
 // The positions of the callbacks among the arguments of an `@extern` whose call has
 // the type `declared`: each one a function, as T3080 and the shim read it.
-callback_positions :: fn(declared: Type | null) -> i64[] {
-    out: i64[]: []
+callback_positions :: fn(declared: Type | null) -> i64[*] {
+    out: i64[*]: []
     if declared is FnType {
         for i in 0..<declared.params.len() {
             if declared.params[i] is FnType {
@@ -476,7 +476,7 @@ is_generator :: fn(index: CalleeIndex, decl: AST.FnDecl) -> bool {
 ///
 /// @param index   the project's functions.
 /// @param callee  what the record says the call invokes.
-targets_of :: fn(index: CalleeIndex, callee: Callee) -> CallTarget[] = match callee {
+targets_of :: fn(index: CalleeIndex, callee: Callee) -> CallTarget[*] = match callee {
     is DirectFn    -> index.direct_targets(callee)
     is BoundMember -> index.member_targets(callee.trait_key, callee.member)
     is TraitMember -> index.member_targets(callee.trait_key, callee.member)
@@ -488,13 +488,13 @@ targets_of :: fn(index: CalleeIndex, callee: Callee) -> CallTarget[] = match cal
 // A direct call runs its declaration ; one chosen against a type parameter runs, at
 // an instance, the impl of that instance's own type, which may be any impl's
 // member of that name.
-direct_targets :: fn(index: CalleeIndex, callee: DirectFn) -> CallTarget[] {
+direct_targets :: fn(index: CalleeIndex, callee: DirectFn) -> CallTarget[*] {
     own :: index.target_of_decl(callee.decl)
     if !callee.per_instance {
         return [own]
     }
     entry :: index.impls.member_entry(callee.decl) else return [own]
-    out: CallTarget[]: [own]
+    out: CallTarget[*]: [own]
     out.push_all(index.member_targets(entry.trait_key, callee.decl.name))
     return out
 }
@@ -505,7 +505,7 @@ direct_targets :: fn(index: CalleeIndex, callee: DirectFn) -> CallTarget[] {
 ///
 /// @param index   the project's functions.
 /// @param callee  what the record says the call invokes.
-dispatched_traits :: fn(index: CalleeIndex, callee: Callee) -> string[] = match callee {
+dispatched_traits :: fn(index: CalleeIndex, callee: Callee) -> string[*] = match callee {
     is DirectFn    -> per_instance_trait(index, callee)
     is BoundMember -> [callee.trait_key]
     is TraitMember -> [callee.trait_key]
@@ -514,7 +514,7 @@ dispatched_traits :: fn(index: CalleeIndex, callee: Callee) -> string[] = match 
 }
 
 // The trait a direct call dispatches on at an instance (`direct_targets`).
-per_instance_trait :: fn(index: CalleeIndex, callee: DirectFn) -> string[] {
+per_instance_trait :: fn(index: CalleeIndex, callee: DirectFn) -> string[*] {
     if !callee.per_instance {
         return []
     }
@@ -522,7 +522,7 @@ per_instance_trait :: fn(index: CalleeIndex, callee: DirectFn) -> string[] {
     return [entry.trait_key]
 }
 
-each_targets :: fn(index: CalleeIndex, callees: Callee[]) -> CallTarget[] =
+each_targets :: fn(index: CalleeIndex, callees: Callee[*]) -> CallTarget[*] =
     callees.flat_map((c) -> index.targets_of(c)).collect()
 
 // What running `decl` does: its node, or what it does without a body. A
@@ -538,13 +538,13 @@ target_of_decl :: fn(index: CalleeIndex, decl: AST.FnDecl) -> CallTarget {
 // The member `member` of every impl of the trait `trait_key`, an inherited one
 // included, once per node : the impls inheriting one default share it. An impl
 // that lacks it is one in error: it may do anything.
-member_targets :: fn(index: CalleeIndex, trait_key: string, member: string) -> CallTarget[] {
+member_targets :: fn(index: CalleeIndex, trait_key: string, member: string) -> CallTarget[*] {
     key :: vtable_key(trait_key, member)
     cached :: index.members[key]
     if cached != null {
         return cached
     }
-    out: CallTarget[]: []
+    out: CallTarget[*]: []
     reached :: Set<i32> {}
     for entry in index.impls.all {
         if entry.trait_key != trait_key {
@@ -570,7 +570,7 @@ member_targets :: fn(index: CalleeIndex, trait_key: string, member: string) -> C
 MemberSummary :: struct {
     /// What it does with each parameter ; null when it does nothing the
     /// signature does not tell.
-    params:      ParamEffects[] | null = null
+    params:      ParamEffects[*] | null = null
     /// It hands back a view of a frozen value: the bytes of a string, which alias
     /// the interned string (ADR 0053).
     frozen_view: bool = false
@@ -657,16 +657,16 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
 
 // `self.push(value)` and `self.push_all(other)`: `self` grows, and keeps the value
 // at `kept` below the argument (the value itself, or the elements of `other`).
-push_effects :: fn(kept: PartPath) -> ParamEffects[] =
+push_effects :: fn(kept: PartPath) -> ParamEffects[*] =
     [effects_of(.Resized, ROOT), effects_of(.Stored, kept)]
 
 // `store_u8` and `write_string` write bytes of `self`.
-writes_bytes :: fn(elements: PartPath) -> ParamEffects[] =
+writes_bytes :: fn(elements: PartPath) -> ParamEffects[*] =
     [effects_of(.Assigned, elements), none(), none()]
 
 // `self.copy_to(source_offset, destination, destination_offset, count)`: the
 // elements of `self` go into `destination`.
-copy_to_effects :: fn(elements: PartPath) -> ParamEffects[] =
+copy_to_effects :: fn(elements: PartPath) -> ParamEffects[*] =
     [effects_of(.Stored, elements), none(), effects_of(.Assigned, elements), none(), none()]
 
 // `self.remove_last()` shortens `self` and hands back the element it removed.
@@ -677,17 +677,17 @@ remove_last_effects :: fn(elements: PartPath) -> ParamEffects {
 }
 
 // `self.memory_copy(d, src, s, n)` writes bytes of `self`, read from `src`.
-memory_copy_effects :: fn(elements: PartPath) -> ParamEffects[] =
+memory_copy_effects :: fn(elements: PartPath) -> ParamEffects[*] =
     [effects_of(.Assigned, elements), none(), none(), none(), none()]
 
 // `ffi_call(fn_ptr, desc, frame, nfixed)`: the foreign function writes its result
 // into `frame`.
-ffi_call_effects :: fn(elements: PartPath) -> ParamEffects[] =
+ffi_call_effects :: fn(elements: PartPath) -> ParamEffects[*] =
     [none(), none(), effects_of(.Assigned, elements), none()]
 
 // `ffi_call_frame(fn_ptr, desc, frame)`: the adapter writes its result into
 // `frame`, as the runtime does the addresses it resolves.
-ffi_call_frame_effects :: fn(elements: PartPath) -> ParamEffects[] =
+ffi_call_frame_effects :: fn(elements: PartPath) -> ParamEffects[*] =
     [none(), none(), effects_of(.Assigned, elements)]
 
 none :: fn() -> ParamEffects = ParamEffects {}
@@ -742,7 +742,7 @@ test_every_member_variant_names_a_member_of_its_trait :: fn() -> void {
         fail("the prelude is loaded")
         return
     }
-    traits: AST.TraitDecl[]: []
+    traits: AST.TraitDecl[*]: []
     for f in core.module.files {
         traits.push_all(f.program.decls.filter_is<AST.TraitDecl>().collect())
     }
@@ -764,7 +764,7 @@ test_every_member_variant_names_a_member_of_its_trait :: fn() -> void {
 
 // The names of the members of the trait `name` among `traits`, none when it is
 // absent.
-members_of_trait :: fn(traits: AST.TraitDecl[], name: string) -> string[] {
+members_of_trait :: fn(traits: AST.TraitDecl[*], name: string) -> string[*] {
     found :: traits.find((t) -> t.name == name) else return []
     return found.members.map((m) -> m.name).collect()
 }

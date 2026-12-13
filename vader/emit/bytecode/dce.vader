@@ -38,8 +38,8 @@ export prune_unused_imports :: fn(ctx: EmitterCtx) -> void {
     }
     if used.len() == ctx.imports.len() { return }
 
-    remap: i32[]: []
-    kept: BcImport[]: []
+    remap: i32[*]: []
+    kept: BcImport[*]: []
     for i in 0..<ctx.imports.len() {
         if used[i32(i)] is bool {
             remap.push(i32(kept.len()))
@@ -68,7 +68,7 @@ export prune_unused_imports :: fn(ctx: EmitterCtx) -> void {
 /// @param ctx        the emit context ; its fn bodies' `data.const` ops are rewritten.
 /// @param data_pool  the module's data pool.
 /// @return           the entries some op reads, in their original order.
-export prune_unused_data :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> BcDataEntry[] {
+export prune_unused_data :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[*]) -> BcDataEntry[*] {
     used :: Set<i32> {}
     for fn_ in ctx.functions {
         for op in fn_.body.filter_is<DataConst>() {
@@ -78,8 +78,8 @@ export prune_unused_data :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> BcD
     if used.len() == data_pool.len() {
         return data_pool
     }
-    remap: i32[]: []
-    kept: BcDataEntry[]: []
+    remap: i32[*]: []
+    kept: BcDataEntry[*]: []
     for i in 0..<data_pool.len() {
         if i32(i) in used {
             remap.push(i32(kept.len()))
@@ -121,8 +121,8 @@ export prune_unused_globals :: fn(ctx: EmitterCtx) -> void {
     if used.len() == ctx.globals.len() {
         return
     }
-    remap: i32[]: []
-    kept: BcGlobal[]: []
+    remap: i32[*]: []
+    kept: BcGlobal[*]: []
     for i in 0..<ctx.globals.len() {
         if i32(i) in used {
             remap.push(i32(kept.len()))
@@ -152,7 +152,7 @@ export prune_unused_globals :: fn(ctx: EmitterCtx) -> void {
 /// drop the fns the walk didn't visit. Surviving fns are renumbered
 /// dense from 0 ; every fn-index reference (in bodies + exports +
 /// fn_index_by_symbol_id) is rewritten.
-export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_mangles: string[]) -> void {
+export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[*], keep_mangles: string[*]) -> void {
     n :: ctx.functions.len()
     reachable :: Map<i32, bool> {}
 
@@ -208,8 +208,8 @@ export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_m
     }
 
     // Remap : kept fns stay dense from 0 ; a dropped fn maps to -1.
-    kept: BcFunction[]: []
-    remap: i32[]: []
+    kept: BcFunction[*]: []
+    remap: i32[*]: []
     for j in 0..<n {
         if reachable[i32(j)] is bool {
             remap.push(i32(kept.len()))
@@ -243,7 +243,7 @@ export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_m
     }
 
     // Rewrite the export entries' fn_index in place via array rebuild.
-    new_exports: BcExport[]: []
+    new_exports: BcExport[*]: []
     for e in ctx.exports {
         new_idx :: remap[e.fn_index]
         if new_idx >= 0 {
@@ -275,7 +275,7 @@ export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_m
     // Re-key per-function type pins by the post-prune index : a pruned fn's
     // pins drop with it (so `prune_unused_types` no longer roots arg types
     // only a dead fn referenced).
-    new_pins_by_fn :: Map<i32, i32[]> {}
+    new_pins_by_fn :: Map<i32, i32[*]> {}
     for [old_fn, pins] in ctx.pinned_types_by_fn {
         new_fn :: remap[old_fn]
         if new_fn >= 0 {
@@ -302,13 +302,13 @@ export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_m
 ///                   are rewritten.
 /// @param data_pool  the entries some `data.const` still reads.
 /// @return           `data_pool`, its type indices renumbered with the table.
-export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> BcDataEntry[] {
+export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[*]) -> BcDataEntry[*] {
     reachable :: Set<i32> {}
     reachable.add(0)   // null slot is load-bearing for the runtime
     reachable.add(1)   // so is the void slot: its tag is the `void` value
 
     // Visit transitively.
-    roots: i32[]: []
+    roots: i32[*]: []
     for fn_ in ctx.functions {
         roots.push_all(fn_.signature.result_types)
         for pt in fn_.signature.param_types { roots.push(pt) }
@@ -340,8 +340,8 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> Bc
 
     // Build remap table : surviving slots dense from 0.
     n :: ctx.types.len()
-    remap: i32[]: []
-    kept: BcType[]: []
+    remap: i32[*]: []
+    kept: BcType[*]: []
     for i in 0..<n {
         if i32(i) in reachable {
             remap.push(i32(kept.len()))
@@ -364,7 +364,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> Bc
         }
     }
     // Same for imports.
-    new_imports: BcImport[]: []
+    new_imports: BcImport[*]: []
     for imp in ctx.imports {
         new_imports.push(remap_import(imp, remap))
     }
@@ -377,7 +377,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> Bc
 ///
 /// @param globals  the global slots of a module.
 /// @param remap    old type index -> new one.
-remap_globals :: fn(globals: BcGlobal[], remap: i32[]) -> BcGlobal[] =
+remap_globals :: fn(globals: BcGlobal[*], remap: i32[*]) -> BcGlobal[*] =
     globals.map((g) -> BcGlobal { ...g, .type_id = remap_idx(remap, g.type_id) }).collect()
 
 /// One index through a remap table. `-1` in stays `-1`: it is the "no type"
@@ -391,14 +391,14 @@ remap_globals :: fn(globals: BcGlobal[], remap: i32[]) -> BcGlobal[] =
 /// @param remap  old index -> new index.
 /// @param idx    the index to translate.
 /// @return       the new index, or `-1`.
-export remap_idx :: fn(remap: i32[], idx: i32) -> i32 {
+export remap_idx :: fn(remap: i32[*], idx: i32) -> i32 {
     if idx < 0 { return idx }
     if i64(idx) >= remap.len() { return -1 }
     return remap[idx]
 }
 
 /// `remap_idx` over a list: a signature's `result_types`, a struct's fields.
-export remap_type_indices :: fn(remap: i32[], indices: i32[]) -> i32[] =
+export remap_type_indices :: fn(remap: i32[*], indices: i32[*]) -> i32[*] =
     indices.map((i) -> remap_idx(remap, i)).collect()
 
 /// The type-table index an op carries, or -1 when it carries none.
@@ -475,7 +475,7 @@ visit_type :: fn(idx: i32, ctx: EmitterCtx, reachable: Set<i32>) -> void {
 ///
 /// @param op     a bytecode op.
 /// @param remap  old type index -> new one (`-1` for a pruned slot).
-export remap_type_in_op :: fn(op: Op, remap: i32[]) -> Op = match op {
+export remap_type_in_op :: fn(op: Op, remap: i32[*]) -> Op = match op {
     is StructNew     -> StructNew { ...op, .type_id = remap_idx(remap, op.type_id) }
     is StructGet     -> StructGet { ...op, .type_id = remap_idx(remap, op.type_id) }
     is StructSet     -> StructSet { ...op, .type_id = remap_idx(remap, op.type_id) }

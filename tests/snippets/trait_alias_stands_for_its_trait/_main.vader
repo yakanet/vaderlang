@@ -14,7 +14,7 @@ Stage :: trait<In, Out> {
 Doubling :: trait = Numbers
 Numbers :: trait = Stage<i32, i32>
 /// A list stage over any element.
-ListStage :: trait<T> = Stage<T[], T[]>
+ListStage :: trait<T> = Stage<T[*], T[*]>
 
 Double :: struct {}
 
@@ -29,8 +29,8 @@ Square implements Doubling -> input * input
 Reverse :: struct {}
 
 Reverse implements ListStage<string> {
-    run :: fn(self, input: string[]) -> string[] {
-        out: string[]: []
+    run :: fn(self, input: string[*]) -> string[*] {
+        out: string[*]: []
         for i in 0..<input.len() {
             out.push(input[input.len() - 1 - i])
         }
@@ -38,8 +38,8 @@ Reverse implements ListStage<string> {
     }
 }
 
-run_all :: fn<In, Out>(stages: Stage<In, Out>[], input: In) -> Out[] {
-    out: Out[]: []
+run_all :: fn<In, Out>(stages: Stage<In, Out>[*], input: In) -> Out[*] {
+    out: Out[*]: []
     for s in stages {
         out.push(s.run(input))
     }
@@ -47,9 +47,9 @@ run_all :: fn<In, Out>(stages: Stage<In, Out>[], input: In) -> Out[] {
 }
 
 main :: fn() -> i32 {
-    numbers: Numbers[]: [Double {}, Square {}]
+    numbers: Numbers[*]: [Double {}, Square {}]
     println("${run_all(numbers, 3)}")
-    lists: ListStage<string>[]: [Reverse {}]
+    lists: ListStage<string>[*]: [Reverse {}]
     println("${lists[0].run(["a", "b", "c"])}")
     return 0
 }

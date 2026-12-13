@@ -29,7 +29,7 @@ Vm :: import "vader/vm"
 /// says which struct a VM struct is, and the program declaring the constant, which
 /// gives that struct's fields their types.
 BakeScope :: struct {
-    layouts: BcType[]
+    layouts: BcType[*]
     program: TypedProgram
 }
 
@@ -97,7 +97,7 @@ array_to_comptime :: fn(
     span: Span,
 ) -> Ct.ComptimeValue | Diagnostic {
     array_type :: array_instance_type(ty) else return unsupported(span, "an array")
-    elements: Ct.ComptimeValue[]: []
+    elements: Ct.ComptimeValue[*]: []
     for i in 0..<Vm.element_count(array) {
         element :: Vm.element_at(array, i)
         bridged :: value_to_comptime(ctx, element, array_type.element, span)
@@ -213,7 +213,7 @@ display_bridged_in :: fn(ctx: BakeScope, value: Vm.Value, ty: Type, span: Span) 
 
 // A scope whose type table holds `layouts`, with no program behind it: a struct's
 // fields then keep the width the VM tags them with.
-test_scope :: fn(layouts: BcType[]) -> BakeScope = BakeScope {
+test_scope :: fn(layouts: BcType[*]) -> BakeScope = BakeScope {
     .layouts,
     .program = empty_typed_program(),
 }
@@ -221,8 +221,8 @@ test_scope :: fn(layouts: BcType[]) -> BakeScope = BakeScope {
 test_point_symbol :: fn() -> Symbol =
     SymbolFactory {}.make(.Struct, "Point", "test", "test", .Private, null)
 
-test_layout :: fn(symbol_id: i32, names: string[]) -> BcType {
-    fields: BcField[]: []
+test_layout :: fn(symbol_id: i32, names: string[*]) -> BcType {
+    fields: BcField[*]: []
     for name in names {
         fields.push(BcField { .name, .type_index = 0 })
     }
@@ -236,7 +236,7 @@ test_layout :: fn(symbol_id: i32, names: string[]) -> BcType {
 
 @test
 test_bridge_tuple :: fn() -> void {
-    fields: Vm.Value[]: [Vm.I32Val(7), Vm.StringVal("seven")]
+    fields: Vm.Value[*]: [Vm.I32Val(7), Vm.StringVal("seven")]
     value :: Vm.StructVal { .type_id = 0, .fields }
     scope :: test_scope([test_layout(-1, ["_0", "_1"])])
     ty :: mk_tuple([TY_I32, TY_STRING])
@@ -246,7 +246,7 @@ test_bridge_tuple :: fn() -> void {
 
 @test
 test_bridge_struct_takes_its_union_variant :: fn() -> void {
-    fields: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(2)]
+    fields: Vm.Value[*]: [Vm.I32Val(1), Vm.I32Val(2)]
     value :: Vm.StructVal { .type_id = 0, .fields }
     point :: test_point_symbol()
     scope :: test_scope([test_layout(point.id, ["x", "y"])])
@@ -257,7 +257,7 @@ test_bridge_struct_takes_its_union_variant :: fn() -> void {
 
 @test
 test_bridge_struct_the_type_does_not_name :: fn() -> void {
-    fields: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(2)]
+    fields: Vm.Value[*]: [Vm.I32Val(1), Vm.I32Val(2)]
     value :: Vm.StructVal { .type_id = 0, .fields }
     scope :: test_scope([test_layout(test_point_symbol().id, ["x", "y"])])
     assert_eq(display_bridged_in(scope, value, TY_I32, empty_span()), "<diag>")
@@ -265,7 +265,7 @@ test_bridge_struct_the_type_does_not_name :: fn() -> void {
 
 @test
 test_bridge_array_takes_its_union_variant :: fn() -> void {
-    elements: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(200)]
+    elements: Vm.Value[*]: [Vm.I32Val(1), Vm.I32Val(200)]
     value :: Vm.ArrayVal { .type_id = 0, .elements }
     ty :: mk_union([mk_array(mk_primitive("u8")), TY_NULL])
     assert_eq(display_bridged(value, ty, empty_span()), "[1_u8, 200_u8]")
@@ -273,7 +273,7 @@ test_bridge_array_takes_its_union_variant :: fn() -> void {
 
 @test
 test_bridge_array_the_type_does_not_name :: fn() -> void {
-    elements: Vm.Value[]: [Vm.I32Val(1)]
+    elements: Vm.Value[*]: [Vm.I32Val(1)]
     value :: Vm.ArrayVal { .type_id = 0, .elements }
     assert_eq(display_bridged(value, TY_I32, empty_span()), "<diag>")
 }
@@ -297,7 +297,7 @@ test_bridge_array_the_type_does_not_name :: fn() -> void {
 
 @test test_bridge_u32_array :: fn() -> void {
     s :: empty_span()
-    elems: Vm.Value[]: [
+    elems: Vm.Value[*]: [
         Vm.I32Val(1),
         Vm.I32Val(2),
         Vm.I32Val(3),
@@ -309,8 +309,8 @@ test_bridge_array_the_type_does_not_name :: fn() -> void {
 
 @test test_bridge_unsupported_obj :: fn() -> void {
     s :: empty_span()
-    bytes: u8[]: []
-    slots: Vm.Value[]: []
+    bytes: u8[*]: []
+    slots: Vm.Value[*]: []
     obj :: Vm.ObjVal { .handle = 0, .type_id = 0, .bytes, .slots }
     result :: value_to_comptime(test_scope([]), obj, TY_I32, s)
     assert(result is Diagnostic, "obj value must be unsupported at comptime")

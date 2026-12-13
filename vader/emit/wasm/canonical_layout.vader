@@ -27,7 +27,7 @@ MAX_FLAT_ASYNC_PARAMS: i64: 4
 // flat up to `MAX_FLAT_ASYNC_PARAMS` values, its result always written to the
 // memory, and it returns the state of the call (`canonical.vader`).
 flat_type_of :: fn(f: WitFunction, function: string) -> WasmFuncType | WasmUnsupported {
-    params: WasmValType[]: []
+    params: WasmValType[*]: []
     for p in f.params {
         flat :: flat_types_of(p.type) else return unsupported_in(flat, function)
         params.push_all(flat)
@@ -75,7 +75,7 @@ unsupported_in :: fn(t: WasmUnsupported, function: string) -> WasmUnsupported =
     WasmUnsupported { .reason = "`${function}`: ${t.reason}" }
 
 // The core values a value of `t` flattens to.
-flat_types_of :: fn(t: WitType) -> WasmValType[] | WasmUnsupported = match t {
+flat_types_of :: fn(t: WitType) -> WasmValType[*] | WasmUnsupported = match t {
     is WitScalar                       -> flat_scalar_types(t)
     is WitEnum | WitStream | WitFuture -> [.I32]
     is WitHandle                       -> [.I32]
@@ -95,7 +95,7 @@ flat_types_of :: fn(t: WitType) -> WasmValType[] | WasmUnsupported = match t {
 // The WIT types read from a `.wit` file that the canonical ABI does not cross yet.
 WitNotLowered :: WitResource | WitAlias
 
-flat_scalar_types :: fn(s: WitScalar) -> WasmValType[] = match s {
+flat_scalar_types :: fn(s: WitScalar) -> WasmValType[*] = match s {
     .Bool | .S8 | .U8 | .S16 | .U16 | .S32 | .U32 | .Char -> [.I32]
     .S64 | .U64 -> [.I64]
     .F32 -> [.F32]
@@ -104,8 +104,8 @@ flat_scalar_types :: fn(s: WitScalar) -> WasmValType[] = match s {
 }
 
 // A tuple or a record flattens to its elements, one after the other.
-flat_sequence_types :: fn(types: WitType[]) -> WasmValType[] | WasmUnsupported {
-    out: WasmValType[]: []
+flat_sequence_types :: fn(types: WitType[*]) -> WasmValType[*] | WasmUnsupported {
+    out: WasmValType[*]: []
     for e in types {
         flat :: flat_types_of(e) else return flat
         out.push_all(flat)
@@ -114,7 +114,7 @@ flat_sequence_types :: fn(types: WitType[]) -> WasmValType[] | WasmUnsupported {
 }
 
 // Flags flatten to one `i32` of their bits, as long as they fit one.
-flat_flags_types :: fn(t: WitFlags) -> WasmValType[] | WasmUnsupported {
+flat_flags_types :: fn(t: WitFlags) -> WasmValType[*] | WasmUnsupported {
     if t.flags.len() > MAX_FLAGS {
         return WasmUnsupported { .reason = "more than ${MAX_FLAGS} flags in `${t.name}`" }
     }
@@ -142,15 +142,15 @@ unsigned_of_bytes :: fn(bytes: i32) -> WitScalar = match bytes {
     _ -> .U32
 }
 
-field_types :: fn(r: WitRecord) -> WitType[] = r.fields.map((f) -> f.type).collect()
+field_types :: fn(r: WitRecord) -> WitType[*] = r.fields.map((f) -> f.type).collect()
 
 // What each case of `v` carries, null for nothing.
-case_types :: fn(v: WitVariant) -> (WitType | null)[] = v.cases.map((c) -> c.type).collect()
+case_types :: fn(v: WitVariant) -> (WitType | null)[*] = v.cases.map((c) -> c.type).collect()
 
 // A variant flattens to its case, then the values of its payloads, each position
 // the join of what the cases hold there.
-flat_variant_types :: fn(cases: (WitType | null)[]) -> WasmValType[] | WasmUnsupported {
-    joined: WasmValType[]: []
+flat_variant_types :: fn(cases: (WitType | null)[*]) -> WasmValType[*] | WasmUnsupported {
+    joined: WasmValType[*]: []
     for c in cases {
         payload :: c else continue
         flat :: flat_types_of(payload) else return flat
@@ -162,7 +162,7 @@ flat_variant_types :: fn(cases: (WitType | null)[]) -> WasmValType[] | WasmUnsup
             }
         }
     }
-    out: WasmValType[]: [.I32]
+    out: WasmValType[*]: [.I32]
     out.push_all(joined)
     return out
 }
@@ -214,13 +214,13 @@ alignment_of :: fn(t: WitType) -> i32 = match t {
 // Where each element of `t` starts in the memory, and where the last ends: each
 // at the next multiple of its alignment.
 ElementOffsets :: struct {
-    starts: i32[]
+    starts: i32[*]
     end: i32
 }
 
 // Where each of `types`, laid one after the other, starts, and where the last ends.
-sequence_offsets :: fn(types: WitType[]) -> ElementOffsets {
-    starts: i32[]: []
+sequence_offsets :: fn(types: WitType[*]) -> ElementOffsets {
+    starts: i32[*]: []
     at: i32 = 0
     for e in types {
         at = align_to(at, alignment_of(e))
@@ -231,10 +231,10 @@ sequence_offsets :: fn(types: WitType[]) -> ElementOffsets {
 }
 
 // The bytes of `types` laid one after the other, padded to their alignment.
-sequence_size :: fn(types: WitType[]) -> i32 =
+sequence_size :: fn(types: WitType[*]) -> i32 =
     align_to(sequence_offsets(types).end, max_alignment(types))
 
-max_alignment :: fn(types: WitType[]) -> i32 {
+max_alignment :: fn(types: WitType[*]) -> i32 {
     out: i32 = 1
     for t in types {
         out = max(out, alignment_of(t))
@@ -264,7 +264,7 @@ scalar_alignment :: fn(s: WitScalar) -> i32 = match s {
 // The bytes the case of a variant of `count` cases is stored in.
 case_bytes :: fn(count: i64) -> i32 = i32(enum_case_bits(count) / 8)
 
-variant_size :: fn(cases: (WitType | null)[]) -> i32 {
+variant_size :: fn(cases: (WitType | null)[*]) -> i32 {
     largest: i32 = 0
     for c in cases {
         payload :: c else continue
@@ -273,10 +273,10 @@ variant_size :: fn(cases: (WitType | null)[]) -> i32 {
     return align_to(payload_offset(cases) + largest, variant_alignment(cases))
 }
 
-variant_alignment :: fn(cases: (WitType | null)[]) -> i32 =
+variant_alignment :: fn(cases: (WitType | null)[*]) -> i32 =
     max(case_bytes(cases.len()), max_payload_alignment(cases))
 
-max_payload_alignment :: fn(cases: (WitType | null)[]) -> i32 {
+max_payload_alignment :: fn(cases: (WitType | null)[*]) -> i32 {
     out: i32 = 1
     for c in cases {
         payload :: c else continue
@@ -286,7 +286,7 @@ max_payload_alignment :: fn(cases: (WitType | null)[]) -> i32 {
 }
 
 // Where the payload of a variant of `cases` starts, past its case.
-payload_offset :: fn(cases: (WitType | null)[]) -> i32 =
+payload_offset :: fn(cases: (WitType | null)[*]) -> i32 =
     align_to(case_bytes(cases.len()), max_payload_alignment(cases))
 
 // `at` rounded up to a multiple of `alignment`, a power of two.

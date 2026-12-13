@@ -4,7 +4,7 @@
   FnDecl         main                 :: fn() -> i32
   StructDecl     Pair                 :: Pair<K, V>
   StructDecl     Point                :: Point
-  expr 25:14    IntrinsicCallExpr :: Field[]
+  expr 25:14    IntrinsicCallExpr :: Field[*]
   expr 26:17    StringLitExpr  :: string
   expr 26:20    FieldExpr      :: string
   expr 26:20    IdentExpr      :: Field
@@ -13,7 +13,7 @@
   expr 26:44    IdentExpr      :: Field
   expr 26:9     CallExpr       :: void
   expr 26:9     IdentExpr      :: fn(T) -> void
-  expr 28:14    IntrinsicCallExpr :: Field[]
+  expr 28:14    IntrinsicCallExpr :: Field[*]
   expr 29:17    StringLitExpr  :: string
   expr 29:25    FieldExpr      :: string
   expr 29:25    IdentExpr      :: Field

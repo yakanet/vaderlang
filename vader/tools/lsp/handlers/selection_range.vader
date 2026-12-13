@@ -24,7 +24,7 @@ import "vader/tools/lsp/protocol"
 export handle_selection_range :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     idx :: state.index_for(position_uri(params)) else return JsonNull {}
     positions :: get_field(params, "positions")
-    out: JsonValue[]: []
+    out: JsonValue[*]: []
     if positions is JsonArray {
         for p in positions.items {
             chain :: selection_chain(idx, get_number(p, "line"), get_number(p, "character"))
@@ -36,8 +36,8 @@ export handle_selection_range :: fn(state: ServerState, params: JsonValue) -> Js
 
 // The ranges containing the 0-based LSP position, smallest first, each strictly
 // larger than the one before.
-selection_chain :: fn(idx: DocIndex, line: i32, character: i32) -> Span[] {
-    spans: Span[]: []
+selection_chain :: fn(idx: DocIndex, line: i32, character: i32) -> Span[*] {
+    spans: Span[*]: []
     word :: idx.span_at(line, character)
     if word != null {
         spans.push(word)
@@ -52,7 +52,7 @@ selection_chain :: fn(idx: DocIndex, line: i32, character: i32) -> Span[] {
         }
     }
     ordered :: sort(spans, smaller)
-    out: Span[]: []
+    out: Span[*]: []
     for sp in ordered {
         if out.len() == 0 || encloses_strictly(sp, out[out.len() - 1]) {
             out.push(sp)
@@ -70,7 +70,7 @@ encloses_strictly :: fn(outer: Span, inner: Span) -> bool =
 
 // `{ range, parent: { range, parent: ... } }`, the smallest range outermost in the
 // JSON : the chain read from its first span.
-selection_json :: fn(chain: Span[], li: LineIndex) -> JsonValue {
+selection_json :: fn(chain: Span[*], li: LineIndex) -> JsonValue {
     if chain.len() == 0 {
         return JsonNull {}
     }
@@ -78,7 +78,7 @@ selection_json :: fn(chain: Span[], li: LineIndex) -> JsonValue {
 }
 
 // The node of `chain[i]`, the larger spans after it as its parents.
-selection_node :: fn(chain: Span[], i: i64, li: LineIndex) -> JsonValue {
+selection_node :: fn(chain: Span[*], i: i64, li: LineIndex) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"] = range_json(chain[i].span_to_range_json(li))
     if i + 1 < chain.len() {

@@ -7,14 +7,14 @@ module "snippet"
 import "std/console"
 
 Card :: struct {
-    weights: u8[]
-    rows: i32[][]
-    either: u8[] | string | null
+    weights: u8[*]
+    rows: i32[*][*]
+    either: u8[*] | string | null
 }
 
 build_card :: fn() -> Card {
-    weights: u8[]: []
-    rows: i32[][]: []
+    weights: u8[*]: []
+    rows: i32[*][*]: []
     for i in 0..<3 {
         weights.push(u8(i * 100))
         rows.push([i, i * 10])
@@ -26,16 +26,16 @@ build_card :: fn() -> Card {
     }
 }
 
-build_grid :: fn() -> string[][] {
-    out: string[][]: []
+build_grid :: fn() -> string[*][*] {
+    out: string[*][*]: []
     for i in 0..<2 {
         out.push(["a${i}", "b${i}"])
     }
     return out
 }
 
-build_mixed :: fn() -> (i32[] | string)[] {
-    out: (i32[] | string)[]: []
+build_mixed :: fn() -> (i32[*] | string)[*] {
+    out: (i32[*] | string)[*]: []
     for i in 0..<2 {
         out.push([i, i + 1])
         out.push("s${i}")
@@ -51,7 +51,7 @@ MIXED :: @comptime build_mixed()
 
 show :: fn(d: Display) -> string = d.to_string()
 
-kind :: fn(v: u8[] | string | null) -> string {
+kind :: fn(v: u8[*] | string | null) -> string {
     if v == null {
         return "null"
     }

@@ -219,7 +219,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Shape"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -324,7 +325,8 @@
                   "kind": "IdentExpr",
                   "name": "null"
                 }
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -442,8 +444,10 @@
                     "kind": "IdentExpr",
                     "name": "null"
                   }
-                }
-              }
+                },
+                "suffix": "[*]"
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -773,7 +777,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Shape"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

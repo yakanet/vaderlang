@@ -15,7 +15,7 @@ Pipes :: struct {
     jobs: Channel<i64>
     results: Channel<i64>
     done: AtomicInt
-    log: Shared<string[]>
+    log: Shared<string[*]>
 }
 
 work :: fn(pipes: Pipes, name: string) -> i64 {
@@ -30,7 +30,7 @@ work :: fn(pipes: Pipes, name: string) -> i64 {
 }
 
 main :: fn() -> i32 {
-    lines: string[]: []
+    lines: string[*]: []
     pipes :: Pipes {
         .jobs = Channel<i64> { .capacity = 2 },
         .results = Channel<i64> { .capacity = UNBOUNDED },

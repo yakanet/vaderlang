@@ -45,7 +45,7 @@ feed :: fn(jobs: Channel<i64>) -> i64 {
 main :: fn() -> i32 {
     jobs :: Channel<i64> { .capacity = 64 }
     results :: Channel<i64> { .capacity = 64 }
-    workers: Task<i64>[]: []
+    workers: Task<i64>[*]: []
     for _ in 0..<WORKERS {
         workers.push(launch(() -> worker(jobs, results)))
     }

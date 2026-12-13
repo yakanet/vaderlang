@@ -50,7 +50,7 @@ Binding :: struct {
 // What each slot runs, by slot number: those returning a word, then those
 // returning a float. A slot is null until bound, and again once its run ended.
 @singleton
-vm_callbacks :: fn() -> (Binding | null)[] = (2 * SLOTS).filled(() -> null)
+vm_callbacks :: fn() -> (Binding | null)[*] = (2 * SLOTS).filled(() -> null)
 
 /// The C address a callee calls to run function `function` of `state`.
 ///

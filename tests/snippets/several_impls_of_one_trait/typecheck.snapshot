@@ -40,13 +40,13 @@
   expr 134:39   FieldExpr      :: fn(string) -> T
   expr 134:39   IdentExpr      :: T
   expr 134:46   StringLitExpr  :: string
-  expr 141:37   FieldExpr      :: i32[]
+  expr 141:37   FieldExpr      :: i32[*]
   expr 141:37   IdentExpr      :: Sheet
   expr 141:37   IndexExpr      :: i32
   expr 141:48   IdentExpr      :: i32
   expr 146:20   IdentExpr      :: i32
   expr 146:25   IdentExpr      :: i32
-  expr 146:9    FieldExpr      :: i32[]
+  expr 146:9    FieldExpr      :: i32[*]
   expr 146:9    IdentExpr      :: Sheet
   expr 146:9    IndexExpr      :: i32
   expr 151:43   StringLitExpr  :: string
@@ -75,7 +75,7 @@
   expr 180:16   IdentExpr      :: Counter
   expr 185:44   CallExpr       :: Iterator<string>
   expr 185:44   FieldExpr      :: fn() -> Iterator<string>
-  expr 185:44   SeqLitExpr     :: string[]
+  expr 185:44   SeqLitExpr     :: string[*]
   expr 185:45   StringLitExpr  :: string
   expr 185:50   StringLitExpr  :: string
   expr 193:43   IdentExpr      :: Pile<T>
@@ -113,8 +113,8 @@
   expr 206:5    CallExpr       :: void
   expr 206:5    IdentExpr      :: fn(T) -> void
   expr 207:10   StructLitExpr  :: Grid
-  expr 207:26   SeqLitExpr     :: i32[]
-  expr 207:46   SeqLitExpr     :: string[]
+  expr 207:26   SeqLitExpr     :: i32[*]
+  expr 207:46   SeqLitExpr     :: string[*]
   expr 207:47   StringLitExpr  :: string
   expr 208:5    IdentExpr      :: Grid
   expr 209:14   StringLitExpr  :: string
@@ -204,7 +204,7 @@
   expr 225:5    CallExpr       :: void
   expr 225:5    IdentExpr      :: fn(T) -> void
   expr 226:14   StructLitExpr  :: Sheet
-  expr 226:31   SeqLitExpr     :: i32[]
+  expr 226:31   SeqLitExpr     :: i32[*]
   expr 227:5    IdentExpr      :: Sheet
   expr 228:13   StringLitExpr  :: string
   expr 228:16   IdentExpr      :: Sheet
@@ -249,24 +249,24 @@
   expr 241:9    IdentExpr      :: fn(T) -> void
   expr 26:39    BinaryExpr     :: T
   expr 26:39    IdentExpr      :: T
-  expr 34:37    FieldExpr      :: i32[]
+  expr 34:37    FieldExpr      :: i32[*]
   expr 34:37    IdentExpr      :: Grid
   expr 34:37    IndexExpr      :: i32
   expr 34:48    IdentExpr      :: i32
   expr 38:43    StringLitExpr  :: string
   expr 38:46    IdentExpr      :: string
-  expr 38:51    FieldExpr      :: string[]
+  expr 38:51    FieldExpr      :: string[*]
   expr 38:51    IdentExpr      :: Grid
   expr 38:51    IndexExpr      :: string
   expr 43:20    IdentExpr      :: i32
   expr 43:25    IdentExpr      :: i32
-  expr 43:9     FieldExpr      :: i32[]
+  expr 43:9     FieldExpr      :: i32[*]
   expr 43:9     IdentExpr      :: Grid
   expr 43:9     IndexExpr      :: i32
   expr 49:25    StringLitExpr  :: string
   expr 49:28    IdentExpr      :: string
   expr 49:33    IdentExpr      :: string
-  expr 49:9     FieldExpr      :: string[]
+  expr 49:9     FieldExpr      :: string[*]
   expr 49:9     IdentExpr      :: Grid
   expr 49:9     IndexExpr      :: string
   expr 58:44    BinaryExpr     :: bool

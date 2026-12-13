@@ -11,13 +11,13 @@ import "std/console"
 Point :: struct { x: i32, y: i32 }
 
 Shelf :: struct {
-    mixed:  (i32 | string)[]
-    empty:  i32[]
-    floats: f64[]
-    points: (Point | null)[]
+    mixed:  (i32 | string)[*]
+    empty:  i32[*]
+    floats: f64[*]
+    points: (Point | null)[*]
 }
 
-GRID: i32[][]: [[], [1, 2]]
+GRID: i32[*][*]: [[], [1, 2]]
 
 SHELF :: Shelf {
     .mixed = [1, "a", 2],

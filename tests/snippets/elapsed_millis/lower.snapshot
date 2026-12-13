@@ -4,7 +4,7 @@
   snippet.is_morning :: fn(h: Hour) -> bool {  // snippet$is_morning
       h < u8(12)
   }
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       n: i64 = @array.len(argv) + i64(4)
       if (n < i64(0)) || (n > i64(23)) {
           return 1

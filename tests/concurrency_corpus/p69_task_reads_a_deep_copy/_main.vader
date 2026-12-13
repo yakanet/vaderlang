@@ -13,7 +13,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 // Reads the level only.

@@ -16,7 +16,7 @@
           .done = false,
           .cursor = 0,
       })
-      b: i32 = snippet.count<i32>(std.core.i32[].into([10, 20, 30] :i32[]))
+      b: i32 = snippet.count<i32>(std.core.i32[].into([10, 20, 30] :i32[*]))
       c: i32 = snippet.invoke<i32>(Hello {})
       d: i32 = snippet.twice<i32>(Doubler<i32>(7))
       return ((a + b) + c) + d

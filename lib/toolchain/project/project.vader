@@ -100,7 +100,7 @@ export entry_name_problem :: fn(name: string) -> string | null {
 ///
 /// @param entries  the entries declared so far.
 /// @param name     the name of the next one.
-export entry_named :: fn(entries: ManifestEntry[], name: string) -> ManifestEntry | null {
+export entry_named :: fn(entries: ManifestEntry[*], name: string) -> ManifestEntry | null {
     lower :: name.to_lower()
     for entry in entries {
         if entry.name.to_lower() == lower {

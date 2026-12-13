@@ -22,8 +22,8 @@ import "toolchain/span"
 /// nor keeps.
 ///
 /// @param summary  the effect summary of the project.
-export frozen_diagnostics :: fn(summary: EffectSummary) -> Diagnostic[] {
-    out: Diagnostic[]: []
+export frozen_diagnostics :: fn(summary: EffectSummary) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     warned :: Set<Span> {}
     for site in summary.frozen {
         match site.kind {
@@ -83,7 +83,7 @@ copy_hint :: fn(site: FrozenSite, purpose: string) -> string = match site.origin
 // it is lent to, the calls it goes on through, and the place written at the end.
 modified_how :: fn(site: FrozenSite) -> string {
     chain :: site.chain else return "a function it is lent to modifies it"
-    callees: string[]: chain.via.map((hop) -> hop.callee).collect()
+    callees: string[*]: chain.via.map((hop) -> hop.callee).collect()
     write :: chain.write
     if write != null {
         by :: write.by
@@ -102,7 +102,7 @@ modified_how :: fn(site: FrozenSite) -> string {
 }
 
 // The calls after the first, ` through `b`, `c``, or nothing.
-through :: fn(callees: string[]) -> string {
+through :: fn(callees: string[*]) -> string {
     if callees.len() < 2 {
         return ""
     }

@@ -27,7 +27,7 @@ AST :: import "toolchain/ast"
 /// @param module_name  the module's declared name.
 /// @return             the files, holding the declarations the module's surface
 ///                     reaches, and those that went.
-export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested {
+export without_tests :: fn(files: SourceFile[*], module_name: string) -> Untested {
     if !files.any_match((f) -> f.program.decls.any_match(is_test)) {
         return Untested { .files }
     }
@@ -39,13 +39,13 @@ export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested
             }
         }
     }
-    refs_by_name :: Map<string, string[]> {}
-    root_names: string[]: []
-    test_names: string[]: []
-    seed_refs: string[]: []
+    refs_by_name :: Map<string, string[*]> {}
+    root_names: string[*]: []
+    test_names: string[*]: []
+    seed_refs: string[*]: []
     for f in files {
         for d in f.program.decls {
-            refs: string[]: []
+            refs: string[*]: []
             collect_names(d, refs)
             name :: declared_name(d)
             if name != null {
@@ -73,7 +73,7 @@ export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested
     by_tests :: bfs_reachable(test_names, [], refs_by_name)
     out :: Untested { .files = [] }
     for f in files {
-        kept: AST.Decl[]: []
+        kept: AST.Decl[*]: []
         for d in f.program.decls {
             only_tested :: is_reached(d, by_tests, private_types)
                 && !is_reached(d, reachable, private_types)
@@ -90,7 +90,7 @@ export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested
 
 /// A module's files without its tests (`without_tests`).
 export Untested :: struct {
-    files: SourceFile[]
+    files: SourceFile[*]
     /// The files that lost a test, or what only tests reach.
     cut: Set<string> = Set<string> {}
 }
@@ -148,7 +148,7 @@ import "toolchain/parser"
 left_of :: fn(source: string) -> string {
     parsed :: parse_source(source, "t.vader")
     files :: [SourceFile { .path = "t.vader", .content = source, .program = parsed.program }]
-    names: string[]: []
+    names: string[*]: []
     for d in without_tests(files, "t").files[0].program.decls {
         if d is AST.ImplDecl {
             target :: d.for_type

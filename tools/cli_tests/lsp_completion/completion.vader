@@ -18,7 +18,7 @@ import "tools/cli_tests/rpc"
 complete_at :: fn(spot: Spot) -> Query = ask_at("textDocument/completion", spot)
 
 // The labels of the items of the completion list `result`.
-labels_of :: fn(result: JsonValue) -> string[] {
+labels_of :: fn(result: JsonValue) -> string[*] {
     items :: array_at(result, ["items"])
     return items.map((item) -> string_member(item, "label") else "").collect()
 }
@@ -36,8 +36,8 @@ detail_of :: fn(result: JsonValue, label: string) -> string =
 
 // The labels of the items of `result` in the order the editor lists them: by
 // `sortText`, the label when there is none.
-listed_labels :: fn(result: JsonValue) -> string[] {
-    keyed: [string, string][]: []
+listed_labels :: fn(result: JsonValue) -> string[*] {
+    keyed: [string, string][*]: []
     for item in array_at(result, ["items"]) {
         label :: string_member(item, "label") else ""
         keyed.push([string_member(item, "sortText") else label, label])
@@ -415,7 +415,7 @@ test_member_completion_resolves_an_imported_structs_fields :: fn() -> void {
     // The receiver's type is declared in an imported module: the field lookup
     // goes through the project-wide struct registry, not the document's own.
     // Line 6 is `    return w.width`: character 13 is just past the dot.
-    files: [string, string][]: [["widget/widget.vader", WIDGET_FIELDS]]
+    files: [string, string][*]: [["widget/widget.vader", WIDGET_FIELDS]]
     results :: drive(
         "imported_member",
         CROSS_MODULE_MEMBER_SOURCE,
@@ -457,7 +457,7 @@ test_completion_offers_wildcard_imported_names :: fn() -> void {
     // A bare `import "p"` binds no named entry: the exports are enumerated from
     // the typed project. Line 6 is `    return w.width`, character 4 is before
     // `return`, so no dot.
-    files: [string, string][]: [["widget/widget.vader", WIDGET_WITH_SPIN]]
+    files: [string, string][*]: [["widget/widget.vader", WIDGET_WITH_SPIN]]
     results :: drive(
         "wildcard_names",
         WILDCARD_IMPORT_SOURCE,
@@ -490,7 +490,7 @@ GREETER :: "module \"demo/greeter\"\n\nexport greet :: fn(name: string) -> strin
 @test
 test_member_completion_on_a_namespace_alias_lists_its_exports :: fn() -> void {
     // Line 5 is `    G.`: character 6 is just past the dot on the alias.
-    files: [string, string][]: [["greeter/greeter.vader", GREETER]]
+    files: [string, string][*]: [["greeter/greeter.vader", GREETER]]
     results :: drive(
         "namespace_member",
         NAMESPACE_MEMBER_SOURCE,
@@ -527,7 +527,7 @@ GREETER_WITH_BADGE :: r"""
 
 @test
 test_completion_after_a_namespace_alias_in_a_struct_literal_lists_its_exports :: fn() -> void {
-    files: [string, string][]: [["greeter/greeter.vader", GREETER_WITH_BADGE]]
+    files: [string, string][*]: [["greeter/greeter.vader", GREETER_WITH_BADGE]]
     results :: drive(
         "namespace_type",
         NAMESPACE_TYPE_SOURCE,
@@ -546,7 +546,7 @@ BUILTIN_RECEIVER_SOURCE :: r"""
 
     main :: fn() -> i32 {
         name :: "vader"
-        names: string[]: []
+        names: string[*]: []
         names.push(name)
         return i32(name.hash() % 7) + i32(names.len())
     }
@@ -710,7 +710,7 @@ WEB :: r"""
 // Inserting one fills its fields without a default.
 @test
 test_completion_after_an_at_sign_offers_the_declared_decorators_that_fit :: fn() -> void {
-    files: [string, string][]: [["web/web.vader", WEB]]
+    files: [string, string][*]: [["web/web.vader", WEB]]
     src :: DECORATED_SOURCE
     results :: drive(
         "declared_decorators",
@@ -1079,7 +1079,7 @@ GENERIC_RECEIVER_SOURCE :: r"""
     module "lsp_test"
 
     main :: fn() -> i32 {
-        xs: i32[]: [3, 1, 2]
+        xs: i32[*]: [3, 1, 2]
         ys :: xs.sor
         return 0
     }

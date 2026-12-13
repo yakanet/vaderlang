@@ -4,7 +4,7 @@
   FnDecl         drain                :: fn(Iterator<Mon>) -> i32
   StructDecl     Label                :: Label
   FnDecl         labels               :: fn(Mon[]) -> Iterator<Label>
-  ConstDecl      LIST                 :: Mon[]
+  ConstDecl      LIST                 :: Mon[*]
   FnDecl         main                 :: fn() -> i32
   StructDecl     Mon                  :: Mon
   FnDecl         show                 :: fn(Label) -> string
@@ -32,30 +32,30 @@
   expr 43:10    StructLitExpr  :: Mon
   expr 43:26    StructLitExpr  :: Mon
   expr 43:42    StructLitExpr  :: Mon
-  expr 43:9     SeqLitExpr     :: Mon[]
+  expr 43:9     SeqLitExpr     :: Mon[*]
   expr 46:13    CallExpr       :: string
   expr 46:13    IdentExpr      :: fn(Label) -> string
-  expr 46:18    IdentExpr      :: Mon[]
+  expr 46:18    IdentExpr      :: Mon[*]
   expr 46:5     CallExpr       :: void
   expr 46:5     IdentExpr      :: fn(T) -> void
   expr 47:13    StringLitExpr  :: string
   expr 47:16    CallExpr       :: i32
   expr 47:16    IdentExpr      :: fn(Iterator<Mon>) -> i32
-  expr 47:22    IdentExpr      :: Mon[]
+  expr 47:22    IdentExpr      :: Mon[*]
   expr 47:5     CallExpr       :: void
   expr 47:5     IdentExpr      :: fn(T) -> void
   expr 48:13    StringLitExpr  :: string
   expr 48:16    CallExpr       :: i32
   expr 48:16    FieldExpr      :: fn() -> i32
-  expr 48:16    IdentExpr      :: Mon[]
+  expr 48:16    IdentExpr      :: Mon[*]
   expr 48:5     CallExpr       :: void
   expr 48:5     IdentExpr      :: fn(T) -> void
-  expr 49:15    IdentExpr      :: Mon[]
+  expr 49:15    IdentExpr      :: Mon[*]
   expr 50:13    FieldExpr      :: string
   expr 50:13    IdentExpr      :: Label
   expr 50:5     CallExpr       :: void
   expr 50:5     IdentExpr      :: fn(T) -> void
-  expr 51:24    IdentExpr      :: Mon[]
+  expr 51:24    IdentExpr      :: Mon[*]
   expr 52:13    StringLitExpr  :: string
   expr 52:16    CallExpr       :: i32
   expr 52:16    FieldExpr      :: fn() -> i32
@@ -65,6 +65,6 @@
   expr 53:13    CallExpr       :: Label
   expr 53:13    FieldExpr      :: string
   expr 53:13    IdentExpr      :: Label
-  expr 53:19    IdentExpr      :: Mon[]
+  expr 53:19    IdentExpr      :: Mon[*]
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(T) -> void

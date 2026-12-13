@@ -42,7 +42,7 @@ export run_orphan_rule_check_for_module :: fn(
     module_id: string,
     idents: Map<u64, Symbol>,
     wire_targets: ImportTargetTable,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for file in loaded.module.files {
         for decl in file.program.decls.filter_is<AST.ImplDecl>() {
@@ -56,7 +56,7 @@ check_orphan_rule :: fn(
     module_id: string,
     idents: Map<u64, Symbol>,
     wire_targets: ImportTargetTable,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     trait_module :: trait_owner_module(decl, idents, wire_targets) else return
     if trait_module == module_id {

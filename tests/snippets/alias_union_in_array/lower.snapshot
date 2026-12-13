@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.push_pet :: fn(arr: (Cat | Dog)[], p: Cat | Dog) -> void {  // snippet$push_pet
+  snippet.push_pet :: fn(arr: (Cat | Dog)[*], p: Cat | Dog) -> void {  // snippet$push_pet
       @array.push(arr, p)
   }
   snippet.describe :: fn(p: Cat | Dog) -> string {  // snippet$describe
@@ -16,11 +16,11 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      pets: (Cat | Dog)[] = [] :(Cat | Dog)[]
+      pets: (Cat | Dog)[*] = [] :(Cat | Dog)[*]
       snippet.push_pet(pets, Cat { .name = "Whiskers" })
       snippet.push_pet(pets, Dog { .name = "Rex" })
       {
-          __for_arr_0: (Cat | Dog)[] = pets
+          __for_arr_0: (Cat | Dog)[*] = pets
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

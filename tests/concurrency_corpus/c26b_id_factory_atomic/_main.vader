@@ -20,7 +20,7 @@ Ast :: struct {
 parse_module :: fn(m: Module, ids: AtomicInt) -> Ast = Ast { .root = ids.fetch_add(1) }
 
 main :: fn() -> i32 {
-    modules: Module[]: [Module { .name = "a" }, Module { .name = "b" }]
+    modules: Module[*]: [Module { .name = "a" }, Module { .name = "b" }]
     ids :: AtomicInt {}
     asts :: modules.map(m -> launch(() -> parse_module(m, ids))).collect()
     return i32(asts.len()) - 2

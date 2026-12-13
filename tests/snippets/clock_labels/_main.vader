@@ -46,7 +46,7 @@ either :: fn(n: i64, h: Hour, first: bool) -> i64 {
     return i64(chosen) * 1000
 }
 
-head :: fn<T>(xs: T[]) -> T = xs[0]
+head :: fn<T>(xs: T[*]) -> T = xs[0]
 
 doubled :: fn(n: i64, h: Hour) -> i64 {
     if n !in Hour {
@@ -55,7 +55,7 @@ doubled :: fn(n: i64, h: Hour) -> i64 {
     return i64(head([n, n])) * 100 + i64(head([h, h]))
 }
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     late: Hour: 15
     println("${label(0)}, ${label(9)}, ${label(12)}, ${label(late)}")
     println("${from_input(7)}, ${from_input(40)}")

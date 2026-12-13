@@ -55,7 +55,7 @@ export WideningSite :: struct {
 /// A widened argument whose verdict waits for its callees' summaries.
 PendingWidening :: struct {
     site: WideningSite
-    targets: CallTarget[]
+    targets: CallTarget[*]
     /// The node whose walk noted it ; -1 for an initialiser.
     node: i32 = -1
 }
@@ -65,7 +65,7 @@ PendingWidening :: struct {
 note_widened :: fn(
     ctx: WalkCtx,
     callee: Callee,
-    targets: CallTarget[],
+    targets: CallTarget[*],
     param: i64,
     arg: AST.Expr,
 ) -> void {
@@ -93,11 +93,11 @@ note_widened :: fn(
 /// @param index      the paths the facts name, and the set of a callee nothing is
 ///                   known of.
 settle_widenings :: fn(
-    widenings: PendingWidening[],
-    facts: ParamEffects[][],
+    widenings: PendingWidening[*],
+    facts: ParamEffects[*][*],
     index: CalleeIndex,
-) -> WideningSite[] {
-    out: WideningSite[]: []
+) -> WideningSite[*] {
+    out: WideningSite[*]: []
     for w in widenings {
         out.push(widening_outcome(w, facts, index.any))
     }
@@ -107,7 +107,7 @@ settle_widenings :: fn(
 // The site with its verdict, the worst over its targets.
 widening_outcome :: fn(
     w: PendingWidening,
-    facts: ParamEffects[][],
+    facts: ParamEffects[*][*],
     any: ParamEffects,
 ) -> WideningSite {
     for target in w.targets {
@@ -152,8 +152,8 @@ parameter_name :: fn(callee: Callee, param: i64) -> string | null {
 ///
 /// @param summary  the effect summary of the project.
 /// @param checked  its typecheck, which noted the widened arguments.
-export widening_diagnostics :: fn(summary: EffectSummary, checked: CheckResult) -> Diagnostic[] {
-    out: Diagnostic[]: []
+export widening_diagnostics :: fn(summary: EffectSummary, checked: CheckResult) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     decided :: Set<i64> {}
     for site in summary.widenings {
         decided.add(site.arg)

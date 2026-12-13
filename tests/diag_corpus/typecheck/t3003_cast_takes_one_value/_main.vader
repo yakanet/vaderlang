@@ -3,7 +3,7 @@
 module "snippet"
 
 main :: fn() -> i32 {
-    none :: i32[]()
+    none :: i32[*]()
     two :: i64(1, 2)
     return 0
 }

@@ -31,10 +31,10 @@ main :: fn() -> i32 {
     seen :: Map<Shape, string> {}
     seen[Point { .x = 1 }] = "point"
     println("${seen[Label { .n = 1 }] else "absent"} ${seen[Point { .x = 1 }] else "absent"}")
-    shapes: Shape[]: [Point { .x = 1 }]
+    shapes: Shape[*]: [Point { .x = 1 }]
     label: Shape: Label { .n = 1 }
     println("${label in shapes}")
-    numbers: (f64 | string)[]: [1.5, "a"]
+    numbers: (f64 | string)[*]: [1.5, "a"]
     found: f64 | string: 1.5
     println("${found in numbers}")
     e1: Equals: Point { .x = 1 }

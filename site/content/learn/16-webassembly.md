@@ -71,7 +71,7 @@ WIT_INTERFACE :: WasmInterface {
 }
 
 @extern(WIT_INTERFACE, "get-random-bytes")
-export get_random_bytes :: fn(max_len: u64) -> u8[]
+export get_random_bytes :: fn(max_len: u64) -> u8[*]
 
 @extern(WIT_INTERFACE, "get-random-u64")
 export get_random_u64 :: fn() -> u64

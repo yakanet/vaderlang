@@ -26,9 +26,9 @@ Tc :: import "vader/front/typecheck"
 /// What `vader doc` documented of a scope, and what it had to leave out.
 export Documented :: struct {
     /// The modules of the scope the load reached, in its order.
-    modules: DocModule[]
+    modules: DocModule[*]
     /// One line per module of the scope it did not reach, saying why.
-    left_out: string[]
+    left_out: string[*]
 }
 
 /// One documented module.
@@ -42,9 +42,9 @@ export DocModule :: struct {
     header: string
     /// Its files, in the order the loader read them, relative to the folder
     /// `index_modules` was given when they lie under it.
-    files: string[]
+    files: string[*]
     /// Its exports and its impls, file by file, in source order.
-    decls: DocDecl[]
+    decls: DocDecl[*]
 }
 
 /// One export, or one impl.
@@ -60,10 +60,10 @@ export DocDecl :: struct {
     /// Its head as the hover shows it, `export` included, ending with the return
     /// typing gave a fn whose source writes none; each name in it that a reader
     /// can follow a link.
-    signature: DocSegment[]
+    signature: DocSegment[*]
     /// The type typing gave a constant whose source writes none; empty
     /// otherwise.
-    inferred_type: DocSegment[] = []
+    inferred_type: DocSegment[*] = []
     /// The file that declares it, written as in `DocModule.files`.
     file: string
     /// The line of its name, from 1; of its first line for an impl.
@@ -75,12 +75,12 @@ export DocDecl :: struct {
     doc: DocSections | null
     /// The platforms an `@target` group exists on; empty for a declaration that
     /// exists on every platform.
-    targets: string[] = []
+    targets: string[*] = []
     /// The trait an impl implements, with its arguments; "" for an export.
     trait_name: string = ""
     /// The type an impl is for; "" for an export.
     for_type: string = ""
-    members: DocMember[] = []
+    members: DocMember[*] = []
     /// The parameters and the return of a fn, null for another declaration.
     function: DocFunction | null = null
 }
@@ -94,7 +94,7 @@ export DocMember :: struct {
     kind: string
     /// Its head as the hover shows it, ending with the return typing gave a
     /// method whose source writes none.
-    signature: DocSegment[]
+    signature: DocSegment[*]
     /// The line of its name, from 1.
     line: i32
     /// The column of its name on that line, from 1, in codepoints.
@@ -115,10 +115,10 @@ export DocMember :: struct {
 /// @param scope    the modules to document (`doc_scope`).
 /// @param base     the absolute folder file paths are written relative to, when
 ///                 they lie under it, however the loader spelled them.
-export index_modules :: fn(checked: DocCheck, scope: DiscoveredModule[], base: string) -> Documented {
+export index_modules :: fn(checked: DocCheck, scope: DiscoveredModule[*], base: string) -> Documented {
     loaded :: module_index_by_name(checked.project)
-    modules: DocModule[]: []
-    left_out: string[]: []
+    modules: DocModule[*]: []
+    left_out: string[*]: []
     documented :: Set<string> {}
     for wanted in scope {
         folder :: display_path(wanted.folder, base).to_native()
@@ -145,7 +145,7 @@ FileContext :: struct {
     /// The typed module, null when typing reached none.
     typed: Tc.TypedProgram | null
     /// The `@target` declarations of the module, as written.
-    target_decls: FnDecl[]
+    target_decls: FnDecl[*]
 }
 
 // The documentation of the module `loaded` of `checked`, its files relative to
@@ -153,8 +153,8 @@ FileContext :: struct {
 index_module :: fn(checked: DocCheck, loaded: LoadedModule, base: string) -> DocModule {
     module :: loaded.module
     typed :: checked.typed[module.id]
-    files: string[]: []
-    decls: DocDecl[]: []
+    files: string[*]: []
+    decls: DocDecl[*]: []
     for file in module.files {
         if !is_generated_file(file.path) {
             files.push(display_path(file.path, base))
@@ -256,7 +256,7 @@ impl_decl :: fn(ctx: FileContext, d: ImplDecl) -> DocDecl {
 
 // Give each entry of `module` its id, and each member its own: an overloaded
 // name numbers its declarations in source order.
-assign_ids :: fn(module: string, decls: DocDecl[]) -> void {
+assign_ids :: fn(module: string, decls: DocDecl[*]) -> void {
     counts :: Map<string, i64> {}
     for d in decls {
         counts[d.name] = (counts[d.name] else 0) + 1
@@ -307,11 +307,11 @@ const_kind :: fn(d: ConstDecl) -> string {
 // module's `@target` declarations as written. Empty when the bare declaration has
 // a body, its own or one the host provides: the function exists everywhere, and
 // its other bodies are how, not where. Empty too when `d` heads no group.
-targets_of :: fn(d: Decl, target_decls: FnDecl[]) -> string[] {
+targets_of :: fn(d: Decl, target_decls: FnDecl[*]) -> string[*] {
     if d !is FnDecl || target_selectors(d.decorators) == null {
         return []
     }
-    oses: string[]: []
+    oses: string[*]: []
     for body in target_decls {
         if body.name != d.name {
             continue
@@ -342,8 +342,8 @@ has_body :: fn(fd: FnDecl) -> bool {
 
 // The fields `d` writes and the `...Base` it spreads, in its order ; an `@internal`
 // field is left out.
-struct_doc_members :: fn(ctx: FileContext, d: StructDecl) -> DocMember[] {
-    out: DocMember[]: []
+struct_doc_members :: fn(ctx: FileContext, d: StructDecl) -> DocMember[*] {
+    out: DocMember[*]: []
     for m in struct_members(d) {
         if m is StructSpread {
             head :: format_spread_head(ctx.file.content, m)
@@ -375,7 +375,7 @@ struct_doc_members :: fn(ctx: FileContext, d: StructDecl) -> DocMember[] {
 // The members of `d`: the fields and the spreads of a struct, the variants of an
 // enum, the methods of a trait. A field restricted to its module (`@internal`) is
 // left out.
-members_of :: fn(ctx: FileContext, d: Decl) -> DocMember[] = match d {
+members_of :: fn(ctx: FileContext, d: Decl) -> DocMember[*] = match d {
     is StructDecl -> struct_doc_members(ctx, d)
     is EnumDecl -> d.variants.map(
         (v: EnumVariant) -> DocMember {
@@ -393,7 +393,7 @@ members_of :: fn(ctx: FileContext, d: Decl) -> DocMember[] = match d {
 
 // The methods of a trait or an impl, as members: those its source writes, not
 // those the typecheck added to an impl (a trait's default body, a host stub).
-methods_of :: fn(ctx: FileContext, methods: FnDecl[]) -> DocMember[] =
+methods_of :: fn(ctx: FileContext, methods: FnDecl[*]) -> DocMember[*] =
     methods.filter((fd: FnDecl) -> !fd.materialized).map((fd: FnDecl) -> method_member(ctx, fd)).collect()
 
 method_member :: fn(ctx: FileContext, fd: FnDecl) -> DocMember {
@@ -416,8 +416,8 @@ signature_of :: fn(
     prefix: string,
     d: Decl,
     function: DocFunction | null,
-) -> DocSegment[] {
-    out: DocSegment[]: []
+) -> DocSegment[*] {
+    out: DocSegment[*]: []
     out.push_text(prefix)
     out.append_segments(head_segments(ctx, format_decl_head(ctx.file.content, d)))
     if function != null && function.return_inferred {

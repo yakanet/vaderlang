@@ -60,7 +60,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Method"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null,

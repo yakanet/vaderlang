@@ -95,7 +95,7 @@ BUILTIN_METHOD_SOURCE :: r"""
     module "lsptest"
 
     main :: fn() -> i32 {
-        xs: i32[]: []
+        xs: i32[*]: []
         xs.push(1)
         return i32(xs.len())
     }
@@ -237,7 +237,7 @@ STRUCT_FIELD_SOURCE :: r"""
 
     Image :: struct {
         width:  i32
-        pixels: i32[]
+        pixels: i32[*]
     }
 
     area :: fn(img: Image) -> i32 = img.width * i32(img.pixels.len())
@@ -350,7 +350,7 @@ Jump :: struct {
 }
 
 // The index of the first line of `lines` from `from` that `matches`, -1 when none.
-first_line :: fn(lines: string[], from: i64, matches: fn(string) -> bool) -> i64 {
+first_line :: fn(lines: string[*], from: i64, matches: fn(string) -> bool) -> i64 {
     for i in from..<lines.len() {
         if matches(lines[i]) {
             return i
@@ -361,7 +361,7 @@ first_line :: fn(lines: string[], from: i64, matches: fn(string) -> bool) -> i64
 
 // The index of the last line of `lines` at or before `before` that `matches`, -1
 // when none.
-last_line :: fn(lines: string[], before: i64, matches: fn(string) -> bool) -> i64 {
+last_line :: fn(lines: string[*], before: i64, matches: fn(string) -> bool) -> i64 {
     for back in 0..=before {
         i :: before - back
         if matches(lines[i]) {
@@ -401,7 +401,7 @@ operand_of :: fn(line: string, op: string) -> string | null {
 }
 
 // The jump of the first line `<op> <n>`, its target the first line `<directive> <n> `.
-indexed :: fn(lines: string[], op: string, directive: string) -> Jump {
+indexed :: fn(lines: string[*], op: string, directive: string) -> Jump {
     at :: first_line(lines, 0, (l) -> operand_of(l, op) != null)
     n :: operand_of(lines[at], op) else ""
     target :: first_line(lines, 0, (l) -> l.starts_with("${directive} ${n} "))
@@ -447,7 +447,7 @@ branch_label :: fn(line: string) -> string | null {
 test_a_virt_operand_jumps_to_what_it_names :: fn() -> void {
     dump :: bytecode_dump("tests/snippets/json_basics/_main.vader")
     lines :: dump.split("\n")
-    jumps: Jump[]: [
+    jumps: Jump[*]: [
         lines.indexed("call", "fn"),
         lines.indexed("string.const", "string"),
         lines.indexed("ref.cast", "type"),
@@ -468,7 +468,7 @@ test_a_virt_operand_jumps_to_what_it_names :: fn() -> void {
     label :: branch_label(lines[branch]) else ""
     opening :: last_line(lines, branch, (l) -> opens_scope(l, label))
     jumps.push(Jump { .line = branch, .operand = label, .target = opening })
-    queries: Query[]: []
+    queries: Query[*]: []
     for jump in jumps {
         assert(jump.line >= 0, "no line for the operand ${jump.operand}")
         assert(jump.target >= 0, "no target for the operand ${jump.operand}")
@@ -483,8 +483,8 @@ test_a_virt_operand_jumps_to_what_it_names :: fn() -> void {
         queries,
         Project { .name = "dump.virt" },
     )
-    targets: string[]: []
-    expected: string[]: []
+    targets: string[*]: []
+    expected: string[*]: []
     for i in 0..<jumps.len() {
         targets.push("${start_line(results[i])}")
         expected.push("${jumps[i].target}")
@@ -500,7 +500,7 @@ ROUTE_SOURCE :: r"""
 
     Route :: decorator(.Function) {
         path: string
-        tags: string[] = []
+        tags: string[*] = []
     }
 
     @Route("/a", tags = ["x"])

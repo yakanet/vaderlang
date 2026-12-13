@@ -23,7 +23,7 @@ export Queue :: struct<T> {
     /// past the end. A slot outside that run still holds the item last popped
     /// from it, until a push overwrites it.
     @internal
-    items: T[] = []
+    items: T[*] = []
     /// Index of the front item in `items`.
     @internal
     head: i64 = 0
@@ -47,7 +47,7 @@ export push :: fn<T>(self: Queue<T>, item: T) -> void {
         // a ring twice as large, so that it wraps again only once that is full.
         // The places past the items hold `item`, as a place left by a pop holds
         // the item popped.
-        grown: T[]: [] * (capacity * 2)
+        grown: T[*]: [] * (capacity * 2)
         grown.push_all(self.items[self.head..<capacity])
         grown.push_all(self.items[0..<self.head])
         for _ in 0..<capacity {
@@ -195,7 +195,7 @@ test_queue_keeps_its_order_when_a_wrapped_ring_grows :: fn() -> void {
     q.pop()
     q.push(4)
     q.push(5)
-    out: i32[]: []
+    out: i32[*]: []
     for {
         x :: q.pop() else break
         out.push(x)

@@ -16,7 +16,7 @@ import "vader/tools/dump"
 
 // ----------------------------------------------------------- dump
 
-cmd_dump :: fn(args: string[]) -> i32 {
+cmd_dump :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("dump", args)
     if parsed is i32 {
         return parsed
@@ -33,7 +33,7 @@ cmd_dump :: fn(args: string[]) -> i32 {
     // submodules (`--module=vader` for the whole compiler); empty is the entry
     // module's subtree.
     module_arg :: parsed.string_flag("module", "")
-    module_filter: string[] = []
+    module_filter: string[*] = []
     if module_arg != "" {
         module_filter = module_arg.split(",")
     }

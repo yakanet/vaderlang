@@ -7,8 +7,8 @@ import "vader/lower/ir"
 
 // One `LoweredVtableEntry` per surviving impl member: the slot its `MonoEntry`
 // records (`(trait_key, method)`) for the receiver type of its `self`.
-collect_vtable_entries :: fn(project: LoweredProject) -> LoweredVtableEntry[] {
-    out: LoweredVtableEntry[]: []
+collect_vtable_entries :: fn(project: LoweredProject) -> LoweredVtableEntry[*] {
+    out: LoweredVtableEntry[*]: []
     for [_, m] in project.modules {
         for d in m.decls {
             out.push(vtable_entry_of(d) else continue)

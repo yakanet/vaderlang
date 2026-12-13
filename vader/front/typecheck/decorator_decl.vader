@@ -24,7 +24,7 @@ export REPEATABLE_OPTION :: "repeatable"
 /// @param typed  the module's typed program, its struct fields declared.
 /// @param diags  where T3140, T3144, T3004, T3025 and the type mismatches go.
 export check_decorator_decl :: fn(
-    decl: AST.StructDecl, typed: TypedProgram, diags: Diagnostic[],
+    decl: AST.StructDecl, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     args :: decl.decorator_args else return
     sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
@@ -41,7 +41,7 @@ export check_decorator_decl :: fn(
             "`${name}` is ${display_type(field.ty)}"))
     }
     places :: decorator_target_type(typed)
-    given: string[]: []
+    given: string[*]: []
     for arg in args {
         check_decorator_arg(arg, places, given, typed, diags)
     }
@@ -52,9 +52,9 @@ export check_decorator_decl :: fn(
 check_decorator_arg :: fn(
     arg: AST.CallArg,
     places: Type | null,
-    given: string[],
+    given: string[*],
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     key :: given_key(arg)
     if key != "" && key in given {
@@ -113,7 +113,7 @@ place_name :: fn(value: AST.Expr) -> string {
 // `std/core` declares no `DecoratorTarget`, nor for an argument that names no field
 // (`decorator_use.vader`).
 check_decorator_value :: fn(
-    value: AST.Expr, expected: Type | null, typed: TypedProgram, diags: Diagnostic[],
+    value: AST.Expr, expected: Type | null, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     got :: check_expr(value, expected, typed, diags)
     if expected != null {

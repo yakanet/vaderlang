@@ -2,9 +2,9 @@
 
 module "decorator_variadic_field"
 
-Route :: decorator(.Function) { path: string, ...methods: string[] }
+Route :: decorator(.Function) { path: string, ...methods: string[*] }
 
 Tagged :: decorator {
     name: string
-    ...tags: string[]
+    ...tags: string[*]
 }

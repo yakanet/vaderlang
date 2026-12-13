@@ -38,9 +38,9 @@ Sending :: struct {
     /// The parameter is the function a task runs.
     runs: bool = false
     /// The paths below the parameter a task reads, everything below them included.
-    given: PartPath[] = []
+    given: PartPath[*] = []
     /// The paths below the parameter a task may write.
-    written: PartPath[] = []
+    written: PartPath[*] = []
     /// The function that launches the task, for the detail.
     launcher: string = ""
     /// Several tasks run the parameter, a function, at once: the callee launches it
@@ -63,30 +63,30 @@ runs_value :: fn(s: Sending) -> bool = s.runs || s.many
 /// What the task check reads of the summary, and the facts it settles.
 TaskCtx :: struct {
     index: CalleeIndex
-    skeletons: Skeleton[]
-    facts: ParamEffects[][]
-    components: i32[]
+    skeletons: Skeleton[*]
+    facts: ParamEffects[*][*]
+    components: i32[*]
     /// Per node, what each parameter is to a task.
-    sending: Sending[][]
+    sending: Sending[*][*]
     /// Per node, what the tasks it leaves running when it returns do to the
     /// singletons.
-    left_running: SingletonTouch[][]
+    left_running: SingletonTouch[*][*]
     /// The `@singleton` nodes: singleton `j` is the root `singleton_base + j` of
     /// every body.
-    singleton_nodes: i32[] = []
+    singleton_nodes: i32[*] = []
     /// Per node, what it reaches beyond its parameters (`task_reach.vader`).
-    reach: Reach[] = []
+    reach: Reach[*] = []
     /// `trait_key` -> the impls of the trait written for a type that is no trait.
-    trait_impls: Map<string, ImplEntry[]> = Map<string, ImplEntry[]> {}
+    trait_impls: Map<string, ImplEntry[*]> = Map<string, ImplEntry[*]> {}
     /// The traits whose values several tasks run at once (`task_traits.vader`),
     /// in the order they are found.
-    run_at_once: RunAtOnce[] = []
+    run_at_once: RunAtOnce[*] = []
     /// The `trait_key` of each of them.
     run_at_once_keys: Set<string> = Set<string> {}
     /// Per node, the parameters it keeps in other parameters (`task_kept.vader`).
-    kept_into: KeptInto[][] = []
+    kept_into: KeptInto[*][*] = []
     /// Per node, the parameters whose function value it runs (`task_handed.vader`).
-    runs: i64[][] = []
+    runs: i64[*][*] = []
     /// The node of each function, by the span of its name.
     fn_nodes: Map<Span, i32> = Map<Span, i32> {}
 }
@@ -119,11 +119,11 @@ export TaskFaultKind :: enum {
 /// @return            the faults, empty for a program that launches no task.
 settle_tasks :: fn(
     index: CalleeIndex,
-    skeletons: Skeleton[],
-    facts: ParamEffects[][],
-    components: i32[],
-    successors: i32[][],
-) -> TaskFault[] {
+    skeletons: Skeleton[*],
+    facts: ParamEffects[*][*],
+    components: i32[*],
+    successors: i32[*][*],
+) -> TaskFault[*] {
     ctx :: TaskCtx {
         .index,
         .skeletons,
@@ -144,7 +144,7 @@ settle_tasks :: fn(
     ctx.reach = ctx.settle_reach(callers)
     queued :: Set<i32> {}
     checked :: Set<i32> {}
-    order: i32[]: []
+    order: i32[*]: []
     for node in work {
         queued.add(node)
     }
@@ -164,7 +164,7 @@ settle_tasks :: fn(
             }
         }
     }
-    faults: TaskFault[]: []
+    faults: TaskFault[*]: []
     for node in order {
         ctx.check_body(ctx.body_of(node), faults)
     }
@@ -174,8 +174,8 @@ settle_tasks :: fn(
 
 // The nodes whose body calls a primitive that opens a door, or holds a lock for a
 // lambda: where the check starts.
-door_nodes :: fn(ctx: TaskCtx) -> i32[] {
-    out: i32[]: []
+door_nodes :: fn(ctx: TaskCtx) -> i32[*] {
+    out: i32[*]: []
     for node in 0..<ctx.skeletons.len() {
         s :: ctx.skeletons[node]
         if s.sites.any_match((site) -> ctx.index.opens_door(site.callee)) {
@@ -215,11 +215,11 @@ TaskBody :: struct {
     /// The root of singleton `j` is `singleton_base + j`.
     singleton_base: i64
     /// What the calls of the body keep of an argument in another.
-    callee_stores: CalleeStore[] = []
+    callee_stores: CalleeStore[*] = []
     /// The calls of function values that name a lambda of the body.
-    called: LambdaCalls[] = []
-    touches: Touch[] = []
-    doors: Door[] = []
+    called: LambdaCalls[*] = []
+    touches: Touch[*] = []
+    doors: Door[*] = []
     shape: BodyShape
 }
 
@@ -281,7 +281,7 @@ Door :: struct {
     /// The door is such a store: the tasks that reach the value do so under the lock.
     stored: bool = false
     /// What the tasks the callee leaves running do to the singletons.
-    left: SingletonTouch[] = []
+    left: SingletonTouch[*] = []
 }
 
 // The body of `node`, its roots settled with one root per local.
@@ -304,7 +304,7 @@ body_of :: fn(ctx: TaskCtx, node: i32) -> TaskBody {
         j :: ctx.singleton_of(site) else continue
         slots.include_root(site.result, Root { .param = singleton_base + j, .path = ROOT })
     }
-    flows: Flow[]: []
+    flows: Flow[*]: []
     flows.push_all(s.flows)
     flows.push_all(s.stores)
     flows.push_all(s.held)
@@ -338,8 +338,8 @@ body_of :: fn(ctx: TaskCtx, node: i32) -> TaskBody {
 // of its parameters says which (`Effect.Handed`), and the slots of the lambda's
 // parameters receive them as the summary settles. The lambda a lock is held for is
 // handed the guarded value, which tasks share by construction.
-lambda_flows :: fn(ctx: TaskCtx, s: Skeleton) -> Flow[] {
-    out: Flow[]: []
+lambda_flows :: fn(ctx: TaskCtx, s: Skeleton) -> Flow[*] {
+    out: Flow[*]: []
     for site in s.sites {
         for k in 0..<site.fn_args.len() {
             lambda :: site.fn_args[k]
@@ -387,7 +387,7 @@ eval_ctx :: fn(ctx: TaskCtx, node: i32) -> EvalCtx = EvalCtx {
 }
 
 // The roots `slot` holds.
-roots_at :: fn(body: TaskBody, slot: i64) -> Root[] = body.slots.roots[slot] else []
+roots_at :: fn(body: TaskBody, slot: i64) -> Root[*] = body.slots.roots[slot] else []
 
 // Note every access of `body` to a root: the names it reads, its own writes and
 // stores, and what its calls do to what they are lent. A value a literal holds is
@@ -458,7 +458,7 @@ touch_kind :: fn(e: Effect) -> TouchKind | null = match e {
 // for a value handed to a function value. A lambda the site writes gets it through
 // its parameters, whose slots carry what its body does: no access of its own. Any
 // other function value is code the check cannot see.
-as_touched :: fn(site: Site, target: CallTarget, a: Access) -> Access[] {
+as_touched :: fn(site: Site, target: CallTarget, a: Access) -> Access[*] {
     if a.effect != .Handed {
         return [a]
     }
@@ -553,7 +553,7 @@ singleton_touch :: fn(body: TaskBody, st: SingletonTouch, at: Span, by: string, 
 // for the accesses of code the summary cannot see.
 callee_access :: fn(
     target: CallTarget,
-    params: ParamEffects[] | null,
+    params: ParamEffects[*] | null,
     q: i64,
     i: i64,
 ) -> CalleeAccess | null {
@@ -714,7 +714,7 @@ members_cross :: fn(ctx: TaskCtx, walk: SharedWalk, typed: TypedProgram, impleme
 
 // What `member`, a member of an impl, does below its `self` ; nothing for a member
 // that takes none.
-self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[] {
+self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[*] {
     if !has_self_param(member) {
         return []
     }
@@ -724,14 +724,14 @@ self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[] {
 
 // The impls of `implemented` written for a type that is no trait, whose fields a
 // path can follow.
-implementations :: fn(ctx: TaskCtx, implemented: TraitType) -> ImplEntry[] {
+implementations :: fn(ctx: TaskCtx, implemented: TraitType) -> ImplEntry[*] {
     key :: trait_key_of(implemented.symbol)
     cached :: ctx.trait_impls[key]
     if cached != null {
         return cached
     }
     fits :: (e: ImplEntry) -> e.trait_key == key && e.for_type !is TraitType
-    found: ImplEntry[]: ctx.index.impls.all.filter(fits).collect()
+    found: ImplEntry[*]: ctx.index.impls.all.filter(fits).collect()
     ctx.trait_impls[key] = found
     return found
 }
@@ -783,8 +783,8 @@ note_doors :: fn(ctx: TaskCtx, body: TaskBody) -> void {
 }
 
 // What the tasks the callees of `site` leave running do to the singletons.
-left_running_at :: fn(ctx: TaskCtx, site: Site) -> SingletonTouch[] {
-    out: SingletonTouch[]: []
+left_running_at :: fn(ctx: TaskCtx, site: Site) -> SingletonTouch[*] {
+    out: SingletonTouch[*]: []
     for target in site.targets.filter_is<CalleeNode>() {
         for t in ctx.left_running[target.node] {
             out.include_touch(t)
@@ -829,9 +829,9 @@ forwarded_param :: fn(body: TaskBody, site: Site, q: i64) -> i64 | null {
 
 // The parameters of `body` the task whose lambda is `entry` runs, as a callee or as
 // an argument a callee runs: a task that runs it runs them.
-called_params :: fn(ctx: TaskCtx, body: TaskBody, entry: AST.LambdaExpr) -> i64[] {
+called_params :: fn(ctx: TaskCtx, body: TaskBody, entry: AST.LambdaExpr) -> i64[*] {
     spans :: body.task_spans(entry)
-    out: i64[]: []
+    out: i64[*]: []
     for site in body.s.sites {
         if !runs_in(spans, site.at) {
             continue
@@ -935,7 +935,7 @@ note_sending :: fn(ctx: TaskCtx, body: TaskBody) -> bool {
 
 // Mark `many` the parameters of `body` the task `door` opens runs, when several
 // tasks run them at once. False when nothing grew.
-note_many :: fn(ctx: TaskCtx, body: TaskBody, door: Door, facts: Sending[]) -> bool {
+note_many :: fn(ctx: TaskCtx, body: TaskBody, door: Door, facts: Sending[*]) -> bool {
     grew := false
     for q in ctx.door_params(body, door) {
         if !facts[q].many && ctx.runs_at_once(body, door, q) {
@@ -972,8 +972,8 @@ runs_at_once :: fn(ctx: TaskCtx, body: TaskBody, door: Door, q: i64) -> bool {
 
 // The parameters of `body` the task `door` opens runs: the one it forwards to a
 // callee that runs it, and those the lambda it launches calls.
-door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[] {
-    out: i64[]: []
+door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[*] {
+    out: i64[*]: []
     forwards :: door.forwards
     if runs_value(door.sending) && forwards != null {
         out.push(forwards)
@@ -986,7 +986,7 @@ door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[] {
 }
 
 // Add `path` to `paths` ; false when it held it.
-include_path :: fn(paths: PartPath[], path: PartPath) -> bool {
+include_path :: fn(paths: PartPath[*], path: PartPath) -> bool {
     if path in paths {
         return false
     }
@@ -996,8 +996,8 @@ include_path :: fn(paths: PartPath[], path: PartPath) -> bool {
 
 // What the task `door` opens touches of the roots the body holds outside it: what
 // its lambda touches of what it captures, or what the value it hands undergoes.
-task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[] {
-    out: Touch[]: []
+task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
+    out: Touch[*]: []
     entry :: door.entry
     if entry != null {
         for t in body.touches {
@@ -1029,7 +1029,7 @@ task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[] {
 
 // Push onto `out` what the named fn the task `door` opens runs does to the
 // singletons, once the reach is settled.
-named_fn_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: Touch[]) -> void {
+named_fn_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: Touch[*]) -> void {
     q :: door.param else return
     if !runs_value(door.sending) {
         return

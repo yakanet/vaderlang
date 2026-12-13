@@ -2,8 +2,8 @@
 
 ## snippet
   snippet.Node :: struct { v: i32 }  // snippet$Node
-  snippet.make_nodes :: fn(n: i32) -> Node[] {  // snippet$make_nodes
-      nodes: Node[] = @array.reserve(if 0 < n { n } else { i64(0) } :i64)
+  snippet.make_nodes :: fn(n: i32) -> Node[*] {  // snippet$make_nodes
+      nodes: Node[*] = @array.reserve(if 0 < n { n } else { i64(0) } :i64)
       {
           i: i32 = 0
           for i < n {
@@ -16,7 +16,7 @@
   }
   snippet.collect_and_churn :: fn() -> void {  // snippet$collect_and_churn
       std_core$Runtime$collect()
-      junk: Node[] = @array.reserve(i64(100000))
+      junk: Node[*] = @array.reserve(i64(100000))
       {
           _: i32 = 0
           for _ < 100000 {
@@ -27,10 +27,10 @@
       }
       std_core$Runtime$collect()
   }
-  snippet.print_nodes :: fn(label: string, nodes: Node[]) -> void {  // snippet$print_nodes
+  snippet.print_nodes :: fn(label: string, nodes: Node[*]) -> void {  // snippet$print_nodes
       std.console.print<string>(label)
       {
-          __for_arr_0: Node[] = nodes
+          __for_arr_0: Node[*] = nodes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -49,13 +49,13 @@
       std.console.println<string>("")
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      cleared: Node[] = snippet.make_nodes(10)
-      whole: Node[] = cleared[0..<10]
+      cleared: Node[*] = snippet.make_nodes(10)
+      whole: Node[*] = cleared[0..<10]
       @array.clear(cleared)
       snippet.collect_and_churn()
       snippet.print_nodes("after clear:", whole)
-      popped: Node[] = snippet.make_nodes(4)
-      tail: Node[] = popped[0..<4]
+      popped: Node[*] = snippet.make_nodes(4)
+      tail: Node[*] = popped[0..<4]
       @array.remove_last(popped)
       @array.remove_last(popped)
       snippet.collect_and_churn()
@@ -63,13 +63,13 @@
       @array.push(popped, Node { .v = 99 })
       snippet.print_nodes("owner after push:", popped)
       snippet.print_nodes("view after push:", tail)
-      owner: i32[] = [1, 2, 3] :i32[]
-      whole_view: i32[] = owner[0..<3]
+      owner: i32[*] = [1, 2, 3] :i32[*]
+      whole_view: i32[*] = owner[0..<3]
       @array.clear(whole_view)
       @array.push(whole_view, 9)
       std.console.println<string>(concat_4("view clear then push: ", std.core.i32[].to_string(owner), " ", std.core.i32[].to_string(whole_view)))
-      other: i32[] = [1, 2, 3] :i32[]
-      other_view: i32[] = other[0..<3]
+      other: i32[*] = [1, 2, 3] :i32[*]
+      other_view: i32[*] = other[0..<3]
       @array.remove_last(other_view)
       @array.push(other_view, 9)
       std.console.println<string>(concat_4("view remove_last then push: ", std.core.i32[].to_string(other), " ", std.core.i32[].to_string(other_view)))

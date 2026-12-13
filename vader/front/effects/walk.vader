@@ -44,9 +44,9 @@ WalkCtx :: struct {
     /// Where the walk notes what it does with frozen values (`frozen.vader`).
     frozen: FrozenSites
     /// Where the walk notes the arguments the typecheck widened (`variance.vader`).
-    widenings: PendingWidening[]
+    widenings: PendingWidening[*]
     /// The roots the frozen checks decide: each use of a frozen value, each binding.
-    roots: FrozenRoot[] = []
+    roots: FrozenRoot[*] = []
     /// The name nodes a write lands below, `c` in `c.n = 0` or `c.n += 1`: no read.
     place_bases: Set<i64> = Set<i64> {}
     /// The slots that hold nothing but frozen values: a use of a constant or of an
@@ -59,7 +59,7 @@ WalkCtx :: struct {
     /// slots, which the task check gives roots to.
     binds_lambda_params: bool = false
     /// The slots of the parameters of the lambda the walk last bound so.
-    lambda_params: i64[] = []
+    lambda_params: i64[*] = []
     /// Symbol id -> position, for every parameter: a call of one that holds a
     /// function value hands its arguments on to the caller's (`CalledParam`).
     param_positions: Map<i32, i64> = Map<i32, i64> {}
@@ -80,7 +80,7 @@ skeleton_of :: fn(
     typed: TypedProgram,
     index: CalleeIndex,
     frozen: FrozenSites,
-    widenings: PendingWidening[],
+    widenings: PendingWidening[*],
     node: i32,
 ) -> Skeleton {
     ctx :: WalkCtx {
@@ -203,7 +203,7 @@ stepped :: fn(ctx: WalkCtx, iter: AST.Expr, iterator: i64 | null) -> i64 | null 
 
 // The expression the `next` of a `for` over `iter` is lent: the iterable itself,
 // unless an `into` made an iterator of it.
-lent_to_next :: fn(ctx: WalkCtx, iter: AST.Expr) -> (AST.Expr | null)[] {
+lent_to_next :: fn(ctx: WalkCtx, iter: AST.Expr) -> (AST.Expr | null)[*] {
     if ctx.site_callee(.IterInto, iter.id) != null {
         return []
     }
@@ -406,7 +406,7 @@ path_slot :: fn(ctx: WalkCtx, value: i64 | null, path: PartPath) -> i64 | null {
 
 // A slot holding what each of `values` holds ; the value itself when only one holds
 // anything.
-union_of :: fn(ctx: WalkCtx, values: (i64 | null)[]) -> i64 | null {
+union_of :: fn(ctx: WalkCtx, values: (i64 | null)[*]) -> i64 | null {
     first: i64 | null = null
     count := 0
     pure := true
@@ -437,7 +437,7 @@ union_of :: fn(ctx: WalkCtx, values: (i64 | null)[]) -> i64 | null {
 // What evaluates to one of `values`, the branches of an `if`, a `match` or an `else`.
 // A branch that holds nothing lent may still be shared, a lambda's parameter: a
 // join of frozen values with one gets a slot of its own, outside `pure`.
-one_of :: fn(ctx: WalkCtx, values: (i64 | null)[]) -> i64 | null {
+one_of :: fn(ctx: WalkCtx, values: (i64 | null)[*]) -> i64 | null {
     joined :: ctx.union_of(values) else return null
     if joined !in ctx.pure || values.all_match((v) -> v != null) {
         return joined
@@ -457,10 +457,10 @@ site_callee :: fn(ctx: WalkCtx, role: CallRole, id: i64) -> Callee | null =
 call :: fn(
     ctx: WalkCtx,
     callee: Callee | null,
-    args: (i64 | null)[],
+    args: (i64 | null)[*],
     at: Span,
-    sources: (AST.Expr | null)[] = [],
-    fn_args: (LambdaArg | ParamArg | null)[] = [],
+    sources: (AST.Expr | null)[*] = [],
+    fn_args: (LambdaArg | ParamArg | null)[*] = [],
     called: i64 | null = null,
 ) -> i64 | null {
     c :: callee else return null
@@ -480,7 +480,7 @@ call :: fn(
     ctx.note_appended(targets, args, at)
     // A copy: callers widen an `AST.Expr[]` into `sources`, which a callee that
     // keeps it may not take.
-    kept: (AST.Expr | null)[]: []
+    kept: (AST.Expr | null)[*]: []
     for source in sources {
         kept.push(source)
     }
@@ -491,7 +491,7 @@ call :: fn(
 
 // What a call to `callee` may run: the function value the parameter `called` of the
 // body holds, when that is what it calls.
-call_targets :: fn(ctx: WalkCtx, callee: Callee, called: i64 | null) -> CallTarget[] {
+call_targets :: fn(ctx: WalkCtx, callee: Callee, called: i64 | null) -> CallTarget[*] {
     if called != null {
         return [CalledParam { .param = called }]
     }
@@ -511,7 +511,7 @@ param_named :: fn(ctx: WalkCtx, e: AST.Expr) -> i64 | null {
 // A call that grows its first argument and keeps its second makes the second a
 // part of the first, as `push` does with an element and `push_all` with the
 // elements of another array: a store the task check follows.
-note_appended :: fn(ctx: WalkCtx, targets: CallTarget[], args: (i64 | null)[], at: Span) -> void {
+note_appended :: fn(ctx: WalkCtx, targets: CallTarget[*], args: (i64 | null)[*], at: Span) -> void {
     if targets.len() != 1 || args.len() != 2 {
         return
     }

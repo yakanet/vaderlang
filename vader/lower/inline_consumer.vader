@@ -32,7 +32,7 @@ ConsumerShape :: struct {
     /// The consumed parameter's symbol, as the resolver recorded it.
     symbol:      Symbol
     /// The callee's type parameters, in declaration order.
-    type_params: Symbol[]
+    type_params: Symbol[*]
 }
 
 /// The call inlined, its consumed argument fused into the callee's loop, or null
@@ -235,7 +235,7 @@ arm_holds :: fn(body: AST.ArmBody, into_loops: bool, test: fn(AST.Stmt) -> bool)
     return stmt_holds(body, into_loops, test)
 }
 
-arms_hold :: fn(arms: AST.MatchArm[], into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
+arms_hold :: fn(arms: AST.MatchArm[*], into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
     for arm in arms {
         if arm_holds(arm.body, into_loops, test) {
             return true
@@ -281,7 +281,7 @@ consumer_subst :: fn(
 
 // `{ <arguments, in parameter order>; [let result]; <body>; <result> }`.
 emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, span: Span) -> LoweredExpr {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     chain :: bind_consumer_arguments(ctx, call, stmts)
     decl :: call.target.decl
     body :: decl.body else panic("consumer: the callee has no body")
@@ -301,7 +301,7 @@ emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, spa
         return result_block(stmts, trailing, type, span)
     }
     // A `return` left the body early: every path assigns the result.
-    inner: LoweredStmt[]: []
+    inner: LoweredStmt[*]: []
     inner.push_all(lowered.stmts)
     if trailing != null {
         inner.push(assign_consumed(result, type, trailing, span))
@@ -321,7 +321,7 @@ emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, spa
     return result_block(stmts, tail, type, span)
 }
 
-result_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null, type: Type, span: Span) -> LoweredExpr =
+result_block :: fn(stmts: LoweredStmt[*], trailing: LoweredExpr | null, type: Type, span: Span) -> LoweredExpr =
     LoweredBlock {
         .span,
         .type,
@@ -333,7 +333,7 @@ result_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null, type: Typ
 // consumed one as its chain's operands, every other one bound to the instance's
 // clone of its parameter. Returns the consumed chain, bound.
 bind_consumer_arguments :: fn(
-    ctx: FnLowerCtx, call: ConsumerCall, out: LoweredStmt[],
+    ctx: FnLowerCtx, call: ConsumerCall, out: LoweredStmt[*],
 ) -> IterChain {
     target :: call.target
     bound := call.chain
@@ -408,7 +408,7 @@ assign_consumed :: fn(result: Symbol, type: Type, value: LoweredExpr, span: Span
 /// @param stmt      the `return`.
 /// @param out       receives the assignment, when the `return` carries a value.
 assign_consumer_return :: fn(
-    ctx: FnLowerCtx, consumer: InlineConsumer, stmt: AST.ReturnStmt, out: LoweredStmt[],
+    ctx: FnLowerCtx, consumer: InlineConsumer, stmt: AST.ReturnStmt, out: LoweredStmt[*],
 ) -> void {
     v :: stmt.value else return
     value :: slot_result(ctx, v, lower_expr(ctx, v), consumer.result_type, stmt.span)

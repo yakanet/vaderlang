@@ -271,7 +271,7 @@ LargeReduction :: struct {
 
 // The bits of 2/pi after the point, 24 to an entry: as many as the largest
 // double needs.
-TWO_OVER_PI_DIGITS: i64[]: [
+TWO_OVER_PI_DIGITS: i64[*]: [
     0xA2F983, 0x6E4E44, 0x1529FC, 0x2757D1, 0xF534DD, 0xC0DB62, 0x95993C, 0x439041,
     0xFE5163, 0xABDEBB, 0xC561B7, 0x246E3A, 0x424DD2, 0xE00649, 0x2EEA09, 0xD1921C,
     0xFE1DEB, 0x1CB129, 0xA73EE8, 0x8235F5, 0x2EBB44, 0x84E99C, 0x7026B4, 0x5F7E41,
@@ -284,7 +284,7 @@ TWO_OVER_PI_DIGITS: i64[]: [
 ]
 
 // pi/2 in parts of 24 bits.
-PI_OVER_2_PARTS: f64[]: [
+PI_OVER_2_PARTS: f64[*]: [
     1.570796251296997, 7.549789415861596e-08, 5.390302529957765e-15, 3.282003415807913e-22,
     1.270655753080676e-29, 1.2293330898111133e-36, 2.7337005381646456e-44, 2.1674168387780482e-51,
 ]
@@ -299,7 +299,7 @@ TERM_CAPACITY: i64: 20
 reduce_large :: fn(x: f64) -> LargeReduction {
     bits :: x.to_bits()
     z := ((bits & (ALL_BITS >> 12)) | ((EXPONENT_BIAS + 23) << 52)).from_bits()
-    digits: f64[]: [0.0, 0.0, 0.0]
+    digits: f64[*]: [0.0, 0.0, 0.0]
     for i in 0..<2 {
         digits[i] = f64(i64(z))
         z = (z - digits[i]) * TWO_TO_24
@@ -315,23 +315,23 @@ reduce_large :: fn(x: f64) -> LargeReduction {
 
 // The reduction of the value of `digits` 2^exponent, `count` digits of 24
 // bits, the first non-zero, negated when `negative`.
-reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) -> LargeReduction {
+reduce_digits :: fn(digits: f64[*], count: i64, exponent: i64, negative: bool) -> LargeReduction {
     last_digit :: count - 1
     // The entry of 2/pi from which the product reaches the units, and the
     // exponent of the last product.
     first_entry :: max((exponent - 3) / 24, 0)
     scale := exponent - 24 * (first_entry + 1)
-    factors: f64[]: [0.0] * TERM_CAPACITY
+    factors: f64[*]: [0.0] * TERM_CAPACITY
     for i in 0..=last_digit + EXTRA_TERMS {
         entry :: first_entry - last_digit + i
         factors[i] = if entry < 0 { 0.0 } else { f64(TWO_OVER_PI_DIGITS[entry]) }
     }
-    products: f64[]: [0.0] * TERM_CAPACITY
+    products: f64[*]: [0.0] * TERM_CAPACITY
     for i in 0..=EXTRA_TERMS {
         products[i] = digit_product(digits, last_digit, factors, i)
     }
     last_product := EXTRA_TERMS
-    integer_digits: i64[]: [0] * TERM_CAPACITY
+    integer_digits: i64[*]: [0] * TERM_CAPACITY
     quadrant: i64 = 0
     // 0 below one half, else 1 or 2, the fraction being then 1 - z.
     half: i64 = 0
@@ -427,7 +427,7 @@ reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) ->
         weight = weight * TWO_TO_MINUS_24
         i -= 1
     }
-    times_pi: f64[]: [0.0] * TERM_CAPACITY
+    times_pi: f64[*]: [0.0] * TERM_CAPACITY
     i = last_product
     for i >= 0 {
         sum := 0.0
@@ -462,7 +462,7 @@ reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) ->
 }
 
 // The product of `digits` and the factors of 2/pi that land on the term `i`.
-digit_product :: fn(digits: f64[], last_digit: i64, factors: f64[], i: i64) -> f64 {
+digit_product :: fn(digits: f64[*], last_digit: i64, factors: f64[*], i: i64) -> f64 {
     sum := 0.0
     for j in 0..=last_digit {
         sum += digits[j] * factors[last_digit + i - j]
@@ -472,7 +472,7 @@ digit_product :: fn(digits: f64[], last_digit: i64, factors: f64[], i: i64) -> f
 
 // Whether `digits` from `first` to `end` (excluded) are all zero: the fraction
 // then vanished on the terms taken.
-are_zero :: fn(digits: i64[], first: i64, end: i64) -> bool {
+are_zero :: fn(digits: i64[*], first: i64, end: i64) -> bool {
     for i in first..<end {
         if digits[i] != 0 {
             return false
@@ -487,7 +487,7 @@ import "std/testing"
 
 // Every kind of double, with a sweep over a few turns, the neighbours of the
 // multiples of pi/2 where the reduction cancels, and large arguments.
-trigonometric_samples :: fn() -> f64[] {
+trigonometric_samples :: fn() -> f64[*] {
     samples :: sample_doubles()
     for x in sweep(-20.0, 20.0, 4001) {
         samples.push(x)
@@ -499,7 +499,7 @@ trigonometric_samples :: fn() -> f64[] {
         samples.push((multiple.to_bits() + 1).from_bits())
         samples.push((multiple.to_bits() - 1).from_bits())
     }
-    large: f64[]: [
+    large: f64[*]: [
         1e6, 1e9, 1e15, 1e22, 1e100, 1e300, 1.7976931348623157e308, 6.381956970095103e265,
     ]
     for x in large {

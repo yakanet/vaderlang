@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      s: Stack<i32> = Stack<i32> { .data = [] :i32[], .size = 0 }
+      s: Stack<i32> = Stack<i32> { .data = [] :i32[*], .size = 0 }
       snippet.Stack<i32>.push(s, 10)
       snippet.Stack<i32>.push(s, 20)
       snippet.Stack<i32>.push(s, 30)
@@ -29,7 +29,7 @@
       } :string)
       return 0
   }
-  snippet.Stack<i32> :: struct { data: i32[], size: i32 }  // snippet$Stack__i32
+  snippet.Stack<i32> :: struct { data: i32[*], size: i32 }  // snippet$Stack__i32
   snippet.Stack<i32>.push :: fn(self: Stack<i32>, value: i32) -> void {  // snippet$Stack$Stackable$push__i32
       @array.push(self.data, value)
       self.size = self.size + 1

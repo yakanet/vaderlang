@@ -23,7 +23,7 @@ ClosureOp :: Bc.FnRef | Bc.MakeClosure | Bc.CallIndirect | Bc.DeferPush | Bc.Def
 push_closure_op :: fn(
     ctx: ModuleCtx,
     stack: OperandStack,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: ClosureOp,
     function: string,
 ) -> void | WasmUnsupported {
@@ -89,7 +89,7 @@ defer_push :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["defer.push"] else define_
 define_defer_push :: fn(ctx: ModuleCtx) -> i32 {
     closure :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], []) }
-    body: WasmExpression[]: [call(ctx.array_push(.EqRef), [defer_array(ctx), local_get(closure)])]
+    body: WasmExpression[*]: [call(ctx.array_push(.EqRef), [defer_array(ctx), local_get(closure)])]
     return ctx.define_tree_helper("defer.push", frame, body)
 }
 
@@ -107,7 +107,7 @@ defer_pop_exec :: fn(ctx: ModuleCtx) -> i32 {
     count :: 0
     done :: frame.local(.I32)
     closure :: frame.local(.EqRef)
-    each: WasmExpression[]: [
+    each: WasmExpression[*]: [
         local_set(closure, call(ctx.array_remove_last(), [defer_array(ctx)])),
         drop(ctx.entry_call(closure, [])),
     ]
@@ -117,7 +117,7 @@ defer_pop_exec :: fn(ctx: ModuleCtx) -> i32 {
 
 // A call of the function value in the local `value` with `arguments`, through
 // its entry: its environment, then its slot.
-entry_call :: fn(ctx: ModuleCtx, value: i32, arguments: WasmExpression[]) -> WasmExpression {
+entry_call :: fn(ctx: ModuleCtx, value: i32, arguments: WasmExpression[*]) -> WasmExpression {
     ctx.table_read = true
     closure :: ctx.gc.closure
     environment :: struct_get(closure, CLOSURE_ENVIRONMENT, local_get(value))
@@ -175,7 +175,7 @@ entry_body :: fn(
     count: i64,
     lifted: bool,
     function: string,
-) -> WasmExpression[] | WasmUnsupported {
+) -> WasmExpression[*] | WasmUnsupported {
     target :: ctx.module.functions[function_index]
     params :: target.signature.params
     first: i64: if lifted { 1 } else { 0 }
@@ -185,7 +185,7 @@ entry_body :: fn(
         }
     }
     // The environment of a lifted body comes past the arguments, and goes first.
-    arguments: WasmExpression[]: []
+    arguments: WasmExpression[*]: []
     if lifted {
         environment :: class_changed(ctx, local_get(i32(count)), .Any, params[0], function)
             else return environment
@@ -223,7 +223,7 @@ indirect_call :: fn(
     if known != null {
         return known
     }
-    arguments: WasmExpression[]: []
+    arguments: WasmExpression[*]: []
     for i in 0..<count {
         class :: class_of_type(types[t.params[i]])
         boxed :: adapted(ctx, local_get(i32(i)), site[i], class, .EqRef, function) else return boxed
@@ -249,7 +249,7 @@ CLOSURE_TYPE: i32: 2
 
 // A function value of the table slot `slot` and the type `type_id`, over the
 // environment on the stack.
-closure_new :: fn(ctx: ModuleCtx, slot: i32, type_id: i32) -> WasmInstr[] = [
+closure_new :: fn(ctx: ModuleCtx, slot: i32, type_id: i32) -> WasmInstr[*] = [
     I32Const { .value = slot },
     I32Const { .value = type_id },
     StructNew { .type_index = ctx.gc.closure },
@@ -273,7 +273,7 @@ import "std/testing"
 // `main` calls `double` through a value of `fn(i32) -> i32`.
 @test
 test_a_function_value_calls_its_entry_through_the_table :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 4 },
         Bc.Retag { .type_id = 0 },
         Bc.FnRef { .function_index = 1, .type_id = 1 },
@@ -309,7 +309,7 @@ test_a_function_value_calls_its_entry_through_the_table :: fn() -> void {
 // ones through the table.
 @test
 test_a_defer_runs_its_closure_through_the_table :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.FnRef { .function_index = 1, .type_id = 0 },
         Bc.DeferPush {},
         Bc.DeferPopExec { .count = 1 },

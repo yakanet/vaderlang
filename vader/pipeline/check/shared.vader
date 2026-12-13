@@ -58,7 +58,7 @@ export check_document :: fn(
     scope: CheckScope = CheckScope {},
 ) -> FileCheck | null {
     view :: fresh_view(self, id, overlay) else return null
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_view(view, self.typed, diags)
     checked :: checked_over(view, result, summarised(self, view, result), diags, scope)
     return file_check(view, checked, diags)
@@ -86,7 +86,7 @@ fresh_view :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>)
 }
 
 // The modules of `view` but its entry that are to be read again.
-stale_in :: fn(self: SharedAnalysis, view: LoadedProject) -> string[] =
+stale_in :: fn(self: SharedAnalysis, view: LoadedProject) -> string[*] =
     view.modules.keys().filter((m) -> m != view.entry && m in self.stale).collect()
 
 // Read the module `id` of a document again with its tests: whether it was.
@@ -180,7 +180,7 @@ export prepare_document :: fn(self: SharedAnalysis, id: string, overlay: Map<str
 /// read again before an analysis reads them.
 ///
 /// @param ids  module ids of the load.
-export mark_changed :: fn(self: SharedAnalysis, ids: string[]) -> void {
+export mark_changed :: fn(self: SharedAnalysis, ids: string[*]) -> void {
     marked :: ids.clone()
     marked.push_all(readers_of(self.load, ids))
     self.stale.add_all(marked)
@@ -200,7 +200,7 @@ export mark_changed :: fn(self: SharedAnalysis, ids: string[]) -> void {
 export join :: fn(
     self: SharedAnalysis,
     entry_path: string,
-    include_path_flags: string[],
+    include_path_flags: string[*],
     overlay: Map<string, string>,
 ) -> string | null {
     id :: add_document(self.load, entry_path, include_path_flags, overlay) else return null
@@ -231,7 +231,7 @@ import "std/testing"
 
 // The diagnostics of `checked`, one line each, sorted.
 diagnostic_lines :: fn(checked: FileCheck) -> string {
-    lines: string[]: []
+    lines: string[*]: []
     for d in dedup_diagnostics(checked.diags) {
         start :: d.primary.start
         lines.push("${d.code.id} ${start.file}:${start.line}:${start.column} ${d.detail}")
@@ -281,9 +281,9 @@ checked_alike :: fn(
     shared: SharedAnalysis,
     root: string,
     files: Map<string, string>,
-    ids: string[],
-) -> string[] {
-    seen: string[]: []
+    ids: string[*],
+) -> string[*] {
+    seen: string[*]: []
     for id in ids {
         checked :: check_document(shared, id, files, EDITOR_SCOPE) else panic("${id} is read again")
         got :: diagnostic_lines(checked)

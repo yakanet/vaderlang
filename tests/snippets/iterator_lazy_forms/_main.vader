@@ -28,7 +28,7 @@ both_odd :: fn(p: [i32, i32]) -> bool {
     return a % 2 == 1 && b % 2 == 1
 }
 
-total :: fn(w: i32[]) -> i32 {
+total :: fn(w: i32[*]) -> i32 {
     s := 0
     for x in w {
         s += x
@@ -58,7 +58,7 @@ after_yield :: fn(n: i32) -> Iterator<i32> {
     }
 }
 
-relay :: fn(xs: i32[]) -> Iterator<i32> {
+relay :: fn(xs: i32[*]) -> Iterator<i32> {
     for x in xs.map(inc).map(twice) {
         yield x
         for y in xs.map(inc).map(twice) {

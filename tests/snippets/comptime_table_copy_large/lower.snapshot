@@ -2,9 +2,9 @@
 
 ## snippet
   storage
-    const TABLE: i32[]  data pool #0, copied by __copy__i32__ for a use that reads it fresh
-  snippet.squares :: fn() -> i32[] {  // snippet$squares
-      out: i32[] = @array.reserve(i64(300))
+    const TABLE: i32[*]  data pool #0, copied by __copy__i32__ for a use that reads it fresh
+  snippet.squares :: fn() -> i32[*] {  // snippet$squares
+      out: i32[*] = @array.reserve(i64(300))
       {
           i: i32 = 0
           for i < 300 {
@@ -15,12 +15,12 @@
       }
       return out
   }
-  snippet.__comptime_TABLE :: fn() -> i32[] {  // snippet$__comptime_TABLE
+  snippet.__comptime_TABLE :: fn() -> i32[*] {  // snippet$__comptime_TABLE
       snippet.squares()
   }
-  __copy__i32__ :: fn(value: i32[]) -> i32[]
+  __copy__i32__ :: fn(value: i32[*]) -> i32[*]
   snippet.main :: fn() -> i32 {  // snippet$main
-      table: i32[] = @fresh(snippet.TABLE)
+      table: i32[*] = @fresh(snippet.TABLE)
       table[0] = -1
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))

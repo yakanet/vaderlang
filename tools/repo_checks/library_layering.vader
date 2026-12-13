@@ -13,7 +13,7 @@ import "std/string"
 
 // Push on `found` each import of `text`, the text of `file`, that reaches into
 // the compiler.
-check_library_imports :: fn(file: string, text: string, found: string[]) -> void {
+check_library_imports :: fn(file: string, text: string, found: string[*]) -> void {
     for line in text.lines() {
         path :: imported_path(line) else continue
         if path.starts_with("vader/") {

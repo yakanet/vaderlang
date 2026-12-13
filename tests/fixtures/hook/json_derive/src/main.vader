@@ -31,7 +31,7 @@ Person :: struct {
     age:    i32
     active: bool
     home:   Address
-    tags:   string[]
+    tags:   string[*]
     @json_skip
     token:  string = "secret"
 }

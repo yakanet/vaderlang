@@ -7,7 +7,7 @@ module "snippet"
 
 import "std/console"
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     one :: i32(argv.len())
     byte: u8: 254
     println("u8 in range: ${byte + u8(one)}")

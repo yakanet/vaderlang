@@ -169,8 +169,8 @@ generated_root_of :: fn(session: BuildSession) -> string =
 /// @error          H6008 when the directory or the file cannot be written. The
 ///                 module is skipped rather than the build aborted, so one
 ///                 unwritable path reports once instead of cascading.
-flush_generated :: fn(session: BuildSession) -> string[] {
-    fresh: string[]: []
+flush_generated :: fn(session: BuildSession) -> string[*] {
+    fresh: string[*]: []
     if session.pending.len() == 0 {
         return fresh
     }
@@ -254,7 +254,7 @@ import "std/testing"
 // `flush_generated` returning 0 has exactly four explanations: nothing was queued,
 // the target already existed, `create_dir` failed, or the write failed. The last
 // two leave an H6008 report that an `assert_eq` on the count alone throws away.
-flush_diagnosis :: fn(session: BuildSession, fresh: string[]) -> string {
+flush_diagnosis :: fn(session: BuildSession, fresh: string[*]) -> string {
     out :: StringBuilder {}
     out.append("fresh=${fresh.len()}")
     out.append(" root=${generated_root_of(session)}")

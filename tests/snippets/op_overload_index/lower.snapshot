@@ -1,11 +1,11 @@
 # Lower
 
 ## snippet
-  snippet.Cell :: struct { keys: string[], vals: i32[] }  // snippet$Cell
+  snippet.Cell :: struct { keys: string[*], vals: i32[*] }  // snippet$Cell
   snippet.Cell.at :: fn(self: Cell, key: string) -> i32 {  // snippet$Cell$std_core$Index$at
       i: i32 = 0
       {
-          __for_arr_0: string[] = self.keys
+          __for_arr_0: string[*] = self.keys
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -23,7 +23,7 @@
   snippet.Cell.set_at :: fn(self: Cell, key: string, v: i32) -> void {  // snippet$Cell$std_core$IndexSet$set_at
       i: i32 = 0
       {
-          __for_arr_0: string[] = self.keys
+          __for_arr_0: string[*] = self.keys
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -41,7 +41,7 @@
       @array.push(self.vals, v)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      c: Cell = Cell { .keys = [] :string[], .vals = [] :i32[] }
+      c: Cell = Cell { .keys = [] :string[*], .vals = [] :i32[*] }
       snippet.Cell.set_at(c, "a", 10)
       snippet.Cell.set_at(c, "b", 20)
       snippet.Cell.set_at(c, "a", 100)

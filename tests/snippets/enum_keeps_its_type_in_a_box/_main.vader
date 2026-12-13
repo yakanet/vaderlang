@@ -23,7 +23,7 @@ Holder :: struct {
     cell: Color | string
 }
 
-PALETTE: (Color | string)[]: [.Blue, "ink"]
+PALETTE: (Color | string)[*]: [.Blue, "ink"]
 
 name_of :: fn(v: Shown) -> string = if v is Color { "color ${v}" } else { "byte ${v}" }
 
@@ -48,7 +48,7 @@ main :: fn() -> i32 {
     println(render(Color.Blue))
     across :: same(Color.Red, Fruit.Apple)
     println("${same(Color.Red, Color.Red)} ${across} ${same(Color.Red, Color.Blue)}")
-    cells: (Color | string)[]: [.Green, "x"]
+    cells: (Color | string)[*]: [.Green, "x"]
     println(cell_of(cells[0]))
     by_name :: Map<string, Color | string> {}
     by_name["sky"] = .Blue

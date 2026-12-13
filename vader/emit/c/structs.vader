@@ -29,7 +29,7 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
         cname :: s.ctx.struct_c_names[op.type_id]
         n :: i32(t.fields.len())
         // Pop top-to-bottom : pop #k is the value for field `n-1-k`.
-        field_vals: CExpression[]: [verbatim("")] * i64(n)
+        field_vals: CExpression[*]: [verbatim("")] * i64(n)
         // A `void` field holds nothing, and nothing was pushed for it.
         for k in 0..<n {
             fi :: n - 1 - k
@@ -164,8 +164,8 @@ push_struct_field :: fn(
 /// (`indexed` keeps the concrete `i64` index, erases only the element ->
 /// `[Any, i64]`), and the concrete layout an erased consumer receives from a
 /// concrete producer.
-find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[] {
-    out: i32[]: []
+find_layout_siblings :: fn(types: BcType[*], struct_idx: i32) -> i32[*] {
+    out: i32[*]: []
     et :: types[struct_idx]
     if et is BcStruct {
         // Anonymous tuples carry no source symbol: they group by their name
@@ -194,7 +194,7 @@ find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[] {
 // erased object (`ref obj`) stands only for a reference.
 // A field typed `T | null` is erased too where `T` is: boxed, where a struct `T`
 // makes it a reference.
-fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcStruct) -> bool {
+fields_are_layout_siblings :: fn(types: BcType[*], expected: BcStruct, cand: BcStruct) -> bool {
     if cand.fields.len() != expected.fields.len() {
         return false
     }
@@ -219,7 +219,7 @@ fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcSt
 
 // The erased field type `erased` holds what a field of type `other` holds : a box
 // holds anything, an erased object only a reference.
-erased_field_stands_for :: fn(types: BcType[], erased: i32, other: i32) -> bool {
+erased_field_stands_for :: fn(types: BcType[*], erased: i32, other: i32) -> bool {
     if !is_erased_field(types, erased) {
         return false
     }
@@ -228,7 +228,7 @@ erased_field_stands_for :: fn(types: BcType[], erased: i32, other: i32) -> bool 
 
 // The field type `types[index]` is one erasure produced: an open `ref`, or a boxed
 // union over one (a struct may stand as a `ref` row in a union held as a pointer).
-is_erased_field :: fn(types: BcType[], index: i32) -> bool {
+is_erased_field :: fn(types: BcType[*], index: i32) -> bool {
     t :: types[index]
     if t is BcUnion && t.val == .Any {
         for v in t.variants {

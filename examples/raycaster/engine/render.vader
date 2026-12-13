@@ -25,9 +25,9 @@ export Frame :: struct {
     width: i32
     height: i32
     /// Row-major, `width * height` pixels, the layout raylib's texture takes.
-    pixels: u32[]
+    pixels: u32[*]
     /// Per column, the distance of the wall drawn there.
-    depth: f64[]
+    depth: f64[*]
 }
 
 /// A frame of `width` by `height` pixels, all `TRANSPARENT` until drawn.
@@ -59,9 +59,9 @@ export LightMap :: struct {
     width: i32
     height: i32
     /// Row-major, one level per cell.
-    red: f64[]
-    green: f64[]
-    blue: f64[]
+    red: f64[*]
+    green: f64[*]
+    blue: f64[*]
 }
 
 /// Compute how each cell of `level` is lit: the ambient light, plus the glow of
@@ -122,7 +122,7 @@ light_at :: fn(lights: LightMap, x: f64, y: f64, dim: f64) -> u32 {
 // The levels of four cells mixed bilinearly: `across` from west to east, `down`
 // from north to south, each in `0.0..<1.0`.
 mix_four :: fn(
-    levels: f64[],
+    levels: f64[*],
     north_west: i64,
     north_east: i64,
     south_west: i64,
@@ -189,7 +189,7 @@ draw_plane_row :: fn(
     lights: LightMap,
     y: i32,
     distance: f64,
-    texture: u32[],
+    texture: u32[*],
 ) -> void {
     width :: frame.width
     texels :: f64(TEXTURE_SIZE)
@@ -232,7 +232,7 @@ draw_walls :: fn(frame: Frame, level: Level, player: Player, lights: LightMap) -
 
 // Draw the wall `hit` in column `column`, out of `texture` (mipmapped), lit by
 // `light`.
-draw_wall_strip :: fn(frame: Frame, column: i32, hit: Hit, light: u32, texture: u32[]) -> void {
+draw_wall_strip :: fn(frame: Frame, column: i32, hit: Hit, light: u32, texture: u32[*]) -> void {
     width :: frame.width
     half :: frame.height / 2
     // Pixels per cell of height, at this distance.
@@ -278,8 +278,8 @@ Billboard :: struct {
 
 // The things, the zombies and the effects of `level`, as pictures to draw for
 // `player` to see. A zombie firing is lit by its own flash.
-billboards :: fn(level: Level, player: Player) -> Billboard[] {
-    out: Billboard[]: [] * (level.things.len() + level.enemies.len() + level.effects.len())
+billboards :: fn(level: Level, player: Player) -> Billboard[*] {
+    out: Billboard[*]: [] * (level.things.len() + level.enemies.len() + level.effects.len())
     for thing in level.things {
         if thing.taken {
             continue
@@ -316,7 +316,7 @@ draw_billboards :: fn(
     frame: Frame,
     player: Player,
     lights: LightMap,
-    pictures: Billboard[],
+    pictures: Billboard[*],
 ) -> void {
     far_first :: sort(pictures, (a, b) -> player.is_farther(a, b))
     // Undo the camera: a point `offset` from the player is
@@ -346,7 +346,7 @@ draw_sprite :: fn(
     depth: f64,
     elevation: f64,
     light: u32,
-    texture: u32[],
+    texture: u32[*],
 ) -> void {
     size :: i32(frame.projection() / depth)
     top :: frame.height / 2 + i32((EYE_HEIGHT - elevation) * frame.projection() / depth) - size
@@ -363,7 +363,7 @@ draw_picture :: fn(
     size: i32,
     depth: f64,
     light: u32,
-    texture: u32[],
+    texture: u32[*],
 ) -> void {
     width :: frame.width
     step :: f64(TEXTURE_SIZE) / f64(size)

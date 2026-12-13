@@ -38,8 +38,8 @@ main :: fn() -> i32 {
     println("${wide_first(7)} ${wide_first(i64(7))}")
     println("${float_kind(f32(1.5))} ${float_kind(2.5)}")
     println("${five(u8(5))} ${five(i16(5))}")
-    bytes: u8[]: [1, 2]
-    halves: f32[]: [f32(0.5)]
+    bytes: u8[*]: [1, 2]
+    halves: f32[*]: [f32(0.5)]
     println("${bytes.remove_last() is u8} ${halves.remove_last() is f32}")
     return 0
 }

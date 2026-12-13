@@ -17,38 +17,38 @@
   expr 25:9     FieldExpr      :: AtomicInt
   expr 25:9     FieldExpr      :: fn(i64) -> i64
   expr 25:9     IdentExpr      :: Pipes
-  expr 26:26    LambdaExpr     :: fn(string[]) -> void
+  expr 26:26    LambdaExpr     :: fn(string[*]) -> void
   expr 26:37    CallExpr       :: void
   expr 26:37    FieldExpr      :: fn(string) -> void
-  expr 26:37    IdentExpr      :: string[]
+  expr 26:37    IdentExpr      :: string[*]
   expr 26:48    StringLitExpr  :: string
   expr 26:51    IdentExpr      :: string
   expr 26:59    IdentExpr      :: i64
   expr 26:9     CallExpr       :: void
-  expr 26:9     FieldExpr      :: Shared<string[]>
-  expr 26:9     FieldExpr      :: fn(fn(string[]) -> void) -> void
+  expr 26:9     FieldExpr      :: Shared<string[*]>
+  expr 26:9     FieldExpr      :: fn(fn(string[*]) -> void) -> void
   expr 26:9     IdentExpr      :: Pipes
   expr 27:9     BinaryExpr     :: i64
   expr 27:9     IdentExpr      :: i64
   expr 29:12    IdentExpr      :: i64
-  expr 33:22    SeqLitExpr     :: string[]
+  expr 33:23    SeqLitExpr     :: string[*]
   expr 34:14    StructLitExpr  :: Pipes
   expr 35:17    StructLitExpr  :: Channel<i64>
   expr 36:20    StructLitExpr  :: Channel<i64>
   expr 36:47    IdentExpr      :: i64
   expr 37:17    StructLitExpr  :: AtomicInt
-  expr 38:16    CallExpr       :: Shared<string[]>
+  expr 38:16    CallExpr       :: Shared<string[*]>
   expr 38:16    IdentExpr      :: fn(T) -> Shared<T>
-  expr 38:23    IdentExpr      :: string[]
-  expr 40:14    SeqLitExpr     :: string[]
+  expr 38:23    IdentExpr      :: string[*]
+  expr 40:14    SeqLitExpr     :: string[*]
   expr 40:15    StringLitExpr  :: string
   expr 40:20    StringLitExpr  :: string
   expr 40:25    StringLitExpr  :: string
   expr 41:16    CallExpr       :: Iterator<Task<i64>>
-  expr 41:16    CallExpr       :: Task<i64>[]
-  expr 41:16    FieldExpr      :: fn() -> Task<i64>[]
+  expr 41:16    CallExpr       :: Task<i64>[*]
+  expr 41:16    FieldExpr      :: fn() -> Task<i64>[*]
   expr 41:16    FieldExpr      :: fn(fn(string) -> Task<i64>) -> Iterator<Task<i64>>
-  expr 41:16    IdentExpr      :: string[]
+  expr 41:16    IdentExpr      :: string[*]
   expr 41:26    LambdaExpr     :: fn(string) -> Task<i64>
   expr 41:36    CallExpr       :: Task<i64>
   expr 41:36    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
@@ -67,13 +67,13 @@
   expr 45:5     FieldExpr      :: Channel<i64>
   expr 45:5     FieldExpr      :: fn() -> void
   expr 45:5     IdentExpr      :: Pipes
-  expr 46:14    CallExpr       :: (Cancelled | i64)[]
+  expr 46:14    CallExpr       :: (Cancelled | i64)[*]
   expr 46:14    CallExpr       :: Iterator<i64>
   expr 46:14    CallExpr       :: i64
   expr 46:14    FieldExpr      :: fn() -> Iterator<i64>
   expr 46:14    FieldExpr      :: fn() -> i64
-  expr 46:14    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[]
-  expr 46:23    IdentExpr      :: Task<i64>[]
+  expr 46:14    IdentExpr      :: fn(Task<T>[*]) -> (Cancelled | T)[*]
+  expr 46:23    IdentExpr      :: Task<i64>[*]
   expr 47:5     CallExpr       :: void
   expr 47:5     FieldExpr      :: Channel<i64>
   expr 47:5     FieldExpr      :: fn() -> void
@@ -96,35 +96,35 @@
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(T) -> void
   expr 54:15    CallExpr       :: string
-  expr 54:15    FieldExpr      :: Shared<string[]>
-  expr 54:15    FieldExpr      :: fn(fn(string[]) -> string) -> string
+  expr 54:15    FieldExpr      :: Shared<string[*]>
+  expr 54:15    FieldExpr      :: fn(fn(string[*]) -> string) -> string
   expr 54:15    IdentExpr      :: Pipes
-  expr 54:32    LambdaExpr     :: fn(string[]) -> string
+  expr 54:32    LambdaExpr     :: fn(string[*]) -> string
   expr 54:41    CallExpr       :: string
   expr 54:41    FieldExpr      :: fn(string) -> string
-  expr 54:41    IdentExpr      :: string[]
+  expr 54:41    IdentExpr      :: string[*]
   expr 54:50    StringLitExpr  :: string
-  expr 55:16    CallExpr       :: string[]
-  expr 55:16    FieldExpr      :: fn(string) -> string[]
+  expr 55:16    CallExpr       :: string[*]
+  expr 55:16    FieldExpr      :: fn(string) -> string[*]
   expr 55:16    IdentExpr      :: string
   expr 55:29    StringLitExpr  :: string
   expr 56:13    CallExpr       :: Iterator<string>
-  expr 56:13    CallExpr       :: string[]
-  expr 56:13    FieldExpr      :: fn() -> string[]
+  expr 56:13    CallExpr       :: string[*]
+  expr 56:13    FieldExpr      :: fn() -> string[*]
   expr 56:13    FieldExpr      :: fn(fn(string) -> string) -> Iterator<string>
-  expr 56:13    IdentExpr      :: string[]
+  expr 56:13    IdentExpr      :: string[*]
   expr 56:25    LambdaExpr     :: fn(string) -> string
-  expr 56:35    CallExpr       :: string[]
-  expr 56:35    FieldExpr      :: fn(string) -> string[]
+  expr 56:35    CallExpr       :: string[*]
+  expr 56:35    FieldExpr      :: fn(string) -> string[*]
   expr 56:35    IdentExpr      :: string
   expr 56:35    IndexExpr      :: string
   expr 56:46    StringLitExpr  :: string
   expr 57:13    StringLitExpr  :: string
   expr 57:23    CallExpr       :: string
-  expr 57:23    CallExpr       :: string[]
+  expr 57:23    CallExpr       :: string[*]
   expr 57:23    FieldExpr      :: fn(string) -> string
-  expr 57:23    IdentExpr      :: fn(Iterator<T>, fn(T, T) -> bool) -> T[]
-  expr 57:28    IdentExpr      :: string[]
+  expr 57:23    IdentExpr      :: fn(Iterator<T>, fn(T, T) -> bool) -> T[*]
+  expr 57:28    IdentExpr      :: string[*]
   expr 57:34    LambdaExpr     :: fn(string, string) -> bool
   expr 57:44    BinaryExpr     :: bool
   expr 57:44    IdentExpr      :: string
@@ -134,11 +134,11 @@
   expr 57:56    StringLitExpr  :: string
   expr 58:14    CallExpr       :: bool
   expr 58:14    FieldExpr      :: fn(fn(string) -> bool) -> bool
-  expr 58:14    IdentExpr      :: string[]
+  expr 58:14    IdentExpr      :: string[*]
   expr 58:32    LambdaExpr     :: fn(string) -> bool
   expr 58:42    CallExpr       :: bool
   expr 58:42    FieldExpr      :: fn(fn(string) -> bool) -> bool
-  expr 58:42    IdentExpr      :: string[]
+  expr 58:42    IdentExpr      :: string[*]
   expr 58:58    LambdaExpr     :: fn(string) -> bool
   expr 58:68    CallExpr       :: bool
   expr 58:68    FieldExpr      :: fn(string) -> bool

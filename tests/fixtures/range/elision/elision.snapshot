@@ -7,7 +7,7 @@ fn elision$proven_access
   13:18 xs[i] -> proven
 
 fn elision$unproven_access
-  19:51 xs[i] -> unproven
+  19:52 xs[i] -> unproven
 
 fn elision$proven_by_an_access
   24:14 xs[lo] -> unproven

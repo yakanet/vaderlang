@@ -63,7 +63,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Point"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null

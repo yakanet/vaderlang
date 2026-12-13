@@ -34,7 +34,7 @@ import "toolchain/span"
 // Whether a callee with these `candidates` names a fn with 2+ overloads: the only
 // shape where an argument's enum prefix is load-bearing, and where `pick_overload`
 // picks.
-has_overloads :: fn(candidates: FnCandidate[] | null) = candidates != null && candidates.len() >= 2
+has_overloads :: fn(candidates: FnCandidate[*] | null) = candidates != null && candidates.len() >= 2
 
 // Inspect the callee : when it names a fn with 2+ overloads (`candidates`, from
 // `overload_candidates`), a bare name or a namespace member (`M.max`), pre-walk
@@ -42,10 +42,10 @@ has_overloads :: fn(candidates: FnCandidate[] | null) = candidates != null && ca
 // initial type when there is nothing to pick or none match.
 pick_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[] | null,
+    candidates: FnCandidate[*] | null,
     initial: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     callee :: c.callee
     if candidates == null || candidates.len() < 2 {
@@ -73,7 +73,7 @@ OverloadPick :: struct {
 // `Into`: `Into` is considered only when no overload takes it as it is.
 best_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[],
+    candidates: FnCandidate[*],
     arg0: Type,
     typed: TypedProgram,
 ) -> OverloadPick | null {
@@ -90,7 +90,7 @@ best_overload :: fn(
 // `arg0` becomes through its `Into` toward the param (`argument_in_slot`).
 ranked_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[],
+    candidates: FnCandidate[*],
     arg0: Type,
     converting: bool,
     typed: TypedProgram,
@@ -124,7 +124,7 @@ ranked_overload :: fn(
 // The overloads a call through `callee` picks among : those of a bare fn name in
 // scope, or those a namespace alias reaches (`M.max`). Null for any other callee,
 // a method call included.
-overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[] | null {
+overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[*] | null {
     if callee is AST.FieldExpr {
         return namespace_overloads(callee, typed)
     }
@@ -145,7 +145,7 @@ overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[
 // The exported fns named `e.field` of the module the namespace alias `e.target`
 // stands for, every overload, the first declared first ; null when `e` is no
 // namespace member.
-namespace_overloads :: fn(e: AST.FieldExpr, typed: TypedProgram) -> FnCandidate[] | null {
+namespace_overloads :: fn(e: AST.FieldExpr, typed: TypedProgram) -> FnCandidate[*] | null {
     mod_id :: namespace_call_mod_id(e, typed) else return null
     by_name :: typed.namespace_fn_overloads[mod_id] else return null
     return by_name[e.field]
@@ -160,7 +160,7 @@ pick_member_overload :: fn(
     initial: Type,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     field :: c.callee
     if field !is AST.FieldExpr {
@@ -169,7 +169,7 @@ pick_member_overload :: fn(
     candidates :: typed.overloaded_members[field.id] else return initial
     found :: typed.static_members[field.id]
     receiver :: member_receiver(field, found, typed)
-    sigs: Type[]: []
+    sigs: Type[*]: []
     for m in candidates {
         sigs.push(candidate_signature(m, found, receiver, typed))
     }
@@ -220,10 +220,10 @@ pick_member_index :: fn(
     c: AST.CallExpr,
     skipped: i64,
     field: AST.FieldExpr,
-    sigs: Type[],
+    sigs: Type[*],
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> i64 | null {
     if c.args.len() > skipped {
         arg0 :: check_expr(c.args[skipped].value, null, typed, [])
@@ -234,7 +234,7 @@ pick_member_index :: fn(
         }
         return pick.best else 0
     }
-    fits: i64[]: []
+    fits: i64[*]: []
     if expected != null {
         for i in 0..<sigs.len() {
             sig :: sigs[i]
@@ -272,7 +272,7 @@ ArgPick :: struct {
 /// @param sigs   the members' signatures ; one that is no `FnType` is skipped.
 /// @param arg    the type of the use site's first argument.
 /// @param arity  the use site's argument count, which an exact arity ranks above.
-pick_by_first_arg :: fn(sigs: Type[], arg: Type, arity: i64, typed: TypedProgram) -> ArgPick {
+pick_by_first_arg :: fn(sigs: Type[*], arg: Type, arity: i64, typed: TypedProgram) -> ArgPick {
     pick := ArgPick {}
     best_rank: i32 = -1
     for i in 0..<sigs.len() {
@@ -429,7 +429,7 @@ overload_specificity :: fn(arg0: Type, param0: Type, typed: TypedProgram) -> i32
 // The best `overload_specificity` the variants of a union parameter offer one
 // variant `av` of the argument : a variant it fits as it is, else a trait it
 // implements.
-variant_specificity :: fn(av: Type, variants: Type[], typed: TypedProgram) -> i32 {
+variant_specificity :: fn(av: Type, variants: Type[*], typed: TypedProgram) -> i32 {
     best: i32 = 0
     for pv in variants {
         if pv is TypeParamType {
@@ -464,8 +464,8 @@ commit_overload_pick :: fn(picked: FnCandidate, c: AST.CallExpr, typed: TypedPro
 
 collect_overload_candidates :: fn(
     name: string, file: string, typed: TypedProgram,
-) -> FnCandidate[] {
-    out: FnCandidate[]: []
+) -> FnCandidate[*] {
+    out: FnCandidate[*]: []
     bucket :: typed.resolved.fn_overloads[name]
     if bucket !is null {
         for sym in bucket {
@@ -512,7 +512,7 @@ default_argument_span :: fn(default: AST.Expr, c: AST.CallExpr) -> Span =
 // express `...rest`), or an error:
 // T3003 too many / positional-after-named, T3004 unknown name, T3005 missing
 // required, T3025 a named arg duplicating a filled slot.
-normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnostic[]) -> AST.CallArg[] | null {
+normalize_call_args :: fn(params: AST.FnParam[*], c: AST.CallExpr, diags: Diagnostic[*]) -> AST.CallArg[*] | null {
     for pr in params {
         if pr.variadic {
             return null
@@ -524,7 +524,7 @@ normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnos
     if c.args.len() == params.len() && in_parameter_order(params, c.args) {
         return null
     }
-    slots: (AST.CallArg | null)[]: [null] * params.len()
+    slots: (AST.CallArg | null)[*]: [null] * params.len()
     seen_named := false
     next_pos: i64 = 0
     ok := true
@@ -575,7 +575,7 @@ normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnos
             }
         }
     }
-    out: AST.CallArg[]: []
+    out: AST.CallArg[*]: []
     for i in 0..<params.len() {
         slot :: slots[i]
         if slot is AST.CallArg {
@@ -611,7 +611,7 @@ normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnos
 
 // Whether every argument of `args` sits at its parameter's position : unnamed, or
 // named after the parameter at its index.
-in_parameter_order :: fn(params: AST.FnParam[], args: AST.CallArg[]) -> bool {
+in_parameter_order :: fn(params: AST.FnParam[*], args: AST.CallArg[*]) -> bool {
     for i in 0..<args.len() {
         name :: args[i].name
         if name != null && name != params[i].name {
@@ -625,7 +625,7 @@ in_parameter_order :: fn(params: AST.FnParam[], args: AST.CallArg[]) -> bool {
 ///
 /// @param params  a function's parameters, in order.
 /// @param name    the name looked for.
-export param_index_by_name :: fn(params: AST.FnParam[], name: string) -> i64 | null {
+export param_index_by_name :: fn(params: AST.FnParam[*], name: string) -> i64 | null {
     for i in 0..<params.len() {
         if params[i].name == name {
             return i
@@ -659,7 +659,7 @@ call_needs_arg_normalisation :: fn(c: AST.CallExpr, callee_ty: FnType) -> bool {
 //     decl minus its receiver, whose defaults are the impl's.
 // Returns null when no decl is reachable (fn-values, a member reached through a
 // trait, which declares no default): those stay positional.
-callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
+callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
     callee :: c.callee
     if callee is AST.IdentExpr {
         // The resolver binds an overloaded name to one of its declarations,
@@ -678,7 +678,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
         // legal for the picked overload was rejected as T3004. So confirm the
         // resolved decl carries the PICKED signature ; when it doesn't, its params
         // are kept only as a last resort, after the bucket scan below.
-        arity_match: AST.FnParam[] | null = null
+        arity_match: AST.FnParam[*] | null = null
         if sym is Symbol {
             decl :: typed.fn_decls[sym.id]
             if decl is AST.FnDecl && decl.params.len() == callee_ty.params.len() {
@@ -734,7 +734,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
 // overload `pick_overload` chose, else of its first declaration. Null unless
 // they line up with `callee_ty` (a mismatch stays positional rather than
 // mis-filling).
-namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
+namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
     fd :: picked_namespace_decl(fe, typed) else return null
     ps :: fd.params
     if ps.len() != callee_ty.params.len() {
@@ -757,9 +757,9 @@ picked_namespace_decl :: fn(e: AST.FieldExpr, typed: TypedProgram) -> AST.FnDecl
 // resolver picked, returning its declared params (arity-aligned with the
 // pick). Prefers an exact type match, falling back to the first same-arity
 // candidate so a substituted generic pick still lands.
-overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
+overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
     bucket :: typed.resolved.fn_overloads[name] else return null
-    fallback: AST.FnParam[] | null = null
+    fallback: AST.FnParam[*] | null = null
     for sym in bucket {
         decl :: typed.fn_decls[sym.id]
         if decl is AST.FnDecl {
@@ -782,11 +782,11 @@ overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProg
 
 // A UFCS method's parameters as the CALL SITE writes them: the declaration's,
 // minus the receiver the dispatch curried away.
-ufcs_tail_params :: fn(fd: AST.FnDecl) -> AST.FnParam[] | null {
+ufcs_tail_params :: fn(fd: AST.FnDecl) -> AST.FnParam[*] | null {
     if fd.params.len() == 0 {
         return null
     }
-    tail: AST.FnParam[]: []
+    tail: AST.FnParam[*]: []
     for i in 1..<fd.params.len() {
         tail.push(fd.params[i])
     }
@@ -803,7 +803,7 @@ infer_call :: fn(
     c: AST.CallExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     // The calls nested in the callee's target and in the arguments each set
     // `callee_field_id` in turn : each puts back the one it found, so the member
@@ -816,7 +816,7 @@ infer_call :: fn(
 
 // The callee a trait names: a member of `Intrinsic` or `Runtime`, or
 // `Trait.member(receiver, ...)` ; null for any other callee.
-named_through_trait :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type | null {
+named_through_trait :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     intrinsic :: toolchain_member_call(c, typed, diags)
     if intrinsic != null {
         return intrinsic
@@ -828,7 +828,7 @@ type_call :: fn(
     c: AST.CallExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if c.callee is AST.FieldExpr {
         typed.callee_field_id = c.callee.id
@@ -884,7 +884,7 @@ type_call :: fn(
             // positional check below to avoid double-reporting. A null result
             // (nothing to reorder, variadic, error) leaves `c.args` as it is.
             normalised = true
-            if norm is AST.CallArg[] {
+            if norm is AST.CallArg[*] {
                 if c.written_args == null {
                     c.written_args = c.args
                 }
@@ -935,10 +935,10 @@ type_call :: fn(
 // call or as a value ; it may be written with fewer, and the rest are inferred.
 reject_extra_type_args :: fn(
     callee: AST.Expr,
-    type_args: AST.TypeExpr[],
+    type_args: AST.TypeExpr[*],
     callee_ty: FnType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     declared :: explicit_params(callee, callee_ty.type_params, typed).len()
     if type_args.len() <= declared {
@@ -953,14 +953,14 @@ reject_extra_type_args :: fn(
 // but for a static member not those of the type it is called on, which that type's
 // own arguments fix (`Bag.make<i64>(1)` gives `i64` to `make`'s own parameter).
 explicit_params :: fn(
-    callee: AST.Expr, quantifier: TypeParamType[], typed: TypedProgram,
-) -> TypeParamType[] {
+    callee: AST.Expr, quantifier: TypeParamType[*], typed: TypedProgram,
+) -> TypeParamType[*] {
     if callee !is AST.FieldExpr {
         return quantifier
     }
     found :: typed.static_members[callee.id] else return quantifier
     of_owner :: type_params_in(found.owner)
-    out: TypeParamType[]: []
+    out: TypeParamType[*]: []
     for tp in quantifier {
         if !of_owner.any_match((s) -> s.id == tp.symbol.id) {
             out.push(tp)
@@ -1060,7 +1060,7 @@ converts_by_name :: fn(c: AST.CallExpr, callee_ty: Type, typed: TypedProgram) ->
 
 // The type a conversion `T(x)` converts to : the callee's, with the type arguments
 // the call writes (`Box<i64>(7)`), all of them.
-cast_target_type :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+cast_target_type :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     if c.type_args.len() == 0 {
         return type_from_expr(c.callee, typed.resolved, diags)
     }
@@ -1095,7 +1095,7 @@ is_checked_conversion :: fn(c: AST.CallExpr, typed: TypedProgram) -> bool {
 ///
 /// @error T3010 when a `(value -> target)` pair is not a legal conversion
 ///        (`i32("hello")`, `bool(someStruct)`).
-cast_call_target :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+cast_call_target :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     target :: cast_target_type(c, typed, diags)
     // The cast itself calls nothing ; an `into` it runs is its value's site.
     site: Callee = BUILTIN_CALLEE
@@ -1147,7 +1147,7 @@ converts_into_enum :: fn(
     src: Type,
     target: EnumType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> bool {
     if equals_type(src, target) || not_decidable(src) {
         return true
@@ -1165,7 +1165,7 @@ converts_into_enum :: fn(
 // distinct over one included, checked where it runs (a literal here, T3066 off
 // them) ; so does a `char`. A float or an enum is T3010 ; any other source is left
 // to `cast_allowed`, an `Into<char>` impl.
-converts_into_char :: fn(value: AST.Expr, src: Type, diags: Diagnostic[]) -> bool {
+converts_into_char :: fn(value: AST.Expr, src: Type, diags: Diagnostic[*]) -> bool {
     backing :: strip_distinct(src)
     if is_char(backing) || backing is FreeCharType || not_decidable(backing) {
         return true
@@ -1188,8 +1188,8 @@ converts_into_runs :: fn(
     value: AST.Expr,
     src: Type,
     target: Type,
-    runs: Interval[],
-    diags: Diagnostic[],
+    runs: Interval[*],
+    diags: Diagnostic[*],
 ) -> bool {
     literal :: int_literal_i64(value)
     if literal != null {
@@ -1230,7 +1230,7 @@ check_typeparam_bounds :: fn(
     owner: string,
     bindings: Map<i32, Type>,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for [id, bound_ty] in bindings {
         bound :: typed.type_param_bound_traits[id] else continue
@@ -1308,9 +1308,9 @@ ufcs_generic_signature :: fn(callee: AST.Expr, callee_ty: Type, typed: TypedProg
 reject_ufcs_receiver_at_instance :: fn(
     c: AST.CallExpr,
     bindings: Map<i32, Type>,
-    unsolved: Symbol[],
+    unsolved: Symbol[*],
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     callee :: c.callee
     if callee !is AST.FieldExpr {
@@ -1362,7 +1362,7 @@ repin_free_ufcs_receiver_at_instance :: fn(
     c: AST.CallExpr,
     bindings: Map<i32, Type>,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     callee :: c.callee
     if callee !is AST.FieldExpr {
@@ -1419,7 +1419,7 @@ export lookup_callee_fn_decl :: fn(callee: AST.Expr, typed: TypedProgram) -> AST
 /// @param typed      resolves an argument to the fn it names, if any.
 /// @param diags      accumulator for T3080.
 reject_indirect_callbacks :: fn(
-    c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram, diags: Diagnostic[],
+    c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     // Nothing to look up unless a parameter is a fn type: this runs on every
     // call expression in the program, and almost none has one.
@@ -1457,7 +1457,7 @@ reject_indirect_callbacks :: fn(
 /// @param typed    resolves the function `expr` names, if any.
 /// @param diags    accumulator for T3080.
 reject_callback_taking_value :: fn(
-    expr: AST.Expr, fn_type: FnType, typed: TypedProgram, diags: Diagnostic[],
+    expr: AST.Expr, fn_type: FnType, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     // Checked first: this runs on every function value, and almost none takes a
     // function.
@@ -1485,7 +1485,7 @@ callee_name :: fn(callee: AST.Expr) -> string {
 // Walk the args once for their side-effects only: type them in a
 // fresh-position context so inner literals get a sensible type even
 // when the callee itself didn't resolve to a Fn (already errored).
-check_args_no_expected :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[]) -> void {
+check_args_no_expected :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     for a in c.args {
         check_expr(a.value, null, typed, diags)
     }
@@ -1503,7 +1503,7 @@ first_call_in_last_fn :: fn(src: string) -> CallFixture {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     if last is AST.FnDecl {
@@ -1537,7 +1537,7 @@ main :: fn() -> i32 { return add(1, 2) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find a call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             assert_eq(display_type(infer_call(c, null, fx.typed, diags)), "i32")
             assert_eq(diags.len(), 0)
         }
@@ -1554,7 +1554,7 @@ main :: fn() -> i32 { return add(1) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find a call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_call(c, null, fx.typed, diags)
             assert(diags.len() >= 1, "expected at least one diagnostic")
             assert_eq(diags[0].code.id, "T3005")
@@ -1572,7 +1572,7 @@ main :: fn() -> i32 { return add(1, 2, 3) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find a call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_call(c, null, fx.typed, diags)
             assert(diags.len() >= 1, "expected at least one diagnostic")
             assert_eq(diags[0].code.id, "T3003")
@@ -1589,7 +1589,7 @@ f :: fn() -> i32 { return i32("hello") }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find the cast call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_call(c, null, fx.typed, diags)
             found := false
             for d in diags {
@@ -1611,7 +1611,7 @@ f :: fn(a: i32) -> i64 { return i64(a) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find the cast call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             assert_eq(display_type(infer_call(c, null, fx.typed, diags)), "i64")
             found := false
             for d in diags {
@@ -1634,7 +1634,7 @@ main :: fn() -> i32 { return greet(1) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find a call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_call(c, null, fx.typed, diags)
             // The omitted trailing param is filled from its default.
             assert_eq(c.args.len(), 2)
@@ -1652,7 +1652,7 @@ main :: fn() -> void { greet(42) }
     match c :: fx.call {
         is null         -> { assert(false, "expected to find a call") }
         is AST.CallExpr -> {
-            diags: Diagnostic[]: []
+            diags: Diagnostic[*]: []
             infer_call(c, null, fx.typed, diags)
             // FreeInt is not assignable to string ; T3001 fires.
             found := false

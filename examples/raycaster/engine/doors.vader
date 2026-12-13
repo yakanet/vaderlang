@@ -15,7 +15,7 @@ DOOR_SPEED :: 1.6
 /// Send `door` the other way: open it if it is shut or shutting, shut it otherwise.
 ///
 /// @param noises  what the player hears, appended to.
-export toggle :: fn(door: Door, noises: Noise[]) -> void {
+export toggle :: fn(door: Door, noises: Noise[*]) -> void {
     door.opening = !door.opening
     if door.opening {
         noises.push(.DoorOpens)
@@ -62,7 +62,7 @@ import "std/testing"
 test_doors_open_over_time :: fn() -> void {
     level :: tiny()
     player :: new_player(level)
-    noises: Noise[]: []
+    noises: Noise[*]: []
     level.doors[0].toggle(noises)
     level.update_doors(player, 0.25)
     assert_eq(level.doors[0].open, 0.4)
@@ -94,7 +94,7 @@ test_doors_do_not_shut_on_a_zombie :: fn() -> void {
 @test
 test_doors_are_heard_both_ways :: fn() -> void {
     door :: tiny().doors[0]
-    noises: Noise[]: []
+    noises: Noise[*]: []
     door.toggle(noises)
     door.toggle(noises)
     assert(noises[0] == .DoorOpens && noises[1] == .DoorCloses, "opening, then shutting")

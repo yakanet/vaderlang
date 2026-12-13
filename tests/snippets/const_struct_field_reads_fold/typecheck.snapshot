@@ -16,7 +16,7 @@
   expr 25:10    StructLitExpr  :: Style
   expr 26:13    StringLitExpr  :: string
   expr 29:15    StructLitExpr  :: Point
-  expr 31:13    SeqLitExpr     :: string[]
+  expr 31:13    SeqLitExpr     :: string[*]
   expr 31:14    StringLitExpr  :: string
   expr 31:19    StringLitExpr  :: string
   expr 33:11    StructLitExpr  :: Swatch
@@ -45,7 +45,7 @@
   expr 39:59    FieldExpr      :: Point
   expr 39:59    FieldExpr      :: i32
   expr 39:59    IdentExpr      :: Style
-  expr 39:77    FieldExpr      :: string[]
+  expr 39:77    FieldExpr      :: string[*]
   expr 39:77    IdentExpr      :: Style
   expr 39:77    IndexExpr      :: string
   expr 40:10    FieldExpr      :: i32 | null

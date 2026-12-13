@@ -23,13 +23,13 @@ Tc :: import "vader/front/typecheck"
 ///
 /// @param path  a folder, or a `.vader` file: the module of its folder.
 /// @return      the modules sorted by name, or why `path` holds none.
-export doc_scope :: fn(path: string) -> DiscoveredModule[] | string {
+export doc_scope :: fn(path: string) -> DiscoveredModule[*] | string {
     if !exists(path) {
         return "`${path.to_native()}` does not exist"
     }
-    found: DiscoveredModule[]: []
+    found: DiscoveredModule[*]: []
     if is_dir(path) {
-        walk_source_folders(path, (folder: string, _: string[]) -> record_module(folder, found))
+        walk_source_folders(path, (folder: string, _: string[*]) -> record_module(folder, found))
     } else {
         record_module(dir_of(path), found)
     }
@@ -49,7 +49,7 @@ export DocCheck :: struct {
     /// The typed modules, by module id.
     typed: Map<string, Tc.TypedProgram>
     /// The load's diagnostics, then the typecheck's, every module's included.
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
 }
 
 /// Load the modules of `inputs.scope` with their vaderdoc, and type-check them
@@ -68,7 +68,7 @@ export check_scope :: fn(inputs: DocInputs) -> DocCheck {
         extra_seeds = inputs.scope.map((m: DiscoveredModule) -> m.name).collect(),
         keep_docs = true,
     )
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     diags.push_all(project.diags)
     result :: Tc.check_project_with_bodies(project, diags)
     diags.push_all(collect_body_diags(result))
@@ -85,8 +85,8 @@ doc_overlay :: fn() -> Map<string, string> {
 
 // Record the module of `folder`, when its files declare one. A problem with
 // their headers is left to the load, which reports it.
-record_module :: fn(folder: string, found: DiscoveredModule[]) -> void {
-    ignored: Diagnostic[]: []
+record_module :: fn(folder: string, found: DiscoveredModule[*]) -> void {
+    ignored: Diagnostic[*]: []
     module :: seed_entry(folder, Map<string, string> {}, ignored) else return
     found.push(module)
 }

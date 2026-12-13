@@ -4,7 +4,7 @@
   snippet.nothing :: fn() -> void {  // snippet$nothing
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      written: void[] = [snippet.nothing(), snippet.nothing()] :void[]
+      written: void[*] = [snippet.nothing(), snippet.nothing()] :void[*]
       std.console.println<i64>(@array.len(written))
       @array.push(written, snippet.nothing())
       written[0] = snippet.nothing()

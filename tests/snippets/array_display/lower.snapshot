@@ -15,12 +15,12 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      empty: i32[] = [] :i32[]
-      std.console.println<string>(concat_7(std.core.i32[].to_string([1, 2, 3] :i32[]), " ", std.core.string[].to_string(["a", "b"] :string[]), " ", std.core.bool[].to_string([true] :bool[]), " ", std.core.i32[].to_string(empty)))
-      std.console.println<string>(concat_3(std.core.Point[].to_string([Point { .x = 1, .y = 2 }] :Point[]), " ", std.core.i32[][].to_string([[1] :i32[], [2, 3] :i32[]] :i32[][])))
-      std.console.println<string>(concat_3(snippet.listed<f64>([1.5, 2.0] :f64[]), " ", snippet.listed<string>(["x"] :string[])))
-      std.console.println<string>(concat_3(snippet.Box.to_string(Box { .value = [4, 5] :i32[] }), " ", snippet.show<Box>(Box { .value = [6] :i32[] })))
-      std.console.println<string>(concat_3(std.core.null.to_string(null), " ", std.core.null[].to_string([null] :null[])))
+      empty: i32[*] = [] :i32[*]
+      std.console.println<string>(concat_7(std.core.i32[].to_string([1, 2, 3] :i32[*]), " ", std.core.string[].to_string(["a", "b"] :string[*]), " ", std.core.bool[].to_string([true] :bool[*]), " ", std.core.i32[].to_string(empty)))
+      std.console.println<string>(concat_3(std.core.Point[].to_string([Point { .x = 1, .y = 2 }] :Point[*]), " ", std.core.i32[*][].to_string([[1] :i32[*], [2, 3] :i32[*]] :i32[*][*])))
+      std.console.println<string>(concat_3(snippet.listed<f64>([1.5, 2.0] :f64[*]), " ", snippet.listed<string>(["x"] :string[*])))
+      std.console.println<string>(concat_3(snippet.Box.to_string(Box { .value = [4, 5] :i32[*] }), " ", snippet.show<Box>(Box { .value = [6] :i32[*] })))
+      std.console.println<string>(concat_3(std.core.null.to_string(null), " ", std.core.null[].to_string([null] :null[*])))
       return 0
   }
   snippet.Box :: struct { value: T }  // snippet$Box
@@ -30,7 +30,7 @@
   snippet.show<Box> :: fn(value: AnyObject) -> string {  // snippet$show__AnyObject
       concat_3("<", @vcall(std.core.Display.to_string, value), ">")
   }
-  snippet.listed<f64> :: fn(values: f64[]) -> string {  // snippet$listed__f64
+  snippet.listed<f64> :: fn(values: f64[*]) -> string {  // snippet$listed__f64
       {
           __p_0: i64 = @array.len(values)
           __p_1: string = std.core.f64[].to_string(values)
@@ -42,7 +42,7 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string
   }
-  snippet.listed<string> :: fn(values: string[]) -> string {  // snippet$listed__string
+  snippet.listed<string> :: fn(values: string[*]) -> string {  // snippet$listed__string
       {
           __p_0: i64 = @array.len(values)
           __p_1: string = std.core.string[].to_string(values)
@@ -103,7 +103,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.Point[].to_string  // std_core$$array$Display$to_string__snippet_Point
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
@@ -125,8 +125,8 @@
     fn std.core.format_unsigned  // std_core$format_unsigned
     fn std.core.i16.to_string  // std_core$i16$Display$to_string
     fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i32[*][].to_string  // std_core$$array$Display$to_string__i32__
     fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
-    fn std.core.i32[][].to_string  // std_core$$array$Display$to_string__i32__
     fn std.core.i64.to_string  // std_core$i64$Display$to_string
     fn std.core.i8.to_string  // std_core$i8$Display$to_string
     fn std.core.insert_point  // std_core$insert_point

@@ -79,7 +79,7 @@ export FlagSpec :: struct {
     kind:         FlagKind = .Str
     /// Closed value set. Empty means any string is accepted. Meaningless on
     /// `Bool`, and on `Int` the range check is the caller's business.
-    values:       ValueSpec[] = []
+    values:       ValueSpec[*] = []
     /// The flag may be given more than once: every value is kept, in order, and
     /// read with `string_flags`; `string_flag` reads the last, the only one any
     /// other flag keeps. Meaningless on `Bool`.
@@ -104,7 +104,7 @@ export CommandSpec :: struct {
     summary: string
     /// Usage tail after the action name, e.g. `"<file>"` / `"[path]"`.
     usage:   string
-    flags:   FlagSpec[]
+    flags:   FlagSpec[*]
     tail:    TailKind
 }
 
@@ -119,9 +119,9 @@ export ParsedArgs :: struct {
     flags:       Map<string, string>
     /// The values of each `repeatable` flag, in command-line order. Its last
     /// one is in `flags` too.
-    repeated:    Map<string, string[]>
-    positionals: string[]
-    errors:      string[]
+    repeated:    Map<string, string[*]>
+    positionals: string[*]
+    errors:      string[*]
 }
 
 /// Parse `args` against `specs`, stopping at the first positional or `--`.
@@ -139,11 +139,11 @@ export ParsedArgs :: struct {
 /// @error        one entry in `errors` per unknown flag, per `Str` flag with no
 ///               value, per `Bool` flag given something other than
 ///               `true` / `false`, and per value outside a flag's `values` set.
-export parse :: fn(args: string[], specs: FlagSpec[]) -> ParsedArgs {
+export parse :: fn(args: string[*], specs: FlagSpec[*]) -> ParsedArgs {
     flags :: Map<string, string> {}
-    repeated :: Map<string, string[]> {}
-    positionals: string[]: []
-    errors: string[]: []
+    repeated :: Map<string, string[*]> {}
+    positionals: string[*]: []
+    errors: string[*]: []
 
     n :: args.len()
     i: i64 = 0
@@ -239,8 +239,8 @@ record_str_flag :: fn(
     spelling: string,
     value: string,
     flags: Map<string, string>,
-    repeated: Map<string, string[]>,
-    errors: string[],
+    repeated: Map<string, string[*]>,
+    errors: string[*],
 ) -> void {
     if spec.values.len() > 0 && !accepts_value(spec, value) {
         errors.push("${spelling}: unknown value \"${value}\" (expected: ${value_list(spec)})")
@@ -272,7 +272,7 @@ accepts_value :: fn(spec: FlagSpec, value: string) -> bool {
 // Comma-separated accepted values, for an error message or a usage line. Empty
 // when the flag accepts any string.
 value_list :: fn(spec: FlagSpec) -> string {
-    names: string[]: []
+    names: string[*]: []
     for v in spec.values {
         names.push(v.name)
     }
@@ -289,7 +289,7 @@ value_placeholder :: fn(spec: FlagSpec) -> string =
 // the token is matched against: `--name` against `name`, `-n` against `alias`.
 // An empty `alias` can't be matched, since `name` is never empty for a real
 // spec and a bare `-` was handled before we got here.
-find_spec :: fn(specs: FlagSpec[], name: string, long: bool) -> FlagSpec | null {
+find_spec :: fn(specs: FlagSpec[*], name: string, long: bool) -> FlagSpec | null {
     for s in specs {
         if long && s.name == name {
             return s
@@ -323,7 +323,7 @@ export string_flag :: fn(self: ParsedArgs, name: string, default: string) -> str
 /// @param self  parser output.
 /// @param name  canonical flag name (not an alias).
 /// @return      the values, none when `name` wasn't on the command line.
-export string_flags :: fn(self: ParsedArgs, name: string) -> string[] = self.repeated[name] else []
+export string_flags :: fn(self: ParsedArgs, name: string) -> string[*] = self.repeated[name] else []
 
 /// Read an `Int` flag, falling back to `default` when absent.
 ///
@@ -347,7 +347,7 @@ export int_flag :: fn(self: ParsedArgs, name: string, default: i32) -> i32 {
 import "std/testing"
 
 // Two flags covering both kinds, both with an alias.
-test_specs :: fn() -> FlagSpec[] = [
+test_specs :: fn() -> FlagSpec[*] = [
     FlagSpec { .name = "verbose", .kind = .Bool, .help = "Say more", .alias = "V" },
     FlagSpec {
         .name = "out", .kind = .Str, .help = "Where to write",
@@ -536,7 +536,7 @@ test_specs :: fn() -> FlagSpec[] = [
 
 // ---- enumerated values ----------------------------------------------------
 
-staged_specs :: fn() -> FlagSpec[] = [
+staged_specs :: fn() -> FlagSpec[*] = [
     FlagSpec {
         .name = "stage", .kind = .Str, .help = "IR stage to dump",
         .alias = "s", .value_name = "stage", .values = [
@@ -564,7 +564,7 @@ staged_specs :: fn() -> FlagSpec[] = [
     // `Str` is the majority case, so it is what an omitted `kind` means. A `Bool`
     // has to say so, see the spec-table test that every valued flag names its
     // value, which is what catches a `Bool` declared by omission.
-    specs: FlagSpec[]: [FlagSpec { .name = "out", .help = "h", .value_name = "path" }]
+    specs: FlagSpec[*]: [FlagSpec { .name = "out", .help = "h", .value_name = "path" }]
     parsed :: parse(["--out=/tmp/x"], specs)
     assert_eq(parsed.errors.len(), 0)
     assert_eq(parsed.string_flag("out", ""), "/tmp/x")
@@ -574,7 +574,7 @@ staged_specs :: fn() -> FlagSpec[] = [
 }
 
 @test test_int_flag_accepts_and_reads :: fn() -> void {
-    specs: FlagSpec[]: [
+    specs: FlagSpec[*]: [
         FlagSpec { .name = "jobs", .kind = .Int, .help = "h", .value_name = "N" },
     ]
     parsed :: parse(["--jobs=8"], specs)
@@ -589,7 +589,7 @@ staged_specs :: fn() -> FlagSpec[] = [
 @test test_int_flag_rejects_a_non_number :: fn() -> void {
     // The gap `.Int` closes: `--parallel=abc` used to be clamped to 1 by the
     // reader, with nothing said.
-    specs: FlagSpec[]: [
+    specs: FlagSpec[*]: [
         FlagSpec { .name = "jobs", .kind = .Int, .help = "h", .value_name = "N" },
     ]
     parsed :: parse(["--jobs=abc"], specs)
@@ -599,7 +599,7 @@ staged_specs :: fn() -> FlagSpec[] = [
 }
 
 @test test_int_flag_absent_uses_default :: fn() -> void {
-    specs: FlagSpec[]: [
+    specs: FlagSpec[*]: [
         FlagSpec { .name = "jobs", .kind = .Int, .help = "h", .value_name = "N" },
     ]
     assert_eq(parse([], specs).int_flag("jobs", 4), 4)

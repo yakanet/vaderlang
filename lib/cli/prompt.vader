@@ -188,7 +188,7 @@ export intro :: fn(title: string) -> void {
 ///
 /// @param title  the step, as a folded question would read.
 /// @param lines  shown under it, one per rail line.
-export note :: fn(title: string, lines: string[]) -> void {
+export note :: fn(title: string, lines: string[*]) -> void {
     g :: glyphs_on(.Stdout)
     println(TTY.gray(g.bar))
     println(on_rail(TTY.green(g.done), title))
@@ -220,7 +220,7 @@ export cancel :: fn(message: string) -> void {
 // A burst can hold several presses (typing fast, or a paste), so they queue here
 // rather than being dropped: reading one key must not discard the rest.
 KeyReader :: struct {
-    pending: KeyPress[] = []
+    pending: KeyPress[*] = []
     at: i64 = 0
 }
 
@@ -368,11 +368,11 @@ render_step :: fn(
     tint: fn(string) -> string,
     glyph: string,
     question: string,
-    rows: string[],
+    rows: string[*],
     width: i32,
     g: Glyphs,
 ) -> string {
-    lines: string[]: [TTY.gray(g.bar), question_line(tint(glyph), question, width, g)]
+    lines: string[*]: [TTY.gray(g.bar), question_line(tint(glyph), question, width, g)]
     for i in 0..<rows.len() - 1 {
         lines.push(on_rail(tint(g.bar), rows[i]))
     }
@@ -418,7 +418,7 @@ option_row :: fn(
 }
 
 // The widest label of `choices`, which their hints align after.
-label_width_of :: fn(choices: Choice[]) -> i64 =
+label_width_of :: fn(choices: Choice[*]) -> i64 =
     widest(choices.map((c: Choice) -> c.label).collect())
 
 // The marker of a radio option.
@@ -442,13 +442,13 @@ radio :: fn(on: bool, g: Glyphs) -> string {
 /// @return          the frame, newline-separated, with no trailing newline.
 render_select :: fn(
     question: string,
-    choices: Choice[],
+    choices: Choice[*],
     cursor: i64,
     width: i32,
     g: Glyphs,
 ) -> string {
     label_width :: label_width_of(choices)
-    rows: string[]: []
+    rows: string[*]: []
     for i in 0..<choices.len() {
         marker :: radio(i == cursor, g)
         rows.push(option_row(marker, g.chosen.len(), choices[i], label_width, width, g))
@@ -467,7 +467,7 @@ render_select :: fn(
 /// @error           `.NoTerminal` when stdin is not interactive: name the flag
 ///                  to pass instead; `.Cancelled` on Escape or Ctrl-C;
 ///                  `.InputClosed` when input ends first.
-export select :: fn(question: string, choices: Choice[]) -> i64 | PromptError {
+export select :: fn(question: string, choices: Choice[*]) -> i64 | PromptError {
     if choices.len() == 0 {
         return no_terminal(question)
     }
@@ -527,15 +527,15 @@ pointer_at :: fn(under: bool, g: Glyphs) -> string {
 /// @param cursor   index of the option Space toggles.
 render_multiselect :: fn(
     question: string,
-    choices: Choice[],
-    checked: bool[],
+    choices: Choice[*],
+    checked: bool[*],
     cursor: i64,
     width: i32,
     g: Glyphs,
 ) -> string {
     label_width :: label_width_of(choices)
     marker_width :: g.pointer.len() + 1 + g.checked.len()
-    rows: string[]: []
+    rows: string[*]: []
     for i in 0..<choices.len() {
         marker :: checkbox(checked[i], i == cursor, g)
         rows.push(option_row(marker, marker_width, choices[i], label_width, width, g))
@@ -549,14 +549,14 @@ render_multiselect :: fn(
 ///
 /// @return the indices checked, in order; empty when none were.
 /// @error  as `select`.
-export multiselect :: fn(question: string, choices: Choice[]) -> i64[] | PromptError {
+export multiselect :: fn(question: string, choices: Choice[*]) -> i64[*] | PromptError {
     if choices.len() == 0 {
         return no_terminal(question)
     }
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
     step :: Step { .question, .glyphs = g }
-    checked: bool[]: [false] * choices.len()
+    checked: bool[*]: [false] * choices.len()
     cursor: i64 = 0
     for {
         frame :: render_multiselect(question, choices, checked, cursor, render_width(), g)
@@ -575,8 +575,8 @@ export multiselect :: fn(question: string, choices: Choice[]) -> i64[] | PromptE
 }
 
 /// The indices set in `checked`, in order.
-export checked_indices :: fn(checked: bool[]) -> i64[] {
-    out: i64[]: []
+export checked_indices :: fn(checked: bool[*]) -> i64[*] {
+    out: i64[*]: []
     for i in 0..<checked.len() {
         if checked[i] {
             out.push(i)
@@ -586,7 +586,7 @@ export checked_indices :: fn(checked: bool[]) -> i64[] {
 }
 
 // The labels of the options at `indices`, as the folded step reads them back.
-checked_labels :: fn(choices: Choice[], indices: i64[]) -> string {
+checked_labels :: fn(choices: Choice[*], indices: i64[*]) -> string {
     if indices.len() == 0 {
         return "none"
     }
@@ -701,7 +701,7 @@ render_text :: fn(
         return render_step(waiting, g.active, question, rows, width, g)
     }
     // The reason is the one line a user must read in full: wrapped, not cut.
-    rows: string[]: [input]
+    rows: string[*]: [input]
     for line in problem.wrap_words(i64(width - RAIL)) {
         rows.push(TTY.yellow(fit(line, width - RAIL, g.cut)))
     }
@@ -780,7 +780,7 @@ import "std/testing"
 
 // The lines of `frame` as a reader sees them, whether or not the tests run on a
 // terminal that colours them.
-lines_of :: fn(frame: string) -> string[] = TTY.without_escapes(frame).split("\n")
+lines_of :: fn(frame: string) -> string[*] = TTY.without_escapes(frame).split("\n")
 
 // The caret as `lines_of` shows it: `_`, or a blank cell on a coloured terminal.
 shown_caret :: fn() -> string = TTY.without_escapes(caret())

@@ -52,10 +52,10 @@ FunctionTags :: struct {
     /// The deepest the operand stack gets.
     deepest: i64
     /// Operand-stack depth before each pc, `-1` where no path reaches it.
-    depth:   i64[]
+    depth:   i64[*]
     /// For each pc, `KEPT_CELLS` sets: the top cell first, `0` below the bottom.
     /// A slot's tags are not kept: every read of a slot lands on the stack.
-    stack:   u8[]
+    stack:   u8[*]
 }
 
 /// The tag set of the stack cell `back` places below the top, before `pc`:
@@ -97,11 +97,11 @@ tags_of_val :: fn(v: bc.ValType) -> u8 = match v {
 TagContext :: struct {
     module:          bc.BytecodeModule
     /// Tags of each type-table entry (`type_tags`).
-    type_tags:       u8[]
+    type_tags:       u8[*]
 }
 
 new_tag_context :: fn(module: bc.BytecodeModule) -> TagContext {
-    types: u8[]: [] * module.types.len()
+    types: u8[*]: [] * module.types.len()
     for i in 0..<module.types.len() {
         types.push(type_tags(module.types, i32(i), 0))
     }
@@ -111,7 +111,7 @@ new_tag_context :: fn(module: bc.BytecodeModule) -> TagContext {
 // The tags a value of type `types[index]` is carried with. A value boxed into an
 // erased slot keeps its own tag (`box` moves nothing), so a `ref _` answers every
 // tag.
-type_tags :: fn(types: bc.BcType[], index: i32, nesting: i32) -> u8 {
+type_tags :: fn(types: bc.BcType[*], index: i32, nesting: i32) -> u8 {
     if !in_range(index, types.len()) || nesting > 8 {
         return TAGS_ANY
     }
@@ -147,7 +147,7 @@ cast_tags :: fn(ctx: TagContext, top: u8, index: i32) -> u8 {
 
 // The scalar row `types[index]`, null for another row or an index out of range.
 // A `ref.cast` to it unwraps a `NominalVal` (`cast_move`).
-scalar_row :: fn(types: bc.BcType[], index: i32) -> bc.BcScalar | null {
+scalar_row :: fn(types: bc.BcType[*], index: i32) -> bc.BcScalar | null {
     if !in_range(index, types.len()) {
         return null
     }
@@ -194,9 +194,9 @@ element_tags :: fn(ctx: TagContext, type_id: i32) -> u8 {
 ///
 /// @param module  a module `verify_module` accepted.
 /// @param depths  its result: the deepest stack of each function.
-infer_module_tags :: fn(module: bc.BytecodeModule, depths: i64[]) -> FunctionTags[] {
+infer_module_tags :: fn(module: bc.BytecodeModule, depths: i64[*]) -> FunctionTags[*] {
     ctx :: new_tag_context(module)
-    out: FunctionTags[]: [] * module.functions.len()
+    out: FunctionTags[*]: [] * module.functions.len()
     for i in 0..<module.functions.len() {
         out.push(infer_function_tags(ctx, module.functions[i], depths[i]))
     }
@@ -219,7 +219,7 @@ infer_function_tags :: fn(ctx: TagContext, f: bc.BcFunction, deepest: i64) -> Fu
     params :: f.signature.params
     slots :: params.len() + f.locals.len()
     blocks :: new_blocks(ctx.module, f, slots + deepest)
-    start: u8[]: [0] * blocks.width
+    start: u8[*]: [0] * blocks.width
     for i in 0..<params.len() {
         start[i] = tags_of_val(params[i])
     }
@@ -227,7 +227,7 @@ infer_function_tags :: fn(ctx: TagContext, f: bc.BcFunction, deepest: i64) -> Fu
         start[i] = TAGS_NULL
     }
     merge_block(blocks, 0, 0, start)
-    state: u8[]: [0] * blocks.width
+    state: u8[*]: [0] * blocks.width
     for blocks.work.len() > 0 {
         b :: blocks.work.remove_last() else break
         blocks.queued[b] = false
@@ -245,22 +245,22 @@ infer_function_tags :: fn(ctx: TagContext, f: bc.BcFunction, deepest: i64) -> Fu
 Blocks :: struct {
     width:       i64
     /// First pc of each block, ascending.
-    leaders:     i64[]
+    leaders:     i64[*]
     /// Block index of each pc that starts one, `-1` elsewhere.
-    block_at:    i64[]
-    entry_depth: i64[]
+    block_at:    i64[*]
+    entry_depth: i64[*]
     /// `width` sets per block: slots, then the stack from the bottom.
-    entry:       u8[]
-    work:        i64[]
+    entry:       u8[*]
+    work:        i64[*]
     /// True while a block waits in `work`.
-    queued:      bool[]
+    queued:      bool[*]
 }
 
 // A block starts at pc 0, at every jump target, and after every op that does not
 // fall through alone.
 new_blocks :: fn(module: bc.BytecodeModule, f: bc.BcFunction, width: i64) -> Blocks {
     n :: f.body.len()
-    leader: bool[]: [false] * n
+    leader: bool[*]: [false] * n
     leader[0] = true
     for pc in 0..<n {
         e :: bc.stack_effect(module, f, f.body[pc]) else continue
@@ -274,8 +274,8 @@ new_blocks :: fn(module: bc.BytecodeModule, f: bc.BcFunction, width: i64) -> Blo
             leader[pc + 1] = true
         }
     }
-    leaders: i64[]: []
-    block_at: i64[]: [-1] * n
+    leaders: i64[*]: []
+    block_at: i64[*]: [-1] * n
     for pc in 0..<n {
         if leader[pc] {
             block_at[pc] = leaders.len()
@@ -294,7 +294,7 @@ new_blocks :: fn(module: bc.BytecodeModule, f: bc.BcFunction, width: i64) -> Blo
 }
 
 // Union `state` into block `b`'s entry ; queue `b` when it grew.
-merge_block :: fn(blocks: Blocks, b: i64, d: i64, state: u8[]) -> void {
+merge_block :: fn(blocks: Blocks, b: i64, d: i64, state: u8[*]) -> void {
     base :: b * blocks.width
     grew := blocks.entry_depth[b] < 0
     blocks.entry_depth[b] = d
@@ -315,7 +315,7 @@ merge_block :: fn(blocks: Blocks, b: i64, d: i64, state: u8[]) -> void {
 // Run block `b` from its entry state, merging into its successors. With `record`,
 // write each pc's depth and stack instead, and merge nothing.
 walk_block :: fn(
-    ctx: TagContext, f: bc.BcFunction, blocks: Blocks, b: i64, slots: i64, state: u8[],
+    ctx: TagContext, f: bc.BcFunction, blocks: Blocks, b: i64, slots: i64, state: u8[*],
     record: FunctionTags | null,
 ) -> void {
     n :: f.body.len()
@@ -358,7 +358,7 @@ walk_block :: fn(
 // whatever they held: `exec` never clears them, and nothing reads them before a
 // push overwrites them.
 transfer :: fn(
-    ctx: TagContext, op: bc.Op, state: u8[], slots: i64, d: i64, e: bc.StackEffect,
+    ctx: TagContext, op: bc.Op, state: u8[*], slots: i64, d: i64, e: bc.StackEffect,
 ) -> i64 {
     top :: if d > 0 { state[slots + d - 1] } else { 0 }
     base :: d - e.pops
@@ -386,7 +386,7 @@ transfer :: fn(
 // virtual call leaves what it declares, not what one implementation behind its
 // key returns: implementations of a `Self`-returning member return each its own
 // class.
-call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[] | null {
+call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[*] | null {
     module :: ctx.module
     if op is bc.Call {
         return module.functions[op.function_index].signature.results
@@ -401,7 +401,7 @@ call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[] | null {
 }
 
 // What `op` pushes when it pushes one value and is not a call (`call_results`).
-pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = match op {
+pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[*], top: u8) -> u8 = match op {
     is bc.I32Const | bc.LoadU8 | bc.F32ToBits | bc.I32Add | bc.I32Sub
      | bc.I32Mul | bc.I32Div | bc.I32Mod | bc.I32BitAnd | bc.I32BitOr | bc.I32BitXor | bc.I32Shl
      | bc.I32Shr | bc.I32ShrU | bc.U32Div | bc.U32Mod | bc.I32Neg | bc.I32BitNot | bc.StringCompare -> TAGS_I32
@@ -548,7 +548,7 @@ integer_operand_tags :: fn(kind: bc.ValType) -> u8 {
 /// @param module  a module `verify_module` accepted.
 /// @param facts   its inferred tags (`infer_module_tags`).
 /// @error         a `VerifyError` at the first arm whose operand is not.
-check_module_tags :: fn(module: bc.BytecodeModule, facts: FunctionTags[]) -> void | VerifyError {
+check_module_tags :: fn(module: bc.BytecodeModule, facts: FunctionTags[*]) -> void | VerifyError {
     for fi in 0..<module.functions.len() {
         f :: module.functions[fi]
         ft :: facts[fi]

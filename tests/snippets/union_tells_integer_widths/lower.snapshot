@@ -43,8 +43,8 @@
       std.console.println<string>(concat_3(snippet.wide_first(7), " ", snippet.wide_first(i64(7))))
       std.console.println<string>(concat_3(snippet.float_kind(f32(1.5)), " ", snippet.float_kind(2.5)))
       std.console.println<string>(concat_3(snippet.five(u8(5)), " ", snippet.five(i16(5))))
-      bytes: u8[] = [u8(1), u8(2)] :u8[]
-      halves: f32[] = [f32(0.5)] :f32[]
+      bytes: u8[*] = [u8(1), u8(2)] :u8[*]
+      halves: f32[*] = [f32(0.5)] :f32[*]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
           __off_3: i64 = 0

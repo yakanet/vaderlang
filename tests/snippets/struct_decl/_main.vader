@@ -8,7 +8,7 @@ export Point :: struct {
 }
 
 export List :: struct<T> {
-    items: T[]
+    items: T[*]
     len: u32
 }
 

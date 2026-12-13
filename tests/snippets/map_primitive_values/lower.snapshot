@@ -3,9 +3,9 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       mu8: Map<string, u8> = Map<string, u8> {
-          .ekeys = [] :string[],
-          .evals = [] :u8[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :u8[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -30,9 +30,9 @@
           } :string)
       }
       mbool: Map<string, bool> = Map<string, bool> {
-          .ekeys = [] :string[],
-          .evals = [] :bool[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :bool[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -56,9 +56,9 @@
           } :string)
       }
       mchar: Map<string, char> = Map<string, char> {
-          .ekeys = [] :string[],
-          .evals = [] :char[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :char[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -73,9 +73,9 @@
           std.console.println<string>(concat_4("char first=", std.core.char.to_string(char(vc)), " accent=", @vcall(std.core.Display.to_string, std.collections.Map<string, char>.at(mchar, "accent"))))
       }
       mf32: Map<string, f32> = Map<string, f32> {
-          .ekeys = [] :string[],
-          .evals = [] :f32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :f32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -89,9 +89,9 @@
           std.console.println<string>(concat_2("f32 pi=", std.core.f32.to_string(f32(vp))))
       }
       mf64: Map<string, f64> = Map<string, f64> {
-          .ekeys = [] :string[],
-          .evals = [] :f64[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :f64[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -105,9 +105,9 @@
           std.console.println<string>(concat_2("f64 e=", std.core.f64.to_string(f64(ve))))
       }
       mi16: Map<string, i16> = Map<string, i16> {
-          .ekeys = [] :string[],
-          .evals = [] :i16[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i16[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -127,9 +127,9 @@
           } :string)
       }
       mu16: Map<string, u16> = Map<string, u16> {
-          .ekeys = [] :string[],
-          .evals = [] :u16[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :u16[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -149,9 +149,9 @@
           } :string)
       }
       mi64: Map<string, i64> = Map<string, i64> {
-          .ekeys = [] :string[],
-          .evals = [] :i64[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i64[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -314,7 +314,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

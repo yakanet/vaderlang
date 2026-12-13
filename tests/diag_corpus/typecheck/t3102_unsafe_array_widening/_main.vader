@@ -26,10 +26,10 @@ Square implements Shape {
 }
 
 Group :: struct {
-    shapes: Shape[]
+    shapes: Shape[*]
 }
 
-total :: fn(shapes: Shape[]) -> i32 {
+total :: fn(shapes: Shape[*]) -> i32 {
     sum := 0
     for s in shapes {
         sum += s.area()
@@ -37,17 +37,17 @@ total :: fn(shapes: Shape[]) -> i32 {
     return sum
 }
 
-head :: fn(shapes: Shape[]) -> Shape = shapes[0]
+head :: fn(shapes: Shape[*]) -> Shape = shapes[0]
 
-add_square :: fn(shapes: Shape[]) -> void {
+add_square :: fn(shapes: Shape[*]) -> void {
     shapes.push(Square { .s = 1 })
 }
 
-group :: fn(shapes: Shape[]) -> Group = Group { .shapes = shapes }
+group :: fn(shapes: Shape[*]) -> Group = Group { .shapes = shapes }
 
-same :: fn(shapes: Shape[]) -> Shape[] = shapes
+same :: fn(shapes: Shape[*]) -> Shape[*] = shapes
 
-apply :: fn(f: fn(Shape[]) -> i32, circles: Circle[]) -> i32 = f(circles)
+apply :: fn(f: fn(Shape[*]) -> i32, circles: Circle[*]) -> i32 = f(circles)
 
 main :: fn() -> i32 {
     circles :: [Circle { .r = 2 }]

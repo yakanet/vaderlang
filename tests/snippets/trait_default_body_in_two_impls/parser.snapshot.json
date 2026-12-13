@@ -234,8 +234,10 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "i32"
-                    }
-                  }
+                    },
+                    "suffix": "[*]"
+                  },
+                  "suffix": "[*]"
                 },
                 "defaultValue": null,
                 "variadic": false

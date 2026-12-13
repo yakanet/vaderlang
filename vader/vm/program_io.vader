@@ -51,7 +51,7 @@ STDERR_DESCRIPTOR: i64: 2
 serve_program_stream :: fn(
     io: ProgramIo,
     info: bc.BcImport,
-    stack: Value[],
+    stack: Value[*],
     arg_base: i64,
     at_pc: i32,
 ) -> HostCallResult | null {
@@ -114,7 +114,7 @@ serve_write :: fn(
     io: ProgramIo,
     stream: Stream,
     info: bc.BcImport,
-    stack: Value[],
+    stack: Value[*],
     arg_base: i64,
     at_pc: i32,
 ) -> HostCallResult {
@@ -133,7 +133,7 @@ serve_write :: fn(
 
 // A read of stdin, which is at its end: `read` returns 0, and `ReadFile`
 // succeeds with a count of 0 in its fourth argument.
-serve_read :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult {
+serve_read :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) -> HostCallResult {
     if bc.bc_single_result(info.signature) != .Bool {
         return HostOk { .value = I64Val(0) }
     }

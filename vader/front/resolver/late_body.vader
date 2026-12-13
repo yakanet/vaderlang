@@ -26,7 +26,7 @@ import "vader/core/symbol"
 /// @param core_seed   the core-prelude seed of the project.
 /// @param factory     mints the builtin symbols.
 export module_file_scopes :: fn(
-    files: SourceFile[],
+    files: SourceFile[*],
     collected: CollectedModule,
     name_index: Map<string, LoadedModule>,
     core_seed: Map<string, Symbol>,
@@ -57,7 +57,7 @@ export resolve_late_body :: fn(
     file_scopes: Map<string, FileScope>,
     factory: SymbolFactory,
     late: LateFn,
-) -> Diagnostic[] {
+) -> Diagnostic[*] {
     body :: late.decl.body else panic("resolver: `${late.decl.name}` was given no body")
     state :: ResolveState {
         .file_scopes,
@@ -73,7 +73,7 @@ export resolve_late_body :: fn(
         .scope = new_scope(Map<string, Symbol> {}),
         .module_path = resolved.path,
         .factory,
-        .ambiguous = Map<string, string[]> {},
+        .ambiguous = Map<string, string[*]> {},
     }
     decl :: late.decl
     declared_in :: file_scopes[decl.span.start.file] else {

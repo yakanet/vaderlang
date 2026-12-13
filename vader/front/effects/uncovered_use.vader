@@ -45,8 +45,8 @@ AST :: import "toolchain/ast"
 export uncovered_use_diagnostics :: fn(
     summary: EffectSummary,
     checked: CheckResult,
-) -> Diagnostic[] {
-    out: Diagnostic[]: []
+) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     project :: summary.index.project
     if project.uncovered.is_empty() {
         return out
@@ -93,11 +93,11 @@ UseWalk :: struct {
     decls: Map<i64, UsedDecl>
     /// The id of each constant's declaration, by its symbol's id.
     constants: Map<i32, i64>
-    roles: CallRole[] = all_roles()
+    roles: CallRole[*] = all_roles()
     /// How the walk first reached each declaration, by its id.
     reached: Map<i64, FirstUse> = Map<i64, FirstUse> {}
     /// The declarations reached, in the order the walk reached them.
-    work: i64[] = []
+    work: i64[*] = []
     /// The callees of the calls walked, which their call settles: node ids are
     /// unique across the project.
     settled: Set<i64> = Set<i64> {}
@@ -259,9 +259,9 @@ name_span :: fn(e: AST.Expr) -> Span {
 // ---- the roots ------------------------------------------------------------
 
 // The declarations the program starts from (see the header).
-roots_of :: fn(project: LoadedProject) -> i64[] {
-    entries: i64[]: []
-    every: i64[]: []
+roots_of :: fn(project: LoadedProject) -> i64[*] {
+    entries: i64[*]: []
+    every: i64[*]: []
     has_main := false
     for [id, loaded] in project.modules {
         entry :: id == project.entry
@@ -316,8 +316,8 @@ UseStep :: struct {
 
 // The steps from a root down to the declaration `id`, which the walk reached,
 // the root's first.
-steps_to :: fn(walk: UseWalk, id: i64) -> UseStep[] {
-    back: UseStep[]: []
+steps_to :: fn(walk: UseWalk, id: i64) -> UseStep[*] {
+    back: UseStep[*]: []
     used := id
     for {
         first :: walk.reached[used] else break
@@ -332,7 +332,7 @@ steps_to :: fn(walk: UseWalk, id: i64) -> UseStep[] {
         back.push(step)
         used = user
     }
-    out: UseStep[]: []
+    out: UseStep[*]: []
     for i in 0..<back.len() {
         out.push(back[back.len() - 1 - i])
     }
@@ -347,12 +347,12 @@ name_of :: fn(walk: UseWalk, id: i64) -> string {
 
 // R2041 for the declaration `u`, which `steps` lead to from a root: at the
 // deepest use the project writes, the uses past it and the declaration related.
-uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[]) -> Diagnostic {
+uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[*]) -> Diagnostic {
     d :: u.decl
     detail :: "`${d.name}` has no body for `${u.target}` and no general body ; "
         + "its `@target` bodies cover ${u.covered} ; ${display_way(steps)}"
     primary := d.name_span
-    related: Related[]: []
+    related: Related[*]: []
     at :: primary_step(steps)
     if at != null {
         primary = steps[at].at else d.name_span
@@ -372,7 +372,7 @@ uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[]) -> Diagnostic {
 
 // The index of the step the diagnostic points at: the deepest use the project
 // writes, else the deepest use written ; null for none.
-primary_step :: fn(steps: UseStep[]) -> i64 | null {
+primary_step :: fn(steps: UseStep[*]) -> i64 | null {
     deepest: i64 | null = null
     deepest_in_project: i64 | null = null
     for i in 0..<steps.len() {
@@ -392,7 +392,7 @@ primary_step :: fn(steps: UseStep[]) -> i64 | null {
 }
 
 // The way from a root to the declaration, as a message says it.
-display_way :: fn(steps: UseStep[]) -> string {
+display_way :: fn(steps: UseStep[*]) -> string {
     if steps.is_empty() {
         return "it is a root of the program"
     }
@@ -407,14 +407,14 @@ import "vader/support/target"
 
 // The R2041 errors of `source`, the entry of a project built for WASI, which must
 // check otherwise ; `under_test` loads it to run its tests.
-uses_of_holes :: fn(source: string, under_test: bool = false) -> Diagnostic[] {
+uses_of_holes :: fn(source: string, under_test: bool = false) -> Diagnostic[*] {
     entry :: "/no/such/vader_uncovered_use/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = "module \"main\"\n\n@target\nhole :: fn() -> i32\n\n@target(.Linux)\n"
         + "hole :: fn() -> i32 = 1\n\n" + source
     wasi :: Target { .os = .Wasi, .arch = .Wasm32 }
     project :: load_project(entry, selection = wasi, overlay = overlay, under_test = under_test)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     diags.push_all(project.diags)
     result :: check_project_with_bodies(project, diags)
     for d in diags.filter((d) -> d.severity == .Error) {

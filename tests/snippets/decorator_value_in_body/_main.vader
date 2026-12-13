@@ -8,7 +8,7 @@ import "std/console"
 Route :: decorator(.Function) {
     path: string
     method: string = "GET"
-    tags: string[] = []
+    tags: string[*] = []
 }
 
 versioned :: fn(path: string) -> string {

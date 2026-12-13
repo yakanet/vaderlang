@@ -49,7 +49,7 @@ export Enemy :: struct {
 
 // The four ways a zombie may face at rest, a quarter turn apart: east, south,
 // west, north.
-QUARTERS: [f64, f64][]: [
+QUARTERS: [f64, f64][*]: [
     [1.0, 0.0],
     [0.0, 1.0],
     [-1.0, 0.0],
@@ -99,7 +99,7 @@ ZOMBIE_DAMAGE: i32: 6
 /// chase them, those close enough fire at them.
 ///
 /// @param noises  what the player hears, appended to.
-export update_enemies :: fn(level: Level, player: Player, seconds: f64, noises: Noise[]) -> void {
+export update_enemies :: fn(level: Level, player: Player, seconds: f64, noises: Noise[*]) -> void {
     for enemy in level.enemies {
         enemy.time += seconds
         match enemy.state {
@@ -195,7 +195,7 @@ export cleared :: fn(level: Level) -> bool = !level.enemies.any_match(enemy -> e
 export standing :: fn(level: Level) -> i64 = level.enemies.filter(enemy -> enemy.is_alive()).count()
 
 // `enemy` takes a bullet: it flinches, or falls when it has no health left.
-take_bullet :: fn(enemy: Enemy, noises: Noise[]) -> void {
+take_bullet :: fn(enemy: Enemy, noises: Noise[*]) -> void {
     enemy.health -= 1
     if enemy.health > 0 {
         enemy.enter(.Hurt)
@@ -250,7 +250,7 @@ PUFF_SPRITE: i32: BLOOD_SPRITE + 3
 
 // The eight directions a zombie is seen from, an eighth of a turn apart, as
 // (along, across) its facing: `across` counts towards its left.
-EIGHTHS: [f64, f64][]: [
+EIGHTHS: [f64, f64][*]: [
     [1.0, 0.0],
     [0.70710678, 0.70710678],
     [0.0, 1.0],
@@ -311,7 +311,7 @@ tiny_zombie :: fn(level: Level) -> Enemy = level.enemies[0]
 @test
 test_enemies_wait_behind_a_closed_door :: fn() -> void {
     level :: tiny()
-    noises: Noise[]: []
+    noises: Noise[*]: []
     level.update_enemies(new_player(level), 0.1, noises)
     assert(tiny_zombie(level).state == .Idle, "the door hides the player")
     assert_eq(noises.len(), 0)
@@ -323,7 +323,7 @@ test_enemies_see_the_player_through_an_open_door :: fn() -> void {
     level.doors[0].open = 1.0
     player :: new_player(level)
     player.x = 2.5
-    noises: Noise[]: []
+    noises: Noise[*]: []
     level.update_enemies(player, 0.1, noises)
     assert(tiny_zombie(level).state == .Chasing, "the zombie sees the player")
     assert(noises[0] == .EnemySees, "it is heard seeing them")
@@ -332,7 +332,7 @@ test_enemies_see_the_player_through_an_open_door :: fn() -> void {
 @test
 test_enemies_fall_at_the_second_bullet :: fn() -> void {
     zombie :: Enemy { .x = 1.5, .y = 1.5 }
-    noises: Noise[]: []
+    noises: Noise[*]: []
     zombie.take_bullet(noises)
     assert(zombie.state == .Hurt && zombie.is_alive(), "one bullet hurts")
     zombie.take_bullet(noises)

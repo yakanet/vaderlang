@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
       one: i32 = i32(@array.len(argv))
       byte: u8 = 254
       std.console.println<string>({

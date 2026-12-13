@@ -2,8 +2,8 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
-      s1: i32[] = arr[1..<4]
+      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
+      s1: i32[*] = arr[1..<4]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_1: i64 = 0
@@ -12,7 +12,7 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       {
-          __for_arr_2: i32[] = s1
+          __for_arr_2: i32[*] = s1
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {
@@ -28,7 +28,7 @@
               __for_i_4 = __for_i_4 +% i64(1)
           }
       }
-      s2: i32[] = arr[0..<2 +% i64(1)]
+      s2: i32[*] = arr[0..<2 +% i64(1)]
       std.console.println<string>({
           __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_8: i64 = 0
@@ -37,7 +37,7 @@
           std.core.finish_buffer(__buf_7, __off_8)
       } :string)
       {
-          __for_arr_9: i32[] = s2
+          __for_arr_9: i32[*] = s2
           __for_len_10: i64 = @array.len(__for_arr_9)
           __for_i_11: i64 = 0
           for __for_i_11 < __for_len_10 {
@@ -60,7 +60,7 @@
           .done = false,
           .cursor = 2,
       }
-      s3: i32[] = {
+      s3: i32[*] = {
           __slice_r_14: Range<i32> = r
           arr[__slice_r_14.start..<__slice_r_14.end +% (if __slice_r_14.inclusive { i64(1) } else { i64(0) } :i64)]
       }
@@ -72,7 +72,7 @@
           std.core.finish_buffer(__buf_15, __off_16)
       } :string)
       {
-          __for_arr_17: i32[] = s3
+          __for_arr_17: i32[*] = s3
           __for_len_18: i64 = @array.len(__for_arr_17)
           __for_i_19: i64 = 0
           for __for_i_19 < __for_len_18 {
@@ -89,7 +89,7 @@
           }
       }
       n: i64 = 3
-      s4: i32[] = arr[i64(0)..<n]
+      s4: i32[*] = arr[i64(0)..<n]
       std.console.println<string>({
           __buf_22: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_23: i64 = 0
@@ -98,7 +98,7 @@
           std.core.finish_buffer(__buf_22, __off_23)
       } :string)
       {
-          __for_arr_24: i32[] = s4
+          __for_arr_24: i32[*] = s4
           __for_len_25: i64 = @array.len(__for_arr_24)
           __for_i_26: i64 = 0
           for __for_i_26 < __for_len_25 {
@@ -114,7 +114,7 @@
               __for_i_26 = __for_i_26 +% i64(1)
           }
       }
-      s5: i32[] = arr[2..<2]
+      s5: i32[*] = arr[2..<2]
       std.console.println<string>({
           __buf_29: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_30: i64 = 0

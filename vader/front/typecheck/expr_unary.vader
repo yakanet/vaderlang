@@ -14,7 +14,7 @@ AST :: import "toolchain/ast"
 /// operand's family.
 infer_unary :: fn(
     e: AST.UnaryExpr, expected: Type | null,
-    typed: TypedProgram, diags: Diagnostic[],
+    typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     // `-x` / `~x` over a Free* literal propagate the enclosing `expected`
     // through so `i64(-(250))` types the `-` as i64. `!x` stays bool, no
@@ -51,7 +51,7 @@ infer_unary :: fn(
 
 
 
-push_op_undefined :: fn(e: AST.UnaryExpr, operand: Type, sym: string, diags: Diagnostic[]) -> void {
+push_op_undefined :: fn(e: AST.UnaryExpr, operand: Type, sym: string, diags: Diagnostic[*]) -> void {
     diags.push(typecheck_error(.OperatorNotDefined, e.span,
         "unary `${sym}` not defined for ${display_type(operand)}"))
 }

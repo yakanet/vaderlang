@@ -2,10 +2,10 @@
 
 ## snippet
   storage
-    const BUILT: Inner[]  data pool #4
-    const INNERS: Inner[]  data pool #0
+    const BUILT: Inner[*]  data pool #4
+    const INNERS: Inner[*]  data pool #0
     const MADE: Inner  data pool #2, element 0
-    const MADE_LIST: Inner[]  data pool #1
+    const MADE_LIST: Inner[*]  data pool #1
     const ONE: Inner  data pool #3, element 0
     const TOTAL: i32  inline
   snippet.Inner :: struct { n: i32 }  // snippet$Inner
@@ -31,8 +31,8 @@
   snippet.make :: fn(n: i32) -> Inner {  // snippet$make
       Inner { .n = n }
   }
-  snippet.build :: fn() -> Inner[] {  // snippet$build
-      [Inner { .n = 9 }] :Inner[]
+  snippet.build :: fn() -> Inner[*] {  // snippet$build
+      [Inner { .n = 9 }] :Inner[*]
   }
   snippet.Inner.visit :: fn(self: Inner, f: fn(Inner) -> void) -> void {  // snippet$Inner$Visit$visit
       f(self)

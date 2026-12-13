@@ -51,10 +51,10 @@ export BoundMember :: struct {
     member: string
     /// The trait's arguments as the bound names them (`T: Mul<f64>` -> `[f64]`) :
     /// what picks among several impls of the trait on the instance.
-    trait_args: Type[] = []
+    trait_args: Type[*] = []
     /// The type each type parameter of the member's own takes at a call, in the
     /// order the trait declares them (`conv<U>` called on `1.5` -> `[f64]`).
-    own_args: Type[] = []
+    own_args: Type[*] = []
 }
 
 /// A member of a trait value, or of a union whose every variant implements the
@@ -80,7 +80,7 @@ export UnsettledCallee :: struct {}
 /// Several calls at one site, each run: the `equals` of every part a structural
 /// `==` compares (a tuple's elements, a union's variants).
 export EachOf :: struct {
-    callees: Callee[]
+    callees: Callee[*]
 }
 
 /// What a call invokes.
@@ -123,7 +123,7 @@ export CallRole :: enum {
 export CallSites :: struct {
     /// The calls written in each function, by its declaration's id. A lambda's are
     /// its enclosing function's, whose instances it shares.
-    calls_in_fn: Map<i64, i64[]> = Map<i64, i64[]> {}
+    calls_in_fn: Map<i64, i64[*]> = Map<i64, i64[*]> {}
     calls: Map<i64, Callee> = Map<i64, Callee> {}
     /// Where each instantiation of a generic fn sits, by its node id : the calls
     /// `calls` records with bindings, every site `references` records, each generic
@@ -144,7 +144,7 @@ export CallSites :: struct {
     method_values: Map<i64, Callee> = Map<i64, Callee> {}
     /// The type parameters the generic fn a `references` or `method_values` site
     /// names writes beside `null`, by the site's node id ; none when it writes none.
-    params_beside_null: Map<i64, Symbol[]> = Map<i64, Symbol[]> {}
+    params_beside_null: Map<i64, Symbol[*]> = Map<i64, Symbol[*]> {}
     /// The member accesses on an array receiver whose element names a type
     /// parameter, by node id : the member, with what the receiver gives the impl's
     /// parameters (`[self]` binds `T[] implements<T>`'s `T` to `T[]`).
@@ -176,7 +176,7 @@ current_fn_id :: fn(typed: TypedProgram) -> i64 | null {
 /// bindings and its place in `instantiation_spans`.
 ///
 /// @param sites  a module's sites (`TypedProgram.call_sites`).
-export instantiating_tables :: fn(sites: CallSites) -> Map<i64, Callee>[] = [
+export instantiating_tables :: fn(sites: CallSites) -> Map<i64, Callee>[*] = [
     sites.calls,
     sites.references,
     sites.method_values,
@@ -202,7 +202,7 @@ export sites_of :: fn(sites: CallSites, role: CallRole) -> Map<i64, Callee> = ma
 
 /// Every role, for a reader that walks them all : a role added to `CallRole` is
 /// added here.
-export all_roles :: fn() -> CallRole[] = [
+export all_roles :: fn() -> CallRole[*] = [
     .Call,
     .Operator,
     .IndexRead,
@@ -220,14 +220,14 @@ export all_roles :: fn() -> CallRole[] = [
 /// built-in operation or an unsettled site.
 ///
 /// @param callee  what a site invokes.
-export named_decls :: fn(callee: Callee) -> AST.FnDecl[] = match callee {
+export named_decls :: fn(callee: Callee) -> AST.FnDecl[*] = match callee {
     is DirectFn -> [callee.decl]
     is EachOf   -> each_named_decls(callee)
     is BoundMember | TraitMember | FnValue | Builtin | ErroneousCallee | UnsettledCallee -> []
 }
 
-each_named_decls :: fn(callee: EachOf) -> AST.FnDecl[] {
-    out: AST.FnDecl[]: []
+each_named_decls :: fn(callee: EachOf) -> AST.FnDecl[*] {
+    out: AST.FnDecl[*]: []
     for part in callee.callees {
         out.push_all(named_decls(part))
     }
@@ -342,7 +342,7 @@ file_in_fn :: fn(typed: TypedProgram, node: i64) -> void {
 note_call_bindings :: fn(
     typed: TypedProgram,
     c: AST.CallExpr,
-    quantifier: TypeParamType[],
+    quantifier: TypeParamType[*],
     bindings: Map<i32, Type>,
 ) -> void {
     default_free_bindings(bindings)
@@ -382,8 +382,8 @@ names_impl_param :: fn(bindings: Map<i32, Type>, impl_params: Set<i32>) -> bool 
 
 // The type `bindings` gives each of `quantifier`, in order ; unresolved for one it
 // leaves unbound.
-in_order :: fn(quantifier: TypeParamType[], bindings: Map<i32, Type>) -> Type[] {
-    out: Type[]: []
+in_order :: fn(quantifier: TypeParamType[*], bindings: Map<i32, Type>) -> Type[*] {
+    out: Type[*]: []
     for tp in quantifier {
         out.push(bindings[tp.symbol.id] else TY_UNRESOLVED)
     }
@@ -449,7 +449,7 @@ dispatched_callee :: fn(
     receiver: Type,
     trait_key: string,
     member: string,
-    trait_args: Type[] = [],
+    trait_args: Type[*] = [],
 ) -> Callee {
     if receiver is TypeParamType | SelfType {
         return BoundMember {
@@ -652,8 +652,8 @@ distinct_equality :: fn(t: DistinctType, typed: TypedProgram) -> Callee {
 
 // The variants of `left` that compare with one of `right` (`compares_with`) : those
 // a union `==` compares.
-shared_variants :: fn(left: Type, right: Type) -> Type[] {
-    shared: Type[]: []
+shared_variants :: fn(left: Type, right: Type) -> Type[*] {
+    shared: Type[*]: []
     for variant in union_variants(left) else [left] {
         if shares_variant(variant, right) {
             shared.push(variant)
@@ -665,8 +665,8 @@ shared_variants :: fn(left: Type, right: Type) -> Type[] {
 // What comparing each of `parts` with itself runs : `Builtin` when none calls, every
 // call otherwise: a list even of one, which names the `equals` of a part and no
 // dispatch of the compared value.
-parts_equality :: fn(parts: Type[], typed: TypedProgram) -> Callee {
-    calls: Callee[]: []
+parts_equality :: fn(parts: Type[*], typed: TypedProgram) -> Callee {
+    calls: Callee[*]: []
     for part in parts {
         callee :: equality_callee(part, part, typed)
         if callee is EachOf {
@@ -714,7 +714,7 @@ export callee_label :: fn(callee: Callee) -> string = match callee {
 }
 
 each_label :: fn(callee: EachOf) -> string {
-    labels: string[]: []
+    labels: string[*]: []
     for part in callee.callees {
         labels.push(callee_label(part))
     }

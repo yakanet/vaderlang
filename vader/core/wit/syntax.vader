@@ -60,7 +60,7 @@ WitGate :: struct {
 WitDocument :: struct {
     file: string
     package: WitPackageName | null = null
-    interfaces: WitInterfaceDecl[] = []
+    interfaces: WitInterfaceDecl[*] = []
 }
 
 WitInterfaceDecl :: struct {
@@ -68,15 +68,15 @@ WitInterfaceDecl :: struct {
     doc: string
     gate: WitGate
     span: WitSpan
-    uses: WitUseDecl[] = []
-    types: WitTypeDecl[] = []
-    functions: WitFunctionDecl[] = []
+    uses: WitUseDecl[*] = []
+    types: WitTypeDecl[*] = []
+    functions: WitFunctionDecl[*] = []
 }
 
 // `use path.{a, b as c};`.
 WitUseDecl :: struct {
     path: WitUsePath
-    names: WitUseName[]
+    names: WitUseName[*]
     gate: WitGate
     span: WitSpan
 }
@@ -116,23 +116,23 @@ WitAliasDef :: struct {
 }
 
 WitRecordDef :: struct {
-    fields: WitMemberDecl[]
+    fields: WitMemberDecl[*]
 }
 
 WitVariantDef :: struct {
-    cases: WitMemberDecl[]
+    cases: WitMemberDecl[*]
 }
 
 WitEnumDef :: struct {
-    cases: WitMemberDecl[]
+    cases: WitMemberDecl[*]
 }
 
 WitFlagsDef :: struct {
-    flags: WitMemberDecl[]
+    flags: WitMemberDecl[*]
 }
 
 WitResourceDef :: struct {
-    methods: WitFunctionDecl[] = []
+    methods: WitFunctionDecl[*] = []
 }
 
 // A field of a record, a case of a variant or an enum, a flag: `type` null where
@@ -153,7 +153,7 @@ WitFunctionDecl :: struct {
     name: string
     kind: WitFunctionKind
     is_async: bool = false
-    params: WitParamDecl[]
+    params: WitParamDecl[*]
     result: WitTypeExpr | null = null
     doc: string
     gate: WitGate
@@ -196,7 +196,7 @@ WitResultExpr :: struct {
 }
 
 WitTupleExpr :: struct {
-    elements: WitTypeExpr[]
+    elements: WitTypeExpr[*]
 }
 
 WitFutureExpr :: struct {

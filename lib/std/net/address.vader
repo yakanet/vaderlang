@@ -14,13 +14,13 @@ import "std/string_builder"
 /// An IPv4 address.
 export Ipv4 :: struct {
     /// Its four bytes, the first written first: `[127, 0, 0, 1]`.
-    octets: u8[]
+    octets: u8[*]
 }
 
 /// An IPv6 address.
 export Ipv6 :: struct {
     /// Its sixteen bytes, the first written first.
-    octets: u8[]
+    octets: u8[*]
 }
 
 /// The address of a machine on a network.
@@ -53,7 +53,7 @@ export loopback :: fn(port: u16) -> SocketAddress =
 ///
 /// @param port  the port, 0 for one the system picks.
 export loopback_v6 :: fn(port: u16) -> SocketAddress {
-    octets: u8[]: [0] * IPV6_BYTES
+    octets: u8[*]: [0] * IPV6_BYTES
     octets[IPV6_BYTES - 1] = 1
     return SocketAddress { .ip = Ipv6 { .octets }, .port }
 }
@@ -136,7 +136,7 @@ parse_ipv4 :: fn(text: string) -> Ipv4 | null {
     if parts.len() != IPV4_BYTES {
         return null
     }
-    octets: u8[]: []
+    octets: u8[*]: []
     for part in parts {
         octets.push(parse_octet(part) else return null)
     }
@@ -172,7 +172,7 @@ parse_ipv6 :: fn(text: string) -> Ipv6 | null {
     if head.len() + tail.len() >= IPV6_GROUPS {
         return null
     }
-    groups: u16[]: []
+    groups: u16[*]: []
     groups.push_all(head)
     for _ in 0..<IPV6_GROUPS - head.len() - tail.len() {
         groups.push(0)
@@ -182,8 +182,8 @@ parse_ipv6 :: fn(text: string) -> Ipv6 | null {
 }
 
 // The groups `text` writes, colons between them; none for an empty text.
-parse_groups :: fn(text: string) -> u16[] | null {
-    groups: u16[]: []
+parse_groups :: fn(text: string) -> u16[*] | null {
+    groups: u16[*]: []
     if text.is_empty() {
         return groups
     }
@@ -197,8 +197,8 @@ parse_groups :: fn(text: string) -> u16[] | null {
     return groups
 }
 
-octets_of :: fn(groups: u16[]) -> u8[] {
-    octets: u8[]: []
+octets_of :: fn(groups: u16[*]) -> u8[*] {
+    octets: u8[*]: []
     for group in groups {
         octets.push(u8(group >> 8))
         octets.push(u8(group & 0xFF))
@@ -211,7 +211,7 @@ octets_of :: fn(groups: u16[]) -> u8[] {
 Ipv4 implements Display {
     /// The four bytes in decimal, dots between them.
     to_string :: fn(self) -> string {
-        parts: string[]: []
+        parts: string[*]: []
         for octet in self.octets {
             parts.push("${octet}")
         }
@@ -254,8 +254,8 @@ SocketAddress implements Display {
     }
 }
 
-groups_of :: fn(octets: u8[]) -> u16[] {
-    groups: u16[]: []
+groups_of :: fn(octets: u8[*]) -> u16[*] {
+    groups: u16[*]: []
     for i in 0..<octets.len() / 2 {
         groups.push((u16(octets[2 * i]) << 8) | u16(octets[2 * i + 1]))
     }
@@ -264,7 +264,7 @@ groups_of :: fn(octets: u8[]) -> u16[] {
 
 // Where the longest run of zero groups starts and how long it is, the first of
 // two runs of one length.
-longest_zero_run :: fn(groups: u16[]) -> [i64, i64] {
+longest_zero_run :: fn(groups: u16[*]) -> [i64, i64] {
     best_start: i64 = 0
     best_length: i64 = 0
     start: i64 = 0

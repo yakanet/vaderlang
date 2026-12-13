@@ -53,7 +53,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "T"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -70,7 +71,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "T"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "BinaryExpr",
@@ -157,7 +159,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -213,8 +216,10 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
-              }
+                },
+                "suffix": "[*]"
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -377,8 +382,10 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
-              }
+                },
+                "suffix": "[*]"
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false
@@ -669,8 +676,10 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "i32"
-                  }
-                }
+                  },
+                  "suffix": "[*]"
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "CallExpr",
@@ -786,8 +795,10 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "i32"
-                  }
-                }
+                  },
+                  "suffix": "[*]"
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "CallExpr",

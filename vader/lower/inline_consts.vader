@@ -65,7 +65,7 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
     copies_by_name :: Map<string, ConstFnWrap> {}
     for module_id in project.modules.keys() {
         m :: project.modules[module_id] else continue
-        new_decls: LoweredDecl[]: []
+        new_decls: LoweredDecl[*]: []
         changed := false
         for d in m.decls {
             if d is LoweredConstDecl {
@@ -104,7 +104,7 @@ store_const :: fn(
     d: LoweredConstDecl,
     sym: Symbol,
     guards: bool,
-    decls: LoweredDecl[],
+    decls: LoweredDecl[*],
     copies_by_name: Map<string, ConstFnWrap>,
 ) -> ConstStorage {
     // The buckets in the order the header gives: data pool, guarded, accessor,
@@ -145,7 +145,7 @@ add_copy :: fn(
     d: LoweredConstDecl,
     sym: Symbol,
     type: Type,
-    decls: LoweredDecl[],
+    decls: LoweredDecl[*],
     copies_by_name: Map<string, ConstFnWrap>,
 ) -> string {
     mangled :: "__copy${mono_suffix([type])}"
@@ -181,7 +181,7 @@ add_accessor :: fn(
     d: LoweredConstDecl,
     sym: Symbol,
     body: LoweredBlock,
-    decls: LoweredDecl[],
+    decls: LoweredDecl[*],
     wraps: Map<i32, ConstFnWrap>,
 ) -> string {
     fn_symbol :: const_accessor_symbol(sym, next_project_synthetic_id(project_ctx))
@@ -202,7 +202,7 @@ add_accessor :: fn(
 //     state = IDLE
 //     value
 guarded_value :: fn(
-    project_ctx: LowerProjectCtx, d: LoweredConstDecl, sym: Symbol, decls: LoweredDecl[],
+    project_ctx: LowerProjectCtx, d: LoweredConstDecl, sym: Symbol, decls: LoweredDecl[*],
 ) -> LoweredBlock {
     span :: d.value.span
     reentered :: LoweredExprStmt {
@@ -219,7 +219,7 @@ guarded_value :: fn(
     }
     state :: new_global(project_ctx, sym.module, "${sym.name}.state", TY_I32, span)
     value :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Local, "value")
-    stmts: LoweredStmt[]: [
+    stmts: LoweredStmt[*]: [
         when_state(state, STARTED, reentered),
         set_global(state, state_value(span, STARTED)),
         LoweredLet {
@@ -257,7 +257,7 @@ gated_value :: fn(
     d: LoweredConstDecl,
     sym: Symbol,
     reentered: LoweredStmt,
-    decls: LoweredDecl[],
+    decls: LoweredDecl[*],
 ) -> LoweredBlock {
     span :: d.value.span
     slot :: new_global(project_ctx, sym.module, "${sym.name}.value", d.type, span)
@@ -265,7 +265,7 @@ gated_value :: fn(
         ...const_accessor_symbol(sym, next_project_synthetic_id(project_ctx)),
         .name = "__compute_${sym.name}",
     }
-    stmts: LoweredStmt[]: [set_global(slot, d.value)]
+    stmts: LoweredStmt[*]: [set_global(slot, d.value)]
     decls.push(gate_build_fn(d.origin, "__compute_${d.mangled}", compute, stmts, span))
     return LoweredBlock {
         .span,
@@ -354,7 +354,7 @@ pool_literal_of :: fn(value: LoweredExpr) -> LoweredArrayLit | null {
             count :: value.args[1]
             if count is LoweredIntLit {
                 if count.value <= 0 { return null }
-                elements: LoweredExpr[]: []
+                elements: LoweredExpr[*]: []
                 for _ in 0..<count.value {
                     for el in base.elements { elements.push(el) }
                 }
@@ -432,8 +432,8 @@ is_struct_or_tuple :: fn(t: Type) = struct_backing(t) != null || tuple_backing(t
 
 // Collect every element's string value, or null when any element isn't a plain
 // string literal (interpolation lowers to a builder, never reaching here).
-render_string_items :: fn(lit: LoweredArrayLit) -> string[] | null {
-    out: string[]: []
+render_string_items :: fn(lit: LoweredArrayLit) -> string[*] | null {
+    out: string[*]: []
     for el in lit.elements {
         if el is LoweredStringLit { out.push(el.value) } else { return null }
     }
@@ -444,8 +444,8 @@ render_string_items :: fn(lit: LoweredArrayLit) -> string[] | null {
 // isn't a poolable primitive literal (int / char / bool / float). `element_name`
 // is the array's element type name: needed to pick the f32 vs f64 width when
 // reinterpreting a float literal's IEEE-754 bits.
-render_data_items :: fn(lit: LoweredArrayLit, element_name: string) -> i64[] | null {
-    out: i64[]: []
+render_data_items :: fn(lit: LoweredArrayLit, element_name: string) -> i64[*] | null {
+    out: i64[*]: []
     for el in lit.elements {
         bits :: data_item_bits(el, element_name) else return null
         out.push(bits)
@@ -476,7 +476,7 @@ const_accessor_symbol :: fn(orig_sym: Symbol, synth_id: i32) -> Symbol = Symbol 
 // reuses the const's MonoEntry with the symbol swapped for the `fn_symbol` built by
 // `const_accessor_symbol`.
 synthesize_const_fn :: fn(cd: LoweredConstDecl, fn_symbol: Symbol, body: LoweredBlock) -> LoweredFnDecl {
-    no_params: LoweredParam[]: []
+    no_params: LoweredParam[*]: []
     return LoweredFnDecl {
         .mangled     = "__const_${cd.mangled}",
         .params      = no_params,

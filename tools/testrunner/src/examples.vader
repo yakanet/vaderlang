@@ -23,9 +23,9 @@ EXAMPLE_SNAPSHOTS :: "tests/fixtures/examples"
 // How an example runs, past `vader run` or `vader build`.
 ExampleRun :: struct {
     /// The flags before its path: the entry of a project that has several.
-    flags: string[] = []
+    flags: string[*] = []
     /// What its program reads on its command line, after its path.
-    args: string[] = []
+    args: string[*] = []
     /// Whether it is built natively and run too.
     native: bool = false
 }
@@ -44,10 +44,10 @@ example_run :: fn(name: string) -> ExampleRun | null = match name {
 }
 
 // The examples, with the phases of `phases` each runs, pushed on `found`.
-find_examples :: fn(found: Discovery, phases: string[]) -> void {
+find_examples :: fn(found: Discovery, phases: string[*]) -> void {
     for name in entries_where(found, EXAMPLES, is_dir) {
         run :: example_run(name) else continue
-        kept: string[]: []
+        kept: string[*]: []
         if phases.contains(EXAMPLE_PHASE) {
             kept.push(EXAMPLE_PHASE)
         }

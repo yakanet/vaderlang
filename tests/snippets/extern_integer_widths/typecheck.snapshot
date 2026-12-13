@@ -11,7 +11,7 @@
   ConstDecl      STDLIB               :: CLibrary
   expr 10:11    StructLitExpr  :: CLibrary
   expr 10:30    StringLitExpr  :: string
-  expr 10:45    SeqLitExpr     :: string[]
+  expr 10:45    SeqLitExpr     :: string[*]
   expr 10:46    StringLitExpr  :: string
   expr 12:17    StringLitExpr  :: string
   expr 15:17    StringLitExpr  :: string

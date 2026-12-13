@@ -17,7 +17,7 @@ import "vader/core/types"
 push_statement_narrows :: fn(
     stmt: AST.Stmt,
     typed: TypedProgram,
-    stack: PushedNarrow[],
+    stack: PushedNarrow[*],
 ) -> void {
     called :: statement_call(stmt)
     if called != null {
@@ -32,7 +32,7 @@ push_statement_narrows :: fn(
 // Push what the condition of `e`, an `if` with no `else` whose branch diverges
 // (`return`, `break`, `continue`, a call that never returns), holds where it is
 // false, for what follows it ; whether `e` is one.
-push_past_divergent_if :: fn(e: AST.IfExpr, typed: TypedProgram, stack: PushedNarrow[]) -> bool {
+push_past_divergent_if :: fn(e: AST.IfExpr, typed: TypedProgram, stack: PushedNarrow[*]) -> bool {
     if e.else_branch !is null || !then_is_divergent(e.then_block, typed) {
         return false
     }

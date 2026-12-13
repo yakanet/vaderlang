@@ -182,7 +182,7 @@ main :: fn() -> i32 {
         seconds :: f64(get_frame_time())
         level :: game.level
         player :: game.player
-        noises: Noise[]: []
+        noises: Noise[*]: []
         typed :: typed_this_frame()
         next :: next_phase(phase, typed)
         if next == .Leaving {
@@ -233,12 +233,12 @@ main :: fn() -> i32 {
 // The characters typed this frame, letters in lower case. They count only on a
 // frame where a key went down: a key held down types its character again and
 // again, which would toggle the full screen or a door on every repeat.
-typed_this_frame :: fn() -> char[] {
+typed_this_frame :: fn() -> char[*] {
     pressed := false
     for get_key_pressed() != 0 {
         pressed = true
     }
-    typed: char[]: []
+    typed: char[*]: []
     for {
         code :: get_char_pressed()
         if code == 0 {
@@ -262,7 +262,7 @@ lower_case :: fn(code: i32) -> char {
 // The phase after this frame's keys and `typed` characters: from the title,
 // Enter plays and Escape leaves; Escape pauses the game, and from the pause plays
 // on, or Q leaves.
-next_phase :: fn(phase: Phase, typed: char[]) -> Phase {
+next_phase :: fn(phase: Phase, typed: char[*]) -> Phase {
     match phase {
         .Title   -> {
             if is_key_pressed(.Enter)  { return .Playing }
@@ -296,7 +296,7 @@ use_cursor_for :: fn(phase: Phase) -> void {
 // then the doors, the zombies and the player's own clocks.
 //
 // @param noises  what the player hears, appended to.
-play :: fn(level: Level, player: Player, seconds: f64, typed: char[], noises: Noise[]) -> void {
+play :: fn(level: Level, player: Player, seconds: f64, typed: char[*], noises: Noise[*]) -> void {
     if player.health > 0 {
         steer(player, level, seconds)
         player.collect(level, noises)
@@ -494,7 +494,7 @@ EXIT_WAV :: @comptime read_sound("assets/sounds/dsswtchx.wav")
 
 // The bytes of the sound file at `path`, relative to this source file: one that
 // is missing stops the build.
-read_sound :: fn(path: string) -> u8[] {
+read_sound :: fn(path: string) -> u8[*] {
     data :: read_file_bytes(path) else
         panic("cannot read `${path}`: ${data.message()}")
     return data
@@ -517,7 +517,7 @@ load_sounds :: fn() -> Sounds = Sounds {
 
 // The sound in the WAV file `data`. The files are the build's, so one that does
 // not decode is a broken build.
-decode_sound :: fn(data: u8[]) -> Sound =
+decode_sound :: fn(data: u8[*]) -> Sound =
     load_sound_from_memory(".wav", data)
         else panic("a sound baked into the program does not decode")
 

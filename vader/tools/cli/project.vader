@@ -36,7 +36,7 @@ FileInput :: struct {
 ManifestProject :: struct {
     dir:      string
     /// The entries to work on: every one, or the one `--entry` names.
-    entries:  ProjectEntry[]
+    entries:  ProjectEntry[*]
     /// The `vader.json`, read and found without problems.
     manifest: Manifest
 }
@@ -227,7 +227,7 @@ select_entries :: fn(
     dir: string,
     manifest: Manifest,
     selected: string,
-) -> ProjectEntry[] | null {
+) -> ProjectEntry[*] | null {
     if manifest.entries.len() == 0 {
         eprintln("vader ${command}: the `${MANIFEST_FILENAME}` of `${dir.to_native()}` declares "
             + "no entry; add one, as in `\"entries\": { \"app\": \"src/main.vader\" }`")
@@ -237,7 +237,7 @@ select_entries :: fn(
 }
 
 // The `entries` of the project `dir`, their files joined onto it.
-project_entries :: fn(dir: string, entries: ManifestEntry[]) -> ProjectEntry[] =
+project_entries :: fn(dir: string, entries: ManifestEntry[*]) -> ProjectEntry[*] =
     entries.map((e) -> ProjectEntry {
         .name = e.name,
         .file = Path(join_path(dir, e.path)),
@@ -248,9 +248,9 @@ project_entries :: fn(dir: string, entries: ManifestEntry[]) -> ProjectEntry[] =
 chosen_entries :: fn(
     command: string,
     dir: string,
-    entries: ProjectEntry[],
+    entries: ProjectEntry[*],
     selected: string,
-) -> ProjectEntry[] | null {
+) -> ProjectEntry[*] | null {
     if selected == "" {
         return entries
     }
@@ -266,7 +266,7 @@ chosen_entries :: fn(
 
 // The one entry of `entries`, or null after saying that `--entry` must choose,
 // since `command` works on one program.
-sole_entry :: fn(command: string, dir: string, entries: ProjectEntry[]) -> ProjectEntry | null {
+sole_entry :: fn(command: string, dir: string, entries: ProjectEntry[*]) -> ProjectEntry | null {
     if entries.len() == 1 {
         return entries[0]
     }
@@ -276,5 +276,5 @@ sole_entry :: fn(command: string, dir: string, entries: ProjectEntry[]) -> Proje
 }
 
 // `app`, `tool`: the names of `entries`, for a message.
-entry_names :: fn(entries: ProjectEntry[]) -> string =
+entry_names :: fn(entries: ProjectEntry[*]) -> string =
     entries.map((e) -> "`${e.name}`").collect().join(", ")

@@ -21,7 +21,7 @@ raylib_archive :: fn() -> string = "third_party/raylib/lib/${host_folder()}/libr
 
 // Check that the windowed program of the example `name`, which `flags` pick,
 // builds natively, when this host has raylib to link it with.
-assert_builds :: fn(name: string, flags: string[]) -> void {
+assert_builds :: fn(name: string, flags: string[*]) -> void {
     if !exists(raylib_archive()) {
         return
     }

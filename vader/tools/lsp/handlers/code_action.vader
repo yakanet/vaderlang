@@ -55,7 +55,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
     }
     li :: new_line_index(sf.content, state.position_encoding)
 
-    items: JsonValue[]: []
+    items: JsonValue[*]: []
     items.push_all(quick_fixes(state, uri, params, sf.content, li))
     // Node-driven rewrites (match->if, if->match, UFCS) on the cursor's enclosing
     // expressions ; then file-level source actions (organize-imports), which
@@ -78,8 +78,8 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
 // text that was published, nor when the request asks for other kinds.
 quick_fixes :: fn(
     state: ServerState, uri: string, params: JsonValue, text: string, li: LineIndex,
-) -> JsonValue[] {
-    out: JsonValue[]: []
+) -> JsonValue[*] {
+    out: JsonValue[*]: []
     if uri in state.dirty || !asks_for(params, "quickfix") {
         return out
     }
@@ -122,7 +122,7 @@ asks_for :: fn(params: JsonValue, kind: string) -> bool {
 quick_fix_json :: fn(
     uri: string, fixed: JsonValue, fix: Fix, text: string, li: LineIndex,
 ) -> JsonValue | null {
-    edits: JsonValue[]: []
+    edits: JsonValue[*]: []
     for edit in fix.edits {
         settled :: settle_edit(text, edit) else return null
         edits.push(edit_json(settled_range(settled, li), settled.new_text))
@@ -148,7 +148,7 @@ settled_range :: fn(edit: SettledEdit, li: LineIndex) -> SpanRange {
 // Encode one `CodeAction` carrying a single-file `WorkspaceEdit` that replaces
 // the action's target span with its rewritten text, and makes its other edits.
 code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue {
-    edits: JsonValue[]: [edit_json(span_to_range_json(r.target_span, li), r.new_text)]
+    edits: JsonValue[*]: [edit_json(span_to_range_json(r.target_span, li), r.new_text)]
     for extra in r.extra_edits {
         edits.push(edit_json(extra.range, extra.new_text))
     }
@@ -158,7 +158,7 @@ code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue
 // The members of a `CodeAction` titled `title`, of the kind `kind`, whose edit
 // writes `edits` to the document `uri`.
 code_action_of :: fn(
-    title: string, kind: string, uri: string, edits: JsonValue[],
+    title: string, kind: string, uri: string, edits: JsonValue[*],
 ) -> Map<string, JsonValue> {
     changes :: Map<string, JsonValue> {}
     changes[uri] = JsonArray { .items = edits }

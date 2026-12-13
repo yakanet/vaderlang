@@ -34,7 +34,7 @@ export WorkspaceSymbol :: struct {
 /// The symbols of a file read from the disk, and its modification time then.
 export FileSymbols :: struct {
     mtime:   i64
-    symbols: WorkspaceSymbol[]
+    symbols: WorkspaceSymbol[*]
 }
 
 // A symbol and how well it matches a query : the lower, the better.
@@ -54,14 +54,14 @@ ScoredSymbol :: struct {
 /// @param limit  the most symbols returned.
 export find_workspace_symbols :: fn(
     state: ServerState, query: string, limit: i64,
-) -> WorkspaceSymbol[] {
+) -> WorkspaceSymbol[*] {
     if query.byte_len() == 0 {
         return []
     }
     wanted :: query.to_lower()
-    scored: ScoredSymbol[]: []
+    scored: ScoredSymbol[*]: []
     kept :: Map<string, FileSymbols> {}
-    walk_module_folders(workspace_roots(state), (module: string, files: string[]) -> {
+    walk_module_folders(workspace_roots(state), (module: string, files: string[*]) -> {
         for path in files {
             for s in file_symbols(state, kept, path, module) {
                 score :: match_score(s.name, s.folded, query, wanted)
@@ -74,7 +74,7 @@ export find_workspace_symbols :: fn(
     // A file the walk did not meet is gone, or out of the roots.
     state.symbols = kept
     ranked :: sort(scored, ranks_before)
-    out: WorkspaceSymbol[]: []
+    out: WorkspaceSymbol[*]: []
     for r in ranked {
         if out.len() == limit {
             break
@@ -140,8 +140,8 @@ letters_in_order :: fn(name: string, query: string) -> bool {
 
 // The words of an identifier, lowercase : split at `_` and before an uppercase
 // letter that follows a lowercase one (`IntrinsicArgKind`, `reference_sites`).
-words_of :: fn(name: string) -> string[] {
-    out: string[]: []
+words_of :: fn(name: string) -> string[*] {
+    out: string[*]: []
     start: i64 = 0
     for i in 0..<name.byte_len() {
         b :: name.byte_at(i)
@@ -179,7 +179,7 @@ is_lower_or_digit_byte :: fn(b: u8) -> bool = (b >= 'a' && b <= 'z') || (b >= '0
 // Whether `query` from `at` is a prefix of a word of `words` from `from`, then
 // the rest a prefix of a later word, and so on : `refsites` reads `ref` from
 // `reference` and `sites` from `sites`.
-words_match :: fn(words: string[], from: i64, query: string, at: i64) -> bool {
+words_match :: fn(words: string[*], from: i64, query: string, at: i64) -> bool {
     if at == query.byte_len() {
         return true
     }
@@ -211,7 +211,7 @@ common_prefix :: fn(word: string, query: string, at: i64) -> i64 {
 // the file declares another module, such as a test fixture's `module "main"`.
 file_symbols :: fn(
     state: ServerState, kept: Map<string, FileSymbols>, path: string, module: string,
-) -> WorkspaceSymbol[] {
+) -> WorkspaceSymbol[*] {
     open :: state.index_for(path.to_uri().to_string())
     if open != null {
         return symbols_of(open, path, module)
@@ -233,7 +233,7 @@ file_symbols :: fn(
 // never indexed.
 disk_symbols :: fn(
     state: ServerState, path: string, source: string, module: string,
-) -> WorkspaceSymbol[] {
+) -> WorkspaceSymbol[*] {
     header :: parse_module_header(source, path) else return []
     if header.name != module {
         return []
@@ -244,8 +244,8 @@ disk_symbols :: fn(
 
 // The top-level declarations and type members `idx` indexes, when its file
 // declares `module`.
-symbols_of :: fn(idx: DocIndex, path: string, module: string) -> WorkspaceSymbol[] {
-    out: WorkspaceSymbol[]: []
+symbols_of :: fn(idx: DocIndex, path: string, module: string) -> WorkspaceSymbol[*] {
+    out: WorkspaceSymbol[*]: []
     if idx.module != module {
         return out
     }
@@ -267,7 +267,7 @@ symbols_of :: fn(idx: DocIndex, path: string, module: string) -> WorkspaceSymbol
 }
 
 // The roots of the workspace : those a file at its root would search.
-workspace_roots :: fn(state: ServerState) -> IncludePath[] {
+workspace_roots :: fn(state: ServerState) -> IncludePath[*] {
     root :: state.workspace_root
     if root.byte_len() == 0 {
         return []

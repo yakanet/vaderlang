@@ -90,16 +90,16 @@ export FrozenSite :: struct {
 
 /// The frozen sites of a project, and what deciding them waits for.
 FrozenSites :: struct {
-    sites: FrozenSite[] = []
+    sites: FrozenSite[*] = []
     /// The bodies that use a frozen value, decided once the summary is settled.
-    bodies: FrozenBody[] = []
+    bodies: FrozenBody[*] = []
     /// The kinds of value some site of the program writes (`written_keys`).
     written: Set<string> = Set<string> {}
     /// The uses that read a fresh value of their constant, decided with the sites.
     fresh: FreshReads = FreshReads {}
     /// Constant symbol id -> the uses of other constants its value keeps, which a
     /// fresh value of it reads fresh too (`spread_fresh`).
-    kept_by_constants: Map<i32, ConstantUse[]> = Map<i32, ConstantUse[]> {}
+    kept_by_constants: Map<i32, ConstantUse[*]> = Map<i32, ConstantUse[*]> {}
 }
 
 // Frozen sites holding what `frozen` holds, which a later walk or settling of
@@ -150,15 +150,15 @@ RootCase :: struct {
     paths: PathTable
     /// Each use the root holds, by its root in the skeleton, at the path the root
     /// holds below it.
-    held: Root[]
-    marked: Access[]
-    lent: Access[]
+    held: Root[*]
+    marked: Access[*]
+    lent: Access[*]
 }
 
 /// A body that uses a frozen value, with the roots its walk gave it.
 FrozenBody :: struct {
     skeleton: Skeleton
-    roots: FrozenRoot[]
+    roots: FrozenRoot[*]
     typed: TypedProgram
     /// Its node in the call graph ; -1 for a constant's initialiser or a default.
     node: i32
@@ -292,7 +292,7 @@ struct_key :: fn(t: StructType) -> string = "s${t.symbol.id}"
 
 // A callee the compiler knows without a body writes what it is lent at the call:
 // record the type of `arg` when it fills a parameter one of `targets` writes.
-note_known_writes :: fn(ctx: WalkCtx, targets: CallTarget[], param: i64, arg: AST.Expr) -> void {
+note_known_writes :: fn(ctx: WalkCtx, targets: CallTarget[*], param: i64, arg: AST.Expr) -> void {
     for target in targets {
         if target is KnownEffects && param < target.params.len() {
             if target.params[param].accesses.any_match(modifies) {
@@ -315,7 +315,7 @@ note_written :: fn(ctx: WalkCtx, t: Type | null) -> void {
 
 // The kinds a write to a value of type `t` may reach: a struct by its symbol, an
 // array, a tuple ; anything when the type does not say.
-written_keys :: fn(t: Type | null) -> string[] = match t {
+written_keys :: fn(t: Type | null) -> string[*] = match t {
     is StructType   -> [struct_key(t)]
     is ArrayType    -> [ARRAYS]
     is TupleType    -> [TUPLES]
@@ -373,7 +373,7 @@ fields_may_be_written :: fn(
 /// @param settled     the functions, their skeletons and what each does with its
 ///                    parameters, to follow a fault to its write.
 /// @param components  per node, its strongly connected component.
-settle_frozen :: fn(frozen: FrozenSites, settled: TraceCtx, components: i32[]) -> void {
+settle_frozen :: fn(frozen: FrozenSites, settled: TraceCtx, components: i32[*]) -> void {
     for body in frozen.bodies {
         ctx :: body_ctx(body, settled.facts, settled.index, components)
         effects :: evaluate_roots(body.skeleton, ctx)
@@ -387,7 +387,7 @@ settle_frozen :: fn(frozen: FrozenSites, settled: TraceCtx, components: i32[]) -
 // A fresh value of a constant is a fresh value of what its initialiser keeps: the
 // uses of other constants it keeps read fresh too, and so on down.
 spread_fresh :: fn(frozen: FrozenSites) -> void {
-    pending: i32[]: []
+    pending: i32[*]: []
     for constant in frozen.fresh.constants {
         pending.push(constant)
     }
@@ -412,9 +412,9 @@ mark_fresh :: fn(frozen: FrozenSites, use: ConstantUse) -> bool {
 // initialiser.
 body_ctx :: fn(
     body: FrozenBody,
-    facts: ParamEffects[][],
+    facts: ParamEffects[*][*],
     index: CalleeIndex,
-    components: i32[],
+    components: i32[*],
 ) -> EvalCtx {
     if body.node < 0 {
         return node_ctx(facts, index, [], 0)
@@ -487,7 +487,7 @@ root_case :: fn(
 
 // The uses of frozen values root `r` holds: a use holds itself, a binding what it
 // took ; null for a binding that took none.
-held_by :: fn(r: FrozenRoot, effects: RootEffects) -> Root[] | null {
+held_by :: fn(r: FrozenRoot, effects: RootEffects) -> Root[*] | null {
     if r.binding != null {
         return effects.took[r.root]
     }

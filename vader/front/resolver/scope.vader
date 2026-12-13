@@ -13,7 +13,7 @@ import "vader/core/symbol"
 
 /// LIFO stack of binding frames: innermost at the end, root at index 0.
 export Scope :: struct {
-    frames: Map<string, Symbol>[]
+    frames: Map<string, Symbol>[*]
 }
 
 /// Build a scope whose root frame is `root`, kept by reference : a `bind` while no

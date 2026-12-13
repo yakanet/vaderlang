@@ -22,9 +22,9 @@ AST :: import "toolchain/ast"
 /// Per node, the parameters whose function value it runs.
 ///
 /// @param callers  per node, the nodes whose body calls it.
-settle_runs :: fn(ctx: TaskCtx, callers: i32[][]) -> i64[][] {
-    runs: i64[][]: ctx.skeletons.len().filled(() -> [])
-    work: i32[]: []
+settle_runs :: fn(ctx: TaskCtx, callers: i32[*][*]) -> i64[*][*] {
+    runs: i64[*][*]: ctx.skeletons.len().filled(() -> [])
+    work: i32[*]: []
     for node in 0..<ctx.skeletons.len() {
         for site in ctx.skeletons[node].sites {
             for target in site.targets {
@@ -50,7 +50,7 @@ settle_runs :: fn(ctx: TaskCtx, callers: i32[][]) -> i64[][] {
 
 // Add to what `caller` runs the parameters it hands `callee` where `callee` runs
 // them ; true when it grew.
-runs_through :: fn(ctx: TaskCtx, runs: i64[][], caller: i32, callee: i32) -> bool {
+runs_through :: fn(ctx: TaskCtx, runs: i64[*][*], caller: i32, callee: i32) -> bool {
     grew := false
     for site in ctx.skeletons[caller].sites {
         if !site.targets.any_match((t) -> t is CalleeNode && t.node == callee) {
@@ -73,8 +73,8 @@ runs_through :: fn(ctx: TaskCtx, runs: i64[][], caller: i32, callee: i32) -> boo
 /// The arguments of `site` a callee runs, by position.
 ///
 /// @param site  a call of a body.
-run_args :: fn(ctx: TaskCtx, site: Site) -> i64[] {
-    out: i64[]: []
+run_args :: fn(ctx: TaskCtx, site: Site) -> i64[*] {
+    out: i64[*]: []
     for target in site.targets {
         for k in ctx.runs_of(target) {
             if k !in out {
@@ -86,7 +86,7 @@ run_args :: fn(ctx: TaskCtx, site: Site) -> i64[] {
 }
 
 // The parameters whose function value `target` runs, by position.
-runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[] {
+runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[*] {
     if target is KnownEffects {
         return target.runs
     }
@@ -100,8 +100,8 @@ runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[] {
 ///
 /// @param typed  the module that typed the body making the call.
 /// @param site   a call of that body.
-handed_fns :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site) -> i32[] {
-    out: i32[]: []
+handed_fns :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site) -> i32[*] {
+    out: i32[*]: []
     for k in ctx.run_args(site) {
         if k >= site.sources.len() {
             continue

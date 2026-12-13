@@ -15,7 +15,7 @@ count :: fn(stats: Stats) -> i64 = stats.lines
 
 main :: fn() -> i32 {
     stats :: Stats {}
-    tasks: Task<i64>[]: []
+    tasks: Task<i64>[*]: []
     for i in 0..<3 {
         tasks.push(launch(() -> count(stats)))
     }

@@ -37,7 +37,7 @@ export StepMode :: enum(u8) {
 export PauseVar :: struct {
     name:     string
     value:    string
-    children: PauseVar[]
+    children: PauseVar[*]
 }
 
 /// One frame of the paused call stack, projected to plain data by the VM
@@ -55,7 +55,7 @@ export PauseFrame :: struct {
     /// view (each possibly expandable via `PauseVar.children`). Accurate only
     /// when the target is compiled `optimize = false` (no slot coalescing),
     /// which the DAP compile does.
-    locals:        PauseVar[]
+    locals:        PauseVar[*]
 }
 
 /// The id a debugger knows the entry's thread by.
@@ -69,7 +69,7 @@ export PauseThread :: struct {
     name:  string
     /// Read its call stack, innermost frame first: empty for a task that has not
     /// begun. A stop only projects the stack of the thread that stopped.
-    stack: fn() -> PauseFrame[]
+    stack: fn() -> PauseFrame[*]
 }
 
 /// Everything the `on_pause` callback needs to answer a `stackTrace` /
@@ -84,9 +84,9 @@ export PauseCtx :: struct {
     /// The id of the thread that stopped.
     thread_id: i32
     /// Its call stack, innermost frame first.
-    frames:    PauseFrame[]
+    frames:    PauseFrame[*]
     /// Every thread of the program, the entry's first.
-    threads:   PauseThread[]
+    threads:   PauseThread[*]
 }
 
 /// Runtime debug/session context, passed to `exec_entry` when the program runs
@@ -113,7 +113,7 @@ export DebugController :: struct {
 /// The entry's thread, as a stop lists it.
 ///
 /// @param stack  how to read its call stack.
-export main_thread :: fn(stack: fn() -> PauseFrame[]) -> PauseThread = PauseThread {
+export main_thread :: fn(stack: fn() -> PauseFrame[*]) -> PauseThread = PauseThread {
     .id   = MAIN_THREAD_ID,
     .name = "main",
     .stack,
@@ -128,7 +128,7 @@ export main_thread :: fn(stack: fn() -> PauseFrame[]) -> PauseThread = PauseThre
 export exception_stop :: fn(
     message: string,
     thread_id: i32,
-    threads: PauseThread[],
+    threads: PauseThread[*],
 ) -> PauseCtx = PauseCtx {
     .reason = "exception",
     .text   = message,

@@ -66,7 +66,7 @@ EVERYWHERE :: PartPath(CUT_BIT)
 /// The names of the steps every path of a summary takes, by id.
 export PathTable :: struct {
     @internal
-    step_names: string[] = ["", ELEMENT, NARROWED, ITEM]
+    step_names: string[*] = ["", ELEMENT, NARROWED, ITEM]
     @internal
     step_ids: Map<string, i32> = first_step_ids()
 }
@@ -147,8 +147,8 @@ joined :: fn(p: PartPath, q: PartPath) -> PartPath {
 }
 
 // The steps from the value down to `p`, in order.
-steps_of :: fn(p: PartPath) -> i32[] {
-    steps: i32[]: []
+steps_of :: fn(p: PartPath) -> i32[*] {
+    steps: i32[*]: []
     for k in 0..<i64(length_of(p)) {
         steps.push(step_at(p, k))
     }
@@ -341,12 +341,12 @@ handed_to :: fn(path: PartPath, fn_param: i64, fn_arg: i64) -> Access = Access {
 /// What a function may do with everything a caller lends one parameter: the
 /// accesses, each once, and why each is there.
 export ParamEffects :: struct {
-    accesses: Access[] = []
+    accesses: Access[*] = []
     /// Two words per access, in the order of `accesses`: the constraint that put it
     /// there, and the key of the access of the callee a call carries
     /// (`origin.vader`).
     @internal
-    origins: i64[] = []
+    origins: i64[*] = []
     /// The keys of `accesses` once they outgrow a scan (`SCANNED_ACCESSES`) ; null
     /// before.
     @internal
@@ -355,7 +355,7 @@ export ParamEffects :: struct {
     /// than the result itself: a key names one by its position here, which only
     /// grows.
     @internal
-    unders: PartPath[] = []
+    unders: PartPath[*] = []
 }
 
 // The most accesses a set scans for a key ; past it, the set keeps their keys in a
@@ -529,8 +529,8 @@ covered :: fn(effects: ParamEffects, path: PartPath, effect: Effect, destination
 drop_covered :: fn(effects: ParamEffects, a: Access) -> [i64, i64] | null {
     first :: first_covered(a, effects) else return null
     origin: [i64, i64]: [effects.constraint_at(first), effects.carried_at(first)]
-    kept: Access[]: []
-    origins: i64[]: []
+    kept: Access[*]: []
+    origins: i64[*]: []
     for i in 0..<effects.accesses.len() {
         x :: effects.accesses[i]
         if i >= first && covers(a, x) {
@@ -590,13 +590,13 @@ any_effects :: fn() -> ParamEffects {
 
 // The accesses of `effects` in a stable order: by effect, then as the dump writes
 // their paths.
-sorted_accesses :: fn(t: PathTable, effects: ParamEffects) -> Access[] {
-    keyed: KeyedAccess[]: []
+sorted_accesses :: fn(t: PathTable, effects: ParamEffects) -> Access[*] {
+    keyed: KeyedAccess[*]: []
     for a in effects.accesses {
         key :: "${i64(a.effect)} ${t.display_path(a.path)}"
         keyed.push(KeyedAccess { .key, .access = a })
     }
-    out: Access[]: []
+    out: Access[*]: []
     for k in sort(keyed, (x, y) -> x.key < y.key) {
         out.push(k.access)
     }
@@ -614,7 +614,7 @@ KeyedAccess :: struct {
 import "std/testing"
 
 // The path down `steps` from the parameter.
-path_of :: fn(t: PathTable, steps: string[]) -> PartPath {
+path_of :: fn(t: PathTable, steps: string[*]) -> PartPath {
     p := ROOT
     for step in steps {
         p = child(p, t.step_id(step))

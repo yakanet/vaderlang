@@ -31,8 +31,8 @@ Pending :: struct {
 Translation :: struct {
     code:  RegFunction
     /// Each op's `a`, `b`, `c`, packed into `code.words` once the jumps are patched.
-    operands: i32[]
-    stack: Pending[]
+    operands: i32[*]
+    stack: Pending[*]
     /// First register of the operand stack: after the slots and the constants.
     stack_base: i64
     /// Index of the last op while nothing has come after it: a `local.set` may
@@ -40,9 +40,9 @@ Translation :: struct {
     /// `-1` otherwise.
     retarget: i64
     /// Jumps to patch: the op index, then the original target pc.
-    jumps: i64[]
+    jumps: i64[*]
     /// `BcFunction.source_pc` of the function translated.
-    source_pc: i32[]
+    source_pc: i32[*]
     /// Where each scalar constant sits in `code.consts`.
     constants: Map<Scalar, i64>
     /// The tags of the integers the enums of the module ride (`nominal_tags`).
@@ -60,9 +60,9 @@ Translation :: struct {
 ///                    run: an op with no register form, or an operand past its
 ///                    encoding (`pack_operands`).
 translate_module :: fn(
-    module: bc.BytecodeModule, facts: FunctionTags[], debug: bool,
+    module: bc.BytecodeModule, facts: FunctionTags[*], debug: bool,
 ) -> RegModule | VerifyError {
-    functions: RegFunction[]: [] * module.functions.len()
+    functions: RegFunction[*]: [] * module.functions.len()
     ridden :: nominal_tags(module.types)
     for i in 0..<module.functions.len() {
         code :: translate_function(module, i32(i), facts[i], debug, ridden)
@@ -85,8 +85,8 @@ translate_function :: fn(
     f :: module.functions[index]
     n :: f.body.len()
     slots :: f.signature.params.len() + f.locals.len()
-    consts: i64[]: []
-    const_tags: StackTag[]: []
+    consts: i64[*]: []
+    const_tags: StackTag[*]: []
     constants :: Map<Scalar, i64> {}
     collect_constants(f, consts, const_tags, constants)
     stack_base :: slots + consts.len()
@@ -120,7 +120,7 @@ translate_function :: fn(
         .nominal_tags = ridden,
     }
     leader :: bc.mark_jump_targets(f.jump_table, n)
-    start: i64[]: [0] * (n + 1)
+    start: i64[*]: [0] * (n + 1)
     for pc in 0..<n {
         if leader[pc] {
             flush(t, pc)
@@ -450,7 +450,7 @@ void_constant :: fn(t: Translation, pc: i64) -> void {
 
 // The tags of the scalars a `NominalVal` of `types` may ride: those of its
 // `BcNominal` rows, and of its scalar rows a `retag` wraps (`rides_wrapped`).
-nominal_tags :: fn(types: bc.BcType[]) -> u8 {
+nominal_tags :: fn(types: bc.BcType[*]) -> u8 {
     out: u8 = 0
     for t in types.filter(is_wrapping_row) {
         out = out | tags_of_val(bc.class_of_row(t))
@@ -797,7 +797,7 @@ scalar_of :: fn(c: bc.ConstOp) -> Scalar | null = match c {
 // Every distinct scalar constant `f` uses, into `consts` / `tags`, and where
 // each sits there into `indices`.
 collect_constants :: fn(
-    f: bc.BcFunction, consts: i64[], tags: StackTag[], indices: Map<Scalar, i64>,
+    f: bc.BcFunction, consts: i64[*], tags: StackTag[*], indices: Map<Scalar, i64>,
 ) -> void {
     for op in f.body {
         if op is bc.I32Const | bc.I64Const | bc.F64Const | bc.BoolConst | bc.CharConst | bc.NullConst {
@@ -807,7 +807,7 @@ collect_constants :: fn(
 }
 
 add_constant :: fn(
-    c: bc.ConstOp, consts: i64[], tags: StackTag[], indices: Map<Scalar, i64>,
+    c: bc.ConstOp, consts: i64[*], tags: StackTag[*], indices: Map<Scalar, i64>,
 ) -> void {
     scalar :: scalar_of(c) else return
     fresh :: consts.len()
@@ -865,7 +865,7 @@ reset_stack :: fn(t: Translation, depth: i64) -> void {
 }
 
 // Return the values on top of the stack, each truncated to its own class.
-return_many :: fn(t: Translation, pc: i64, results: bc.ValType[]) -> void {
+return_many :: fn(t: Translation, pc: i64, results: bc.ValType[*]) -> void {
     flush(t, pc)
     count :: results.len()
     first :: t.stack.len() - count

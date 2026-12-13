@@ -20,7 +20,7 @@ span_until :: fn(open: Hour, close: i64) -> i64 {
 label :: fn(h: Hour) -> string = "${h}h"
 
 main :: fn() -> i32 {
-    readings: i64[]: [8, 12, 14, 19]
+    readings: i64[*]: [8, 12, 14, 19]
     open :: readings[0]
     require_hour(open)
     lunch :: readings[1]

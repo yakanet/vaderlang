@@ -93,7 +93,7 @@ lower_singleton :: fn(
             .reason = "singleton `${fn_decl.name}` called while it initialises",
         },
     }
-    stmts: LoweredStmt[]: [
+    stmts: LoweredStmt[*]: [
         when_state(state, READY, LoweredReturn { .span, .value = instance }),
     ]
     fns :: ctx.typed.gate_runtime
@@ -127,7 +127,7 @@ keep_fn :: fn(
     ctx: FnLowerCtx, entry: MonoEntry, state: LoweredGlobalGet, kept: LoweredStmt, span: Span,
 ) -> Symbol {
     keep :: synthetic_symbol(next_synthetic_id(ctx), .Fn, derived_mangle(entry.mangled, .Keep))
-    stmts: LoweredStmt[]: [
+    stmts: LoweredStmt[*]: [
         when_state(state, READY, LoweredReturn { .span, .value = null }),
         kept,
         set_global(state, state_value(span, READY)),

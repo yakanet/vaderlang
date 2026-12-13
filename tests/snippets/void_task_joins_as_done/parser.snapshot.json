@@ -365,7 +365,8 @@
                       "name": "void"
                     }
                   ]
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -54,7 +54,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Inner"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -71,7 +72,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Item"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -188,7 +190,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Item"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -385,7 +388,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Item"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

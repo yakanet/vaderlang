@@ -55,8 +55,8 @@ main :: fn() -> i32 {
     return 0
 }
 
-build_shapes :: fn() -> Shape[] {
-    shapes: Shape[]: []
+build_shapes :: fn() -> Shape[*] {
+    shapes: Shape[*]: []
     for index in 0..<SHAPE_COUNT {
         dimension :: i64(index % DIMENSION_LIMIT)
         kind :: index % 3

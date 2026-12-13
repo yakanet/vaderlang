@@ -1,20 +1,20 @@
 # Typecheck
 
 ## tests/snippets/const_never_read
-  ConstDecl      CORNERS              :: Point[]
+  ConstDecl      CORNERS              :: Point[*]
   ConstDecl      DIAGONAL             :: Segment
-  ConstDecl      GRID                 :: Point[][]
+  ConstDecl      GRID                 :: Point[*][*]
   FnDecl         main                 :: fn() -> i32
   ConstDecl      ORIGIN               :: Point
   StructDecl     Point                :: Point
   StructDecl     Segment              :: Segment
   expr 19:11    StructLitExpr  :: Point
-  expr 21:12    SeqLitExpr     :: Point[]
+  expr 21:12    SeqLitExpr     :: Point[*]
   expr 21:13    StructLitExpr  :: Point
   expr 21:39    StructLitExpr  :: Point
-  expr 23:10    SeqLitExpr     :: Point[]
+  expr 23:10    SeqLitExpr     :: Point[*]
   expr 23:11    StructLitExpr  :: Point
-  expr 23:9     SeqLitExpr     :: Point[][]
+  expr 23:9     SeqLitExpr     :: Point[*][*]
   expr 25:13    StructLitExpr  :: Segment
   expr 26:13    StructLitExpr  :: Point
   expr 27:11    StructLitExpr  :: Point

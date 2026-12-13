@@ -57,10 +57,10 @@ DriverStage implements SourceStage {
 /// @param link   the driver.
 /// @param specs  what its stages describe of themselves, in the order it plugged
 ///               them.
-export driver_stages :: fn(link: StageLink, specs: SourceSpec[]) -> SourceStage[] {
+export driver_stages :: fn(link: StageLink, specs: SourceSpec[*]) -> SourceStage[*] {
     // A loop: a mapped array would be `DriverStage[]`, which an array of the
     // trait does not take.
-    stages: SourceStage[]: []
+    stages: SourceStage[*]: []
     for spec in specs {
         stages.push(DriverStage { .spec, .link })
     }
@@ -95,9 +95,9 @@ DriverBodyStage implements BodyStage {
 ///
 /// @param link   the driver.
 /// @param names  the names of its body stages, in the order it plugged them.
-export driver_body_stages :: fn(link: StageLink, names: string[]) -> BodyStage[] {
+export driver_body_stages :: fn(link: StageLink, names: string[*]) -> BodyStage[*] {
     // A loop, for the reason `driver_stages` has one.
-    stages: BodyStage[]: []
+    stages: BodyStage[*]: []
     for name in names {
         stages.push(DriverBodyStage { .name, .link })
     }
@@ -130,8 +130,8 @@ run_body_in_driver :: fn(link: StageLink, stage: string, input: BodyRequest) -> 
 
 // The reports of a stage of the driver as diagnostics ; a report naming no hook
 // code breaks the protocol.
-driver_diagnostics :: fn(reports: ReportFrame[]) -> Diagnostic[] | ProtocolError {
-    diagnostics: Diagnostic[]: []
+driver_diagnostics :: fn(reports: ReportFrame[*]) -> Diagnostic[*] | ProtocolError {
+    diagnostics: Diagnostic[*]: []
     for report in reports {
         d :: hook_diagnostic(report) else return d
         diagnostics.push(d)

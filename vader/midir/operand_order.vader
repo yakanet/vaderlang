@@ -27,7 +27,7 @@ kept_before :: fn(
 }
 
 // `built`, an operand all of `later` follow.
-kept_before_all :: fn(fn_ctx: FnCtx, built: LocalId | null, later: LoweredExpr[], span: Span) =
+kept_before_all :: fn(fn_ctx: FnCtx, built: LocalId | null, later: LoweredExpr[*], span: Span) =
     kept_in(fn_ctx, built, later, -1, span)
 
 // `built`, the operand `operands[index]`: a copy when it is the slot of a
@@ -35,7 +35,7 @@ kept_before_all :: fn(fn_ctx: FnCtx, built: LocalId | null, later: LoweredExpr[]
 kept_in :: fn(
     fn_ctx: FnCtx,
     built: LocalId | null,
-    operands: LoweredExpr[],
+    operands: LoweredExpr[*],
     index: i64,
     span: Span,
 ) -> LocalId | null {

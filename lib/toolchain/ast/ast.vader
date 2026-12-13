@@ -95,8 +95,8 @@ export ArmBody :: FallbackBody | AssignStmt
 ///
 /// For the walkers that visit a statement's sub-expressions and have no use for
 /// each element's kind.
-export assign_places :: fn(s: DestructureAssignStmt) -> Expr[] {
-    out: Expr[]: []
+export assign_places :: fn(s: DestructureAssignStmt) -> Expr[*] {
+    out: Expr[*]: []
     for t in s.targets {
         match t {
             is PlaceTarget | RestTarget -> { out.push(t.place) }
@@ -140,7 +140,7 @@ export Program :: struct {
     /// The `module "..."` declaration. Null when absent: the parser
     /// is tolerant ; the resolver's scan emits R2020 on absence.
     module:  ModuleDecl | null = null
-    decls:   Decl[]
+    decls:   Decl[*]
 }
 
 /// The `module "<name>"` decl that opens every `.vader` file. Carries
@@ -153,7 +153,7 @@ export ModuleDecl :: struct {
     name_span:  Span
     /// The decorators written above `module`: the module's, added up
     /// with those of its other files.
-    decorators: Decorator[] = []
+    decorators: Decorator[*] = []
 }
 
 // ---- Generics / Decorators ------------------------------------------------
@@ -184,7 +184,7 @@ export Decorator :: struct {
     /// The name alone, without the `@` or the qualifier.
     name_span: Span
     /// Written as a call's: positional, then named (`@Route(.Get, path = "/")`).
-    args: CallArg[]
+    args: CallArg[*]
     /// The module that declares the decorator, `http` for `@H.Route`: what the
     /// build tells a driver. Empty in the front end, and for a decorator of the
     /// compiler.
@@ -199,7 +199,7 @@ export Decorator :: struct {
 /// @param module_name  the module that declares the decorator (`json`).
 /// @param name         the decorator name, without the `@`.
 export find_declared_decorator :: fn(
-    decs: Decorator[], module_name: string, name: string,
+    decs: Decorator[*], module_name: string, name: string,
 ) -> Decorator | null = decs.find((d) -> d.module_name == module_name && d.name == name)
 
 /// The argument written for the field `name` of `d`: by name, or as the
@@ -240,7 +240,7 @@ export string_field :: fn(d: Decorator, name: string, position: i64) -> string {
 /// it is not one plain string.
 ///
 /// @param decs  the decorators of an `@extern` declaration or of one parameter.
-export c_type_of :: fn(decs: Decorator[]) -> string {
+export c_type_of :: fn(decs: Decorator[*]) -> string {
     value :: c_field(decs, "type") else return ""
     return string_literal_text(value) else ""
 }
@@ -292,7 +292,7 @@ export c_variadic_start :: fn(decl: FnDecl) -> i64 {
 ///
 /// @param decs         the struct's decorators.
 /// @param struct_name  the name the struct declares, never its mangled form.
-export c_struct_spelling :: fn(decs: Decorator[], struct_name: string) -> string {
+export c_struct_spelling :: fn(decs: Decorator[*], struct_name: string) -> string {
     d :: find_compiler_decorator(decs, .CStruct) else return ""
     value :: argument_named(d, "name", 1) else return struct_name
     return string_literal_text(value) else ""
@@ -338,7 +338,7 @@ export decl_name_span :: fn(decl: Decl) -> Span | null = match decl {
 /// The decorators written above `decl`.
 ///
 /// @param decl  a declaration.
-export decl_decorators :: fn(decl: Decl) -> Decorator[] = match decl {
+export decl_decorators :: fn(decl: Decl) -> Decorator[*] = match decl {
     is ImportDecl    -> decl.decorators
     is FnDecl        -> decl.decorators
     is StructDecl    -> decl.decorators
@@ -354,7 +354,7 @@ export decl_decorators :: fn(decl: Decl) -> Decorator[] = match decl {
 export DecoratorSite :: struct {
     /// The `DecoratorTarget` variant the place is: `"Function"`, `"Field"`...
     place:      string
-    decorators: Decorator[]
+    decorators: Decorator[*]
 }
 
 /// The `DecoratorTarget` variant the top-level `decl` is, where a decorator above
@@ -377,7 +377,7 @@ export place_of :: fn(decl: Decl) -> string = match decl {
 
 /// The decorators written above the `module` line of `program`: none when it has
 /// no such line.
-export module_decorators :: fn(program: Program) -> Decorator[] {
+export module_decorators :: fn(program: Program) -> Decorator[*] {
     module :: program.module else return []
     return module.decorators
 }
@@ -427,7 +427,7 @@ export decorator_sites :: fn(decl: Decl, place: string) -> Iterator<DecoratorSit
 /// declaration.
 ///
 /// @param decl  a declaration.
-export members_of :: fn(decl: Decl) -> FnDecl[] = match decl {
+export members_of :: fn(decl: Decl) -> FnDecl[*] = match decl {
     is TraitDecl -> decl.members
     is ImplDecl  -> decl.members
     is ImportDecl | FnDecl | StructDecl | EnumDecl | TypeAliasDecl | ConstDecl | AssertDecl -> []
@@ -455,7 +455,7 @@ export ImportDecl :: struct {
     id:         i64 = UNASSIGNED_NODE_ID
     path:       string
     binding:    ImportBinding
-    decorators: Decorator[]
+    decorators: Decorator[*]
 }
 
 /// `name :: import "..."`: namespace binding ; members reached via `name.X`.
@@ -467,7 +467,7 @@ export NamedNamespaceImport :: struct {
 /// it as `y`, `z as _` is a pure exclusion. A plain name (no `as`) is an error
 /// (R2033): the wildcard already brings every export.
 export DestructureImport :: struct {
-    names: ImportName[]
+    names: ImportName[*]
     /// True when the source wrote a trailing comma before `}`. Drives the
     /// formatter's Dart-style layout: present -> one name per line.
     trailing_comma: bool = false
@@ -509,17 +509,17 @@ export FnDecl :: struct {
     name:                  string
     name_span:             Span
     visibility:            Visibility
-    type_params:           TypeParam[]
-    params:                FnParam[]
+    type_params:           TypeParam[*]
+    params:                FnParam[*]
     /// From the `(` to the `)` of the parameters, both included. A declaration
     /// the compiler makes, which has none, carries a span near its own or an
     /// empty one.
     params_span:           Span
     return_type:           TypeExpr | null
     /// Written between the `->` and the result type: `@c` on an `@extern`.
-    result_decorators:     Decorator[] = []
+    result_decorators:     Decorator[*] = []
     body:                  BlockExpr | null
-    decorators:            Decorator[]
+    decorators:            Decorator[*]
     sam_synthetic:         bool
     is_expression_bodied:  bool
     /// `true` when this FnDecl was declared for an impl from its trait rather than
@@ -582,7 +582,7 @@ export FnParam :: struct {
     default_value: Expr | null
     variadic:      bool
     /// Decorators written before the parameter (`@c(.Writes) tv: TimeVal`).
-    decorators:    Decorator[]
+    decorators:    Decorator[*]
     /// The pattern of a lambda's parameter written `[k, v]`, whose leaves the body
     /// sees. `name` is then `_` and `name_span` the pattern's.
     pattern:       TupleBinding | null = null
@@ -604,15 +604,15 @@ export StructDecl :: struct {
     name:          string
     name_span:     Span
     visibility:    Visibility
-    type_params:   TypeParam[]
-    fields:        StructField[]
-    spreads:       StructSpread[] = []
-    decorators:    Decorator[]
+    type_params:   TypeParam[*]
+    fields:        StructField[*]
+    spreads:       StructSpread[*] = []
+    decorators:    Decorator[*]
     doc:           DocComment | null = null
     /// What `Name :: decorator(...)` writes in its parentheses: the places it may
     /// be written, then its options (`repeatable = true`). Null for a struct, which
     /// is what tells the two apart; empty for a decorator written anywhere.
-    decorator_args: CallArg[] | null = null
+    decorator_args: CallArg[*] | null = null
 }
 
 /// Whether `d` declares a decorator rather than a struct.
@@ -636,8 +636,8 @@ export StructMember :: StructField | StructSpread
 /// The fields and the spreads of `d`, in the order the declaration writes them.
 ///
 /// @param d  the struct declaration.
-export struct_members :: fn(d: StructDecl) -> StructMember[] {
-    out: StructMember[]: []
+export struct_members :: fn(d: StructDecl) -> StructMember[*] {
+    out: StructMember[*]: []
     next_spread: i64 = 0
     for i in 0..=d.fields.len() {
         for next_spread < d.spreads.len() && d.spreads[next_spread].at == i {
@@ -668,7 +668,7 @@ export StructField :: struct {
     doc:        DocComment | null = null
     /// The decorators written above the field ; `@internal` is its
     /// `visibility`.
-    decorators: Decorator[] = []
+    decorators: Decorator[*] = []
     /// Written `...name: T[]`, the last field of a decorator: it holds the
     /// positional arguments left after the other fields.
     variadic:   bool = false
@@ -687,9 +687,9 @@ export EnumDecl :: struct {
     /// The parenthesised header as written : empty, `(width)`, `(data)` or
     /// `(data, width)`. Which role a lone argument plays depends on what it
     /// resolves to, so the typechecker decides, not the parser.
-    header:     TypeExpr[]
-    variants:   EnumVariant[]
-    decorators: Decorator[]
+    header:     TypeExpr[*]
+    variants:   EnumVariant[*]
+    decorators: Decorator[*]
     doc:        DocComment | null = null
 }
 
@@ -705,10 +705,10 @@ export EnumVariant :: struct {
     value_span:  Span | null
     /// The `{ .f = v }` block as written, checked against the header's data
     /// type ; null when the variant has none.
-    data:        StructLitItem[] | null = null
+    data:        StructLitItem[*] | null = null
     doc:         DocComment | null = null
     /// The decorators written above the variant.
-    decorators:  Decorator[] = []
+    decorators:  Decorator[*] = []
 }
 
 // ---- Trait ----------------------------------------------------------------
@@ -723,15 +723,15 @@ export TraitDecl :: struct {
     name:        string
     name_span:   Span
     visibility:  Visibility
-    type_params: TypeParam[]
+    type_params: TypeParam[*]
     /// The supertrait bound, for either form: `Numeric :: trait<T> = Add & Sub`
     /// (alias form, `members` empty) or `Hashable :: trait<T> : Hash & Eq { ... }`
     /// (methods plus composition). A parsed type expression: typically a
     /// `BinaryExpr(.BitAnd)` chain over trait names, though a single trait
     /// reference is valid too. `null` for a plain `trait { ... }`.
     requires:    TypeExpr | null
-    members:     FnDecl[]
-    decorators:  Decorator[]
+    members:     FnDecl[*]
+    decorators:  Decorator[*]
     doc:         DocComment | null = null
 }
 
@@ -745,11 +745,11 @@ export TraitDecl :: struct {
 export ImplDecl :: struct {
     span:        Span
     id:          i64 = UNASSIGNED_NODE_ID
-    type_params: TypeParam[]
+    type_params: TypeParam[*]
     for_type:    TypeExpr
     implemented: TypeExpr
-    members:     FnDecl[]
-    decorators:  Decorator[]
+    members:     FnDecl[*]
+    decorators:  Decorator[*]
     doc:         DocComment | null = null
 }
 
@@ -763,7 +763,7 @@ export impl_trait_head :: fn(d: ImplDecl) -> Expr = instance_head(d.implemented)
 /// none for `Display`.
 ///
 /// @param d  the impl.
-export impl_trait_args :: fn(d: ImplDecl) -> TypeExpr[] = instance_args(d.implemented)
+export impl_trait_args :: fn(d: ImplDecl) -> TypeExpr[*] = instance_args(d.implemented)
 
 /// The name a type written `e` instantiates: `Into` for `Into<string>`, `e` itself
 /// when it has no argument.
@@ -780,7 +780,7 @@ export instance_head :: fn(e: Expr) -> Expr {
 /// `Into<string>`, none for `Display`.
 ///
 /// @param e  a written type.
-export instance_args :: fn(e: Expr) -> TypeExpr[] {
+export instance_args :: fn(e: Expr) -> TypeExpr[*] {
     if e is GenericInstExpr {
         return e.type_args
     }
@@ -861,9 +861,9 @@ export TypeAliasDecl :: struct {
     name:        string
     name_span:   Span
     visibility:  Visibility
-    type_params: TypeParam[]
+    type_params: TypeParam[*]
     aliased:     TypeExpr
-    decorators:  Decorator[]
+    decorators:  Decorator[*]
     doc:         DocComment | null = null
 }
 
@@ -881,7 +881,7 @@ export ConstDecl :: struct {
     visibility: Visibility
     ty:         TypeExpr | null
     value:      Expr
-    decorators: Decorator[]
+    decorators: Decorator[*]
     /// The value a `@comptime` const was written with, when the parser gave it a
     /// `__comptime_NAME` helper to call (`through_comptime_helper`) : the
     /// formatter re-emits it rather than the call. Non-null marks such a const ;
@@ -926,7 +926,7 @@ export AssertDecl :: struct {
     message:      string | null
     /// Where the message literal is written, so it prints in its own spelling.
     message_span: Span | null
-    decorators:   Decorator[]
+    decorators:   Decorator[*]
 }
 
 // ---- Statements -----------------------------------------------------------
@@ -961,7 +961,7 @@ export SimpleBinding :: struct {
 export TupleBinding :: struct {
     span:     Span
     id:       i64 = UNASSIGNED_NODE_ID
-    elements: LetBinding[]
+    elements: LetBinding[*]
 }
 
 /// A discarded local, `_ :: e`.
@@ -988,7 +988,7 @@ export RestBinding :: struct {
 export DestructureAssignStmt :: struct {
     span:    Span
     id:      i64 = UNASSIGNED_NODE_ID
-    targets: AssignTarget[]
+    targets: AssignTarget[*]
     value:   Expr
 }
 
@@ -1232,7 +1232,7 @@ export CharLitExpr :: struct {
 export StringLitExpr :: struct {
     span:  Span
     id:    i64 = UNASSIGNED_NODE_ID
-    parts: StringLitPart[]
+    parts: StringLitPart[*]
 }
 
 /// A run of literal text inside a string literal.
@@ -1283,12 +1283,12 @@ export CallExpr :: struct {
     callee: Expr
     /// The type arguments written on the call (`f<i64>(x)`, `x.f<i64>(y)`) : the
     /// callee's type parameters, first ones first. Empty when the call infers them.
-    type_args: TypeExpr[] = []
-    args:   CallArg[]
+    type_args: TypeExpr[*] = []
+    args:   CallArg[*]
     /// The arguments as written, once the type checker replaced `args` with them
     /// in the order of the parameters and the omitted defaults filled in; null
     /// while `args` is what was written.
-    written_args: CallArg[] | null = null
+    written_args: CallArg[*] | null = null
     /// Source wrote a trailing comma before `)`: formatter keeps it exploded.
     trailing_comma: bool = false
 }
@@ -1503,7 +1503,7 @@ export FallbackExpr :: struct {
     span:    Span
     id:      i64 = UNASSIGNED_NODE_ID
     left:    Expr
-    clauses: FallbackClause[]
+    clauses: FallbackClause[*]
     /// On a declaration, the name the clauses see `left` under, narrowed to
     /// what each one handles: the role of `MatchExpr.binding`. Bound whether
     /// a clause reads it or not.
@@ -1549,7 +1549,7 @@ export MatchExpr :: struct {
     span:      Span
     id:        i64 = UNASSIGNED_NODE_ID
     scrutinee: Expr
-    arms:      MatchArm[]
+    arms:      MatchArm[*]
     // `@partial match x { ... }` opts out of exhaustiveness: no T3013
     // fires for missing variants. Default `false` keeps the regular
     // exhaustive-by-default behaviour ; the dump suppresses the field
@@ -1584,7 +1584,7 @@ export MatchArm :: struct {
 export BlockExpr :: struct {
     span:     Span
     id:       i64 = UNASSIGNED_NODE_ID
-    stmts:    Stmt[]
+    stmts:    Stmt[*]
     trailing: Expr | null
 }
 
@@ -1594,7 +1594,7 @@ export BlockExpr :: struct {
 export LambdaExpr :: struct {
     span:        Span
     id:          i64 = UNASSIGNED_NODE_ID
-    params:      FnParam[]
+    params:      FnParam[*]
     /// From the `(` to the `)` of the parameters, both included; the parameter
     /// itself for `x -> e`, which writes none.
     params_span: Span
@@ -1615,7 +1615,7 @@ export StructLitExpr :: struct {
     span:      Span
     id:        i64 = UNASSIGNED_NODE_ID
     type_name: TypeExpr
-    items:     (StructLitField | StructLitSpread)[]
+    items:     (StructLitField | StructLitSpread)[*]
     /// True when the source wrote a trailing comma before `}`. The formatter
     /// reads it as a "keep exploded" directive (Dart-style block layout).
     trailing_comma: bool = false
@@ -1651,7 +1651,7 @@ export StructLitSpread :: struct {
 export SeqLitExpr :: struct {
     span:     Span
     id:       i64 = UNASSIGNED_NODE_ID
-    elements: Expr[]
+    elements: Expr[*]
     /// True when the source wrote a trailing comma before `]`. Drives the
     /// formatter's Dart-style layout: present -> one element per line.
     trailing_comma: bool = false
@@ -1686,7 +1686,7 @@ export GenericInstExpr :: struct {
     span:      Span
     id:        i64 = UNASSIGNED_NODE_ID
     callee:    Expr
-    type_args: TypeExpr[]
+    type_args: TypeExpr[*]
 }
 
 /// A call to a compiler intrinsic: `@size_of(T)`, `@type_name(T)`.
@@ -1698,7 +1698,7 @@ export IntrinsicCallExpr :: struct {
     id:        i64 = UNASSIGNED_NODE_ID
     intrinsic: CompilerIntrinsic
     name_span: Span
-    args:      Expr[]
+    args:      Expr[*]
     trailing_comma: bool = false
 }
 
@@ -1727,7 +1727,7 @@ export IsPattern :: struct {
 export StructPattern :: struct {
     span:   Span
     id:     i64 = UNASSIGNED_NODE_ID
-    fields: StructPatternField[]
+    fields: StructPatternField[*]
 }
 
 /// One field of a struct pattern.
@@ -1788,7 +1788,7 @@ export RangePattern :: struct {
 export OrPattern :: struct {
     span:     Span
     id:       i64 = UNASSIGNED_NODE_ID
-    patterns: Pattern[]
+    patterns: Pattern[*]
 }
 
 // ---- Type expressions -----------------------------------------------------
@@ -1798,7 +1798,7 @@ export OrPattern :: struct {
 export FnTypeExpr :: struct {
     span:        Span
     id:          i64 = UNASSIGNED_NODE_ID
-    params:      TypeExpr[]
+    params:      TypeExpr[*]
     return_type: TypeExpr | null
 }
 
@@ -1845,13 +1845,13 @@ export array_suffix_text :: fn(kind: ArrayTypeKind, length: i64) -> string = mat
 /// list, in source order. Non-`BitOr` expressions are returned as a
 /// single-element list. Used by `vader/tools/fmt` and `vader/front/typecheck` to
 /// avoid hand-rolling the same recursion on each side.
-export collect_bitor_variants :: fn(e: Expr) -> Expr[] {
-    out: Expr[]: []
+export collect_bitor_variants :: fn(e: Expr) -> Expr[*] {
+    out: Expr[*]: []
     append_bitor_variants(e, out)
     return out
 }
 
-append_bitor_variants :: fn(e: Expr, out: Expr[]) -> void {
+append_bitor_variants :: fn(e: Expr, out: Expr[*]) -> void {
     match e {
         is BinaryExpr -> {
             if e.op == .BitOr {

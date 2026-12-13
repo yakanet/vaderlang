@@ -129,7 +129,7 @@ resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, 
 // type a generic fn takes at the hovered call, "" elsewhere.
 decl_hover :: fn(hit: ExternalHit, instance: string) -> JsonValue {
     d :: hit.target
-    parts: string[]: []
+    parts: string[*]: []
     header :: container_line(hit.module, d.owner)
     if header.byte_len() > 0 {
         parts.push(header)
@@ -244,7 +244,7 @@ intrinsic_hover :: fn(name: string) -> JsonValue | null {
 // and the shown lines of the **Example** in a code fence.
 format_vaderdoc :: fn(raw: string) -> string {
     sections :: AST.doc_sections(raw)
-    parts: string[]: []
+    parts: string[*]: []
     if sections.prose.byte_len() > 0 {
         parts.push(sections.prose)
     }
@@ -273,8 +273,8 @@ param_item :: fn(p: AST.DocParam) -> string {
 }
 
 // `items` as a Markdown bullet list.
-bullets :: fn(items: string[]) -> string {
-    out: string[]: []
+bullets :: fn(items: string[*]) -> string {
+    out: string[*]: []
     for item in items {
         out.push("- " + item)
     }

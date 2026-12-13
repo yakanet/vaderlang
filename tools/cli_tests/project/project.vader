@@ -50,7 +50,7 @@ stage :: fn(name: string, manifest: string | null) -> string {
 
 // What `vader` with `args` did, run in `cwd`, against the toolchain of the
 // repository.
-vader :: fn(args: string[], cwd: string | null = null) -> ProcessResult {
+vader :: fn(args: string[*], cwd: string | null = null) -> ProcessResult {
     options :: RunOptions { .cwd, .env = toolchain_env() }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran
@@ -284,7 +284,7 @@ test_no_argument_builds_the_current_folder :: fn() -> void {
 
 @test
 test_a_folder_that_does_not_say_what_to_build_is_refused :: fn() -> void {
-    refusals: [string, string | null, string][]: [
+    refusals: [string, string | null, string][*]: [
         ["bare", null, "holds neither a `build.vader` nor a `vader.json`"],
         ["no_entry", r"""{"name": "p"}""", "declares no entry"],
         [

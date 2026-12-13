@@ -81,7 +81,7 @@ is_stop_line :: fn(line: string) -> bool =
 // `vader: panic: m`, and any other `vader vm: m`, its ` at pc=N` dropped, is
 // `vader: trap: m`.
 native_stop :: fn(stderr: string) -> string {
-    lines: string[]: []
+    lines: string[*]: []
     for line in stderr.split("\n") {
         lines.push(native_line(line))
     }

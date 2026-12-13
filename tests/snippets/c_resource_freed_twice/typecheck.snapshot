@@ -35,7 +35,7 @@
   expr 29:5     CallExpr       :: void
   expr 29:5     IdentExpr      :: fn(T) -> void
   expr 9:28     StringLitExpr  :: string
-  expr 9:43     SeqLitExpr     :: string[]
+  expr 9:43     SeqLitExpr     :: string[*]
   expr 9:44     StringLitExpr  :: string
   expr 9:58     StringLitExpr  :: string
   expr 9:9      StructLitExpr  :: CLibrary

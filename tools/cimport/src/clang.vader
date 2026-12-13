@@ -30,7 +30,7 @@ export CRecord :: struct {
     /// A union marked `transparent_union`, which C passes as its first member.
     is_transparent: bool = false
     complete: bool
-    fields: CField[]
+    fields: CField[*]
     file: string
 }
 
@@ -41,7 +41,7 @@ export CConstant :: struct {
 
 export CEnum :: struct {
     key: string
-    constants: CConstant[]
+    constants: CConstant[*]
     file: string
 }
 
@@ -57,7 +57,7 @@ export CFunction :: struct {
     name: string
     /// The function's type as clang writes it: `int (const char *, int)`.
     type: string
-    params: CParam[]
+    params: CParam[*]
     variadic: bool
     is_inline: bool
     file: string
@@ -74,7 +74,7 @@ export Header :: struct {
     typedefs: Map<string, CTypedef> = Map<string, CTypedef> {}
     records: Map<string, CRecord> = Map<string, CRecord> {}
     enums: Map<string, CEnum> = Map<string, CEnum> {}
-    functions: CFunction[] = []
+    functions: CFunction[*] = []
     /// Records and enums with no name, by the id clang gave them, until a
     /// typedef names them.
     anonymous_records: Map<string, CRecord> = Map<string, CRecord> {}
@@ -241,7 +241,7 @@ PASTED_TOKENS :: "<scratch space>"
 read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string, pasted: bool) -> void {
     tag :: string_member(node, "tagUsed") else "struct"
     complete :: member(node, "completeDefinition") is JsonBool && !pasted
-    fields: CField[]: []
+    fields: CField[*]: []
     children :: items_at(node, ["inner"]) else []
     is_transparent :: children.any_match(c -> string_member(c, "kind") == "TransparentUnionAttr")
     for child in children {
@@ -289,7 +289,7 @@ read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string,
 }
 
 read_enum :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
-    constants: CConstant[]: []
+    constants: CConstant[*]: []
     next: i64 = 0
     children :: items_at(node, ["inner"]) else []
     for child in children {
@@ -384,7 +384,7 @@ source_text :: fn(header: Header, cursor: Cursor, path: string) -> string {
 read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
     name :: string_member(node, "name") else return
     written :: type_of(node)
-    params: CParam[]: []
+    params: CParam[*]: []
     children :: items_at(node, ["inner"]) else []
     for child in children {
         if string_member(child, "kind") == "ParmVarDecl" {

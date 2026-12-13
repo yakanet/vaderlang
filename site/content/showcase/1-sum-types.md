@@ -20,7 +20,7 @@ area :: fn(s: Shape) -> f64 = match s {
 }
 
 main :: fn() -> i32 {
-    shapes: Shape[]: [
+    shapes: Shape[*]: [
         Circle { .radius = 2.0 },
         Rect { .w = 3.0, .h = 4.0 },
     ]

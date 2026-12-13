@@ -41,7 +41,7 @@ low_bits :: fn(o: Offset) -> i8 = i8(o) & 7
 
 six_later :: fn(h: Hour) -> Hour = (h + 2 * 3) % 24
 
-first_free :: fn(taken: Hour[]) -> Hour | null {
+first_free :: fn(taken: Hour[*]) -> Hour | null {
     for h in 0..<24 {
         if !taken.any_match((t) -> t == h) {
             return Hour(h)
@@ -59,7 +59,7 @@ main :: fn() -> i32 {
     println(
         "${part_of_day(12)} ${part_of_day(5)} ${part_of_day(20)} ${low_bits(-3)} ${six_later(20)}",
     )
-    taken: Hour[]: [0, 1, 2]
+    taken: Hour[*]: [0, 1, 2]
     println("first free ${first_free(taken) else 0}")
     count: i32 = c.hour + 1
     count = count * 1000

@@ -9,7 +9,7 @@ Bot :: struct {
 }
 
 Arena :: struct {
-    bots: Bot[]
+    bots: Bot[*]
 }
 
 main :: fn() -> i32 {

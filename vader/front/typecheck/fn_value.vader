@@ -41,7 +41,7 @@ instantiate_fn_value :: fn(
     got: FnType,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     decl :: lookup_callee_fn_decl(expr, typed) else return got
     return instance_in_slot(expr, decl, got, [], expected, typed, diags)
@@ -61,7 +61,7 @@ infer_fn_instance :: fn(
     fn_ty: FnType,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     decl :: lookup_callee_fn_decl(e.callee, typed) else return TY_UNRESOLVED
     reject_extra_type_args(e.callee, e.type_args, fn_ty, typed, diags)
@@ -75,13 +75,13 @@ instance_in_slot :: fn(
     site: AST.Expr,
     decl: AST.FnDecl,
     fn_ty: FnType,
-    type_args: AST.TypeExpr[],
+    type_args: AST.TypeExpr[*],
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     bindings :: Map<i32, Type> {}
-    own: InferVar[]: []
+    own: InferVar[*]: []
     for tp in fn_ty.type_params {
         v :: fresh_infer_var(typed, tp)
         bindings[tp.symbol.id] = v
@@ -114,7 +114,7 @@ method_value_instance :: fn(
     receiver: Type,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     bindings :: Map<i32, Type> {}
     for tp in fn_ty.type_params {
@@ -145,7 +145,7 @@ bound_by_slot :: fn(
     held: Set<i32> | null,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if open {
         slot :: slot_fn_type(settled_slot(expected, typed)) else {
@@ -194,7 +194,7 @@ slot_fn_type :: fn(expected: Type | null) -> FnType | null {
 
 // T3069 for `decl`, instantiated as a value at the site `role` plays at `span`
 // with a parameter nothing binds.
-report_unbound :: fn(role: CallRole, span: Span, decl: AST.FnDecl, diags: Diagnostic[]) -> void =
+report_unbound :: fn(role: CallRole, span: Span, decl: AST.FnDecl, diags: Diagnostic[*]) -> void =
     diags.push(typecheck_error(.TypeArgumentNotInferable, span, unbound_hint(role, decl.name)))
 
 unbound_hint :: fn(role: CallRole, name: string) -> string {
@@ -232,15 +232,15 @@ note_fn_alias :: fn(s: AST.LetStmt, got: Type, typed: TypedProgram) -> void {
 ///
 /// @param typed  the module.
 /// @param diags  receives T3069 and T3006.
-settle_fn_references :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
-    roles: CallRole[]: [.Reference, .MethodValue]
+settle_fn_references :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    roles: CallRole[*]: [.Reference, .MethodValue]
     for role in roles {
         settle_instances(role, typed, diags)
     }
 }
 
 // Settle the instance each site playing `role` names.
-settle_instances :: fn(role: CallRole, typed: TypedProgram, diags: Diagnostic[]) -> void {
+settle_instances :: fn(role: CallRole, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     for [id, callee] in sites_of(typed.call_sites, role) {
         if callee !is DirectFn {
             continue

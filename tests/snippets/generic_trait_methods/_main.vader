@@ -22,7 +22,7 @@ Box implements Conv {
 }
 
 Bag :: struct<T> {
-    items: T[]
+    items: T[*]
 }
 
 Bag<T> implements<T> Conv {

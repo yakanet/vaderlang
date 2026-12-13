@@ -61,7 +61,7 @@ is_bf_char :: fn(c: char) -> bool {
 }
 
 // Decode codepoints from `source` and keep the eight BF characters.
-tokenize_bf :: fn(source: string) -> char[] = source.chars().filter(is_bf_char).collect()
+tokenize_bf :: fn(source: string) -> char[*] = source.chars().filter(is_bf_char).collect()
 
 // ---- bracket matcher -----------------------------------------------------
 
@@ -69,9 +69,9 @@ tokenize_bf :: fn(source: string) -> char[] = source.chars().filter(is_bf_char).
 // Non-bracket tokens get -1. Mismatched brackets return an empty array
 // (caller detects and bails). One linear pass: each entry is pushed as
 // `-1` then overwritten on the matching `]`.
-match_brackets :: fn(tokens: char[]) -> i32[] {
-    partner: i32[]: []
-    open_stack: i64[]: [] // grow-only ; `sp` is the logical top
+match_brackets :: fn(tokens: char[*]) -> i32[*] {
+    partner: i32[*]: []
+    open_stack: i64[*]: [] // grow-only ; `sp` is the logical top
     sp: i64 = 0
     for j in 0..<tokens.len() {
         partner.push(-1)
@@ -113,7 +113,7 @@ match_brackets :: fn(tokens: char[]) -> i32[] {
 
 // Append the `.virt` lines of one Brainfuck instruction, the `idx`-th of the
 // program, to `sb`. `partner` pairs each bracket with its match.
-emit_bf_char :: fn(sb: StringBuilder, c: char, idx: i64, partner: i32[]) -> void {
+emit_bf_char :: fn(sb: StringBuilder, c: char, idx: i64, partner: i32[*]) -> void {
     match c {
         // Move right, and grow the tape when the pointer steps past its end. The
         // pointer moves one cell at a time, so it reaches the end exactly when a
@@ -215,7 +215,7 @@ add_to_cell :: fn(delta: i32) -> string = """
 //
 // `tokens` are the program's instructions and `partner` their bracket pairing
 // (`match_brackets`), which must be complete.
-compile_brainfuck :: fn(tokens: char[], partner: i32[]) -> string {
+compile_brainfuck :: fn(tokens: char[*], partner: i32[*]) -> string {
     sb :: StringBuilder {}
     // mem = [0] : the tape starts as a single zero cell and grows on demand as
     // `>` walks past its end (see emit_bf_char), so only the cells a program
@@ -287,7 +287,7 @@ FLAGS :: [
 help_text :: fn() -> string =
     Cli.render_program_help("brainfuck", "[options] <program.bf>", SUMMARY, FLAGS)
 
-main :: fn(argv: string[]) -> i32 {
+main :: fn(argv: string[*]) -> i32 {
     args :: Cli.parse(argv[1..<argv.len()], FLAGS)
     // `--help` outranks a mistyped flag next to it.
     if Cli.bool_flag(args, "help") {

@@ -17,7 +17,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 positions :: fn(level: Level) -> Iterator<Pos> {

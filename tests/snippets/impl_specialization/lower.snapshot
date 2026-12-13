@@ -19,10 +19,10 @@
       std.console.println<string>(concat_7(snippet.Wrapper<MonType>.poke(wm), " ", snippet.Wrapper<AnyObject>.poke(snippet.wrap<Other>(o)), " ", snippet.Wrapper<i32>.poke(snippet.wrap<i32>(3)), " ", snippet.Wrapper<string>.poke(snippet.wrap<string>("s"))))
       std.console.println<string>(concat_9(snippet.show(wm), " ", snippet.show(snippet.wrap<Other>(o)), " ", snippet.relay<MonType>(m), " ", snippet.relay<Other>(o), " ", snippet.relay<i32>(4)))
       std.console.println<string>(concat_7(snippet.bounded<Wrapper<MonType>>(wm), " ", snippet.bounded<Wrapper<Other>>(snippet.wrap<Other>(o)), " ", snippet.both<Wrapper<MonType>>(wm), " ", snippet.both<Wrapper<i32>>(snippet.wrap<i32>(5))))
-      ms: MonType[] = [m] :MonType[]
-      os: Other[] = [o, o] :Other[]
+      ms: MonType[*] = [m] :MonType[*]
+      os: Other[*] = [o, o] :Other[*]
       std.console.println<string>(concat_7(snippet.MonType[].poke(ms), " ", snippet.Other[].poke(os), " ", snippet.MonType[].poke(snippet.pair<MonType>(m)), " ", snippet.Other[].poke(snippet.pair<Other>(o))))
-      std.console.println<string>(concat_7(snippet.show(ms), " ", snippet.show(os), " ", snippet.bounded<MonType[]>(ms), " ", snippet.bounded<Other[]>(os)))
+      std.console.println<string>(concat_7(snippet.show(ms), " ", snippet.show(os), " ", snippet.bounded<MonType[*]>(ms), " ", snippet.bounded<Other[*]>(os)))
       std.console.println<string>(concat_3(snippet.fancy_or_plain(wm), " ", snippet.fancy_or_plain(snippet.wrap<Other>(o))))
       return 0
   }
@@ -114,16 +114,16 @@
   snippet.relay<MonType> :: fn(x: MonType) -> string {  // snippet$relay__snippet_MonType
       snippet.show(snippet.wrap<MonType>(x))
   }
-  snippet.pair<MonType> :: fn(x: MonType) -> MonType[] {  // snippet$pair__snippet_MonType
-      [x, x] :MonType[]
+  snippet.pair<MonType> :: fn(x: MonType) -> MonType[*] {  // snippet$pair__snippet_MonType
+      [x, x] :MonType[*]
   }
-  snippet.pair<Other> :: fn(x: Other) -> Other[] {  // snippet$pair__snippet_Other
-      [x, x] :Other[]
+  snippet.pair<Other> :: fn(x: Other) -> Other[*] {  // snippet$pair__snippet_Other
+      [x, x] :Other[*]
   }
-  snippet.bounded<MonType[]> :: fn(x: MonType[]) -> string {  // snippet$bounded__snippet_MonType__
+  snippet.bounded<MonType[*]> :: fn(x: MonType[*]) -> string {  // snippet$bounded__snippet_MonType__
       snippet.MonType[].poke(x)
   }
-  snippet.bounded<Other[]> :: fn(x: Other[]) -> string {  // snippet$bounded__snippet_Other__
+  snippet.bounded<Other[*]> :: fn(x: Other[*]) -> string {  // snippet$bounded__snippet_Other__
       snippet.Other[].poke(x)
   }
   snippet.bounded<Wrapper<MonType>> :: fn(x: Wrapper<MonType>) -> string {  // snippet$bounded__snippet_Wrapper_snippet_MonType_

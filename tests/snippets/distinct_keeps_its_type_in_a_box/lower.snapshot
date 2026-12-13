@@ -91,9 +91,9 @@
       q: i32 | Seat = 2
       bag: Set<i32 | Seat> = Set<Any> {
           .inner = Map<Any, bool> {
-              .ekeys = [] :Any[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :Any[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
@@ -257,7 +257,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.equals  // std_core$bool$Equals$equals
     fn std.core.bool.to_string  // std_core$bool$Display$to_string

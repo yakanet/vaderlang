@@ -34,7 +34,7 @@ import "std/string_builder"
 /// Compiled regex. Treat as opaque: the field layout may change.
 export Pattern :: struct {
     @internal
-    insts:       Inst[]
+    insts:       Inst[*]
     @internal
     group_count: i64
 }
@@ -46,7 +46,7 @@ export Pattern :: struct {
 export Match :: struct {
     start:  i64
     end:    i64
-    groups: string[]
+    groups: string[*]
 }
 
 /// Error returned by `compile` when the pattern doesn't parse.
@@ -74,7 +74,7 @@ export InstAny :: struct {}
 /// Match any codepoint in `ranges`. Each `[lo, hi]` is inclusive ;
 /// `negated == true` flips the membership test.
 export InstClass :: struct {
-    ranges:  CharRange[]
+    ranges:  CharRange[*]
     negated: bool
 }
 
@@ -117,7 +117,7 @@ export InstAnchorEnd :: struct {}
 Parser :: struct {
     pattern:        string
     cursor:         i64
-    insts:          Inst[]
+    insts:          Inst[*]
     next_group_id:  i64
     // Current group-nesting depth. Bumped on each `(` descent and capped at
     // MAX_GROUP_DEPTH so a pathological `(((...` can't overflow the parser's
@@ -176,8 +176,8 @@ parse_alternation :: fn(p: Parser) -> void | RegexError {
     // Flat `branches_buf` + `branch_offsets[i..i+1]` slice. A nested
     // `Inst[][]` would be more direct but the current code generator
     // doesn't handle indexing into one.
-    branches_buf: Inst[]: []
-    branch_offsets: i64[]: [0]
+    branches_buf: Inst[*]: []
+    branch_offsets: i64[*]: [0]
     branches_buf.push_all(extract_range(p.insts, branch_start, p.insts.len()))
     branch_offsets.push(branches_buf.len())
     p.insts = truncate_to(p.insts, branch_start)
@@ -200,7 +200,7 @@ parse_alternation :: fn(p: Parser) -> void | RegexError {
     //   S_{N-1}: <b_{N-1}>
     //   end:
     n :: branch_offsets.len() - 1
-    end_jumps: i64[]: []
+    end_jumps: i64[*]: []
     for i in 0..<n - 1 {
         split_pos :: p.insts.len()
         p.insts.push(InstSplit { .a = 0, .b = 0 })
@@ -229,9 +229,9 @@ parse_alternation :: fn(p: Parser) -> void | RegexError {
 // composite fragment un-rebased (`(a|b)*`, `(a*)*`, `(a|b){2,3}`)
 // self-loops or jumps into the wrong instruction.
 // Whole-fragment form: the common case for the quantifier wrappers.
-push_atom_rebased :: fn(dst: Inst[], atom: Inst[], old_start: i64) = push_fragment_rebased(dst, atom, 0, atom.len(), old_start)
+push_atom_rebased :: fn(dst: Inst[*], atom: Inst[*], old_start: i64) = push_fragment_rebased(dst, atom, 0, atom.len(), old_start)
 
-push_fragment_rebased :: fn(dst: Inst[], src: Inst[], lo: i64, hi: i64, old_start: i64) -> void {
+push_fragment_rebased :: fn(dst: Inst[*], src: Inst[*], lo: i64, hi: i64, old_start: i64) -> void {
     shift :: dst.len() - old_start
     for i in lo..<hi {
         inst :: src[i]
@@ -371,7 +371,7 @@ apply_counted :: fn(p: Parser, atom_start: i64) -> void | RegexError {
     if has_upper {
         // {n,m} : up to (m - n) optional copies. Each one : Split atom, after.
         diff :: m - n
-        splits: i64[]: []
+        splits: i64[*]: []
         for _ in 0..<diff {
             split_pos :: p.insts.len()
             splits.push(split_pos)
@@ -507,7 +507,7 @@ parse_char_class :: fn(p: Parser) -> void | RegexError {
         negated = true
         p.cursor = p.cursor + 1
     }
-    ranges: CharRange[]: []
+    ranges: CharRange[*]: []
     for !at_end(p) && peek(p) != ']' {
         lo_c :: read_class_char(p) else return lo_c
         is_range :: p.cursor + 1 < p.pattern.byte_len()
@@ -564,7 +564,7 @@ parse_decimal_count :: fn(p: Parser) -> i64 | RegexError {
     return acc
 }
 
-word_class_ranges :: fn() -> CharRange[] {
+word_class_ranges :: fn() -> CharRange[*] {
     return [
         CharRange { .lo = '0', .hi = '9' },
         CharRange { .lo = 'A', .hi = 'Z' },
@@ -573,7 +573,7 @@ word_class_ranges :: fn() -> CharRange[] {
     ]
 }
 
-space_class_ranges :: fn() -> CharRange[] {
+space_class_ranges :: fn() -> CharRange[*] {
     return [
         CharRange { .lo = ' ',  .hi = ' '  },
         CharRange { .lo = '\t', .hi = '\t' },
@@ -591,14 +591,14 @@ next_codepoint :: fn(s: string, offset: i64) = offset + s.codepoint_at_byte(offs
 // `arr[lo..<hi]` (ArraySlice op) and `dst.push_all(src)` (ArrayPushAll op) are
 // intrinsics that see the concrete element type post-mono, so they don't.
 // `push_all` itself is now a built-in array method: no local helper needed.
-extract_range :: fn(arr: Inst[], start: i64, end: i64) -> Inst[] {
+extract_range :: fn(arr: Inst[*], start: i64, end: i64) -> Inst[*] {
     view :: arr[start..<end]
-    out: Inst[]: [] * view.len()
+    out: Inst[*]: [] * view.len()
     out.push_all(view)
     return out
 }
 
-truncate_to :: fn(arr: Inst[], n: i64) = extract_range(arr, 0, n)
+truncate_to :: fn(arr: Inst[*], n: i64) = extract_range(arr, 0, n)
 
 // ---- Match / Search -------------------------------------------------------
 
@@ -622,9 +622,9 @@ export find :: fn(self: Pattern, input: string) -> Match | null {
 
 /// All non-overlapping matches in `input`, left-to-right. Empty matches
 /// advance by one codepoint to avoid an infinite loop.
-export find_all :: fn(self: Pattern, input: string) -> Match[] {
+export find_all :: fn(self: Pattern, input: string) -> Match[*] {
     n :: input.byte_len()
-    out: Match[]: []
+    out: Match[*]: []
     start: i64 = 0
     for start <= n {
         m :: run_at(self, input, start)
@@ -691,7 +691,7 @@ expand_replacement :: fn(sb: StringBuilder, repl: string, m: Match) -> void {
 
 Thread :: struct {
     pc:     i64
-    groups: i64[]
+    groups: i64[*]
 }
 
 // Sentinel for "this slot was never written".
@@ -715,24 +715,24 @@ run_at :: fn(p: Pattern, input: string, start: i64) -> Match | null {
 /// try `ab` after `a` matched a prefix (leftmost-first would otherwise
 /// make `matches` depend on alternative order). Answers the group slots of the
 /// match, or `null`.
-run_vm :: fn(p: Pattern, input: string, start: i64, full: bool) -> i64[] | null {
+run_vm :: fn(p: Pattern, input: string, start: i64, full: bool) -> i64[*] | null {
     slots :: 2 * (p.group_count + 1)
-    current: Thread[] = []
-    next: Thread[] = []
+    current: Thread[*] = []
+    next: Thread[*] = []
     // Per-step pc dedup : `seen[pc] == gen` means pc already holds a
     // (higher-priority) thread this step. Kills the exponential thread
     // blowup on `(a+)+` AND bounds `add_thread`'s epsilon recursion on
     // cyclic programs (`(a*)*`).
-    seen: i64[]: [0] * p.insts.len()
+    seen: i64[*]: [0] * p.insts.len()
     gen: i64 = 1
 
-    seed_groups: i64[]: [SLOT_UNSET] * slots
+    seed_groups: i64[*]: [SLOT_UNSET] * slots
     add_thread(current, 0, seed_groups, p, input, start, seen, gen)
     n :: input.byte_len()
 
     // The groups of the last thread to match. A greedy pattern matches again at
     // every step, so the caller slices the groups once the run is over.
-    winner: i64[] | null = null
+    winner: i64[*] | null = null
     pos := start
     for pos <= n {
         c_at_pos: char = ' '
@@ -825,17 +825,17 @@ class_matches :: fn(inst: InstClass, c: char) -> bool {
 // (copy-on-write) capture array reaching it.
 WorkItem :: struct {
     pc:     i64
-    groups: i64[]
+    groups: i64[*]
 }
 
 add_thread :: fn(
-    out: Thread[],
+    out: Thread[*],
     start_pc: i64,
-    start_groups: i64[],
+    start_groups: i64[*],
     p: Pattern,
     input: string,
     pos: i64,
-    seen: i64[],
+    seen: i64[*],
     gen: i64,
 ) -> void {
     // Iterative epsilon-closure (was recursive). A long ACYCLIC epsilon chain
@@ -845,7 +845,7 @@ add_thread :: fn(
     // depth limit. Children are pushed in REVERSE of the recursive visit order so
     // they pop in order, preserving thread priority (first arrival at a pc wins ;
     // later arrivals are dropped by `seen`).
-    stack: WorkItem[]: [WorkItem { .pc = start_pc, .groups = start_groups }]
+    stack: WorkItem[*]: [WorkItem { .pc = start_pc, .groups = start_groups }]
     for stack.len() > 0 {
         item :: stack[stack.len() - 1]
         stack.remove_last()
@@ -863,7 +863,7 @@ add_thread :: fn(
                 stack.push(WorkItem { .pc = inst.a, .groups })
             }
             is InstSave -> {
-                g: i64[]: []
+                g: i64[*]: []
                 g.push_all(groups)
                 g[inst.slot] = pos
                 stack.push(WorkItem { .pc = pc + 1, .groups = g })
@@ -883,9 +883,9 @@ add_thread :: fn(
     }
 }
 
-captured_groups :: fn(groups: i64[], input: string) -> string[] {
+captured_groups :: fn(groups: i64[*], input: string) -> string[*] {
     n_groups :: groups.len() / 2
-    out: string[]: []
+    out: string[*]: []
     for i in 0..<n_groups {
         lo_slot :: groups[2 * i]
         hi_slot :: groups[2 * i + 1]
@@ -898,8 +898,8 @@ captured_groups :: fn(groups: i64[], input: string) -> string[] {
     return out
 }
 
-truncate_threads :: fn(threads: Thread[], cutoff: i64) -> Thread[] {
-    out: Thread[]: []
+truncate_threads :: fn(threads: Thread[*], cutoff: i64) -> Thread[*] {
+    out: Thread[*]: []
     for i in 0..<cutoff {
         out.push(threads[i])
     }

@@ -20,7 +20,7 @@ check_impl_members :: fn(
     trait_type: TraitType,
     for_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if is_toolchain_trait(trait_type.symbol, typed) {
         return
@@ -68,7 +68,7 @@ check_member_signature :: fn(
     trait_type: TraitType,
     for_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if member.sam_synthetic || member.materialized {
         return
@@ -110,7 +110,7 @@ expected_got :: fn(want: Type, got: Type) -> string =
 
 // T3024 for each parameter of a member of `d` that writes no type: the impls of the
 // trait read theirs there.
-reject_untyped_member_params :: fn(d: AST.TraitDecl, diags: Diagnostic[]) -> void {
+reject_untyped_member_params :: fn(d: AST.TraitDecl, diags: Diagnostic[*]) -> void {
     for m in d.members {
         for i in receiver_count(m)..<m.params.len() {
             p :: m.params[i]
@@ -171,7 +171,7 @@ ufcs_method_type :: fn(
     trait_method: AST.FnDecl | null,
     trait_type: TraitType | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> FnType {
     if fd.inherits != null && trait_type != null {
         // Quantified over the impl's parameters, then the trait member's own.
@@ -180,7 +180,7 @@ ufcs_method_type :: fn(
             else return mk_fn([], TY_UNRESOLVED, of_impl)
         return FnType { ...inherited, .type_params = of_impl + inherited.type_params }
     }
-    rest: Type[]: []
+    rest: Type[*]: []
     from_trait :: trait_param_types(fd, for_ty, trait_method, trait_type, typed)
     skip :: receiver_count(fd)
     for i in skip..<fd.params.len() {
@@ -197,7 +197,7 @@ impl_member_quantifier :: fn(
     impl_: AST.ImplDecl,
     fd: AST.FnDecl,
     resolved: ResolvedModule,
-) -> TypeParamType[] {
+) -> TypeParamType[*] {
     of_impl :: impl_type_params_of(impl_, resolved)
     if fd.type_params.len() == 0 {
         return of_impl
@@ -223,9 +223,9 @@ declare_impl_method_for_trait :: fn(
     trait_method: AST.FnDecl | null,
     trait_type: TraitType | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
-    params: Type[]: []
+    params: Type[*]: []
     from_trait :: trait_param_types(fd, for_ty, trait_method, trait_type, typed)
     generic :: trait_type != null && trait_method != null && trait_method.type_params.len() > 0
     for i in 0..<fd.params.len() {
@@ -249,7 +249,7 @@ declare_impl_return :: fn(
     trait_method: AST.FnDecl | null,
     trait_type: TraitType | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     // An unannotated member takes the trait method's return type, with `Self`
     // substituted to `for_ty`: `Direction implements Turnable { turn_left :: fn(self) = ... }`
@@ -283,7 +283,7 @@ param_type :: fn(
     given: Type | null,
     for_ty: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     written :: p.ty else {
         if p.name == "self" {
@@ -308,7 +308,7 @@ trait_param_types :: fn(
     trait_method: AST.FnDecl | null,
     trait_type: TraitType | null,
     typed: TypedProgram,
-) -> Type[] | null {
+) -> Type[*] | null {
     method :: trait_method else return null
     implemented :: trait_type else return null
     unwritten :: fd.params.any_match((p) -> p.ty == null && p.name != "self")
@@ -320,7 +320,7 @@ trait_param_types :: fn(
 }
 
 // The type `types` holds at `i`, null past its ends or without types.
-given_at :: fn(types: Type[] | null, i: i64) -> Type | null {
+given_at :: fn(types: Type[*] | null, i: i64) -> Type | null {
     if types == null || i < 0 || i >= types.len() {
         return null
     }

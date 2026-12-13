@@ -48,8 +48,8 @@
           __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.relay_twice<Square, Circle | Square>(sq, Square { .s = 0 }))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      circles: Circle[] = [Circle { .r = 0 }] :Circle[]
-      squares: Square[] = [Square { .s = 0 }] :Square[]
+      circles: Circle[*] = [Circle { .r = 0 }] :Circle[*]
+      squares: Square[*] = [Square { .s = 0 }] :Square[*]
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
           __off_11: i64 = 0
@@ -60,16 +60,16 @@
       } :string)
       return 0
   }
-  snippet.relay_method<Circle> :: fn(samples: Circle[], x: Circle | Square) -> bool {  // snippet$relay_method__snippet_Circle
+  snippet.relay_method<Circle> :: fn(samples: Circle[*], x: Circle | Square) -> bool {  // snippet$relay_method__snippet_Circle
       snippet.holds_kind<Circle>(samples, x)
   }
-  snippet.relay_method<Square> :: fn(samples: Square[], x: Circle | Square) -> bool {  // snippet$relay_method__snippet_Square
+  snippet.relay_method<Square> :: fn(samples: Square[*], x: Circle | Square) -> bool {  // snippet$relay_method__snippet_Square
       snippet.holds_kind<Square>(samples, x)
   }
-  snippet.relay_method_twice<Circle> :: fn(samples: Circle[], x: Circle | Square) -> bool {  // snippet$relay_method_twice__snippet_Circle
+  snippet.relay_method_twice<Circle> :: fn(samples: Circle[*], x: Circle | Square) -> bool {  // snippet$relay_method_twice__snippet_Circle
       snippet.relay_method<Circle>(samples, x)
   }
-  snippet.relay_method_twice<Square> :: fn(samples: Square[], x: Circle | Square) -> bool {  // snippet$relay_method_twice__snippet_Square
+  snippet.relay_method_twice<Square> :: fn(samples: Square[*], x: Circle | Square) -> bool {  // snippet$relay_method_twice__snippet_Square
       snippet.relay_method<Square>(samples, x)
   }
   snippet.is_a<Circle, Circle | Square> :: fn(x: Circle | Square) -> bool {  // snippet$is_a__snippet_Circle__snippet_Circle___snippet_Square
@@ -112,10 +112,10 @@
   snippet.relay_twice<Square, Circle | Square> :: fn(x: Circle | Square, sample: Square) -> bool {  // snippet$relay_twice__snippet_Square__snippet_Circle___snippet_Square
       snippet.relay<Square, Circle | Square>(x, sample)
   }
-  snippet.holds_kind<Circle> :: fn(samples: Circle[], x: Circle | Square) -> bool {  // snippet$holds_kind__snippet_Circle
+  snippet.holds_kind<Circle> :: fn(samples: Circle[*], x: Circle | Square) -> bool {  // snippet$holds_kind__snippet_Circle
       x is Circle
   }
-  snippet.holds_kind<Square> :: fn(samples: Square[], x: Circle | Square) -> bool {  // snippet$holds_kind__snippet_Square
+  snippet.holds_kind<Square> :: fn(samples: Square[*], x: Circle | Square) -> bool {  // snippet$holds_kind__snippet_Square
       x is Square
   }
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {

@@ -14,7 +14,7 @@ Counter :: struct {
 
 main :: fn() -> i32 {
     counter :: Counter {}
-    tasks: Task<void>[]: []
+    tasks: Task<void>[*]: []
     for i in 0..<2 {
         tasks.push(launch(() -> { counter.n += 1 }))
     }

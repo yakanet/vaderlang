@@ -115,7 +115,8 @@
                     "kind": "IdentExpr",
                     "name": "null"
                   }
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

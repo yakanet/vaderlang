@@ -15,12 +15,12 @@ import "std/runtime"
 // atom. On the VM, `bytes()` copies (no aliasing), so reads are trivially
 // stable ; the assertion holds identically on both targets.
 
-view_of :: fn(seed: i32) -> u8[] {
+view_of :: fn(seed: i32) -> u8[*] {
     s :: "vader-byte-view-payload-${seed}"
     return s.bytes()
 }
 
-fold :: fn(v: u8[]) -> u64 {
+fold :: fn(v: u8[*]) -> u64 {
     acc: u64 = u64(0)
     for b in v { acc = acc + u64(b) }
     return acc

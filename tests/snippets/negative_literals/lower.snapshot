@@ -76,7 +76,7 @@
           }
       }
       std.console.println<string>({
-          __p_14: i32 = ([-1, -2] :i32[])[1]
+          __p_14: i32 = ([-1, -2] :i32[*])[1]
           __p_15: string = snippet.sign(-1)
           __p_16: string = snippet.sign(-2)
           __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(85) +% (std_core$Intrinsic$byte_len(__p_15) +% std_core$Intrinsic$byte_len(__p_16)))
@@ -114,7 +114,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

@@ -40,14 +40,14 @@ export OperandRef :: struct {
 /// @param op  the op whose operands to describe.
 /// @return    one entry per printed operand, up to the last index ; empty for an
 ///            op whose operands point at nothing.
-export operand_refs :: fn(op: Op) -> OperandRef[] {
-    refs: OperandRef[]: []
+export operand_refs :: fn(op: Op) -> OperandRef[*] {
+    refs: OperandRef[*]: []
     write_op_refs(StringBuilder {}, refs, op)
     return refs
 }
 
 // Print `mnemonic` then the number of each operand, noting what each names.
-printed :: fn(out: StringBuilder, refs: OperandRef[], mnemonic: string, operands: OperandRef[]) -> void {
+printed :: fn(out: StringBuilder, refs: OperandRef[*], mnemonic: string, operands: OperandRef[*]) -> void {
     out.append(mnemonic)
     for operand in operands {
         out.append(" ${operand.index}")

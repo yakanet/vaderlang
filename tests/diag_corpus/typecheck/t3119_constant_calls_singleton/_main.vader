@@ -4,9 +4,9 @@
 module "snippet"
 
 @singleton
-names :: fn() -> string[] = []
+names :: fn() -> string[*] = []
 
-export TABLE: string[]: names()
+export TABLE: string[*]: names()
 
 export COUNT: i64: names().len() + 1
 

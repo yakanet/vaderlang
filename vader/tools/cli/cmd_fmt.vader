@@ -14,7 +14,7 @@ import "vader/tools/fmt"
 // unrecognised token became a path, so `vader fmt --nope dir/` reported
 // `path not found: --nope` and exited 0. It now goes through the shared parser
 // like every other action, and `run_fmt` takes the decoded options.
-cmd_fmt :: fn(args: string[]) -> i32 {
+cmd_fmt :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("fmt", args)
     if parsed is i32 {
         return parsed
@@ -24,7 +24,7 @@ cmd_fmt :: fn(args: string[]) -> i32 {
 }
 
 // The paths to format: the current directory when none is given.
-fmt_paths :: fn(positionals: string[]) -> string[] {
+fmt_paths :: fn(positionals: string[*]) -> string[*] {
     if positionals.len() == 0 {
         return ["."]
     }

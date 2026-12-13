@@ -9,10 +9,10 @@
   expr 14:53    CallExpr       :: i32
   expr 14:53    IdentExpr      :: fn(Circle | Square) -> i32
   expr 14:55    IdentExpr      :: Circle | Square
-  expr 17:22    SeqLitExpr     :: (Circle | Square)[]
-  expr 17:23    StructLitExpr  :: Circle
-  expr 17:47    StructLitExpr  :: Square
-  expr 19:14    IdentExpr      :: (Circle | Square)[]
+  expr 17:23    SeqLitExpr     :: (Circle | Square)[*]
+  expr 17:24    StructLitExpr  :: Circle
+  expr 17:48    StructLitExpr  :: Square
+  expr 19:14    IdentExpr      :: (Circle | Square)[*]
   expr 20:18    CallExpr       :: i32
   expr 20:18    IdentExpr      :: fn(Circle | Square, fn(Circle | Square) -> i32) -> i32
   expr 20:24    IdentExpr      :: Circle | Square

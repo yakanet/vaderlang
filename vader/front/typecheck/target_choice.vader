@@ -33,13 +33,13 @@ export chosen_type_expr :: fn(value: AST.Expr, resolved: ResolvedModule) -> AST.
 /// each is declared and checked on every host.
 ///
 /// @param value  the right-hand side of a module constant that chooses by the target.
-export target_alternatives :: fn(value: AST.Expr) -> AST.Expr[] {
-    out: AST.Expr[]: []
+export target_alternatives :: fn(value: AST.Expr) -> AST.Expr[*] {
+    out: AST.Expr[*]: []
     collect_alternatives(value, out)
     return out
 }
 
-collect_alternatives :: fn(value: AST.Expr, out: AST.Expr[]) -> void {
+collect_alternatives :: fn(value: AST.Expr, out: AST.Expr[*]) -> void {
     if value is AST.IfExpr {
         collect_block(value.then_block, out)
         branch :: value.else_branch
@@ -62,7 +62,7 @@ collect_alternatives :: fn(value: AST.Expr, out: AST.Expr[]) -> void {
     out.push(value)
 }
 
-collect_block :: fn(block: AST.BlockExpr, out: AST.Expr[]) -> void {
+collect_block :: fn(block: AST.BlockExpr, out: AST.Expr[*]) -> void {
     tail :: block_value(block) else return
     collect_alternatives(tail, out)
 }

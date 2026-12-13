@@ -45,7 +45,7 @@
       }))
       p: Pair<i32> = Pair<i32> {
           .first = 7,
-          .items = [] :i32[],
+          .items = [] :i32[*],
           .label = {
               __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
               __off_1: i64 = 0
@@ -69,8 +69,8 @@
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
       c: Chain<string> = Chain<string> {
-          .first = ["a", "b"] :string[],
-          .items = [] :string[][],
+          .first = ["a", "b"] :string[*],
+          .items = [] :string[*][*],
           .label = {
               __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
               __off_6: i64 = 0
@@ -80,7 +80,7 @@
           } :string,
           .depth = 0,
       }
-      @array.push(c.items, ["z"] :string[])
+      @array.push(c.items, ["z"] :string[*])
       std.console.println<string>({
           __p_5: i64 = @array.len(c.first)
           __p_6: i64 = @array.len(c.items)
@@ -109,8 +109,8 @@
       } :string)
       return 0
   }
-  snippet.Pair<i32> :: struct { first: i32, items: i32[], label: string }  // snippet$Pair__i32
-  snippet.Chain<string> :: struct { first: string[], items: string[][], label: string, depth: i32 }  // snippet$Chain__string
+  snippet.Pair<i32> :: struct { first: i32, items: i32[*], label: string }  // snippet$Pair__i32
+  snippet.Chain<string> :: struct { first: string[*], items: string[*][*], label: string, depth: i32 }  // snippet$Chain__string
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

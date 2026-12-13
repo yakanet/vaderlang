@@ -21,7 +21,7 @@ main :: fn() -> i32 {
     println(outcome_of(one.join()))
     two :: launch(work)
     println(outcome_of(two.timeout(5.seconds())))
-    tasks: Task<void>[]: [launch(work), launch(work)]
+    tasks: Task<void>[*]: [launch(work), launch(work)]
     for result in join_all(tasks) {
         println(outcome_of(result))
     }

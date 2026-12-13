@@ -17,7 +17,7 @@ import "vader/core/types"
 warn_discarded_errors :: fn(
     block: AST.BlockExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for stmt in block.stmts.filter_is<AST.ExprStmt>() {
         warn_discarded(stmt.expr, typed, diags)
@@ -29,14 +29,14 @@ warn_discarded_errors :: fn(
 warn_discarded_trailing :: fn(
     block: AST.BlockExpr,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     trailing :: block.trailing else return
     warn_discarded(trailing, typed, diags)
 }
 
 // Warn on `e`, whose value nothing reads, or on each of its branches.
-warn_discarded :: fn(e: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> void {
+warn_discarded :: fn(e: AST.Expr, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     match e {
         is AST.IfExpr | AST.MatchExpr -> {
             for branch in branch_values(e) {

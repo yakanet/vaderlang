@@ -68,7 +68,7 @@
       } :string)
       std.console.println<string>(concat_2("pressed ", snippet.press(Button { .label = "ok", .on_click = __lambda_snippet_4 })))
       std.console.println<string>(concat_2("pressed ", snippet.press(Button { .label = "idle", .on_click = null })))
-      snippet.each<string>(["a", "b"] :string[], __lambda_snippet_5)
+      snippet.each<string>(["a", "b"] :string[*], __lambda_snippet_5)
       std.console.println<string>(snippet.describe(__lambda_snippet_6, i64(7)))
       std.console.println<string>(snippet.describe("fixed", i64(7)))
       g: Gauge = Gauge { .level = 1 }
@@ -116,12 +116,12 @@
   snippet.same<i32> :: fn(x: i32) -> i32 {  // snippet$same__i32
       x
   }
-  snippet.each<string> :: fn(items: string[], visit: fn(string) -> void | null) -> void {  // snippet$each__string
+  snippet.each<string> :: fn(items: string[*], visit: fn(string) -> void | null) -> void {  // snippet$each__string
       if visit is null {
           return
       }
       {
-          __for_arr_0: string[] = items
+          __for_arr_0: string[*] = items
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -152,7 +152,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

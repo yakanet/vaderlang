@@ -35,7 +35,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Field"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false

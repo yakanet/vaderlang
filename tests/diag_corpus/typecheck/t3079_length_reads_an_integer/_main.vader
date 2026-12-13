@@ -9,12 +9,12 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 LIMIT :: 4
 
-@extern(PROCESS) text :: fn(@c(length = name) values: i32[], name: string) -> void
+@extern(PROCESS) text :: fn(@c(length = name) values: i32[*], name: string) -> void
 
-@extern(PROCESS) written :: fn(@c(length = count) values: i32[], @c(.Out) count: i32) -> void
+@extern(PROCESS) written :: fn(@c(length = count) values: i32[*], @c(.Out) count: i32) -> void
 
-@extern(PROCESS) computed :: fn(@c(length = count * 2) values: i32[], count: i64) -> void
+@extern(PROCESS) computed :: fn(@c(length = count * 2) values: i32[*], count: i64) -> void
 
-@extern(PROCESS) constant :: fn(@c(length = LIMIT) values: i32[]) -> void
+@extern(PROCESS) constant :: fn(@c(length = LIMIT) values: i32[*]) -> void
 
 main :: fn() -> i32 { return 0 }

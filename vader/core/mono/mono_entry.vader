@@ -49,7 +49,7 @@ export MonoEntry :: struct {
 
     /// Concrete type-args in source order when this entry comes from a
     /// generic instantiation ; empty otherwise.
-    type_arguments: Type[]
+    type_arguments: Type[*]
 
     /// Path of the module the origin decl lives in (`ResolvedModule.path`, the key
     /// of `TypedProject.modules`), where its resolver tables are looked up ; empty

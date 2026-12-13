@@ -278,7 +278,7 @@ Wire :: struct {
 }
 
 Wire implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         failure :: self.failure
         if failure != null {
             return IOError { ...failure }
@@ -309,7 +309,7 @@ CountingWriter :: struct {
 }
 
 CountingWriter implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         self.count += content.bytes_of().len()
         return self.sink.write(content)
     }
@@ -355,7 +355,7 @@ EMPTY_OK :: "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"
 
 @test
 test_requests_are_served_in_turn :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     wire :: "GET /a HTTP/1.1\r\nHost: h\r\n\r\n" + posting("/b", "hello") + GET_NEXT
     for size in CUTS {
         targets.clear()
@@ -378,7 +378,7 @@ test_requests_are_served_in_turn :: fn() -> void {
 
 @test
 test_a_body_nobody_read_is_no_request :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     chunked :: "POST /b HTTP/1.1\r\nHost: h\r\nTransfer-Encoding: chunked\r\n\r\n"
         + "${u64(SMUGGLED.byte_len()).to_hex()}\r\n${SMUGGLED}\r\n0\r\n\r\n"
     for size in CUTS {
@@ -399,7 +399,7 @@ test_a_body_nobody_read_is_no_request :: fn() -> void {
 
 @test
 test_a_body_too_long_to_read_past_ends_the_connection :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     result :: served(
         posting("/a", SMUGGLED) + GET_NEXT,
         fn(request) {
@@ -418,7 +418,7 @@ test_a_body_too_long_to_read_past_ends_the_connection :: fn() -> void {
 // what follows it belongs to no body, so nothing is there to read past.
 @test
 test_a_request_of_no_declared_length_has_no_body_to_read_past :: fn() -> void {
-    seen: string[]: []
+    seen: string[*]: []
     noting :: fn(request: Request) -> Response {
         seen.push("${request.target}[${text_of(request.body)}]")
         return Response {}
@@ -458,8 +458,8 @@ test_a_body_that_fails_ends_the_connection :: fn() -> void {
 
 @test
 test_a_body_is_read_while_its_request_is_served_and_not_after :: fn() -> void {
-    kept: Reader[]: []
-    late: string[]: []
+    kept: Reader[*]: []
+    late: string[*]: []
     result :: served(
         posting("/a", "first") + posting("/b", "second"),
         fn(request) {
@@ -480,7 +480,7 @@ test_a_body_is_read_while_its_request_is_served_and_not_after :: fn() -> void {
 
 @test
 test_a_request_that_cannot_be_read_is_answered_and_is_the_last :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     result :: served(
         "GET /a HTTP/1.1\nHost: h\n\n" + GET_NEXT,
         fn(request) {
@@ -590,7 +590,7 @@ test_content_held_back_and_never_asked_for_ends_the_connection :: fn() -> void {
 
 @test
 test_a_tunnel_is_the_end_of_what_is_served :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     result :: served(
         "CONNECT example.org:443 HTTP/1.1\r\nHost: example.org:443\r\n\r\n" + GET_NEXT,
         fn(request) {
@@ -605,7 +605,7 @@ test_a_tunnel_is_the_end_of_what_is_served :: fn() -> void {
 
 @test
 test_a_connection_asked_to_close_serves_no_further_request :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     seeing :: fn(request: Request) -> Response {
         targets.push(request.target)
         return Response {}
@@ -643,10 +643,10 @@ test_a_request_a_handler_rewrites_is_answered_as_it_was_sent :: fn() -> void {
 
 @test
 test_a_body_that_failed_once_is_at_no_end :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     swallowing :: fn(request: Request) -> Response {
         targets.push(request.target)
-        buffer: u8[]: [0] * 8
+        buffer: u8[*]: [0] * 8
         _ :: request.body.read(buffer)
         return Response {}
     }
@@ -674,7 +674,7 @@ LyingReader :: struct {
 }
 
 LyingReader implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError = self.claimed
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError = self.claimed
 }
 
 @test
@@ -737,7 +737,7 @@ FlakyWriter :: struct {
 }
 
 FlakyWriter implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         self.writes += 1
         if self.writes - 1 == self.fails_at {
             return IOError { .msg = "the write failed" }
@@ -772,7 +772,7 @@ TurningBody :: struct {
 }
 
 TurningBody implements Reader {
-    read :: fn(self, into: u8[]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
         response :: self.response
         if response != null {
             response.status = STATUS_CONTINUE
@@ -785,7 +785,7 @@ TurningBody implements Reader {
 
 @test
 test_a_response_is_written_as_it_was_returned :: fn() -> void {
-    targets: string[]: []
+    targets: string[*]: []
     wire :: "PUT /a HTTP/1.1\r\nHost: h\r\nContent-Length: ${GET_NEXT.byte_len()}\r\n"
         + "Expect: 100-continue\r\n\r\n${GET_NEXT}"
     result :: served(
@@ -871,16 +871,16 @@ ends_with_its_first :: fn(shape: Shape) -> bool = match shape {
 // A handler that behaves one way, and what it saw.
 Script :: struct {
     behaviour: Behaviour
-    targets: string[] = []
+    targets: string[*] = []
     // The bodies of the requests before, kept past their exchange.
-    kept: Reader[] = []
+    kept: Reader[*] = []
     // The bytes those bodies gave when read after their exchange.
     stale: i64 = 0
 }
 
 handle :: fn(script: Script, request: Request) -> Response {
     script.targets.push(request.target)
-    buffer: u8[]: [0] * 16
+    buffer: u8[*]: [0] * 16
     for body in script.kept {
         got :: body.read(buffer)
         if got is i64 {
@@ -918,7 +918,7 @@ rewritten :: fn(request: Request) -> Response {
     return new_response(STATUS_OK, "ok")
 }
 
-partly_read :: fn(request: Request, buffer: u8[]) -> Response {
+partly_read :: fn(request: Request, buffer: u8[*]) -> Response {
     _ :: request.body.read(buffer[0..<1])
     return new_response(STATUS_OK, "ok")
 }
@@ -962,7 +962,7 @@ cut_or_null :: fn(count: i64, may_be_cut: bool) -> i64 | null {
     return null
 }
 
-BEHAVIOURS: Behaviour[]: [
+BEHAVIOURS: Behaviour[*]: [
     .ReadsNothing,
     .ReadsPart,
     .ReadsAll,
@@ -974,7 +974,7 @@ BEHAVIOURS: Behaviour[]: [
     .RewritesRequest,
 ]
 
-SHAPES: Shape[]: [
+SHAPES: Shape[*]: [
     .NoBody,
     .Length,
     .Chunks,

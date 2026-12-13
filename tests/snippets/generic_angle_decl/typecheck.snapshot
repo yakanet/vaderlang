@@ -4,7 +4,7 @@
   FnDecl         assert_cmp           :: fn(bool, string) -> bool
   StructDecl     Box                  :: Box<T>
   FnDecl         demo_comparison_in_args :: fn() -> bool
-  FnDecl         first                :: fn(T[], T) -> T
+  FnDecl         first                :: fn(T[*], T) -> T
   FnDecl         identity             :: fn(T) -> T
   FnDecl         main                 :: fn() -> i32
   FnDecl         make_box             :: fn(T) -> Box<T>
@@ -17,8 +17,8 @@
   expr 21:8     BinaryExpr     :: bool
   expr 21:8     CallExpr       :: i64
   expr 21:8     FieldExpr      :: fn() -> i64
-  expr 21:8     IdentExpr      :: T[]
-  expr 22:16    IdentExpr      :: T[]
+  expr 21:8     IdentExpr      :: T[*]
+  expr 22:16    IdentExpr      :: T[*]
   expr 22:16    IndexExpr      :: T
   expr 24:12    IdentExpr      :: T
   expr 38:14    StructLitExpr  :: Box<T>
@@ -57,10 +57,10 @@
   expr 67:29    IdentExpr      :: i32
   expr 67:5     CallExpr       :: void
   expr 67:5     IdentExpr      :: fn(T) -> void
-  expr 69:12    SeqLitExpr     :: i32[]
+  expr 69:12    SeqLitExpr     :: i32[*]
   expr 70:10    CallExpr       :: i32
   expr 70:10    FieldExpr      :: fn(i32) -> i32
-  expr 70:10    IdentExpr      :: i32[]
+  expr 70:10    IdentExpr      :: i32[*]
   expr 71:13    StringLitExpr  :: string
   expr 71:30    IdentExpr      :: i32
   expr 71:5     CallExpr       :: void

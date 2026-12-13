@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Pipes :: struct { jobs: Channel<i64>, results: Channel<i64>, done: AtomicInt, log: Shared<string[]> }  // snippet$Pipes
+  snippet.Pipes :: struct { jobs: Channel<i64>, results: Channel<i64>, done: AtomicInt, log: Shared<string[*]> }  // snippet$Pipes
   snippet.work :: fn(pipes: Pipes, name: string) -> i64 {  // snippet$work
       taken: i64 = 0
       {
@@ -14,7 +14,7 @@
                   job: i64 = i64(__step_1)
                   std.task.send<i64>(pipes.results, job * job)
                   std_core$Runtime$atomic_add__std_task_AtomicInt(pipes.done, i64(1))
-                  std.task.locked<string[], void>(pipes.log, @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = name, .cap_1 = job }))
+                  std.task.locked<string[*], void>(pipes.log, @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = name, .cap_1 = job }))
                   taken = taken + i64(1)
               }
           }
@@ -22,20 +22,20 @@
       return taken
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      lines: string[] = [] :string[]
+      lines: string[*] = [] :string[*]
       pipes: Pipes = Pipes {
           .jobs = Channel<i64> {
               .capacity = i64(2),
               .mutex = Mutex { .word = u32(0) },
               .messages = Queue<i64> {
-                  .items = [] :i64[],
+                  .items = [] :i64[*],
                   .head = i64(0),
                   .size = i64(0),
               },
               .closed = false,
               .senders = Waiters {
                   .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[],
+                      .items = [] :AnyObject[*],
                       .head = i64(0),
                       .size = i64(0),
                   },
@@ -43,7 +43,7 @@
               },
               .receivers = Waiters {
                   .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[],
+                      .items = [] :AnyObject[*],
                       .head = i64(0),
                       .size = i64(0),
                   },
@@ -54,14 +54,14 @@
               .capacity = i64(9223372036854775807),
               .mutex = Mutex { .word = u32(0) },
               .messages = Queue<i64> {
-                  .items = [] :i64[],
+                  .items = [] :i64[*],
                   .head = i64(0),
                   .size = i64(0),
               },
               .closed = false,
               .senders = Waiters {
                   .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[],
+                      .items = [] :AnyObject[*],
                       .head = i64(0),
                       .size = i64(0),
                   },
@@ -69,7 +69,7 @@
               },
               .receivers = Waiters {
                   .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[],
+                      .items = [] :AnyObject[*],
                       .head = i64(0),
                       .size = i64(0),
                   },
@@ -77,13 +77,13 @@
               },
           },
           .done = AtomicInt { .value = i64(0) },
-          .log = std.task.shared<string[]>(lines),
+          .log = std.task.shared<string[*]>(lines),
       }
-      names: string[] = ["a", "b", "c"] :string[]
-      workers: Task<i64>[] = {
-          __fuse_arr_0: string[] = names
+      names: string[*] = ["a", "b", "c"] :string[*]
+      workers: Task<i64>[*] = {
+          __fuse_arr_0: string[*] = names
           f: __lambda_env_snippet_3 = __lambda_env_snippet_3 { .cap_0 = pipes }
-          out: Task<i64>[] = @array.reserve(@array.len(__fuse_arr_0))
+          out: Task<i64>[*] = @array.reserve(@array.len(__fuse_arr_0))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_0)
               __fuse_i_1: i64 = 0
@@ -107,7 +107,7 @@
       }
       std.task.close<i64>(pipes.jobs)
       taken: i64 = {
-          __fuse_arr_3: (Cancelled | i64)[] = std.task.join_all<i64>(workers)
+          __fuse_arr_3: (Cancelled | i64)[*] = std.task.join_all<i64>(workers)
           s: i64 = std_core$i64$Zero$zero()
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_3)
@@ -154,12 +154,12 @@
           __off_10 = std.core.write_int(__buf_9, __off_10, total)
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      logged: string = std.task.locked<string[], string>(pipes.log, __lambda_snippet_6)
-      entries: string[] = std.string.split(logged, " ")
-      jobs: string[] = {
-          __fuse_arr_11: string[] = entries
+      logged: string = std.task.locked<string[*], string>(pipes.log, __lambda_snippet_6)
+      entries: string[*] = std.string.split(logged, " ")
+      jobs: string[*] = {
+          __fuse_arr_11: string[*] = entries
           f: fn(string) -> string = __lambda_snippet_7
-          out: string[] = @array.reserve(@array.len(__fuse_arr_11))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_11))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_11)
               __fuse_i_1: i64 = 0
@@ -175,7 +175,7 @@
       }
       std.console.println<string>(concat_2("logged ", std.string.join(std.sort.sort<string>(std.core.string[].into(jobs), __lambda_snippet_8), " ")))
       named: bool = {
-          __fuse_arr_13: string[] = entries
+          __fuse_arr_13: string[*] = entries
           pred: __lambda_env_snippet_10 = __lambda_env_snippet_10 { .cap_0 = names }
           __consumed_15: bool = false
           $exit$i68: {
@@ -207,7 +207,7 @@
       return 0
   }
   __lambda_env_snippet_1 :: struct { cap_0: string, cap_1: i64 }
-  __lambda_snippet_0 :: fn(__env_2: __lambda_env_snippet_1, lines: string[]) -> void {
+  __lambda_snippet_0 :: fn(__env_2: __lambda_env_snippet_1, lines: string[*]) -> void {
       @array.push(lines, {
           __p_0: string = __env_2.cap_0
           __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_0))
@@ -232,7 +232,7 @@
           .column = 36,
       })
   }
-  __lambda_snippet_6 :: fn(all: string[]) -> string {
+  __lambda_snippet_6 :: fn(all: string[*]) -> string {
       std.string.join(all, " ")
   }
   __lambda_snippet_7 :: fn(line: string) -> string {
@@ -245,10 +245,10 @@
   __lambda_snippet_11 :: fn(__env_1: __lambda_env_snippet_12, name: string) -> bool {
       std.string.starts_with(__env_1.cap_0, concat_2(name, ":"))
   }
-  __lambda_env_snippet_10 :: struct { cap_0: string[] }
+  __lambda_env_snippet_10 :: struct { cap_0: string[*] }
   __lambda_snippet_9 :: fn(__env_14: __lambda_env_snippet_10, line: string) -> bool {
       {
-          __fuse_arr_0: string[] = __env_14.cap_0
+          __fuse_arr_0: string[*] = __env_14.cap_0
           pred: __lambda_env_snippet_12 = __lambda_env_snippet_12 { .cap_0 = line }
           __consumed_2: bool = false
           $exit$i76: {
@@ -301,7 +301,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.Cancelled.to_string  // std_core$Cancelled$Display$to_string
     fn std.core.SourceLocation.to_string  // std_core$SourceLocation$Display$to_string
     fn std.core.b2u  // std_core$b2u
@@ -440,8 +440,8 @@
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
     fn std.task.launch<i64>  // std_task$launch__i64
-    fn std.task.locked<string[], string>  // std_task$locked__string____string
-    fn std.task.locked<string[], void>  // std_task$locked__string____void
+    fn std.task.locked<string[*], string>  // std_task$locked__string____string
+    fn std.task.locked<string[*], void>  // std_task$locked__string____void
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i64>  // std_task$outcome__i64
@@ -449,7 +449,7 @@
     fn std.task.receive<i64>  // std_task$receive__i64
     fn std.task.run<i64>  // std_task$run__i64
     fn std.task.send<i64>  // std_task$send__i64
-    fn std.task.shared<string[]>  // std_task$shared__string__
+    fn std.task.shared<string[*]>  // std_task$shared__string__
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std.task.taken<i64>  // std_task$taken__i64

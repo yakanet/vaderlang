@@ -16,12 +16,12 @@ module "snippet"
 import "std/console"
 
 // A bin histogram : scale every bin via `*`, split via `/`.
-Histogram :: u32[]
+Histogram :: u32[*]
 
 Histogram implements Mul<u32, Histogram> {
     mul :: fn(self, k: u32) -> Histogram {
-        out: u32[]: []
-        for i in 0..<u32[](self).len() {
+        out: u32[*]: []
+        for i in 0..<u32[*](self).len() {
             out.push(self[i] * k)
         }
         return Histogram(out)
@@ -30,8 +30,8 @@ Histogram implements Mul<u32, Histogram> {
 
 Histogram implements Div<u32, [Histogram, u32]> {
     div :: fn(self, k: u32) -> [Histogram, u32] {
-        out: u32[]: []
-        for i in 0..<u32[](self).len() {
+        out: u32[*]: []
+        for i in 0..<u32[*](self).len() {
             out.push(self[i] / k)
         }
         return [Histogram(out), self[0] % k]
@@ -43,11 +43,11 @@ Celsius :: i64
 
 main :: fn() -> i32 {
     h: Histogram: [4, 8, 15]             // array-literal coercion
-    u32[](h).push(16)                      // pushes into h: the conversion is h itself
+    u32[*](h).push(16)                      // pushes into h: the conversion is h itself
     scaled :: h * u32(2)                   // Mul<u32> overload
     println("${scaled[0]},${scaled[1]},${scaled[2]},${scaled[3]}")
     [half, rem] :: h / u32(3)              // Div<u32> -> [quotient, remainder]
-    println("${half[0]},${half[1]} rem=${rem} len=${u32[](half).len()}")
+    println("${half[0]},${half[1]} rem=${rem} len=${u32[*](half).len()}")
     total: u32 = 0
     for bin in h { total = total + bin }   // for-in forwards
     println("${total}")

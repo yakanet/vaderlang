@@ -34,7 +34,7 @@ range_result :: fn(
     left: Type,
     right: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     settled_left :: held_beyond_i64(settle_range_operand(e.left, left, typed, diags))
     settled_right :: held_beyond_i64(settle_range_operand(e.right, right, typed, diags))
@@ -68,7 +68,7 @@ range_result :: fn(
 /// @return         `t`, unresolved for a range of no machine integer's bounds.
 /// @error          T3115 on such a range : `~h` would compute at the width it is
 ///                 stored in. Converting it first names the width (`~i64(n)`).
-bitwise_operand :: fn(operand: AST.Expr, t: Type, diags: Diagnostic[]) -> Type {
+bitwise_operand :: fn(operand: AST.Expr, t: Type, diags: Diagnostic[*]) -> Type {
     refined :: refinement_of(t) else return t
     diags.push(typecheck_error(.BitwiseOperationOnRange, operand.span,
         "${display_range(refined)} has no width of its own; convert it first, as `i64(...)`"))
@@ -81,7 +81,7 @@ bitwise_operand :: fn(operand: AST.Expr, t: Type, diags: Diagnostic[]) -> Type {
 ///
 /// @param e  the integral operation.
 /// @param t  its right operand's type.
-integral_right_operand :: fn(e: AST.BinaryExpr, t: Type, diags: Diagnostic[]) -> Type {
+integral_right_operand :: fn(e: AST.BinaryExpr, t: Type, diags: Diagnostic[*]) -> Type {
     if e.op != .Shl && e.op != .Shr {
         return bitwise_operand(e.right, t, diags)
     }
@@ -106,7 +106,7 @@ settle_range_operand :: fn(
     operand: AST.Expr,
     t: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if !is_free_numeric(t) {
         return t
@@ -152,7 +152,7 @@ absorbed_result :: fn(
     left: Type,
     right: Type,
     p: Type,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     for operand in [left, right] {
         if equals_type(operand, p) || holds_integer(p, operand) {
@@ -213,7 +213,7 @@ free_value_in_range :: fn(
     got: Type,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type | null {
     if !is_refinement(expected) || got !is FreeIntType {
         return null
@@ -228,7 +228,7 @@ free_value_in_range :: fn(
 // range of its value, a `u64` past `i64`, a `char` literal the range of its code
 // point, arithmetic on literals the range of what it computes, any other free
 // value its default width.
-free_range :: fn(e: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+free_range :: fn(e: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     value :: int_literal_i64(e)
     if value != null {
         return check_expr(e, RangeType { .bounds = interval(value, value) }, typed, diags)
@@ -256,7 +256,7 @@ free_range :: fn(e: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic
         return recorded(e, free_range(e.trailing, free, typed, diags), typed)
     }
     if e is AST.IfExpr | AST.MatchExpr {
-        reached: Type[]: []
+        reached: Type[*]: []
         for branch in branch_values(e) {
             reached.push(branch_range(branch, free, typed, diags))
         }
@@ -268,8 +268,8 @@ free_range :: fn(e: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic
 }
 
 // The expression each branch of `e` gives : an `if`'s two, a `match`'s arms.
-branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[] {
-    values: AST.Expr[]: []
+branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[*] {
+    values: AST.Expr[*]: []
     if e is AST.MatchExpr {
         for arm in e.arms {
             body :: arm.body
@@ -290,7 +290,7 @@ branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[] {
 
 // What the branch giving `value`, of the free kind `free`, gives : a free value the
 // range of its own (`free_range`), a diverging one its `never`.
-branch_range :: fn(value: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+branch_range :: fn(value: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     reached :: typed.expr_types[value.id] else return free_range(value, free, typed, diags)
     if is_free_numeric(reached) {
         return free_range(value, reached, typed, diags)

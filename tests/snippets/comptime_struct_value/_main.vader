@@ -16,7 +16,7 @@ Label :: struct {
 
 Card :: struct {
     label: Label
-    weights: u8[]
+    weights: u8[*]
     either: i32 | string
     big: u64 = 4000000000
 }
@@ -37,7 +37,7 @@ Slot :: struct {
 }
 
 build_card :: fn() -> Card {
-    weights: u8[]: []
+    weights: u8[*]: []
     for i in 0..<3 {
         weights.push(u8(i * 100))
     }
@@ -57,8 +57,8 @@ first_wide_square :: fn() -> Box<i64> | null {
     return null
 }
 
-build_labels :: fn() -> Label[] {
-    out: Label[]: []
+build_labels :: fn() -> Label[*] {
+    out: Label[*]: []
     for i in 0..<2 {
         out.push(Label { .text = "label ${i}", .hue = .Green })
     }

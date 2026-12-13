@@ -105,16 +105,16 @@ export DocIndex :: struct {
     /// The `module "..."` the document opens with ; "" when it has none.
     module: string
     source: string
-    tokens: Token[]
+    tokens: Token[*]
     /// The span of every comment, as the lexer kept it.
-    comments: Span[]
+    comments: Span[*]
     /// The document's tree, `///` blocks attached: what a handler walks instead
     /// of parsing `source` again.
     program: Program
-    decls: DeclEntry[]
+    decls: DeclEntry[*]
     /// The file's renames: `import "p" { x as y }` binds `local` `y` to `p`'s
     /// `imported_name` `x`.
-    imports: Rs.ImportInfo[]
+    imports: Rs.ImportInfo[*]
     /// Namespace alias -> module path, from `Name :: import "p"`.
     ///
     /// `Name.member` is the ONLY spelling allowed once an alias is taken (T3078),
@@ -129,7 +129,7 @@ export DocIndex :: struct {
     wildcards: Rs.FileImports
     /// `break` / `continue` -> the loop it targets, for goto-definition on a
     /// loop jump.
-    loop_jumps: LoopJump[]
+    loop_jumps: LoopJump[*]
     /// Byte <-> (line, character) map for this document, in the negotiated
     /// encoding. Powers the incoming position resolvers below and the outgoing
     /// range encoders for same-document spans.
@@ -151,14 +151,14 @@ export LoopJump :: struct {
 /// @param encoding  the negotiated LSP position encoding (from `ServerState`).
 export build_index :: fn(uri: string, source: string, encoding: PositionEncoding) -> DocIndex {
     parsed :: parse_source_with_docs(source, uri)
-    entries: DeclEntry[]: []
+    entries: DeclEntry[*]: []
     for d in parsed.program.decls {
         if d !is ImportDecl {
             collect_decl(d, source, entries)
         }
     }
     collected :: Rs.collect_module_no_index(parsed.program, uri, SymbolFactory {})
-    imports: Rs.ImportInfo[]: []
+    imports: Rs.ImportInfo[*]: []
     namespace_aliases :: Map<string, string> {}
     for [_, info] in collected.imports {
         // A namespace alias names the module itself : no imported name.
@@ -198,15 +198,15 @@ LjFrame :: struct { span: Span, binding: string | null, label: string | null }
 /// Collect every `break` / `continue` -> target-loop mapping. Lambdas are not
 /// descended (a jump there can't target an enclosing loop) ; unresolved jumps
 /// (outside any loop, or a name matching nothing) are simply not recorded.
-collect_loop_jumps :: fn(decls: Decl[]) -> LoopJump[] {
-    out: LoopJump[]: []
+collect_loop_jumps :: fn(decls: Decl[*]) -> LoopJump[*] {
+    out: LoopJump[*]: []
     for d in decls {
         lj_decl(d, out)
     }
     return out
 }
 
-lj_decl :: fn(d: Decl, out: LoopJump[]) -> void {
+lj_decl :: fn(d: Decl, out: LoopJump[*]) -> void {
     match d {
         is FnDecl    -> { lj_fn_body(d.body, out) }
         is ImplDecl  -> { for m in d.members { lj_fn_body(m.body, out) } }
@@ -215,14 +215,14 @@ lj_decl :: fn(d: Decl, out: LoopJump[]) -> void {
     }
 }
 
-lj_fn_body :: fn(body: BlockExpr | null, out: LoopJump[]) -> void {
+lj_fn_body :: fn(body: BlockExpr | null, out: LoopJump[*]) -> void {
     if body is BlockExpr {
-        stack: LjFrame[]: []
+        stack: LjFrame[*]: []
         lj_block(body, stack, out)
     }
 }
 
-lj_block :: fn(b: BlockExpr, stack: LjFrame[], out: LoopJump[]) -> void {
+lj_block :: fn(b: BlockExpr, stack: LjFrame[*], out: LoopJump[*]) -> void {
     for s in b.stmts {
         lj_stmt(s, stack, out)
     }
@@ -232,7 +232,7 @@ lj_block :: fn(b: BlockExpr, stack: LjFrame[], out: LoopJump[]) -> void {
     }
 }
 
-lj_arm_body :: fn(body: ArmBody, stack: LjFrame[], out: LoopJump[]) -> void {
+lj_arm_body :: fn(body: ArmBody, stack: LjFrame[*], out: LoopJump[*]) -> void {
     if body is Expr {
         lj_expr(body, stack, out)
     } else {
@@ -240,7 +240,7 @@ lj_arm_body :: fn(body: ArmBody, stack: LjFrame[], out: LoopJump[]) -> void {
     }
 }
 
-lj_stmt :: fn(s: Stmt, stack: LjFrame[], out: LoopJump[]) -> void {
+lj_stmt :: fn(s: Stmt, stack: LjFrame[*], out: LoopJump[*]) -> void {
     match s {
         is ForStmt               -> {
             stack.push(LjFrame { .span = s.span, .binding = lj_for_binding(s), .label = s.label })
@@ -271,7 +271,7 @@ lj_stmt :: fn(s: Stmt, stack: LjFrame[], out: LoopJump[]) -> void {
 
 // Only container expressions can host a nested `break` / `continue` in a
 // statement position ; leaves and lambdas (a jump there is illegal) are skipped.
-lj_expr :: fn(e: Expr, stack: LjFrame[], out: LoopJump[]) -> void {
+lj_expr :: fn(e: Expr, stack: LjFrame[*], out: LoopJump[*]) -> void {
     @partial match e {
         is BlockExpr -> { lj_block(e, stack, out) }
         is IfExpr    -> {
@@ -308,7 +308,7 @@ lj_for_binding :: fn(f: ForStmt) -> string | null {
     return null
 }
 
-lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[], out: LoopJump[]) -> void {
+lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[*], out: LoopJump[*]) -> void {
     target :: lj_resolve(stack, label)
     if target != null {
         out.push(LoopJump { .jump_span, .target_span = target.span })
@@ -317,7 +317,7 @@ lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[], out: Lo
 
 // Bare jump -> innermost loop ; labeled jump -> nearest enclosing loop matching
 // by iteration variable or label (innermost-first). Null when unresolved.
-lj_resolve :: fn(stack: LjFrame[], label: string | null) -> LjFrame | null {
+lj_resolve :: fn(stack: LjFrame[*], label: string | null) -> LjFrame | null {
     n :: stack.len()
     if n == 0        { return null }
     if label == null { return stack[n - 1] }
@@ -369,7 +369,7 @@ export find_at :: fn(idx: DocIndex, line: i32, character: i32) -> DeclEntry | nu
 // The binding or member named `name` whose own declaration sits at `offset` : a
 // parameter is declared before the body its scope covers, and a field or a
 // variant is reached by name through a value alone.
-declared_at :: fn(decls: DeclEntry[], name: string, offset: i64) -> DeclEntry | null {
+declared_at :: fn(decls: DeclEntry[*], name: string, offset: i64) -> DeclEntry | null {
     for d in decls {
         at :: d.name_span
         covers :: at.start.offset <= offset && offset < at.end.offset
@@ -426,7 +426,7 @@ export names_a_decorator_argument :: fn(idx: DocIndex, line: i32, character: i32
 /// @param tokens  a document's tokens, in source order.
 /// @param at      the index of the token the bracket encloses.
 /// @return        the index of the bracket, -1 at the top level.
-export enclosing_open :: fn(tokens: Token[], at: i64) -> i64 {
+export enclosing_open :: fn(tokens: Token[*], at: i64) -> i64 {
     depth := 0
     j := at - 1
     for j >= 0 {
@@ -459,9 +459,9 @@ export DecoratorArguments :: struct {
     /// gives none, or the cursor is before the `=`.
     named:       string = ""
     /// The names the other arguments give, `name = ...`.
-    given:       string[] = []
+    given:       string[*] = []
     /// The variants the other arguments write alone, `.Function`.
-    variants:    string[] = []
+    variants:    string[*] = []
 }
 
 /// The argument list of a decorator, written or declared, that holds the cursor
@@ -481,7 +481,7 @@ export decorator_arguments_at :: fn(idx: DocIndex, offset: i64) -> DecoratorArgu
 
 // What the `(` at `open` opens: the arguments of `@Name(` or `@Alias.Name(`, the
 // places of `decorator(` ; null for anything else.
-written_or_declared :: fn(tokens: Token[], open: i64) -> DecoratorArguments | null {
+written_or_declared :: fn(tokens: Token[*], open: i64) -> DecoratorArguments | null {
     if open >= 1 && tokens[open - 1].kind == .KwDecorator && !follows_at(tokens, open - 1) {
         return DecoratorArguments { .declaration = true }
     }
@@ -498,7 +498,7 @@ written_or_declared :: fn(tokens: Token[], open: i64) -> DecoratorArguments | nu
 // The parenthesis around the tokens before `end`, out through the brackets and
 // braces of a value (`tags = [|]`) ; -1 outside any. A call inside a value is
 // its own: its parenthesis is the one found.
-enclosing_parenthesis :: fn(tokens: Token[], end: i64) -> i64 {
+enclosing_parenthesis :: fn(tokens: Token[*], end: i64) -> i64 {
     open := enclosing_open(tokens, end)
     for open >= 0 && tokens[open].kind != .LParen {
         open = enclosing_open(tokens, open)
@@ -508,7 +508,7 @@ enclosing_parenthesis :: fn(tokens: Token[], end: i64) -> i64 {
 
 // Fill `out` from the arguments between the `(` at `open` and the cursor, past the
 // tokens before `end`.
-read_arguments :: fn(tokens: Token[], open: i64, end: i64, out: DecoratorArguments) -> void {
+read_arguments :: fn(tokens: Token[*], open: i64, end: i64, out: DecoratorArguments) -> void {
     depth := 0
     argument_start := open + 1
     for i in open + 1..<end {
@@ -535,7 +535,7 @@ read_arguments :: fn(tokens: Token[], open: i64, end: i64, out: DecoratorArgumen
 
 // The name the argument starting at `tokens[start]` gives, when it writes
 // `name =` before `end`.
-argument_name :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
+argument_name :: fn(tokens: Token[*], start: i64, end: i64) -> string | null {
     if start + 1 < end && tokens[start].kind == .Ident && tokens[start + 1].kind == .Assign {
         return tokens[start].text
     }
@@ -544,7 +544,7 @@ argument_name :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
 
 // The variant the argument from `tokens[start]` to `tokens[end]` writes alone,
 // `.Function`.
-argument_variant :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
+argument_variant :: fn(tokens: Token[*], start: i64, end: i64) -> string | null {
     if end == start + 2 && tokens[start].kind == .Dot && tokens[start + 1].kind == .Ident {
         return tokens[start + 1].text
     }
@@ -556,7 +556,7 @@ argument_variant :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
 ///
 /// @param tokens  a document's tokens, in source order.
 /// @param offset  a byte offset in the document.
-export tokens_before :: fn(tokens: Token[], offset: i64) -> i64 {
+export tokens_before :: fn(tokens: Token[*], offset: i64) -> i64 {
     low: i64 = 0
     high: i64 = tokens.len()
     for low < high {
@@ -581,7 +581,7 @@ export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool =
 
 // The `(` of the parameter list that holds the tokens before `end`, -1 when none
 // does.
-parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
+parameter_list_around :: fn(tokens: Token[*], end: i64) -> i64 {
     open :: enclosing_open(tokens, end)
     if open < 1 || tokens[open].kind != .LParen {
         return -1
@@ -618,7 +618,7 @@ parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
 ///
 /// @param idx     the document's index.
 /// @param offset  the byte offset of the cursor.
-export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
+export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[*] {
     tokens :: idx.tokens
     arguments :: enclosing_parenthesis(tokens, tokens_before(tokens, offset))
     if arguments < 0 || !opens_decorator_arguments(tokens, arguments) {
@@ -629,7 +629,7 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
     if list < 0 {
         return []
     }
-    names: string[]: []
+    names: string[*]: []
     // A default (`count: u64 = @c_length(|`) belongs to the last name before it,
     // a decorator to the first name past its arguments.
     in_default :: at >= 1 && tokens[at - 1].kind == .Assign
@@ -651,7 +651,7 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
             names.push(tokens[i].text)
         }
     }
-    others: string[]: []
+    others: string[*]: []
     for k in 0..<names.len() {
         if k != owner {
             others.push(names[k])
@@ -662,7 +662,7 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
 
 // The `@` of the decorator whose arguments the `(` at `open` opens: `@Name(` or
 // `@Alias.Name(`.
-decorator_at :: fn(tokens: Token[], open: i64) -> i64 {
+decorator_at :: fn(tokens: Token[*], open: i64) -> i64 {
     if tokens[open - 2].kind == .Dot {
         return open - 4
     }
@@ -672,7 +672,7 @@ decorator_at :: fn(tokens: Token[], open: i64) -> i64 {
 // The `(` of the parameter list of the signature the decorator at `at` is
 // written in: the list around it, or the one its result follows,
 // `fn(x: i32) -> @c(.Lent) T` ; -1 for neither.
-decorated_parameter_list :: fn(tokens: Token[], at: i64) -> i64 {
+decorated_parameter_list :: fn(tokens: Token[*], at: i64) -> i64 {
     around :: parameter_list_around(tokens, at)
     if around >= 0 || at < 2 || tokens[at - 1].kind != .Arrow || tokens[at - 2].kind != .RParen {
         return around
@@ -681,15 +681,15 @@ decorated_parameter_list :: fn(tokens: Token[], at: i64) -> i64 {
 }
 
 // Whether `tokens[i]` names a parameter: an identifier its `:` follows.
-names_a_parameter :: fn(tokens: Token[], i: i64) -> bool =
+names_a_parameter :: fn(tokens: Token[*], i: i64) -> bool =
     tokens[i].kind == .Ident && i + 1 < tokens.len() && tokens[i + 1].kind == .Colon
 
 // Whether the token at `i` comes right after an `@`: `@decorator(` is the
 // intrinsic, not a decorator declaration.
-follows_at :: fn(tokens: Token[], i: i64) -> bool = i >= 1 && tokens[i - 1].kind == .At
+follows_at :: fn(tokens: Token[*], i: i64) -> bool = i >= 1 && tokens[i - 1].kind == .At
 
 // Whether `tokens[open]` is the `(` of `@Name(` or `@Alias.Name(`.
-opens_decorator_arguments :: fn(tokens: Token[], open: i64) -> bool {
+opens_decorator_arguments :: fn(tokens: Token[*], open: i64) -> bool {
     if open < 2 || tokens[open].kind != .LParen || tokens[open - 1].kind != .Ident {
         return false
     }
@@ -730,7 +730,7 @@ export decorator_name_at :: fn(idx: DocIndex, line: i32, character: i32) -> stri
 
 // The text of `tokens[name]` when it starts where the `@` at `tokens[at]` ends,
 // "" otherwise: `@ test` is no decorator.
-glued_name :: fn(tokens: Token[], at: i64, name: i64) -> string {
+glued_name :: fn(tokens: Token[*], at: i64, name: i64) -> string {
     if name >= tokens.len() {
         return ""
     }
@@ -895,7 +895,7 @@ export find_import :: fn(idx: DocIndex, name: string) -> Rs.ImportInfo | null {
 
 // ---- top-level decl collection -------------------------------------------
 
-collect_decl :: fn(d: Decl, source: string, entries: DeclEntry[]) -> void {
+collect_decl :: fn(d: Decl, source: string, entries: DeclEntry[*]) -> void {
     match d {
         is FnDecl        -> {
             // `__comptime_NAME` synthetic fns (from the `NAME :: @comptime ...`
@@ -1117,7 +1117,7 @@ binding_entry :: fn(
 
 // ---- local bindings of a fn body ---------------------------------------
 
-index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[]) -> void {
+index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[*]) -> void {
     body :: f.body else return
     // Params live for the whole body.
     index_params(f.params, body.span, source, entries)
@@ -1125,7 +1125,7 @@ index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[]) -> void {
     inspect(body, (n) -> enter_local(n, w), (n) -> leave_local(n, w))
 }
 
-index_params :: fn(ps: FnParam[], scope: Span, source: string, entries: DeclEntry[]) -> void {
+index_params :: fn(ps: FnParam[*], scope: Span, source: string, entries: DeclEntry[*]) -> void {
     for p in ps {
         // A destructured parameter names nothing but its leaves.
         if p.pattern is TupleBinding {
@@ -1141,8 +1141,8 @@ index_params :: fn(ps: FnParam[], scope: Span, source: string, entries: DeclEntr
 // current node, innermost last: a local's scope ends with the innermost one.
 LocalIndex :: struct {
     source: string
-    entries: DeclEntry[]
-    blocks: Span[] = []
+    entries: DeclEntry[*]
+    blocks: Span[*] = []
 }
 
 enter_local :: fn(n: Node, w: LocalIndex) -> Walk = match n {
@@ -1218,7 +1218,7 @@ collect_let_binding :: fn(
     scope: Span,
     source: string,
     type_hint: string,
-    entries: DeclEntry[],
+    entries: DeclEntry[*],
 ) -> void {
     match b {
         is SimpleBinding   -> {
@@ -1311,10 +1311,10 @@ param_signature_slice :: fn(span: Span, fallback: string, source: string) -> str
 ///                under.
 /// @param d       a declaration of that file.
 /// @param name    the name of one of its parameters.
-export param_tag_spans :: fn(source: string, path: string, d: DeclEntry, name: string) -> Span[] {
+export param_tag_spans :: fn(source: string, path: string, d: DeclEntry, name: string) -> Span[*] {
     node :: d.node else return []
     doc :: node_doc(node) else return []
-    out: Span[]: []
+    out: Span[*]: []
     for line in doc.lines {
         at :: param_tag_offset(line, name)
         if at < 0 {
@@ -1353,7 +1353,7 @@ param_tag_offset :: fn(line: DocCommentLine, name: string) -> i64 {
 
 // ---- token-based position resolution -------------------------------------
 
-token_name_at :: fn(tokens: Token[], offset: i64) -> string {
+token_name_at :: fn(tokens: Token[*], offset: i64) -> string {
     for t in tokens {
         if t.kind != .Ident {
             continue
@@ -1365,7 +1365,7 @@ token_name_at :: fn(tokens: Token[], offset: i64) -> string {
     return ""
 }
 
-token_span_at :: fn(tokens: Token[], offset: i64) -> Span | null {
+token_span_at :: fn(tokens: Token[*], offset: i64) -> Span | null {
     for t in tokens {
         if t.kind != .Ident {
             continue
@@ -1379,7 +1379,7 @@ token_span_at :: fn(tokens: Token[], offset: i64) -> Span | null {
 
 // Find the entry matching `name` whose scope most tightly contains
 // `offset`. Top-level (scope_span = null) acts as a fallback.
-lookup_innermost :: fn(decls: DeclEntry[], name: string, offset: i64) -> DeclEntry | null {
+lookup_innermost :: fn(decls: DeclEntry[*], name: string, offset: i64) -> DeclEntry | null {
     has_best := false
     best_idx: i64 = 0
     best_size: i64 = 0
@@ -1448,7 +1448,7 @@ test_index_type_constants_as_types :: fn() -> void {
         + "Names :: List<string>\nHour :: i32 in 0..=23\nNode :: Ns.Node\nMAX :: 42\n"
         + "BOTH :: A | B\nPAIR :: [\"a\", \"b\"]\n"
     idx :: build_index("t.vader", src, .Utf16)
-    kinds: string[]: []
+    kinds: string[*]: []
     for d in idx.decls {
         kinds.push("${d.name}=${d.kind == .TypeAlias}")
     }
@@ -1461,7 +1461,7 @@ test_index_type_constants_as_types :: fn() -> void {
 test_index_doc_of_an_internal_field :: fn() -> void {
     src :: "module \"t\"\n\nS :: struct {\n    /// Hidden.\n    @internal\n    y: i32 = 0\n}\n"
     idx :: build_index("t.vader", src, .Utf16)
-    docs: string[]: []
+    docs: string[*]: []
     for d in idx.decls {
         docs.push("${d.name}=${entry_doc(d)}")
     }
@@ -1534,7 +1534,7 @@ Route :: decorator(.Function, .Struct, rep) {
 @test
 test_the_other_parameters_of_a_signature_are_read_off_the_tokens :: fn() -> void {
     src :: """
-read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[], count: u64) -> @c(type = "x") i64
+read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[*], count: u64) -> @c(type = "x") i64
 """
     assert_eq(parameters_after(src, "length = "), "fd count")
     assert_eq(parameters_after(src, "@c(.W"), "fd count")
@@ -1545,7 +1545,7 @@ read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[], count: u64) -> @c(type = 
 @test
 test_the_other_parameters_of_a_default_leave_out_its_own :: fn() -> void {
     src :: """
-read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(b), flags: i32) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[*], count: u64 = @c_length(b), flags: i32) -> i64
 """
     assert_eq(parameters_after(src, "@c_length("), "fd buf flags")
 }

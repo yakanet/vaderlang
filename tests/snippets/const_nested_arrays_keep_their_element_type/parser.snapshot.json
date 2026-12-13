@@ -62,7 +62,8 @@
                   "kind": "IdentExpr",
                   "name": "string"
                 }
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -74,7 +75,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -86,7 +88,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "f64"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -106,7 +109,8 @@
                   "kind": "IdentExpr",
                   "name": "null"
                 }
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -125,8 +129,10 @@
             "element": {
               "kind": "IdentExpr",
               "name": "i32"
-            }
-          }
+            },
+            "suffix": "[*]"
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",

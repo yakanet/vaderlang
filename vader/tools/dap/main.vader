@@ -62,7 +62,7 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
     // Monotonic DAP `seq`, shared (by cell) with the output-sink + pause-loop
     // closures so response / event / program-output frames all draw from one
     // counter.
-    seq_cell: i32[]: [0]
+    seq_cell: i32[*]: [0]
     // Breakpoints : absolute file -> set of 1-based lines. Populated by
     // `setBreakpoints` BEFORE `configurationDone`, then handed to the VM inside
     // the `DebugController` (shared by reference, so mid-pause `setBreakpoints`
@@ -136,7 +136,7 @@ store_breakpoints :: fn(bps: Map<string, Set<i32>>, args: JsonValue) -> void {
 // its breakpoint stops to a nested DAP conversation, then emit `exited` +
 // `terminated` when it finishes. A `null` / failed program reports the compile
 // error and terminates without running.
-run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
+run_program :: fn(prog: DapProgram | null, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> void {
     if prog == null {
         emit_event(seq_cell, "terminated", empty_body())
         return
@@ -172,7 +172,7 @@ run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set
         .on_pause      = pause,
         .on_fatal_trap = fatal_trap,
     }
-    no_args: string[]: []
+    no_args: string[*]: []
     result :: exec_entry(state, prog.entry_index, no_args, null, false, controller)
     exit_code := 0
     if result is Trap {
@@ -188,19 +188,19 @@ run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set
 
 // Pause on a crash so VSCode shows "Paused on exception" with the trap message,
 // letting the user read it before the session ends.
-stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
+stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> void {
     emit_output(seq_cell, "stderr", "${stop_line(ctx.text)}\n")
     run_pause_loop(ctx, seq_cell, bps)
 }
 
 // Tell the client the program has ended.
-close_session :: fn(seq_cell: i32[], exit_code: i32) -> void {
+close_session :: fn(seq_cell: i32[*], exit_code: i32) -> void {
     emit_exited(seq_cell, exit_code)
     emit_event(seq_cell, "terminated", empty_body())
 }
 
 // Answer the client until it disconnects, once nothing is left to run.
-answer_until_disconnect :: fn(seq_cell: i32[]) -> void {
+answer_until_disconnect :: fn(seq_cell: i32[*]) -> void {
     for {
         frame :: read_frame() else return
         msg :: parse(frame)
@@ -223,7 +223,7 @@ answer_until_disconnect :: fn(seq_cell: i32[]) -> void {
 // the `StepMode` the resume command maps to (`continue` -> Continue, `next` ->
 // StepOver, `stepIn` -> StepInto, `stepOut` -> StepOut ; `disconnect` / EOF ->
 // Continue so the program runs to its end).
-run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> StepMode {
+run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> StepMode {
     emit_stopped(seq_cell, ctx)
     view :: PauseView { .threads = ctx.threads }
     show_stack(view, ctx.thread_id, ctx.frames)
@@ -285,12 +285,12 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>)
 // What one stop has told the client about the frames it can ask about. A frame's id
 // is the reference of its locals, and neither outlives the stop.
 PauseView :: struct {
-    threads: PauseThread[]
+    threads: PauseThread[*]
     /// The frames shown so far, by the id of their thread.
-    stacks: Map<i32, ShownFrame[]> = Map<i32, ShownFrame[]> {}
+    stacks: Map<i32, ShownFrame[*]> = Map<i32, ShownFrame[*]> {}
     /// Variables-view expansion registry: `variablesReference` -> the vars to
     /// return, a frame's locals or the children of an aggregate once expanded.
-    var_refs: Map<i32, PauseVar[]> = Map<i32, PauseVar[]> {}
+    var_refs: Map<i32, PauseVar[*]> = Map<i32, PauseVar[*]> {}
     next_ref: i32 = 1
 }
 
@@ -301,7 +301,7 @@ ShownFrame :: struct {
 }
 
 // Register `vars` under a new reference.
-mint_reference :: fn(view: PauseView, vars: PauseVar[]) -> i32 {
+mint_reference :: fn(view: PauseView, vars: PauseVar[*]) -> i32 {
     reference :: view.next_ref
     view.next_ref += 1
     view.var_refs[reference] = vars
@@ -309,8 +309,8 @@ mint_reference :: fn(view: PauseView, vars: PauseVar[]) -> i32 {
 }
 
 // Give the frames of `thread_id` their ids.
-show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> ShownFrame[] {
-    shown: ShownFrame[]: []
+show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[*]) -> ShownFrame[*] {
+    shown: ShownFrame[*]: []
     for frame in frames {
         shown.push(ShownFrame { .id = mint_reference(view, frame.locals), .frame })
     }
@@ -320,7 +320,7 @@ show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> Shown
 
 // The stack of `thread_id`, read the first time the client asks for it and kept for
 // the stop, during which the VM runs nothing.
-stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[] {
+stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[*] {
     known :: view.stacks[thread_id]
     if known != null {
         return known
@@ -333,7 +333,7 @@ stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[] {
 // non-empty `text` (the trap message on an exception stop) surfaces in VSCode's
 // "Paused on exception" banner. Every thread stops with the one that did, since
 // the interpreter runs on one thread of the OS.
-emit_stopped :: fn(seq_cell: i32[], ctx: PauseCtx) -> void {
+emit_stopped :: fn(seq_cell: i32[*], ctx: PauseCtx) -> void {
     body :: Map<string, JsonValue> {}
     body["reason"]             = JsonString(ctx.reason)
     body["threadId"]           = JsonNumber(f64(ctx.thread_id))
@@ -348,19 +348,19 @@ emit_stopped :: fn(seq_cell: i32[], ctx: PauseCtx) -> void {
 // ---- frame helpers ----------------------------------------------------------
 
 // Bump the shared seq and write a response frame.
-respond :: fn(seq_cell: i32[], request_seq: i32, command: string, success: bool, body: JsonValue) -> void {
+respond :: fn(seq_cell: i32[*], request_seq: i32, command: string, success: bool, body: JsonValue) -> void {
     seq_cell[0] = seq_cell[0] + 1
     write_frame(encode_response(seq_cell[0], request_seq, command, success, body))
 }
 
 // Bump the shared seq and write an event frame.
-emit_event :: fn(seq_cell: i32[], event: string, body: JsonValue) -> void {
+emit_event :: fn(seq_cell: i32[*], event: string, body: JsonValue) -> void {
     seq_cell[0] = seq_cell[0] + 1
     write_frame(encode_event(seq_cell[0], event, body))
 }
 
 // Emit an `output` event (`category` = "stdout" / "stderr", `text` = payload).
-emit_output :: fn(seq_cell: i32[], category: string, text: string) -> void {
+emit_output :: fn(seq_cell: i32[*], category: string, text: string) -> void {
     body :: Map<string, JsonValue> {}
     body["category"] = JsonString(category)
     body["output"]   = JsonString(text)
@@ -368,7 +368,7 @@ emit_output :: fn(seq_cell: i32[], category: string, text: string) -> void {
 }
 
 // Emit an `exited` event carrying the program's exit code.
-emit_exited :: fn(seq_cell: i32[], code: i32) -> void {
+emit_exited :: fn(seq_cell: i32[*], code: i32) -> void {
     body :: Map<string, JsonValue> {}
     body["exitCode"] = JsonNumber(f64(code))
     emit_event(seq_cell, "exited", JsonObject { .entries = body })
@@ -393,7 +393,7 @@ capabilities :: fn() -> JsonValue {
 // blank / comment, simply never fires ; refining `verified` to reflect that
 // is a later nicety.)
 breakpoints_body :: fn(args: JsonValue) -> JsonValue {
-    result: JsonValue[]: []
+    result: JsonValue[*]: []
     requested :: get_field(args, "breakpoints")
     if requested is JsonArray {
         for item in requested.items {
@@ -410,11 +410,11 @@ breakpoints_body :: fn(args: JsonValue) -> JsonValue {
 
 // What there is outside a stop, or once the program has ended: the entry's thread,
 // with no stack.
-idle_threads :: fn() -> PauseThread[] = [main_thread(() -> [])]
+idle_threads :: fn() -> PauseThread[*] = [main_thread(() -> [])]
 
 // The body of `threads`.
-threads_body :: fn(threads: PauseThread[]) -> JsonValue {
-    listed: JsonValue[]: []
+threads_body :: fn(threads: PauseThread[*]) -> JsonValue {
+    listed: JsonValue[*]: []
     for thread in threads {
         t :: Map<string, JsonValue> {}
         t["id"]   = JsonNumber(f64(thread.id))
@@ -430,7 +430,7 @@ threads_body :: fn(threads: PauseThread[]) -> JsonValue {
 // under the id `scopes` keys on.
 stacktrace_body :: fn(view: PauseView, thread_id: i32) -> JsonValue {
     shown :: stack_of(view, thread_id)
-    frames_json: JsonValue[]: []
+    frames_json: JsonValue[*]: []
     for entry in shown {
         f :: entry.frame
         src :: Map<string, JsonValue> {}
@@ -457,7 +457,7 @@ scopes_body :: fn(frame_id: i32) -> JsonValue {
     scope["name"]               = JsonString("Locals")
     scope["variablesReference"] = JsonNumber(f64(frame_id))
     scope["expensive"]          = JsonBool(false)
-    scopes: JsonValue[]: [JsonObject { .entries = scope }]
+    scopes: JsonValue[*]: [JsonObject { .entries = scope }]
     body :: Map<string, JsonValue> {}
     body["scopes"] = JsonArray { .items = scopes }
     return JsonObject { .entries = body }
@@ -469,7 +469,7 @@ scopes_body :: fn(frame_id: i32) -> JsonValue {
 // children, and hand VSCode that reference so a later `variables` call descends.
 // Leaves get `variablesReference: 0`.
 variables_body :: fn(view: PauseView, reference: i32) -> JsonValue {
-    vars: JsonValue[]: []
+    vars: JsonValue[*]: []
     entries :: view.var_refs[reference]
     if entries != null {
         for pv in entries {

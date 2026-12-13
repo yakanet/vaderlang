@@ -20,7 +20,7 @@ import "std/task"
 import "tools/cli_tests/cli"
 
 // The two ways a native build assembles its C units.
-BUILD_MODES: string[][]: [[], ["--no-split"]]
+BUILD_MODES: string[*][*]: [[], ["--no-split"]]
 
 // The programs of the fixtures that pass a struct by value.
 BY_VALUE :: "tests/fixtures/ffi_by_value"
@@ -50,7 +50,7 @@ QUOTED_HEADER :: r"""
 
 // Build the program `source` with `flags` into `binary`, and run it: what it
 // printed, or why it was not built or did not run.
-built_output :: fn(source: string, flags: string[], binary: string) -> string | ProcessError {
+built_output :: fn(source: string, flags: string[*], binary: string) -> string | ProcessError {
     argv :: ["build"] + flags + ["--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else return built
@@ -94,7 +94,7 @@ first_cell_program :: fn(parameter: string, element: string) -> string = """
 // What each path that compiles a call against its header answers on the program
 // declaring `first_cell` with `parameter`, lending an array of `element`: one
 // result per path, a split build, a single-unit one and `vader run`.
-first_cell_paths :: fn(name: string, parameter: string, element: string) -> (ProcessResult | ProcessError)[] {
+first_cell_paths :: fn(name: string, parameter: string, element: string) -> (ProcessResult | ProcessError)[*] {
     root :: scratch_dir("ffi_${name}")
     assert_succeeds(write_file("${root}/first.h", FIRST_HEADER))
     entry :: "${root}/main.vader"
@@ -109,7 +109,7 @@ first_cell_paths :: fn(name: string, parameter: string, element: string) -> (Pro
 }
 
 // Check that each of `answers` failed and said `said`.
-assert_each_refused :: fn(answers: (ProcessResult | ProcessError)[], said: string) -> void {
+assert_each_refused :: fn(answers: (ProcessResult | ProcessError)[*], said: string) -> void {
     for answer in answers {
         refused :: answer else panic(refused.message())
         assert(refused.exit != 0 && said in refused.stderr, refused.stderr)
@@ -309,7 +309,7 @@ test_runs_started_together_share_one_adapter_library :: fn() -> void {
     dir :: scratch_dir("ffi_runs_together")
     assert_succeeds(copy_tree("${BY_VALUE}/result", dir))
     options :: RunOptions { .timeout = LONG_TIMEOUT }
-    runs: Task<ProcessResult | ProcessError>[]: []
+    runs: Task<ProcessResult | ProcessError>[*]: []
     for _ in 0..<4 {
         runs.push(launch(() -> run_vader(["run", "${dir}/_main.vader"], options)))
     }

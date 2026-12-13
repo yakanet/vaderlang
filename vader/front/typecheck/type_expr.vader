@@ -35,7 +35,7 @@ import "vader/core/types"
 /// surface T3002 and return `TY_UNRESOLVED` ; downstream passes treat
 /// unresolved as compatible with anything to dodge cascading errors.
 export type_from_expr :: fn(
-    expr: AST.Expr, resolved: ResolvedModule, diags: Diagnostic[],
+    expr: AST.Expr, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
     // @partial: only the type-shaped expr kinds below denote a type; every other
     // (value-position) Expr is illegal in a type slot -> T3002, handled by `_`.
@@ -80,7 +80,7 @@ export type_from_expr :: fn(
         }
         is AST.NullLitExpr -> return TY_NULL
         is AST.SeqLitExpr -> {
-            elements: Type[]: []
+            elements: Type[*]: []
             for el in expr.elements { elements.push(type_from_expr(el, resolved, diags)) }
             return mk_tuple(elements)
         }
@@ -107,7 +107,7 @@ export type_from_expr :: fn(
 /// @error T3002 when the target names no namespace: an enum (`E.V` is a
 ///        variant, which `x is E.V` would not test), any other declaration
 ///        or value, or a longer chain: the type would resolve to nothing.
-namespace_member_type :: fn(e: AST.FieldExpr, resolved: ResolvedModule, diags: Diagnostic[]) -> Type {
+namespace_member_type :: fn(e: AST.FieldExpr, resolved: ResolvedModule, diags: Diagnostic[*]) -> Type {
     if e.target !is AST.IdentExpr {
         return no_member_type(e, "", diags)
     }
@@ -143,7 +143,7 @@ namespace_member_type :: fn(e: AST.FieldExpr, resolved: ResolvedModule) -> Type 
 
 // T3002 for a field chain in a type slot that names no namespace member ;
 // `why` follows the chain in the detail.
-no_member_type :: fn(e: AST.FieldExpr, why: string, diags: Diagnostic[]) -> Type {
+no_member_type :: fn(e: AST.FieldExpr, why: string, diags: Diagnostic[*]) -> Type {
     diags.push(typecheck_error(.ExpectedKnownType, e.span, "`${path_name(e, "...")}` is no type${why}"))
     return TY_UNRESOLVED
 }
@@ -164,7 +164,7 @@ not_a_namespace :: fn(target: Symbol) -> string {
 /// (`field.vader::try_namespace_field`, R2006) and the type path above (R2007).
 report_namespace_miss :: fn(
     binding_id: i32, field: string, span: Span, absent: ResolverCode,
-    resolved: ResolvedModule, diags: Diagnostic[],
+    resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> void {
     private :: resolved.namespace_private_members[binding_id]
     if private != null && private[field] != null {
@@ -222,7 +222,7 @@ through_trait_aliases :: fn(t: Type, resolved: ResolvedModule) -> Type {
 // Substitute an alias's type-params with the call-site's args.
 // `Maybe<T> :: T | null` instantiated as `Maybe(i32)` walks the
 // alias body and replaces every `TypeParam<T>` with `i32`.
-substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> Type {
+substitute_alias_args :: fn(t: Type, params: TypeParamType[*], args: Type[*]) -> Type {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(params.len(), args.len()) {
         bindings[params[i].symbol.id] = args[i]
@@ -235,24 +235,24 @@ substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> T
 // instance is an `Iterator` over a `Stop`.
 instantiate_named :: fn(
     target: Symbol,
-    args: Type[],
+    args: Type[*],
     span: Span,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     instance :: instance_of_named(target, args, resolved)
     reject_iterator_of_stop(instance, span, diags)
     return instance
 }
 
-instance_of_named :: fn(target: Symbol, args: Type[], resolved: ResolvedModule) -> Type {
+instance_of_named :: fn(target: Symbol, args: Type[*], resolved: ResolvedModule) -> Type {
     instance :: alias_instance(target, args, resolved) else return type_from_symbol(target, args)
     return through_trait_aliases(instance, resolved)
 }
 
 // What the alias `target` stands for at `args`, its parameters substituted, one
 // alias deep ; null when `target` is no alias.
-alias_instance :: fn(target: Symbol, args: Type[], resolved: ResolvedModule) -> Type | null {
+alias_instance :: fn(target: Symbol, args: Type[*], resolved: ResolvedModule) -> Type | null {
     aliased :: resolved.alias_types[target.id] else return null
     params :: resolved.alias_params[target.id] else return aliased
     return substitute_alias_args(aliased, params, args)
@@ -271,9 +271,9 @@ redirect_import :: fn(sym: Symbol, resolved: ResolvedModule) -> Symbol {
 }
 
 lower_call_in_type_position :: fn(
-    e: AST.CallExpr, resolved: ResolvedModule, diags: Diagnostic[],
+    e: AST.CallExpr, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
-    args: Type[]: []
+    args: Type[*]: []
     for a in e.args { args.push(type_from_expr(a.value, resolved, diags)) }
     if e.callee is AST.IdentExpr {
         target :: lookup_type_name(e.callee, resolved) else return TY_UNRESOLVED
@@ -284,9 +284,9 @@ lower_call_in_type_position :: fn(
 
 // Written type arguments: a generic instance's, an impl clause's trait arguments.
 written_type_args :: fn(
-    written: AST.TypeExpr[], resolved: ResolvedModule, diags: Diagnostic[],
-) -> Type[] {
-    out: Type[]: []
+    written: AST.TypeExpr[*], resolved: ResolvedModule, diags: Diagnostic[*],
+) -> Type[*] {
+    out: Type[*]: []
     for a in written {
         out.push(type_from_expr(a, resolved, diags))
     }
@@ -294,7 +294,7 @@ written_type_args :: fn(
 }
 
 lower_generic_inst :: fn(
-    e: AST.GenericInstExpr, resolved: ResolvedModule, diags: Diagnostic[],
+    e: AST.GenericInstExpr, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
     args :: written_type_args(e.type_args, resolved, diags)
     callee :: e.callee
@@ -316,7 +316,7 @@ lower_generic_inst :: fn(
 namespace_member_declaration :: fn(
     e: AST.FieldExpr,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Symbol | null {
     if namespace_member_type(e, resolved, diags) is UnresolvedType {
         return null
@@ -352,7 +352,7 @@ lookup_type_name :: fn(id: AST.IdentExpr, resolved: ResolvedModule) -> Symbol | 
 lower_binary :: fn(
     e: AST.BinaryExpr,
     resolved: ResolvedModule,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if e.op == .In {
         return range_over_int(e, resolved, diags)
@@ -362,7 +362,7 @@ lower_binary :: fn(
             "binary op not allowed in type position"))
         return TY_UNRESOLVED
     }
-    variants: Type[]: []
+    variants: Type[*]: []
     for v in AST.collect_bitor_variants(e) {
         variants.push(type_from_expr(v, resolved, diags))
     }
@@ -375,7 +375,7 @@ lower_binary :: fn(
 
 // T3151 when two variants of `u` carry one run-time type: a union value could not
 // tell which it holds.
-check_union_tags :: fn(u: UnionType, span: Span, diags: Diagnostic[]) -> void {
+check_union_tags :: fn(u: UnionType, span: Span, diags: Diagnostic[*]) -> void {
     if !u.variants.any_match(may_share_tag) {
         return
     }
@@ -395,7 +395,7 @@ check_union_tags :: fn(u: UnionType, span: Span, diags: Diagnostic[]) -> void {
 
 // `Int in lo..=hi` : the range over the abstract integer, the only base a range
 // is written over today.
-range_over_int :: fn(e: AST.BinaryExpr, resolved: ResolvedModule, diags: Diagnostic[]) -> Type {
+range_over_int :: fn(e: AST.BinaryExpr, resolved: ResolvedModule, diags: Diagnostic[*]) -> Type {
     if !names_int_base(e.left, resolved) {
         diags.push(typecheck_error(.MalformedRangeType, e.left.span,
             "a range is written over `Int`: `Int in 0..=255`"))
@@ -420,7 +420,7 @@ names_int_base :: fn(e: AST.Expr, resolved: ResolvedModule) -> bool {
 
 // The range type `lo..=hi` or `lo..<hi` : its bounds integer literals, the least
 // first, within `i64` but for the greatest, which reaches up to `u64.max`.
-range_type :: fn(e: AST.RangeExpr, diags: Diagnostic[]) -> Type {
+range_type :: fn(e: AST.RangeExpr, diags: Diagnostic[*]) -> Type {
     lo :: range_bound(e.lower, diags) else return TY_UNRESOLVED
     upper :: e.upper
     if upper is AST.IntLitExpr && is_past_i64(upper) {
@@ -465,7 +465,7 @@ reaching_past_i64 :: fn(lo: i64, e: AST.IntLitExpr, inclusive: bool) -> Interval
 }
 
 // The value of a range type's bound `e`, an integer literal within `i64`.
-range_bound :: fn(e: AST.Expr, diags: Diagnostic[]) -> i64 | null {
+range_bound :: fn(e: AST.Expr, diags: Diagnostic[*]) -> i64 | null {
     if e !is AST.IntLitExpr {
         diags.push(typecheck_error(.MalformedRangeType, e.span, "a bound is an integer literal"))
         return null
@@ -488,7 +488,7 @@ int_literal_i64 :: fn(e: AST.Expr) -> i64 | null {
 }
 
 opt_or_void :: fn(
-    ret: AST.TypeExpr | null, resolved: ResolvedModule, diags: Diagnostic[],
+    ret: AST.TypeExpr | null, resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type {
     if ret == null { return TY_VOID }
     return type_from_expr(ret, resolved, diags)
@@ -516,7 +516,7 @@ export is_value_only_type :: fn(t: Type) -> bool {
 /// @return      unresolved when the symbol names a value, not a type ; for an
 ///              enum or a type alias, a `StructType` standing for its name, which
 ///              the declaration's own type replaces.
-type_from_symbol :: fn(sym: Symbol, args: Type[]) -> Type {
+type_from_symbol :: fn(sym: Symbol, args: Type[*]) -> Type {
     // @partial: only the type-introducing kinds below map to a Type; every other
     // SymbolKind (Fn, Local, Param, ...) names a value, not a type -> unresolved.
     @partial match sym.kind {
@@ -649,7 +649,7 @@ lower_first_param_type :: fn(src: string) -> string {
     fn_decl :: parsed.program.decls[0]
     if fn_decl is AST.FnDecl {
         ty :: fn_decl.params[0].ty else return "<no annotation>"
-        diags: Diagnostic[]: []
+        diags: Diagnostic[*]: []
         return display_type(type_from_expr(ty, rm, diags))
     }
     return "<not a FnDecl>"
@@ -685,7 +685,7 @@ test_value_position_expr_emits_T3002 :: fn() -> void {
         .value = 42,
     }
     rm :: resolve_test_module("")
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     type_from_expr(int_lit, rm, diags)
     assert_eq(diags.len(), 1)
     assert_eq(diags[0].code.id, "T3002")
@@ -698,7 +698,7 @@ test_value_const_in_type_position_emits_T3002 :: fn() -> void {
     src :: "PI :: 3\nuse :: fn(x: PI) -> void {}"
     rm :: resolve_test_module(src)
     parsed :: parse_source(src, "t.vader")
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     for decl in parsed.program.decls.filter_is<AST.FnDecl>() {
         pty :: decl.params[0].ty
         if pty !is null { type_from_expr(pty, rm, diags) }

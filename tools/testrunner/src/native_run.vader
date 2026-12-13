@@ -69,13 +69,13 @@ build_binary :: fn(
 // What a program wrote on stdout and on stderr, as it came: bytes, since a chunk
 // may end inside a character.
 ProgramBytes :: struct {
-    out: u8[] = []
-    err: u8[] = []
+    out: u8[*] = []
+    err: u8[*] = []
 }
 
 // Run the command line `argv`, its stdin ended, for at most
 // `PROGRAM_TIMEOUT_SECONDS`: the text its run records, or why it has none.
-run_line :: fn(argv: string[]) -> string | CaseFailure {
+run_line :: fn(argv: string[*]) -> string | CaseFailure {
     // Not `spawn`: its child would share the worker's stdin, which carries the
     // runner's requests.
     child :: spawn_interactive(argv) else return CaseFailure { .message = child.msg }

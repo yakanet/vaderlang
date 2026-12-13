@@ -16,7 +16,7 @@ import "std/console"
 REPEATS: i64: 200
 CHECKSUM_MODULUS: i64: 1_000_000_007
 
-HARD20: string[]: [
+HARD20: string[*]: [
     "..............3.85..1.2.......5.7.....4...1...9.......5......73..2.1........4...9",
     ".......12........3..23..4....18....5.6..7.8.......9.....85.....9...4.5..47...6...",
     ".2..5.7..4..1....68....3...2....8..3.4..2.5.....6...1...2.9.....9......57.4...9..",
@@ -42,9 +42,9 @@ HARD20: string[]: [
 /// The exact-cover tables, built once and shared by every solve.
 SdAux :: struct {
     /// The nine rows covering each constraint, at `constraint * 9 + k`.
-    r: u16[]
+    r: u16[*]
     /// The four constraints each row covers, at `row * 4 + k`.
-    c: u16[]
+    c: u16[*]
 }
 
 /// What the solves found: the solution count and the digits folded together.
@@ -54,9 +54,9 @@ Tally :: struct {
 }
 
 sd_genmat :: fn() -> SdAux {
-    r_table: u16[]: [0] * (324 * 9)
-    c_table: u16[]: [0] * (729 * 4)
-    nr: i8[]: [0] * 324
+    r_table: u16[*]: [0] * (324 * 9)
+    c_table: u16[*]: [0] * (729 * 4)
+    nr: i8[*]: [0] * 324
     r: i64 = 0
     for i in 0..<9 {
         for j in 0..<9 {
@@ -82,7 +82,7 @@ sd_genmat :: fn() -> SdAux {
     return SdAux { .r = r_table, .c = c_table }
 }
 
-sd_update_forward :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> i64 {
+sd_update_forward :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> i64 {
     c_table :: aux.c
     r_table :: aux.r
     min: u8 = 10
@@ -114,7 +114,7 @@ sd_update_forward :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> i64 {
     return (i64(min) << 16) | i64(min_c)
 }
 
-sd_update_revert :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> void {
+sd_update_revert :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> void {
     c_table :: aux.c
     r_table :: aux.r
     rows :: i64(r) * 4
@@ -138,13 +138,13 @@ sd_update_revert :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> void {
     }
 }
 
-sd_solve :: fn(aux: SdAux, s: u8[], tally: Tally) -> void {
+sd_solve :: fn(aux: SdAux, s: u8[*], tally: Tally) -> void {
     r_table :: aux.r
-    sr: i8[]: [0] * 729
-    cr: i8[]: [0] * 81
-    sc: u8[]: [0] * 324
-    cc: i16[]: [0] * 81
-    out: u8[]: [0] * 81
+    sr: i8[*]: [0] * 729
+    cr: i8[*]: [0] * 81
+    sc: u8[*]: [0] * 324
+    cc: i16[*]: [0] * 81
+    out: u8[*]: [0] * 81
     hints: i64 = 0
     for c in 0..<324 {
         sc[c] = 9

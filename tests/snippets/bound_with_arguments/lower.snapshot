@@ -69,7 +69,7 @@
           __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
           __off_14: i64 = 0
           __off_14 = std.core.write_string_at(__buf_13, __off_14, "array: ")
-          __off_14 = std.core.write_int(__buf_13, __off_14, snippet.both<Money[]>([Money { .cents = i64(1) }, Money { .cents = i64(2) }] :Money[]))
+          __off_14 = std.core.write_int(__buf_13, __off_14, snippet.both<Money[*]>([Money { .cents = i64(1) }, Money { .cents = i64(2) }] :Money[*]))
           std.core.finish_buffer(__buf_13, __off_14)
       } :string)
       std.console.println<string>({
@@ -111,7 +111,7 @@
   snippet.relay<Points> :: fn(x: AnyObject) -> AnyObject {  // snippet$relay__AnyObject
       snippet.twice<AnyObject>(x)
   }
-  snippet.both<Money[]> :: fn(x: Money[]) -> i64 {  // snippet$both__snippet_Money__
+  snippet.both<Money[*]> :: fn(x: Money[*]) -> i64 {  // snippet$both__snippet_Money__
       snippet.Money[].count(x, x)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
@@ -137,7 +137,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

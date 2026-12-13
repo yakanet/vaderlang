@@ -3,7 +3,7 @@
 ## tests/snippets/trait_dispatch_bounded
   FnDecl         apply_tag            :: fn(T) -> i32
   FnDecl         are_eq               :: fn(T, T) -> bool
-  FnDecl         count_matching       :: fn(T[], T) -> i32
+  FnDecl         count_matching       :: fn(T[*], T) -> i32
   FnDecl         main                 :: fn() -> i32
   TraitDecl      Tagger               :: Tagger
   expr 20:30    BinaryExpr     :: i32
@@ -15,7 +15,7 @@
   expr 23:60    CallExpr       :: i32
   expr 23:60    FieldExpr      :: fn() -> i32
   expr 23:60    IdentExpr      :: T
-  expr 27:14    IdentExpr      :: T[]
+  expr 27:14    IdentExpr      :: T[*]
   expr 28:12    BinaryExpr     :: bool
   expr 28:12    BinaryExpr     :: bool
   expr 28:12    CallExpr       :: u64
@@ -40,14 +40,14 @@
   expr 38:36    IdentExpr      :: fn(T) -> i32
   expr 38:5     CallExpr       :: void
   expr 38:5     IdentExpr      :: fn(T) -> void
-  expr 40:13    SeqLitExpr     :: i32[]
+  expr 40:13    SeqLitExpr     :: i32[*]
   expr 41:13    StringLitExpr  :: string
   expr 41:36    CallExpr       :: i32
-  expr 41:36    IdentExpr      :: fn(T[], T) -> i32
+  expr 41:36    IdentExpr      :: fn(T[*], T) -> i32
   expr 41:5     CallExpr       :: void
   expr 41:5     IdentExpr      :: fn(T) -> void
-  expr 41:51    IdentExpr      :: i32[]
-  expr 42:14    SeqLitExpr     :: string[]
+  expr 41:51    IdentExpr      :: i32[*]
+  expr 42:14    SeqLitExpr     :: string[*]
   expr 42:15    StringLitExpr  :: string
   expr 42:22    StringLitExpr  :: string
   expr 42:29    StringLitExpr  :: string
@@ -55,10 +55,10 @@
   expr 42:43    StringLitExpr  :: string
   expr 43:13    StringLitExpr  :: string
   expr 43:36    CallExpr       :: i32
-  expr 43:36    IdentExpr      :: fn(T[], T) -> i32
+  expr 43:36    IdentExpr      :: fn(T[*], T) -> i32
   expr 43:5     CallExpr       :: void
   expr 43:5     IdentExpr      :: fn(T) -> void
-  expr 43:51    IdentExpr      :: string[]
+  expr 43:51    IdentExpr      :: string[*]
   expr 43:58    StringLitExpr  :: string
   expr 45:13    StringLitExpr  :: string
   expr 45:36    CallExpr       :: bool

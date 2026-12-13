@@ -35,7 +35,7 @@ AST :: import "toolchain/ast"
 /// @param e     the test, its right operand a type expression.
 /// @param left  its left operand's type, as checked.
 /// @error       T3110 when `T` has no bounds (`has_bounds`), or `x` is no integer.
-check_in_type :: fn(e: AST.BinaryExpr, left: Type, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+check_in_type :: fn(e: AST.BinaryExpr, left: Type, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     record_site(typed, e, .Operator, BUILTIN_CALLEE)
     tested :: type_operand(e.right, typed, diags)
     if tested is UnresolvedType {
@@ -60,7 +60,7 @@ check_in_type :: fn(e: AST.BinaryExpr, left: Type, typed: TypedProgram, diags: D
 /// @param e  the intrinsic call, its argument a type already recorded.
 /// @error    T3110 when `T` has no bounds (`has_bounds`), or is an enum of no
 ///           variant.
-integer_bound_type :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+integer_bound_type :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     t :: bounded_type(e, typed) else return TY_UNRESOLVED
     if has_bounds(t, typed) && !(t is EnumType && t.indices.is_empty()) {
         return t

@@ -9,7 +9,7 @@ export Scaled :: trait<F> {
     scale :: fn(self, by: F) -> i32
 }
 
-export total :: fn<T: Sized>(xs: T[]) -> i32 {
+export total :: fn<T: Sized>(xs: T[*]) -> i32 {
     sum := 0
     for x in xs {
         sum += x.size()

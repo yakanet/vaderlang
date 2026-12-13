@@ -26,7 +26,7 @@ WASI_ROOT :: "runtime/wasi"
 wasi_package :: fn(name: WitPackageName) -> WitPackage | WitError {
     folder :: "${WASI_ROOT}/${name.name}@${name.version}"
     files :: read_dir(folder) else panic("cannot list ${folder}")
-    sources: WitSource[]: []
+    sources: WitSource[*]: []
     for file in sort(files, compare_ascending) {
         if !file.ends_with(".wit") {
             continue
@@ -39,8 +39,8 @@ wasi_package :: fn(name: WitPackageName) -> WitPackage | WitError {
 }
 
 // One line per named type and per function of each interface of `p`.
-package_lines :: fn(p: WitPackage) -> string[] {
-    out: string[]: []
+package_lines :: fn(p: WitPackage) -> string[*] {
+    out: string[*]: []
     for i in p.interfaces {
         owner :: wit_owner_text(i.owner)
         for t in i.types {
@@ -71,14 +71,14 @@ kind_text :: fn(f: WitNamedFunction) -> string {
 
 // The JSON `wasm-tools` writes for a package and the packages it uses.
 JsonPackages :: struct {
-    types: JsonValue[]
-    interfaces: JsonValue[]
-    packages: JsonValue[]
+    types: JsonValue[*]
+    interfaces: JsonValue[*]
+    packages: JsonValue[*]
 }
 
 // The same lines, read from the JSON of `wasm-tools` for the package `name`.
-json_lines :: fn(j: JsonPackages, name: string) -> string[] {
-    out: string[]: []
+json_lines :: fn(j: JsonPackages, name: string) -> string[*] {
+    out: string[*]: []
     for i in j.interfaces {
         if j.package_name_of(i) != name {
             continue
@@ -206,7 +206,7 @@ json_qualified_name :: fn(j: JsonPackages, t: JsonValue) -> string {
 // one.
 json_members :: fn(j: JsonPackages, value: JsonValue, key: string) -> string {
     members :: items_at(value, [key]) else panic("no `${key}`")
-    texts: string[]: []
+    texts: string[*]: []
     for m in members {
         name :: string_at(m, ["name"]) else panic("a member without name")
         t :: member(m, "type")
@@ -255,7 +255,7 @@ read_json_packages :: fn(path: string) -> JsonPackages {
 }
 
 // The lines of one side missing from the other, sorted.
-lines_missing :: fn(from: string[], within: string[]) -> string {
+lines_missing :: fn(from: string[*], within: string[*]) -> string {
     known :: Set<string> {}
     known.add_all(within)
     missing :: from.filter((l) -> l !in known).collect()

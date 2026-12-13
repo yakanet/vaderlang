@@ -1,8 +1,8 @@
 # Lower
 
 ## snippet
-  snippet.StructVal :: struct { type_id: i32, fields: i32[] }  // snippet$StructVal
-  snippet.ArrayVal :: struct { type_id: i32, items: i32[] }  // snippet$ArrayVal
+  snippet.StructVal :: struct { type_id: i32, fields: i32[*] }  // snippet$StructVal
+  snippet.ArrayVal :: struct { type_id: i32, items: i32[*] }  // snippet$ArrayVal
   snippet.IntVal :: struct { value: i32 }  // snippet$IntVal
   snippet.type_id_of :: fn(v: ArrayVal | IntVal | StructVal) -> i32 {  // snippet$type_id_of
       if v is StructVal {
@@ -20,8 +20,8 @@
       return -1
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      s: ArrayVal | IntVal | StructVal = StructVal { .type_id = 100, .fields = [1, 2] :i32[] }
-      a: ArrayVal | IntVal | StructVal = ArrayVal { .type_id = 200, .items = [42, 43] :i32[] }
+      s: ArrayVal | IntVal | StructVal = StructVal { .type_id = 100, .fields = [1, 2] :i32[*] }
+      a: ArrayVal | IntVal | StructVal = ArrayVal { .type_id = 200, .items = [42, 43] :i32[*] }
       i: ArrayVal | IntVal | StructVal = IntVal { .value = 7 }
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))

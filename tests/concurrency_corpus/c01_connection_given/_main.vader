@@ -10,7 +10,7 @@ import "std/task"
 
 Connection :: struct {
     id: i64
-    sent: string[] = []
+    sent: string[*] = []
 }
 
 NetError :: struct {}

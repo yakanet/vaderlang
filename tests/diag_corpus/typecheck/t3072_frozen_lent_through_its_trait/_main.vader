@@ -7,13 +7,17 @@ Grower :: trait {
     grow :: fn(self) -> void
 }
 
-i32[] implements Grower {
+Bag :: struct {
+    items: i32[*]
+}
+
+Bag implements Grower {
     grow :: fn(self) -> void {
-        self.push(9)
+        self.items.push(9)
     }
 }
 
-TABLE: i32[]: [1, 2]
+TABLE :: Bag { .items = [1, 2] }
 
 main :: fn() -> i32 {
     Grower.grow(TABLE)

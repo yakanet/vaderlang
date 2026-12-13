@@ -21,7 +21,7 @@ import "std/iter"
 push_virtual_call :: fn(
     ctx: ModuleCtx,
     stack: OperandStack,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.VirtualCall,
     function: string,
 ) -> void | WasmUnsupported {
@@ -38,7 +38,7 @@ push_virtual_call :: fn(
 dispatcher :: fn(
     ctx: ModuleCtx,
     op: Bc.VirtualCall,
-    site: WasmValType[],
+    site: WasmValType[*],
     function: string,
 ) -> i32 | WasmUnsupported {
     signature :: WasmFuncType { .params = site, .results = held_types(op.results) }
@@ -47,7 +47,7 @@ dispatcher :: fn(
     if known != null {
         return known
     }
-    body: WasmExpression[]: []
+    body: WasmExpression[*]: []
     row :: ctx.module.vtables.find((r) -> r.key == op.vtable_key)
     if row != null {
         for entry in row.entries.filter((e) -> answers(ctx, e.fn_index, op)) {
@@ -75,7 +75,7 @@ receiver_test :: fn(
     ctx: ModuleCtx,
     receiver: i32,
     type_id: i32,
-    then: WasmExpression[],
+    then: WasmExpression[*],
     function: string,
 ) -> WasmExpression | WasmUnsupported {
     value :: local_get(receiver)
@@ -112,7 +112,7 @@ answers :: fn(ctx: ModuleCtx, fn_index: i32, op: Bc.VirtualCall) -> bool {
 implementation_call :: fn(
     ctx: ModuleCtx,
     fn_index: i32,
-    site: WasmValType[],
+    site: WasmValType[*],
     op: Bc.VirtualCall,
     function: string,
 ) -> WasmExpression | WasmUnsupported {
@@ -123,7 +123,7 @@ implementation_call :: fn(
             .reason = "`${function}`: `${implementation.name}` takes ${params.len()} values for ${site.len()}",
         }
     }
-    arguments: WasmExpression[]: []
+    arguments: WasmExpression[*]: []
     for i in 0..<params.len() {
         slot :: site_slot(i, site.len())
         held :: scalar_field_type(params[i])
@@ -150,7 +150,7 @@ implementation_call :: fn(
 site_slot :: fn(i: i64, count: i64) -> i32 = if i == 0 { i32(count - 1) } else { i32(i - 1) }
 
 // The values a call takes, the `count` on top of `stack`.
-site_of :: fn(stack: OperandStack, count: i64) -> WasmValType[] =
+site_of :: fn(stack: OperandStack, count: i64) -> WasmValType[*] =
     stack.types[stack.types.len() - count..<stack.types.len()]
 
 // ---- tests ----------------------------------------------------------------
@@ -162,7 +162,7 @@ import "std/testing"
 // `A.area` takes the receiver, then the `i32` unboxed.
 @test
 test_a_dispatcher_passes_the_receiver_first_and_unboxes_the_argument :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 5 },
         Bc.Retag { .type_id = 0 },
         Bc.I32Const { .value = 3 },

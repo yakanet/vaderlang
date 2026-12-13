@@ -28,19 +28,19 @@ label_of :: fn(key: i32, @c(.Out) label: string) -> void
 @extern(PROCESS)
 list_values :: fn(
     want: i32,
-    @c(.Out, length = count, free_with = release) items: f64[],
+    @c(.Out, length = count, free_with = release) items: f64[*],
     @c(.Out) count: u64,
 ) -> i32
 
 @extern(PROCESS, "list_values")
 maybe_values :: fn(
     want: i32,
-    @c(.Out, length = count, free_with = release) items: f64[] | null,
+    @c(.Out, length = count, free_with = release) items: f64[*] | null,
     @c(.Out) count: u64,
 ) -> i32
 
 @extern(PROCESS)
-digits :: fn(@c(.Out, length = 4) out: u8[]) -> void
+digits :: fn(@c(.Out, length = 4) out: u8[*]) -> void
 
 main :: fn() -> i32 {
     [code, name] :: make_name(7)

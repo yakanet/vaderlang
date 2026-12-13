@@ -16,7 +16,7 @@ import "std/fs"
 import "std/string_builder"
 import "tools/cli_tests/cli"
 
-DATA: u8[]: [0x00, 0xFF, 0x01, 0x61, 0x0D, 0x0A, 0x22, 0x5C]
+DATA: u8[*]: [0x00, 0xFF, 0x01, 0x61, 0x0D, 0x0A, 0x22, 0x5C]
 
 // A program that reads `data.bin` at compile time and prints its bytes.
 READER :: r"""
@@ -97,7 +97,7 @@ ASSETS :: r"""
     import "std/console"
     import "std/fs"
 
-    export ICON: u8[]: @comptime {
+    export ICON: u8[*]: @comptime {
         println("reading the icon")
         read :: read_file_bytes("icon.bin") else panic("cannot read `icon.bin`: ${read.message()}")
         return read
@@ -130,7 +130,7 @@ LAYERED_APP :: r"""
         size :: fn(self) -> i64 = 0
     }
 
-    total_size :: fn(items: Sized[]) -> i64 {
+    total_size :: fn(items: Sized[*]) -> i64 {
         total: i64 = 0
         for item in items {
             total += item.size()
@@ -152,9 +152,9 @@ SQUARES :: r"""
 
     import "std/console"
 
-    export SQUARES: i32[]: @comptime {
+    export SQUARES: i32[*]: @comptime {
         println("computing the squares")
-        out: i32[]: []
+        out: i32[*]: []
         for i in 0..<4 {
             out.push(i * i)
         }

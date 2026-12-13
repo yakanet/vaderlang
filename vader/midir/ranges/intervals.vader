@@ -38,13 +38,13 @@ constant_interval :: fn(bits: i64, t: Type) -> Interval {
 /// @param old         the header's interval the round before.
 /// @param new         its interval this round, a superset of `old`.
 /// @param thresholds  the values worth stopping at, ascending.
-interval_widen :: fn(old: Interval, new: Interval, thresholds: i64[]) -> Interval =
+interval_widen :: fn(old: Interval, new: Interval, thresholds: i64[*]) -> Interval =
     interval_from_ends(
         widen_lower(old, new, thresholds),
         widen_upper(old, new, thresholds),
     )
 
-widen_lower :: fn(old: Interval, new: Interval, thresholds: i64[]) -> i64 | null {
+widen_lower :: fn(old: Interval, new: Interval, thresholds: i64[*]) -> i64 | null {
     if new.lo_open {
         return null
     }
@@ -60,7 +60,7 @@ widen_lower :: fn(old: Interval, new: Interval, thresholds: i64[]) -> i64 | null
     return out
 }
 
-widen_upper :: fn(old: Interval, new: Interval, thresholds: i64[]) -> i64 | null {
+widen_upper :: fn(old: Interval, new: Interval, thresholds: i64[*]) -> i64 | null {
     if new.hi_open {
         return null
     }
@@ -90,7 +90,7 @@ test_constant_interval_u64_past_i64 :: fn() -> void {
 
 @test
 test_interval_widen_thresholds :: fn() -> void {
-    thresholds: i64[]: [-100, -10, 10, 100]
+    thresholds: i64[*]: [-100, -10, 10, 100]
     first :: interval_widen(interval(0, 0), interval(0, 1), thresholds)
     assert(same_interval(first, interval(0, 10)), "up to the first threshold")
     second :: interval_widen(first, interval(0, 11), thresholds)

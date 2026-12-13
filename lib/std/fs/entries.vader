@@ -346,7 +346,7 @@ copy_content :: fn(from: string, to: string) -> void | IOError {
 
 // Write what `input` reads to `output`, chunk after chunk, to the end.
 copy_chunks :: fn(input: File, output: File) -> void | IOError {
-    chunk: u8[]: [0] * READ_CHUNK
+    chunk: u8[*]: [0] * READ_CHUNK
     for {
         n :: input.read(chunk) else is null { return }
         if n is IOError {

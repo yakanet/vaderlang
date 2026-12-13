@@ -15,7 +15,7 @@ N: i64: 1500
 
 /// A square matrix stored row-major in one flat array.
 SqMatrix :: struct {
-    values: f64[]
+    values: f64[*]
     dim: i64
 }
 

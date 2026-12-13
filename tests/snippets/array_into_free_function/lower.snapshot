@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Reversed :: struct { items: i32[], pos: i32 }  // snippet$Reversed
+  snippet.Reversed :: struct { items: i32[*], pos: i32 }  // snippet$Reversed
   snippet.Reversed.next :: fn(self: Reversed) -> i32 | Stop {  // snippet$Reversed$std_core$Iterator$next
       if self.pos >= @array.len(self.items) {
           return Stop {}
@@ -9,12 +9,12 @@
       self.pos = self.pos + 1
       return self.items[@array.len(self.items) - self.pos]
   }
-  snippet.into :: fn(xs: i32[]) -> Reversed {  // snippet$into
+  snippet.into :: fn(xs: i32[*]) -> Reversed {  // snippet$into
       Reversed { .items = xs, .pos = 0 }
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3] :i32[]
-      walked: i32[] = [] :i32[]
+      xs: i32[*] = [1, 2, 3] :i32[*]
+      walked: i32[*] = [] :i32[*]
       {
           __iter_0: Reversed = snippet.into(xs)
           for {
@@ -31,7 +31,7 @@
       std.console.println<string>(std.core.i32[].to_string({
           __fuse_iter_2: Reversed = snippet.into(xs)
           f: fn(i32) -> i32 = __lambda_snippet_0
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               for {
                   __fuse_step_0: i32 | Stop = snippet.Reversed.next(__fuse_iter_2)
@@ -45,12 +45,12 @@
               }
           }
           out
-      } :i32[]))
-      words: string[] = ["a", "b"] :string[]
+      } :i32[*]))
+      words: string[*] = ["a", "b"] :string[*]
       std.console.println<string>(std.core.string[].to_string({
-          __fuse_arr_4: string[] = words
+          __fuse_arr_4: string[*] = words
           f: fn(string) -> string = __lambda_snippet_1
-          out: string[] = @array.reserve(@array.len(__fuse_arr_4))
+          out: string[*] = @array.reserve(@array.len(__fuse_arr_4))
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_4)
               __fuse_i_1: i64 = 0
@@ -63,7 +63,7 @@
               }
           }
           out
-      } :string[]))
+      } :string[*]))
       return 0
   }
   __lambda_snippet_0 :: fn(x: i32) -> i32 {

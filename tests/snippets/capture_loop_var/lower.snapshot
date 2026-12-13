@@ -8,10 +8,10 @@
       (v % 2) == 0
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      labels: string[] = ["a", "b", "c"] :string[]
-      thunks: (fn() -> void)[] = @array.reserve(@array.len(labels))
+      labels: string[*] = ["a", "b", "c"] :string[*]
+      thunks: (fn() -> void)[*] = @array.reserve(@array.len(labels))
       {
-          __for_arr_0: string[] = labels
+          __for_arr_0: string[*] = labels
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -22,7 +22,7 @@
           }
       }
       {
-          __for_arr_4: (fn() -> void)[] = thunks
+          __for_arr_4: (fn() -> void)[*] = thunks
           __for_len_5: i64 = @array.len(__for_arr_4)
           __for_i_6: i64 = 0
           for __for_i_6 < __for_len_5 {
@@ -48,7 +48,7 @@
               i = i +% 1
           }
       }
-      mapped: (fn() -> void)[] = @array.reserve(i64(3))
+      mapped: (fn() -> void)[*] = @array.reserve(i64(3))
       {
           f: fn(i32) -> i32 = snippet.tenfold
           x: i32 = 0
@@ -60,7 +60,7 @@
           }
       }
       {
-          __for_arr_11: (fn() -> void)[] = mapped
+          __for_arr_11: (fn() -> void)[*] = mapped
           __for_len_12: i64 = @array.len(__for_arr_11)
           __for_i_13: i64 = 0
           for __for_i_13 < __for_len_12 {

@@ -19,12 +19,12 @@ AST :: import "toolchain/ast"
 /// The parts of a body the task check places accesses in.
 BodyShape :: struct {
     /// The loops and lambdas: code that may run again.
-    repeats: Span[] = []
-    blocks: AST.BlockExpr[] = []
-    lets: AST.LetStmt[] = []
-    loops: AST.ForStmt[] = []
-    lambdas: AST.LambdaExpr[] = []
-    calls: AST.CallExpr[] = []
+    repeats: Span[*] = []
+    blocks: AST.BlockExpr[*] = []
+    lets: AST.LetStmt[*] = []
+    loops: AST.ForStmt[*] = []
+    lambdas: AST.LambdaExpr[*] = []
+    calls: AST.CallExpr[*] = []
 }
 
 // The shape of `decl`'s body.
@@ -60,7 +60,7 @@ Region :: struct {
     /// runs again while the task does.
     wraps: Span | null = null
     /// Where joins of the task end it, each for the rest of its block.
-    joins: JoinPoint[] = []
+    joins: JoinPoint[*] = []
 }
 
 /// A join that ends a task for the rest of the block it sits in, on every path.
@@ -128,7 +128,7 @@ region_of :: fn(body: TaskBody, door: Door) -> Region {
 // door again, or leaves `span`: the join's block lies in `span` and nothing leaves
 // it before the join, but a `break` of `span` when it is the innermost loop around
 // the door.
-ended_inside :: fn(joins: JoinPoint[], span: Span, innermost: bool) -> bool =
+ended_inside :: fn(joins: JoinPoint[*], span: Span, innermost: bool) -> bool =
     joins.any_match((j) -> contains(span, j.block) && stays_until_joined(j, innermost))
 
 stays_until_joined :: fn(j: JoinPoint, innermost: bool) -> bool {
@@ -197,8 +197,8 @@ join_after :: fn(door: Door, region: Region, p: i64) -> JoinPoint | null {
 
 // The lambdas of `body` that may run past the point they are written: neither the
 // entry of a task nor handed to a call whose callee keeps it nowhere.
-escaping_lambdas :: fn(ctx: TaskCtx, body: TaskBody) -> Span[] {
-    out: Span[]: []
+escaping_lambdas :: fn(ctx: TaskCtx, body: TaskBody) -> Span[*] {
+    out: Span[*]: []
     for l in body.shape.lambdas {
         if !body.is_entry(l) && !ctx.runs_at_its_call(body, l) {
             out.push(l.span)
@@ -276,7 +276,7 @@ keeps_param :: fn(ctx: TaskCtx, target: CallTarget, q: i64) -> bool {
 // Where an access at `at`, which takes effect at `p`, happens as the task `door`
 // opens sees it: from the door of another task whose lambda makes it, and inside a
 // lambda that may run later, at the earliest past the door.
-effective_offset :: fn(body: TaskBody, door: Door, escaping: Span[], at: Span, p: i64) -> i64 {
+effective_offset :: fn(body: TaskBody, door: Door, escaping: Span[*], at: Span, p: i64) -> i64 {
     for other in body.doors {
         entry :: other.entry else continue
         if body.is_other_task(door, other) && inside(entry.span, at) {
@@ -314,8 +314,8 @@ position :: fn(t: Touch) -> i64 {
 // the door's own call or the name the door's task is bound to, a loop that joins
 // each element of what holds the door's task, or a call that waits for each task
 // of an array that holds it.
-join_points :: fn(body: TaskBody, door: Door) -> JoinPoint[] {
-    out: JoinPoint[]: []
+join_points :: fn(body: TaskBody, door: Door) -> JoinPoint[*] {
+    out: JoinPoint[*]: []
     handle :: body.handle_of(door)
     for site in body.s.sites {
         waits :: body.index.door_of(site.callee) else continue

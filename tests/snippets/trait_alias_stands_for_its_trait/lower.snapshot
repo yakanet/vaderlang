@@ -10,8 +10,8 @@
       input * input
   }
   snippet.Reverse :: struct {}  // snippet$Reverse
-  snippet.Reverse.run :: fn(self: Reverse, input: string[]) -> string[] {  // snippet$Reverse$Stage$run
-      out: string[] = @array.reserve(@array.len(input))
+  snippet.Reverse.run :: fn(self: Reverse, input: string[*]) -> string[*] {  // snippet$Reverse$Stage$run
+      out: string[*] = @array.reserve(@array.len(input))
       {
           i: i64 = 0
           __for_hi_0: i64 = @array.len(input)
@@ -24,16 +24,16 @@
       return out
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      numbers: Stage<i32, i32>[] = [Double {}, Square {}] :Stage<i32, i32>[]
+      numbers: Stage<i32, i32>[*] = [Double {}, Square {}] :Stage<i32, i32>[*]
       std.console.println<string>(std.core.i32[].to_string(snippet.run_all<i32, i32>(numbers, 3)))
-      lists: Stage<string[], string[]>[] = [Reverse {}] :Stage<string[], string[]>[]
-      std.console.println<string>(std.core.string[].to_string(@vcall(snippet.Stage.run, lists[0], ["a", "b", "c"] :string[])))
+      lists: Stage<string[*], string[*]>[*] = [Reverse {}] :Stage<string[*], string[*]>[*]
+      std.console.println<string>(std.core.string[].to_string(@vcall(snippet.Stage.run, lists[0], ["a", "b", "c"] :string[*])))
       return 0
   }
-  snippet.run_all<i32, i32> :: fn(stages: Stage<i32, i32>[], input: i32) -> i32[] {  // snippet$run_all__i32__i32
-      out: i32[] = @array.reserve(@array.len(stages))
+  snippet.run_all<i32, i32> :: fn(stages: Stage<i32, i32>[*], input: i32) -> i32[*] {  // snippet$run_all__i32__i32
+      out: i32[*] = @array.reserve(@array.len(stages))
       {
-          __for_arr_0: Stage<i32, i32>[] = stages
+          __for_arr_0: Stage<i32, i32>[*] = stages
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

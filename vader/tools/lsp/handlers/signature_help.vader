@@ -74,7 +74,7 @@ decorator_signature :: fn(
     args :: idx.decorator_arguments_at(offset) else return null
     sym :: decorator_named(cached, idx, args) else return null
     fields :: decorator_fields(cached.result.typed, sym)
-    labels: string[]: []
+    labels: string[*]: []
     sources :: Map<string, string> {}
     for [_, info] in fields {
         path :: info.decl.span.start.file
@@ -87,8 +87,8 @@ decorator_signature :: fn(
 
 // The SignatureInformation `name(p1, p2)tail`, one parameter per label: each
 // label is a substring of the signature's, as the protocol requires.
-signature_information :: fn(name: string, labels: string[], tail: string) -> JsonValue {
-    params: JsonValue[]: []
+signature_information :: fn(name: string, labels: string[*], tail: string) -> JsonValue {
+    params: JsonValue[*]: []
     for label in labels {
         param :: Map<string, JsonValue> {}
         param["label"] = JsonString(label)
@@ -126,7 +126,7 @@ build_signature :: fn(
 ///
 /// @param source   the document `fn_decl`'s spans index into.
 /// @param fn_decl  the function called.
-called_parameters :: fn(source: string, fn_decl: AST.FnDecl) -> string[] = fn_decl.params
+called_parameters :: fn(source: string, fn_decl: AST.FnDecl) -> string[*] = fn_decl.params
     .filter((fp) -> !AST.left_out_of_call(fp))
     .map((fp) -> format_param_head(source, as_called(fp)).text)
     .collect()

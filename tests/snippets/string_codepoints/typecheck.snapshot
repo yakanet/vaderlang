@@ -26,9 +26,9 @@
   expr 28:5     CallExpr       :: void
   expr 28:5     IdentExpr      :: fn(T) -> void
   expr 28:51    CallExpr       :: i64
-  expr 28:51    CallExpr       :: u8[]
+  expr 28:51    CallExpr       :: u8[*]
   expr 28:51    FieldExpr      :: fn() -> i64
-  expr 28:51    FieldExpr      :: fn() -> u8[]
+  expr 28:51    FieldExpr      :: fn() -> u8[*]
   expr 28:51    StringLitExpr  :: string
   expr 29:14    CallExpr       :: StringChars
   expr 29:14    FieldExpr      :: fn() -> StringChars
@@ -43,9 +43,9 @@
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void
   expr 33:52    CallExpr       :: i64
-  expr 33:52    CallExpr       :: u8[]
+  expr 33:52    CallExpr       :: u8[*]
   expr 33:52    FieldExpr      :: fn() -> i64
-  expr 33:52    FieldExpr      :: fn() -> u8[]
+  expr 33:52    FieldExpr      :: fn() -> u8[*]
   expr 33:52    StringLitExpr  :: string
   expr 34:13    StringLitExpr  :: string
   expr 34:30    CallExpr       :: i64
@@ -54,9 +54,9 @@
   expr 34:5     CallExpr       :: void
   expr 34:5     IdentExpr      :: fn(T) -> void
   expr 34:52    CallExpr       :: i64
-  expr 34:52    CallExpr       :: u8[]
+  expr 34:52    CallExpr       :: u8[*]
   expr 34:52    FieldExpr      :: fn() -> i64
-  expr 34:52    FieldExpr      :: fn() -> u8[]
+  expr 34:52    FieldExpr      :: fn() -> u8[*]
   expr 34:52    StringLitExpr  :: string
   expr 35:13    StringLitExpr  :: string
   expr 35:30    CallExpr       :: i64
@@ -65,9 +65,9 @@
   expr 35:5     CallExpr       :: void
   expr 35:5     IdentExpr      :: fn(T) -> void
   expr 35:51    CallExpr       :: i64
-  expr 35:51    CallExpr       :: u8[]
+  expr 35:51    CallExpr       :: u8[*]
   expr 35:51    FieldExpr      :: fn() -> i64
-  expr 35:51    FieldExpr      :: fn() -> u8[]
+  expr 35:51    FieldExpr      :: fn() -> u8[*]
   expr 35:51    StringLitExpr  :: string
   expr 36:13    StringLitExpr  :: string
   expr 36:30    CallExpr       :: i64
@@ -76,26 +76,26 @@
   expr 36:5     CallExpr       :: void
   expr 36:5     IdentExpr      :: fn(T) -> void
   expr 36:58    CallExpr       :: i64
-  expr 36:58    CallExpr       :: u8[]
+  expr 36:58    CallExpr       :: u8[*]
   expr 36:58    FieldExpr      :: fn() -> i64
-  expr 36:58    FieldExpr      :: fn() -> u8[]
+  expr 36:58    FieldExpr      :: fn() -> u8[*]
   expr 36:58    StringLitExpr  :: string
   expr 37:13    StringLitExpr  :: string
   expr 37:30    CallExpr       :: i64
   expr 37:30    IdentExpr      :: fn(string) -> i64
   expr 37:34    StringLitExpr  :: string
   expr 37:47    CallExpr       :: i64
-  expr 37:47    CallExpr       :: u8[]
+  expr 37:47    CallExpr       :: u8[*]
   expr 37:47    FieldExpr      :: fn() -> i64
-  expr 37:47    FieldExpr      :: fn() -> u8[]
+  expr 37:47    FieldExpr      :: fn() -> u8[*]
   expr 37:47    StringLitExpr  :: string
   expr 37:5     CallExpr       :: void
   expr 37:5     IdentExpr      :: fn(T) -> void
   expr 39:10    StringLitExpr  :: string
   expr 40:19    CallExpr       :: i64
-  expr 40:19    CallExpr       :: u8[]
+  expr 40:19    CallExpr       :: u8[*]
   expr 40:19    FieldExpr      :: fn() -> i64
-  expr 40:19    FieldExpr      :: fn() -> u8[]
+  expr 40:19    FieldExpr      :: fn() -> u8[*]
   expr 40:19    IdentExpr      :: string
   expr 42:13    IdentExpr      :: i64
   expr 42:9     BinaryExpr     :: bool

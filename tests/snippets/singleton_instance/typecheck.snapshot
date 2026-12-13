@@ -7,7 +7,7 @@
   FnDecl         counter              :: fn() -> Counter
   ConstDecl      DEFAULT              :: Counter
   FnDecl         greeting             :: fn() -> string
-  FnDecl         log                  :: fn() -> string[]
+  FnDecl         log                  :: fn() -> string[*]
   FnDecl         main                 :: fn() -> i32
   FnDecl         probed               :: fn() -> bool
   FnDecl         start                :: fn() -> Counter
@@ -16,7 +16,7 @@
   expr 17:5     CallExpr       :: void
   expr 17:5     IdentExpr      :: fn(T) -> void
   expr 18:12    StructLitExpr  :: Counter
-  expr 22:27    SeqLitExpr     :: string[]
+  expr 22:28    SeqLitExpr     :: string[*]
   expr 25:28    IdentExpr      :: Counter
   expr 28:30    StringLitExpr  :: string
   expr 28:39    StringLitExpr  :: string
@@ -34,10 +34,10 @@
   expr 45:24    CallExpr       :: Counter
   expr 45:24    FieldExpr      :: i32
   expr 45:24    IdentExpr      :: fn() -> Counter
-  expr 45:5     CallExpr       :: string[]
+  expr 45:5     CallExpr       :: string[*]
   expr 45:5     CallExpr       :: void
   expr 45:5     FieldExpr      :: fn(string) -> void
-  expr 45:5     IdentExpr      :: fn() -> string[]
+  expr 45:5     IdentExpr      :: fn() -> string[*]
   expr 49:5     CallExpr       :: void
   expr 49:5     IdentExpr      :: fn() -> void
   expr 50:5     CallExpr       :: void
@@ -62,11 +62,11 @@
   expr 55:16    FieldExpr      :: i32
   expr 55:16    IdentExpr      :: fn() -> Counter
   expr 55:31    CallExpr       :: i64
-  expr 55:31    CallExpr       :: string[]
+  expr 55:31    CallExpr       :: string[*]
   expr 55:31    FieldExpr      :: fn() -> i64
-  expr 55:31    IdentExpr      :: fn() -> string[]
-  expr 55:46    CallExpr       :: string[]
-  expr 55:46    IdentExpr      :: fn() -> string[]
+  expr 55:31    IdentExpr      :: fn() -> string[*]
+  expr 55:46    CallExpr       :: string[*]
+  expr 55:46    IdentExpr      :: fn() -> string[*]
   expr 55:46    IndexExpr      :: string
   expr 55:5     CallExpr       :: void
   expr 55:5     IdentExpr      :: fn(T) -> void

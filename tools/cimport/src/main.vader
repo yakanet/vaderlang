@@ -36,26 +36,26 @@ Options :: struct {
     module: string = "c"
     library: string = ""
     constant: string = "LIB"
-    headers: string[] = []
-    includes: string[] = []
+    headers: string[*] = []
+    includes: string[*] = []
     /// Macros defined for the headers (`-D`): `NAME` or `NAME=VALUE`.
-    defines: string[] = []
-    from: string[] = []
-    only: string[] = []
+    defines: string[*] = []
+    from: string[*] = []
+    only: string[*] = []
     cc: string = ""
     /// `os-arch` the headers are read for, one reading each; none reads them
     /// for the host.
-    targets: string[] = []
+    targets: string[*] = []
     out: string = ""
     /// The module `--update` brings up to date, "" for a new one.
     update: string = ""
     dump: string = ""
-    macro_prefixes: string[] = []
+    macro_prefixes: string[*] = []
     /// `os-arch=DIR`, one per dumped reading to merge.
-    views: string[] = []
+    views: string[*] = []
 }
 
-read_options :: fn(args: string[]) -> Options {
+read_options :: fn(args: string[*]) -> Options {
     o :: Options {}
     for i in 1..<args.len() {
         a :: args[i]
@@ -96,13 +96,13 @@ compiler_of :: fn(o: Options) -> string {
 AST_FLAGS :: ["-fsyntax-only", "-Xclang", "-ast-dump=json"]
 
 // The JSON AST of a unit that includes every header.
-ast_of :: fn(o: Options, target: string[]) -> string | null = run_compiler(o, target, AST_FLAGS)
+ast_of :: fn(o: Options, target: string[*]) -> string | null = run_compiler(o, target, AST_FLAGS)
 
 // The macros `--macros` and `--only` select among `defines`, and the size of
 // each record the functions of `v` lend as bytes, as the compiler evaluates
 // them (`macros.vader`); `with_probe` tells the two apart. The probe is dumped
 // alone: the AST of the headers is not dumped again.
-probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[] | null {
+probed :: fn(o: Options, target: string[*], defines: string, v: View) -> CMacro[*] | null {
     names :: macro_names(defines, o.macro_prefixes, o.only)
         + buffers_of(v).map(key -> size_expression(v.translator, key)).collect()
     if names.is_empty() {
@@ -121,12 +121,12 @@ probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[]
 
 // `v` with what `probed` evaluated: its macros, and the size of each record its
 // functions lend as bytes.
-with_probe :: fn(v: View, values: CMacro[]) -> View {
+with_probe :: fn(v: View, values: CMacro[*]) -> View {
     buffer_of :: Map<string, string> {}
     for key in buffers_of(v) {
         buffer_of[size_expression(v.translator, key)] = key
     }
-    macros: CMacro[]: []
+    macros: CMacro[*]: []
     sizes :: Map<string, i64> {}
     for m in values {
         key :: buffer_of[m.name]
@@ -143,7 +143,7 @@ size_expression :: fn(t: Translator, key: string) -> string = "sizeof(${c_spelli
 
 // The records the functions of `v` lend as bytes, found by mapping them on a
 // translator of their own: `v`'s maps them again when the module is written.
-buffers_of :: fn(v: View) -> string[] {
+buffers_of :: fn(v: View) -> string[*] {
     t :: Translator {
         .header = v.translator.header,
         .target = v.translator.target,
@@ -169,7 +169,7 @@ BUILD_PRELUDE :: """
 
 // What `flags` make the compiler write for a unit that includes every header,
 // read for the target `target` selects (`target_flags`).
-run_compiler :: fn(o: Options, target: string[], flags: string[]) -> string | null {
+run_compiler :: fn(o: Options, target: string[*], flags: string[*]) -> string | null {
     r :: compiled(o, target, flags, "") else return null
     if r.exit != 0 {
         eprintln(r.stderr)
@@ -179,10 +179,10 @@ run_compiler :: fn(o: Options, target: string[], flags: string[]) -> string | nu
 }
 
 // The compiler run on a unit that includes every header, then holds `after`.
-compiled :: fn(o: Options, target: string[], flags: string[], after: string) -> ProcessResult | null {
+compiled :: fn(o: Options, target: string[*], flags: string[*], after: string) -> ProcessResult | null {
     headers :: o.headers.map(h -> "#include ${included(h)}\n").collect().join("")
     source :: BUILD_PRELUDE + headers + after
-    argv: string[]: [compiler_of(o), BUILD_STANDARD]
+    argv: string[*]: [compiler_of(o), BUILD_STANDARD]
     argv.push_all(target)
     argv.push_all(flags)
     argv.push_all(["-x", "c", "-"])
@@ -203,7 +203,7 @@ compiled :: fn(o: Options, target: string[], flags: string[], after: string) -> 
 // the sysroot of the GCC built for that triple, where its headers are (MinGW's
 // `windows.h`). Clang searches its own places when there is no such GCC. Only
 // the sysroot is taken from it: the folders of GCC's own headers break clang.
-target_flags :: fn(target: string) -> string[] | null {
+target_flags :: fn(target: string) -> string[*] | null {
     if target == "" {
         return []
     }
@@ -267,7 +267,7 @@ kept :: fn(o: Options, f: CFunction) -> bool {
 // Whether `file` is one of the headers `--from` names.
 declared_in :: fn(o: Options, file: string) -> bool = o.from.any_match(h -> file.ends_with(h))
 
-main :: fn(args: string[]) -> i32 {
+main :: fn(args: string[*]) -> i32 {
     run :: run_of(args) else return 1
     o :: run.options
     if o.dump != "" && o.targets.len() > 1 {
@@ -276,7 +276,7 @@ main :: fn(args: string[]) -> i32 {
     }
     // A reading alone is the whole module; several are merged by OS.
     merged :: o.targets.len() + o.views.len() > 1
-    views: View[]: []
+    views: View[*]: []
     if o.targets.len() == 0 && o.views.len() == 0 {
         view :: local_view(o, "", "") else return 1
         views.push(view)
@@ -313,7 +313,7 @@ main :: fn(args: string[]) -> i32 {
 // `--update` the module as it stands.
 Run :: struct {
     options: Options
-    recorded: string[]
+    recorded: string[*]
     current: string = ""
 }
 
@@ -324,7 +324,7 @@ Run :: struct {
 // The folders the module records are relative to the module's own folder, as
 // the `include` of a `CLibrary` is: written so from the folders given, read
 // back against it.
-run_of :: fn(args: string[]) -> Run | null {
+run_of :: fn(args: string[*]) -> Run | null {
     given :: args[1..<args.len()]
     options :: read_options(args)
     if options.update == "" {
@@ -402,7 +402,7 @@ is_recorded :: fn(option: string) -> bool {
 }
 
 // Bring the module `o.update` names, `current`, up to date with `module`.
-update :: fn(o: Options, views: View[], module: string, current: string) -> i32 {
+update :: fn(o: Options, views: View[*], module: string, current: string) -> i32 {
     symbols :: Set<string> {}
     typedefs :: Map<string, string> {}
     for v in views {
@@ -441,7 +441,7 @@ included :: fn(header: string) -> string {
 }
 
 // Push `view` unless `views` has its OS already: `@target` chooses by OS alone.
-pushed_alone :: fn(views: View[], view: View) -> bool {
+pushed_alone :: fn(views: View[*], view: View) -> bool {
     if views.any_match(v -> v.os == view.os) {
         eprintln("two readings for ${view.os}: `@target` chooses by OS alone")
         return false
@@ -477,7 +477,7 @@ local_view :: fn(o: Options, target_name: string, os: string) -> View | null {
 }
 
 // Write to `dir` what a reading on another machine needs.
-dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[], header: Header) -> bool {
+dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[*], header: Header) -> bool {
     made :: create_dir(dir) else {
         eprintln("cannot create ${dir}: ${made.msg}")
         return false
@@ -486,7 +486,7 @@ dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[], header
     for [path, text] in header.texts {
         entries[path] = JsonString(text)
     }
-    files: [string, string][]: [
+    files: [string, string][*]: [
         ["ast.json", ast],
         ["defines.h", defines],
         ["macros.json", stringify(JsonArray { .items = macros.map(macro_json).collect() })],
@@ -538,13 +538,13 @@ macro_json :: fn(m: CMacro) -> JsonValue {
 }
 
 // The macros `--dump` wrote to `dir`.
-dumped_macros :: fn(dir: string) -> CMacro[] | null {
+dumped_macros :: fn(dir: string) -> CMacro[*] | null {
     text :: dumped_file(dir, "macros.json") else return null
     root :: parse(text) else {
         eprintln("${dir}/macros.json does not parse: ${root.msg}")
         return null
     }
-    out: CMacro[]: []
+    out: CMacro[*]: []
     if root !is JsonArray {
         return out
     }
@@ -575,7 +575,7 @@ parsed_ast :: fn(text: string) -> JsonValue | null {
 }
 
 // What `header` declares for the target `defines` describes, as `o` filters it.
-view_of :: fn(o: Options, os: string, header: Header, defines: string, macros: CMacro[]) -> View {
+view_of :: fn(o: Options, os: string, header: Header, defines: string, macros: CMacro[*]) -> View {
     t :: Translator { .header, .target = target_of(defines), .library = o.constant }
     if o.from.len() > 0 {
         for [key, e] in header.enums {

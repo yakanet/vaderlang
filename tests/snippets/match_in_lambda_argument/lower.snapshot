@@ -7,10 +7,10 @@
       f(s)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      shapes: (Circle | Square)[] = [Circle { .radius = 2 }, Square { .side = 3 }] :(Circle | Square)[]
+      shapes: (Circle | Square)[*] = [Circle { .radius = 2 }, Square { .side = 3 }] :(Circle | Square)[*]
       total: i32 = 0
       {
-          __for_arr_0: (Circle | Square)[] = shapes
+          __for_arr_0: (Circle | Square)[*] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

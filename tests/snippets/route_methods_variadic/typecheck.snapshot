@@ -14,7 +14,7 @@
   expr 23:32    StringLitExpr  :: string
   expr 25:8     StringLitExpr  :: string
   expr 26:26    StringLitExpr  :: string
-  expr 28:28    SeqLitExpr     :: Method[]
+  expr 28:28    SeqLitExpr     :: Method[*]
   expr 28:29    DotVariantExpr :: Method
   expr 28:8     StringLitExpr  :: string
   expr 29:30    StringLitExpr  :: string

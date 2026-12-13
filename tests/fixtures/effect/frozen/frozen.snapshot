@@ -87,7 +87,7 @@ fn keeps_a_failure 169:8
   frozen 133:5 write fault bytes()
     assigned bs[] frozen 134:5
   frozen 141:62 view kept bytes()
-  frozen 143:48 view returned bytes()
+  frozen 143:49 view returned bytes()
   frozen 146:5 call fault hands_a_view()
     resized hands_a_view() by `push` frozen 146:5
   frozen 164:12 view returned bytes()

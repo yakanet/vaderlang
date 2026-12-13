@@ -23,7 +23,7 @@ import "std/string_builder"
 /// interpolations that suspend it (`InterpolationFrame.block`).
 TextBlock :: struct {
     /// Where every line that holds more than spaces and tabs starts.
-    lines: TextBlockLine[] = []
+    lines: TextBlockLine[*] = []
     /// The indentation every counted line shares ; -1 until one counts.
     common: i64 = -1
     /// True from a line break until the line's first character other than a
@@ -34,7 +34,7 @@ TextBlock :: struct {
     /// Decoded bytes the part being built holds.
     part_len: i64 = 0
     /// Decoded offsets, in the part being built, of the lines starting in it.
-    part_lines: i64[] = []
+    part_lines: i64[*] = []
 }
 
 /// Where a counted line of a text block starts.
@@ -164,7 +164,7 @@ import "std/testing"
 // The decoded parts of the string literal `source` opens with, joined by `|`.
 literal_parts :: fn(source: string) -> string {
     l :: tokenize(source, "test.vader")
-    parts: string[]: []
+    parts: string[*]: []
     for t in l.tokens {
         if t.kind == .StringEnd {
             break

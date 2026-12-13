@@ -12,9 +12,9 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       users: Map<UserId, string> = Map<UserId, string> {
-          .ekeys = [] :UserId[],
-          .evals = [] :string[],
-          .index = [] :i32[],
+          .ekeys = [] :UserId[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -37,9 +37,9 @@
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       seats: Map<Seat, string> = Map<Seat, string> {
-          .ekeys = [] :Seat[],
-          .evals = [] :string[],
-          .index = [] :i32[],
+          .ekeys = [] :Seat[*],
+          .evals = [] :string[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
@@ -73,9 +73,9 @@
       std.console.println<string>(concat_3(snippet.Box<Box<Any>>.to_string(nested), " ", snippet.Box<Box<Any>>.to_string(flat)))
       pool: Set<Seat> = Set<Seat> {
           .inner = Map<Seat, bool> {
-              .ekeys = [] :Seat[],
-              .evals = [] :bool[],
-              .index = [] :i32[],
+              .ekeys = [] :Seat[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
@@ -254,7 +254,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

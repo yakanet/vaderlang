@@ -47,7 +47,7 @@ Vec implements Greet {
 }
 
 main :: fn() -> i32 {
-    xs: i32[]: [1, 2, 3]
+    xs: i32[*]: [1, 2, 3]
     v :: Vec { .x = 1.0 }
     println("${Counted.len(xs)} ${Sized.len(xs)} ${Display.to_string(5)}")
     println("${Add.add(v, 2.0).x} ${Add.add(v, v).x} ${Greet.hello(v)}")

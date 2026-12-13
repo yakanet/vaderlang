@@ -22,9 +22,9 @@ export VmState :: struct {
     /// The pool materialised, one header per entry, index-aligned with
     /// `bc.data_pool`. Each header is stamped with the type_id its `data.const`
     /// sites use and handed out as is: nothing writes through a pool entry.
-    data_pool:  ArrayVal[]
+    data_pool:  ArrayVal[*]
     /// The value of each global slot, index-aligned with `bc.globals`.
-    globals:    Value[]
+    globals:    Value[*]
     /// Entry fn's index in `bc.functions`.
     main_index: i32
     /// The `string[]` ArrayType index: stamped onto every host-produced string
@@ -42,10 +42,10 @@ export VmState :: struct {
     /// The service of each import (`BcImport.service`), index-aligned with
     /// `bc.imports`. A user `@extern` names a linker symbol, never a service, so
     /// it is recorded null.
-    import_services: (bc.RuntimeService | null)[]
+    import_services: (bc.RuntimeService | null)[*]
     /// The adapter of each import, index-aligned with `bc.imports`, `0` for one
     /// called without (`attach_adapters`). Empty until adapters are attached.
-    adapters: i64[] = []
+    adapters: i64[*] = []
     /// The library the adapters live in, with the C sources the run brought, `0`
     /// for none: an `@extern` with no library is looked up in it first.
     program_library: i64 = 0
@@ -54,7 +54,7 @@ export VmState :: struct {
     /// is classified, its library opened and searched, and its result read
     /// back the same way, decided once rather than on every call.
     @internal
-    foreign_calls: (ForeignCall | null)[]
+    foreign_calls: (ForeignCall | null)[*]
     /// The code the VM runs (`reg_translate.vader`), index-aligned with
     /// `bc.functions`.
     @internal
@@ -113,7 +113,7 @@ prepare_module :: fn(bc_mod: bc.BytecodeModule, debug: bool) -> VmState | Verify
     depths :: verify_module(bc_mod) else is VerifyError { return depths }
     facts :: infer_module_tags(bc_mod, depths)
     mistyped :: check_module_tags(bc_mod, facts) else return mistyped
-    import_services: (bc.RuntimeService | null)[]: [] * bc_mod.imports.len()
+    import_services: (bc.RuntimeService | null)[*]: [] * bc_mod.imports.len()
     for imp in bc_mod.imports {
         import_services.push(imp.service)
     }
@@ -139,7 +139,7 @@ prepare_module :: fn(bc_mod: bc.BytecodeModule, debug: bool) -> VmState | Verify
 }
 
 // The value of each global slot of `module` before it is first written.
-initial_globals :: fn(module: bc.BytecodeModule) -> Value[] =
+initial_globals :: fn(module: bc.BytecodeModule) -> Value[*] =
     module.globals.map((g) -> global_zero(field_valtype(module.types, g.type_id))).collect()
 
 // What a global slot of class `val` holds until it is first written: zero for a

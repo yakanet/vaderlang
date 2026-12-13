@@ -24,7 +24,7 @@ import "vader/midir"
 // slot, and forwards to a copy that carries the scalarised shape. The forwarding
 // body is an ordinary call, so the call-site rewrite rebuilds the object for it:
 // no bespoke code.
-scalarised_forms :: fn(f: CFGFunction, shape: ReturnShape | null) -> CFGFunction[] {
+scalarised_forms :: fn(f: CFGFunction, shape: ReturnShape | null) -> CFGFunction[*] {
     if shape == null {
         return [f]
     }
@@ -61,11 +61,11 @@ forwarding_body :: fn(f: CFGFunction, copy_mangle: string) -> CFGFunction {
     // `0..<params.len()` (`vader/midir/build.vader` writes them at entry), so the rest of the
     // original's table would arrive dead and cost `eliminate_dead_cfg` a full
     // re-emission of the function to drop again.
-    locals: CFGLocal[]: []
+    locals: CFGLocal[*]: []
     for i in 0..<f.params.len() {
         locals.push(f.locals[i])
     }
-    args: LocalId[]: []
+    args: LocalId[*]: []
     for prm in f.params {
         args.push(prm.local)
     }

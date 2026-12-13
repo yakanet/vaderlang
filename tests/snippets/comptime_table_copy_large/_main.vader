@@ -6,15 +6,15 @@ module "snippet"
 
 import "std/console"
 
-squares :: fn() -> i32[] {
-    out: i32[]: []
+squares :: fn() -> i32[*] {
+    out: i32[*]: []
     for i in 0..<300 {
         out.push(i * i)
     }
     return out
 }
 
-TABLE: i32[]: @comptime squares()
+TABLE: i32[*]: @comptime squares()
 
 main :: fn() -> i32 {
     table :: TABLE

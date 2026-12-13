@@ -2,11 +2,11 @@
 
 ## snippet
   storage
-    const GRID: i32[][]  data pool #0, copied by __copy__i32____ for a use that reads it fresh
+    const GRID: i32[*][*]  data pool #0, copied by __copy__i32____ for a use that reads it fresh
     const SHELF: Shelf  data pool #1, element 0, copied by __copy__snippet_Shelf for a use that reads it fresh
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
-  snippet.Shelf :: struct { mixed: (i32 | string)[], empty: i32[], floats: f64[], points: (null | Point)[] }  // snippet$Shelf
-  __copy__i32____ :: fn(value: i32[][]) -> i32[][]
+  snippet.Shelf :: struct { mixed: (i32 | string)[*], empty: i32[*], floats: f64[*], points: (null | Point)[*] }  // snippet$Shelf
+  __copy__i32____ :: fn(value: i32[*][*]) -> i32[*][*]
   __copy__snippet_Shelf :: fn(value: Shelf) -> Shelf
   snippet.describe :: fn(c: i32 | string) -> string {  // snippet$describe
       if c is string {
@@ -22,7 +22,7 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      grid: i32[][] = @fresh(snippet.GRID)
+      grid: i32[*][*] = @fresh(snippet.GRID)
       @array.push(grid[0], 3)
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
@@ -31,7 +31,7 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       {
-          __for_arr_2: (i32 | string)[] = snippet.SHELF.mixed
+          __for_arr_2: (i32 | string)[*] = snippet.SHELF.mixed
           __for_len_3: i64 = @array.len(__for_arr_2)
           __for_i_4: i64 = 0
           for __for_i_4 < __for_len_3 {
@@ -89,7 +89,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #2
+    const POW5_128: u64[*]  data pool #2
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

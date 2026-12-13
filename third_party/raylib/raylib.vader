@@ -297,7 +297,7 @@ export draw_texture_pro :: fn(
 /// Replace every pixel of a texture: `pixels` holds one RGBA pixel per `u32`,
 /// red in the low byte, row-major, `width * height` of them.
 @extern(RAYLIB, "UpdateTexture")
-export update_texture :: fn(texture: Texture, pixels: u32[]) -> void
+export update_texture :: fn(texture: Texture, pixels: u32[*]) -> void
 
 // ---- input ----------------------------------------------------------------
 
@@ -1195,19 +1195,19 @@ export mem_free :: fn(ptr: CPointer | null) -> void
 export load_file_data :: fn(file_name: string, @c(.Writes) data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "UnloadFileData")
-export unload_file_data :: fn(@c(.Writes) data: u8[]) -> void
+export unload_file_data :: fn(@c(.Writes) data: u8[*]) -> void
 
 @extern(RAYLIB, "SaveFileData")
 export save_file_data :: fn(file_name: string, data: CPointer | null, data_size: i32) -> bool
 
 @extern(RAYLIB, "ExportDataAsCode")
-export export_data_as_code :: fn(data: u8[], data_size: i32, file_name: string) -> bool
+export export_data_as_code :: fn(data: u8[*], data_size: i32, file_name: string) -> bool
 
 @extern(RAYLIB, "LoadFileText")
 export load_file_text :: fn(file_name: string) -> string | null
 
 @extern(RAYLIB, "UnloadFileText")
-export unload_file_text :: fn(@c(.Writes) text: u8[]) -> void
+export unload_file_text :: fn(@c(.Writes) text: u8[*]) -> void
 
 @extern(RAYLIB, "SaveFileText")
 export save_file_text :: fn(file_name: string, text: string) -> bool
@@ -1324,28 +1324,28 @@ export get_directory_file_count :: fn(dir_path: string) -> u32
 export get_directory_file_count_ex :: fn(base_path: string, filter: string, scan_subdirs: bool) -> u32
 
 @extern(RAYLIB, "CompressData")
-export compress_data :: fn(data: u8[], data_size: i32, @c(.Writes) comp_data_size: i32) -> CPointer | null
+export compress_data :: fn(data: u8[*], data_size: i32, @c(.Writes) comp_data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "DecompressData")
-export decompress_data :: fn(comp_data: u8[], comp_data_size: i32, @c(.Writes) data_size: i32) -> CPointer | null
+export decompress_data :: fn(comp_data: u8[*], comp_data_size: i32, @c(.Writes) data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "EncodeDataBase64")
-export encode_data_base64 :: fn(data: u8[], data_size: i32, @c(.Writes) output_size: i32) -> string | null
+export encode_data_base64 :: fn(data: u8[*], data_size: i32, @c(.Writes) output_size: i32) -> string | null
 
 @extern(RAYLIB, "DecodeDataBase64")
 export decode_data_base64 :: fn(text: string, @c(.Writes) output_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "ComputeCRC32")
-export compute_crc32 :: fn(data: u8[], data_size: i32) -> u32
+export compute_crc32 :: fn(data: u8[*], data_size: i32) -> u32
 
 @extern(RAYLIB, "ComputeMD5")
-export compute_md5 :: fn(data: u8[], data_size: i32) -> CPointer | null
+export compute_md5 :: fn(data: u8[*], data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "ComputeSHA1")
-export compute_sha1 :: fn(data: u8[], data_size: i32) -> CPointer | null
+export compute_sha1 :: fn(data: u8[*], data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "ComputeSHA256")
-export compute_sha256 :: fn(data: u8[], data_size: i32) -> CPointer | null
+export compute_sha256 :: fn(data: u8[*], data_size: i32) -> CPointer | null
 
 @extern(RAYLIB, "LoadAutomationEventList")
 export load_automation_event_list :: fn(file_name: string) -> AutomationEventList
@@ -1726,10 +1726,10 @@ export load_image_raw :: fn(file_name: string, width: i32, height: i32, format: 
 export load_image_anim :: fn(file_name: string, @c(.Writes) frames: i32) -> Image
 
 @extern(RAYLIB, "LoadImageAnimFromMemory")
-export load_image_anim_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32, @c(.Writes) frames: i32) -> Image
+export load_image_anim_from_memory :: fn(file_type: string, file_data: u8[*], data_size: i32, @c(.Writes) frames: i32) -> Image
 
 @extern(RAYLIB, "LoadImageFromMemory")
-export load_image_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32) -> Image
+export load_image_from_memory :: fn(file_type: string, file_data: u8[*], data_size: i32) -> Image
 
 @extern(RAYLIB, "LoadImageFromTexture")
 export load_image_from_texture :: fn(texture: Texture) -> Image
@@ -1819,7 +1819,7 @@ export image_alpha_premultiply :: fn(@c(.Writes) image: Image) -> void
 export image_blur_gaussian :: fn(@c(.Writes) image: Image, blur_size: i32) -> void
 
 @extern(RAYLIB, "ImageKernelConvolution")
-export image_kernel_convolution :: fn(@c(.Writes) image: Image, kernel: f32[], kernel_size: i32) -> void
+export image_kernel_convolution :: fn(@c(.Writes) image: Image, kernel: f32[*], kernel_size: i32) -> void
 
 @extern(RAYLIB, "ImageResize")
 export image_resize :: fn(@c(.Writes) image: Image, new_width: i32, new_height: i32) -> void
@@ -2086,22 +2086,22 @@ export get_font_default :: fn() -> Font
 export load_font :: fn(file_name: string) -> Font
 
 @extern(RAYLIB, "LoadFontEx")
-export load_font_ex :: fn(file_name: string, font_size: i32, codepoints: i32[], codepoint_count: i32) -> Font
+export load_font_ex :: fn(file_name: string, font_size: i32, codepoints: i32[*], codepoint_count: i32) -> Font
 
 @extern(RAYLIB, "LoadFontFromImage")
 export load_font_from_image :: fn(image: Image, key: Color, first_char: i32) -> Font
 
 @extern(RAYLIB, "LoadFontFromMemory")
-export load_font_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32, font_size: i32, codepoints: i32[], codepoint_count: i32) -> Font
+export load_font_from_memory :: fn(file_type: string, file_data: u8[*], data_size: i32, font_size: i32, codepoints: i32[*], codepoint_count: i32) -> Font
 
 @extern(RAYLIB, "IsFontValid")
 export is_font_valid :: fn(font: Font) -> bool
 
 @extern(RAYLIB, "LoadFontData")
-export load_font_data :: fn(file_data: u8[], data_size: i32, font_size: i32, codepoints: i32[], codepoint_count: i32, type_value: i32, @c(.Writes) glyph_count: i32) -> CPointer | null
+export load_font_data :: fn(file_data: u8[*], data_size: i32, font_size: i32, codepoints: i32[*], codepoint_count: i32, type_value: i32, @c(.Writes) glyph_count: i32) -> CPointer | null
 
 @extern(RAYLIB, "GenImageFontAtlas")
-export gen_image_font_atlas :: fn(@c(.Reads) glyphs: GlyphInfo, @c(.Writes) glyph_recs: (CPointer | null)[], glyph_count: i32, font_size: i32, padding: i32, pack_method: i32) -> Image
+export gen_image_font_atlas :: fn(@c(.Reads) glyphs: GlyphInfo, @c(.Writes) glyph_recs: (CPointer | null)[*], glyph_count: i32, font_size: i32, padding: i32, pack_method: i32) -> Image
 
 @extern(RAYLIB, "UnloadFontData")
 export unload_font_data :: fn(@c(.Writes) glyphs: GlyphInfo, glyph_count: i32) -> void
@@ -2122,7 +2122,7 @@ export draw_text_pro :: fn(font: Font, text: string, position: Vector2, origin: 
 export draw_text_codepoint :: fn(font: Font, codepoint: i32, position: Vector2, font_size: f32, tint: Color) -> void
 
 @extern(RAYLIB, "DrawTextCodepoints")
-export draw_text_codepoints :: fn(font: Font, codepoints: i32[], codepoint_count: i32, position: Vector2, font_size: f32, spacing: f32, tint: Color) -> void
+export draw_text_codepoints :: fn(font: Font, codepoints: i32[*], codepoint_count: i32, position: Vector2, font_size: f32, spacing: f32, tint: Color) -> void
 
 @extern(RAYLIB, "SetTextLineSpacing")
 export set_text_line_spacing :: fn(spacing: i32) -> void
@@ -2131,7 +2131,7 @@ export set_text_line_spacing :: fn(spacing: i32) -> void
 export measure_text_ex :: fn(font: Font, text: string, font_size: f32, spacing: f32) -> Vector2
 
 @extern(RAYLIB, "MeasureTextCodepoints")
-export measure_text_codepoints :: fn(font: Font, codepoints: i32[], length: i32, font_size: f32, spacing: f32) -> Vector2
+export measure_text_codepoints :: fn(font: Font, codepoints: i32[*], length: i32, font_size: f32, spacing: f32) -> Vector2
 
 @extern(RAYLIB, "GetGlyphIndex")
 export get_glyph_index :: fn(font: Font, codepoint: i32) -> i32
@@ -2143,10 +2143,10 @@ export get_glyph_info :: fn(font: Font, codepoint: i32) -> GlyphInfo
 export get_glyph_atlas_rec :: fn(font: Font, codepoint: i32) -> Rectangle
 
 @extern(RAYLIB, "LoadUTF8")
-export load_utf8 :: fn(codepoints: i32[], length: i32) -> string | null
+export load_utf8 :: fn(codepoints: i32[*], length: i32) -> string | null
 
 @extern(RAYLIB, "UnloadUTF8")
-export unload_utf8 :: fn(@c(.Writes) text: u8[]) -> void
+export unload_utf8 :: fn(@c(.Writes) text: u8[*]) -> void
 
 @extern(RAYLIB, "LoadCodepoints")
 export load_codepoints :: fn(text: string, @c(.Writes) count: i32) -> CPointer | null
@@ -2173,10 +2173,10 @@ export codepoint_to_utf8 :: fn(codepoint: i32, @c(.Writes) utf8_size: i32) -> st
 export load_text_lines :: fn(text: string, @c(.Writes) count: i32) -> CPointer | null
 
 @extern(RAYLIB, "UnloadTextLines")
-export unload_text_lines :: fn(@c(.Writes) text: (CPointer | null)[], line_count: i32) -> void
+export unload_text_lines :: fn(@c(.Writes) text: (CPointer | null)[*], line_count: i32) -> void
 
 @extern(RAYLIB, "TextCopy")
-export text_copy :: fn(@c(.Writes) dst: u8[], src: string) -> i32
+export text_copy :: fn(@c(.Writes) dst: u8[*], src: string) -> i32
 
 @extern(RAYLIB, "TextIsEqual")
 export text_is_equal :: fn(text1: string, text2: string) -> bool
@@ -2212,13 +2212,13 @@ export text_insert :: fn(text: string, insert: string, position: i32) -> string 
 export text_insert_alloc :: fn(text: string, insert: string, position: i32) -> string | null
 
 @extern(RAYLIB, "TextJoin")
-export text_join :: fn(@c(.Writes) text_list: (CPointer | null)[], count: i32, delimiter: string) -> string | null
+export text_join :: fn(@c(.Writes) text_list: (CPointer | null)[*], count: i32, delimiter: string) -> string | null
 
 @extern(RAYLIB, "TextSplit")
 export text_split :: fn(text: string, delimiter: i8, @c(.Writes) count: i32) -> CPointer | null
 
 @extern(RAYLIB, "TextAppend")
-export text_append :: fn(@c(.Writes) text: u8[], append: string, @c(.Writes) position: i32) -> void
+export text_append :: fn(@c(.Writes) text: u8[*], append: string, @c(.Writes) position: i32) -> void
 
 @extern(RAYLIB, "TextFindIndex")
 export text_find_index :: fn(text: string, search: string) -> i32
@@ -2449,7 +2449,7 @@ export get_master_volume :: fn() -> f32
 export load_wave :: fn(file_name: string) -> Wave
 
 @extern(RAYLIB, "LoadWaveFromMemory")
-export load_wave_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32) -> Wave
+export load_wave_from_memory :: fn(file_type: string, file_data: u8[*], data_size: i32) -> Wave
 
 @extern(RAYLIB, "IsWaveValid")
 export is_wave_valid :: fn(wave: Wave) -> bool
@@ -2521,7 +2521,7 @@ export unload_wave_samples :: fn(@c(.Writes) samples: f32) -> void
 export load_music_stream :: fn(file_name: string) -> Music
 
 @extern(RAYLIB, "LoadMusicStreamFromMemory")
-export load_music_stream_from_memory :: fn(file_type: string, data: u8[], data_size: i32) -> Music
+export load_music_stream_from_memory :: fn(file_type: string, data: u8[*], data_size: i32) -> Music
 
 @extern(RAYLIB, "IsMusicValid")
 export is_music_valid :: fn(music: Music) -> bool

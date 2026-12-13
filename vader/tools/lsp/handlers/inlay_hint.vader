@@ -45,7 +45,7 @@ export handle_inlay_hint :: fn(state: ServerState, params: JsonValue) -> JsonVal
     result :: cached.result
     entry :: project.modules[project.entry] else return JsonArray { .items = [] }
     sf :: state.source_file_for_path(entry.module.files, file_path) else return JsonArray { .items = [] }
-    hints: JsonValue[]: []
+    hints: JsonValue[*]: []
     ctx :: HintCtx {
         .typed = result.typed,
         .content = sf.content,
@@ -70,12 +70,12 @@ HintCtx :: struct {
 
 // ---- the walk -------------------------------------------------------------
 
-collect_hints :: fn(n: AST.Node, ctx: HintCtx, out: JsonValue[]) -> void {
+collect_hints :: fn(n: AST.Node, ctx: HintCtx, out: JsonValue[*]) -> void {
     AST.inspect(n, (m) -> hint_step(m, ctx, out))
 }
 
 // Exhaustive, so a new node kind gets a decision here.
-hint_step :: fn(n: AST.Node, ctx: HintCtx, out: JsonValue[]) -> AST.Walk = match n {
+hint_step :: fn(n: AST.Node, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk = match n {
     is AST.FnDecl -> fn_hints(n, ctx, out)
     is AST.ConstDecl -> const_hints(n, ctx, out)
     is AST.LetStmt -> let_hints(n, ctx, out)
@@ -93,7 +93,7 @@ hint_step :: fn(n: AST.Node, ctx: HintCtx, out: JsonValue[]) -> AST.Walk = match
         | AST.ImplDecl | AST.TypeAliasDecl | AST.AssertDecl | AST.Pattern -> .Descend
 }
 
-fn_hints :: fn(d: AST.FnDecl, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+fn_hints :: fn(d: AST.FnDecl, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     // A member declared for the impl from its trait was not written here: its
     // spans point nowhere in this file.
     if d.materialized {
@@ -103,7 +103,7 @@ fn_hints :: fn(d: AST.FnDecl, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
     return .Descend
 }
 
-const_hints :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+const_hints :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     if cd.ty != null || cd.comptime_synthetic {
         return .Descend
     }
@@ -111,7 +111,7 @@ const_hints :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[]) -> AST.Walk
     return bound_value_hints(cd.value, ctx, out)
 }
 
-let_hints :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+let_hints :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     if ls.ty != null {
         return .Descend
     }
@@ -122,7 +122,7 @@ let_hints :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
 // A lambda bound without an annotation shows its whole type, return included, in
 // the binding's hint: its own return hint would repeat it. Its discarded value, if
 // any, is still marked.
-bound_value_hints :: fn(value: AST.Expr, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+bound_value_hints :: fn(value: AST.Expr, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     if value !is AST.LambdaExpr {
         return .Descend
     }
@@ -131,13 +131,13 @@ bound_value_hints :: fn(value: AST.Expr, ctx: HintCtx, out: JsonValue[]) -> AST.
     return .Skip
 }
 
-lambda_hints :: fn(e: AST.LambdaExpr, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+lambda_hints :: fn(e: AST.LambdaExpr, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     check_into_hint(e, ctx, out)
     emit_lambda_return_hints(e, true, ctx, out)
     return .Descend
 }
 
-expr_hints :: fn(e: AST.Expr, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
+expr_hints :: fn(e: AST.Expr, ctx: HintCtx, out: JsonValue[*]) -> AST.Walk {
     check_into_hint(e, ctx, out)
     return .Descend
 }
@@ -146,7 +146,7 @@ expr_hints :: fn(e: AST.Expr, ctx: HintCtx, out: JsonValue[]) -> AST.Walk {
 /// `Into` (recorded by the typechecker in `typed.into_coercions`, keyed by
 /// `Expr.id`). Anchors at the exclusive end of the value, so the zero-padding
 /// label reads as `value.into()`.
-check_into_hint :: fn(e: AST.Expr, ctx: HintCtx, out: JsonValue[]) -> void {
+check_into_hint :: fn(e: AST.Expr, ctx: HintCtx, out: JsonValue[*]) -> void {
     if ctx.typed.into_coercions[e.id] is null {
         return
     }
@@ -238,7 +238,7 @@ emit_operator_hint :: fn(
     name_span: Span,
     value_span: Span,
     label: string,
-    out: JsonValue[],
+    out: JsonValue[*],
 ) -> void {
     anchor :: operator_hint_anchor(ctx.li, ctx.content, name_span, value_span)
     out.push(build_hint(anchor.line, anchor.character, label, .None))
@@ -246,7 +246,7 @@ emit_operator_hint :: fn(
 
 /// Emit the inferred-type hints of a `let` binding: in its operator for one
 /// name, after each name it destructures (`[rc: i32, db: Db] :: open(path)`).
-emit_let_hint :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_let_hint :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[*]) -> void {
     match sb :: ls.binding {
         is AST.SimpleBinding -> {
             ty :: hinted_local_type(ctx, sb.name_span) else return
@@ -258,7 +258,7 @@ emit_let_hint :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[]) -> void {
 }
 
 /// Push `: T` after each name `binding` destructures, nested ones included.
-emit_element_hints :: fn(binding: AST.TupleBinding, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_element_hints :: fn(binding: AST.TupleBinding, ctx: HintCtx, out: JsonValue[*]) -> void {
     for element in binding.elements {
         match element {
             is AST.SimpleBinding -> emit_name_hint(element.name_span, ctx, out)
@@ -273,7 +273,7 @@ emit_element_hints :: fn(binding: AST.TupleBinding, ctx: HintCtx, out: JsonValue
 
 // Push `: T` right after the local typed under `typed_at`, which ends with its
 // name.
-emit_name_hint :: fn(typed_at: Span, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_name_hint :: fn(typed_at: Span, ctx: HintCtx, out: JsonValue[*]) -> void {
     ty :: hinted_local_type(ctx, typed_at) else return
     anchor :: anchor_at(ctx.li, typed_at.end)
     out.push(build_hint(anchor.line, anchor.character, ": ${display_type(ty)}", .None))
@@ -295,7 +295,7 @@ hinted_local_type :: fn(ctx: HintCtx, typed_at: Span) -> Type | null {
 /// keeps the un-defaulted free type. Type-alias constants (`Type ::
 /// i32 | string`) get `TY_TYPE` ; we skip those: they're already
 /// self-describing.
-emit_const_hint :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_const_hint :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[*]) -> void {
     ty :: declared_type_at(ctx.typed, cd.name_span) else return
     if ty is UnresolvedType { return }
     if ty is TypeMetaType   { return }
@@ -311,7 +311,7 @@ emit_const_hint :: fn(cd: AST.ConstDecl, ctx: HintCtx, out: JsonValue[]) -> void
 /// Emit the hints of a fn written without a return type. Its return type, when
 /// it hands one back (`fn(x: i32) = x + 1`, or an impl member taking its trait's),
 /// goes in front of the `=` of an expression body or on the `{` of a block body.
-emit_fn_return_hints :: fn(d: AST.FnDecl, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_fn_return_hints :: fn(d: AST.FnDecl, ctx: HintCtx, out: JsonValue[*]) -> void {
     if d.return_type != null || d.comptime_synthetic {
         return
     }
@@ -336,7 +336,7 @@ emit_lambda_return_hints :: fn(
     e: AST.LambdaExpr,
     show_return: bool,
     ctx: HintCtx,
-    out: JsonValue[],
+    out: JsonValue[*],
 ) -> void {
     if e.return_type != null {
         return
@@ -363,7 +363,7 @@ emit_return_hints :: fn(
     body: AST.BlockExpr,
     anchor: HintAnchor,
     ctx: HintCtx,
-    out: JsonValue[],
+    out: JsonValue[*],
 ) -> void {
     if is_void(returned) {
         emit_discarded_hint(body, ctx, out)
@@ -372,13 +372,13 @@ emit_return_hints :: fn(
     }
 }
 
-emit_return_type_hint :: fn(returned: Type, anchor: HintAnchor, out: JsonValue[]) -> void {
+emit_return_type_hint :: fn(returned: Type, anchor: HintAnchor, out: JsonValue[*]) -> void {
     out.push(build_hint(anchor.line, anchor.character, "-> ${display_type(returned)}", .Right))
 }
 
 /// Mark the last expression of a body that returns nothing when it has a value:
 /// the value is evaluated, then dropped.
-emit_discarded_hint :: fn(body: AST.BlockExpr, ctx: HintCtx, out: JsonValue[]) -> void {
+emit_discarded_hint :: fn(body: AST.BlockExpr, ctx: HintCtx, out: JsonValue[*]) -> void {
     trailing :: body.trailing else return
     value :: ctx.typed.expr_types[trailing.id] else return
     if !carries_value(value) {

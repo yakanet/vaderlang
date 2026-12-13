@@ -23,7 +23,7 @@ import "vader/front/resolver"
 /// its top-level decl types (for cross-module ident lookup). Wires
 /// imports across the project and patches the entry's
 /// `import_targets` + `external_types`.
-export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult =
+export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic[*]) -> CheckResult =
     check_project_stage(project, diags, null, StageBase {})
 
 /// Resolve and type the modules `stage` of `project` against `base`, what the
@@ -41,7 +41,7 @@ export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic
 ///                    `stage` is the base a stage over this one takes.
 export check_project_stage :: fn(
     project: LoadedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     stage: Set<string> | null,
     base: StageBase,
 ) -> CheckResult = check_seeded_stage(project, project_seed(project), diags, stage, base)
@@ -62,7 +62,7 @@ project_seed :: fn(project: LoadedProject) -> ProjectSeed =
 check_seeded_stage :: fn(
     project: LoadedProject,
     seed: ProjectSeed,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     stage: Set<string> | null,
     base: StageBase,
 ) -> CheckResult {
@@ -82,8 +82,8 @@ check_seeded_stage :: fn(
 
 // The modules of `stage` in the order they are typed: the entry first, then the
 // order of `project.modules`.
-stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[] {
-    out: string[]: []
+stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[*] {
+    out: string[*]: []
     if project.entry in project.modules && (stage == null || project.entry in stage) {
         out.push(project.entry)
     }
@@ -105,7 +105,7 @@ empty_stage :: fn(project: LoadedProject, base: StageBase) -> CheckResult = Chec
 // Resolve and type the modules of `stage`, bodies included, against `base`.
 check_project_modules :: fn(
     project: LoadedProject,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     core_seed: Map<string, Symbol>,
     mod_index: Map<string, LoadedModule>,
     stage: Set<string> | null,
@@ -388,8 +388,8 @@ share_stage_tables :: fn(typed: TypedProgram, base: StageBase, imports_to: Map<i
 // stays pending is returned by module.
 register_project_aliases :: fn(
     project: LoadedProject, per_module: Map<string, TypedProgram>,
-) -> Map<string, AST.Decl[]> {
-    unsettled :: Map<string, AST.Decl[]> {}
+) -> Map<string, AST.Decl[*]> {
+    unsettled :: Map<string, AST.Decl[*]> {}
     for [id, typed] in per_module {
         loaded :: project.modules[id] else continue
         unsettled[id] = register_aliases(typed, concat_file_decls(loaded.module.files))
@@ -463,8 +463,8 @@ populate_from :: fn(
 // overload's default (`import_defaults.vader`).
 namespace_fn_overloads_of :: fn(
     mod_id: string, into: TypedProgram, per_module: Map<string, TypedProgram>,
-) -> Map<string, FnCandidate[]> {
-    table :: Map<string, FnCandidate[]> {}
+) -> Map<string, FnCandidate[*]> {
+    table :: Map<string, FnCandidate[*]> {}
     from :: per_module[mod_id] else return table
     push_module_exported_fns(from, into, table, [])
     return table

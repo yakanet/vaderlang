@@ -6,7 +6,7 @@ module "build"
 
 import "toolchain/build"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.add_entry("App", "src/main.vader")

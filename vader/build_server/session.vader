@@ -39,23 +39,23 @@ export BuildSession :: struct {
     request: DriverRequest
     /// In the order the driver added them, which fixes the order modules are
     /// read and keeps a build byte-identical across runs.
-    entries: ManifestEntry[]
-    include_paths: string[]
-    assets: string[]
+    entries: ManifestEntry[*]
+    include_paths: string[*]
+    assets: string[*]
     target: BuildTarget
     cc: string
     ldflags: string
     /// Diagnostics of the build and the driver's reports, in the order they came.
-    diagnostics: Diagnostic[] = []
+    diagnostics: Diagnostic[*] = []
     /// How many of `diagnostics` are printed, so none prints twice.
     printed: i64 = 0
     /// Modules the driver asked for in the current round, written at its end.
-    pending: GeneratedModule[] = []
+    pending: GeneratedModule[*] = []
     /// Files written for the generated modules, in the order they landed.
-    generated: string[] = []
+    generated: string[*] = []
     /// The files delivered to the driver, by path, each version an entry was
     /// sent: what its questions are answered from (`questions.vader`).
-    received: Map<string, SourceFile[]> = Map<string, SourceFile[]> {}
+    received: Map<string, SourceFile[*]> = Map<string, SourceFile[*]> {}
     /// Whether the stream reached its generation rounds, after which a module
     /// still queued at the end is one no round wrote. A stream that compiles
     /// nothing (a description, a run waiting for its entry, a refused
@@ -94,7 +94,7 @@ export new_session :: fn(
 /// @param stages   the stand-ins of the driver's source stages.
 /// @param bodies   the stand-ins of its body stages.
 /// @error          H6015 when they cannot run ; the build then compiles nothing.
-plug_stages :: fn(session: BuildSession, stages: SourceStage[], bodies: BodyStage[]) -> void {
+plug_stages :: fn(session: BuildSession, stages: SourceStage[*], bodies: BodyStage[*]) -> void {
     problem :: project_stages_problem(stages, bodies)
     if problem != "" {
         session.report_driver(.DriverStagesCannotRun, problem)
@@ -179,8 +179,8 @@ project_of :: fn(session: BuildSession) -> string | null {
 // command named. What the driver configured reaches the loader at the rank of
 // a manifest's `includePaths` (`register_project_roots`), or, with no project
 // to register it under, follows here, relative to the working directory.
-search_roots :: fn(session: BuildSession) -> string[] {
-    roots: string[]: []
+search_roots :: fn(session: BuildSession) -> string[*] {
+    roots: string[*]: []
     roots.push_all(session.request.build.include_paths)
     if project_of(session) == null {
         library :: sidecar_root(LIBRARY_ROOT_DIR, LIBRARY_ROOT_MARKER)
@@ -211,7 +211,7 @@ request_for :: fn(root: string) -> DriverRequest = DriverRequest {
 }
 
 // A session for `request`, configured with `entries` and nothing else.
-test_session :: fn(request: DriverRequest, entries: ManifestEntry[]) -> BuildSession {
+test_session :: fn(request: DriverRequest, entries: ManifestEntry[*]) -> BuildSession {
     configure :: ConfigureFrame {
         .fingerprint = "",
         .entries,

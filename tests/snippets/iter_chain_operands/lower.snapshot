@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.source :: fn(name: string, xs: i32[]) -> i32[] {  // snippet$source
+  snippet.source :: fn(name: string, xs: i32[*]) -> i32[*] {  // snippet$source
       std.console.println<string>(concat_2("source ", name))
       return xs
   }
@@ -40,14 +40,14 @@
       return @closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = k })
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3, 4, 5] :i32[]
-      empty: i32[] = [] :i32[]
+      xs: i32[*] = [1, 2, 3, 4, 5] :i32[*]
+      empty: i32[*] = [] :i32[*]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
           __off_3: i64 = 0
           __off_3 = std.core.write_string_at(__buf_2, __off_3, "any_match = ")
           __off_3 = std.core.write_bool(__buf_2, __off_3, {
-              __fuse_arr_0: i32[] = snippet.source("xs", xs)
+              __fuse_arr_0: i32[*] = snippet.source("xs", xs)
               f: fn(i32) -> i32 = snippet.adder(1)
               pred: fn(i32) -> bool = snippet.above(100)
               __consumed_1: bool = false
@@ -77,7 +77,7 @@
           __off_7: i64 = 0
           __off_7 = std.core.write_string_at(__buf_6, __off_7, "all_match = ")
           __off_7 = std.core.write_bool(__buf_6, __off_7, {
-              __fuse_arr_4: i32[] = snippet.source("xs", xs)
+              __fuse_arr_4: i32[*] = snippet.source("xs", xs)
               f: fn(i32) -> i32 = snippet.adder(1)
               pred: fn(i32) -> bool = snippet.above(0)
               __consumed_5: bool = false
@@ -108,7 +108,7 @@
           __off_12 = std.core.write_string_at(__buf_11, __off_12, "find = ")
           __off_12 = std.core.write_int(__buf_11, __off_12, {
               __fallback_8: i32 | null = {
-                  __fuse_arr_9: i32[] = snippet.source("xs", xs)
+                  __fuse_arr_9: i32[*] = snippet.source("xs", xs)
                   f: fn(i32) -> i32 = snippet.adder(1)
                   pred: fn(i32) -> bool = snippet.above(3)
                   __consumed_10: i32 | null = null
@@ -140,7 +140,7 @@
           __off_16: i64 = 0
           __off_16 = std.core.write_string_at(__buf_15, __off_16, "on empty = ")
           __off_16 = std.core.write_bool(__buf_15, __off_16, {
-              __fuse_arr_13: i32[] = snippet.source("empty", empty)
+              __fuse_arr_13: i32[*] = snippet.source("empty", empty)
               f: fn(i32) -> i32 = snippet.adder(1)
               pred: fn(i32) -> bool = snippet.above(0)
               __consumed_14: bool = false
@@ -170,7 +170,7 @@
           __off_20: i64 = 0
           __off_20 = std.core.write_string_at(__buf_19, __off_20, "count = ")
           __off_20 = std.core.write_int(__buf_19, __off_20, {
-              __fuse_arr_17: i32[] = snippet.source("xs", xs)
+              __fuse_arr_17: i32[*] = snippet.source("xs", xs)
               f: fn(i32) -> i32 = snippet.adder(1)
               pred: fn(i32) -> bool = snippet.above(2)
               total: i64 = 0
@@ -197,7 +197,7 @@
           __off_24: i64 = 0
           __off_24 = std.core.write_string_at(__buf_23, __off_24, "take = ")
           __off_24 = std.core.write_int(__buf_23, __off_24, {
-              __fuse_arr_21: i32[] = snippet.source("xs", xs)
+              __fuse_arr_21: i32[*] = snippet.source("xs", xs)
               n: i64 = snippet.limit(i64(2))
               total: i64 = 0
               {
@@ -230,9 +230,9 @@
           __off_28: i64 = 0
           __off_28 = std.core.write_string_at(__buf_27, __off_28, "collect = ")
           __off_28 = std.core.write_int(__buf_27, __off_28, @array.len({
-              __fuse_arr_25: i32[] = snippet.source("xs", xs)
+              __fuse_arr_25: i32[*] = snippet.source("xs", xs)
               pred: fn(i32) -> bool = snippet.above(3)
-              out: i32[] = [] :i32[]
+              out: i32[*] = [] :i32[*]
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_25)
                   __fuse_i_1: i64 = 0
@@ -247,11 +247,11 @@
                   }
               }
               out
-          } :i32[]))
+          } :i32[*]))
           std.core.finish_buffer(__buf_27, __off_28)
       } :string)
       {
-          __fuse_arr_31: i32[] = snippet.source("xs", xs)
+          __fuse_arr_31: i32[*] = snippet.source("xs", xs)
           f: fn(i32) -> i32 = snippet.adder(10)
           pred: fn(i32) -> bool = snippet.above(13)
           __fuse_len_32: i64 = @array.len(__fuse_arr_31)
@@ -296,8 +296,8 @@
           std.core.finish_buffer(__buf_37, __off_38)
       } :string)
       {
-          __fuse_arr_41: i32[] = snippet.source("a", [1, 2] :i32[])
-          __fuse_arr_42: i32[] = snippet.source("b", [3] :i32[])
+          __fuse_arr_41: i32[*] = snippet.source("a", [1, 2] :i32[*])
+          __fuse_arr_42: i32[*] = snippet.source("b", [3] :i32[*])
           __fuse_len_43: i64 = @array.len(__fuse_arr_41)
           __fuse_i_44: i64 = 0
           for __fuse_i_44 < __fuse_len_43 {

@@ -45,10 +45,10 @@ export ComponentFunction :: struct {
 export ComponentInterface :: struct {
     /// As WIT writes it: `wasi:clocks/monotonic-clock@0.3.0`.
     name: string
-    functions: ComponentFunction[]
+    functions: ComponentFunction[*]
     /// The resources of its own that the program drops: no function of the
     /// interface, each a core function `resource.drop` makes.
-    drops: WitResource[] = []
+    drops: WitResource[*] = []
 }
 
 /// A program as a component.
@@ -57,10 +57,10 @@ export WasmComponent :: struct {
     /// module and one of its functions as their name, then `CANONICAL_MODULE` and a
     /// built-in of `builtins`, and it exports `run`.
     core: WasmModule
-    interfaces: ComponentInterface[]
+    interfaces: ComponentInterface[*]
     /// The canonical built-ins the core module imports, in the order of its
     /// imports. The memory comes with them.
-    builtins: CanonicalBuiltin[] = []
+    builtins: CanonicalBuiltin[*] = []
 }
 
 /// The interface a program exports, whose `run` the host calls.
@@ -76,8 +76,8 @@ export RUN_EXPORT: string: "run"
 ///                   or a module optimized from it, which keeps its imports and
 ///                   its exports.
 /// @return           the bytes of a `.wasm` file holding a component.
-export encode_component :: fn(component: WasmComponent, core: u8[]) -> u8[] {
-    out: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
+export encode_component :: fn(component: WasmComponent, core: u8[*]) -> u8[*] {
+    out: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
     // Every index below follows the order of `c.interfaces`, never `component`'s.
     c :: WasmComponent { ...component, .interfaces = import_order(component.interfaces) }
     interface_count :: i64(c.interfaces.len())
@@ -138,8 +138,8 @@ allocator_count :: fn(allocating: bool) -> i64 = if allocating { 1 } else { 0 }
 
 // The memory out of its module's instance, and the allocator when the host
 // writes a result into room it asks for.
-memory_aliases :: fn(allocating: bool) -> u8[] {
-    out: u8[]: []
+memory_aliases :: fn(allocating: bool) -> u8[*] {
+    out: u8[*]: []
     out.push_count(1 + allocator_count(allocating))
     out.push_all([CORE_SORT, CORE_MEMORY, ALIAS_CORE_EXPORT, 0])
     out.push_name(MEMORY_NAME)
@@ -152,7 +152,7 @@ memory_aliases :: fn(allocating: bool) -> u8[] {
 
 // Whether the host writes into room it asks the allocator for: a function of
 // `interfaces` returns a string or a list, or a read of `builtins` does.
-host_allocates :: fn(interfaces: ComponentInterface[], builtins: CanonicalBuiltin[]) -> bool =
+host_allocates :: fn(interfaces: ComponentInterface[*], builtins: CanonicalBuiltin[*]) -> bool =
     interfaces.any_match((i) -> i.functions.any_match((f) -> allocates(f.type)))
         || builtins.any_match((b) -> builtin_allocates(b))
 
@@ -168,8 +168,8 @@ allocator_of :: fn(c: WasmComponent, allocating: bool) -> i32 | null {
 // The table out of the memory's instance, then, for a module that starts
 // `threads`, the type of its entries that `thread.new-indirect` calls: the first
 // core table and the first core type of the component.
-push_table_sections :: fn(out: u8[], threads: bool) -> void {
-    alias: u8[]: [1, CORE_SORT, CORE_TABLE, ALIAS_CORE_EXPORT, 0]
+push_table_sections :: fn(out: u8[*], threads: bool) -> void {
+    alias: u8[*]: [1, CORE_SORT, CORE_TABLE, ALIAS_CORE_EXPORT, 0]
     alias.push_name(TABLE_NAME)
     out.push_component_section(.Alias, alias)
     if threads {
@@ -192,27 +192,27 @@ RunIndices :: struct {
     run_instance: i64
 }
 
-push_run_sections :: fn(out: u8[], at: RunIndices) -> void {
-    run_types: u8[]: [2, RESULT_TYPE, NO_TYPE, NO_TYPE]
+push_run_sections :: fn(out: u8[*], at: RunIndices) -> void {
+    run_types: u8[*]: [2, RESULT_TYPE, NO_TYPE, NO_TYPE]
     // `run` takes no parameter and returns the `result`.
     run_types.push_all([ASYNC_FUNC_TYPE, 0, ONE_RESULT])
     run_types.push_count(at.result_type)
     out.push_component_section(.Type, run_types)
-    run_alias: u8[]: [1, CORE_SORT, CORE_FUNC, ALIAS_CORE_EXPORT]
+    run_alias: u8[*]: [1, CORE_SORT, CORE_FUNC, ALIAS_CORE_EXPORT]
     run_alias.push_count(at.main_instance)
     run_alias.push_name(RUN_EXPORT)
     out.push_component_section(.Alias, run_alias)
-    lift: u8[]: [1, CANONICAL_LIFT, CORE_FUNC]
+    lift: u8[*]: [1, CANONICAL_LIFT, CORE_FUNC]
     lift.push_count(at.core_run)
     lift.push(NO_OPTIONS)
     lift.push_count(at.result_type + 1)
     out.push_component_section(.Canonical, lift)
-    run_instance: u8[]: [1, INSTANCE_OF_EXPORTS, 1, PLAIN_NAME]
+    run_instance: u8[*]: [1, INSTANCE_OF_EXPORTS, 1, PLAIN_NAME]
     run_instance.push_name(RUN_EXPORT)
     run_instance.push(SORT_FUNC)
     run_instance.push_count(at.lifted_run)
     out.push_component_section(.Instance, run_instance)
-    export_run: u8[]: [1, PLAIN_NAME]
+    export_run: u8[*]: [1, PLAIN_NAME]
     export_run.push_name(RUN_INTERFACE)
     export_run.push(SORT_INSTANCE)
     export_run.push_count(at.run_instance)
@@ -233,7 +233,7 @@ ComponentSectionId :: enum(u8) {
     Export       = 11,
 }
 
-push_component_section :: fn(out: u8[], id: ComponentSectionId, content: u8[]) -> void {
+push_component_section :: fn(out: u8[*], id: ComponentSectionId, content: u8[*]) -> void {
     out.push(u8(id))
     out.push_sized(content)
 }
@@ -275,7 +275,7 @@ TYPE_BOUND_SUB_RESOURCE: u8: 0x01
 
 // A function type's results: one unnamed value, or none.
 ONE_RESULT: u8: 0x00
-NO_RESULT: u8[]: [0x01, 0x00]
+NO_RESULT: u8[*]: [0x01, 0x00]
 // A case of a variant that refines none of the others.
 NO_REFINEMENT: u8: 0x00
 // An optional type left out, or given.
@@ -285,13 +285,13 @@ SOME_TYPE: u8: 0x01
 NO_OPTIONS: u8: 0x00
 // The options of a built-in that copies through the memory 0 and returns
 // `BLOCKED` rather than wait.
-ASYNC_WITH_MEMORY: u8[]: [0x02, 0x06, 0x03, 0x00]
+ASYNC_WITH_MEMORY: u8[*]: [0x02, 0x06, 0x03, 0x00]
 // The options of a lowered function: async for an async function; UTF-8
 // strings and the allocator, the core function 0, for one that `allocates`; the
 // memory 0 for those and for one whose result comes back through the memory.
-lowering_options :: fn(f: WitFunction) -> u8[] {
+lowering_options :: fn(f: WitFunction) -> u8[*] {
     allocating :: allocates(f)
-    options: u8[][]: []
+    options: u8[*][*]: []
     if f.is_async {
         options.push([ASYNC_OPTION])
     }
@@ -304,7 +304,7 @@ lowering_options :: fn(f: WitFunction) -> u8[] {
     if allocating {
         options.push(REALLOC_OPTION)
     }
-    out: u8[]: [u8(options.len())]
+    out: u8[*]: [u8(options.len())]
     for o in options {
         out.push_all(o)
     }
@@ -313,14 +313,14 @@ lowering_options :: fn(f: WitFunction) -> u8[] {
 
 ASYNC_OPTION: u8: 0x06
 UTF8_OPTION: u8: 0x00
-MEMORY_OPTION: u8[]: [0x03, 0x00]
-REALLOC_OPTION: u8[]: [0x04, 0x00]
+MEMORY_OPTION: u8[*]: [0x03, 0x00]
+REALLOC_OPTION: u8[*]: [0x04, 0x00]
 // The option of a cancellation that returns once the copy or the subtask has
 // stopped.
 NOT_ASYNC: u8: 0x00
 // `waitable-set.wait` and `poll` on the memory 0, which no cancellation
 // interrupts.
-NOT_CANCELLABLE_ON_MEMORY: u8[]: [0x00, 0x00]
+NOT_CANCELLABLE_ON_MEMORY: u8[*]: [0x00, 0x00]
 // An import or export name that is a plain name, with no version or URL.
 PLAIN_NAME: u8: 0x00
 // An export whose type is not ascribed.
@@ -339,7 +339,7 @@ CANONICAL_RESOURCE_DROP: u8: 0x03
 INSTANTIATE: u8: 0x00
 INSTANCE_OF_EXPORTS: u8: 0x01
 
-count_functions :: fn(interfaces: ComponentInterface[]) -> i64 {
+count_functions :: fn(interfaces: ComponentInterface[*]) -> i64 {
     count: i64 = 0
     for i in interfaces {
         count += i.functions.len()
@@ -347,7 +347,7 @@ count_functions :: fn(interfaces: ComponentInterface[]) -> i64 {
     return count
 }
 
-count_drops :: fn(interfaces: ComponentInterface[]) -> i64 {
+count_drops :: fn(interfaces: ComponentInterface[*]) -> i64 {
     count: i64 = 0
     for i in interfaces {
         count += i.drops.len()
@@ -365,7 +365,7 @@ TypeScope :: struct {
     // exported under its name: an interface's functions name it by it.
     in_instance: bool = false
     // The declarations, or the definitions, in order.
-    items: u8[] = []
+    items: u8[*] = []
     count: i64 = 0
     // The index the next type takes.
     next: i64 = 0
@@ -383,7 +383,7 @@ TypeScope :: struct {
 // type `outer` holds for it.
 instance_scope_of :: fn(
     interface: ComponentInterface,
-    owned: WitResource[],
+    owned: WitResource[*],
     outer: Map<string, i64>,
 ) -> TypeScope {
     scope :: TypeScope { .in_instance = true, .interface = interface.name, .outer }
@@ -397,8 +397,8 @@ instance_scope_of :: fn(
     return scope
 }
 
-instance_types :: fn(scopes: TypeScope[]) -> u8[] {
-    out: u8[]: []
+instance_types :: fn(scopes: TypeScope[*]) -> u8[*] {
+    out: u8[*]: []
     out.push_count(scopes.len())
     for scope in scopes {
         out.push(INSTANCE_TYPE)
@@ -408,8 +408,8 @@ instance_types :: fn(scopes: TypeScope[]) -> u8[] {
     return out
 }
 
-func_type_of :: fn(scope: TypeScope, f: WitFunction) -> u8[] {
-    out: u8[]: [if f.is_async { ASYNC_FUNC_TYPE } else { FUNC_TYPE_SYNC }]
+func_type_of :: fn(scope: TypeScope, f: WitFunction) -> u8[*] {
+    out: u8[*]: [if f.is_async { ASYNC_FUNC_TYPE } else { FUNC_TYPE_SYNC }]
     out.push_count(f.params.len())
     for p in f.params {
         out.push_name(p.name)
@@ -427,7 +427,7 @@ func_type_of :: fn(scope: TypeScope, f: WitFunction) -> u8[] {
 
 // `t` as a value type: a primitive by its byte, any other type by the index of
 // its definition, written into the scope first when it is not there yet.
-push_value_type :: fn(out: u8[], scope: TypeScope, t: WitType) -> void {
+push_value_type :: fn(out: u8[*], scope: TypeScope, t: WitType) -> void {
     if t is WitScalar {
         out.push(wit_scalar_byte(t))
         return
@@ -435,7 +435,7 @@ push_value_type :: fn(out: u8[], scope: TypeScope, t: WitType) -> void {
     out.push_signed(scope.type_index(t))
 }
 
-push_optional_type :: fn(out: u8[], scope: TypeScope, t: WitType | null) -> void {
+push_optional_type :: fn(out: u8[*], scope: TypeScope, t: WitType | null) -> void {
     if t == null {
         out.push(NO_TYPE)
     } else {
@@ -451,7 +451,7 @@ type_index :: fn(scope: TypeScope, t: WitType) -> i64 {
     if known != null {
         return known
     }
-    definition: u8[]: []
+    definition: u8[*]: []
     match t {
         is WitEnum -> {
             definition.push(ENUM_TYPE)
@@ -527,7 +527,7 @@ type_index :: fn(scope: TypeScope, t: WitType) -> i64 {
 }
 
 // Write the definition of a type and return its index.
-define :: fn(scope: TypeScope, definition: u8[]) -> i64 {
+define :: fn(scope: TypeScope, definition: u8[*]) -> i64 {
     if scope.in_instance {
         scope.items.push(DECLARE_TYPE)
     }
@@ -589,7 +589,7 @@ export_type :: fn(scope: TypeScope, name: string, index: i64) -> i64 {
 }
 
 // Declare the export of `index` under `name`, of the sort `sort` opens.
-declare_export :: fn(scope: TypeScope, name: string, sort: u8[], index: i64) -> void {
+declare_export :: fn(scope: TypeScope, name: string, sort: u8[*], index: i64) -> void {
     scope.items.push_all([DECLARE_EXPORT, PLAIN_NAME])
     scope.items.push_name(name)
     scope.items.push_all(sort)
@@ -607,7 +607,7 @@ take_index :: fn(scope: TypeScope) -> i64 {
 
 // The instance types of the interfaces and the component types past them.
 ImportedInterfaces :: struct {
-    scopes: TypeScope[]
+    scopes: TypeScope[*]
     // The component's types: an instance type per interface, an alias per
     // resource `aliased_resources` gives.
     type_count: i64
@@ -617,17 +617,17 @@ ImportedInterfaces :: struct {
 
 // Each interface in turn: its instance type, its import as the instance `i`, then
 // the resources of its own that the interfaces after it name, aliased out of it.
-push_interface_imports :: fn(out: u8[], interfaces: ComponentInterface[]) -> ImportedInterfaces {
+push_interface_imports :: fn(out: u8[*], interfaces: ComponentInterface[*]) -> ImportedInterfaces {
     named_elsewhere :: aliased_resources(interfaces)
     outer: Map<string, i64>: Map<string, i64> {}
-    scopes: TypeScope[]: []
+    scopes: TypeScope[*]: []
     type_count: i64 = 0
     for [interface, i] in interfaces.indexed() {
         owned :: named_elsewhere[interface.name] else []
         scope :: instance_scope_of(interface, owned, outer)
         scopes.push(scope)
         out.push_component_section(.Type, instance_types([scope]))
-        imports: u8[]: [1, PLAIN_NAME]
+        imports: u8[*]: [1, PLAIN_NAME]
         imports.push_name(interface.name)
         imports.push(SORT_INSTANCE)
         imports.push_count(type_count)
@@ -636,7 +636,7 @@ push_interface_imports :: fn(out: u8[], interfaces: ComponentInterface[]) -> Imp
         if owned.is_empty() {
             continue
         }
-        aliases: u8[]: []
+        aliases: u8[*]: []
         aliases.push_count(owned.len())
         for r in owned {
             aliases.push_all([SORT_TYPE, ALIAS_EXPORT])
@@ -659,9 +659,9 @@ push_interface_imports :: fn(out: u8[], interfaces: ComponentInterface[]) -> Imp
 // of is added with none: the core module is still instantiated with its empty
 // core instance, which keeps the instance of interface `i` at index `i`
 // everywhere.
-import_order :: fn(interfaces: ComponentInterface[]) -> ComponentInterface[] {
-    owners: string[]: aliased_resources(interfaces).keys().collect()
-    ordered: ComponentInterface[]: []
+import_order :: fn(interfaces: ComponentInterface[*]) -> ComponentInterface[*] {
+    owners: string[*]: aliased_resources(interfaces).keys().collect()
+    ordered: ComponentInterface[*]: []
     for owner in owners {
         found :: interfaces.find((i) -> i.name == owner)
             else ComponentInterface { .name = owner, .functions = [] }
@@ -679,8 +679,8 @@ import_order :: fn(interfaces: ComponentInterface[]) -> ComponentInterface[] {
 // the name of the owner, each once: those another interface of `interfaces`
 // names, and those the program drops. A handle names its resource itself, the
 // WIT stage having taken its aliases out.
-aliased_resources :: fn(interfaces: ComponentInterface[]) -> Map<string, WitResource[]> {
-    out :: Map<string, WitResource[]> {}
+aliased_resources :: fn(interfaces: ComponentInterface[*]) -> Map<string, WitResource[*]> {
+    out :: Map<string, WitResource[*]> {}
     for interface in interfaces {
         for r in interface.drops {
             out.add_resource(r)
@@ -699,7 +699,7 @@ aliased_resources :: fn(interfaces: ComponentInterface[]) -> Map<string, WitReso
 }
 
 // Add `r` under its owner, unless it is there.
-add_resource :: fn(out: Map<string, WitResource[]>, r: WitResource) -> void {
+add_resource :: fn(out: Map<string, WitResource[*]>, r: WitResource) -> void {
     owner :: wit_owner_text(r.owner)
     known :: out[owner] else []
     if !known.any_match((k) -> wit_type_text(k) == wit_type_text(r)) {
@@ -710,8 +710,8 @@ add_resource :: fn(out: Map<string, WitResource[]>, r: WitResource) -> void {
 
 // Each imported function out of the instance of its interface, in order: the
 // component function `k` is the `k`-th function of the interfaces in a row.
-function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[] {
-    out: u8[]: []
+function_aliases :: fn(interfaces: ComponentInterface[*], count: i64) -> u8[*] {
+    out: u8[*]: []
     out.push_count(count)
     for i in 0..<interfaces.len() {
         for f in interfaces[i].functions {
@@ -727,8 +727,8 @@ function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[] {
 // one that `allocates` through the memory 0 and the allocator, its strings
 // UTF-8; then each drop, `resource.drop` on the component's type `resources`
 // holds for its resource.
-core_functions :: fn(interfaces: ComponentInterface[], resources: Map<string, i64>) -> u8[] {
-    out: u8[]: []
+core_functions :: fn(interfaces: ComponentInterface[*], resources: Map<string, i64>) -> u8[*] {
+    out: u8[*]: []
     out.push_count(count_functions(interfaces) + count_drops(interfaces))
     k: i64 = 0
     for interface in interfaces {
@@ -755,17 +755,17 @@ core_functions :: fn(interfaces: ComponentInterface[], resources: Map<string, i6
 // lowered ones. An enum is the type the instance that declares it exports: the
 // futures the host hands back are of that type.
 push_builtin_sections :: fn(
-    out: u8[],
-    builtins: CanonicalBuiltin[],
-    scopes: TypeScope[],
+    out: u8[*],
+    builtins: CanonicalBuiltin[*],
+    scopes: TypeScope[*],
     types: TypeScope,
 ) -> void {
-    enums: WitEnum[]: []
+    enums: WitEnum[*]: []
     for b in builtins {
         enums.push_enums_of(b.type)
     }
     if enums.len() > 0 {
-        aliases: u8[]: []
+        aliases: u8[*]: []
         aliases.push_count(enums.len())
         for e in enums {
             aliases.push_all([SORT_TYPE, ALIAS_EXPORT])
@@ -775,7 +775,7 @@ push_builtin_sections :: fn(
         }
         out.push_component_section(.Alias, aliases)
     }
-    canonical: u8[]: []
+    canonical: u8[*]: []
     canonical.push_count(builtins.len())
     for b in builtins {
         canonical.push(canonical_opcode(b.kind))
@@ -786,7 +786,7 @@ push_builtin_sections :: fn(
         canonical.push_all(builtin_options(b))
     }
     if types.count > 0 {
-        definitions: u8[]: []
+        definitions: u8[*]: []
         definitions.push_count(types.count)
         definitions.push_all(types.items)
         out.push_component_section(.Type, definitions)
@@ -795,7 +795,7 @@ push_builtin_sections :: fn(
 }
 
 // Add the enums `t` names that `out` holds not yet.
-push_enums_of :: fn(out: WitEnum[], t: WitType | null) -> void {
+push_enums_of :: fn(out: WitEnum[*], t: WitType | null) -> void {
     for e in nested_types_of(t).filter_is<WitEnum>() {
         if !out.any_match((known) -> wit_type_text(known) == wit_type_text(e)) {
             out.push(e)
@@ -804,13 +804,13 @@ push_enums_of :: fn(out: WitEnum[], t: WitType | null) -> void {
 }
 
 // `t` and every type it holds, the outer first; none for null.
-nested_types_of :: fn(t: WitType | null) -> WitType[] {
-    out: WitType[]: []
+nested_types_of :: fn(t: WitType | null) -> WitType[*] {
+    out: WitType[*]: []
     out.push_nested(t)
     return out
 }
 
-push_nested :: fn(out: WitType[], t: WitType | null) -> void {
+push_nested :: fn(out: WitType[*], t: WitType | null) -> void {
     if t == null {
         return
     }
@@ -845,7 +845,7 @@ push_nested :: fn(out: WitType[], t: WitType | null) -> void {
 }
 
 // The imported instance whose type exports `e`.
-exporting_instance :: fn(scopes: TypeScope[], e: WitEnum) -> i64 {
+exporting_instance :: fn(scopes: TypeScope[*], e: WitEnum) -> i64 {
     key :: wit_type_text(e)
     for i in 0..<scopes.len() {
         if key in scopes[i].indices {
@@ -884,7 +884,7 @@ canonical_opcode :: fn(k: CanonicalKind) -> u8 = match k {
 
 // The options of the built-in `b`: a read that the host writes a string or a list
 // into takes the allocator, its strings UTF-8.
-builtin_options :: fn(b: CanonicalBuiltin) -> u8[] {
+builtin_options :: fn(b: CanonicalBuiltin) -> u8[*] {
     if builtin_allocates(b) {
         return ASYNC_WITH_ALLOCATOR
     }
@@ -909,9 +909,9 @@ builtin_allocates :: fn(b: CanonicalBuiltin) -> bool {
 
 // The options of a read that copies through the memory 0, its strings UTF-8 in
 // room the allocator gives, and returns `BLOCKED` rather than wait.
-ASYNC_WITH_ALLOCATOR: u8[]: [0x04, 0x06, 0x00, 0x03, 0x00, 0x04, 0x00]
+ASYNC_WITH_ALLOCATOR: u8[*]: [0x04, 0x06, 0x00, 0x03, 0x00, 0x04, 0x00]
 
-kind_options :: fn(k: CanonicalKind) -> u8[] = match k {
+kind_options :: fn(k: CanonicalKind) -> u8[*] = match k {
     .StreamNew          -> []
     .StreamRead         -> ASYNC_WITH_MEMORY
     .StreamWrite        -> ASYNC_WITH_MEMORY
@@ -946,8 +946,8 @@ NOT_CANCELLABLE: u8: 0x00
 // The slots of the thread's context, each an `i32`: the slot of the thread's
 // record (`threads.vader`), then the address of its block of the memory
 // (`arena.vader`).
-RECORD_SLOT: u8[]: [0x7F, 0x00]
-BLOCK_SLOT: u8[]: [0x7F, 0x01]
+RECORD_SLOT: u8[*]: [0x7F, 0x00]
+BLOCK_SLOT: u8[*]: [0x7F, 0x01]
 
 // ---- instances ------------------------------------------------------------
 
@@ -961,9 +961,9 @@ core_instances :: fn(
     first: i64,
     first_lowered: i64,
     function_count: i64,
-) -> u8[] {
+) -> u8[*] {
     has_memory :: c.core.memory_import != null
-    out: u8[]: []
+    out: u8[*]: []
     out.push_count(c.interfaces.len() + 1 + core_instance_base(has_memory))
     k: i64 = first_lowered
     d: i64 = first_lowered + function_count
@@ -1062,7 +1062,7 @@ test_encode_component_importing_a_clock :: fn() -> void {
         .interfaces = [ComponentInterface { .name = interface, .functions = [now] }],
     }
     module_bytes :: encode_module(core)
-    expected: u8[]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
+    expected: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
     expected.push_all([0x07, 0x10, 0x01, 0x42, 0x02, 0x01, 0x40, 0x00, 0x00, 0x77])
     expected.push_all([0x04, 0x00, 0x03, 0x6E, 0x6F, 0x77, 0x01, 0x00])
     expected.push_all([0x0A, 0x26, 0x01, 0x00, 0x21])
@@ -1100,7 +1100,7 @@ test_instance_type_exports_the_enum_its_function_names :: fn() -> void {
         },
     }
     stdout :: ComponentInterface { .name = "wasi:cli/stdout@0.3.0", .functions = [write] }
-    expected: u8[]: [0x01, 0x42, 0x07]
+    expected: u8[*]: [0x01, 0x42, 0x07]
     expected.push_all([0x01, 0x66, 0x01, 0x7D])
     expected.push_all([0x01, 0x6D, 0x03])
     for c in error_code.cases {
@@ -1137,9 +1137,9 @@ test_a_dropped_resource_is_aliased_then_dropped :: fn() -> void {
             .drops = [door],
         },
     ]
-    out: u8[]: []
+    out: u8[*]: []
     imported :: out.push_interface_imports(interfaces)
-    exported: u8[]: [0x01, 0x42, 0x01, 0x04, 0x00]
+    exported: u8[*]: [0x01, 0x42, 0x01, 0x04, 0x00]
     exported.push_name("door")
     exported.push_all([0x03, 0x01])
     assert_bytes(instance_types(imported.scopes), exported)

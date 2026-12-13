@@ -53,7 +53,7 @@ refuses_foreign_executable :: fn(target: Target, cc_flag: string) -> bool {
 
 // The search roots `--include-paths=a,b,c` names, before every other (GCC `-I`);
 // empty without the flag.
-given_include_paths :: fn(parsed: ParsedArgs) -> string[] {
+given_include_paths :: fn(parsed: ParsedArgs) -> string[*] {
     raw :: parsed.string_flag("include-paths", "")
     if raw == "" {
         return []
@@ -69,7 +69,7 @@ VERIFY_BOUNDS_VAR :: "VADER_VERIFY_BOUNDS"
 
 bounds_verification_enabled :: fn() -> bool = is_env_flag_on(VERIFY_BOUNDS_VAR)
 
-cmd_build :: fn(args: string[]) -> i32 {
+cmd_build :: fn(args: string[*]) -> i32 {
     began :: Time.monotonic()
     parsed :: parse_action("build", args)
     if parsed is i32 {
@@ -243,7 +243,7 @@ program_path :: fn(request: BuildRequest, stem: Path) -> Path {
 // Run the program a build for `target` wrote at `binary` with `program_args`, on
 // this process's terminal, and answer its exit code; 1 after saying why it did
 // not run to an exit.
-run_built :: fn(binary: Path, program_args: string[], target: Target | null) -> i32 {
+run_built :: fn(binary: Path, program_args: string[*], target: Target | null) -> i32 {
     argv :: launch_line(binary, target) else return 1
     argv.push_all(program_args)
     outcome :: run_attached(argv) else {
@@ -255,7 +255,7 @@ run_built :: fn(binary: Path, program_args: string[], target: Target | null) -> 
 
 // The command line that starts the program at `binary`: the program itself, or
 // wasmtime for a WASM build; null after saying why it cannot start.
-launch_line :: fn(binary: Path, target: Target | null) -> string[] | null {
+launch_line :: fn(binary: Path, target: Target | null) -> string[*] | null {
     if target != null && is_wasm(target) {
         return wasmtime_line(binary)
     }
@@ -268,7 +268,7 @@ launch_line :: fn(binary: Path, target: Target | null) -> string[] | null {
 
 // `wasmtime run` on the component at `binary` (`wasmtime_command`); null after
 // saying the build left none. `cmd_build` checked wasmtime before compiling.
-wasmtime_line :: fn(binary: Path) -> string[] | null {
+wasmtime_line :: fn(binary: Path) -> string[*] | null {
     component :: string(binary)
     if !exists(component) {
         eprintln("vader ${RUN_COMMAND}: the build left no component at `${binary.to_native()}`")
@@ -309,7 +309,7 @@ launchable :: fn(path: string) -> string {
 // why the list cannot be honoured: the seed set is split by construction, one
 // unit per module shared across targets, so `--no-split` is refused rather than
 // accepted and ignored.
-seed_target_list :: fn(seed_flag: string, no_split: bool) -> Target[] | null {
+seed_target_list :: fn(seed_flag: string, no_split: bool) -> Target[*] | null {
     if seed_flag == "" {
         return []
     }
@@ -438,7 +438,7 @@ virt_module :: fn(file: Path) -> BytecodeModule | null {
 /// @return                    0 on success, 1 when any target fails to build.
 emit_c_for_targets :: fn(file: Path, out: Path, request: BuildRequest) -> i32 {
     targets :: request.seed_targets
-    mods: CfgBytecode[]: []
+    mods: CfgBytecode[*]: []
     for t in targets {
         b :: prepared_program(file, BuildRequest { ...request, .target = t }, "build") else return 1
         mods.push(b)
@@ -468,7 +468,7 @@ emit_c_for_targets :: fn(file: Path, out: Path, request: BuildRequest) -> i32 {
     // line, which is what a first attempt produced: 39 files "differing" on
     // line 1 alone.
     header_name :: split_header_name(out)
-    progs: CProgram[]: []
+    progs: CProgram[*]: []
     for i in 0..<targets.len() {
         // A literal a target holds but the universe does not means the pools were
         // unioned after something already emitted. Left unchecked it is a SILENT
@@ -502,7 +502,7 @@ emit_c_for_targets :: fn(file: Path, out: Path, request: BuildRequest) -> i32 {
 // then; the rest go under `<out>.<os>-<arch>.split.<k>.c`. Which units differ is
 // data, not a rule: with one `@target` body in the closure it was exactly one
 // out of 39, 28 KB against 11.3 MB.
-write_deduplicated :: fn(out: Path, targets: Target[], progs: CProgram[]) -> i32 {
+write_deduplicated :: fn(out: Path, targets: Target[*], progs: CProgram[*]) -> i32 {
     first :: progs[0]
     // The shared header USUALLY matches across targets, because the `@extern`
     // declarations and their shims (the part a target changes most) live in
@@ -596,8 +596,8 @@ write_deduplicated :: fn(out: Path, targets: Target[], progs: CProgram[]) -> i32
 }
 
 // The names of the units any of `progs` holds, each once, in first-seen order.
-every_unit_name :: fn(progs: CProgram[]) -> string[] {
-    names: string[]: []
+every_unit_name :: fn(progs: CProgram[*]) -> string[*] {
+    names: string[*]: []
     for prog in progs {
         for name in prog.unit_names {
             if !(name in names) {
@@ -620,8 +620,8 @@ unit_named :: fn(prog: CProgram, name: string) -> string | null {
 
 // `<os>-<arch>,<os>-<arch>,...`, or null after naming what is wrong: a fragment that
 // names no target, or no target at all.
-parse_target_list :: fn(spec: string) -> Target[] | null {
-    out: Target[]: []
+parse_target_list :: fn(spec: string) -> Target[*] | null {
+    out: Target[*]: []
     for part in spec.split(",") {
         if part == "" {
             continue
@@ -643,9 +643,9 @@ parse_target_list :: fn(spec: string) -> Target[] | null {
 
 // Every non-empty literal any target uses, sorted. Sorted and not first-seen so
 // the ids are a property of the SET, not of the order the targets were given.
-union_of_string_pools :: fn(mods: CfgBytecode[]) -> string[] {
+union_of_string_pools :: fn(mods: CfgBytecode[*]) -> string[*] {
     seen: Set<string>: Set<string> {}
-    out: string[]: []
+    out: string[*]: []
     for m in mods {
         for s in m.module.strings {
             if s != "" && seen.add(s) {

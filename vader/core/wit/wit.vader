@@ -82,7 +82,7 @@ export WitOwner :: struct {
 export WitEnum :: struct {
     /// The name the interface exports the type under, in kebab case.
     name: string
-    cases: string[]
+    cases: string[*]
     /// Null when the type comes from a Vader declaration rather than a `.wit` file.
     owner: WitOwner | null = null
 }
@@ -91,14 +91,14 @@ export WitEnum :: struct {
 export WitRecord :: struct {
     name: string
     owner: WitOwner
-    fields: WitParam[]
+    fields: WitParam[*]
 }
 
 /// A WIT `variant`.
 export WitVariant :: struct {
     name: string
     owner: WitOwner
-    cases: WitCase[]
+    cases: WitCase[*]
 }
 
 /// A case of a `variant`.
@@ -112,7 +112,7 @@ export WitCase :: struct {
 export WitFlags :: struct {
     name: string
     owner: WitOwner
-    flags: string[]
+    flags: string[*]
 }
 
 /// A WIT `option<value>`.
@@ -122,7 +122,7 @@ export WitOption :: struct {
 
 /// A WIT `tuple<elements>`.
 export WitTuple :: struct {
-    elements: WitType[]
+    elements: WitType[*]
 }
 
 /// A WIT `resource`: the type its handles designate, never a value itself.
@@ -183,7 +183,7 @@ export WitParam :: struct {
 
 /// The WIT type of an imported function.
 export WitFunction :: struct {
-    params: WitParam[]
+    params: WitParam[*]
     /// What it returns, null for nothing.
     result: WitType | null
     /// Whether WIT declares it `async`: a call to it may return before it ends.
@@ -353,7 +353,7 @@ alias_free :: fn(t: WitType) -> WitType = match t {
 
 case_alias_free :: fn(c: WitCase) -> WitCase = WitCase { ...c, .type = optional_alias_free(c.type) }
 
-alias_free_params :: fn(params: WitParam[]) -> WitParam[] =
+alias_free_params :: fn(params: WitParam[*]) -> WitParam[*] =
     params.map((p) -> WitParam { ...p, .type = alias_free(p.type) }).collect()
 
 optional_alias_free :: fn(t: WitType | null) -> WitType | null {
@@ -443,7 +443,7 @@ export parse_wit_function :: fn(text: string) -> WitFunction | null {
     if !reader.wit_skip("[") {
         return null
     }
-    params: WitParam[]: []
+    params: WitParam[*]: []
     for !reader.wit_skip("]") {
         if params.len() > 0 && !reader.wit_skip(",") {
             return null
@@ -504,7 +504,7 @@ read_wit_type :: fn(r: WitReader) -> WitType | null {
         if !r.wit_skip("{") {
             return null
         }
-        cases: string[]: []
+        cases: string[*]: []
         for !r.wit_skip("}") {
             if cases.len() > 0 && !r.wit_skip(",") {
                 return null
@@ -574,7 +574,7 @@ read_wit_or_none :: fn(r: WitReader) -> WitNoneOr | null {
 /// resource have none.
 ///
 /// @param t  a node.
-export wit_children :: fn(t: WitType) -> WitType[] = match t {
+export wit_children :: fn(t: WitType) -> WitType[*] = match t {
     is WitResult  -> present([t.ok, t.error])
     is WitOption  -> [t.value]
     is WitList    -> [t.element]
@@ -602,16 +602,16 @@ export wit_node_count :: fn(t: WitType) -> i64 = 1 + wit_children(t).map(wit_nod
 /// it returns.
 ///
 /// @param f  the function.
-export wit_roots :: fn(f: WitFunction) -> WitType[] {
-    roots: WitType[]: f.params.map((p) -> p.type).collect()
+export wit_roots :: fn(f: WitFunction) -> WitType[*] {
+    roots: WitType[*]: f.params.map((p) -> p.type).collect()
     result :: f.result else return roots
     roots.push(result)
     return roots
 }
 
 // The types of `types` that are there.
-present :: fn(types: (WitType | null)[]) -> WitType[] {
-    out: WitType[]: []
+present :: fn(types: (WitType | null)[*]) -> WitType[*] {
+    out: WitType[*]: []
     for t in types {
         if t != null {
             out.push(t)

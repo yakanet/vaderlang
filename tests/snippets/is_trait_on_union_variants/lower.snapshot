@@ -65,13 +65,13 @@
           } :string
       } :string
   }
-  snippet.shown :: fn(v: i32[] | Point) -> string {  // snippet$shown
-      if v is Display | i32[] {
+  snippet.shown :: fn(v: i32[*] | Point) -> string {  // snippet$shown
+      if v is Display | i32[*] {
           return @vcall(std.core.Display.to_string, Display(v))
       }
       return "point"
   }
-  snippet.shown_points :: fn(v: Point[] | string) -> string {  // snippet$shown_points
+  snippet.shown_points :: fn(v: Point[*] | string) -> string {  // snippet$shown_points
       if v is string {
           return "display"
       }
@@ -98,7 +98,7 @@
   snippet.as_display :: fn(n: i32) -> Display {  // snippet$as_display
       n
   }
-  snippet.numbers_as_display :: fn(numbers: i32[]) -> Display {  // snippet$numbers_as_display
+  snippet.numbers_as_display :: fn(numbers: i32[*]) -> Display {  // snippet$numbers_as_display
       numbers
   }
   snippet.main :: fn() -> i32 {  // snippet$main
@@ -107,11 +107,11 @@
       std.console.println<string>(concat_3(snippet.describe(4), " ", snippet.describe(Point { .x = 9 })))
       std.console.println<string>(concat_3(snippet.colour_or_point(Color(1)), " ", snippet.colour_or_point(Point { .x = 3 })))
       std.console.println<string>(concat_5(snippet.hashable("s"), " ", snippet.hashable(Point { .x = 1 }), " ", snippet.hashable(Tagged { .tag = "t" })))
-      std.console.println<string>(concat_3(snippet.shown([1, 2] :i32[]), " ", snippet.shown(Point { .x = 1 })))
-      std.console.println<string>(concat_3(snippet.shown_points([Point { .x = 1 }] :Point[]), " ", snippet.shown_points("s")))
+      std.console.println<string>(concat_3(snippet.shown([1, 2] :i32[*]), " ", snippet.shown(Point { .x = 1 })))
+      std.console.println<string>(concat_3(snippet.shown_points([Point { .x = 1 }] :Point[*]), " ", snippet.shown_points("s")))
       std.console.println<string>(snippet.open(Point { .x = 2 }))
       std.console.println<string>(concat_3(snippet.displayed(snippet.as_display(5)), " ", snippet.displayed(Point { .x = 6 })))
-      std.console.println<string>(snippet.displayed(snippet.numbers_as_display([3, 4] :i32[])))
+      std.console.println<string>(snippet.displayed(snippet.numbers_as_display([3, 4] :i32[*])))
       return 0
   }
   concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
@@ -172,7 +172,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

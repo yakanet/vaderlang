@@ -49,16 +49,16 @@ export Translator :: struct {
     target: Target
     library: string
     /// Records written as mirrors, by key (`struct stat`), in the order met.
-    mirrors: string[] = []
+    mirrors: string[*] = []
     /// Records and typedefs written as handles over `CPointer`, by the Vader
     /// name every view agrees on.
-    handles: string[] = []
-    enums: string[] = []
+    handles: string[*] = []
+    enums: string[*] = []
     /// Records lent as their bytes, by key, in the order met: each takes a
     /// constant of its size, named by `size_name`.
-    buffers: string[] = []
+    buffers: string[*] = []
     /// Why each skipped declaration was skipped.
-    skipped: string[] = []
+    skipped: string[*] = []
     /// How many times each reason fired.
     reasons: Map<string, i32> = Map<string, i32> {}
     // Records whose mirrorability is being decided: a cycle is not mirrorable.
@@ -77,7 +77,7 @@ export Translator :: struct {
 FnShape :: struct {
     /// The C name the `@extern` binds.
     symbol: string
-    params: Parameter[]
+    params: Parameter[*]
     result: Mapped
 }
 
@@ -89,7 +89,7 @@ Parameter :: struct {
 
 // ---- names ----------------------------------------------------------------
 
-KEYWORDS: string[]: [
+KEYWORDS: string[*]: [
     "as", "break", "const", "continue", "decorator", "defer", "else", "enum", "export",
     "false", "fn", "for", "if", "implements", "import", "in", "is", "match", "null",
     "return", "self", "struct", "trait", "true", "yield", "module", "type", "impl",
@@ -594,7 +594,7 @@ is_opaque :: fn(t: Translator, name: string) -> bool =
     is_tag_key(name) && !(name.starts_with("struct ") && is_mirrorable(t, name))
 
 callback :: fn(t: Translator, f: CFunctionType) -> Mapped | Skipped {
-    params: string[]: []
+    params: string[*]: []
     for p in f.params {
         mapped :: callback_value(t, p, "CPointer | null") else is Skipped { return Skipped { .reason = "callback: ${mapped.reason}" } }
         params.push(mapped.text)
@@ -702,7 +702,7 @@ function_shape :: fn(t: Translator, f: CFunction) -> FnShape | Skipped {
     if written.variadic {
         return Skipped { .reason = "variadic" }
     }
-    params: Parameter[]: []
+    params: Parameter[*]: []
     for i in 0..<written.params.len() {
         as_pointer :: written_as_pointer_at(f, i)
         mapped :: parameter_at(t, written, i, as_pointer) else is Skipped { return mapped }
@@ -773,7 +773,7 @@ is_length_word :: fn(word: string) -> bool = match word {
 // The `@c(...) ` that precedes a mapped parameter or result, "" when it says
 // nothing.
 c_decorator :: fn(mapped: Mapped) -> string {
-    fields: string[]: []
+    fields: string[*]: []
     if mapped.access != "" {
         fields.push(mapped.access)
     }
@@ -860,7 +860,7 @@ enum_text :: fn(t: Translator, key: string) -> string {
 // `KEY_SPACE` of `KeyboardKey` is `Space`. Every name keeps one word, and a
 // first word that would start with a digit keeps the word before it
 // (`SDL_KEY_0` beside `SDL_KEY_A` is `Key0`).
-variant_names :: fn(names: string[]) -> string[] {
+variant_names :: fn(names: string[*]) -> string[*] {
     words :: names.map(n -> n.split("_").filter(w -> w != "").collect()).collect()
     if words.is_empty() || words.any_match(w -> w.is_empty()) {
         return names.map(pascal_case).collect()
@@ -922,7 +922,7 @@ written_as_pointer_named :: fn(name: string) -> CParam = CParam {
 
 // The `@extern` of the function `name` of C type `type`, its parameters named
 // `params`; `skipped` when one of its types maps to nothing.
-extern_of :: fn(name: string, type: string, params: string[]) -> string {
+extern_of :: fn(name: string, type: string, params: string[*]) -> string {
     f :: CFunction {
         .name,
         .type,

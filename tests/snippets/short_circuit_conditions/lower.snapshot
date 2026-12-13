@@ -6,7 +6,7 @@
       return v
   }
   snippet.shapes :: fn(a: bool, b: bool, c: bool) -> string {  // snippet$shapes
-      sb: StringBuilder = StringBuilder { .parts = [] :string[] }
+      sb: StringBuilder = StringBuilder { .parts = [] :string[*] }
       if snippet.trace(sb, "a", a) || snippet.trace(sb, "b", b) {
           std.string_builder.append(sb, "T1 ")
       } else {
@@ -38,7 +38,7 @@
       }
       return std.string_builder.StringBuilder.to_string(sb)
   }
-  snippet.first_over :: fn(xs: i32[], n: i32, stop: i32) -> i64 {  // snippet$first_over
+  snippet.first_over :: fn(xs: i32[*], n: i32, stop: i32) -> i64 {  // snippet$first_over
       i: i64 = 0
       for (i < @array.len(xs)) && (!((xs[i] > n) || (xs[i] == stop))) {
           i = i + i64(1)
@@ -70,19 +70,19 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: bool[] = [false, true] :bool[]
+          __for_arr_0: bool[*] = [false, true] :bool[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
               a: bool = __for_arr_0[__for_i_2]
               {
-                  __for_arr_3: bool[] = [false, true] :bool[]
+                  __for_arr_3: bool[*] = [false, true] :bool[*]
                   __for_len_4: i64 = @array.len(__for_arr_3)
                   __for_i_5: i64 = 0
                   for __for_i_5 < __for_len_4 {
                       b: bool = __for_arr_3[__for_i_5]
                       {
-                          __for_arr_6: bool[] = [false, true] :bool[]
+                          __for_arr_6: bool[*] = [false, true] :bool[*]
                           __for_len_7: i64 = @array.len(__for_arr_6)
                           __for_i_8: i64 = 0
                           for __for_i_8 < __for_len_7 {
@@ -112,7 +112,7 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      xs: i32[] = [1, 2, 7, 3, 9] :i32[]
+      xs: i32[*] = [1, 2, 7, 3, 9] :i32[*]
       std.console.println<string>({
           __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
           __off_13: i64 = 0

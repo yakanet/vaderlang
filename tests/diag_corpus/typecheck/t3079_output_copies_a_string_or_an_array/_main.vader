@@ -18,10 +18,10 @@ freed_number :: fn(@c(.Out, free_with = release) n: i32) -> void
 counted_number :: fn(@c(.Out, length = 2) n: i32) -> void
 
 @extern(PROCESS, "uncounted")
-uncounted :: fn(@c(.Out) items: f64[]) -> void
+uncounted :: fn(@c(.Out) items: f64[*]) -> void
 
 @extern(PROCESS, "names")
-names :: fn(@c(.Out, length = 2) items: string[]) -> void
+names :: fn(@c(.Out, length = 2) items: string[*]) -> void
 
 @extern(PROCESS, "counted_text")
 counted_text :: fn(@c(.Out, length = 2) text: string) -> void
@@ -30,7 +30,7 @@ counted_text :: fn(@c(.Out, length = 2) text: string) -> void
 freed_input :: fn(@c(free_with = release) text: string) -> void
 
 @extern(PROCESS, "by_name")
-by_name :: fn(name: string, @c(.Out, length = name) bytes: u8[]) -> void
+by_name :: fn(name: string, @c(.Out, length = name) bytes: u8[*]) -> void
 
 freed_here :: fn(@c(free_with = release) text: string) -> void {}
 

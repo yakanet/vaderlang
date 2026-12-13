@@ -68,7 +68,7 @@ export Printer :: struct {
     trailing: i64 = 0
     // The names written so far, noted when a caller wants them (a head,
     // `head_printer`) ; null otherwise.
-    names: WrittenName[] | null = null
+    names: WrittenName[*] | null = null
 }
 
 /// How `emit_block_expr` lays out a block body (see `Printer.block_mode`).
@@ -262,8 +262,8 @@ attach_trailing_comments :: fn(text: string) -> string {
     if !(TRAILING_MARK in text) {
         return text
     }
-    codes: string[]: []
-    notes: string[]: []
+    codes: string[*]: []
+    notes: string[*]: []
     // Set once a comment had to stand alone : the rest of its batch follows it
     // on lines of their own, in source order.
     standalone := false
@@ -324,7 +324,7 @@ indent_width :: fn(line: string) -> i64 {
 
 // Source-visible decls only : drops what the parser writes for a `@comptime`
 // (`is_comptime_made`). Every other decl passes through in order.
-emittable_decls :: fn(decls: p.Decl[]) -> p.Decl[] =
+emittable_decls :: fn(decls: p.Decl[*]) -> p.Decl[*] =
     decls.filter((d) -> !p.is_comptime_made(d)).collect()
 
 export emit_program :: fn(self: Printer, prog: p.Program) -> string {
@@ -433,7 +433,7 @@ decl_alignable_name :: fn(d: p.Decl) -> string {
 
 // True iff `a` and `b` carry the same ordered list of decorator names.
 // Walks both lists in lock-step: no intermediate `string[]` allocation.
-decorators_equal :: fn(a: p.Decorator[], b: p.Decorator[]) -> bool {
+decorators_equal :: fn(a: p.Decorator[*], b: p.Decorator[*]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if a[i].name != b[i].name { return false }
@@ -477,8 +477,8 @@ decls_in_same_group :: fn(prev: p.Decl, cur: p.Decl) -> bool {
 // get `0`, which disables padding. Groups extending across two or more
 // decls all see the same width (the max name length in the group) so
 // every name in the group aligns to the same column.
-compute_decl_alignment_widths :: fn(decls: p.Decl[]) -> i64[] {
-    out: i64[]: []
+compute_decl_alignment_widths :: fn(decls: p.Decl[*]) -> i64[*] {
+    out: i64[*]: []
     i: i64 = 0
     for i < decls.len() {
         if !decl_is_alignable(decls[i]) {
@@ -535,7 +535,7 @@ emit_decorator :: fn(self: Printer, deco: p.Decorator) -> void {
     }
 }
 
-emit_decorators :: fn(self: Printer, decos: p.Decorator[], decl_start_line: i32) -> void {
+emit_decorators :: fn(self: Printer, decos: p.Decorator[*], decl_start_line: i32) -> void {
     for i in 0..<decos.len() {
         deco :: decos[i]
         self.emit_decorator(deco)
@@ -594,7 +594,7 @@ emit_import :: fn(self: Printer, d: p.ImportDecl) -> void {
 
 emit_import_name_block :: fn(
     self: Printer,
-    names: p.ImportName[],
+    names: p.ImportName[*],
     trailing_comma: bool,
     bounds: ListBounds = ListBounds {},
 ) -> void {
@@ -623,7 +623,7 @@ emit_import_name_block :: fn(
 // including the surrounding braces: drives the Dart-style layout choice.
 // Measures by rendering through the real emitter in `flat` mode (which forces
 // the single-line branch), so the two never drift.
-flat_import_block_width :: fn(source: string, names: p.ImportName[]) -> i64 {
+flat_import_block_width :: fn(source: string, names: p.ImportName[*]) -> i64 {
     sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
     sub.flat = true
     sub.emit_import_name_block(names, false)
@@ -659,9 +659,9 @@ emit_fn_decl :: fn(self: Printer, d: p.FnDecl) -> void {
 // The parameters of `d` as the source writes them: a lone `...` is printed as a
 // parameter named `...`, so it takes its place in either layout, and the comments
 // beside it stay there.
-written_params :: fn(d: p.FnDecl) -> p.FnParam[] {
+written_params :: fn(d: p.FnDecl) -> p.FnParam[*] {
     ellipsis :: d.ellipsis else return d.params
-    out: p.FnParam[]: []
+    out: p.FnParam[*]: []
     for i in 0..<d.params.len() {
         if i == ellipsis.at {
             out.push(ellipsis_param(ellipsis))
@@ -705,7 +705,7 @@ emit_fn_body :: fn(self: Printer, body: p.BlockExpr | null, is_expression_bodied
     }
 }
 
-emit_type_params :: fn(self: Printer, params: p.TypeParam[]) -> void {
+emit_type_params :: fn(self: Printer, params: p.TypeParam[*]) -> void {
     if params.len() == 0 { return }
     self.write("<")
     for i in 0..<params.len() {
@@ -720,7 +720,7 @@ emit_type_params :: fn(self: Printer, params: p.TypeParam[]) -> void {
 
 emit_fn_params :: fn(
     self: Printer,
-    params: p.FnParam[],
+    params: p.FnParam[*],
     trailing_comma: bool,
     bounds: ListBounds = ListBounds {},
 ) -> void {
@@ -736,7 +736,7 @@ emit_fn_params :: fn(
 
 // Flat width of a parameter list rendered as `(a: T, b: U)`, including the
 // parens: used to decide the Dart-style single-line vs exploded layout.
-flat_params_width :: fn(source: string, params: p.FnParam[]) -> i64 {
+flat_params_width :: fn(source: string, params: p.FnParam[*]) -> i64 {
     sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
     sub.flat = true
     sub.emit_fn_params(params, false)
@@ -834,7 +834,7 @@ emit_struct_member :: fn(self: Printer, m: p.StructMember) -> void {
 
 // True when any field carries a decorator, `@internal` (`.Private`) or a declared
 // one: each takes a line of its own, so the struct can't use the inline form.
-has_decorated_field :: fn(fields: p.StructField[]) -> bool {
+has_decorated_field :: fn(fields: p.StructField[*]) -> bool {
     for f in fields {
         if f.visibility == .Private || f.decorators.len() > 0 {
             return true
@@ -916,7 +916,7 @@ emit_enum_decl :: fn(self: Printer, d: p.EnumDecl) -> void {
 
 // Where a line written below `decorators` starts in the source: its first
 // decorator, else `start`, its own.
-lead_of :: fn(decorators: p.Decorator[], start: Position) -> Position {
+lead_of :: fn(decorators: p.Decorator[*], start: Position) -> Position {
     if decorators.len() > 0 {
         return decorators[0].span.start
     }
@@ -925,7 +925,7 @@ lead_of :: fn(decorators: p.Decorator[], start: Position) -> Position {
 
 // True when a variant carries a decorator, which takes a line of its own: the
 // enum can't use the inline form.
-has_decorated_variant :: fn(variants: p.EnumVariant[]) -> bool =
+has_decorated_variant :: fn(variants: p.EnumVariant[*]) -> bool =
     variants.any_match((v) -> v.decorators.len() > 0)
 
 // The widths a variant pads to so that, across its group, the `{ ... }` blocks
@@ -938,8 +938,8 @@ EnumVariantColumns :: struct {
 // One `EnumVariantColumns` per variant. A group is a run of variants on
 // adjacent lines (a blank line or a comment line ends it) and a variant
 // alone in its group pads nothing.
-enum_variant_columns :: fn(source: string, variants: p.EnumVariant[]) -> EnumVariantColumns[] {
-    out: EnumVariantColumns[]: []
+enum_variant_columns :: fn(source: string, variants: p.EnumVariant[*]) -> EnumVariantColumns[*] {
+    out: EnumVariantColumns[*]: []
     i: i64 = 0
     for i < variants.len() {
         end := i + 1
@@ -1066,8 +1066,8 @@ emit_trait_decl :: fn(self: Printer, d: p.TraitDecl) -> void {
 // `::` column alignment inside trait / impl bodies. Same group rule :
 // consecutive signature-only fns with matching visibility and decorator
 // set share a group.
-compute_fn_alignment_widths :: fn(members: p.FnDecl[]) -> i64[] {
-    out: i64[]: []
+compute_fn_alignment_widths :: fn(members: p.FnDecl[*]) -> i64[*] {
+    out: i64[*]: []
     i: i64 = 0
     for i < members.len() {
         m :: members[i]
@@ -1765,7 +1765,7 @@ ListBounds :: struct {
 holds_own_comment :: fn<T>(
     self: Printer,
     bounds: ListBounds,
-    items: T[],
+    items: T[*],
     span_of: fn(T) -> Span,
 ) -> bool {
     end :: bounds.end else return false
@@ -2473,7 +2473,7 @@ match_arm_head_width :: fn(source: string, arm: p.MatchArm) -> i64 {
 // alignment) when there are fewer than 2 arms, or when the widest head exceeds
 // `MATCH_ALIGN_MAX`: past that, padding the short arms wastes space and risks
 // pushing bodies past `MAX_LINE`, so each `->` just follows its own head.
-match_arm_align :: fn(source: string, arms: p.MatchArm[]) -> i64 {
+match_arm_align :: fn(source: string, arms: p.MatchArm[*]) -> i64 {
     if arms.len() < 2 { return 0 }
     w: i64 = 0
     for arm in arms {
@@ -2558,7 +2558,7 @@ chain_entry :: fn(s: p.Stmt, source: string, column: i64) -> ChainEntry {
 // One that does not fit expands, which splits its run and can narrow what is
 // left of it, hence the loop. The fit is decided here, before the block is
 // written, so that a second pass reads the runs this one writes.
-chain_widths :: fn(stmts: p.Stmt[], source: string, column: i64) -> i64[] {
+chain_widths :: fn(stmts: p.Stmt[*], source: string, column: i64) -> i64[*] {
     entries :: stmts.map((s) -> chain_entry(s, source, column)).collect()
     widths := run_widths(entries)
     for drop_unfit_members(entries, widths) {
@@ -2570,8 +2570,8 @@ chain_widths :: fn(stmts: p.Stmt[], source: string, column: i64) -> i64[] {
 // For each of `entries`, the widest condition of its run of >= 2 consecutive
 // members, or 0. Mirrors the `::` decl-group width computation in
 // `alignment_widths`.
-run_widths :: fn(entries: ChainEntry[]) -> i64[] {
-    out: i64[]: []
+run_widths :: fn(entries: ChainEntry[*]) -> i64[*] {
+    out: i64[*]: []
     i: i64 = 0
     for i < entries.len() {
         if !entries[i].member {
@@ -2599,12 +2599,12 @@ run_widths :: fn(entries: ChainEntry[]) -> i64[] {
 // member too wide on its own goes first: it is what sets a wide run width, and
 // the run may fit once it is gone. Only when none is does a member go for passing
 // the line once its condition is padded to the width `widths` gives it.
-drop_unfit_members :: fn(entries: ChainEntry[], widths: i64[]) -> bool =
+drop_unfit_members :: fn(entries: ChainEntry[*], widths: i64[*]) -> bool =
     drop_past_line(entries, widths, false) || drop_past_line(entries, widths, true)
 
 // Clear each member of a run whose line passes `MAX_LINE`, its condition padded
 // to the run's width when `padded`; whether one was cleared.
-drop_past_line :: fn(entries: ChainEntry[], widths: i64[], padded: bool) -> bool {
+drop_past_line :: fn(entries: ChainEntry[*], widths: i64[*], padded: bool) -> bool {
     dropped := false
     for i in 0..<entries.len() {
         condition :: if padded { widths[i] } else { entries[i].condition }
@@ -2805,7 +2805,7 @@ emit_lambda :: fn(self: Printer, x: p.LambdaExpr) -> void {
 }
 
 // Whether `params` is one destructured parameter with no type written.
-lone_pattern_param :: fn(params: p.FnParam[]) -> bool =
+lone_pattern_param :: fn(params: p.FnParam[*]) -> bool =
     params.len() == 1 && params[0].pattern != null && params[0].ty == null
 
 // ---- aggregates ----
@@ -2827,7 +2827,7 @@ lone_pattern_param :: fn(params: p.FnParam[]) -> bool =
 // none, and they all go to the node after.
 emit_comma_list :: fn<T>(
     self: Printer,
-    items: T[],
+    items: T[*],
     open: string,
     close: string,
     inner_space: bool,
@@ -2879,7 +2879,7 @@ emit_comma_list :: fn<T>(
 // as type arguments do.
 emit_inline_list :: fn<T>(
     self: Printer,
-    items: T[],
+    items: T[*],
     open: string,
     close: string,
     inner_space: bool,

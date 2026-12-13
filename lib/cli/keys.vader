@@ -193,8 +193,8 @@ decode_char :: fn(burst: string, from: i64) -> DecodedKey {
 ///
 /// @param burst  bytes as returned by `std/tty::read_keys`.
 /// @return       every press in order; empty when `burst` is empty.
-export decode_burst :: fn(burst: string) -> KeyPress[] {
-    out: KeyPress[]: []
+export decode_burst :: fn(burst: string) -> KeyPress[*] {
+    out: KeyPress[*]: []
     i: i64 = 0
     for i < burst.byte_len() {
         d :: decode_key(burst, i)

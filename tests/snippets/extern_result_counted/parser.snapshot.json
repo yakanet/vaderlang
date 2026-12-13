@@ -159,7 +159,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "f64"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -237,7 +238,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Celsius"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -313,7 +315,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -358,7 +361,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "u8"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -428,7 +432,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "bool"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -514,7 +519,8 @@
             "element": {
               "kind": "IdentExpr",
               "name": "i32"
-            }
+            },
+            "suffix": "[*]"
           },
           "right": {
             "kind": "IdentExpr",
@@ -619,7 +625,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {
@@ -710,7 +717,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          }
+          },
+          "suffix": "[*]"
         },
         "resultDecorators": [
           {

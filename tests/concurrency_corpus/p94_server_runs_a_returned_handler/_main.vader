@@ -18,7 +18,7 @@ counted :: fn(stats: Stats, next: fn(i32) -> i32) -> fn(i32) -> i32 = fn(n) {
 }
 
 serve :: fn(handler: fn(i32) -> i32) -> i32 {
-    tasks: Task<i32>[]: []
+    tasks: Task<i32>[*]: []
     for id in 0..<3 {
         tasks.push(launch(() -> handler(id)))
     }

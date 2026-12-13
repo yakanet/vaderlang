@@ -9,13 +9,13 @@
       (3 * self.r) * self.r
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      shapes: Shape[] = [] :Shape[]
+      shapes: Shape[*] = [] :Shape[*]
       @array.push(shapes, Square(2))
       @array.push(shapes, Circle { .r = 10 })
       shapes[0] = Square(5)
       shapes[1] = Circle { .r = 4 }
       {
-          __for_arr_0: Shape[] = shapes
+          __for_arr_0: Shape[*] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

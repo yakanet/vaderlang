@@ -46,8 +46,8 @@ export display_verify_error :: fn(e: VerifyError) -> string = "${e.message} at p
 /// @return        the deepest the operand stack gets in each function, index-aligned
 ///                with `module.functions`: what a frame's stack is sized to.
 /// @error         a `VerifyError` naming the function, the pc and the first defect.
-export verify_module :: fn(module: bc.BytecodeModule) -> i64[] | VerifyError {
-    depths: i64[]: [] * module.functions.len()
+export verify_module :: fn(module: bc.BytecodeModule) -> i64[*] | VerifyError {
+    depths: i64[*]: [] * module.functions.len()
     for f in module.functions {
         found :: verify_function(module, f) else is VerifyError { return found }
         depths.push(found)
@@ -63,9 +63,9 @@ verify_function :: fn(module: bc.BytecodeModule, f: bc.BcFunction) -> i64 | Veri
     }
     deepest: i64 = 0
     results :: bc.bc_result_arity(f.signature)
-    depth: i64[]: [-1] * n
+    depth: i64[*]: [-1] * n
     depth[0] = 0
-    work: i64[]: [0]
+    work: i64[*]: [0]
     for work.len() > 0 {
         pc :: work.remove_last() else break
         d :: depth[pc]
@@ -99,7 +99,7 @@ verify_function :: fn(module: bc.BytecodeModule, f: bc.BcFunction) -> i64 | Veri
 // Control reaching `at` with `d` values: past the last op it leaves the function,
 // which must then hold its results ; anywhere else the depth is merged.
 flow_to :: fn(
-    f: bc.BcFunction, depth: i64[], work: i64[], at: i64, d: i64, from: i64, results: i64,
+    f: bc.BcFunction, depth: i64[*], work: i64[*], at: i64, d: i64, from: i64, results: i64,
 ) -> void | VerifyError {
     if at < f.body.len() {
         return merge(f, depth, work, at, d, from)
@@ -111,7 +111,7 @@ flow_to :: fn(
 
 // Record `at`'s depth, or check it against the one already recorded.
 merge :: fn(
-    f: bc.BcFunction, depth: i64[], work: i64[], at: i64, d: i64, from: i64,
+    f: bc.BcFunction, depth: i64[*], work: i64[*], at: i64, d: i64, from: i64,
 ) -> void | VerifyError {
     if depth[at] < 0 {
         depth[at] = d

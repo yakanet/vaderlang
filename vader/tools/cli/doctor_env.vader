@@ -21,7 +21,7 @@ EnvSetting :: struct {
     effect: string
 }
 
-GC_SETTINGS: EnvSetting[]: [
+GC_SETTINGS: EnvSetting[*]: [
     EnvSetting { .name = "VADER_GC_YOUNG_BYTES", .effect = "size of a young semi-space" },
     EnvSetting { .name = "VADER_GC_YOUNG_MAX", .effect = "hard limit of a young semi-space" },
     EnvSetting {
@@ -47,7 +47,7 @@ EnvToggle :: struct {
     any_value: bool = false
 }
 
-ENV_TOGGLES: EnvToggle[]: [
+ENV_TOGGLES: EnvToggle[*]: [
     EnvToggle {
         .name = "VADER_GC_STRESS", .status = .Warn,
         .effect = "every allocation collects, 100 to 10000 times slower",
@@ -95,8 +95,8 @@ ENV_TOGGLES: EnvToggle[]: [
 
 // Every environment override in force, one check each. Unset variables produce
 // nothing: a report listing what is NOT set would bury what is.
-check_environment :: fn() -> Check[] {
-    out: Check[]: []
+check_environment :: fn() -> Check[*] {
+    out: Check[*]: []
     for setting in GC_SETTINGS {
         raw :: get_env(setting.name) else continue
         if raw == "" {

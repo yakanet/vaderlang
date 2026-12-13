@@ -93,7 +93,7 @@ export overload_suffix :: fn(module: ResolvedModule, name: string, name_span: Sp
 /// @return       that file's name -> overloads table, or null.
 imported_overloads_table_in :: fn(
     typed: TypedProgram, file: string,
-) -> Map<string, FnCandidate[]> | null = typed.imported_fn_overloads[file]
+) -> Map<string, FnCandidate[*]> | null = typed.imported_fn_overloads[file]
 
 /// Lend `into` the imported overloads of `file`, a file of `from`: a default value
 /// `from` declares is checked in `into`, and resolves its `x.f()` as its own file
@@ -133,7 +133,7 @@ export ArgBound :: struct {
     /// The type parameter at that position, as written.
     name: string
     /// The traits the argument must meet.
-    traits: TraitType[]
+    traits: TraitType[*]
 }
 
 /// A generic impl, as its bounds see it : the trait it implements and the bounds
@@ -143,7 +143,7 @@ export BoundedImpl :: struct {
     trait_key: string
     /// The impl, keyed as `ImplMethod.impl_key` keys it (its span's hash).
     impl_key:  u64
-    bounds:    ArgBound[]
+    bounds:    ArgBound[*]
 }
 
 /// One fn a call to its name may resolve to: an overload declared here, or one
@@ -204,7 +204,7 @@ export chosen_impl_decl :: fn(typed: TypedProgram, callee_id: i64) -> AST.FnDecl
 /// @return       the candidate signatures, in the order they were imported.
 imported_overloads_in :: fn(
     typed: TypedProgram, file: string, name: string,
-) -> FnCandidate[] {
+) -> FnCandidate[*] {
     table :: imported_overloads_table_in(typed, file) else return []
     return table[name] else []
 }
@@ -229,7 +229,7 @@ import_binding_by_id :: fn(sym_id: i32, typed: TypedProgram) -> Symbol | null {
 export TypeParamBound :: struct {
     /// The type parameter, as written.
     name: string
-    traits: TraitType[]
+    traits: TraitType[*]
     /// Whether the bound names `Int` : the parameter is an integer type within
     /// `i64`, whose values its body computes on as `i64`.
     integer: bool = false
@@ -259,7 +259,7 @@ export ImplMethod :: struct {
     /// defaults filled : what tells two impls of one trait on one receiver apart
     /// (`Add<f64>`, `Add<Vec2>`).
     trait_key:    string = ""
-    trait_args:   Type[] = []
+    trait_args:   Type[*] = []
     /// That trait's declaration: `trait_key` is its `trait_key_of`, ; null for a
     /// method no impl declares. A union receiver dispatches through it
     /// (`union_dispatch_traits`).
@@ -289,19 +289,19 @@ export ImplTables :: struct {
     /// impls of one trait on one receiver (`Add<f64>`, `Add<Vec2>`) each have an
     /// entry : a use site chooses among them (`impl_candidates`). Written by
     /// `record_impl_members`.
-    impl_methods: Map<string, ImplMethod[]> = Map<string, ImplMethod[]> {}
+    impl_methods: Map<string, ImplMethod[*]> = Map<string, ImplMethod[*]> {}
 
     /// `"${impl_base_key}::${methodName}" -> the `trait_key`s of every trait
     /// providing the same method on the same receiver. When the list
     /// has 2+ entries, an unqualified `x.method()` is ambiguous:
     /// `field.vader` emits T3032.
-    impl_method_traits: Map<string, string[]> = Map<string, string[]> {}
+    impl_method_traits: Map<string, string[*]> = Map<string, string[*]> {}
 
     /// `impl_base_key -> trait_key`s for every `X implements Trait` impl: what
     /// the run-time `is Trait` test sees. A generic impl
     /// counts here for every argument ; `impl_bounds` narrows it to the arguments
     /// its bounds admit (`struct_implements_trait`).
-    struct_implemented_traits: Map<string, string[]> = Map<string, string[]> {}
+    struct_implemented_traits: Map<string, string[*]> = Map<string, string[*]> {}
 
     /// `Symbol.id -> trait_key`s: the twin of `struct_implemented_traits` for
     /// the types that have a declaration, populated in lockstep by
@@ -309,7 +309,7 @@ export ImplTables :: struct {
     /// shared `SymbolFactory`). Threaded to the bytecode
     /// emitter (via `LoweredProject.trait_membership`) to seed `impl_table`
     /// rows per interned struct tag.
-    struct_traits_by_sym: Map<i32, string[]> = Map<i32, string[]> {}
+    struct_traits_by_sym: Map<i32, string[*]> = Map<i32, string[*]> {}
 
     /// Per-impl trait args, keyed by `impl_side_key` then `trait_key`, one list
     /// per impl of the trait : `Hello implements Greeter<i32>` records
@@ -317,13 +317,13 @@ export ImplTables :: struct {
     /// `Vec2 implements Add<f64>` beside `Add<Vec2>` two lists. Read by
     /// `unify_struct_to_trait_infer` so a generic fn parametrised by
     /// `fn<T>(g: Greeter<T>)` called as `f(Hello {})` can bind T -> i32.
-    struct_trait_args: Map<string, Map<string, Type[][]>> =
-        Map<string, Map<string, Type[][]>> {}
+    struct_trait_args: Map<string, Map<string, Type[*][*]>> =
+        Map<string, Map<string, Type[*][*]>> {}
 
     /// `impl_base_key` -> each generic impl of that base, with the bounds it puts
     /// on the type's arguments ; an impl for a type without arguments puts no
     /// bound and is not recorded.
-    impl_bounds: Map<string, BoundedImpl[]> = Map<string, BoundedImpl[]> {}
+    impl_bounds: Map<string, BoundedImpl[*]> = Map<string, BoundedImpl[*]> {}
 
     /// The instances a trait value dispatches by, each to its trait
     /// (`instances_dispatched_apart`) ; null until first asked, once every impl is
@@ -395,7 +395,7 @@ export VariadicArguments :: struct {
     field: string
     /// The field's type, an array.
     type: Type
-    elements: AST.Expr[]
+    elements: AST.Expr[*]
 }
 
 /// Per-module typechecker output. Every span-keyed side-table uses the
@@ -541,7 +541,7 @@ export TypedProgram :: struct {
     /// namespace-qualified call (`mod.foo(...)`) picks among them as a bare call
     /// does (`call.vader::pick_overload`), then reorders named args and fills
     /// omitted defaults from the declaration it picked.
-    namespace_fn_overloads: Map<string, Map<string, FnCandidate[]>>
+    namespace_fn_overloads: Map<string, Map<string, FnCandidate[*]>>
 
     /// `std/core` exported symbols indexed by name. Populated by
     /// the orchestrator after loading core, consumed by passes that
@@ -599,7 +599,7 @@ export TypedProgram :: struct {
     /// different modules, or the same one under different modifier lists, and
     /// neither may lend its names to the other. A file of another module may be
     /// a key too, its table shared with that module (`share_file_overloads`).
-    imported_fn_overloads: Map<string, Map<string, FnCandidate[]>>
+    imported_fn_overloads: Map<string, Map<string, FnCandidate[*]>>
 
     /// The traits each file sees, keyed like `imported_fn_overloads`: a trait
     /// member is a candidate only where its trait is (`trait_scope.vader`).
@@ -630,7 +630,7 @@ export TypedProgram :: struct {
 
     /// `FieldExpr` id -> the members a callee is offered by several impls of one
     /// trait (`Add<f64>`, `Add<Vec2>`) ; the call picks among them by its arguments.
-    overloaded_members: Map<i64, ImplMethod[]>
+    overloaded_members: Map<i64, ImplMethod[*]>
 
     /// Integer literal id -> a literal `check_expr` left free that does not fit the
     /// `i32` it defaults to: T3066 unless a later context repins it
@@ -650,7 +650,7 @@ export TypedProgram :: struct {
     /// Struct symbol id -> the bounds its declaration puts on its type arguments,
     /// shared across modules like `type_param_bound_traits`. A struct literal meets
     /// them (T3006).
-    struct_bounds: Map<i32, ArgBound[]>
+    struct_bounds: Map<i32, ArgBound[*]>
 
     /// Id of the `FieldExpr` callee being typed: `T.zero` in `T.zero()`. Set by
     /// the call right before it types its callee, so a member access can tell a
@@ -772,7 +772,7 @@ export TypedProgram :: struct {
 
     /// Generic fn AST-node id -> the tests of its body against a type naming one of
     /// its type parameters, checked again at each instance (`check_type_param_tests`).
-    type_param_tests: Map<i64, TypeParamTest[]>
+    type_param_tests: Map<i64, TypeParamTest[*]>
 
     /// Generic fn AST-node id -> true when its body interpolates a value whose
     /// type mentions a type-param, so renders it through a `Display` dispatched
@@ -811,7 +811,7 @@ export TypedProgram :: struct {
     /// resolve a `break <name>` / `continue <name>` to the loop whose iteration
     /// variable (or label) is `<name>`: innermost-first. Its `.len()` is also
     /// the loop-nesting depth, if ever needed.
-    loop_stack: EnclosingLoop[] = []
+    loop_stack: EnclosingLoop[*] = []
     /// Non-zero while the arguments of an OVERLOADED call are being checked.
     /// W0016 reads it: at such an argument the enum prefix is what picked the
     /// candidate, so `expected` already reflects it and advising the bare form
@@ -876,7 +876,7 @@ export ReturnWalk :: struct {
     /// The walk's diagnostics, where a body walked early reports. Not
     /// `const_walk.diags`: the bodies a stage gives late are walked with no const
     /// walk of their own (`check_late_bodies`).
-    diags: Diagnostic[] = []
+    diags: Diagnostic[*] = []
 }
 
 /// The consts of one `walk_bodies` walk and where each stands : each is typed once
@@ -889,10 +889,10 @@ export ConstWalk :: struct {
     states: Map<u64, ConstState> = Map<u64, ConstState> {}
     /// The consts being typed, innermost last : a read of one of them closes a cycle
     /// through every const after it.
-    typing: ConstTyping[] = []
+    typing: ConstTyping[*] = []
     /// The walk's diagnostics, where a const typed early reports, wherever it was
     /// first read : an argument checked twice reads into a scratch sink.
-    diags: Diagnostic[] = []
+    diags: Diagnostic[*] = []
 }
 
 /// One enclosing loop as seen by the loop-jump resolver. `binding` is the
@@ -957,22 +957,22 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .import_targets              = null,
     .external_types              = Map<i32, Type> {},
     .namespace_exports           = Map<string, Map<string, Type>> {},
-    .namespace_fn_overloads      = Map<string, Map<string, FnCandidate[]>> {},
+    .namespace_fn_overloads      = Map<string, Map<string, FnCandidate[*]>> {},
     .range_symbol                = null,
     .field_symbol                = null,
     .equals_symbol               = null,
     .iterator_symbol             = null,
     .decorator_target_symbol     = null,
     .compiler_decorator_symbols  = Map<string, Symbol> {},
-    .imported_fn_overloads       = Map<string, Map<string, FnCandidate[]>> {},
+    .imported_fn_overloads       = Map<string, Map<string, FnCandidate[*]>> {},
     .ufcs_receiver_types         = Map<i64, Type> {},
     .chosen_fns                  = Map<i64, FnCandidate> {},
     .chosen_impl_methods         = Map<i64, ImplMethod> {},
-    .overloaded_members          = Map<i64, ImplMethod[]> {},
+    .overloaded_members          = Map<i64, ImplMethod[*]> {},
     .literals_past_default       = Map<i64, AST.IntLitExpr> {},
     .static_members              = Map<i64, StaticMember> {},
     .type_param_bound_traits     = Map<i32, TypeParamBound> {},
-    .struct_bounds               = Map<i32, ArgBound[]> {},
+    .struct_bounds               = Map<i32, ArgBound[*]> {},
     .struct_fields               = Map<i32, Map<string, StructFieldInfo>> {},
     .current_fn_ctx              = null,
     .generator_states            = Map<u64, GeneratorState> {},
@@ -981,7 +981,7 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .enum_decls                  = Map<i32, AST.EnumDecl> {},
     .fn_needs_concrete_instances = Map<i64, bool> {},
     .fn_observes_type_params     = Map<i64, bool> {},
-    .type_param_tests            = Map<i64, TypeParamTest[]> {},
+    .type_param_tests            = Map<i64, TypeParamTest[*]> {},
     .fn_display_dispatches       = Map<i64, bool> {},
     .enum_data_reads             = Map<i64, bool> {},
 }

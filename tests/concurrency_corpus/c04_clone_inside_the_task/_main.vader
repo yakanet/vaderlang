@@ -13,7 +13,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 Player :: struct {
@@ -44,7 +44,7 @@ apply :: fn(level: Level, plan: Plan) -> void {
 spawn_bot :: fn() -> Bot = Bot {}
 
 clone :: fn(level: Level) -> Level {
-    bots: Bot[]: []
+    bots: Bot[*]: []
     for b in level.bots {
         bots.push(Bot { .x = b.x })
     }

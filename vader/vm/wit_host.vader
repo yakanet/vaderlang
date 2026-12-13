@@ -36,11 +36,11 @@ FILESYSTEM_PREOPENS :: "wasi:filesystem/preopens@0.3.0"
 /// @return          the function's result, or a `Trap` when no function of an
 ///                  interface can be served here.
 @target
-serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult =
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) -> HostCallResult =
     wit_trap(info, at_pc, "only a WASM build serves a function of a WIT interface")
 
 @target(.Wasi)
-serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult {
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) -> HostCallResult {
     interface :: info.wasm_interface else return wit_trap(info, at_pc, UNSERVED)
     wit :: info.wit else return wit_trap(info, at_pc, UNSERVED)
     // Every node a value is built for is then held (`held_type`).
@@ -87,7 +87,7 @@ serve_wit_handle :: fn(
     state: VmState,
     id: bc.RuntimeService,
     info: bc.BcImport,
-    args: Value[],
+    args: Value[*],
     at_pc: i32,
 ) -> HostCallResult = wit_trap(info, at_pc, "only a WASM build reads a component stream")
 
@@ -96,7 +96,7 @@ serve_wit_handle :: fn(
     state: VmState,
     id: bc.RuntimeService,
     info: bc.BcImport,
-    args: Value[],
+    args: Value[*],
     at_pc: i32,
 ) -> HostCallResult {
     label :: "${info.extern_name} handle"
@@ -127,7 +127,7 @@ serve_wit_handle :: fn(
 WitCall :: struct {
     info: bc.BcImport
     wit: WitFunction
-    stack: Value[]
+    stack: Value[*]
     arg_base: i64
     at_pc: i32
 }
@@ -178,10 +178,10 @@ descriptor_arg :: fn(call: WitCall, i: i64) -> WasiFs.Descriptor | Trap {
 }
 
 // The flags the argument `i` is, in the order WIT declares them.
-flags_arg :: fn(call: WitCall, i: i64) -> bool[] | Trap {
+flags_arg :: fn(call: WitCall, i: i64) -> bool[*] | Trap {
     label :: call.arg_label(i)
     flags :: read_struct(call.arg(i), call.at_pc, label) else return flags
-    out: bool[]: []
+    out: bool[*]: []
     for field in flags.fields {
         set :: read_bool(field, call.at_pc, label) else return set
         out.push(bool(set))
@@ -203,9 +203,9 @@ string_arg :: fn(call: WitCall, i: i64) -> string | Trap {
 get_directories :: fn(call: WitCall) -> HostCallResult {
     list :: call.result_node()
     pair :: list.child(0)
-    elements: Value[]: []
+    elements: Value[*]: []
     for entry in WasiPreopens.get_directories() {
-        fields: Value[]: [handle_value(entry.0.handle, pair.child(0)), StringVal(entry.1)]
+        fields: Value[*]: [handle_value(entry.0.handle, pair.child(0)), StringVal(entry.1)]
         elements.push(StructVal { .type_id = pair.held_type(), .fields })
     }
     return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements } }
@@ -265,7 +265,7 @@ read_via_stream :: fn(call: WitCall) -> HostCallResult {
     offset :: read_i64(call.arg(1), call.at_pc, call.arg_label(1)) else return offset
     [bytes, done] :: WasiFs.read_via_stream(descriptor, u64(offset))
     pair :: call.result_node()
-    fields: Value[]: [
+    fields: Value[*]: [
         handle_value(bytes.handle, pair.child(0)),
         handle_value(done.handle, pair.child(1)),
     ]
@@ -284,7 +284,7 @@ stat_result :: fn(stat: WasiFs.DescriptorStat | WasiFs.ErrorCode, n: HeldNode) -
         return error_value(stat, n.child(1))
     }
     record :: n.child(0)
-    fields: Value[]: [
+    fields: Value[*]: [
         descriptor_type_value(stat.type, record.child(0)),
         I64Val(i64(stat.link_count)),
         I64Val(i64(stat.size)),
@@ -327,7 +327,7 @@ instant_value :: fn(instant: WasiFs.Instant | null, n: HeldNode) -> Value {
     if instant == null {
         return NullVal {}
     }
-    fields: Value[]: [I64Val(instant.seconds), I32Val(i32(instant.nanoseconds))]
+    fields: Value[*]: [I64Val(instant.seconds), I32Val(i32(instant.nanoseconds))]
     return StructVal { .type_id = n.child(0).held_type(), .fields }
 }
 
@@ -385,7 +385,7 @@ serve_byte_stream :: fn(
     state: VmState,
     id: bc.RuntimeService,
     stream: WasmReadable<u8>,
-    args: Value[],
+    args: Value[*],
     at_pc: i32,
 ) -> HostCallResult {
     if id == .WasmStreamDrop {

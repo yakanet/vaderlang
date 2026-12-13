@@ -98,9 +98,9 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
     // Three root lists: box roots (`vader_box_t*`, for `.Any` slots), raw roots
     // (`void**`, for `.Ref` concrete-ref slots, scanned via scan_raw) and atom
     // roots (`vader_string_t*`, for `string` slots).
-    root_addrs: CExpression[]: []
-    raw_root_addrs: CExpression[]: []
-    atom_root_addrs: CExpression[]: []
+    root_addrs: CExpression[*]: []
+    raw_root_addrs: CExpression[*]: []
+    atom_root_addrs: CExpression[*]: []
     if s.needs_frame {
         params :: function.signature.params
         for i in 0..<params.len() {
@@ -115,7 +115,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
             }
         }
     }
-    prologue: CStatement[]: []
+    prologue: CStatement[*]: []
     emit_local_decls(function, prologue, root_addrs, raw_root_addrs, atom_root_addrs, s.needs_frame)
     emit_temporary_declarations(
         slot_types,
@@ -142,7 +142,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         // no-op) until its `StructNew` writes the real header + fields.
         nstack :: s.stack_storages.len()
         stack_expr :: if nstack > 0 { "gc_stack_objs" } else { "NULL" }
-        stack_addrs: CExpression[]: []
+        stack_addrs: CExpression[*]: []
         for ss in s.stack_storages {
             prologue.push(declaration(ss.cname, ss.storage, verbatim("{0}")))
             stack_addrs.push(cast("void*", address_of(verbatim(ss.storage))))
@@ -156,7 +156,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         if natoms > 0 {
             prologue.push(array_declaration("vader_string_t*", "gc_atom_roots", atom_root_addrs))
         }
-        frame: CExpression[]: [
+        frame: CExpression[*]: [
             verbatim("vader_gc_top"),
             verbatim("${root_addrs.len()}u"),
             verbatim("${raw_root_addrs.len()}u"),
@@ -194,16 +194,16 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
 /// with no PER_LINE chunking (it would only matter past 10 locals of one type).
 emit_local_decls :: fn(
     function: BcFunction,
-    prologue: CStatement[],
-    root_addrs: CExpression[],
-    raw_root_addrs: CExpression[],
-    atom_root_addrs: CExpression[],
+    prologue: CStatement[*],
+    root_addrs: CExpression[*],
+    raw_root_addrs: CExpression[*],
+    atom_root_addrs: CExpression[*],
     framed: bool,
 ) -> void {
     locals :: function.locals
     param_count :: function.signature.params.len()
-    vals: ValType[]: []
-    names: string[]: []
+    vals: ValType[*]: []
+    names: string[*]: []
     for i in 0..<locals.len() {
         if locals[i].val == .Void {
             continue
@@ -217,14 +217,14 @@ emit_local_decls :: fn(
 /// Declare the temp slots `tN`, bucketed like the locals ; `slot_types[N]` is
 /// the ValType of `tN`.
 emit_temporary_declarations :: fn(
-    slot_types: ValType[],
-    prologue: CStatement[],
-    root_addrs: CExpression[],
-    raw_root_addrs: CExpression[],
-    atom_root_addrs: CExpression[],
+    slot_types: ValType[*],
+    prologue: CStatement[*],
+    root_addrs: CExpression[*],
+    raw_root_addrs: CExpression[*],
+    atom_root_addrs: CExpression[*],
     framed: bool,
 ) -> void {
-    names: string[]: []
+    names: string[*]: []
     for i in 0..<slot_types.len() {
         names.push("t${i}")
     }
@@ -245,15 +245,15 @@ emit_temporary_declarations :: fn(
 /// PER_LINE chunking (10 names / line) is deferred: it only
 /// diverges past 10 slots of one type.
 emit_slot_decls :: fn(
-    prologue: CStatement[],
-    vals: ValType[],
-    names: string[],
-    root_addrs: CExpression[],
-    raw_root_addrs: CExpression[],
-    atom_root_addrs: CExpression[],
+    prologue: CStatement[*],
+    vals: ValType[*],
+    names: string[*],
+    root_addrs: CExpression[*],
+    raw_root_addrs: CExpression[*],
+    atom_root_addrs: CExpression[*],
     framed: bool,
 ) -> void {
-    emitted: ValType[]: []
+    emitted: ValType[*]: []
     for i in 0..<vals.len() {
         val :: vals[i]
         if val in emitted {
@@ -295,7 +295,7 @@ emit_slot_decls :: fn(
                 }
             }
         } else {
-            group: CDeclarator[]: []
+            group: CDeclarator[*]: []
             for j in 0..<vals.len() {
                 if vals[j] == val {
                     if rooted {

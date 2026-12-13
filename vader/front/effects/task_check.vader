@@ -22,7 +22,7 @@ import "toolchain/span"
 AST :: import "toolchain/ast"
 
 // Check each door of `body`, pushing the faults onto `out`.
-check_body :: fn(ctx: TaskCtx, body: TaskBody, out: TaskFault[]) -> void {
+check_body :: fn(ctx: TaskCtx, body: TaskBody, out: TaskFault[*]) -> void {
     seen :: Set<string> {}
     escaping :: ctx.escaping_lambdas(body)
     for door in body.doors {
@@ -38,8 +38,8 @@ check_door :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     door: Door,
-    escaping: Span[],
-    out: TaskFault[],
+    escaping: Span[*],
+    out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
     q :: door.param
@@ -68,11 +68,11 @@ check_door :: fn(
     // A store under a lock crossed again stores under the same lock: what each
     // crossing hands on is reached under it, not by tasks of their own.
     repeats :: repeated_at(door, region)
-    shared: SharedWrites[]: []
+    shared: SharedWrites[*]: []
     carried :: body.carried_of(door, region)
     if repeats != null && !door.stored {
         // A write through a trait value is its implementations' to answer for.
-        writes: Touch[]: []
+        writes: Touch[*]: []
         for w in outermost_writes(task) {
             if body.bound_inside(w.root, repeats) || handed_once(carried, w.root) {
                 continue
@@ -99,7 +99,7 @@ check_door :: fn(
         }
         return
     }
-    candidates: Candidate[]: []
+    candidates: Candidate[*]: []
     for s in body.touches {
         p :: body.effective_offset(door, escaping, s.at, position(s))
         if !body.in_region(door, region, p, s.root) {
@@ -163,14 +163,14 @@ Candidate :: struct {
 // The candidates of one detail: the first, and the lines of the others.
 Folded :: struct {
     first: Candidate
-    lines: i32[] = []
+    lines: i32[*] = []
 }
 
 // The writes of a door crossed again to one root through one callee, which the
 // crossings share, and the lines of the code beside the tasks that uses them.
 SharedWrites :: struct {
-    writes: Touch[]
-    lines: i32[] = []
+    writes: Touch[*]
+    lines: i32[*] = []
 }
 
 // Whether the task's write `t` is one of `w`.
@@ -182,7 +182,7 @@ holds :: fn(w: SharedWrites, t: Touch) -> bool {
 }
 
 // Add `line` to `lines`, the lines a fault at line `anchor` names besides its own.
-add_line :: fn(lines: i32[], line: i32, anchor: i32) -> void {
+add_line :: fn(lines: i32[*], line: i32, anchor: i32) -> void {
     if line != anchor && line !in lines {
         lines.push(line)
     }
@@ -190,7 +190,7 @@ add_line :: fn(lines: i32[], line: i32, anchor: i32) -> void {
 
 // The task's touch that `s` clashes with, the strongest first: a write, a keep,
 // then a read ; null when they do not clash.
-strongest_clash :: fn(task: Touch[], s: Touch) -> Touch | null {
+strongest_clash :: fn(task: Touch[*], s: Touch) -> Touch | null {
     found: Touch | null = null
     for t in task {
         if t.root != s.root || (t.kind == .Read && s.kind == .Read) {
@@ -231,12 +231,12 @@ keep_outermost :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     door: Door,
-    candidates: Candidate[],
-    out: TaskFault[],
+    candidates: Candidate[*],
+    out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
     kept :: Map<string, Candidate> {}
-    order: string[]: []
+    order: string[*]: []
     for c in candidates {
         if candidates.any_match((o) -> o.root == c.root && holds_strictly(o.at, c.at)) {
             continue
@@ -249,7 +249,7 @@ keep_outermost :: fn(
             kept[c.group] = c
         }
     }
-    folded: Folded[]: []
+    folded: Folded[*]: []
     for group in order {
         c :: kept[group] else continue
         same :: folded.find((f) -> f.first.fault.detail == c.fault.detail)
@@ -313,7 +313,7 @@ clash :: fn(
     t: Touch,
     s: Touch,
     join: JoinPoint | null,
-    also: i32[],
+    also: i32[*],
 ) -> TaskFault {
     place :: ctx.place_of(body, s.root, s.path)
     task :: task_label(door)
@@ -362,8 +362,8 @@ task_label :: fn(door: Door) -> string {
 
 // The writes of `task`, one per place: a write below another of the same root is
 // the outer one's.
-outermost_writes :: fn(task: Touch[]) -> Touch[] {
-    out: Touch[]: []
+outermost_writes :: fn(task: Touch[*]) -> Touch[*] {
+    out: Touch[*]: []
     for t in task {
         if t.kind != .Write {
             continue
@@ -383,8 +383,8 @@ outermost_writes :: fn(task: Touch[]) -> Touch[] {
 
 // `writes` in groups of one root each, written through one callee, in the order
 // they come.
-by_root_and_callee :: fn(writes: Touch[]) -> Touch[][] {
-    groups: Touch[][]: []
+by_root_and_callee :: fn(writes: Touch[*]) -> Touch[*][*] {
+    groups: Touch[*][*]: []
     for t in writes {
         group :: groups.find((g) -> g[0].root == t.root && g[0].by == t.by)
         if group == null {
@@ -443,8 +443,8 @@ check_rebinds :: fn(
     body: TaskBody,
     door: Door,
     region: Region,
-    escaping: Span[],
-    out: TaskFault[],
+    escaping: Span[*],
+    out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
     entry :: door.entry else return
@@ -495,8 +495,8 @@ check_rebinds :: fn(
 
 // The variables the lambda `entry` captures: the locals and parameters it reads
 // or rebinds, bound outside it.
-captured_slots :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Use[] {
-    out: Use[]: []
+captured_slots :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Use[*] {
+    out: Use[*]: []
     seen :: Set<i64> {}
     for u in chain(body.s.uses, body.s.rebinds) {
         if !inside(entry.span, u.at) || body.bound_inside(body.root_of_slot(u.slot), entry.span) {

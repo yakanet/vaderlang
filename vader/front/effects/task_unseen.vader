@@ -24,7 +24,7 @@ check_unknown_calls :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     door: Door,
-    out: TaskFault[],
+    out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
     line :: door.site.at.start.line
@@ -54,7 +54,7 @@ check_unknown_calls :: fn(
     }
 }
 
-unknown_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = TaskFault {
+unknown_fault :: fn(at: Span, line: i32, chain: string[*]) -> TaskFault = TaskFault {
     .kind = .UnknownFunctionValue,
     .span = at,
     .detail = "the task launched at line ${line} ${display_unknown(chain)}, a function value "
@@ -64,12 +64,12 @@ unknown_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = TaskFau
 
 // How a detail says what a task runs of a function value whose body the check
 // cannot see: the calls of `chain` down to it, then the value.
-display_unknown :: fn(chain: string[]) -> string {
+display_unknown :: fn(chain: string[*]) -> string {
     value :: "runs `${chain[chain.len() - 1]}`"
     if chain.len() == 1 {
         return value
     }
-    calls: string[]: []
+    calls: string[*]: []
     for i in 0..<chain.len() - 1 {
         calls.push(chain[i])
     }
@@ -97,9 +97,9 @@ unseen_values :: fn(
     shape: BodyShape,
     typed: TypedProgram,
     site: Site,
-) -> Unseen[] {
+) -> Unseen[*] {
     names :: Bindings { .typed, .lets = shape.lets }
-    out: Unseen[]: []
+    out: Unseen[*]: []
     if runs_unknown_value(site) {
         call :: shape.calls.find((c) -> same_span(c.span, site.at))
         if call == null {
@@ -145,7 +145,7 @@ is_take :: fn(index: CalleeIndex, s: Skeleton, value: AST.Expr) -> bool {
 
 // The function value whose body the check cannot see that node `node` runs, as the
 // chain from the function down to the value ; empty when none.
-own_unknown_call :: fn(ctx: TaskCtx, node: i64) -> string[] {
+own_unknown_call :: fn(ctx: TaskCtx, node: i64) -> string[*] {
     s :: ctx.skeletons[node]
     if !s.sites.any_match((site) -> runs_unknown_value(site) || ctx.hands_a_value(site)) {
         return []

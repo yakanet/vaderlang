@@ -49,7 +49,7 @@ Doc :: import "vader/tools/doc"
 ///              folder of the site holds other files, the site lacks Node.js,
 ///              the query is empty, or a set of data to search cannot be
 ///              written.
-cmd_doc :: fn(args: string[]) -> i32 {
+cmd_doc :: fn(args: string[*]) -> i32 {
     parsed :: parse_action("doc", args)
     if parsed is i32 {
         return parsed
@@ -113,7 +113,7 @@ search_data :: fn(parsed: ParsedArgs, project: FileInput | null, home: string) -
         return 2
     }
     compiler :: compiler_digest()
-    dirs: string[]: []
+    dirs: string[*]: []
     if project != null && (project.project_root != null || string(action_file(parsed)) != "") {
         inputs :: path_inputs(parsed, project, home, compiler)
         if inputs is i32 {
@@ -128,7 +128,7 @@ search_data :: fn(parsed: ParsedArgs, project: FileInput | null, home: string) -
     }
     // A module the path's data holds is not read again from the library; one it
     // left out is, which is what shadowed it.
-    documented: string[]: []
+    documented: string[*]: []
     for dir in dirs {
         documented.push_all(Doc.documented_modules(dir))
     }
@@ -198,7 +198,7 @@ data_dir :: fn(home: string, layout: string) -> string =
 // What bringing a set of data up to date said.
 Refreshed :: struct {
     /// What went wrong and the modules left out, for stderr.
-    problems: string[]
+    problems: string[*]
     /// What was done, for stdout; null when the data could not be written.
     status: string | null
 }
@@ -214,7 +214,7 @@ refresh_data :: fn(inputs: Doc.DocInputs, home: string, out_dir: string) -> Refr
         }
     }
     checked :: Doc.check_scope(inputs)
-    problems: string[]: []
+    problems: string[*]: []
     // Errors only: a warning says nothing about what the data shows.
     errors :: checked.diags.filter((d: Diagnostic) -> d.severity == .Error).collect()
     if errors.len() > 0 {
@@ -242,7 +242,7 @@ refresh_data :: fn(inputs: Doc.DocInputs, home: string, out_dir: string) -> Refr
 }
 
 // The lines that say the modules of `left_out` are left out.
-left_out_lines :: fn(left_out: string[]) -> string[] =
+left_out_lines :: fn(left_out: string[*]) -> string[*] =
     left_out.map((line: string) -> "vader doc: ${line}, left out").collect()
 
 // The project of `vader doc` and the entry its load starts from: the project of

@@ -111,7 +111,8 @@
                   "element": {
                     "kind": "IdentExpr",
                     "name": "string"
-                  }
+                  },
+                  "suffix": "[*]"
                 }
               ]
             },
@@ -392,7 +393,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

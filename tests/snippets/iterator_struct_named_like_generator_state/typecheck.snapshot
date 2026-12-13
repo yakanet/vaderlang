@@ -26,8 +26,8 @@
   expr 34:14    StructLitExpr  :: __genstate_count
   expr 35:13    StringLitExpr  :: string
   expr 35:16    CallExpr       :: Iterator<i32>
-  expr 35:16    CallExpr       :: i32[]
-  expr 35:16    FieldExpr      :: fn() -> i32[]
+  expr 35:16    CallExpr       :: i32[*]
+  expr 35:16    FieldExpr      :: fn() -> i32[*]
   expr 35:16    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
   expr 35:16    IdentExpr      :: __genstate_count
   expr 35:26    LambdaExpr     :: fn(i32) -> i32

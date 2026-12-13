@@ -8,14 +8,14 @@ module "snippet"
 
 import "std/console"
 
-NO_TAGS: string[]: []
+NO_TAGS: string[*]: []
 
 Log :: struct {
-    lines: string[] = []
+    lines: string[*] = []
 }
 
 Tagged :: struct {
-    tags: string[] = NO_TAGS
+    tags: string[*] = NO_TAGS
 }
 
 main :: fn() -> i32 {
@@ -24,7 +24,7 @@ main :: fn() -> i32 {
     a.lines.push("first")
     println("two literals: ${a.lines.len()} ${b.lines.len()}")
 
-    logs: Log[]: []
+    logs: Log[*]: []
     for _ in 0..<2 {
         logs.push(Log {})
     }

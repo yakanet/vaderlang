@@ -221,7 +221,7 @@ chosen_member :: fn(
     state: ServerState,
     typed: TypedProgram,
     e: AST.Expr | null,
-    decls: AST.Decl[],
+    decls: AST.Decl[*],
     cursor: [i32, i32],
 ) -> ExternalHit | null {
     if e !is AST.FieldExpr | AST.IdentExpr {
@@ -253,7 +253,7 @@ chosen_member :: fn(
 // through its trait has (`Intrinsic.byte_at`, `Sized.len(b)`). That call is looked
 // for last: it takes a walk of the file.
 member_decl :: fn(
-    typed: TypedProgram, e: AST.FieldExpr | AST.IdentExpr, decls: AST.Decl[], cursor: [i32, i32],
+    typed: TypedProgram, e: AST.FieldExpr | AST.IdentExpr, decls: AST.Decl[*], cursor: [i32, i32],
 ) -> AST.FnDecl | null {
     free :: chosen_decl(typed, e.id)
     if free != null {
@@ -411,7 +411,7 @@ member_in_declaring_module :: fn(
     }
     // The module's files as the loader reads them : those of the folder that
     // declare its module, in order.
-    discard: Diagnostic[]: []
+    discard: Diagnostic[*]: []
     module :: seed_entry(dir_of(path), doc_overlay(state), discard) else return null
     return first_in_files(state, module.files, path, query)
 }

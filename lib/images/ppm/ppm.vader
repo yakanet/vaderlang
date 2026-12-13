@@ -27,7 +27,7 @@ export Ppm :: struct {
     /// Raw raster, row-major, exactly as stored on disk:
     /// `width*height*3` bytes when 8-bit, `width*height*6` (MSB-first pairs)
     /// when 16-bit.
-    pixels: u8[]
+    pixels: u8[*]
 }
 
 /// Error raised by `decode` (malformed stream) or `encode` (inconsistent `Ppm`).
@@ -62,7 +62,7 @@ ScanInt :: struct {
 
 // Advance past whitespace and `# ... <LF>` comment lines, returning the index of
 // the next significant byte (or `bs.len()` at end of input).
-skip_ws :: fn(bs: u8[], from: i64) -> i64 {
+skip_ws :: fn(bs: u8[*], from: i64) -> i64 {
     n :: bs.len()
     p: i64 = from
     for p < n {
@@ -81,7 +81,7 @@ skip_ws :: fn(bs: u8[], from: i64) -> i64 {
 // Read a run of ASCII digits as a u32 starting at `from`. Stops at the first
 // non-digit. Guards against u32 overflow so a malformed huge run errors rather
 // than wrapping.
-scan_uint :: fn(bs: u8[], from: i64) -> ScanInt {
+scan_uint :: fn(bs: u8[*], from: i64) -> ScanInt {
     n :: bs.len()
     p: i64 = from
     v: u32 = 0
@@ -112,7 +112,7 @@ scan_uint :: fn(bs: u8[], from: i64) -> ScanInt {
 /// @error       `PpmError` on a bad magic, a missing/invalid header integer, a
 ///              maxval outside `1..=65535`, a missing whitespace after maxval,
 ///              or a raster whose length disagrees with the header.
-export decode :: fn(data: u8[]) -> Ppm | PpmError {
+export decode :: fn(data: u8[*]) -> Ppm | PpmError {
     if data.len() < 2 || data[0] != 'P' || data[1] != '6' {
         return PpmError { .msg = "ppm: not a P6 stream (bad magic)" }
     }
@@ -145,7 +145,7 @@ export decode :: fn(data: u8[]) -> Ppm | PpmError {
         return PpmError { .msg = "ppm: raster is ${raster_len} bytes, expected ${expected}" }
     }
 
-    pixels: u8[]: [] * raster_len
+    pixels: u8[*]: [] * raster_len
     pixels.push_all(data[raster_start..<data.len()])
     return Ppm { .width = w.value, .height = h.value, .maxval = mv.value, .pixels }
 }
@@ -159,7 +159,7 @@ export decode :: fn(data: u8[]) -> Ppm | PpmError {
 /// @return     the P6 byte stream.
 /// @error      `PpmError` when `maxval` is outside `1..=65535`, or when
 ///             `pixels.len()` disagrees with the dimensions.
-export encode :: fn(img: Ppm) -> u8[] | PpmError {
+export encode :: fn(img: Ppm) -> u8[*] | PpmError {
     if img.maxval == 0 || img.maxval > u32(65535) {
         return PpmError { .msg = "ppm: maxval must be in 1..=65535, got ${img.maxval}" }
     }
@@ -170,7 +170,7 @@ export encode :: fn(img: Ppm) -> u8[] | PpmError {
     }
 
     header :: "P6\n${img.width} ${img.height}\n${img.maxval}\n"
-    out: u8[]: [] * (header.byte_len() + img.pixels.len())
+    out: u8[*]: [] * (header.byte_len() + img.pixels.len())
     out.push_all(header.bytes())
     out.push_all(img.pixels)
     return out
@@ -192,7 +192,7 @@ Ppm implements Display {
 import "std/testing"
 
 @test test_encode_header_and_raster :: fn() -> void {
-    px: u8[]: [10, 20, 30, 40, 50, 60]
+    px: u8[*]: [10, 20, 30, 40, 50, 60]
     img :: Ppm { .width = 2, .height = 1, .maxval = 255, .pixels = px }
     out :: encode(img)
     if out is PpmError {
@@ -208,7 +208,7 @@ import "std/testing"
 }
 
 @test test_roundtrip_8bit :: fn() -> void {
-    px: u8[]: [0, 64, 128, 255, 1, 2, 3, 4, 5, 250, 200, 100]
+    px: u8[*]: [0, 64, 128, 255, 1, 2, 3, 4, 5, 250, 200, 100]
     img :: Ppm { .width = 2, .height = 2, .maxval = 255, .pixels = px }
     enc :: encode(img) else {
         assert(false, "encode failed")
@@ -229,7 +229,7 @@ import "std/testing"
 }
 
 @test test_roundtrip_16bit :: fn() -> void {
-    px: u8[]: [0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc]
+    px: u8[*]: [0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc]
     img :: Ppm { .width = 1, .height = 1, .maxval = 65535, .pixels = px }
     enc :: encode(img) else {
         assert(false, "encode 16-bit failed")
@@ -248,9 +248,9 @@ import "std/testing"
 
 @test test_decode_with_comment :: fn() -> void {
     src :: "P6\n# a comment\n2 1\n255\n"
-    full: u8[]: [] * (src.byte_len() + 6)
+    full: u8[*]: [] * (src.byte_len() + 6)
     full.push_all(src.bytes())
-    tail: u8[]: [11, 22, 33, 44, 55, 66]
+    tail: u8[*]: [11, 22, 33, 44, 55, 66]
     full.push_all(tail)
     dec :: decode(full)
     if dec is PpmError {
@@ -263,23 +263,23 @@ import "std/testing"
 }
 
 @test test_decode_rejects_bad_magic :: fn() -> void {
-    bad: u8[]: ['P', '3', '\n']
+    bad: u8[*]: ['P', '3', '\n']
     r :: decode(bad)
     if r is PpmError { assert(true, "rejected") } else { assert(false, "P3 must be rejected") }
 }
 
 @test test_decode_rejects_size_mismatch :: fn() -> void {
     src :: "P6\n2 2\n255\n"
-    full: u8[]: [] * (src.byte_len() + 3)
+    full: u8[*]: [] * (src.byte_len() + 3)
     full.push_all(src.bytes())
-    tail: u8[]: [1, 2, 3]
+    tail: u8[*]: [1, 2, 3]
     full.push_all(tail)
     r :: decode(full)
     if r is PpmError { assert(true, "rejected") } else { assert(false, "size mismatch must be rejected") }
 }
 
 @test test_encode_rejects_bad_maxval :: fn() -> void {
-    empty: u8[]: []
+    empty: u8[*]: []
     r0 :: encode(Ppm { .width = 0, .height = 0, .maxval = 0, .pixels = empty })
     if r0 is PpmError { assert(true, "rejected") } else { assert(false, "maxval 0 must be rejected") }
     r1 :: encode(Ppm { .width = 1, .height = 1, .maxval = 70000, .pixels = empty })
@@ -287,13 +287,13 @@ import "std/testing"
 }
 
 @test test_encode_rejects_pixel_mismatch :: fn() -> void {
-    px: u8[]: [1, 2, 3]
+    px: u8[*]: [1, 2, 3]
     r :: encode(Ppm { .width = 2, .height = 2, .maxval = 255, .pixels = px })
     if r is PpmError { assert(true, "rejected") } else { assert(false, "pixel mismatch must be rejected") }
 }
 
 @test test_display :: fn() -> void {
-    px: u8[]: [10, 20, 30, 40, 50, 60]
+    px: u8[*]: [10, 20, 30, 40, 50, 60]
     img :: Ppm { .width = 2, .height = 1, .maxval = 255, .pixels = px }
     assert_eq("${img}", "Ppm 2x1 maxval=255 (6 bytes, 8-bit)")
 }

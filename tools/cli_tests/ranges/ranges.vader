@@ -28,7 +28,7 @@ checks_in :: fn(c: string, name: string) -> string {
     for i in 0..<lines.len() {
         line :: lines[i]
         if line.starts_with("static ") && head in line && line.ends_with(") {") {
-            body: string[]: []
+            body: string[*]: []
             for j in i + 1..<lines.len() {
                 if lines[j] == "}" {
                     break
@@ -44,14 +44,14 @@ checks_in :: fn(c: string, name: string) -> string {
 }
 
 // The C a native build of `ELISION` with `flags` emits, streamed.
-native_c :: fn(flags: string[], env: [string, string | null][] = []) -> string {
+native_c :: fn(flags: string[*], env: [string, string | null][*] = []) -> string {
     argv :: ["build"] + flags + ["--emit=c", "--out=-", ELISION]
     built :: succeeded(run_vader(argv, RunOptions { .env })) else panic(built.message())
     return built.stdout
 }
 
 // The environment that keeps the check of a proven access.
-VERIFY_BOUNDS: [string, string | null][]: [["VADER_VERIFY_BOUNDS", "1"]]
+VERIFY_BOUNDS: [string, string | null][*]: [["VADER_VERIFY_BOUNDS", "1"]]
 
 // ---- tests ----------------------------------------------------------------
 
@@ -92,7 +92,7 @@ test_a_debug_build_keeps_the_check_of_an_access_the_analysis_proves :: fn() -> v
 
 @test
 test_verify_bounds_keeps_the_check_of_a_proven_access_under_a_message_of_its_own :: fn() -> void {
-    modes: string[][]: [[], ["--release"]]
+    modes: string[*][*]: [[], ["--release"]]
     for flags in modes {
         c :: native_c(flags, VERIFY_BOUNDS)
         assert_eq(checks_in(c, "proven_access"), "VADER_ARRAY_CHECK_PROVEN")

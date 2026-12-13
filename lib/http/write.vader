@@ -165,7 +165,7 @@ send_head :: fn(
     writer: Writer,
     head: StringBuilder,
     answer: Answer | null,
-    content: u8[] = [],
+    content: u8[*] = [],
 ) -> void | HttpError {
     if answer != null {
         settle(head, answer)
@@ -274,7 +274,7 @@ write_framed :: fn(
     }
     // The first read tells an empty body, which needs no chunk, from one that
     // has bytes.
-    chunk: u8[]: [0] * COPY_CHUNK
+    chunk: u8[*]: [0] * COPY_CHUNK
     first :: read_some(body, chunk) else is HttpError { return first }
     if first == null {
         if framing.content_awaited {
@@ -308,7 +308,7 @@ write_to_the_end :: fn(
     writer: Writer,
     head: StringBuilder,
     body: Reader,
-    chunk: u8[],
+    chunk: u8[*],
     first: i64,
     answer: Answer,
 ) -> void | HttpError {
@@ -331,7 +331,7 @@ nothing_to_wait_for :: fn() -> HttpError =
 // Write what is left of `body` as chunks, each read of it one chunk, then the
 // chunk of size zero and the empty line that end a chunked body. `chunk` is
 // the room the body is read into. A chunk goes out in one write.
-write_chunks :: fn(writer: Writer, body: Reader, chunk: u8[]) -> void | HttpError {
+write_chunks :: fn(writer: Writer, body: Reader, chunk: u8[*]) -> void | HttpError {
     for {
         got :: read_some(body, chunk) else is HttpError { return got }
         if got == null {
@@ -342,7 +342,7 @@ write_chunks :: fn(writer: Writer, body: Reader, chunk: u8[]) -> void | HttpErro
 }
 
 // `data` as one chunk: its size, its bytes and its line break.
-chunk_of :: fn(data: u8[]) -> u8[] =
+chunk_of :: fn(data: u8[*]) -> u8[*] =
     "${u64(data.len()).to_hex()}\r\n".bytes() + data + "\r\n".bytes()
 
 // How many bytes of a body go from its reader to the writer at a time.
@@ -360,7 +360,7 @@ write_counted :: fn(
     if length == 0 {
         return send_head(writer, head, answer)
     }
-    chunk: u8[]: [0] * COPY_CHUNK
+    chunk: u8[*]: [0] * COPY_CHUNK
     first :: read_counted(body, chunk, length) else return first
     started :: send_head(writer, head, answer, chunk[0..<first]) else is HttpError {
         return started
@@ -369,7 +369,7 @@ write_counted :: fn(
 }
 
 // Write the next `left` bytes of `body` as they are read into `chunk`.
-copy_counted :: fn(writer: Writer, body: Reader, chunk: u8[], left: i64) -> void | HttpError {
+copy_counted :: fn(writer: Writer, body: Reader, chunk: u8[*], left: i64) -> void | HttpError {
     rest: i64 = left
     for rest > 0 {
         got :: read_counted(body, chunk, rest) else return got
@@ -380,7 +380,7 @@ copy_counted :: fn(writer: Writer, body: Reader, chunk: u8[], left: i64) -> void
 
 // How many bytes a read of `body` into `chunk` gave, `left` of them still owed:
 // a body that ends first is cut short.
-read_counted :: fn(body: Reader, chunk: u8[], left: i64) -> i64 | HttpError {
+read_counted :: fn(body: Reader, chunk: u8[*], left: i64) -> i64 | HttpError {
     got :: read_some(body, chunk[0..<min(COPY_CHUNK, left)]) else is HttpError { return got }
     if got == null {
         return incomplete("the body ended ${left} bytes before the length it declares")
@@ -391,7 +391,7 @@ read_counted :: fn(body: Reader, chunk: u8[], left: i64) -> i64 | HttpError {
 // What a read of `body` into `into`, which has room, came to. A reader that
 // says it read nothing, or more than it had room for, is not believed: the
 // message would be framed around bytes that are not there.
-read_some :: fn(body: Reader, into: u8[]) -> i64 | null | HttpError {
+read_some :: fn(body: Reader, into: u8[*]) -> i64 | null | HttpError {
     got :: body.read(into) else is IOError { return transport(got) }
     if got == null {
         return null
@@ -516,11 +516,11 @@ test_an_http_1_0_peer_is_sent_no_chunk :: fn() -> void {
 
 // A writer that keeps each write apart.
 WriteLog :: struct {
-    writes: string[] = []
+    writes: string[*] = []
 }
 
 WriteLog implements Writer {
-    write :: fn(self, content: u8[] | string) -> void | IOError {
+    write :: fn(self, content: u8[*] | string) -> void | IOError {
         self.writes.push(content.bytes_of().bytes_to_string())
     }
 }

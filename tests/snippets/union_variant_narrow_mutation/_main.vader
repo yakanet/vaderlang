@@ -8,8 +8,8 @@ module "snippet"
 
 import "std/console"
 
-fill :: fn(x: i32[] | string[]) -> i64 {
-    if x is i32[] {
+fill :: fn(x: i32[*] | string[*]) -> i64 {
+    if x is i32[*] {
         x.push(30)
         x.push(40)
         return x.len()
@@ -19,8 +19,8 @@ fill :: fn(x: i32[] | string[]) -> i64 {
 }
 
 // Reading through the narrowed binding works the same way.
-total :: fn(x: i32[] | string[]) -> i64 {
-    if x is i32[] {
+total :: fn(x: i32[*] | string[*]) -> i64 {
+    if x is i32[*] {
         sum := 0
         for v in x {
             sum = sum + v
@@ -31,8 +31,8 @@ total :: fn(x: i32[] | string[]) -> i64 {
 }
 
 main :: fn() -> i32 {
-    nums:  i32[]   : [10, 20]
-    words: string[]: ["a", "b"]
+    nums:  i32[*]   : [10, 20]
+    words: string[*]: ["a", "b"]
     println("nums=${fill(nums)} words=${fill(words)}")
     println("elems=${nums[2]},${nums[3]} last=${words[2]}")
     println("total=${total(nums)} count=${total(words)}")

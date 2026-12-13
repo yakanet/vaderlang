@@ -16,9 +16,9 @@ import "std/math"
 
 /// The WASM type of each value on the operand stack, bottom first.
 OperandStack :: struct {
-    types: WasmValType[] = []
+    types: WasmValType[*] = []
     /// The height at the opener of each open scope, innermost last.
-    heights: i64[] = []
+    heights: i64[*] = []
     /// False past a branch or a return, up to the next `else` or `end`.
     live: bool = true
 }
@@ -78,7 +78,7 @@ pushed_types :: fn(
     ctx: ModuleCtx,
     f: Bc.BcFunction,
     op: Bc.Op,
-) -> WasmValType[] | WasmUnsupported {
+) -> WasmValType[*] | WasmUnsupported {
     types :: ctx.module.types
     return match op {
         is Bc.I32Const | Bc.BoolConst | Bc.CharConst | Bc.StringConst
@@ -133,14 +133,14 @@ converted_type :: fn(target: Bc.ConvertTarget) -> WasmValType = match target {
     .F64 | .F32  -> .F64
 }
 
-single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[] | WasmUnsupported {
+single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[*] | WasmUnsupported {
     held :: t else return held
     return [held]
 }
 
 // How the field `field_index` of the struct `type_id` is held.
 field_type :: fn(
-    types: Bc.BcType[],
+    types: Bc.BcType[*],
     type_id: i32,
     field_index: i32,
     f: Bc.BcFunction,
@@ -151,7 +151,7 @@ field_type :: fn(
 
 // How an element of the array type `type_id` is held.
 element_type :: fn(
-    types: Bc.BcType[],
+    types: Bc.BcType[*],
     type_id: i32,
     f: Bc.BcFunction,
 ) -> WasmValType | WasmUnsupported {
@@ -163,8 +163,8 @@ element_type :: fn(
 }
 
 // The values a call leaves: none for a `void` one, which declares one `Void`.
-held_types :: fn(values: Bc.ValType[]) -> WasmValType[] {
-    out: WasmValType[]: []
+held_types :: fn(values: Bc.ValType[*]) -> WasmValType[*] {
+    out: WasmValType[*]: []
     for v in values {
         if v != .Void {
             out.push(scalar_field_type(v))
@@ -173,7 +173,7 @@ held_types :: fn(values: Bc.ValType[]) -> WasmValType[] {
     return out
 }
 
-indirect_results :: fn(types: Bc.BcType[], type_id: i32) -> WasmValType[] {
+indirect_results :: fn(types: Bc.BcType[*], type_id: i32) -> WasmValType[*] {
     t :: Bc.fn_at(types, type_id) else return []
     if Bc.is_void_at(types, t.return_type) {
         return []
@@ -187,7 +187,7 @@ import "std/abort"
 import "std/testing"
 
 // The stack after each op of `body`, a function's whole body.
-stack_after :: fn(body: Bc.Op[]) -> OperandStack | WasmUnsupported {
+stack_after :: fn(body: Bc.Op[*]) -> OperandStack | WasmUnsupported {
     program :: straight(body)
     ctx :: module_context_of(program, false) else return ctx
     stack :: OperandStack {}
@@ -199,7 +199,7 @@ stack_after :: fn(body: Bc.Op[]) -> OperandStack | WasmUnsupported {
 
 @test
 test_a_scope_brings_the_stack_back_to_its_opener :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I64Const { .value = 1 },
         Bc.BoolConst { .value = true },
         Bc.If {},
@@ -213,7 +213,7 @@ test_a_scope_brings_the_stack_back_to_its_opener :: fn() -> void {
     f :: program.functions[0]
     ctx :: module_context_of(program, false) else panic(ctx.reason)
     stack :: OperandStack {}
-    heights: i64[]: []
+    heights: i64[*]: []
     for op in body {
         stepped :: step(ctx, f, stack, op) else panic(stepped.reason)
         heights.push(stack.types.len())
@@ -224,7 +224,7 @@ test_a_scope_brings_the_stack_back_to_its_opener :: fn() -> void {
 
 @test
 test_dead_code_pops_no_further_than_its_scope :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I64Const { .value = 1 },
         Bc.Block {},
         Bc.Unreachable { .reason = "" },
@@ -237,7 +237,7 @@ test_dead_code_pops_no_further_than_its_scope :: fn() -> void {
 
 @test
 test_live_code_never_pops_below_its_scope :: fn() -> void {
-    body: Bc.Op[]: [Bc.I64Const { .value = 1 }, Bc.Block {}, Bc.Drop {}, Bc.End {}]
+    body: Bc.Op[*]: [Bc.I64Const { .value = 1 }, Bc.Block {}, Bc.Drop {}, Bc.End {}]
     stack :: stack_after(body)
     assert(stack is WasmUnsupported, "a block cannot drop a value from outside")
 }

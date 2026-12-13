@@ -130,7 +130,7 @@ write_module_decl :: fn(sb: StringBuilder, d: ModuleDecl, level: i32) -> void {
     sb.close_obj(level)
 }
 
-write_decls :: fn(sb: StringBuilder, decls: Decl[], level: i32) -> void {
+write_decls :: fn(sb: StringBuilder, decls: Decl[*], level: i32) -> void {
     if decls.len() == 0 {
         sb.close_arr_empty()
         return
@@ -195,7 +195,7 @@ write_import_binding :: fn(sb: StringBuilder, b: ImportBinding, level: i32) -> v
     sb.close_obj(level)
 }
 
-write_import_names :: fn(sb: StringBuilder, names: ImportName[], level: i32) -> void {
+write_import_names :: fn(sb: StringBuilder, names: ImportName[*], level: i32) -> void {
     if names.len() == 0 {
         sb.close_arr_empty()
         return
@@ -265,7 +265,7 @@ write_fn_decl :: fn(sb: StringBuilder, d: FnDecl, level: i32) -> void {
     sb.close_obj(level)
 }
 
-write_fn_params :: fn(sb: StringBuilder, params: FnParam[], level: i32) -> void {
+write_fn_params :: fn(sb: StringBuilder, params: FnParam[*], level: i32) -> void {
     if params.len() == 0 {
         sb.close_arr_empty()
         return
@@ -335,7 +335,7 @@ write_struct_decl :: fn(sb: StringBuilder, d: StructDecl, level: i32) -> void {
     sb.close_obj(level)
 }
 
-write_struct_spreads :: fn(sb: StringBuilder, spreads: StructSpread[], level: i32) -> void {
+write_struct_spreads :: fn(sb: StringBuilder, spreads: StructSpread[*], level: i32) -> void {
     sb.open_arr()
     first := true
     for s in spreads {
@@ -355,7 +355,7 @@ write_struct_spreads :: fn(sb: StringBuilder, spreads: StructSpread[], level: i3
     sb.close_arr(level)
 }
 
-write_struct_fields :: fn(sb: StringBuilder, fields: StructField[], level: i32) -> void {
+write_struct_fields :: fn(sb: StringBuilder, fields: StructField[*], level: i32) -> void {
     if fields.len() == 0 {
         sb.close_arr_empty()
         return
@@ -523,7 +523,7 @@ write_assert_decl :: fn(sb: StringBuilder, d: AssertDecl, level: i32) -> void {
     sb.close_obj(level)
 }
 
-write_fn_decls :: fn(sb: StringBuilder, ds: FnDecl[], level: i32) -> void {
+write_fn_decls :: fn(sb: StringBuilder, ds: FnDecl[*], level: i32) -> void {
     if ds.len() == 0 {
         sb.close_arr_empty()
         return
@@ -549,7 +549,7 @@ write_visibility :: fn(sb: StringBuilder, v: Visibility) -> void {
     }
 }
 
-write_decorators :: fn(sb: StringBuilder, ds: Decorator[], level: i32) -> void {
+write_decorators :: fn(sb: StringBuilder, ds: Decorator[*], level: i32) -> void {
     if ds.len() == 0 {
         sb.close_arr_empty()
         return
@@ -576,7 +576,7 @@ write_decorators :: fn(sb: StringBuilder, ds: Decorator[], level: i32) -> void {
     sb.close_arr(level)
 }
 
-write_type_params :: fn(sb: StringBuilder, tps: TypeParam[], level: i32) -> void {
+write_type_params :: fn(sb: StringBuilder, tps: TypeParam[*], level: i32) -> void {
     if tps.len() == 0 {
         sb.close_arr_empty()
         return
@@ -600,7 +600,7 @@ write_type_params :: fn(sb: StringBuilder, tps: TypeParam[], level: i32) -> void
 
 // ---- Type expressions -----------------------------------------------------
 
-write_types :: fn(sb: StringBuilder, ts: TypeExpr[], level: i32) -> void {
+write_types :: fn(sb: StringBuilder, ts: TypeExpr[*], level: i32) -> void {
     if ts.len() == 0 {
         sb.close_arr_empty()
         return
@@ -629,7 +629,7 @@ write_type :: fn(sb: StringBuilder, t: TypeExpr, level: i32) -> void {
 
 // ---- Statements -----------------------------------------------------------
 
-write_stmts :: fn(sb: StringBuilder, ss: Stmt[], level: i32) -> void {
+write_stmts :: fn(sb: StringBuilder, ss: Stmt[*], level: i32) -> void {
     if ss.len() == 0 {
         sb.close_arr_empty()
         return
@@ -794,7 +794,7 @@ write_optional_expr :: fn(sb: StringBuilder, e: Expr | null, level: i32) -> void
     sb.write_expr(e, level)
 }
 
-write_exprs :: fn(sb: StringBuilder, es: Expr[], level: i32) -> void {
+write_exprs :: fn(sb: StringBuilder, es: Expr[*], level: i32) -> void {
     if es.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1087,7 +1087,7 @@ write_block_expr :: fn(sb: StringBuilder, b: BlockExpr, level: i32) -> void {
     sb.close_obj(level)
 }
 
-write_string_parts :: fn(sb: StringBuilder, parts: StringLitPart[], level: i32) -> void {
+write_string_parts :: fn(sb: StringBuilder, parts: StringLitPart[*], level: i32) -> void {
     if parts.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1117,7 +1117,7 @@ write_string_parts :: fn(sb: StringBuilder, parts: StringLitPart[], level: i32) 
     sb.close_arr(level)
 }
 
-write_call_args :: fn(sb: StringBuilder, args: CallArg[], level: i32) -> void {
+write_call_args :: fn(sb: StringBuilder, args: CallArg[*], level: i32) -> void {
     if args.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1146,7 +1146,7 @@ write_call_args :: fn(sb: StringBuilder, args: CallArg[], level: i32) -> void {
     sb.close_arr(level)
 }
 
-write_struct_lit_items :: fn(sb: StringBuilder, items: (StructLitField | StructLitSpread)[], level: i32) -> void {
+write_struct_lit_items :: fn(sb: StringBuilder, items: (StructLitField | StructLitSpread)[*], level: i32) -> void {
     if items.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1182,7 +1182,7 @@ write_struct_lit_items :: fn(sb: StringBuilder, items: (StructLitField | StructL
     sb.close_arr(level)
 }
 
-write_match_arms :: fn(sb: StringBuilder, arms: MatchArm[], level: i32) -> void {
+write_match_arms :: fn(sb: StringBuilder, arms: MatchArm[*], level: i32) -> void {
     if arms.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1206,7 +1206,7 @@ write_match_arms :: fn(sb: StringBuilder, arms: MatchArm[], level: i32) -> void 
     sb.close_arr(level)
 }
 
-write_fallback_clauses :: fn(sb: StringBuilder, clauses: FallbackClause[], level: i32) -> void {
+write_fallback_clauses :: fn(sb: StringBuilder, clauses: FallbackClause[*], level: i32) -> void {
     if clauses.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1285,7 +1285,7 @@ write_assign_target :: fn(sb: StringBuilder, t: AssignTarget, level: i32) -> voi
     }
 }
 
-write_assign_targets :: fn(sb: StringBuilder, ts: AssignTarget[], level: i32) -> void {
+write_assign_targets :: fn(sb: StringBuilder, ts: AssignTarget[*], level: i32) -> void {
     if ts.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1302,7 +1302,7 @@ write_assign_targets :: fn(sb: StringBuilder, ts: AssignTarget[], level: i32) ->
     sb.close_arr(level)
 }
 
-write_let_bindings :: fn(sb: StringBuilder, bs: LetBinding[], level: i32) -> void {
+write_let_bindings :: fn(sb: StringBuilder, bs: LetBinding[*], level: i32) -> void {
     if bs.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1319,7 +1319,7 @@ write_let_bindings :: fn(sb: StringBuilder, bs: LetBinding[], level: i32) -> voi
     sb.close_arr(level)
 }
 
-write_patterns :: fn(sb: StringBuilder, ps: Pattern[], level: i32) -> void {
+write_patterns :: fn(sb: StringBuilder, ps: Pattern[*], level: i32) -> void {
     if ps.len() == 0 {
         sb.close_arr_empty()
         return
@@ -1405,7 +1405,7 @@ write_pattern :: fn(sb: StringBuilder, p: Pattern, level: i32) -> void {
     }
 }
 
-write_struct_pattern_fields :: fn(sb: StringBuilder, fields: StructPatternField[], level: i32) -> void {
+write_struct_pattern_fields :: fn(sb: StringBuilder, fields: StructPatternField[*], level: i32) -> void {
     if fields.len() == 0 {
         sb.close_arr_empty()
         return

@@ -13,8 +13,8 @@ import "std/console"
 
 Tag :: struct { n: i32 }
 
-dup :: fn<T>(src: T[]) -> T[] {
-    out: T[]: [] * src.len()
+dup :: fn<T>(src: T[*]) -> T[*] {
+    out: T[*]: [] * src.len()
     out.push_all(src)
     return out
 }

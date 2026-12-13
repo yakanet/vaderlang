@@ -30,7 +30,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "U"
-          }
+          },
+          "suffix": "[*]"
         },
         "body": {
           "kind": "BlockExpr",
@@ -94,7 +95,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "T"
-              }
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null
@@ -233,7 +235,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "T"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "CallExpr",

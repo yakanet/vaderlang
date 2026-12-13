@@ -12,7 +12,7 @@ import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"
 
-build :: fn(args: string[]) -> i32 {
+build :: fn(args: string[*]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     exit := 0
@@ -51,8 +51,8 @@ shape :: fn(e: AST.Expr) -> string = @partial match e {
     _                    -> "another expression"
 }
 
-arguments :: fn(args: AST.CallArg[]) -> string {
-    shown: string[]: []
+arguments :: fn(args: AST.CallArg[*]) -> string {
+    shown: string[*]: []
     for a in args {
         name :: a.name else "_"
         shown.push("${name} = ${shape(a.value)}")
@@ -60,8 +60,8 @@ arguments :: fn(args: AST.CallArg[]) -> string {
     return listed(shown)
 }
 
-field_defaults :: fn(fields: AST.StructField[]) -> string {
-    shown: string[]: []
+field_defaults :: fn(fields: AST.StructField[*]) -> string {
+    shown: string[*]: []
     for f in fields {
         if f.default != null {
             shown.push("${f.name} = ${shape(f.default)}")
@@ -70,8 +70,8 @@ field_defaults :: fn(fields: AST.StructField[]) -> string {
     return listed(shown)
 }
 
-parameter_defaults :: fn(params: AST.FnParam[]) -> string {
-    shown: string[]: []
+parameter_defaults :: fn(params: AST.FnParam[*]) -> string {
+    shown: string[*]: []
     for p in params {
         if p.default_value != null {
             shown.push("${p.name} = ${shape(p.default_value)}")
@@ -80,7 +80,7 @@ parameter_defaults :: fn(params: AST.FnParam[]) -> string {
     return listed(shown)
 }
 
-listed :: fn(items: string[]) -> string {
+listed :: fn(items: string[*]) -> string {
     if items.len() == 0 {
         return "(none)"
     }

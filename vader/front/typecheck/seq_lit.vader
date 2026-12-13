@@ -26,7 +26,7 @@ infer_seq_lit :: fn(
     e: AST.SeqLitExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     // Union -> pick the most appropriate variant, then recurse.
     if expected is UnionType {
@@ -44,7 +44,7 @@ infer_seq_lit :: fn(
         is TraitType    -> {
             element :: iterator_slot_element(expected)
                 else return infer_no_expected(e, typed, diags)
-            return infer_against_array(e, ArrayType { .element }, typed, diags)
+            return infer_against_array(e, ArrayType { .element, .kind = .Dynamic }, typed, diags)
         }
         is DistinctType -> {
             // Composite-backed distinct newtype (`f: BigInt = [1]`,
@@ -74,7 +74,7 @@ infer_against_tuple :: fn(
     e: AST.SeqLitExpr,
     tup: TupleType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     if tup.elements.len() != e.elements.len() {
         diags.push(
@@ -96,7 +96,7 @@ infer_against_tuple :: fn(
         }
         return TY_UNRESOLVED
     }
-    elem_types: Type[]: []
+    elem_types: Type[*]: []
     for i in 0..<e.elements.len() {
         slot :: tup.elements[i]
         got :: check_expr(e.elements[i], slot, typed, diags)
@@ -123,7 +123,7 @@ infer_against_tuple :: fn(
 // Whether every element type fits its slot of `tup`, a trait slot through an impl,
 // none of which names a type parameter : generic inference pins those from the
 // elements.
-fits_tuple_slots :: fn(elem_types: Type[], tup: TupleType, typed: TypedProgram) -> bool {
+fits_tuple_slots :: fn(elem_types: Type[*], tup: TupleType, typed: TypedProgram) -> bool {
     for i in 0..<elem_types.len() {
         slot :: tup.elements[i]
         if type_contains_type_param(slot) || !fits_or_implements(elem_types[i], slot, typed) {
@@ -137,7 +137,7 @@ infer_against_array :: fn(
     e: AST.SeqLitExpr,
     arr: ArrayType,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     elem_types :: walk_elements(e, arr.element, typed, diags)
     if arr.kind == .Fixed && e.elements.len() != arr.length {
@@ -178,20 +178,20 @@ iterator_slot_element :: fn(slot: TraitType) -> Type | null {
     return element
 }
 
-infer_no_expected :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_no_expected :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     elem_types :: walk_elements(e, null, typed, diags)
     if elem_types.len() == 0 {
-        return mk_array(TY_UNRESOLVED)
+        return mk_dynamic_array(TY_UNRESOLVED)
     }
     widened :: default_each(elem_types)
     merged :: union_of(widened)
     // Heterogeneous elements stay UnionType -> treat as a tuple. Elements that
     // all share one type are an array of it, even when that type is itself a
-    // union : `[shape]` with `shape: A | B` is a `(A | B)[]`, not a 1-tuple.
+    // union : `[shape]` with `shape: A | B` is a `(A | B)[*]`, not a 1-tuple.
     if merged is UnionType && !all_same_type(widened) {
         return mk_tuple(widened)
     }
-    return mk_array(merged)
+    return mk_dynamic_array(merged)
 }
 
 // ---- helpers -------------------------------------------------------------
@@ -200,19 +200,19 @@ walk_elements :: fn(
     e: AST.SeqLitExpr,
     hint: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
-) -> Type[] {
-    out: Type[]: []
+    diags: Diagnostic[*],
+) -> Type[*] {
+    out: Type[*]: []
     for el in e.elements {
         out.push(check_expr(el, hint, typed, diags))
     }
     return out
 }
 
-default_each :: fn(types: Type[]) -> Type[] = types.map((t) -> default_if_free(t)).collect()
+default_each :: fn(types: Type[*]) -> Type[*] = types.map((t) -> default_if_free(t)).collect()
 
 // Same type, the rule `union_of` merges variants by.
-all_same_type :: fn(types: Type[]) -> bool {
+all_same_type :: fn(types: Type[*]) -> bool {
     for t in types {
         if !equals_type(t, types[0]) {
             return false
@@ -250,7 +250,7 @@ expect_seq :: fn(src: string) -> ExpectedSeq {
     parsed :: parse_source(with_integers(src), "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     if last is AST.FnDecl {
@@ -280,27 +280,27 @@ synthetic_seq :: fn() -> AST.SeqLitExpr {
 
 @test
 test_seq_homogeneous_int_returns_array :: fn() -> void {
-    src :: "f :: fn() -> i32[] { return [1, 2, 3] }"
+    src :: "f :: fn() -> i32[*] { return [1, 2, 3] }"
     es :: expect_seq(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     ty :: infer_seq_lit(es.sl, null, es.typed, diags)
-    assert_eq(display_type(ty), "i32[]")
+    assert_eq(display_type(ty), "i32[*]")
 }
 
 @test
 test_seq_heterogeneous_returns_tuple :: fn() -> void {
     src :: "f :: fn() -> [i32, string] { return [1, \"two\"] }"
     es :: expect_seq(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     ty :: infer_seq_lit(es.sl, null, es.typed, diags)
     assert_eq(display_type(ty), "[i32, string]")
 }
 
 @test
 test_seq_with_expected_array_narrows :: fn() -> void {
-    src :: "f :: fn() -> i64[] { return [1, 2, 3] }"
+    src :: "f :: fn() -> i64[*] { return [1, 2, 3] }"
     es :: expect_seq(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     expected: Type: mk_array(TY_I64)
     ty :: infer_seq_lit(es.sl, expected, es.typed, diags)
     assert_eq(display_type(ty), "i64[]")
@@ -308,9 +308,9 @@ test_seq_with_expected_array_narrows :: fn() -> void {
 
 @test
 test_seq_empty_with_array_expected :: fn() -> void {
-    src :: "f :: fn() -> i32[] { return [] }"
+    src :: "f :: fn() -> i32[*] { return [] }"
     es :: expect_seq(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     expected: Type: mk_array(TY_I32)
     ty :: infer_seq_lit(es.sl, expected, es.typed, diags)
     assert_eq(display_type(ty), "i32[]")
@@ -320,7 +320,7 @@ test_seq_empty_with_array_expected :: fn() -> void {
 test_seq_tuple_arity_mismatch_emits_T3001 :: fn() -> void {
     src :: "f :: fn() -> [i32, i32] { return [1, 2, 3] }"
     es :: expect_seq(src)
-    diags: Diagnostic[]: []
+    diags: Diagnostic[*]: []
     expected: Type: mk_tuple([TY_I32, TY_I32])
     infer_seq_lit(es.sl, expected, es.typed, diags)
     found := false

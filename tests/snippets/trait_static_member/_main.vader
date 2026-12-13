@@ -62,7 +62,7 @@ via_b :: fn<T: B>() -> T = T.make()
 
 // Base-2^32 limbs: zero is any run of zero limbs, so `Limbs` answers `is_zero`
 // itself: an array has no `Equals` to compare it with `Limbs.zero()`.
-Limbs :: u32[]
+Limbs :: u32[*]
 
 Limbs implements Zero -> []
 
@@ -75,7 +75,7 @@ is_zero :: fn(self: Limbs) -> bool {
     return true
 }
 
-areas :: fn(xs: Shape[]) -> i32 {
+areas :: fn(xs: Shape[*]) -> i32 {
     t := 0
     for x in xs {
         t += x.area()
@@ -87,7 +87,7 @@ main :: fn() -> i32 {
     println(Sq.unit(3).area())
     s: Sq: build(4)
     r: Rect: build(2)
-    shapes: Shape[]: []
+    shapes: Shape[*]: []
     shapes.push(s)
     shapes.push(r)
     println(areas(shapes))
@@ -98,7 +98,7 @@ main :: fn() -> i32 {
     a: P: via_a()
     b: P: via_b()
     println(a.v * 10 + b.v)
-    println(u32[](Limbs.zero()).len())
+    println(u32[*](Limbs.zero()).len())
     println([2, 3, 4].product())
     println([1.5, 4.0].product())
     println(i64(0).is_zero())

@@ -4,7 +4,7 @@
   snippet.Point :: struct { x: i32, y: i32, label: string }  // snippet$Point
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: Field[] = [Field { .name = "x", .type = @type(i32) }, Field { .name = "y", .type = @type(i32) }, Field { .name = "label", .type = @type(string) }] :Field[]
+          __for_arr_0: Field[*] = [Field { .name = "x", .type = @type(i32) }, Field { .name = "y", .type = @type(i32) }, Field { .name = "label", .type = @type(string) }] :Field[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -23,7 +23,7 @@
           }
       }
       {
-          __for_arr_6: Field[] = [Field { .name = "key", .type = @type(string) }, Field { .name = "value", .type = @type(i64) }] :Field[]
+          __for_arr_6: Field[*] = [Field { .name = "key", .type = @type(string) }, Field { .name = "value", .type = @type(i64) }] :Field[*]
           __for_len_7: i64 = @array.len(__for_arr_6)
           __for_i_8: i64 = 0
           for __for_i_8 < __for_len_7 {

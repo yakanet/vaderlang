@@ -15,7 +15,7 @@ Bot :: struct {
 }
 
 Level :: struct {
-    bots: Bot[] = []
+    bots: Bot[*] = []
 }
 
 alive :: fn(level: Level) -> i64 = level.bots.filter(b -> b.x > 0).count()

@@ -20,8 +20,8 @@ import "vader/support/fixpoint"
 // alias naming a type not yet registered. The module's own order is settled here
 // (`Value :: I32Val | StringVal` above the distincts it names) ; what another
 // module declares is `settle_project_aliases`'.
-register_aliases :: fn(typed: TypedProgram, decls: AST.Decl[]) -> AST.Decl[] {
-    pending: AST.Decl[]: []
+register_aliases :: fn(typed: TypedProgram, decls: AST.Decl[*]) -> AST.Decl[*] {
+    pending: AST.Decl[*]: []
     for decl in decls {
         if !register_alias_decl(decl, typed) {
             pending.push(decl)
@@ -31,10 +31,10 @@ register_aliases :: fn(typed: TypedProgram, decls: AST.Decl[]) -> AST.Decl[] {
 }
 
 // Retry `pending` until a round registers nothing ; what is left is returned.
-settle_pending_aliases :: fn(typed: TypedProgram, pending: AST.Decl[]) -> AST.Decl[] {
+settle_pending_aliases :: fn(typed: TypedProgram, pending: AST.Decl[*]) -> AST.Decl[*] {
     rest := pending
     for rest.len() > 0 {
-        still: AST.Decl[]: []
+        still: AST.Decl[*]: []
         for decl in rest {
             if !register_alias_decl(decl, typed) {
                 still.push(decl)
@@ -70,7 +70,7 @@ register_alias :: fn(
     typed: TypedProgram,
     name_span: Span,
     aliased: AST.TypeExpr,
-    params: AST.TypeParam[],
+    params: AST.TypeParam[*],
 ) -> bool {
     sym :: symbol_declared_at(typed.resolved, name_span) else return true
     stands_for :: type_from_expr(aliased, typed.resolved, diag_sink())
@@ -85,7 +85,7 @@ register_alias :: fn(
 // registers nothing. True when anything settled.
 settle_project_aliases :: fn(
     per_module: Map<string, TypedProgram>,
-    unsettled: Map<string, AST.Decl[]>,
+    unsettled: Map<string, AST.Decl[*]>,
 ) -> bool {
     settled_any := false
     for {
@@ -119,7 +119,7 @@ settle_namespace_member_aliases :: fn(
     project: LoadedProject,
     targets: ImportTargetTable,
     per_module: Map<string, TypedProgram>,
-    unsettled: Map<string, AST.Decl[]>,
+    unsettled: Map<string, AST.Decl[*]>,
     visible: Map<string, TypedProgram>,
 ) -> void {
     // A target's private-name set depends on its collected symbols alone, so it is
@@ -142,7 +142,7 @@ settle_namespace_member_aliases :: fn(
 // does not read as a type yet can only settle after one of those does.
 can_settle_now :: fn(
     per_module: Map<string, TypedProgram>,
-    unsettled: Map<string, AST.Decl[]>,
+    unsettled: Map<string, AST.Decl[*]>,
 ) -> bool {
     for [id, pending] in unsettled {
         typed :: per_module[id] else continue
@@ -220,10 +220,10 @@ SettledAlias :: struct {
 report_alias_cycles :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    order: string[],
-    diags: Diagnostic[],
+    order: string[*],
+    diags: Diagnostic[*],
 ) -> void {
-    aliases: SettledAlias[]: []
+    aliases: SettledAlias[*]: []
     index_of :: Map<i32, i32> {}
     for id in order {
         loaded :: project.modules[id] else continue
@@ -234,7 +234,7 @@ report_alias_cycles :: fn(
             aliases.push(alias)
         }
     }
-    successors: i32[][]: []
+    successors: i32[*][*]: []
     for alias in aliases {
         successors.push(named_aliases(alias, index_of))
     }
@@ -278,8 +278,8 @@ settled_alias_of :: fn(
 }
 
 // The aliases the right-hand side of `alias` names, as indices of `index_of`.
-named_aliases :: fn(alias: SettledAlias, index_of: Map<i32, i32>) -> i32[] {
-    out: i32[]: []
+named_aliases :: fn(alias: SettledAlias, index_of: Map<i32, i32>) -> i32[*] {
+    out: i32[*]: []
     AST.inspect(alias.aliased, (n) -> named_alias_step(n, alias.resolved, index_of, out))
     return out
 }
@@ -288,7 +288,7 @@ named_alias_step :: fn(
     n: AST.Node,
     resolved: ResolvedModule,
     index_of: Map<i32, i32>,
-    out: i32[],
+    out: i32[*],
 ) -> AST.Walk {
     if n is AST.IdentExpr {
         named :: resolved.idents[n.span.hash()] else return .Descend
@@ -300,12 +300,12 @@ named_alias_step :: fn(
 
 // Whether the strongly connected `component` is a cycle: more than one alias, or
 // one that names itself.
-is_cycle :: fn(component: i32[], successors: i32[][]) -> bool =
+is_cycle :: fn(component: i32[*], successors: i32[*][*]) -> bool =
     component.len() > 1 || successors[component[0]].index_of(component[0]) != null
 
 // The error for the cycle `members`, in declaration order, at the first one.
-cycle_error :: fn(members: i32[], aliases: SettledAlias[]) -> Diagnostic {
-    names: string[]: []
+cycle_error :: fn(members: i32[*], aliases: SettledAlias[*]) -> Diagnostic {
+    names: string[*]: []
     for member in members {
         names.push("`${aliases[member].name}`")
     }
@@ -314,7 +314,7 @@ cycle_error :: fn(members: i32[], aliases: SettledAlias[]) -> Diagnostic {
 }
 
 // What the error says of the aliases `names`, which it takes the last one off.
-cycle_detail :: fn(names: string[]) -> string {
+cycle_detail :: fn(names: string[*]) -> string {
     hint :: "route the recursion through a struct"
     last :: names.remove_last() else return hint
     if names.is_empty() {

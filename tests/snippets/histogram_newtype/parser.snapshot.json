@@ -24,7 +24,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "u32"
-          }
+          },
+          "suffix": "[*]"
         },
         "decorators": []
       },
@@ -94,7 +95,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "u32"
-                    }
+                    },
+                    "suffix": "[*]"
                   },
                   "value": {
                     "kind": "SeqLitExpr",
@@ -125,7 +127,8 @@
                               "element": {
                                 "kind": "IdentExpr",
                                 "name": "u32"
-                              }
+                              },
+                              "suffix": "[*]"
                             },
                             "args": [
                               {
@@ -298,7 +301,8 @@
                     "element": {
                       "kind": "IdentExpr",
                       "name": "u32"
-                    }
+                    },
+                    "suffix": "[*]"
                   },
                   "value": {
                     "kind": "SeqLitExpr",
@@ -329,7 +333,8 @@
                               "element": {
                                 "kind": "IdentExpr",
                                 "name": "u32"
-                              }
+                              },
+                              "suffix": "[*]"
                             },
                             "args": [
                               {
@@ -508,7 +513,8 @@
                       "element": {
                         "kind": "IdentExpr",
                         "name": "u32"
-                      }
+                      },
+                      "suffix": "[*]"
                     },
                     "args": [
                       {
@@ -775,7 +781,8 @@
                                   "element": {
                                     "kind": "IdentExpr",
                                     "name": "u32"
-                                  }
+                                  },
+                                  "suffix": "[*]"
                                 },
                                 "args": [
                                   {

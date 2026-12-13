@@ -23,7 +23,7 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      readings: i64[] = [i64(8), i64(12), i64(14), i64(19)] :i64[]
+      readings: i64[*] = [i64(8), i64(12), i64(14), i64(19)] :i64[*]
       open: i64 = readings[0]
       snippet.clock.require_hour(open)
       lunch: i64 = readings[1]

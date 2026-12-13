@@ -2,12 +2,12 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[] = [1, 2, 3, 4, 5, 6] :i32[]
-      ys: i32[] = {
-          __fuse_arr_0: i32[] = [1, 2, 3, 4, 5, 6] :i32[]
+      xs: i32[*] = [1, 2, 3, 4, 5, 6] :i32[*]
+      ys: i32[*] = {
+          __fuse_arr_0: i32[*] = [1, 2, 3, 4, 5, 6] :i32[*]
           f: fn(i32) -> i32 = __lambda_snippet_0
           pred: fn(i32) -> bool = __lambda_snippet_1
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_0)
               __fuse_i_1: i64 = 0
@@ -37,9 +37,9 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, ys[2])
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      zs: i32[] = {
+      zs: i32[*] = {
           pred: fn(i32) -> bool = __lambda_snippet_2
-          out: i32[] = [] :i32[]
+          out: i32[*] = [] :i32[*]
           {
               x: i32 = 0
               for x < 10 {
@@ -65,7 +65,7 @@
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
       a: i64 = {
-          __fuse_arr_7: i32[] = [1, 2, 3, 4, 5, 6] :i32[]
+          __fuse_arr_7: i32[*] = [1, 2, 3, 4, 5, 6] :i32[*]
           f: fn(i32) -> i32 = __lambda_snippet_3
           pred: fn(i32) -> bool = __lambda_snippet_4
           total: i64 = 0
@@ -115,7 +115,7 @@
           __off_13 = std.core.write_int(__buf_12, __off_13, b)
           std.core.finish_buffer(__buf_12, __off_13)
       } :string)
-      c: i64 = std.iter.count<i32>([10, 20, 30] :i32[])
+      c: i64 = std.iter.count<i32>([10, 20, 30] :i32[*])
       std.console.println<string>({
           __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
           __off_15: i64 = 0
@@ -124,7 +124,7 @@
           std.core.finish_buffer(__buf_14, __off_15)
       } :string)
       found_any: bool = {
-          __fuse_arr_16: i32[] = xs
+          __fuse_arr_16: i32[*] = xs
           f: fn(i32) -> i32 = __lambda_snippet_6
           pred: fn(i32) -> bool = __lambda_snippet_7
           __consumed_17: bool = false
@@ -155,7 +155,7 @@
           std.core.finish_buffer(__buf_18, __off_19)
       } :string)
       all_false: bool = {
-          __fuse_arr_20: i32[] = xs
+          __fuse_arr_20: i32[*] = xs
           pred: fn(i32) -> bool = __lambda_snippet_8
           pred: fn(i32) -> bool = __lambda_snippet_9
           __consumed_21: bool = false
@@ -181,7 +181,7 @@
           __consumed_21
       }
       all_true: bool = {
-          __fuse_arr_22: i32[] = xs
+          __fuse_arr_22: i32[*] = xs
           f: fn(i32) -> i32 = __lambda_snippet_10
           pred: fn(i32) -> bool = __lambda_snippet_11
           __consumed_23: bool = false
@@ -214,7 +214,7 @@
           std.core.finish_buffer(__buf_24, __off_25)
       } :string)
       f: i32 | null = {
-          __fuse_arr_26: i32[] = xs
+          __fuse_arr_26: i32[*] = xs
           f: fn(i32) -> i32 = __lambda_snippet_12
           pred: fn(i32) -> bool = __lambda_snippet_13
           __consumed_27: i32 | null = null
@@ -249,7 +249,7 @@
           } :string)
       }
       g: i32 | null = {
-          __fuse_arr_30: i32[] = xs
+          __fuse_arr_30: i32[*] = xs
           pred: fn(i32) -> bool = __lambda_snippet_14
           pred: fn(i32) -> bool = __lambda_snippet_15
           __consumed_31: i32 | null = null

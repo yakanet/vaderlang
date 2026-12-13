@@ -17,7 +17,7 @@
   expr 17:41    IdentExpr      :: Self
   expr 18:12    IdentExpr      :: i32
   expr 18:34    IdentExpr      :: i32
-  expr 22:23    IdentExpr      :: i32[][]
+  expr 22:23    IdentExpr      :: i32[*][*]
   expr 23:13    BinaryExpr     :: i32
   expr 23:13    IdentExpr      :: i32
   expr 23:20    BinaryExpr     :: i32
@@ -95,19 +95,19 @@
   expr 53:86    IdentExpr      :: Circle
   expr 54:13    StringLitExpr  :: string
   expr 54:16    CallExpr       :: i32
-  expr 54:16    FieldExpr      :: fn(i32[][]) -> i32
+  expr 54:16    FieldExpr      :: fn(i32[*][*]) -> i32
   expr 54:16    IdentExpr      :: Square
-  expr 54:24    SeqLitExpr     :: i32[][]
-  expr 54:25    SeqLitExpr     :: i32[]
-  expr 54:34    SeqLitExpr     :: i32[]
+  expr 54:24    SeqLitExpr     :: i32[*][*]
+  expr 54:25    SeqLitExpr     :: i32[*]
+  expr 54:34    SeqLitExpr     :: i32[*]
   expr 54:47    CallExpr       :: i32
-  expr 54:47    FieldExpr      :: fn(i32[][]) -> i32
+  expr 54:47    FieldExpr      :: fn(i32[*][*]) -> i32
   expr 54:47    IdentExpr      :: Circle
   expr 54:5     CallExpr       :: void
   expr 54:5     IdentExpr      :: fn(T) -> void
-  expr 54:55    SeqLitExpr     :: i32[][]
-  expr 54:56    SeqLitExpr     :: i32[]
-  expr 54:65    SeqLitExpr     :: i32[]
+  expr 54:55    SeqLitExpr     :: i32[*][*]
+  expr 54:56    SeqLitExpr     :: i32[*]
+  expr 54:65    SeqLitExpr     :: i32[*]
   expr 55:13    StringLitExpr  :: string
   expr 55:16    CallExpr       :: i32
   expr 55:16    FieldExpr      :: fn(i32) -> i32

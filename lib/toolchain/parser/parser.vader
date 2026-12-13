@@ -21,11 +21,11 @@ import "toolchain/span"
 /// lexer's and the parser's diagnostics.
 export ParsedSource :: struct {
     program:  Program
-    tokens:   Token[]
-    errors:   Diagnostic[]
+    tokens:   Token[*]
+    errors:   Diagnostic[*]
     /// The span of every comment, empty unless the parse kept them
     /// (`parse_source_with_docs`).
-    comments: Span[]
+    comments: Span[*]
 }
 
 export parse_source :: fn(source: string, file: string) -> ParsedSource =
@@ -117,7 +117,7 @@ export parse_module_header :: fn(source: string, file: string) -> ModuleHeader |
 
 // The index of the first token past the lines of decorators that open on
 // `tokens[from]`, blank lines included ; -1 when `tokens` ends inside one.
-past_decorator_lines :: fn(tokens: Token[], from: i64) -> i64 {
+past_decorator_lines :: fn(tokens: Token[*], from: i64) -> i64 {
     at := from
     for at < tokens.len() {
         kind :: tokens[at].kind
@@ -137,7 +137,7 @@ past_decorator_lines :: fn(tokens: Token[], from: i64) -> i64 {
 
 // The index past the decorator opening at `tokens[at]`: its line ends at the first
 // line break outside its arguments ; -1 when `tokens` ends first.
-past_decorator :: fn(tokens: Token[], at: i64) -> i64 {
+past_decorator :: fn(tokens: Token[*], at: i64) -> i64 {
     depth := 0
     for i in at..<tokens.len() {
         match tokens[i].kind {
@@ -155,7 +155,7 @@ past_decorator :: fn(tokens: Token[], at: i64) -> i64 {
 }
 
 // The header `module "<name>"` that `tokens[first]` opens, null when it is none.
-header_at :: fn(tokens: Token[], first: i64) -> ModuleHeader | null {
+header_at :: fn(tokens: Token[*], first: i64) -> ModuleHeader | null {
     // `module`, then the name: `StringBegin`, its `StringPart` unless it is empty,
     // `StringEnd`. An empty name is the parser's to refuse (P1028).
     if tokens.len() - first < 3 || !opens_module_line(tokens, first) {
@@ -188,10 +188,10 @@ MAX_EXPR_DEPTH :: 256
 // A field a parse changes is saved and restored by `mark` / `rewind`, which undo a
 // parse that is tried (`parse_fn_or_alias`).
 Parser :: struct {
-    tokens: Token[]
+    tokens: Token[*]
     file: string
     pos: i32 = 0
-    errors: Diagnostic[] = []
+    errors: Diagnostic[*] = []
     // The brackets open at the current token, `(`, `[`, `{` and an interpolation,
     // counted as `advance` consumes them. The two rules below hold at one depth
     // only: a bracket opened inside the construct ends what it encloses, so the
@@ -226,7 +226,7 @@ Parser :: struct {
     // Synthetic top-level decls a desugaring produces: the `NAME :: @comptime <expr>`
     // sugar becomes a `__comptime_NAME` fn. `parse_program` flushes these into the
     // decl list after each parsed decl.
-    pending_decls: Decl[] = []
+    pending_decls: Decl[*] = []
     // The `@comptime` arguments of decorators parsed so far, which number their
     // hidden constants (`decorator_argument_name`).
     computed_arguments: i32 = 0
@@ -240,7 +240,7 @@ Parser :: struct {
     depth_exceeded: bool = false
     // The `///` runs the lexer kept, empty unless the parse asked for docs, and the
     // first one no declaration has claimed yet (`take_doc`).
-    doc_runs: DocRun[] = []
+    doc_runs: DocRun[*] = []
     doc_cursor: i64 = 0
     // Whether an impl member may be a bare signature: in what a source stage
     // wrote, whose body stage gives the body (`parse_stage_written`).
@@ -515,7 +515,7 @@ export describe_token :: fn(t: Token) -> string {
 
 parse_program :: fn(p: Parser) -> Program {
     start_tok :: p.peek()
-    decls: Decl[]: []
+    decls: Decl[*]: []
     p.skip_newlines()
     module :: p.parse_optional_module_decl(p.module_decorators())
     p.skip_newlines()
@@ -553,7 +553,7 @@ parse_program :: fn(p: Parser) -> Program {
 
 // The decorators of the module, when the file opens on decorators that `module
 // "..."` follows: above any other declaration they are its own, left unread.
-module_decorators :: fn(p: Parser) -> Decorator[] {
+module_decorators :: fn(p: Parser) -> Decorator[*] {
     if !p.check(.At) || !opens_module_line(p.tokens, past_decorator_lines(p.tokens, i64(p.pos))) {
         return []
     }
@@ -566,7 +566,7 @@ module_decorators :: fn(p: Parser) -> Decorator[] {
 // field name, field-access target) keeps the regular identifier
 // semantics. Parser stays tolerant ; resolver enforces presence.
 
-parse_optional_module_decl :: fn(p: Parser, decorators: Decorator[]) -> ModuleDecl | null {
+parse_optional_module_decl :: fn(p: Parser, decorators: Decorator[*]) -> ModuleDecl | null {
     t :: p.peek()
     if t.kind != .Ident { return null }
     if t.text != "module" { return null }
@@ -760,7 +760,7 @@ static_assert_message :: fn(p: Parser, arg: Expr) -> string | null {
 }
 
 parse_decorated_decl :: fn(
-    p: Parser, decorators: Decorator[], visibility: Visibility,
+    p: Parser, decorators: Decorator[*], visibility: Visibility,
 ) -> Decl | null {
     if p.check(.KwImport) {
         return p.parse_import_decl(decorators)
@@ -787,8 +787,8 @@ parse_decorated_decl :: fn(
     return null
 }
 
-parse_decorators :: fn(p: Parser) -> Decorator[] {
-    out: Decorator[]: []
+parse_decorators :: fn(p: Parser) -> Decorator[*] {
+    out: Decorator[*]: []
     for p.check(.At) {
         out.push(p.parse_decorator())
         p.skip_newlines()
@@ -832,7 +832,7 @@ parse_decorator :: fn(p: Parser) -> Decorator {
         }
         name_tok = p.advance()
     }
-    args: CallArg[] = []
+    args: CallArg[*] = []
     if p.match_kind(.LParen) != null {
         declared :: qualifier != null || compiler_decorator_named(name_tok.text) == null
         args = p.parse_arguments(declared).items
@@ -851,7 +851,7 @@ parse_decorator :: fn(p: Parser) -> Decorator {
 /// import ; a bare path is a wildcard import (every function of the module
 /// becomes callable, prefix + UFCS). The `import "..." as name` form is
 /// rejected: write `name :: import "..."`.
-parse_import_decl :: fn(p: Parser, decorators: Decorator[]) -> ImportDecl {
+parse_import_decl :: fn(p: Parser, decorators: Decorator[*]) -> ImportDecl {
     start :: p.advance()  // `import`
     path_info :: p.expect_string_literal("import path")
 
@@ -886,7 +886,7 @@ parse_import_decl :: fn(p: Parser, decorators: Decorator[]) -> ImportDecl {
 
 /// Named-decl-position `name :: import "..."`. Routed from
 /// `parse_named_decl` when the RHS keyword after `::` is `import`.
-parse_named_import_decl :: fn(p: Parser, decorators: Decorator[], name_tok: Token) -> ImportDecl {
+parse_named_import_decl :: fn(p: Parser, decorators: Decorator[*], name_tok: Token) -> ImportDecl {
     p.advance()  // `import`
     path_info :: p.expect_string_literal("import path")
     lbrace :: p.match_kind(.LBrace)
@@ -907,7 +907,7 @@ parse_named_import_decl :: fn(p: Parser, decorators: Decorator[], name_tok: Toke
 /// Parse `a, b as c` ...` with the leading `{` already consumed. Closes
 /// on the matching `}`.
 parse_import_name_list_rest :: fn(p: Parser) -> CommaList<ImportName> {
-    names: ImportName[]: []
+    names: ImportName[*]: []
     trailing := false
     p.skip_newlines()
     if !p.check(.RBrace) {
@@ -1024,7 +1024,7 @@ peek_is_lhs_generic_alias_head :: fn(p: Parser) -> bool {
     return false
 }
 
-parse_lhs_generic_alias_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility) -> TypeAliasDecl {
+parse_lhs_generic_alias_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility) -> TypeAliasDecl {
     name_tok :: p.advance()  // ident
     type_params :: p.parse_angle_type_params()
     p.advance()  // `::`
@@ -1048,7 +1048,7 @@ missing_trait_name :: fn(p: Parser) -> TypeExpr {
     return ident_expr(t.span, t.text)
 }
 
-parse_impl_decl :: fn(p: Parser, decorators: Decorator[]) -> ImplDecl {
+parse_impl_decl :: fn(p: Parser, decorators: Decorator[*]) -> ImplDecl {
     start_tok :: p.peek()
     for_type :: p.parse_type()
     p.expect(.KwImplements, "`implements` keyword")
@@ -1056,14 +1056,14 @@ parse_impl_decl :: fn(p: Parser, decorators: Decorator[]) -> ImplDecl {
     // `Foo<T> implements<T: Bound> Trait<T> { ... }`. The angle list follows
     // the keyword that introduces a typeParam scope
     // (`fn<T>`, `struct<T>`, `trait<T>`, `implements<T>`).
-    type_params: TypeParam[] = []
+    type_params: TypeParam[*] = []
     if p.check(.Lt) {
         type_params = p.parse_angle_type_params()
     }
     // `Iterator<T>`, `Fmt.Display`.
     implemented :: if p.check(.Ident) { p.parse_named_type() } else { p.missing_trait_name() }
 
-    members: FnDecl[]: []
+    members: FnDecl[*]: []
     end_tok: Token = p.peek_at(-1)
     if p.check(.Arrow) {
         members.push(p.parse_sam_arrow_member())
@@ -1185,7 +1185,7 @@ parse_sam_block_member :: fn(p: Parser) -> FnDecl {
     }
 }
 
-parse_named_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility) -> Decl {
+parse_named_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility) -> Decl {
     name_tok :: p.advance()  // ident
     p.advance()              // `::`
 
@@ -1209,7 +1209,7 @@ parse_named_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibilit
 // The signature is parsed as a declaration first, then again as a type, since
 // the two read their parameters differently (`x: T` against `T`).
 parse_fn_or_alias :: fn(
-    p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token,
+    p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token,
 ) -> Decl {
     mark :: p.mark()
     decl :: p.parse_fn_decl(decorators, visibility, name_tok)
@@ -1277,13 +1277,13 @@ rewind :: fn(p: Parser, m: ParserMark) -> void {
     p.doc_cursor = m.doc_cursor
 }
 
-parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token) -> FnDecl {
+parse_fn_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token) -> FnDecl {
     p.advance()  // `fn`
     type_params :: p.parse_angle_type_params()
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    result_decorators: Decorator[] = []
+    result_decorators: Decorator[*] = []
     if p.match_kind(.Arrow) != null {
         result_decorators = p.parse_decorators()
         return_type = p.parse_type()
@@ -1358,7 +1358,7 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    result_decorators: Decorator[] = []
+    result_decorators: Decorator[*] = []
     if p.match_kind(.Arrow) != null {
         result_decorators = p.parse_decorators()
         return_type = p.parse_type()
@@ -1386,7 +1386,7 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
 }
 
 FnSignature :: struct {
-    params:         FnParam[]
+    params:         FnParam[*]
     /// From the `(` to the `)`, both included.
     span:           Span
     trailing_comma: bool = false
@@ -1398,12 +1398,12 @@ FnSignature :: struct {
 // it in the return value (rather than a mutable `Parser` field) keeps each
 // list-parser self-contained and free of read-immediately temporal coupling.
 CommaList :: struct<T> {
-    items:          T[]
+    items:          T[*]
     trailing_comma: bool
 }
 
 parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
-    params: FnParam[]: []
+    params: FnParam[*]: []
     trailing := false
     ellipsis: Ellipsis | null = null
     open :: p.expect(.LParen, "`(` after function name")
@@ -1508,7 +1508,7 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
     }
 }
 
-parse_struct_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token) -> StructDecl {
+parse_struct_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token) -> StructDecl {
     p.advance()  // `struct`
     type_params :: p.parse_angle_type_params()
     return p.parse_struct_body(decorators, visibility, name_tok, type_params, null)
@@ -1518,10 +1518,10 @@ parse_struct_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibili
 // a decorator. Its fields hold the values its arguments give, so it takes no type
 // parameter.
 parse_decorator_decl :: fn(
-    p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token,
+    p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token,
 ) -> StructDecl {
     p.advance()  // `decorator`
-    args: CallArg[] = []
+    args: CallArg[*] = []
     if p.match_kind(.LParen) != null {
         args = p.parse_call_args().items
         p.expect(.RParen, "`)` to close the places of a decorator")
@@ -1536,16 +1536,16 @@ parse_decorator_decl :: fn(
 // The body of a struct or a decorator, from its `{`.
 parse_struct_body :: fn(
     p: Parser,
-    decorators: Decorator[],
+    decorators: Decorator[*],
     visibility: Visibility,
     name_tok: Token,
-    type_params: TypeParam[],
-    decorator_args: CallArg[] | null,
+    type_params: TypeParam[*],
+    decorator_args: CallArg[*] | null,
 ) -> StructDecl {
     p.expect(.LBrace, "`{` to open struct body")
     p.skip_newlines()
-    fields: StructField[]: []
-    spreads: StructSpread[]: []
+    fields: StructField[*]: []
+    spreads: StructSpread[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
         doc :: p.take_doc()
         field_decos :: p.parse_decorators()
@@ -1559,7 +1559,7 @@ parse_struct_body :: fn(
         // field to its declaring module (typecheck enforces, T3054). Every other
         // decorator goes to the typecheck, which checks its place.
         field_visibility: Visibility = .Public
-        declared: Decorator[]: []
+        declared: Decorator[*]: []
         for d in field_decos {
             if d.is_compiler(.Internal) {
                 field_visibility = .Private
@@ -1631,7 +1631,7 @@ check_variadic_field :: fn(p: Parser, field: StructField, in_decorator: bool) ->
 
 // `...Base` in a struct body, after `written` fields. A spread brings the base's
 // fields as they are declared, so it takes no decorator.
-parse_struct_spread :: fn(p: Parser, decorators: Decorator[], written: i64) -> StructSpread {
+parse_struct_spread :: fn(p: Parser, decorators: Decorator[*], written: i64) -> StructSpread {
     for d in decorators {
         p.error(.UnknownDecoratorPlacement, d.span, "`@${d.name}` does not apply to a spread")
     }
@@ -1656,10 +1656,10 @@ skip_member_separator :: fn(p: Parser) -> void {
 // Angle type-param list `<T, U: Bound, ...>`. Each entry is `name` or
 // `name: bound` ; the bound parses as a type expression so trait bounds
 // (`<T: Hash & Eq>`) work via the same parser.
-parse_angle_type_params :: fn(p: Parser) -> TypeParam[] {
+parse_angle_type_params :: fn(p: Parser) -> TypeParam[*] {
     if !p.check(.Lt) { return [] }
     p.advance()  // `<`
-    out: TypeParam[]: []
+    out: TypeParam[*]: []
     p.skip_newlines()
     for !p.check(.Eof) {
         if p.check_closing_angle() { break }
@@ -1695,14 +1695,14 @@ parse_angle_type_params :: fn(p: Parser) -> TypeParam[] {
     return out
 }
 
-parse_trait_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token) -> TraitDecl {
+parse_trait_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token) -> TraitDecl {
     p.advance()  // `trait`
     type_params :: p.parse_angle_type_params()
     // Trait composition. Two forms :
     //   `Foo :: trait<T> = A & B`            (alias, no own methods)
     //   `Foo :: trait<T> : A & B { ... }`    (composes A & B + own methods)
     requires: TypeExpr | null = null
-    members: FnDecl[]: []
+    members: FnDecl[*]: []
     if p.match_kind(.Assign) != null {
         requires = p.parse_type()
         return TraitDecl {
@@ -1757,9 +1757,9 @@ reject_trait_member_defaults :: fn(p: Parser, member: FnDecl) -> void {
     }
 }
 
-parse_enum_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token) -> EnumDecl {
+parse_enum_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token) -> EnumDecl {
     p.advance()  // `enum`
-    header: TypeExpr[]: []
+    header: TypeExpr[*]: []
     if p.match_kind(.LParen) != null {
         header.push(p.parse_type())
         if p.match_kind(.Comma) != null {
@@ -1769,13 +1769,13 @@ parse_enum_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility
     }
     p.expect(.LBrace, "`{` to open enum body")
     p.skip_newlines()
-    variants: EnumVariant[]: []
+    variants: EnumVariant[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
         errors_before :: p.errors.len()
         doc :: p.take_doc()
         variant_decorators :: p.parse_decorators()
         v_tok :: p.expect(.Ident, "variant name")
-        variant_data: StructLitItem[] | null = null
+        variant_data: StructLitItem[*] | null = null
         if p.match_kind(.LBrace) != null {
             variant_data = p.parse_struct_lit_fields().items
             p.expect(.RBrace, "`}` to close variant data")
@@ -1830,7 +1830,7 @@ parse_enum_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility
 
 // `name :: value`: untyped top-level const. The typed shape uses the
 // Odin-style `name : Type : value` form parsed by `parse_typed_const_decl`.
-parse_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token) -> ConstDecl {
+parse_const_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token) -> ConstDecl {
     // Multi-line union with a leading pipe :
     //   T ::
     //       | A
@@ -1868,7 +1868,7 @@ parse_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibilit
 // was written. A block inner is used verbatim as the fn body (so a `return`
 // inside it works) ; any other expression is wrapped as the block's trailing
 // expression.
-desugar_comptime_const :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, name_tok: Token, ty: TypeExpr | null) -> ConstDecl {
+desugar_comptime_const :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility, name_tok: Token, ty: TypeExpr | null) -> ConstDecl {
     at_tok :: p.advance()         // `@`
     comptime_tok :: p.advance()   // `comptime`
     // A `{ ... }` block isn't an expression-position prefix, so parse it directly ;
@@ -1894,7 +1894,7 @@ at_compiler_decorator :: fn(p: Parser, which: CompilerDecorator) -> bool =
 // which marks it for the later passes (`is_comptime_const`).
 through_comptime_helper :: fn(
     p: Parser,
-    decorators: Decorator[],
+    decorators: Decorator[*],
     visibility: Visibility,
     name: string,
     name_span: Span,
@@ -1962,7 +1962,7 @@ lift_trailing_return :: fn(block: BlockExpr) -> BlockExpr {
     last :: block.stmts[n - 1]
     if last is ReturnStmt {
         if last.value != null {
-            kept: Stmt[]: []
+            kept: Stmt[*]: []
             for i in 0..<(n - 1) { kept.push(block.stmts[i]) }
             return BlockExpr { .span = block.span, .stmts = kept, .trailing = last.value }
         }
@@ -1972,7 +1972,7 @@ lift_trailing_return :: fn(block: BlockExpr) -> BlockExpr {
 
 // `name : Type : value`: typed top-level const, mirrors the local
 // `name : Type : value` immutable-let form for surface uniformity.
-parse_typed_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility) -> ConstDecl {
+parse_typed_const_decl :: fn(p: Parser, decorators: Decorator[*], visibility: Visibility) -> ConstDecl {
     name_tok :: p.advance()  // name
     p.advance()  // first `:`
     ty :: p.parse_type()
@@ -2191,7 +2191,7 @@ parse_type_primary :: fn(p: Parser) -> TypeExpr {
         //                      ArrayTypeExpr so the user-likely-meant-array
         //                      flow keeps working downstream.
         start :: p.advance()
-        elements: TypeExpr[]: []
+        elements: TypeExpr[*]: []
         p.skip_newlines()
         if p.check(.RBracket) {
             p.error(.ExpectedType, t.span, "empty `[]` is not a valid type")
@@ -2304,7 +2304,7 @@ parse_range_bound :: fn(p: Parser) -> Expr {
 parse_fn_type :: fn(p: Parser) -> FnTypeExpr {
     start :: p.advance()  // `fn`
     p.expect(.LParen, "`(` after `fn` in function type")
-    params: TypeExpr[]: []
+    params: TypeExpr[*]: []
     p.skip_newlines()
     if !p.check(.RParen) {
         for {
@@ -2331,8 +2331,8 @@ parse_fn_type :: fn(p: Parser) -> FnTypeExpr {
 // `Shr` token that the parser splits via `consume_closing_angle`). The
 // opening `<` must already have been consumed by the caller ; the closing
 // `>` (or first half of a `Shr`) is consumed before returning.
-parse_type_list_until_angle :: fn(p: Parser) -> TypeExpr[] {
-    out: TypeExpr[]: []
+parse_type_list_until_angle :: fn(p: Parser) -> TypeExpr[*] {
+    out: TypeExpr[*]: []
     p.skip_newlines()
     if p.check_closing_angle() {
         p.consume_closing_angle()
@@ -2373,7 +2373,7 @@ parse_block :: fn(p: Parser) -> BlockExpr {
         return BlockExpr { .span = p.span_of(lb, p.peek_at(-1)), .stmts = [], .trailing = null }
     }
     p.skip_newlines()
-    stmts: Stmt[]: []
+    stmts: Stmt[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
         s_opt :: p.parse_stmt()
         match s_opt {
@@ -2620,7 +2620,7 @@ kind_after_bracket_group :: fn(p: Parser) -> TokenKind {
 
 parse_destructure_assign :: fn(p: Parser) -> DestructureAssignStmt {
     start :: p.advance()  // `[`
-    targets: AssignTarget[]: []
+    targets: AssignTarget[*]: []
     for {
         p.skip_newlines()
         if p.check(.RBracket) {
@@ -2728,7 +2728,7 @@ parse_let_binding :: fn(p: Parser) -> LetBinding {
 parse_tuple_binding :: fn(p: Parser) -> TupleBinding {
     start :: p.advance()
     p.skip_newlines()
-    elements: LetBinding[]: []
+    elements: LetBinding[*]: []
     if !p.check(.RBracket) {
         for {
             p.skip_newlines()
@@ -2926,7 +2926,7 @@ parse_fallback_body :: fn(p: Parser) -> FallbackBody {
 // `left else ...`, every clause that follows: one node, each clause testing
 // `left`. `(a else b) else c`, parenthesised, is a fallback on a fallback.
 parse_fallback_chain :: fn(p: Parser, left: Expr) -> FallbackExpr {
-    clauses: FallbackClause[]: []
+    clauses: FallbackClause[*]: []
     for p.check(.KwElse) {
         clauses.push(p.parse_fallback_clause())
     }
@@ -3485,7 +3485,7 @@ parse_prefix :: fn(p: Parser) -> Expr {
                     p.read_default_only(intrinsic, at, p.span_of(at_tok, name_tok))
                 }
                 p.expect(.LParen, "`(` after `@${name_tok.text}`")
-                args: Expr[]: []
+                args: Expr[*]: []
                 p.skip_newlines()
                 intr_trailing := false
                 if !p.check(.RParen) {
@@ -3590,16 +3590,22 @@ parse_postfix :: fn(p: Parser, left: Expr, t: Token) -> Expr {
             .trailing_comma = args.trailing_comma,
         }
     }
-    // .LBracket: two readings :
-    //   `T[]`  (empty brackets) -> ArrayTypeExpr ; type-only construct,
-    //                             typechecker rejects it in value position.
-    //   `T[i]` (with index)     -> IndexExpr (ordinary value-level indexing).
-    if p.check_at(.RBracket, 1) {
+    // .LBracket: three readings :
+    //   `T[]`, `T[*]` -> ArrayTypeExpr ; type-only construct,
+    //                    typechecker rejects it in value position.
+    //   `T[i]`        -> IndexExpr (ordinary value-level indexing). `T[N]` is one
+    //                    too here: only a type position reads a fixed array.
+    dynamic :: p.check_at(.Star, 1) && p.check_at(.RBracket, 2)
+    if dynamic || p.check_at(.RBracket, 1) {
         p.advance()  // [
+        if dynamic {
+            p.advance()  // *
+        }
         rb :: p.advance()  // ]
         return ArrayTypeExpr {
             .span    = Span { .start = left.span.start, .end = rb.span.end },
             .element = left,
+            .kind    = if dynamic { .Dynamic } else { .Slice },
         }
     }
     p.advance()
@@ -3617,7 +3623,7 @@ parse_call_args :: fn(p: Parser) -> CommaList<CallArg> = p.parse_arguments(false
 // The arguments of a call, or of a declared decorator when `hoists` holds: there a
 // value may be written `@comptime <expr>` (`comptime_argument`).
 parse_arguments :: fn(p: Parser, hoists: bool) -> CommaList<CallArg> {
-    out: CallArg[]: []
+    out: CallArg[*]: []
     trailing := false
     p.skip_newlines()
     if p.check(.RParen) {
@@ -3850,7 +3856,7 @@ is_angle_scan_bailout :: fn(k: TokenKind) -> bool {
     return false
 }
 
-looks_like_struct_lit_body :: fn(tokens: Token[], pos_at_lbrace: i32) -> bool {
+looks_like_struct_lit_body :: fn(tokens: Token[*], pos_at_lbrace: i32) -> bool {
     n :: i32(tokens.len())
     i := pos_at_lbrace + 1
     for i < n {
@@ -3865,7 +3871,7 @@ looks_like_struct_lit_body :: fn(tokens: Token[], pos_at_lbrace: i32) -> bool {
 }
 
 parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLitSpread> {
-    out: (StructLitField | StructLitSpread)[]: []
+    out: (StructLitField | StructLitSpread)[*]: []
     trailing := false
     p.skip_newlines()
     for !p.check(.RBrace) && !p.check(.Eof) {
@@ -4029,7 +4035,7 @@ parse_lambda_of_one_param :: fn(p: Parser, param: FnParam) -> LambdaExpr {
 }
 
 // A named function's parameter names itself, which a call may pass an argument by.
-reject_destructured_parameters :: fn(p: Parser, params: FnParam[]) -> void {
+reject_destructured_parameters :: fn(p: Parser, params: FnParam[*]) -> void {
     for param in params {
         pattern :: param.pattern else continue
         p.error(
@@ -4080,7 +4086,7 @@ wrap_as_block :: fn(body: Expr) -> BlockExpr {
 
 parse_seq_lit :: fn(p: Parser) -> SeqLitExpr {
     lb :: p.advance()
-    elements: Expr[]: []
+    elements: Expr[*]: []
     trailing := false
     p.skip_newlines()
     if !p.check(.RBracket) {
@@ -4104,7 +4110,7 @@ parse_seq_lit :: fn(p: Parser) -> SeqLitExpr {
 
 parse_string_lit :: fn(p: Parser) -> StringLitExpr {
     begin :: p.advance()  // string_begin
-    parts: StringLitPart[]: []
+    parts: StringLitPart[*]: []
     for !p.check(.StringEnd) && !p.check(.Eof) {
         t :: p.peek()
         if t.kind == .StringPart {
@@ -4193,7 +4199,7 @@ parse_match_expr :: fn(p: Parser, partial: bool, unreachable: bool, opening: Spa
     saved_continuation :: p.no_dot_continuation_at
     p.no_dot_continuation_at = p.bracket_depth
     p.skip_newlines()
-    arms: MatchArm[]: []
+    arms: MatchArm[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
         arms.push(p.parse_match_arm())
         p.skip_newlines()
@@ -4265,7 +4271,7 @@ parse_match_arm :: fn(p: Parser) -> MatchArm {
     // parser already folded `A | B` into a single union `IsPattern`.)
     pattern: Pattern = first
     if p.check(.Pipe) {
-        alts: Pattern[]: [first]
+        alts: Pattern[*]: [first]
         for p.match_kind(.Pipe) != null {
             p.skip_newlines()
             alts.push(p.parse_pattern())
@@ -4461,7 +4467,7 @@ reject_tuple_pattern :: fn(p: Parser) -> WildcardPattern {
 parse_struct_pattern :: fn(p: Parser) -> StructPattern {
     start :: p.expect(.LBrace, "`{` to open struct pattern")
     p.skip_newlines()
-    fields: StructPatternField[]: []
+    fields: StructPatternField[*]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
         f_start :: p.peek()
         name :: p.expect(.Ident, "field name in struct pattern")
@@ -4723,7 +4729,7 @@ test_is_wit_interface_name :: fn() -> void {
 // The vaderdoc text of each declaration `src` parses to, keeping docs, joined by
 // `|`.
 decl_doc_texts :: fn(src: string) -> string {
-    out: string[]: []
+    out: string[*]: []
     for d in parse_source_with_docs(src, "t.vader").program.decls {
         out.push(doc_text(decl_doc(d)))
     }
@@ -4932,7 +4938,7 @@ test_a_decorator_on_the_parameter_of_a_lambda_is_rejected :: fn() -> void {
 }
 
 // The P1042 details of parsing `body` as the fields of `Name :: <head> { body }`.
-variadic_field_errors :: fn(head: string, body: string) -> string[] {
+variadic_field_errors :: fn(head: string, body: string) -> string[*] {
     src :: "Name :: ${head} {\n${body}\n}\n"
     errors :: parse_source(src, "test.vader").errors
     return errors.filter((e) -> e.code.id == "P1042").map((e) -> e.detail).collect()

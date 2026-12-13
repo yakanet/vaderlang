@@ -13,8 +13,8 @@ import "std/iter"
 
 Point :: struct { x: i32, y: i32 }
 
-products :: fn(a: i32[], b: i32[]) -> i64[] {
-    out: i64[]: []
+products :: fn(a: i32[*], b: i32[*]) -> i64[*] {
+    out: i64[*]: []
     for [x, y] in zip(a, b) {
         out.push(i64(x) * i64(y))
     }
@@ -25,8 +25,8 @@ main :: fn() -> i32 {
     p :: products([1, 2, 3, 4], [10, 20, 30])
     println("push: ${p.len()} ${p[0]} ${p[2]}")
 
-    labels: string[]: ["a", "b", "c"]
-    pts: Point[]: [
+    labels: string[*]: ["a", "b", "c"]
+    pts: Point[*]: [
         Point { .x = 10, .y = 1 },
         Point { .x = 20, .y = 2 },
         Point { .x = 30, .y = 3 },

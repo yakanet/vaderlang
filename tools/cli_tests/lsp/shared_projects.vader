@@ -32,10 +32,10 @@ SHAPES :: """
     export describe :: fn(s: Shape) -> i32 = s.area()
 
     export Grow :: trait {
-        grow :: fn(self, xs: i32[]) -> void
+        grow :: fn(self, xs: i32[*]) -> void
     }
 
-    export grow_all :: fn(g: Grow, xs: i32[]) -> void = g.grow(xs)
+    export grow_all :: fn(g: Grow, xs: i32[*]) -> void = g.grow(xs)
     """
 
 APP :: """
@@ -81,7 +81,7 @@ edited :: fn(client: Client, uri: string, version: i64, text: string) -> string 
 
 // The diagnostics of the publication for `uri` once `client` changed it to `text`,
 // its version `version`.
-diagnostics_from_edit :: fn(client: Client, uri: string, version: i64, text: string) -> JsonValue[] {
+diagnostics_from_edit :: fn(client: Client, uri: string, version: i64, text: string) -> JsonValue[*] {
     changed :: mark(client)
     client.send(did_change(uri, version, text))
     return diagnostics_of(client, uri, changed)
@@ -143,13 +143,13 @@ test_the_only_impl_of_an_imported_trait_changes_what_its_callers_do :: fn() -> v
         Pusher :: struct {}
 
         Pusher implements Grow {
-            grow :: fn(self, xs: i32[]) -> void {
+            grow :: fn(self, xs: i32[*]) -> void {
                 xs.push(1)
             }
         }
 
         main :: fn() -> i32 {
-            xs: i32[]: []
+            xs: i32[*]: []
             grow_all(Pusher {}, xs)
             return side_area(i32(xs.len()))
         }

@@ -54,7 +54,7 @@
   expr 109:87   FieldExpr      :: f32
   expr 109:87   IdentExpr      :: Box2
   expr 109:9    StringLitExpr  :: string
-  expr 111:19   SeqLitExpr     :: Box2[]
+  expr 111:20   SeqLitExpr     :: Box2[*]
   expr 112:14   RangeExpr      :: Range<i32>
   expr 113:14   CallExpr       :: Box2
   expr 113:14   IdentExpr      :: fn(Box2, f32) -> Box2
@@ -70,9 +70,9 @@
   expr 114:9    IfExpr         :: void
   expr 115:13   CallExpr       :: void
   expr 115:13   FieldExpr      :: fn(Box2) -> void
-  expr 115:13   IdentExpr      :: Box2[]
+  expr 115:13   IdentExpr      :: Box2[*]
   expr 115:23   IdentExpr      :: Box2
-  expr 119:14   IdentExpr      :: Box2[]
+  expr 119:14   IdentExpr      :: Box2[*]
   expr 120:18   CallExpr       :: f64
   expr 120:18   IdentExpr      :: type
   expr 120:22   CallExpr       :: f32
@@ -83,12 +83,12 @@
   expr 122:13   StringLitExpr  :: string
   expr 122:21   CallExpr       :: i64
   expr 122:21   FieldExpr      :: fn() -> i64
-  expr 122:21   IdentExpr      :: Box2[]
+  expr 122:21   IdentExpr      :: Box2[*]
   expr 122:5    CallExpr       :: void
   expr 122:5    IdentExpr      :: fn(T) -> void
   expr 122:53   IdentExpr      :: f64
   expr 22:12    StructLitExpr  :: CLibrary
-  expr 22:34    SeqLitExpr     :: string[]
+  expr 22:34    SeqLitExpr     :: string[*]
   expr 22:35    StringLitExpr  :: string
   expr 22:49    StringLitExpr  :: string
   expr 24:20    StringLitExpr  :: string

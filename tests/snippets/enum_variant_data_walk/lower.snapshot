@@ -4,12 +4,12 @@
   storage
     const HttpStatus$data: StatusInfo[]  data pool #3
     const HttpStatus$value: u16[]  data pool #2
-    const KEYWORDS: string[]  data pool #0
+    const KEYWORDS: string[*]  data pool #0
     const Word$data: WordInfo[]  data pool #1
   snippet.StatusInfo :: struct { reason: string, retry: bool }  // snippet$StatusInfo
   snippet.WordInfo :: struct { keyword: string }  // snippet$WordInfo
-  snippet.keywords :: fn() -> string[] {  // snippet$keywords
-      out: string[] = [] :string[]
+  snippet.keywords :: fn() -> string[*] {  // snippet$keywords
+      out: string[*] = [] :string[*]
       {
           __for_v_0: u8 = 0
           for __for_v_0 <= u8(3) {
@@ -23,7 +23,7 @@
       }
       return out
   }
-  snippet.__comptime_KEYWORDS :: fn() -> string[] {  // snippet$__comptime_KEYWORDS
+  snippet.__comptime_KEYWORDS :: fn() -> string[*] {  // snippet$__comptime_KEYWORDS
       snippet.keywords()
   }
   snippet.main :: fn() -> i32 {  // snippet$main

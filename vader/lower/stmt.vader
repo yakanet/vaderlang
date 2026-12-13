@@ -29,7 +29,7 @@ lower_block :: fn(
 ) -> LoweredBlock {
     entry_depth :: ctx.blocks.len()
     ctx.blocks.push(BlockCtx { .loop_id })
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     for stmt in block.stmts {
         lower_stmt_into(ctx, stmt, stmts)
         // `s = s + a ; s = s + b` builds the string twice: one buffer and one
@@ -63,7 +63,7 @@ lower_block :: fn(
     block_type :: trailing_type(trailing)
     // Pop the BlockCtx by maintaining the stack depth
     // invariant so nested blocks see only their own defers.
-    new_blocks: BlockCtx[]: []
+    new_blocks: BlockCtx[*]: []
     for i in 0..<entry_depth {
         new_blocks.push(ctx.blocks[i])
     }
@@ -73,7 +73,7 @@ lower_block :: fn(
     }
 }
 
-last_stmt_diverges :: fn(stmts: LoweredStmt[]) -> bool =
+last_stmt_diverges :: fn(stmts: LoweredStmt[*]) -> bool =
     stmts.len() > 0 && stmt_diverges(stmts[stmts.len() - 1])
 
 // The trailing value of a fn's own body is what the fn returns. None when a
@@ -101,7 +101,7 @@ trailing_type :: fn(trailing: LoweredExpr | null) -> Type {
 // Lower a single stmt and push its lowered form(s) onto `out`. Most
 // stmts produce exactly one ; tuple-destructure `let` produces one
 // __tup binding + N leaf lets ; defer currently produces zero.
-lower_stmt_into :: fn(ctx: FnLowerCtx, stmt: Stmt, out: LoweredStmt[]) -> void {
+lower_stmt_into :: fn(ctx: FnLowerCtx, stmt: Stmt, out: LoweredStmt[*]) -> void {
     match stmt {
         is LetStmt               -> { lower_let_into(ctx, stmt, out) }
         is AssignStmt            -> { out.push(lower_assign(ctx, stmt)) }
@@ -159,7 +159,7 @@ lower_stmt_into :: fn(ctx: FnLowerCtx, stmt: Stmt, out: LoweredStmt[]) -> void {
         }
         is ForStmt               -> { out.push(lower_for(ctx, stmt)) }
         is BreakStmt             -> {
-            drain: LoweredStmt[]: []
+            drain: LoweredStmt[*]: []
             drain_defers_to_loop(ctx, stmt.id, stmt.span, drain)
             exit :: lower_jump(ctx, stmt.id, stmt.label, true, stmt.span)
             if drain.len() > 0 {
@@ -170,7 +170,7 @@ lower_stmt_into :: fn(ctx: FnLowerCtx, stmt: Stmt, out: LoweredStmt[]) -> void {
             }
         }
         is ContinueStmt          -> {
-            drain: LoweredStmt[]: []
+            drain: LoweredStmt[*]: []
             drain_defers_to_loop(ctx, stmt.id, stmt.span, drain)
             exit :: lower_jump(ctx, stmt.id, stmt.label, false, stmt.span)
             if drain.len() > 0 {
@@ -198,7 +198,7 @@ lower_stmt_into :: fn(ctx: FnLowerCtx, stmt: Stmt, out: LoweredStmt[]) -> void {
     }
 }
 
-lower_let_into :: fn(ctx: FnLowerCtx, let_stmt: LetStmt, out: LoweredStmt[]) -> void {
+lower_let_into :: fn(ctx: FnLowerCtx, let_stmt: LetStmt, out: LoweredStmt[*]) -> void {
     match simple :: let_stmt.binding {
         is SimpleBinding   -> {
             symbol_or_null :: resolve_binding(ctx, simple.name_span)
@@ -338,7 +338,7 @@ lower_return :: fn(ctx: FnLowerCtx, return_stmt: ReturnStmt) -> LoweredStmt {
     }
     drain :: pop_defers_to_fn_root(ctx, span)
         else return LoweredReturn { .span, .value }
-    exit: LoweredStmt[]: []
+    exit: LoweredStmt[*]: []
     read :: evaluate_then_drain(ctx, value, drain, "result", exit)
     exit.push(LoweredReturn { .span, .value = read })
     return wrap_stmts(span, exit)
@@ -355,7 +355,7 @@ evaluate_then_drain :: fn(
     value: LoweredExpr | null,
     drain: LoweredStmt,
     name: string,
-    out: LoweredStmt[],
+    out: LoweredStmt[*],
 ) -> LoweredExpr | null {
     read: LoweredExpr | null = null
     if value != null {
@@ -445,7 +445,7 @@ lowered_jump_label :: fn(ctx: FnLowerCtx, jump_id: i64, written: string | null) 
 // `jump_id` targets: break/continue exit every loop body up to their target's,
 // not the fn.
 drain_defers_to_loop :: fn(
-    ctx: FnLowerCtx, jump_id: i64, span: Span, out: LoweredStmt[],
+    ctx: FnLowerCtx, jump_id: i64, span: Span, out: LoweredStmt[*],
 ) -> void {
     target :: ctx.typed.jump_targets[jump_id]
     total: i32 = 0
@@ -549,13 +549,13 @@ lower_comptime_for_in :: fn(ctx: FnLowerCtx, for_stmt: ForStmt, in_form: InFor) 
     // Save the prior binding so nested `@comptime for` over the same
     // name doesn't silently clobber an outer scope's substitution.
     prior :: ctx.comptime_bindings[binding_symbol.id]
-    unrolled: LoweredStmt[]: []
+    unrolled: LoweredStmt[*]: []
     // The unrolled loop leaves no loop behind: its `continue` leaves the copy of
     // the body it is in, its `break` all of them.
     ctx.jump_frames.push(JumpFrame {
         .loop_id = for_stmt.id, .breaks_land = false, .continue_lands = false,
     })
-    copies: LoweredBlock[]: []
+    copies: LoweredBlock[*]: []
     for elt in arr_lit.elements {
         ctx.comptime_bindings[binding_symbol.id] = elt
         copies.push(lower_block(ctx, for_stmt.body, false, for_stmt.id))

@@ -13,34 +13,34 @@
   expr 17:62    IdentExpr      :: T
   expr 19:43    FieldExpr      :: T
   expr 19:43    IdentExpr      :: Holder<T>
-  expr 22:22    SeqLitExpr     :: void[]
-  expr 22:23    CallExpr       :: void
-  expr 22:23    IdentExpr      :: fn() -> void
-  expr 22:34    CallExpr       :: void
-  expr 22:34    IdentExpr      :: fn() -> void
+  expr 22:23    SeqLitExpr     :: void[*]
+  expr 22:24    CallExpr       :: void
+  expr 22:24    IdentExpr      :: fn() -> void
+  expr 22:35    CallExpr       :: void
+  expr 22:35    IdentExpr      :: fn() -> void
   expr 23:13    CallExpr       :: i64
   expr 23:13    FieldExpr      :: fn() -> i64
-  expr 23:13    IdentExpr      :: void[]
+  expr 23:13    IdentExpr      :: void[*]
   expr 23:5     CallExpr       :: void
   expr 23:5     IdentExpr      :: fn(T) -> void
   expr 24:18    CallExpr       :: void
   expr 24:18    IdentExpr      :: fn() -> void
   expr 24:5     CallExpr       :: void
   expr 24:5     FieldExpr      :: fn(void) -> void
-  expr 24:5     IdentExpr      :: void[]
+  expr 24:5     IdentExpr      :: void[*]
   expr 25:18    CallExpr       :: void
   expr 25:18    IdentExpr      :: fn() -> void
-  expr 25:5     IdentExpr      :: void[]
+  expr 25:5     IdentExpr      :: void[*]
   expr 25:5     IndexExpr      :: void
   expr 26:13    CallExpr       :: i64
   expr 26:13    FieldExpr      :: fn() -> i64
-  expr 26:13    IdentExpr      :: void[]
+  expr 26:13    IdentExpr      :: void[*]
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void
   expr 27:13    BinaryExpr     :: bool
   expr 27:13    CallExpr       :: null | void
   expr 27:13    IdentExpr      :: fn(T) -> null | T
-  expr 27:18    IdentExpr      :: void[]
+  expr 27:18    IdentExpr      :: void[*]
   expr 27:18    IndexExpr      :: void
   expr 27:33    IdentExpr      :: void
   expr 27:5     CallExpr       :: void

@@ -22,9 +22,9 @@ start :: fn() -> Counter = START
 
 first_prime :: fn() -> i32 = PRIMES[0]
 
-primes :: fn() -> i32[] = PRIMES
+primes :: fn() -> i32[*] = PRIMES
 
-starts :: fn() -> Counter[] = STARTS
+starts :: fn() -> Counter[*] = STARTS
 
 alias :: fn() -> Counter = ALIAS
 

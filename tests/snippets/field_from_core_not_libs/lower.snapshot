@@ -1,11 +1,11 @@
 # Lower
 
 ## snippet
-  snippet.count_fields :: fn(fs: Field[]) -> i32 {  // snippet$count_fields
+  snippet.count_fields :: fn(fs: Field[*]) -> i32 {  // snippet$count_fields
       i32(@array.len(fs))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      snippet.count_fields([] :Field[])
+      snippet.count_fields([] :Field[*])
   }
 
 ## snippet/db

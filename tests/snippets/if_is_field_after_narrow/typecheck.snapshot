@@ -21,16 +21,16 @@
   expr 31:8     BinaryExpr     :: bool
   expr 31:8     IdentExpr      :: ArrayVal | IntVal
   expr 37:13    IdentExpr      :: ArrayVal
-  expr 37:31    FieldExpr      :: i32[]
+  expr 37:31    FieldExpr      :: i32[*]
   expr 37:31    IdentExpr      :: ArrayVal
   expr 37:31    IndexExpr      :: i32
   expr 37:5     IfExpr         :: void
   expr 37:8     BinaryExpr     :: bool
   expr 37:8     IdentExpr      :: ArrayVal | IntVal | StructVal
   expr 42:15    StructLitExpr  :: StructVal
-  expr 42:53    SeqLitExpr     :: i32[]
+  expr 42:53    SeqLitExpr     :: i32[*]
   expr 43:15    StructLitExpr  :: ArrayVal
-  expr 43:52    SeqLitExpr     :: i32[]
+  expr 43:52    SeqLitExpr     :: i32[*]
   expr 44:15    StructLitExpr  :: IntVal
   expr 45:13    StringLitExpr  :: string
   expr 45:27    CallExpr       :: i32

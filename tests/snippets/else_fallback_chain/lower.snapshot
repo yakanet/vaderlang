@@ -70,7 +70,7 @@
   snippet.loop_sum :: fn() -> i32 {  // snippet$loop_sum
       total: i32 = 0
       {
-          __for_arr_0: i32[] = [-1, 2, 0, 3] :i32[]
+          __for_arr_0: i32[*] = [-1, 2, 0, 3] :i32[*]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

@@ -55,8 +55,10 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
-              }
+                },
+                "suffix": "[*]"
+              },
+              "suffix": "[*]"
             },
             "visibility": "public",
             "default": null

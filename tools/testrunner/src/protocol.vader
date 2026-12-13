@@ -161,8 +161,8 @@ event_entries :: fn(event: string, case: string) -> Map<string, JsonValue> {
     return entries
 }
 
-json_strings :: fn(values: string[]) -> JsonArray {
-    items: JsonValue[]: []
+json_strings :: fn(values: string[*]) -> JsonArray {
+    items: JsonValue[*]: []
     for value in values {
         items.push(JsonString(value))
     }

@@ -9,7 +9,7 @@
   snippet.Circle.area :: fn(self: Circle) -> f64 {  // snippet$Circle$Shape$area
       (3.0 * self.r) * self.r
   }
-  snippet.area_of :: fn(u: Circle | f64[] | Sq) -> f64 {  // snippet$area_of
+  snippet.area_of :: fn(u: Circle | f64[*] | Sq) -> f64 {  // snippet$area_of
       @vcall(snippet.Shape.area, u)
   }
   snippet.i32.loud :: fn(self: i32) -> string {  // snippet$i32$Loud$loud
@@ -27,7 +27,7 @@
   snippet.shout :: fn(x: i32 | string) -> string {  // snippet$shout
       @vcall(snippet.Loud.loud, x)
   }
-  snippet.Log :: struct { lines: string[] }  // snippet$Log
+  snippet.Log :: struct { lines: string[*] }  // snippet$Log
   snippet.Log.set_at :: fn(self: Log, k: string, v: i32) -> void {  // snippet$Log$std_core$IndexSet$set_at
       @array.push(self.lines, {
           __p_0: string = k
@@ -53,7 +53,7 @@
   snippet.Tally.set_at :: fn(self: Tally, k: string, v: i32) -> void {  // snippet$Tally$std_core$IndexSet$set_at
       std.collections.Map<string, i32>.set_at(self.counts, k, v * 10)
   }
-  snippet.Cell :: struct { cells: i32[] }  // snippet$Cell
+  snippet.Cell :: struct { cells: i32[*] }  // snippet$Cell
   snippet.Cell.at :: fn(self: Cell, k: string) -> i32 {  // snippet$Cell$std_core$Index$at
       self.cells[0]
   }
@@ -68,10 +68,10 @@
   snippet.Odd.contains :: fn(self: Odd, x: i64) -> bool {  // snippet$Odd$std_core$Contains$contains
       (x % i64(2)) == i64(1)
   }
-  snippet.holds :: fn(c: i64[] | Odd, k: i64) -> bool {  // snippet$holds
+  snippet.holds :: fn(c: i64[*] | Odd, k: i64) -> bool {  // snippet$holds
       @vcall(std.core.Contains.contains, c, k)
   }
-  snippet.lacks :: fn(c: i64[] | Odd, k: i64) -> bool {  // snippet$lacks
+  snippet.lacks :: fn(c: i64[*] | Odd, k: i64) -> bool {  // snippet$lacks
       !@vcall(std.core.Contains.contains, c, k)
   }
   snippet.holds_value :: fn(c: Contains<i64>, k: i64) -> bool {  // snippet$holds_value
@@ -98,19 +98,19 @@
       return if sum is Money { snippet.Money.to_string(Money(sum)) } else { "?" } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<string>(concat_5(std.core.f64.to_string(snippet.area_of(Sq { .s = 2.0 })), " ", std.core.f64.to_string(snippet.area_of(Circle { .r = 1.0 })), " ", std.core.f64.to_string(snippet.area_of([1.0] :f64[]))))
+      std.console.println<string>(concat_5(std.core.f64.to_string(snippet.area_of(Sq { .s = 2.0 })), " ", std.core.f64.to_string(snippet.area_of(Circle { .r = 1.0 })), " ", std.core.f64.to_string(snippet.area_of([1.0] :f64[*]))))
       std.console.println<string>(concat_3(snippet.shout(3), " ", snippet.shout("a")))
       m: Map<string, i32> = Map<string, i32> {
-          .ekeys = [] :string[],
-          .evals = [] :i32[],
-          .index = [] :i32[],
+          .ekeys = [] :string[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
           .tombs = i64(0),
       }
       snippet.put(m)
-      l: Log = Log { .lines = [] :string[] }
+      l: Log = Log { .lines = [] :string[*] }
       snippet.put(l)
       std.console.println<string>({
           __p_0: i64 = std.collections.len<string, i32>(m)
@@ -124,16 +124,16 @@
       } :string)
       t: Tally = Tally {
           .counts = Map<string, i32> {
-              .ekeys = [] :string[],
-              .evals = [] :i32[],
-              .index = [] :i32[],
+              .ekeys = [] :string[*],
+              .evals = [] :i32[*],
+              .index = [] :i32[*],
               .mask = i64(0),
               .grow_at = i64(0),
               .size = i64(0),
               .tombs = i64(0),
           },
       }
-      c: Cell = Cell { .cells = [5] :i32[] }
+      c: Cell = Cell { .cells = [5] :i32[*] }
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
           __off_5: i64 = 0
@@ -142,7 +142,7 @@
           __off_5 = std.core.write_int(__buf_4, __off_5, snippet.bump(c))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
-      xs: i64[] = [i64(4), i64(8)] :i64[]
+      xs: i64[*] = [i64(4), i64(8)] :i64[*]
       odd: Odd = Odd { .n = i64(0) }
       std.console.println<string>({
           __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
@@ -233,7 +233,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

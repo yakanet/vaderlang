@@ -34,7 +34,7 @@ settle_yields :: fn(ctx: FnLowerCtx, body: LoweredBlock) -> LoweredBlock = settl
 // A block in statement position: its trailing value is dropped, as the split
 // drops it.
 settle_block :: fn(ctx: FnLowerCtx, b: LoweredBlock) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     settle_stmts(ctx, b.stmts, stmts)
     trailing :: b.trailing
     if trailing == null || !holds_yield(trailing) {
@@ -44,13 +44,13 @@ settle_block :: fn(ctx: FnLowerCtx, b: LoweredBlock) -> LoweredBlock {
     return LoweredBlock { ...b, .stmts, .trailing = null }
 }
 
-settle_stmts :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[], out: LoweredStmt[]) -> void {
+settle_stmts :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[*], out: LoweredStmt[*]) -> void {
     for s in stmts {
         settle_stmt(ctx, s, out)
     }
 }
 
-settle_stmt :: fn(ctx: FnLowerCtx, s: LoweredStmt, out: LoweredStmt[]) -> void {
+settle_stmt :: fn(ctx: FnLowerCtx, s: LoweredStmt, out: LoweredStmt[*]) -> void {
     match s {
         is LoweredLet -> {
             out.push(LoweredLet { ...s, .value = settle_operand(ctx, s.value, out) })
@@ -105,7 +105,7 @@ settle_stmt :: fn(ctx: FnLowerCtx, s: LoweredStmt, out: LoweredStmt[]) -> void {
 // An `if` or a block in statement position is split as it stands: only a
 // condition holding a `yield` moves out. Any other expression is a value
 // nobody reads.
-settle_expr_stmt :: fn(ctx: FnLowerCtx, s: LoweredExprStmt, out: LoweredStmt[]) -> void {
+settle_expr_stmt :: fn(ctx: FnLowerCtx, s: LoweredExprStmt, out: LoweredStmt[*]) -> void {
     e :: s.expr
     if e is LoweredBlock {
         out.push(LoweredExprStmt { ...s, .expr = settle_block(ctx, e) })
@@ -126,7 +126,7 @@ settle_expr_stmt :: fn(ctx: FnLowerCtx, s: LoweredExprStmt, out: LoweredStmt[]) 
 }
 
 // `e` as a statement, its condition settled into `cond` already.
-settle_if_stmt :: fn(ctx: FnLowerCtx, e: LoweredIf, cond: LoweredExpr, out: LoweredStmt[]) -> void {
+settle_if_stmt :: fn(ctx: FnLowerCtx, e: LoweredIf, cond: LoweredExpr, out: LoweredStmt[*]) -> void {
     else_block :: e.else_block
     out.push(
         LoweredExprStmt {
@@ -146,13 +146,13 @@ settle_if_stmt :: fn(ctx: FnLowerCtx, e: LoweredIf, cond: LoweredExpr, out: Lowe
 // would have evaluated the condition.
 settle_loop :: fn(ctx: FnLowerCtx, s: LoweredLoop) -> LoweredLoop {
     body :: settle_block(ctx, s.body)
-    step: LoweredStmt[]: []
+    step: LoweredStmt[*]: []
     settle_stmts(ctx, s.step, step)
     cond :: s.cond
     if cond == null || !holds_yield(cond) {
         return LoweredLoop { ...s, .body, .step }
     }
-    head: LoweredStmt[]: []
+    head: LoweredStmt[*]: []
     test :: settle_value(ctx, cond, head)
     head.push(
         LoweredExprStmt {
@@ -183,7 +183,7 @@ settle_loop :: fn(ctx: FnLowerCtx, s: LoweredLoop) -> LoweredLoop {
 
 // `e` as an operand: unchanged when it holds no `yield`, its settled value
 // otherwise.
-settle_operand :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[]) -> LoweredExpr =
+settle_operand :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[*]) -> LoweredExpr =
     if holds_yield(e) { settle_value(ctx, e, out) } else { e }
 
 // `e` as an operand an operand holding a `yield` follows: its value is stored
@@ -192,7 +192,7 @@ settle_ahead :: fn(
     ctx: FnLowerCtx,
     e: LoweredExpr,
     yield_follows: bool,
-    out: LoweredStmt[],
+    out: LoweredStmt[*],
 ) -> LoweredExpr {
     value :: settle_operand(ctx, e, out)
     return if yield_follows { store(ctx, value, out) } else { value }
@@ -204,12 +204,12 @@ settle_place :: fn(
     ctx: FnLowerCtx,
     place: LoweredExpr,
     yield_follows: bool,
-    out: LoweredStmt[],
+    out: LoweredStmt[*],
 ) -> LoweredExpr {
     if place is LoweredIdent {
         return place
     }
-    settled: LoweredExpr[]: []
+    settled: LoweredExpr[*]: []
     for operand in operands_of(place) {
         settled.push(settle_ahead(ctx, operand, yield_follows, out))
     }
@@ -218,7 +218,7 @@ settle_place :: fn(
 
 // The value of `e`, which holds a `yield`: the statements it needs go to `out`,
 // in order, and the expression returned reads what they computed.
-settle_value :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[]) -> LoweredExpr {
+settle_value :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[*]) -> LoweredExpr {
     if e is LoweredBlock {
         settle_stmts(ctx, e.stmts, out)
         trailing :: e.trailing else return mk_void_block([], e.span)
@@ -240,7 +240,7 @@ settle_value :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[]) -> Lower
     for last >= 0 && !holds_yield(operands[last]) {
         last -= 1
     }
-    settled: LoweredExpr[]: []
+    settled: LoweredExpr[*]: []
     for i in 0..<operands.len() {
         operand :: operands[i]
         settled.push(
@@ -258,7 +258,7 @@ settle_value :: fn(ctx: FnLowerCtx, e: LoweredExpr, out: LoweredStmt[]) -> Lower
 
 // An `if` holding a `yield`: when a branch holds it, the `if` becomes a
 // statement whose branches store their value in a fresh local.
-settle_if :: fn(ctx: FnLowerCtx, e: LoweredIf, out: LoweredStmt[]) -> LoweredExpr {
+settle_if :: fn(ctx: FnLowerCtx, e: LoweredIf, out: LoweredStmt[*]) -> LoweredExpr {
     cond :: settle_operand(ctx, e.cond, out)
     else_block :: e.else_block
     if !holds_yield(e.then_block) && (else_block == null || !holds_yield(else_block)) {
@@ -300,7 +300,7 @@ finished_if :: fn(e: LoweredIf) -> LoweredExpr {
 // A branch of an `if` used as a value, made a statement block that stores its
 // value in `slot` ; a branch that leaves stores nothing.
 store_block :: fn(ctx: FnLowerCtx, b: LoweredBlock, slot: Symbol, type: Type) -> LoweredBlock {
-    stmts: LoweredStmt[]: []
+    stmts: LoweredStmt[*]: []
     settle_stmts(ctx, b.stmts, stmts)
     trailing :: b.trailing else return mk_void_block(stmts, b.span)
     value :: settle_operand(ctx, trailing, stmts)
@@ -327,7 +327,7 @@ names_callee :: fn(e: LoweredExpr, operand: i64) =
 
 // `value` stored in a fresh local, read back ; what no statement can change is
 // read as it stands.
-store :: fn(ctx: FnLowerCtx, value: LoweredExpr, out: LoweredStmt[]) -> LoweredExpr {
+store :: fn(ctx: FnLowerCtx, value: LoweredExpr, out: LoweredStmt[*]) -> LoweredExpr {
     if is_literal(value) || value is LoweredDataConst | LoweredTypeConst {
         return value
     }
@@ -377,7 +377,7 @@ holds_yield :: fn(e: LoweredExpr) -> bool {
 // The operands of `e`, in the order they are evaluated. `with_operands` puts
 // them back: both list every operand of every form, so a form added later
 // breaks the build here instead of losing its operands to the rewrite.
-operands_of :: fn(e: LoweredExpr) -> LoweredExpr[] = match e {
+operands_of :: fn(e: LoweredExpr) -> LoweredExpr[*] = match e {
     is LoweredCall -> prepended(e.callee, e.args)
     is LoweredVirtualCall -> prepended(e.receiver, e.args)
     is LoweredIntrinsicCall -> e.args
@@ -402,7 +402,7 @@ operands_of :: fn(e: LoweredExpr) -> LoweredExpr[] = match e {
     is LoweredUnreachable | LoweredGlobalGet -> []
 }
 
-with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[]) -> LoweredExpr = match e {
+with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[*]) -> LoweredExpr = match e {
     is LoweredCall -> LoweredCall { ...e, .callee = ops[0], .args = ops[1..<ops.len()] }
     is LoweredVirtualCall -> LoweredVirtualCall {
         ...e,
@@ -431,16 +431,16 @@ with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[]) -> LoweredExpr = match e
     is LoweredUnreachable | LoweredGlobalGet -> e
 }
 
-prepended :: fn(first: LoweredExpr, rest: LoweredExpr[]) -> LoweredExpr[] {
-    out: LoweredExpr[]: [first]
+prepended :: fn(first: LoweredExpr, rest: LoweredExpr[*]) -> LoweredExpr[*] {
+    out: LoweredExpr[*]: [first]
     for e in rest {
         out.push(e)
     }
     return out
 }
 
-field_values :: fn(fields: LoweredStructLitField[]) -> LoweredExpr[] {
-    out: LoweredExpr[]: []
+field_values :: fn(fields: LoweredStructLitField[*]) -> LoweredExpr[*] {
+    out: LoweredExpr[*]: []
     for f in fields {
         out.push(f.value)
     }
@@ -448,10 +448,10 @@ field_values :: fn(fields: LoweredStructLitField[]) -> LoweredExpr[] {
 }
 
 with_field_values :: fn(
-    fields: LoweredStructLitField[],
-    values: LoweredExpr[],
-) -> LoweredStructLitField[] {
-    out: LoweredStructLitField[]: []
+    fields: LoweredStructLitField[*],
+    values: LoweredExpr[*],
+) -> LoweredStructLitField[*] {
+    out: LoweredStructLitField[*]: []
     for i in 0..<fields.len() {
         out.push(LoweredStructLitField { ...fields[i], .value = values[i] })
     }

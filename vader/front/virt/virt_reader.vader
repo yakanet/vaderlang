@@ -28,12 +28,12 @@ import "vader/core/types"
 /// `scopes` and `pending` are reused across functions (only their
 /// cursors reset to 0).
 ParserState :: struct {
-    ops:        Op[]
-    table:      i32[]
-    scopes:     ScopeEntry[]
-    scope_sp:   i64[]
-    pending:    PendingBranch[]
-    pending_sp: i64[]
+    ops:        Op[*]
+    table:      i32[*]
+    scopes:     ScopeEntry[*]
+    scope_sp:   i64[*]
+    pending:    PendingBranch[*]
+    pending_sp: i64[*]
 }
 
 /// Strip a trailing `; ...` comment (the .virt format glues a source-
@@ -107,8 +107,8 @@ after_first :: fn(s: string, c: char) -> string {
 ///
 /// @param csv  string body, e.g. `"1,2,3"` or `""`.
 /// @return     parsed ids, in order.
-parse_int_list :: fn(csv: string) -> i32[] {
-    ids: i32[]: []
+parse_int_list :: fn(csv: string) -> i32[*] {
+    ids: i32[*]: []
     if csv.byte_len() == 0 { return ids }
     parts :: csv.split(",")
     n :: parts.len()
@@ -125,7 +125,7 @@ parse_int_list :: fn(csv: string) -> i32[] {
 /// @param cleaned  the .virt line, already comment-stripped.
 /// @param strings  the module-wide string pool, appended to in place.
 /// @error          `DirectiveError` saying why the string could not be appended.
-parse_string_decl :: fn(cleaned: string, strings: string[]) -> void | DirectiveError {
+parse_string_decl :: fn(cleaned: string, strings: string[*]) -> void | DirectiveError {
     after :: cleaned.trim_prefix("string ")
     text :: quoted_text(after) else {
         return DirectiveError { .reason = "expected `string <index> \"...\"`, got no quoted text" }
@@ -148,8 +148,8 @@ quoted_text :: fn(line: string) -> string | null {
 ///
 /// @param s  hex digits (no `0x` prefix, no separators).
 /// @return   one byte per pair of hex digits, in input order.
-hex_to_bytes :: fn(s: string) -> u8[] {
-    out: u8[]: []
+hex_to_bytes :: fn(s: string) -> u8[*] {
+    out: u8[*]: []
     i: i64 = 0
     len :: s.byte_len()
     for i + 1 < len {
@@ -870,7 +870,7 @@ roundtrip_op_text :: fn(op: Op) -> string {
 // One op of every variant, in the order `Op` lists them, each operand set to a
 // value its writer prints. A new op fails `test_every_op_round_trips` on the
 // count until it has its entry here.
-one_of_each_op :: fn() -> Op[] = [
+one_of_each_op :: fn() -> Op[*] = [
     Unreachable { .reason = "test" },
     I32Const { .value = -7 },
     LocalGet { .slot = 1 },

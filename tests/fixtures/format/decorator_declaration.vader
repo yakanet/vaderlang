@@ -7,7 +7,7 @@ module "decorator_declaration"
 /// A route of the HTTP server.
 export Route :: decorator( .Function,repeatable = true ) {
     path: string
-    tags: string[] = []
+    tags: string[*] = []
 }
 
 Marker :: decorator() {}

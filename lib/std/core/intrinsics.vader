@@ -46,22 +46,22 @@ export Intrinsic :: trait {
     /// Number of live elements of `xs`.
     array_len :: fn<T>(xs: T[]) -> i64
     /// Append `value` to `xs`, growing its storage as needed.
-    array_push :: fn<T>(xs: T[], value: T) -> void
+    array_push :: fn<T>(xs: T[*], value: T) -> void
     /// Append every element of `other` to `xs`.
-    array_push_all :: fn<T>(xs: T[], other: T[]) -> void
+    array_push_all :: fn<T>(xs: T[*], other: T[]) -> void
     /// Copy `count` elements of `xs` from `source_offset` into `destination` from
     /// `destination_offset`.
     array_copy_to :: fn<T>(
         xs: T[],
         source_offset: i64,
-        destination: T[],
+        destination: T[*],
         destination_offset: i64,
         count: i64,
     ) -> void
     /// Remove and return the last element of `xs` ; null when it is empty.
-    array_remove_last :: fn<T>(xs: T[]) -> T | null
+    array_remove_last :: fn<T>(xs: T[*]) -> T | null
     /// Drop every element of `xs`, keeping its capacity.
-    array_clear :: fn<T>(xs: T[]) -> void
+    array_clear :: fn<T>(xs: T[*]) -> void
 
     // ---- byte buffers ---------------------------------------------------
 

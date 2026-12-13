@@ -17,7 +17,7 @@ export identity :: fn<T>(x: T) -> T {
 pick_second :: fn<A, B>(a: A, b: B) -> B = b
 
 // A type parameter inside an array parameter.
-export first :: fn<T>(arr: T[], fallback: T) -> T {
+export first :: fn<T>(arr: T[*], fallback: T) -> T {
     if arr.len() > 0 {
         return arr[0]
     }

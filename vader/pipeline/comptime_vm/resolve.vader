@@ -58,17 +58,17 @@ Vm :: import "vader/vm"
 ///                   its result `Value` can't be bridged (cf. `bridge.vader`).
 export resolve_vm_required_decls :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: Ct.EvaluatedProject,
-    owners: string[] | null, diags: Diagnostic[],
+    owners: string[*] | null, diags: Diagnostic[*],
 ) -> void {
     home :: current_working_directory()
-    pending: Ct.VmRequiredDecl[] = decls_of(evaluated.vm_required, owners)
+    pending: Ct.VmRequiredDecl[*] = decls_of(evaluated.vm_required, owners)
     for pending.len() > 0 {
         pending = evaluate_layer(loaded, typed, evaluated, pending, home, diags)
     }
 }
 
 // The decls of `pending` a module of `owners` declares ; all of them when null.
-decls_of :: fn(pending: Ct.VmRequiredDecl[], owners: string[] | null) -> Ct.VmRequiredDecl[] {
+decls_of :: fn(pending: Ct.VmRequiredDecl[*], owners: string[*] | null) -> Ct.VmRequiredDecl[*] {
     if owners == null {
         return pending
     }
@@ -95,14 +95,14 @@ evaluate_layer :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     evaluated: Ct.EvaluatedProject,
-    pending: Ct.VmRequiredDecl[],
+    pending: Ct.VmRequiredDecl[*],
     home: string,
-    diags: Diagnostic[],
-) -> Ct.VmRequiredDecl[] {
+    diags: Diagnostic[*],
+) -> Ct.VmRequiredDecl[*] {
     // Pass-1 staging : lower + emit the project with the pending consts still
     // un-baked. Diagnostics are throwaway: the real lowering reports any
     // genuine errors.
-    stage_diags: Diagnostic[]: []
+    stage_diags: Diagnostic[*]: []
     roots :: read_at_compile_time(pending)
     cfg :: stage_to_cfg(loaded, typed, evaluated, pending, roots, stage_diags)
     options :: EmitOptions {
@@ -120,15 +120,15 @@ evaluate_layer :: fn(
     }
     // Not lowered => the const is unused (nothing inlined its RHS call, and no
     // decorator reads it), so its value is genuinely unneeded: skip it silently.
-    lowered: Ct.VmRequiredDecl[]: []
-    callees: string[]: []
+    lowered: Ct.VmRequiredDecl[*]: []
+    callees: string[*]: []
     for vr in pending {
         callee :: staged_callee(cfg, module, vr.callee_decl_id) else continue
         lowered.push(vr)
         callees.push(callee)
     }
     reached :: functions_run_from(cfg, callees)
-    staged: StagedDecl[]: []
+    staged: StagedDecl[*]: []
     for i in 0..<lowered.len() {
         staged.push(StagedDecl {
             .decl = lowered[i],
@@ -136,8 +136,8 @@ evaluate_layer :: fn(
             .reached = reached[i],
         })
     }
-    ready: StagedDecl[] = []
-    waiting: StagedDecl[] = []
+    ready: StagedDecl[*] = []
+    waiting: StagedDecl[*] = []
     for s in staged {
         if staged.any_match((other) -> other.callee != s.callee && other.callee in s.reached) {
             waiting.push(s)
@@ -155,7 +155,7 @@ evaluate_layer :: fn(
     for s in staged {
         by_callee[s.callee] = s.decl
     }
-    failed: string[]: []
+    failed: string[*]: []
     for s in ready {
         // A const of a cycle already reported is not run again.
         if s.callee in failed {
@@ -165,7 +165,7 @@ evaluate_layer :: fn(
     }
     // A decl that reads one whose run failed is dropped, its error already
     // reported.
-    next: Ct.VmRequiredDecl[]: []
+    next: Ct.VmRequiredDecl[*]: []
     for s in waiting {
         if !failed.any_match((f) -> f in s.reached) {
             next.push(s.decl)
@@ -185,8 +185,8 @@ bake_decl :: fn(
     home: string,
     evaluated: Ct.EvaluatedProject,
     by_callee: Map<string, Ct.VmRequiredDecl>,
-    diags: Diagnostic[],
-) -> string[] {
+    diags: Diagnostic[*],
+) -> string[*] {
     // A `@comptime` value is evaluated in the folder of the file declaring it,
     // so a relative path it reads names a file beside that file, wherever the
     // compiler was started.
@@ -235,9 +235,9 @@ bake_decl :: fn(
 // such a callee to the next frame running it, the callees of `by_callee` in
 // between ; null when no such callee runs twice.
 reentered_callees :: fn(
-    frames: string[],
+    frames: string[*],
     by_callee: Map<string, Ct.VmRequiredDecl>,
-) -> string[] | null {
+) -> string[*] | null {
     first_frame :: Map<string, i64> {}
     for k in 0..<frames.len() {
         if frames[k] !in by_callee {
@@ -254,12 +254,12 @@ reentered_callees :: fn(
 
 // Report the dependency cycle the callees `cycle` form, at the decl of the first.
 report_cycle :: fn(
-    cycle: string[],
+    cycle: string[*],
     by_callee: Map<string, Ct.VmRequiredDecl>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     head :: by_callee[cycle[0]] else return
-    names: string[]: []
+    names: string[*]: []
     for callee in cycle {
         decl :: by_callee[callee] else continue
         names.push(decl.name)
@@ -279,15 +279,15 @@ stage_to_cfg :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     evaluated: Ct.EvaluatedProject,
-    pending: Ct.VmRequiredDecl[],
-    roots: i64[],
-    diags: Diagnostic[],
+    pending: Ct.VmRequiredDecl[*],
+    roots: i64[*],
+    diags: Diagnostic[*],
 ) -> CFGProject {
     // Stage only the modules owning pending consts (+ their harvested closure),
     // not the whole entry-rooted project : each such module's un-baked const
     // inlines its RHS call, pulling the nullary callee thunk into the harvest so
     // `callee_index` locates it.
-    eager_modules: string[]: []
+    eager_modules: string[*]: []
     for vr in pending {
         if !(vr.module_id in eager_modules) { eager_modules.push(vr.module_id) }
     }
@@ -299,12 +299,12 @@ stage_to_cfg :: fn(
 
 // The callees of the `pending` decls that only a decorator reads: no use site
 // inlines their call, so the staging keeps them by itself.
-read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[]) -> i64[] =
+read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[*]) -> i64[*] =
     pending.filter((v) -> v.read_at_compile_time).map((v) -> v.callee_decl_id).collect()
 
 // The mangles of the staged functions the nodes `decl_ids` declare.
-mangles_of :: fn(cfg: CFGProject, decl_ids: i64[]) -> string[] {
-    out: string[]: []
+mangles_of :: fn(cfg: CFGProject, decl_ids: i64[*]) -> string[*] {
+    out: string[*]: []
     if decl_ids.len() == 0 {
         return out
     }
@@ -342,7 +342,7 @@ staged_callee :: fn(cfg: CFGProject, module: BytecodeModule, decl_id: i64) -> st
 /// @error        C4001 for a decl `from` evaluated otherwise, which would
 ///               otherwise be left to run in the built program.
 export copy_baked_values :: fn(
-    from: Ct.EvaluatedProject, into: Ct.EvaluatedProject, diags: Diagnostic[],
+    from: Ct.EvaluatedProject, into: Ct.EvaluatedProject, diags: Diagnostic[*],
 ) -> void {
     deferred :: Set<u64> {}
     baked :: Map<u64, Ct.ComptimeValue> {}

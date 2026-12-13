@@ -14,10 +14,10 @@ Box<T> implements<T: Display> Display -> "Box ${self.value}"
 
 show :: fn<T: Display>(value: T) -> string = "<${value}>"
 
-listed :: fn<T: Display>(values: T[]) -> string = "${values.len()}: ${values}"
+listed :: fn<T: Display>(values: T[*]) -> string = "${values.len()}: ${values}"
 
 main :: fn() -> i32 {
-    empty: i32[]: []
+    empty: i32[*]: []
     println("${[1, 2, 3]} ${["a", "b"]} ${[true]} ${empty}")
     println("${[Point { .x = 1, .y = 2 }]} ${[[1], [2, 3]]}")
     println("${listed([1.5, 2.0])} ${listed(["x"])}")

@@ -5,12 +5,12 @@
 module "snippet"
 
 Packet :: struct {
-    payload: u8[]
+    payload: u8[*]
 }
 
 GREETING :: "hi".bytes()
 
-bytes_of :: fn(s: string) -> u8[] = s.bytes()
+bytes_of :: fn(s: string) -> u8[*] = s.bytes()
 
 main :: fn() -> i32 {
     kept :: Packet { .payload = "abc".bytes() }

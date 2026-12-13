@@ -30,9 +30,9 @@ import "vader/support/integer"
 
 /// What the analysis of one function reads at every step.
 RangeContext :: struct {
-    locals: CFGLocal[]
+    locals: CFGLocal[*]
     /// Per local, the values of its type; null for a local of no integer type.
-    types: (Interval | null)[]
+    types: (Interval | null)[*]
     /// Whether a checked operation stops the run when it overflows, as outside
     /// `--release`. Inside, it wraps like any other.
     checked_ops_trap: bool
@@ -48,11 +48,11 @@ RangeContext :: struct {
 ///                          overflows.
 /// @param shrinks           whether an instruction may shorten an array.
 range_context :: fn(
-    locals: CFGLocal[],
+    locals: CFGLocal[*],
     checked_ops_trap: bool,
     shrinks: fn(Instruction) -> bool,
 ) -> RangeContext {
-    types: (Interval | null)[]: []
+    types: (Interval | null)[*]: []
     for l in locals {
         types.push(held_values(l.type))
     }
@@ -89,7 +89,7 @@ set_interval :: fn(ctx: RangeContext, s: RangeState, local: LocalId, iv: Interva
 /// Put every interval of `s` back within its local's type, as `set_interval`
 /// leaves it: a widened end may have opened where the type closes it.
 settle_intervals :: fn(ctx: RangeContext, s: RangeState) -> void {
-    unsettled: LocalId[]: []
+    unsettled: LocalId[*]: []
     for [local, iv] in s.intervals {
         whole :: type_of(ctx, local) else continue
         if !interval_within(iv, whole) || same_interval(iv, whole) {
@@ -133,8 +133,8 @@ shift_local :: fn(
     k: i64,
     iv: Interval,
 ) -> void {
-    keys: u64[]: []
-    bounds: i64[]: []
+    keys: u64[*]: []
+    bounds: i64[*]: []
     for [key, c] in s.differences {
         if fact_left(key) == src {
             bound :: checked_add(64, false, c, k) else continue
@@ -249,7 +249,7 @@ transfer_copy :: fn(ctx: RangeContext, s: RangeState, dst: LocalId, src: LocalId
 // `dst := len(array)`: at least every local known to be at most that length,
 // which nothing shrank since.
 transfer_length :: fn(ctx: RangeContext, s: RangeState, ins: InstrArrayLen) -> void {
-    shorter: LocalId[]: []
+    shorter: LocalId[*]: []
     for [n, array] in s.lengths {
         if array == ins.target && n != ins.dst {
             shorter.push(n)
@@ -415,8 +415,8 @@ import "toolchain/span"
 
 // Locals `l0` to `l<n-1>` of the named primitive types, in order, in a context
 // where checked operations stop the run on overflow.
-test_context :: fn(type_names: string[]) -> RangeContext {
-    locals: CFGLocal[]: []
+test_context :: fn(type_names: string[*]) -> RangeContext {
+    locals: CFGLocal[*]: []
     for i in 0..<type_names.len() {
         locals.push(
             CFGLocal {

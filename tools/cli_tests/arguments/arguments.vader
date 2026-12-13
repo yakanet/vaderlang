@@ -23,7 +23,7 @@ ECHO_ARGUMENTS :: r"""
 
     import "std/console"
 
-    main :: fn(argv: string[]) -> i32 {
+    main :: fn(argv: string[*]) -> i32 {
         for i in 1..<argv.len() {
             println(argv[i])
         }
@@ -32,7 +32,7 @@ ECHO_ARGUMENTS :: r"""
     """
 
 // What `vader` with `args` wrote and how it ended.
-vader :: fn(args: string[]) -> ProcessResult {
+vader :: fn(args: string[*]) -> ProcessResult {
     ran :: run_vader(args) else panic(ran.message())
     return ran
 }

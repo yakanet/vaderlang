@@ -13,7 +13,7 @@ WasiEnvironment :: import "wasi:cli/environment@0.3.0"
 
 // The environment and the working directory of the program, read once.
 WasiEnv :: struct {
-    vars: EnvVar[]
+    vars: EnvVar[*]
     cwd: string
 }
 

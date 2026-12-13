@@ -13,7 +13,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          self: Iterator<i32> = std.core.i32[].into([1, 2, 3] :i32[])
+          self: Iterator<i32> = std.core.i32[].into([1, 2, 3] :i32[*])
           last: i32 = 9
           {
               __iter_0: Iterator<i32> = self
@@ -44,8 +44,8 @@
           } :string)
       }
       {
-          __fuse_arr_6: i32[] = [1, 2, 3] :i32[]
-          other: Iterator<string> = std.core.string[].into(["a", "b"] :string[])
+          __fuse_arr_6: i32[*] = [1, 2, 3] :i32[*]
+          other: Iterator<string> = std.core.string[].into(["a", "b"] :string[*])
           $exit$i17: {
               __fuse_len_8: i64 = @array.len(__fuse_arr_6)
               __fuse_i_9: i64 = 0
@@ -75,7 +75,7 @@
       }
       big: i64 = 5000000000
       {
-          __fuse_arr_12: i32[] = [1, 2] :i32[]
+          __fuse_arr_12: i32[*] = [1, 2] :i32[*]
           d: i64 | null = big
           __fuse_len_13: i64 = @array.len(__fuse_arr_12)
           __fuse_i_14: i64 = 0
@@ -105,7 +105,7 @@
           }
       }
       {
-          __fuse_arr_18: i32[] = [1, 2] :i32[]
+          __fuse_arr_18: i32[*] = [1, 2] :i32[*]
           f: fn(i32) -> string = __lambda_snippet_0
           __fuse_len_19: i64 = @array.len(__fuse_arr_18)
           __fuse_i_20: i64 = 0

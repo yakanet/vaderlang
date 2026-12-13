@@ -25,9 +25,9 @@ next_cell :: fn(left: i32, mid: i32, right: i32) -> i32 {
 }
 
 // The next row, built fresh from `row`.
-step :: fn(row: i32[]) -> i32[] {
+step :: fn(row: i32[*]) -> i32[*] {
     n :: row.len()
-    next: i32[]: []
+    next: i32[*]: []
     for i in 0..<n {
         // Wrap-around so the row is a closed loop.
         left  :: row[(i - 1 + n) % n]
@@ -38,7 +38,7 @@ step :: fn(row: i32[]) -> i32[] {
     return next
 }
 
-format_row :: fn(row: i32[]) -> string {
+format_row :: fn(row: i32[*]) -> string {
     sb :: StringBuilder {}
     for cell in row {
         if cell == 1 {
@@ -51,7 +51,7 @@ format_row :: fn(row: i32[]) -> string {
 }
 
 main :: fn() -> i32 {
-    row: i32[] = []
+    row: i32[*] = []
     for i in 0..<WIDTH {
         // Seed: a single live cell on the right end.
         row.push(if i == WIDTH - 1 { 1 } else { 0 })

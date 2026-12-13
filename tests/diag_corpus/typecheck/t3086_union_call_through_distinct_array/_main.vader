@@ -21,7 +21,7 @@ Side[] implements Shape {
     area :: fn(self) -> f64 = f64(self.len())
 }
 
-area_of :: fn(u: Sq | Side[]) -> f64 = u.area()
+area_of :: fn(u: Sq | Side[*]) -> f64 = u.area()
 
 main :: fn() -> i32 {
     area :: area_of(Sq { .s = 1.0 })

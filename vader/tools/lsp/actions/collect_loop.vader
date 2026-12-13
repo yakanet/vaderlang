@@ -111,7 +111,7 @@ collecting_loop :: fn(block: AST.BlockExpr, ctx: ActionCtx) -> CollectingLoop | 
 }
 
 // The statements from `i` read as a loop filling an empty array, or null.
-loop_at :: fn(stmts: AST.Stmt[], i: i64) -> CollectingLoop | null {
+loop_at :: fn(stmts: AST.Stmt[*], i: i64) -> CollectingLoop | null {
     declared :: stmts[i]
     if declared !is AST.LetStmt || declared.ty == null {
         return null
@@ -198,7 +198,7 @@ pushed_into :: fn(call: AST.Expr, name: string) -> AST.Expr | null {
 }
 
 // `return name` at `stmts[i]`, or null.
-returned_after :: fn(stmts: AST.Stmt[], i: i64, name: string) -> AST.ReturnStmt | null {
+returned_after :: fn(stmts: AST.Stmt[*], i: i64, name: string) -> AST.ReturnStmt | null {
     if i >= stmts.len() {
         return null
     }
@@ -260,13 +260,13 @@ needs_its_slot :: fn(e: AST.Expr) -> bool {
 // Whether `e` leaves the loop, writes a binding, or reads `array`, the array
 // being filled.
 leaves_or_writes :: fn(e: AST.Expr, array: string) -> bool {
-    escapes: bool[]: []
+    escapes: bool[*]: []
     AST.inspect(e, n -> flag_escape(n, array, escapes))
     return escapes.len() > 0
 }
 
 // `inspect` takes statements as well as expressions, which `find_expr` does not.
-flag_escape :: fn(n: AST.Node, array: string, escapes: bool[]) -> AST.Walk {
+flag_escape :: fn(n: AST.Node, array: string, escapes: bool[*]) -> AST.Walk {
     leaves :: n is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt | AST.YieldStmt
     writes :: n is AST.AssignStmt | AST.DestructureAssignStmt
     if leaves || writes || (n is AST.IdentExpr && n.name == array) {
@@ -327,7 +327,7 @@ pushes_the_element_type :: fn(found: CollectingLoop, typed: TypedProgram) -> boo
 reads_no_narrowed_name :: fn(
     found: CollectingLoop, filter: string | null, typed: TypedProgram,
 ) -> bool {
-    names: AST.IdentExpr[]: []
+    names: AST.IdentExpr[*]: []
     AST.inspect(found.pushed, n -> collect_ident(n, names))
     test :: found.test
     if test != null && filter == null {
@@ -341,7 +341,7 @@ reads_no_narrowed_name :: fn(
     return true
 }
 
-collect_ident :: fn(n: AST.Node, names: AST.IdentExpr[]) -> AST.Walk {
+collect_ident :: fn(n: AST.Node, names: AST.IdentExpr[*]) -> AST.Walk {
     if n is AST.IdentExpr {
         names.push(n)
     }
@@ -374,7 +374,7 @@ declared_type :: fn(at: Span, typed: TypedProgram) -> Type | null {
 // Where the document cannot call the chain's functions as written.
 ChainUnreachable :: struct {}
 
-chain_import :: fn(_node: AST.Expr, ctx: ActionCtx) -> ActionEdit[] {
+chain_import :: fn(_node: AST.Expr, ctx: ActionCtx) -> ActionEdit[*] {
     edit :: iter_import(ctx)
     if edit is ActionEdit {
         return [edit]
@@ -404,8 +404,8 @@ iter_import :: fn(ctx: ActionCtx) -> ActionEdit | null | ChainUnreachable {
 
 // The links of `walked.filter(...).map(...).collect()`, or null when a piece
 // spans lines.
-chain_links :: fn(found: CollectingLoop, source: string) -> string[] | null {
-    links: string[]: [walked_text(found.walked, source)]
+chain_links :: fn(found: CollectingLoop, source: string) -> string[*] | null {
+    links: string[*]: [walked_text(found.walked, source)]
     test :: found.test
     filter :: narrowing_filter(found, source)
     if filter != null {
@@ -438,7 +438,7 @@ one_line :: fn(e: AST.Expr, source: string) -> string | null {
 
 // The statement holding the chain: the declaration, or the `return` it folds.
 // Past `MAX_LINE` columns the chain breaks before each `.`, one level deeper.
-chain_statement :: fn(found: CollectingLoop, links: string[], source: string) -> string {
+chain_statement :: fn(found: CollectingLoop, links: string[*], source: string) -> string {
     head :: statement_head(found, source)
     indent :: found.declared.span.start.column - 1
     whole :: "${head}${links.join(".")}"
@@ -484,8 +484,8 @@ tcl_statement :: fn(src: string) -> string {
 @test
 test_collect_loop_parenthesises_a_walked_range :: fn() -> void {
     src :: r"""
-        f :: fn(t: i64[], n: i64) -> i64[] {
-            out: i64[]: []
+        f :: fn(t: i64[*], n: i64) -> i64[*] {
+            out: i64[*]: []
             for i in 0..<n {
                 out.push(t[i])
             }
@@ -498,8 +498,8 @@ test_collect_loop_parenthesises_a_walked_range :: fn() -> void {
 @test
 test_collect_loop_breaks_a_long_chain_before_each_link :: fn() -> void {
     src :: r"""
-        f :: fn(names: string[]) -> string[] {
-            labels: string[]: []
+        f :: fn(names: string[*]) -> string[*] {
+            labels: string[*]: []
             for name in names {
                 if name.byte_len() > 0 {
                     labels.push("a rather long label for ${name}, written to pass the limit")
@@ -519,8 +519,8 @@ test_collect_loop_breaks_a_long_chain_before_each_link :: fn() -> void {
 @test
 test_collect_loop_flags_a_value_reading_its_array :: fn() -> void {
     src :: r"""
-        f :: fn(xs: i64[]) -> i64[] {
-            out: i64[]: []
+        f :: fn(xs: i64[*]) -> i64[*] {
+            out: i64[*]: []
             for x in xs {
                 out.push(out.len())
             }
@@ -538,8 +538,8 @@ test_collect_loop_flags_a_value_reading_its_array :: fn() -> void {
 @test
 test_collect_loop_ignores_a_push_under_an_else :: fn() -> void {
     src :: r"""
-        f :: fn(xs: i64[]) -> i64[] {
-            out: i64[]: []
+        f :: fn(xs: i64[*]) -> i64[*] {
+            out: i64[*]: []
             for x in xs {
                 if x > 0 {
                     out.push(x)

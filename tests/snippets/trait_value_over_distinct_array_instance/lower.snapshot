@@ -5,14 +5,14 @@
       concat_2(std.core.f64.to_string(f64(self)), " m")
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      metres: Box<Meters[]> = Box<Meters[]> { .value = [Meters(2.5)] :Meters[] }
-      plain: Box<f64[]> = Box<f64[]> { .value = [2.5] :f64[] }
-      colors: Box<Color[]> = Box<Color[]> { .value = [Color(0), Color(1)] :Color[] }
-      bytes: Box<u8[]> = Box<u8[]> { .value = [u8(7)] :u8[] }
+      metres: Box<Meters[*]> = Box<Meters[*]> { .value = [Meters(2.5)] :Meters[*] }
+      plain: Box<f64[*]> = Box<f64[*]> { .value = [2.5] :f64[*] }
+      colors: Box<Color[*]> = Box<Color[*]> { .value = [Color(0), Color(1)] :Color[*] }
+      bytes: Box<u8[*]> = Box<u8[*]> { .value = [u8(7)] :u8[*] }
       std.console.println<string>(concat_7(snippet.Box<Meters[]>.show(metres), " ", snippet.Box<f64[]>.show(plain), " ", snippet.Box<Color[]>.show(colors), " ", snippet.Box<u8[]>.show(bytes)))
-      shown: Shown[] = [metres, plain, colors, bytes] :Shown[]
+      shown: Shown[*] = [metres, plain, colors, bytes] :Shown[*]
       {
-          __for_arr_0: Shown[] = shown
+          __for_arr_0: Shown[*] = shown
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -133,7 +133,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[*]  data pool #0
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

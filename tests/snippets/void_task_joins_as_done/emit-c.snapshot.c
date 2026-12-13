@@ -698,7 +698,7 @@ static int32_t snippet$main(void) {
 	_a2_obj->f_module = 6u;
 	_a2_obj->f_file = 7u;
 	_a2_obj->f_line = INT32_C(24);
-	_a2_obj->f_column = INT32_C(27);
+	_a2_obj->f_column = INT32_C(28);
 	l1 = (void*) _a2_obj;
 	l0 = std_task$launch__void(l0, l1);
 	l1 = (void*) &vader_fn_static_snippet$work;
@@ -708,7 +708,7 @@ static int32_t snippet$main(void) {
 	_a3_obj->f_module = 6u;
 	_a3_obj->f_file = 7u;
 	_a3_obj->f_line = INT32_C(24);
-	_a3_obj->f_column = INT32_C(41);
+	_a3_obj->f_column = INT32_C(42);
 	l3 = (void*) _a3_obj;
 	l1 = std_task$launch__void(l1, l3);
 	vader_array_t* _a4_arr = vader_array_new(27u, 2u, 13u, 16u);

@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Route :: struct { method: Method, path: string, tags: string[] }  // snippet$Route
+  snippet.Route :: struct { method: Method, path: string, tags: string[*] }  // snippet$Route
   snippet.Marker :: struct {}  // snippet$Marker
   snippet.describe :: fn(r: Route) -> string {  // snippet$describe
       verb: string = if r.method == Method(0) { "GET" } else { "POST" }
@@ -22,12 +22,12 @@
       std.console.println<string>(snippet.describe(Route {
           .method = Method(0),
           .path = "/users/{id}",
-          .tags = [] :string[],
+          .tags = [] :string[*],
       }))
       std.console.println<string>(snippet.describe(Route {
           .method = Method(1),
           .path = "/users",
-          .tags = ["admin"] :string[],
+          .tags = ["admin"] :string[*],
       }))
       _: Marker = Marker {}
       return 0

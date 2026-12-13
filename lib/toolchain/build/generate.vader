@@ -40,4 +40,4 @@ export emit_module :: fn(ctx: BuildContext, name: string, source: string) -> voi
 /// first, so every path listed here was written by this run.
 ///
 /// @return the generated files' paths, relative or absolute as `project_root` is.
-export generated_files_of :: fn(ctx: BuildContext) -> string[] = ctx.generated
+export generated_files_of :: fn(ctx: BuildContext) -> string[*] = ctx.generated

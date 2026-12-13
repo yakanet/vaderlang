@@ -30,14 +30,14 @@ import "system/windows"
 /// @return           the file's raw bytes.
 /// @error            `IOError` if the file can't be opened or read, or if it
 ///                   passes `max_bytes`: `"file too large"`.
-export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) -> u8[] | IOError {
+export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) -> u8[*] | IOError {
     f :: open(path) else return f
     defer f.close()
-    out: u8[] = []
+    out: u8[*] = []
     length :: system_size(f.handle)
     if reads_whole(length, max_bytes) {
         // Its size and one byte more, so that a read short of it shows the end.
-        whole: u8[]: [0] * (length + 1)
+        whole: u8[*]: [0] * (length + 1)
         got :: read_into(f.handle, whole) else return got
         if got <= length {
             return whole[0..<got]
@@ -45,7 +45,7 @@ export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) 
         // It grew past its size: the chunks read on.
         out = whole
     }
-    chunk: u8[]: [0] * READ_CHUNK
+    chunk: u8[*]: [0] * READ_CHUNK
     for {
         if out.len() > max_bytes {
             return IOError { .msg = "file too large" }
@@ -66,7 +66,7 @@ reads_whole :: fn(size: i64, max_bytes: i64) =
 
 // Fill `into` from `handle`, read after read: how many bytes came, fewer than
 // `into.len()` once the file has ended.
-read_into :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
+read_into :: fn(handle: FileHandle, into: u8[*]) -> i64 | IOError {
     got: i64 = 0
     for got < into.len() {
         n :: system_read(handle, into[got..<into.len()]) else return n
@@ -103,7 +103,7 @@ export READ_LIMIT_DEFAULT: i64: 16 * 1024 * 1024
 /// @param path     filesystem path.
 /// @param content  what the file holds afterwards.
 /// @error          `IOError` if the file can't be opened or written.
-export write_file :: fn(path: string, content: u8[] | string) -> void | IOError {
+export write_file :: fn(path: string, content: u8[*] | string) -> void | IOError {
     f :: path.create() else return f
     written :: f.write(content)
     // Closed either way, and its failure reported: some file systems keep for
@@ -342,7 +342,7 @@ system_real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
 @target(.Linux, .Darwin)
 system_real_path :: fn(path: string) -> Path | IOError {
     // `PATH_MAX` is 1024 on Darwin and 4096 on Linux.
-    resolved: u8[]: [0] * 4096
+    resolved: u8[*]: [0] * 4096
     real :: realpath(path, resolved) else return last_io_error("cannot resolve path")
     return real.to_path()
 }
@@ -357,7 +357,7 @@ system_real_path :: fn(path: string) -> Path | IOError {
     // last-error slot before `CloseHandle` overwrites it.
     defer close_handle(h)
     // The longest path Windows names, in UTF-16 units, and its NUL.
-    buf: u16[]: [0] * 32768
+    buf: u16[*]: [0] * 32768
     n :: get_final_path_name_by_handle_w(h, buf, VOLUME_NAME_DOS)
     if n == 0 {
         return last_io_error("cannot resolve path")
@@ -373,12 +373,12 @@ system_real_path :: fn(path: string) -> Path | IOError {
 /// @return      the entry names, without `path`.
 /// @error       `IOError` when `path` cannot be listed: `.NotFound` when it
 ///              does not exist, `.NotADirectory` for a file.
-export read_dir :: fn(path: string) -> string[] | IOError {
+export read_dir :: fn(path: string) -> string[*] | IOError {
     if path.has_nul() {
         return NUL_IN_PATH
     }
     listed :: in_working_directory(path).list_dir() else return listed
-    names: string[]: []
+    names: string[*]: []
     for entry in listed {
         names.push(entry.name)
     }
@@ -394,13 +394,13 @@ ListedEntry :: struct {
 // system gives them: `.` and `..` left out. A link is reported as one, never
 // followed.
 @target
-list_dir :: fn(path: string) -> ListedEntry[] | IOError = NO_FILESYSTEM
+list_dir :: fn(path: string) -> ListedEntry[*] | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
-list_dir :: fn(path: string) -> ListedEntry[] | IOError {
+list_dir :: fn(path: string) -> ListedEntry[*] | IOError {
     d :: opendir(path) else return last_io_error("cannot read directory")
     defer closedir(d)
-    out: ListedEntry[]: []
+    out: ListedEntry[*]: []
     for {
         p :: readdir(d) else break
         name :: vader_dirent_name(p)
@@ -438,7 +438,7 @@ glob_separator :: fn(path: string) -> string {
 }
 
 @target(.Windows)
-list_dir :: fn(path: string) -> ListedEntry[] | IOError {
+list_dir :: fn(path: string) -> ListedEntry[*] | IOError {
     // `FindFirstFileW` wants a GLOB, not a directory: the separator is added
     // only when the path does not already end in one, so `C:\` stays `C:\*`.
     // The last byte decides, read directly: a separator is ASCII, so a byte test
@@ -450,11 +450,11 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
     // silently start listing `C:\`. A bare `C:` is left alone for the same
     // reason: in Win32 it means "the current directory on C", not `C:\`.
     sep :: glob_separator(path)
-    data: u16[]: [0] * FIND_DATA_UNITS
+    data: u16[*]: [0] * FIND_DATA_UNITS
     h :: find_first_file_w(to_wide("${path}${sep}*"), data)
         else return last_io_error("cannot read directory")
     defer find_close(h)
-    out: ListedEntry[]: []
+    out: ListedEntry[*]: []
     for {
         name :: find_data_name(data)
         if name != "." && name != ".." {
@@ -629,7 +629,7 @@ test_mkdir_new_refuses_a_name_that_exists :: fn() -> void {
 
 @test test_read_file_bytes_reads_a_file_past_one_chunk :: fn() -> void {
     file :: "${temp_dir()}/vader_read_whole_probe"
-    content: u8[]: [7] * (READ_CHUNK + 10)
+    content: u8[*]: [7] * (READ_CHUNK + 10)
     content[content.len() - 1] = 9
     wrote :: write_file(file, content)
     assert(wrote !is IOError, "the probe was written")
@@ -645,7 +645,7 @@ test_mkdir_new_refuses_a_name_that_exists :: fn() -> void {
 
 @test test_read_file_bytes_reads_a_file_of_exactly_one_chunk :: fn() -> void {
     file :: "${temp_dir()}/vader_read_one_chunk_probe"
-    content: u8[]: [3] * READ_CHUNK
+    content: u8[*]: [3] * READ_CHUNK
     wrote :: write_file(file, content)
     assert(wrote !is IOError, "the probe was written")
     defer remove(file)
@@ -669,7 +669,7 @@ test_mkdir_new_refuses_a_name_that_exists :: fn() -> void {
 
 @test test_read_file_bytes_holds_a_file_read_whole_to_its_ceiling :: fn() -> void {
     file :: "${temp_dir()}/vader_read_whole_ceiling_probe"
-    content: u8[]: [5] * (READ_CHUNK * 3)
+    content: u8[*]: [5] * (READ_CHUNK * 3)
     wrote :: write_file(file, content)
     assert(wrote !is IOError, "the probe was written")
     defer remove(file)

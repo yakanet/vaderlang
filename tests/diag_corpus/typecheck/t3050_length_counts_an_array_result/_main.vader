@@ -15,20 +15,20 @@ release :: fn(p: CPointer) -> void
 counted_string :: fn(s: string) -> @c(length = 4, free_with = release) string
 
 @extern(PROCESS, "malloc")
-uncounted :: fn(size: u64) -> @c(free_with = release) i32[]
+uncounted :: fn(size: u64) -> @c(free_with = release) i32[*]
 
 @extern(PROCESS, "malloc")
-names :: fn(size: u64) -> @c(length = 2) string[]
+names :: fn(size: u64) -> @c(length = 2) string[*]
 
 @extern(PROCESS, "getenv")
-by_name :: fn(name: string) -> @c(length = name) u8[]
+by_name :: fn(name: string) -> @c(length = name) u8[*]
 
 @extern(PROCESS, "malloc")
-limited :: fn(size: u64) -> @c(length = LIMIT) u8[]
+limited :: fn(size: u64) -> @c(length = LIMIT) u8[*]
 
 LIMIT :: 4
 
-pair :: fn() -> @c(length = 2) i32[] = [1, 2]
+pair :: fn() -> @c(length = 2) i32[*] = [1, 2]
 
 main :: fn() -> i32 {
     counted_string("a")

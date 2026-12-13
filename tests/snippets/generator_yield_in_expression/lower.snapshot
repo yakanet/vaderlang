@@ -123,8 +123,8 @@
       std.console.println<string>(concat_3(label, ":", out))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      labels: string[] = ["marked", "filled", "classified", "match", "order", "short", "countdown", "written"] :string[]
-      streams: Iterator<i32>[] = [snippet.evens_marked(5), snippet.evens_filled(4), snippet.classified(5), snippet.by_match(4), snippet.operand_order(), snippet.short_circuit(3), snippet.counted_down(), snippet.written()] :Iterator<i32>[]
+      labels: string[*] = ["marked", "filled", "classified", "match", "order", "short", "countdown", "written"] :string[*]
+      streams: Iterator<i32>[*] = [snippet.evens_marked(5), snippet.evens_filled(4), snippet.classified(5), snippet.by_match(4), snippet.operand_order(), snippet.short_circuit(3), snippet.counted_down(), snippet.written()] :Iterator<i32>[*]
       {
           i: i64 = 0
           __for_hi_0: i64 = @array.len(labels)
@@ -493,7 +493,7 @@
           }
       }
   }
-  snippet$$genstate_written :: struct { s0: i32[], s1: i32, s2: i32[], s3: i32, state: i32 }
+  snippet$$genstate_written :: struct { s0: i32[*], s1: i32, s2: i32[*], s3: i32, state: i32 }
   snippet$$genstate_written$Iterator$next :: fn(self: $genstate_written) -> i32 | Stop {
       dispatch$: for {
           if __self_0.state == 0 {
@@ -508,7 +508,7 @@
               __self_0.state = 2
               return 0
           } else if __self_0.state == 4 {
-              __self_0.s0 = [0, 0] :i32[]
+              __self_0.s0 = [0, 0] :i32[*]
               __self_0.s1 = 0
               __self_0.s2 = __self_0.s0
               __self_0.s3 = __self_0.s1

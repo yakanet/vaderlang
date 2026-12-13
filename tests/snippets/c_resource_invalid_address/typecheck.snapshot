@@ -9,7 +9,7 @@
   FnDecl         slot_take            :: fn(i32) -> null | Slot
   FnDecl         slot_take_into       :: fn(i32) -> [i32, null | Slot]
   expr 11:12    StructLitExpr  :: CLibrary
-  expr 11:34    SeqLitExpr     :: string[]
+  expr 11:34    SeqLitExpr     :: string[*]
   expr 11:35    StringLitExpr  :: string
   expr 17:38    DotVariantExpr :: CAccess
   expr 26:5     IfExpr         :: void
@@ -79,5 +79,5 @@
   FnDecl         slot_give            :: fn(Slot) -> void
   expr 15:27    DotVariantExpr :: CAccess
   expr 6:12     StructLitExpr  :: CLibrary
-  expr 6:34     SeqLitExpr     :: string[]
+  expr 6:34     SeqLitExpr     :: string[*]
   expr 6:35     StringLitExpr  :: string

@@ -28,16 +28,16 @@ RangeFlow :: struct {
     /// reached yet. A stored state is never changed in place, so one may be
     /// shared by several blocks, and is settled (`settle_intervals`): an edge it
     /// covers adds nothing to it.
-    states: (RangeState | null)[]
+    states: (RangeState | null)[*]
     /// The blocks a retreating edge enters: the loop headers, where the
     /// analysis widens.
-    headers: bool[]
+    headers: bool[*]
     /// Per loop header, the times its state widened so far.
-    widenings: i32[]
+    widenings: i32[*]
     /// Per block, whether its state changed since the block was last walked.
-    dirty: bool[]
+    dirty: bool[*]
     /// The integer constants of the function, ascending: where widening stops.
-    thresholds: i64[]
+    thresholds: i64[*]
 }
 
 /// The state at the head of each block of `fn_` once the analysis settles;
@@ -48,8 +48,8 @@ RangeFlow :: struct {
 block_entry_states :: fn(
     ctx: RangeContext,
     fn_: CFGFunction,
-    thresholds: i64[],
-) -> (RangeState | null)[] | null {
+    thresholds: i64[*],
+) -> (RangeState | null)[*] | null {
     order :: reverse_postorder(fn_)
     n :: fn_.blocks.len()
     flow :: RangeFlow {
@@ -87,9 +87,9 @@ block_entry_states :: fn(
 }
 
 // The blocks a retreating edge of `order` enters.
-loop_headers :: fn(fn_: CFGFunction, order: BlockId[]) -> bool[] {
+loop_headers :: fn(fn_: CFGFunction, order: BlockId[*]) -> bool[*] {
     positions :: rpo_positions(order, fn_.blocks.len())
-    headers: bool[]: [false] * fn_.blocks.len()
+    headers: bool[*]: [false] * fn_.blocks.len()
     for b in fn_.blocks {
         from :: positions[i32(b.id)]
         if from < 0 {
@@ -162,7 +162,7 @@ merge_into :: fn(ctx: RangeContext, flow: RangeFlow, target: BlockId, edge: Rang
 
 // The thresholds the loop header `at` stops at: none once it widened
 // `THRESHOLD_WIDENINGS` times.
-widening_thresholds :: fn(flow: RangeFlow, at: i32) -> i64[] {
+widening_thresholds :: fn(flow: RangeFlow, at: i32) -> i64[*] {
     if flow.widenings[at] < THRESHOLD_WIDENINGS {
         return flow.thresholds
     }
@@ -170,9 +170,9 @@ widening_thresholds :: fn(flow: RangeFlow, at: i32) -> i64[] {
 }
 
 // The integer constants `fn_` loads, ascending and each once.
-constants_of :: fn(fn_: CFGFunction) -> i64[] {
+constants_of :: fn(fn_: CFGFunction) -> i64[*] {
     seen :: Set<i64> {}
-    out: i64[]: []
+    out: i64[*]: []
     for block in fn_.blocks {
         for ins in block.instructions.filter_is<InstrConst>() {
             value :: ins.value

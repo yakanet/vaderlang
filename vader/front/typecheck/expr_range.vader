@@ -22,7 +22,7 @@ infer_range :: fn(
     e: AST.RangeExpr,
     expected: Type | null,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> Type {
     element :: range_element(expected, typed) else return infer_range_from_bounds(e, typed, diags)
     lower :: check_expr(e.lower, element, typed, diags)
@@ -65,7 +65,7 @@ range_element :: fn(expected: Type | null, typed: TypedProgram) -> Type | null {
 is_pinned_element :: fn(t: Type) -> bool =
     !is_free_numeric(t) && t !is UnionType | UnresolvedType | NeverType | TypeParamType | InferVar
 
-infer_range_from_bounds :: fn(e: AST.RangeExpr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
+infer_range_from_bounds :: fn(e: AST.RangeExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     lower :: check_expr(e.lower, null, typed, diags)
     if lower !is RangeType | FreeIntType {
         element :: pick_bound_or_default(lower)
@@ -91,7 +91,7 @@ infer_range_from_bounds :: fn(e: AST.RangeExpr, typed: TypedProgram, diags: Diag
 // `n..=10` past `n in 0..=2` a `0..=10`). Bounds that join into no integer type
 // are a mismatch, the lower one's type kept.
 joined_bounds :: fn(
-    e: AST.RangeExpr, lower: Type, upper: Type, typed: TypedProgram, diags: Diagnostic[],
+    e: AST.RangeExpr, lower: Type, upper: Type, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     joined :: join_branch_types([e.lower, e.upper], [lower, upper], typed, diags)
     if joined is RangeType {

@@ -155,7 +155,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
         },
     }
 
-    loop_stmts: LoweredStmt[]: []
+    loop_stmts: LoweredStmt[*]: []
     loop_stmts.push(step_let)
     loop_stmts.push(branch_if)
 
@@ -165,7 +165,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
         .step = [],
     }
 
-    block_stmts: LoweredStmt[]: []
+    block_stmts: LoweredStmt[*]: []
     block_stmts.push(iter_let)
     block_stmts.push(loop_stmt)
     return LoweredExprStmt {
@@ -185,8 +185,8 @@ resolve_loop_label :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt) -> string | nul
     return instance_label(ctx, if injected != null { injected } else { for_stmt.label })
 }
 
-build_break_stmts :: fn(span: Span) -> LoweredStmt[] {
-    out: LoweredStmt[]: []
+build_break_stmts :: fn(span: Span) -> LoweredStmt[*] {
+    out: LoweredStmt[*]: []
     out.push(LoweredBreak { .span, .label = null })
     return out
 }
@@ -200,8 +200,8 @@ build_break_stmts :: fn(span: Span) -> LoweredStmt[] {
 bind_loop_var :: fn(
     ctx: FnLowerCtx, binding_symbol: Symbol, name: string, pattern: AST.LetBinding | null,
     value: LoweredExpr, value_type: Type, span: Span,
-) -> LoweredStmt[] {
-    out: LoweredStmt[]: []
+) -> LoweredStmt[*] {
+    out: LoweredStmt[*]: []
     if pattern is AST.TupleBinding {
         elem_sym :: fresh_synthetic_symbol(ctx, "for_elem")
         out.push(LoweredLet {
@@ -223,15 +223,15 @@ bind_loop_var :: fn(
 // spliced in the generator's own ctx where those leaf symbols don't resolve.
 emit_for_pattern_destructure :: fn(
     ctx: FnLowerCtx, tup: AST.TupleBinding, elem_sym: Symbol, elem_type: Type, span: Span,
-) -> LoweredStmt[] {
-    out: LoweredStmt[]: []
+) -> LoweredStmt[*] {
+    out: LoweredStmt[*]: []
     elem_ref :: LoweredIdent { .span, .type = elem_type, .symbol = elem_sym }
     emit_let_binding_leaves(ctx, tup, elem_ref, elem_type, span, out)
     return out
 }
 
-build_body_stmts :: fn(bind_stmts: LoweredStmt[], user_body: LoweredBlock) -> LoweredStmt[] {
-    out: LoweredStmt[]: []
+build_body_stmts :: fn(bind_stmts: LoweredStmt[*], user_body: LoweredBlock) -> LoweredStmt[*] {
+    out: LoweredStmt[*]: []
     out.push_all(bind_stmts)
     for stmt in user_body.stmts { out.push(stmt) }
     trailing :: user_body.trailing else return out
@@ -474,7 +474,7 @@ try_lower_for_in_raw_array :: fn(
         },
     }
 
-    block_stmts: LoweredStmt[]: []
+    block_stmts: LoweredStmt[*]: []
     block_stmts.push(arr_let)
     block_stmts.push(len_let)
     block_stmts.push(idx_init)
@@ -562,7 +562,7 @@ counted_loop :: fn(
     hi: LoweredExpr,
     inclusive: bool,
     body: LoweredBlock,
-    prelude: LoweredStmt[],
+    prelude: LoweredStmt[*],
     hops: bool,
 ) -> LoweredStmt {
     span :: for_stmt.span
@@ -590,7 +590,7 @@ counted_loop :: fn(
             .inclusive,
         }
     }
-    block_stmts: LoweredStmt[]: [counter_init]
+    block_stmts: LoweredStmt[*]: [counter_init]
     block_stmts.push_all(prelude)
     block_stmts.push(loop_stmt)
     return LoweredExprStmt {
@@ -605,11 +605,11 @@ walk_enum_values :: fn(
     for_stmt: AST.ForStmt,
     in_form: AST.InFor,
     walked: EnumType,
-    values: i64[],
+    values: i64[*],
     var_type: Type,
 ) -> LoweredStmt | null {
     span :: for_stmt.span
-    elements: LoweredExpr[]: []
+    elements: LoweredExpr[*]: []
     for v in values {
         elements.push(LoweredIntLit { .span, .type = walked, .value = v })
     }
@@ -671,7 +671,7 @@ try_lower_for_in_int_range :: fn(
     // The range is built once, at loop entry : the condition reads the upper
     // bound at every test, and the body may rebind what it names, so it gets a
     // local of its own unless it is invariant.
-    hoist_stmts: LoweredStmt[]: []
+    hoist_stmts: LoweredStmt[*]: []
     hi :: if is_invariant_operand(ctx, hi_raw) {
         hi_raw
     } else {
@@ -742,7 +742,7 @@ hop_surrogates :: fn(
         .target = counter,
         .value = LoweredIntLit { .span, .type = counter.type, .value = CHAR_VALUES[1].lo },
     }
-    hop: LoweredStmt[]: [past_gap]
+    hop: LoweredStmt[*]: [past_gap]
     if !inclusive {
         at_end :: compare_counter(counter, .Gte, hi, span)
         hop.push(if_then(at_end, [LoweredBreak { .span, .label = null }], span))
@@ -775,7 +775,7 @@ cmp_op_for_inclusive :: fn(inclusive: bool) -> LoweredBinaryOp {
 // The test and the step of a counted loop over `lo..<hi` / `lo..=hi`.
 RangeLoopControl :: struct {
     cond: LoweredExpr
-    step: LoweredStmt[]
+    step: LoweredStmt[*]
 }
 
 // An inclusive range whose `hi` may be the counter type's maximum cannot test
@@ -789,7 +789,7 @@ range_loop_control :: fn(
     hi: LoweredExpr,
     inclusive: bool,
     span: Span,
-    prelude: LoweredStmt[],
+    prelude: LoweredStmt[*],
 ) -> RangeLoopControl {
     increment :: LoweredAssign {
         .span,

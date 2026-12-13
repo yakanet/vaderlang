@@ -20,7 +20,7 @@ bc :: import "vader/core/bytecode"
 /// @param v      the value to copy.
 /// @param at_pc  where the call is, for the trap.
 /// @return       the copy, or a `Trap` when `v` reaches a function value.
-export deep_copy_value :: fn(types: bc.BcType[], v: Value, at_pc: i32) -> HostCallResult {
+export deep_copy_value :: fn(types: bc.BcType[*], v: Value, at_pc: i32) -> HostCallResult {
     flat :: flat_copy(types, v)
     if flat != null {
         return HostOk { .value = flat }
@@ -36,7 +36,7 @@ export deep_copy_value :: fn(types: bc.BcType[], v: Value, at_pc: i32) -> HostCa
 
 // The copy of a struct that holds no heap value, which needs no walk: its fields
 // copied as they are. Null for any other value.
-flat_copy :: fn(types: bc.BcType[], v: Value) -> Value | null {
+flat_copy :: fn(types: bc.BcType[*], v: Value) -> Value | null {
     if v !is StructVal {
         return null
     }
@@ -54,14 +54,14 @@ flat_copy :: fn(types: bc.BcType[], v: Value) -> Value | null {
 
 // The state of one copy.
 CopyWalk :: struct {
-    types: bc.BcType[]
+    types: bc.BcType[*]
     at_pc: i32
     /// The sources copied, by the rank of their copy, each marked until `restore`.
-    sources: HeapVal[] = []
+    sources: HeapVal[*] = []
     /// The `type_id` each source had before it was marked.
-    kept_ids: i32[] = []
+    kept_ids: i32[*] = []
     /// The copies, by rank: those from `next` on still hold the source's values.
-    copies: Value[] = []
+    copies: Value[*] = []
     next: i64 = 0
 }
 
@@ -85,7 +85,7 @@ copy_inside :: fn(walk: CopyWalk, copy: Value) -> void | Trap = match copy {
 }
 
 // Replace each of `values`, held by a copy, by its copy.
-copy_each :: fn(walk: CopyWalk, values: Value[]) -> void | Trap {
+copy_each :: fn(walk: CopyWalk, values: Value[*]) -> void | Trap {
     for i in 0..<values.len() {
         copied :: walk.copy_of(values[i]) else return copied
         values[i] = copied
@@ -125,7 +125,7 @@ copy_array :: fn(walk: CopyWalk, a: ArrayVal) -> Value {
         return walk.copies[-a.type_id - 1]
     }
     count :: element_count(a)
-    elements: Value[]: [] * count
+    elements: Value[*]: [] * count
     for j in 0..<count {
         elements.push(element_at(a, j))
     }

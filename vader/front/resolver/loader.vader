@@ -49,7 +49,7 @@ export LoadedProject :: struct {
     modules:      Map<string, LoadedModule>
     factory:      SymbolFactory
     project_root: string | null
-    diags:        Diagnostic[]
+    diags:        Diagnostic[*]
     /// How the build is made, which `VADER_BUILD` holds: what a release build
     /// leaves out, the lowerer leaves out (`@call_site()`).
     build:        Build = .Debug
@@ -62,16 +62,16 @@ export LoadedProject :: struct {
     /// The functions the source stages wrote without a body, in the order they
     /// were written: each takes its body after the comptime
     /// (`vader/pipeline/check/late_bodies.vader`).
-    late_fns:     LateFn[] = []
+    late_fns:     LateFn[*] = []
     /// The body stages that give them.
-    body_stages:  BodyStage[] = []
+    body_stages:  BodyStage[*] = []
     /// The bodies they gave, as they were parsed once the comptime had run.
-    given_bodies: GeneratedSource[] = []
+    given_bodies: GeneratedSource[*] = []
     /// The WIT interfaces the imports read, by qualified name (`read_interfaces`).
     wit_interfaces: Map<string, WitInterface> = Map<string, WitInterface> {}
     /// The declarations target selection left without a body, an error where the
     /// program uses them (`uncovered_use_diagnostics`).
-    uncovered:    UncoveredDecl[] = []
+    uncovered:    UncoveredDecl[*] = []
     /// Whether the load runs the tests of its entry.
     under_test:   bool = false
     /// What the load knew once done, which reads a module again alone
@@ -93,10 +93,10 @@ export LoadedModule :: struct {
     /// referenced: a helper called only from another platform's body is not dead
     /// code, and reporting it as such is a false positive on exactly the code
     /// this mechanism exists to enable.
-    discarded_bodies: FnDecl[] = []
+    discarded_bodies: FnDecl[*] = []
     /// Every `@target` declaration of the module as written, before selection
     /// merged each group into one: the targets of a group live there alone.
-    target_decls: FnDecl[] = []
+    target_decls: FnDecl[*] = []
     /// The files `without_tests` took a test from: the lint of imports does not
     /// judge them.
     files_without_tests: Set<string> = Set<string> {}
@@ -106,12 +106,12 @@ export LoadedModule :: struct {
     trimmed: bool = false
     /// The trait of each impl among the declarations that went, as written: the
     /// module declares them, for a reader that asks what loading it brings.
-    lost_impl_traits: string[] = []
+    lost_impl_traits: string[*] = []
     /// What the load reported in the files of the module, its import cycles
     /// aside (`LoadState.cycles`).
-    diags: Diagnostic[] = []
+    diags: Diagnostic[*] = []
     /// Its declarations no body covers for the target.
-    uncovered: UncoveredDecl[] = []
+    uncovered: UncoveredDecl[*] = []
     /// Its rank among the reads of the load that made it: a module read again,
     /// or read with its tests beside its read without, has another.
     read: i64 = 0
@@ -148,10 +148,10 @@ export LoadedModule :: struct {
 /// @param build         how the build is made, which `VADER_BUILD` holds.
 export load_project :: fn(
     entry_path: string,
-    include_path_flags: string[] = [],
+    include_path_flags: string[*] = [],
     project_root: string | null = null,
     selection: Selection | null = null,
-    extra_seeds: string[] = [],
+    extra_seeds: string[*] = [],
     overlay: Map<string, string> = Map<string, string> {},
     keep_docs: bool = false,
     under_test: bool = false,
@@ -175,11 +175,11 @@ export load_project :: fn(
     bake_target :: baked_target_of(view)
     effective_target :: selected_target_of(view)
     modules :: Map<string, LoadedModule> {}
-    loader_diags: Diagnostic[]: []
+    loader_diags: Diagnostic[*]: []
     // The entry's folder is scanned again when the entry resolves below, which
     // reports its R2020 / R2022 once; these are kept only for an entry that
     // does not resolve.
-    entry_scan: Diagnostic[]: []
+    entry_scan: Diagnostic[*]: []
     roots :: search_roots(entry, include_path_flags, project, overlay, entry_scan)
 
     // Lazy import-driven resolution (see `lazy.vader`). No eager scan : `index`
@@ -232,7 +232,7 @@ export load_project :: fn(
             // module if resolution somehow misses, which it cannot: `paths[0]`
             // matches by construction.
             entry_resolved :: resolve_in(ctx, entry_module.name) else entry_module
-            queue: DiscoveredModule[]: [entry_resolved]
+            queue: DiscoveredModule[*]: [entry_resolved]
             core :: resolve_in(ctx, CORE_MODULE)
             if core is DiscoveredModule {
                 ctx.prelude = core.folder
@@ -242,7 +242,7 @@ export load_project :: fn(
                 }
             }
             drain_load_queue(ctx, queue)
-            extra_queue: DiscoveredModule[]: []
+            extra_queue: DiscoveredModule[*]: []
             for seed in extra_seeds {
                 found :: resolve_in(ctx, seed) else continue
                 ctx.implicit.add(found.folder)
@@ -326,7 +326,7 @@ export SearchRoots :: struct {
     /// (`resolve_lazy`) : the entry's namespace (`entry_namespace`), the plain
     /// roots, then the generated tree. Without an entry module, the plain roots
     /// alone.
-    paths: IncludePath[]
+    paths: IncludePath[*]
 }
 
 /// Find the roots a load from `entry` searches, in the order it searches them.
@@ -348,8 +348,8 @@ export SearchRoots :: struct {
 /// @param diags               R2020 / R2022 from scanning the entry's folder.
 /// @return                    the entry module and the ordered roots.
 export search_roots :: fn(
-    entry: string, include_path_flags: string[], project_root: string | null,
-    overlay: Map<string, string>, diags: Diagnostic[],
+    entry: string, include_path_flags: string[*], project_root: string | null,
+    overlay: Map<string, string>, diags: Diagnostic[*],
 ) -> SearchRoots {
     plain :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
     // Generated modules are a property of the PROJECT, not of whoever asked for
@@ -380,7 +380,7 @@ manifest_at :: fn(project_root: string | null) -> Manifest {
 // The module search roots of the projects without a `vader.json`, by project
 // folder, as their driver configured them.
 @singleton
-declared_roots :: fn() -> Map<string, string[]> = Map<string, string[]> {}
+declared_roots :: fn() -> Map<string, string[*]> = Map<string, string[*]> {}
 
 /// Declare the module search roots of a project that has no `vader.json`, as
 /// its driver configured them. The loader reads them where it reads a
@@ -389,7 +389,7 @@ declared_roots :: fn() -> Map<string, string[]> = Map<string, string[]> {}
 /// @param project_root  the project folder, with `\` or `/` separators.
 /// @param roots         the roots, each relative to the project or under
 ///                      `$VADER_HOME`.
-export register_project_roots :: fn(project_root: string, roots: string[]) -> void {
+export register_project_roots :: fn(project_root: string, roots: string[*]) -> void {
     // Keyed as the loader looks it up: it normalises the project folder. A
     // copy: what a caller does with its array afterwards must not move the
     // roots of loads to come.
@@ -432,12 +432,12 @@ export entry_namespace :: fn(name: string, folder: string) -> IncludePath {
 /// known; `load_baked_target` alone derives a copy with another overlay.
 LoadState :: struct {
     /// The roots an import is searched in (`SearchRoots.paths`).
-    bases: IncludePath[]
+    bases: IncludePath[*]
     modules: Map<string, LoadedModule>
     factory: SymbolFactory
     /// The modules found so far, by name (`resolve_lazy`'s cache).
     index: Map<string, DiscoveredModule>
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
     overlay: Map<string, string>
     /// ONE node-id factory for the whole project (see `number_module_files`),
     /// carried as each module's `node_id_factory`.
@@ -457,20 +457,20 @@ LoadState :: struct {
     /// The project the entry belongs to, `/`-separated; null for a file on its own.
     project_root: string | null = null
     /// The modules read so far whose symbols are still to mint.
-    deferred: DeferredModule[] = []
+    deferred: DeferredModule[*] = []
     /// The source stages that write into them, planned
     /// (`planned_source_stages`).
-    source_stages: SourceStage[]
+    source_stages: SourceStage[*]
     /// The body stages that give a body to what they wrote without one
     /// (`planned_body_stages`).
-    body_stages: BodyStage[]
+    body_stages: BodyStage[*]
     /// The module stages, which write the module of an import no folder holds.
     module_server: ModuleServer
     /// The functions they wrote without a body, in the modules the load keeps.
-    late_fns: LateFn[] = []
+    late_fns: LateFn[*] = []
     /// The declarations no body covers for the target, of the modules the load
     /// keeps, whether their trim kept them or not.
-    uncovered: UncoveredDecl[] = []
+    uncovered: UncoveredDecl[*] = []
     /// The folder of the prelude, null in a load with no standard library. The
     /// compiler reads its declarations by itself, with no source that writes
     /// their name, so `only_reached` never trims it.
@@ -480,9 +480,9 @@ LoadState :: struct {
     /// the caller named (`module_dependencies`).
     implicit: Set<string> = Set<string> {}
     /// The import cycles, by the module whose import closes each.
-    cycles: Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
+    cycles: Map<string, Diagnostic[*]> = Map<string, Diagnostic[*]> {}
     /// What the load reported in no file of a module.
-    unplaced: Diagnostic[] = []
+    unplaced: Diagnostic[*] = []
     /// How many modules the load read: the rank of the next read
     /// (`LoadedModule.read`).
     reads: i64 = 0
@@ -495,17 +495,17 @@ LoadState :: struct {
 // A module read and not yet collected: what `ingest_module` knew of it.
 DeferredModule :: struct {
     found: DiscoveredModule
-    sources: SourceFile[]
-    discarded_bodies: FnDecl[]
-    target_decls: FnDecl[]
+    sources: SourceFile[*]
+    discarded_bodies: FnDecl[*]
+    target_decls: FnDecl[*]
     files_without_tests: Set<string>
     trimmed: bool = false
-    lost_impl_traits: string[] = []
+    lost_impl_traits: string[*] = []
     /// The functions the source stages wrote into it without a body.
-    late: LateFn[] = []
+    late: LateFn[*] = []
     /// Its declarations no body covers for the target being built, an error
     /// where the program uses them (`uncovered_use_diagnostics`).
-    uncovered: UncoveredDecl[] = []
+    uncovered: UncoveredDecl[*] = []
 }
 
 // The module `name` resolves to from the roots of the load `ctx`.
@@ -544,13 +544,13 @@ load_baked_target :: fn(ctx: LoadState, baked_for: Target, build: Build) -> void
 // The modules of one level of the BFS are read and parsed by a few tasks, before
 // the load ingests them in the order they were queued, numbering their nodes
 // then: the ids and the diagnostics are those a load one module at a time gives.
-drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> void {
+drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[*]) -> void {
     // The tasks read a copy of the overlay: the load goes on with its own.
     overlay :: ctx.overlay.deep_copy()
     level := ctx.unloaded(queue)
     for level.len() > 0 {
         parsed :: parse_level(level, with_written_texts(overlay, level), ctx.keep_docs)
-        next: DiscoveredModule[]: []
+        next: DiscoveredModule[*]: []
         for i in 0..<level.len() {
             m :: level[i]
             ingest_module(ctx, m, parsed[i])
@@ -568,7 +568,7 @@ drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> void {
 // when there is one, which the tasks of the level read alone.
 with_written_texts :: fn(
     overlay: Map<string, string>,
-    level: DiscoveredModule[],
+    level: DiscoveredModule[*],
 ) -> Map<string, string> {
     if level.all_match((m) -> m.texts.is_empty()) {
         return overlay
@@ -584,9 +584,9 @@ with_written_texts :: fn(
 
 // The modules of `queue` not loaded yet, each once, in the order of their first
 // place in it.
-unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> DiscoveredModule[] {
+unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[*]) -> DiscoveredModule[*] {
     seen :: Set<string> {}
-    out: DiscoveredModule[]: []
+    out: DiscoveredModule[*]: []
     for m in queue {
         if has_module(ctx.modules, m.folder) || m.folder in seen {
             continue
@@ -603,13 +603,13 @@ PARSE_TASKS: i64: 8
 // The files of each module of `level`, read and parsed, in its order: a task
 // parses each run of consecutive modules.
 parse_level :: fn(
-    level: DiscoveredModule[], overlay: Map<string, string>, keep_docs: bool,
-) -> ParsedFile[][] {
+    level: DiscoveredModule[*], overlay: Map<string, string>, keep_docs: bool,
+) -> ParsedFile[*][*] {
     if level.len() == 1 {
         return [read_and_parse(level[0].files, overlay, keep_docs)]
     }
     size :: (level.len() + PARSE_TASKS - 1) / PARSE_TASKS
-    tasks: Task<ParsedFile[][]>[]: []
+    tasks: Task<ParsedFile[*][*]>[*]: []
     for lot in level.map(m -> m.files.deep_copy()).chunked(size) {
         tasks.push(launch(() -> parse_lot(lot, overlay, keep_docs)))
     }
@@ -619,7 +619,7 @@ parse_level :: fn(
     return lots.flat_map(lot -> lot).collect()
 }
 
-parse_lot :: fn(lot: string[][], overlay: Map<string, string>, keep_docs: bool) -> ParsedFile[][] =
+parse_lot :: fn(lot: string[*][*], overlay: Map<string, string>, keep_docs: bool) -> ParsedFile[*][*] =
     lot.map(files -> read_and_parse(files, overlay, keep_docs)).collect()
 
 // A file of a module, read and parsed, its nodes not yet numbered for the project.
@@ -627,14 +627,14 @@ ParsedFile :: struct {
     path: string
     content: string
     program: Program
-    errors: Diagnostic[]
+    errors: Diagnostic[*]
 }
 
 // Read and parse `paths`, skipping a file neither `overlay` nor the disk has.
 read_and_parse :: fn(
-    paths: string[], overlay: Map<string, string>, keep_docs: bool,
-) -> ParsedFile[] {
-    out: ParsedFile[]: []
+    paths: string[*], overlay: Map<string, string>, keep_docs: bool,
+) -> ParsedFile[*] {
+    out: ParsedFile[*]: []
     for path in paths {
         content :: read_with_overlay(overlay, path)
         if content == "" {
@@ -655,7 +655,7 @@ read_and_parse :: fn(
 // module of each file: those in no file of a module stay unplaced.
 place_diagnostics :: fn(
     ctx: LoadState,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     owners: Map<string, LoadedModule>,
 ) -> void {
     for d in diags {
@@ -681,9 +681,9 @@ owners_of_files :: fn(modules: Map<string, LoadedModule>) -> Map<string, LoadedM
 // Find the import cycles of the modules of `ctx` again, each under the module
 // whose import closes it, `owners` the module of each file.
 detect_cycles :: fn(ctx: LoadState, owners: Map<string, LoadedModule>) -> void {
-    found: Diagnostic[]: []
+    found: Diagnostic[*]: []
     detect_import_cycles(ctx.modules, ctx.index, found)
-    ctx.cycles = Map<string, Diagnostic[]> {}
+    ctx.cycles = Map<string, Diagnostic[*]> {}
     for d in found {
         owner :: owners[d.primary.start.file] else continue
         cycles :: ctx.cycles[owner.module.id] else []
@@ -699,7 +699,7 @@ detect_cycles :: fn(ctx: LoadState, owners: Map<string, LoadedModule>) -> void {
 detect_import_cycles :: fn(
     modules: Map<string, LoadedModule>,
     index: Map<string, DiscoveredModule>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     // Per module : absent = unvisited, 1 = on the current DFS stack, 2 = done.
     state :: Map<string, i32> {}
@@ -716,10 +716,10 @@ detect_import_cycles :: fn(
 ///
 /// @param project  a loaded project.
 /// @return         by module id, the ids of its dependencies, itself left out.
-export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]> {
-    imported :: Map<string, string[]> {}
+export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[*]> {
+    imported :: Map<string, string[*]> {}
     for [id, lm] in project.modules {
-        targets: string[]: []
+        targets: string[*]: []
         for edge in lm.collected.import_paths {
             target :: imported_module(project, edge.path) else continue
             if target != id && target in project.modules && !targets.contains(target) {
@@ -729,7 +729,7 @@ export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]
         imported[id] = targets
     }
     implicit :: implicit_modules(project)
-    out :: Map<string, string[]> {}
+    out :: Map<string, string[*]> {}
     for [id, targets] in imported {
         all :: targets.clone()
         for other in implicit {
@@ -744,7 +744,7 @@ export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]
 
 // The modules of `project` any module may read without importing them, in the
 // order they were loaded.
-implicit_modules :: fn(project: LoadedProject) -> string[] {
+implicit_modules :: fn(project: LoadedProject) -> string[*] {
     state :: project.state else return []
     return project.modules.keys().filter((id) -> id in state.implicit).collect()
 }
@@ -761,9 +761,9 @@ imported_module :: fn(project: LoadedProject, path: string) -> string | null {
 /// @param start  the module the walk starts at, by id.
 /// @param edges  by module id, the ids of the modules it reads
 ///               (`module_dependencies`).
-export reached_from :: fn(start: string, edges: Map<string, string[]>) -> Set<string> {
+export reached_from :: fn(start: string, edges: Map<string, string[*]>) -> Set<string> {
     seen :: Set<string> {}
-    pending: string[]: [start]
+    pending: string[*]: [start]
     for !pending.is_empty() {
         id :: pending.remove_last() else break
         if id in seen {
@@ -778,7 +778,7 @@ export reached_from :: fn(start: string, edges: Map<string, string[]>) -> Set<st
 walk_import_cycle :: fn(
     id: string, modules: Map<string, LoadedModule>,
     index: Map<string, DiscoveredModule>,
-    state: Map<string, i32>, diags: Diagnostic[],
+    state: Map<string, i32>, diags: Diagnostic[*],
 ) -> void {
     state[id] = 1
     lm :: modules[id]
@@ -805,7 +805,7 @@ walk_import_cycle :: fn(
 // SourceFile + CollectedModule downstream expects. `ctx.index` is what lets
 // `collect_files` resolve each import path and emit R2001/R2024/R2025/R2028 with
 // the right span.
-ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) -> void {
+ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[*]) -> void {
     if m.files.len() == 0 { return }
     read :: number_module_files(ctx, files)
     if read.len() == 0 { return }
@@ -815,7 +815,7 @@ ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) ->
     // pass downstream then sees one declaration per name and needs to know
     // nothing about targets: a losing body does not reach them at all.
     dropped_bodies :: discarded_bodies(parsed, ctx.selected_target)
-    uncovered: UncoveredDecl[]: []
+    uncovered: UncoveredDecl[*]: []
     sources :: select_target_bodies(parsed, ctx.selected_target, ctx.diags, uncovered)
     // Pre-resolve this module's imports into the cache so `collect_files`'
     // `diagnose_import_path` finds them instead of firing a spurious R2001:
@@ -835,7 +835,7 @@ ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) ->
     ctx.deferred.push(read_module)
     ctx.modules[m.folder] = loaded_module(ctx, read_module, CollectedModule {
         .symbols      = Map<string, Symbol> {},
-        .fn_overloads = Map<string, Symbol[]> {},
+        .fn_overloads = Map<string, Symbol[*]> {},
         .imports      = Map<i32, ImportInfo> {},
         .import_paths = import_paths_of(sources),
         .files        = [],
@@ -871,8 +871,8 @@ loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedMo
 }
 
 // Every `import "path"` of `sources`, in source order.
-import_paths_of :: fn(sources: SourceFile[]) -> ImportPath[] {
-    paths: ImportPath[]: []
+import_paths_of :: fn(sources: SourceFile[*]) -> ImportPath[*] {
+    paths: ImportPath[*]: []
     for f in sources {
         for d in f.program.decls {
             // An import with no path has its own error, and names no module.
@@ -923,7 +923,7 @@ collect_deferred :: fn(ctx: LoadState, from: i64 = 0) -> void {
 // Load the modules the files the stages wrote into `ctx.deferred[first..<end]`
 // import, and what they import.
 load_stage_imports :: fn(ctx: LoadState, first: i64, end: i64) -> void {
-    queue: DiscoveredModule[]: []
+    queue: DiscoveredModule[*]: []
     for i in first..<end {
         written :: ctx.deferred[i].sources.filter((s) -> is_generated_file(s.path)).collect()
         preresolve_imports(written, ctx.bases, ctx.index, ctx.overlay, ctx.diags, ctx.module_server)
@@ -937,7 +937,7 @@ load_stage_imports :: fn(ctx: LoadState, first: i64, end: i64) -> void {
 
 // The functions of `late` that `sources` still declare, once a dependency is
 // trimmed to what the program reaches.
-still_declared :: fn(late: LateFn[], sources: SourceFile[]) -> LateFn[] {
+still_declared :: fn(late: LateFn[*], sources: SourceFile[*]) -> LateFn[*] {
     if late.is_empty() {
         return late
     }
@@ -947,7 +947,7 @@ still_declared :: fn(late: LateFn[], sources: SourceFile[]) -> LateFn[] {
             kept.add(d.id)
         }
     }
-    out: LateFn[]: []
+    out: LateFn[*]: []
     for l in late {
         if declaring_id(l) in kept {
             out.push(l)
@@ -963,8 +963,8 @@ declaring_id :: fn(l: LateFn) -> i64 {
 }
 
 // The modules `ctx` has read, each dependency trimmed to what the others reach.
-trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[] {
-    units: ReachUnit[]: []
+trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[*] {
+    units: ReachUnit[*]: []
     for read in ctx.deferred {
         units.push(ReachUnit {
             .files = read.sources,
@@ -973,7 +973,7 @@ trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[] {
         })
     }
     reached :: only_reached(units, CALLED_BY_NAME)
-    out: DeferredModule[]: []
+    out: DeferredModule[*]: []
     for i in 0..<ctx.deferred.len() {
         out.push(DeferredModule {
             ...ctx.deferred[i],
@@ -987,7 +987,7 @@ trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[] {
 
 // The files `read` of `m` as the load keeps them: without their tests, but in
 // the module whose tests it runs.
-tested_or_not :: fn(ctx: LoadState, m: DiscoveredModule, read: SourceFile[]) -> Untested {
+tested_or_not :: fn(ctx: LoadState, m: DiscoveredModule, read: SourceFile[*]) -> Untested {
     if m.folder in ctx.tested {
         return Untested { .files = read }
     }
@@ -1029,12 +1029,12 @@ read_buffer_or_disk :: fn(overlay: Map<string, string>, path: string) -> string 
 }
 
 // The sources of `files`, their parse errors reported and their nodes numbered.
-number_module_files :: fn(ctx: LoadState, files: ParsedFile[]) -> SourceFile[] {
+number_module_files :: fn(ctx: LoadState, files: ParsedFile[*]) -> SourceFile[*] {
     // ONE factory threaded across the WHOLE project, so AST node ids are
     // globally unique, not just module-unique: the side-tables keyed by raw
     // node id (`expr_types`, `call_sites`) may record a node of
     // another module, as Symbol ids are globally unique.
-    out: SourceFile[]: []
+    out: SourceFile[*]: []
     for f in files {
         for e in f.errors { ctx.diags.push(e) }
         assign_program_ids(f.program, ctx.node_factory)
@@ -1075,9 +1075,9 @@ parse_file :: fn(content: string, path: string, keep_docs: bool) -> ParsedSource
 // a flag came from the caller, the sidecar probe found a planted root, a manifest
 // entry may be either. See `ModuleOrigin`.
 project_include_paths :: fn(
-    project_root: string | null, manifest: Manifest, flag_paths: string[],
-) -> IncludePath[] {
-    roots: IncludePath[]: []
+    project_root: string | null, manifest: Manifest, flag_paths: string[*],
+) -> IncludePath[*] {
+    roots: IncludePath[*]: []
     // A flag is probed exactly like a manifest entry: the marker decides, never
     // where the path came from. Hard-coding `.Build` here bought nothing (an
     // importer under `vader/` is already exempt from R2034 by NAME) and cost an
@@ -1118,7 +1118,7 @@ project_include_paths :: fn(
 ///
 /// @param project_root        the project's folder, or null for a file on its own.
 /// @param include_path_flags  the host's `--include-paths`.
-export library_roots :: fn(project_root: string | null, include_path_flags: string[]) -> IncludePath[] {
+export library_roots :: fn(project_root: string | null, include_path_flags: string[*]) -> IncludePath[*] {
     roots :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
     return roots.filter((root) -> root.dir != project_root).collect()
 }
@@ -1217,9 +1217,9 @@ has_module :: fn(modules: Map<string, LoadedModule>, id: string) -> bool {
 }
 
 collect_files :: fn(
-    files: SourceFile[], module_id: string, module_name: string,
+    files: SourceFile[*], module_id: string, module_name: string,
     factory: SymbolFactory,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
 ) -> CollectedModule {
     // Multi-file collect : merge every file's collected view into one
     // module-wide table. Each file mints fresh Symbol ids through the
@@ -1232,7 +1232,7 @@ collect_files :: fn(
     return merged
 }
 
-merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnostic[]) -> void {
+merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnostic[*]) -> void {
     for [name, sym] in src.symbols {
         existing :: dst.symbols.put_absent(name, sym) else continue
         // Fn-vs-fn is legitimate : it goes to `fn_overloads` below;

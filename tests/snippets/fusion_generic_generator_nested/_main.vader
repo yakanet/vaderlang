@@ -9,7 +9,7 @@ module "snippet"
 
 import "std/console"
 
-each_then :: fn<T>(xs: T[], last: T) -> Iterator<T> {
+each_then :: fn<T>(xs: T[*], last: T) -> Iterator<T> {
     for x in xs {
         yield x
     }

@@ -22,7 +22,7 @@ sum_tripled_hi :: fn(it: Iterator<i32>) -> i32 {
     return total
 }
 
-drain :: fn(it: Iterator<i32>) -> i32[] {
+drain :: fn(it: Iterator<i32>) -> i32[*] {
     return it.map(triple).collect()
 }
 

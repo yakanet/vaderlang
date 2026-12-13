@@ -15,8 +15,8 @@ State :: struct {
 Handler :: fn(i64) -> i32
 
 // Runs `handler` in three tasks, left running.
-serve :: fn(handler: Handler) -> Task<i32>[] {
-    tasks: Task<i32>[]: []
+serve :: fn(handler: Handler) -> Task<i32>[*] {
+    tasks: Task<i32>[*]: []
     for id in 0..<3 {
         tasks.push(launch(() -> handler(id)))
     }

@@ -221,15 +221,15 @@ computed_type :: fn(result: Type, width: RangeType | null) -> Type {
 /// its instance lays them out, each function's parameters.
 SlotTypes :: struct {
     /// Each struct's fields, in layout order, by its layout key (`layout_key`).
-    fields:          Map<string, CFGStructField[]> = Map<string, CFGStructField[]> {}
+    fields:          Map<string, CFGStructField[*]> = Map<string, CFGStructField[*]> {}
     /// The fields of each struct that takes no type argument, by its symbol : the
     /// same layout, found without building its key.
-    plain_fields:    Map<i32, CFGStructField[]> = Map<i32, CFGStructField[]> {}
+    plain_fields:    Map<i32, CFGStructField[*]> = Map<i32, CFGStructField[*]> {}
     callees:         CalleeLookup = CalleeLookup {}
     /// Parameter types of each function, at its position in `callees`.
-    function_params: Type[][] = []
+    function_params: Type[*][*] = []
     /// Parameter types of each import, at its position in `callees`.
-    import_params:   Type[][] = []
+    import_params:   Type[*][*] = []
 }
 
 /// Note the fields of the struct `d` lays out.
@@ -260,7 +260,7 @@ note_params :: fn(
     slots: SlotTypes,
     mangled: string,
     symbol: Symbol | null,
-    params: Type[],
+    params: Type[*],
     is_import: bool,
 ) -> void {
     if is_import {
@@ -276,7 +276,7 @@ note_params :: fn(
 /// none when the project declares it nowhere.
 ///
 /// @param callee  the symbol the call names.
-params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[] {
+params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[*] {
     function :: function_called(slots.callees, callee)
     if function != null {
         return slots.function_params[function]
@@ -290,13 +290,13 @@ params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[] {
 /// lays them out ; none when no layout is known.
 ///
 /// @param t  the literal's type.
-literal_slots :: fn(slots: SlotTypes, t: Type) -> Type[] {
+literal_slots :: fn(slots: SlotTypes, t: Type) -> Type[*] {
     tuple :: tuple_backing(t)
     if tuple != null {
         return tuple.elements
     }
     fields :: laid_out_fields(slots, t) else return []
-    out: Type[]: []
+    out: Type[*]: []
     for f in fields {
         out.push(f.type)
     }
@@ -328,7 +328,7 @@ field_slot :: fn(slots: SlotTypes, t: Type, name: string) -> Type | null {
 
 // The fields of the struct a value of type `t` is, in layout order ; null for a
 // type no struct the project lays out is.
-laid_out_fields :: fn(slots: SlotTypes, t: Type) -> CFGStructField[] | null {
+laid_out_fields :: fn(slots: SlotTypes, t: Type) -> CFGStructField[*] | null {
     if t is StructType && t.args.len() == 0 {
         return slots.plain_fields[t.symbol.id]
     }
@@ -350,7 +350,7 @@ element_slot :: fn(t: Type) -> Type | null {
 /// The type at position `i` of `types` ; null past its end.
 ///
 /// @param types  slot types, by position : parameters, results, literal fields.
-type_at :: fn(types: Type[], i: i64) -> Type | null {
+type_at :: fn(types: Type[*], i: i64) -> Type | null {
     if i >= types.len() {
         return null
     }

@@ -40,12 +40,12 @@ Box<T> implements<T: Describe> Shown {
 }
 
 main :: fn() -> i32 {
-    metres :: Box<Meters[]> { .value = [Meters(2.5)] }
-    plain :: Box<f64[]> { .value = [2.5] }
-    colors :: Box<Color[]> { .value = [.Red, .Green] }
-    bytes :: Box<u8[]> { .value = [7] }
+    metres :: Box<Meters[*]> { .value = [Meters(2.5)] }
+    plain :: Box<f64[*]> { .value = [2.5] }
+    colors :: Box<Color[*]> { .value = [.Red, .Green] }
+    bytes :: Box<u8[*]> { .value = [7] }
     println("${metres.show()} ${plain.show()} ${colors.show()} ${bytes.show()}")
-    shown: Shown[]: [metres, plain, colors, bytes]
+    shown: Shown[*]: [metres, plain, colors, bytes]
     for s in shown {
         println(s.show())
     }

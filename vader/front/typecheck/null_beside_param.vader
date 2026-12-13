@@ -27,7 +27,7 @@ reject_null_beside_params :: fn(
     bindings: Map<i32, Type>,
     owner: string,
     span: Span,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if !binds_a_nullable(bindings) {
         return
@@ -56,11 +56,11 @@ note_params_beside_null :: fn(typed: TypedProgram, id: i64, fn_ty: FnType) -> vo
 
 // T3150 for each of `params` that `bindings` binds to a type that can hold `null`.
 reject_nullable_instances :: fn(
-    params: Symbol[],
+    params: Symbol[*],
     bindings: Map<i32, Type>,
     owner: string,
     span: Span,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for p in params {
         bound :: bindings[p.id] else continue
@@ -82,7 +82,7 @@ reject_index_beside_null :: fn(
     target: Type,
     typed: TypedProgram,
     span: Span,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     if target !is StructType || !target.args.any_match(holds_null) {
         return
@@ -95,8 +95,8 @@ reject_index_beside_null :: fn(
 
 // The type parameters `t` writes beside `null`, each once: as the parameter
 // itself, or as the inference variable an instance put in its place.
-params_beside_null :: fn(t: Type) -> Symbol[] {
-    found: Symbol[]: []
+params_beside_null :: fn(t: Type) -> Symbol[*] {
+    found: Symbol[*]: []
     for_each_type(
         t,
         fn(x: Type) {

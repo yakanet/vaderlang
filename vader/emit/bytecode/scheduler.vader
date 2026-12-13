@@ -60,7 +60,7 @@ schedule_stack :: fn(fn_: CFGFunction) -> ScheduleHints {
 
 can_pass_through_stack :: fn(
     cur: Instruction, next: Instruction,
-    use_count: i32[],
+    use_count: i32[*],
 ) -> bool {
     dst :: dst_of(cur) else return false
     if use_count[i64(dst)] != 1 { return false }
@@ -70,7 +70,7 @@ can_pass_through_stack :: fn(
 
 can_pass_through_terminator :: fn(
     cur: Instruction, t: Terminator,
-    use_count: i32[],
+    use_count: i32[*],
 ) -> bool {
     dst :: dst_of(cur) else return false
     if use_count[i64(dst)] != 1 { return false }

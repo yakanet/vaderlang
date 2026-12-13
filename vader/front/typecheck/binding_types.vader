@@ -19,7 +19,7 @@ assign_binding_types :: fn(
     b: AST.LetBinding,
     declared: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     match b {
         is AST.SimpleBinding   -> typed.local_types[b.name_span.hash()] = declared
@@ -33,7 +33,7 @@ assign_tuple :: fn(
     tb: AST.TupleBinding,
     declared: Type,
     typed: TypedProgram,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     // A tuple- or array-backed distinct newtype (`Coord :: [i32, i32]`,
     // `BigInt :: u32[]`) destructures through its backing composite: the

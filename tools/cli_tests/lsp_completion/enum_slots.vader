@@ -18,7 +18,7 @@ completion_in :: fn(name: string, source: string, line: i64, character: i64) -> 
 }
 
 // Whether `list` offers every name of `names`, and the failing message when not.
-assert_offers :: fn(list: JsonValue, names: string[]) -> void {
+assert_offers :: fn(list: JsonValue, names: string[*]) -> void {
     for name in names {
         assert(offers(list, name), "${name} missing: ${shown(list)}")
     }
@@ -339,7 +339,7 @@ FIRST_ARRAY_ELEMENT_ENUM_SOURCE :: r"""
 
     Color :: enum { Red, Green, Blue }
 
-    pick :: fn() -> Color[] = [.Red]
+    pick :: fn() -> Color[*] = [.Red]
     """
 
 @test

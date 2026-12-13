@@ -20,13 +20,13 @@ export len :: fn<T>(xs: T[]) -> i64 = Intrinsic.array_len(xs)
 ///
 /// @param xs     the array, which grows.
 /// @param value  the element appended.
-export push :: fn<T>(xs: T[], value: T) -> void = Intrinsic.array_push(xs, value)
+export push :: fn<T>(xs: T[*], value: T) -> void = Intrinsic.array_push(xs, value)
 
 /// Append every element of `other` to the end of `xs`.
 ///
 /// @param xs     the array, which grows.
 /// @param other  the elements appended, only read.
-export push_all :: fn<T>(xs: T[], other: T[]) -> void = Intrinsic.array_push_all(xs, other)
+export push_all :: fn<T>(xs: T[*], other: T[]) -> void = Intrinsic.array_push_all(xs, other)
 
 /// Copy `count` elements from `xs[source_offset..]` into
 /// `destination[destination_offset..]`.
@@ -39,7 +39,7 @@ export push_all :: fn<T>(xs: T[], other: T[]) -> void = Intrinsic.array_push_all
 export copy_to :: fn<T>(
     xs: T[],
     source_offset: i64,
-    destination: T[],
+    destination: T[*],
     destination_offset: i64,
     count: i64,
 ) -> void = Intrinsic.array_copy_to(xs, source_offset, destination, destination_offset, count)
@@ -48,7 +48,7 @@ export copy_to :: fn<T>(
 ///
 /// @param xs  the array, which shrinks.
 /// @return    the element removed ; `null` when `xs` is empty.
-export remove_last :: fn<T>(xs: T[]) -> T | null = Intrinsic.array_remove_last(xs)
+export remove_last :: fn<T>(xs: T[*]) -> T | null = Intrinsic.array_remove_last(xs)
 
 /// Remove the last element of `xs`, if it has one. Unlike `remove_last`, it takes
 /// an array whose elements can be `null`, since nothing is handed back.
@@ -57,7 +57,7 @@ export remove_last :: fn<T>(xs: T[]) -> T | null = Intrinsic.array_remove_last(x
 /// @example
 ///   xs: (i32 | null)[]: [1, null]
 ///   xs.drop_last()   // xs is [1]
-export drop_last :: fn<T>(xs: T[]) -> void {
+export drop_last :: fn<T>(xs: T[*]) -> void {
     xs.remove_last()
 }
 
@@ -65,7 +65,7 @@ export drop_last :: fn<T>(xs: T[]) -> void {
 /// capacity.
 ///
 /// @param xs  the array emptied.
-export clear :: fn<T>(xs: T[]) -> void = Intrinsic.array_clear(xs)
+export clear :: fn<T>(xs: T[*]) -> void = Intrinsic.array_clear(xs)
 
 // Tests for `+` do NOT live in this file, unlike everything else here: using the
 // impl from inside `std/core` itself leaves its callee unmaterialised, and the emitter
@@ -77,9 +77,9 @@ export clear :: fn<T>(xs: T[]) -> void = Intrinsic.array_clear(xs)
 /// the same kind of sequence, so `+` reads the same way. Neither operand is
 /// touched; the result is a new allocation, so `a + b` in a loop allocates each
 /// time: build with `push_all` when that matters.
-T[] implements<T> Add<T[]> {
-    add :: fn(self, other: T[]) -> T[] {
-        out: T[]: [] * (self.len() + other.len())
+T[] implements<T> Add<T[], T[*]> {
+    add :: fn(self, other: T[]) -> T[*] {
+        out: T[*]: [] * (self.len() + other.len())
         out.push_all(self)
         out.push_all(other)
         return out
@@ -99,8 +99,8 @@ T[] implements<T> Add<T[]> {
 /// @example
 ///   rows: BlockId[][] = filled(block_count, () -> [])   // n DISTINCT arrays
 ///   seen :: filled(n, new_visited_set)                  // or a named factory
-export filled :: fn<T>(n: i64, make: fn() -> T) -> T[] {
-    out: T[]: [] * n
+export filled :: fn<T>(n: i64, make: fn() -> T) -> T[*] {
+    out: T[*]: [] * n
     for 0..<n {
         out.push(make())
     }
@@ -118,8 +118,8 @@ export filled :: fn<T>(n: i64, make: fn() -> T) -> T[] {
 /// @example
 ///   squares :: filled_indexed(n, (i) -> i32(i * i))
 ///   rows    :: filled_indexed(n, (i) -> Row { .id = i })
-export filled_indexed :: fn<T>(n: i64, make: fn(i64) -> T) -> T[] {
-    out: T[]: [] * n
+export filled_indexed :: fn<T>(n: i64, make: fn(i64) -> T) -> T[*] {
+    out: T[*]: [] * n
     for i in 0..<n {
         out.push(make(i))
     }
@@ -172,7 +172,7 @@ export is_permutation_of :: fn<T: Equals>(self: T[], other: T[]) -> bool {
 
 // The index of the first element of `other` equal to `item` that `matched` does not
 // mark yet ; null when there is none.
-first_unmatched :: fn<T: Equals>(other: T[], matched: bool[], item: T) -> i64 | null {
+first_unmatched :: fn<T: Equals>(other: T[], matched: bool[*], item: T) -> i64 | null {
     for i in 0..<other.len() {
         if !matched[i] && other[i] == item {
             return i
@@ -230,7 +230,7 @@ export index_of :: fn<T: Equals>(self: T[], value: T) -> i64 | null {
 ///   xs :: [1, 2, 1]
 ///   xs.remove_value(1)   // true: xs is [2, 1]
 ///   xs.remove_value(7)   // false
-export remove_value :: fn<T: Equals>(self: T[], value: T) -> bool {
+export remove_value :: fn<T: Equals>(self: T[*], value: T) -> bool {
     i :: self.index_of(value) else return false
     self.copy_to(i + 1, self, i, self.len() - i - 1)
     self.drop_last()
@@ -244,7 +244,7 @@ export remove_value :: fn<T: Equals>(self: T[], value: T) -> bool {
 /// @example
 ///   xs :: [1, 2, 3, 4]
 ///   xs.remove_where(x -> x % 2 == 0)   // 2: xs is [1, 3]
-export remove_where :: fn<T>(self: T[], drop: fn(T) -> bool) -> i64 {
+export remove_where :: fn<T>(self: T[*], drop: fn(T) -> bool) -> i64 {
     kept: i64 = 0
     for i in 0..<self.len() {
         if !drop(self[i]) {
@@ -273,8 +273,8 @@ export last :: fn<T>(self: T[]) -> T | null =
 ///
 /// Use this to modify what a frozen value holds (a module constant, a view of a
 /// string's bytes), or to break aliasing between a slice view and its parent.
-export clone :: fn<T>(self: T[]) -> T[] {
-    out: T[]: [] * self.len()
+export clone :: fn<T>(self: T[]) -> T[*] {
+    out: T[*]: [] * self.len()
     out.push_all(self)
     return out
 }
@@ -286,7 +286,7 @@ import "std/testing"
 @test
 test_is_empty_first_and_last_of_an_array :: fn() -> void {
     xs :: [4, 5, 6]
-    empty: i32[]: []
+    empty: i32[*]: []
     assert(!xs.is_empty() && empty.is_empty(), "only the empty array is empty")
     assert_eq(xs.first() else -1, 4)
     assert_eq(xs.last() else -1, 6)
@@ -302,7 +302,7 @@ test_clone_is_independent :: fn() -> void {
     assert_eq(copy.len(), 3)
 }
 
-new_int_row :: fn() -> i32[] = []
+new_int_row :: fn() -> i32[*] = []
 
 @test
 test_filled_builds_distinct_elements :: fn() -> void {
@@ -348,7 +348,7 @@ test_filled_indexed_of_zero_is_empty :: fn() -> void {
 
 @test
 test_drop_last_takes_a_null_element_out :: fn() -> void {
-    xs: (i32 | null)[]: [1, null]
+    xs: (i32 | null)[*]: [1, null]
     xs.drop_last()
     assert_eq(xs.len(), 1)
     assert(xs[0] == 1, "the first element stays")
@@ -356,7 +356,7 @@ test_drop_last_takes_a_null_element_out :: fn() -> void {
 
 @test
 test_drop_last_leaves_an_empty_array_alone :: fn() -> void {
-    xs: i32[]: []
+    xs: i32[*]: []
     xs.drop_last()
     assert(xs.is_empty(), "still empty")
 }
@@ -405,6 +405,6 @@ test_index_of_finds_the_first_equal_element :: fn() -> void {
 @test
 test_index_of_an_absent_element_is_null :: fn() -> void {
     assert([3, 5].index_of(7) == null, "7 is not there")
-    empty: i32[]: []
+    empty: i32[*]: []
     assert(empty.index_of(7) == null, "nothing is in an empty array")
 }

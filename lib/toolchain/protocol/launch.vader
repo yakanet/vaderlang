@@ -22,7 +22,7 @@ export DriverLaunch :: struct {
 /// The arguments that start a driver for `launch`, to place after its binary.
 ///
 /// @param launch  what the driver starts with.
-export launch_args :: fn(launch: DriverLaunch) -> string[] =
+export launch_args :: fn(launch: DriverLaunch) -> string[*] =
     [launch.project_root, mode_name(launch.mode), launch.cc, launch.ldflags]
 
 /// What a driver was started with.

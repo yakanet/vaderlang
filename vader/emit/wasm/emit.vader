@@ -46,7 +46,7 @@ export wasm_binary_of :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
     exit_mangled: string = "",
-) -> u8[] | WasmUnsupported {
+) -> u8[*] | WasmUnsupported {
     component :: wasm_component_of(m, entry_mangled, exit_mangled) else return component
     return encode_component(component, encode_module(component.core))
 }
@@ -101,7 +101,7 @@ translate :: fn(
     exit :: Bc.function_named(m, exit_mangled)
     takes_arguments :: entry != null && m.functions[entry].signature.params.len() > 0
     ctx :: module_context_of(m, takes_arguments) else return ctx
-    functions: WasmFunction[]: []
+    functions: WasmFunction[*]: []
     for f in m.functions {
         signature :: func_type_of(f) else return signature
         locals :: value_types_of(f.locals.map((l) -> l.val).collect(), f.name) else return locals
@@ -117,7 +117,7 @@ translate :: fn(
             },
         )
     }
-    exports: WasmExport[]: []
+    exports: WasmExport[*]: []
     arguments :: ctx.arguments_function()
     // The table is built before the entry runs, when a helper reads it.
     init :: if entry != null && ctx.atoms != null { ctx.atom_init() } else { null }
@@ -204,17 +204,17 @@ ModuleCtx :: struct {
     // The index of each helper, by what it computes (`checked.vader`).
     helpers: Map<string, i32> = Map<string, i32> {}
     // The helpers, in the order of their indices.
-    helper_functions: WasmFunction[] = []
+    helper_functions: WasmFunction[*] = []
     // The type of each global, in the order of their indices.
-    globals: WasmValType[] = []
+    globals: WasmValType[*] = []
     // The literals, as the atom table starts with them (`strings.vader`).
     literals: Literals
     // The globals of the atom table, once a helper reads it.
     atoms: AtomGlobals | null = null
     // The passive data segments.
-    segments: u8[][] = []
+    segments: u8[*][*] = []
     // The functions of the table, in the order of their slots (`closures.vader`).
-    table: i32[] = []
+    table: i32[*] = []
     // The slot of each entry of the table, by what it calls.
     table_slots: Map<string, i32> = Map<string, i32> {}
     // Whether a `call_indirect` reads the table.
@@ -227,7 +227,7 @@ ModuleCtx :: struct {
     // (`deep_copy.vader`).
     copies: i32 | null = null
     // The exception tags, each the index of its function type (`threads.vader`).
-    tags: i32[] = []
+    tags: i32[*] = []
     // The tag of an ending thread, once a helper throws or catches it.
     exit_tag: i32 | null = null
 }
@@ -241,7 +241,7 @@ run_function :: fn(
     entry: Bc.BcFunction,
     calls: RunCalls,
 ) -> WasmFunction | WasmUnsupported {
-    body: WasmInstr[]: []
+    body: WasmInstr[*]: []
     init :: calls.init
     if init != null {
         body.push(Call { .function_index = init })
@@ -287,7 +287,7 @@ RunCalls :: struct {
 TypeTable :: struct {
     // The index of the first function type: past the struct types.
     first: i32 = 0
-    types: WasmFuncType[] = []
+    types: WasmFuncType[*] = []
     // The position in `types` of each `canonical_func_type_key`.
     positions: Map<string, i32> = Map<string, i32> {}
 }
@@ -306,7 +306,7 @@ intern :: fn(table: TypeTable, t: WasmFuncType) -> i32 {
 Scratch :: struct {
     // The index of the first: past the parameters and the bytecode's locals.
     first: i32
-    locals: WasmValType[] = []
+    locals: WasmValType[*] = []
 }
 
 // The scratch local of type `t`, added the first time it is asked for.
@@ -375,7 +375,7 @@ call_target :: fn(
     if known != null {
         return known
     }
-    arguments: WasmExpression[]: []
+    arguments: WasmExpression[*]: []
     for i in 0..<params.len() {
         class :: if params[i] == .EqRef { class_held_as(site[i]) } else {
             callee.signature.params[i]
@@ -389,7 +389,7 @@ call_target :: fn(
 }
 
 // Whether the `params.len()` values on top of `stack` are held as `params` are.
-held_alike :: fn(stack: OperandStack, params: WasmValType[]) -> bool {
+held_alike :: fn(stack: OperandStack, params: WasmValType[*]) -> bool {
     base :: stack.types.len() - params.len()
     for i in 0..<params.len() {
         if stack.types[base + i] != params[i] {
@@ -411,11 +411,11 @@ class_held_as :: fn(held: WasmValType) -> Bc.ValType = match held {
 
 // The values a call leaves: none for a `void` one, whose results still carry
 // one `Void` entry.
-result_values :: fn(results: Bc.ValType[]) -> Bc.ValType[] =
+result_values :: fn(results: Bc.ValType[*]) -> Bc.ValType[*] =
     if Bc.bc_results_arity(results) == 0 { [] } else { results }
 
-value_types_of :: fn(values: Bc.ValType[], function: string) -> WasmValType[] | WasmUnsupported {
-    out: WasmValType[]: []
+value_types_of :: fn(values: Bc.ValType[*], function: string) -> WasmValType[*] | WasmUnsupported {
+    out: WasmValType[*]: []
     for v in values {
         t :: value_type_of(v, function) else return t
         out.push(t)
@@ -436,14 +436,14 @@ value_type_of :: fn(v: Bc.ValType, function: string) -> WasmValType | WasmUnsupp
 // The instructions of `f`. A body that leaves a value ends on `unreachable`:
 // WASM checks the end of a body as reachable, after scopes whose every path
 // returned included.
-body_of :: fn(ctx: ModuleCtx, scratch: Scratch, f: Bc.BcFunction) -> WasmInstr[] | WasmUnsupported {
+body_of :: fn(ctx: ModuleCtx, scratch: Scratch, f: Bc.BcFunction) -> WasmInstr[*] | WasmUnsupported {
     ends :: matching_ends(f.body)
     // Per open scope, the pc a branch that leaves it targets, less one: a loop
     // starts again right after its opener, a block or an `if` goes on right
     // after its `End`.
-    anchors: i64[]: []
+    anchors: i64[*]: []
     stack :: OperandStack {}
-    out: WasmInstr[]: []
+    out: WasmInstr[*]: []
     for pc in 0..<f.body.len() {
         op :: f.body[pc]
         match op {
@@ -499,7 +499,7 @@ body_of :: fn(ctx: ModuleCtx, scratch: Scratch, f: Bc.BcFunction) -> WasmInstr[]
 // or a return consumes it: the bytecode stores and returns the `any` a generic
 // call leaves where a scalar goes, which the VM does not tell apart.
 push_consumed_as :: fn(
-    out: WasmInstr[],
+    out: WasmInstr[*],
     ctx: ModuleCtx,
     top: WasmValType | null,
     class: Bc.ValType,
@@ -515,15 +515,15 @@ push_consumed_as :: fn(
 // gives at its depth. The values above wait in scratch locals meanwhile: each in
 // the local of its type past those of the values above it.
 push_fixed_below :: fn(
-    out: WasmInstr[],
+    out: WasmInstr[*],
     scratch: Scratch,
     stack: OperandStack,
     deepest: i64,
-    fix: fn(i64) -> WasmInstr[],
+    fix: fn(i64) -> WasmInstr[*],
 ) -> void {
     height :: stack.types.len()
     at :: (depth: i64) -> stack.types[height - 1 - depth]
-    kept: i32[]: []
+    kept: i32[*]: []
     for depth in 0..<deepest {
         above :: (0..<depth).filter((d) -> at(d) == at(depth)).count()
         kept.push(scratch.spill_local(at(depth), above))
@@ -556,9 +556,9 @@ branch_to :: fn(op: Bc.Branch | Bc.BranchIf, depth: i32) -> WasmInstr = match op
 
 // The pc of the `End` that closes the scope each opener opens, -1 elsewhere.
 // `Else` keeps its `If` open.
-matching_ends :: fn(body: Bc.Op[]) -> i64[] {
-    ends: i64[]: [-1] * body.len()
-    open: i64[]: []
+matching_ends :: fn(body: Bc.Op[*]) -> i64[*] {
+    ends: i64[*]: [-1] * body.len()
+    open: i64[*]: []
     for pc in 0..<body.len() {
         op :: body[pc]
         if op is Bc.Block | Bc.Loop | Bc.If {
@@ -573,7 +573,7 @@ matching_ends :: fn(body: Bc.Op[]) -> i64[] {
 
 // The WASM depth of the open scope a branch to `target_pc` leaves, the
 // innermost first, as `vader/emit/virt` reads it.
-branch_depth :: fn(anchors: i64[], target_pc: i32) -> i32 | null {
+branch_depth :: fn(anchors: i64[*], target_pc: i32) -> i32 | null {
     i: i64 = anchors.len() - 1
     for i >= 0 {
         if anchors[i] + 1 == target_pc {
@@ -584,7 +584,7 @@ branch_depth :: fn(anchors: i64[], target_pc: i32) -> i32 | null {
     return null
 }
 
-push_plain :: fn(out: WasmInstr[], op: WasmOp) -> void = out.push(Plain { .op })
+push_plain :: fn(out: WasmInstr[*], op: WasmOp) -> void = out.push(Plain { .op })
 
 // Append the translation of `op`, which is not a scope, a branch or a `ref.cast`.
 // `stack` holds the values under it.
@@ -592,7 +592,7 @@ push_op :: fn(
     ctx: ModuleCtx,
     scratch: Scratch,
     stack: OperandStack,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.Op,
     function: string,
 ) -> void | WasmUnsupported {
@@ -878,7 +878,7 @@ fixed_function :: fn(
     if known != null {
         return known
     }
-    body: WasmExpression[]: match answer {
+    body: WasmExpression[*]: match answer {
         .Zero -> results.map((r) -> zero_of(r)).collect()
         .Trap -> [unreachable()]
     }
@@ -947,7 +947,7 @@ constant_of :: fn(
 // of a generic call, say.
 push_convert :: fn(
     ctx: ModuleCtx,
-    out: WasmInstr[],
+    out: WasmInstr[*],
     op: Bc.Convert,
     source: WasmValType | null,
     function: string,
@@ -993,7 +993,7 @@ push_convert :: fn(
 }
 
 // Round the `f64` on top of the stack to the nearest `f32`, kept as an `f64`.
-push_f32_rounding :: fn(out: WasmInstr[]) -> void {
+push_f32_rounding :: fn(out: WasmInstr[*]) -> void {
     out.push_plain(.F32DemoteF64)
     out.push_plain(.F64PromoteF32)
 }
@@ -1032,7 +1032,7 @@ import "std/testing"
 import "vader/core/wit"
 
 // A program of one function, the entry, returning an `i32` through `body`.
-program_of :: fn(body: Bc.Op[], jump_table: i32[]) -> Bc.BytecodeModule {
+program_of :: fn(body: Bc.Op[*], jump_table: i32[*]) -> Bc.BytecodeModule {
     signature :: Bc.BcSignature {
         .params = [],
         .results = [.I32],
@@ -1063,7 +1063,7 @@ program_of :: fn(body: Bc.Op[], jump_table: i32[]) -> Bc.BytecodeModule {
 }
 
 // No branch: every op jumps nowhere.
-straight :: fn(body: Bc.Op[]) -> Bc.BytecodeModule = program_of(body, [-1] * body.len())
+straight :: fn(body: Bc.Op[*]) -> Bc.BytecodeModule = program_of(body, [-1] * body.len())
 
 @test
 test_wasm_module_of_returns_a_constant :: fn() -> void {
@@ -1194,7 +1194,7 @@ test_two_declarations_of_a_function_agree_on_its_type :: fn() -> void {
         .name = "monotonic-clock",
         .version = "0.3.0",
     }
-    results: WitScalar[]: [.U64, .S64]
+    results: WitScalar[*]: [.U64, .S64]
     for result in results {
         program.imports.push(
             Bc.BcImport {
@@ -1223,7 +1223,7 @@ test_an_entry_taking_argv_reads_get_arguments :: fn() -> void {
 
 @test
 test_wasm_module_of_names_an_unsupported_op :: fn() -> void {
-    body: Bc.Op[]: [Bc.FnAddr { .function_index = 0 }, Bc.Return {}]
+    body: Bc.Op[*]: [Bc.FnAddr { .function_index = 0 }, Bc.Return {}]
     failure :: wasm_module_of(straight(body), "")
     assert(failure is WasmUnsupported, "the address of a function is not translated yet")
     if failure is WasmUnsupported {
@@ -1234,7 +1234,7 @@ test_wasm_module_of_names_an_unsupported_op :: fn() -> void {
 // A bytecode global takes the first global index, held as its type is.
 @test
 test_a_bytecode_global_takes_the_first_global :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.GlobalGet { .index = 0 },
         Bc.Drop {},
         Bc.I32Const { .value = 0 },
@@ -1259,7 +1259,7 @@ test_a_bytecode_global_takes_the_first_global :: fn() -> void {
 // through a helper that boxes it.
 @test
 test_a_scalar_passed_to_an_any_parameter_is_boxed :: fn() -> void {
-    body: Bc.Op[]: [Bc.I32Const { .value = 7 }, Bc.Call { .function_index = 1 }, Bc.Return {}]
+    body: Bc.Op[*]: [Bc.I32Const { .value = 7 }, Bc.Call { .function_index = 1 }, Bc.Return {}]
     program :: straight(body)
     twice :: Bc.BcFunction {
         ...program.functions[0],
@@ -1281,7 +1281,7 @@ test_a_scalar_passed_to_an_any_parameter_is_boxed :: fn() -> void {
 // The `any` a generic call returns, stored to an `i32` local, is unboxed first.
 @test
 test_an_any_stored_to_a_scalar_local_is_unboxed :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.Call { .function_index = 1 },
         Bc.LocalSet { .slot = 0 },
         Bc.LocalGet { .slot = 0 },
@@ -1308,7 +1308,7 @@ test_an_any_stored_to_a_scalar_local_is_unboxed :: fn() -> void {
 // Two values of one type are one reference, made once.
 @test
 test_a_type_value_is_made_once :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.TypeConst { .type_id = 0 },
         Bc.TypeConst { .type_id = 0 },
         Bc.RefEq {},
@@ -1324,7 +1324,7 @@ test_a_type_value_is_made_once :: fn() -> void {
 // A float becomes an `i32` through a saturated `i64`, as the VM converts it.
 @test
 test_a_float_converts_to_an_i32_through_an_i64 :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.F64Const { .value = 2.5 },
         Bc.Convert { .from_name = "f64", .target = .I32 },
         Bc.Return {},
@@ -1343,7 +1343,7 @@ test_a_float_converts_to_an_i32_through_an_i64 :: fn() -> void {
 // block's goes on past its `end`.
 @test
 test_branch_depth_of_a_loop_and_a_block :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.Loop {},
         Bc.BoolConst { .value = false },
         Bc.BranchIf {},
@@ -1356,7 +1356,7 @@ test_branch_depth_of_a_loop_and_a_block :: fn() -> void {
         Bc.I32Const { .value = 0 },
         Bc.Return {},
     ]
-    jump_table: i32[]: [-1, -1, 1, -1, -1, -1, 9, -1, -1, -1]
+    jump_table: i32[*]: [-1, -1, 1, -1, -1, -1, 9, -1, -1, -1]
     wasm :: wasm_module_of(program_of(body, jump_table), "") else panic(wasm.reason)
     instrs :: wasm.functions[0].body
     loop_branch :: instrs[2]
@@ -1367,7 +1367,7 @@ test_branch_depth_of_a_loop_and_a_block :: fn() -> void {
 
 @test
 test_a_checked_add_calls_one_helper_per_class :: fn() -> void {
-    body: Bc.Op[]: [
+    body: Bc.Op[*]: [
         Bc.I32Const { .value = 1 },
         Bc.I32Const { .value = 2 },
         Bc.CheckedArith { .kind = .I32, .op = .Add },

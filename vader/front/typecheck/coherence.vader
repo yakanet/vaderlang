@@ -16,7 +16,7 @@ import "vader/front/resolver"
 // equivalent types always match. Returns null for a blanket / generic receiver
 // (`T implements ...`, `T[] implements ...`): their overlap rules are subtler than
 // concrete-vs-concrete, so they're left unchecked for now.
-coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[]) -> string | null {
+coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[*]) -> string | null {
     if type_contains_type_param(for_ty) {
         return null
     }
@@ -32,14 +32,14 @@ coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[]) -> string | n
 check_impl_coherence :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
     below: Map<string, TypedProgram>,
 ) -> void {
     seen :: Set<string> {}
-    by_base :: Map<string, ImplShape[]> {}
+    by_base :: Map<string, ImplShape[*]> {}
     // The impls of the stages below come first, their conflicts reported there
     // already: a conflict with one of this stage lands on this stage's impl.
-    discarded: Diagnostic[]: []
+    discarded: Diagnostic[*]: []
     for [id, _] in below {
         check_module_impl_coherence(id, project, below, seen, by_base, discarded)
     }
@@ -62,8 +62,8 @@ check_module_impl_coherence :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
     seen: Set<string>,
-    by_base: Map<string, ImplShape[]>,
-    diags: Diagnostic[],
+    by_base: Map<string, ImplShape[*]>,
+    diags: Diagnostic[*],
 ) -> void {
     tp :: per_module[id] else return
     loaded :: project.modules[id] else return
@@ -103,7 +103,7 @@ check_module_impl_coherence :: fn(
 // An impl met so far, as the overlap check compares it.
 ImplShape :: struct {
     for_ty: Type
-    args:   Type[]
+    args:   Type[*]
     span:   Span
 }
 
@@ -118,9 +118,9 @@ reject_overlapping_impl :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
     trait_key: string,
-    args: Type[],
-    by_base: Map<string, ImplShape[]>,
-    diags: Diagnostic[],
+    args: Type[*],
+    by_base: Map<string, ImplShape[*]>,
+    diags: Diagnostic[*],
 ) -> bool {
     if for_ty is TypeParamType {
         return false
@@ -168,7 +168,7 @@ may_coincide :: fn(a: Type, b: Type) -> bool {
     }
 }
 
-may_coincide_each :: fn(a: Type[], b: Type[]) -> bool {
+may_coincide_each :: fn(a: Type[*], b: Type[*]) -> bool {
     if a.len() != b.len() {
         return false
     }
@@ -198,7 +198,7 @@ check_fn_redefinitions :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
     visible: Map<string, TypedProgram>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     for [id, _] in project.modules {
         check_module_fn_redefinitions(id, project, per_module, visible, diags)
@@ -210,14 +210,14 @@ check_module_fn_redefinitions :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
     visible: Map<string, TypedProgram>,
-    diags: Diagnostic[],
+    diags: Diagnostic[*],
 ) -> void {
     tp :: per_module[id] else return
     loaded :: project.modules[id] else return
     // Group fn decls by name (cheap: no type resolution) ; resolve signatures
     // only for names with >=2 decls. Signatures come from the AST, the
     // authoritative source of declared params, not from `decl_types`.
-    by_name :: Map<string, AST.FnDecl[]> {}
+    by_name :: Map<string, AST.FnDecl[*]> {}
     for decl in concat_file_decls(loaded.module.files) {
         if decl !is AST.FnDecl {
             continue
@@ -296,8 +296,8 @@ imported_fn_sigs :: fn(
     loaded: LoadedModule,
     tp: TypedProgram,
     visible: Map<string, TypedProgram>,
-) -> ImportedFnSig[] {
-    out: ImportedFnSig[]: []
+) -> ImportedFnSig[*] {
+    out: ImportedFnSig[*]: []
     targets :: tp.import_targets
     if targets !is ImportTargetTable {
         return out
@@ -324,7 +324,7 @@ imported_fn_sigs :: fn(
 // Canonical key for a fn decl's parameter signature as declared, or null when a
 // param has no type: its declaration reports it.
 fn_signature_key :: fn(fd: AST.FnDecl, typed: TypedProgram) -> string | null {
-    params: Type[]: []
+    params: Type[*]: []
     for p in fd.params {
         params.push(typed.param_types[p.span.hash()] else return null)
     }

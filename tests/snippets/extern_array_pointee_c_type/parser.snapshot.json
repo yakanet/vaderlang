@@ -120,7 +120,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i32"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -201,7 +202,8 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i64"
-              }
+              },
+              "suffix": "[*]"
             },
             "defaultValue": null,
             "variadic": false,
@@ -294,7 +296,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -398,7 +401,8 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i64"
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

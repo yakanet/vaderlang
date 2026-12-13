@@ -33,7 +33,7 @@ VERIFY_CALLEES_VAR :: "VADER_VERIFY_CALLEES"
 /// The verifier's state for one lowering run.
 CalleeVerifier :: struct {
     /// Where the lowering chose another callee than the record.
-    mismatches: CalleeMismatch[] = []
+    mismatches: CalleeMismatch[*] = []
     /// The (node, role, choice) already reported.
     seen: Set<string> = Set<string> {}
     /// How many choices were compared with the record ; a site lowered twice counts
@@ -79,7 +79,7 @@ ObservedIndirect :: struct {}
 
 /// Several calls at one site: the `equals` of each part a structural `==` compares.
 ObservedEach :: struct {
-    parts: ObservedCallee[]
+    parts: ObservedCallee[*]
 }
 
 /// What the lowering chose at a site.
@@ -223,7 +223,7 @@ observe_contains :: fn(ctx: FnLowerCtx, binary: BinaryExpr, contains: RecordedTa
 /// @param lowered  the comparison, with its prelude.
 observe_equality :: fn(ctx: FnLowerCtx, binary: BinaryExpr, lowered: LoweredExpr) -> void {
     verifier :: ctx.project.callee_verifier else return
-    parts: ObservedCallee[]: []
+    parts: ObservedCallee[*]: []
     collect_calls(ctx, verifier, lowered, parts)
     compare(ctx, verifier, binary, .Operator, gathered(parts))
 }
@@ -378,7 +378,7 @@ collect_calls :: fn(
     ctx: FnLowerCtx,
     verifier: CalleeVerifier,
     lowered: LoweredExpr,
-    parts: ObservedCallee[],
+    parts: ObservedCallee[*],
 ) -> void {
     match lowered {
         is LoweredCall | LoweredVirtualCall -> {
@@ -403,7 +403,7 @@ collect_calls :: fn(
 }
 
 // What `parts` amount to: none, the one call, or each of them.
-gathered :: fn(parts: ObservedCallee[]) -> ObservedCallee {
+gathered :: fn(parts: ObservedCallee[*]) -> ObservedCallee {
     if parts.len() == 0 {
         return ObservedNoCall { .what = "compare" }
     }
@@ -446,7 +446,7 @@ member_agrees :: fn(
     is ObservedEach     -> per_instance && each_part_agrees(trait_key, member, observed.parts)
 }
 
-each_part_agrees :: fn(trait_key: string, member: string, parts: ObservedCallee[]) -> bool {
+each_part_agrees :: fn(trait_key: string, member: string, parts: ObservedCallee[*]) -> bool {
     for part in parts {
         if !member_agrees(trait_key, member, part, true) {
             return false
@@ -462,7 +462,7 @@ implements_member :: fn(observed: ObservedFn, trait_key: string, member: string)
 
 // Every call made is one recorded, and every call recorded is made ; a bound's
 // member settled on a primitive instance makes none.
-each_agrees :: fn(recorded: Callee[], observed: ObservedCallee) -> bool {
+each_agrees :: fn(recorded: Callee[*], observed: ObservedCallee) -> bool {
     parts :: called_parts(observed)
     for part in parts {
         if !any_agrees(recorded, part) {
@@ -477,7 +477,7 @@ each_agrees :: fn(recorded: Callee[], observed: ObservedCallee) -> bool {
     return true
 }
 
-any_agrees :: fn(recorded: Callee[], part: ObservedCallee) -> bool {
+any_agrees :: fn(recorded: Callee[*], part: ObservedCallee) -> bool {
     for callee in recorded {
         if agrees(callee, part) {
             return true
@@ -486,7 +486,7 @@ any_agrees :: fn(recorded: Callee[], part: ObservedCallee) -> bool {
     return false
 }
 
-any_made :: fn(callee: Callee, parts: ObservedCallee[]) -> bool {
+any_made :: fn(callee: Callee, parts: ObservedCallee[*]) -> bool {
     for part in parts {
         if agrees(callee, part) {
             return true
@@ -495,7 +495,7 @@ any_made :: fn(callee: Callee, parts: ObservedCallee[]) -> bool {
     return false
 }
 
-called_parts :: fn(observed: ObservedCallee) -> ObservedCallee[] = match observed {
+called_parts :: fn(observed: ObservedCallee) -> ObservedCallee[*] = match observed {
     is ObservedEach -> observed.parts
     is ObservedNoCall -> []
     is ObservedFn | ObservedVirtual | ObservedIndirect -> [observed]
@@ -593,7 +593,7 @@ observed_label :: fn(observed: ObservedCallee) -> string = match observed {
 }
 
 each_observed_label :: fn(observed: ObservedEach) -> string {
-    labels: string[]: []
+    labels: string[*]: []
     for part in observed.parts {
         labels.push(observed_label(part))
     }

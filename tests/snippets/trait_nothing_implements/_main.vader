@@ -11,7 +11,7 @@ Listener :: trait {
     weight :: fn(self) -> i32 = 1
 }
 
-tell :: fn(listeners: Listener[], n: i32) -> i32 {
+tell :: fn(listeners: Listener[*], n: i32) -> i32 {
     total := 0
     for l in listeners {
         l.heard(n)
@@ -21,7 +21,7 @@ tell :: fn(listeners: Listener[], n: i32) -> i32 {
 }
 
 main :: fn() -> i32 {
-    nobody: Listener[]: []
+    nobody: Listener[*]: []
     println("total ${tell(nobody, 3)}")
     return 0
 }

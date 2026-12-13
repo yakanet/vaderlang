@@ -19,13 +19,13 @@ release :: fn(p: CPointer) -> void
 released :: fn() -> i32
 
 @extern(PROCESS)
-fill :: fn(@c(.Writes, length = count) buf: u8[], count: u64) -> i64
+fill :: fn(@c(.Writes, length = count) buf: u8[*], count: u64) -> i64
 
 @extern(PROCESS)
 unload_data :: fn(data: CPointer) -> void
 
 @extern(PROCESS)
-load_data :: fn(name: string, @c(.Out) size: i32) -> @c(length = size, free_with = unload_data) u8[]
+load_data :: fn(name: string, @c(.Out) size: i32) -> @c(length = size, free_with = unload_data) u8[*]
 
 @extern(PROCESS)
 duplicate :: fn(s: string) -> @c(free_with = release) string
@@ -43,7 +43,7 @@ square_of :: fn(@c(.Reads) value: i32) -> i32
 bump :: fn(@c(.Writes) counter: i32) -> i32
 
 main :: fn() -> i32 {
-    buf: u8[]: [0] * 4
+    buf: u8[*]: [0] * 4
     println("fill: ${fill(buf, 3)} ${buf}")
     println("load: ${load_data("map")}")
     println("duplicate: ${duplicate("vader")}")

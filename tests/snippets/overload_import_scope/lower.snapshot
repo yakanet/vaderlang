@@ -13,7 +13,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       snippet.aaa.f("s")
       snippet.f(1)
-      snippet.aaa.f<i32>([1, 2, 3] :i32[])
+      snippet.aaa.f<i32>([1, 2, 3] :i32[*])
       snippet.bbb.f("b")
       std.console.println<string>(snippet.tag<string>("k"))
       std.console.println<string>(snippet.other.tag("o"))
@@ -35,7 +35,7 @@
   snippet.aaa.f :: fn(x: string) -> void {  // snippet_aaa$f
       std.console.println<string>(concat_2("aaa ", x))
   }
-  snippet.aaa.f<i32> :: fn(xs: i32[]) -> void {  // snippet_aaa$f__i32
+  snippet.aaa.f<i32> :: fn(xs: i32[*]) -> void {  // snippet_aaa$f__i32
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
           __off_1: i64 = 0

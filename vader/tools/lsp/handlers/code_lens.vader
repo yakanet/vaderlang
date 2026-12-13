@@ -82,13 +82,13 @@ has_declared_decorator :: fn(program: Program) -> bool {
 
 // The lenses of the interceptors written on the functions of the file `path`: one
 // to the declaration of each one's decorator, one to its `around` function.
-interceptor_lenses :: fn(state: ServerState, path: string, li: LineIndex) -> JsonValue[] {
+interceptor_lenses :: fn(state: ServerState, path: string, li: LineIndex) -> JsonValue[*] {
     cached :: typed_project_for(state, path)
     entry :: cached.project.modules[cached.project.entry] else return []
     file :: state.source_file_for_path(entry.module.files, path) else return []
     // Each interceptor is looked up once, however many functions it marks.
     found :: Map<i64, Interceptor> {}
-    lenses: JsonValue[]: []
+    lenses: JsonValue[*]: []
     for [_, use] in cached.result.typed.decorator_uses {
         at :: use.written.span
         if at.start.file != file.program.file {
@@ -131,7 +131,7 @@ interceptor_declared :: fn(project: LoadedProject, sym: Symbol) -> Interceptor {
         declaration :: struct_named(files, sym.name) else return NoInterceptor {}
         marker :: find_compiler_decorator(declaration.decorators, .Interceptor)
             else return NoInterceptor {}
-        discard: Diagnostic[]: []
+        discard: Diagnostic[*]: []
         around :: around_of(files, declaration, marker, discard) else return NoInterceptor {}
         return DeclaredInterceptor { .declaration, .around = around.function }
     }
@@ -145,8 +145,8 @@ go_to_lens :: fn(state: ServerState, at: Span, title: string, target: Span, li: 
     return lens_json(at, title, GO_TO_COMMAND, arguments, li)
 }
 
-test_lenses :: fn(program: Program, uri: string, folder: string, li: LineIndex) -> JsonValue[] {
-    lenses: JsonValue[]: []
+test_lenses :: fn(program: Program, uri: string, folder: string, li: LineIndex) -> JsonValue[*] {
+    lenses: JsonValue[*]: []
     for d in program.decls {
         if d is FnDecl && has_compiler_decorator(d.decorators, .Test) {
             lenses.push(run_lens(d.name_span, "Run test", [uri, folder, d.name], li))
@@ -159,7 +159,7 @@ test_lenses :: fn(program: Program, uri: string, folder: string, li: LineIndex) 
     return lenses
 }
 
-run_lens :: fn(span: Span, title: string, arguments: string[], li: LineIndex) -> JsonValue =
+run_lens :: fn(span: Span, title: string, arguments: string[*], li: LineIndex) -> JsonValue =
     lens_json(span, title, RUN_TEST_COMMAND, string_array(arguments), li)
 
 // A lens at `span`, titled `title`, that runs the client command `name` with
@@ -188,13 +188,13 @@ import "std/testing"
 import "toolchain/parser"
 
 // The lenses of `src`, as `<line>:<title>:<arguments joined by space>`.
-lenses_of :: fn(src: string) -> string[] {
+lenses_of :: fn(src: string) -> string[*] {
     parsed :: parse_source(src, "t.vader")
-    out: string[]: []
+    out: string[*]: []
     for lens in test_lenses(parsed.program, "file:///t.vader", "/p", new_line_index(src, .Utf8)) {
         line :: get_number(get_field(get_field(lens, "range"), "start"), "line")
         command :: get_field(lens, "command")
-        arguments: string[]: []
+        arguments: string[*]: []
         values :: get_field(command, "arguments")
         if values is JsonArray {
             for a in values.items.filter_is<JsonString>() {

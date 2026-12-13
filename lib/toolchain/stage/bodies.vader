@@ -21,7 +21,7 @@ export BodyRequest :: struct {
     /// The declarations of its module, each declared decorator with the module
     /// that declares it (`Decorator.module_name`) and its value: one literal
     /// argument per field, the defaults filled.
-    declarations: Decl[]
+    declarations: Decl[*]
     module_name: string
 }
 
@@ -30,7 +30,7 @@ export Body :: struct {
     /// A block, braces included: `{ return 42 }`.
     text: string
     /// What the stage reports.
-    diagnostics: Diagnostic[] = []
+    diagnostics: Diagnostic[*] = []
 }
 
 /// What a body stage describes of itself: its name, the source stage's whose

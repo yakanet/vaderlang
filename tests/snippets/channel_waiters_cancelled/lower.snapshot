@@ -6,14 +6,14 @@
           .capacity = i64(1),
           .mutex = Mutex { .word = u32(0) },
           .messages = Queue<i64> {
-              .items = [] :i64[],
+              .items = [] :i64[*],
               .head = i64(0),
               .size = i64(0),
           },
           .closed = false,
           .senders = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
@@ -21,14 +21,14 @@
           },
           .receivers = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
               .woken = false,
           },
       }
-      tasks: Task<Closed | i64>[] = @array.reserve(i64(8))
+      tasks: Task<Closed | i64>[*] = @array.reserve(i64(8))
       {
           _: i32 = 0
           for _ < 8 {
@@ -64,7 +64,7 @@
       std.task.close<i64>(ch)
       sum: i64 = 0
       {
-          __for_arr_1: Task<Closed | i64>[] = tasks
+          __for_arr_1: Task<Closed | i64>[*] = tasks
           __for_len_2: i64 = @array.len(__for_arr_1)
           __for_i_3: i64 = 0
           for __for_i_3 < __for_len_2 {
@@ -84,14 +84,14 @@
           .capacity = i64(1),
           .mutex = Mutex { .word = u32(0) },
           .messages = Queue<i64> {
-              .items = [] :i64[],
+              .items = [] :i64[*],
               .head = i64(0),
               .size = i64(0),
           },
           .closed = false,
           .senders = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
@@ -99,7 +99,7 @@
           },
           .receivers = Waiters {
               .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[],
+                  .items = [] :AnyObject[*],
                   .head = i64(0),
                   .size = i64(0),
               },
@@ -107,7 +107,7 @@
           },
       }
       std.task.send<i64>(ch, i64(1))
-      tasks: Task<i64>[] = @array.reserve(i64(8))
+      tasks: Task<i64>[*] = @array.reserve(i64(8))
       {
           __for_discard_0: i32 = 0
           for __for_discard_0 < 8 {
@@ -141,7 +141,7 @@
       })
       sent: i64 = 1
       {
-          __for_arr_3: Task<i64>[] = tasks
+          __for_arr_3: Task<i64>[*] = tasks
           __for_len_4: i64 = @array.len(__for_arr_3)
           __for_i_5: i64 = 0
           for __for_i_5 < __for_len_4 {

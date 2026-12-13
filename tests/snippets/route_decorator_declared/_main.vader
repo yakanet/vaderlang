@@ -13,7 +13,7 @@ Method :: enum { Get, Post }
 Route :: decorator(.Function, repeatable = true) {
     method: Method
     path: string
-    tags: string[] = []
+    tags: string[*] = []
 }
 
 /// A mark with no data, written anywhere.

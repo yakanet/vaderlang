@@ -15,7 +15,7 @@ module "raylib"
 /// @param data       the file's bytes.
 /// @return           the texture, or `null` when the bytes do not decode
 ///                   (raylib logs why).
-export load_texture_from_memory :: fn(file_type: string, data: u8[]) -> Texture | null {
+export load_texture_from_memory :: fn(file_type: string, data: u8[*]) -> Texture | null {
     image :: load_image_from_memory(file_type, data, i32(data.len()))
     if !is_image_valid(image) {
         return null
@@ -45,7 +45,7 @@ export load_blank_texture :: fn(width: i32, height: i32) -> Texture {
 /// @param data       the file's bytes.
 /// @return           the sound, or `null` when the bytes do not decode (raylib
 ///                   logs why).
-export load_sound_from_memory :: fn(file_type: string, data: u8[]) -> Sound | null {
+export load_sound_from_memory :: fn(file_type: string, data: u8[*]) -> Sound | null {
     wave :: load_wave_from_memory(file_type, data, i32(data.len()))
     if !is_wave_valid(wave) {
         return null

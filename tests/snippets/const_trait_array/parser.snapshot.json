@@ -215,7 +215,8 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Shape"
-          }
+          },
+          "suffix": "[*]"
         },
         "value": {
           "kind": "SeqLitExpr",

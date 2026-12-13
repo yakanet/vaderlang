@@ -24,9 +24,9 @@ import "vader/support/target"
 export DumpInput :: struct {
     file: Path
     /// The modules a module-scoped dump shows; empty shows the entry's subtree.
-    modules: string[] = []
+    modules: string[*] = []
     /// Extra module search roots (`--include-paths`).
-    include_paths: string[] = []
+    include_paths: string[*] = []
     /// The platform to compile for; this machine when null.
     target: Target | null = null
     /// The project the entry belongs to, null for a file on its own.
@@ -126,7 +126,7 @@ front_end :: fn(input: DumpInput) -> EvaluatedPipeline = prepare_evaluated_proje
 
 // The scope of a module-scoped dump of `input`: its `--module` list, else the
 // entry's subtree.
-scope_of :: fn(input: DumpInput) -> string[] =
+scope_of :: fn(input: DumpInput) -> string[*] =
     dump_scope(input.modules, input.evaluated_pipeline().loaded)
 
 // The source of `input`, or the output of a stage that cannot read it.
@@ -148,7 +148,7 @@ read_source :: fn(input: DumpInput) -> string | StageOutput {
 ///
 /// @param input  the entry and the options; it keeps the pipeline and the
 ///               lowering it computes, as `dump_stage` does.
-export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[] {
+export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[*] {
     // The pipeline first: the lowering then reuses it (`lowered_entry`).
     pipeline :: input.evaluated_pipeline()
     return pipeline_diags_in_scope(pipeline, input.lowered_entry().lower_diags, input.scope_of())
@@ -157,8 +157,8 @@ export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[] {
 // A build shows the diagnostics of every module; a dump only those of the modules
 // under inspection. These helpers drop the diagnostics anchored outside them.
 
-filter_diags_in_scope :: fn(diags: Diagnostic[], files: string[]) -> Diagnostic[] {
-    out: Diagnostic[]: []
+filter_diags_in_scope :: fn(diags: Diagnostic[*], files: string[*]) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
     for d in diags {
         if d.primary.start.file in files {
             out.push(d)
@@ -171,21 +171,21 @@ filter_diags_in_scope :: fn(diags: Diagnostic[], files: string[]) -> Diagnostic[
 // that order) and then `extra`, kept to the files of `scope`.
 pipeline_diags_in_scope :: fn(
     pipeline: EvaluatedPipeline,
-    extra: Diagnostic[],
-    scope: string[],
-) -> Diagnostic[] {
+    extra: Diagnostic[*],
+    scope: string[*],
+) -> Diagnostic[*] {
     all :: gather_pipeline_diags(pipeline) + extra
     return filter_diags_in_scope(all, in_scope_diag_files(pipeline.loaded, scope))
 }
 
 // The diagnostics of a bytecode or C dump, kept to the modules under inspection
 // through the file set `CfgBytecode.in_scope_files` holds.
-bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[] =
+bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[*] =
     filter_diags_in_scope(b.pre_diags, b.in_scope_files)
         + filter_diags_in_scope(b.lower_diags, b.in_scope_files)
 
 // `text`, then `diags` as one `# Diagnostics` block when there are any.
-with_diags :: fn(text: string, diags: Diagnostic[]) -> StageOutput {
+with_diags :: fn(text: string, diags: Diagnostic[*]) -> StageOutput {
     if diags.len() == 0 {
         return StageOutput { .out = text }
     }
@@ -193,5 +193,5 @@ with_diags :: fn(text: string, diags: Diagnostic[]) -> StageOutput {
 }
 
 // `diags` as one `# Diagnostics` block, empty when there are none.
-diags_block :: fn(diags: Diagnostic[]) -> string =
+diags_block :: fn(diags: Diagnostic[*]) -> string =
     if diags.len() == 0 { "" } else { "${diags.dump_diagnostics()}\n" }

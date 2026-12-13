@@ -42,14 +42,14 @@ broadcast_type_param_bounds :: fn(
 record_struct_bounds :: fn(
     typed: TypedProgram,
     shared: Map<i32, TypeParamBound>,
-    out: Map<i32, ArgBound[]>,
+    out: Map<i32, ArgBound[*]>,
 ) -> void {
     for sym in typed.resolved.symbols {
         if sym.kind != .Struct {
             continue
         }
         decl :: typed.struct_decls[sym.id] else continue
-        bounds: ArgBound[]: []
+        bounds: ArgBound[*]: []
         for i in 0..<decl.type_params.len() {
             tp :: decl.type_params[i]
             tp_sym :: typed.resolved.idents[tp.span.hash()] else continue
@@ -71,9 +71,9 @@ record_struct_bounds :: fn(
 // position on top of its own : a literal or a member it reaches through `T`
 // is then judged as the struct's own would be.
 inherit_struct_bounds :: fn(
-    decls: AST.Decl[],
+    decls: AST.Decl[*],
     resolved: ResolvedModule,
-    struct_bounds: Map<i32, ArgBound[]>,
+    struct_bounds: Map<i32, ArgBound[*]>,
     shared: Map<i32, TypeParamBound>,
 ) -> void {
     for d in decls {
@@ -104,9 +104,9 @@ inherit_struct_bounds :: fn(
 
 // `own` with the struct's traits it does not already name.
 with_struct_traits :: fn(
-    own: TypeParamBound | null, name: string, inherited: TraitType[],
+    own: TypeParamBound | null, name: string, inherited: TraitType[*],
 ) -> TypeParamBound {
-    traits: TraitType[]: []
+    traits: TraitType[*]: []
     if own != null {
         traits.push_all(own.traits)
     }
@@ -122,7 +122,7 @@ with_struct_traits :: fn(
     }
 }
 
-names_trait :: fn(traits: TraitType[], t: TraitType) -> bool {
+names_trait :: fn(traits: TraitType[*], t: TraitType) -> bool {
     for have in traits {
         if have.symbol.id == t.symbol.id {
             return true
@@ -155,7 +155,7 @@ record_type_param_bound :: fn(
         return
     }
     bound :: resolved.type_param_bounds[sym.id] else return
-    traits: TraitType[]: []
+    traits: TraitType[*]: []
     collect_bound_trait_types(bound, resolved, traits)
     out[sym.id] = TypeParamBound {
         .name = sym.name,
@@ -173,7 +173,7 @@ bound_names_int :: fn(bound: AST.Expr, resolved: ResolvedModule) -> bool {
 }
 
 // The traits `bound` names, with their arguments (`Contains<i32>`), left to right.
-collect_bound_trait_types :: fn(bound: AST.Expr, resolved: ResolvedModule, out: TraitType[]) -> void {
+collect_bound_trait_types :: fn(bound: AST.Expr, resolved: ResolvedModule, out: TraitType[*]) -> void {
     if bound is AST.BinaryExpr && bound.op == .BitAnd {
         collect_bound_trait_types(bound.left, resolved, out)
         collect_bound_trait_types(bound.right, resolved, out)
@@ -190,11 +190,11 @@ record_struct_trait_args :: fn(
     for_ty: Type,
     trait_key: string,
     // Mutable because that is what `struct_trait_args` stores.
-    args: Type[],
+    args: Type[*],
 ) -> void {
     per_struct :: tables.struct_trait_args.get_or_put_with(
         impl_side_key(for_ty),
-        () -> Map<string, Type[][]> {},
+        () -> Map<string, Type[*][*]> {},
     )
     lists :: per_struct.get_or_put_with(trait_key, () -> [])
     // Two impls with equal arguments are R2030 : the list keeps one.

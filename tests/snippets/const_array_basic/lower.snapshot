@@ -2,12 +2,12 @@
 
 ## snippet
   storage
-    const DIGITS: i32[]  data pool #0
-  snippet.read_first :: fn(a: i32[]) -> i32 {  // snippet$read_first
+    const DIGITS: i32[*]  data pool #0
+  snippet.read_first :: fn(a: i32[*]) -> i32 {  // snippet$read_first
       return a[0]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      local: i32[] = [40, 50] :i32[]
+      local: i32[*] = [40, 50] :i32[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
           __off_1: i64 = 0

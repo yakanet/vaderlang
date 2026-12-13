@@ -2,12 +2,12 @@
 
 ## snippet
   snippet.Foo :: struct { v: i32 }  // snippet$Foo
-  snippet.leaf :: fn(x: Foo, arr: i32[]) -> i32 {  // snippet$leaf
+  snippet.leaf :: fn(x: Foo, arr: i32[*]) -> i32 {  // snippet$leaf
       acc: i32 = 0
       {
           _: i32 = 0
           for _ < 5000 {
-              s: i32[] = arr[0..<3]
+              s: i32[*] = arr[0..<3]
               acc = (acc + x.v) + i32(@array.len(s))
           } @step {
               _ = _ +% 1
@@ -16,7 +16,7 @@
       return acc
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
+      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
       x: Foo = Foo { .v = 7 }
       r: i32 = snippet.leaf(x, arr)
       expected: i32 = 5000 * (7 + 3)

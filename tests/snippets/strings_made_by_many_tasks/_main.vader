@@ -9,8 +9,8 @@ import "std/task"
 COUNT :: 20_000
 
 // The strings `k<i>-tail` for each `i`, then the slice `k<i>` of each.
-make :: fn() -> string[] {
-    out: string[]: []
+make :: fn() -> string[*] {
+    out: string[*]: []
     for i in 0..<COUNT {
         out.push("k${i}-tail")
     }
@@ -22,14 +22,14 @@ make :: fn() -> string[] {
 }
 
 main :: fn() -> i32 {
-    tasks: Task<string[]>[]: []
+    tasks: Task<string[*]>[*]: []
     for _ in 0..<8 {
         tasks.push(launch(() -> make()))
     }
-    made: string[][]: []
+    made: string[*][*]: []
     for t in tasks {
         strings :: t.join()
-        if strings is string[] {
+        if strings is string[*] {
             made.push(strings)
         }
     }

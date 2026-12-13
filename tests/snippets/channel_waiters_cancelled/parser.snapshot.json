@@ -99,7 +99,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -516,7 +517,8 @@
                       "name": "i64"
                     }
                   ]
-                }
+                },
+                "suffix": "[*]"
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -37,7 +37,7 @@ main :: fn() -> i32 {
 
     // Fields and indices are assignment targets like any other.
     box: Box: Box { .x = 1, .y = 2 }
-    arr: i32[]: [0, 0]
+    arr: i32[*]: [0, 0]
     [box.x, arr[1]] = [30, 40]
     println("mixed:   box.x=${box.x} arr[1]=${arr[1]}")
 
@@ -69,15 +69,15 @@ main :: fn() -> i32 {
     println("skip:    s=${s}")
 
     // `...rest` collects the tail into a fresh array.
-    xs: i32[] = [1, 2, 3, 4]
+    xs: i32[*] = [1, 2, 3, 4]
     head := 0
     [head, _, ...xs] = xs
     println("rest:    head=${head} xs=${xs.len()} [${xs[0]}, ${xs[1]}]")
 
     // A rest with nothing left to collect is empty, and a lone rest copies.
-    none: i32[] = [9]
+    none: i32[*] = [9]
     [p, q, ...none] = [7, 8]
-    all: i32[] = []
+    all: i32[*] = []
     [...all] = [5, 6]
     println("empty:   p=${p} q=${q} none=${none.len()} all=${all.len()}")
     return 0

@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      nums: i32[] = [10, 20, 30] :i32[]
+      nums: i32[*] = [10, 20, 30] :i32[*]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
           __off_1: i64 = 0
@@ -10,7 +10,7 @@
           __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(nums))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      cloned: i32[] = std.core.clone<i32>(nums)
+      cloned: i32[*] = std.core.clone<i32>(nums)
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
           __off_3: i64 = 0
@@ -18,11 +18,11 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, cloned[0])
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      keys: string[] = ["a", "b", "c", "d"] :string[]
-      vals: i32[] = [1, 2, 3] :i32[]
+      keys: string[*] = ["a", "b", "c", "d"] :string[*]
+      vals: i32[*] = [1, 2, 3] :i32[*]
       {
-          self: string[] = keys
-          other: i32[] = vals
+          self: string[*] = keys
+          other: i32[*] = vals
           n: i64 = if @array.len(self) < @array.len(other) { @array.len(self) } else { @array.len(other) }
           {
               i: i64 = 0
@@ -44,11 +44,11 @@
               }
           }
       }
-      head: i32[] = [1, 2, 3] :i32[]
-      tail: i32[] = [4, 5] :i32[]
+      head: i32[*] = [1, 2, 3] :i32[*]
+      tail: i32[*] = [4, 5] :i32[*]
       {
-          __fuse_arr_11: i32[] = head
-          __fuse_arr_12: i32[] = tail
+          __fuse_arr_11: i32[*] = head
+          __fuse_arr_12: i32[*] = tail
           __fuse_len_13: i64 = @array.len(__fuse_arr_11)
           __fuse_i_14: i64 = 0
           for __fuse_i_14 < __fuse_len_13 {
@@ -80,9 +80,9 @@
               __fuse_i_16 = __fuse_i_16 +% i64(1)
           }
       }
-      fruits: string[] = ["apple", "banana", "cherry"] :string[]
+      fruits: string[*] = ["apple", "banana", "cherry"] :string[*]
       {
-          __fuse_arr_21: string[] = fruits
+          __fuse_arr_21: string[*] = fruits
           i: i64 = 0
           __fuse_len_23: i64 = @array.len(__fuse_arr_21)
           __fuse_i_24: i64 = 0
@@ -105,7 +105,7 @@
               __fuse_i_24 = __fuse_i_24 +% i64(1)
           }
       }
-      bursts: Iterator<i32> = std.iter.flat_map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[]), __lambda_snippet_0)
+      bursts: Iterator<i32> = std.iter.flat_map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[*]), __lambda_snippet_0)
       {
           __iter_25: Iterator<i32> = bursts
           for {
@@ -126,8 +126,8 @@
       }
       return 0
   }
-  __lambda_snippet_0 :: fn(x: i32) -> i32[] {
-      [x, x * 10] :i32[]
+  __lambda_snippet_0 :: fn(x: i32) -> i32[*] {
+      [x, x * 10] :i32[*]
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

@@ -31,13 +31,13 @@ import "toolchain/span"
 /// names two of its wildcard imports both export (R2031).
 export FileScope :: struct {
     root:       Map<string, Symbol>
-    ambiguous:  Map<string, string[]>
+    ambiguous:  Map<string, string[*]>
     /// The names of `ambiguous` only functions provide, which a call resolves
     /// by overload.
     overloaded: Set<string> = Set<string> {}
     /// The modules the file imports by wildcard, `std/core` the prelude imports
     /// included: where a name no scope binds may be declared without `export`.
-    wildcards:  LoadedModule[] = []
+    wildcards:  LoadedModule[*] = []
 }
 
 /// Why a local may not be rebound (T3041).
@@ -91,7 +91,7 @@ export ResolvedFile :: struct {
     trait_self_params: Map<i32, Symbol>
     /// R-code diagnostics emitted during body resolution
     /// (unresolved ident, reserved name, ...).
-    diags: Diagnostic[]
+    diags: Diagnostic[*]
 }
 
 /// Build a `ResolvedFile` for `program`. `top_level_seed` provides
@@ -106,7 +106,7 @@ export resolve_program :: fn(
     scopes :: Map<string, FileScope> {}
     scopes[program.file] = FileScope {
         .root      = top_level_seed,
-        .ambiguous = Map<string, string[]> {},
+        .ambiguous = Map<string, string[*]> {},
     }
     return resolve_module_programs([program], scopes, module_path, factory)
 }
@@ -127,7 +127,7 @@ is_core_file :: fn(program: AST.Program) -> bool {
 /// @param module_path  the module's id in the project.
 /// @param factory      mints the locals.
 export resolve_module_programs :: fn(
-    programs: AST.Program[], file_scopes: Map<string, FileScope>,
+    programs: AST.Program[*], file_scopes: Map<string, FileScope>,
     module_path: string, factory: SymbolFactory,
 ) -> ResolvedFile {
     state :: ResolveState {
@@ -142,7 +142,7 @@ export resolve_module_programs :: fn(
         .module_path,
         .in_core = programs.any_match(is_core_file),
         .factory,
-        .ambiguous = Map<string, string[]> {},
+        .ambiguous = Map<string, string[*]> {},
     }
     for program in programs {
         scope :: file_scopes[program.file] else panic("resolver: no scope for `${program.file}`")
@@ -174,15 +174,15 @@ ResolveState :: struct {
     fallback_names:   Map<i32, Symbol> = Map<i32, Symbol> {}
     type_param_bounds: Map<i32, AST.Expr>
     /// W0015 candidates, in declaration order: one entry per `:=` statement.
-    mutable_decls:    MutableDecl[]
+    mutable_decls:    MutableDecl[*]
     /// Symbol ids an assignment rebinds. Read once the file is walked.
     reassigned:       Set<i32>
     /// Every local, parameter and pattern binding the walk declared, for
     /// `rebind_free_locals`.
-    declared_locals:  i32[] = []
+    declared_locals:  i32[*] = []
     /// The rebinds made inside the `for` statements being walked, in walk order,
     /// so each loop reads the ones its body made. Emptied when the outermost ends.
-    rebind_log:       i32[] = []
+    rebind_log:       i32[*] = []
     loop_depth:       i32 = 0
     loop_rebinds:     Map<u64, Set<i32>> = Map<u64, Set<i32>> {}
     /// The scope's frame count when the walk entered the innermost enclosing
@@ -195,7 +195,7 @@ ResolveState :: struct {
     /// The parameters of the function whose defaults are being walked: a default
     /// is evaluated where the call is, which they are not.
     default_parameters: Set<string> = Set<string> {}
-    diags:            Diagnostic[]
+    diags:            Diagnostic[*]
     scope:            Scope
     module_path:      string
     /// Whether the file being walked is one of `std/core`, which declares the
@@ -205,10 +205,10 @@ ResolveState :: struct {
     /// Names two+ wildcard imports of the file being walked both export
     /// (`name -> modules`). Consulted by `walk_expr` to fire R2031 on an
     /// unqualified reference that resolves to one of them.
-    ambiguous:        Map<string, string[]>
+    ambiguous:        Map<string, string[*]>
     /// The names of `ambiguous` only functions provide: no R2031 on a call.
     overloaded:       Set<string> = Set<string> {}
-    wildcards:        LoadedModule[] = []
+    wildcards:        LoadedModule[*] = []
     /// Every file of the module -> its scope.
     file_scopes:      Map<string, FileScope>
 }
@@ -358,7 +358,7 @@ declare_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
 checked_bound :: fn(self: ResolveState, tp: AST.TypeParam, bound: AST.Expr) -> AST.Expr {
     union :: union_in_bound(bound) else return bound
     variants :: AST.collect_bitor_variants(union)
-    others: AST.Expr[]: []
+    others: AST.Expr[*]: []
     for v in variants {
         // A bound spells `null` as a name, not as the literal.
         if v !is AST.IdentExpr || v.name != "null" {
@@ -537,7 +537,7 @@ trait_at_its_params :: fn(d: AST.TraitDecl) -> AST.Expr {
     if d.type_params.len() == 0 {
         return name
     }
-    args: AST.TypeExpr[]: []
+    args: AST.TypeExpr[*]: []
     for tp in d.type_params {
         args.push(plain_ident(tp.span, tp.name))
     }
@@ -589,7 +589,7 @@ walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
     self.scope.pop()
 }
 
-walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {
+walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[*]) -> void {
     for d in decs {
         // `@Alias.Name`: the alias is a name like any other ; the member, declared
         // in another module, is found by the typecheck.
@@ -662,7 +662,7 @@ check_target_selectors :: fn(self: ResolveState, d: AST.Decorator) -> void {
 
 // Walk the arguments of the decorators among `decorators` that read the parameters,
 // once they are bound.
-walk_parameter_readers :: fn(self: ResolveState, decorators: AST.Decorator[]) -> void {
+walk_parameter_readers :: fn(self: ResolveState, decorators: AST.Decorator[*]) -> void {
     for d in decorators {
         if reads_parameters(d) {
             self.walk_decorator_args(d)
@@ -769,7 +769,7 @@ walk_stmt :: fn(self: ResolveState, s: AST.Stmt) -> void {
 walk_let :: fn(self: ResolveState, s: AST.LetStmt) -> void {
     self.walk_opt_expr(s.ty)
     self.walk_expr(s.value)
-    bound: Symbol[]: []
+    bound: Symbol[*]: []
     self.bind_let_binding(s.binding, bound)
     self.note_fallback_name(s.value, bound)
     if !s.mutable {
@@ -788,7 +788,7 @@ walk_let :: fn(self: ResolveState, s: AST.LetStmt) -> void {
 }
 
 // `x :: e else ...` : the `x` of the clauses stands for the declared `x`.
-note_fallback_name :: fn(self: ResolveState, value: AST.Expr, bound: Symbol[]) -> void {
+note_fallback_name :: fn(self: ResolveState, value: AST.Expr, bound: Symbol[*]) -> void {
     if value !is AST.FallbackExpr || bound.len() != 1 {
         return
     }
@@ -814,7 +814,7 @@ walk_defer :: fn(self: ResolveState, d: AST.DeferStmt) -> void {
 // immutable (`::`) or groups them into one W0015 candidate (`:=`), and `walk_for`
 // marks them loop variables, so no caller walks the binding tree a second time to
 // look the names back up.
-bind_let_binding :: fn(self: ResolveState, b: AST.LetBinding, out: Symbol[]) -> void {
+bind_let_binding :: fn(self: ResolveState, b: AST.LetBinding, out: Symbol[*]) -> void {
     match b {
         is AST.SimpleBinding -> {
             sym :: self.bind_local_checked(.Local, b.name, b.name_span)
@@ -860,7 +860,7 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
                     self.declare_loop_local(sym)
                 }
                 is AST.DestructureVar -> {
-                    bound: Symbol[]: []
+                    bound: Symbol[*]: []
                     self.bind_let_binding(nv.pattern, bound)
                     for sym in bound {
                         self.declare_loop_local(sym)
@@ -896,7 +896,7 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
 /// The unit is the DECLARATION, not the name: `[a, b] := pair` carries a single
 /// `:=` for both, so reassigning either one justifies it.
 MutableDecl :: struct {
-    syms: Symbol[]
+    syms: Symbol[*]
     span: Span
     /// The `:=`, or the `=` after a type, with the spaces around it.
     operator: Span
@@ -987,7 +987,7 @@ report_unreassigned_mutables :: fn(self: ResolveState) -> void {
         if self.has_reassignment(d.syms) {
             continue
         }
-        names: string[]: []
+        names: string[*]: []
         for sym in d.syms {
             names.push(sym.name)
         }
@@ -997,7 +997,7 @@ report_unreassigned_mutables :: fn(self: ResolveState) -> void {
     }
 }
 
-has_reassignment :: fn(self: ResolveState, syms: Symbol[]) -> bool {
+has_reassignment :: fn(self: ResolveState, syms: Symbol[*]) -> bool {
     for sym in syms {
         if sym.id in self.reassigned {
             return true
@@ -1255,7 +1255,7 @@ walk_struct_lit :: fn(self: ResolveState, s: AST.StructLitExpr) -> void {
     self.walk_struct_lit_items(s.items)
 }
 
-walk_struct_lit_items :: fn(self: ResolveState, items: AST.StructLitItem[]) -> void {
+walk_struct_lit_items :: fn(self: ResolveState, items: AST.StructLitItem[*]) -> void {
     for it in items {
         if it is AST.StructLitField {
             self.walk_expr(it.value)
