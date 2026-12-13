@@ -8,6 +8,11 @@
 // replaced: a test that can never match there is T3040 at that site, as it would
 // be written out by hand. A test of a concrete type (`x is string`) is not noted :
 // a branch dead for one instance is how a generic handles several cases.
+//
+// A generic fn that hands its own type parameters on to one holding such a test
+// inherits it, rewritten in its own parameters, and its instances check it in
+// turn (`inherit_forwarded_tests`). One whose forwarded test no longer names a
+// parameter of its own holds a concrete test, which is not inherited either.
 
 module "vader/front/typecheck"
 
@@ -16,13 +21,19 @@ import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/span"
 import "vader/core/types"
+import "vader/support/fixpoint"
 
-/// A test of a generic body against a type naming one of its type parameters.
+/// A test of a generic body against a type naming one of its type parameters, or
+/// one it inherits from a fn it hands them to.
 export TypeParamTest :: struct {
     /// The type of the tested value at the test, narrowing included.
     scrutinee: Type
     tested:    Type
-    span:      Span
+    /// Where the test is written, in the fn whose body holds it.
+    origin:    Span
+    /// The test and the fn holding it, as a diagnostic names them, for an inherited
+    /// test ; empty for the fn's own.
+    described: string = ""
 }
 
 // Note the test of a `scrutinee` against `tested` at `span`, in the fn being
@@ -30,28 +41,34 @@ export TypeParamTest :: struct {
 note_type_param_test :: fn(typed: TypedProgram, scrutinee: Type, tested: Type, span: Span) -> void {
     fn_id :: current_fn_id(typed) else return
     tests :: typed.type_param_tests[fn_id] else []
-    if tests.any_match(t -> t.span == span) {
+    if tests.any_match(t -> t.origin == span) {
         return
     }
-    tests.push(TypeParamTest { .scrutinee, .tested, .span })
+    tests.push(TypeParamTest { .scrutinee, .tested, .origin = span })
     typed.type_param_tests[fn_id] = tests
 }
 
 // T3040 at each site of `modules` instantiating a fn whose noted tests can never
 // match once its type parameters take the site's types. The fns are looked up in
-// `visible`, which holds the modules of the stages below too.
+// `visible`, which holds the modules of the stages below too ; `forwarding` is the
+// graph of the calls handing on type parameters, null when no fn observes them,
+// and then none holds a test.
 check_type_param_tests :: fn(
-    modules: Map<string, TypedProgram>, diags: Diagnostic[], visible: Map<string, TypedProgram>,
+    modules: Map<string, TypedProgram>,
+    diags: Diagnostic[],
+    visible: Map<string, TypedProgram>,
+    forwarding: ForwardingGraph | null,
 ) -> void {
+    if forwarding == null {
+        return
+    }
     tests_of :: Map<i64, TypeParamTest[]> {}
     for [_, typed] in visible {
         for [id, tests] in typed.type_param_tests {
             tests_of[id] = tests
         }
     }
-    if tests_of.len() == 0 {
-        return
-    }
+    inherit_forwarded_tests(forwarding, tests_of)
     for [_, typed] in modules {
         sites :: typed.call_sites
         for table in instantiating_tables(sites) {
@@ -62,9 +79,89 @@ check_type_param_tests :: fn(
     }
 }
 
+// Hand each noted test to every fn forwarding its own type parameters to the fn
+// holding it, callees first. The fns of a stage below, which list no calls here,
+// have settled. A component that does not settle within a sweep per node, which a
+// recursion cannot cause once growing ones are refused, keeps what it inherited.
+inherit_forwarded_tests :: fn(
+    forwarding: ForwardingGraph, tests_of: Map<i64, TypeParamTest[]>,
+) -> void {
+    step :: (node: i32) -> {
+        typed :: forwarding.holders[node] else return false
+        added := false
+        for callee in forwarding.calls[node] {
+            added = inherit_from_call(typed, forwarding.ids[node], callee, tests_of) || added
+        }
+        return added
+    }
+    sweeps :: i32(forwarding.successors.len()) + 1
+    solve_bottom_up(Graph { .successors = forwarding.successors }, step, sweeps)
+}
+
+// Give `caller` the tests of `callee` that the call rewrites into tests against its
+// own type parameters. True when one is new. They are gathered before any is added:
+// a recursive call inherits into the very list it reads.
+inherit_from_call :: fn(
+    typed: TypedProgram,
+    caller: i64,
+    callee: DirectFn,
+    tests_of: Map<i64, TypeParamTest[]>,
+) -> bool {
+    bindings :: callee.bindings else return false
+    tests :: tests_of[callee.decl.id] else return false
+    forwarded: TypeParamTest[]: []
+    for test in tests {
+        tested :: substitute_map(test.tested, bindings)
+        if !type_contains_type_param(tested) {
+            continue
+        }
+        forwarded.push(TypeParamTest {
+            .scrutinee = substitute_map(test.scrutinee, bindings),
+            .tested,
+            .origin = test.origin,
+            .described = described_test(test, callee.decl.name),
+        })
+    }
+    added := false
+    for test in forwarded {
+        added = add_test(typed, caller, test, tests_of) || added
+    }
+    return added
+}
+
+// Add `test` to those of the fn `fn_id`, declared in `typed`, unless it holds the
+// same one. True when added.
+add_test :: fn(
+    typed: TypedProgram,
+    fn_id: i64,
+    test: TypeParamTest,
+    tests_of: Map<i64, TypeParamTest[]>,
+) -> bool {
+    tests :: tests_of[fn_id] else []
+    if tests.any_match(t -> same_test(t, test)) {
+        return false
+    }
+    tests.push(test)
+    tests_of[fn_id] = tests
+    typed.type_param_tests[fn_id] = tests
+    return true
+}
+
+same_test :: fn(a: TypeParamTest, b: TypeParamTest) -> bool =
+    a.origin == b.origin && a.described == b.described && equals_type(a.scrutinee, b.scrutinee)
+        && equals_type(a.tested, b.tested)
+
+// How a diagnostic names `test`, held by the fn `owner` unless it is inherited.
+described_test :: fn(test: TypeParamTest, owner: string) -> string =
+    if test.described != "" {
+        test.described
+    } else {
+        "the test against `${display_type(test.tested)}` of `${owner}`"
+    }
+
 // T3040 at `span` for each test of the fn `callee` instantiates that its bindings
 // make impossible. A test whose types still name a type parameter, the caller's,
-// is checked where that one is bound.
+// is inherited by the caller instead.
 check_instance :: fn(
     callee: Callee,
     span: Span | null,
@@ -82,7 +179,7 @@ check_instance :: fn(
         if type_contains_type_param(scrutinee) || type_contains_type_param(tested) {
             continue
         }
-        context :: ", in the test against `${display_type(test.tested)}` of `${callee.decl.name}`"
+        context :: ", in ${described_test(test, callee.decl.name)}"
         check_is_overlap(span, scrutinee, tested, diags, context)
     }
 }

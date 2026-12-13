@@ -20,20 +20,28 @@ import "vader/support/fixpoint"
 ForwardingGraph :: struct {
     /// Declaration id -> node.
     nodes: Map<i64, i32>
+    /// Per node, its declaration id.
+    ids: i64[]
     /// Per node, whether its function observes its type parameters.
     observing: bool[]
     successors: i32[][]
+    /// Per node, the call behind each of its successors, in the same order.
+    calls: DirectFn[][]
+    /// The module listing the calls of each node with any, by node.
+    holders: Map<i32, TypedProgram>
 }
 
 // Mark every function that hands its own type parameters to one observing them
 // (`TypedProgram.fn_observes_type_params`), in the module that lists its calls: the
 // one that walked its body, where `fn_instance_flavor` reads the mark. The marks
 // of the modules `visible` and not in `modules`, a stage below, are settled: they
-// seed the graph, and only `modules` are marked.
+// seed the graph, and only `modules` are marked. The graph is returned for the
+// tests the forwarding calls hand on (`check_type_param_tests`) ; null when no
+// function observes.
 propagate_type_param_observation :: fn(
     modules: Map<string, TypedProgram>, diags: Diagnostic[], visible: Map<string, TypedProgram>,
-) -> void {
-    forwarding :: forwarding_graph(modules, visible) else return
+) -> ForwardingGraph | null {
+    forwarding :: forwarding_graph(modules, visible) else return null
     solve_reachability(Graph { .successors = forwarding.successors }, forwarding.observing)
     for [_, typed] in modules {
         for [caller, _] in typed.call_sites.calls_in_fn {
@@ -44,6 +52,7 @@ propagate_type_param_observation :: fn(
         }
     }
     reject_observing_impl_forwards(modules, forwarding, diags)
+    return forwarding
 }
 
 // T3087 on a call in a generic impl's member that hands the impl's type parameters
@@ -81,8 +90,11 @@ forwarding_graph :: fn(
 ) -> ForwardingGraph | null {
     forwarding :: ForwardingGraph {
         .nodes = Map<i64, i32> {},
+        .ids = [],
         .observing = [],
         .successors = [],
+        .calls = [],
+        .holders = Map<i32, TypedProgram> {},
     }
     for [_, typed] in seeds {
         for [id, _] in typed.fn_observes_type_params {
@@ -101,6 +113,8 @@ forwarding_graph :: fn(
                     from :: node_of(forwarding, caller)
                     to :: node_of(forwarding, callee.decl.id)
                     forwarding.successors[from].push(to)
+                    forwarding.calls[from].push(callee)
+                    forwarding.holders[from] = typed
                 }
             }
         }
@@ -113,8 +127,10 @@ node_of :: fn(forwarding: ForwardingGraph, id: i64) -> i32 {
     fresh :: i32(forwarding.successors.len())
     node :: forwarding.nodes.get_or_put(id, fresh)
     if node == fresh {
+        forwarding.ids.push(id)
         forwarding.observing.push(false)
         forwarding.successors.push([])
+        forwarding.calls.push([])
     }
     return node
 }
