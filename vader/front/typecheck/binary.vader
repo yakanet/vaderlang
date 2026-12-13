@@ -44,7 +44,7 @@ infer_binary :: fn(
     if e.op == .Is {
         rhs_ty :: type_operand(e.right, typed, diags)
         check_is_overlap(e.right.span, left, rhs_ty, diags)
-        check_is_test_target(rhs_ty, e.right.span, typed, diags)
+        check_is_test_target(left, rhs_ty, e.right.span, typed, diags)
         return TY_BOOL
     }
     // `x in T` : a bounds test (`integer_bounds.vader`).
@@ -220,7 +220,7 @@ handled_by_clause :: fn(
     test :: c.test
     if test != null {
         tested :: type_operand(test, typed, diags)
-        check_is_test_target(tested, test.span, typed, diags)
+        check_is_test_target(remaining, tested, test.span, typed, diags)
         if equals_type(subtract_type_with_impls(remaining, tested, typed), remaining) {
             diags.push(
                 typecheck_error(
@@ -1182,8 +1182,15 @@ first_without_equality :: fn(types: Type[], typed: TypedProgram) -> Type | null 
 // the same way. T3087. A type parameter tested itself (`x is U`, `is U[]`) reads
 // what the instance binds it to : the fn keeps concrete instances
 // (`fn_observes_type_params`), and an impl member, which keeps no body per
-// instance, refuses it (T3087).
-check_is_test_target :: fn(tested: Type, span: Span, typed: TypedProgram, diags: Diagnostic[]) -> void {
+// instance, refuses it (T3087). `scrutinee` is the type of the tested value, null
+// where no value is tested.
+check_is_test_target :: fn(
+    scrutinee: Type | null,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
     observes := false
     for variant in union_variants(tested) else [tested] {
         if variant is StructType {
@@ -1195,7 +1202,7 @@ check_is_test_target :: fn(tested: Type, span: Span, typed: TypedProgram, diags:
         }
     }
     if observes {
-        observe_type_param_test(tested, span, typed, diags)
+        observe_type_param_test(scrutinee, tested, span, typed, diags)
     }
 }
 
@@ -1225,10 +1232,17 @@ refuses_shared_argument :: fn(
 bound_per_impl :: fn(t: Type, typed: TypedProgram) -> bool =
     t is TypeParamType && t.symbol.id in typed.default_body_params
 
-// Mark the fn whose body tests `tested`, a type parameter, as observing it ; T3087
-// inside an impl member, for a parameter of the impl. A member's own parameter is
-// bound at each call, which runs an instance of its own.
-observe_type_param_test :: fn(tested: Type, span: Span, typed: TypedProgram, diags: Diagnostic[]) -> void {
+// Mark the fn whose body tests `tested`, a type parameter, as observing it, and
+// note the test for its instances ; T3087 inside an impl member, for a parameter of
+// the impl. A member's own parameter is bound at each call, which runs an instance
+// of its own.
+observe_type_param_test :: fn(
+    scrutinee: Type | null,
+    tested: Type,
+    span: Span,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
     if typed.enclosing_impl != 0 {
         if tested is TypeParamType && tested.symbol.id !in typed.enclosing_impl_params {
             return
@@ -1240,6 +1254,9 @@ observe_type_param_test :: fn(tested: Type, span: Span, typed: TypedProgram, dia
         return
     }
     observe_type_params(typed)
+    if scrutinee != null {
+        note_type_param_test(typed, scrutinee, tested, span)
+    }
 }
 
 // Keep the instances of the fn whose body is being checked concrete, as one that
@@ -1260,12 +1277,13 @@ is_shared_type_argument :: fn(t: Type) -> bool =
 /// `x`'s static type. We surface the error for tests against `null`
 /// on non-nullable scrutinees and against variants not present in a
 /// union scrutinee. UnresolvedType / TypeParam / TypeMeta etc. opt out
-/// (we can't soundly know without more info).
+/// (we can't soundly know without more info). `context` follows the detail.
 check_is_overlap :: fn(
     span: Span,
     scrut: Type,
     tested: Type,
     diags: Diagnostic[],
+    context: string = "",
 ) -> void {
     if !is_overlap_checkable(scrut)  { return }
     if !is_overlap_checkable(tested) { return }
@@ -1274,7 +1292,7 @@ check_is_overlap :: fn(
         typecheck_error(
             .UnreachableIsTest,
             span,
-            "`${display_type(tested)}` is never a value of `${display_type(scrut)}`",
+            "`${display_type(tested)}` is never a value of `${display_type(scrut)}`${context}",
         ),
     )
 }

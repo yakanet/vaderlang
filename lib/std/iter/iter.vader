@@ -260,7 +260,7 @@ export filter_not_null :: fn<T>(self: Iterator<T | null>) -> Iterator<T> {
 ///
 /// `U` comes first so that a call writes it alone and the element type is inferred:
 /// `pets.filter_is<Dog>()`. `U` may be a union (`filter_is<i32 | f64>()`); a `U` no
-/// element can be yields nothing.
+/// element can be is an error, at the call.
 ///
 /// @param self  source iterator, usually over a union.
 /// @return      a lazy `Iterator<U>`: the elements of `self` that pass `is U`.
@@ -716,11 +716,6 @@ import "std/testing"
 @test test_filter_is_keeps_a_union :: fn() -> void {
     mixed: (i32 | string | f64)[]: [1, "a", 2.5, 3]
     assert_eq(mixed.filter_is<i32 | f64>().count(), 3)
-}
-
-@test test_filter_is_on_an_absent_type_yields_nothing :: fn() -> void {
-    words: (string | bool)[]: ["a", true]
-    assert_eq(words.filter_is<i32>().count(), 0)
 }
 
 @test test_any_match :: fn() -> void {

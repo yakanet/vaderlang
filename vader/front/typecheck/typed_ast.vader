@@ -770,6 +770,10 @@ export TypedProgram :: struct {
     /// observation climbs to the callers.
     fn_observes_type_params: Map<i64, bool>
 
+    /// Generic fn AST-node id -> the tests of its body against a type naming one of
+    /// its type parameters, checked again at each instance (`check_type_param_tests`).
+    type_param_tests: Map<i64, TypeParamTest[]>
+
     /// Generic fn AST-node id -> true when its body interpolates a value whose
     /// type mentions a type-param, so renders it through a `Display` dispatched
     /// on it. Read by the lowerer's instance flavor : a distinct or a range
@@ -977,6 +981,7 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .enum_decls                  = Map<i32, AST.EnumDecl> {},
     .fn_needs_concrete_instances = Map<i64, bool> {},
     .fn_observes_type_params     = Map<i64, bool> {},
+    .type_param_tests            = Map<i64, TypeParamTest[]> {},
     .fn_display_dispatches       = Map<i64, bool> {},
     .enum_data_reads             = Map<i64, bool> {},
 }

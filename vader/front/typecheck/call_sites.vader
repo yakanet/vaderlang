@@ -172,6 +172,17 @@ current_fn_id :: fn(typed: TypedProgram) -> i64 | null {
     return ctx.fn_id
 }
 
+/// The tables of the sites that instantiate a generic fn, each recording its
+/// bindings and its place in `instantiation_spans`.
+///
+/// @param sites  a module's sites (`TypedProgram.call_sites`).
+export instantiating_tables :: fn(sites: CallSites) -> Map<i64, Callee>[] = [
+    sites.calls,
+    sites.references,
+    sites.method_values,
+    sites.receiver_instances,
+]
+
 /// The table of the sites playing `role`.
 ///
 /// @param sites  a module's sites (`TypedProgram.call_sites`).

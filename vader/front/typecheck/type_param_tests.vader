@@ -1,0 +1,88 @@
+// vader/front/typecheck/type_param_tests: a generic body's type test, checked at each instance.
+//
+// A test against one of the body's own type parameters (`x is U`) cannot be judged
+// where the body is checked: `U` is abstract there, and `check_is_overlap` lets it
+// pass. Each such test is noted with the type of the value it tests
+// (`note_type_param_test`), and once every body is typed, each site that
+// instantiates the fn with known types checks it again with the parameters
+// replaced: a test that can never match there is T3040 at that site, as it would
+// be written out by hand. A test of a concrete type (`x is string`) is not noted :
+// a branch dead for one instance is how a generic handles several cases.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+
+/// A test of a generic body against a type naming one of its type parameters.
+export TypeParamTest :: struct {
+    /// The type of the tested value at the test, narrowing included.
+    scrutinee: Type
+    tested:    Type
+    span:      Span
+}
+
+// Note the test of a `scrutinee` against `tested` at `span`, in the fn being
+// checked. A body checked twice (a lambda's rounds) notes it once.
+note_type_param_test :: fn(typed: TypedProgram, scrutinee: Type, tested: Type, span: Span) -> void {
+    fn_id :: current_fn_id(typed) else return
+    tests :: typed.type_param_tests[fn_id] else []
+    if tests.any_match(t -> t.span == span) {
+        return
+    }
+    tests.push(TypeParamTest { .scrutinee, .tested, .span })
+    typed.type_param_tests[fn_id] = tests
+}
+
+// T3040 at each site of `modules` instantiating a fn whose noted tests can never
+// match once its type parameters take the site's types. The fns are looked up in
+// `visible`, which holds the modules of the stages below too.
+check_type_param_tests :: fn(
+    modules: Map<string, TypedProgram>, diags: Diagnostic[], visible: Map<string, TypedProgram>,
+) -> void {
+    tests_of :: Map<i64, TypeParamTest[]> {}
+    for [_, typed] in visible {
+        for [id, tests] in typed.type_param_tests {
+            tests_of[id] = tests
+        }
+    }
+    if tests_of.len() == 0 {
+        return
+    }
+    for [_, typed] in modules {
+        sites :: typed.call_sites
+        for table in instantiating_tables(sites) {
+            for [site, callee] in table {
+                check_instance(callee, sites.instantiation_spans[site], tests_of, diags)
+            }
+        }
+    }
+}
+
+// T3040 at `span` for each test of the fn `callee` instantiates that its bindings
+// make impossible. A test whose types still name a type parameter, the caller's,
+// is checked where that one is bound.
+check_instance :: fn(
+    callee: Callee,
+    span: Span | null,
+    tests_of: Map<i64, TypeParamTest[]>,
+    diags: Diagnostic[],
+) -> void {
+    if callee !is DirectFn || span == null {
+        return
+    }
+    bindings :: callee.bindings else return
+    tests :: tests_of[callee.decl.id] else return
+    for test in tests {
+        scrutinee :: substitute_map(test.scrutinee, bindings)
+        tested :: substitute_map(test.tested, bindings)
+        if type_contains_type_param(scrutinee) || type_contains_type_param(tested) {
+            continue
+        }
+        context :: ", in the test against `${display_type(test.tested)}` of `${callee.decl.name}`"
+        check_is_overlap(span, scrutinee, tested, diags, context)
+    }
+}

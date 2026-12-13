@@ -175,7 +175,7 @@ infer_match :: fn(
         match pattern :: arm.pattern {
             is AST.IsPattern          -> {
                 matched :: pattern_type_of(pattern.ty, typed, scratch_diags())
-                check_is_test_target(matched, pattern.span, typed, diags)
+                check_is_test_target(scrut_ty, matched, pattern.span, typed, diags)
                 check_is_overlap(pattern.span, scrut_ty, matched, diags)
                 if !guarded {
                     // Subtracting a type already gone leaves `remaining` equal:
@@ -255,7 +255,7 @@ infer_match :: fn(
                 }
                 for sub in pattern.patterns.filter_is<AST.IsPattern>() {
                     tested :: pattern_type_of(sub.ty, typed, scratch_diags())
-                    check_is_test_target(tested, sub.span, typed, diags)
+                    check_is_test_target(scrut_ty, tested, sub.span, typed, diags)
                 }
                 // Each alternative consumes its own variant: enum variants add
                 // to the covered set, `is T` alternatives subtract their type.

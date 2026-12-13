@@ -1,0 +1,34 @@
+// A generic body's test against one of its type parameters (`x is U`) is checked
+// again at each instance: where the instance's types make it impossible, T3040 at
+// the site that instantiates it, a call or a reference. A site handing the
+// caller's own type parameter is checked where that one is bound.
+
+module "snippet"
+
+import "std/iter"
+
+export Cat :: struct { name: string }
+export Dog :: struct { name: string }
+export Bird :: struct { song: string }
+export Pet :: Cat | Dog
+
+is_a :: fn<U, T>(x: T) -> bool = x is U
+
+kind :: fn<U, T>(x: T) -> string = match x {
+    is U -> "yes"
+    _    -> "no"
+}
+
+relay :: fn<V>(p: Pet) -> bool = is_a<V, Pet>(p)
+
+export birds :: fn(pets: Pet[]) -> i64 = pets.filter_is<Bird>().count()
+
+export cats :: fn(pets: Pet[]) -> i64 = pets.filter_is<Cat>().count()
+
+export is_bird :: fn(p: Pet) -> bool = is_a<Bird, Pet>(p)
+
+export bird_kind :: fn(p: Pet) -> string = kind<Bird, Pet>(p)
+
+export relayed :: fn(p: Pet) -> bool = relay<Cat>(p)
+
+export bird_test :: fn() -> fn(Pet) -> bool = is_a<Bird, Pet>

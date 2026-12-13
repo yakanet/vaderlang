@@ -387,7 +387,7 @@ check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Dia
         AST.inspect(body, (n) -> collect_tested_type(n, tested))
         for t in tested {
             read :: substitute_map(type_from_expr(t, owner, []), bindings)
-            check_is_test_target(read, AST.impl_trait_name_span(impl_), typed, diags)
+            check_is_test_target(null, read, AST.impl_trait_name_span(impl_), typed, diags)
         }
     }
 }

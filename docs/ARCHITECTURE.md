@@ -310,7 +310,9 @@ generic function instance at its call, a generic struct instance where a literal
 builds it or a call reaches one of its impl members. Lowering an instance can
 discover others, until no new one appears; code never lowered asks for none. The
 type checker has already rejected a recursion whose type argument would grow
-forever (`vader/front/typecheck/growing_recursion.vader`).
+forever (`vader/front/typecheck/growing_recursion.vader`), and an instance whose
+types make a test of the body against a type parameter impossible
+(`vader/front/typecheck/type_param_tests.vader`).
 
 After lowering, every `Struct<args>` names an emitted declaration and every generic
 call its instance: no later stage sees an unbound type parameter.
