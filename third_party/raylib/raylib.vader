@@ -90,10 +90,6 @@ export Texture :: struct {
     format: i32 = 0
 }
 
-/// raylib's name for a `Texture`, which most of its functions write.
-@alias
-export Texture2D :: Texture
-
 /// An image in CPU memory, decoded and not yet on the GPU. raylib owns its
 /// pixels until `UnloadImage`.
 @c_struct(RAYLIB)
@@ -274,13 +270,13 @@ export get_fps :: fn() -> i32
 
 /// Release a texture's GPU memory.
 @extern(RAYLIB, "UnloadTexture")
-export unload_texture :: fn(texture: Texture2D) -> void
+export unload_texture :: fn(texture: Texture) -> void
 
 /// Draw a texture, its top-left corner at `position`.
 ///
 /// @param tint  multiplied into every pixel; `WHITE` draws the texture as is.
 @extern(RAYLIB, "DrawTextureV")
-export draw_texture_v :: fn(texture: Texture2D, position: Vector2, tint: Color) -> void
+export draw_texture_v :: fn(texture: Texture, position: Vector2, tint: Color) -> void
 
 /// Draw the part `source` of a texture into `target`, scaled to fit it.
 ///
@@ -290,7 +286,7 @@ export draw_texture_v :: fn(texture: Texture2D, position: Vector2, tint: Color) 
 /// @param tint      multiplied into every pixel; `WHITE` draws the texture as is.
 @extern(RAYLIB, "DrawTexturePro")
 export draw_texture_pro :: fn(
-    texture: Texture2D,
+    texture: Texture,
     source: Rectangle,
     target: Rectangle,
     origin: Vector2,
@@ -301,7 +297,7 @@ export draw_texture_pro :: fn(
 /// Replace every pixel of a texture: `pixels` holds one RGBA pixel per `u32`,
 /// red in the low byte, row-major, `width * height` of them.
 @extern(RAYLIB, "UpdateTexture")
-export update_texture :: fn(texture: Texture2D, pixels: u32[]) -> void
+export update_texture :: fn(texture: Texture, pixels: u32[]) -> void
 
 // ---- input ----------------------------------------------------------------
 

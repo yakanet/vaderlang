@@ -392,7 +392,7 @@ draw_hud :: fn(view: Rectangle, icons: Icons, phase: Phase, game: Game) -> void 
 
 // Draw `icon` with `text` beside it on the line of counts, `x` HUD pixels from
 // `view`'s left edge.
-draw_count :: fn(view: Rectangle, icon: Texture2D, x: i32, text: string) -> void {
+draw_count :: fn(view: Rectangle, icon: Texture, x: i32, text: string) -> void {
     place :: Rectangle {
         .x = f32(view.across(x)),
         .y = f32(view.down(STATUS_TOP)),
@@ -435,9 +435,9 @@ down :: fn(view: Rectangle, y: i32) -> i32 = i32(view.y) + view.scaled(y)
 
 // The HUD's icons, as textures.
 Icons :: struct {
-    health: Texture2D
-    ammo: Texture2D
-    zombies: Texture2D
+    health: Texture
+    ammo: Texture
+    zombies: Texture
 }
 
 // Every icon, made into a texture: the window must be open.
@@ -448,7 +448,7 @@ load_icons :: fn() -> Icons = Icons {
 }
 
 // The texture of `icon`, one pixel per texel of its sprite.
-load_icon :: fn(icon: Icon) -> Texture2D {
+load_icon :: fn(icon: Icon) -> Texture {
     picture :: icon_frame(icon)
     texture :: load_blank_texture(picture.width, picture.height)
     update_texture(texture, picture.pixels)
