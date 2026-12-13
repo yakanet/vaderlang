@@ -41,7 +41,7 @@ struct vader_struct_system_posix$Timespec_t {
 	int64_t f_tv_nsec;
 };
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <time.h>
 #include <dirent.h>
 #include <fcntl.h>
@@ -116,7 +116,7 @@ _Static_assert(((__typeof__(((struct timespec*) 0)->tv_nsec)) -1 < 0) == 1, "str
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 37u, 707u);
+	return (void*) vader_string_bytes_view(a0, 37u, 706u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -289,7 +289,7 @@ static inline vader_box_t vader_host_system_posix$opendir$extern_import(vader_st
 	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(704u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(703u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$closedir$extern_import(vader_box_t a0) {
@@ -305,7 +305,7 @@ static inline vader_box_t vader_host_system_posix$readdir$extern_import(vader_bo
 	VADER_FOREIGN_ENTER("readdir");
 	const void* r = readdir(p0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(667u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(666u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
@@ -499,7 +499,7 @@ static inline vader_box_t vader_host_system_posix$getcwd$extern_import(void* a0,
 	VADER_FOREIGN_ENTER("getcwd");
 	const char* r = getcwd((void*) s0.ptr, (size_t) a1);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(702u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) vader_atom_intern(r, strlen(r)));
 	return out;
 }
 
@@ -600,7 +600,7 @@ static inline vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(702u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
 }

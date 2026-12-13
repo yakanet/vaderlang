@@ -41,14 +41,14 @@ struct vader_struct_system_posix$Timespec_t {
 	int64_t f_tv_nsec;
 };
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "vader.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 37u, 707u);
+	return (void*) vader_string_bytes_view(a0, 37u, 706u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -265,7 +265,7 @@ static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
 
 #pragma GCC diagnostic pop
 
-/* Shims defined in a unit of their own: a `CLibrary`'s, or the headerless one. */
+/* Shims defined in a unit of their own: a named `CLibrary`'s. */
 extern uint32_t vader_host_system_windows$get_last_error(void);
 extern vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0);
 extern uint32_t vader_host_system_windows$get_module_file_name_w$extern_import(vader_box_t a0, void* a1, uint32_t a2);

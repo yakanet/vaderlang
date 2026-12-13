@@ -419,7 +419,6 @@ typedef struct vader_struct_std_collections$Map__string__vader_core_wit_WitInter
 typedef struct vader_struct_std_collections$Map__string__vader_core_wit_WitPackage_t vader_struct_std_collections$Map__string__vader_core_wit_WitPackage_t;
 typedef struct vader_struct_std_collections$Map__string__vader_core_wit_WitTypeDecl_t vader_struct_std_collections$Map__string__vader_core_wit_WitTypeDecl_t;
 typedef struct vader_struct_std_collections$Map__string__vader_front_comptime_ArrayValue___vader_front_comptime_BoolValue___vader_front_comptime_CharValue___vader_front_comptime_EnumValue___vader_front_comptime_FloatValue___vader_front_comptime_IntValue___vader_front_comptime_NullValue___vader_front_comptime_StringValue___vader_front_comptime_StructValue___vader_front_comptime_TypeValue___vader_front_comptime_VoidValue_t vader_struct_std_collections$Map__string__vader_front_comptime_ArrayValue___vader_front_comptime_BoolValue___vader_front_comptime_CharValue___vader_front_comptime_EnumValue___vader_front_comptime_FloatValue___vader_front_comptime_IntValue___vader_front_comptime_NullValue___vader_front_comptime_StringValue___vader_front_comptime_StructValue___vader_front_comptime_TypeValue___vader_front_comptime_VoidValue_t;
-typedef struct vader_struct_std_collections$Map__string__vader_front_comptime_Claim_t vader_struct_std_collections$Map__string__vader_front_comptime_Claim_t;
 typedef struct vader_struct_std_collections$Map__string__vader_front_comptime_EvaluatedProgram_t vader_struct_std_collections$Map__string__vader_front_comptime_EvaluatedProgram_t;
 typedef struct vader_struct_std_collections$Map__string__vader_front_comptime_NamedLibrary_t vader_struct_std_collections$Map__string__vader_front_comptime_NamedLibrary_t;
 typedef struct vader_struct_std_collections$Map__string__vader_front_comptime_VmRequiredDecl_t vader_struct_std_collections$Map__string__vader_front_comptime_VmRequiredDecl_t;
@@ -1067,7 +1066,6 @@ typedef struct vader_struct_vader_front_comptime$ArrayValue_t vader_struct_vader
 typedef struct vader_struct_vader_front_comptime$AssertCheck_t vader_struct_vader_front_comptime$AssertCheck_t;
 typedef struct vader_struct_vader_front_comptime$BoolValue_t vader_struct_vader_front_comptime$BoolValue_t;
 typedef struct vader_struct_vader_front_comptime$CharValue_t vader_struct_vader_front_comptime$CharValue_t;
-typedef struct vader_struct_vader_front_comptime$Claim_t vader_struct_vader_front_comptime$Claim_t;
 typedef struct vader_struct_vader_front_comptime$ComptimeContext_t vader_struct_vader_front_comptime$ComptimeContext_t;
 typedef struct vader_struct_vader_front_comptime$DecoratorValue_t vader_struct_vader_front_comptime$DecoratorValue_t;
 typedef struct vader_struct_vader_front_comptime$EnumValue_t vader_struct_vader_front_comptime$EnumValue_t;
@@ -4260,16 +4258,6 @@ struct vader_struct_std_collections$Map__string__vader_core_wit_WitTypeDecl_t {
 	int64_t f_tombs;
 };
 struct vader_struct_std_collections$Map__string__vader_front_comptime_ArrayValue___vader_front_comptime_BoolValue___vader_front_comptime_CharValue___vader_front_comptime_EnumValue___vader_front_comptime_FloatValue___vader_front_comptime_IntValue___vader_front_comptime_NullValue___vader_front_comptime_StringValue___vader_front_comptime_StructValue___vader_front_comptime_TypeValue___vader_front_comptime_VoidValue_t {
-	vader_obj_header_t header;
-	void* f_ekeys;
-	void* f_evals;
-	void* f_index;
-	int64_t f_mask;
-	int64_t f_grow_at;
-	int64_t f_size;
-	int64_t f_tombs;
-};
-struct vader_struct_std_collections$Map__string__vader_front_comptime_Claim_t {
 	vader_obj_header_t header;
 	void* f_ekeys;
 	void* f_evals;
@@ -8110,12 +8098,6 @@ struct vader_struct_vader_front_comptime$BoolValue_t {
 struct vader_struct_vader_front_comptime$CharValue_t {
 	vader_obj_header_t header;
 	uint32_t f_value;
-};
-struct vader_struct_vader_front_comptime$Claim_t {
-	vader_obj_header_t header;
-	void* f_decl;
-	vader_string_t f_module;
-	void* f_span;
 };
 struct vader_struct_vader_front_comptime$ComptimeContext_t {
 	vader_obj_header_t header;
@@ -12247,7 +12229,6 @@ int64_t std_collections$get_or_put__i64__i64(void* l0, int64_t l1, int64_t l2);
 int32_t std_collections$get_or_put__string__i32(void* l0, vader_string_t l1, int32_t l2);
 int64_t std_collections$get_or_put__string__i64(void* l0, vader_string_t l1, int64_t l2);
 void* std_collections$get_or_put__string__vader_core_symbol_Symbol(void* l0, vader_string_t l1, void* l2);
-void* std_collections$get_or_put__string__vader_front_comptime_Claim(void* l0, vader_string_t l1, void* l2);
 int32_t std_collections$get_or_put__u64__i32(void* l0, uint64_t l1, int32_t l2);
 int64_t std_collections$get_or_put__u64__i64(void* l0, uint64_t l1, int64_t l2);
 void* std_collections$get_or_put__u64__vader_core_symbol_Symbol(void* l0, uint64_t l1, void* l2);
@@ -12657,7 +12638,6 @@ vader_box_t toolchain_ast$decorator_sites(void* l0, vader_string_t l1);
 void* toolchain_ast$decorators_at(void* l0, vader_box_t l1);
 void* toolchain_ast$decorators_on_result(void* l0);
 void* toolchain_ast$extern_arguments(void* l0);
-void* toolchain_ast$extern_headers(void* l0, void* l1);
 vader_string_t toolchain_ast$extern_symbol_of(void* l0);
 void* toolchain_ast$fallback_body_expr(void* l0);
 void* toolchain_ast$find_compiler_decorator(void* l0, uint8_t l1);
@@ -13866,7 +13846,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4017u
+#define VADER_COMPTIME_ATOM_COUNT 4011u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
