@@ -491,6 +491,10 @@ static void vader_os_catch_broken_pipes(void) {
     sigaction(SIGPIPE, &action, NULL);
 }
 
+/* A POSIX system collects no crash report unless the user asked for one. */
+static void vader_os_skip_crash_reports(void) {
+}
+
 static void vader_os_report_fatal(const char* what, const char* detail, size_t detail_len) {
     fprintf(stderr, "vader: %s%.*s\n", what, (int) detail_len, detail);
 }

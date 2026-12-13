@@ -723,6 +723,24 @@ static void vader_os_ensure_stdio_binary(void) {
 static void vader_os_catch_broken_pipes(void) {
 }
 
+/* Windows Error Reporting holds a stopping program until it has written its
+ * report. An exception nothing handles ends the process before it, with the
+ * exception's code as the status; the return only fills the signature. */
+static LONG WINAPI vader_os_end_on_exception(EXCEPTION_POINTERS* info) {
+    TerminateProcess(GetCurrentProcess(), (UINT) info->ExceptionRecord->ExceptionCode);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+/* The UCRT's `abort` reports through `__fastfail` unless told not to, and then
+ * exits with 3. `msvcrt.dll` does not report from `abort`, and lacks the
+ * switch. */
+static void vader_os_skip_crash_reports(void) {
+#ifdef _UCRT
+    _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+#endif
+    SetUnhandledExceptionFilter(vader_os_end_on_exception);
+}
+
 /* Write UTF-8 `text` to the console `h` as UTF-16, which it renders whatever its
  * code page; 0, with nothing written, when the conversion cannot be made. A
  * UTF-8 text never takes more UTF-16 units than it has bytes. */

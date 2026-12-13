@@ -522,6 +522,9 @@ static void vader_os_ensure_stdio_binary(void);
  * Caught rather than ignored, so an `exec` gives a child the default back.
  * Idempotent. */
 static void vader_os_catch_broken_pipes(void);
+/* Let a program that stops on an error end at once, on an OS that collects a
+ * crash report first. Idempotent. */
+static void vader_os_skip_crash_reports(void);
 /* Write `vader: <what><detail>` on its own line, on stderr. */
 static void vader_os_report_fatal(const char* what, const char* detail, size_t detail_len);
 
