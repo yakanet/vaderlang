@@ -925,7 +925,7 @@ The kinds mix in one direction:
 - `clone()` gives an array of its own, which grows, from any kind.
 - Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`). The slot a call's result fills decides over its arguments.
 - Each suffix applies to what stands on its left: `i32[2][*]` is a growing array of `i32[2]`, and `i32[][]` a view on `i32` arrays.
-- An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error.
+- An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error, and so is one on a type that holds such an array, as `Box<i32[*]>`, which `Box<i32[]>` covers.
 
 A slice and the array it views see each other's writes. When that array shrinks (`remove_last`, `clear`), the slice keeps every element it was made over, and the array's next push writes elements of its own.
 

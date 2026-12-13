@@ -1,5 +1,7 @@
 // T3155: a dynamic or a fixed array is seen as a slice, so an impl names the
-// slice and serves the three kinds. One on `i32[*]` or `i32[3]` is refused.
+// slice and serves the three kinds. One on `i32[*]` or `i32[3]` is refused, and
+// so is one whose type holds such an array deeper, `Box<i32[*]>` or `i32[*][]`.
+// A distinct type over one, `Grid`, is a type of its own: its impl stands.
 module "snippet"
 
 Total :: trait {
@@ -11,6 +13,24 @@ i32[*] implements Total {
 }
 
 i32[3] implements Total {
+    total :: fn(self) -> i32 = 0
+}
+
+Box :: struct<T> {
+    value: T
+}
+
+Box<i32[*]> implements Total {
+    total :: fn(self) -> i32 = 0
+}
+
+i32[*][] implements Total {
+    total :: fn(self) -> i32 = 0
+}
+
+Grid :: i32[*]
+
+Grid implements Total {
     total :: fn(self) -> i32 = 0
 }
 

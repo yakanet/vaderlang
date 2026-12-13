@@ -1,2 +1,4 @@
-[13:1] error[T3155] an impl on an array is written on a slice: `i32[3]` (write it on `i32[]`, which serves every kind)
-[9:1] error[T3155] an impl on an array is written on a slice: `i32[*]` (write it on `i32[]`, which serves every kind)
+[11:1] error[T3155] an impl on an array is written on a slice: `i32[*]` (write it on `i32[]`, which serves every kind)
+[15:1] error[T3155] an impl on an array is written on a slice: `i32[3]` (write it on `i32[]`, which serves every kind)
+[23:1] error[T3155] an impl on an array is written on a slice: `Box<i32[*]>` (write it on `Box<i32[]>`, which serves every kind)
+[27:1] error[T3155] an impl on an array is written on a slice: `i32[*][]` (write it on `i32[][]`, which serves every kind)

@@ -156,9 +156,15 @@ impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> {
 // array (`i32[]`, `MonType[]`) adds its own, which win for it. An element built
 // from a type parameter without being one (`T[][]`, `[T, i32][]`) would be a second
 // generic impl on arrays, overlapping `T[]` (T3090). A dynamic or fixed array is
-// seen as a slice, so the slice's impl serves it: one of its own would share the
-// slice's entry in the impl tables (T3155).
-is_refused_array_impl :: fn(t: Type) = is_partly_generic_array(t) || is_dynamic_or_fixed_array(t)
+// seen as a slice at any depth, so the slice's impl serves it: one of its own,
+// `i32[*]` or `Box<i32[*]>`, would share the slice's entry in the impl tables
+// (T3155).
+is_refused_array_impl :: fn(t: Type) = is_partly_generic_array(t) || holds_a_kind_of_array(t)
+
+// Whether `t` holds a dynamic or fixed array the impl tables read as a slice
+// (`slices_within`): itself or at any depth, but for the backing of a distinct
+// type, which is a type of its own.
+holds_a_kind_of_array :: fn(t: Type) = !equals_type(slices_within(t), t)
 
 is_partly_generic_array :: fn(t: Type) =
     t is ArrayType && t.element !is TypeParamType && type_contains_type_param(t)
@@ -196,8 +202,8 @@ declare_and_check_impl :: fn(
     diags: Diagnostic[*],
 ) -> void {
     for_ty :: type_from_expr(id.for_type, typed.resolved, diags)
-    if for_ty is ArrayType && is_dynamic_or_fixed_array(for_ty) {
-        slice :: display_type(mk_array(for_ty.element))
+    if holds_a_kind_of_array(for_ty) {
+        slice :: display_type(slices_within(for_ty))
         detail :: "`${display_type(for_ty)}` (write it on `${slice}`, which serves every kind)"
         diags.push(typecheck_error(.ArrayImplNotOnSlice, id.for_type.span, detail))
         return
