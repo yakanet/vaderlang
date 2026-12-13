@@ -45,3 +45,7 @@ A first-person walk through a hangar full of zombies. The engine draws every fra
 ## raylib_sprite
 
 A window and a sprite that the arrow keys move, through raylib.
+
+## sqlite_query
+
+An in-memory SQLite database: a table, three rows inserted through a prepared statement, and a query whose rows a `for` loop reads.
