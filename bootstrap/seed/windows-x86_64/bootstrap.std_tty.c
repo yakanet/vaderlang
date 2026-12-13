@@ -15,31 +15,31 @@ static bool std_tty$stdout_is_tty$singleton(void);
 vader_box_t vader_fn_tramp_std_tty$no_color_set$keep(void* env) {
 	(void) env;
 	std_tty$no_color_set$keep();
-	return vader_box_obj(1096u, NULL);
+	return vader_box_obj(1097u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_tty$no_color_set$keep = {
-	VADER_STATIC_HEADER(952u), (void*) &vader_fn_tramp_std_tty$no_color_set$keep, NULL,
+	VADER_STATIC_HEADER(954u), (void*) &vader_fn_tramp_std_tty$no_color_set$keep, NULL,
 };
 
 vader_box_t vader_fn_tramp_std_tty$stderr_is_tty$keep(void* env) {
 	(void) env;
 	std_tty$stderr_is_tty$keep();
-	return vader_box_obj(1096u, NULL);
+	return vader_box_obj(1097u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_tty$stderr_is_tty$keep = {
-	VADER_STATIC_HEADER(952u), (void*) &vader_fn_tramp_std_tty$stderr_is_tty$keep, NULL,
+	VADER_STATIC_HEADER(954u), (void*) &vader_fn_tramp_std_tty$stderr_is_tty$keep, NULL,
 };
 
 vader_box_t vader_fn_tramp_std_tty$stdout_is_tty$keep(void* env) {
 	(void) env;
 	std_tty$stdout_is_tty$keep();
-	return vader_box_obj(1096u, NULL);
+	return vader_box_obj(1097u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_tty$stdout_is_tty$keep = {
-	VADER_STATIC_HEADER(952u), (void*) &vader_fn_tramp_std_tty$stdout_is_tty$keep, NULL,
+	VADER_STATIC_HEADER(954u), (void*) &vader_fn_tramp_std_tty$stdout_is_tty$keep, NULL,
 };
 
 vader_string_t std_tty$bold(vader_string_t l0) {

@@ -16,7 +16,7 @@ static int64_t std_time$monotonic_ns(void) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
-	vader_obj_header_init(_a0_obj, 1657u);
+	vader_obj_header_init(_a0_obj, 1660u);
 	_a0_obj->f_tv_sec = INT64_C(0);
 	_a0_obj->f_tv_nsec = INT64_C(0);
 	l0 = (void*) _a0_obj;

@@ -27,12 +27,12 @@ int32_t vader_bootstrap$main(void* l0) {
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(1)];
 	t2 = t1.payload.s;
 	l1 = std_path$to_path(t2);
-	vader_array_t* _a1_arr = vader_array_new(415u, 0u, 0u, 1095u);
+	vader_array_t* _a1_arr = vader_array_new(415u, 0u, 0u, 1096u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(852u, 0u, 13u, 2670u);
+	vader_array_t* _a2_arr = vader_array_new(852u, 0u, 13u, 2673u);
 	l3 = (void*) _a2_arr;
 	vader_struct_vader_pipeline$BuildRequest_t* _a3_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
-	vader_obj_header_init(_a3_obj, 2636u);
+	vader_obj_header_init(_a3_obj, 2639u);
 	_a3_obj->f_emit = 2303u;
 	_a3_obj->f_out = 0u;
 	_a3_obj->f_release = true;

@@ -9,7 +9,7 @@ static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1) {
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1) {
 	int32_t l2;
 	bool t0;
-	if (l1.tag == 1061u) {
+	if (l1.tag == 1062u) {
 		l2 = ((int32_t) l1.payload.i);
 		t0 = system_posix$Fd$Equals$equals(l0, l2);
 		return t0;
@@ -84,7 +84,7 @@ void* system_posix$opendir(vader_string_t l0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1611u);
+	vader_obj_header_init(_a0_obj, 1612u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
@@ -105,19 +105,29 @@ int64_t system_posix$read(int32_t l0, void* l1) {
 	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-vader_box_t system_posix$readdir(void* l0) {
+void* system_posix$readdir(void* l0) {
+	vader_box_t l1 = vader_box_null();
 	bool t0;
-	vader_box_t t1 = vader_box_null();
-	vader_box_t* gc_roots[1] = { &t1 };
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	void* t1;
+	int64_t t2;
+	void* t3 = NULL;
+	vader_box_t* gc_roots[1] = { &l1 };
+	void** gc_raw_roots[2] = { &l0, &t3 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
-	if (!(t0)) {
-		t1 = vader_host_system_posix$readdir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
-		{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	if (t0) {
+		vader_unreachable("`readdir`: `dirp`, a `Dir`, was freed already");
+	} else {
+		l1 = vader_host_system_posix$readdir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+		if (l1.tag == 0u) {
+			{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
+		}
+		t1 = ((void*) (intptr_t) l1.payload.i);
+		t2 = (int64_t) (void*) t1;
+		t3 = vader_host___c_struct_at_system_posix_LinuxDirent(t2);
+		{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`readdir`: `dirp`, a `Dir`, was freed already");
 	vader_gc_top = gc_frame.prev;
 }
 

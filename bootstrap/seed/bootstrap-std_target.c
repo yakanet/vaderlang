@@ -26,7 +26,7 @@ static bool std_target$Os$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_target$Os$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 1059u) {
+	if (l1.tag == 1061u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_target$Os$Equals$equals(l0, l2);
 		return t0;
