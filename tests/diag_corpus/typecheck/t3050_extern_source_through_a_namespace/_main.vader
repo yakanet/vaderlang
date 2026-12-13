@@ -1,0 +1,20 @@
+// T3050: a source named through a namespace alias is a constant the aliased
+// module exports, as `L.LIBC` is; `L.NOPE` names none, and the field of a
+// constant is no constant at all.
+module "snippet"
+
+L :: import "snippet/lib"
+
+Config :: struct { library: CLibrary }
+CONFIG :: Config { .library = CLibrary { .headers = ["<stdlib.h>"] } }
+
+@extern(L.LIBC, "abs")
+c_abs :: fn(x: i32) -> i32
+
+@extern(L.NOPE, "labs")
+c_labs :: fn(x: i64) -> i64
+
+@extern(CONFIG.library, "llabs")
+c_llabs :: fn(x: i64) -> i64
+
+main :: fn() -> i32 = c_abs(-1) + i32(c_labs(-2)) + i32(c_llabs(-3))

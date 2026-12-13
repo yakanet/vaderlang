@@ -1,0 +1,2 @@
+[14:9] error[T3050] invalid `@extern` declaration: `L` exports no `NOPE` ; the source is a `CLibrary` or a `WasmInterface` constant
+[17:9] error[T3050] invalid `@extern` declaration: the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, "InitWindow")`

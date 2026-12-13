@@ -1080,16 +1080,10 @@ source_constant :: fn(
     typed: TypedProgram,
     diags: Diagnostic[],
 ) -> Symbol | null {
-    if argument !is AST.IdentExpr {
-        detail :: "the source is ${wanted} constant, as in ${example}"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
-        return null
-    }
-    // An unresolved name is the resolver's to report.
-    named :: typed.resolved.idents[argument.span.hash()] else return null
+    named :: source_name(argument, wanted, example, typed, diags) else return null
     symbol :: declared_symbol(named, typed)
     if symbol.kind != .Const {
-        detail :: "`${argument.name}` is not a constant ; the source is ${wanted} constant"
+        detail :: "`${symbol.name}` is not a constant ; the source is ${wanted} constant"
         diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
         return null
     }
@@ -1097,6 +1091,39 @@ source_constant :: fn(
         return null
     }
     return symbol
+}
+
+// What `argument` names, bare or as a member of a namespace alias
+// (`Runtime.VADER_RUNTIME`), as T3078 has a namespace's members written: null
+// when it names nothing, reported (T3050) unless the resolver reports it.
+source_name :: fn(
+    argument: AST.Expr,
+    wanted: string,
+    example: string,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> Symbol | null {
+    if argument is AST.IdentExpr {
+        return typed.resolved.idents[argument.span.hash()]
+    }
+    if argument is AST.FieldExpr {
+        target :: argument.target
+        if target is AST.IdentExpr {
+            namespace :: typed.resolved.idents[target.span.hash()] else return null
+            members :: typed.resolved.namespace_member_symbols[namespace.id]
+            if members != null {
+                member :: members[argument.field] else {
+                    detail :: "`${target.name}` exports no `${argument.field}` ; the source is ${wanted} constant"
+                    diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+                    return null
+                }
+                return member
+            }
+        }
+    }
+    detail :: "the source is ${wanted} constant, as in ${example}"
+    diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+    return null
 }
 
 // T3050 on `argument`, naming the constant `symbol` of type `t`, which is none
@@ -1112,10 +1139,7 @@ not_a_source :: fn(argument: AST.Expr, symbol: Symbol, t: Type, wanted: string) 
 imports_from_interface :: fn(decl: AST.FnDecl, typed: TypedProgram) -> bool {
     written :: AST.find_compiler_decorator(decl.decorators, .Extern) else return false
     argument :: AST.extern_arguments(written).from else return false
-    if argument !is AST.IdentExpr {
-        return false
-    }
-    named :: typed.resolved.idents[argument.span.hash()] else return false
+    named :: source_name(argument, "", "", typed, diag_sink()) else return false
     return is_wasm_interface(type_of_symbol(declared_symbol(named, typed), typed))
 }
 

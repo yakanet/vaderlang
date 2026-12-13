@@ -1,0 +1,4 @@
+// The library the main module names through its alias.
+module "snippet/lib"
+
+export LIBC :: CLibrary { .headers = ["<stdlib.h>"] }

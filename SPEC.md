@@ -3852,7 +3852,7 @@ LIBM: CLibrary: CLibrary { .headers = ["<math.h>"] }
 
 `@extern` takes 1 or 2 arguments:
 
-- the first, `from`, is where the function comes from: a `CLibrary` constant (below), whose headers declare it, or a `WasmInterface` constant, the component interface a WASM build imports it from, which only the module of an imported interface names (*WASM imports*). A `CLibrary` without a `name` is the running process: what the program links anyway, such as a function of the C library;
+- the first, `from`, is where the function comes from, a constant named bare or through a namespace alias (`Rt.VADER_RUNTIME`): a `CLibrary` (below), whose headers declare it, or a `WasmInterface`, the component interface a WASM build imports it from, which only the module of an imported interface names (*WASM imports*). A `CLibrary` without a `name` is the running process: what the program links anyway, such as a function of the C library;
 - the symbol, a string, positional after `from` or written `symbol = "..."`: the C linker symbol, or the name of the function the interface exports. Without it, the symbol is the function's own name.
 
 A free function without a body must be `@extern`. One whose parameters are types alone is a function type instead (*Type aliases*).
