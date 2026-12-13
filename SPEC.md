@@ -4273,7 +4273,7 @@ ScreenBufferInfo :: struct {
 }
 ```
 
-A C struct whose member order or offsets differ between systems (`struct stat`) cannot be mirrored; `docs/adr/0013-what-the-ffi-boundary-cannot-express.md` gives what to use instead.
+A C struct whose member order or offsets differ between systems (`struct stat`) takes one mirror per system, and a type the target chooses names the one a build uses (§17 *`VADER_OS`: the target as a value*).
 
 ### A mirrored field's width
 
@@ -4453,7 +4453,7 @@ A `@comptime` value can:
 - read the clock, the environment and the filesystem. The build is then no longer reproducible.
 - read a file relative to its own source. A `@comptime` value runs with the directory of the file that declares it as working directory: `read_file_bytes("sprite.png", ...)` reads the file next to that source, and `current_working_directory()` returns that directory. `set_current_working_directory` moves the working directory of the value alone: the compiler, and the other values, keep theirs.
 
-In a cross build, a `@comptime` value runs the `@target` bodies of the build machine, while `VADER_OS` and `VADER_ARCH` keep the target's values.
+In a cross build, a `@comptime` value runs the `@target` bodies of the build machine, and a type the target chooses takes the build machine's branch, so that the code and the types it reads agree (§17 *`VADER_OS`: the target as a value*). `VADER_OS` and `VADER_ARCH` keep the target's values.
 
 A `@comptime` value cannot:
 
@@ -4952,6 +4952,7 @@ A module constant may choose a type the same way: its right-hand side is an `if`
 
 - A condition compares one of the three constants with a variant (`==`, `!=`), joined by `!`, `&&` and `||`; an arm names variants or `_`, without a guard. Each branch is one type.
 - Every branch is checked on every machine: a binding for linux-arm64 is checked from a Mac.
+- A `@comptime` value of a cross build takes the branch of the build machine, whose bodies it runs (§14 *`@comptime`*).
 - A local constant does not choose a type.
 
 `VADER_OS` says what the build is for, and `current_os()` (`std/target`) what the program runs on: they differ in a cross build, and wherever code runs on another machine than it was built for. Code that resolves a path, spawns a process or otherwise acts on its host uses `current_os()`.

@@ -910,6 +910,7 @@ static int64_t std_time$monotonic(void);
 static int64_t std_time$monotonic_ns(void);
 static int64_t std_time$seconds(int64_t l0);
 static int64_t std_time$since(int64_t l0);
+static int64_t system_posix$nanoseconds_of_timespec(void* l0);
 static int64_t system_posix$write(int32_t l0, void* l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
@@ -3245,7 +3246,6 @@ static int64_t std_time$seconds(int64_t l0) {
 
 static int64_t std_time$monotonic_ns(void) {
 	void* l0 = NULL;
-	int64_t l1, l2;
 	int32_t t0;
 	int64_t t1;
 	void** gc_raw_roots[1] = { &l0 };
@@ -3258,10 +3258,7 @@ static int64_t std_time$monotonic_ns(void) {
 	l0 = (void*) _a0_obj;
 	t0 = vader_host_system_posix$clock_gettime(INT32_C(1), l0);
 	if (!(t0 != INT32_C(0))) {
-		t1 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_sec;
-		l1 = vader_chk_mul(i64, t1, INT64_C(1000000000));
-		l2 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_nsec;
-		t1 = vader_chk_add(i64, l1, l2);
+		t1 = system_posix$nanoseconds_of_timespec(l0);
 		{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return INT64_C(0); }
@@ -3293,6 +3290,16 @@ static int64_t system_posix$write(int32_t l0, void* l1) {
 	l2 = (uint64_t) (int64_t) t1;
 	t0 = vader_host_system_posix$write$extern_import(l0, l1, l2);
 	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static int64_t system_posix$nanoseconds_of_timespec(void* l0) {
+	int64_t l1, l2;
+	int64_t t0;
+	t0 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_sec;
+	l1 = vader_chk_mul(i64, t0, INT64_C(1000000000));
+	l2 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_nsec;
+	t0 = vader_chk_add(i64, l1, l2);
+	return t0;
 }
 
 /* vtable dispatchers */

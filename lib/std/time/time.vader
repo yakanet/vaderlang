@@ -88,7 +88,7 @@ monotonic_ns :: fn() -> i64 {
     if clock_gettime(CLOCK_MONOTONIC, ts) != 0 {
         return 0
     }
-    return ts.tv_sec * 1_000_000_000 + ts.tv_nsec
+    return nanoseconds_of_timespec(ts)
 }
 
 // The mark is a `u64` of nanoseconds: its bits are the `i64` until the clock

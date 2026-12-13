@@ -1,0 +1,34 @@
+// A `@comptime` value of a build for another OS runs on the machine the compiler
+// runs on, with that machine's `@target` bodies: the type a body reads, chosen by
+// the target, takes the branch of those bodies, the host's, though `VADER_OS`
+// holds the target's value. The general body of `measure` reads `HostCell`
+// there, and the Windows body, which the VM cannot run off Windows, is never
+// staged.
+
+module "main"
+
+import "system/windows"
+
+WindowsCell :: struct { wide: i64 = 2 }
+HostCell :: struct { narrow: i64 = 1 }
+
+@alias
+Cell :: if VADER_OS == .Windows { WindowsCell } else { HostCell }
+
+@target(.Windows)
+measure :: fn() -> i64 = Cell {}.wide + i64(get_current_process_id())
+
+// A loop, so that both loads leave the value to the VM.
+@target
+measure :: fn() -> i64 {
+    cell :: Cell {}
+    total: i64 = 0
+    for _ in 0..<cell.narrow {
+        total += 1
+    }
+    return total
+}
+
+SIZE :: @comptime measure()
+
+main :: fn() -> i32 = i32(SIZE)

@@ -272,8 +272,8 @@ system_is_dir :: fn(path: string) -> bool = false
 // miss builds no `IOError`.
 @target(.Linux, .Darwin)
 system_is_dir :: fn(path: string) -> bool {
-    cells: i64[]: [0] * STAT_CELLS
-    return vader_stat(path, 1, cells) == 0 && kind_of_mode(cells[0]) == .Directory
+    st :: Stat {}
+    return stat(path, st) == 0 && kind_of_mode(i64(st.st_mode)) == .Directory
 }
 
 @target(.Windows)

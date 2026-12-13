@@ -23,7 +23,7 @@ export Dirent :: CPointer
 /// cannot be searched.
 ///
 /// It answers "is this a directory" only for a directory the caller can READ:
-/// `std/fs::is_dir` asks `vader_stat`, which needs traverse rights alone.
+/// `std/fs::is_dir` asks `stat`, which needs traverse rights alone.
 ///
 /// @param name  the directory to open.
 /// @return      the stream, or null.

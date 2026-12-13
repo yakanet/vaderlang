@@ -1,0 +1,11 @@
+# Diagnostics
+(none)
+
+# Baked
+VADER_OS = .Windows
+VADER_ARCH = .X86_64
+VADER_TARGET = .WindowsX86_64
+VADER_BUILD = .Debug
+
+# Selected body
+main$measure <- main.vader:19

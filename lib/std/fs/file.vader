@@ -235,8 +235,8 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
 
 // Whether the descriptor `fd` is open on a directory.
 is_directory_descriptor :: fn(fd: i32) -> bool {
-    cells: i64[]: [0] * STAT_CELLS
-    return vader_fstat(fd, cells) == 0 && kind_of_mode(cells[0]) == .Directory
+    st :: Stat {}
+    return fstat(fd, st) == 0 && kind_of_mode(i64(st.st_mode)) == .Directory
 }
 
 @target(.Windows)
@@ -346,11 +346,11 @@ system_size :: fn(handle: FileHandle) -> i64 = -1
 
 @target(.Linux, .Darwin)
 system_size :: fn(handle: FileHandle) -> i64 {
-    cells: i64[]: [0] * STAT_CELLS
-    if vader_fstat(fd_of(handle), cells) != 0 || kind_of_mode(cells[0]) != .File {
+    st :: Stat {}
+    if fstat(fd_of(handle), st) != 0 || kind_of_mode(i64(st.st_mode)) != .File {
         return -1
     }
-    return cells[1]
+    return st.st_size
 }
 
 @target(.Windows)

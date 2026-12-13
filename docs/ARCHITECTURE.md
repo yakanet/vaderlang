@@ -72,10 +72,11 @@ constant that chooses its type by the target (`@alias mode_t :: if VADER_OS ==
 .Darwin { u16 } else { u32 }`) settles with them. The comptime engine has not run
 yet, so the choice folds from the syntax alone (`vader/front/typecheck/target_choice.vader`):
 a condition compares `VADER_OS`, `VADER_ARCH` or `VADER_TARGET` with a variant, and an
-arm names variants. The target is the one the loader baked those constants for
-(`LoadedProject.baked_target`, carried to each `ResolvedModule`): the host in the
-language server's view of every target. The branches not taken are typed for their
-errors only.
+arm names variants. The target is the one whose `@target` bodies the loader kept
+(`LoadedProject.chosen_target`, carried to each `ResolvedModule`): the host in the
+language server's view of every target, and in the load that bakes the `@comptime`
+values of a build for another target (`HostBodies`), where the constants still hold
+the target's values. The branches not taken are typed for their errors only.
 
 Once every module is parsed, and before any is collected, the loader runs the
 source stages (`vader/front/resolver/source_stages.vader`, the `Stage` of

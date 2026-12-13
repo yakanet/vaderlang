@@ -39,6 +39,7 @@ std_time$monotonic_ns <- lib/std/time/time.vader:86
 std_time$now_unix_ms <- lib/std/time/time.vader:53
 system_posix$chmod <- lib/system/posix/file_system.vader:120
 system_posix$mkdir <- lib/system/posix/file_system.vader:60
+system_posix$modified_at <- lib/system/posix/stat.vader:86
 system_posix$poll <- lib/system/posix/poll.vader:37
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)

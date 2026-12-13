@@ -15,6 +15,8 @@ typedef struct vader_struct_std_fs$OpenOptions_t vader_struct_std_fs$OpenOptions
 typedef struct vader_struct_std_fs$WasiFile_t vader_struct_std_fs$WasiFile_t;
 typedef struct vader_struct_wasi_0filesystem_types_10_23_20$Descriptor_t vader_struct_wasi_0filesystem_types_10_23_20$Descriptor_t;
 typedef struct vader_struct_std_fs$WasiRead_t vader_struct_std_fs$WasiRead_t;
+typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
+typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -73,6 +75,26 @@ struct vader_struct_std_fs$WasiRead_t {
 	vader_obj_header_t header;
 	void* f_bytes;
 	void* f_done;
+};
+struct vader_struct_system_posix$Timespec_t {
+	vader_obj_header_t header;
+	int64_t f_tv_sec;
+	int64_t f_tv_nsec;
+};
+struct vader_struct_system_posix$LinuxX86Stat_t {
+	vader_obj_header_t header;
+	uint64_t f_st_dev;
+	uint64_t f_st_ino;
+	uint64_t f_st_nlink;
+	uint32_t f_st_mode;
+	uint32_t f_st_uid;
+	uint32_t f_st_gid;
+	uint64_t f_st_rdev;
+	int64_t f_st_size;
+	int64_t f_st_blksize;
+	int64_t f_st_blocks;
+	void* f_st_atim;
+	void* f_st_mtim;
 };
 
 /* Compile-time atom table. */
@@ -183,7 +205,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 18u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(38u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(40u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
 	VADER_STATIC_HEADER(18u), 44u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
 };
@@ -193,7 +215,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		{ 18u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_1_e0 } },
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(38u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(40u, 1u, &vader_data_1_buf);
 
 static void __defer_std_fs_0(void* l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -271,7 +293,7 @@ static vader_box_t vader_fn_lift___defer_std_fs_0(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[39] = {
+const vader_type_info_t vader_type_info_table[41] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = {
@@ -354,35 +376,87 @@ const vader_type_info_t vader_type_info_table[39] = {
 	[33] = { .slot_size = 16 },
 	[34] = { .slot_size = 16 },
 	[35] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$Timespec_t),
+		.slot_size = 8,
 	},
-	[36] = { .slot_size = 8 },
-	[37] = {
+	[36] = {
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$LinuxX86Stat_t),
+		.slot_size = 8,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_system_posix$LinuxX86Stat_t, f_st_atim), offsetof(vader_struct_system_posix$LinuxX86Stat_t, f_st_mtim) },
+		.ref_count = 2,
+	},
+	[37] = { .slot_size = 8 },
+	[38] = { .slot_size = 4 },
+	[39] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[38] = {
+	[40] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
 	},
 };
-const size_t vader_type_info_count = 39;
+const size_t vader_type_info_count = 41;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <sys/stat.h>
-#include "vader.h"
 #include <unistd.h>
+#include "vader.h"
 #include <stdio.h>
 
 /* `@c(type = ...)` spellings, checked against the C types. */
-_Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(type = int32_t) is an integer as wide as int32_t");
-_Static_assert(sizeof(int64_t) == sizeof(int64_t) && _Generic(*(int64_t*)0, signed char: 1, short: 1, int: 1, long: 1, long long: 1, unsigned char: 0, unsigned short: 0, unsigned int: 0, unsigned long: 0, unsigned long long: 0, char: ((char)-1 < 0), _Bool: 0, default: 2) != 0, "@c(type = int64_t) names the elements of int64_t[]");
 _Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");
 _Static_assert(sizeof(ssize_t) == sizeof(int64_t) && (ssize_t) 0.5 == 0, "@c(type = ssize_t) is an integer as wide as int64_t");
+_Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(type = int32_t) is an integer as wide as int32_t");
+
+/* `@c_struct` layout, checked against the real headers. */
+_Static_assert(104 <= sizeof(struct stat), "struct stat prefix");
+_Static_assert(sizeof(struct stat) <= 4096, "struct stat fits the interpreter block");
+_Static_assert(sizeof(((struct stat*) 0)->st_dev) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_dev), "struct stat.st_dev");
+_Static_assert(__builtin_offsetof(struct stat, st_dev) == 0, "struct stat.st_dev offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_dev)) -1 < 0) == 0, "struct stat.st_dev signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_ino) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_ino), "struct stat.st_ino");
+_Static_assert(__builtin_offsetof(struct stat, st_ino) == 8, "struct stat.st_ino offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_ino)) -1 < 0) == 0, "struct stat.st_ino signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_nlink) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_nlink), "struct stat.st_nlink");
+_Static_assert(__builtin_offsetof(struct stat, st_nlink) == 16, "struct stat.st_nlink offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_nlink)) -1 < 0) == 0, "struct stat.st_nlink signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_mode) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_mode), "struct stat.st_mode");
+_Static_assert(__builtin_offsetof(struct stat, st_mode) == 24, "struct stat.st_mode offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_mode)) -1 < 0) == 0, "struct stat.st_mode signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_uid) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_uid), "struct stat.st_uid");
+_Static_assert(__builtin_offsetof(struct stat, st_uid) == 28, "struct stat.st_uid offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_uid)) -1 < 0) == 0, "struct stat.st_uid signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_gid) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_gid), "struct stat.st_gid");
+_Static_assert(__builtin_offsetof(struct stat, st_gid) == 32, "struct stat.st_gid offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_gid)) -1 < 0) == 0, "struct stat.st_gid signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_rdev) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_rdev), "struct stat.st_rdev");
+_Static_assert(__builtin_offsetof(struct stat, st_rdev) == 40, "struct stat.st_rdev offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_rdev)) -1 < 0) == 0, "struct stat.st_rdev signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_size) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_size), "struct stat.st_size");
+_Static_assert(__builtin_offsetof(struct stat, st_size) == 48, "struct stat.st_size offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_size)) -1 < 0) == 1, "struct stat.st_size signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_blksize) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_blksize), "struct stat.st_blksize");
+_Static_assert(__builtin_offsetof(struct stat, st_blksize) == 56, "struct stat.st_blksize offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_blksize)) -1 < 0) == 1, "struct stat.st_blksize signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_blocks) == sizeof(((vader_struct_system_posix$LinuxX86Stat_t*) 0)->f_st_blocks), "struct stat.st_blocks");
+_Static_assert(__builtin_offsetof(struct stat, st_blocks) == 64, "struct stat.st_blocks offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_blocks)) -1 < 0) == 1, "struct stat.st_blocks signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_atim.tv_sec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_sec), "struct stat.st_atim.tv_sec");
+_Static_assert(__builtin_offsetof(struct stat, st_atim.tv_sec) == 72, "struct stat.st_atim.tv_sec offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_atim.tv_sec)) -1 < 0) == 1, "struct stat.st_atim.tv_sec signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_atim.tv_nsec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_nsec), "struct stat.st_atim.tv_nsec");
+_Static_assert(__builtin_offsetof(struct stat, st_atim.tv_nsec) == 80, "struct stat.st_atim.tv_nsec offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_atim.tv_nsec)) -1 < 0) == 1, "struct stat.st_atim.tv_nsec signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_mtim.tv_sec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_sec), "struct stat.st_mtim.tv_sec");
+_Static_assert(__builtin_offsetof(struct stat, st_mtim.tv_sec) == 88, "struct stat.st_mtim.tv_sec offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_sec)) -1 < 0) == 1, "struct stat.st_mtim.tv_sec signedness");
+_Static_assert(sizeof(((struct stat*) 0)->st_mtim.tv_nsec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_nsec), "struct stat.st_mtim.tv_nsec");
+_Static_assert(__builtin_offsetof(struct stat, st_mtim.tv_nsec) == 96, "struct stat.st_mtim.tv_nsec offset");
+_Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_nsec)) -1 < 0) == 1, "struct stat.st_mtim.tv_nsec signedness");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -416,11 +490,42 @@ static int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32
 	return r;
 }
 
-static int32_t vader_host_system_posix$vader_fstat(int32_t a0, void* a1) {
-	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
-	VADER_FOREIGN_ENTER("vader_fstat");
-	int32_t r = (int32_t) vader_fstat((int32_t) a0, (int64_t*) s1.ptr);
+static int32_t vader_host_system_posix$fstat(int32_t a0, void* a1) {
+	struct stat p1 = { 0 };
+	p1.st_dev = (__typeof__(p1.st_dev)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_dev;
+	p1.st_ino = (__typeof__(p1.st_ino)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_ino;
+	p1.st_nlink = (__typeof__(p1.st_nlink)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_nlink;
+	p1.st_mode = (__typeof__(p1.st_mode)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mode;
+	p1.st_uid = (__typeof__(p1.st_uid)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_uid;
+	p1.st_gid = (__typeof__(p1.st_gid)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_gid;
+	p1.st_rdev = (__typeof__(p1.st_rdev)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_rdev;
+	p1.st_size = (__typeof__(p1.st_size)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_size;
+	p1.st_blksize = (__typeof__(p1.st_blksize)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blksize;
+	p1.st_blocks = (__typeof__(p1.st_blocks)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blocks;
+	p1.st_atim.tv_sec = (__typeof__(p1.st_atim.tv_sec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_sec;
+	p1.st_atim.tv_nsec = (__typeof__(p1.st_atim.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_nsec;
+	p1.st_mtim.tv_sec = (__typeof__(p1.st_mtim.tv_sec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_sec;
+	p1.st_mtim.tv_nsec = (__typeof__(p1.st_mtim.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_nsec;
+	void** __wb_roots[1] = { &a1 };
+	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
+	VADER_FOREIGN_ENTER("fstat");
+	int32_t r = fstat(a0, &p1);
 	VADER_FOREIGN_LEAVE();
+	VADER_GC_POP_FRAME(__wb_frame);
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_dev = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_dev)) p1.st_dev;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_ino = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_ino)) p1.st_ino;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_nlink = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_nlink)) p1.st_nlink;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mode = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mode)) p1.st_mode;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_uid = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_uid)) p1.st_uid;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_gid = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_gid)) p1.st_gid;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_rdev = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_rdev)) p1.st_rdev;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_size = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_size)) p1.st_size;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blksize = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blksize)) p1.st_blksize;
+	((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blocks = (__typeof__(((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_blocks)) p1.st_blocks;
+	((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_sec = (__typeof__(((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_sec)) p1.st_atim.tv_sec;
+	((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_nsec = (__typeof__(((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_atim)->f_tv_nsec)) p1.st_atim.tv_nsec;
+	((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_sec = (__typeof__(((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_sec)) p1.st_mtim.tv_sec;
+	((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_nsec = (__typeof__(((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_mtim)->f_tv_nsec)) p1.st_mtim.tv_nsec;
 	return r;
 }
 
@@ -913,7 +1018,7 @@ static void* std_fs$read_file_bytes(vader_string_t l0, int64_t l1) {
 	_a1_obj->f_cap_0 = l2;
 	t0 = (void*) _a1_obj;
 	vader_fn_t* _a2_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a2_closure, 37u);
+	vader_obj_header_init(_a2_closure, 39u);
 	_a2_closure->code = (void*) &vader_fn_lift___defer_std_fs_0;
 	_a2_closure->env = t0;
 	t0 = (void*) _a2_closure;
@@ -1056,35 +1161,50 @@ static vader_string_t std_fs$in_evaluation_directory(vader_string_t l0, uint8_t 
 
 static int64_t std_fs$system_size(vader_box_t l0) {
 	void* l1 = NULL;
-	void* t0 = NULL;
-	int32_t t1, t2;
-	int64_t t3;
-	uint8_t t4;
+	void* l2 = NULL;
+	int32_t t0, t1;
+	uint32_t t2;
+	uint8_t t3;
+	int64_t t4;
 	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[2] = { &l1, &t0 };
+	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(35u, 1u, 8u, 5u);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(3));
-	l1 = (void*) _a1_arr;
-	t1 = std_fs$fd_of(l0);
-	t2 = vader_host_system_posix$vader_fstat(t1, l1);
-	if (t2 != INT32_C(0)) {
+	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a0_obj, 35u);
+	_a0_obj->f_tv_sec = INT64_C(0);
+	_a0_obj->f_tv_nsec = INT64_C(0);
+	l1 = (void*) _a0_obj;
+	vader_struct_system_posix$Timespec_t* _a1_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a1_obj, 35u);
+	_a1_obj->f_tv_sec = INT64_C(0);
+	_a1_obj->f_tv_nsec = INT64_C(0);
+	l2 = (void*) _a1_obj;
+	vader_struct_system_posix$LinuxX86Stat_t* _a2_obj = (vader_struct_system_posix$LinuxX86Stat_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$LinuxX86Stat_t));
+	vader_obj_header_init(_a2_obj, 36u);
+	_a2_obj->f_st_dev = (uint64_t) 0;
+	_a2_obj->f_st_ino = (uint64_t) 0;
+	_a2_obj->f_st_nlink = (uint64_t) 0;
+	_a2_obj->f_st_mode = (uint32_t) 0;
+	_a2_obj->f_st_uid = (uint32_t) 0;
+	_a2_obj->f_st_gid = (uint32_t) 0;
+	_a2_obj->f_st_rdev = (uint64_t) 0;
+	_a2_obj->f_st_size = INT64_C(0);
+	_a2_obj->f_st_blksize = INT64_C(0);
+	_a2_obj->f_st_blocks = INT64_C(0);
+	_a2_obj->f_st_atim = l1;
+	_a2_obj->f_st_mtim = l2;
+	l1 = (void*) _a2_obj;
+	t0 = std_fs$fd_of(l0);
+	t1 = vader_host_system_posix$fstat(t0, l1);
+	if (t1 != INT32_C(0)) {
 		{ vader_gc_top = gc_frame.prev; return INT64_C(-1); }
 	}
-	vader_array_t* _a2_slotarr = ((vader_array_t*) l1);
-	VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, INT32_C(0))
-	t3 = ((int64_t*) _a2_slotarr->buf->slots)[vader_array_offset(_a2_slotarr) + (size_t) INT32_C(0)];
-	t4 = std_fs$kind_of_mode(t3);
-	if (!(t4 != INT32_C(0))) {
-		vader_array_t* _a3_slotarr = ((vader_array_t*) l1);
-		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, INT32_C(1))
-		t3 = ((int64_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) INT32_C(1)];
-		{ int64_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+	t2 = ((vader_struct_system_posix$LinuxX86Stat_t*) l1)->f_st_mode;
+	t3 = std_fs$kind_of_mode(((int64_t) (uint32_t) t2));
+	if (!(t3 != INT32_C(0))) {
+		t4 = ((vader_struct_system_posix$LinuxX86Stat_t*) l1)->f_st_size;
+		{ int64_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return INT64_C(-1); }
 }
@@ -1360,26 +1480,43 @@ static int32_t std_fs$access_mode(void* l0) {
 
 static bool std_fs$is_directory_descriptor(int32_t l0) {
 	void* l1 = NULL;
-	void* t0 = NULL;
-	int32_t t1;
-	int64_t t2;
-	uint8_t t3;
-	void** gc_raw_roots[2] = { &l1, &t0 };
+	void* l2 = NULL;
+	int32_t t0;
+	uint32_t t1;
+	uint8_t t2;
+	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(35u, 1u, 8u, 5u);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
-	t0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(3));
-	l1 = (void*) _a1_arr;
-	t1 = vader_host_system_posix$vader_fstat(l0, l1);
-	if (t1 == INT32_C(0)) {
-		vader_array_t* _a2_slotarr = ((vader_array_t*) l1);
-		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, INT32_C(0))
-		t2 = ((int64_t*) _a2_slotarr->buf->slots)[vader_array_offset(_a2_slotarr) + (size_t) INT32_C(0)];
-		t3 = std_fs$kind_of_mode(t2);
-		{ bool __vret = t3 == INT32_C(1); vader_gc_top = gc_frame.prev; return __vret; }
+	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a0_obj, 35u);
+	_a0_obj->f_tv_sec = INT64_C(0);
+	_a0_obj->f_tv_nsec = INT64_C(0);
+	l1 = (void*) _a0_obj;
+	vader_struct_system_posix$Timespec_t* _a1_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a1_obj, 35u);
+	_a1_obj->f_tv_sec = INT64_C(0);
+	_a1_obj->f_tv_nsec = INT64_C(0);
+	l2 = (void*) _a1_obj;
+	vader_struct_system_posix$LinuxX86Stat_t* _a2_obj = (vader_struct_system_posix$LinuxX86Stat_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$LinuxX86Stat_t));
+	vader_obj_header_init(_a2_obj, 36u);
+	_a2_obj->f_st_dev = (uint64_t) 0;
+	_a2_obj->f_st_ino = (uint64_t) 0;
+	_a2_obj->f_st_nlink = (uint64_t) 0;
+	_a2_obj->f_st_mode = (uint32_t) 0;
+	_a2_obj->f_st_uid = (uint32_t) 0;
+	_a2_obj->f_st_gid = (uint32_t) 0;
+	_a2_obj->f_st_rdev = (uint64_t) 0;
+	_a2_obj->f_st_size = INT64_C(0);
+	_a2_obj->f_st_blksize = INT64_C(0);
+	_a2_obj->f_st_blocks = INT64_C(0);
+	_a2_obj->f_st_atim = l1;
+	_a2_obj->f_st_mtim = l2;
+	l1 = (void*) _a2_obj;
+	t0 = vader_host_system_posix$fstat(l0, l1);
+	if (t0 == INT32_C(0)) {
+		t1 = ((vader_struct_system_posix$LinuxX86Stat_t*) l1)->f_st_mode;
+		t2 = std_fs$kind_of_mode(((int64_t) (uint32_t) t1));
+		{ bool __vret = t2 == INT32_C(1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return false; }
 }

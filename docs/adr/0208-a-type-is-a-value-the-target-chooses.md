@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-12-06). Amends [0013](0013-what-the-ffi-boundary-cannot-express.md).
+**Amended by [0221](0221-a-comptime-value-reads-the-types-of-its-machine.md)
+(2026-12-13)**: at comptime, a chosen type follows the bodies, not the constants.
 
 ## Context
 

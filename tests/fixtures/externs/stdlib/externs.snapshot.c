@@ -16,12 +16,15 @@ int32_t chmod(const char* file, mode_t mode);  // system_posix$chmod_darwin
 int32_t chmod(const char* file, mode_t mode);  // system_posix$chmod_linux
 int32_t closedir(void* dirp);  // system_posix$closedir$extern_import
 int32_t fcntl(int32_t fd, int32_t cmd, ...);  // system_posix$fcntl, variadic: int32_t arg
+int32_t fstat(int32_t fd, struct stat* buf);  // system_posix$fstat
+int32_t lstat(const char* path, struct stat* buf);  // system_posix$lstat
 int32_t mkdir(const char* path, mode_t mode);  // system_posix$mkdir_darwin
 int32_t mkdir(const char* path, mode_t mode);  // system_posix$mkdir_linux
 int32_t open(const char* file, int32_t oflag, ...);  // system_posix$open, variadic: int32_t mode
 void* opendir(const char* name);  // system_posix$opendir$extern_import
 void* readdir(void* dirp);  // system_posix$readdir$extern_import
 const char* realpath(const char* name, void* resolved);  // system_posix$realpath
+int32_t stat(const char* path, struct stat* buf);  // system_posix$stat
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
 bool CloseHandle(void* h_object);  // system_windows$close_handle$extern_import
@@ -157,8 +160,6 @@ ssize_t write(int32_t fd, const void* buf, size_t nbyte);  // system_posix$write
 /* VADER_RUNTIME (system/posix): vader.h */
 const char* vader_dirent_name(void* ent);  // system_posix$vader_dirent_name
 int32_t vader_dirent_type(void* ent);  // system_posix$vader_dirent_type
-int32_t vader_fstat(int32_t fd, int64_t* out);  // system_posix$vader_fstat
-int32_t vader_stat(const char* path, int32_t follow_links, int64_t* out);  // system_posix$vader_stat
 
 /* VADER_RUNTIME (system/runtime): vader.h */
 void vader_end_on_broken_pipe(void);  // system_runtime$vader_end_on_broken_pipe

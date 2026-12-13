@@ -1,0 +1,101 @@
+// system/posix: `stat(2)` and the record it fills, mirrored per system.
+//
+// Written by hand: `struct stat` ends on reserved arrays, which `tools/cimport`
+// does not mirror. Each target orders the members differently (`st_size` comes
+// after the times on Darwin, before them on Linux, and Linux lays them out per
+// architecture), so each has a mirror of its own, the leading prefix of its
+// `struct stat` up to the members `std/fs` reads, and `Stat` is the one the target
+// picks (docs/adr/0208-a-type-is-a-value-the-target-chooses.md). Darwin has one
+// layout on both architectures.
+
+module "system/posix"
+
+/// `struct stat` on Darwin, up to `st_size`.
+@c_struct(name = "struct stat")
+export DarwinStat :: struct {
+    st_dev: i32 = 0
+    st_mode: u16 = 0
+    st_nlink: u16 = 0
+    st_ino: u64 = 0
+    st_uid: u32 = 0
+    st_gid: u32 = 0
+    st_rdev: i32 = 0
+    st_atimespec: Timespec = Timespec {}
+    st_mtimespec: Timespec = Timespec {}
+    st_ctimespec: Timespec = Timespec {}
+    st_birthtimespec: Timespec = Timespec {}
+    st_size: i64 = 0
+}
+
+/// `struct stat` on Linux x86_64, up to `st_mtim`.
+@c_struct(name = "struct stat")
+export LinuxX86Stat :: struct {
+    st_dev: u64 = 0
+    st_ino: u64 = 0
+    st_nlink: u64 = 0
+    st_mode: u32 = 0
+    st_uid: u32 = 0
+    st_gid: u32 = 0
+    st_rdev: u64 = 0
+    st_size: i64 = 0
+    st_blksize: i64 = 0
+    st_blocks: i64 = 0
+    st_atim: Timespec = Timespec {}
+    st_mtim: Timespec = Timespec {}
+}
+
+/// `struct stat` on Linux arm64, the generic layout, up to `st_mtim`. The padding
+/// after `st_rdev` is named, since a mirror field matches its member by name, and
+/// the name is glibc's: musl calls it `__pad`.
+@c_struct(name = "struct stat")
+export LinuxArm64Stat :: struct {
+    st_dev: u64 = 0
+    st_ino: u64 = 0
+    st_mode: u32 = 0
+    st_nlink: u32 = 0
+    st_uid: u32 = 0
+    st_gid: u32 = 0
+    st_rdev: u64 = 0
+    __pad1: u64 = 0
+    st_size: i64 = 0
+    st_blksize: i32 = 0
+    __pad2: i32 = 0
+    st_blocks: i64 = 0
+    st_atim: Timespec = Timespec {}
+    st_mtim: Timespec = Timespec {}
+}
+
+/// The `struct stat` of the target: `st_mode` and `st_size` on every system, the
+/// modification time under the name the system gives it.
+@alias
+export Stat :: if VADER_OS == .Darwin {
+    DarwinStat
+} else if VADER_ARCH == .Arm64 {
+    LinuxArm64Stat
+} else {
+    LinuxX86Stat
+}
+
+/// When the entry `st` records was last modified, in nanoseconds since the Unix
+/// epoch. Each system names the member its own way; 0 off POSIX.
+///
+/// @param st  a record `stat`, `lstat` or `fstat` filled.
+@target
+export modified_at :: fn(st: Stat) -> i64 = 0
+@target(.Darwin)
+modified_at :: fn(st: Stat) -> i64 = nanoseconds_of_timespec(st.st_mtimespec)
+@target(.Linux)
+modified_at :: fn(st: Stat) -> i64 = nanoseconds_of_timespec(st.st_mtim)
+
+/// `stat(2)`: what the file system records of `path`, a link followed. 0, or -1
+/// with `errno` set.
+@extern(FILE_SYSTEM, "stat")
+export stat :: fn(path: string, @c(.Writes) buf: Stat) -> i32
+
+/// `lstat(2)`: as `stat`, a link reporting itself.
+@extern(FILE_SYSTEM, "lstat")
+export lstat :: fn(path: string, @c(.Writes) buf: Stat) -> i32
+
+/// `fstat(2)`: what the file system records of what `fd` is open on.
+@extern(FILE_SYSTEM, "fstat")
+export fstat :: fn(fd: i32, @c(.Writes) buf: Stat) -> i32

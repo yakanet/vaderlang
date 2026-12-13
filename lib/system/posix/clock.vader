@@ -21,6 +21,11 @@ export Timespec :: struct {
     tv_nsec: i64 = 0
 }
 
+/// The time `t` holds, in nanoseconds.
+///
+/// @param t  a time `clock_gettime` or `stat` filled.
+export nanoseconds_of_timespec :: fn(t: Timespec) -> i64 = t.tv_sec * 1_000_000_000 + t.tv_nsec
+
 /// `clock_gettime(2)`. Fills `tp` with the time of `clock_id`; -1 on failure.
 ///
 /// @param clock_id  `CLOCK_REALTIME` or `CLOCK_MONOTONIC`.

@@ -38,10 +38,11 @@ type 35 struct images_ppm$PpmError { msg:3 }
 type 36 union ref 33,35
 type 37 scalar u32
 type 38 struct images_ppm$ScanInt { value:37,pos:5,found:7 }
-type 39 array 5
-type 40 ref std_core$Error
-type 41 fn () -> 1
-type 42 array 19
+type 39 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
+type 40 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:6,st_ino:6,st_nlink:6,st_mode:37,st_uid:37,st_gid:37,st_rdev:6,st_size:5,st_blksize:5,st_blocks:5,st_atim:39,st_mtim:39 }
+type 41 ref std_core$Error
+type 42 fn () -> 1
+type 43 array 19
 string 0 "/vader_ppm_roundtrip.ppm"
 string 1 "encode failed"
 string 2 "write failed: "
@@ -114,7 +115,7 @@ import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 
 import 1 current_os std_core$Runtime$current_os service=current_os result_type=9 () -> u8
 import 2 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=11 () -> any
 import 3 extern :open system_posix$open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=3,2,2 param_c_out= param_by_address= (string,i32,i32) -> i32
-import 4 extern :vader_fstat system_posix$vader_fstat headers=vader.h result_type=2 param_types=2,39 param_c_out=0,1 param_by_address= param_c_types=int32_t,int64_t result_c_type=int32_t (i32,ref) -> i32
+import 4 extern :fstat system_posix$fstat headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=2,40 param_c_out=0,1 param_by_address=0,1 (i32,ref) -> i32
 import 5 extern :read system_posix$read$extern_import headers=<unistd.h> result_type=5 param_types=2,8,6 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 6 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=5 param_types=2,8,6 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 7 extern :close system_posix$close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
@@ -195,7 +196,7 @@ fn 0 snippet$main () -> i32
   local.tee 3   ; __fallback_1
   local.set 4   ; wr
   local.get 3   ; __fallback_1
-  type_check 40   ; ref std_core$Error
+  type_check 41   ; ref std_core$Error
   if $L1 void
     local.get 4   ; wr
     virtual.call 1 std_core$Error.message -> string
@@ -1012,7 +1013,7 @@ fn 19 std_fs$read_file_bytes (string,i64) -> ref
   local.get 3   ; __fallback_0
   local.tee 2   ; f
   struct.new 21   ; __defer_env_std_fs_1
-  make_closure 20 41   ; __defer_std_fs_0 fn
+  make_closure 20 42   ; __defer_std_fs_0 fn
   defer.push
   array.new 8 0   ; u8[]
   local.set 3   ; __fallback_0
@@ -1204,33 +1205,52 @@ fn 23 std_fs$open (string,ref) -> ref
 end
 
 fn 24 std_fs$system_size (any) -> i64
-  local cells ref
+  local $struct_13 ref
+  local $struct_16 ref
   i64.const 0
-  array.new 39 1   ; i64[]
-  i64.const 3
-  array.repeat
-  local.set 1   ; cells
+  i64.const 0
+  struct.new 39   ; system_posix$Timespec
+  local.set 1   ; $struct_13
+  i64.const 0
+  i64.const 0
+  struct.new 39   ; system_posix$Timespec
+  local.set 2   ; $struct_16
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i32.const 0
+  i32.const 0
+  i32.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  local.get 1   ; $struct_13
+  local.get 2   ; $struct_16
+  struct.new 40   ; system_posix$LinuxX86Stat
+  local.set 1   ; $struct_13
   local.get 0   ; arg 0
   call 32   ; std_fs$fd_of
-  local.get 1   ; cells
-  call.import 4   ; system_posix$vader_fstat
+  local.get 1   ; $struct_13
+  call.import 4   ; system_posix$fstat
   i32.const 0
   i32.ne
   if $L0 void
     i64.const -1
     return
   end $L0
-  local.get 1   ; cells
-  i32.const 0
-  load_slot_i64
+  local.get 1   ; $struct_13
+  struct.get 40 3   ; system_posix$LinuxX86Stat.st_mode
+  ref.cast 37   ; u32
+  u32.to_i64
   call 33   ; std_fs$kind_of_mode
   i32.const 0
   i32.ne
   if $L1 void
   else
-    local.get 1   ; cells
-    i32.const 1
-    load_slot_i64
+    local.get 1   ; $struct_13
+    struct.get 40 7   ; system_posix$LinuxX86Stat.st_size
+    ref.cast 5   ; i64
     return
   end $L1
   i64.const -1
@@ -1372,9 +1392,9 @@ fn 29 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 34   ; std_fs$has_nul
   if $L0 void
-    data.const 0 42   ; pool[0] std_io$IOError[]
+    data.const 0 43   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 43 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1655,21 +1675,40 @@ fn 37 std_fs$access_mode (ref) -> i32
 end
 
 fn 38 std_fs$is_directory_descriptor (i32) -> bool
-  local cells ref
+  local $struct_13 ref
+  local $struct_16 ref
   i64.const 0
-  array.new 39 1   ; i64[]
-  i64.const 3
-  array.repeat
-  local.set 1   ; cells
+  i64.const 0
+  struct.new 39   ; system_posix$Timespec
+  local.set 1   ; $struct_13
+  i64.const 0
+  i64.const 0
+  struct.new 39   ; system_posix$Timespec
+  local.set 2   ; $struct_16
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i32.const 0
+  i32.const 0
+  i32.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  i64.const 0
+  local.get 1   ; $struct_13
+  local.get 2   ; $struct_16
+  struct.new 40   ; system_posix$LinuxX86Stat
+  local.set 1   ; $struct_13
   local.get 0   ; arg 0
-  local.get 1   ; cells
-  call.import 4   ; system_posix$vader_fstat
+  local.get 1   ; $struct_13
+  call.import 4   ; system_posix$fstat
   i32.const 0
   i32.eq
   if $L0 void
-    local.get 1   ; cells
-    i32.const 0
-    load_slot_i64
+    local.get 1   ; $struct_13
+    struct.get 40 3   ; system_posix$LinuxX86Stat.st_mode
+    ref.cast 37   ; u32
+    u32.to_i64
     call 33   ; std_fs$kind_of_mode
     i32.const 1
     i32.eq
@@ -1718,9 +1757,9 @@ fn 41 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 23 1   ; std_fs$File.closed
   ref.cast 7   ; bool
   if $L0 void
-    data.const 1 42   ; pool[1] std_io$IOError[]
+    data.const 1 43   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 43 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

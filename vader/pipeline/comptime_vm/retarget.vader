@@ -1,7 +1,7 @@
 // vader/pipeline/comptime_vm/retarget: a value baked in one load, read in another.
 //
-// A build for another OS bakes its `@comptime` values in a second front end that
-// keeps the host's `@target` bodies (`vader/pipeline/frontend.vader`), then copies
+// A build for another target bakes its `@comptime` values in a second front end
+// that keeps the host's `@target` bodies (`vader/pipeline/frontend.vader`), then copies
 // them into the build's own load (`copy_baked_values`). Both loads read the same
 // sources, but each mints its own symbols: a type in a baked value names a symbol
 // of the host's load, whose id designates another declaration in the build's. Each

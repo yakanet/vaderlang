@@ -6,7 +6,9 @@
 // value is typed (`aliases.vader`), so the choice folds here from the syntax
 // alone: a condition compares one of those constants with a variant through
 // `==` or `!=`, joined by `!`, `&&` and `||`, and an arm names variants or `_`.
-// The target is the one the load baked the constants for.
+// The target is the one whose `@target` bodies the load kept: the code that runs
+// reads the types of its own machine, the host's when a `@comptime` value is
+// baked for another target, though the constants hold the target's values.
 
 module "vader/front/typecheck"
 
@@ -22,7 +24,7 @@ import "vader/support/target"
 /// @param value     the right-hand side of a module constant.
 /// @param resolved  its module, for the names it reads and the target.
 export chosen_type_expr :: fn(value: AST.Expr, resolved: ResolvedModule) -> AST.Expr {
-    target :: resolved.baked_target else host_target()
+    target :: resolved.chosen_target else host_target()
     branch :: chosen_branch(value, resolved, target) else return value
     return chosen_type_expr(branch, resolved)
 }

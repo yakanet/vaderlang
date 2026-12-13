@@ -4170,8 +4170,6 @@ end
 
 fn 119 std_time$monotonic_ns () -> i64
   local ts ref
-  local $mul_checked_11 i64
-  local $field_12 i64
   i64.const 0
   i64.const 0
   struct.new 47   ; system_posix$Timespec
@@ -4184,18 +4182,7 @@ fn 119 std_time$monotonic_ns () -> i64
   if $L0 void
   else
     local.get 0   ; ts
-    struct.get 47 0   ; system_posix$Timespec.tv_sec
-    ref.cast 5   ; i64
-    i64.const 1000000000
-    i64.checked_mul
-    local.set 1   ; $mul_checked_11
-    local.get 0   ; ts
-    struct.get 47 1   ; system_posix$Timespec.tv_nsec
-    ref.cast 5   ; i64
-    local.set 2   ; $field_12
-    local.get 1   ; $mul_checked_11
-    local.get 2   ; $field_12
-    i64.checked_add
+    call 123   ; system_posix$nanoseconds_of_timespec
     return
   end $L0
   i64.const 0
@@ -4236,5 +4223,24 @@ fn 122 system_posix$write (i32,ref) -> i64
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
   call.import 3   ; system_posix$write$extern_import
+  return
+end
+
+fn 123 system_posix$nanoseconds_of_timespec (ref) -> i64
+  local $mul_checked_3 i64
+  local $field_4 i64
+  local.get 0   ; arg 0
+  struct.get 47 0   ; system_posix$Timespec.tv_sec
+  ref.cast 5   ; i64
+  i64.const 1000000000
+  i64.checked_mul
+  local.set 1   ; $mul_checked_3
+  local.get 0   ; arg 0
+  struct.get 47 1   ; system_posix$Timespec.tv_nsec
+  ref.cast 5   ; i64
+  local.set 2   ; $field_4
+  local.get 1   ; $mul_checked_3
+  local.get 2   ; $field_4
+  i64.checked_add
   return
 end
