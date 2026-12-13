@@ -1,0 +1,4 @@
+{
+    "includePaths": ["$VADER_HOME/third_party"],
+    "entries": { "sqlite_query": "sqlite_query.vader" }
+}

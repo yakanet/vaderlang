@@ -1,0 +1,53 @@
+// examples/sqlite_query: an in-memory SQLite database, a table, and a query over
+// it.
+//
+//   vader build examples/sqlite_query
+//   ./examples/sqlite_query/build/debug-<os>-<arch>/sqlite_query
+//
+// `vader run examples/sqlite_query` runs it on the interpreter, through adapters
+// it compiles with `cc`. SQLite comes from the toolchain's `third_party/`
+// folder, which `vader.json` names.
+
+module "main"
+
+import "sqlite"
+import "std/abort"
+import "std/console"
+
+// What `sqlite3_exec` calls for each row: `execute` reads none.
+ignore_row :: fn(
+    context: CPointer | null,
+    count: i32,
+    values: CPointer | null,
+    names: CPointer | null,
+) -> i32 = 0
+
+// Run `sql`, which returns no rows, and stop on an error.
+execute :: fn(db: Sqlite3, sql: string) -> void {
+    [code, message] :: sqlite3_exec(db, sql, ignore_row, null)
+    if code != SQLITE_OK {
+        panic("`${sql}` failed: ${message else "no message"}")
+    }
+}
+
+main :: fn() -> i32 {
+    [opened, db] :: sqlite3_open(":memory:")
+    if opened != SQLITE_OK || db == null {
+        panic("cannot open an in-memory database")
+    }
+    defer sqlite3_close_v2(db)
+    execute(db, "CREATE TABLE planet (name TEXT, moons INTEGER)")
+    execute(db, "INSERT INTO planet VALUES ('Earth', 1), ('Mars', 2), ('Jupiter', 97)")
+    tail: (CPointer | null)[*]: [null]
+    query :: "SELECT name, moons FROM planet WHERE moons > 1 ORDER BY moons"
+    [prepared, statement] :: sqlite3_prepare_v2(db, query, -1, tail)
+    if prepared != SQLITE_OK || statement == null {
+        panic("cannot prepare: ${sqlite3_errmsg(db) else "no message"}")
+    }
+    defer sqlite3_finalize(statement)
+    for sqlite3_step(statement) == SQLITE_ROW {
+        name :: sqlite3_column_text(statement, 0) else "?"
+        println("${name}: ${sqlite3_column_int64(statement, 1)} moons")
+    }
+    return 0
+}
