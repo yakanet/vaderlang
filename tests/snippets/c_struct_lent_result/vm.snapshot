@@ -1,0 +1,7 @@
+# stdout
+100 kind=0 name=[97, 108, 112, 104, 97]
+101 kind=2 name=[98, 101, 116, 97, 0]
+102 kind=4 name=[103, 97, 109, 109, 97]
+entries: 3, cursor 3
+# exit
+0

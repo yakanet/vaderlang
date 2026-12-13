@@ -1,0 +1,36 @@
+// A `@c_struct` C returns by address and keeps, as `readdir` keeps its
+// `struct dirent`: `@c(.Lent)` copies it into a fresh mirror before the next call
+// overwrites it, and a NULL is `null`.
+//
+// The mirror is a prefix of `struct entry`: it stops before `extra`, which a
+// struct C only lends may leave out.
+
+module "snippet"
+
+import "std/console"
+
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@c_struct(PROCESS, "struct entry")
+Entry :: struct {
+    id: i64
+    kind: u8
+    name: u8[16]
+}
+
+@extern(PROCESS)
+entry_next :: fn(@c(.Writes) cursor: i32[]) -> @c(.Lent) Entry | null
+
+main :: fn() -> i32 {
+    cursor: i32[*]: [0]
+    kept: Entry[*]: []
+    for {
+        entry :: entry_next(cursor) else break
+        kept.push(entry)
+    }
+    for e in kept {
+        println("${e.id} kind=${e.kind} name=${e.name[0..<5]}")
+    }
+    println("entries: ${kept.len()}, cursor ${cursor[0]}")
+    return 0
+}

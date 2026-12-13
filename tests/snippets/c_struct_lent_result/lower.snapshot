@@ -1,0 +1,120 @@
+# Lower
+
+## snippet
+  storage
+    const PROCESS: CLibrary  data pool #0, element 0
+  snippet.Entry :: struct { id: i64, kind: u8, name: u8[16] }  // snippet$Entry
+  snippet.entry_next :: fn(cursor: i32[]) -> Entry | null {  // snippet$entry_next
+      returned: CPointer | null = snippet$entry_next$extern_import(cursor)
+      if returned is null {
+          null
+      } else {
+          copied: Entry = __c_struct_at_snippet_Entry(i64(CPointer(returned)))
+          copied
+      } :Entry | null
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      cursor: i32[*] = [0] :i32[*]
+      kept: Entry[*] = [] :Entry[*]
+      for {
+          entry: Entry = {
+              __fallback_0: Entry | null = snippet.entry_next(cursor)
+              if __fallback_0 is null {
+                  break
+                  @unreachable("an `else` clause leaves")
+              } else {
+                  Entry(__fallback_0)
+              } :Entry
+          }
+          @array.push(kept, entry)
+      }
+      {
+          __for_arr_1: Entry[*] = kept
+          __for_len_2: i64 = @array.len(__for_arr_1)
+          __for_i_3: i64 = 0
+          for __for_i_3 < __for_len_2 {
+              e: Entry = __for_arr_1[__for_i_3]
+              std.console.println<string>({
+                  __p_4: i64 = e.id
+                  __p_5: u8 = e.kind
+                  __p_6: string = std.core.u8[].to_string(e.name[0..<5])
+                  __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52) +% std_core$Intrinsic$byte_len(__p_6))
+                  __off_8: i64 = 0
+                  __off_8 = std.core.write_int(__buf_7, __off_8, __p_4)
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, " kind=")
+                  __off_8 = std.core.write_unsigned(__buf_7, __off_8, __p_5)
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, " name=")
+                  __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+                  std.core.finish_buffer(__buf_7, __off_8)
+              } :string)
+          } @step {
+              __for_i_3 = __for_i_3 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(58))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, "entries: ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, @array.len(kept))
+          __off_10 = std.core.write_string_at(__buf_9, __off_10, ", cursor ")
+          __off_10 = std.core.write_int(__buf_9, __off_10, cursor[0])
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+      return 0
+  }
+  snippet$entry_next$extern_import :: fn(cursor: i32[]) -> CPointer | null
+  __c_struct_at_snippet_Entry :: fn(address: i64) -> Entry
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.u8[].to_string  // std_core$$array$Display$to_string__u8
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

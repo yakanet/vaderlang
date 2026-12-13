@@ -1,0 +1,43 @@
+# Typecheck
+
+## tests/snippets/c_struct_lent_result
+  StructDecl     Entry                :: Entry
+  FnDecl         entry_next           :: fn(i32[]) -> Entry | null
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      PROCESS              :: CLibrary
+  expr 12:12    StructLitExpr  :: CLibrary
+  expr 12:34    SeqLitExpr     :: string[*]
+  expr 12:35    StringLitExpr  :: string
+  expr 14:20    StringLitExpr  :: string
+  expr 22:21    DotVariantExpr :: CAccess
+  expr 22:51    DotVariantExpr :: CAccess
+  expr 25:21    SeqLitExpr     :: i32[*]
+  expr 26:21    SeqLitExpr     :: Entry[*]
+  expr 28:18    CallExpr       :: Entry | null
+  expr 28:18    FallbackExpr   :: Entry
+  expr 28:18    IdentExpr      :: fn(i32[]) -> Entry | null
+  expr 28:29    IdentExpr      :: i32[*]
+  expr 29:19    IdentExpr      :: Entry
+  expr 29:9     CallExpr       :: void
+  expr 29:9     FieldExpr      :: fn(Entry) -> void
+  expr 29:9     IdentExpr      :: Entry[*]
+  expr 31:14    IdentExpr      :: Entry[*]
+  expr 32:17    StringLitExpr  :: string
+  expr 32:20    FieldExpr      :: i64
+  expr 32:20    IdentExpr      :: Entry
+  expr 32:33    FieldExpr      :: u8
+  expr 32:33    IdentExpr      :: Entry
+  expr 32:48    FieldExpr      :: u8[16]
+  expr 32:48    IdentExpr      :: Entry
+  expr 32:48    IndexExpr      :: u8[]
+  expr 32:55    RangeExpr      :: Range<i32>
+  expr 32:9     CallExpr       :: void
+  expr 32:9     IdentExpr      :: fn(T) -> void
+  expr 34:13    StringLitExpr  :: string
+  expr 34:25    CallExpr       :: i64
+  expr 34:25    FieldExpr      :: fn() -> i64
+  expr 34:25    IdentExpr      :: Entry[*]
+  expr 34:47    IdentExpr      :: i32[*]
+  expr 34:47    IndexExpr      :: i32
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void
