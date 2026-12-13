@@ -31,15 +31,11 @@ DEFAULT_INPUT :: @comptime {
 
 Direction :: enum { North, East, South, West }
 
-Direction implements Display {
-    to_string :: fn(self) -> string {
-        match self {
-            .North -> "N"
-            .East  -> "E"
-            .South -> "S"
-            .West  -> "W"
-        }
-    }
+Direction implements Display -> match self {
+    .North -> "N"
+    .East  -> "E"
+    .South -> "S"
+    .West  -> "W"
 }
 
 // Quarter-turn rotation, abstracted as a trait so any compass-like type can
@@ -83,9 +79,7 @@ Mower :: struct {
     dir: Direction
 }
 
-Mower implements Display {
-    to_string :: fn(self) = "${self.x} ${self.y} ${self.dir}"
-}
+Mower implements Display -> "${self.x} ${self.y} ${self.dir}"
 
 // --- Movement -------------------------------------------------------------
 
