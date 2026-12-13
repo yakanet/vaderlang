@@ -637,7 +637,7 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
         | .SchedulerMonitorExit | .SchedulerTaskEnded
         | .WaitStop | .WaitFor
         | .AbortPanic | .TargetCurrentOs | .TargetCurrentArch
-        | .FfiOpen | .FfiOpenPath | .FfiSymbol | .CStringAt | .CElementsAt
+        | .FfiOpen | .FfiOpenPath | .FfiSymbol | .CStringAt | .CElementsAt | .CStructAt
         | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory -> MemberSummary {}
     // Reads where its value lies, and writes none of it.
     .SchedulerMonitorGive -> MemberSummary { .params = [none()] }

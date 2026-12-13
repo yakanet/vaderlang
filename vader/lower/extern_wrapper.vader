@@ -14,10 +14,10 @@
 // C's own result (`extern_call_type`). The length of an array
 // (`count: u64 = @c_length(buf)`) is no argument either: the Vader function passes it.
 // A scalar C updates (`@c(.Writes)`) is an argument, and a cell the same way: it
-// starts at what the caller passed. A result the call copies (`free_with`, or an
-// array `length` counts) comes back from the import as a pointer: the Vader
-// function copies what it points to, gives it back to C when `free_with` says
-// how, and returns the copy. An output that is a `string` or an array is a
+// starts at what the caller passed. A result the call copies (`free_with`, an
+// array `length` counts, or a struct C lends) comes back from the import as a
+// pointer: the Vader function copies what it points to, gives it back to C when
+// `free_with` says how, and returns the copy. An output that is a `string` or an array is a
 // pointer C writes, copied the same way. An output that only counts a copy is
 // read for it, and not returned.
 
@@ -595,7 +595,7 @@ CopiedResult :: struct {
     copy:     Type
     /// The trap of a NULL the declaration does not admit.
     refused:  string
-    /// How many elements an array holds, as an `i64` ; null for a string.
+    /// How many elements an array holds, as an `i64` ; null for a string or a struct.
     count:    LoweredExpr | null
     /// The trap of a negative count, null when the count is a literal.
     negative: string | null
@@ -612,11 +612,11 @@ copied_result :: fn(
     params: LoweredParam[],
     span: Span,
 ) -> CopiedResult | null {
-    if !copies_result(fn_decl) {
-        return null
-    }
     // C's own result comes first among the outputs, and is never a tuple itself.
     result :: if call_result is TupleType { call_result.elements[0] } else { call_result }
+    if !copies_result(fn_decl, result) {
+        return null
+    }
     return copy_of(ctx, fn_decl, null, result, held, params, span)
 }
 
@@ -704,7 +704,7 @@ copied_once :: fn(
 // when its count is 0 and traps when it is not. Any other pointer goes back to C
 // once copied, when `@c(free_with = ...)` says how.
 copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
-    read :: copy.count else return copied_string(ctx, copy, pointer, span)
+    read :: copy.count else return copied_uncounted(ctx, copy, pointer, span)
     // The count is read once: an output's cell, widened.
     counted :: synth_entry_symbol(ctx, .Synthetic, "count")
     count :: synth_ident(counted, TY_I64, span)
@@ -741,8 +741,13 @@ copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Sp
     }
 }
 
-// The copy of the string `pointer` points to, as `copied` makes it.
-copied_string :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
+// The copy of the string or the struct `pointer` points to, as `copied` makes it.
+copied_uncounted :: fn(
+    ctx: FnLowerCtx,
+    copy: CopiedResult,
+    pointer: LoweredExpr,
+    span: Span,
+) -> LoweredExpr {
     present :: LoweredCast { .span, .type = TY_CPOINTER, .value = pointer }
     if admits_null(copy) {
         taken :: copy_then_free(ctx, copy, present, [], span)
@@ -822,9 +827,9 @@ copy_then_free :: fn(
 }
 
 // The import of the service that copies a `copy` C holds: `Runtime.c_string_at`
-// for a string, `Runtime.c_elements_at` for an array. One per project and per
-// type copied, an entry decl, so the function and its symbol are the same
-// wherever a wrapper calls it.
+// for a string, `Runtime.c_struct_at` for a struct, `Runtime.c_elements_at` for
+// an array. One per project and per type copied, an entry decl, so the function
+// and its symbol are the same wherever a wrapper calls it.
 c_reader :: fn(ctx: FnLowerCtx, copy: Type) -> Symbol {
     key :: canonical_key(copy)
     known :: ctx.project.c_readers[key]
@@ -833,11 +838,16 @@ c_reader :: fn(ctx: FnLowerCtx, copy: Type) -> Symbol {
     }
     address :: synth_entry_symbol(ctx, .Synthetic, "address")
     params: LoweredParam[*]: [LoweredParam { .name = address.name, .symbol = address, .type = TY_I64 }]
-    is_string :: equals_type(copy, TY_STRING)
-    name :: if is_string { "__c_string_at" } else { "__c_elements_at_${mangle_type_arg(copy)}" }
+    service :: reader_service(copy)
+    name :: if service == .CStringAt {
+        "__c_string_at"
+    } else if service == .CStructAt {
+        "__c_struct_at_${mangle_type_arg(copy)}"
+    } else {
+        "__c_elements_at_${mangle_type_arg(copy)}"
+    }
     symbol :: synth_entry_symbol(ctx, .Fn, name)
-    service: Bc.RuntimeService: if is_string { .CStringAt } else { .CElementsAt }
-    if !is_string {
+    if service == .CElementsAt {
         count :: synth_entry_symbol(ctx, .Synthetic, "count")
         params.push(LoweredParam { .name = count.name, .symbol = count, .type = TY_I64 })
     }
@@ -853,6 +863,18 @@ c_reader :: fn(ctx: FnLowerCtx, copy: Type) -> Symbol {
     )
     ctx.project.c_readers[key] = symbol
     return symbol
+}
+
+// The service that copies a `copy` C holds: a string, a struct C lends, or an
+// array.
+reader_service :: fn(copy: Type) -> Bc.RuntimeService {
+    if equals_type(copy, TY_STRING) {
+        return .CStringAt
+    }
+    if copy is StructType {
+        return .CStructAt
+    }
+    return .CElementsAt
 }
 
 // The tuple of `values`, typed `type`.

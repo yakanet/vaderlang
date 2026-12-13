@@ -1,0 +1,17 @@
+// A `@c_struct` result beside `null` without `@c(.Lent)`: T3050.
+//
+// A struct C returns by value always holds one, so `| null` only makes sense for
+// a struct C returns by address and keeps, as `readdir` does: the error names
+// `@c(.Lent)`.
+module "snippet"
+
+PROCESS :: CLibrary { .headers = ["dirent.h"] }
+
+@c_struct(PROCESS, "struct dirent")
+Dirent :: struct {
+    d_ino: u64
+}
+
+@extern(PROCESS) readdir :: fn(dir: CPointer) -> Dirent | null
+
+main :: fn() -> i32 { return 0 }

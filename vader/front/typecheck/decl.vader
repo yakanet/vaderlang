@@ -218,7 +218,8 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        if reshapes_call(decl, params) || crosses_a_resource(decl, params, return_type) {
+        if reshapes_call(decl, params, return_type)
+            || crosses_a_resource(decl, params, return_type) {
             // The call leaves outputs out, returns what C wrote into them and into
             // a scalar it updates, copies a result C points to, and hands C the
             // address of a resource; what crosses is checked on C's shape.
@@ -768,7 +769,7 @@ validate_extern :: fn(
     validate_result_c_type(decl, return_type, diags)
     refuse_bare_c(decl, diags)
     check_resource_marks(decl, params, return_type, diags)
-    if copies_result(decl) {
+    if copies_result(decl, return_type) {
         fault :: copied_result_fault(decl, params, return_type)
         if fault != null {
             diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
@@ -799,8 +800,30 @@ export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[*]) ->
             if signature is FnType {
                 validate_extern_signature(decl, signature, typed, diags)
             }
+            declared :: typed.decl_types[id]
+            if declared is FnType && lends_a_copy(decl, declared.return_type) {
+                validate_lent_struct(decl, declared.return_type, typed, diags)
+            }
         }
     }
+}
+
+// Check the result of `decl`, declared `return_type`, that C only lends: a
+// `@c_struct` mirror, maybe beside `null`, whose fields cross.
+validate_lent_struct :: fn(
+    decl: AST.FnDecl,
+    return_type: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    mirror :: subtract_type(return_type, TY_NULL)
+    span :: return_type_span(decl)
+    if !mirrors_a_c_struct(mirror, typed) {
+        detail :: "`.Lent` says C lends what it returns: a resource, or a `@c_struct` it keeps, maybe beside `null`, got `${display_type(return_type)}`"
+        diags.push(typecheck_error(.InvalidExternDecl, span, detail))
+        return
+    }
+    validate_mirror_fields(mirror, span, typed, false, Set<i32> {}, diags)
 }
 
 // The parameter and result types of the `@extern` `decl`, declared `signature`.
@@ -945,6 +968,14 @@ validate_extern_signature :: fn(
     // field by field, into a fresh Vader one.
     if mirrors_a_c_struct(return_type, typed) {
         validate_mirror_fields(return_type, result_span, typed, false, Set<i32> {}, diags)
+    } else if mirrors_a_c_struct(subtract_type(return_type, TY_NULL), typed) {
+        diags.push(
+            typecheck_error(
+                .InvalidExternDecl,
+                result_span,
+                "a `@c_struct` C returns by value is never `null`: one C returns by address and keeps takes `@c(.Lent)`, got `${display_type(return_type)}`",
+            ),
+        )
     } else if !is_extern_abi_type(return_type, true) {
         diags.push(
             typecheck_error(

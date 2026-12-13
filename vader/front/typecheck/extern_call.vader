@@ -135,10 +135,11 @@ is_plain_scalar :: fn(t: Type) -> bool {
 /// parameter out (`omits_parameters`), copies the result (`copies_result`), or
 /// returns a scalar C updates (`is_updated_scalar`).
 ///
-/// @param decl    a function declaration.
-/// @param params  the type of each of its parameters, as declared.
-export reshapes_call :: fn(decl: AST.FnDecl, params: Type[]) -> bool =
-    omits_parameters(decl) || copies_result(decl) || updates_a_scalar(decl, params)
+/// @param decl         a function declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared.
+export reshapes_call :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> bool =
+    omits_parameters(decl) || copies_result(decl, return_type) || updates_a_scalar(decl, params)
 
 // Whether a parameter of the `@extern` `decl`, typed `params`, is a scalar C
 // updates.
@@ -155,13 +156,24 @@ updates_a_scalar :: fn(decl: AST.FnDecl, params: Type[]) -> bool {
 }
 
 /// Whether `decl` is an `@extern` whose result reaches the call as a copy of
-/// what C points to: C hands it out and takes it back (`free_with`), or it is an
-/// array `length` counts, as the `@c` on its result says.
+/// what C points to: C hands it out and takes it back (`free_with`), it is an
+/// array `length` counts, or a struct C only lends (`lends_a_copy`), as the `@c`
+/// on its result says.
 ///
-/// @param decl  a function declaration.
-export copies_result :: fn(decl: AST.FnDecl) -> bool =
+/// @param decl         a function declaration.
+/// @param return_type  its result, as declared.
+export copies_result :: fn(decl: AST.FnDecl, return_type: Type) -> bool =
     AST.has_compiler_decorator(decl.decorators, .Extern)
-        && has_copy_decorator(AST.decorators_on_result(decl))
+        && (has_copy_decorator(AST.decorators_on_result(decl)) || lends_a_copy(decl, return_type))
+
+/// Whether the call copies the result of `decl`, declared `return_type`, from the
+/// address C lends: `@c(.Lent)` on anything but a resource. Only a `@c_struct`
+/// mirror is one, which `validate_lent_struct` checks once the structs are known.
+///
+/// @param decl         a function declaration.
+/// @param return_type  its result, as declared.
+export lends_a_copy :: fn(decl: AST.FnDecl, return_type: Type) -> bool =
+    AST.c_access(AST.decorators_on_result(decl)) == .Lent && resource_kind(return_type) == null
 
 // Whether `decorators` say the result is copied: a `@c` with `free_with` or `length`.
 has_copy_decorator :: fn(decorators: AST.Decorator[]) -> bool =
@@ -194,7 +206,7 @@ export extern_c_shape :: fn(decl: AST.FnDecl, params: Type[], return_type: Type)
             shape.push(params[i])
         }
     }
-    returns_pointer :: copies_result(decl) || resource_kind(return_type) != null
+    returns_pointer :: copies_result(decl, return_type) || resource_kind(return_type) != null
     return mk_fn(shape, if returns_pointer { pointer } else { return_type })
 }
 
@@ -271,6 +283,10 @@ copy_fault :: fn(
 ) -> string | null {
     copied :: subtract_type(declared, TY_NULL)
     written :: AST.c_field(AST.decorators_at(decl, index), "length")
+    // A struct C lends is a mirror, which `validate_lent_struct` checks.
+    if index == null && lends_a_copy(decl, declared) {
+        return null
+    }
     if equals_type(copied, TY_STRING) {
         if written != null {
             return "`length` counts the elements of an array ; a `string` ends at its NUL"

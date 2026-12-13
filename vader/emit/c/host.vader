@@ -218,7 +218,8 @@ include_of :: fn(operand: string) -> CInclude {
 /// One mirror can do both, through two declarations.
 MirrorCrossings :: struct {
     /// Lent by address (`@c(.Reads)`, `@c(.Writes)`): C works on the shim's struct, and the
-    /// interpreter builds a block of its own for it.
+    /// interpreter builds a block of its own for it. Or a struct C lends
+    /// (`@c(.Lent)`), read in place.
     lent:   Set<i32>
     /// Copied by value: a parameter lent by neither, or a result.
     copied: Set<i32>
@@ -232,6 +233,12 @@ mirror_crossings :: fn(imports: BcImport[], types: BcType[]) -> MirrorCrossings 
     lent :: Set<i32> {}
     copied :: Set<i32> {}
     for imp in imports {
+        // A mirror C only lends is read in place, as one lent by address is: it
+        // may describe a prefix of the C struct.
+        if imp.service == .CStructAt {
+            lent.add(bc_single_result_type(imp.signature))
+            continue
+        }
         if !imp.is_extern {
             continue
         }
@@ -1040,6 +1047,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
         return [returning("vader_atom_intern", [text, call("strlen", [text])])]
     }
     .CElementsAt -> return [elements_at_return(imp, types)]
+    .CStructAt   -> return struct_at_return(imp, types)
 
     // std/runtime: GC introspection.
     .RuntimeCollect          -> return [perform("vader_gc_collect", [])]
@@ -1165,6 +1173,23 @@ elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
         ],
     )
     return CReturn { .value = cast("void*", copied) }
+}
+
+// What a `c_struct_at` host returns: a fresh mirror of its result type, copied
+// member by member from the C struct at `a0`, as a mirror C returns by value is.
+struct_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
+    mirror :: bc_single_result_type(imp.signature)
+    c_name :: mirrored_c_struct(types, mirror)
+    if c_name == "" {
+        return [trap("c_struct_at: no `@c_struct` mirror")]
+    }
+    address :: cast("${c_name}*", integer_as_address(argument(0)))
+    held :: CUnary { .operator = "*", .operand = address }
+    result :: mirror_result(types, mirror, c_name, held)
+    body: CStatement[*]: [result.capture]
+    body.push_all(result.settle)
+    body.push(CReturn { .value = result.returned })
+    return body
 }
 
 // What a `deep_copy` host returns of `a0`, carried as `carried`: a reference or a

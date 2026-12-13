@@ -1,5 +1,5 @@
 // On a result, `invalid` names the address C hands out for no resource, and
-// `.Lent` says C lends the one it hands out: the result is of a resource type.
+// `.Lent` says C lends what it hands out: a resource, or a `@c_struct` it keeps.
 // `.Frees`, which takes one back, stands on a parameter instead.
 
 module "main"

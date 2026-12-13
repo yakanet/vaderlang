@@ -3952,7 +3952,7 @@ Its fields, each optional, at least one given:
 
 | Field | Says |
 |---|---|
-| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource, `.Lent` on a result for one C only lends (*`CResource`*). |
+| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource, `.Lent` on a result for one C only lends, a resource (*`CResource`*) or a mirror (*`@c_struct`*). |
 | `length` | How many elements C reads or writes through an array, or points to in what it hands out (*`length`*). |
 | `free_with` | The function that gives back to C the `string` or array it hands out (*`free_with`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
@@ -4145,7 +4145,7 @@ Handle :: CResource
 get_std_handle :: fn(which: i32) -> @c(.Lent, invalid = -1) Handle | null
 ```
 
-It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, when `.Lent` stands anywhere but on a result of a resource type, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output, a result, or a field of the mirror a parameter passes: in an array, a nested mirror, a mirror a function returns, or the parameter of a callback, it is an error.
+It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, when `.Lent` stands anywhere but on a result of a resource type or of a `@c_struct` mirror, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output, a result, or a field of the mirror a parameter passes: in an array, a nested mirror, a mirror a function returns, or the parameter of a callback, it is an error.
 
 ### `@c_refused`: a declaration no use compiles
 
@@ -4244,6 +4244,15 @@ Each field is copied to and from the C member of the same name, which the C comp
 
 - by address, for a parameter with `@c(.Reads)` or `@c(.Writes)`, C receives a C struct filled from the mirror, copied back after the call with `.Writes`;
 - by value otherwise, C receives a copy passed as the platform's ABI wants, and a result is copied into a new Vader struct, nested mirrors included.
+
+A function that returns the address of a struct it keeps, as `readdir` does with its `struct dirent`, takes `@c(.Lent)` on its result. The call copies the struct into a new mirror before anything can overwrite it, and NULL is `null`. As for a mirror lent by address, the mirror may stop before the end of the C struct.
+
+```vader
+@extern(FILE_SYSTEM, "readdir")
+read_entry :: fn(dir: Dir) -> @c(.Lent) Dirent | null
+```
+
+A mirror beside `null` without `.Lent` is an error: a struct C returns by value always holds one.
 
 A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, a resource (*`CResource`*), an array of numbers with a fixed length, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
 

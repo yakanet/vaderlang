@@ -1,0 +1,1 @@
+[15:50] error[T3050] invalid `@extern` declaration: a `@c_struct` C returns by value is never `null`: one C returns by address and keeps takes `@c(.Lent)`, got `Dirent | null`
