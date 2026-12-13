@@ -1896,8 +1896,6 @@ VADER_HOST_EXPORT void*       vader_socket_event(int64_t socket);
 VADER_HOST_EXPORT void        vader_socket_forget(int64_t socket);
 #else
 VADER_HOST_EXPORT const char* vader_dirent_name(void* ent);
-VADER_HOST_EXPORT int32_t     vader_stat(const char* path, int32_t follow_links, int64_t* out);
-VADER_HOST_EXPORT int32_t     vader_fstat(int32_t fd, int64_t* out);
 VADER_HOST_EXPORT int32_t     vader_dirent_type(void* ent);
 #endif
 

@@ -15,7 +15,6 @@
 #include <sched.h>
 #include <signal.h>
 #include <sys/mman.h>
-#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -519,16 +518,6 @@ const char* vader_environ_entry(int64_t index) {
     return environ[index];
 }
 
-/* When `st` was last modified, in nanoseconds since the Unix epoch. Darwin
- * names the member `st_mtimespec` where Linux says `st_mtim`. */
-static int64_t mtime_of_stat(const struct stat* st) {
-#if defined(__APPLE__)
-    return (int64_t) st->st_mtimespec.tv_sec * INT64_C(1000000000) + st->st_mtimespec.tv_nsec;
-#else
-    return (int64_t) st->st_mtim.tv_sec * INT64_C(1000000000) + st->st_mtim.tv_nsec;
-#endif
-}
-
 /* Reading a NAMED member of a C struct is the one step a Vader FFI call cannot
  * take for itself, and it is all this accessor does: `std/fs::read_dir` drives
  * `opendir` / `readdir` from Vader and calls it for the name. Only `cc` resolves
@@ -544,38 +533,6 @@ static int64_t mtime_of_stat(const struct stat* st) {
 VADER_HOST_EXPORT
 const char* vader_dirent_name(void* ent) {
     return ((const struct dirent*) ent)->d_name;
-}
-
-/* What `st` records, in the three cells of `out`: its `st_mode`, type bits
- * included, its size, and when it was last modified as `mtime_of_stat` gives
- * it. The members only: `std/fs` reads the mode. */
-static void cells_of_stat(const struct stat* st, int64_t* out) {
-    out[0] = (int64_t) st->st_mode;
-    out[1] = (int64_t) st->st_size;
-    out[2] = mtime_of_stat(st);
-}
-
-/* `stat(2)` of `path`, or `lstat(2)` when `follow_links` is 0 so that a link
- * reports itself, into the cells `cells_of_stat` fills. 0 on success, -1 when
- * the call fails, `errno` saying why. Here because `struct stat` has no mirror:
- * its members move from one system to another
- * (docs/adr/0013-what-the-ffi-boundary-cannot-express.md). */
-VADER_HOST_EXPORT
-int32_t vader_stat(const char* path, int32_t follow_links, int64_t* out) {
-    struct stat st;
-    int failed = follow_links ? stat(path, &st) : lstat(path, &st);
-    if (failed != 0) return -1;
-    cells_of_stat(&st, out);
-    return 0;
-}
-
-/* `fstat(2)` of the descriptor `fd`, as `vader_stat` reports a path. */
-VADER_HOST_EXPORT
-int32_t vader_fstat(int32_t fd, int64_t* out) {
-    struct stat st;
-    if (fstat(fd, &st) != 0) return -1;
-    cells_of_stat(&st, out);
-    return 0;
 }
 
 /* The `d_type` of `ent`, a member whose offset moves from one system to
