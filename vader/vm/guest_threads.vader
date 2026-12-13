@@ -88,7 +88,8 @@ serve_thread_primitive :: fn(
     // `dispatch_import` serves these.
     .Bytes | .BytesToString | .DeepCopy | .CStringAt | .CElementsAt | .CStructAt | .RuntimeCollect
         | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerMonitorEnter | .SchedulerMonitorGive
-        | .SchedulerMonitorExit | .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock
+        | .SchedulerMonitorExit | .SchedulerPublish | .SchedulerHandOver | .SchedulerAllocateOld
+        | .SchedulerMutexLock | .SchedulerMutexUnlock
         | .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet
         | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop | .WasmThreadNew
         | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield | .WasmThreadIndex

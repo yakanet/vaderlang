@@ -1784,6 +1784,17 @@ void    vader_scheduler_monitor_exit(void);
  * of the worker is emptied when `value` leads into it. */
 void    vader_scheduler_publish_ref(void* value);
 void    vader_scheduler_publish_box(vader_box_t value);
+/* From `vader_scheduler_allocate_old(true)` to `(false)`, the running thread
+ * allocates in the old generation, as under a lock, but holding none: what it
+ * builds there every worker reads once the stretch ends. No-op on one worker. */
+void    vader_scheduler_allocate_old(bool on);
+/* `value`, readable from every worker, to hand to another thread: a closure
+ * whose captures hold no heap reference is copied into the old generation and
+ * the copy comes back; any other value is published as by
+ * `vader_scheduler_publish_ref` and comes back itself, where the collection
+ * moved it. */
+void*       vader_scheduler_hand_over_ref(void* value);
+vader_box_t vader_scheduler_hand_over_box(vader_box_t value);
 /* Take and let go of `mutex`, a `Mutex` of `std/runtime/scheduler`: an
  * exclusive lock over the state of one value. With several workers, the worker
  * allocates in the old generation while it holds it. A leaf: its holder takes

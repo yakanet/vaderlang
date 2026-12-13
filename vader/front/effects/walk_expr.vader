@@ -182,7 +182,7 @@ call_value :: fn(ctx: WalkCtx, c: AST.CallExpr) -> i64 | null {
         return ctx.union_of([single(args), ctx.frozen_variant_data(c)])
     }
     called :: ctx.called_param(c, callee)
-    return ctx.call(callee, args, c.span, sources, fn_args, called)
+    return ctx.call(callee, args, c.span, sources, fn_args, called, c.id)
 }
 
 // What `source`, an argument, is as a function value: a lambda written there, with

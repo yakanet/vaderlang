@@ -835,11 +835,14 @@ FixedAnswer :: enum {
     /// Each result zero, none for a member that returns nothing.
     Zero,
     Trap,
+    /// The first argument, for a member that hands back the value it was given.
+    Argument,
 }
 
 // The answer of the member `id`, null for a member with no WASM form yet.
 fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
     .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit | .SchedulerPublish
+        | .SchedulerAllocateOld
         | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerParkingLock
         | .SchedulerParkingUnlock | .SchedulerCurrent | .SchedulerIsCancelled
         | .SchedulerIsLeaving | .RuntimeCollect | .RuntimeCountAllocations
@@ -851,6 +854,8 @@ fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
         | .ComptimeSetWorkingDirectory | .CStringAt | .CElementsAt | .CStructAt -> .Trap
     // No `@comptime` evaluation runs in a WASM program: null.
     .ComptimeWorkingDirectory -> .Zero
+    // One thread: nothing to hand over to.
+    .SchedulerHandOver -> .Argument
     // A function of its own serves these (`service_function`): none asks for a
     // fixed answer.
     .Bytes | .BytesToString | .DeepCopy | .WasmStreamRead | .WasmFutureWait
@@ -879,8 +884,9 @@ fixed_function :: fn(
         return known
     }
     body: WasmExpression[*]: match answer {
-        .Zero -> results.map((r) -> zero_of(r)).collect()
-        .Trap -> [unreachable()]
+        .Zero     -> results.map((r) -> zero_of(r)).collect()
+        .Trap     -> [unreachable()]
+        .Argument -> [local_get(0)]
     }
     return ctx.define_tree_helper(key, HelperFrame { .signature }, body)
 }

@@ -453,7 +453,8 @@ site_callee :: fn(ctx: WalkCtx, role: CallRole, id: i64) -> Callee | null =
 
 // A call at `at` to `callee` handing it `args` by its parameters' positions ; its
 // result's slot, or null when there is no call, or one that runs nothing. `sources`
-// are the expressions the arguments come from, where the walk has them.
+// are the expressions the arguments come from, where the walk has them ; `node` is
+// the `CallExpr` that writes the call, `-1` for none.
 call :: fn(
     ctx: WalkCtx,
     callee: Callee | null,
@@ -462,6 +463,7 @@ call :: fn(
     sources: (AST.Expr | null)[] = [],
     fn_args: (LambdaArg | ParamArg | null)[*] = [],
     called: i64 | null = null,
+    node: i64 = -1,
 ) -> i64 | null {
     c :: callee else return null
     // A call of a parameter runs the function value it holds, never an impl.
@@ -484,7 +486,7 @@ call :: fn(
     for source in sources {
         kept.push(source)
     }
-    result :: ctx.s.add_site(targets, args, c, at, kept, fn_args)
+    result :: ctx.s.add_site(targets, args, c, at, kept, fn_args, node)
     view :: ctx.made_view(c, targets, args, at) else return result
     return ctx.union_of([result, view])
 }

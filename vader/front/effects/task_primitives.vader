@@ -47,6 +47,7 @@ PRIMITIVE_FIELDS :: [
     "grows",
     "takes",
     "guards",
+    "quiet",
 ]
 
 // What `decl` is to a task: what its `@task_primitive` says, or a park when it only
@@ -114,6 +115,7 @@ declared_primitive :: fn(
         .grows = reading.lent_field("grows"),
         .takes = reading.flag("takes"),
         .guards = reading.lent_field("guards"),
+        .quiet = reading.quiet_form(),
     }
     if reading.fault != "" {
         return malformed(decl, reading.fault)
@@ -200,6 +202,38 @@ lent_field :: fn(reading: PrimitiveReading, name: string) -> string {
     return named
 }
 
+// The function the field `quiet` names in the module of the primitive, which takes
+// as many parameters and type parameters ; null when it names none.
+quiet_form :: fn(reading: PrimitiveReading) -> AST.FnDecl | null {
+    if "quiet" !in reading.fields {
+        return null
+    }
+    named :: reading.named_by("quiet") else return null
+    overloads :: reading.typed.resolved.fn_overloads[named] else []
+    if overloads.len() != 1 {
+        reading.fail("names `${named}` in `quiet`, which is not one function of its module")
+        return null
+    }
+    form :: reading.typed.fn_decls[overloads[0].id] else {
+        reading.fail("names `${named}` in `quiet`, which has no declaration")
+        return null
+    }
+    primitive :: reading.decl
+    // The lowering swaps the callee of a call to a generic fn alone.
+    if primitive.type_params.len() == 0 {
+        reading.fail("names `${named}` in `quiet`, but only a generic primitive has a quiet form")
+        return null
+    }
+    if form.params.len() != primitive.params.len()
+        || form.type_params.len() != primitive.type_params.len() {
+        reading.fail(
+            "names `${named}` in `quiet`, whose parameters are not those of `${primitive.name}`",
+        )
+        return null
+    }
+    return form
+}
+
 // Whether the parameter `joins` names holds an array of tasks rather than one, each
 // a struct whose result is `TASK_RESULT`.
 joins_an_array :: fn(reading: PrimitiveReading, joins: i64 | null) -> bool {
@@ -265,6 +299,7 @@ primitives_module :: fn(primitives: string) -> string = """
         grows: string = ""
         takes: bool = false
         guards: string = ""
+        quiet: string = ""
     }
 
     Task :: struct {
@@ -382,4 +417,47 @@ test_task_primitive_of_an_unmarked_function :: fn() -> void {
         helper :: fn(task: Task) -> i32 = task.result
         """
     assert(primitive_read(source, "helper") == null, "no decorator")
+}
+
+@test
+test_task_primitive_names_its_quiet_form :: fn() -> void {
+    source :: """
+        @task_primitive(runs = "entry", quiet = "launch_quietly")
+        launch :: fn<T>(entry: fn() -> T) -> T = entry()
+
+        launch_quietly :: fn<T>(entry: fn() -> T) -> T = entry()
+        """
+    form :: primitive_of(source, "launch").quiet else panic("`launch` should name a quiet form")
+    assert_eq(form.name, "launch_quietly")
+}
+
+@test
+test_task_primitive_quiet_form_of_no_function_is_malformed :: fn() -> void {
+    source :: """
+        @task_primitive(runs = "entry", quiet = "nowhere")
+        launch :: fn<T>(entry: fn() -> T) -> T = entry()
+        """
+    assert(primitive_read(source, "launch") is MalformedPrimitive, "no function `nowhere`")
+}
+
+@test
+test_task_primitive_quiet_form_of_other_parameters_is_malformed :: fn() -> void {
+    source :: """
+        @task_primitive(runs = "entry", quiet = "launch_quietly")
+        launch :: fn<T>(entry: fn() -> T) -> T = entry()
+
+        launch_quietly :: fn<T>(entry: fn() -> T, count: i32) -> T = entry()
+        """
+    assert(primitive_read(source, "launch") is MalformedPrimitive, "two parameters for one")
+}
+
+@test
+test_task_primitive_quiet_form_of_a_plain_primitive_is_malformed :: fn() -> void {
+    source :: """
+        @task_primitive(runs = "entry", quiet = "launch_quietly")
+        launch :: fn(entry: fn() -> i32) -> i32 = entry()
+
+        launch_quietly :: fn(entry: fn() -> i32) -> i32 = entry()
+        """
+    assert(primitive_read(source, "launch") is MalformedPrimitive, "no type parameter")
 }

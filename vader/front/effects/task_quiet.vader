@@ -1,0 +1,72 @@
+// vader/front/effects/task_quiet: the launches whose task has nothing to publish as it ends.
+//
+// A task ends by publishing the values it reached (`end` in `std/task`): what it
+// returned, and what it wrote in the values it was given, become readable from every
+// system thread, which empties the young generation of its worker. A task that
+// returns no value of the heap and writes nothing it reaches from outside has nothing
+// to publish. A primitive that launches names in its `@task_primitive(quiet = ...)` a
+// form of itself that ends the task publishing nothing, and the lowering calls that
+// form at the sites found here.
+//
+// A write through a primitive into a struct tasks share is not one: the task check
+// drops it (`is_task_shared`), and the primitive publishes what it stores (`send`
+// publishes its message, `locked` empties the young generation before it takes its
+// lock, an atomic holds an integer).
+//
+// A string is an atom of a table every system thread reads, not a value of the heap.
+
+module "vader/front/effects"
+
+import "std/collections"
+import "std/iter"
+import "vader/core/types"
+
+AST :: import "toolchain/ast"
+
+// Put in `out` the launches of `body` whose task has nothing to publish as it ends,
+// by the node of the call, each with the form of the primitive the lowering calls
+// instead.
+note_quiet_launches :: fn(ctx: TaskCtx, body: TaskBody, out: Map<i64, AST.FnDecl>) -> void {
+    for door in body.doors {
+        form :: ctx.quiet_form_at(body, door) else continue
+        out[door.site.node] = form
+    }
+}
+
+// The form that ends publishing nothing of the primitive `door` calls, when the task
+// it launches returns no value of the heap and writes nothing it reaches from
+// outside ; null otherwise.
+quiet_form_at :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> AST.FnDecl | null {
+    primitive :: ctx.index.door_of(door.site.callee) else return null
+    form :: primitive.quiet else return null
+    q :: door.param else return null
+    if door.site.node < 0 || q != primitive.runs || door.forwards != null {
+        return null
+    }
+    // A function value made elsewhere has captures the check cannot see.
+    if door.entry == null && ctx.named_fn_node(body, door.site, q) == null {
+        return null
+    }
+    launched :: body.typed.expr_types[door.site.node] else return null
+    // The result the task returns is the type argument of the `Task` it makes.
+    if launched !is StructType || launched.args.len() != 1 {
+        return null
+    }
+    if !holds_no_heap_value(launched.args[0]) {
+        return null
+    }
+    if ctx.task_touches(body, door).any_match((t) -> t.kind == .Write) {
+        return null
+    }
+    return form
+}
+
+// Whether a value of type `t` holds nothing of the heap: a primitive (a string is an
+// atom), an integer, an enum, a distinct over one of them.
+holds_no_heap_value :: fn(t: Type) -> bool {
+    if t is DistinctType {
+        return holds_no_heap_value(t.backing)
+    }
+    return t is PrimitiveType | RangeType | EnumType
+}
+

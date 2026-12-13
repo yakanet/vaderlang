@@ -19,6 +19,7 @@ import "vader/front/resolver"
 import "vader/front/typecheck"
 import "vader/support/target"
 
+AST :: import "toolchain/ast"
 Fx :: import "vader/front/effects"
 
 /// A typechecked project, with the effect summary the checks read.
@@ -78,15 +79,21 @@ checked_over :: fn(
 }
 
 /// The typed project the comptime engine and the lowering read: every typed
-/// module, and the uses of constants the lowering must not share.
+/// module, the uses of constants the lowering must not share, and the launches it
+/// lowers to a quiet form.
 ///
 /// @param checked  the checked project.
 export assemble_typed_project :: fn(checked: CheckedProject) -> TypedProject =
-    typed_project_of(checked.result, checked.effects.fresh)
+    typed_project_of(checked.result, checked.effects.fresh, checked.effects.quiet_launches)
 
-// Every typed module of `result`, with the uses of constants `fresh` names.
-typed_project_of :: fn(result: CheckResult, fresh: FreshReads) -> TypedProject {
-    project :: new_typed_project(fresh)
+// Every typed module of `result`, with the uses of constants `fresh` names and the
+// launches `quiet_launches` lowers to a quiet form.
+typed_project_of :: fn(
+    result: CheckResult,
+    fresh: FreshReads,
+    quiet_launches: Map<i64, AST.FnDecl> = Map<i64, AST.FnDecl> {},
+) -> TypedProject {
+    project :: TypedProject { ...new_typed_project(fresh), .quiet_launches }
     project.modules[result.typed.resolved.path] = result.typed
     // Every typed module the orchestrator built (entry, imports, std/*), so the
     // passes that query impls by trait see the ones std defines.

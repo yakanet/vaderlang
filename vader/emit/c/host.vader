@@ -1063,7 +1063,10 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     // `bytes_to_string` is backed by the runtime symbol `vader_string_as_string`.
     .BytesToString -> return [returning("vader_string_as_string", [cast("vader_array_t*", a0)])]
     // std/core: one host per type copied.
-    .DeepCopy -> return [deep_copy_return(imp.signature.params[0])]
+    .DeepCopy -> {
+        carried :: imp.signature.params[0]
+        return [returned_through(carried, "vader_deep_copy_ref", "vader_deep_copy_box")]
+    }
     // The wrapper of an `@extern` whose result C hands out: a copy.
     .CStringAt -> {
         text :: cast("const char*", integer_as_address(a0))
@@ -1093,6 +1096,15 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     .SchedulerMonitorExit   -> return [perform("vader_scheduler_monitor_exit", [])]
     .SchedulerTaskEnded     -> return [perform("vader_scheduler_task_ended", [])]
     .SchedulerPublish       -> return publish(imp.signature.params[0])
+    .SchedulerHandOver      -> {
+        handed :: returned_through(
+            imp.signature.params[0],
+            "vader_scheduler_hand_over_ref",
+            "vader_scheduler_hand_over_box",
+        )
+        return [handed]
+    }
+    .SchedulerAllocateOld   -> return [perform("vader_scheduler_allocate_old", [a0])]
     .SchedulerMutexLock     -> return [perform("vader_scheduler_mutex_lock", [a0])]
     .SchedulerMutexUnlock   -> return [perform("vader_scheduler_mutex_unlock", [a0])]
     .SchedulerMutexWait     -> return [perform("vader_scheduler_mutex_wait", [a0])]
@@ -1215,11 +1227,16 @@ struct_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     return body
 }
 
-// What a `deep_copy` host returns of `a0`, carried as `carried`: a reference or a
-// box goes through the runtime's walk, any other value is its own copy.
-deep_copy_return :: fn(carried: ValType) -> CStatement = match carried {
-    .Ref         -> returning("vader_deep_copy_ref", [argument(0)])
-    .Any | .Null -> returning("vader_deep_copy_box", [argument(0)])
+// What a host returns of `a0`, carried as `carried`, when it hands a reference to
+// `of_reference` and a box to `of_box`, which may give back another value (a
+// `deep_copy`, a hand over) ; any other value is its own.
+returned_through :: fn(
+    carried: ValType,
+    of_reference: string,
+    of_box: string,
+) -> CStatement = match carried {
+    .Ref         -> returning(of_reference, [argument(0)])
+    .Any | .Null -> returning(of_box, [argument(0)])
     .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 -> CReturn { .value = argument(0) }
     .F32 | .F64 | .Bool | .Char | .String | .Void | .Pointer -> CReturn { .value = argument(0) }
 }

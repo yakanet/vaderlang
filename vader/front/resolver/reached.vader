@@ -19,7 +19,9 @@
 //   type, its trait otherwise (`i32 implements Shape`, `T[] implements Shape`);
 // - a trait is reached by the name of any of its members, since `x.area()`
 //   writes `area` and never `Shape`;
-// - a name an import rebinds (`import "p" { x as y }`) is reached as written.
+// - a name an import rebinds (`import "p" { x as y }`) is reached as written;
+// - a declaration its author marks `@allow_unused` is reached: nothing names it,
+//   and the compiler may call it in place of another (a quiet form of a primitive).
 //
 // Three rules of the language narrow what a name leads to, each keyed by the
 // name of a declaration in its module (`qualified_name`, `m#f`):
@@ -309,8 +311,11 @@ aliases_in :: fn(by_file: Map<string, Map<string, string>>, file: string) -> Map
 
 // The name that reaches `d` in a trimmed module, null for a declaration that
 // always stays: an import, an assert, an impl with neither a type of a
-// dependency nor a trait.
+// dependency nor a trait, a declaration marked `@allow_unused`.
 reach_key :: fn(d: AST.Decl, dependency_types: Set<string>) -> string | null {
+    if AST.has_compiler_decorator(AST.decl_decorators(d), .AllowUnused) {
+        return null
+    }
     if d !is AST.ImplDecl {
         return declared_name(d)
     }
@@ -381,6 +386,30 @@ test_only_reached_keeps_what_a_name_leads_to :: fn() -> void {
         main :: fn() -> i32 = shown(1)
     """
     assert_eq(reached_by(program, library), "shown helper LIMIT")
+}
+
+@test
+test_only_reached_keeps_what_its_author_keeps_unused :: fn() -> void {
+    library :: r"""
+        module "lib"
+
+        export shown :: fn(x: i32) -> i32 = x
+
+        @allow_unused
+        kept :: fn(x: i32) -> i32 = helper(x)
+
+        helper :: fn(x: i32) -> i32 = x * 2
+
+        dropped :: fn(x: i32) -> i32 = x
+    """
+    program :: r"""
+        module "main"
+
+        import "lib"
+
+        main :: fn() -> i32 = shown(1)
+    """
+    assert_eq(reached_by(program, library), "shown kept helper")
 }
 
 @test

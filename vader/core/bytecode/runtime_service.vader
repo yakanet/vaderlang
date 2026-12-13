@@ -77,6 +77,10 @@ export RuntimeService :: enum(ServiceFacts) {
     SchedulerMonitorGive  { .member = "monitor_give", .during_call = .MayCollect },
     SchedulerMonitorExit  { .member = "monitor_exit", .during_call = .NothingMoves },
     SchedulerPublish      { .member = "publish", .during_call = .MayCollect },
+    // Handing a value over publishes it as `publish` does, or copies a closure
+    // into the old generation. Allocating in old allocates nothing itself.
+    SchedulerHandOver     { .member = "hand_over", .during_call = .MayCollect },
+    SchedulerAllocateOld  { .member = "allocate_old", .during_call = .NothingMoves },
     SchedulerMutexLock    { .member = "mutex_lock", .during_call = .MayCollect },
     SchedulerMutexUnlock  { .member = "mutex_unlock", .during_call = .NothingMoves },
     SchedulerMutexWait    { .member = "mutex_wait", .during_call = .Suspends },
