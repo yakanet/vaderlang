@@ -403,9 +403,9 @@ list_dir :: fn(path: string) -> ListedEntry[*] | IOError {
     out: ListedEntry[*]: []
     for {
         p :: readdir(d) else break
-        name :: vader_dirent_name(p)
+        name :: string_until_nul(p.d_name)
         if name != "." && name != ".." {
-            kind :: path.kind_of_dirent(name, vader_dirent_type(p))
+            kind :: path.kind_of_dirent(name, i32(p.d_type))
             out.push(ListedEntry { .name, .kind })
         }
     }

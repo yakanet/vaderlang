@@ -157,10 +157,6 @@ int64_t sysconf(int32_t name);  // system_posix$sysconf
 int32_t unlink(const char* name);  // system_posix$unlink
 ssize_t write(int32_t fd, const void* buf, size_t nbyte);  // system_posix$write$extern_import
 
-/* VADER_RUNTIME (system/posix): vader.h */
-const char* vader_dirent_name(void* ent);  // system_posix$vader_dirent_name
-int32_t vader_dirent_type(void* ent);  // system_posix$vader_dirent_type
-
 /* VADER_RUNTIME (system/runtime): vader.h */
 void vader_end_on_broken_pipe(void);  // system_runtime$vader_end_on_broken_pipe
 const char* vader_environ_entry(int64_t index);  // system_runtime$vader_environ_entry

@@ -2,117 +2,119 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 struct std_fs$WalkEntry { path:5,relative:5,name:5,kind:11,depth:7 }
+type 3 struct std_fs$WalkEntry { path:5,relative:5,name:5,kind:10,depth:6 }
 type 4 scalar bool
 type 5 scalar string
-type 6 struct std_core$Buffer {  }
-type 7 scalar i64
-type 8 scalar char
-type 9 array* 11 10
-type 10 array 11
-type 11 scalar u8
-type 12 array 13
-type 13 struct std_fs$ListedEntry { name:5,kind:11 }
-type 14 ref std_core$Iterator
-type 15 array 5
-type 16 ref std_core$Iterator
-type 17 struct std_core$__gen_state_std_core_0 { s0:12,s1:7,s2:7,state:2 }
-type 18 union ref 13,19
-type 19 struct std_core$Stop {  }
-type 20 struct std_core$__gen_state_std_core_1 { s0:15,s1:7,s2:7,state:2 }
-type 21 union any 19,5
-type 22 scalar u32
-type 23 union any 7,0
-type 24 array* 13 12
-type 25 array* 5 15
-type 26 union any 0,5
-type 27 struct std_core$CResource resource { address:28,freed:4,lent:4 }
-type 28 union any 29,0
-type 29 scalar pointer
-type 30 struct std_core$WasmReadable__u8 { handle:2 }
-type 31 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
-type 32 struct std_fs$RemoveOptions { recursive:4,force:4 }
-type 33 union any 34,1
-type 34 struct std_io$IOError { msg:5,kind:11,code:2 }
-type 35 union any 5,10
-type 36 struct std_fs$WalkOptions { descend:59 }
-type 37 union ref 34,38
-type 38 struct std_fs$Walker { errors:57,root:5,options:36,listed:24 }
-type 39 array* 3 40
-type 40 array 3
-type 41 union ref 34,12
-type 42 struct __defer_env_std_fs_1 { cap_0:27 }
-type 43 union ref 44,34,15
-type 44 struct std_glob$GlobError { msg:5,offset:7 }
-type 45 union ref 46,34
-type 46 struct std_fs$File { handle:50,closed:4 }
-type 47 union ref 34,48
-type 48 struct std_fs$StatRecord { kind:11,permissions:7,size:7,modification_time:7 }
-type 49 struct std_fs$OpenOptions { read:4,write:4,append:4,create:4,truncate:4,create_new:4 }
-type 50 union any 51,27,52
-type 51 nominal system_posix$Fd i32
-type 52 struct std_fs$WasiFile { descriptor:60,position:7,append:4,read:61,ended:4 }
-type 53 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:69,st_ino:69,st_nlink:69,st_mode:22,st_uid:22,st_gid:22,st_rdev:69,st_size:7,st_blksize:7,st_blocks:7,st_atim:68,st_mtim:68 }
-type 54 union ref 34,15
-type 55 union any 51,27,34,52
-type 56 union any 7,34
-type 57 array* 34 58
-type 58 array 34
-type 59 fn (3) -> 4
-type 60 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 61 union ref 0,62
-type 62 struct std_fs$WasiRead { bytes:30,done:31 }
-type 63 union any 64,1
-type 64 ref std_core$Error
-type 65 union ref 27,0
-type 66 union any 67,0
-type 67 nominal system_posix$Dirent pointer
-type 68 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:7,tv_nsec:7 }
+type 6 scalar i64
+type 7 struct system_posix$LinuxDirent as "struct dirent" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { d_ino:69,d_off:6,d_reclen:70,d_type:10,d_name:71 }
+type 8 struct std_core$Buffer {  }
+type 9 array 10
+type 10 scalar u8
+type 11 scalar char
+type 12 array* 10 9
+type 13 array 14
+type 14 struct std_fs$ListedEntry { name:5,kind:10 }
+type 15 ref std_core$Iterator
+type 16 array 5
+type 17 ref std_core$Iterator
+type 18 struct std_core$__gen_state_std_core_0 { s0:13,s1:6,s2:6,state:2 }
+type 19 union ref 14,20
+type 20 struct std_core$Stop {  }
+type 21 struct std_core$__gen_state_std_core_1 { s0:16,s1:6,s2:6,state:2 }
+type 22 union any 20,5
+type 23 scalar u32
+type 24 union any 6,0
+type 25 array* 14 13
+type 26 array* 5 16
+type 27 union any 0,5
+type 28 struct std_core$CResource resource { address:29,freed:4,lent:4 }
+type 29 union any 30,0
+type 30 scalar pointer
+type 31 struct std_core$WasmReadable__u8 { handle:2 }
+type 32 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
+type 33 struct std_fs$RemoveOptions { recursive:4,force:4 }
+type 34 union any 35,1
+type 35 struct std_io$IOError { msg:5,kind:10,code:2 }
+type 36 union any 5,9
+type 37 struct std_fs$WalkOptions { descend:60 }
+type 38 union ref 35,39
+type 39 struct std_fs$Walker { errors:58,root:5,options:37,listed:25 }
+type 40 array* 3 41
+type 41 array 3
+type 42 union ref 35,13
+type 43 struct __defer_env_std_fs_1 { cap_0:28 }
+type 44 union ref 45,35,16
+type 45 struct std_glob$GlobError { msg:5,offset:6 }
+type 46 union ref 47,35
+type 47 struct std_fs$File { handle:51,closed:4 }
+type 48 union ref 35,49
+type 49 struct std_fs$StatRecord { kind:10,permissions:6,size:6,modification_time:6 }
+type 50 struct std_fs$OpenOptions { read:4,write:4,append:4,create:4,truncate:4,create_new:4 }
+type 51 union any 52,28,53
+type 52 nominal system_posix$Fd i32
+type 53 struct std_fs$WasiFile { descriptor:61,position:6,append:4,read:62,ended:4 }
+type 54 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:69,st_ino:69,st_nlink:69,st_mode:23,st_uid:23,st_gid:23,st_rdev:69,st_size:6,st_blksize:6,st_blocks:6,st_atim:68,st_mtim:68 }
+type 55 union ref 35,16
+type 56 union any 52,28,35,53
+type 57 union any 6,35
+type 58 array* 35 59
+type 59 array 35
+type 60 fn (3) -> 4
+type 61 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 62 union ref 0,63
+type 63 struct std_fs$WasiRead { bytes:31,done:32 }
+type 64 union any 65,1
+type 65 ref std_core$Error
+type 66 union ref 28,0
+type 67 union ref 7,0
+type 68 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:6,tv_nsec:6 }
 type 69 scalar u64
-type 70 fn (13,13) -> 4
-type 71 fn (5,5) -> 4
-type 72 array 73
-type 73 ref obj
-type 74 fn (73,73) -> 4
-type 75 struct std_string$StringChars { s:5,cursor:7 }
-type 76 union any 8,19
-type 77 struct std_glob$GlobOptions { pathname:4,globstar:4,explicit_period:4 }
-type 78 union ref 79,44
-type 79 struct std_glob$Glob { options:77,tokens:99 }
-type 80 array 8
-type 81 union ref 82,44
-type 82 struct __Tuple_2_ca1b4b98917b36a8 { _0:83,_1:7 }
-type 83 union ref 84,85,86,87,88,89
-type 84 struct std_glob$GlobAnyChar {  }
-type 85 struct std_glob$GlobBracket { ranges:101,classes:9,negated:4 }
-type 86 struct std_glob$GlobDeepStar {  }
-type 87 struct std_glob$GlobDirectories {  }
-type 88 struct std_glob$GlobLiteral { ch:8 }
-type 89 struct std_glob$GlobStar {  }
-type 90 array 4
-type 91 union ref 92,44,0
-type 92 struct __Tuple_u8_i64_485b013f { _0:11,_1:7 }
-type 93 union ref 94,44,0
-type 94 struct __Tuple_char_i64_d35e0494 { _0:8,_1:7 }
-type 95 union ref 96,0
-type 96 struct __Tuple_i64_i64_f049c617 { _0:7,_1:7 }
-type 97 union any 0,98
-type 98 nominal std_glob$PosixClass u8
-type 99 array* 83 100
-type 100 array 83
-type 101 array* 103 102
-type 102 array 103
-type 103 struct std_glob$GlobRange { low:8,high:8 }
-type 104 struct std_string__builder$StringBuilder { parts:25 }
-type 105 array 19
-type 106 ref std_core$Iterator
-type 107 fn () -> 1
-type 108 array* 8 80
-type 109 array* 4 90
-type 110 array 84
-type 111 array 89
+type 70 scalar u16
+type 71 array[256] 10 9
+type 72 fn (14,14) -> 4
+type 73 fn (5,5) -> 4
+type 74 array 75
+type 75 ref obj
+type 76 fn (75,75) -> 4
+type 77 struct std_string$StringChars { s:5,cursor:6 }
+type 78 union any 11,20
+type 79 struct std_glob$GlobOptions { pathname:4,globstar:4,explicit_period:4 }
+type 80 union ref 81,45
+type 81 struct std_glob$Glob { options:79,tokens:101 }
+type 82 array 11
+type 83 union ref 84,45
+type 84 struct __Tuple_2_ca1b4b98917b36a8 { _0:85,_1:6 }
+type 85 union ref 86,87,88,89,90,91
+type 86 struct std_glob$GlobAnyChar {  }
+type 87 struct std_glob$GlobBracket { ranges:103,classes:12,negated:4 }
+type 88 struct std_glob$GlobDeepStar {  }
+type 89 struct std_glob$GlobDirectories {  }
+type 90 struct std_glob$GlobLiteral { ch:11 }
+type 91 struct std_glob$GlobStar {  }
+type 92 array 4
+type 93 union ref 94,45,0
+type 94 struct __Tuple_u8_i64_485b013f { _0:10,_1:6 }
+type 95 union ref 96,45,0
+type 96 struct __Tuple_char_i64_d35e0494 { _0:11,_1:6 }
+type 97 union ref 98,0
+type 98 struct __Tuple_i64_i64_f049c617 { _0:6,_1:6 }
+type 99 union any 0,100
+type 100 nominal std_glob$PosixClass u8
+type 101 array* 85 102
+type 102 array 85
+type 103 array* 105 104
+type 104 array 105
+type 105 struct std_glob$GlobRange { low:11,high:11 }
+type 106 struct std_string__builder$StringBuilder { parts:26 }
+type 107 array 20
+type 108 ref std_core$Iterator
+type 109 fn () -> 1
+type 110 array* 11 82
+type 111 array* 4 92
 type 112 array 86
-type 113 array 87
+type 113 array 91
+type 114 array 88
+type 115 array 89
 string 0 "/vader_snippet_walk"
 string 1 "/src/front"
 string 2 "/node_modules/x"
@@ -223,66 +225,65 @@ string 106 "upper"
 string 107 "xdigit"
 string 108 "path contains a NUL byte"
 string 109 "file is closed"
-data 0 structs 34 3 1 strref 108 u8 0a i32 00000000
-data 1 structs 34 3 1 strref 109 u8 0c i32 00000000
-data 2 structs 19 0 1
-data 3 structs 84 0 1
-data 4 structs 89 0 1
-data 5 structs 86 0 1
-data 6 structs 87 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=5 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=5 param_types=10 param_c_out= param_by_address= (ref) -> string
-import 2 panic std_core$Runtime$panic service=panic result_type=1 param_types=5 param_c_out= param_by_address= (string) -> void
-import 3 current_os std_core$Runtime$current_os service=current_os result_type=11 () -> u8
-import 4 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=26 () -> any
-import 5 extern :opendir system_posix$opendir$extern_import result_type=28 param_types=5 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string) -> any
-import 6 extern :closedir system_posix$closedir$extern_import result_type=2 param_types=28 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> i32
-import 7 extern :readdir system_posix$readdir$extern_import result_type=66 param_types=28 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> any
-import 8 extern :mkdir system_posix$mkdir_linux result_type=2 param_types=5,22 param_c_out= param_by_address= param_c_types=,mode_t library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,u32) -> i32
-import 9 extern :open system_posix$open variadic=2 result_type=2 param_types=5,2,2 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,i32,i32) -> i32
-import 10 extern :vader_dirent_name system_posix$vader_dirent_name result_type=5 param_types=29 param_c_out= param_by_address= library_headers=vader.h (pointer) -> string
-import 11 extern :vader_dirent_type system_posix$vader_dirent_type result_type=2 param_types=29 param_c_out= param_by_address= result_c_type=int32_t library_headers=vader.h (pointer) -> i32
-import 12 extern :stat system_posix$stat result_type=2 param_types=5,53 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
-import 13 extern :lstat system_posix$lstat result_type=2 param_types=5,53 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
-import 14 extern :fstat system_posix$fstat result_type=2 param_types=2,53 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (i32,ref) -> i32
-import 15 extern :write system_posix$write$extern_import result_type=7 param_types=2,10,69 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 16 extern :close system_posix$close result_type=2 param_types=2 param_c_out= param_by_address= library_headers=<unistd.h> (i32) -> i32
-import 17 extern :unlink system_posix$unlink result_type=2 param_types=5 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
-import 18 extern :rmdir system_posix$rmdir result_type=2 param_types=5 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
-import 19 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
-import 20 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-import 21 extern :getenv system_libc$getenv result_type=26 param_types=5 param_c_out= param_by_address= library_headers=<stdio.h>,<stdlib.h> (string) -> any
-impl 12 std_core$Into
-impl 15 std_core$Into
-impl 17 std_core$Iterator
-impl 20 std_core$Iterator
-impl 46 std_io$Writer
-impl 34 std_core$Error
-impl 75 std_core$Iterator
-impl 44 std_core$Error
-impl 104 std_core$Display
-impl 6 std_core$ByteAccess
-impl 27 std_core$Equals
-impl 38 std_core$Into
-impl 46 std_io$Reader
-impl 51 std_core$Display
-impl 51 std_core$Equals
-impl 51 std_core$Hash
-impl 51 std_core$Comparable
-impl 51 std_core$Step
-impl 51 std_core$Add
-impl 51 std_core$Sub
-impl 51 std_core$Mul
-impl 51 std_core$Div
-impl 51 std_core$Zero
-impl 51 std_core$One
-impl 98 std_core$Equals
-impl 98 std_core$Hash
-vtable std_core$Iterator.next 17 14
-vtable std_core$Iterator.next 20 15
-vtable std_core$Iterator.next 75 104
-vtable std_core$Error.message 34 72
-vtable std_core$Error.message 44 122
+data 0 structs 35 3 1 strref 108 u8 0a i32 00000000
+data 1 structs 35 3 1 strref 109 u8 0c i32 00000000
+data 2 structs 20 0 1
+data 3 structs 86 0 1
+data 4 structs 91 0 1
+data 5 structs 88 0 1
+data 6 structs 89 0 1
+import 0 __c_struct_at_system_posix_LinuxDirent __c_struct_at_system_posix_LinuxDirent service=c_struct_at result_type=7 param_types=6 param_c_out= param_by_address= (i64) -> ref
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=5 param_c_out= param_by_address= (string) -> ref
+import 2 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=5 param_types=9 param_c_out= param_by_address= (ref) -> string
+import 3 panic std_core$Runtime$panic service=panic result_type=1 param_types=5 param_c_out= param_by_address= (string) -> void
+import 4 current_os std_core$Runtime$current_os service=current_os result_type=10 () -> u8
+import 5 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=27 () -> any
+import 6 extern :opendir system_posix$opendir$extern_import result_type=29 param_types=5 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string) -> any
+import 7 extern :closedir system_posix$closedir$extern_import result_type=2 param_types=29 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> i32
+import 8 extern :readdir system_posix$readdir$extern_import result_type=29 param_types=29 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> any
+import 9 extern :mkdir system_posix$mkdir_linux result_type=2 param_types=5,23 param_c_out= param_by_address= param_c_types=,mode_t library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,u32) -> i32
+import 10 extern :open system_posix$open variadic=2 result_type=2 param_types=5,2,2 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,i32,i32) -> i32
+import 11 extern :stat system_posix$stat result_type=2 param_types=5,54 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
+import 12 extern :lstat system_posix$lstat result_type=2 param_types=5,54 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
+import 13 extern :fstat system_posix$fstat result_type=2 param_types=2,54 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (i32,ref) -> i32
+import 14 extern :write system_posix$write$extern_import result_type=6 param_types=2,9,69 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 15 extern :close system_posix$close result_type=2 param_types=2 param_c_out= param_by_address= library_headers=<unistd.h> (i32) -> i32
+import 16 extern :unlink system_posix$unlink result_type=2 param_types=5 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
+import 17 extern :rmdir system_posix$rmdir result_type=2 param_types=5 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
+import 18 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 19 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 20 extern :getenv system_libc$getenv result_type=27 param_types=5 param_c_out= param_by_address= library_headers=<stdio.h>,<stdlib.h> (string) -> any
+impl 13 std_core$Into
+impl 16 std_core$Into
+impl 18 std_core$Iterator
+impl 21 std_core$Iterator
+impl 47 std_io$Writer
+impl 35 std_core$Error
+impl 77 std_core$Iterator
+impl 45 std_core$Error
+impl 106 std_core$Display
+impl 8 std_core$ByteAccess
+impl 28 std_core$Equals
+impl 39 std_core$Into
+impl 47 std_io$Reader
+impl 52 std_core$Display
+impl 52 std_core$Equals
+impl 52 std_core$Hash
+impl 52 std_core$Comparable
+impl 52 std_core$Step
+impl 52 std_core$Add
+impl 52 std_core$Sub
+impl 52 std_core$Mul
+impl 52 std_core$Div
+impl 52 std_core$Zero
+impl 52 std_core$One
+impl 100 std_core$Equals
+impl 100 std_core$Hash
+vtable std_core$Iterator.next 18 15
+vtable std_core$Iterator.next 21 16
+vtable std_core$Iterator.next 77 105
+vtable std_core$Error.message 35 73
+vtable std_core$Error.message 45 123
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -310,76 +311,76 @@ fn 0 snippet$main () -> i32
   local $field_91 string
   local $field_92 string
   local $add_checked_95 i64
-  call 25   ; std_env$temp_dir
+  call 26   ; std_env$temp_dir
   string.const 0   ; "/vader_snippet_walk"
   call 2   ; concat_2
   local.set 0   ; root
   bool.const true
   bool.const true
-  struct.new 32   ; std_fs$RemoveOptions
+  struct.new 33   ; std_fs$RemoveOptions
   local.set 1   ; $struct_6
   local.get 0   ; root
   local.get 1   ; $struct_6
-  call 28   ; std_fs$remove
+  call 29   ; std_fs$remove
   drop
   local.get 0   ; root
   string.const 1   ; "/src/front"
   call 2   ; concat_2
-  call 29   ; std_fs$create_dir
-  call 75   ; std_testing$assert_succeeds
+  call 30   ; std_fs$create_dir
+  call 76   ; std_testing$assert_succeeds
   local.get 0   ; root
   string.const 2   ; "/node_modules/x"
   call 2   ; concat_2
-  call 29   ; std_fs$create_dir
-  call 75   ; std_testing$assert_succeeds
+  call 30   ; std_fs$create_dir
+  call 76   ; std_testing$assert_succeeds
   local.get 0   ; root
   string.const 3   ; "/README.md"
   call 2   ; concat_2
   string.const 4   ; "r"
   retag 5   ; string
-  call 30   ; std_fs$write_file
-  call 75   ; std_testing$assert_succeeds
+  call 31   ; std_fs$write_file
+  call 76   ; std_testing$assert_succeeds
   local.get 0   ; root
   string.const 5   ; "/src/main.vader"
   call 2   ; concat_2
   string.const 6   ; "m"
   retag 5   ; string
-  call 30   ; std_fs$write_file
-  call 75   ; std_testing$assert_succeeds
+  call 31   ; std_fs$write_file
+  call 76   ; std_testing$assert_succeeds
   local.get 0   ; root
   string.const 7   ; "/src/front/lexer.vader"
   call 2   ; concat_2
   string.const 8   ; "l"
   retag 5   ; string
-  call 30   ; std_fs$write_file
-  call 75   ; std_testing$assert_succeeds
+  call 31   ; std_fs$write_file
+  call 76   ; std_testing$assert_succeeds
   local.get 0   ; root
   string.const 9   ; "/node_modules/x/index.js"
   call 2   ; concat_2
   string.const 10   ; "i"
   retag 5   ; string
-  call 30   ; std_fs$write_file
-  call 75   ; std_testing$assert_succeeds
-  fn.ref 1 59   ; __lambda_snippet_0 fn
-  struct.new 36   ; std_fs$WalkOptions
+  call 31   ; std_fs$write_file
+  call 76   ; std_testing$assert_succeeds
+  fn.ref 1 60   ; __lambda_snippet_0 fn
+  struct.new 37   ; std_fs$WalkOptions
   local.set 1   ; $struct_6
   local.get 0   ; root
   local.get 1   ; $struct_6
-  call 31   ; std_fs$walk
+  call 32   ; std_fs$walk
   local.tee 1   ; $struct_6
-  type_check 38   ; std_fs$Walker
+  type_check 39   ; std_fs$Walker
   if $L0 void
     local.get 1   ; $struct_6
     local.tee 2   ; self
-    struct.get 38 0   ; std_fs$Walker.errors
+    struct.get 39 0   ; std_fs$Walker.errors
     array.clear
-    array.new 40 0   ; std_fs$WalkEntry[]
+    array.new 41 0   ; std_fs$WalkEntry[]
     local.set 3   ; pending
     local.get 2   ; self
-    struct.get 38 3   ; std_fs$Walker.listed
+    struct.get 39 3   ; std_fs$Walker.listed
     local.set 4   ; $field_41
     local.get 2   ; self
-    struct.get 38 1   ; std_fs$Walker.root
+    struct.get 39 1   ; std_fs$Walker.root
     ref.cast 5   ; string
     local.set 5   ; $field_42
     local.get 3   ; pending
@@ -387,7 +388,7 @@ fn 0 snippet$main () -> i32
     local.get 5   ; $field_42
     string.const 11   ; ""
     i64.const 1
-    call 32   ; std_fs$push_entries
+    call 33   ; std_fs$push_entries
     loop $L1 void
       local.get 3   ; pending
       array.remove_last
@@ -399,11 +400,11 @@ fn 0 snippet$main () -> i32
         local.tee 4   ; $field_41
         local.tee 7   ; entry
         struct.get 3 4   ; std_fs$WalkEntry.depth
-        ref.cast 7   ; i64
+        ref.cast 6   ; i64
         local.set 8   ; __p_0
         local.get 7   ; entry
         struct.get 3 3   ; std_fs$WalkEntry.kind
-        call 64   ; std_fs$EntryKind$std_core$Display$to_string
+        call 65   ; std_fs$EntryKind$std_core$Display$to_string
         local.set 5   ; $field_42
         local.get 7   ; entry
         struct.get 3 1   ; std_fs$WalkEntry.relative
@@ -454,7 +455,7 @@ fn 0 snippet$main () -> i32
         local.get 13   ; __buf_3
         local.get 14   ; __off_4
         call 5   ; std_core$finish_buffer
-        call 24   ; std_console$println__string
+        call 25   ; std_console$println__string
         local.get 4   ; $field_41
         struct.get 3 3   ; std_fs$WalkEntry.kind
         i32.const 1
@@ -464,12 +465,12 @@ fn 0 snippet$main () -> i32
           br $L1
         end $L3
         local.get 2   ; self
-        struct.get 38 2   ; std_fs$Walker.options
-        struct.get 36 0   ; std_fs$WalkOptions.descend
+        struct.get 39 2   ; std_fs$Walker.options
+        struct.get 37 0   ; std_fs$WalkOptions.descend
         local.set 15   ; $field_79
         local.get 4   ; $field_41
         local.get 15   ; $field_79
-        call.indirect 59   ; fn
+        call.indirect 60   ; fn
         if $L4 void
         else
           br $L1
@@ -477,21 +478,21 @@ fn 0 snippet$main () -> i32
         local.get 4   ; $field_41
         struct.get 3 0   ; std_fs$WalkEntry.path
         ref.cast 5   ; string
-        call 33   ; std_fs$in_working_directory
-        call 34   ; std_fs$list_dir
+        call 34   ; std_fs$in_working_directory
+        call 35   ; std_fs$list_dir
         local.tee 17   ; __fallback_1
         local.set 18   ; listed
         local.get 17   ; __fallback_1
-        type_check 34   ; std_io$IOError
+        type_check 35   ; std_io$IOError
         if $L5 void
           local.get 2   ; self
-          struct.get 38 0   ; std_fs$Walker.errors
+          struct.get 39 0   ; std_fs$Walker.errors
           local.set 19   ; $field_88
           local.get 18   ; listed
           local.set 20   ; $cast_89
           local.get 19   ; $field_88
           local.get 20   ; $cast_89
-          array.push 34   ; std_io$IOError
+          array.push 35   ; std_io$IOError
           br $L1
         end $L5
         local.get 17   ; __fallback_1
@@ -506,7 +507,7 @@ fn 0 snippet$main () -> i32
         local.set 22   ; $field_92
         local.get 4   ; $field_41
         struct.get 3 4   ; std_fs$WalkEntry.depth
-        ref.cast 7   ; i64
+        ref.cast 6   ; i64
         i64.const 1
         i64.checked_add
         local.set 23   ; $add_checked_95
@@ -515,7 +516,7 @@ fn 0 snippet$main () -> i32
         local.get 21   ; $field_91
         local.get 22   ; $field_92
         local.get 23   ; $add_checked_95
-        call 32   ; std_fs$push_entries
+        call 33   ; std_fs$push_entries
         br $L1
       end $L2
     end $L1
@@ -530,7 +531,7 @@ fn 0 snippet$main () -> i32
     call 6   ; std_core$write_string_at
     local.set 8   ; __p_0
     local.get 1   ; $struct_6
-    struct.get 38 0   ; std_fs$Walker.errors
+    struct.get 39 0   ; std_fs$Walker.errors
     array.len
     local.set 10   ; $call_59
     local.get 2   ; self
@@ -541,13 +542,13 @@ fn 0 snippet$main () -> i32
     local.get 2   ; self
     local.get 8   ; __p_0
     call 5   ; std_core$finish_buffer
-    call 24   ; std_console$println__string
+    call 25   ; std_console$println__string
   end $L0
   local.get 0   ; root
   string.const 14   ; "**/*.vader"
-  call 36   ; std_fs$glob_files
+  call 37   ; std_fs$glob_files
   local.tee 1   ; $struct_6
-  type_check 15   ; string[]
+  type_check 16   ; string[]
   if $L6 void
     local.get 1   ; $struct_6
     array.len
@@ -561,7 +562,7 @@ fn 0 snippet$main () -> i32
       if $L8 void
         local.get 1   ; $struct_6
         local.get 10   ; $call_59
-        array.get 25   ; string[*]
+        array.get 26   ; string[*]
         ref.cast 5   ; string
         local.set 5   ; $field_42
         local.get 0   ; root
@@ -580,7 +581,7 @@ fn 0 snippet$main () -> i32
         string.const 15   ; "source "
         local.get 9   ; __p_2
         call 2   ; concat_2
-        call 24   ; std_console$println__string
+        call 25   ; std_console$println__string
         local.get 10   ; $call_59
         i64.const 1
         i64.add
@@ -593,31 +594,31 @@ fn 0 snippet$main () -> i32
   string.const 3   ; "/README.md"
   call 2   ; concat_2
   local.set 5   ; $field_42
-  fn.ref 37 59   ; std_fs$every_directory fn
-  struct.new 36   ; std_fs$WalkOptions
+  fn.ref 38 60   ; std_fs$every_directory fn
+  struct.new 37   ; std_fs$WalkOptions
   local.set 1   ; $struct_6
   local.get 5   ; $field_42
   local.get 1   ; $struct_6
-  call 31   ; std_fs$walk
+  call 32   ; std_fs$walk
   local.tee 1   ; $struct_6
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L9 void
     local.get 1   ; $struct_6
-    struct.get 34 1   ; std_io$IOError.kind
-    call 73   ; std_io$IOErrorKind$std_core$Display$to_string
+    struct.get 35 1   ; std_io$IOError.kind
+    call 74   ; std_io$IOErrorKind$std_core$Display$to_string
     local.set 5   ; $field_42
     string.const 16   ; "file root: "
     local.get 5   ; $field_42
     call 2   ; concat_2
-    call 24   ; std_console$println__string
+    call 25   ; std_console$println__string
   end $L9
   bool.const true
   bool.const false
-  struct.new 32   ; std_fs$RemoveOptions
+  struct.new 33   ; std_fs$RemoveOptions
   local.set 1   ; $struct_6
   local.get 0   ; root
   local.get 1   ; $struct_6
-  call 28   ; std_fs$remove
+  call 29   ; std_fs$remove
   drop
   i32.const 0
   return
@@ -903,7 +904,32 @@ fn 7 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 8 std_core$matches_at (string,i64,string) -> bool
+fn 8 std_core$string_until_nul (ref) -> string
+  local end i64
+  local __fallback_0 any
+  local.get 0   ; arg 0
+  i32.const 0
+  call 19   ; std_core$index_of__u8
+  local.tee 2   ; __fallback_0
+  type_check 0   ; null
+  if $L0 void
+    local.get 0   ; arg 0
+    array.len
+    local.set 1   ; end
+  else
+    local.get 2   ; __fallback_0
+    ref.cast 6   ; i64
+    local.set 1   ; end
+  end $L0
+  local.get 0   ; arg 0
+  i64.const 0
+  local.get 1   ; end
+  array.slice 9   ; u8[]
+  call.import 2   ; std_core$Runtime$bytes_to_string
+  return
+end
+
+fn 9 std_core$matches_at (string,i64,string) -> bool
   local m i64
   local $call_5 i64
   local $add_checked_14 i64
@@ -971,7 +997,7 @@ fn 8 std_core$matches_at (string,i64,string) -> bool
   return
 end
 
-fn 9 std_core$is_empty_1 (string) -> bool
+fn 10 std_core$is_empty_1 (string) -> bool
   local.get 0   ; arg 0
   string.byte_len
   i64.const 0
@@ -979,7 +1005,7 @@ fn 9 std_core$is_empty_1 (string) -> bool
   return
 end
 
-fn 10 std_core$utf8_encode (char) -> ref
+fn 11 std_core$utf8_encode (char) -> ref
   local cp u32
   local out ref
   local $shr_13 u32
@@ -994,10 +1020,10 @@ fn 10 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 10 1   ; u8[]
+    array.new 9 1   ; u8[]
     return
   end $L0
-  array.new 10 0   ; u8[]
+  array.new 9 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -1016,7 +1042,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 63
     i32.bitand
@@ -1030,7 +1056,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 2   ; out
     return
   end $L1
@@ -1051,7 +1077,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 6
     u32.shr
@@ -1067,7 +1093,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 63
     i32.bitand
@@ -1081,7 +1107,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
   else
     local.get 1   ; cp
     i32.const 18
@@ -1096,7 +1122,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 12
     u32.shr
@@ -1112,7 +1138,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 6
     u32.shr
@@ -1128,7 +1154,7 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
     local.get 1   ; cp
     i32.const 63
     i32.bitand
@@ -1142,38 +1168,38 @@ fn 10 std_core$utf8_encode (char) -> ref
     local.set 4   ; $cast_15
     local.get 2   ; out
     local.get 4   ; $cast_15
-    array.push 11   ; u8
+    array.push 10   ; u8
   end $L2
   local.get 2   ; out
   return
 end
 
-fn 11 std_core$$array$Into$into__std_fs_ListedEntry (ref) -> any
+fn 12 std_core$$array$Into$into__std_fs_ListedEntry (ref) -> any
   local.get 0   ; arg 0
   i64.const 0
   i64.const 0
   i32.const 5
-  struct.new 17   ; std_core$__gen_state_std_core_0
+  struct.new 18   ; std_core$__gen_state_std_core_0
   return
 end
 
-fn 12 std_core$$array$Into$into__string (ref) -> any
+fn 13 std_core$$array$Into$into__string (ref) -> any
   local.get 0   ; arg 0
   i64.const 0
   i64.const 0
   i32.const 5
-  struct.new 20   ; std_core$__gen_state_std_core_1
+  struct.new 21   ; std_core$__gen_state_std_core_1
   return
 end
 
-fn 13 std_core$char$Display$to_string (char) -> string
+fn 14 std_core$char$Display$to_string (char) -> string
   local.get 0   ; arg 0
-  call 10   ; std_core$utf8_encode
-  call.import 1   ; std_core$Runtime$bytes_to_string
+  call 11   ; std_core$utf8_encode
+  call.import 2   ; std_core$Runtime$bytes_to_string
   return
 end
 
-fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
+fn 15 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -1182,39 +1208,39 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
   local $len_36 i64
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+    struct.get 18 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
     if $L1 void
       local.get 0   ; arg 0
       i32.const -1
-      struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+      struct.set 18 3   ; std_core$__gen_state_std_core_0.state
       br $L0
     end $L1
     local.get 0   ; arg 0
-    struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+    struct.get 18 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
     if $L2 void
       local.get 0   ; arg 0
       i32.const 0
-      struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+      struct.set 18 3   ; std_core$__gen_state_std_core_0.state
     else
       local.get 0   ; arg 0
-      struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+      struct.get 18 3   ; std_core$__gen_state_std_core_0.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
         local.get 0   ; arg 0
-        struct.get 17 1   ; std_core$__gen_state_std_core_0.s1
-        ref.cast 7   ; i64
+        struct.get 18 1   ; std_core$__gen_state_std_core_0.s1
+        ref.cast 6   ; i64
         local.set 1   ; $field_12
         local.get 0   ; arg 0
-        struct.get 17 2   ; std_core$__gen_state_std_core_0.s2
-        ref.cast 7   ; i64
+        struct.get 18 2   ; std_core$__gen_state_std_core_0.s2
+        ref.cast 6   ; i64
         local.set 2   ; $field_13
         local.get 1   ; $field_12
         local.get 2   ; $field_13
@@ -1222,78 +1248,78 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
         if $L4 void
           local.get 0   ; arg 0
           i32.const 4
-          struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.set 18 3   ; std_core$__gen_state_std_core_0.state
         else
           local.get 0   ; arg 0
           i32.const 1
-          struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.set 18 3   ; std_core$__gen_state_std_core_0.state
         end $L4
       else
         local.get 0   ; arg 0
-        struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+        struct.get 18 3   ; std_core$__gen_state_std_core_0.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
         if $L5 void
           local.get 0   ; arg 0
-          struct.get 17 1   ; std_core$__gen_state_std_core_0.s1
-          ref.cast 7   ; i64
+          struct.get 18 1   ; std_core$__gen_state_std_core_0.s1
+          ref.cast 6   ; i64
           i64.const 1
           i64.add
           local.set 3   ; $add_22
           local.get 0   ; arg 0
           local.get 3   ; $add_22
-          struct.set 17 1   ; std_core$__gen_state_std_core_0.s1
+          struct.set 18 1   ; std_core$__gen_state_std_core_0.s1
           local.get 0   ; arg 0
           i32.const 2
-          struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.set 18 3   ; std_core$__gen_state_std_core_0.state
         else
           local.get 0   ; arg 0
-          struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.get 18 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
           if $L6 void
             local.get 0   ; arg 0
             i32.const 3
-            struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+            struct.set 18 3   ; std_core$__gen_state_std_core_0.state
             local.get 0   ; arg 0
-            struct.get 17 0   ; std_core$__gen_state_std_core_0.s0
+            struct.get 18 0   ; std_core$__gen_state_std_core_0.s0
             local.set 4   ; $field_28
             local.get 0   ; arg 0
-            struct.get 17 1   ; std_core$__gen_state_std_core_0.s1
-            ref.cast 7   ; i64
+            struct.get 18 1   ; std_core$__gen_state_std_core_0.s1
+            ref.cast 6   ; i64
             local.set 5   ; $field_29
             local.get 4   ; $field_28
             local.get 5   ; $field_29
-            array.get 12   ; std_fs$ListedEntry[]
+            array.get 13   ; std_fs$ListedEntry[]
             return
           end $L6
           local.get 0   ; arg 0
-          struct.get 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.get 18 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
           if $L7 void
           else
-            data.const 2 105   ; pool[2] std_core$Stop[]
+            data.const 2 107   ; pool[2] std_core$Stop[]
             i64.const 0
-            array.get 105 safe   ; std_core$Stop[]
+            array.get 107 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
           i64.const 0
-          struct.set 17 1   ; std_core$__gen_state_std_core_0.s1
+          struct.set 18 1   ; std_core$__gen_state_std_core_0.s1
           local.get 0   ; arg 0
-          struct.get 17 0   ; std_core$__gen_state_std_core_0.s0
+          struct.get 18 0   ; std_core$__gen_state_std_core_0.s0
           array.len
           local.set 6   ; $len_36
           local.get 0   ; arg 0
           local.get 6   ; $len_36
-          struct.set 17 2   ; std_core$__gen_state_std_core_0.s2
+          struct.set 18 2   ; std_core$__gen_state_std_core_0.s2
           local.get 0   ; arg 0
           i32.const 2
-          struct.set 17 3   ; std_core$__gen_state_std_core_0.state
+          struct.set 18 3   ; std_core$__gen_state_std_core_0.state
         end $L5
       end $L3
     end $L2
@@ -1301,7 +1327,7 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
   end $L0
 end
 
-fn 15 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
+fn 16 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -1310,39 +1336,39 @@ fn 15 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
   local $len_36 i64
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+    struct.get 21 3   ; std_core$__gen_state_std_core_1.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
     if $L1 void
       local.get 0   ; arg 0
       i32.const -1
-      struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+      struct.set 21 3   ; std_core$__gen_state_std_core_1.state
       br $L0
     end $L1
     local.get 0   ; arg 0
-    struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+    struct.get 21 3   ; std_core$__gen_state_std_core_1.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
     if $L2 void
       local.get 0   ; arg 0
       i32.const 0
-      struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+      struct.set 21 3   ; std_core$__gen_state_std_core_1.state
     else
       local.get 0   ; arg 0
-      struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+      struct.get 21 3   ; std_core$__gen_state_std_core_1.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
         local.get 0   ; arg 0
-        struct.get 20 1   ; std_core$__gen_state_std_core_1.s1
-        ref.cast 7   ; i64
+        struct.get 21 1   ; std_core$__gen_state_std_core_1.s1
+        ref.cast 6   ; i64
         local.set 1   ; $field_12
         local.get 0   ; arg 0
-        struct.get 20 2   ; std_core$__gen_state_std_core_1.s2
-        ref.cast 7   ; i64
+        struct.get 21 2   ; std_core$__gen_state_std_core_1.s2
+        ref.cast 6   ; i64
         local.set 2   ; $field_13
         local.get 1   ; $field_12
         local.get 2   ; $field_13
@@ -1350,80 +1376,80 @@ fn 15 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
         if $L4 void
           local.get 0   ; arg 0
           i32.const 4
-          struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.set 21 3   ; std_core$__gen_state_std_core_1.state
         else
           local.get 0   ; arg 0
           i32.const 1
-          struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.set 21 3   ; std_core$__gen_state_std_core_1.state
         end $L4
       else
         local.get 0   ; arg 0
-        struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+        struct.get 21 3   ; std_core$__gen_state_std_core_1.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
         if $L5 void
           local.get 0   ; arg 0
-          struct.get 20 1   ; std_core$__gen_state_std_core_1.s1
-          ref.cast 7   ; i64
+          struct.get 21 1   ; std_core$__gen_state_std_core_1.s1
+          ref.cast 6   ; i64
           i64.const 1
           i64.add
           local.set 3   ; $add_22
           local.get 0   ; arg 0
           local.get 3   ; $add_22
-          struct.set 20 1   ; std_core$__gen_state_std_core_1.s1
+          struct.set 21 1   ; std_core$__gen_state_std_core_1.s1
           local.get 0   ; arg 0
           i32.const 2
-          struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.set 21 3   ; std_core$__gen_state_std_core_1.state
         else
           local.get 0   ; arg 0
-          struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.get 21 3   ; std_core$__gen_state_std_core_1.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
           if $L6 void
             local.get 0   ; arg 0
             i32.const 3
-            struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+            struct.set 21 3   ; std_core$__gen_state_std_core_1.state
             local.get 0   ; arg 0
-            struct.get 20 0   ; std_core$__gen_state_std_core_1.s0
+            struct.get 21 0   ; std_core$__gen_state_std_core_1.s0
             local.set 4   ; $field_28
             local.get 0   ; arg 0
-            struct.get 20 1   ; std_core$__gen_state_std_core_1.s1
-            ref.cast 7   ; i64
+            struct.get 21 1   ; std_core$__gen_state_std_core_1.s1
+            ref.cast 6   ; i64
             local.set 5   ; $field_29
             local.get 4   ; $field_28
             local.get 5   ; $field_29
-            array.get 15   ; string[]
+            array.get 16   ; string[]
             ref.cast 5   ; string
             retag 5   ; string
             return
           end $L6
           local.get 0   ; arg 0
-          struct.get 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.get 21 3   ; std_core$__gen_state_std_core_1.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
           if $L7 void
           else
-            data.const 2 105   ; pool[2] std_core$Stop[]
+            data.const 2 107   ; pool[2] std_core$Stop[]
             i64.const 0
-            array.get 105 safe   ; std_core$Stop[]
+            array.get 107 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
           i64.const 0
-          struct.set 20 1   ; std_core$__gen_state_std_core_1.s1
+          struct.set 21 1   ; std_core$__gen_state_std_core_1.s1
           local.get 0   ; arg 0
-          struct.get 20 0   ; std_core$__gen_state_std_core_1.s0
+          struct.get 21 0   ; std_core$__gen_state_std_core_1.s0
           array.len
           local.set 6   ; $len_36
           local.get 0   ; arg 0
           local.get 6   ; $len_36
-          struct.set 20 2   ; std_core$__gen_state_std_core_1.s2
+          struct.set 21 2   ; std_core$__gen_state_std_core_1.s2
           local.get 0   ; arg 0
           i32.const 2
-          struct.set 20 3   ; std_core$__gen_state_std_core_1.state
+          struct.set 21 3   ; std_core$__gen_state_std_core_1.state
         end $L5
       end $L3
     end $L2
@@ -1431,7 +1457,7 @@ fn 15 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
   end $L0
 end
 
-fn 16 std_core$decode_tail (string,u8,i64) -> (u32,i64)
+fn 17 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local or_res bool
   local n i64
   local $add_checked_21 i64
@@ -1480,7 +1506,7 @@ fn 16 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 5   ; $add_checked_21
   string.byte_at
   local.tee 6   ; b1
-  call 17   ; std_core$is_utf8_continuation
+  call 18   ; std_core$is_utf8_continuation
   if $L3 void
   else
     i32.const 65533
@@ -1609,7 +1635,7 @@ fn 16 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 5   ; $add_checked_21
   string.byte_at
   local.tee 10   ; b2
-  call 17   ; std_core$is_utf8_continuation
+  call 18   ; std_core$is_utf8_continuation
   if $L15 void
   else
     i32.const 65533
@@ -1667,7 +1693,7 @@ fn 16 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   local.get 4   ; n
   string.byte_at
   local.tee 11   ; b3
-  call 17   ; std_core$is_utf8_continuation
+  call 18   ; std_core$is_utf8_continuation
   if $L18 void
   else
     i32.const 65533
@@ -1715,7 +1741,7 @@ fn 16 std_core$decode_tail (string,u8,i64) -> (u32,i64)
   return
 end
 
-fn 17 std_core$is_utf8_continuation (u8) -> bool
+fn 18 std_core$is_utf8_continuation (u8) -> bool
   local.get 0   ; arg 0
   i32.const 192
   i32.bitand
@@ -1724,7 +1750,7 @@ fn 17 std_core$is_utf8_continuation (u8) -> bool
   return
 end
 
-fn 18 std_core$index_of__u8 (ref,u8) -> any
+fn 19 std_core$index_of__u8 (ref,u8) -> any
   local i i64
   local __for_hi_0 i64
   i64.const 0
@@ -1739,13 +1765,13 @@ fn 18 std_core$index_of__u8 (ref,u8) -> any
     if $L1 void
       local.get 0   ; arg 0
       local.get 2   ; i
-      array.get 10   ; u8[]
-      ref.cast 11   ; u8
+      array.get 9   ; u8[]
+      ref.cast 10   ; u8
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
         local.get 2   ; i
-        retag 7   ; i64
+        retag 6   ; i64
         return
       end $L2
       local.get 2   ; i
@@ -1759,11 +1785,11 @@ fn 18 std_core$index_of__u8 (ref,u8) -> any
   return
 end
 
-fn 19 std_core$clone__std_fs_ListedEntry (ref) -> ref
+fn 20 std_core$clone__std_fs_ListedEntry (ref) -> ref
   local out ref
   local.get 0   ; arg 0
   array.len
-  array.reserve 12   ; std_fs$ListedEntry[]
+  array.reserve 13   ; std_fs$ListedEntry[]
   local.tee 1   ; out
   local.get 0   ; arg 0
   array.push_all
@@ -1771,11 +1797,11 @@ fn 19 std_core$clone__std_fs_ListedEntry (ref) -> ref
   return
 end
 
-fn 20 std_core$clone__string (ref) -> ref
+fn 21 std_core$clone__string (ref) -> ref
   local out ref
   local.get 0   ; arg 0
   array.len
-  array.reserve 15   ; string[]
+  array.reserve 16   ; string[]
   local.tee 1   ; out
   local.get 0   ; arg 0
   array.push_all
@@ -1783,7 +1809,7 @@ fn 20 std_core$clone__string (ref) -> ref
   return
 end
 
-fn 21 std_console$write (u8,string) -> void
+fn 22 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -1793,12 +1819,12 @@ fn 21 std_console$write (u8,string) -> void
   local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 22   ; std_console$write_text
+  call 23   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -1817,11 +1843,11 @@ fn 21 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 10   ; u8[]
+      array.slice 9   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      call 23   ; std_console$write_bytes
+      call 24   ; std_console$write_bytes
       local.tee 7   ; n
       i32.const 0
       i32.le
@@ -1841,12 +1867,12 @@ fn 21 std_console$write (u8,string) -> void
   return
 end
 
-fn 22 std_console$write_text (u8,string) -> bool
+fn 23 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 23 std_console$write_bytes (u8,ref) -> i32
+fn 24 std_console$write_bytes (u8,ref) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -1861,16 +1887,16 @@ fn 23 std_console$write_bytes (u8,ref) -> i32
   end $L0
   local.get 2   ; fd
   local.get 1   ; arg 1
-  call 79   ; system_posix$write
+  call 80   ; system_posix$write
   local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 19   ; system_runtime$vader_last_errno
+    call.import 18   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 20   ; system_runtime$vader_end_on_broken_pipe
+      call.import 19   ; system_runtime$vader_end_on_broken_pipe
       local.get 3   ; written
       i64.to_i32
       return
@@ -1884,7 +1910,7 @@ fn 23 std_console$write_bytes (u8,ref) -> i32
   return
 end
 
-fn 24 std_console$println__string (string) -> void
+fn 25 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 18   ; "\n"
@@ -1892,18 +1918,18 @@ fn 24 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 21   ; std_console$write
+  call 22   ; std_console$write
   return
 end
 
-fn 25 std_env$temp_dir () -> string
+fn 26 std_env$temp_dir () -> string
   string.const 19   ; "TMPDIR"
-  call 27   ; std_env$get_env
-  call 26   ; std_env$temp_dir_of
+  call 28   ; std_env$get_env
+  call 27   ; std_env$temp_dir_of
   return
 end
 
-fn 26 std_env$temp_dir_of (any) -> string
+fn 27 std_env$temp_dir_of (any) -> string
   local e string
   local __fallback_0 any
   local.get 0   ; arg 0
@@ -1923,44 +1949,44 @@ fn 26 std_env$temp_dir_of (any) -> string
   if $L1 void
   else
     local.get 1   ; e
-    call 83   ; std_path$to_path
+    call 84   ; std_path$to_path
     return
   end $L1
   string.const 20   ; "/tmp"
   return
 end
 
-fn 27 std_env$get_env (string) -> any
+fn 28 std_env$get_env (string) -> any
   local.get 0   ; arg 0
-  call.import 21   ; system_libc$getenv
+  call.import 20   ; system_libc$getenv
   return
 end
 
-fn 28 std_fs$remove (string,ref) -> any
+fn 29 std_fs$remove (string,ref) -> any
   local removed any
   local.get 0   ; arg 0
-  call 38   ; std_fs$has_nul
+  call 39   ; std_fs$has_nul
   if $L0 void
-    data.const 0 58   ; pool[0] std_io$IOError[]
+    data.const 0 59   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 58 safe   ; std_io$IOError[]
+    array.get 59 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
-  call 33   ; std_fs$in_working_directory
+  call 34   ; std_fs$in_working_directory
   local.get 1   ; arg 1
-  call 39   ; std_fs$system_remove
+  call 40   ; std_fs$system_remove
   local.tee 2   ; removed
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     local.get 2   ; removed
-    ref.cast 34   ; std_io$IOError
-    struct.get 34 1   ; std_io$IOError.kind
+    ref.cast 35   ; std_io$IOError
+    struct.get 35 1   ; std_io$IOError.kind
     i32.const 1
     i32.eq
     if $L2 void
       local.get 1   ; arg 1
-      struct.get 32 1   ; std_fs$RemoveOptions.force
+      struct.get 33 1   ; std_fs$RemoveOptions.force
       ref.cast 4   ; bool
       if $L3 void
         void.const
@@ -1976,7 +2002,7 @@ fn 28 std_fs$remove (string,ref) -> any
   return
 end
 
-fn 29 std_fs$create_dir (string) -> any
+fn 30 std_fs$create_dir (string) -> any
   local at string
   local i i64
   local __for_hi_0 i64
@@ -1989,11 +2015,11 @@ fn 29 std_fs$create_dir (string) -> any
     string.const 21   ; "empty path"
     i32.const 0
     i32.const 0
-    struct.new 34   ; std_io$IOError
+    struct.new 35   ; std_io$IOError
     return
   end $L0
   local.get 0   ; arg 0
-  call 33   ; std_fs$in_working_directory
+  call 34   ; std_fs$in_working_directory
   local.tee 1   ; at
   string.byte_len
   i64.const 4096
@@ -2002,12 +2028,12 @@ fn 29 std_fs$create_dir (string) -> any
     string.const 22   ; "path too long"
     i32.const 0
     i32.const 0
-    struct.new 34   ; std_io$IOError
+    struct.new 35   ; std_io$IOError
     return
   end $L1
   local.get 1   ; at
-  call 83   ; std_path$to_path
-  call 84   ; std_path$root
+  call 84   ; std_path$to_path
+  call 85   ; std_path$root
   string.byte_len
   local.set 2   ; i
   local.get 1   ; at
@@ -2050,13 +2076,13 @@ fn 29 std_fs$create_dir (string) -> any
       i64.const 0
       local.get 2   ; i
       string.byte_slice
-      call 40   ; std_fs$mkdir_one
+      call 41   ; std_fs$mkdir_one
       if $L6 void
       else
         string.const 23   ; "cannot create parent"
         i32.const 0
         i32.const 0
-        struct.new 34   ; std_io$IOError
+        struct.new 35   ; std_io$IOError
         return
       end $L6
       local.get 2   ; i
@@ -2067,84 +2093,84 @@ fn 29 std_fs$create_dir (string) -> any
     end $L3
   end $L2
   local.get 1   ; at
-  call 40   ; std_fs$mkdir_one
+  call 41   ; std_fs$mkdir_one
   if $L7 void
   else
     string.const 24   ; "cannot create directory"
     i32.const 0
     i32.const 0
-    struct.new 34   ; std_io$IOError
+    struct.new 35   ; std_io$IOError
     return
   end $L7
   void.const
   return
 end
 
-fn 30 std_fs$write_file (string,any) -> any
+fn 31 std_fs$write_file (string,any) -> any
   local f ref
   local f ref
   local written any
   local closed any
   local.get 0   ; arg 0
-  call 41   ; std_fs$create
+  call 42   ; std_fs$create
   local.tee 2   ; f
   local.set 3   ; f
   local.get 2   ; f
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L0 void
     local.get 3   ; f
     return
   end $L0
   local.get 2   ; f
   local.get 1   ; arg 1
-  call 63   ; std_fs$File$std_io$Writer$write
+  call 64   ; std_fs$File$std_io$Writer$write
   local.set 4   ; written
   local.get 2   ; f
-  call 42   ; std_fs$close
+  call 43   ; std_fs$close
   local.set 5   ; closed
   local.get 4   ; written
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
   else
     local.get 5   ; closed
     return
   end $L1
   local.get 4   ; written
-  ref.cast 34   ; std_io$IOError
+  ref.cast 35   ; std_io$IOError
   return
 end
 
-fn 31 std_fs$walk (string,ref) -> ref
+fn 32 std_fs$walk (string,ref) -> ref
   local listed ref
   local listed ref
   local.get 0   ; arg 0
-  call 38   ; std_fs$has_nul
+  call 39   ; std_fs$has_nul
   if $L0 void
-    data.const 0 58   ; pool[0] std_io$IOError[]
+    data.const 0 59   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 58 safe   ; std_io$IOError[]
+    array.get 59 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
-  call 33   ; std_fs$in_working_directory
-  call 34   ; std_fs$list_dir
+  call 34   ; std_fs$in_working_directory
+  call 35   ; std_fs$list_dir
   local.tee 2   ; listed
   local.set 3   ; listed
   local.get 2   ; listed
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     local.get 3   ; listed
     return
   end $L1
-  array.new 58 0   ; std_io$IOError[]
+  array.new 59 0   ; std_io$IOError[]
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; listed
-  struct.new 38   ; std_fs$Walker
+  struct.new 39   ; std_fs$Walker
   return
 end
 
-fn 32 std_fs$push_entries (ref,ref,string,string,i64) -> void
+fn 33 std_fs$push_entries (ref,ref,string,string,i64) -> void
   local $call_5 any
   local $fn_ref_6 ref
   local __for_len_1 i64
@@ -2160,13 +2186,13 @@ fn 32 std_fs$push_entries (ref,ref,string,string,i64) -> void
   local $field_25 u8
   local $struct_26 ref
   local.get 1   ; arg 1
-  call 11   ; std_core$$array$Into$into__std_fs_ListedEntry
+  call 12   ; std_core$$array$Into$into__std_fs_ListedEntry
   local.set 5   ; $call_5
-  fn.ref 43 70   ; std_fs$by_name_descending fn
+  fn.ref 44 72   ; std_fs$by_name_descending fn
   local.set 6   ; $fn_ref_6
   local.get 5   ; $call_5
   local.get 6   ; $fn_ref_6
-  call 94   ; std_sort$sort__std_fs_ListedEntry
+  call 95   ; std_sort$sort__std_fs_ListedEntry
   local.tee 6   ; $fn_ref_6
   array.len
   local.set 7   ; __for_len_1
@@ -2179,36 +2205,36 @@ fn 32 std_fs$push_entries (ref,ref,string,string,i64) -> void
     if $L1 void
       local.get 6   ; $fn_ref_6
       local.get 8   ; __for_i_2
-      array.get 24   ; std_fs$ListedEntry[*]
+      array.get 25   ; std_fs$ListedEntry[*]
       local.set 9   ; listed_entry
       local.get 2   ; arg 2
-      call 83   ; std_path$to_path
+      call 84   ; std_path$to_path
       local.set 10   ; $call_16
       local.get 9   ; listed_entry
-      struct.get 13 0   ; std_fs$ListedEntry.name
+      struct.get 14 0   ; std_fs$ListedEntry.name
       ref.cast 5   ; string
       local.set 11   ; $field_17
       local.get 10   ; $call_16
       local.get 11   ; $field_17
-      call 93   ; std_path$Path$std_core$Div$div
+      call 94   ; std_path$Path$std_core$Div$div
       local.set 12   ; $cast_19
       local.get 3   ; arg 3
-      call 83   ; std_path$to_path
+      call 84   ; std_path$to_path
       local.set 13   ; $call_20
       local.get 9   ; listed_entry
-      struct.get 13 0   ; std_fs$ListedEntry.name
+      struct.get 14 0   ; std_fs$ListedEntry.name
       ref.cast 5   ; string
       local.set 14   ; $field_21
       local.get 13   ; $call_20
       local.get 14   ; $field_21
-      call 93   ; std_path$Path$std_core$Div$div
+      call 94   ; std_path$Path$std_core$Div$div
       local.set 15   ; $cast_23
       local.get 9   ; listed_entry
-      struct.get 13 0   ; std_fs$ListedEntry.name
+      struct.get 14 0   ; std_fs$ListedEntry.name
       ref.cast 5   ; string
       local.set 16   ; $field_24
       local.get 9   ; listed_entry
-      struct.get 13 1   ; std_fs$ListedEntry.kind
+      struct.get 14 1   ; std_fs$ListedEntry.kind
       local.set 17   ; $field_25
       local.get 12   ; $cast_19
       local.get 15   ; $cast_23
@@ -2230,48 +2256,48 @@ fn 32 std_fs$push_entries (ref,ref,string,string,i64) -> void
   return
 end
 
-fn 33 std_fs$in_working_directory (string) -> string
+fn 34 std_fs$in_working_directory (string) -> string
   local.get 0   ; arg 0
   i32.const 1
-  call 44   ; std_fs$in_evaluation_directory
+  call 45   ; std_fs$in_evaluation_directory
   return
 end
 
-fn 34 std_fs$list_dir (string) -> ref
+fn 35 std_fs$list_dir (string) -> ref
   local d ref
   local out ref
-  local p pointer
-  local __fallback_2 any
+  local p ref
+  local __fallback_2 ref
   local name string
-  local $call_23 i32
+  local $cast_25 i32
   local kind u8
-  local $struct_26 ref
+  local $struct_28 ref
   local.get 0   ; arg 0
-  call 76   ; system_posix$opendir
+  call 77   ; system_posix$opendir
   local.tee 1   ; d
   type_check 0   ; null
   if $L0 void
     string.const 25   ; "cannot read directory"
-    call 66   ; std_io$last_io_error
+    call 67   ; std_io$last_io_error
     return
   end $L0
   local.get 1   ; d
-  struct.new 42   ; __defer_env_std_fs_1
-  make_closure 35 107   ; __defer_std_fs_0 fn
+  struct.new 43   ; __defer_env_std_fs_1
+  make_closure 36 109   ; __defer_std_fs_0 fn
   defer.push
-  array.new 12 0   ; std_fs$ListedEntry[]
+  array.new 13 0   ; std_fs$ListedEntry[]
   local.set 2   ; out
   loop $L1 void
     local.get 1   ; d
-    call 78   ; system_posix$readdir
+    call 79   ; system_posix$readdir
     local.tee 4   ; __fallback_2
     type_check 0   ; null
     if $L2 void
     else
       local.get 4   ; __fallback_2
-      ref.cast 29   ; pointer
       local.tee 3   ; p
-      call.import 10   ; system_posix$vader_dirent_name
+      struct.get 7 4   ; system_posix$LinuxDirent.d_name
+      call 8   ; std_core$string_until_nul
       local.tee 5   ; name
       string.const 26   ; "."
       string.ne
@@ -2287,20 +2313,22 @@ fn 34 std_fs$list_dir (string) -> ref
         br $L1
       end $L4
       local.get 3   ; p
-      call.import 11   ; system_posix$vader_dirent_type
-      local.set 6   ; $call_23
+      struct.get 7 3   ; system_posix$LinuxDirent.d_type
+      ref.cast 10   ; u8
+      u8.to_i32
+      local.set 6   ; $cast_25
       local.get 0   ; arg 0
       local.get 5   ; name
-      local.get 6   ; $call_23
-      call 45   ; std_fs$kind_of_dirent
+      local.get 6   ; $cast_25
+      call 46   ; std_fs$kind_of_dirent
       local.set 7   ; kind
       local.get 5   ; name
       local.get 7   ; kind
-      struct.new 13   ; std_fs$ListedEntry
-      local.set 8   ; $struct_26
+      struct.new 14   ; std_fs$ListedEntry
+      local.set 8   ; $struct_28
       local.get 2   ; out
-      local.get 8   ; $struct_26
-      array.push 13   ; std_fs$ListedEntry
+      local.get 8   ; $struct_28
+      array.push 14   ; std_fs$ListedEntry
       br $L1
     end $L2
   end $L1
@@ -2309,15 +2337,15 @@ fn 34 std_fs$list_dir (string) -> ref
   return
 end
 
-fn 35 __defer_std_fs_0 (ref) -> void
+fn 36 __defer_std_fs_0 (ref) -> void
   local.get 0   ; arg 0
-  struct.get 42 0   ; __defer_env_std_fs_1.cap_0
-  call 77   ; system_posix$closedir
+  struct.get 43 0   ; __defer_env_std_fs_1.cap_0
+  call 78   ; system_posix$closedir
   drop
   return
 end
 
-fn 36 std_fs$glob_files (string,string) -> ref
+fn 37 std_fs$glob_files (string,string) -> ref
   local glob ref
   local __fallback_0 ref
   local glob ref
@@ -2340,49 +2368,49 @@ fn 36 std_fs$glob_files (string,string) -> ref
   bool.const true
   bool.const true
   bool.const false
-  struct.new 77   ; std_glob$GlobOptions
+  struct.new 79   ; std_glob$GlobOptions
   local.set 2   ; glob
   local.get 1   ; arg 1
   local.get 2   ; glob
-  call 107   ; std_glob$parse_glob
+  call 108   ; std_glob$parse_glob
   local.tee 3   ; __fallback_0
   local.set 4   ; glob
   local.get 3   ; __fallback_0
-  type_check 44   ; std_glob$GlobError
+  type_check 45   ; std_glob$GlobError
   if $L0 void
     local.get 4   ; glob
     return
   end $L0
   local.get 3   ; __fallback_0
   local.set 2   ; glob
-  fn.ref 37 59   ; std_fs$every_directory fn
-  struct.new 36   ; std_fs$WalkOptions
+  fn.ref 38 60   ; std_fs$every_directory fn
+  struct.new 37   ; std_fs$WalkOptions
   local.set 4   ; glob
   local.get 0   ; arg 0
   local.get 4   ; glob
-  call 31   ; std_fs$walk
+  call 32   ; std_fs$walk
   local.tee 4   ; glob
   local.set 5   ; w
   local.get 4   ; glob
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     local.get 5   ; w
     return
   end $L1
   local.get 4   ; glob
   local.set 3   ; __fallback_0
-  array.new 15 0   ; string[]
+  array.new 16 0   ; string[]
   local.set 4   ; glob
   local.get 3   ; __fallback_0
-  struct.get 38 0   ; std_fs$Walker.errors
+  struct.get 39 0   ; std_fs$Walker.errors
   array.clear
-  array.new 40 0   ; std_fs$WalkEntry[]
+  array.new 41 0   ; std_fs$WalkEntry[]
   local.set 5   ; w
   local.get 3   ; __fallback_0
-  struct.get 38 3   ; std_fs$Walker.listed
+  struct.get 39 3   ; std_fs$Walker.listed
   local.set 6   ; $field_28
   local.get 3   ; __fallback_0
-  struct.get 38 1   ; std_fs$Walker.root
+  struct.get 39 1   ; std_fs$Walker.root
   ref.cast 5   ; string
   local.set 7   ; $field_29
   local.get 5   ; w
@@ -2390,7 +2418,7 @@ fn 36 std_fs$glob_files (string,string) -> ref
   local.get 7   ; $field_29
   string.const 11   ; ""
   i64.const 1
-  call 32   ; std_fs$push_entries
+  call 33   ; std_fs$push_entries
   loop $L2 void
     local.get 5   ; w
     array.remove_last
@@ -2411,7 +2439,7 @@ fn 36 std_fs$glob_files (string,string) -> ref
         local.set 7   ; $field_29
         local.get 2   ; glob
         local.get 7   ; $field_29
-        call 108   ; std_glob$matches
+        call 109   ; std_glob$matches
         if $L5 void
           local.get 9   ; entry
           struct.get 3 0   ; std_fs$WalkEntry.path
@@ -2431,12 +2459,12 @@ fn 36 std_fs$glob_files (string,string) -> ref
         br $L2
       end $L6
       local.get 3   ; __fallback_0
-      struct.get 38 2   ; std_fs$Walker.options
-      struct.get 36 0   ; std_fs$WalkOptions.descend
+      struct.get 39 2   ; std_fs$Walker.options
+      struct.get 37 0   ; std_fs$WalkOptions.descend
       local.set 11   ; $field_48
       local.get 6   ; $field_28
       local.get 11   ; $field_48
-      call.indirect 59   ; fn
+      call.indirect 60   ; fn
       if $L7 void
       else
         br $L2
@@ -2444,21 +2472,21 @@ fn 36 std_fs$glob_files (string,string) -> ref
       local.get 6   ; $field_28
       struct.get 3 0   ; std_fs$WalkEntry.path
       ref.cast 5   ; string
-      call 33   ; std_fs$in_working_directory
-      call 34   ; std_fs$list_dir
+      call 34   ; std_fs$in_working_directory
+      call 35   ; std_fs$list_dir
       local.tee 13   ; __fallback_1
       local.set 14   ; listed
       local.get 13   ; __fallback_1
-      type_check 34   ; std_io$IOError
+      type_check 35   ; std_io$IOError
       if $L8 void
         local.get 3   ; __fallback_0
-        struct.get 38 0   ; std_fs$Walker.errors
+        struct.get 39 0   ; std_fs$Walker.errors
         local.set 15   ; $field_57
         local.get 14   ; listed
         local.set 16   ; $cast_58
         local.get 15   ; $field_57
         local.get 16   ; $cast_58
-        array.push 34   ; std_io$IOError
+        array.push 35   ; std_io$IOError
         br $L2
       end $L8
       local.get 13   ; __fallback_1
@@ -2473,7 +2501,7 @@ fn 36 std_fs$glob_files (string,string) -> ref
       local.set 18   ; $field_61
       local.get 6   ; $field_28
       struct.get 3 4   ; std_fs$WalkEntry.depth
-      ref.cast 7   ; i64
+      ref.cast 6   ; i64
       i64.const 1
       i64.checked_add
       local.set 19   ; $add_checked_64
@@ -2482,74 +2510,74 @@ fn 36 std_fs$glob_files (string,string) -> ref
       local.get 17   ; $field_60
       local.get 18   ; $field_61
       local.get 19   ; $add_checked_64
-      call 32   ; std_fs$push_entries
+      call 33   ; std_fs$push_entries
       br $L2
     end $L3
   end $L2
   local.get 4   ; glob
-  call 12   ; std_core$$array$Into$into__string
+  call 13   ; std_core$$array$Into$into__string
   local.set 20   ; $call_65
-  fn.ref 100 71   ; std_string$compare_ascending fn
+  fn.ref 101 73   ; std_string$compare_ascending fn
   local.set 2   ; glob
   local.get 20   ; $call_65
   local.get 2   ; glob
-  call 95   ; std_sort$sort__string
+  call 96   ; std_sort$sort__string
   return
 end
 
-fn 37 std_fs$every_directory (ref) -> bool
+fn 38 std_fs$every_directory (ref) -> bool
   bool.const true
   return
 end
 
-fn 38 std_fs$has_nul (string) -> bool
+fn 39 std_fs$has_nul (string) -> bool
   local.get 0   ; arg 0
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   i32.const 0
-  call 18   ; std_core$index_of__u8
+  call 19   ; std_core$index_of__u8
   type_check 0   ; null
   bool.not
   return
 end
 
-fn 39 std_fs$system_remove (string,ref) -> any
+fn 40 std_fs$system_remove (string,ref) -> any
   local __fallback_0 ref
   local record ref
   local.get 0   ; arg 0
   bool.const false
-  call 46   ; std_fs$stat_record
+  call 47   ; std_fs$stat_record
   local.tee 2   ; __fallback_0
   local.set 3   ; record
   local.get 2   ; __fallback_0
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L0 void
     local.get 3   ; record
     return
   end $L0
   local.get 2   ; __fallback_0
-  struct.get 48 0   ; std_fs$StatRecord.kind
+  struct.get 49 0   ; std_fs$StatRecord.kind
   i32.const 1
   i32.eq
   if $L1 void
   else
     local.get 0   ; arg 0
-    call.import 17   ; system_posix$unlink
+    call.import 16   ; system_posix$unlink
     i32.const 0
     i32.eq
     string.const 28   ; "cannot remove file"
-    call 67   ; std_io$failure_unless
+    call 68   ; std_io$failure_unless
     return
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 47   ; std_fs$remove_directory
+  call 48   ; std_fs$remove_directory
   return
 end
 
-fn 40 std_fs$mkdir_one (string) -> bool
+fn 41 std_fs$mkdir_one (string) -> bool
   local.get 0   ; arg 0
   i32.const 511
-  call 80   ; system_posix$mkdir
+  call 81   ; system_posix$mkdir
   i32.const 0
   i32.eq
   if $L0 void
@@ -2557,11 +2585,11 @@ fn 40 std_fs$mkdir_one (string) -> bool
     return
   end $L0
   local.get 0   ; arg 0
-  call 48   ; std_fs$system_is_dir
+  call 49   ; std_fs$system_is_dir
   return
 end
 
-fn 41 std_fs$create (string) -> ref
+fn 42 std_fs$create (string) -> ref
   local $struct_7 ref
   bool.const false
   bool.const true
@@ -2569,41 +2597,41 @@ fn 41 std_fs$create (string) -> ref
   bool.const true
   bool.const true
   bool.const false
-  struct.new 49   ; std_fs$OpenOptions
+  struct.new 50   ; std_fs$OpenOptions
   local.set 1   ; $struct_7
   local.get 0   ; arg 0
   local.get 1   ; $struct_7
-  call 49   ; std_fs$open
+  call 50   ; std_fs$open
   return
 end
 
-fn 42 std_fs$close (ref) -> any
+fn 43 std_fs$close (ref) -> any
   local.get 0   ; arg 0
-  struct.get 46 1   ; std_fs$File.closed
+  struct.get 47 1   ; std_fs$File.closed
   ref.cast 4   ; bool
   if $L0 void
   else
     local.get 0   ; arg 0
     bool.const true
-    struct.set 46 1   ; std_fs$File.closed
+    struct.set 47 1   ; std_fs$File.closed
     local.get 0   ; arg 0
-    struct.get 46 0   ; std_fs$File.handle
-    call 50   ; std_fs$system_close
+    struct.get 47 0   ; std_fs$File.handle
+    call 51   ; std_fs$system_close
     return
   end $L0
   void.const
   return
 end
 
-fn 43 std_fs$by_name_descending (ref,ref) -> bool
+fn 44 std_fs$by_name_descending (ref,ref) -> bool
   local $field_2 string
   local $field_3 string
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_fs$ListedEntry.name
+  struct.get 14 0   ; std_fs$ListedEntry.name
   ref.cast 5   ; string
   local.set 2   ; $field_2
   local.get 1   ; arg 1
-  struct.get 13 0   ; std_fs$ListedEntry.name
+  struct.get 14 0   ; std_fs$ListedEntry.name
   ref.cast 5   ; string
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -2614,9 +2642,9 @@ fn 43 std_fs$by_name_descending (ref,ref) -> bool
   return
 end
 
-fn 44 std_fs$in_evaluation_directory (string,u8) -> string
+fn 45 std_fs$in_evaluation_directory (string,u8) -> string
   local __fallback_0 any
-  call.import 4   ; std_core$Runtime$comptime_working_directory
+  call.import 5   ; std_core$Runtime$comptime_working_directory
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -2627,11 +2655,11 @@ fn 44 std_fs$in_evaluation_directory (string,u8) -> string
   ref.cast 5   ; string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 87   ; std_path$join_on
+  call 88   ; std_path$join_on
   return
 end
 
-fn 45 std_fs$kind_of_dirent (string,string,i32) -> u8
+fn 46 std_fs$kind_of_dirent (string,string,i32) -> u8
   local __fallback_0 ref
   local.get 2   ; arg 2
   i32.const 0
@@ -2641,7 +2669,7 @@ fn 45 std_fs$kind_of_dirent (string,string,i32) -> u8
     i32.to_i64
     i64.const 12
     i64.shl
-    call 51   ; std_fs$kind_of_mode
+    call 52   ; std_fs$kind_of_mode
     return
   end $L0
   local.get 0   ; arg 0
@@ -2649,19 +2677,19 @@ fn 45 std_fs$kind_of_dirent (string,string,i32) -> u8
   local.get 1   ; arg 1
   call 3   ; concat_3
   bool.const false
-  call 46   ; std_fs$stat_record
+  call 47   ; std_fs$stat_record
   local.tee 3   ; __fallback_0
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     i32.const 3
     return
   end $L1
   local.get 3   ; __fallback_0
-  struct.get 48 0   ; std_fs$StatRecord.kind
+  struct.get 49 0   ; std_fs$StatRecord.kind
   return
 end
 
-fn 46 std_fs$stat_record (string,bool) -> ref
+fn 47 std_fs$stat_record (string,bool) -> ref
   local $struct_14 ref
   local $struct_17 ref
   local $call_27 u8
@@ -2688,49 +2716,49 @@ fn 46 std_fs$stat_record (string,bool) -> ref
   i64.const 0
   local.get 2   ; $struct_14
   local.get 3   ; $struct_17
-  struct.new 53   ; system_posix$LinuxX86Stat
+  struct.new 54   ; system_posix$LinuxX86Stat
   local.set 2   ; $struct_14
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $struct_14
-  call 52   ; std_fs$probe
+  call 53   ; std_fs$probe
   i32.const 0
   i32.ne
   if $L0 void
   else
     local.get 2   ; $struct_14
-    struct.get 53 3   ; system_posix$LinuxX86Stat.st_mode
-    ref.cast 22   ; u32
+    struct.get 54 3   ; system_posix$LinuxX86Stat.st_mode
+    ref.cast 23   ; u32
     u32.to_i64
-    call 51   ; std_fs$kind_of_mode
+    call 52   ; std_fs$kind_of_mode
     local.set 4   ; $call_27
     local.get 2   ; $struct_14
-    struct.get 53 3   ; system_posix$LinuxX86Stat.st_mode
-    ref.cast 22   ; u32
+    struct.get 54 3   ; system_posix$LinuxX86Stat.st_mode
+    ref.cast 23   ; u32
     u32.to_i64
     i64.const 4095
     i64.bitand
     local.set 5   ; $bitand_31
     local.get 2   ; $struct_14
-    struct.get 53 7   ; system_posix$LinuxX86Stat.st_size
-    ref.cast 7   ; i64
+    struct.get 54 7   ; system_posix$LinuxX86Stat.st_size
+    ref.cast 6   ; i64
     local.set 6   ; $field_32
     local.get 2   ; $struct_14
-    call 81   ; system_posix$modified_at
+    call 82   ; system_posix$modified_at
     local.set 7   ; $call_33
     local.get 4   ; $call_27
     local.get 5   ; $bitand_31
     local.get 6   ; $field_32
     local.get 7   ; $call_33
-    struct.new 48   ; std_fs$StatRecord
+    struct.new 49   ; std_fs$StatRecord
     return
   end $L0
   string.const 30   ; "cannot probe file"
-  call 66   ; std_io$last_io_error
+  call 67   ; std_io$last_io_error
   return
 end
 
-fn 47 std_fs$remove_directory (string,ref) -> any
+fn 48 std_fs$remove_directory (string,ref) -> any
   local __fallback_0 ref
   local names ref
   local __for_len_2 i64
@@ -2739,15 +2767,15 @@ fn 47 std_fs$remove_directory (string,ref) -> any
   local __fallback_4 any
   local removed any
   local.get 1   ; arg 1
-  struct.get 32 0   ; std_fs$RemoveOptions.recursive
+  struct.get 33 0   ; std_fs$RemoveOptions.recursive
   ref.cast 4   ; bool
   if $L0 void
     local.get 0   ; arg 0
-    call 53   ; std_fs$read_dir
+    call 54   ; std_fs$read_dir
     local.tee 2   ; __fallback_0
     local.set 3   ; names
     local.get 2   ; __fallback_0
-    type_check 34   ; std_io$IOError
+    type_check 35   ; std_io$IOError
     if $L1 void
       local.get 3   ; names
       return
@@ -2764,7 +2792,7 @@ fn 47 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 25   ; string[*]
+        array.get 26   ; string[*]
         ref.cast 5   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -2772,14 +2800,14 @@ fn 47 std_fs$remove_directory (string,ref) -> any
         local.get 6   ; name
         call 3   ; concat_3
         local.get 1   ; arg 1
-        call 28   ; std_fs$remove
+        call 29   ; std_fs$remove
         local.tee 7   ; __fallback_4
         local.set 8   ; removed
         local.get 7   ; __fallback_4
-        type_check 34   ; std_io$IOError
+        type_check 35   ; std_io$IOError
         if $L4 void
           local.get 8   ; removed
-          ref.cast 34   ; std_io$IOError
+          ref.cast 35   ; std_io$IOError
           return
         end $L4
         local.get 5   ; __for_i_3
@@ -2791,11 +2819,11 @@ fn 47 std_fs$remove_directory (string,ref) -> any
     end $L2
   end $L0
   local.get 0   ; arg 0
-  call 54   ; std_fs$system_remove_directory
+  call 55   ; std_fs$system_remove_directory
   return
 end
 
-fn 48 std_fs$system_is_dir (string) -> bool
+fn 49 std_fs$system_is_dir (string) -> bool
   local $struct_13 ref
   local $struct_16 ref
   i64.const 0
@@ -2818,19 +2846,19 @@ fn 48 std_fs$system_is_dir (string) -> bool
   i64.const 0
   local.get 1   ; $struct_13
   local.get 2   ; $struct_16
-  struct.new 53   ; system_posix$LinuxX86Stat
+  struct.new 54   ; system_posix$LinuxX86Stat
   local.set 1   ; $struct_13
   local.get 0   ; arg 0
   local.get 1   ; $struct_13
-  call.import 12   ; system_posix$stat
+  call.import 11   ; system_posix$stat
   i32.const 0
   i32.eq
   if $L0 void
     local.get 1   ; $struct_13
-    struct.get 53 3   ; system_posix$LinuxX86Stat.st_mode
-    ref.cast 22   ; u32
+    struct.get 54 3   ; system_posix$LinuxX86Stat.st_mode
+    ref.cast 23   ; u32
     u32.to_i64
-    call 51   ; std_fs$kind_of_mode
+    call 52   ; std_fs$kind_of_mode
     i32.const 1
     i32.eq
     return
@@ -2839,44 +2867,44 @@ fn 48 std_fs$system_is_dir (string) -> bool
   return
 end
 
-fn 49 std_fs$open (string,ref) -> ref
+fn 50 std_fs$open (string,ref) -> ref
   local __fallback_0 any
   local refusal any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 55   ; std_fs$refusal_of
+  call 56   ; std_fs$refusal_of
   local.tee 2   ; __fallback_0
   local.set 3   ; refusal
   local.get 2   ; __fallback_0
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L0 void
     local.get 3   ; refusal
-    ref.cast 34   ; std_io$IOError
+    ref.cast 35   ; std_io$IOError
     return
   end $L0
   local.get 0   ; arg 0
-  call 33   ; std_fs$in_working_directory
+  call 34   ; std_fs$in_working_directory
   local.get 1   ; arg 1
-  call 56   ; std_fs$system_open
+  call 57   ; std_fs$system_open
   local.tee 2   ; __fallback_0
   local.set 3   ; refusal
   local.get 2   ; __fallback_0
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     local.get 3   ; refusal
-    ref.cast 34   ; std_io$IOError
+    ref.cast 35   ; std_io$IOError
     return
   end $L1
   local.get 2   ; __fallback_0
   bool.const false
-  struct.new 46   ; std_fs$File
+  struct.new 47   ; std_fs$File
   return
 end
 
-fn 50 std_fs$system_close (any) -> any
+fn 51 std_fs$system_close (any) -> any
   local.get 0   ; arg 0
-  call 57   ; std_fs$fd_of
-  call.import 16   ; system_posix$close
+  call 58   ; std_fs$fd_of
+  call.import 15   ; system_posix$close
   i32.const 0
   i32.ne
   if $L0 void
@@ -2885,11 +2913,11 @@ fn 50 std_fs$system_close (any) -> any
     return
   end $L0
   string.const 31   ; "close failed"
-  call 66   ; std_io$last_io_error
+  call 67   ; std_io$last_io_error
   return
 end
 
-fn 51 std_fs$kind_of_mode (i64) -> u8
+fn 52 std_fs$kind_of_mode (i64) -> u8
   local file_type i64
   local.get 0   ; arg 0
   i64.const 61440
@@ -2920,49 +2948,49 @@ fn 51 std_fs$kind_of_mode (i64) -> u8
   return
 end
 
-fn 52 std_fs$probe (string,bool,ref) -> i32
+fn 53 std_fs$probe (string,bool,ref) -> i32
   local.get 1   ; arg 1
   if $L0 void
   else
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call.import 13   ; system_posix$lstat
+    call.import 12   ; system_posix$lstat
     return
   end $L0
   local.get 0   ; arg 0
   local.get 2   ; arg 2
-  call.import 12   ; system_posix$stat
+  call.import 11   ; system_posix$stat
   return
 end
 
-fn 53 std_fs$read_dir (string) -> ref
+fn 54 std_fs$read_dir (string) -> ref
   local listed ref
   local listed ref
   local __for_len_2 i64
   local __for_i_3 i64
   local $field_24 string
   local.get 0   ; arg 0
-  call 38   ; std_fs$has_nul
+  call 39   ; std_fs$has_nul
   if $L0 void
-    data.const 0 58   ; pool[0] std_io$IOError[]
+    data.const 0 59   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 58 safe   ; std_io$IOError[]
+    array.get 59 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
-  call 33   ; std_fs$in_working_directory
-  call 34   ; std_fs$list_dir
+  call 34   ; std_fs$in_working_directory
+  call 35   ; std_fs$list_dir
   local.tee 1   ; listed
   local.set 2   ; listed
   local.get 1   ; listed
-  type_check 34   ; std_io$IOError
+  type_check 35   ; std_io$IOError
   if $L1 void
     local.get 2   ; listed
     return
   end $L1
   local.get 1   ; listed
   array.len
-  array.reserve 15   ; string[]
+  array.reserve 16   ; string[]
   local.set 2   ; listed
   local.get 1   ; listed
   array.len
@@ -2976,8 +3004,8 @@ fn 53 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 24   ; std_fs$ListedEntry[*]
-      struct.get 13 0   ; std_fs$ListedEntry.name
+      array.get 25   ; std_fs$ListedEntry[*]
+      struct.get 14 0   ; std_fs$ListedEntry.name
       ref.cast 5   ; string
       local.set 5   ; $field_24
       local.get 2   ; listed
@@ -2994,40 +3022,40 @@ fn 53 std_fs$read_dir (string) -> ref
   return
 end
 
-fn 54 std_fs$system_remove_directory (string) -> any
+fn 55 std_fs$system_remove_directory (string) -> any
   local.get 0   ; arg 0
-  call.import 18   ; system_posix$rmdir
+  call.import 17   ; system_posix$rmdir
   i32.const 0
   i32.eq
   string.const 32   ; "cannot remove directory"
-  call 67   ; std_io$failure_unless
+  call 68   ; std_io$failure_unless
   return
 end
 
-fn 55 std_fs$refusal_of (string,ref) -> any
+fn 56 std_fs$refusal_of (string,ref) -> any
   local writes bool
   local.get 0   ; arg 0
-  call 38   ; std_fs$has_nul
+  call 39   ; std_fs$has_nul
   if $L0 void
-    data.const 0 58   ; pool[0] std_io$IOError[]
+    data.const 0 59   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 58 safe   ; std_io$IOError[]
+    array.get 59 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
-  struct.get 49 1   ; std_fs$OpenOptions.write
+  struct.get 50 1   ; std_fs$OpenOptions.write
   ref.cast 4   ; bool
   if $L1 void
     bool.const true
     local.set 2   ; writes
   else
     local.get 1   ; arg 1
-    struct.get 49 2   ; std_fs$OpenOptions.append
+    struct.get 50 2   ; std_fs$OpenOptions.append
     ref.cast 4   ; bool
     local.set 2   ; writes
   end $L1
   local.get 1   ; arg 1
-  struct.get 49 0   ; std_fs$OpenOptions.read
+  struct.get 50 0   ; std_fs$OpenOptions.read
   ref.cast 4   ; bool
   if $L2 void
   else
@@ -3035,18 +3063,18 @@ fn 55 std_fs$refusal_of (string,ref) -> any
     if $L3 void
     else
       string.const 33   ; "neither read nor write"
-      call 58   ; std_fs$invalid_options
+      call 59   ; std_fs$invalid_options
       return
     end $L3
   end $L2
   block $L4 void
     local.get 1   ; arg 1
-    struct.get 49 3   ; std_fs$OpenOptions.create
+    struct.get 50 3   ; std_fs$OpenOptions.create
     ref.cast 4   ; bool
     if $L5 void
     else
       local.get 1   ; arg 1
-      struct.get 49 5   ; std_fs$OpenOptions.create_new
+      struct.get 50 5   ; std_fs$OpenOptions.create_new
       ref.cast 4   ; bool
       if $L6 void
       else
@@ -3057,34 +3085,34 @@ fn 55 std_fs$refusal_of (string,ref) -> any
     if $L7 void
     else
       string.const 34   ; "create without write"
-      call 58   ; std_fs$invalid_options
+      call 59   ; std_fs$invalid_options
       return
     end $L7
   end $L4
   local.get 1   ; arg 1
-  struct.get 49 4   ; std_fs$OpenOptions.truncate
+  struct.get 50 4   ; std_fs$OpenOptions.truncate
   ref.cast 4   ; bool
   if $L8 void
     local.get 1   ; arg 1
-    struct.get 49 1   ; std_fs$OpenOptions.write
+    struct.get 50 1   ; std_fs$OpenOptions.write
     ref.cast 4   ; bool
     if $L9 void
     else
       string.const 35   ; "truncate without write"
-      call 58   ; std_fs$invalid_options
+      call 59   ; std_fs$invalid_options
       return
     end $L9
   end $L8
   local.get 1   ; arg 1
-  struct.get 49 4   ; std_fs$OpenOptions.truncate
+  struct.get 50 4   ; std_fs$OpenOptions.truncate
   ref.cast 4   ; bool
   if $L10 void
     local.get 1   ; arg 1
-    struct.get 49 2   ; std_fs$OpenOptions.append
+    struct.get 50 2   ; std_fs$OpenOptions.append
     ref.cast 4   ; bool
     if $L11 void
       string.const 36   ; "truncate with append"
-      call 58   ; std_fs$invalid_options
+      call 59   ; std_fs$invalid_options
       return
     end $L11
     void.const
@@ -3094,50 +3122,50 @@ fn 55 std_fs$refusal_of (string,ref) -> any
   return
 end
 
-fn 56 std_fs$system_open (string,ref) -> any
+fn 57 std_fs$system_open (string,ref) -> any
   local $call_2 i32
   local.get 1   ; arg 1
-  call 59   ; std_fs$open_flags
+  call 60   ; std_fs$open_flags
   local.set 2   ; $call_2
   local.get 0   ; arg 0
   local.get 2   ; $call_2
   i32.const 438
-  call.import 9   ; system_posix$open
+  call.import 10   ; system_posix$open
   local.tee 2   ; $call_2
   i32.const 0
   i32.lt
   if $L0 void
     string.const 37   ; "cannot open file"
-    call 66   ; std_io$last_io_error
+    call 67   ; std_io$last_io_error
     return
   end $L0
   local.get 1   ; arg 1
-  call 60   ; std_fs$access_mode
+  call 61   ; std_fs$access_mode
   i32.const 0
   i32.eq
   if $L1 void
     local.get 2   ; $call_2
-    call 61   ; std_fs$is_directory_descriptor
+    call 62   ; std_fs$is_directory_descriptor
     if $L2 void
       local.get 2   ; $call_2
-      call.import 16   ; system_posix$close
+      call.import 15   ; system_posix$close
       drop
       i32.const 21
-      call 62   ; std_fs$is_a_directory
+      call 63   ; std_fs$is_a_directory
       return
     end $L2
     local.get 2   ; $call_2
-    retag 51   ; system_posix$Fd
+    retag 52   ; system_posix$Fd
     return
   end $L1
   local.get 2   ; $call_2
-  retag 51   ; system_posix$Fd
+  retag 52   ; system_posix$Fd
   return
 end
 
-fn 57 std_fs$fd_of (any) -> i32
+fn 58 std_fs$fd_of (any) -> i32
   local.get 0   ; arg 0
-  type_check 51   ; system_posix$Fd
+  type_check 52   ; system_posix$Fd
   if $L0 void
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
@@ -3147,27 +3175,27 @@ fn 57 std_fs$fd_of (any) -> i32
   return
 end
 
-fn 58 std_fs$invalid_options (string) -> ref
+fn 59 std_fs$invalid_options (string) -> ref
   string.const 38   ; "invalid open options: "
   local.get 0   ; arg 0
   call 2   ; concat_2
   i32.const 10
   i32.const 0
-  struct.new 34   ; std_io$IOError
+  struct.new 35   ; std_io$IOError
   return
 end
 
-fn 59 std_fs$open_flags (ref) -> i32
+fn 60 std_fs$open_flags (ref) -> i32
   local $call_2 i32
   local.get 0   ; arg 0
-  call 60   ; std_fs$access_mode
+  call 61   ; std_fs$access_mode
   local.set 1   ; $call_2
   i32.const 524288
   local.get 1   ; $call_2
   i32.bitor
   local.set 1   ; $call_2
   local.get 0   ; arg 0
-  struct.get 49 2   ; std_fs$OpenOptions.append
+  struct.get 50 2   ; std_fs$OpenOptions.append
   ref.cast 4   ; bool
   if $L0 void
     local.get 1   ; $call_2
@@ -3176,7 +3204,7 @@ fn 59 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L0
   local.get 0   ; arg 0
-  struct.get 49 3   ; std_fs$OpenOptions.create
+  struct.get 50 3   ; std_fs$OpenOptions.create
   ref.cast 4   ; bool
   if $L1 void
     local.get 1   ; $call_2
@@ -3185,7 +3213,7 @@ fn 59 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L1
   local.get 0   ; arg 0
-  struct.get 49 4   ; std_fs$OpenOptions.truncate
+  struct.get 50 4   ; std_fs$OpenOptions.truncate
   ref.cast 4   ; bool
   if $L2 void
     local.get 1   ; $call_2
@@ -3194,7 +3222,7 @@ fn 59 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L2
   local.get 0   ; arg 0
-  struct.get 49 5   ; std_fs$OpenOptions.create_new
+  struct.get 50 5   ; std_fs$OpenOptions.create_new
   ref.cast 4   ; bool
   if $L3 void
     local.get 1   ; $call_2
@@ -3209,22 +3237,22 @@ fn 59 std_fs$open_flags (ref) -> i32
   return
 end
 
-fn 60 std_fs$access_mode (ref) -> i32
+fn 61 std_fs$access_mode (ref) -> i32
   local writes bool
   local.get 0   ; arg 0
-  struct.get 49 1   ; std_fs$OpenOptions.write
+  struct.get 50 1   ; std_fs$OpenOptions.write
   ref.cast 4   ; bool
   if $L0 void
     bool.const true
     local.set 1   ; writes
   else
     local.get 0   ; arg 0
-    struct.get 49 2   ; std_fs$OpenOptions.append
+    struct.get 50 2   ; std_fs$OpenOptions.append
     ref.cast 4   ; bool
     local.set 1   ; writes
   end $L0
   local.get 0   ; arg 0
-  struct.get 49 0   ; std_fs$OpenOptions.read
+  struct.get 50 0   ; std_fs$OpenOptions.read
   ref.cast 4   ; bool
   if $L1 void
     local.get 1   ; writes
@@ -3243,7 +3271,7 @@ fn 60 std_fs$access_mode (ref) -> i32
   return
 end
 
-fn 61 std_fs$is_directory_descriptor (i32) -> bool
+fn 62 std_fs$is_directory_descriptor (i32) -> bool
   local $struct_13 ref
   local $struct_16 ref
   i64.const 0
@@ -3266,19 +3294,19 @@ fn 61 std_fs$is_directory_descriptor (i32) -> bool
   i64.const 0
   local.get 1   ; $struct_13
   local.get 2   ; $struct_16
-  struct.new 53   ; system_posix$LinuxX86Stat
+  struct.new 54   ; system_posix$LinuxX86Stat
   local.set 1   ; $struct_13
   local.get 0   ; arg 0
   local.get 1   ; $struct_13
-  call.import 14   ; system_posix$fstat
+  call.import 13   ; system_posix$fstat
   i32.const 0
   i32.eq
   if $L0 void
     local.get 1   ; $struct_13
-    struct.get 53 3   ; system_posix$LinuxX86Stat.st_mode
-    ref.cast 22   ; u32
+    struct.get 54 3   ; system_posix$LinuxX86Stat.st_mode
+    ref.cast 23   ; u32
     u32.to_i64
-    call 51   ; std_fs$kind_of_mode
+    call 52   ; std_fs$kind_of_mode
     i32.const 1
     i32.eq
     return
@@ -3287,15 +3315,15 @@ fn 61 std_fs$is_directory_descriptor (i32) -> bool
   return
 end
 
-fn 62 std_fs$is_a_directory (i32) -> ref
+fn 63 std_fs$is_a_directory (i32) -> ref
   string.const 39   ; "is a directory"
   i32.const 6
   local.get 0   ; arg 0
-  struct.new 34   ; std_io$IOError
+  struct.new 35   ; std_io$IOError
   return
 end
 
-fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
+fn 64 std_fs$File$std_io$Writer$write (ref,any) -> any
   local bytes ref
   local done i64
   local $len_10 i64
@@ -3306,16 +3334,16 @@ fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
   local __fallback_0 any
   local n any
   local.get 0   ; arg 0
-  struct.get 46 1   ; std_fs$File.closed
+  struct.get 47 1   ; std_fs$File.closed
   ref.cast 4   ; bool
   if $L0 void
-    data.const 1 58   ; pool[1] std_io$IOError[]
+    data.const 1 59   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 58 safe   ; std_io$IOError[]
+    array.get 59 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
-  call 74   ; std_io$bytes_of
+  call 75   ; std_io$bytes_of
   local.set 2   ; bytes
   i64.const 0
   local.set 3   ; done
@@ -3328,7 +3356,7 @@ fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
     i64.lt
     if $L2 void
       local.get 0   ; arg 0
-      struct.get 46 0   ; std_fs$File.handle
+      struct.get 47 0   ; std_fs$File.handle
       local.set 6   ; $field_13
       local.get 2   ; bytes
       array.len
@@ -3336,22 +3364,22 @@ fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
       local.get 2   ; bytes
       local.get 3   ; done
       local.get 7   ; $len_14
-      array.slice 10   ; u8[]
+      array.slice 9   ; u8[]
       local.set 8   ; $slice_15
       local.get 6   ; $field_13
       local.get 8   ; $slice_15
-      call 65   ; std_fs$system_write
+      call 66   ; std_fs$system_write
       local.tee 9   ; __fallback_0
       local.set 10   ; n
       local.get 9   ; __fallback_0
-      type_check 34   ; std_io$IOError
+      type_check 35   ; std_io$IOError
       if $L3 void
         local.get 10   ; n
-        ref.cast 34   ; std_io$IOError
+        ref.cast 35   ; std_io$IOError
         return
       end $L3
       local.get 9   ; __fallback_0
-      ref.cast 7   ; i64
+      ref.cast 6   ; i64
       local.tee 5   ; n
       i64.const 0
       i64.eq
@@ -3359,7 +3387,7 @@ fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
         string.const 40   ; "write failed: nothing written"
         i32.const 0
         i32.const 0
-        struct.new 34   ; std_io$IOError
+        struct.new 35   ; std_io$IOError
         return
       end $L4
       local.get 3   ; done
@@ -3373,7 +3401,7 @@ fn 63 std_fs$File$std_io$Writer$write (ref,any) -> any
   return
 end
 
-fn 64 std_fs$EntryKind$std_core$Display$to_string (u8) -> string
+fn 65 std_fs$EntryKind$std_core$Display$to_string (u8) -> string
   local if_res string
   local.get 0   ; arg 0
   i32.const 0
@@ -3412,19 +3440,19 @@ fn 64 std_fs$EntryKind$std_core$Display$to_string (u8) -> string
   return
 end
 
-fn 65 std_fs$system_write (any,ref) -> any
+fn 66 std_fs$system_write (any,ref) -> any
   local n i64
   loop $L0 void
     local.get 0   ; arg 0
-    call 57   ; std_fs$fd_of
+    call 58   ; std_fs$fd_of
     local.get 1   ; arg 1
-    call 79   ; system_posix$write
+    call 80   ; system_posix$write
     local.tee 2   ; n
     i64.const 0
     i64.ge
     if $L1 void
     else
-      call.import 19   ; system_runtime$vader_last_errno
+      call.import 18   ; system_runtime$vader_last_errno
       i32.const 4
       i32.ne
       if $L2 void
@@ -3432,57 +3460,57 @@ fn 65 std_fs$system_write (any,ref) -> any
         br $L0
       end $L2
       string.const 45   ; "write failed"
-      call 66   ; std_io$last_io_error
+      call 67   ; std_io$last_io_error
       return
     end $L1
   end $L0
   local.get 2   ; n
-  retag 7   ; i64
+  retag 6   ; i64
   return
 end
 
-fn 66 std_io$last_io_error (string) -> ref
-  call.import 19   ; system_runtime$vader_last_errno
+fn 67 std_io$last_io_error (string) -> ref
+  call.import 18   ; system_runtime$vader_last_errno
   local.get 0   ; arg 0
-  call 68   ; std_io$io_error_of
+  call 69   ; std_io$io_error_of
   return
 end
 
-fn 67 std_io$failure_unless (bool,string) -> any
+fn 68 std_io$failure_unless (bool,string) -> any
   local.get 0   ; arg 0
   if $L0 void
   else
     local.get 1   ; arg 1
-    call 66   ; std_io$last_io_error
+    call 67   ; std_io$last_io_error
     return
   end $L0
   void.const
   return
 end
 
-fn 68 std_io$io_error_of (i32,string) -> ref
+fn 69 std_io$io_error_of (i32,string) -> ref
   local $call_2 u8
   local.get 0   ; arg 0
-  call 70   ; std_io$errno_kind
+  call 71   ; std_io$errno_kind
   local.set 2   ; $call_2
   local.get 1   ; arg 1
   local.get 2   ; $call_2
   local.get 0   ; arg 0
-  call 69   ; std_io$classified_error
+  call 70   ; std_io$classified_error
   return
 end
 
-fn 69 std_io$classified_error (string,u8,i32) -> ref
+fn 70 std_io$classified_error (string,u8,i32) -> ref
   local.get 1   ; arg 1
   local.get 0   ; arg 0
-  call 71   ; std_io$describe_io_error_kind
+  call 72   ; std_io$describe_io_error_kind
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  struct.new 34   ; std_io$IOError
+  struct.new 35   ; std_io$IOError
   return
 end
 
-fn 70 std_io$errno_kind (i32) -> u8
+fn 71 std_io$errno_kind (i32) -> u8
   local.get 0   ; arg 0
   i32.const 2
   i32.eq
@@ -3642,7 +3670,7 @@ fn 70 std_io$errno_kind (i32) -> u8
   return
 end
 
-fn 71 std_io$describe_io_error_kind (u8,string) -> string
+fn 72 std_io$describe_io_error_kind (u8,string) -> string
   local if_res string
   local.get 0   ; arg 0
   i32.const 1
@@ -3817,14 +3845,14 @@ fn 71 std_io$describe_io_error_kind (u8,string) -> string
   return
 end
 
-fn 72 std_io$IOError$std_core$Error$message (ref) -> string
+fn 73 std_io$IOError$std_core$Error$message (ref) -> string
   local.get 0   ; arg 0
-  struct.get 34 0   ; std_io$IOError.msg
+  struct.get 35 0   ; std_io$IOError.msg
   ref.cast 5   ; string
   return
 end
 
-fn 73 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
+fn 74 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   local if_res string
   local.get 0   ; arg 0
   i32.const 0
@@ -3999,24 +4027,24 @@ fn 73 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   return
 end
 
-fn 74 std_io$bytes_of (any) -> ref
+fn 75 std_io$bytes_of (any) -> ref
   local.get 0   ; arg 0
   type_check 5   ; string
   if $L0 void
     local.get 0   ; arg 0
     ref.cast 5   ; string
-    call.import 0   ; std_core$Runtime$bytes
+    call.import 1   ; std_core$Runtime$bytes
     return
   end $L0
   local.get 0   ; arg 0
-  ref.cast 10   ; u8[]
+  ref.cast 9   ; u8[]
   return
 end
 
-fn 75 std_testing$assert_succeeds (any) -> void
+fn 76 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 64   ; ref std_core$Error
+  type_check 65   ; ref std_core$Error
   if $L0 void
   else
     return
@@ -4027,14 +4055,14 @@ fn 75 std_testing$assert_succeeds (any) -> void
   string.const 85   ; "assert_succeeds failed: "
   local.get 1   ; $vcall_4
   call 2   ; concat_2
-  call.import 2   ; std_core$Runtime$panic
+  call.import 3   ; std_core$Runtime$panic
   unreachable "a no-return call returned"
 end
 
-fn 76 system_posix$opendir (string) -> ref
+fn 77 system_posix$opendir (string) -> ref
   local handed any
   local.get 0   ; arg 0
-  call.import 5   ; system_posix$opendir$extern_import
+  call.import 6   ; system_posix$opendir$extern_import
   local.tee 1   ; handed
   type_check 0   ; null
   if $L0 void
@@ -4044,30 +4072,30 @@ fn 76 system_posix$opendir (string) -> ref
   local.get 1   ; handed
   bool.const false
   bool.const false
-  struct.new 27   ; std_core$CResource
+  struct.new 28   ; std_core$CResource
   return
 end
 
-fn 77 system_posix$closedir (ref) -> i32
+fn 78 system_posix$closedir (ref) -> i32
   local returned i32
   local.get 0   ; arg 0
-  struct.get 27 1   ; std_core$CResource.freed
+  struct.get 28 1   ; std_core$CResource.freed
   ref.cast 4   ; bool
   if $L0 void
     unreachable "`closedir`: `dirp`, a `Dir`, was freed already"
   else
     local.get 0   ; arg 0
-    struct.get 27 2   ; std_core$CResource.lent
+    struct.get 28 2   ; std_core$CResource.lent
     ref.cast 4   ; bool
     if $L1 void
     else
       local.get 0   ; arg 0
-      struct.get 27 0   ; std_core$CResource.address
-      call.import 6   ; system_posix$closedir$extern_import
+      struct.get 28 0   ; std_core$CResource.address
+      call.import 7   ; system_posix$closedir$extern_import
       local.set 1   ; returned
       local.get 0   ; arg 0
       bool.const true
-      struct.set 27 1   ; std_core$CResource.freed
+      struct.set 28 1   ; std_core$CResource.freed
       local.get 1   ; returned
       return
     end $L1
@@ -4075,21 +4103,32 @@ fn 77 system_posix$closedir (ref) -> i32
   end $L0
 end
 
-fn 78 system_posix$readdir (ref) -> any
+fn 79 system_posix$readdir (ref) -> ref
+  local returned any
   local.get 0   ; arg 0
-  struct.get 27 1   ; std_core$CResource.freed
+  struct.get 28 1   ; std_core$CResource.freed
   ref.cast 4   ; bool
   if $L0 void
+    unreachable "`readdir`: `dirp`, a `Dir`, was freed already"
   else
     local.get 0   ; arg 0
-    struct.get 27 0   ; std_core$CResource.address
-    call.import 7   ; system_posix$readdir$extern_import
+    struct.get 28 0   ; std_core$CResource.address
+    call.import 8   ; system_posix$readdir$extern_import
+    local.tee 1   ; returned
+    type_check 0   ; null
+    if $L1 void
+      null.const
+      return
+    end $L1
+    local.get 1   ; returned
+    ref.cast 30   ; pointer
+    ref.cast 6   ; i64
+    call.import 0   ; __c_struct_at_system_posix_LinuxDirent
     return
   end $L0
-  unreachable "`readdir`: `dirp`, a `Dir`, was freed already"
 end
 
-fn 79 system_posix$write (i32,ref) -> i64
+fn 80 system_posix$write (i32,ref) -> i64
   local $cast_3 u64
   local.get 1   ; arg 1
   array.len
@@ -4098,36 +4137,36 @@ fn 79 system_posix$write (i32,ref) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; $cast_3
-  call.import 15   ; system_posix$write$extern_import
+  call.import 14   ; system_posix$write$extern_import
   return
 end
 
-fn 80 system_posix$mkdir (string,u32) -> i32
+fn 81 system_posix$mkdir (string,u32) -> i32
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call.import 8   ; system_posix$mkdir_linux
+  call.import 9   ; system_posix$mkdir_linux
   return
 end
 
-fn 81 system_posix$modified_at (ref) -> i64
+fn 82 system_posix$modified_at (ref) -> i64
   local.get 0   ; arg 0
-  struct.get 53 11   ; system_posix$LinuxX86Stat.st_mtim
-  call 82   ; system_posix$nanoseconds_of_timespec
+  struct.get 54 11   ; system_posix$LinuxX86Stat.st_mtim
+  call 83   ; system_posix$nanoseconds_of_timespec
   return
 end
 
-fn 82 system_posix$nanoseconds_of_timespec (ref) -> i64
+fn 83 system_posix$nanoseconds_of_timespec (ref) -> i64
   local $mul_checked_3 i64
   local $field_4 i64
   local.get 0   ; arg 0
   struct.get 68 0   ; system_posix$Timespec.tv_sec
-  ref.cast 7   ; i64
+  ref.cast 6   ; i64
   i64.const 1000000000
   i64.checked_mul
   local.set 1   ; $mul_checked_3
   local.get 0   ; arg 0
   struct.get 68 1   ; system_posix$Timespec.tv_nsec
-  ref.cast 7   ; i64
+  ref.cast 6   ; i64
   local.set 2   ; $field_4
   local.get 1   ; $mul_checked_3
   local.get 2   ; $field_4
@@ -4135,35 +4174,35 @@ fn 82 system_posix$nanoseconds_of_timespec (ref) -> i64
   return
 end
 
-fn 83 std_path$to_path (string) -> string
+fn 84 std_path$to_path (string) -> string
   local $call_4 u8
   local.get 0   ; arg 0
   string.const 29   ; "/"
-  call 101   ; std_string$ends_with
+  call 102   ; std_string$ends_with
   if $L0 void
   else
     local.get 0   ; arg 0
     return
   end $L0
-  call.import 3   ; std_core$Runtime$current_os
+  call.import 4   ; std_core$Runtime$current_os
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
-  call 85   ; std_path$without_trailing_separators
+  call 86   ; std_path$without_trailing_separators
   return
 end
 
-fn 84 std_path$root (string) -> string
+fn 85 std_path$root (string) -> string
   local s string
   local $call_4 u8
   local $call_5 i64
   local.get 0   ; arg 0
   local.set 1   ; s
-  call.import 3   ; std_core$Runtime$current_os
+  call.import 4   ; std_core$Runtime$current_os
   local.set 2   ; $call_4
   local.get 1   ; s
   local.get 2   ; $call_4
-  call 86   ; std_path$root_length
+  call 87   ; std_path$root_length
   local.set 3   ; $call_5
   local.get 1   ; s
   i64.const 0
@@ -4172,7 +4211,7 @@ fn 84 std_path$root (string) -> string
   return
 end
 
-fn 85 std_path$without_trailing_separators (string,u8) -> string
+fn 86 std_path$without_trailing_separators (string,u8) -> string
   local n i64
   local $sub_checked_7 i64
   local $sub_checked_16 i64
@@ -4200,7 +4239,7 @@ fn 85 std_path$without_trailing_separators (string,u8) -> string
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 86   ; std_path$root_length
+  call 87   ; std_path$root_length
   local.set 3   ; $sub_checked_7
   block $L2 void
     loop $L3 void
@@ -4236,12 +4275,12 @@ fn 85 std_path$without_trailing_separators (string,u8) -> string
   return
 end
 
-fn 86 std_path$root_length (string,u8) -> i64
+fn 87 std_path$root_length (string,u8) -> i64
   local prefix i64
   local $call_4 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 88   ; std_path$prefix_length
+  call 89   ; std_path$prefix_length
   local.set 2   ; prefix
   local.get 0   ; arg 0
   string.byte_len
@@ -4268,22 +4307,22 @@ fn 86 std_path$root_length (string,u8) -> i64
   return
 end
 
-fn 87 std_path$join_on (string,string,u8) -> string
+fn 88 std_path$join_on (string,string,u8) -> string
   local or_res bool
   local $call_15 i64
   local $call_25 i64
   local separator string
   local.get 1   ; arg 1
-  call 9   ; std_core$is_empty_1
+  call 10   ; std_core$is_empty_1
   if $L0 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 85   ; std_path$without_trailing_separators
+    call 86   ; std_path$without_trailing_separators
     return
   end $L0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 88   ; std_path$prefix_length
+  call 89   ; std_path$prefix_length
   i64.const 0
   i64.gt
   if $L1 void
@@ -4292,23 +4331,23 @@ fn 87 std_path$join_on (string,string,u8) -> string
   else
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 89   ; std_path$is_absolute_on
+    call 90   ; std_path$is_absolute_on
     local.set 3   ; or_res
   end $L1
   local.get 3   ; or_res
   if $L2 void
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 85   ; std_path$without_trailing_separators
+    call 86   ; std_path$without_trailing_separators
     return
   end $L2
   local.get 1   ; arg 1
   string.const 29   ; "/"
-  call 103   ; std_string$starts_with
+  call 104   ; std_string$starts_with
   if $L3 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 88   ; std_path$prefix_length
+    call 89   ; std_path$prefix_length
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     i64.const 0
@@ -4317,12 +4356,12 @@ fn 87 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 2   ; concat_2
     local.get 2   ; arg 2
-    call 85   ; std_path$without_trailing_separators
+    call 86   ; std_path$without_trailing_separators
     return
   end $L3
   local.get 0   ; arg 0
   string.const 29   ; "/"
-  call 101   ; std_string$ends_with
+  call 102   ; std_string$ends_with
   if $L4 void
     bool.const true
     local.set 3   ; or_res
@@ -4332,7 +4371,7 @@ fn 87 std_path$join_on (string,string,u8) -> string
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 88   ; std_path$prefix_length
+    call 89   ; std_path$prefix_length
     local.set 5   ; $call_25
     local.get 4   ; $call_15
     local.get 5   ; $call_25
@@ -4348,7 +4387,7 @@ fn 87 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 3   ; concat_3
     local.get 2   ; arg 2
-    call 85   ; std_path$without_trailing_separators
+    call 86   ; std_path$without_trailing_separators
     return
   end $L5
   string.const 29   ; "/"
@@ -4358,11 +4397,11 @@ fn 87 std_path$join_on (string,string,u8) -> string
   local.get 1   ; arg 1
   call 3   ; concat_3
   local.get 2   ; arg 2
-  call 85   ; std_path$without_trailing_separators
+  call 86   ; std_path$without_trailing_separators
   return
 end
 
-fn 88 std_path$prefix_length (string,u8) -> i64
+fn 89 std_path$prefix_length (string,u8) -> i64
   local n i64
   local __fallback_0 any
   local $add_checked_39 i64
@@ -4382,7 +4421,7 @@ fn 88 std_path$prefix_length (string,u8) -> i64
     local.get 0   ; arg 0
     i64.const 0
     string.byte_at
-    call 90   ; std_path$is_ascii_letter
+    call 91   ; std_path$is_ascii_letter
     if $L2 void
       local.get 0   ; arg 0
       i64.const 1
@@ -4431,7 +4470,7 @@ fn 88 std_path$prefix_length (string,u8) -> i64
   end $L7
   local.get 0   ; arg 0
   i64.const 2
-  call 91   ; std_path$next_separator
+  call 92   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L8 void
@@ -4439,13 +4478,13 @@ fn 88 std_path$prefix_length (string,u8) -> i64
     return
   end $L8
   local.get 3   ; __fallback_0
-  ref.cast 7   ; i64
+  ref.cast 6   ; i64
   i64.const 1
   i64.checked_add
   local.set 4   ; $add_checked_39
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_39
-  call 91   ; std_path$next_separator
+  call 92   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L9 void
@@ -4453,15 +4492,15 @@ fn 88 std_path$prefix_length (string,u8) -> i64
     return
   end $L9
   local.get 3   ; __fallback_0
-  ref.cast 7   ; i64
+  ref.cast 6   ; i64
   return
 end
 
-fn 89 std_path$is_absolute_on (string,u8) -> bool
+fn 90 std_path$is_absolute_on (string,u8) -> bool
   local or_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 92   ; std_path$is_anchored
+  call 93   ; std_path$is_anchored
   if $L0 void
     local.get 1   ; arg 1
     i32.const 0
@@ -4472,7 +4511,7 @@ fn 89 std_path$is_absolute_on (string,u8) -> bool
     else
       local.get 0   ; arg 0
       local.get 1   ; arg 1
-      call 88   ; std_path$prefix_length
+      call 89   ; std_path$prefix_length
       i64.const 0
       i64.gt
       local.set 2   ; or_res
@@ -4484,7 +4523,7 @@ fn 89 std_path$is_absolute_on (string,u8) -> bool
   return
 end
 
-fn 90 std_path$is_ascii_letter (u8) -> bool
+fn 91 std_path$is_ascii_letter (u8) -> bool
   local and_res bool
   local.get 0   ; arg 0
   i32.const 97
@@ -4519,7 +4558,7 @@ fn 90 std_path$is_ascii_letter (u8) -> bool
   return
 end
 
-fn 91 std_path$next_separator (string,i64) -> any
+fn 92 std_path$next_separator (string,i64) -> any
   local i i64
   local __for_hi_0 i64
   local.get 1   ; arg 1
@@ -4539,7 +4578,7 @@ fn 91 std_path$next_separator (string,i64) -> any
       i32.eq
       if $L2 void
         local.get 2   ; i
-        retag 7   ; i64
+        retag 6   ; i64
         return
       end $L2
       local.get 2   ; i
@@ -4553,16 +4592,16 @@ fn 91 std_path$next_separator (string,i64) -> any
   return
 end
 
-fn 92 std_path$is_anchored (string,u8) -> bool
+fn 93 std_path$is_anchored (string,u8) -> bool
   local root i64
   local and_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 86   ; std_path$root_length
+  call 87   ; std_path$root_length
   local.set 2   ; root
   local.get 0   ; arg 0
   string.const 29   ; "/"
-  call 103   ; std_string$starts_with
+  call 104   ; std_string$starts_with
   if $L0 void
     bool.const true
     return
@@ -4589,26 +4628,26 @@ fn 92 std_path$is_anchored (string,u8) -> bool
   return
 end
 
-fn 93 std_path$Path$std_core$Div$div (string,string) -> string
+fn 94 std_path$Path$std_core$Div$div (string,string) -> string
   local $cast_2 string
   local $call_3 u8
   local.get 0   ; arg 0
   local.set 2   ; $cast_2
-  call.import 3   ; std_core$Runtime$current_os
+  call.import 4   ; std_core$Runtime$current_os
   local.set 3   ; $call_3
   local.get 2   ; $cast_2
   local.get 1   ; arg 1
   local.get 3   ; $call_3
-  call 87   ; std_path$join_on
+  call 88   ; std_path$join_on
   return
 end
 
-fn 94 std_sort$sort__std_fs_ListedEntry (any,ref) -> ref
+fn 95 std_sort$sort__std_fs_ListedEntry (any,ref) -> ref
   local out ref
   local n i64
   local buf ref
   local.get 0   ; arg 0
-  call 105   ; std_iter$collect__std_fs_ListedEntry
+  call 106   ; std_iter$collect__std_fs_ListedEntry
   local.tee 2   ; out
   array.len
   local.tee 3   ; n
@@ -4617,14 +4656,14 @@ fn 94 std_sort$sort__std_fs_ListedEntry (any,ref) -> ref
   if $L0 void
   else
     local.get 2   ; out
-    call 19   ; std_core$clone__std_fs_ListedEntry
+    call 20   ; std_core$clone__std_fs_ListedEntry
     local.set 4   ; buf
     local.get 2   ; out
     local.get 4   ; buf
     i64.const 0
     local.get 3   ; n
     local.get 1   ; arg 1
-    call 96   ; std_sort$merge_sort_range__AnyObject
+    call 97   ; std_sort$merge_sort_range__AnyObject
     local.get 2   ; out
     return
   end $L0
@@ -4632,12 +4671,12 @@ fn 94 std_sort$sort__std_fs_ListedEntry (any,ref) -> ref
   return
 end
 
-fn 95 std_sort$sort__string (any,ref) -> ref
+fn 96 std_sort$sort__string (any,ref) -> ref
   local out ref
   local n i64
   local buf ref
   local.get 0   ; arg 0
-  call 106   ; std_iter$collect__string
+  call 107   ; std_iter$collect__string
   local.tee 2   ; out
   array.len
   local.tee 3   ; n
@@ -4646,14 +4685,14 @@ fn 95 std_sort$sort__string (any,ref) -> ref
   if $L0 void
   else
     local.get 2   ; out
-    call 20   ; std_core$clone__string
+    call 21   ; std_core$clone__string
     local.set 4   ; buf
     local.get 2   ; out
     local.get 4   ; buf
     i64.const 0
     local.get 3   ; n
     local.get 1   ; arg 1
-    call 97   ; std_sort$merge_sort_range__string
+    call 98   ; std_sort$merge_sort_range__string
     local.get 2   ; out
     return
   end $L0
@@ -4661,7 +4700,7 @@ fn 95 std_sort$sort__string (any,ref) -> ref
   return
 end
 
-fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
+fn 97 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
   local n i64
   local i i64
   local $idx_17 ref
@@ -4689,7 +4728,7 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
     local.get 2   ; arg 2
     local.get 3   ; arg 3
     local.get 4   ; arg 4
-    call 98   ; std_sort$insertion_sort_range__AnyObject
+    call 99   ; std_sort$insertion_sort_range__AnyObject
     return
   end $L1
   local.get 5   ; n
@@ -4705,13 +4744,13 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
   local.get 2   ; arg 2
   local.get 5   ; n
   local.get 4   ; arg 4
-  call 96   ; std_sort$merge_sort_range__AnyObject
+  call 97   ; std_sort$merge_sort_range__AnyObject
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 5   ; n
   local.get 3   ; arg 3
   local.get 4   ; arg 4
-  call 96   ; std_sort$merge_sort_range__AnyObject
+  call 97   ; std_sort$merge_sort_range__AnyObject
   local.get 2   ; arg 2
   local.set 6   ; i
   loop $L2 void
@@ -4721,12 +4760,12 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
     if $L3 void
       local.get 0   ; arg 0
       local.get 6   ; i
-      array.get 72   ; ref obj[]
+      array.get 74   ; ref obj[]
       local.set 7   ; $idx_17
       local.get 1   ; arg 1
       local.get 6   ; i
       local.get 7   ; $idx_17
-      array.set 72   ; ref obj[]
+      array.set 74   ; ref obj[]
       local.get 6   ; i
       i64.const 1
       i64.add
@@ -4751,12 +4790,12 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
       if $L6 void
         local.get 1   ; arg 1
         local.get 8   ; b
-        array.get 72   ; ref obj[]
+        array.get 74   ; ref obj[]
         local.set 7   ; $idx_17
         local.get 0   ; arg 0
         local.get 9   ; k
         local.get 7   ; $idx_17
-        array.set 72   ; ref obj[]
+        array.set 74   ; ref obj[]
         local.get 8   ; b
         i64.const 1
         i64.checked_add
@@ -4768,12 +4807,12 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
         if $L7 void
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 72   ; ref obj[]
+          array.get 74   ; ref obj[]
           local.set 10   ; $idx_29
           local.get 0   ; arg 0
           local.get 9   ; k
           local.get 10   ; $idx_29
-          array.set 72   ; ref obj[]
+          array.set 74   ; ref obj[]
           local.get 6   ; i
           i64.const 1
           i64.checked_add
@@ -4781,25 +4820,25 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
         else
           local.get 1   ; arg 1
           local.get 8   ; b
-          array.get 72   ; ref obj[]
+          array.get 74   ; ref obj[]
           local.set 11   ; $idx_32
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 72   ; ref obj[]
+          array.get 74   ; ref obj[]
           local.set 12   ; $idx_33
           local.get 11   ; $idx_32
           local.get 12   ; $idx_33
           local.get 4   ; arg 4
-          call.indirect 74   ; fn
+          call.indirect 76   ; fn
           if $L8 void
             local.get 1   ; arg 1
             local.get 8   ; b
-            array.get 72   ; ref obj[]
+            array.get 74   ; ref obj[]
             local.set 13   ; $idx_35
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 13   ; $idx_35
-            array.set 72   ; ref obj[]
+            array.set 74   ; ref obj[]
             local.get 8   ; b
             i64.const 1
             i64.checked_add
@@ -4807,12 +4846,12 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
           else
             local.get 1   ; arg 1
             local.get 6   ; i
-            array.get 72   ; ref obj[]
+            array.get 74   ; ref obj[]
             local.set 14   ; $idx_38
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 14   ; $idx_38
-            array.set 72   ; ref obj[]
+            array.set 74   ; ref obj[]
             local.get 6   ; i
             i64.const 1
             i64.checked_add
@@ -4830,7 +4869,7 @@ fn 96 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
   return
 end
 
-fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
+fn 98 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
   local n i64
   local i i64
   local $idx_17 string
@@ -4858,7 +4897,7 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
     local.get 2   ; arg 2
     local.get 3   ; arg 3
     local.get 4   ; arg 4
-    call 99   ; std_sort$insertion_sort_range__string
+    call 100   ; std_sort$insertion_sort_range__string
     return
   end $L1
   local.get 5   ; n
@@ -4874,13 +4913,13 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
   local.get 2   ; arg 2
   local.get 5   ; n
   local.get 4   ; arg 4
-  call 97   ; std_sort$merge_sort_range__string
+  call 98   ; std_sort$merge_sort_range__string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 5   ; n
   local.get 3   ; arg 3
   local.get 4   ; arg 4
-  call 97   ; std_sort$merge_sort_range__string
+  call 98   ; std_sort$merge_sort_range__string
   local.get 2   ; arg 2
   local.set 6   ; i
   loop $L2 void
@@ -4890,13 +4929,13 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
     if $L3 void
       local.get 0   ; arg 0
       local.get 6   ; i
-      array.get 15   ; string[]
+      array.get 16   ; string[]
       ref.cast 5   ; string
       local.set 7   ; $idx_17
       local.get 1   ; arg 1
       local.get 6   ; i
       local.get 7   ; $idx_17
-      array.set 15   ; string[]
+      array.set 16   ; string[]
       local.get 6   ; i
       i64.const 1
       i64.add
@@ -4921,13 +4960,13 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
       if $L6 void
         local.get 1   ; arg 1
         local.get 8   ; b
-        array.get 15   ; string[]
+        array.get 16   ; string[]
         ref.cast 5   ; string
         local.set 7   ; $idx_17
         local.get 0   ; arg 0
         local.get 9   ; k
         local.get 7   ; $idx_17
-        array.set 15   ; string[]
+        array.set 16   ; string[]
         local.get 8   ; b
         i64.const 1
         i64.checked_add
@@ -4939,13 +4978,13 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
         if $L7 void
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 15   ; string[]
+          array.get 16   ; string[]
           ref.cast 5   ; string
           local.set 10   ; $idx_29
           local.get 0   ; arg 0
           local.get 9   ; k
           local.get 10   ; $idx_29
-          array.set 15   ; string[]
+          array.set 16   ; string[]
           local.get 6   ; i
           i64.const 1
           i64.checked_add
@@ -4953,12 +4992,12 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
         else
           local.get 1   ; arg 1
           local.get 8   ; b
-          array.get 15   ; string[]
+          array.get 16   ; string[]
           ref.cast 5   ; string
           local.set 11   ; $idx_32
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 15   ; string[]
+          array.get 16   ; string[]
           ref.cast 5   ; string
           local.set 12   ; $idx_33
           local.get 11   ; $idx_32
@@ -4966,17 +5005,17 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
           local.get 12   ; $idx_33
           retag 5   ; string
           local.get 4   ; arg 4
-          call.indirect 71   ; fn
+          call.indirect 73   ; fn
           if $L8 void
             local.get 1   ; arg 1
             local.get 8   ; b
-            array.get 15   ; string[]
+            array.get 16   ; string[]
             ref.cast 5   ; string
             local.set 13   ; $idx_35
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 13   ; $idx_35
-            array.set 15   ; string[]
+            array.set 16   ; string[]
             local.get 8   ; b
             i64.const 1
             i64.checked_add
@@ -4984,13 +5023,13 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
           else
             local.get 1   ; arg 1
             local.get 6   ; i
-            array.get 15   ; string[]
+            array.get 16   ; string[]
             ref.cast 5   ; string
             local.set 14   ; $idx_38
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 14   ; $idx_38
-            array.set 15   ; string[]
+            array.set 16   ; string[]
             local.get 6   ; i
             i64.const 1
             i64.checked_add
@@ -5008,7 +5047,7 @@ fn 97 std_sort$merge_sort_range__string (ref,ref,i64,i64,ref) -> void
   return
 end
 
-fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
+fn 99 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
   local i i64
   local x ref
   local j i64
@@ -5027,7 +5066,7 @@ fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
     if $L1 void
       local.get 0   ; arg 0
       local.get 4   ; i
-      array.get 72   ; ref obj[]
+      array.get 74   ; ref obj[]
       local.set 5   ; x
       local.get 4   ; i
       local.set 6   ; j
@@ -5043,12 +5082,12 @@ fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
             local.set 7   ; $sub_checked_13
             local.get 0   ; arg 0
             local.get 7   ; $sub_checked_13
-            array.get 72   ; ref obj[]
+            array.get 74   ; ref obj[]
             local.set 8   ; $idx_14
             local.get 5   ; x
             local.get 8   ; $idx_14
             local.get 3   ; arg 3
-            call.indirect 74   ; fn
+            call.indirect 76   ; fn
             if $L5 void
             else
               br $L2
@@ -5059,12 +5098,12 @@ fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
             local.set 9   ; $sub_checked_17
             local.get 0   ; arg 0
             local.get 9   ; $sub_checked_17
-            array.get 72   ; ref obj[]
+            array.get 74   ; ref obj[]
             local.set 10   ; $idx_18
             local.get 0   ; arg 0
             local.get 6   ; j
             local.get 10   ; $idx_18
-            array.set 72   ; ref obj[]
+            array.set 74   ; ref obj[]
             local.get 6   ; j
             i64.const 1
             i64.checked_sub
@@ -5076,7 +5115,7 @@ fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
       local.get 0   ; arg 0
       local.get 6   ; j
       local.get 5   ; x
-      array.set 72   ; ref obj[]
+      array.set 74   ; ref obj[]
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -5087,7 +5126,7 @@ fn 98 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
   return
 end
 
-fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
+fn 100 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
   local i i64
   local x string
   local j i64
@@ -5106,7 +5145,7 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
     if $L1 void
       local.get 0   ; arg 0
       local.get 4   ; i
-      array.get 15   ; string[]
+      array.get 16   ; string[]
       ref.cast 5   ; string
       local.set 5   ; x
       local.get 4   ; i
@@ -5123,7 +5162,7 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
             local.set 7   ; $sub_checked_13
             local.get 0   ; arg 0
             local.get 7   ; $sub_checked_13
-            array.get 15   ; string[]
+            array.get 16   ; string[]
             ref.cast 5   ; string
             local.set 8   ; $idx_14
             local.get 5   ; x
@@ -5131,7 +5170,7 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
             local.get 8   ; $idx_14
             retag 5   ; string
             local.get 3   ; arg 3
-            call.indirect 71   ; fn
+            call.indirect 73   ; fn
             if $L5 void
             else
               br $L2
@@ -5142,13 +5181,13 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
             local.set 9   ; $sub_checked_17
             local.get 0   ; arg 0
             local.get 9   ; $sub_checked_17
-            array.get 15   ; string[]
+            array.get 16   ; string[]
             ref.cast 5   ; string
             local.set 10   ; $idx_18
             local.get 0   ; arg 0
             local.get 6   ; j
             local.get 10   ; $idx_18
-            array.set 15   ; string[]
+            array.set 16   ; string[]
             local.get 6   ; j
             i64.const 1
             i64.checked_sub
@@ -5160,7 +5199,7 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
       local.get 0   ; arg 0
       local.get 6   ; j
       local.get 5   ; x
-      array.set 15   ; string[]
+      array.set 16   ; string[]
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -5171,7 +5210,7 @@ fn 99 std_sort$insertion_sort_range__string (ref,i64,i64,ref) -> void
   return
 end
 
-fn 100 std_string$compare_ascending (string,string) -> bool
+fn 101 std_string$compare_ascending (string,string) -> bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   string.compare
@@ -5180,7 +5219,7 @@ fn 100 std_string$compare_ascending (string,string) -> bool
   return
 end
 
-fn 101 std_string$ends_with (string,string) -> bool
+fn 102 std_string$ends_with (string,string) -> bool
   local $call_2 i64
   local $call_3 i64
   local.get 1   ; arg 1
@@ -5207,29 +5246,29 @@ fn 101 std_string$ends_with (string,string) -> bool
     local.get 0   ; arg 0
     local.get 2   ; $call_2
     local.get 1   ; arg 1
-    call 8   ; std_core$matches_at
+    call 9   ; std_core$matches_at
     return
   end $L0
   bool.const false
   return
 end
 
-fn 102 std_string$chars (string) -> ref
+fn 103 std_string$chars (string) -> ref
   local.get 0   ; arg 0
   i64.const 0
-  struct.new 75   ; std_string$StringChars
+  struct.new 77   ; std_string$StringChars
   return
 end
 
-fn 103 std_string$starts_with (string,string) -> bool
+fn 104 std_string$starts_with (string,string) -> bool
   local.get 0   ; arg 0
   i64.const 0
   local.get 1   ; arg 1
-  call 8   ; std_core$matches_at
+  call 9   ; std_core$matches_at
   return
 end
 
-fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
+fn 105 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local i i64
   local $call_4 i64
   local b u8
@@ -5237,11 +5276,11 @@ fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local or_res bool
   local $call_elem_35 i64
   local.get 0   ; arg 0
-  struct.get 75 1   ; std_string$StringChars.cursor
-  ref.cast 7   ; i64
+  struct.get 77 1   ; std_string$StringChars.cursor
+  ref.cast 6   ; i64
   local.set 1   ; i
   local.get 0   ; arg 0
-  struct.get 75 0   ; std_string$StringChars.s
+  struct.get 77 0   ; std_string$StringChars.s
   ref.cast 5   ; string
   string.byte_len
   local.set 2   ; $call_4
@@ -5249,13 +5288,13 @@ fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.get 2   ; $call_4
   i64.ge
   if $L0 void
-    data.const 2 105   ; pool[2] std_core$Stop[]
+    data.const 2 107   ; pool[2] std_core$Stop[]
     i64.const 0
-    array.get 105 safe   ; std_core$Stop[]
+    array.get 107 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 75 0   ; std_string$StringChars.s
+  struct.get 77 0   ; std_string$StringChars.s
   ref.cast 5   ; string
   local.get 1   ; i
   string.byte_at
@@ -5269,18 +5308,18 @@ fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
     local.set 2   ; $call_4
     local.get 0   ; arg 0
     local.get 2   ; $call_4
-    struct.set 75 1   ; std_string$StringChars.cursor
+    struct.set 77 1   ; std_string$StringChars.cursor
     local.get 3   ; b
     u8.to_char
-    retag 8   ; char
+    retag 11   ; char
     return
   end $L1
   local.get 0   ; arg 0
-  struct.get 75 0   ; std_string$StringChars.s
+  struct.get 77 0   ; std_string$StringChars.s
   ref.cast 5   ; string
   local.get 3   ; b
   local.get 1   ; i
-  call 16   ; std_core$decode_tail
+  call 17   ; std_core$decode_tail
   local.set 6   ; $call_elem_35
   local.set 4   ; code
   local.get 6   ; $call_elem_35
@@ -5291,7 +5330,7 @@ fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.set 1   ; i
   local.get 0   ; arg 0
   local.get 1   ; i
-  struct.set 75 1   ; std_string$StringChars.cursor
+  struct.set 77 1   ; std_string$StringChars.cursor
   local.get 4   ; code
   i32.const 55295
   u32.gt
@@ -5314,23 +5353,23 @@ fn 104 std_string$StringChars$std_core$Iterator$next (ref) -> any
     else
       local.get 4   ; code
       u32.to_char
-      retag 8   ; char
+      retag 11   ; char
       return
     end $L4
   else
     local.get 4   ; code
     u32.to_char
-    retag 8   ; char
+    retag 11   ; char
     return
   end $L2
 end
 
-fn 105 std_iter$collect__std_fs_ListedEntry (any) -> ref
+fn 106 std_iter$collect__std_fs_ListedEntry (any) -> ref
   local out ref
   local __iter_0 any
   local __step_1 ref
   local x ref
-  array.new 12 0   ; std_fs$ListedEntry[]
+  array.new 13 0   ; std_fs$ListedEntry[]
   local.set 1   ; out
   local.get 0   ; arg 0
   local.set 2   ; __iter_0
@@ -5338,14 +5377,14 @@ fn 105 std_iter$collect__std_fs_ListedEntry (any) -> ref
     local.get 2   ; __iter_0
     virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
-    type_check 19   ; std_core$Stop
+    type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
       local.set 4   ; x
       local.get 1   ; out
       local.get 4   ; x
-      array.push 13   ; std_fs$ListedEntry
+      array.push 14   ; std_fs$ListedEntry
       br $L0
     end $L1
   end $L0
@@ -5353,12 +5392,12 @@ fn 105 std_iter$collect__std_fs_ListedEntry (any) -> ref
   return
 end
 
-fn 106 std_iter$collect__string (any) -> ref
+fn 107 std_iter$collect__string (any) -> ref
   local out ref
   local __iter_0 any
   local __step_1 any
   local x string
-  array.new 15 0   ; string[]
+  array.new 16 0   ; string[]
   local.set 1   ; out
   local.get 0   ; arg 0
   local.set 2   ; __iter_0
@@ -5366,7 +5405,7 @@ fn 106 std_iter$collect__string (any) -> ref
     local.get 2   ; __iter_0
     virtual.call 1 std_core$Iterator.next -> any
     local.tee 3   ; __step_1
-    type_check 19   ; std_core$Stop
+    type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
@@ -5382,7 +5421,7 @@ fn 106 std_iter$collect__string (any) -> ref
   return
 end
 
-fn 107 std_glob$parse_glob (string,ref) -> ref
+fn 108 std_glob$parse_glob (string,ref) -> ref
   local chars ref
   local out ref
   local __fuse_step_0 any
@@ -5394,29 +5433,29 @@ fn 107 std_glob$parse_glob (string,ref) -> ref
   local __tup_3 ref
   local token ref
   local.get 0   ; arg 0
-  call 102   ; std_string$chars
+  call 103   ; std_string$chars
   local.set 2   ; chars
-  array.new 80 0   ; char[]
+  array.new 82 0   ; char[]
   local.set 3   ; out
   loop $L0 void
     local.get 2   ; chars
-    call 104   ; std_string$StringChars$std_core$Iterator$next
+    call 105   ; std_string$StringChars$std_core$Iterator$next
     local.tee 4   ; __fuse_step_0
-    type_check 19   ; std_core$Stop
+    type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 4   ; __fuse_step_0
-      ref.cast 8   ; char
+      ref.cast 11   ; char
       local.set 5   ; x
       local.get 3   ; out
       local.get 5   ; x
-      array.push 8   ; char
+      array.push 11   ; char
       br $L0
     end $L1
   end $L0
   local.get 3   ; out
   local.set 2   ; chars
-  array.new 100 0   ; union[]
+  array.new 102 0   ; union[]
   local.set 3   ; out
   i64.const 0
   local.set 6   ; i
@@ -5431,36 +5470,36 @@ fn 107 std_glob$parse_glob (string,ref) -> ref
       local.get 2   ; chars
       local.get 6   ; i
       local.get 1   ; arg 1
-      call 109   ; std_glob$token_at
+      call 110   ; std_glob$token_at
       local.tee 8   ; __fallback_2
       local.set 9   ; next
       local.get 8   ; __fallback_2
-      type_check 44   ; std_glob$GlobError
+      type_check 45   ; std_glob$GlobError
       if $L4 void
         local.get 9   ; next
         return
       end $L4
       local.get 8   ; __fallback_2
       local.tee 10   ; __tup_3
-      struct.get 82 0   ; __Tuple_2_ca1b4b98917b36a8._0
+      struct.get 84 0   ; __Tuple_2_ca1b4b98917b36a8._0
       local.set 11   ; token
       local.get 10   ; __tup_3
-      struct.get 82 1   ; __Tuple_2_ca1b4b98917b36a8._1
-      ref.cast 7   ; i64
+      struct.get 84 1   ; __Tuple_2_ca1b4b98917b36a8._1
+      ref.cast 6   ; i64
       local.set 6   ; i
       local.get 3   ; out
       local.get 11   ; token
-      array.push 83   ; union
+      array.push 85   ; union
       br $L2
     end $L3
   end $L2
   local.get 1   ; arg 1
   local.get 3   ; out
-  struct.new 79   ; std_glob$Glob
+  struct.new 81   ; std_glob$Glob
   return
 end
 
-fn 108 std_glob$matches (ref,string) -> bool
+fn 109 std_glob$matches (ref,string) -> bool
   local chars ref
   local out ref
   local __fuse_step_0 any
@@ -5471,30 +5510,30 @@ fn 108 std_glob$matches (ref,string) -> bool
   local $field_37 ref
   local filled ref
   local.get 1   ; arg 1
-  call 102   ; std_string$chars
+  call 103   ; std_string$chars
   local.set 2   ; chars
-  array.new 80 0   ; char[]
+  array.new 82 0   ; char[]
   local.set 3   ; out
   loop $L0 void
     local.get 2   ; chars
-    call 104   ; std_string$StringChars$std_core$Iterator$next
+    call 105   ; std_string$StringChars$std_core$Iterator$next
     local.tee 4   ; __fuse_step_0
-    type_check 19   ; std_core$Stop
+    type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 4   ; __fuse_step_0
-      ref.cast 8   ; char
+      ref.cast 11   ; char
       local.set 5   ; x
       local.get 3   ; out
       local.get 5   ; x
-      array.push 8   ; char
+      array.push 11   ; char
       br $L0
     end $L1
   end $L0
   local.get 3   ; out
   local.set 2   ; chars
   bool.const false
-  array.new 90 1   ; bool[]
+  array.new 92 1   ; bool[]
   local.set 3   ; out
   local.get 2   ; chars
   array.len
@@ -5506,7 +5545,7 @@ fn 108 std_glob$matches (ref,string) -> bool
   array.repeat
   local.set 3   ; out
   bool.const false
-  array.new 90 1   ; bool[]
+  array.new 92 1   ; bool[]
   local.set 7   ; $arr_20
   local.get 2   ; chars
   array.len
@@ -5523,9 +5562,9 @@ fn 108 std_glob$matches (ref,string) -> bool
   local.get 3   ; out
   local.get 6   ; $add_checked_16
   bool.const true
-  array.set 109   ; bool[*]
+  array.set 111   ; bool[*]
   local.get 0   ; arg 0
-  struct.get 79 1   ; std_glob$Glob.tokens
+  struct.get 81 1   ; std_glob$Glob.tokens
   array.len
   i64.const 1
   i64.checked_sub
@@ -5536,19 +5575,19 @@ fn 108 std_glob$matches (ref,string) -> bool
     i64.ge
     if $L3 void
       local.get 0   ; arg 0
-      struct.get 79 1   ; std_glob$Glob.tokens
+      struct.get 81 1   ; std_glob$Glob.tokens
       local.get 6   ; $add_checked_16
-      array.get 99   ; union[*]
+      array.get 101   ; union[*]
       local.set 8   ; $idx_36
       local.get 0   ; arg 0
-      struct.get 79 0   ; std_glob$Glob.options
+      struct.get 81 0   ; std_glob$Glob.options
       local.set 9   ; $field_37
       local.get 8   ; $idx_36
       local.get 2   ; chars
       local.get 3   ; out
       local.get 7   ; $arr_20
       local.get 9   ; $field_37
-      call 110   ; std_glob$fill_row
+      call 111   ; std_glob$fill_row
       local.get 7   ; $arr_20
       local.set 10   ; filled
       local.get 3   ; out
@@ -5564,12 +5603,12 @@ fn 108 std_glob$matches (ref,string) -> bool
   end $L2
   local.get 3   ; out
   i32.const 0
-  array.get 109   ; bool[*]
+  array.get 111   ; bool[*]
   ref.cast 4   ; bool
   return
 end
 
-fn 109 std_glob$token_at (ref,i64,ref) -> ref
+fn 110 std_glob$token_at (ref,i64,ref) -> ref
   local c char
   local $add_checked_8 i64
   local $len_9 i64
@@ -5596,7 +5635,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
     if $L1 void
       string.const 86   ; "a trailing `\\` quotes nothing"
       local.get 1   ; arg 1
-      struct.new 44   ; std_glob$GlobError
+      struct.new 45   ; std_glob$GlobError
       return
     end $L1
   end $L0
@@ -5611,7 +5650,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
     local.get 0   ; arg 0
     local.get 4   ; $add_checked_8
     load_slot_i32
-    struct.new 88   ; std_glob$GlobLiteral
+    struct.new 90   ; std_glob$GlobLiteral
     local.set 6   ; if_res
     local.get 1   ; arg 1
     i64.const 2
@@ -5619,7 +5658,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
     local.set 4   ; $add_checked_8
     local.get 6   ; if_res
     local.get 4   ; $add_checked_8
-    struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+    struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
     local.tee 6   ; if_res
     return
   end $L2
@@ -5627,9 +5666,9 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
   char.const 63
   i32.eq
   if $L3 void
-    data.const 3 110   ; pool[3] std_glob$GlobAnyChar[]
+    data.const 3 112   ; pool[3] std_glob$GlobAnyChar[]
     i64.const 0
-    array.get 110 safe   ; std_glob$GlobAnyChar[]
+    array.get 112 safe   ; std_glob$GlobAnyChar[]
     local.set 7   ; $idx_27
     local.get 1   ; arg 1
     i64.const 1
@@ -5637,7 +5676,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
     local.set 4   ; $add_checked_8
     local.get 7   ; $idx_27
     local.get 4   ; $add_checked_8
-    struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+    struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
     local.set 6   ; if_res
   else
     local.get 3   ; c
@@ -5645,11 +5684,11 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
     i32.eq
     if $L4 void
       local.get 2   ; arg 2
-      struct.get 77 1   ; std_glob$GlobOptions.globstar
+      struct.get 79 1   ; std_glob$GlobOptions.globstar
       ref.cast 4   ; bool
       if $L5 void
         local.get 2   ; arg 2
-        struct.get 77 0   ; std_glob$GlobOptions.pathname
+        struct.get 79 0   ; std_glob$GlobOptions.pathname
         ref.cast 4   ; bool
         local.set 8   ; and_res
       else
@@ -5659,7 +5698,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
       local.get 0   ; arg 0
       local.get 1   ; arg 1
       local.get 8   ; and_res
-      call 112   ; std_glob$star_token
+      call 113   ; std_glob$star_token
       local.set 6   ; if_res
     else
       local.get 3   ; c
@@ -5667,17 +5706,17 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
       i32.eq
       if $L6 void
         local.get 2   ; arg 2
-        struct.get 77 0   ; std_glob$GlobOptions.pathname
+        struct.get 79 0   ; std_glob$GlobOptions.pathname
         ref.cast 4   ; bool
         local.set 8   ; and_res
         local.get 0   ; arg 0
         local.get 1   ; arg 1
         local.get 8   ; and_res
-        call 111   ; std_glob$bracket_token
+        call 112   ; std_glob$bracket_token
         local.set 6   ; if_res
       else
         local.get 3   ; c
-        struct.new 88   ; std_glob$GlobLiteral
+        struct.new 90   ; std_glob$GlobLiteral
         local.set 7   ; $idx_27
         local.get 1   ; arg 1
         i64.const 1
@@ -5685,7 +5724,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
         local.set 4   ; $add_checked_8
         local.get 7   ; $idx_27
         local.get 4   ; $add_checked_8
-        struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+        struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
         local.set 6   ; if_res
       end $L6
     end $L4
@@ -5694,7 +5733,7 @@ fn 109 std_glob$token_at (ref,i64,ref) -> ref
   return
 end
 
-fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
+fn 111 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
   local n i64
   local closes_directories bool
   local c i64
@@ -5738,7 +5777,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
     i64.ge
     if $L1 void
       local.get 4   ; arg 4
-      struct.get 77 2   ; std_glob$GlobOptions.explicit_period
+      struct.get 79 2   ; std_glob$GlobOptions.explicit_period
       ref.cast 4   ; bool
       if $L2 void
         local.get 7   ; c
@@ -5771,7 +5810,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
           local.set 11   ; or_res
         else
           local.get 4   ; arg 4
-          struct.get 77 0   ; std_glob$GlobOptions.pathname
+          struct.get 79 0   ; std_glob$GlobOptions.pathname
           ref.cast 4   ; bool
           if $L6 void
             local.get 7   ; c
@@ -5811,7 +5850,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
       local.get 14   ; takes
       if $L8 void
         local.get 4   ; arg 4
-        struct.get 77 0   ; std_glob$GlobOptions.pathname
+        struct.get 79 0   ; std_glob$GlobOptions.pathname
         ref.cast 4   ; bool
         bool.not
         if $L9 void
@@ -5845,7 +5884,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
           local.set 19   ; $add_checked_54
           local.get 2   ; arg 2
           local.get 19   ; $add_checked_54
-          array.get 90   ; bool[]
+          array.get 92   ; bool[]
           ref.cast 4   ; bool
           local.set 18   ; and_res
         else
@@ -5869,7 +5908,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
       local.get 17   ; and_res
       local.set 6   ; closes_directories
       local.get 0   ; arg 0
-      type_check 88   ; std_glob$GlobLiteral
+      type_check 90   ; std_glob$GlobLiteral
       if $L13 void
         local.get 7   ; c
         local.get 5   ; n
@@ -5880,8 +5919,8 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
           load_slot_i32
           local.set 23   ; $idx_64
           local.get 0   ; arg 0
-          struct.get 88 0   ; std_glob$GlobLiteral.ch
-          ref.cast 8   ; char
+          struct.get 90 0   ; std_glob$GlobLiteral.ch
+          ref.cast 11   ; char
           local.set 24   ; $field_66
           local.get 23   ; $idx_64
           local.get 24   ; $field_66
@@ -5899,7 +5938,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
           local.set 25   ; $add_checked_70
           local.get 2   ; arg 2
           local.get 25   ; $add_checked_70
-          array.get 90   ; bool[]
+          array.get 92   ; bool[]
           ref.cast 4   ; bool
           local.set 21   ; if_res
         else
@@ -5908,7 +5947,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
         end $L15
       else
         local.get 0   ; arg 0
-        type_check 84   ; std_glob$GlobAnyChar
+        type_check 86   ; std_glob$GlobAnyChar
         if $L16 void
           local.get 15   ; single
           if $L17 void
@@ -5918,7 +5957,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
             local.set 26   ; $add_checked_75
             local.get 2   ; arg 2
             local.get 26   ; $add_checked_75
-            array.get 90   ; bool[]
+            array.get 92   ; bool[]
             ref.cast 4   ; bool
             local.set 21   ; if_res
           else
@@ -5927,7 +5966,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
           end $L17
         else
           local.get 0   ; arg 0
-          type_check 85   ; std_glob$GlobBracket
+          type_check 87   ; std_glob$GlobBracket
           if $L18 void
             local.get 15   ; single
             if $L19 void
@@ -5939,7 +5978,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
               local.set 29   ; $idx_81
               local.get 28   ; $cast_80
               local.get 29   ; $idx_81
-              call 113   ; std_glob$admits
+              call 114   ; std_glob$admits
               local.set 27   ; and_res
             else
               bool.const false
@@ -5953,7 +5992,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
               local.set 30   ; $add_checked_85
               local.get 2   ; arg 2
               local.get 30   ; $add_checked_85
-              array.get 90   ; bool[]
+              array.get 92   ; bool[]
               ref.cast 4   ; bool
               local.set 21   ; if_res
             else
@@ -5962,11 +6001,11 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
             end $L20
           else
             local.get 0   ; arg 0
-            type_check 89   ; std_glob$GlobStar
+            type_check 91   ; std_glob$GlobStar
             if $L21 void
               local.get 2   ; arg 2
               local.get 7   ; c
-              array.get 90   ; bool[]
+              array.get 92   ; bool[]
               ref.cast 4   ; bool
               if $L22 void
                 bool.const true
@@ -5980,7 +6019,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
                   local.set 32   ; $add_checked_93
                   local.get 3   ; arg 3
                   local.get 32   ; $add_checked_93
-                  array.get 90   ; bool[]
+                  array.get 92   ; bool[]
                   ref.cast 4   ; bool
                   local.set 31   ; and_res
                 else
@@ -5992,11 +6031,11 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
               end $L22
             else
               local.get 0   ; arg 0
-              type_check 86   ; std_glob$GlobDeepStar
+              type_check 88   ; std_glob$GlobDeepStar
               if $L24 void
                 local.get 2   ; arg 2
                 local.get 7   ; c
-                array.get 90   ; bool[]
+                array.get 92   ; bool[]
                 ref.cast 4   ; bool
                 if $L25 void
                   bool.const true
@@ -6010,7 +6049,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
                     local.set 34   ; $add_checked_101
                     local.get 3   ; arg 3
                     local.get 34   ; $add_checked_101
-                    array.get 90   ; bool[]
+                    array.get 92   ; bool[]
                     ref.cast 4   ; bool
                     local.set 33   ; and_res
                   else
@@ -6022,14 +6061,14 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
                 end $L25
               else
                 local.get 0   ; arg 0
-                type_check 87   ; std_glob$GlobDirectories
+                type_check 89   ; std_glob$GlobDirectories
                 if $L27 void
                 else
                   unreachable "non-exhaustive match (T3013 should have caught this)"
                 end $L27
                 local.get 2   ; arg 2
                 local.get 7   ; c
-                array.get 90   ; bool[]
+                array.get 92   ; bool[]
                 ref.cast 4   ; bool
                 if $L28 void
                   bool.const true
@@ -6046,7 +6085,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
       local.get 3   ; arg 3
       local.get 7   ; c
       local.get 21   ; if_res
-      array.set 90   ; bool[]
+      array.set 92   ; bool[]
       local.get 7   ; c
       i64.const 1
       i64.checked_sub
@@ -6057,7 +6096,7 @@ fn 110 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
   return
 end
 
-fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
+fn 112 std_glob$bracket_token (ref,i64,bool) -> ref
   local $struct_4 ref
   local $add_checked_6 i64
   local negated bool
@@ -6091,7 +6130,7 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
   local $call_96 string
   local $struct_100 ref
   char.const 91
-  struct.new 88   ; std_glob$GlobLiteral
+  struct.new 90   ; std_glob$GlobLiteral
   local.set 3   ; $struct_4
   local.get 1   ; arg 1
   i64.const 1
@@ -6099,7 +6138,7 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
   local.set 4   ; $add_checked_6
   local.get 3   ; $struct_4
   local.get 4   ; $add_checked_6
-  struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+  struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
   local.set 3   ; $struct_4
   local.get 1   ; arg 1
   i64.const 1
@@ -6139,9 +6178,9 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
     i64.checked_add
     local.set 4   ; $add_checked_6
   end $L2
-  array.new 102 0   ; std_glob$GlobRange[]
+  array.new 104 0   ; std_glob$GlobRange[]
   local.set 7   ; ranges
-  array.new 10 0   ; u8[]
+  array.new 9 0   ; u8[]
   local.set 8   ; classes
   local.get 4   ; $add_checked_6
   local.set 6   ; $len_13
@@ -6177,7 +6216,7 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
           local.get 7   ; ranges
           local.get 8   ; classes
           local.get 5   ; negated
-          struct.new 85   ; std_glob$GlobBracket
+          struct.new 87   ; std_glob$GlobBracket
           local.set 11   ; bracket
           local.get 4   ; $add_checked_6
           i64.const 1
@@ -6185,17 +6224,17 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
           local.set 12   ; $add_checked_43
           local.get 11   ; bracket
           local.get 12   ; $add_checked_43
-          struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+          struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
           return
         end $L8
       end $L7
       local.get 0   ; arg 0
       local.get 4   ; $add_checked_6
-      call 114   ; std_glob$class_at
+      call 115   ; std_glob$class_at
       local.tee 14   ; __fallback_0
       local.set 15   ; class
       local.get 14   ; __fallback_0
-      type_check 44   ; std_glob$GlobError
+      type_check 45   ; std_glob$GlobError
       if $L9 void
         local.get 15   ; class
         return
@@ -6206,11 +6245,11 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
       if $L10 void
         local.get 0   ; arg 0
         local.get 4   ; $add_checked_6
-        call 116   ; std_glob$endpoint_at
+        call 117   ; std_glob$endpoint_at
         local.tee 20   ; __fallback_2
         local.set 21   ; low
         local.get 20   ; __fallback_2
-        type_check 44   ; std_glob$GlobError
+        type_check 45   ; std_glob$GlobError
         if $L11 void
           local.get 21   ; low
           return
@@ -6224,20 +6263,20 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
         end $L12
         local.get 19   ; low
         local.tee 22   ; __tup_3
-        struct.get 94 0   ; __Tuple_char_i64_d35e0494._0
-        ref.cast 8   ; char
+        struct.get 96 0   ; __Tuple_char_i64_d35e0494._0
+        ref.cast 11   ; char
         local.set 23   ; low_char
         local.get 22   ; __tup_3
-        struct.get 94 1   ; __Tuple_char_i64_d35e0494._1
-        ref.cast 7   ; i64
+        struct.get 96 1   ; __Tuple_char_i64_d35e0494._1
+        ref.cast 6   ; i64
         local.set 24   ; after_low
         local.get 0   ; arg 0
         local.get 24   ; after_low
-        call 115   ; std_glob$range_end_at
+        call 116   ; std_glob$range_end_at
         local.tee 26   ; __fallback_4
         local.set 27   ; high
         local.get 26   ; __fallback_4
-        type_check 44   ; std_glob$GlobError
+        type_check 45   ; std_glob$GlobError
         if $L13 void
           local.get 27   ; high
           return
@@ -6248,33 +6287,33 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
         if $L14 void
           local.get 23   ; low_char
           local.get 23   ; low_char
-          struct.new 103   ; std_glob$GlobRange
+          struct.new 105   ; std_glob$GlobRange
           local.set 28   ; $struct_85
           local.get 7   ; ranges
           local.get 28   ; $struct_85
-          array.push 103   ; std_glob$GlobRange
+          array.push 105   ; std_glob$GlobRange
           local.get 24   ; after_low
           local.set 4   ; $add_checked_6
           br $L3
         end $L14
         local.get 25   ; high
         local.tee 29   ; __tup_5
-        struct.get 94 0   ; __Tuple_char_i64_d35e0494._0
-        ref.cast 8   ; char
+        struct.get 96 0   ; __Tuple_char_i64_d35e0494._0
+        ref.cast 11   ; char
         local.set 30   ; high_char
         local.get 29   ; __tup_5
-        struct.get 94 1   ; __Tuple_char_i64_d35e0494._1
-        ref.cast 7   ; i64
+        struct.get 96 1   ; __Tuple_char_i64_d35e0494._1
+        ref.cast 6   ; i64
         local.set 31   ; after_high
         local.get 30   ; high_char
         local.get 23   ; low_char
         i32.lt
         if $L15 void
           local.get 23   ; low_char
-          call 13   ; std_core$char$Display$to_string
+          call 14   ; std_core$char$Display$to_string
           local.set 32   ; $call_94
           local.get 30   ; high_char
-          call 13   ; std_core$char$Display$to_string
+          call 14   ; std_core$char$Display$to_string
           local.set 33   ; $call_96
           string.const 88   ; "the range `"
           local.get 32   ; $call_94
@@ -6283,42 +6322,42 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
           string.const 90   ; "` is reversed"
           call 4   ; concat_5
           local.get 4   ; $add_checked_6
-          struct.new 44   ; std_glob$GlobError
+          struct.new 45   ; std_glob$GlobError
           return
         end $L15
         local.get 23   ; low_char
         local.get 30   ; high_char
-        struct.new 103   ; std_glob$GlobRange
+        struct.new 105   ; std_glob$GlobRange
         local.set 34   ; $struct_100
         local.get 7   ; ranges
         local.get 34   ; $struct_100
-        array.push 103   ; std_glob$GlobRange
+        array.push 105   ; std_glob$GlobRange
         local.get 31   ; after_high
         local.set 4   ; $add_checked_6
         br $L3
       end $L10
       local.get 13   ; class
       local.tee 16   ; __tup_1
-      struct.get 92 0   ; __Tuple_u8_i64_485b013f._0
+      struct.get 94 0   ; __Tuple_u8_i64_485b013f._0
       local.set 17   ; named
       local.get 16   ; __tup_1
-      struct.get 92 1   ; __Tuple_u8_i64_485b013f._1
-      ref.cast 7   ; i64
+      struct.get 94 1   ; __Tuple_u8_i64_485b013f._1
+      ref.cast 6   ; i64
       local.set 18   ; after_class
       local.get 0   ; arg 0
       local.get 18   ; after_class
-      call 115   ; std_glob$range_end_at
+      call 116   ; std_glob$range_end_at
       type_check 0   ; null
       if $L16 void
       else
         string.const 87   ; "a class cannot start a range"
         local.get 18   ; after_class
-        struct.new 44   ; std_glob$GlobError
+        struct.new 45   ; std_glob$GlobError
         return
       end $L16
       local.get 8   ; classes
       local.get 17   ; named
-      array.push 11   ; u8
+      array.push 10   ; u8
       local.get 18   ; after_class
       local.set 4   ; $add_checked_6
       br $L3
@@ -6328,7 +6367,7 @@ fn 111 std_glob$bracket_token (ref,i64,bool) -> ref
   return
 end
 
-fn 112 std_glob$star_token (ref,i64,bool) -> ref
+fn 113 std_glob$star_token (ref,i64,bool) -> ref
   local end i64
   local $len_4 i64
   local or_res bool
@@ -6403,11 +6442,11 @@ fn 112 std_glob$star_token (ref,i64,bool) -> ref
   end $L5
   local.get 5   ; or_res
   if $L7 void
-    data.const 4 111   ; pool[4] std_glob$GlobStar[]
+    data.const 4 113   ; pool[4] std_glob$GlobStar[]
     i64.const 0
-    array.get 111 safe   ; std_glob$GlobStar[]
+    array.get 113 safe   ; std_glob$GlobStar[]
     local.get 3   ; end
-    struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+    struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
     return
   end $L7
   local.get 0   ; arg 0
@@ -6417,11 +6456,11 @@ fn 112 std_glob$star_token (ref,i64,bool) -> ref
   local.get 4   ; $len_4
   i64.eq
   if $L8 void
-    data.const 5 112   ; pool[5] std_glob$GlobDeepStar[]
+    data.const 5 114   ; pool[5] std_glob$GlobDeepStar[]
     i64.const 0
-    array.get 112 safe   ; std_glob$GlobDeepStar[]
+    array.get 114 safe   ; std_glob$GlobDeepStar[]
     local.get 3   ; end
-    struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+    struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
     return
   end $L8
   local.get 0   ; arg 0
@@ -6431,16 +6470,16 @@ fn 112 std_glob$star_token (ref,i64,bool) -> ref
   i32.eq
   if $L9 void
   else
-    data.const 4 111   ; pool[4] std_glob$GlobStar[]
+    data.const 4 113   ; pool[4] std_glob$GlobStar[]
     i64.const 0
-    array.get 111 safe   ; std_glob$GlobStar[]
+    array.get 113 safe   ; std_glob$GlobStar[]
     local.get 3   ; end
-    struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+    struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
     return
   end $L9
-  data.const 6 113   ; pool[6] std_glob$GlobDirectories[]
+  data.const 6 115   ; pool[6] std_glob$GlobDirectories[]
   i64.const 0
-  array.get 113 safe   ; std_glob$GlobDirectories[]
+  array.get 115 safe   ; std_glob$GlobDirectories[]
   local.set 7   ; $idx_43
   local.get 3   ; end
   i64.const 1
@@ -6448,19 +6487,19 @@ fn 112 std_glob$star_token (ref,i64,bool) -> ref
   local.set 3   ; end
   local.get 7   ; $idx_43
   local.get 3   ; end
-  struct.new 82   ; __Tuple_2_ca1b4b98917b36a8
+  struct.new 84   ; __Tuple_2_ca1b4b98917b36a8
   return
 end
 
-fn 113 std_glob$admits (ref,char) -> bool
+fn 114 std_glob$admits (ref,char) -> bool
   local $call_2 bool
   local $field_3 bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 117   ; std_glob$lists
+  call 118   ; std_glob$lists
   local.set 2   ; $call_2
   local.get 0   ; arg 0
-  struct.get 85 2   ; std_glob$GlobBracket.negated
+  struct.get 87 2   ; std_glob$GlobBracket.negated
   ref.cast 4   ; bool
   local.set 3   ; $field_3
   local.get 2   ; $call_2
@@ -6469,7 +6508,7 @@ fn 113 std_glob$admits (ref,char) -> bool
   return
 end
 
-fn 114 std_glob$class_at (ref,i64) -> ref
+fn 115 std_glob$class_at (ref,i64) -> ref
   local __fallback_0 ref
   local start i64
   local close i64
@@ -6479,7 +6518,7 @@ fn 114 std_glob$class_at (ref,i64) -> ref
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   char.const 58
-  call 118   ; std_glob$delimited_at
+  call 119   ; std_glob$delimited_at
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -6487,19 +6526,19 @@ fn 114 std_glob$class_at (ref,i64) -> ref
     return
   end $L0
   local.get 2   ; __fallback_0
-  struct.get 96 0   ; __Tuple_i64_i64_f049c617._0
-  ref.cast 7   ; i64
+  struct.get 98 0   ; __Tuple_i64_i64_f049c617._0
+  ref.cast 6   ; i64
   local.set 3   ; start
   local.get 2   ; __fallback_0
-  struct.get 96 1   ; __Tuple_i64_i64_f049c617._1
-  ref.cast 7   ; i64
+  struct.get 98 1   ; __Tuple_i64_i64_f049c617._1
+  ref.cast 6   ; i64
   local.set 4   ; close
   local.get 0   ; arg 0
   local.get 3   ; start
   local.get 4   ; close
-  call 119   ; std_glob$chars_between
+  call 120   ; std_glob$chars_between
   local.tee 5   ; name
-  call 120   ; std_glob$posix_class_named
+  call 121   ; std_glob$posix_class_named
   local.tee 7   ; __fallback_2
   type_check 0   ; null
   if $L1 void
@@ -6508,11 +6547,11 @@ fn 114 std_glob$class_at (ref,i64) -> ref
     string.const 92   ; ":]`"
     call 3   ; concat_3
     local.get 1   ; arg 1
-    struct.new 44   ; std_glob$GlobError
+    struct.new 45   ; std_glob$GlobError
     return
   end $L1
   local.get 7   ; __fallback_2
-  ref.cast 11   ; u8
+  ref.cast 10   ; u8
   local.set 6   ; class
   local.get 4   ; close
   i64.const 2
@@ -6520,11 +6559,11 @@ fn 114 std_glob$class_at (ref,i64) -> ref
   local.set 3   ; start
   local.get 6   ; class
   local.get 3   ; start
-  struct.new 92   ; __Tuple_u8_i64_485b013f
+  struct.new 94   ; __Tuple_u8_i64_485b013f
   return
 end
 
-fn 115 std_glob$range_end_at (ref,i64) -> ref
+fn 116 std_glob$range_end_at (ref,i64) -> ref
   local $add_checked_3 i64
   local $len_4 i64
   local.get 1   ; arg 1
@@ -6570,7 +6609,7 @@ fn 115 std_glob$range_end_at (ref,i64) -> ref
   local.get 0   ; arg 0
   local.get 2   ; $add_checked_3
   char.const 58
-  call 118   ; std_glob$delimited_at
+  call 119   ; std_glob$delimited_at
   type_check 0   ; null
   if $L3 void
   else
@@ -6580,7 +6619,7 @@ fn 115 std_glob$range_end_at (ref,i64) -> ref
     local.set 2   ; $add_checked_3
     string.const 93   ; "a class cannot end a range"
     local.get 2   ; $add_checked_3
-    struct.new 44   ; std_glob$GlobError
+    struct.new 45   ; std_glob$GlobError
     return
   end $L3
   local.get 1   ; arg 1
@@ -6589,11 +6628,11 @@ fn 115 std_glob$range_end_at (ref,i64) -> ref
   local.set 2   ; $add_checked_3
   local.get 0   ; arg 0
   local.get 2   ; $add_checked_3
-  call 116   ; std_glob$endpoint_at
+  call 117   ; std_glob$endpoint_at
   return
 end
 
-fn 116 std_glob$endpoint_at (ref,i64) -> ref
+fn 117 std_glob$endpoint_at (ref,i64) -> ref
   local $add_checked_6 i64
   local $len_7 i64
   local $idx_12 char
@@ -6640,7 +6679,7 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
       local.set 2   ; $add_checked_6
       local.get 4   ; $idx_12
       local.get 2   ; $add_checked_6
-      struct.new 94   ; __Tuple_char_i64_d35e0494
+      struct.new 96   ; __Tuple_char_i64_d35e0494
       return
     end $L1
     null.const
@@ -6648,7 +6687,7 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
   end $L0
   char.const 61
   char.const 46
-  array.new 80 2   ; char[]
+  array.new 82 2   ; char[]
   local.tee 5   ; __for_arr_0
   array.len
   local.set 2   ; $add_checked_6
@@ -6666,7 +6705,7 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
       local.get 0   ; arg 0
       local.get 1   ; arg 1
       local.get 4   ; $idx_12
-      call 118   ; std_glob$delimited_at
+      call 119   ; std_glob$delimited_at
       local.tee 6   ; __fallback_3
       type_check 0   ; null
       if $L4 void
@@ -6678,12 +6717,12 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
       end $L4
       local.get 6   ; __fallback_3
       local.tee 7   ; __tup_4
-      struct.get 96 0   ; __Tuple_i64_i64_f049c617._0
-      ref.cast 7   ; i64
+      struct.get 98 0   ; __Tuple_i64_i64_f049c617._0
+      ref.cast 6   ; i64
       local.set 8   ; start
       local.get 7   ; __tup_4
-      struct.get 96 1   ; __Tuple_i64_i64_f049c617._1
-      ref.cast 7   ; i64
+      struct.get 98 1   ; __Tuple_i64_i64_f049c617._1
+      ref.cast 6   ; i64
       local.set 9   ; close
       local.get 8   ; start
       i64.const 1
@@ -6704,19 +6743,19 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
         local.set 15   ; $add_checked_52
         local.get 14   ; $idx_50
         local.get 15   ; $add_checked_52
-        struct.new 94   ; __Tuple_char_i64_d35e0494
+        struct.new 96   ; __Tuple_char_i64_d35e0494
         return
       end $L5
       local.get 0   ; arg 0
       local.get 8   ; start
       local.get 9   ; close
-      call 119   ; std_glob$chars_between
+      call 120   ; std_glob$chars_between
       local.set 11   ; name
       local.get 4   ; $idx_12
-      call 13   ; std_core$char$Display$to_string
+      call 14   ; std_core$char$Display$to_string
       local.set 12   ; $call_45
       local.get 4   ; $idx_12
-      call 13   ; std_core$char$Display$to_string
+      call 14   ; std_core$char$Display$to_string
       local.set 13   ; $call_46
       string.const 94   ; "the POSIX locale has no element `["
       local.get 12   ; $call_45
@@ -6725,7 +6764,7 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
       string.const 95   ; "]`"
       call 4   ; concat_5
       local.get 1   ; arg 1
-      struct.new 44   ; std_glob$GlobError
+      struct.new 45   ; std_glob$GlobError
       return
     end $L3
   end $L2
@@ -6739,11 +6778,11 @@ fn 116 std_glob$endpoint_at (ref,i64) -> ref
   local.set 2   ; $add_checked_6
   local.get 4   ; $idx_12
   local.get 2   ; $add_checked_6
-  struct.new 94   ; __Tuple_char_i64_d35e0494
+  struct.new 96   ; __Tuple_char_i64_d35e0494
   return
 end
 
-fn 117 std_glob$lists (ref,char) -> bool
+fn 118 std_glob$lists (ref,char) -> bool
   local __for_arr_0 ref
   local __for_len_1 i64
   local __for_i_2 i64
@@ -6751,7 +6790,7 @@ fn 117 std_glob$lists (ref,char) -> bool
   local $field_11 char
   local $field_13 char
   local.get 0   ; arg 0
-  struct.get 85 0   ; std_glob$GlobBracket.ranges
+  struct.get 87 0   ; std_glob$GlobBracket.ranges
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -6764,18 +6803,18 @@ fn 117 std_glob$lists (ref,char) -> bool
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 101   ; std_glob$GlobRange[*]
+      array.get 103   ; std_glob$GlobRange[*]
       local.tee 5   ; range
-      struct.get 103 0   ; std_glob$GlobRange.low
-      ref.cast 8   ; char
+      struct.get 105 0   ; std_glob$GlobRange.low
+      ref.cast 11   ; char
       local.set 6   ; $field_11
       local.get 1   ; arg 1
       local.get 6   ; $field_11
       i32.ge
       if $L2 void
         local.get 5   ; range
-        struct.get 103 1   ; std_glob$GlobRange.high
-        ref.cast 8   ; char
+        struct.get 105 1   ; std_glob$GlobRange.high
+        ref.cast 11   ; char
         local.set 7   ; $field_13
         local.get 1   ; arg 1
         local.get 7   ; $field_13
@@ -6793,7 +6832,7 @@ fn 117 std_glob$lists (ref,char) -> bool
     end $L1
   end $L0
   local.get 0   ; arg 0
-  struct.get 85 1   ; std_glob$GlobBracket.classes
+  struct.get 87 1   ; std_glob$GlobBracket.classes
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -6806,9 +6845,9 @@ fn 117 std_glob$lists (ref,char) -> bool
     if $L5 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 9   ; u8[*]
+      array.get 12   ; u8[*]
       local.get 1   ; arg 1
-      call 121   ; std_glob$holds
+      call 122   ; std_glob$holds
       if $L6 void
         bool.const true
         return
@@ -6824,7 +6863,7 @@ fn 117 std_glob$lists (ref,char) -> bool
   return
 end
 
-fn 118 std_glob$delimited_at (ref,i64,char) -> ref
+fn 119 std_glob$delimited_at (ref,i64,char) -> ref
   local $add_checked_4 i64
   local $len_5 i64
   local $len_20 i64
@@ -6901,7 +6940,7 @@ fn 118 std_glob$delimited_at (ref,i64,char) -> ref
           i64.const 2
           i64.checked_add
           local.get 3   ; $add_checked_4
-          struct.new 96   ; __Tuple_i64_i64_f049c617
+          struct.new 98   ; __Tuple_i64_i64_f049c617
           return
         end $L6
       end $L5
@@ -6916,12 +6955,12 @@ fn 118 std_glob$delimited_at (ref,i64,char) -> ref
   return
 end
 
-fn 119 std_glob$chars_between (ref,i64,i64) -> string
+fn 120 std_glob$chars_between (ref,i64,i64) -> string
   local sb ref
   local k i64
   local $idx_8 char
-  array.new 15 0   ; string[]
-  struct.new 104   ; std_string__builder$StringBuilder
+  array.new 16 0   ; string[]
+  struct.new 106   ; std_string__builder$StringBuilder
   local.set 3   ; sb
   local.get 1   ; arg 1
   local.set 4   ; k
@@ -6936,7 +6975,7 @@ fn 119 std_glob$chars_between (ref,i64,i64) -> string
       local.set 5   ; $idx_8
       local.get 3   ; sb
       local.get 5   ; $idx_8
-      call 123   ; std_string__builder$append_char
+      call 124   ; std_string__builder$append_char
       local.get 4   ; k
       i64.const 1
       i64.add
@@ -6945,18 +6984,18 @@ fn 119 std_glob$chars_between (ref,i64,i64) -> string
     end $L1
   end $L0
   local.get 3   ; sb
-  call 124   ; std_string__builder$StringBuilder$std_core$Display$to_string
+  call 125   ; std_string__builder$StringBuilder$std_core$Display$to_string
   return
 end
 
-fn 120 std_glob$posix_class_named (string) -> any
+fn 121 std_glob$posix_class_named (string) -> any
   local if_res any
   local.get 0   ; arg 0
   string.const 96   ; "alnum"
   string.eq
   if $L0 void
     i32.const 0
-    retag 98   ; std_glob$PosixClass
+    retag 100   ; std_glob$PosixClass
     local.tee 1   ; if_res
     return
   end $L0
@@ -6965,7 +7004,7 @@ fn 120 std_glob$posix_class_named (string) -> any
   string.eq
   if $L1 void
     i32.const 1
-    retag 98   ; std_glob$PosixClass
+    retag 100   ; std_glob$PosixClass
     local.set 1   ; if_res
   else
     local.get 0   ; arg 0
@@ -6973,7 +7012,7 @@ fn 120 std_glob$posix_class_named (string) -> any
     string.eq
     if $L2 void
       i32.const 2
-      retag 98   ; std_glob$PosixClass
+      retag 100   ; std_glob$PosixClass
       local.set 1   ; if_res
     else
       local.get 0   ; arg 0
@@ -6981,7 +7020,7 @@ fn 120 std_glob$posix_class_named (string) -> any
       string.eq
       if $L3 void
         i32.const 3
-        retag 98   ; std_glob$PosixClass
+        retag 100   ; std_glob$PosixClass
         local.set 1   ; if_res
       else
         local.get 0   ; arg 0
@@ -6989,7 +7028,7 @@ fn 120 std_glob$posix_class_named (string) -> any
         string.eq
         if $L4 void
           i32.const 4
-          retag 98   ; std_glob$PosixClass
+          retag 100   ; std_glob$PosixClass
           local.set 1   ; if_res
         else
           local.get 0   ; arg 0
@@ -6997,7 +7036,7 @@ fn 120 std_glob$posix_class_named (string) -> any
           string.eq
           if $L5 void
             i32.const 5
-            retag 98   ; std_glob$PosixClass
+            retag 100   ; std_glob$PosixClass
             local.set 1   ; if_res
           else
             local.get 0   ; arg 0
@@ -7005,7 +7044,7 @@ fn 120 std_glob$posix_class_named (string) -> any
             string.eq
             if $L6 void
               i32.const 6
-              retag 98   ; std_glob$PosixClass
+              retag 100   ; std_glob$PosixClass
               local.set 1   ; if_res
             else
               local.get 0   ; arg 0
@@ -7013,7 +7052,7 @@ fn 120 std_glob$posix_class_named (string) -> any
               string.eq
               if $L7 void
                 i32.const 7
-                retag 98   ; std_glob$PosixClass
+                retag 100   ; std_glob$PosixClass
                 local.set 1   ; if_res
               else
                 local.get 0   ; arg 0
@@ -7021,7 +7060,7 @@ fn 120 std_glob$posix_class_named (string) -> any
                 string.eq
                 if $L8 void
                   i32.const 8
-                  retag 98   ; std_glob$PosixClass
+                  retag 100   ; std_glob$PosixClass
                   local.set 1   ; if_res
                 else
                   local.get 0   ; arg 0
@@ -7029,7 +7068,7 @@ fn 120 std_glob$posix_class_named (string) -> any
                   string.eq
                   if $L9 void
                     i32.const 9
-                    retag 98   ; std_glob$PosixClass
+                    retag 100   ; std_glob$PosixClass
                     local.set 1   ; if_res
                   else
                     local.get 0   ; arg 0
@@ -7037,7 +7076,7 @@ fn 120 std_glob$posix_class_named (string) -> any
                     string.eq
                     if $L10 void
                       i32.const 10
-                      retag 98   ; std_glob$PosixClass
+                      retag 100   ; std_glob$PosixClass
                       local.set 1   ; if_res
                     else
                       local.get 0   ; arg 0
@@ -7045,7 +7084,7 @@ fn 120 std_glob$posix_class_named (string) -> any
                       string.eq
                       if $L11 void
                         i32.const 11
-                        retag 98   ; std_glob$PosixClass
+                        retag 100   ; std_glob$PosixClass
                         local.set 1   ; if_res
                       else
                         null.const
@@ -7065,7 +7104,7 @@ fn 120 std_glob$posix_class_named (string) -> any
   return
 end
 
-fn 121 std_glob$holds (u8,char) -> bool
+fn 122 std_glob$holds (u8,char) -> bool
   local if_res bool
   local and_res bool
   local __in_x_0 u32
@@ -7075,7 +7114,7 @@ fn 121 std_glob$holds (u8,char) -> bool
   i32.eq
   if $L0 void
     local.get 1   ; arg 1
-    call 127   ; std_char$is_alphanumeric
+    call 128   ; std_char$is_alphanumeric
     local.tee 2   ; if_res
     return
   end $L0
@@ -7084,7 +7123,7 @@ fn 121 std_glob$holds (u8,char) -> bool
   i32.eq
   if $L1 void
     local.get 1   ; arg 1
-    call 128   ; std_char$is_alpha
+    call 129   ; std_char$is_alpha
     local.set 2   ; if_res
   else
     local.get 0   ; arg 0
@@ -7128,7 +7167,7 @@ fn 121 std_glob$holds (u8,char) -> bool
         i32.eq
         if $L6 void
           local.get 1   ; arg 1
-          call 126   ; std_char$is_digit
+          call 127   ; std_char$is_digit
           local.set 2   ; if_res
         else
           local.get 0   ; arg 0
@@ -7201,7 +7240,7 @@ fn 121 std_glob$holds (u8,char) -> bool
                   local.get 3   ; and_res
                   if $L15 void
                     local.get 1   ; arg 1
-                    call 127   ; std_char$is_alphanumeric
+                    call 128   ; std_char$is_alphanumeric
                     bool.not
                     local.set 2   ; if_res
                   else
@@ -7264,7 +7303,7 @@ fn 121 std_glob$holds (u8,char) -> bool
                         unreachable "non-exhaustive match (T3013 should have caught this)"
                       end $L21
                       local.get 1   ; arg 1
-                      call 126   ; std_char$is_digit
+                      call 127   ; std_char$is_digit
                       if $L22 void
                         bool.const true
                         local.set 3   ; and_res
@@ -7318,22 +7357,22 @@ fn 121 std_glob$holds (u8,char) -> bool
   return
 end
 
-fn 122 std_glob$GlobError$std_core$Error$message (ref) -> string
+fn 123 std_glob$GlobError$std_core$Error$message (ref) -> string
   local.get 0   ; arg 0
-  struct.get 44 0   ; std_glob$GlobError.msg
+  struct.get 45 0   ; std_glob$GlobError.msg
   ref.cast 5   ; string
   return
 end
 
-fn 123 std_string__builder$append_char (ref,char) -> void
+fn 124 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
   local.get 0   ; arg 0
-  struct.get 104 0   ; std_string__builder$StringBuilder.parts
+  struct.get 106 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
-  call 10   ; std_core$utf8_encode
-  call.import 1   ; std_core$Runtime$bytes_to_string
+  call 11   ; std_core$utf8_encode
+  call.import 2   ; std_core$Runtime$bytes_to_string
   local.set 3   ; $call_4
   local.get 2   ; $field_2
   local.get 3   ; $call_4
@@ -7341,7 +7380,7 @@ fn 123 std_string__builder$append_char (ref,char) -> void
   return
 end
 
-fn 124 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
+fn 125 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
   local n i64
   local buf ref
   local off i64
@@ -7351,7 +7390,7 @@ fn 124 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> str
   local p string
   local $call_27 i64
   local.get 0   ; arg 0
-  struct.get 104 0   ; std_string__builder$StringBuilder.parts
+  struct.get 106 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
@@ -7365,21 +7404,21 @@ fn 124 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> str
   i64.eq
   if $L1 void
     local.get 0   ; arg 0
-    struct.get 104 0   ; std_string__builder$StringBuilder.parts
+    struct.get 106 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
-    array.get 25   ; string[*]
+    array.get 26   ; string[*]
     ref.cast 5   ; string
     return
   end $L1
   local.get 0   ; arg 0
-  call 125   ; std_string__builder$byte_len
+  call 126   ; std_string__builder$byte_len
   local.tee 1   ; n
   buffer.new
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
   local.get 0   ; arg 0
-  struct.get 104 0   ; std_string__builder$StringBuilder.parts
+  struct.get 106 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -7392,7 +7431,7 @@ fn 124 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> str
     if $L3 void
       local.get 4   ; __for_arr_0
       local.get 6   ; __for_i_2
-      array.get 25   ; string[*]
+      array.get 26   ; string[*]
       ref.cast 5   ; string
       local.set 7   ; p
       local.get 2   ; buf
@@ -7419,7 +7458,7 @@ fn 124 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> str
   return
 end
 
-fn 125 std_string__builder$byte_len (ref) -> i64
+fn 126 std_string__builder$byte_len (ref) -> i64
   local total i64
   local __for_arr_0 ref
   local __for_len_1 i64
@@ -7428,7 +7467,7 @@ fn 125 std_string__builder$byte_len (ref) -> i64
   i64.const 0
   local.set 1   ; total
   local.get 0   ; arg 0
-  struct.get 104 0   ; std_string__builder$StringBuilder.parts
+  struct.get 106 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -7441,7 +7480,7 @@ fn 125 std_string__builder$byte_len (ref) -> i64
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 25   ; string[*]
+      array.get 26   ; string[*]
       ref.cast 5   ; string
       string.byte_len
       local.set 5   ; $call_12
@@ -7460,7 +7499,7 @@ fn 125 std_string__builder$byte_len (ref) -> i64
   return
 end
 
-fn 126 std_char$is_digit (char) -> bool
+fn 127 std_char$is_digit (char) -> bool
   char.const 48
   local.get 0   ; arg 0
   i32.le
@@ -7474,19 +7513,19 @@ fn 126 std_char$is_digit (char) -> bool
   return
 end
 
-fn 127 std_char$is_alphanumeric (char) -> bool
+fn 128 std_char$is_alphanumeric (char) -> bool
   local.get 0   ; arg 0
-  call 128   ; std_char$is_alpha
+  call 129   ; std_char$is_alpha
   if $L0 void
     bool.const true
     return
   end $L0
   local.get 0   ; arg 0
-  call 126   ; std_char$is_digit
+  call 127   ; std_char$is_digit
   return
 end
 
-fn 128 std_char$is_alpha (char) -> bool
+fn 129 std_char$is_alpha (char) -> bool
   local and_res bool
   char.const 97
   local.get 0   ; arg 0

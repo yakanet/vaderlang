@@ -1,0 +1,39 @@
+// system/posix: the `struct dirent` `readdir(3)` lends, mirrored per system.
+//
+// Written by hand, as `stat.vader` is: Darwin and Linux order the members
+// differently and give `d_name` another length, so each has a mirror of its own,
+// the leading prefix of its `struct dirent` up to `d_name`, and `Dirent` is the
+// one the target picks (docs/adr/0208-a-type-is-a-value-the-target-chooses.md).
+// Linux lays it out alike on x86_64 and arm64, under glibc and musl. Only
+// `readdir` makes one, so no field takes a default.
+
+module "system/posix"
+
+/// `struct dirent` on Darwin, with the 64-bit inode of every Darwin Vader runs on.
+@c_struct(FILE_SYSTEM, "struct dirent")
+export DarwinDirent :: struct {
+    d_ino: u64
+    d_seekoff: u64
+    d_reclen: u16
+    d_namlen: u16
+    d_type: u8
+    d_name: u8[1024]
+}
+
+/// `struct dirent` on Linux.
+@c_struct(FILE_SYSTEM, "struct dirent")
+export LinuxDirent :: struct {
+    d_ino: u64
+    d_off: i64
+    d_reclen: u16
+    d_type: u8
+    d_name: u8[256]
+}
+
+/// The `struct dirent` of the target: `d_type` and `d_name` on every system.
+@alias
+export Dirent :: if VADER_OS == .Darwin {
+    DarwinDirent
+} else {
+    LinuxDirent
+}

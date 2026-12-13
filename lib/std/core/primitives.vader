@@ -191,6 +191,17 @@ export write_bool :: fn(self: Buffer, off: i64, b: bool) -> i64 {
 /// @return    the string those bytes encode.
 export bytes_to_string :: fn(bs: u8[]) -> string = Runtime.bytes_to_string(bs)
 
+/// The string `bytes` hold up to their first NUL, all of them when they hold
+/// none: the text of a C `char` array member, as `d_name` holds a file name.
+///
+/// @param bytes  the UTF-8 bytes, the NUL that ends the text and what follows it.
+/// @example
+///   string_until_nul([104, 105, 0, 120])   // "hi"
+export string_until_nul :: fn(bytes: u8[]) -> string {
+    end :: bytes.index_of(0) else bytes.len()
+    return bytes_to_string(bytes[0..<end])
+}
+
 /// Borrow the UTF-8 bytes of a string as a read-only `u8[]` view: the canonical
 /// string->bytes primitive, inverse of `bytes_to_string`. The runtime backs it
 /// with `vader_string_bytes_view` (no new runtime symbol) ; a zero-copy borrowed

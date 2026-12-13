@@ -50,8 +50,8 @@ std_tty$probe_tty <- lib/std/tty/tty.vader:58
 std_tty$raw_mode_begin <- lib/std/tty/raw.vader:69
 std_tty$raw_mode_end <- lib/std/tty/raw.vader:93
 std_tty$renders_unicode <- lib/std/tty/tty.vader:87
-system_posix$chmod <- lib/system/posix/file_system.vader:120
-system_posix$mkdir <- lib/system/posix/file_system.vader:60
+system_posix$chmod <- lib/system/posix/file_system.vader:117
+system_posix$mkdir <- lib/system/posix/file_system.vader:57
 system_posix$modified_at <- lib/system/posix/stat.vader:87
 system_posix$poll <- lib/system/posix/poll.vader:37
 system_wasi$drop_future <- (no body)

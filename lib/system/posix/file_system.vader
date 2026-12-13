@@ -16,9 +16,6 @@ export FILE_SYSTEM: CLibrary: CLibrary { .headers = ["<dirent.h>", "<fcntl.h>", 
 /// A directory stream: `opendir` hands it out, `closedir` takes it back.
 export Dir :: CResource
 
-/// A `struct dirent*`, which `readdir` lends until its next call.
-export Dirent :: CPointer
-
 /// `opendir(3)`. NULL when `name` is not a directory, does not exist, or
 /// cannot be searched.
 ///
@@ -36,14 +33,14 @@ export opendir :: fn(name: string) -> Dir | null
 @extern(FILE_SYSTEM, "closedir")
 export closedir :: fn(@c(.Frees) dirp: Dir) -> i32
 
-/// `readdir(3)`. The next entry, or null at the end of the directory.
+/// `readdir(3)`. A copy of the next entry, or null at the end of the directory.
 ///
-/// The `struct dirent` it returns is owned and REUSED by the C library: read the
-/// name out before the next call and never keep the pointer.
+/// The C library keeps the `struct dirent` and reuses it at the next call: the
+/// call copies it into a mirror of its own (`Dirent`, `dirent.vader`).
 ///
 /// @param dirp  the stream `opendir` returned.
 @extern(FILE_SYSTEM, "readdir")
-export readdir :: fn(dirp: Dir) -> Dirent | null
+export readdir :: fn(dirp: Dir) -> @c(.Lent) Dirent | null
 
 /// The `d_type` of an entry whose type the file system does not record.
 export DT_UNKNOWN: i32: 0

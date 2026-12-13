@@ -98,6 +98,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  __c_struct_at_system_posix_LinuxDirent :: fn(address: i64) -> LinuxDirent
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -161,6 +162,7 @@
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
     fn std.core.matches_at  // std_core$matches_at
     fn std.core.string[].into  // std_core$$array$Into$into__string
+    fn std.core.string_until_nul  // std_core$string_until_nul
     fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -347,10 +349,9 @@
     fn system.posix.read  // system_posix$read
     fn system.posix.readdir  // system_posix$readdir
     fn system.posix.write  // system_posix$write
-    fn system_posix$Dirent$Equals$equals
-    fn system_posix$Dirent$Equals$equals$guard
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.LinuxDirent  // system_posix$LinuxDirent
     struct system.posix.LinuxX86Stat  // system_posix$LinuxX86Stat
     struct system.posix.Timespec  // system_posix$Timespec
   system/windows
