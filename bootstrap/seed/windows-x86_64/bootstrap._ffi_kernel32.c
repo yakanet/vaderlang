@@ -5,6 +5,8 @@
 #include <string.h>
 
 typedef struct vader_struct_std_core$CResource_t vader_struct_std_core$CResource_t;
+typedef struct vader_struct_system_posix$DarwinStat_t vader_struct_system_posix$DarwinStat_t;
+typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
 
 struct vader_struct_std_core$CResource_t {
@@ -12,6 +14,36 @@ struct vader_struct_std_core$CResource_t {
 	vader_box_t f_address;
 	bool f_freed;
 	bool f_lent;
+};
+struct vader_struct_system_posix$DarwinStat_t {
+	vader_obj_header_t header;
+	int32_t f_st_dev;
+	uint16_t f_st_mode;
+	uint16_t f_st_nlink;
+	uint64_t f_st_ino;
+	uint32_t f_st_uid;
+	uint32_t f_st_gid;
+	int32_t f_st_rdev;
+	void* f_st_atimespec;
+	void* f_st_mtimespec;
+	void* f_st_ctimespec;
+	void* f_st_birthtimespec;
+	int64_t f_st_size;
+};
+struct vader_struct_system_posix$LinuxX86Stat_t {
+	vader_obj_header_t header;
+	uint64_t f_st_dev;
+	uint64_t f_st_ino;
+	uint64_t f_st_nlink;
+	uint32_t f_st_mode;
+	uint32_t f_st_uid;
+	uint32_t f_st_gid;
+	uint64_t f_st_rdev;
+	int64_t f_st_size;
+	int64_t f_st_blksize;
+	int64_t f_st_blocks;
+	void* f_st_atim;
+	void* f_st_mtim;
 };
 struct vader_struct_system_posix$Timespec_t {
 	vader_obj_header_t header;
@@ -42,7 +74,7 @@ vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0) 
 	VADER_FOREIGN_ENTER("GetStdHandle");
 	const void* r = GetStdHandle((DWORD) a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(703u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(704u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name_w$extern_import(vader_box_t a0, void* a1, uint32_t a2) {
@@ -99,7 +131,7 @@ vader_box_t vader_host_system_windows$create_file_w$extern_import(void* a0, uint
 	VADER_FOREIGN_ENTER("CreateFileW");
 	const void* r = CreateFileW((const WCHAR*) s0.ptr, (DWORD) a1, (DWORD) a2, p3, (DWORD) a4, (DWORD) a5, p6);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(703u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(704u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$close_handle$extern_import(vader_box_t a0) {
@@ -163,7 +195,7 @@ vader_box_t vader_host_system_windows$find_first_file_w$extern_import(void* a0, 
 	VADER_FOREIGN_ENTER("FindFirstFileW");
 	const void* r = FindFirstFileW((const WCHAR*) s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(703u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(704u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$find_next_file_w$extern_import(vader_box_t a0, void* a1) {

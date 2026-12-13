@@ -9,7 +9,7 @@ static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1) {
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1) {
 	int32_t l2;
 	bool t0;
-	if (l1.tag == 667u) {
+	if (l1.tag == 668u) {
 		l2 = ((int32_t) l1.payload.i);
 		t0 = system_posix$Fd$Equals$equals(l0, l2);
 		return t0;
@@ -53,6 +53,22 @@ vader_box_t system_posix$getcwd(void* l0) {
 	{ vader_box_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
+int64_t system_posix$modified_at(void* l0) {
+	int64_t t0;
+	t0 = system_posix$nanoseconds_of_timespec(((vader_struct_system_posix$DarwinStat_t*) l0)->f_st_mtimespec);
+	return t0;
+}
+
+int64_t system_posix$nanoseconds_of_timespec(void* l0) {
+	int64_t l1, l2;
+	int64_t t0;
+	t0 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_sec;
+	l1 = vader_chk_mul(i64, t0, INT64_C(1000000000));
+	l2 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_nsec;
+	t0 = vader_chk_add(i64, l1, l2);
+	return t0;
+}
+
 void* system_posix$opendir(vader_string_t l0) {
 	vader_box_t l1 = vader_box_null();
 	void* t0 = NULL;
@@ -68,7 +84,7 @@ void* system_posix$opendir(vader_string_t l0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1214u);
+	vader_obj_header_init(_a0_obj, 1219u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
