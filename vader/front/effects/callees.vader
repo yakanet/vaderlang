@@ -358,7 +358,10 @@ summary_target :: fn(
         // An output, a length or a fixed parameter is not an argument of the
         // call (`extern_call_type`).
         taken :: decl.params.filter((p) -> !AST.left_out_of_call(p))
-        return KnownEffects { .params = taken.map(foreign_effects).collect() }
+        return KnownEffects {
+            .params = taken.map(foreign_effects).collect(),
+            .runs = callback_positions(declared_fn_type(typed, decl)),
+        }
     }
     if decl.id in index.holes {
         return KnownEffects { .params = decl.params.map((_) -> none()).collect() }
@@ -402,6 +405,20 @@ returned_array :: fn(declared: Type | null) -> ArrayType | null {
         return array_backing(declared.return_type)
     }
     return null
+}
+
+// The positions of the callbacks among the arguments of an `@extern` whose call has
+// the type `declared`: each one a function, as T3080 and the shim read it.
+callback_positions :: fn(declared: Type | null) -> i64[] {
+    out: i64[]: []
+    if declared is FnType {
+        for i in 0..<declared.params.len() {
+            if declared.params[i] is FnType {
+                out.push(i)
+            }
+        }
+    }
+    return out
 }
 
 // C reads a parameter of an `@extern`, and writes one marked `@c(.Writes)`. The

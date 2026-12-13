@@ -71,6 +71,9 @@ export CalleeNode :: struct {
 /// `@extern`. One set per parameter.
 export KnownEffects :: struct {
     params: ParamEffects[]
+    /// The parameters whose function value the call may run before it returns, by
+    /// position: the callbacks of an `@extern`, which C may call.
+    runs: i64[] = []
 }
 
 /// A call nothing is known of: a function value, a site the record could not

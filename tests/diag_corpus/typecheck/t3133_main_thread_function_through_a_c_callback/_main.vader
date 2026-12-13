@@ -1,0 +1,24 @@
+// T3133 through C: a task hands an `@extern` a callback, which C may call before it
+// returns, and the callback calls a C function bound to the main thread.
+module "snippet"
+
+import "std/task"
+
+@extern
+@main_thread
+gpu_draw :: fn() -> i64
+
+@extern call_twice :: fn(f: fn(i32) -> i32) -> i32
+
+draws :: fn(x: i32) -> i32 {
+    _ :: gpu_draw()
+    return x
+}
+
+work :: fn() -> i32 = call_twice(draws)
+
+main :: fn() -> i32 {
+    t :: launch(work)
+    _ :: t.join()
+    return 0
+}

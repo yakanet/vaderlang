@@ -4193,7 +4193,7 @@ The following are errors:
 
 ### `@main_thread`: a C function bound to the main thread
 
-Some C libraries must be called from the thread that started the program: a window system, a GPU context. `@main_thread` on an `@extern` function says so. A task of `std/task` that may call it, directly or through any function it calls, is an error: the code that launches the task calls it instead, before the launch or after the join.
+Some C libraries must be called from the thread that started the program: a window system, a GPU context. `@main_thread` on an `@extern` function says so. A task of `std/task` that may call it, directly or through any function it calls, a callback it hands C included, is an error: the code that launches the task calls it instead, before the launch or after the join.
 
 ```vader
 @extern
