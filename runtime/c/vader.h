@@ -1898,9 +1898,6 @@ VADER_HOST_EXPORT int32_t     vader_overlapped_pipe(void* read_end, void* write_
 VADER_HOST_EXPORT int64_t     vader_pipe_read(void* pipe, void* buf, int64_t len);
 VADER_HOST_EXPORT void*       vader_socket_event(int64_t socket);
 VADER_HOST_EXPORT void        vader_socket_forget(int64_t socket);
-#else
-VADER_HOST_EXPORT const char* vader_dirent_name(void* ent);
-VADER_HOST_EXPORT int32_t     vader_dirent_type(void* ent);
 #endif
 
 

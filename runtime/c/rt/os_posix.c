@@ -7,7 +7,6 @@
 
 #include "internal.h"
 
-#include <dirent.h>
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -516,30 +515,6 @@ void vader_end_on_broken_pipe(void) {
 VADER_HOST_EXPORT
 const char* vader_environ_entry(int64_t index) {
     return environ[index];
-}
-
-/* Reading a NAMED member of a C struct is the one step a Vader FFI call cannot
- * take for itself, and it is all this accessor does: `std/fs::read_dir` drives
- * `opendir` / `readdir` from Vader and calls it for the name. Only `cc` resolves
- * the offset, and only from the real header: `d_name` sits at 21 on Darwin
- * against 19 on glibc.
- *
- * It has to be a CALL and not a struct read: the interpreter has no C layout,
- * but it can call a C function and resolve one by name out of its own process.
- * `VADER_HOST_EXPORT` is what keeps that possible, see the macro.
- *
- * The bytes belong to the C library and die at the next `readdir`; the shim
- * interns them before then. */
-VADER_HOST_EXPORT
-const char* vader_dirent_name(void* ent) {
-    return ((const struct dirent*) ent)->d_name;
-}
-
-/* The `d_type` of `ent`, a member whose offset moves from one system to
- * another, as `d_name`'s does. */
-VADER_HOST_EXPORT
-int32_t vader_dirent_type(void* ent) {
-    return ((const struct dirent*) ent)->d_type;
 }
 
 /* ---- library loader ------------------------------------------------------ */
