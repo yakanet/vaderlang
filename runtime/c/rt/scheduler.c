@@ -1959,8 +1959,8 @@ static char* vader_scheduler_copy_site(vader_atom_t site) {
     return copy;
 }
 
-/* Start `entry` as the thread numbered `number`, whose slot owns `site`. */
-static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, char* site) {
+int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site) {
+    char* copied_site = vader_scheduler_copy_site(site);
     vader_scheduler_enter();
     int64_t launcher = vader_virtual_thread_current();
     /* Launched under a lock, it waits unstarted, for its launcher's worker or a
@@ -1972,7 +1972,7 @@ static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, c
     /* A fork takes the number of the task it forks. */
     uint64_t named = (uint64_t) number;
     if (number < 0) named = vader_scheduler_slot_of(launcher)->number;
-    vader_scheduler_fresh_slot(thread, named, site, vader_worker.index);
+    vader_scheduler_fresh_slot(thread, named, copied_site, vader_worker.index);
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
     s->fork = number < 0;
     s->parent = launcher;
@@ -1987,14 +1987,6 @@ static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, c
     vader_scheduler_unlock();
     if (rouse) vader_scheduler_rouse_one_but(NULL);
     return thread;
-}
-
-int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site) {
-    return vader_scheduler_spawn_owning(entry, number, vader_scheduler_copy_site(site));
-}
-
-int64_t vader_scheduler_spawn_numbered(vader_fn_t* entry, int64_t number) {
-    return vader_scheduler_spawn_owning(entry, number, NULL);
 }
 
 /* Under the worker's lock, which a thief takes to pop the oldest end of the

@@ -74,7 +74,7 @@ emit_memory_copy :: fn(s: FnState) -> void {
 /// bytes as a string in a single copy (no read-back). Verbatim-bytes intern,
 /// identical semantics to `bytes_to_string` over a `u8[]` (neither validates
 /// UTF-8). The buffer pointer is re-derived from its rooted slot ;
-/// `vader_string_new` interns via host `malloc`, so no GC move occurs in the call.
+/// `vader_atom_intern` interns via host `malloc`, so no GC move occurs in the call.
 emit_buffer_to_string :: fn(s: FnState) -> void {
     len :: pop(s)
     obj :: pop(s)

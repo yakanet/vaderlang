@@ -639,16 +639,6 @@ void vader_gc_init(void) {
         atexit(vader_gc_profile_dump);
     }
 
-    /* VADER_ALLOC_BY_TYPE : count every allocation by type_index and dump the
-     * table at exit. The static report says which SITES stayed on the heap;
-     * this says how often each one fires, which is what decides whether a site
-     * is worth a change. */
-    const char* abt_env = getenv("VADER_ALLOC_BY_TYPE");
-    if (abt_env != NULL && abt_env[0] != '\0' && abt_env[0] != '0') {
-        vader_alloc_by_type_on = 1;
-        atexit(vader_alloc_by_type_dump);
-    }
-
     /* RAM-proportional defaults (the zero-tuning primary interface; the absolute
      * VADER_GC_OLD_MAX env var below still overrides). Derive the old reservation
      * cap from physical RAM; fall back to the fixed #defines when RAM can't be

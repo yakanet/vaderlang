@@ -26,7 +26,7 @@ vader_array_t* vader_runtime_argv(int argc, char** argv, uint32_t arr_type, uint
         const char* a = argv[i];
         size_t len = strlen(a);
         vader_array_push((vader_array_t*) arr_box.payload.obj,
-                         vader_box_string(str_type, vader_string_new(a, len)));
+                         vader_box_string(str_type, vader_atom_intern(a, len)));
     }
     vader_array_t* result = (vader_array_t*) arr_box.payload.obj;
     VADER_GC_POP();

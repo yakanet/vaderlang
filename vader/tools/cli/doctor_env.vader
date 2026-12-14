@@ -83,12 +83,7 @@ ENV_TOGGLES: EnvToggle[*]: [
         .effect = "tasks run on a virtual clock: sleeps do not wait",
         .any_value = true,
     },
-    EnvToggle {
-        .name = "VADER_ALLOC_BY_TYPE", .status = .Ok,
-        .effect = "allocations by type at exit",
-    },
     EnvToggle { .name = "VADER_GC_PROFILE",   .status = .Ok, .effect = "GC stats at exit" },
-    EnvToggle { .name = "VADER_GC_HISTOGRAM", .status = .Ok, .effect = "old live-set histogram" },
     EnvToggle { .name = "VADER_ATOM_PROFILE", .status = .Ok, .effect = "atom-table stats" },
     EnvToggle { .name = "VADER_PROFILE",      .status = .Ok, .effect = "per-pass compile timings" },
 ]

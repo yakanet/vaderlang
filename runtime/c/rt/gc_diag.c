@@ -2,8 +2,8 @@
  *
  * `VADER_GC_STRESS`, `VADER_GC_STRESS_MAJOR`, `VADER_GC_STRESS_SWITCH`,
  * `VADER_GC_CHECK_BOX`, `VADER_GC_POISON`, `VADER_GC_SCAN_ALL_OLD` and
- * `VADER_GC_NO_CSTACK_SCAN` change how the collector runs; `VADER_GC_PROFILE`,
- * `VADER_GC_HISTOGRAM` and `VADER_ALLOC_BY_TYPE` print what it saw. */
+ * `VADER_GC_NO_CSTACK_SCAN` change how the collector runs; `VADER_GC_PROFILE`
+ * prints what it saw. */
 
 #include "internal.h"
 
@@ -67,44 +67,6 @@ static int g_gc_poison = 0;
 static int g_gc_verify = 0;
 
 static int g_gc_profile = 0;
-
-/* ---- per-type allocation counter (VADER_ALLOC_BY_TYPE) ------------------- */
-
-/* Storage + dump for the counter declared in vader.h. Sorted by count, since
- * the question it answers is "what does this run allocate MOST of". */
-uint64_t vader_alloc_by_type[VADER_ALLOC_TYPES_MAX];
-int      vader_alloc_by_type_on = 0;
-
-static void vader_alloc_by_type_dump(void) {
-    size_t limit = vader_type_info_count < VADER_ALLOC_TYPES_MAX
-                 ? vader_type_info_count : VADER_ALLOC_TYPES_MAX;
-    uint64_t total = 0;
-    for (size_t i = 0; i < VADER_ALLOC_TYPES_MAX; i++) total += vader_alloc_by_type[i];
-    if (total == 0) return;
-    fprintf(stderr, "\n[VADER_ALLOC_BY_TYPE] %llu allocations\n",
-            (unsigned long long) total);
-    /* Selection sort over the top 25: the table is small and this runs once. */
-    for (int rank = 0; rank < 25; rank++) {
-        size_t best = 0;
-        uint64_t best_n = 0;
-        for (size_t i = 0; i < VADER_ALLOC_TYPES_MAX; i++) {
-            if (vader_alloc_by_type[i] > best_n) { best_n = vader_alloc_by_type[i]; best = i; }
-        }
-        if (best_n == 0) break;
-        const char* kind = "?";
-        if (best < limit) {
-            switch (vader_type_info_table[best].kind) {
-                case VADER_TYPE_KIND_STRUCT: kind = "struct"; break;
-                case VADER_TYPE_KIND_ARRAY:  kind = "array";  break;
-                default: break;
-            }
-        }
-        fprintf(stderr, "  type %3zu  %-7s %12llu  (%4.1f%%)\n",
-                best, kind, (unsigned long long) best_n,
-                100.0 * (double) best_n / (double) total);
-        vader_alloc_by_type[best] = 0;   /* consumed */
-    }
-}
 
 /* Root-candidate alignment check: same `VADER_GC_CHECK_BOX=1` switch, because
  * it catches the same disease one step earlier. Every arena hands out slots
@@ -177,48 +139,6 @@ static void vader_gc_box_tag_corrupt(const vader_box_t* boxp) {
             h->type_index, (unsigned) h->age, vader_obj_forwarded_to(h));
     }
     vader_trap("VADER_GC_CHECK_BOX: box tag is not a valid type index");
-}
-
-/* VADER_GC_HISTOGRAM : before/after measurement of the old live set. Walks the
- * non-moving slab's live slots (mark == g_mark_value) after a sweep and reports
- * object count + byte distribution across size buckets, plus the address-space
- * bump high-water vs the reservation. Prints only when the live set hits a new
- * high, so the LAST line is the steady-state worst case. Read-only. */
-static const size_t VADER_HISTO_EDGES[7] = { 32, 64, 128, 256, 512, 1024, 4096 };
-typedef struct { size_t bcount[8]; size_t bbytes[8]; size_t total_objs; size_t total_bytes; } vader_histo_ctx_t;
-static void vader_histo_tally(char* slot, uint32_t type_index, void* vctx) {
-    vader_histo_ctx_t* c = (vader_histo_ctx_t*) vctx;
-    size_t sz = vader_gc_obj_size(slot, type_index);
-    if (sz == 0) return;
-    c->total_objs++; c->total_bytes += sz;
-    int bi = 7;
-    for (int i = 0; i < 7; i++) { if (sz <= VADER_HISTO_EDGES[i]) { bi = i; break; } }
-    c->bcount[bi]++; c->bbytes[bi] += sz;
-}
-static int    g_histo_enabled = -1;
-static size_t g_histo_max_occ = 0;
-static void vader_gc_old_histogram(void) {
-    if (g_histo_enabled < 0) g_histo_enabled = vader_gc_env_bool("VADER_GC_HISTOGRAM");
-    if (!g_histo_enabled) return;
-    size_t live = vader_old_live();
-    if (live <= g_histo_max_occ) return;
-    g_histo_max_occ = live;
-
-    static const char* labels[8] = { "<=32","<=64","<=128","<=256","<=512","<=1K","<=4K",">4K" };
-    vader_histo_ctx_t ctx = {0};
-    vader_old_foreach_live(vader_histo_tally, &ctx);
-    size_t total_objs = ctx.total_objs, total_bytes = ctx.total_bytes;
-    size_t* bcount = ctx.bcount; size_t* bbytes = ctx.bbytes;
-    if (total_bytes == 0) return;
-    size_t bump_used = (size_t)(g_old_bump - g_old_block);
-    fprintf(stderr, "[GC-HISTO] old live-set: %zu objs, %.1f MB live ; bump=%.1f MB / reservation %.0f MB ; collections=%zu\n",
-            total_objs, total_bytes / 1048576.0, bump_used / 1048576.0,
-            g_old_capacity / 1048576.0, vader_gc_get_stats().total_collections);
-    for (int i = 0; i < 8; i++) {
-        if (bcount[i] == 0) continue;
-        fprintf(stderr, "[GC-HISTO]   %-5s : %8zu objs  %7.1f MB  (%.1f%% bytes)\n",
-                labels[i], bcount[i], bbytes[i] / 1048576.0, 100.0 * bbytes[i] / total_bytes);
-    }
 }
 
 /* ---- VADER_GC_PROFILE: live-set breakdown by type ------------------------ */

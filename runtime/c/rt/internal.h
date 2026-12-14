@@ -205,10 +205,8 @@ static int g_gc_poison;
 static int g_gc_verify;
 static int g_gc_profile;
 
-static void vader_alloc_by_type_dump(void);
 static VADER_NOINLINE void vader_gc_check_object_alignment(const void* obj, uint32_t type_index);
 static void vader_gc_box_tag_corrupt(const vader_box_t* boxp);
-static void vader_gc_old_histogram(void);
 static void vader_gc_profile_dump(void);
 
 /* ---- atoms.c ------------------------------------------------------------- */

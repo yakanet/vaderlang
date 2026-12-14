@@ -2,10 +2,6 @@
 
 #include "internal.h"
 
-vader_string_t vader_string_new(const char* p, size_t n) {
-    return vader_atom_intern(p, n);
-}
-
 const char* vader_string_to_cstr(vader_string_t s) {
     return vader_atom_to_cstr(s);
 }

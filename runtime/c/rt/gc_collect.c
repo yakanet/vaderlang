@@ -1174,7 +1174,6 @@ void vader_major_collect(void) {
      * region back from the workers. What a worker allocated under the monitor is
      * marked now, or freed. */
     vader_old_sweep();
-    vader_gc_old_histogram();
 
     /* The card table stays as it is. Step 1's minor left a card dirty exactly
      * where an old object points young, and the mark moves nothing. Dirtying

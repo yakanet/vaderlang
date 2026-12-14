@@ -116,8 +116,6 @@ typedef vader_u32_t vader_atom_t;
  * tracked by the major cycle's atom mark phase. */
 typedef vader_atom_t vader_string_t;
 
-vader_string_t vader_string_new(const char* p, size_t n);
-
 /* ----------------------------------------------------------------- traps */
 
 /* Declared above every inline helper that calls them: a helper compiled against a
@@ -389,25 +387,7 @@ static inline void* vader_obj_forwarded_to(const void* obj) {
     return vader_obj_link(obj);
 }
 
-
-
-/* ---- per-type allocation counter (VADER_ALLOC_BY_TYPE=1) -------------------
- * How many objects of each type a run actually allocates. The static report
- * (`VADER_OPT_REPORT`) names the SITES an optimisation left on the heap; this
- * says how often they fire, which is the half that decides whether a site is
- * worth anything. Keyed by `type_index`, so it reads straight off
- * `vader_type_info_table` with no symbolisation step.
- *
- * Always compiled in, so a question about it needs no compiler rebuild: the
- * counter is one increment behind a branch that is false unless the env is set. */
-#define VADER_ALLOC_TYPES_MAX 4096u
-extern uint64_t vader_alloc_by_type[VADER_ALLOC_TYPES_MAX];
-extern int      vader_alloc_by_type_on;
-
 static inline void vader_obj_header_init(void* obj, uint32_t type_index) {
-    if (vader_alloc_by_type_on && type_index < VADER_ALLOC_TYPES_MAX) {
-        vader_alloc_by_type[type_index]++;
-    }
     vader_obj_header_t* h = (vader_obj_header_t*) obj;
     h->type_index = type_index;
     h->age        = 0;
@@ -989,10 +969,10 @@ static inline void vader_buffer_memory_copy(vader_buffer_t* dst, size_t dst_off,
 /* Intern the buffer's leading `len` bytes as a `vader_string_t` (the
  * `buffer_to_string` opcode). Verbatim bytes: same intern as
  * `vader_string_as_string` over a `u8[]`, neither validates UTF-8. The caller
- * re-derives `b` from its rooted box ; `vader_string_new` interns via host
+ * re-derives `b` from its rooted box ; `vader_atom_intern` interns via host
  * `malloc`, so no GC move happens within the call. */
 static inline vader_string_t vader_buffer_intern_string(vader_buffer_t* b, size_t len) {
-    return vader_string_new((const char*) b->bytes, len);
+    return vader_atom_intern((const char*) b->bytes, len);
 }
 
 /* Copy string `s`'s bytes into `dst` at byte offset `off` (the
@@ -1822,8 +1802,6 @@ void vader_defer_pop_exec(uint32_t count);
  * report names after the task that launched it. The runtime keeps a copy of
  * `site`. */
 int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site);
-/* The same with no site, which the bootstrap seed calls. */
-int64_t vader_scheduler_spawn_numbered(vader_fn_t* entry, int64_t number);
 /* Take back `thread`, which the running thread launched under a lock: true when
  * it still waited unstarted at the top of the worker's ring, and nothing will
  * run it. */
