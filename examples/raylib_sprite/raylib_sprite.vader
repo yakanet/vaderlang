@@ -39,12 +39,16 @@ main :: fn() -> i32 {
         return 1
     }
     defer unload_texture(sprite)
-    max_x :: f32(SCREEN_WIDTH  - sprite.width)
-    max_y :: f32(SCREEN_HEIGHT - sprite.height)
-    position :: Vector2 { .x = max_x / 2.0, .y = max_y / 2.0 }
+    drawing_region :: Rectangle {
+        .x      = 0.0,
+        .y      = 0.0,
+        .width  = f32(SCREEN_WIDTH  - sprite.width),
+        .height = f32(SCREEN_HEIGHT - sprite.height)
+    }
+    position :: Vector2 { .x = drawing_region.width / 2.0, .y = drawing_region.height / 2.0 }
     for !window_should_close() {
         step :: SPEED * get_frame_time()
-        position.update(step, max_x..<max_y)
+        position.update(step, drawing_region)
         begin_drawing()
         clear_background(RAYWHITE)
         draw_texture_v(sprite, position, WHITE)
@@ -55,11 +59,12 @@ main :: fn() -> i32 {
     return 0
 }
 
-update :: fn (position: Vector2, step: f32, max: Range<f32>) {
+update :: fn (position: Vector2, step: f32, drawing_region: Rectangle) {
     if is_key_down(.Right) { position.x += step }
     if is_key_down(.Left)  { position.x -= step }
     if is_key_down(.Down)  { position.y += step }
     if is_key_down(.Up)    { position.y -= step }
-    position.x = clamp(position.x, 0.0, max.start)
-    position.y = clamp(position.y, 0.0, max.end)
+    position.x = clamp(position.x, drawing_region.x, drawing_region.width)
+    position.x = clamp(position.x, drawing_region.x, drawing_region.width)
+    position.y = clamp(position.y, drawing_region.y, drawing_region.height)
 }
