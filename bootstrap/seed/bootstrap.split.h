@@ -22,16 +22,16 @@ typedef struct vader_struct___defer_env_std_fs_3_t vader_struct___defer_env_std_
 typedef struct vader_struct___defer_env_std_runtime_scheduler_1_t vader_struct___defer_env_std_runtime_scheduler_1_t;
 typedef struct vader_struct___defer_env_std_runtime_scheduler_3_t vader_struct___defer_env_std_runtime_scheduler_3_t;
 typedef struct vader_struct___defer_env_std_runtime_scheduler_5_t vader_struct___defer_env_std_runtime_scheduler_5_t;
+typedef struct vader_struct___defer_env_std_task_1_t vader_struct___defer_env_std_task_1_t;
 typedef struct vader_struct___defer_env_std_task_11_t vader_struct___defer_env_std_task_11_t;
 typedef struct vader_struct___defer_env_std_task_13_t vader_struct___defer_env_std_task_13_t;
 typedef struct vader_struct___defer_env_std_task_3_t vader_struct___defer_env_std_task_3_t;
-typedef struct vader_struct___defer_env_std_task_5_t vader_struct___defer_env_std_task_5_t;
 typedef struct vader_struct___defer_env_std_task_7_t vader_struct___defer_env_std_task_7_t;
 typedef struct vader_struct___defer_env_std_task_9_t vader_struct___defer_env_std_task_9_t;
 typedef struct vader_struct___defer_env_vader_vm_21_t vader_struct___defer_env_vader_vm_21_t;
 typedef struct vader_struct___defer_env_vader_vm_23_t vader_struct___defer_env_vader_vm_23_t;
 typedef struct vader_struct___defer_env_vader_vm_25_t vader_struct___defer_env_vader_vm_25_t;
-typedef struct vader_struct___lambda_env_std_task_1_t vader_struct___lambda_env_std_task_1_t;
+typedef struct vader_struct___lambda_env_std_task_5_t vader_struct___lambda_env_std_task_5_t;
 typedef struct vader_struct___lambda_env_toolchain_ast_1_t vader_struct___lambda_env_toolchain_ast_1_t;
 typedef struct vader_struct___lambda_env_toolchain_ast_3_t vader_struct___lambda_env_toolchain_ast_3_t;
 typedef struct vader_struct___lambda_env_toolchain_parser_1_t vader_struct___lambda_env_toolchain_parser_1_t;
@@ -76,46 +76,46 @@ typedef struct vader_struct___lambda_env_vader_front_dead__code_2_t vader_struct
 typedef struct vader_struct___lambda_env_vader_front_dead__code_4_t vader_struct___lambda_env_vader_front_dead__code_4_t;
 typedef struct vader_struct___lambda_env_vader_front_dead__code_6_t vader_struct___lambda_env_vader_front_dead__code_6_t;
 typedef struct vader_struct___lambda_env_vader_front_dead__code_8_t vader_struct___lambda_env_vader_front_dead__code_8_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_101_t vader_struct___lambda_env_vader_front_effects_101_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_103_t vader_struct___lambda_env_vader_front_effects_103_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_105_t vader_struct___lambda_env_vader_front_effects_105_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_107_t vader_struct___lambda_env_vader_front_effects_107_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_109_t vader_struct___lambda_env_vader_front_effects_109_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_111_t vader_struct___lambda_env_vader_front_effects_111_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_113_t vader_struct___lambda_env_vader_front_effects_113_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_115_t vader_struct___lambda_env_vader_front_effects_115_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_121_t vader_struct___lambda_env_vader_front_effects_121_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_123_t vader_struct___lambda_env_vader_front_effects_123_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_125_t vader_struct___lambda_env_vader_front_effects_125_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_127_t vader_struct___lambda_env_vader_front_effects_127_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_129_t vader_struct___lambda_env_vader_front_effects_129_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_100_t vader_struct___lambda_env_vader_front_effects_100_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_102_t vader_struct___lambda_env_vader_front_effects_102_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_104_t vader_struct___lambda_env_vader_front_effects_104_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_106_t vader_struct___lambda_env_vader_front_effects_106_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_108_t vader_struct___lambda_env_vader_front_effects_108_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_110_t vader_struct___lambda_env_vader_front_effects_110_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_112_t vader_struct___lambda_env_vader_front_effects_112_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_114_t vader_struct___lambda_env_vader_front_effects_114_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_120_t vader_struct___lambda_env_vader_front_effects_120_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_122_t vader_struct___lambda_env_vader_front_effects_122_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_124_t vader_struct___lambda_env_vader_front_effects_124_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_126_t vader_struct___lambda_env_vader_front_effects_126_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_128_t vader_struct___lambda_env_vader_front_effects_128_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_13_t vader_struct___lambda_env_vader_front_effects_13_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_131_t vader_struct___lambda_env_vader_front_effects_131_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_133_t vader_struct___lambda_env_vader_front_effects_133_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_135_t vader_struct___lambda_env_vader_front_effects_135_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_138_t vader_struct___lambda_env_vader_front_effects_138_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_140_t vader_struct___lambda_env_vader_front_effects_140_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_142_t vader_struct___lambda_env_vader_front_effects_142_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_144_t vader_struct___lambda_env_vader_front_effects_144_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_146_t vader_struct___lambda_env_vader_front_effects_146_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_148_t vader_struct___lambda_env_vader_front_effects_148_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_150_t vader_struct___lambda_env_vader_front_effects_150_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_152_t vader_struct___lambda_env_vader_front_effects_152_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_154_t vader_struct___lambda_env_vader_front_effects_154_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_157_t vader_struct___lambda_env_vader_front_effects_157_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_159_t vader_struct___lambda_env_vader_front_effects_159_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_161_t vader_struct___lambda_env_vader_front_effects_161_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_163_t vader_struct___lambda_env_vader_front_effects_163_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_165_t vader_struct___lambda_env_vader_front_effects_165_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_167_t vader_struct___lambda_env_vader_front_effects_167_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_169_t vader_struct___lambda_env_vader_front_effects_169_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_171_t vader_struct___lambda_env_vader_front_effects_171_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_176_t vader_struct___lambda_env_vader_front_effects_176_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_178_t vader_struct___lambda_env_vader_front_effects_178_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_180_t vader_struct___lambda_env_vader_front_effects_180_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_182_t vader_struct___lambda_env_vader_front_effects_182_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_184_t vader_struct___lambda_env_vader_front_effects_184_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_186_t vader_struct___lambda_env_vader_front_effects_186_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_130_t vader_struct___lambda_env_vader_front_effects_130_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_132_t vader_struct___lambda_env_vader_front_effects_132_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_134_t vader_struct___lambda_env_vader_front_effects_134_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_137_t vader_struct___lambda_env_vader_front_effects_137_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_139_t vader_struct___lambda_env_vader_front_effects_139_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_141_t vader_struct___lambda_env_vader_front_effects_141_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_143_t vader_struct___lambda_env_vader_front_effects_143_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_145_t vader_struct___lambda_env_vader_front_effects_145_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_147_t vader_struct___lambda_env_vader_front_effects_147_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_149_t vader_struct___lambda_env_vader_front_effects_149_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_151_t vader_struct___lambda_env_vader_front_effects_151_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_153_t vader_struct___lambda_env_vader_front_effects_153_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_156_t vader_struct___lambda_env_vader_front_effects_156_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_158_t vader_struct___lambda_env_vader_front_effects_158_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_160_t vader_struct___lambda_env_vader_front_effects_160_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_162_t vader_struct___lambda_env_vader_front_effects_162_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_164_t vader_struct___lambda_env_vader_front_effects_164_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_166_t vader_struct___lambda_env_vader_front_effects_166_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_168_t vader_struct___lambda_env_vader_front_effects_168_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_170_t vader_struct___lambda_env_vader_front_effects_170_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_175_t vader_struct___lambda_env_vader_front_effects_175_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_177_t vader_struct___lambda_env_vader_front_effects_177_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_179_t vader_struct___lambda_env_vader_front_effects_179_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_181_t vader_struct___lambda_env_vader_front_effects_181_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_183_t vader_struct___lambda_env_vader_front_effects_183_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_185_t vader_struct___lambda_env_vader_front_effects_185_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_20_t vader_struct___lambda_env_vader_front_effects_20_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_22_t vader_struct___lambda_env_vader_front_effects_22_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_24_t vader_struct___lambda_env_vader_front_effects_24_t;
@@ -129,28 +129,28 @@ typedef struct vader_struct___lambda_env_vader_front_effects_41_t vader_struct__
 typedef struct vader_struct___lambda_env_vader_front_effects_43_t vader_struct___lambda_env_vader_front_effects_43_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_45_t vader_struct___lambda_env_vader_front_effects_45_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_47_t vader_struct___lambda_env_vader_front_effects_47_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_52_t vader_struct___lambda_env_vader_front_effects_52_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_54_t vader_struct___lambda_env_vader_front_effects_54_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_60_t vader_struct___lambda_env_vader_front_effects_60_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_62_t vader_struct___lambda_env_vader_front_effects_62_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_64_t vader_struct___lambda_env_vader_front_effects_64_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_67_t vader_struct___lambda_env_vader_front_effects_67_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_70_t vader_struct___lambda_env_vader_front_effects_70_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_72_t vader_struct___lambda_env_vader_front_effects_72_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_74_t vader_struct___lambda_env_vader_front_effects_74_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_76_t vader_struct___lambda_env_vader_front_effects_76_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_78_t vader_struct___lambda_env_vader_front_effects_78_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_51_t vader_struct___lambda_env_vader_front_effects_51_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_53_t vader_struct___lambda_env_vader_front_effects_53_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_59_t vader_struct___lambda_env_vader_front_effects_59_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_61_t vader_struct___lambda_env_vader_front_effects_61_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_63_t vader_struct___lambda_env_vader_front_effects_63_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_66_t vader_struct___lambda_env_vader_front_effects_66_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_69_t vader_struct___lambda_env_vader_front_effects_69_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_71_t vader_struct___lambda_env_vader_front_effects_71_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_73_t vader_struct___lambda_env_vader_front_effects_73_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_75_t vader_struct___lambda_env_vader_front_effects_75_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_77_t vader_struct___lambda_env_vader_front_effects_77_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_79_t vader_struct___lambda_env_vader_front_effects_79_t;
 typedef struct vader_struct___lambda_env_vader_front_effects_8_t vader_struct___lambda_env_vader_front_effects_8_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_80_t vader_struct___lambda_env_vader_front_effects_80_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_82_t vader_struct___lambda_env_vader_front_effects_82_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_84_t vader_struct___lambda_env_vader_front_effects_84_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_86_t vader_struct___lambda_env_vader_front_effects_86_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_88_t vader_struct___lambda_env_vader_front_effects_88_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_90_t vader_struct___lambda_env_vader_front_effects_90_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_92_t vader_struct___lambda_env_vader_front_effects_92_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_95_t vader_struct___lambda_env_vader_front_effects_95_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_97_t vader_struct___lambda_env_vader_front_effects_97_t;
-typedef struct vader_struct___lambda_env_vader_front_effects_99_t vader_struct___lambda_env_vader_front_effects_99_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_81_t vader_struct___lambda_env_vader_front_effects_81_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_83_t vader_struct___lambda_env_vader_front_effects_83_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_85_t vader_struct___lambda_env_vader_front_effects_85_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_87_t vader_struct___lambda_env_vader_front_effects_87_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_89_t vader_struct___lambda_env_vader_front_effects_89_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_91_t vader_struct___lambda_env_vader_front_effects_91_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_94_t vader_struct___lambda_env_vader_front_effects_94_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_96_t vader_struct___lambda_env_vader_front_effects_96_t;
+typedef struct vader_struct___lambda_env_vader_front_effects_98_t vader_struct___lambda_env_vader_front_effects_98_t;
 typedef struct vader_struct___lambda_env_vader_front_reach_1_t vader_struct___lambda_env_vader_front_reach_1_t;
 typedef struct vader_struct___lambda_env_vader_front_reach_3_t vader_struct___lambda_env_vader_front_reach_3_t;
 typedef struct vader_struct___lambda_env_vader_front_resolver_1_t vader_struct___lambda_env_vader_front_resolver_1_t;
@@ -348,7 +348,6 @@ typedef struct vader_struct_std_collections$Map__i64__std_collections_Set_i64__t
 typedef struct vader_struct_std_collections$Map__i64__std_core_CLibrary_t vader_struct_std_collections$Map__i64__std_core_CLibrary_t;
 typedef struct vader_struct_std_collections$Map__i64__std_core_WasmInterface_t vader_struct_std_collections$Map__i64__std_core_WasmInterface_t;
 typedef struct vader_struct_std_collections$Map__i64__string_t vader_struct_std_collections$Map__i64__string_t;
-typedef struct vader_struct_std_collections$Map__i64__toolchain_ast_FnDecl_t vader_struct_std_collections$Map__i64__toolchain_ast_FnDecl_t;
 typedef struct vader_struct_std_collections$Map__i64__toolchain_ast_FnDecl___vader_front_typecheck_ForwardedOperator_t vader_struct_std_collections$Map__i64__toolchain_ast_FnDecl___vader_front_typecheck_ForwardedOperator_t;
 typedef struct vader_struct_std_collections$Map__i64__toolchain_ast_IntLitExpr_t vader_struct_std_collections$Map__i64__toolchain_ast_IntLitExpr_t;
 typedef struct vader_struct_std_collections$Map__i64__toolchain_span_Span_t vader_struct_std_collections$Map__i64__toolchain_span_Span_t;
@@ -1150,7 +1149,6 @@ typedef struct vader_struct_vader_front_effects$RootCase_t vader_struct_vader_fr
 typedef struct vader_struct_vader_front_effects$RootEffects_t vader_struct_vader_front_effects$RootEffects_t;
 typedef struct vader_struct_vader_front_effects$RunAtOnce_t vader_struct_vader_front_effects$RunAtOnce_t;
 typedef struct vader_struct_vader_front_effects$Sending_t vader_struct_vader_front_effects$Sending_t;
-typedef struct vader_struct_vader_front_effects$SettledTasks_t vader_struct_vader_front_effects$SettledTasks_t;
 typedef struct vader_struct_vader_front_effects$SharedWalk_t vader_struct_vader_front_effects$SharedWalk_t;
 typedef struct vader_struct_vader_front_effects$SharedWrites_t vader_struct_vader_front_effects$SharedWrites_t;
 typedef struct vader_struct_vader_front_effects$SingletonTouch_t vader_struct_vader_front_effects$SingletonTouch_t;
@@ -1693,6 +1691,10 @@ struct vader_struct___defer_env_std_runtime_scheduler_5_t {
 	void* f_cap_0;
 	int64_t f_cap_1;
 };
+struct vader_struct___defer_env_std_task_1_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+};
 struct vader_struct___defer_env_std_task_11_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
@@ -1703,10 +1705,6 @@ struct vader_struct___defer_env_std_task_13_t {
 	void* f_cap_0;
 };
 struct vader_struct___defer_env_std_task_3_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___defer_env_std_task_5_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -1734,7 +1732,7 @@ struct vader_struct___defer_env_vader_vm_25_t {
 	void* f_cap_1;
 	bool f_cap_2;
 };
-struct vader_struct___lambda_env_std_task_1_t {
+struct vader_struct___lambda_env_std_task_5_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
@@ -1924,55 +1922,55 @@ struct vader_struct___lambda_env_vader_front_dead__code_8_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_101_t {
+struct vader_struct___lambda_env_vader_front_effects_100_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_103_t {
+struct vader_struct___lambda_env_vader_front_effects_102_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_105_t {
+struct vader_struct___lambda_env_vader_front_effects_104_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_107_t {
+struct vader_struct___lambda_env_vader_front_effects_106_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_109_t {
+struct vader_struct___lambda_env_vader_front_effects_108_t {
 	vader_obj_header_t header;
 	int64_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_111_t {
+struct vader_struct___lambda_env_vader_front_effects_110_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_113_t {
+struct vader_struct___lambda_env_vader_front_effects_112_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_115_t {
+struct vader_struct___lambda_env_vader_front_effects_114_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_121_t {
+struct vader_struct___lambda_env_vader_front_effects_120_t {
 	vader_obj_header_t header;
 	int64_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_123_t {
+struct vader_struct___lambda_env_vader_front_effects_122_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_125_t {
+struct vader_struct___lambda_env_vader_front_effects_124_t {
 	vader_obj_header_t header;
 	int64_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_127_t {
+struct vader_struct___lambda_env_vader_front_effects_126_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_129_t {
+struct vader_struct___lambda_env_vader_front_effects_128_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -1980,117 +1978,117 @@ struct vader_struct___lambda_env_vader_front_effects_13_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_131_t {
+struct vader_struct___lambda_env_vader_front_effects_130_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_133_t {
+struct vader_struct___lambda_env_vader_front_effects_132_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 	void* f_cap_2;
 };
-struct vader_struct___lambda_env_vader_front_effects_135_t {
+struct vader_struct___lambda_env_vader_front_effects_134_t {
 	vader_obj_header_t header;
 	int64_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_138_t {
+struct vader_struct___lambda_env_vader_front_effects_137_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_140_t {
+struct vader_struct___lambda_env_vader_front_effects_139_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_142_t {
+struct vader_struct___lambda_env_vader_front_effects_141_t {
 	vader_obj_header_t header;
 	vader_box_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_144_t {
+struct vader_struct___lambda_env_vader_front_effects_143_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_146_t {
+struct vader_struct___lambda_env_vader_front_effects_145_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_148_t {
+struct vader_struct___lambda_env_vader_front_effects_147_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_150_t {
+struct vader_struct___lambda_env_vader_front_effects_149_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_152_t {
+struct vader_struct___lambda_env_vader_front_effects_151_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_154_t {
+struct vader_struct___lambda_env_vader_front_effects_153_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_157_t {
+struct vader_struct___lambda_env_vader_front_effects_156_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_159_t {
+struct vader_struct___lambda_env_vader_front_effects_158_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_161_t {
+struct vader_struct___lambda_env_vader_front_effects_160_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 	void* f_cap_2;
 };
-struct vader_struct___lambda_env_vader_front_effects_163_t {
+struct vader_struct___lambda_env_vader_front_effects_162_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_165_t {
+struct vader_struct___lambda_env_vader_front_effects_164_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_167_t {
+struct vader_struct___lambda_env_vader_front_effects_166_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 	vader_box_t f_cap_2;
 };
-struct vader_struct___lambda_env_vader_front_effects_169_t {
+struct vader_struct___lambda_env_vader_front_effects_168_t {
 	vader_obj_header_t header;
 	vader_box_t f_cap_0;
 	void* f_cap_1;
 	vader_box_t f_cap_2;
 };
-struct vader_struct___lambda_env_vader_front_effects_171_t {
+struct vader_struct___lambda_env_vader_front_effects_170_t {
 	vader_obj_header_t header;
 	vader_box_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_176_t {
+struct vader_struct___lambda_env_vader_front_effects_175_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_178_t {
+struct vader_struct___lambda_env_vader_front_effects_177_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_180_t {
+struct vader_struct___lambda_env_vader_front_effects_179_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_182_t {
+struct vader_struct___lambda_env_vader_front_effects_181_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_184_t {
+struct vader_struct___lambda_env_vader_front_effects_183_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_186_t {
+struct vader_struct___lambda_env_vader_front_effects_185_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
@@ -2150,56 +2148,60 @@ struct vader_struct___lambda_env_vader_front_effects_47_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_52_t {
+struct vader_struct___lambda_env_vader_front_effects_51_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_54_t {
+struct vader_struct___lambda_env_vader_front_effects_53_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_60_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
-	void* f_cap_1;
-	void* f_cap_2;
-};
-struct vader_struct___lambda_env_vader_front_effects_62_t {
+struct vader_struct___lambda_env_vader_front_effects_59_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 	void* f_cap_2;
 };
-struct vader_struct___lambda_env_vader_front_effects_64_t {
+struct vader_struct___lambda_env_vader_front_effects_61_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+	void* f_cap_1;
+	void* f_cap_2;
+};
+struct vader_struct___lambda_env_vader_front_effects_63_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_67_t {
+struct vader_struct___lambda_env_vader_front_effects_66_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_70_t {
+struct vader_struct___lambda_env_vader_front_effects_69_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_72_t {
+struct vader_struct___lambda_env_vader_front_effects_71_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_74_t {
+struct vader_struct___lambda_env_vader_front_effects_73_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	int64_t f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_76_t {
+struct vader_struct___lambda_env_vader_front_effects_75_t {
 	vader_obj_header_t header;
 	int64_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_78_t {
+struct vader_struct___lambda_env_vader_front_effects_77_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	bool f_cap_1;
+};
+struct vader_struct___lambda_env_vader_front_effects_79_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
 };
 struct vader_struct___lambda_env_vader_front_effects_8_t {
 	vader_obj_header_t header;
@@ -2209,45 +2211,41 @@ struct vader_struct___lambda_env_vader_front_effects_8_t {
 	void* f_cap_3;
 	void* f_cap_4;
 };
-struct vader_struct___lambda_env_vader_front_effects_80_t {
+struct vader_struct___lambda_env_vader_front_effects_81_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_82_t {
+struct vader_struct___lambda_env_vader_front_effects_83_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_84_t {
+struct vader_struct___lambda_env_vader_front_effects_85_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_86_t {
+struct vader_struct___lambda_env_vader_front_effects_87_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_88_t {
+struct vader_struct___lambda_env_vader_front_effects_89_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_90_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___lambda_env_vader_front_effects_92_t {
+struct vader_struct___lambda_env_vader_front_effects_91_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	int64_t f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_95_t {
+struct vader_struct___lambda_env_vader_front_effects_94_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_effects_97_t {
+struct vader_struct___lambda_env_vader_front_effects_96_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_front_effects_99_t {
+struct vader_struct___lambda_env_vader_front_effects_98_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -3539,16 +3537,6 @@ struct vader_struct_std_collections$Map__i64__std_core_WasmInterface_t {
 	int64_t f_tombs;
 };
 struct vader_struct_std_collections$Map__i64__string_t {
-	vader_obj_header_t header;
-	void* f_ekeys;
-	void* f_evals;
-	void* f_index;
-	int64_t f_mask;
-	int64_t f_grow_at;
-	int64_t f_size;
-	int64_t f_tombs;
-};
-struct vader_struct_std_collections$Map__i64__toolchain_ast_FnDecl_t {
 	vader_obj_header_t header;
 	void* f_ekeys;
 	void* f_evals;
@@ -7274,7 +7262,6 @@ struct vader_struct_vader_core_types$TaskPrimitive_t {
 	vader_string_t f_grows;
 	bool f_takes;
 	vader_string_t f_guards;
-	void* f_quiet;
 };
 struct vader_struct_vader_core_types$TraitType_t {
 	vader_obj_header_t header;
@@ -7765,6 +7752,8 @@ struct vader_struct_vader_emit_c$FnState_t {
 	void* f_break_targets;
 	bool f_safepoint_free;
 	bool f_needs_frame;
+	bool f_polls_loops;
+	void* f_polled_loops;
 	void* f_push_caches;
 	void* f_bound_arrays;
 	bool f_drop_call_result;
@@ -8432,7 +8421,6 @@ struct vader_struct_vader_front_effects$EffectSummary_t {
 	void* f_fresh;
 	void* f_widenings;
 	void* f_tasks;
-	void* f_quiet_launches;
 };
 struct vader_struct_vader_front_effects$EvalCtx_t {
 	vader_obj_header_t header;
@@ -8676,11 +8664,6 @@ struct vader_struct_vader_front_effects$Sending_t {
 	vader_string_t f_launcher;
 	bool f_many;
 };
-struct vader_struct_vader_front_effects$SettledTasks_t {
-	vader_obj_header_t header;
-	void* f_faults;
-	void* f_quiet;
-};
 struct vader_struct_vader_front_effects$SharedWalk_t {
 	vader_obj_header_t header;
 	uint8_t f_kind;
@@ -8705,7 +8688,6 @@ struct vader_struct_vader_front_effects$Site_t {
 	int64_t f_first_argument;
 	void* f_callee;
 	void* f_at;
-	int64_t f_node;
 	void* f_sources;
 	void* f_fn_args;
 };
@@ -9837,7 +9819,6 @@ struct vader_struct_vader_front_typecheck$TypedProject_t {
 	vader_obj_header_t header;
 	void* f_modules;
 	void* f_fresh;
-	void* f_quiet_launches;
 };
 struct vader_struct_vader_front_typecheck$UfcsResult_t {
 	vader_obj_header_t header;
@@ -11963,10 +11944,10 @@ void __defer_std_fs_2(void* l0);
 void __defer_std_runtime_scheduler_0(void* l0);
 void __defer_std_runtime_scheduler_2(void* l0);
 void __defer_std_runtime_scheduler_4(void* l0);
+void __defer_std_task_0(void* l0);
 void __defer_std_task_10(void* l0);
 void __defer_std_task_12(void* l0);
 void __defer_std_task_2(void* l0);
-void __defer_std_task_4(void* l0);
 void __defer_std_task_6(void* l0);
 void __defer_std_task_8(void* l0);
 void __defer_vader_vm_20(void* l0);
@@ -11975,7 +11956,7 @@ void __defer_vader_vm_24(void* l0);
 bool __lambda_std_numbers_0(uint32_t l0);
 bool __lambda_std_path_0(uint32_t l0);
 bool __lambda_std_path_1(uint32_t l0);
-void __lambda_std_task_0(void* l0);
+void __lambda_std_task_4(void* l0);
 uint8_t __lambda_toolchain_ast_2(void* l0, void* l1);
 vader_string_t __lambda_toolchain_parser_0(void* l0, vader_string_t l1);
 vader_string_t __lambda_toolchain_parser_2(void* l0, vader_string_t l1);
@@ -12007,19 +11988,19 @@ uint8_t __lambda_vader_front_dead__code_5(void* l0, void* l1);
 int32_t __lambda_vader_front_effects_0(int32_t l0);
 void* __lambda_vader_front_effects_10(void);
 void* __lambda_vader_front_effects_11(void);
-void* __lambda_vader_front_effects_116(void* l0);
-bool __lambda_vader_front_effects_120(void* l0, void* l1);
+void* __lambda_vader_front_effects_115(void* l0);
+bool __lambda_vader_front_effects_119(void* l0, void* l1);
 void* __lambda_vader_front_effects_14(void);
-uint8_t __lambda_vader_front_effects_141(void* l0, void* l1);
+uint8_t __lambda_vader_front_effects_140(void* l0, void* l1);
 void* __lambda_vader_front_effects_15(void);
+bool __lambda_vader_front_effects_159(void* l0, void* l1);
 void* __lambda_vader_front_effects_16(void);
-bool __lambda_vader_front_effects_160(void* l0, void* l1);
-uint8_t __lambda_vader_front_effects_168(void* l0, void* l1);
+uint8_t __lambda_vader_front_effects_167(void* l0, void* l1);
+void __lambda_vader_front_effects_169(void* l0, void* l1);
 void* __lambda_vader_front_effects_17(void);
-void __lambda_vader_front_effects_170(void* l0, void* l1);
-bool __lambda_vader_front_effects_172(int32_t l0, int32_t l1);
+bool __lambda_vader_front_effects_171(int32_t l0, int32_t l1);
 void* __lambda_vader_front_effects_18(void);
-uint8_t __lambda_vader_front_effects_185(void* l0, void* l1);
+uint8_t __lambda_vader_front_effects_184(void* l0, void* l1);
 void* __lambda_vader_front_effects_2(void);
 void* __lambda_vader_front_effects_3(void);
 void* __lambda_vader_front_effects_32(void);
@@ -12029,15 +12010,15 @@ void* __lambda_vader_front_effects_4(void);
 void* __lambda_vader_front_effects_48(void* l0);
 void* __lambda_vader_front_effects_49(void* l0);
 int64_t __lambda_vader_front_effects_5(void);
-bool __lambda_vader_front_effects_51(void* l0, void* l1);
-bool __lambda_vader_front_effects_55(void* l0);
-bool __lambda_vader_front_effects_59(void* l0, void* l1);
+bool __lambda_vader_front_effects_50(void* l0, void* l1);
+bool __lambda_vader_front_effects_54(void* l0);
+bool __lambda_vader_front_effects_58(void* l0, void* l1);
 int64_t __lambda_vader_front_effects_6(void);
-bool __lambda_vader_front_effects_63(void* l0, void* l1);
-bool __lambda_vader_front_effects_65(void* l0);
+bool __lambda_vader_front_effects_62(void* l0, void* l1);
+bool __lambda_vader_front_effects_64(void* l0);
 bool __lambda_vader_front_effects_7(void* l0, int32_t l1);
 void* __lambda_vader_front_effects_9(void);
-bool __lambda_vader_front_effects_96(void* l0, void* l1);
+bool __lambda_vader_front_effects_95(void* l0, void* l1);
 uint8_t __lambda_vader_front_reach_0(void* l0, void* l1);
 uint8_t __lambda_vader_front_reach_2(void* l0, void* l1);
 bool __lambda_vader_front_resolver_0(void* l0, void* l1);
@@ -12633,7 +12614,7 @@ int64_t std_runtime$bytes_copied(void);
 int64_t std_runtime$collections(void);
 vader_box_t std_runtime$peak_resident_bytes(void);
 void* std_runtime_scheduler$gate_or_new(void* l0);
-void std_runtime_scheduler$monitor_enter_to_publish(void);
+void std_runtime_scheduler$monitor_enter(void);
 bool std_runtime_scheduler$run_gated(void* l0, void* l1);
 vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t l1);
 void* std_sort$sort___string__vader_midir_ranges_RangeTally_(vader_box_t l0, void* l1);
@@ -13589,8 +13570,8 @@ vader_box_t vader_fn_tramp___lambda_vader_front_effects_10(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_10;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_11(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_11;
-vader_box_t vader_fn_tramp___lambda_vader_front_effects_116(void* env, vader_box_t a0);
-extern vader_fn_t vader_fn_static___lambda_vader_front_effects_116;
+vader_box_t vader_fn_tramp___lambda_vader_front_effects_115(void* env, vader_box_t a0);
+extern vader_fn_t vader_fn_static___lambda_vader_front_effects_115;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_14(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_14;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_15(void* env);
@@ -13599,8 +13580,8 @@ vader_box_t vader_fn_tramp___lambda_vader_front_effects_16(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_16;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_17(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_17;
-vader_box_t vader_fn_tramp___lambda_vader_front_effects_172(void* env, vader_box_t a0, vader_box_t a1);
-extern vader_fn_t vader_fn_static___lambda_vader_front_effects_172;
+vader_box_t vader_fn_tramp___lambda_vader_front_effects_171(void* env, vader_box_t a0, vader_box_t a1);
+extern vader_fn_t vader_fn_static___lambda_vader_front_effects_171;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_18(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_18;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_2(void* env);
@@ -13619,12 +13600,12 @@ vader_box_t vader_fn_tramp___lambda_vader_front_effects_49(void* env, vader_box_
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_49;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_5(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_5;
-vader_box_t vader_fn_tramp___lambda_vader_front_effects_55(void* env, vader_box_t a0);
-extern vader_fn_t vader_fn_static___lambda_vader_front_effects_55;
+vader_box_t vader_fn_tramp___lambda_vader_front_effects_54(void* env, vader_box_t a0);
+extern vader_fn_t vader_fn_static___lambda_vader_front_effects_54;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_6(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_6;
-vader_box_t vader_fn_tramp___lambda_vader_front_effects_65(void* env, vader_box_t a0);
-extern vader_fn_t vader_fn_static___lambda_vader_front_effects_65;
+vader_box_t vader_fn_tramp___lambda_vader_front_effects_64(void* env, vader_box_t a0);
+extern vader_fn_t vader_fn_static___lambda_vader_front_effects_64;
 vader_box_t vader_fn_tramp___lambda_vader_front_effects_9(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_effects_9;
 vader_box_t vader_fn_tramp___lambda_vader_front_resolver_24(void* env);
@@ -13843,16 +13824,16 @@ vader_box_t vader_fn_lift___defer_std_fs_2(void* env);
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_0(void* env);
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_2(void* env);
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_4(void* env);
+vader_box_t vader_fn_lift___defer_std_task_0(void* env);
 vader_box_t vader_fn_lift___defer_std_task_10(void* env);
 vader_box_t vader_fn_lift___defer_std_task_12(void* env);
 vader_box_t vader_fn_lift___defer_std_task_2(void* env);
-vader_box_t vader_fn_lift___defer_std_task_4(void* env);
 vader_box_t vader_fn_lift___defer_std_task_6(void* env);
 vader_box_t vader_fn_lift___defer_std_task_8(void* env);
 vader_box_t vader_fn_lift___defer_vader_vm_20(void* env);
 vader_box_t vader_fn_lift___defer_vader_vm_22(void* env);
 vader_box_t vader_fn_lift___defer_vader_vm_24(void* env);
-vader_box_t vader_fn_lift___lambda_std_task_0(void* env);
+vader_box_t vader_fn_lift___lambda_std_task_4(void* env);
 vader_box_t vader_fn_lift___lambda_toolchain_ast_2(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_toolchain_parser_0(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_toolchain_parser_2(void* env, vader_box_t a0);
@@ -13865,18 +13846,18 @@ vader_box_t vader_fn_lift___lambda_vader_front_comptime_1(void* env, vader_box_t
 vader_box_t vader_fn_lift___lambda_vader_front_comptime_3(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_comptime_6(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_dead__code_5(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_120(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_141(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_160(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_168(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_170(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_185(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_119(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_140(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_159(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_167(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_169(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_184(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_effects_37(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_51(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_59(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_63(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_50(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_58(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_62(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_effects_7(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_effects_96(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_effects_95(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_reach_0(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_reach_2(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_resolver_0(void* env, vader_box_t a0);
@@ -13952,7 +13933,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4054u
+#define VADER_COMPTIME_ATOM_COUNT 4037u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

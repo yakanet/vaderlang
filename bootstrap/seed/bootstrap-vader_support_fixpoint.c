@@ -124,6 +124,7 @@ void* vader_support_fixpoint$component_of_each_node(void* l0) {
 			l7 = (l7 + INT64_C(1));
 		}
 		l1 = (l1 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -172,7 +173,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 	vader_array_t* _a8_arr = vader_array_new(417u, 0u, 8u, 1099u);
 	l7 = (void*) _a8_arr;
 	vader_struct_vader_support_fixpoint$TarjanWalk_t* _a9_obj = (vader_struct_vader_support_fixpoint$TarjanWalk_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_fixpoint$TarjanWalk_t));
-	vader_obj_header_init(_a9_obj, 2668u);
+	vader_obj_header_init(_a9_obj, 2666u);
 	_a9_obj->f_order = l2;
 	_a9_obj->f_low = l3;
 	_a9_obj->f_on_stack = l4;
@@ -191,6 +192,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 		t1 = ((int32_t*) _a11_slotarr->buf->slots)[vader_array_offset(_a11_slotarr) + (size_t) l8];
 		if (t1 != INT32_C(-1)) {
 			l8 = (l8 + INT64_C(1));
+			VADER_POLL()
 			continue;
 		}
 		l9 = ((int32_t) (int64_t) l8);
@@ -230,6 +232,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 					t1 = ((int32_t*) _a17_slotarr->buf->slots)[vader_array_offset(_a17_slotarr) + (size_t) l15];
 					if (t1 == INT32_C(-1)) {
 						vader_support_fixpoint$enter(l2, l15);
+						VADER_POLL()
 						continue;
 					}
 					vader_array_t* _a18_slotarr = ((vader_array_t*) ((vader_struct_vader_support_fixpoint$TarjanWalk_t*) l2)->f_on_stack);
@@ -253,6 +256,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 						VADER_ARRAY_CHECK_INDEX(_a21_slotarr, l11)
 						((int32_t*) _a21_slotarr->buf->slots)[vader_array_offset(_a21_slotarr) + (size_t) l11] = (int32_t) l18;
 					}
+					VADER_POLL()
 					continue;
 				}
 				t5 = vader_array_remove_last((vader_array_t*) ((vader_struct_vader_support_fixpoint$TarjanWalk_t*) l2)->f_frame_nodes);
@@ -286,15 +290,18 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a26_slotarr, l11)
 				l27 = ((int32_t*) _a26_slotarr->buf->slots)[vader_array_offset(_a26_slotarr) + (size_t) l11];
 				if (!(l26 == l27)) {
+					VADER_POLL()
 					continue;
 				}
 				l28 = vader_support_fixpoint$pop_component(l2, l11);
 				vader_array_push_ref((vader_array_t*) l3, l28);
+				VADER_POLL()
 				continue;
 			}
 			break;
 		}
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -382,7 +389,7 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	vader_host_std_core$Runtime$panic(3551u);
+	vader_host_std_core$Runtime$panic(3541u);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
@@ -434,6 +441,7 @@ void* vader_support_fixpoint$solve_bottom_up(void* l0, void* l1, int32_t l2) {
 				vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l7);
 			}
 			l6 = (l6 + INT64_C(1));
+			VADER_POLL()
 			continue;
 		}
 		vader_array_t* _a2_slotarr = ((vader_array_t*) l7);
@@ -444,6 +452,7 @@ void* vader_support_fixpoint$solve_bottom_up(void* l0, void* l1, int32_t l2) {
 		t2 = ((vader_fn_erased_sig_1_t) _a3_fnobj->code)(_a3_fnobj->env, vader_box_i32(1098u, t1));
 		t0 = t2.payload.b;
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -505,11 +514,13 @@ static bool vader_support_fixpoint$sweep_until_settled(void* l0, void* l1, int32
 				l4 = true;
 			}
 			l7 = (l7 + INT64_C(1));
+			VADER_POLL()
 		}
 		if (!(l4)) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return false; }
 }

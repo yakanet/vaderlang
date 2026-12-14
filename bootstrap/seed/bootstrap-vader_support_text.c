@@ -65,6 +65,7 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return false; }
 }
@@ -86,7 +87,7 @@ vader_string_t vader_support_text$sanitise_ident(vader_string_t l0) {
 	vader_array_t* _a0_arr = vader_array_new(415u, 0u, 0u, 1095u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a1_obj, 1655u);
+	vader_obj_header_init(_a1_obj, 1654u);
 	_a1_obj->f_parts = t0;
 	l1 = (void*) _a1_obj;
 	l2 = (int64_t) vader_string_byte_len(l0);
@@ -101,6 +102,7 @@ vader_string_t vader_support_text$sanitise_ident(vader_string_t l0) {
 			std_string__builder$append_char(l1, 95u);
 		}
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t2 = std_string__builder$StringBuilder$std_core$Display$to_string(l1);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }

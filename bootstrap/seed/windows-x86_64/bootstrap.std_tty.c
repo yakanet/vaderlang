@@ -66,7 +66,7 @@ static vader_string_t std_tty$escape(bool l0, vader_string_t l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 2u, gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	if (l0) {
-		t0 = concat_3(18u, l1, 3068u);
+		t0 = concat_3(18u, l1, 3062u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 0u; }
@@ -118,7 +118,7 @@ static bool std_tty$no_color_set(void) {
 		t1 = vader_global$std_tty$no_color_set$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t2 = vader_global$std_tty$no_color_set$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t2);
 	vader_global$std_tty$no_color_set$gate = l0;
@@ -261,7 +261,7 @@ static bool std_tty$stderr_is_tty(void) {
 		t1 = vader_global$std_tty$stderr_is_tty$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t2 = vader_global$std_tty$stderr_is_tty$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t2);
 	vader_global$std_tty$stderr_is_tty$gate = l0;
@@ -309,7 +309,7 @@ static bool std_tty$stdout_is_tty(void) {
 		t1 = vader_global$std_tty$stdout_is_tty$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t2 = vader_global$std_tty$stdout_is_tty$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t2);
 	vader_global$std_tty$stdout_is_tty$gate = l0;

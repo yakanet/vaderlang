@@ -41,7 +41,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-	vader_obj_header_init(_a0_obj, 1646u);
+	vader_obj_header_init(_a0_obj, 1645u);
 	_a0_obj->f_msg = t0;
 	_a0_obj->f_kind = l1;
 	_a0_obj->f_code = l2;
@@ -52,47 +52,47 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(1)) {
-		l2 = 2710u;
+		l2 = 2705u;
 		return l2;
 	}
 	if (l0 == INT32_C(2)) {
-		l2 = 3278u;
+		l2 = 3270u;
 	} else if (l0 == INT32_C(3)) {
-		l2 = 2938u;
+		l2 = 2932u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 2099u;
+		l2 = 2095u;
 	} else if (l0 == INT32_C(5)) {
-		l2 = 3196u;
+		l2 = 3188u;
 	} else if (l0 == INT32_C(6)) {
-		l2 = 2965u;
+		l2 = 2959u;
 	} else if (l0 == INT32_C(7)) {
-		l2 = 4000u;
+		l2 = 3983u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2260u;
+		l2 = 2255u;
 	} else if (l0 == INT32_C(9)) {
-		l2 = 3185u;
+		l2 = 3177u;
 	} else if (l0 == INT32_C(10)) {
-		l2 = 2953u;
+		l2 = 2947u;
 	} else if (l0 == INT32_C(11)) {
-		l2 = 2505u;
+		l2 = 2500u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2222u;
+		l2 = 2218u;
 	} else if (l0 == INT32_C(13)) {
-		l2 = 2558u;
+		l2 = 2553u;
 	} else if (l0 == INT32_C(14)) {
-		l2 = 2437u;
+		l2 = 2432u;
 	} else if (l0 == INT32_C(15)) {
-		l2 = 2438u;
+		l2 = 2433u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 2090u;
+		l2 = 2087u;
 	} else if (l0 == INT32_C(17)) {
-		l2 = 2091u;
+		l2 = 2088u;
 	} else if (l0 == INT32_C(18)) {
-		l2 = 3198u;
+		l2 = 3190u;
 	} else if (l0 == INT32_C(19)) {
-		l2 = 3605u;
+		l2 = 3595u;
 	} else if (l0 == INT32_C(20)) {
-		l2 = 3611u;
+		l2 = 3601u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");

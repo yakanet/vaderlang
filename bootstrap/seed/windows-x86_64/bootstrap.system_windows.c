@@ -47,7 +47,7 @@ void* system_windows$create_file_w(void* l0, uint32_t l1, uint32_t l2, vader_box
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1617u);
+	vader_obj_header_init(_a0_obj, 1616u);
 	_a0_obj->f_address = l7;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
@@ -149,7 +149,7 @@ void* system_windows$find_first_file_w(void* l0, void* l1) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1617u);
+	vader_obj_header_init(_a0_obj, 1616u);
 	_a0_obj->f_address = l2;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
@@ -314,7 +314,7 @@ void* system_windows$get_std_handle(uint32_t l0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1617u);
+	vader_obj_header_init(_a0_obj, 1616u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = true;

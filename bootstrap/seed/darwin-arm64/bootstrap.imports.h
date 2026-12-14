@@ -166,7 +166,7 @@ static inline void* vader_host___c_struct_at_system_posix_DarwinDirent(int64_t a
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$DarwinDirent_t* obj0 = NULL;
 	obj0 = (vader_struct_system_posix$DarwinDirent_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$DarwinDirent_t));
-	vader_obj_header_init(obj0, 1661u);
+	vader_obj_header_init(obj0, 1660u);
 	obj0->f_d_ino = (__typeof__(obj0->f_d_ino)) r.d_ino;
 	obj0->f_d_seekoff = (__typeof__(obj0->f_d_seekoff)) r.d_seekoff;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;
@@ -240,8 +240,8 @@ static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
 	vader_scheduler_watch_exit(a0);
 }
 
-static inline void vader_host_std_core$Runtime$monitor_enter(bool a0) {
-	vader_scheduler_monitor_enter(a0);
+static inline void vader_host_std_core$Runtime$monitor_enter(void) {
+	vader_scheduler_monitor_enter();
 }
 
 static inline void vader_host_std_core$Runtime$monitor_exit(void) {
@@ -303,14 +303,6 @@ static inline vader_string_t vader_host_std_core$Runtime$ffi_call_frame(int64_t 
 
 static inline void vader_host_std_core$Runtime$task_ended(void) {
 	vader_scheduler_task_ended();
-}
-
-static inline void vader_host_std_core$Runtime$publish__std_task_Task_AnyObject_(void* a0) {
-	vader_scheduler_publish_ref(a0);
-}
-
-static inline void vader_host_std_core$Runtime$publish__std_task_Group(void* a0) {
-	vader_scheduler_publish_ref(a0);
 }
 
 static inline void vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {

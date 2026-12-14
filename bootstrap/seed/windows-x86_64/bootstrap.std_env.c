@@ -88,6 +88,7 @@ vader_box_t std_env$get_env(vader_string_t l0) {
 			l6 = (void*) _a2_arr;
 			l7 = system_windows$get_environment_variable_w(l1, l6);
 			if (!((l7 < l3))) {
+				VADER_POLL()
 				continue;
 			}
 			l8 = ((int32_t) (uint32_t) l7);

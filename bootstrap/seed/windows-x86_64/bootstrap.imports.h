@@ -130,8 +130,8 @@ static inline void vader_host_std_core$Runtime$watch_exit(int64_t a0) {
 	vader_scheduler_watch_exit(a0);
 }
 
-static inline void vader_host_std_core$Runtime$monitor_enter(bool a0) {
-	vader_scheduler_monitor_enter(a0);
+static inline void vader_host_std_core$Runtime$monitor_enter(void) {
+	vader_scheduler_monitor_enter();
 }
 
 static inline void vader_host_std_core$Runtime$monitor_exit(void) {
@@ -193,14 +193,6 @@ static inline vader_string_t vader_host_std_core$Runtime$ffi_call_frame(int64_t 
 
 static inline void vader_host_std_core$Runtime$task_ended(void) {
 	vader_scheduler_task_ended();
-}
-
-static inline void vader_host_std_core$Runtime$publish__std_task_Task_AnyObject_(void* a0) {
-	vader_scheduler_publish_ref(a0);
-}
-
-static inline void vader_host_std_core$Runtime$publish__std_task_Group(void* a0) {
-	vader_scheduler_publish_ref(a0);
 }
 
 static inline void vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {

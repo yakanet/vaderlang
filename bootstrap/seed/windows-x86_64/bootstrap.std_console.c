@@ -126,7 +126,7 @@ static bool std_console$stderr_is_console(void) {
 		t1 = vader_global$std_console$stderr_is_console$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t2 = vader_global$std_console$stderr_is_console$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t2);
 	vader_global$std_console$stderr_is_console$gate = l0;
@@ -179,7 +179,7 @@ static bool std_console$stdout_is_console(void) {
 		t1 = vader_global$std_console$stdout_is_console$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t2 = vader_global$std_console$stdout_is_console$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t2);
 	vader_global$std_console$stdout_is_console$gate = l0;
@@ -248,6 +248,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

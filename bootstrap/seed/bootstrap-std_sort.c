@@ -50,6 +50,7 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 			vader_array_ref_store(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l6, l10);
 			VADER_WRITE_BARRIER(_a3_slotarr->buf);
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -57,6 +58,7 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 		vader_array_ref_store(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l6, l5);
 		VADER_WRITE_BARRIER(_a4_slotarr->buf);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -100,6 +102,7 @@ static void std_sort$insertion_sort_range___string__vader_midir_ranges_RangeTall
 			vader_array_ref_store(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l6, l10);
 			VADER_WRITE_BARRIER(_a3_slotarr->buf);
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -107,6 +110,7 @@ static void std_sort$insertion_sort_range___string__vader_midir_ranges_RangeTall
 		vader_array_ref_store(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l6, l5);
 		VADER_WRITE_BARRIER(_a4_slotarr->buf);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -147,12 +151,14 @@ static void std_sort$insertion_sort_range__i32(void* l0, int64_t l1, int64_t l2,
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
 			((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l6] = (int32_t) l10;
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l6)
 		((int32_t*) _a4_slotarr->buf->slots)[vader_array_offset(_a4_slotarr) + (size_t) l6] = (int32_t) l5;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -192,12 +198,14 @@ static void std_sort$insertion_sort_range__i64(void* l0, int64_t l1, int64_t l2,
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
 			((int64_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l6] = (int64_t) l10;
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l6)
 		((int64_t*) _a4_slotarr->buf->slots)[vader_array_offset(_a4_slotarr) + (size_t) l6] = (int64_t) l5;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -246,12 +254,14 @@ static void std_sort$insertion_sort_range__string(void* l0, int64_t l1, int64_t 
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
 			vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6] = vader_box_string(1095u, l10);
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l6)
 		vader_array_box_slots(_a4_slotarr->buf)[vader_array_offset(_a4_slotarr) + (size_t) l6] = vader_box_string(1095u, l5);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -356,6 +366,7 @@ static void std_sort$merge_sort_range__AnyObject(void* l0, void* l1, int64_t l2,
 			}
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -460,6 +471,7 @@ static void std_sort$merge_sort_range___string__vader_midir_ranges_RangeTally_(v
 			}
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -554,6 +566,7 @@ static void std_sort$merge_sort_range__i32(void* l0, void* l1, int64_t l2, int64
 			}
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -647,6 +660,7 @@ static void std_sort$merge_sort_range__i64(void* l0, void* l1, int64_t l2, int64
 			}
 		}
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -756,6 +770,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 			}
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
