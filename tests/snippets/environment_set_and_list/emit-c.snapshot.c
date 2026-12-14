@@ -424,7 +424,8 @@ static int32_t snippet$main(void) {
 	void** gc_raw_roots[3] = { &l3, &l6, &t2 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l0 = 1u;
@@ -494,7 +495,7 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l4 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = (int64_t) vader_string_byte_len(l0);
@@ -514,7 +515,7 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 	void** gc_raw_roots[1] = { &l6 };
 	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = (int64_t) vader_string_byte_len(l0);
@@ -587,7 +588,7 @@ static bool std_core$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2
 static vader_box_t std_core$$array$Into$into__std_env_EnvVar(void* l0) {
 	void* t0 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_core$__gen_state_std_core_0_t* _a0_obj = (vader_struct_std_core$__gen_state_std_core_0_t*) vader_gc_alloc(sizeof(vader_struct_std_core$__gen_state_std_core_0_t));
 	vader_obj_header_init(_a0_obj, 10u);
@@ -686,7 +687,7 @@ static void* std_core$clone__std_env_EnvVar(void* l0) {
 	void* l1 = NULL;
 	int64_t t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	vader_array_t* _a0_arr = vader_array_reserve(7u, (int64_t) t0, 13u, 8u);
@@ -704,7 +705,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 	void** gc_raw_roots[2] = { &l2, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_console$write_text(l0, l1);
@@ -742,7 +743,7 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
 	int64_t l3;
 	int32_t t0;
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
 		l2 = INT32_C(1);
@@ -764,7 +765,7 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1) {
 static void std_console$println__string(vader_string_t l0) {
 	vader_string_t l1 = 0;
 	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 2u, gc_atom_roots };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 2u, .atoms = gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	l1 = concat_2(l0, 13u);
 	std_console$write((uint8_t) 0, l1);
@@ -780,7 +781,8 @@ static vader_box_t std_env$set_env(vader_string_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &t2 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_env$is_variable_name(l0);
@@ -804,7 +806,7 @@ static vader_box_t std_env$get_env(vader_string_t l0) {
 	vader_box_t* gc_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_libc$getenv(l0);
@@ -827,7 +829,8 @@ static void* std_env$env_vars(void) {
 	void** gc_raw_roots[5] = { &l0, &l4, &l5, &l8, &t1 };
 	vader_string_t* gc_atom_roots[4] = { &l2, &l6, &l7, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(7u, 0u, 13u, 8u);
@@ -877,7 +880,8 @@ static vader_box_t std_env$unset_env(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t2 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_env$is_variable_name(l0);
@@ -898,7 +902,8 @@ static bool std_env$is_variable_name(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l0 != 0u) {
@@ -922,7 +927,7 @@ static void* std_env$invalid_variable(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = concat_2(18u, l0);
@@ -941,7 +946,7 @@ static vader_box_t std_env$system_set_env(vader_string_t l0, vader_string_t l1) 
 	vader_box_t* gc_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_posix$setenv(l0, l1, INT32_C(1));
@@ -952,7 +957,7 @@ static vader_box_t std_env$system_set_env(vader_string_t l0, vader_string_t l1) 
 static vader_box_t std_env$system_environ_entry(int64_t l0) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_runtime$vader_environ_entry(l0);
 	{ vader_box_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -971,7 +976,7 @@ static vader_box_t std_env$system_unset_env(vader_string_t l0) {
 	vader_box_t* gc_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_posix$unsetenv(l0);
@@ -984,7 +989,7 @@ static vader_box_t std_io$failure_unless(bool l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!(l0)) {
@@ -1000,7 +1005,7 @@ static void* std_io$last_io_error(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_runtime$vader_last_errno();
@@ -1014,7 +1019,7 @@ static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_io$errno_kind(l0);
@@ -1028,7 +1033,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
@@ -1229,7 +1234,7 @@ static void std_testing$assert_succeeds(vader_box_t l0) {
 	vader_box_t* gc_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!((l0.tag == 21u) || (l0.tag == 18u))) {
@@ -1246,7 +1251,7 @@ static int64_t system_posix$write(int32_t l0, void* l1) {
 	uint64_t l2;
 	int64_t t0, t1;
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	t1 = t0;
@@ -1261,7 +1266,9 @@ static void* std_sort$sort__std_env_EnvVar(vader_box_t l0, void* l1) {
 	int64_t l3;
 	vader_box_t* gc_roots[1] = { &l0 };
 	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__std_env_EnvVar(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -1285,7 +1292,9 @@ static void std_sort$merge_sort_range__AnyObject(void* l0, void* l1, int64_t l2,
 	bool t1;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -1387,7 +1396,9 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 	bool t1;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[5] = { &l0, &l3, &l5, &l8, &l10 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -1437,7 +1448,8 @@ static void* std_string$split_first(vader_string_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_core$first_byte_offset(l0, l1);
@@ -1454,7 +1466,8 @@ static void* std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[4] = { &l0, &l2, &l4, &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!(l1.tag == 0u)) {
@@ -1482,7 +1495,9 @@ static void* std_iter$collect__std_env_EnvVar(vader_box_t l0) {
 	vader_box_t l2 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l0, &l2 };
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(7u, 0u, 13u, 8u);
 	l1 = (void*) _a0_arr;

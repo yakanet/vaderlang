@@ -1227,13 +1227,13 @@ void vader_major_collect(void);
  *
  * Indirect layout: each frame holds a `ptrs` array pointing to the calling
  * C function's ref-typed locals/tmps. Taking their address pins them to the
- * C stack, which a precise GC needs. */
+ * C stack, which a precise GC needs. A frame is written with designated
+ * initializers, a kind of root it lacks left out: the order of the fields is
+ * free. */
 typedef struct vader_gc_frame {
     struct vader_gc_frame* prev;
     uint32_t               nrefs;
-    /* Count of raw-ref roots: `void*` locals carrying a concrete ref unboxed.
-     * Third, so a positional frame initializer `{ prev, nrefs, 0u, ptrs }`
-     * reads `nraw = 0` and (via C partial-init) `raw = NULL`. */
+    /* Count of raw-ref roots: `void*` locals carrying a concrete ref unboxed. */
     uint32_t               nraw;
     vader_box_t**          ptrs;
     /* Raw-ref roots : `raw[i]` is a `void**` addressing a `void*` local that
@@ -1249,8 +1249,7 @@ typedef struct vader_gc_frame {
      * are forwarded across a collection: the object itself never moves. A stack
      * address is off-arena, so `vader_gc_forward` skips the object entirely;
      * without this its captured heap refs go stale. NULL until codegen registers
-     * the object once fully initialised. After `raw`, so a positional initializer
-     * `{ prev, nrefs, nraw, ptrs, raw }` reads nstack=0 / stack_objs=NULL. */
+     * the object once fully initialised. */
     void**                 stack_objs;
     /* Count of atom roots: `string` locals and parameters. */
     uint32_t               natoms;
@@ -1260,9 +1259,7 @@ typedef struct vader_gc_frame {
      * it finds an ID only if the C compiler spilled it rather than kept it in a
      * register, and a string must survive a collection point between two reads
      * (`concat_N` reads its parameters' lengths, allocates the output buffer,
-     * then reads their bytes).
-     *
-     * Last, so a shorter positional initializer reads natoms=0 / atoms=NULL. */
+     * then reads their bytes). */
     vader_string_t**       atoms;
 } vader_gc_frame_t;
 
@@ -1684,17 +1681,23 @@ vader_box_t vader_deep_copy_box(vader_box_t value);
  * its own. */
 #define VADER_GC_PUSH1(box_lvalue)                                               \
     vader_box_t* __roots[1] = { &(box_lvalue) };                                 \
-    vader_gc_frame_t __frame = { vader_gc_top, 1u, 0u, __roots };                \
+    vader_gc_frame_t __frame = {                                                 \
+        .prev = vader_gc_top,                                                    \
+        .nrefs = 1u,                                                             \
+        .ptrs = __roots,                                                         \
+    };                                                                           \
     vader_gc_top = &__frame
 #define VADER_GC_POP() (vader_gc_top = __frame.prev)
 
 /* Push a frame holding N RAW roots: `void*` slots whose pointee is a heap
  * object, the shape `vader_gc_scan_raw` walks. Named rather than fixed like
- * `VADER_GC_PUSH1` so several can nest and the emitter need not know the frame's
- * layout; the trailing fields are left to C's partial initialisation, which is
- * the contract `vader_gc_frame_t` is extended under. */
+ * `VADER_GC_PUSH1` so several can nest. */
 #define VADER_GC_PUSH_RAW(frame, roots, n)                                       \
-    vader_gc_frame_t frame = { vader_gc_top, 0u, (uint32_t)(n), NULL, (roots) }; \
+    vader_gc_frame_t frame = {                                                   \
+        .prev = vader_gc_top,                                                    \
+        .nraw = (uint32_t)(n),                                                   \
+        .raw = (roots),                                                          \
+    };                                                                           \
     vader_gc_top = &frame
 #define VADER_GC_POP_FRAME(frame) (vader_gc_top = (frame).prev)
 

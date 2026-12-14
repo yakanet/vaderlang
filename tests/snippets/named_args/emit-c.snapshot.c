@@ -100,7 +100,7 @@ static int32_t snippet$main(void) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l0 = snippet$greet(2u, 3u);
@@ -128,7 +128,7 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 	void** gc_raw_roots[1] = { &l6 };
 	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = (int64_t) vader_string_byte_len(l0);

@@ -138,7 +138,9 @@ static int32_t snippet$main(void) {
 	int32_t t2, t3;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_struct_std_core$Range__i32_t* _a0_obj = (vader_struct_std_core$Range__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Range__i32_t));
 	vader_obj_header_init(_a0_obj, 7u);
@@ -173,7 +175,7 @@ static int32_t snippet$count__i32(vader_box_t l0) {
 	bool l2;
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 0u, gc_roots, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = INT32_C(0);
 	l2 = true;
@@ -193,7 +195,7 @@ static int32_t snippet$count__i32(vader_box_t l0) {
 static int32_t snippet$invoke__i32(vader_box_t l0) {
 	int32_t t0;
 	vader_box_t* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = snippet$Greeter$greet$$dispatch(l0);
 	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -202,7 +204,7 @@ static int32_t snippet$invoke__i32(vader_box_t l0) {
 static int32_t snippet$twice__i32(vader_box_t l0) {
 	int32_t t0;
 	vader_box_t* gc_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = snippet$Doubler$doubled$$dispatch(l0);
 	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -249,7 +251,7 @@ static vader_box_t std_core$Range$Iterator$next__i32(void* l0) {
 static vader_box_t std_core$$array$Into$into__i32(void* l0) {
 	void* t0 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_core$__gen_state_std_core_0_t* _a0_obj = (vader_struct_std_core$__gen_state_std_core_0_t*) vader_gc_alloc(sizeof(vader_struct_std_core$__gen_state_std_core_0_t));
 	vader_obj_header_init(_a0_obj, 11u);

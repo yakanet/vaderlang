@@ -126,50 +126,37 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         s.needs_frame,
     )
     if s.needs_frame {
+        frame: CExpression[*]: [designated(".prev", verbatim("vader_gc_top"))]
         if root_addrs.len() > 0 {
             prologue.push(array_declaration("vader_box_t*", "gc_roots", root_addrs))
+            frame.push_all(frame_roots(".nrefs", ".ptrs", root_addrs.len(), verbatim("gc_roots")))
         }
         if raw_root_addrs.len() > 0 {
             prologue.push(array_declaration("void**", "gc_raw_roots", raw_root_addrs))
+            raw_roots :: verbatim("gc_raw_roots")
+            frame.push_all(frame_roots(".nraw", ".raw", raw_root_addrs.len(), raw_roots))
         }
-        box_expr :: if root_addrs.len() > 0 { "gc_roots" } else { "NULL" }
-        raw_expr :: if raw_root_addrs.len() > 0 { "gc_raw_roots" } else { "NULL" }
         // Stack-object roots : the escape-stack-allocated GC structs discovered
         // during the walk (see `emit_struct_new`). Their decls are hoisted here so
         // they are function-scoped, and the array is initialised with their
         // addresses: the GC scans each object's FIELDS in place so captured heap
         // refs survive a safepoint. Zero-init'd storage reads as type 0 (a scan
         // no-op) until its `StructNew` writes the real header + fields.
-        nstack :: s.stack_storages.len()
-        stack_expr :: if nstack > 0 { "gc_stack_objs" } else { "NULL" }
         stack_addrs: CExpression[*]: []
         for ss in s.stack_storages {
             prologue.push(declaration(ss.cname, ss.storage, verbatim("{0}")))
             stack_addrs.push(cast("void*", address_of(verbatim(ss.storage))))
         }
-        if nstack > 0 {
+        if stack_addrs.len() > 0 {
             prologue.push(array_declaration("void*", "gc_stack_objs", stack_addrs))
+            stack_roots :: verbatim("gc_stack_objs")
+            frame.push_all(frame_roots(".nstack", ".stack_objs", stack_addrs.len(), stack_roots))
         }
-        // Atom roots : `string` slots. Emitted last so the frame initializer stays
-        // positional, and so a fn with no string slot is byte-identical to before.
-        natoms :: atom_root_addrs.len()
-        if natoms > 0 {
+        // Atom roots : `string` slots.
+        if atom_root_addrs.len() > 0 {
             prologue.push(array_declaration("vader_string_t*", "gc_atom_roots", atom_root_addrs))
-        }
-        frame: CExpression[*]: [
-            verbatim("vader_gc_top"),
-            verbatim("${root_addrs.len()}u"),
-            verbatim("${raw_root_addrs.len()}u"),
-            verbatim(box_expr),
-            verbatim(raw_expr),
-            verbatim("${nstack}u"),
-            verbatim(stack_expr),
-        ]
-        // The two atom fields are OMITTED when there is none: C partial
-        // initialisation reads them as `0` / `NULL`, so a fn holding no string
-        // emits exactly the frame it emitted before.
-        if natoms > 0 {
-            frame.push_all([verbatim("${natoms}u"), verbatim("gc_atom_roots")])
+            atom_roots :: verbatim("gc_atom_roots")
+            frame.push_all(frame_roots(".natoms", ".atoms", atom_root_addrs.len(), atom_roots))
         }
         prologue.push(
             declaration("vader_gc_frame_t", "gc_frame", CInitializerList { .elements = frame }),

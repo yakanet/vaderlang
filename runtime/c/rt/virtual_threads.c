@@ -598,7 +598,7 @@ static vader_virtual_thread_t* vader_virtual_thread_take_pooled(void) {
     vader_virtual_thread_t* t = (vader_virtual_thread_t*) calloc(1, sizeof(vader_virtual_thread_t));
     if (t == NULL) vader_trap("virtual threads: out of memory");
     t->entry_slot[0] = (void**) &t->entry;
-    t->entry_frame = (vader_gc_frame_t) { NULL, 0u, 1u, NULL, t->entry_slot };
+    t->entry_frame = (vader_gc_frame_t) { .nraw = 1u, .raw = t->entry_slot };
     vader_virtual_thread_add_record(t);
     return t;
 }

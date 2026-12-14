@@ -52,7 +52,7 @@ static int32_t snippet$main(void) {
 	void* t0 = NULL;
 	int32_t t1;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(2u, 0u, 13u, 3u);
 	t0 = (void*) _a0_arr;

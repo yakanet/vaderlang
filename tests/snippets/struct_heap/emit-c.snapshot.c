@@ -33,7 +33,7 @@ const size_t vader_type_info_count = 4;
 static void* snippet$make(int32_t l0, int32_t l1) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Point_t* _a0_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
 	vader_obj_header_init(_a0_obj, 3u);
@@ -48,7 +48,7 @@ static int32_t snippet$main(void) {
 	int32_t l1, l2;
 	int32_t t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l0 = snippet$make(INT32_C(3), INT32_C(4));
 	l1 = ((vader_struct_snippet$Point_t*) l0)->f_x;

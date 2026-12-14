@@ -672,18 +672,19 @@ emit_global_roots :: fn(ctx: EmitCtx, items: CTopLevel[*]) -> void {
     boxes :: global_slot_addresses(ctx.globals, .Any)
     raws :: global_slot_addresses(ctx.globals, .Ref)
     atoms :: global_slot_addresses(ctx.globals, .String)
-    fields: CExpression[*]: [
-        NULL_POINTER,
-        unsigned(boxes.len()),
-        unsigned(raws.len()),
-        root_list(items, "vader_box_t*", "vader_global_box_roots", boxes),
-        root_list(items, "void**", "vader_global_raw_roots", raws),
-        ZERO,
-        NULL_POINTER,
-    ]
+    // The base of the chain.
+    fields: CExpression[*]: [designated(".prev", NULL_POINTER)]
+    if boxes.len() > 0 {
+        box_roots :: root_list(items, "vader_box_t*", "vader_global_box_roots", boxes)
+        fields.push_all(frame_roots(".nrefs", ".ptrs", boxes.len(), box_roots))
+    }
+    if raws.len() > 0 {
+        raw_roots :: root_list(items, "void**", "vader_global_raw_roots", raws)
+        fields.push_all(frame_roots(".nraw", ".raw", raws.len(), raw_roots))
+    }
     if atoms.len() > 0 {
         atom_roots :: root_list(items, "vader_string_t*", "vader_global_atom_roots", atoms)
-        fields.push_all([unsigned(atoms.len()), atom_roots])
+        fields.push_all(frame_roots(".natoms", ".atoms", atoms.len(), atom_roots))
     }
     // `main` installs the frame, and under `--split` `main` lives in a different
     // unit from the globals, so `static` here would leave it undeclared there.
@@ -808,6 +809,18 @@ zero_of :: fn(val: ValType) -> CExpression {
 // The address of every global of class `val`.
 global_slot_addresses :: fn(globals: CGlobalSlot[], val: ValType) -> CExpression[*] =
     globals.filter((g) -> g.val == val).map((g) -> address_of(verbatim(g.name))).collect()
+
+/// The two fields of a frame that hold one kind of root: how many, then where.
+/// A frame leaves out the kinds it has none of, which read as 0 and NULL.
+///
+/// @param count  the field of the count, `.nrefs` for instance.
+/// @param list   the field of the list, `.ptrs` for instance.
+/// @param n      how many roots of the kind.
+/// @param roots  the array that addresses them.
+frame_roots :: fn(count: string, list: string, n: i64, roots: CExpression) -> CExpression[*] = [
+    designated(count, unsigned(n)),
+    designated(list, roots),
+]
 
 // A root array of the permanent frame: a `type` array named `name` listing
 // `addresses`, emitted into `items`, or `NULL` when there is none to list.

@@ -31,7 +31,7 @@ static int32_t snippet$main(void) {
 	bool t1;
 	int32_t t2, t3;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l0 = INT32_C(1);
 	if ((l0 < INT32_C(2)) == true) {

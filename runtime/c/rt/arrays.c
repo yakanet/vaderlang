@@ -339,7 +339,11 @@ static vader_array_t* vader_array_detach(vader_array_t* a, size_t need, vader_bo
     size_t  elem_size = vader_array_element_size(kind);
     vader_box_t a_box = vader_box_obj(a->header.type_index, a);
     vader_box_t* roots[2] = { &a_box, keep };
-    vader_gc_frame_t frame = { vader_gc_top, 2u, 0u, roots };
+    vader_gc_frame_t frame = {
+        .prev = vader_gc_top,
+        .nrefs = 2u,
+        .ptrs = roots,
+    };
     vader_gc_top = &frame;
     size_t cap = vader_array_capacity(a) == 0 ? 4 : vader_array_capacity(a) * 2;
     if (cap > VADER_ARRAY_MAX_LENGTH) cap = VADER_ARRAY_MAX_LENGTH;
