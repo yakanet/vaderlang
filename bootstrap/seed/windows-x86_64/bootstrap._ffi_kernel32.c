@@ -123,7 +123,7 @@ uint32_t vader_host_system_windows$get_current_directory_w$extern_import(uint32_
 }
 
 int32_t vader_host_system_windows$multi_byte_to_wide_char$extern_import(uint32_t a0, uint32_t a1, vader_string_t a2, int32_t a3, void* a4, int32_t a5) {
-	const char* c2 = vader_string_to_cstr(a2);
+	const char* c2 = vader_atom_to_cstr(a2);
 	vader_slice_t s4 = vader_array_bytes((vader_array_t*) a4);
 	VADER_FOREIGN_ENTER("MultiByteToWideChar");
 	int32_t r = MultiByteToWideChar((UINT) a0, (DWORD) a1, c2, a3, (WCHAR*) s4.ptr, a5);

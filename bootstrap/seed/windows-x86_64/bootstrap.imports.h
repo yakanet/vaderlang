@@ -67,7 +67,7 @@ struct vader_struct_system_posix$Timespec_t {
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 420u, 1107u);
+	return (void*) vader_string_bytes(a0, 420u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -92,6 +92,10 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 
 static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {
 	return vader_scheduler_spawn(a0, a1, a2);
+}
+
+static inline int64_t vader_host_std_core$Runtime$park_count(void) {
+	return vader_scheduler_park_count();
 }
 
 static inline void vader_host_std_core$Runtime$park(void) {
@@ -163,21 +167,21 @@ static inline vader_box_t vader_host_std_core$Runtime$comptime_working_directory
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_open(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	void* r = vader_ffi_open(c0);
 	vader_cstr_free_for(a0, c0);
 	return (int64_t) (intptr_t) r;
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_open_path(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	void* r = vader_ffi_open_path(c0);
 	vader_cstr_free_for(a0, c0);
 	return (int64_t) (intptr_t) r;
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_symbol(int64_t a0, vader_string_t a1) {
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c1 = vader_atom_to_cstr(a1);
 	void* r = vader_ffi_symbol((void*) (intptr_t) a0, c1);
 	vader_cstr_free_for(a1, c1);
 	return (int64_t) (intptr_t) r;
@@ -254,7 +258,7 @@ static inline void vader_host_vader_vm$set_callback_entry(void* a0) {
 }
 
 static inline int64_t vader_host_vader_vm$callback_slot(int64_t a0, vader_string_t a1) {
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c1 = vader_atom_to_cstr(a1);
 	VADER_FOREIGN_ENTER("vader_vm_callback_slot");
 	int64_t r = vader_vm_callback_slot(a0, c1);
 	VADER_FOREIGN_LEAVE();

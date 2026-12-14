@@ -479,7 +479,6 @@ static vader_box_t vader_front_effects$param_named(void* l0, void* l1);
 static vader_box_t vader_front_effects$param_named_1(void* l0, void* l1);
 static void* vader_front_effects$param_touches(void* l0, void* l1);
 static vader_box_t vader_front_effects$parameter(void* l0, vader_string_t l1);
-static vader_box_t vader_front_effects$parameter_if_declared(void* l0, vader_string_t l1);
 static vader_box_t vader_front_effects$parameter_name(void* l0, int64_t l1);
 static bool vader_front_effects$passes_receiver(void* l0, void* l1, void* l2, void* l3);
 static vader_box_t vader_front_effects$path_slot(void* l0, vader_box_t l1, int64_t l2);
@@ -8368,8 +8367,8 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 	}
 	l12 = vader_front_effects$parameter(l2, 3009u);
 	l13 = vader_front_effects$parameter(l2, 3372u);
-	l14 = vader_front_effects$parameter_if_declared(l2, 2219u);
-	l15 = vader_front_effects$parameter_if_declared(l2, 2383u);
+	l14 = vader_front_effects$parameter(l2, 2219u);
+	l15 = vader_front_effects$parameter(l2, 2383u);
 	l16 = vader_front_effects$parameter(l2, 2801u);
 	l17 = vader_front_effects$joins_an_array(l2, l12);
 	l18 = vader_front_effects$joins_no_result(l2, l12);
@@ -20433,24 +20432,6 @@ static vader_box_t vader_front_effects$parameter(void* l0, vader_string_t l1) {
 	}
 	t0 = ((int64_t) l3.payload.i);
 	{ vader_box_t __vret = vader_box_i64(1106u, t0); vader_gc_top = gc_frame.prev; return __vret; }
-}
-
-static vader_box_t vader_front_effects$parameter_if_declared(void* l0, vader_string_t l1) {
-	void* t0 = NULL;
-	vader_box_t t1 = vader_box_null();
-	vader_box_t* gc_roots[1] = { &t1 };
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
-	};
-	vader_gc_top = &gc_frame;
-	t0 = std_collections$Map$std_core$Index$at__string__AnyObject(((vader_struct_vader_front_effects$PrimitiveReading_t*) l0)->f_fields, l1);
-	if (!(t0 == NULL)) {
-		t1 = vader_front_effects$parameter(l0, l1);
-		{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
-	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 }
 
 static vader_box_t vader_front_effects$parameter_name(void* l0, int64_t l1) {

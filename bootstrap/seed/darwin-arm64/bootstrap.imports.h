@@ -177,7 +177,7 @@ static inline void* vader_host___c_struct_at_system_posix_DarwinDirent(int64_t a
 }
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 420u, 1107u);
+	return (void*) vader_string_bytes(a0, 420u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -202,6 +202,10 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 
 static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {
 	return vader_scheduler_spawn(a0, a1, a2);
+}
+
+static inline int64_t vader_host_std_core$Runtime$park_count(void) {
+	return vader_scheduler_park_count();
 }
 
 static inline void vader_host_std_core$Runtime$park(void) {
@@ -273,21 +277,21 @@ static inline vader_box_t vader_host_std_core$Runtime$comptime_working_directory
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_open(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	void* r = vader_ffi_open(c0);
 	vader_cstr_free_for(a0, c0);
 	return (int64_t) (intptr_t) r;
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_open_path(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	void* r = vader_ffi_open_path(c0);
 	vader_cstr_free_for(a0, c0);
 	return (int64_t) (intptr_t) r;
 }
 
 static inline int64_t vader_host_std_core$Runtime$ffi_symbol(int64_t a0, vader_string_t a1) {
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c1 = vader_atom_to_cstr(a1);
 	void* r = vader_ffi_symbol((void*) (intptr_t) a0, c1);
 	vader_cstr_free_for(a1, c1);
 	return (int64_t) (intptr_t) r;
@@ -337,7 +341,7 @@ static inline int32_t vader_host_system_posix$clock_gettime(int32_t a0, void* a1
 }
 
 static inline vader_box_t vader_host_system_posix$opendir$extern_import(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("opendir");
 	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
@@ -362,7 +366,7 @@ static inline vader_box_t vader_host_system_posix$readdir$extern_import(vader_bo
 }
 
 static inline int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("open");
 	int32_t r = open(c0, a1, a2);
 	VADER_FOREIGN_LEAVE();
@@ -371,7 +375,7 @@ static inline int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1
 }
 
 static inline vader_box_t vader_host_system_posix$realpath(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("realpath");
 	const char* r = realpath(c0, (void*) s1.ptr);
@@ -390,7 +394,7 @@ static inline int32_t vader_host_system_posix$getrusage(int32_t a0, void* a1) {
 }
 
 static inline int32_t vader_host_system_posix$stat(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	struct stat p1 = { 0 };
 	p1.st_dev = (__typeof__(p1.st_dev)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_dev;
 	p1.st_mode = (__typeof__(p1.st_mode)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_mode;
@@ -435,7 +439,7 @@ static inline int32_t vader_host_system_posix$stat(vader_string_t a0, void* a1) 
 }
 
 static inline int32_t vader_host_system_posix$lstat(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	struct stat p1 = { 0 };
 	p1.st_dev = (__typeof__(p1.st_dev)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_dev;
 	p1.st_mode = (__typeof__(p1.st_mode)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_mode;
@@ -562,7 +566,7 @@ static inline vader_box_t vader_host_system_posix$getcwd$extern_import(void* a0,
 }
 
 static inline int32_t vader_host_system_posix$access(vader_string_t a0, int32_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("access");
 	int32_t r = access(c0, a1);
 	VADER_FOREIGN_LEAVE();
@@ -627,7 +631,7 @@ static inline void vader_host_vader_vm$set_callback_entry(void* a0) {
 }
 
 static inline int64_t vader_host_vader_vm$callback_slot(int64_t a0, vader_string_t a1) {
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c1 = vader_atom_to_cstr(a1);
 	VADER_FOREIGN_ENTER("vader_vm_callback_slot");
 	int64_t r = vader_vm_callback_slot(a0, c1);
 	VADER_FOREIGN_LEAVE();
@@ -653,7 +657,7 @@ static inline int32_t vader_host_system_darwin$ns_get_executable_path$extern_imp
 }
 
 static inline vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();

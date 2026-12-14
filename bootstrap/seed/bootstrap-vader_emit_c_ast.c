@@ -3596,7 +3596,7 @@ static void vader_emit_c_ast$write_return_text(void* l0, void* l1) {
 	}
 	t0 = ((vader_struct_vader_emit_c_ast$CReturn_t*) l1)->f_pops_frame;
 	if (t0) {
-		vader_emit_c_ast$append(l0, 3863u);
+		vader_emit_c_ast$append(l0, 3864u);
 	}
 	if (l2 == NULL) {
 		vader_emit_c_ast$append(l0, 3365u);

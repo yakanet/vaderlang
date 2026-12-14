@@ -17495,9 +17495,10 @@ static void* vader_vm$serve_thread_primitive(void* l0, void* l1, uint8_t l2, voi
 		_a4_obj->f_value = vader_box_i64(1095u, INT64_C(1));
 		l6 = (void*) _a4_obj;
 	} else if (l2 == INT32_C(9)) {
+		t1 = vader_host_std_core$Runtime$park_count();
 		vader_struct_vader_vm$HostOk_t* _a5_obj = (vader_struct_vader_vm$HostOk_t*) vader_gc_alloc(sizeof(vader_struct_vader_vm$HostOk_t));
 		vader_obj_header_init(_a5_obj, 2706u);
-		_a5_obj->f_value = vader_box_i64(1095u, INT64_C(0));
+		_a5_obj->f_value = vader_box_i64(1095u, t1);
 		l6 = (void*) _a5_obj;
 	} else if (l2 == INT32_C(12)) {
 		vader_array_t* _a6_slotarr = ((vader_array_t*) l3);
