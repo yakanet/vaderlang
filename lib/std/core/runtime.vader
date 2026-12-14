@@ -67,6 +67,10 @@ export Runtime :: trait {
     /// Take back `thread`, which the running thread launched under a lock: true
     /// when no worker started it, and nothing will run it.
     take_back :: fn(thread: i64) -> bool
+    /// How many workers run the program's threads.
+    worker_count :: fn() -> i64
+    /// How many times the running thread has parked.
+    park_count :: fn() -> i64
     /// Suspend the running thread until another wakes it.
     park :: fn() -> void
     /// Make the thread `thread` ready to run.

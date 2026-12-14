@@ -56,6 +56,16 @@ export spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -
 @target
 export take_back :: fn(thread: i64) -> bool = Runtime.take_back(thread)
 
+/// How many workers run the program's threads at once: `VADER_THREADS`, 1 by
+/// default.
+@target
+export worker_count :: fn() -> i64 = Runtime.worker_count()
+
+/// How many times the running thread has parked: what it waited on shows as a
+/// change between two reads.
+@target
+export park_count :: fn() -> i64 = Runtime.park_count()
+
 /// How a report names the task numbered `number`: `task #number`, then where it
 /// was launched unless `site` is empty.
 ///

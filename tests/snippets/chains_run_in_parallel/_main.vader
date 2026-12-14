@@ -1,0 +1,39 @@
+// in_parallel on arrays and ranges: steps chained up to a terminal, the order of
+// the source kept, and `at_most` bounding the elements that wait at once.
+module "snippet"
+
+import "std/console"
+import "std/task"
+import "std/time"
+
+// The most elements seen waiting at once.
+Peak :: struct {
+    now: AtomicInt = AtomicInt {}
+    most: AtomicInt = AtomicInt {}
+}
+
+wait_a_little :: fn(peak: Peak, k: i64) -> i64 {
+    now :: peak.now.fetch_add(1) + 1
+    most := peak.most.load()
+    for now > most && !peak.most.compare_and_set(most, now) {
+        most = peak.most.load()
+    }
+    sleep(2.millis())
+    _ :: peak.now.fetch_add(-1)
+    return k
+}
+
+main :: fn() -> i32 {
+    words: string[*]: ["pear", "fig", "kiwi", "yam", "plum"]
+    println("${words.in_parallel().map((w: string) -> w.byte_len()).collect()}")
+    println("${words.in_parallel().filter((w: string) -> w.byte_len() == 4).collect()}")
+    println(words.in_parallel().min_by((w: string) -> w.byte_len()) else "none")
+    n: i64: 1000
+    println((1..=n).in_parallel().filter((k: i64) -> k % 7 == 0).map((k: i64) -> k * k).sum())
+    println("${(0..<10).in_parallel().flat_map((k: i32) -> [k, -k]).collect()}")
+    println((0..<n).in_parallel().any_match((k: i64) -> k == 999))
+    peak :: Peak {}
+    waited :: (0..<24).in_parallel(at_most = 3).map((k: i32) -> wait_a_little(peak, i64(k))).sum()
+    println("${waited}, never more than 3 at once: ${peak.most.load() <= 3}")
+    return 0
+}

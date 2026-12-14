@@ -107,8 +107,8 @@ declared_primitive :: fn(
     joins :: reading.parameter("joins")
     primitive :: TaskPrimitive {
         .runs = reading.parameter("runs"),
-        .at_once = reading.parameter_if_declared("at_once"),
-        .carries = reading.parameter_if_declared("carries"),
+        .at_once = reading.parameter("at_once"),
+        .carries = reading.parameter("carries"),
         .gives = reading.parameter("gives"),
         .joins,
         .joins_array = reading.joins_an_array(joins),
@@ -192,13 +192,6 @@ parameter :: fn(reading: PrimitiveReading, name: string) -> i64 | null {
         reading.fail("names `${named}` in `${name}`, which is no parameter")
         return null
     }
-}
-
-// What `parameter` reads of the field `name`, null when the declaration has none:
-// the seed that builds this compiler reads a `std/task` without it.
-parameter_if_declared :: fn(reading: PrimitiveReading, name: string) -> i64 | null {
-    _ :: reading.fields[name] else return null
-    return reading.parameter(name)
 }
 
 // The field the field `name` names on the struct the primitive is lent first, `""`

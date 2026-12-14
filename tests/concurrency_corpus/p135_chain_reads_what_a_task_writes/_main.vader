@@ -1,0 +1,21 @@
+// P135: a chain reads a field while a task launched before it writes it.
+//
+// corpus: probe
+// expect: T3128
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    c :: Counter {}
+    writer :: launch(() -> { c.n += 1 })
+    total :: xs.in_parallel().map((x: i64) -> x + c.n).sum()
+    writer.join() else return 1
+    return i32(total)
+}

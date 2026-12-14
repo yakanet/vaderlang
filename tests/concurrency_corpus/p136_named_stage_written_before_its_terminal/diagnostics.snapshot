@@ -1,0 +1,1 @@
+[20:5] error[T3128] value written while a task uses it: this writes `c.n` while the task launched at line 19 reads it ; copy it before launching: `view :: c.deep_copy()`, then capture `view`

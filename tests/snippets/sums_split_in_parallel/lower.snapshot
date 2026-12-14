@@ -201,6 +201,10 @@
     fn std.task.finish<i64 | ParseError>  // std_task$finish__i64___snippet_ParseError
     fn std.task.finish<i64>  // std_task$finish__i64
     fn std.task.finish<string>  // std_task$finish__string
+    fn std.task.finish_fork<Any>  // std_task$finish_fork__Any
+    fn std.task.finish_fork<f64>  // std_task$finish_fork__f64
+    fn std.task.finish_fork<i64>  // std_task$finish_fork__i64
+    fn std.task.finish_fork<string>  // std_task$finish_fork__string
     fn std.task.fork<f64>  // std_task$fork__f64
     fn std.task.fork<i64 | ParseError>  // std_task$fork__i64___snippet_ParseError
     fn std.task.fork<i64>  // std_task$fork__i64
@@ -212,8 +216,12 @@
     fn std.task.run_fork<f64>  // std_task$run_fork__f64
     fn std.task.run_fork<i64>  // std_task$run_fork__i64
     fn std.task.run_fork<string>  // std_task$run_fork__string
+    fn std.task.start_fork<Any>  // std_task$start_fork__Any
+    fn std.task.start_fork<f64>  // std_task$start_fork__f64
+    fn std.task.start_fork<i64>  // std_task$start_fork__i64
+    fn std.task.start_fork<string>  // std_task$start_fork__string
+    fn std.task.wait_for_fork<Any>  // std_task$wait_for_fork__Any
     fn std.task.wait_for_fork<f64>  // std_task$wait_for_fork__f64
-    fn std.task.wait_for_fork<i64 | ParseError>  // std_task$wait_for_fork__i64___snippet_ParseError
     fn std.task.wait_for_fork<i64>  // std_task$wait_for_fork__i64
     fn std.task.wait_for_fork<string>  // std_task$wait_for_fork__string
     struct __defer_env_std_task_11

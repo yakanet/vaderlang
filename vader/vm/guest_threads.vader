@@ -86,10 +86,10 @@ serve_thread_primitive :: fn(
     // A guest's mutex holds no lock of the host: its threads start as they are
     // launched, and none is taken back.
     .SchedulerTakeBack -> HostOk { .value = BoolVal(false) }
-    // One system thread runs every guest thread, and a guest's park is never
-    // counted: a split runs its elements in turn.
+    // One system thread runs every guest thread, each on a thread of the host's
+    // own, which counts its parks.
     .SchedulerWorkerCount -> HostOk { .value = I64Val(1) }
-    .SchedulerParkCount -> HostOk { .value = I64Val(0) }
+    .SchedulerParkCount -> HostOk { .value = I64Val(park_count()) }
     .SchedulerSleepFor -> on_i64(args[0], origin, "sleep_for", (n) -> sleep_for(n))
     .SchedulerWatchReadable -> on_i64(args[0], origin, "watch_readable", (n) -> watch_readable(n))
     .SchedulerWatchExit -> on_i64(args[0], origin, "watch_exit", (n) -> watch_exit(n))

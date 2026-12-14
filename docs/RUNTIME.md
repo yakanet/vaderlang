@@ -493,8 +493,11 @@ to run takes the oldest from the worker that has the most waiting
 [ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md)). The
 launcher of such a thread may take it back while it is still the newest on its
 worker, and nothing runs it then: a fork of `in_parallel` that no worker took is
-called in place ([ADR 0231](adr/0231-a-split-nobody-took-runs-in-place.md)). Each
-worker counts the threads it launches and those that end on it; the count of
+called in place ([ADR 0231](adr/0231-a-split-nobody-took-runs-in-place.md)). A
+thread counts the times it parked: `.in_parallel()` reads the count after each
+element of a part, and splits the rest of a part whose element waited
+([ADR 0233](adr/0233-parallel-steps-are-library-functions-the-check-reads-by-their-decorators.md)).
+Each worker counts the threads it launches and those that end on it; the count of
 the program is the difference of their sums. Each
 worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the

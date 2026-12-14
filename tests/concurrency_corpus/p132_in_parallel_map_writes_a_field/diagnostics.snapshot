@@ -1,0 +1,1 @@
+[18:11] error[T3129] value written by several tasks: each task `map` runs this function in writes `c.n`, which they all share ; let each task return its part, or give each one its own value

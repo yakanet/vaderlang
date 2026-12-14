@@ -1,0 +1,23 @@
+// P132: the function a step of `in_parallel` runs on every element at the same
+// time writes one field.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    c :: Counter {}
+    ys :: xs.in_parallel().map(fn(x: i64) -> i64 {
+        c.n += 1
+        return x
+    }).collect()
+    return i32(c.n + ys.len())
+}

@@ -48,6 +48,8 @@ WasiThread :: struct {
     ready: bool = false
     /// Suspended by a park, until a wake makes it ready.
     suspended: bool = false
+    /// How many times it parked or slept, which let the others run.
+    parks: i64 = 0
     cancelled: bool = false
     /// Cancelling the threads it launched, then running its defers.
     unwinding: bool = false
@@ -109,6 +111,13 @@ spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 {
 @target(.Wasi)
 take_back :: fn(thread: i64) -> bool = false
 
+// One host thread runs every thread.
+@target(.Wasi)
+worker_count :: fn() -> i64 = 1
+
+@target(.Wasi)
+park_count :: fn() -> i64 = running(wasi_scheduler()).parks
+
 // Run `entry` on the thread `handle`, which ends with it.
 run_thread :: fn(handle: i64, entry: fn() -> void) -> void {
     defer thread_ended(handle)
@@ -123,6 +132,7 @@ run_thread :: fn(handle: i64, entry: fn() -> void) -> void {
 park :: fn() -> void {
     me :: running(wasi_scheduler())
     unwind_if_cancelled(me)
+    me.parks += 1
     if me.ready {
         Runtime.wasm_thread_yield()
     } else {
@@ -151,8 +161,10 @@ sleep_for :: fn(nanos: i64) -> void {
     if nanos <= 0 {
         return
     }
+    me :: running(wasi_scheduler())
+    me.parks += 1
     WasiClock.wait_for(u64(nanos))
-    unwind_if_cancelled(running(wasi_scheduler()))
+    unwind_if_cancelled(me)
 }
 
 @target(.Wasi)

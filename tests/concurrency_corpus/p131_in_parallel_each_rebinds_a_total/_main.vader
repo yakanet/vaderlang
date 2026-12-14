@@ -1,0 +1,16 @@
+// P131: the function `each` runs on every element at the same time rebinds one
+// local.
+//
+// corpus: probe
+// expect: T3130
+
+module "snippet"
+
+import "std/task"
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    total: i64 = 0
+    xs.in_parallel().each((x: i64) -> { total += x })
+    return i32(total)
+}

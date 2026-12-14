@@ -4854,6 +4854,27 @@ sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
 - Cancelling the task that calls `in_parallel` cancels what it runs.
 - A report names a function `in_parallel` runs beside the caller as a fork of the caller's task: `a fork of task #3`, `a fork of main`.
 
+### The elements of an array, several at a time
+
+`xs.in_parallel()` (`std/task`) runs the steps that follow on several elements of the array `xs` at a time, up to a terminal that gives back the result. A range of integers works as an array does.
+
+```vader
+import "std/task"
+
+words: string[*]: ["pear", "fig", "kiwi"]
+lengths :: words.in_parallel().map((w: string) -> w.byte_len()).collect()   // [4, 3, 4]
+n: i64: 1000
+total :: (1..=n).in_parallel().filter((k: i64) -> k % 7 == 0).sum()
+```
+
+- The steps are `map`, `filter` and `flat_map`. They run nothing: the terminal runs every element through them.
+- The terminals are `collect`, `sum`, `count`, `min`, `max`, `min_by`, `max_by`, `any_match`, `all_match`, `find` and `each`.
+- The result keeps the order of the elements: `collect` lists them in the order of `xs`, and `min` gives back the first of equal ones. `each` runs in no order, and `find` gives back an element that holds, not always the first.
+- The elements are split in a few parts per core. An element that waits, on a channel, a socket or a sleep, lets the other elements of its part run meanwhile.
+- An element must not wait for what another element of the same chain does: the elements of a part start in turn, so the one it waits for may never start, and the program stops on a deadlock.
+- `xs.in_parallel(at_most = n)` never runs more than `n` elements at once: a bound on the requests a loop of fetches makes.
+- `any_match`, `all_match` and `find` stop looking once they know their answer.
+
 ### Values shared between tasks
 
 A value passes from one task to another through a gate:
@@ -4864,7 +4885,8 @@ A value passes from one task to another through a gate:
 - the value of a `Shared<T>`, inside `locked`;
 - a `@singleton` a task calls;
 - a function value a task runs;
-- the functions `in_parallel` runs, against one another.
+- the functions `in_parallel` runs, against one another;
+- the functions the steps and the terminal of `.in_parallel()` run, against one another and against themselves on other elements.
 
 At each gate, the compiler compares what the task does with the value and what the code beside it does while the task runs. A task runs until the `join` that follows its launch: the call itself, or a loop over the array or the literal that holds the tasks.
 
@@ -4888,6 +4910,7 @@ launch(() -> think(view)).join()   // ok: the task reads its own copy
 - A loop variable is bound afresh at each turn (§7 *`for` (universal loop)*): `for f in files { launch(() -> scan(f)) }` gives each task its own `f`.
 - The comparison follows aliases through fields and calls: after `bots :: level.bots`, `bots.push(b)` writes `level`. A function that hands its parameter to a task hands it for its callers too.
 - A function that runs a parameter at the same time as something else, before it returns, says so to its callers too: a parameter run in a task and called beside it, two parameters run at once, or a parameter run while the function writes another. What a caller hands such a function is compared as the code of two tasks is, a lambda run twice at once included.
+- The steps of `.in_parallel()` count as running from the step to the terminal that follows. A stage bound to a name, `stage :: xs.in_parallel().map(f)`, therefore runs until `stage.sum()`, and a write in between to what `f` reads is an error.
 - A task that runs a function value whose body the compiler cannot see, one read from a field or given back by a call, is an error. A parameter, a lambda of the body and a named function are seen.
 - A value of a trait that several tasks run at once, as the tasks a loop launches do, may be any of its implementations. Each implementation answers for its own members: what one writes below its `self` must go through a `Shared`, an `AtomicInt` or an `AtomicBool`, or through a field of another trait, whose implementations answer in turn. A write that does not is an error at the write, even in an implementation whose values never reach those tasks.
 

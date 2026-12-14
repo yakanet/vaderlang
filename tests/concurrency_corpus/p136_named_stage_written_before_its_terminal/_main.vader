@@ -1,0 +1,22 @@
+// P136: a stage bound to a name reads a field that is written before its terminal.
+// The steps run only inside the terminal, so nothing races: the check counts the
+// stage's tasks from the step that builds it, and refuses. A false positive.
+//
+// corpus: probe (false positive)
+// expect: T3128
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    c :: Counter {}
+    stage :: xs.in_parallel().map((x: i64) -> x + c.n)
+    c.n += 1
+    return i32(stage.sum())
+}

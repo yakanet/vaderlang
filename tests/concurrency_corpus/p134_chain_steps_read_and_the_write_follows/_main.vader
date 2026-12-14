@@ -1,0 +1,24 @@
+// P134: the steps of a chain only read, and the writes come once its terminal has
+// returned, a stage bound to a name included.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    c :: Counter { .n = 2 }
+    ys :: xs.in_parallel().map((x: i64) -> x * c.n).filter((x: i64) -> x > c.n).collect()
+    c.n += ys.len()
+    stage :: xs.in_parallel().map((x: i64) -> x + c.n)
+    total :: stage.sum()
+    c.n += total
+    return i32(c.n)
+}

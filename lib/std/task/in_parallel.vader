@@ -65,7 +65,15 @@ Fork :: struct<T> {
 
 // Run `entry` beside the caller, which `finish` waits for.
 @task_primitive(runs = "entry")
-fork :: fn<T>(entry: fn() -> T) -> Fork<T> {
+fork :: fn<T>(entry: fn() -> T) -> Fork<T> = start_fork(entry)
+
+// Give back what the entry of `forked` returned, once it has.
+@task_primitive(joins = "forked", parks = true)
+finish :: fn<T>(forked: Fork<T>) -> T = finish_fork(forked)
+
+// The work of `fork`, for the code of this module that says to the task check what
+// its forks run by a primitive of its own (`parallel.vader`).
+start_fork :: fn<T>(entry: fn() -> T) -> Fork<T> {
     forked :: Fork<T> { .entry }
     // Launched under the mutex, the thread waits unstarted on this worker. A fork
     // takes no number: a report names it after the task that forked it.
@@ -97,10 +105,9 @@ end_fork :: fn<T>(forked: Fork<T>) -> void {
     forked.mutex.unlock()
 }
 
-// Give back what the entry of `forked` returned, once it has: called here when no
-// worker started it, else waited for.
-@task_primitive(joins = "forked", parks = true)
-finish :: fn<T>(forked: Fork<T>) -> T {
+// The work of `finish`: the entry called here when no worker started the fork,
+// else waited for.
+finish_fork :: fn<T>(forked: Fork<T>) -> T {
     if take_back(forked.thread) {
         return forked.entry()
     }

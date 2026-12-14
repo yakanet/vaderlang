@@ -1,0 +1,529 @@
+// std/task/parallel: the elements of an array or a range, several at a time.
+//
+// `xs.in_parallel()` makes a `Parallel<T>`. A step (`map`, `filter`, `flat_map`)
+// wraps what runs one element; a terminal runs every element through the steps.
+// It splits the elements in halves that run at the same time, by forks
+// (`in_parallel.vader`), down to a few parts per worker. Each part folds its
+// elements into a value of its own, and the values are combined in the order of
+// the elements.
+//
+// A part runs its elements in turn until one of them parks: that element waited
+// on something, so the rest of the part splits again down to one element per
+// fork, which run while the others wait. With `at_most`, the parts and those
+// forks together never run more elements at once. The rest of a part splits once
+// the element that parked has returned: an element that waits for a later one of
+// its part waits forever.
+//
+// The task check sees what the steps and the terminals run through their
+// decorators: several threads run each function at once, from its step to the
+// terminal that joins the chain. Their bodies run forks the check does not see.
+
+module "std/task"
+
+import "std/runtime/scheduler"
+
+/// The elements of an array or a range, which the steps that follow run several
+/// at a time, up to a terminal: `xs.in_parallel().map(f).collect()`.
+///
+/// Not an `Iterator`: a `for` cannot walk it, and its steps and terminals are its
+/// own.
+export Parallel :: struct<T> {
+    /// How many elements the source holds.
+    @internal
+    length: i64
+    /// Given where each result goes, the fn that runs one element through the
+    /// steps, by its index in the source.
+    @internal
+    feed: fn(fn(T) -> void) -> fn(i64) -> void
+    /// The most elements that run at once ; 0 for no limit.
+    @internal
+    at_most: i64 = 0
+}
+
+// ---- sources --------------------------------------------------------------
+
+/// The elements of `items`, which the steps that follow run several at a time.
+///
+/// A part of the elements runs on each worker, and an element that waits (on a
+/// channel, a socket, a sleep) lets the others of its part run meanwhile.
+///
+/// @param items    the elements.
+/// @param at_most  the most elements that run at once, 0 for no limit: a bound on
+///                 the requests a loop of fetches makes at once.
+/// @example
+///   [1, 2, 3].in_parallel().map((n: i64) -> n * n).collect()   // [1, 4, 9]
+export in_parallel :: fn<T>(items: T[], at_most: i64 = 0) -> Parallel<T> = Parallel<T> {
+    .length = items.len(),
+    .feed = (sink) -> (i) -> sink(items[i]),
+    .at_most,
+}
+
+/// The integers of `range`, which the steps that follow run several at a time.
+///
+/// @param range    the integers.
+/// @param at_most  as for an array.
+/// @example
+///   n: i64 = 4
+///   (0..<n).in_parallel().map((k: i64) -> k * 10).sum()   // 60
+export in_parallel :: fn(range: Range<i64>, at_most: i64 = 0) -> Parallel<i64> {
+    first :: range.start
+    return Parallel<i64> {
+        .length = range_length(range.start, range.end, range.inclusive),
+        .feed = (sink) -> (i) -> sink(first + i),
+        .at_most,
+    }
+}
+
+/// The integers of `range`, which the steps that follow run several at a time.
+///
+/// @param range    the integers.
+/// @param at_most  as for an array.
+/// @example
+///   (0..<4).in_parallel().map((n: i32) -> n * 10).sum()   // 60
+export in_parallel :: fn(range: Range<i32>, at_most: i64 = 0) -> Parallel<i32> {
+    first :: range.start
+    return Parallel<i32> {
+        .length = range_length(i64(range.start), i64(range.end), range.inclusive),
+        .feed = (sink) -> (i) -> sink(first + i32(i)),
+        .at_most,
+    }
+}
+
+// How many integers a range from `start` to `end` holds.
+range_length :: fn(start: i64, end: i64, inclusive: bool) -> i64 {
+    last := end
+    if inclusive {
+        last += 1
+    }
+    if last <= start {
+        return 0
+    }
+    return last - start
+}
+
+// ---- steps ----------------------------------------------------------------
+
+/// What `f` gives back for each element.
+///
+/// @param parallel  the elements.
+/// @param f         what runs on each, several at a time.
+@task_primitive(runs = "f", at_once = "f", carries = "parallel")
+export map :: fn<T, U>(parallel: Parallel<T>, f: fn(T) -> U) -> Parallel<U> = Parallel<U> {
+    .length = parallel.length,
+    .feed = (sink) -> parallel.feed((x) -> sink(f(x))),
+    .at_most = parallel.at_most,
+}
+
+/// The elements `pred` holds for.
+///
+/// @param parallel  the elements.
+/// @param pred      what runs on each, several at a time.
+@task_primitive(runs = "pred", at_once = "pred", carries = "parallel")
+export filter :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> Parallel<T> = Parallel<T> {
+    .length = parallel.length,
+    .feed = (sink) -> parallel.feed((x) -> {
+        if pred(x) {
+            sink(x)
+        }
+    }),
+    .at_most = parallel.at_most,
+}
+
+/// The elements of each array `f` gives back, in their order.
+///
+/// @param parallel  the elements.
+/// @param f         what runs on each, several at a time.
+@task_primitive(runs = "f", at_once = "f", carries = "parallel")
+export flat_map :: fn<T, U>(parallel: Parallel<T>, f: fn(T) -> U[*]) -> Parallel<U> = Parallel<U> {
+    .length = parallel.length,
+    .feed = (sink) -> parallel.feed((x) -> {
+        for y in f(x) {
+            sink(y)
+        }
+    }),
+    .at_most = parallel.at_most,
+}
+
+// ---- terminals ------------------------------------------------------------
+
+/// The elements, in the order of the source.
+///
+/// @param parallel  the elements.
+@task_primitive(joins = "parallel", parks = true)
+export collect :: fn<T>(parallel: Parallel<T>) -> T[*] {
+    fold :: Fold<T, T[*]> {
+        .start = () -> [],
+        .add = (all, x) -> {
+            all.push(x)
+            return all
+        },
+        .combine = (left, right) -> {
+            left.push_all(right)
+            return left
+        },
+    }
+    return parallel.gather(fold)
+}
+
+/// Run `f` on each element, several at a time, in no order.
+///
+/// @param parallel  the elements.
+/// @param f         what runs on each.
+@task_primitive(joins = "parallel", at_once = "f", parks = true)
+export each :: fn<T>(parallel: Parallel<T>, f: fn(T) -> void) -> void {
+    fold :: Fold<T, bool> {
+        .start = () -> true,
+        .add = (done, x) -> {
+            f(x)
+            return done
+        },
+        .combine = (left, right) -> left,
+    }
+    _ :: parallel.gather(fold)
+}
+
+/// The sum of the elements ; `T.zero()` when there are none.
+///
+/// @param parallel  the elements.
+@task_primitive(joins = "parallel", parks = true)
+export sum :: fn<T: Add & Zero>(parallel: Parallel<T>) -> T {
+    fold :: Fold<T, T> {
+        .start = () -> T.zero(),
+        .add = (total, x) -> total + x,
+        .combine = (left, right) -> left + right,
+    }
+    return parallel.gather(fold)
+}
+
+/// How many elements there are.
+///
+/// @param parallel  the elements.
+@task_primitive(joins = "parallel", parks = true)
+export count :: fn<T>(parallel: Parallel<T>) -> i64 {
+    fold :: Fold<T, i64> {
+        .start = () -> 0,
+        .add = (total, x) -> total + 1,
+        .combine = (left, right) -> left + right,
+    }
+    return parallel.gather(fold)
+}
+
+/// The least element, the first of equal ones ; `null` when there are none.
+///
+/// @param parallel  the elements.
+@task_primitive(joins = "parallel", parks = true)
+export min :: fn<T: Comparable>(parallel: Parallel<T>) -> T | null =
+    parallel.extreme(least_of)
+
+/// The greatest element, the first of equal ones ; `null` when there are none.
+///
+/// @param parallel  the elements.
+@task_primitive(joins = "parallel", parks = true)
+export max :: fn<T: Comparable>(parallel: Parallel<T>) -> T | null =
+    parallel.extreme(greatest_of)
+
+/// The element whose `key` is least, the first of equal ones ; `null` when there
+/// are none.
+///
+/// @param parallel  the elements.
+/// @param key       the value each element is compared by, several at a time.
+@task_primitive(joins = "parallel", at_once = "key", parks = true)
+export min_by :: fn<T, K: Comparable>(parallel: Parallel<T>, key: fn(T) -> K) -> T | null {
+    keyed :: parallel.map((x) -> Keyed<T, K> { .value = x, .key = key(x) })
+    least :: keyed.extreme(least_of) else return null
+    return least.value
+}
+
+/// The element whose `key` is greatest, the first of equal ones ; `null` when
+/// there are none.
+///
+/// @param parallel  the elements.
+/// @param key       the value each element is compared by, several at a time.
+@task_primitive(joins = "parallel", at_once = "key", parks = true)
+export max_by :: fn<T, K: Comparable>(parallel: Parallel<T>, key: fn(T) -> K) -> T | null {
+    keyed :: parallel.map((x) -> Keyed<T, K> { .value = x, .key = key(x) })
+    greatest :: keyed.extreme(greatest_of) else return null
+    return greatest.value
+}
+
+/// Whether `pred` holds for an element. Stops the parts once one is found.
+///
+/// @param parallel  the elements.
+/// @param pred      what runs on each, several at a time.
+@task_primitive(joins = "parallel", at_once = "pred", parks = true)
+export any_match :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> bool =
+    parallel.find(pred) != null
+
+/// Whether `pred` holds for every element. Stops the parts once one fails it.
+///
+/// @param parallel  the elements.
+/// @param pred      what runs on each, several at a time.
+@task_primitive(joins = "parallel", at_once = "pred", parks = true)
+export all_match :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> bool =
+    parallel.find((x) -> !pred(x)) == null
+
+/// An element `pred` holds for, not always the first: several parts look at once,
+/// and the first to find one stops the others ; `null` when none holds.
+///
+/// @param parallel  the elements.
+/// @param pred      what runs on each, several at a time.
+@task_primitive(joins = "parallel", at_once = "pred", parks = true)
+export find :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> T | null {
+    found :: AtomicBool {}
+    fold :: Fold<T, T | null> {
+        .start = () -> null,
+        .add = (held, x) -> {
+            if held != null || found.load() || !pred(x) {
+                return held
+            }
+            found.store(true)
+            return x
+        },
+        .combine = (left, right) -> if left != null { left } else { right },
+        .stop = found,
+    }
+    return parallel.gather(fold)
+}
+
+// ---- comparing ------------------------------------------------------------
+
+// An element and its key.
+Keyed :: struct<T, K> {
+    value: T
+    key: K
+}
+
+Keyed<T, K> implements<T, K: Comparable> Comparable -> self.key.compare(other.key)
+
+// The element `pick` keeps of every one, two at a time: the first it is handed
+// when they are equal.
+extreme :: fn<T: Comparable>(parallel: Parallel<T>, pick: fn(T | null, T | null) -> T | null) -> T | null {
+    fold :: Fold<T, T | null> {
+        .start = () -> null,
+        .add = (kept, x) -> pick(kept, x),
+        .combine = (left, right) -> pick(left, right),
+    }
+    return parallel.gather(fold)
+}
+
+// `x` when it is less than `least`, the first of equal ones kept.
+least_of :: fn<T: Comparable>(least: T | null, x: T | null) -> T | null {
+    if least == null || x != null && x < least {
+        return x
+    }
+    return least
+}
+
+// `x` when it is greater than `greatest`, the first of equal ones kept.
+greatest_of :: fn<T: Comparable>(greatest: T | null, x: T | null) -> T | null {
+    if greatest == null || x != null && x > greatest {
+        return x
+    }
+    return greatest
+}
+
+// ---- running --------------------------------------------------------------
+
+// What a terminal folds the elements into: a value per part, from `start`, each
+// element added by `add`, and the parts combined in the order of the elements.
+Fold :: struct<T, R> {
+    start: fn() -> R
+    add: fn(R, T) -> R
+    combine: fn(R, R) -> R
+    /// Set once the terminal has what it needs: the parts stop.
+    stop: AtomicBool = AtomicBool {}
+}
+
+// One run of a terminal over `parallel`.
+Run :: struct<T, R> {
+    parallel: Parallel<T>
+    fold: Fold<T, R>
+    /// How many more forks the elements that wait may take, past the parts ;
+    /// ignored without `at_most`.
+    left: AtomicInt
+}
+
+// A few parts per worker: a part that finds nothing to steal costs a call.
+PARTS_PER_WORKER: i64: 4
+
+// Fold every element of `parallel` with `fold`.
+gather :: fn<T, R>(parallel: Parallel<T>, fold: Fold<T, R>) -> R {
+    parts :: parallel.part_count()
+    run :: Run<T, R> {
+        .parallel,
+        .fold,
+        .left = AtomicInt { .value = parallel.at_most - parts },
+    }
+    return run.split(0, parallel.length, parts)
+}
+
+// How many parts the elements split in: a few per worker, no more than `at_most`.
+part_count :: fn<T>(parallel: Parallel<T>) -> i64 {
+    parts :: worker_count() * PARTS_PER_WORKER
+    if parallel.at_most > 0 && parallel.at_most < parts {
+        return parallel.at_most
+    }
+    return parts
+}
+
+// Fold the elements `lo..<hi` in `parts` parts that run at the same time, no part
+// left empty.
+split :: fn<T, R>(run: Run<T, R>, lo: i64, hi: i64, parts: i64) -> R {
+    pieces :: if parts < hi - lo { parts } else { hi - lo }
+    if pieces <= 1 {
+        return run.part(lo, hi, true)
+    }
+    half :: pieces / 2
+    middle :: lo + (hi - lo) * half / pieces
+    right :: start_fork(() -> run.split(middle, hi, pieces - half))
+    left :: run.split(lo, middle, half)
+    return run.fold.combine(left, finish_fork(right))
+}
+
+// Fold the elements `lo..<hi` in turn. With `spreads`, an element that parks
+// sends the rest to `spread`, where they wait in forks of their own.
+part :: fn<T, R>(run: Run<T, R>, lo: i64, hi: i64, spreads: bool) -> R {
+    folded := run.fold.start()
+    element :: run.parallel.feed((x) -> { folded = run.fold.add(folded, x) })
+    stop :: run.fold.stop
+    parks :: park_count()
+    for i in lo..<hi {
+        if stop.load() {
+            break
+        }
+        element(i)
+        if spreads && i + 1 < hi && park_count() != parks {
+            return run.fold.combine(folded, run.spread(i + 1, hi))
+        }
+    }
+    return folded
+}
+
+// Fold the elements `lo..<hi`, which may wait, one fork each while `at_most`
+// lets.
+spread :: fn<T, R>(run: Run<T, R>, lo: i64, hi: i64) -> R {
+    if hi - lo == 1 || !run.take_fork() {
+        return run.part(lo, hi, false)
+    }
+    middle :: lo + (hi - lo) / 2
+    right :: start_fork(() -> run.spread(middle, hi))
+    left :: run.spread(lo, middle)
+    folded :: run.fold.combine(left, finish_fork(right))
+    run.give_fork()
+    return folded
+}
+
+// Whether one more fork may wait, which takes it.
+take_fork :: fn<T, R>(run: Run<T, R>) -> bool {
+    if run.parallel.at_most == 0 {
+        return true
+    }
+    if run.left.load() <= 0 {
+        return false
+    }
+    if run.left.fetch_add(-1) > 0 {
+        return true
+    }
+    _ :: run.left.fetch_add(1)
+    return false
+}
+
+// A fork `take_fork` took has ended.
+give_fork :: fn<T, R>(run: Run<T, R>) -> void {
+    if run.parallel.at_most > 0 {
+        _ :: run.left.fetch_add(1)
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_parallel_collect_keeps_the_order :: fn() -> void {
+    items: i64[*]: [5, 3, 8, 1, 9, 2, 7]
+    doubled :: items.in_parallel().map((x: i64) -> x * 2).collect()
+    assert_eq("${doubled}", "[10, 6, 16, 2, 18, 4, 14]")
+}
+
+@test
+test_parallel_filter_then_map :: fn() -> void {
+    n: i64: 20
+    odd_squares :: (0..<n).in_parallel()
+        .filter((k: i64) -> k % 2 == 1)
+        .map((k: i64) -> k * k)
+        .collect()
+    assert_eq("${odd_squares}", "[1, 9, 25, 49, 81, 121, 169, 225, 289, 361]")
+}
+
+@test
+test_parallel_flat_map_keeps_the_order :: fn() -> void {
+    items: i64[*]: [1, 2, 3]
+    spread :: items.in_parallel().flat_map((x: i64) -> [x, x * 10]).collect()
+    assert_eq("${spread}", "[1, 10, 2, 20, 3, 30]")
+}
+
+@test
+test_parallel_sum_of_an_inclusive_range :: fn() -> void {
+    n: i64: 1000
+    assert_eq((1..=n).in_parallel().sum(), 500500)
+}
+
+@test
+test_parallel_sum_of_an_i32_range :: fn() -> void {
+    assert_eq((0..<100).in_parallel().map((k: i32) -> k * 2).sum(), 9900)
+}
+
+@test
+test_parallel_empty_source :: fn() -> void {
+    n: i64: 0
+    assert_eq((0..<n).in_parallel().sum(), 0)
+    assert_eq((0..<n).in_parallel().count(), 0)
+    assert((0..<n).in_parallel().min() == null, "no least element")
+}
+
+@test
+test_parallel_count_after_filter :: fn() -> void {
+    n: i64: 100
+    assert_eq((0..<n).in_parallel().filter((k: i64) -> k % 3 == 0).count(), 34)
+}
+
+@test
+test_parallel_min_and_max :: fn() -> void {
+    items: i64[*]: [4, -2, 9, 0, 9, -2]
+    assert_eq(items.in_parallel().min() else 0, -2)
+    assert_eq(items.in_parallel().max() else 0, 9)
+}
+
+@test
+test_parallel_min_by_keeps_the_first_of_equal_keys :: fn() -> void {
+    words: string[*]: ["pear", "fig", "kiwi", "yam", "plum"]
+    assert_eq(words.in_parallel().min_by((w: string) -> w.byte_len()) else "", "fig")
+    assert_eq(words.in_parallel().max_by((w: string) -> w.byte_len()) else "", "pear")
+}
+
+@test
+test_parallel_any_and_all_match :: fn() -> void {
+    n: i64: 50
+    assert((0..<n).in_parallel().any_match((k: i64) -> k == 42), "42 is there")
+    assert(!(0..<n).in_parallel().all_match((k: i64) -> k < 49), "49 is not below 49")
+    assert((0..<n).in_parallel().all_match((k: i64) -> k >= 0), "all are positive")
+}
+
+@test
+test_parallel_find_gives_an_element_that_holds :: fn() -> void {
+    n: i64: 64
+    found :: (0..<n).in_parallel().find((k: i64) -> k % 10 == 7) else -1
+    assert(found % 10 == 7, "the element found holds")
+    assert((0..<n).in_parallel().find((k: i64) -> k > 100) == null, "none above 100")
+}
+
+@test
+test_parallel_each_runs_every_element :: fn() -> void {
+    n: i64: 100
+    total :: AtomicInt {}
+    (0..<n).in_parallel().each((k: i64) -> {
+        _ :: total.fetch_add(k)
+    })
+    assert_eq(total.load(), 4950)
+}

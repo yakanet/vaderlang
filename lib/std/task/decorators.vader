@@ -18,12 +18,19 @@ module "std/task"
 task_primitive :: decorator(.Function) {
     /// The parameter holding the fn a task runs.
     runs: string = ""
+    /// The parameter holding the fn several threads run at once: during the call,
+    /// or until a join of the call's result when `runs` names it too.
+    at_once: string = ""
+    /// The parameter holding a value whose tasks the call's result holds from then
+    /// on: a join of the result joins them.
+    carries: string = ""
     /// The parameter holding a value handed on to other tasks, which may do anything
     /// with it.
     gives: string = ""
     /// The parameter holding the task whose end the call waits for, or the array of
-    /// tasks each of which it waits for. Each task holds what it returned in its field
-    /// `result`.
+    /// tasks each of which it waits for, with the tasks it carries. A task holds
+    /// what it returned in its field `result`; the call may hand back anything a
+    /// value with no such field reaches.
     joins: string = ""
     /// The parameter holding the fn run holding a lock, handed the value `guards`
     /// names.
