@@ -1435,6 +1435,11 @@ typedef enum {
 /* The free thread records a worker keeps for itself (rt/virtual_threads.c). */
 #define VADER_SPARE_RECORDS 16u
 
+/* The bits of `vader_worker_t.in_monitor`, one per kind of lock the running
+ * thread holds that it may not park with. */
+#define VADER_HOLDS_MONITOR 1u
+#define VADER_HOLDS_MUTEX   2u
+
 /* What one worker of the runtime, a system thread, holds: each system thread has
  * its own, so a task always reads the state of the worker it runs on. */
 typedef struct vader_worker {
@@ -1488,7 +1493,7 @@ typedef struct vader_worker {
     size_t                       gray_len;
     size_t                       gray_cap;
     /* What the thread it runs holds over shared state: the monitor, a mutex,
-     * as the bits `VADER_HOLDS_*` (rt/internal.h). */
+     * as the bits `VADER_HOLDS_*`. */
     uint8_t                      in_monitor;
     /* The collection it runs. */
     vader_cycle_t                cycle;
@@ -1846,16 +1851,30 @@ void    vader_scheduler_monitor_exit(void);
 /* Take and let go of `mutex`, a `Mutex` of `std/runtime/scheduler`: an
  * exclusive lock over the state of one value. A leaf: its holder takes
  * no other mutex nor the monitor, and does not park; taking it under the
- * monitor is allowed. With one worker, nothing: the test is inline, so that a
- * program on one worker pays no call. */
+ * monitor is allowed. With one worker, only the bit a launch reads: the test is
+ * inline, so that such a program pays no call past its first lock, which
+ * starts the pool when there is one. */
 extern int vader_scheduler_pooled;
+/* No pool will start: one worker runs the program. */
+extern int vader_scheduler_alone;
 void    vader_scheduler_mutex_lock_pooled(void* mutex);
 void    vader_scheduler_mutex_unlock_pooled(void* mutex);
+void    vader_scheduler_mutex_lock_first(void* mutex);
 static inline void vader_scheduler_mutex_lock(void* mutex) {
-    if (vader_scheduler_pooled) vader_scheduler_mutex_lock_pooled(mutex);
+    if (vader_scheduler_pooled) {
+        vader_scheduler_mutex_lock_pooled(mutex);
+    } else if (vader_scheduler_alone) {
+        vader_worker.in_monitor |= VADER_HOLDS_MUTEX;
+    } else {
+        vader_scheduler_mutex_lock_first(mutex);
+    }
 }
 static inline void vader_scheduler_mutex_unlock(void* mutex) {
-    if (vader_scheduler_pooled) vader_scheduler_mutex_unlock_pooled(mutex);
+    if (vader_scheduler_pooled) {
+        vader_scheduler_mutex_unlock_pooled(mutex);
+    } else {
+        vader_worker.in_monitor &= (uint8_t) ~VADER_HOLDS_MUTEX;
+    }
 }
 /* Let go of `mutex`, park, then take it back; a thread cancelled meanwhile
  * takes it back before its defers run. */

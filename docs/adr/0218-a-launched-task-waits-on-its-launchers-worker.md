@@ -5,6 +5,9 @@
 Accepted (2026-12-12). Replaces where
 [0163](0163-a-started-task-stays-on-the-worker-that-started-it.md) starts an
 unstarted task; a started one still stays on its worker.
+Amended by [0230](0230-a-launch-touches-nothing-another-worker-writes.md): on
+one worker too, a mutex is a lock for this rule, so a task waits unstarted
+there as well.
 
 ## Context
 

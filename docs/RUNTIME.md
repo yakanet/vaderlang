@@ -485,10 +485,14 @@ fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
 runs the ready threads in the order they became ready. A thread launched under
-a lock waits on the worker of the thread that launched it, which runs the newest
-of those once its own threads wait; a worker with nothing to run takes the oldest
-from the worker that has the most waiting
-([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md)). Each
+a lock, as `launch` launches one under its mutex, waits unstarted and with no
+stack yet on the worker of the thread that launched it, on one worker too,
+which runs the newest of those once its own threads wait; a worker with nothing
+to run takes the oldest from the worker that has the most waiting
+([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md),
+[ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md)). Each
+worker counts the threads it launches and those that end on it; the count of
+the program is the difference of their sums. Each
 worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps

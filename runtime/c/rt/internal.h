@@ -375,10 +375,8 @@ static vader_worker_t* vader_virtual_thread_worker(int64_t handle);
  * it; its handle. */
 static int64_t vader_virtual_thread_create(vader_fn_t* entry);
 /* A thread that runs `entry` and that no worker runs yet: the first to take it
- * runs it to its end. Its handle. */
+ * runs it, until it ends or moves. Its handle. */
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry);
-/* How many threads no worker started yet. */
-static size_t vader_virtual_thread_unstarted_count(void);
 /* Make `handle`, which no worker started, one of the calling worker's. */
 static void vader_virtual_thread_adopt_unstarted(int64_t handle);
 /* Whether a started thread may go on on another worker: the worker is read
@@ -413,11 +411,6 @@ static void vader_virtual_thread_each_live(void (*fn)(int64_t handle));
 static void vader_virtual_thread_give_back_cold(void);
 
 /* ---- scheduler.c --------------------------------------------------------- */
-
-/* The bits of `vader_worker_t.in_monitor`, one per kind of lock the running
- * thread holds that it may not park with. */
-#define VADER_HOLDS_MONITOR 1u
-#define VADER_HOLDS_MUTEX   2u
 
 /* The scheduler's thread: runs the ready threads, never returns. */
 static void vader_scheduler_loop(void);

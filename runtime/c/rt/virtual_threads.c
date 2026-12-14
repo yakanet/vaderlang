@@ -138,10 +138,23 @@ static size_t g_virtual_thread_bare_cap = 0;
 static vader_virtual_thread_t** g_virtual_thread_stackless = NULL;
 static size_t g_virtual_thread_stackless_len = 0;
 static size_t g_virtual_thread_stackless_cap = 0;
-/* The threads `vader_virtual_thread_create` started that have not ended. */
-static _Atomic size_t g_virtual_thread_count = 0;
-/* How many threads no worker started yet, which the scheduler holds. */
-static _Atomic size_t g_virtual_thread_unstarted_len = 0;
+/* The threads a worker created and those that ended on it: the count of the
+ * program is the sum of the first less the sum of the second. Each worker alone
+ * writes its own, on a line of its own, so that a launch writes no line another
+ * core writes. */
+typedef struct {
+    _Alignas(128) _Atomic uint64_t created;
+    _Atomic uint64_t ended;
+} vader_virtual_thread_counts_t;
+static vader_virtual_thread_counts_t g_virtual_thread_counts[VADER_WORKERS_MAX];
+
+/* Add one to `counted`, a count of the calling worker, which it alone writes:
+ * a load and a store, not a read-modify-write. Released, so that a worker that
+ * reads an end also reads the launch it ends. */
+static void vader_virtual_thread_count_one(_Atomic uint64_t* counted) {
+    atomic_store_explicit(counted, atomic_load_explicit(counted, memory_order_relaxed) + 1u,
+                          memory_order_release);
+}
 
 static void vader_virtual_thread_push(vader_virtual_thread_t*** items, size_t* len, size_t* cap,
                                       vader_virtual_thread_t* t) {
@@ -719,7 +732,7 @@ static void vader_virtual_thread_switch_to(vader_virtual_thread_t* next) {
 /* End the running thread `t`: the scheduler frees its stack. */
 static void vader_virtual_thread_finish(vader_virtual_thread_t* t) {
     t->state = VADER_VIRTUAL_THREAD_ENDED;
-    g_virtual_thread_count--;
+    vader_virtual_thread_count_one(&g_virtual_thread_counts[vader_worker.index].ended);
     vader_worker.ended = t;
     vader_virtual_thread_switch_to(vader_worker.scheduler);
 }
@@ -761,7 +774,7 @@ static void vader_virtual_thread_start_scheduler(void) {
 
 static int64_t vader_virtual_thread_create(vader_fn_t* entry) {
     vader_virtual_thread_init();
-    g_virtual_thread_count++;
+    vader_virtual_thread_count_one(&g_virtual_thread_counts[vader_worker.index].created);
     vader_virtual_thread_t* t = vader_virtual_thread_take(entry);
     vader_virtual_thread_live_add(t);
     return vader_virtual_thread_handle(t);
@@ -769,19 +782,13 @@ static int64_t vader_virtual_thread_create(vader_fn_t* entry) {
 
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
     vader_virtual_thread_init();
-    g_virtual_thread_count++;
+    vader_virtual_thread_count_one(&g_virtual_thread_counts[vader_worker.index].created);
     vader_virtual_thread_t* t = vader_virtual_thread_take(entry);
     t->worker = NULL;
-    g_virtual_thread_unstarted_len++;
     return vader_virtual_thread_handle(t);
 }
 
-static size_t vader_virtual_thread_unstarted_count(void) {
-    return g_virtual_thread_unstarted_len;
-}
-
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
-    g_virtual_thread_unstarted_len--;
     vader_virtual_thread_live_add(vader_virtual_thread_record(vader_virtual_thread_index(handle)));
 }
 
@@ -837,8 +844,18 @@ static vader_worker_t* vader_virtual_thread_worker(int64_t handle) {
     return vader_virtual_thread_record(vader_virtual_thread_index(handle))->worker;
 }
 
+/* The ends are read before the launches, so that each end read comes with its
+ * launch and the count never falls short. */
 static size_t vader_virtual_thread_count(void) {
-    return g_virtual_thread_count;
+    uint64_t ended = 0;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        ended += atomic_load_explicit(&g_virtual_thread_counts[i].ended, memory_order_acquire);
+    }
+    uint64_t created = 0;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        created += atomic_load_explicit(&g_virtual_thread_counts[i].created, memory_order_relaxed);
+    }
+    return (size_t) (created - ended);
 }
 
 /* In no set order: the end of a thread moves the last one of its worker into
@@ -998,10 +1015,6 @@ static int64_t vader_virtual_thread_create(vader_fn_t* entry) {
 
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
     return vader_virtual_thread_create(entry);
-}
-
-static size_t vader_virtual_thread_unstarted_count(void) {
-    return 0;
 }
 
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {

@@ -400,6 +400,14 @@ static void vader_mutex_take(void* mutex) {
 
 /* Set once, as the pool starts, before any other worker runs. */
 int vader_scheduler_pooled = 0;
+int vader_scheduler_alone = 0;
+
+/* The first lock of a mutex before the pool runs starts it, unless one worker
+ * runs the program. */
+void vader_scheduler_mutex_lock_first(void* mutex) {
+    if (!vader_scheduler_pool_runs()) vader_scheduler_alone = 1;
+    vader_scheduler_mutex_lock(mutex);
+}
 
 void vader_scheduler_mutex_lock_pooled(void* mutex) {
     vader_worker_t* w = &vader_worker;
@@ -714,6 +722,8 @@ static void vader_scheduler_rouse_one_but(const vader_scheduler_worker_t* skip) 
 static int vader_scheduler_offer(int64_t thread) {
     vader_scheduler_slot_of(thread)->queued = 1;
     vader_scheduler_ring_push(&vader_scheduler_me()->unstarted, thread);
+    /* Against a worker that begins to rest: `vader_scheduler_rest`. */
+    atomic_thread_fence(memory_order_seq_cst);
     return g_scheduler_resting > 0u && g_scheduler_arriving == 0u;
 }
 
@@ -741,7 +751,7 @@ static vader_scheduler_worker_t* vader_scheduler_victim(const vader_scheduler_wo
  * the biggest share of the work left. 0 when none waits. `me`'s lock is held,
  * and let go while it takes another worker's. */
 static int vader_scheduler_take_unstarted(vader_scheduler_worker_t* me, int64_t* thread) {
-    if (g_scheduler_trapping || vader_virtual_thread_unstarted_count() == 0u) return 0;
+    if (g_scheduler_trapping) return 0;
     if (me->unstarted.len > 0u) {
         *thread = vader_scheduler_ring_pop_newest(&me->unstarted);
     } else {
@@ -808,13 +818,22 @@ static void vader_scheduler_each_unstarted(void (*fn)(int64_t thread, void* ctx)
     }
 }
 
+/* Whether a thread no worker started waits on any worker. Read without their
+ * locks, it may lag a launch on another worker. */
+static int vader_scheduler_unstarted_waits(void) {
+    for (uint32_t i = 0; i < g_scheduler_threads; i++) {
+        if (__atomic_load_n(&g_scheduler_workers[i].unstarted.len, __ATOMIC_RELAXED) > 0u) return 1;
+    }
+    return 0;
+}
+
 /* `me` looked for work; when it `found` some, it rouses another worker to look
  * if threads no worker started still wait, letting its own lock go meanwhile. */
 static void vader_scheduler_arrived(vader_scheduler_worker_t* me, int found) {
     if (!me->arriving) return;
     me->arriving = 0;
     g_scheduler_arriving--;
-    if (found && vader_virtual_thread_unstarted_count() > 0u && g_scheduler_resting > 0u
+    if (found && vader_scheduler_unstarted_waits() && g_scheduler_resting > 0u
         && g_scheduler_arriving == 0u) {
         vader_scheduler_unlock();
         vader_scheduler_rouse_one_but(NULL);
@@ -1248,9 +1267,11 @@ static void vader_scheduler_rest(vader_scheduler_worker_t* w) {
     w->resting = 1;
     uint32_t resting = ++g_scheduler_resting;
     /* A thread launched on another worker as this one began to rest: its
-     * launcher counted it before it read whether a worker rests, this worker
-     * counted itself before it read how many wait. */
-    int unstarted = vader_virtual_thread_unstarted_count() > 0u && !g_scheduler_trapping;
+     * launcher offered it before it read whether a worker rests, this worker
+     * counted itself before it read whether a thread waits, each past a
+     * fence. */
+    atomic_thread_fence(memory_order_seq_cst);
+    int unstarted = vader_scheduler_unstarted_waits() && !g_scheduler_trapping;
     if (!unstarted && resting < g_scheduler_threads && !g_scheduler_trapping) {
         vader_scheduler_wait_for_work(w);
     } else if (!unstarted) {
@@ -1358,10 +1379,11 @@ static void vader_scheduler_deadlock(void) {
  * ready. */
 static int vader_scheduler_wake_main_at_exit(void) {
     int64_t main = vader_virtual_thread_main();
-    if (!g_scheduler_exiting || vader_virtual_thread_count() > 0u
-        || vader_scheduler_slot_of(main)->queued) {
-        return 0;
-    }
+    if (!g_scheduler_exiting) return 0;
+    /* The end of this worker's thread before the count: of two threads that end
+     * at once on two workers, one at least reads both ends. */
+    atomic_thread_fence(memory_order_seq_cst);
+    if (vader_virtual_thread_count() > 0u || vader_scheduler_slot_of(main)->queued) return 0;
     vader_scheduler_unlock();
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(main);
     if (g_scheduler_exiting) vader_scheduler_enqueue(main);
@@ -1934,7 +1956,8 @@ static char* vader_scheduler_copy_site(vader_atom_t site) {
 static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, char* site) {
     vader_scheduler_enter();
     int64_t launcher = vader_virtual_thread_current();
-    /* Launched under a lock, it waits unstarted, for any worker to take. */
+    /* Launched under a lock, it waits unstarted, for its launcher's worker or a
+     * free one to take; on one worker too, where the lock is only a bit. */
     int stealable = vader_worker.in_monitor;
     int64_t thread = 0;
     if (stealable) {
