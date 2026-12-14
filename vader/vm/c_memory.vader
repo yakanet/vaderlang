@@ -3,7 +3,7 @@
 // The wrapper of an `@extern` whose result it copies reads it through a service
 // (`Runtime.c_string_at`, `Runtime.c_elements_at`, `Runtime.c_struct_at`). The
 // native shim reads the memory in place; the VM has no pointer to read through,
-// so functions of the runtime (`runtime/c/rt/ffi.c`) hand the address back as a
+// so functions of the runtime (`runtime/c/vm/ffi.c`) hand the address back as a
 // C string, which the call copies as it copies any string result, or copy the
 // bytes of an array or a struct into a buffer the VM lends. A host with no C, a
 // WASI one, never holds an address C handed out.

@@ -2,7 +2,7 @@
 // what none of its trampolines can.
 //
 // The VM calls a foreign function through a trampoline written ahead of time,
-// one per shape of signature (`runtime/c/rt/ffi.c`). A struct by value, an
+// one per shape of signature (`runtime/c/vm/ffi.c`). A struct by value, an
 // `f32`, mixed classes or a symbol held by a static archive take an ADAPTER
 // instead: a C function of the call's frame alone, compiled by `cc` against the
 // real prototype, so that `cc` applies the ABI (`vader/vm/adapters.vader` says
@@ -73,7 +73,7 @@ adapter_unit_name :: fn(library: string) -> string {
 emit_adapter_unit :: fn(types: BcType[], struct_names: string[], library: string, imports: BcImport[]) -> string {
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${adapter_banner(library)}")
-    printer.print_item(CInclude { .path = "vader_adapter.h" })
+    printer.print_item(CInclude { .path = "vm/vader_adapter.h" })
     emit_mirrored_struct_typedefs(types, struct_names, false, printer)
     emit_foreign_declarations(printer, imports, types, block_crossings(imports, types))
     adapters: CTopLevel[*]: []
@@ -178,7 +178,7 @@ adapter_return :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> 
     return perform("vader_adapter_return_word", [frame, cast("int64_t", forwarded)])
 }
 
-// `reader(frame, slot)`, one of the slot readers of `vader_adapter.h`.
+// `reader(frame, slot)`, one of the slot readers of `vm/vader_adapter.h`.
 frame_read :: fn(reader: string, slot: i64) -> CExpression = call(reader, [verbatim("frame"), number(slot)])
 
 // Whether a result of class `result`, type `result_type`, is an address.

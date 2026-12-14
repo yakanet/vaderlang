@@ -580,34 +580,24 @@ static inline bool vader_array_is_borrowed(const vader_array_t* a) {
 static inline vader_atom_t vader_array_borrowed_owner(const vader_array_t* a) {
     return (vader_atom_t) vader_array_capacity(a);
 }
-/* Dynamic foreign calls, for the VM only, see runtime/c/rt/ffi.c for the
+/* Dynamic foreign calls, for the VM only, see runtime/c/vm/ffi.c for the
  * contract and the ABI restrictions. Declared here because the emitted C calls
  * them through the `Runtime.ffi_*` services (`lib/std/core/runtime.vader`). */
 void*   vader_ffi_open(const char* name);
 void*   vader_ffi_open_path(const char* path);
 void*   vader_ffi_symbol(void* lib, const char* symbol);
 int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
-/* One call, described by data, see rt/ffi.c. */
+/* One call, described by data, see vm/ffi.c. */
 vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* frame,
                                 int64_t nfixed);
-/* One call to a generated adapter, described the same way: see rt/ffi.c. */
+/* One call to a generated adapter, described the same way: see vm/ffi.c. */
 vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t* frame);
 /* The C string at `address`, which the VM reads through this: it has no
  * pointer of its own to read through (`vader/vm/c_memory.vader`). */
 const char* vader_c_string(int64_t address);
-/* An array of type `type_index` holding the `count` elements C holds at
- * `address`, each stored raw at the width of `element_kind`, which is not a
- * boxed or a reference one. `count` is not negative, and `address` is not NULL
- * when `count` is positive. */
-vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
-                                uint8_t element_kind, uint32_t element_tag);
 /* Copy the `length` bytes C holds at `address` into `into`: how the VM reads
  * the elements of a C array (`vader/vm/c_memory.vader`). */
 void vader_c_bytes(uint8_t* into, int64_t address, int64_t length);
-/* Copy the elements of `a` into the `size` bytes of the C array member at
- * `into`, the one a `T[N]` field of a mirror crosses as: zero past the elements
- * of a shorter array, and the elements past `size` are not copied. */
-void vader_c_array_fill(void* into, vader_array_t* a, size_t size);
 
 /* Contiguous read view over an array's raw element bytes: what an `@extern`
  * parameter lends to a C callee. `ptr` is valid ONLY for the duration of the
@@ -650,6 +640,17 @@ void vader_array_take_pointers(vader_array_t* a, void* const* lent, uint32_t poi
  * caller `free`s after the call. An empty array lends the NULL alone: C reads an
  * empty vector, never a missing one. */
 char** vader_array_lend_strings(vader_array_t* a);
+
+/* An array of type `type_index` holding the `count` elements C holds at
+ * `address`, each stored raw at the width of `element_kind`, which is not a
+ * boxed or a reference one. `count` is not negative, and `address` is not NULL
+ * when `count` is positive. */
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag);
+/* Copy the elements of `a` into the `size` bytes of the C array member at
+ * `into`, the one a `T[N]` field of a mirror crosses as: zero past the elements
+ * of a shorter array, and the elements past `size` are not copied. */
+void vader_c_array_fill(void* into, vader_array_t* a, size_t size);
 
 /* Set the first time a Vader function's address is handed to C. Read by
  * `vader_array_bytes` to decide whether a lend must be secured against a

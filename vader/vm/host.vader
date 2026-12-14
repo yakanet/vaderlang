@@ -554,7 +554,7 @@ dispatch_extern :: fn(
 
     // The call is described by DATA, not by its shape: one class per slot, then
     // a flat frame of eight-byte slots followed by whatever an ADDR slot points
-    // into. `runtime/c/rt/ffi.c` owns the classes and the dispatch.
+    // into. `runtime/c/vm/ffi.c` owns the classes and the dispatch.
     desc: u8[*]: [call.result_class]
     slot_words: i64[*]: []
     addr_slots: i64[*]: []
@@ -719,7 +719,7 @@ dispatch_extern :: fn(
         }
     }
 
-    // The result's block follows the arguments' (`runtime/c/vader_adapter.h`).
+    // The result's block follows the arguments' (`runtime/c/vm/vader_adapter.h`).
     result_mirror :: call.result_mirror
     result_at :: data.len()
     if result_mirror != null {
@@ -817,7 +817,7 @@ dispatch_extern :: fn(
 }
 
 /// Argument / result classes for `ffi_call`: mirrors `VADER_FFI_*` in
-/// `runtime/c/rt/ffi.c`. The two must agree.
+/// `runtime/c/vm/ffi.c`. The two must agree.
 FFI_VOID :: 0
 FFI_WORD :: 1
 FFI_F64  :: 2

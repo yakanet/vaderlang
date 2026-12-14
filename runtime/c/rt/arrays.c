@@ -271,6 +271,29 @@ char** vader_array_lend_strings(vader_array_t* a) {
     return lent;
 }
 
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag) {
+    vader_array_t* array = vader_array_new(type_index, (size_t) count, element_kind, element_tag);
+    if (count > 0) {
+        size_t width = vader_array_element_size(element_kind);
+        memcpy(array->buf->slots + vader_array_offset(array) * width,
+               (const void*) (intptr_t) address, (size_t) count * width);
+    }
+    return array;
+}
+
+void vader_c_array_fill(void* into, vader_array_t* a, size_t size) {
+    vader_slice_t elements = vader_array_bytes(a);
+    size_t copied = elements.len;
+    if (copied > size) {
+        copied = size;
+    }
+    if (copied > 0) {
+        memcpy(into, elements.ptr, copied);
+    }
+    memset((uint8_t*) into + copied, 0, size - copied);
+}
+
 /* Copy back what a callee wrote into a lend of `CPointer | null`, see the
  * contract in vader.h. A box holds no object here, so the stores need no
  * barrier. */

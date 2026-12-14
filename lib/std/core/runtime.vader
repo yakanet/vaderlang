@@ -214,7 +214,7 @@ export Runtime :: trait {
     /// each argument: word, double, or an offset into `frame`. `frame` holds the
     /// argument slots, eight bytes each, followed by whatever an offset slot points
     /// into ; the result is written back over its first eight bytes. A shape
-    /// covered in `runtime/c/rt/ffi.c` is also taught to `adapter_reason`
+    /// covered in `runtime/c/vm/ffi.c` is also taught to `adapter_reason`
     /// (`vader/vm/adapters.vader`).
     ///
     /// `nfixed` is how many of the callee's parameters are fixed when it is
@@ -228,7 +228,7 @@ export Runtime :: trait {
     ffi_call :: fn(fn_ptr: i64, desc: u8[], frame: u8[], nfixed: i64) -> string
     /// One call to a generated adapter, a C function of the frame alone that reads
     /// each argument from its slot and writes the result back
-    /// (`runtime/c/vader_adapter.h`). `cc` compiled it against the real prototype,
+    /// (`runtime/c/vm/vader_adapter.h`). `cc` compiled it against the real prototype,
     /// so any signature crosses: a struct by value, an `f32`, mixed classes. The
     /// slots are laid out as for `ffi_call`, and each address slot is resolved
     /// before the call. The interned string for a `string` result, the empty

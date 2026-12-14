@@ -2,7 +2,7 @@
 //
 // The VM holds a function as an index, with no machine code to hand C. The
 // runtime holds two pools of C functions at fixed addresses instead
-// (`runtime/c/rt/ffi.c`): one returning a word, one a `double`. Each forwards
+// (`runtime/c/vm/ffi.c`): one returning a word, one a `double`. Each forwards
 // its number, six word arguments and six floating ones to `enter_callback`,
 // which runs the function bound to that slot on a fresh register file, on the
 // thread C called from, and returns the bits of its result. A slot a test binds

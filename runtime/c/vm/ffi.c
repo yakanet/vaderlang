@@ -1,6 +1,6 @@
-/* rt/ffi.c: dynamic foreign calls for the VM.
+/* vm/ffi.c: dynamic foreign calls for the VM.
  *
- * The native backend never needs this: `@extern` there becomes a real C call
+ * A program's own `@extern` never needs this: natively it becomes a real C call
  * that the linker resolves, and `c_emit` writes the cast itself. The VM cannot,
  * because it discovers a signature by reading bytecode, and C requires a call's
  * signature at compile time.
@@ -23,7 +23,7 @@
  * An uncovered signature never reaches a trampoline: the caller sends it
  * through an ADAPTER (`vader_ffi_call_frame`), or traps when it has none. */
 
-#include "internal.h"
+#include "../rt/internal.h"
 
 /* Largest arity a trampoline covers: the dispatch below writes one cast per
  * arity from 0 to this, and traps past it. Nothing about the ABIs breaks here:
@@ -330,7 +330,7 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
  * applies the ABI rather than this file. `desc` classes the slots as for
  * `vader_ffi_call_n`, and each ADDR slot is turned into the address it names
  * before the call: the adapter reads every slot as a value
- * (`runtime/c/vader_adapter.h`). It writes its result over the first slot; a
+ * (`vm/vader_adapter.h`). It writes its result over the first slot; a
  * `string` result is interned from the `const char*` it leaves there. */
 vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t* frame) {
     vader_slice_t        fview;
@@ -366,30 +366,6 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
 
 const char* vader_c_string(int64_t address) {
     return (const char*) (intptr_t) address;
-}
-
-vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
-                                uint8_t element_kind, uint32_t element_tag) {
-    vader_array_t* array = vader_array_new(type_index, (size_t) count, element_kind, element_tag);
-    if (count > 0) {
-        size_t width = vader_array_element_size(element_kind);
-        memcpy(array->buf->slots + vader_array_offset(array) * width,
-               (const void*) (intptr_t) address, (size_t) count * width);
-    }
-    return array;
-}
-
-/* The storage of a system thread the program did not start is empty, its
- * `cards` NULL; bound, it is what the trap below reads as `vader_worker`. */
-void vader_callback_check_thread(const char* name) {
-    if (vader_worker_storage.cards != NULL) {
-        return;
-    }
-    vader_worker_bind();
-    char message[256];
-    snprintf(message, sizeof message,
-             "C called the Vader function `%s` from a thread that is not one of the program's", name);
-    vader_trap(message);
 }
 
 static vader_vm_callback_entry_t vader_vm_callback_entry;
@@ -446,18 +422,6 @@ void vader_c_bytes(uint8_t* into, int64_t address, int64_t length) {
     if (length > 0) {
         memcpy(into, (const void*) (intptr_t) address, (size_t) length);
     }
-}
-
-void vader_c_array_fill(void* into, vader_array_t* a, size_t size) {
-    vader_slice_t elements = vader_array_bytes(a);
-    size_t copied = elements.len;
-    if (copied > size) {
-        copied = size;
-    }
-    if (copied > 0) {
-        memcpy(into, elements.ptr, copied);
-    }
-    memset((uint8_t*) into + copied, 0, size - copied);
 }
 
 #pragma GCC diagnostic pop

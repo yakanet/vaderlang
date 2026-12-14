@@ -525,7 +525,7 @@ constants of one `name` share a unit, which includes the headers of both: the
 comptime engine has checked that they describe one binary
 (`vader/front/comptime/libraries.vader`).
 
-**`vader run`.** The VM calls an `@extern` dynamically (`runtime/c/rt/ffi.c`),
+**`vader run`.** The VM calls an `@extern` dynamically (`runtime/c/vm/ffi.c`),
 opening the library, looking the symbol up and calling it through a trampoline per
 signature shape. It reads no header: a mirror lent by address is laid out from its
 Vader fields at natural alignment (`vader/core/bytecode/c_layout.vader`), which the
@@ -535,7 +535,7 @@ native asserts check against C. A call no trampoline covers
 program starts (`vader/pipeline/ffi_adapters.vader`). The test runner's worker
 compiles a snippet's C helpers into that library too, and an `@extern` with no
 `CLibrary` resolves there first. A callback reaches C
-as one of the fixed C functions of `runtime/c/rt/ffi.c`, each forwarding its slot
+as one of the fixed C functions of `runtime/c/vm/ffi.c`, each forwarding its slot
 number, six words and six doubles to `vader/vm/callbacks.vader`, which runs the
 function bound to that slot on a fresh register file.
 

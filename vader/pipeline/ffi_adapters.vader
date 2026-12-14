@@ -200,7 +200,7 @@ fingerprint :: fn(
     stamped: string[*]: [string(current_executable_location())]
     stamped.push_all(sources)
     stamped.push_all(links.filter((link) -> !link.starts_with("-")).collect())
-    dirs: string[*]: [rt, quote_dir]
+    dirs: string[*]: [rt, rt.join_path("vm"), quote_dir]
     dirs.push_all(include_dirs(flags))
     for dir in dirs {
         stamped.push_all(headers_in(dir))
