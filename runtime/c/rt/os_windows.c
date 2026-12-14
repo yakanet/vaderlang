@@ -326,7 +326,7 @@ enum { VADER_STDIN_OTHER = 0, VADER_STDIN_PIPE = 1, VADER_STDIN_CONSOLE = 2 };
 /* Ctrl-Z, which ends the input when typed at the start of a line. */
 #define VADER_CTRL_Z 0x1A
 
-static int              g_os_stdin_ready = 0;
+static bool             g_os_stdin_ready = false;
 /* What stdin is, asked once: the program does not swap it. */
 static int              g_os_stdin_kind = VADER_STDIN_OTHER;
 static CRITICAL_SECTION g_os_stdin_lock;
@@ -360,7 +360,7 @@ static void vader_os_stdin_init(void) {
     InitializeCriticalSection(&g_os_stdin_lock);
     g_os_stdin_go = CreateEventA(NULL, FALSE, FALSE, NULL);
     g_os_stdin_done = CreateEventA(NULL, FALSE, FALSE, NULL);
-    g_os_stdin_ready = 1;
+    g_os_stdin_ready = true;
 }
 
 /* A pipe that fails a peek has lost its writer: a read then reports the end. */
@@ -661,10 +661,6 @@ static void vader_os_yield(void) {
     SwitchToThread();
 }
 
-static void vader_os_spin_pause(void) {
-    YieldProcessor();
-}
-
 static vader_os_cond_t* vader_os_cond_new(void) {
     vader_os_cond_t* cond = (vader_os_cond_t*) malloc(sizeof(vader_os_cond_t));
     if (cond == NULL) vader_trap("threads: no condition could be made");
@@ -710,23 +706,7 @@ static char* vader_os_stack_base(void) {
     return (char*) hi;
 }
 
-/* ---- standard streams ---------------------------------------------------- */
-
-/* The CRT opens the standard streams in text mode, which translates `\r\n` <->
- * `\n` and breaks any length-prefixed binary transport (LSP, MCP, custom RPC)
- * AND every `dump` / `build` / `fmt` stdout (LF on disk, CRLF on the wire).
- * stderr matters too: the VM's runtime-error / panic messages are diffed
- * byte-for-byte by the snapshot suite, and text-mode `\n` -> `\r\n` on stderr
- * makes every such line mismatch by an invisible trailing `\r`. */
-static void vader_os_ensure_stdio_binary(void) {
-    _setmode(_fileno(stdin),  _O_BINARY);
-    _setmode(_fileno(stdout), _O_BINARY);
-    _setmode(_fileno(stderr), _O_BINARY);
-}
-
-/* Windows has no SIGPIPE: a write whose reader is gone fails on its own. */
-static void vader_os_catch_broken_pipes(void) {
-}
+/* ---- start of the process ------------------------------------------------ */
 
 /* Windows Error Reporting holds a stopping program until it has written its
  * report. An exception nothing handles ends the process before it, with the
@@ -736,10 +716,17 @@ static LONG WINAPI vader_os_end_on_exception(EXCEPTION_POINTERS* info) {
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-/* The UCRT's `abort` reports through `__fastfail` unless told not to, and then
- * exits with 3. `msvcrt.dll` does not report from `abort`, and lacks the
- * switch. */
-static void vader_os_skip_crash_reports(void) {
+/* Windows has no SIGPIPE: a write whose reader is gone fails on its own. */
+static void vader_os_start_process(void) {
+    /* The CRT opens the standard streams in text mode, which translates `\r\n`
+     * <-> `\n` and breaks any length-prefixed binary transport (LSP, MCP) and
+     * every byte a program means to write as it is, stderr included. */
+    _setmode(_fileno(stdin),  _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+    _setmode(_fileno(stderr), _O_BINARY);
+    /* The UCRT's `abort` reports through `__fastfail` unless told not to, and
+     * then exits with 3. `msvcrt.dll` does not report from `abort`, and lacks
+     * the switch. */
 #ifdef _UCRT
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
 #endif
@@ -747,7 +734,7 @@ static void vader_os_skip_crash_reports(void) {
 }
 
 /* Write UTF-8 `text` to the console `h` as UTF-16, which it renders whatever its
- * code page; 0, with nothing written, when the conversion cannot be made. A
+ * code page; false, with nothing written, when the conversion cannot be made. A
  * UTF-8 text never takes more UTF-16 units than it has bytes. */
 static bool vader_write_console(HANDLE h, const char* text, size_t len) {
     wchar_t* wide = (wchar_t*) malloc(len * sizeof(wchar_t));

@@ -32,6 +32,15 @@
 typedef struct vader_os_lock vader_os_lock_t;
 typedef struct vader_os_cond vader_os_cond_t;
 
+/* Tell the processor that this thread spins on a lock. */
+static inline void vader_spin_pause(void) {
+#if defined(__aarch64__)
+    __asm__ __volatile__("yield");
+#else
+    __builtin_ia32_pause();
+#endif
+}
+
 /* ---- defer_traps.c ------------------------------------------------------- */
 
 /* Run the running thread's pending defers, LIFO, until none is left. */
@@ -114,7 +123,7 @@ typedef struct vader_old_region {
     char*  end;           /* region end (base + capacity) */
     size_t slot_size;     /* class slot size; for large = the object's aligned size */
     int    class_idx;     /* small: 0..NUM_CLASSES-1 ; large: -1 */
-    uint8_t freed;        /* large only: currently in a large free bin */
+    bool    freed;        /* large only: currently in a large free bin */
     /* Small only: its free slots, linked in the word after each one's header. */
     char*  free_head;
     /* The next region of its large free bin, or of the pool of its class. */
@@ -132,7 +141,7 @@ static size_t g_live_after_major;
 static size_t g_atom_live_bytes;
 static vader_old_region_t* g_old_region_table;
 static size_t g_old_region_count;
-static int g_gc_initialized;
+static bool g_gc_initialized;
 static vader_worker_t* g_workers[VADER_WORKERS_MAX];
 static size_t g_worker_count;
 
@@ -151,7 +160,7 @@ static bool vader_in_young_from(const vader_worker_t* w, const void* p);
 static bool vader_in_young(const vader_worker_t* w, const void* p);
 static bool vader_in_any_young(const void* p);
 static bool vader_in_old(const void* p);
-static bool vader_gc_env_bool(const char* env_name);
+static bool vader_env_bool(const char* env_name);
 /* `bytes` of old storage for `w`, NULL at the cap of the reservation. */
 static void* vader_old_alloc(vader_worker_t* w, size_t bytes);
 /* Add what `w` allocated in old to the total the collector reads. */
@@ -255,14 +264,14 @@ static void* vader_gc_force_tenure(void* obj);
 
 #define VADER_GC_POISON_BYTE 0xA5
 
-static int g_gc_stress;
-static int g_gc_stress_major;
-static int g_gc_stress_switch;
-static int g_gc_check_box;
-static int g_gc_no_cstack_scan;
-static int g_gc_poison;
-static int g_gc_verify;
-static int g_gc_profile;
+static bool g_gc_stress;
+static bool g_gc_stress_major;
+static bool g_gc_stress_switch;
+static bool g_gc_check_box;
+static bool g_gc_no_cstack_scan;
+static bool g_gc_poison;
+static bool g_gc_verify;
+static bool g_gc_profile;
 
 static VADER_NOINLINE void vader_gc_check_object_alignment(const void* obj, uint32_t type_index);
 static void vader_gc_box_tag_corrupt(const vader_box_t* boxp);
@@ -343,7 +352,7 @@ typedef struct {
 } vader_atom_table_t;
 
 static vader_atom_table_t g_atoms;
-static int g_atoms_initialized;
+static bool g_atoms_initialized;
 
 static vader_u16_t vader_atom_ascii_flag(const char* data, size_t len);
 /* With several workers: entries that never move, a lock over the growths of
@@ -469,7 +478,7 @@ static void vader_scheduler_each_unstarted(void (*fn)(int64_t thread, void* ctx)
 /* On an ending thread's stack, once it has run its last defer, holding no lock
  * of the scheduler. */
 static void vader_scheduler_ending(void);
-static int g_scheduler_slow_end;
+static bool g_scheduler_slow_end;
 /* Take and let go the lock of the calling worker, which guards its queues and
  * the threads it runs. A worker holds it from an entry of the scheduler to its
  * return, across the switches in between: a thread a switch goes to lets it go
@@ -559,8 +568,6 @@ static void vader_os_unlock(vader_os_lock_t* lock);
 static bool vader_os_try_lock(vader_os_lock_t* lock);
 /* Give the processor to another thread, as a lock that spun too long does. */
 static void vader_os_yield(void);
-/* Tell the processor that this thread spins on a lock. */
-static void vader_os_spin_pause(void);
 static vader_os_cond_t* vader_os_cond_new(void);
 /* Let `lock` go and wait for `cond`, at most `timeout_ns` when not negative,
  * then take `lock` again. It may return before either. */
@@ -577,17 +584,14 @@ typedef struct {
     void (*entry)(void* arg);
     void* arg;
 } vader_os_thread_start_t;
-/* Put stdin, stdout and stderr in binary mode, on an OS that has another one.
+/* Settle what the OS lets a process change about itself at start: the standard
+ * streams in binary mode, where there is another one; SIGPIPE caught, where
+ * there is one, by a handler that does nothing, so a write whose reader is gone
+ * fails with EPIPE instead of ending the program (caught rather than ignored,
+ * so an `exec` gives a child the default back); and a program that stops on an
+ * error ending at once, where the OS collects a crash report first.
  * Idempotent. */
-static void vader_os_ensure_stdio_binary(void);
-/* Catch SIGPIPE, on an OS that has it, with a handler that does nothing: a write
- * whose reader is gone then fails with EPIPE instead of ending the program.
- * Caught rather than ignored, so an `exec` gives a child the default back.
- * Idempotent. */
-static void vader_os_catch_broken_pipes(void);
-/* Let a program that stops on an error end at once, on an OS that collects a
- * crash report first. Idempotent. */
-static void vader_os_skip_crash_reports(void);
+static void vader_os_start_process(void);
 /* Write `vader: <what><detail>` on its own line, on stderr. */
 static void vader_os_report_fatal(const char* what, const char* detail, size_t detail_len);
 

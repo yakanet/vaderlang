@@ -235,7 +235,7 @@ static size_t vader_gc_obj_size(void* obj, uint32_t type_index) {
 
 /* Set while several workers trace at once: two of them may reach one object,
  * and they settle which copies it on its header. */
-static int g_minor_parallel = 0;
+static bool g_minor_parallel = false;
 /* The span of every young semi-space while a minor collects every young
  * generation, empty otherwise. */
 static const char* g_young_lo = NULL;
@@ -292,7 +292,7 @@ static void* vader_gc_claim(void* obj) {
     for (;;) {
         if (seen & VADER_OBJ_FLAG_FORWARDED) return vader_obj_link(obj);
         if (seen & VADER_OBJ_FLAG_COPYING) {
-            vader_os_spin_pause();
+            vader_spin_pause();
             seen = __atomic_load_n(flags, __ATOMIC_ACQUIRE);
             continue;
         }
@@ -998,7 +998,7 @@ static bool vader_gc_minor_stopped(vader_worker_t* w) {
         vader_gc_minor_trace(w, true);
     } else {
         vader_young_span_note();
-        g_minor_parallel = 1;
+        g_minor_parallel = true;
         vader_os_lock(g_gc_stop_guard);
         atomic_store(&g_gc_minors_left, g_worker_count - 1u);
         for (size_t i = 0; i < g_worker_count; i++) {
@@ -1012,7 +1012,7 @@ static bool vader_gc_minor_stopped(vader_worker_t* w) {
             if (x != w) vader_gc_trace_if_due(x);
         }
         while (atomic_load(&g_gc_minors_left) != 0u) vader_os_yield();
-        g_minor_parallel = 0;
+        g_minor_parallel = false;
         vader_young_span_clear();
     }
     return vader_gc_minor_finish_all();

@@ -60,7 +60,7 @@ static size_t g_old_live_bytes = 0;     /* slot bytes held by live old objects (
  * recomputed exact at the atoms' sweep). */
 static size_t g_atom_live_bytes = 0;
 static size_t g_live_after_major = 0;  /* old and atom bytes right after the last major: the reclamation-trigger baseline */
-static int    g_old_alloc_failed_at_cap = 0;  /* set when a carve hit the cap with no region to reuse */
+static bool   g_old_alloc_failed_at_cap = false;  /* set when a carve hit the cap with no region to reuse */
 
 /* By class, the regions with room that no worker allocates in, linked by
  * `free_next`: a sweep fills them, a worker takes one under the lock. */
@@ -107,7 +107,7 @@ static vader_old_region_t** vader_old_large_fit(size_t aligned) {
     return NULL;
 }
 
-static int           g_gc_initialized = 0;
+static bool          g_gc_initialized = false;
 
 /* Every worker whose heap the collector knows, the main thread's first. */
 static vader_worker_t* g_workers[VADER_WORKERS_MAX];
@@ -125,7 +125,7 @@ static size_t        g_old_max_bytes = 0;
 static size_t        g_young_max_bytes = 0;
 
 /* Set by `vader_gc_count_allocations`, never cleared. */
-static int g_count_allocations = 0;
+static bool g_count_allocations = false;
 
 /* Set `w->alloc_limit`: NULL before init, under the stress modes, once
  * allocations are counted, which act on or count every allocation, and while a
@@ -152,7 +152,7 @@ static void vader_alloc_limit_refresh_all(void) {
 }
 
 void vader_gc_count_allocations(void) {
-    g_count_allocations = 1;
+    g_count_allocations = true;
     vader_alloc_limit_refresh_all();
 }
 
@@ -271,9 +271,9 @@ static double vader_gc_env_percent(const char* env_name, double fallback) {
     return v;
 }
 
-/* Read a boolean toggle from `env_name`: true when set to a non-empty value
- * other than "0". Used for the GC debug knobs (stress / box-check / scan-all). */
-static bool vader_gc_env_bool(const char* env_name) {
+/* Read a switch of the runtime from `env_name`: true when set to a non-empty
+ * value other than "0". */
+static bool vader_env_bool(const char* env_name) {
     const char* raw = getenv(env_name);
     return raw != NULL && raw[0] != '\0' && raw[0] != '0';
 }
@@ -321,7 +321,7 @@ static vader_old_region_t* vader_old_carve_region(size_t region_bytes, size_t sl
     r->end       = g_old_bump + region_bytes;
     r->slot_size = slot_size;
     r->class_idx = class_idx;
-    r->freed     = 0u;
+    r->freed     = false;
     r->free_head = NULL;
     r->free_next = NULL;
     /* A large region holds its one object from the start. */
@@ -399,7 +399,7 @@ static vader_old_region_t* vader_old_region_for(size_t ci) {
         return r;
     }
     r = vader_old_carve_region(VADER_OLD_REGION_BYTES, (ci + 1u) * VADER_OLD_CLASS_GRAN, (int) ci);
-    if (r == NULL) g_old_alloc_failed_at_cap = 1;
+    if (r == NULL) g_old_alloc_failed_at_cap = true;
     return r;
 }
 
@@ -413,11 +413,11 @@ static vader_old_region_t* vader_old_large_for(size_t aligned) {
         vader_old_region_t* r = *fit;
         *fit = r->free_next;
         r->free_next = NULL;
-        r->freed = 0u;
+        r->freed = false;
         return r;   /* pages re-fault on the caller's memcpy */
     }
     vader_old_region_t* r = vader_old_carve_region(aligned, aligned, -1);
-    if (r == NULL) g_old_alloc_failed_at_cap = 1;
+    if (r == NULL) g_old_alloc_failed_at_cap = true;
     return r;
 }
 
@@ -516,13 +516,13 @@ static void vader_old_sweep(void) {
             if (r->cur == r->base) continue;
             vader_obj_header_t* h = (vader_obj_header_t*) r->base;
             if (h->mark == g_mark_value) {
-                r->freed = 0u;
+                r->freed = false;
                 live += r->slot_size;
             } else {
                 h->mark = 0u;
                 h->type_index = VADER_TYPE_INDEX_FREE;
                 if (!r->freed && r->slot_size >= VADER_OLD_DISCARD_MIN) vader_os_discard(r->base, r->end);
-                r->freed = 1u;
+                r->freed = true;
                 size_t bin = vader_old_large_bin(r->slot_size);
                 r->free_next = g_old_large_bins[bin];
                 g_old_large_bins[bin] = r;
@@ -620,21 +620,20 @@ void vader_gc_init(void) {
         }
     }
 
-    g_gc_stress       = vader_gc_env_bool("VADER_GC_STRESS");
-    g_gc_stress_major = vader_gc_env_bool("VADER_GC_STRESS_MAJOR");
-    g_gc_stress_switch = vader_gc_env_bool("VADER_GC_STRESS_SWITCH");
-    g_gc_check_box    = vader_gc_env_bool("VADER_GC_CHECK_BOX");
-    g_gc_poison       = vader_gc_env_bool("VADER_GC_POISON");
-    g_gc_verify       = vader_gc_env_bool("VADER_GC_VERIFY");
-    g_gc_no_cstack_scan = vader_gc_env_bool("VADER_GC_NO_CSTACK_SCAN");
+    g_gc_stress       = vader_env_bool("VADER_GC_STRESS");
+    g_gc_stress_major = vader_env_bool("VADER_GC_STRESS_MAJOR");
+    g_gc_stress_switch = vader_env_bool("VADER_GC_STRESS_SWITCH");
+    g_gc_check_box    = vader_env_bool("VADER_GC_CHECK_BOX");
+    g_gc_poison       = vader_env_bool("VADER_GC_POISON");
+    g_gc_verify       = vader_env_bool("VADER_GC_VERIFY");
+    g_gc_no_cstack_scan = vader_env_bool("VADER_GC_NO_CSTACK_SCAN");
 
     /* VADER_GC_PROFILE : at exit, walk young and old and dump the live set
      * bucketed by type_index: sorted by total bytes, top-20. Useful to
      * answer "what's filling my GC arena?". OOM paths abort() so atexit
      * doesn't fire ; the OOM trap dumps inline before aborting. */
-    const char* gc_prof_env = getenv("VADER_GC_PROFILE");
-    if (gc_prof_env != NULL && gc_prof_env[0] != '\0' && gc_prof_env[0] != '0') {
-        g_gc_profile = 1;
+    if (vader_env_bool("VADER_GC_PROFILE")) {
+        g_gc_profile = true;
         atexit(vader_gc_profile_dump);
     }
 
@@ -691,7 +690,7 @@ void vader_gc_init(void) {
     vader_old_end  = (uintptr_t) g_old_block_end;
 
     vader_gc_worker_init(&vader_worker);
-    g_gc_initialized = 1;
+    g_gc_initialized = true;
 }
 
 void vader_gc_shutdown(void) {
@@ -734,7 +733,7 @@ void vader_gc_shutdown(void) {
     vader_old_base    = 0;
     vader_old_end     = 0;
     g_card_count      = 0;
-    g_gc_initialized  = 0;
+    g_gc_initialized  = false;
 }
 
 /* ---- allocation ---------------------------------------------------------- */
@@ -826,7 +825,7 @@ static void vader_old_maybe_major(void) {
  * its cap before. */
 static void vader_old_make_room(void) {
     vader_major_collect();
-    g_old_alloc_failed_at_cap = 0;
+    g_old_alloc_failed_at_cap = false;
 }
 
 /* Whether a minor from `w` left every young generation empty. The workers
@@ -881,7 +880,7 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
              * minor (now that old has room) to drain the survivors that couldn't
              * promote during the major's preliminary minor. Reset the cap-failure
              * flag first so it reflects only this post-sweep promotion attempt. */
-            g_old_alloc_failed_at_cap = 0;
+            g_old_alloc_failed_at_cap = false;
             if (VADER_UNLIKELY(from->cur + aligned > from->end)) {
                 vader_gc_minor(w);
             }

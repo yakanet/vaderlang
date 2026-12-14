@@ -30,8 +30,8 @@ static vader_u32_t g_atom_reserved = 0;
 /* The workers of the pool, whose flags a growth waits on. */
 static vader_u32_t g_atom_workers = 0;
 #define VADER_ATOM_RESERVED_ENTRIES (1u << 28)
-static int  g_atoms_initialized = 0;
-static int  g_atom_profile = 0;
+static bool g_atoms_initialized = false;
+static bool g_atom_profile = false;
 
 /* Initial table capacities, grown by doubling. A module that carries a
  * comptime atom count raises both to fit it:
@@ -58,19 +58,14 @@ void vader_atom_init_with_comptime(const vader_atom_entry_t* comptime_table,
     /* The emitted `main` calls atom-init first, so this is the one place every
      * C-emitted binary passes through at start: the process-wide settings of
      * the standard streams, of SIGPIPE and of crash reports go here. */
-    vader_os_ensure_stdio_binary();
-    vader_os_catch_broken_pipes();
-    vader_os_skip_crash_reports();
+    vader_os_start_process();
     if (g_atoms_initialized) return;
-    g_atoms_initialized = 1;
+    g_atoms_initialized = true;
 
-    const char* prof_env = getenv("VADER_ATOM_PROFILE");
-    if (prof_env != NULL && prof_env[0] != '\0' && prof_env[0] != '0') {
-        g_atom_profile = 1;
-        /* `vader_atom_shutdown` dumps the profile before tearing down,
-         * so no atexit hook is needed here: atexit's LIFO order would
-         * fire the dump *after* shutdown has zeroed the table. */
-    }
+    /* `vader_atom_shutdown` dumps the profile before tearing down, so no
+     * atexit hook is needed here: atexit's LIFO order would fire the dump
+     * *after* shutdown has zeroed the table. */
+    g_atom_profile = vader_env_bool("VADER_ATOM_PROFILE");
 
     /* Pick a capacity that absorbs the comptime atoms plus headroom for
      * the first wave of dynamic interns without an immediate grow. */
@@ -177,7 +172,7 @@ void vader_atom_shutdown(void) {
     g_atoms.capacity        = 0;
     g_atoms.free_count      = 0;
     g_atoms.free_capacity   = 0;
-    g_atoms_initialized     = 0;
+    g_atoms_initialized     = false;
 }
 
 /* ---- intern internals ---------------------------------------------------- */
@@ -446,7 +441,7 @@ static void vader_atom_wait_clear(_Atomic vader_u32_t* word) {
     vader_u32_t spins = 0;
     while (atomic_load_explicit(word, memory_order_acquire) != 0u) {
         if (++spins < VADER_ATOM_SPINS) {
-            vader_os_spin_pause();
+            vader_spin_pause();
         } else {
             spins = 0;
             vader_os_yield();

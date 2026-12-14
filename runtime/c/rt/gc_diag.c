@@ -1,8 +1,8 @@
 /* rt/gc_diag.c: the collector's debugging switches and reports.
  *
  * `VADER_GC_STRESS`, `VADER_GC_STRESS_MAJOR`, `VADER_GC_STRESS_SWITCH`,
- * `VADER_GC_CHECK_BOX`, `VADER_GC_POISON` and `VADER_GC_NO_CSTACK_SCAN`
- * change how the collector runs; `VADER_GC_PROFILE`
+ * `VADER_GC_CHECK_BOX`, `VADER_GC_POISON`, `VADER_GC_VERIFY` and
+ * `VADER_GC_NO_CSTACK_SCAN` change how the collector runs; `VADER_GC_PROFILE`
  * prints what it saw. */
 
 #include "internal.h"
@@ -14,20 +14,20 @@
  * `VADER_GC_STRESS_MAJOR` exercises them. Off by default: it slows a run by
  * orders of magnitude.
  * Captured once on init; the env var has no effect mid-run. */
-static int g_gc_stress = 0;
+static bool g_gc_stress = false;
 
 /* Major-stress mode: set via `VADER_GC_STRESS_MAJOR=1`. The mark-sweep analog
  * of VADER_GC_STRESS: every `vader_gc_alloc` forces a FULL major (mark + sweep),
  * so the non-moving old gen's trace, free-list rebuild, and promotion-into-slab
  * paths run at every safepoint: turning intermittent old-gen rooting / sweep
  * bugs into deterministic failures. Even slower than STRESS; debug-only. */
-static int g_gc_stress_major = 0;
+static bool g_gc_stress_major = false;
 
 /* Switch-stress mode: set via `VADER_GC_STRESS_SWITCH=1`. Every switch between
  * virtual threads (rt/virtual_threads.c) forces a full major first, so the
  * frames, defers and stack of each thread that is not running are walked while
  * that thread is parked. */
-static int g_gc_stress_switch = 0;
+static bool g_gc_stress_switch = false;
 
 /* Box-tag corruption check: set via `VADER_GC_CHECK_BOX=1`. When enabled,
  * `vader_gc_scan_box` traps the first time it meets a box whose `tag` is
@@ -38,7 +38,7 @@ static int g_gc_stress_switch = 0;
  * by default: the scan's existing `tag >= count` fast-path stays silent.
  *
  * The same switch also arms `vader_gc_check_object_alignment` below. */
-static int g_gc_check_box = 0;
+static bool g_gc_check_box = false;
 
 /* Skips `vader_gc_mark_cstack_conservative`: set via `VADER_GC_NO_CSTACK_SCAN=1`.
  *
@@ -46,19 +46,19 @@ static int g_gc_check_box = 0;
  * can sit only in a C local or a register. Skipping it therefore DROPS LIVE
  * OBJECTS. It is a diagnostic: with it on, a failure names a ref the precise
  * rooting misses, and never a tuning knob. */
-static int g_gc_no_cstack_scan = 0;
+static bool g_gc_no_cstack_scan = false;
 
 /* Young poison mode, set via `VADER_GC_POISON=1`: at the end of every minor, the
  * young bytes it abandons are filled with VADER_GC_POISON_BYTE, so a read of an
  * abandoned object fails at once (docs/adr/0107). Off by default. */
-static int g_gc_poison = 0;
+static bool g_gc_poison = false;
 
 /* Set via `VADER_GC_VERIFY=1`: each minor checks that nothing points into the
  * young memory it left (`vader_gc_verify_minor`), and each scan of the cards
  * that a buffer fits its slot. Off by default. */
-static int g_gc_verify = 0;
+static bool g_gc_verify = false;
 
-static int g_gc_profile = 0;
+static bool g_gc_profile = false;
 
 /* Root-candidate alignment check: same `VADER_GC_CHECK_BOX=1` switch, because
  * it catches the same disease one step earlier. Every arena hands out slots

@@ -76,7 +76,7 @@ typedef struct vader_virtual_thread {
      * record that has none: a thread is given one when it first runs. */
     char*  hi;
     /* Whether it is in the `ran` list of its worker. */
-    uint8_t ran_since_minor;
+    bool    ran_since_minor;
     vader_thread_state_t saved;  /* its state while it does not run */
     /* The function it runs. `entry_frame` roots it, at the bottom of the
      * thread's shadow stack, until the thread ends. */
@@ -541,7 +541,7 @@ static void vader_virtual_thread_adopt(vader_virtual_thread_t* t) {
 /* Put the live thread `t` of `w` in the list its minors read. */
 static void vader_virtual_thread_note_ran(vader_worker_t* w, vader_virtual_thread_t* t) {
     if (t->ran_since_minor) return;
-    t->ran_since_minor = 1;
+    t->ran_since_minor = true;
     vader_virtual_thread_push(&w->ran, &w->ran_count, &w->ran_cap, t);
 }
 
@@ -550,7 +550,7 @@ static void vader_virtual_thread_note_ran(vader_worker_t* w, vader_virtual_threa
  * possible. */
 static void vader_virtual_thread_live_add(vader_virtual_thread_t* t) {
     t->worker = &vader_worker;
-    t->ran_since_minor = 0;
+    t->ran_since_minor = false;
     t->live_slot = vader_worker.live_count;
     vader_virtual_thread_push(&vader_worker.live, &vader_worker.live_count,
             &vader_worker.live_cap, t);
@@ -945,7 +945,7 @@ static void vader_virtual_thread_each_minor_root(const vader_worker_t* w,
 static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
     for (size_t i = 0; i < w->ran_count; i++) {
         vader_virtual_thread_t* t = w->ran[i];
-        if (vader_virtual_thread_lives_on(w, t)) t->ran_since_minor = 0;
+        if (vader_virtual_thread_lives_on(w, t)) t->ran_since_minor = false;
     }
     w->ran_count = 0;
     if (w->current != NULL && vader_virtual_thread_lives_on(w, w->current)) {

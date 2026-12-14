@@ -61,7 +61,9 @@ static void vader_atom_mark_stack_range(char* lo, char* base, void* unused) {
 
 /* The precise atom roots of one thread: its shadow stack from `top`, then its
  * pending defers. */
-static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, size_t ndefers) {
+static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, size_t ndefers,
+                                   void* unused) {
+    (void) unused;
     for (vader_gc_frame_t* fr = top; fr != NULL; fr = fr->prev) {
         if (fr->ptrs != NULL) {
             for (uint32_t i = 0; i < fr->nrefs; i++) {
@@ -84,16 +86,10 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
     }
 }
 
-static void vader_atom_mark_root_thread(vader_gc_frame_t* top, vader_box_t* defers,
-                                        size_t ndefers, void* unused) {
-    (void) unused;
-    vader_atom_mark_thread(top, defers, ndefers);
-}
-
 /* The roots of every worker: the major that collects atoms has stopped them. */
 static void vader_atom_mark_roots(void) {
     for (size_t i = 0; i < g_worker_count; i++) {
-        vader_gc_each_root_thread(g_workers[i], vader_atom_mark_root_thread, NULL);
+        vader_gc_each_root_thread(g_workers[i], vader_atom_mark_thread, NULL);
     }
     vader_gc_each_stack(vader_atom_mark_stack_range, NULL);
 }

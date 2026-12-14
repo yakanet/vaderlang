@@ -43,7 +43,7 @@
 /* What the scheduler keeps of a thread, at the thread's index. */
 typedef struct {
     uint64_t number;        /* how a report names it; 0 for the main thread */
-    uint8_t  fork;          /* a fork of the task `number` names, which has no number */
+    bool     fork;          /* a fork of the task `number` names, which has no number */
     uint64_t parks;         /* how many times it parked; the thread alone writes and reads it */
     char*    site;          /* where it was launched, owned; NULL when unknown */
     int64_t  parent;        /* the thread that launched it */
@@ -59,16 +59,16 @@ typedef struct {
     _Atomic uint32_t home;
     _Atomic uint8_t queued; /* in the ready queue */
     _Atomic uint8_t cancelled;
-    uint8_t  unwinding;     /* cancelling its children, then running its defers */
-    uint8_t  reaping;       /* waits for its children to end */
-    uint8_t  outlives;      /* launched by a defer of its launcher's cancellation */
+    bool     unwinding;     /* cancelling its children, then running its defers */
+    bool     reaping;       /* waits for its children to end */
+    bool     outlives;      /* launched by a defer of its launcher's cancellation */
     /* The descriptor it waited for is no longer waited on; what the OS reported
      * ended its last park. Both under the global lock. */
-    uint8_t  released;
+    bool     released;
     _Atomic uint8_t task_ended; /* its task ended: it leaves the runtime, then ends */
-    uint8_t  reported;
-    uint8_t  on_clock_or_os; /* parks for the clock or the OS, which a trap leaves running */
-    uint8_t  shielded;      /* waits for a relayed call, which writes into its stack */
+    bool     reported;
+    bool     on_clock_or_os; /* parks for the clock or the OS, which a trap leaves running */
+    bool     shielded;      /* waits for a relayed call, which writes into its stack */
     /* The word of the parking lock it parks to wait for, until a wake: NULL
      * otherwise. The global lock guards it, for the cycles of waits. */
     _Atomic uint32_t* waits_for;
@@ -90,18 +90,18 @@ typedef struct {
     uint8_t  kind;          /* a `vader_watch_kind_t` */
 } vader_scheduler_watch_t;
 
-static int      g_scheduler_started = 0;
+static bool     g_scheduler_started = false;
 static bool     g_scheduler_clock_read = false;
 static bool     g_scheduler_virtual_clock = false;
 /* Set via `VADER_SCHEDULER_SLOW_END=1`: a thread whose entry returned waits a
  * millisecond before it leaves the runtime, for the tests of what `main`
  * returning sees of it meanwhile. */
-static int      g_scheduler_slow_end = 0;
+static bool     g_scheduler_slow_end = false;
 static _Atomic int64_t g_scheduler_virtual_now = 0;
 /* `main` returned and waits for the threads it cancelled. */
 static _Atomic int g_scheduler_exiting = 0;
 /* Some thread was still running, not cancelled, when `main` returned. */
-static int      g_scheduler_left_running = 0;
+static bool     g_scheduler_left_running = false;
 
 /* The slots, in pages that never move once made: a thread reads its own slot
  * without the lock while another worker adds a page. The pages hold 16 Mi
@@ -145,12 +145,12 @@ typedef struct vader_scheduler_worker {
     _Atomic uint8_t resting;
     /* It was roused and has not looked for work since: counted in
      * `g_scheduler_arriving`. */
-    uint8_t  arriving;
+    bool     arriving;
     /* The locks it holds, its own, the global one, every worker's: taking one
      * twice, or out of order, is a bug of the runtime, which would hang. */
-    uint8_t  holds_own;
-    uint8_t  holds_global;
-    uint8_t  holds_all;
+    bool     holds_own;
+    bool     holds_global;
+    bool     holds_all;
     /* The other worker whose lock it holds, NULL when none. */
     struct vader_scheduler_worker* holds_other;
 } vader_scheduler_worker_t;
@@ -243,7 +243,7 @@ static void vader_monitor_take(void* unused) {
 static bool vader_monitor_take_spinning(void) {
     for (int i = 0; i < VADER_MONITOR_SPINS; i++) {
         if (vader_os_try_lock(g_monitor_guard)) return true;
-        vader_os_spin_pause();
+        vader_spin_pause();
     }
     return false;
 }
@@ -398,7 +398,7 @@ static void vader_mutex_take(void* mutex) {
     _Atomic uint32_t* word = vader_lock_word(mutex);
     for (int i = 0; i < VADER_MONITOR_SPINS; i++) {
         if (vader_lock_try(word)) return;
-        vader_os_spin_pause();
+        vader_spin_pause();
     }
     if (g_scheduler_trapping) vader_scheduler_abort_after_trap();
     word = vader_lock_word(vader_lock_still(mutex));
@@ -494,13 +494,13 @@ static void vader_scheduler_lock(void) {
     vader_scheduler_worker_t* me = vader_scheduler_me();
     if (me->holds_own) vader_trap("virtual threads: a worker's lock taken twice");
     vader_os_lock(me->lock);
-    me->holds_own = 1;
+    me->holds_own = true;
 }
 
 static void vader_scheduler_unlock(void) {
     if (g_scheduler_guard == NULL) return;
     vader_scheduler_worker_t* me = vader_scheduler_me();
-    me->holds_own = 0;
+    me->holds_own = false;
     vader_os_unlock(me->lock);
     if (VADER_UNLIKELY(vader_worker.running.monitor_away)) {
         vader_worker.running.monitor_away = 0;
@@ -528,12 +528,12 @@ static void vader_scheduler_lock_global(void) {
         vader_trap("virtual threads: the scheduler's global lock taken out of order");
     }
     vader_os_lock(g_scheduler_guard);
-    me->holds_global = 1;
+    me->holds_global = true;
 }
 
 static void vader_scheduler_unlock_global(void) {
     if (g_scheduler_guard == NULL) return;
-    vader_scheduler_me()->holds_global = 0;
+    vader_scheduler_me()->holds_global = false;
     vader_os_unlock(g_scheduler_guard);
 }
 
@@ -555,12 +555,12 @@ static void vader_scheduler_lock_all(void) {
     vader_scheduler_worker_t* me = vader_scheduler_me();
     if (me->holds_own || me->holds_all) vader_trap("virtual threads: every lock taken out of order");
     for (uint32_t i = 0; i < g_scheduler_threads; i++) vader_os_lock(g_scheduler_workers[i].lock);
-    me->holds_all = 1;
+    me->holds_all = true;
 }
 
 static void vader_scheduler_unlock_all(void) {
     if (g_scheduler_guard == NULL) return;
-    vader_scheduler_me()->holds_all = 0;
+    vader_scheduler_me()->holds_all = false;
     for (uint32_t i = 0; i < g_scheduler_threads; i++) vader_os_unlock(g_scheduler_workers[i].lock);
 }
 
@@ -581,9 +581,9 @@ static void vader_scheduler_wait_cond(void* raw) {
  * waiting counts as stopped for a major. */
 static void vader_scheduler_wait_on(vader_scheduler_worker_t* w, int64_t timeout_ns) {
     vader_scheduler_wait_t wait = { w->wake, w->lock, timeout_ns };
-    w->holds_own = 0;
+    w->holds_own = false;
     vader_gc_blocking(vader_scheduler_wait_cond, &wait, w->lock);
-    w->holds_own = 1;
+    w->holds_own = true;
 }
 
 /* ---- the slots ------------------------------------------------------------- */
@@ -692,7 +692,7 @@ static int64_t vader_scheduler_ring_pop_newest(vader_scheduler_ring_t* r) {
 static void vader_scheduler_rouse(vader_scheduler_worker_t* w) {
     w->resting = 0;
     if (!w->arriving) g_scheduler_arriving++;
-    w->arriving = 1;
+    w->arriving = true;
     g_scheduler_resting--;
     if (w->wake != NULL) vader_os_cond_signal(w->wake);
 }
@@ -844,7 +844,7 @@ static bool vader_scheduler_unstarted_waits(void) {
  * if threads no worker started still wait, letting its own lock go meanwhile. */
 static void vader_scheduler_arrived(vader_scheduler_worker_t* me, bool found) {
     if (!me->arriving) return;
-    me->arriving = 0;
+    me->arriving = false;
     g_scheduler_arriving--;
     if (found && vader_scheduler_unstarted_waits() && g_scheduler_resting > 0u
         && g_scheduler_arriving == 0u) {
@@ -1039,9 +1039,9 @@ static void vader_scheduler_wake_watcher(const vader_scheduler_watch_t* watch, i
     if (vader_scheduler_watch_wakes(watch)) {
         vader_scheduler_slot_t* s = vader_scheduler_slot_of(watch->thread);
         if (released) {
-            s->released = 1;
+            s->released = true;
         } else {
-            s->reported = 1;
+            s->reported = true;
         }
         vader_scheduler_enqueue(watch->thread);
     }
@@ -1560,7 +1560,7 @@ static void vader_relay_give_back(vader_relay_helper_t* h) {
 }
 
 /* Mark the running thread as waiting for a relayed call, or no longer. */
-static void vader_relay_shield(uint8_t shielded) {
+static void vader_relay_shield(bool shielded) {
     vader_scheduler_lock();
     vader_scheduler_slot_of(vader_virtual_thread_current())->shielded = shielded;
     vader_scheduler_unlock();
@@ -1581,7 +1581,7 @@ void vader_relay_call(int relay, void (*fn)(void* frame), void* frame) {
     }
     /* Cancelled meanwhile, the thread would unwind and free the stack the
      * helper writes into. */
-    vader_relay_shield(1);
+    vader_relay_shield(true);
     vader_os_lock(h->lock);
     h->frame = frame;
     h->fn = fn;
@@ -1593,7 +1593,7 @@ void vader_relay_call(int relay, void (*fn)(void* frame), void* frame) {
     int error = h->error;
     vader_os_unlock(h->lock);
     vader_relay_give_back(h);
-    vader_relay_shield(0);
+    vader_relay_shield(false);
     vader_os_set_error(error);
 }
 
@@ -1692,12 +1692,12 @@ static void vader_scheduler_read_clock(void) {
  * is taken. */
 static void vader_scheduler_start(void) {
     if (g_scheduler_started) return;
-    g_scheduler_started = 1;
+    g_scheduler_started = true;
     /* Lists the main thread's worker among the workers, whose threads the
      * scheduler walks. */
     if (!g_gc_initialized) vader_gc_init();
     vader_scheduler_read_clock();
-    g_scheduler_slow_end = vader_gc_env_bool("VADER_SCHEDULER_SLOW_END");
+    g_scheduler_slow_end = vader_env_bool("VADER_SCHEDULER_SLOW_END");
     vader_virtual_thread_start_scheduler();
     vader_scheduler_fresh_slot(vader_virtual_thread_main(), 0u, NULL, 0u);
     vader_scheduler_start_pool();
@@ -1743,9 +1743,9 @@ static void vader_scheduler_cancel_children(int64_t thread) {
     vader_scheduler_global_to_own();
     /* A child that ends from now on finds it reaping, one that ended before
      * left its count. */
-    s->reaping = 1;
+    s->reaping = true;
     while (vader_scheduler_children(s) > 0u) vader_scheduler_park_locked();
-    s->reaping = 0;
+    s->reaping = false;
 }
 
 /* Cancel the running thread's children, run its pending defers, then end it.
@@ -1753,10 +1753,10 @@ static void vader_scheduler_cancel_children(int64_t thread) {
 static void vader_scheduler_unwind(void) {
     int64_t thread = vader_virtual_thread_current();
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
-    s->unwinding = 1;
+    s->unwinding = true;
     /* Cancelled in a timed park, it never comes back to the end of it, and its
      * defers may park otherwise. */
-    s->on_clock_or_os = 0;
+    s->on_clock_or_os = false;
     vader_scheduler_cancel_children(thread);
     vader_scheduler_unlock();
     vader_parking_give_up();
@@ -1839,12 +1839,12 @@ static void vader_scheduler_count_timed(vader_scheduler_worker_t* w, int delta) 
  * lock let go meanwhile, `timed` when for the clock or the OS: what was armed
  * for that park under the global lock may make the thread ready before it
  * parks, which then returns at once. */
-static void vader_scheduler_park_global(vader_scheduler_slot_t* s, uint32_t sleep, uint8_t timed) {
+static void vader_scheduler_park_global(vader_scheduler_slot_t* s, uint32_t sleep, bool timed) {
     vader_scheduler_global_to_own();
     s->sleep = sleep;
     s->on_clock_or_os = timed;
     vader_scheduler_block(s);
-    s->on_clock_or_os = 0;
+    s->on_clock_or_os = false;
     vader_scheduler_own_to_global();
 }
 
@@ -1913,12 +1913,12 @@ static bool vader_scheduler_wait_for_locked(vader_watch_kind_t kind, int64_t fd,
     uint64_t began = ++g_scheduler_sleeps_begun;
     bool by_level = vader_os_reports_by_level(fd);
     bool ask = !blocked || !by_level;
-    s->released = 0;
+    s->released = false;
     for (;;) {
         if (ask && vader_scheduler_ready_now(kind, fd)) return true;
         ask = 1;
         if (timed && g_scheduler_bounds.now() >= deadline) return false;
-        s->reported = 0;
+        s->reported = false;
         uint32_t sleep = s->sleep + 1u;
         vader_scheduler_watch(kind, fd, sleep);
         /* The timer ends the park the watch ends, whichever comes first. */
@@ -1926,7 +1926,7 @@ static bool vader_scheduler_wait_for_locked(vader_watch_kind_t kind, int64_t fd,
             vader_scheduler_arm(&g_scheduler_bounds,
                                 (vader_scheduler_timer_t) { deadline, began, thread, sleep });
         }
-        vader_scheduler_park_global(s, sleep, 1);
+        vader_scheduler_park_global(s, sleep, true);
         if (s->released) return true;
         if (s->reported && by_level) return true;
     }
@@ -2210,7 +2210,7 @@ static bool vader_parking_has_waiter(_Atomic uint32_t* word) {
 static bool vader_parking_take_spinning(_Atomic uint32_t* word) {
     if (vader_lock_try(word)) return true;
     for (int i = 0; i < VADER_PARKING_SPINS; i++) {
-        vader_os_spin_pause();
+        vader_spin_pause();
         bool free_now = atomic_load_explicit(word, memory_order_relaxed) == VADER_LOCK_FREE;
         if (free_now && vader_lock_try(word)) return true;
     }
@@ -2237,7 +2237,7 @@ static VADER_NOINLINE void* vader_parking_wait(void* lock) {
         vader_parking_note(word, me);
         vader_worker.running.parking_wait = &lock;
         s->waits_for = word;
-        vader_scheduler_park_global(s, s->sleep + 1u, 0);
+        vader_scheduler_park_global(s, s->sleep + 1u, false);
         s->waits_for = NULL;
         vader_worker.running.parking_wait = NULL;
         /* A wake that was not the lock's leaves it noted. */
@@ -2348,7 +2348,7 @@ void vader_scheduler_sleep_for(int64_t nanos) {
         uint32_t sleep = s->sleep + 1u;
         vader_scheduler_arm(&g_scheduler_sleeps,
                             (vader_scheduler_timer_t) { deadline, began, thread, sleep });
-        vader_scheduler_park_global(s, sleep, 1);
+        vader_scheduler_park_global(s, sleep, true);
     } while (vader_scheduler_now() < deadline);
     vader_scheduler_unlock_global();
 }
@@ -2449,7 +2449,7 @@ static void vader_scheduler_name_at_exit(int64_t thread) {
     vader_scheduler_report_name(thread);
     const char* what = " still runs when main returns: cancelled";
     vader_os_report_fatal(g_scheduler_report, what, strlen(what));
-    g_scheduler_left_running = 1;
+    g_scheduler_left_running = true;
 }
 
 static void vader_scheduler_cancel_at_exit(int64_t thread) {

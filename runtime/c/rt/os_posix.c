@@ -400,14 +400,6 @@ static void vader_os_yield(void) {
     sched_yield();
 }
 
-static void vader_os_spin_pause(void) {
-#if defined(__aarch64__)
-    __asm__ __volatile__("yield");
-#elif defined(__x86_64__)
-    __builtin_ia32_pause();
-#endif
-}
-
 /* A timed wait counts on a clock the wall clock does not move: Linux binds the
  * condition to the monotonic one, Darwin waits for a relative time. */
 static vader_os_cond_t* vader_os_cond_new(void) {
@@ -484,26 +476,21 @@ static char* vader_os_stack_base(void) {
 #endif
 }
 
-/* ---- standard streams ---------------------------------------------------- */
-
-/* A POSIX stream carries its bytes as they are: there is no text mode. */
-static void vader_os_ensure_stdio_binary(void) {
-}
+/* ---- start of the process ------------------------------------------------ */
 
 static void vader_os_on_broken_pipe(int signal_number) {
     (void) signal_number;
 }
 
-static void vader_os_catch_broken_pipes(void) {
+/* A POSIX stream carries its bytes as they are, with no text mode, and a POSIX
+ * system collects no crash report unless the user asked for one: SIGPIPE alone
+ * is left to settle. */
+static void vader_os_start_process(void) {
     struct sigaction action;
     memset(&action, 0, sizeof action);
     action.sa_handler = vader_os_on_broken_pipe;
     sigemptyset(&action.sa_mask);
     sigaction(SIGPIPE, &action, NULL);
-}
-
-/* A POSIX system collects no crash report unless the user asked for one. */
-static void vader_os_skip_crash_reports(void) {
 }
 
 static void vader_os_report_fatal(const char* what, const char* detail, size_t detail_len) {
@@ -513,7 +500,7 @@ static void vader_os_report_fatal(const char* what, const char* detail, size_t d
 /* ---- accessors ----------------------------------------------------------- */
 
 /* End the program as the default action of SIGPIPE would, which the runtime
- * catches instead (`vader_os_catch_broken_pipes`). */
+ * catches instead (`vader_os_start_process`). */
 VADER_HOST_EXPORT
 void vader_end_on_broken_pipe(void) {
     signal(SIGPIPE, SIG_DFL);
