@@ -72,9 +72,44 @@ words_of :: fn(lines: string[]) -> Iterator<string> {
 
 The rules: §15 *Generators* and §15 *Iteration*.
 
+## Chains in parallel
+
+`.in_parallel()`, from `std/task`, runs the steps of a chain on several elements at a time, on every core, up to the terminal that gives back the result. It works on an array, a range and an iterator; `in_parallel(a, b)` runs two functions at once and gives back both results.
+
+```vader
+# module "main"
+# import "std/console"
+# import "std/task"
+steps :: fn(start: i64) -> i64 {
+    n := start
+    count: i64 = 0
+    for n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
+        count += 1
+    }
+    return count
+}
+# main :: fn() -> i32 {
+#     n: i64: 100000
+#     longest :: (1..<n).in_parallel().map(steps).max() else 0
+#     starts :: (1..<n).in_parallel().filter((k: i64) -> steps(k) == longest).collect()
+#     println("${longest} steps, from ${starts}")
+#     [power, small] :: in_parallel(() -> steps(1 << 20), () -> steps(27))
+#     println("${power} and ${small}")
+#     return 0
+# }
+```
+
+```text
+350 steps, from [77031]
+20 and 111
+```
+
+The chain reads as its sequential twin with one more word, and its result keeps the order of the source. An element that waits, on a socket or a sleep, lets the others run meanwhile, and `in_parallel(at_most = 16)` bounds how many run at once. A step that writes a value the others share is an error. The rules: §16 *Several computations at once* and §16 *The elements of an array, several at a time*.
+
 ## Tasks
 
-`launch`, from `std/task`, starts a task that runs a function; `join` waits for its result, and `join_all` for the results of several.
+For work that lives beside the rest of the program, a server that answers or a watcher, `launch`, from `std/task`, starts a task that runs a function; `join` waits for its result, and `join_all` for the results of several.
 
 ```vader
 # module "main"

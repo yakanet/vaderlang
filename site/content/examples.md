@@ -34,6 +34,10 @@ A Brainfuck compiler: it turns a program into the bytecode of the Vader VM and r
 
 A TCP echo server on the loopback address, one task per connection, and three clients that talk to it at the same time, with `std/net`.
 
+## word_census
+
+Word counts over three texts, worked out several at a time: `.in_parallel()` to read and split the texts at once from the list of their names, and on the lines of a file as they are read, and `in_parallel(a, b)` for two summaries at once. The output is the same on any number of cores.
+
 ## http_hello
 
 An HTTP server on the loopback address and a client that asks it four things, with `http`: the handler takes a request and returns a response, and counts its visits across connections.

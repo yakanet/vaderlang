@@ -1,0 +1,8 @@
+# stdout
+harbour.txt: 68 words
+orchard.txt: 56 words
+workshop.txt: 52 words
+176 words in all; the longest is `carpenter`, the most common `from`
+harbour.txt: 2 lines speak of the sea
+# exit
+0

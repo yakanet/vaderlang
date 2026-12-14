@@ -41,6 +41,8 @@ example_run :: fn(name: string) -> ExampleRun | null = match name {
     "echo_server"   -> ExampleRun { .native = true }
     "http_hello"    -> ExampleRun { .native = true }
     "sqlite_query"  -> ExampleRun { .native = true }
+    // The folder of texts it counts the words of.
+    "word_census"   -> ExampleRun { .args = ["examples/word_census/texts"], .native = true }
     _               -> ExampleRun {}
 }
 

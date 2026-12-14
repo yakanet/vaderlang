@@ -1,0 +1,87 @@
+// examples/word_census/word_census.vader: word counts over a few texts, worked
+// out several at a time.
+//
+// The texts are read and split into words at the same time as one another
+// (`.in_parallel()` on the list of their names), the lines of one file are looked
+// at several at a time as they are read (`.in_parallel()` on an iterator), and
+// two summaries of all the words are computed at once (`in_parallel(a, b)`). A
+// text that cannot be read is a value like the others. Each result comes in the
+// order of its source: the output is the same on any number of cores.
+
+module "main"
+
+import "std/char"
+import "std/collections"
+import "std/console"
+import "std/fs"
+import "std/io"
+import "std/iter"
+import "std/sort"
+import "std/string"
+import "std/task"
+
+// The words of `text`, in lower case: its runs of letters.
+words_of :: fn(text: string) -> string[*] =
+    text.split_where((c) -> !c.is_alpha()).map((word) -> word.to_lower()).collect()
+
+// The words of the file `name` of `folder`, or why it cannot be read.
+words_in :: fn(folder: string, name: string) -> string[*] | IOError {
+    text :: read_file_string("${folder}/${name}") else return text
+    return words_of(text)
+}
+
+// The longest of `words`, the first of those as long.
+longest :: fn(words: string[]) -> string = words.max_by((word) -> word.byte_len()) else ""
+
+// The word `words` holds most often, the first in alphabetical order of those as
+// frequent, words of three letters or fewer left out.
+commonest :: fn(words: string[]) -> string {
+    counts :: Map<string, i64> {}
+    for word in words.filter((word) -> word.byte_len() > 3) {
+        counts[word] = (counts[word] else 0) + 1
+    }
+    ordered :: sort_by(counts.keys(), (word) -> word)
+    return ordered.max_by((word) -> counts[word] else 0) else ""
+}
+
+main :: fn(argv: string[]) -> i32 {
+    if argv.len() < 2 {
+        eprintln("usage: word_census <folder of texts>")
+        return 1
+    }
+    folder :: argv[1]
+    listed :: read_dir(folder) else {
+        eprintln("cannot list `${folder}`: ${listed.msg}")
+        return 1
+    }
+    names :: sort_by(listed, (name) -> name)
+    if names.len() == 0 {
+        eprintln("no text in `${folder}`")
+        return 1
+    }
+    texts :: names
+        .in_parallel()
+        .map((name: string) -> words_in(folder, name))
+        .collect()
+    all: string[*]: []
+    for i in 0..<names.len() {
+        words :: texts[i]
+        if words is IOError {
+            println("${names[i]}: cannot be read, ${words.msg}")
+        } else {
+            println("${names[i]}: ${words.len()} words")
+            all.push_all(words)
+        }
+    }
+    [long, common] :: in_parallel(() -> longest(all), () -> commonest(all))
+    println("${all.len()} words in all; the longest is `${long}`, the most common `${common}`")
+    file :: open("${folder}/${names[0]}") else return 1
+    defer file.close()
+    lines :: BufferedReader { .source = file }.lines()
+    sea_lines :: lines
+        .in_parallel()
+        .filter((line: string) -> words_of(line).contains("sea"))
+        .count()
+    println("${names[0]}: ${sea_lines} lines speak of the sea")
+    return 0
+}
