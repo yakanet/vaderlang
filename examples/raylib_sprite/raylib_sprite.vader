@@ -64,7 +64,6 @@ update :: fn (position: Vector2, step: f32, drawing_region: Rectangle) {
     if is_key_down(.Left)  { position.x -= step }
     if is_key_down(.Down)  { position.y += step }
     if is_key_down(.Up)    { position.y -= step }
-    position.x = clamp(position.x, drawing_region.x, drawing_region.width)
-    position.x = clamp(position.x, drawing_region.x, drawing_region.width)
-    position.y = clamp(position.y, drawing_region.y, drawing_region.height)
+    position.x = position.x.clamp(drawing_region.x, drawing_region.width)
+    position.y = position.y.clamp(drawing_region.y, drawing_region.height)
 }
