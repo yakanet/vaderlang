@@ -1,0 +1,243 @@
+# Lower
+
+## snippet
+  snippet.ParseError :: struct { text: string }  // snippet$ParseError
+  snippet.ParseError.message :: fn(self: ParseError) -> string {  // snippet$ParseError$std_core$Error$message
+      concat_2("not a number: ", self.text)
+  }
+  snippet.sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {  // snippet$sum
+      if (hi - lo) <= i64(4) {
+          total: i64 = 0
+          {
+              i: i64 = lo
+              for i < hi {
+                  total = total + xs[i]
+              } @step {
+                  i = i +% i64(1)
+              }
+          }
+          return total
+      }
+      middle: i64 = lo + ((hi - lo) / i64(2))
+      __tup_2: [i64, i64] = std.task.in_parallel<i64, i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 {
+          .cap_0 = xs,
+          .cap_1 = lo,
+          .cap_2 = middle,
+      }), @closure(__lambda_snippet_2, __lambda_env_snippet_3 {
+          .cap_0 = xs,
+          .cap_1 = middle,
+          .cap_2 = hi,
+      }))
+      left: i64 = __tup_2._0
+      right: i64 = __tup_2._1
+      return left + right
+  }
+  snippet.digit :: fn(text: string) -> i64 | ParseError {  // snippet$digit
+      if text == "7" {
+          return i64(7)
+      }
+      return ParseError { .text = text }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      xs: i64[*] = @array.reserve(i64(100))
+      {
+          n: i32 = 1
+          for n <= 100 {
+              @array.push_cached(xs, n)
+          } @step {
+              n = n +% 1
+          }
+      }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "sum ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.sum(xs, i64(0), @array.len(xs)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      __tup_3: [i64, string, f64] = std.task.in_parallel<i64, string, f64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = xs }), __lambda_snippet_6, __lambda_snippet_7)
+      count: i64 = __tup_3._0
+      name: string = __tup_3._1
+      ratio: f64 = __tup_3._2
+      std.console.println<string>({
+          __p_4: string = name
+          __p_5: string = std.core.f64.to_string(ratio)
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_4) +% std_core$Intrinsic$byte_len(__p_5)))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_int(__buf_6, __off_7, count)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, __p_4)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, __p_5)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      __tup_8: [i64 | ParseError, i64 | ParseError] = std.task.in_parallel<i64 | ParseError, i64 | ParseError>(__lambda_snippet_8, __lambda_snippet_9)
+      good: i64 | ParseError = __tup_8._0
+      bad: i64 | ParseError = __tup_8._1
+      if (good is i64) && (bad is ParseError) {
+          std.console.println<string>({
+              __p_9: i64 = i64(good)
+              __p_10: string = ParseError(bad).text
+              __buf_11: Buffer = std_core$Intrinsic$new_byte_buffer(i64(40) +% std_core$Intrinsic$byte_len(__p_10))
+              __off_12: i64 = 0
+              __off_12 = std.core.write_int(__buf_11, __off_12, __p_9)
+              __off_12 = std.core.write_string_at(__buf_11, __off_12, ", and `")
+              __off_12 = std.core.write_string_at(__buf_11, __off_12, __p_10)
+              __off_12 = std.core.write_string_at(__buf_11, __off_12, "` is no digit")
+              std.core.finish_buffer(__buf_11, __off_12)
+          } :string)
+      }
+      return 0
+  }
+  __lambda_env_snippet_1 :: struct { cap_0: i64[], cap_1: i64, cap_2: i64 }
+  __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1) -> i64 {
+      snippet.sum(__env_0.cap_0, __env_0.cap_1, __env_0.cap_2)
+  }
+  __lambda_env_snippet_3 :: struct { cap_0: i64[], cap_1: i64, cap_2: i64 }
+  __lambda_snippet_2 :: fn(__env_1: __lambda_env_snippet_3) -> i64 {
+      snippet.sum(__env_1.cap_0, __env_1.cap_1, __env_1.cap_2)
+  }
+  __lambda_env_snippet_5 :: struct { cap_0: i64[*] }
+  __lambda_snippet_4 :: fn(__env_2: __lambda_env_snippet_5) -> i64 {
+      @array.len(__env_2.cap_0)
+  }
+  __lambda_snippet_6 :: fn() -> string {
+      "hundred"
+  }
+  __lambda_snippet_7 :: fn() -> f64 {
+      0.5
+  }
+  __lambda_snippet_8 :: fn() -> i64 | ParseError {
+      snippet.digit("7")
+  }
+  __lambda_snippet_9 :: fn() -> i64 | ParseError {
+      snippet.digit("x")
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable std.core.Error.message for ParseError  snippet.ParseError.message  // snippet$ParseError$std_core$Error$message
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[*]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/runtime/scheduler
+    struct std.runtime.scheduler.Mutex  // std_runtime_scheduler$Mutex
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/task
+    fn __defer_std_task_10
+    fn __defer_std_task_12
+    fn __defer_std_task_14
+    fn __defer_std_task_16
+    fn __defer_std_task_18
+    fn __defer_std_task_20
+    fn __defer_std_task_22
+    fn __defer_std_task_8
+    fn __lambda_std_task_0
+    fn __lambda_std_task_2
+    fn __lambda_std_task_4
+    fn __lambda_std_task_6
+    fn std.task.end_fork<Any>  // std_task$end_fork__Any
+    fn std.task.end_fork<f64>  // std_task$end_fork__f64
+    fn std.task.end_fork<i64>  // std_task$end_fork__i64
+    fn std.task.end_fork<string>  // std_task$end_fork__string
+    fn std.task.finish<f64>  // std_task$finish__f64
+    fn std.task.finish<i64 | ParseError>  // std_task$finish__i64___snippet_ParseError
+    fn std.task.finish<i64>  // std_task$finish__i64
+    fn std.task.finish<string>  // std_task$finish__string
+    fn std.task.fork<f64>  // std_task$fork__f64
+    fn std.task.fork<i64 | ParseError>  // std_task$fork__i64___snippet_ParseError
+    fn std.task.fork<i64>  // std_task$fork__i64
+    fn std.task.fork<string>  // std_task$fork__string
+    fn std.task.in_parallel<i64 | ParseError, i64 | ParseError>  // std_task$in_parallel__i64___snippet_ParseError__i64___snippet_ParseError
+    fn std.task.in_parallel<i64, i64>  // std_task$in_parallel__i64__i64
+    fn std.task.in_parallel<i64, string, f64>  // std_task$in_parallel__i64__string__f64
+    fn std.task.run_fork<Any>  // std_task$run_fork__Any
+    fn std.task.run_fork<f64>  // std_task$run_fork__f64
+    fn std.task.run_fork<i64>  // std_task$run_fork__i64
+    fn std.task.run_fork<string>  // std_task$run_fork__string
+    fn std.task.wait_for_fork<f64>  // std_task$wait_for_fork__f64
+    fn std.task.wait_for_fork<i64 | ParseError>  // std_task$wait_for_fork__i64___snippet_ParseError
+    fn std.task.wait_for_fork<i64>  // std_task$wait_for_fork__i64
+    fn std.task.wait_for_fork<string>  // std_task$wait_for_fork__string
+    struct __defer_env_std_task_11
+    struct __defer_env_std_task_13
+    struct __defer_env_std_task_15
+    struct __defer_env_std_task_17
+    struct __defer_env_std_task_19
+    struct __defer_env_std_task_21
+    struct __defer_env_std_task_23
+    struct __defer_env_std_task_9
+    struct __lambda_env_std_task_1
+    struct __lambda_env_std_task_3
+    struct __lambda_env_std_task_5
+    struct __lambda_env_std_task_7
+    struct std.task.Fork<Any>  // std_task$Fork__Any
+    struct std.task.Fork<f64>  // std_task$Fork__f64
+    struct std.task.Fork<i64 | ParseError>  // std_task$Fork__i64___snippet_ParseError
+    struct std.task.Fork<i64>  // std_task$Fork__i64
+    struct std.task.Fork<string>  // std_task$Fork__string
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

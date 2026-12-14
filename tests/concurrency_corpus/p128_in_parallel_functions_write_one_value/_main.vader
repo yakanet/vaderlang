@@ -1,0 +1,25 @@
+// P128: the two functions `in_parallel` runs at the same time both write the same
+// field.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Stats :: struct {
+    seen: i64 = 0
+}
+
+main :: fn() -> i32 {
+    stats :: Stats {}
+    [x, y] :: in_parallel(fn() -> i64 {
+        stats.seen += 1
+        return 1
+    }, fn() -> i64 {
+        stats.seen += 1
+        return 2
+    })
+    return i32(stats.seen + x + y)
+}

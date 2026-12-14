@@ -105,6 +105,10 @@ spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 {
     return handle
 }
 
+// A thread starts as it is launched, so none is ever taken back.
+@target(.Wasi)
+take_back :: fn(thread: i64) -> bool = false
+
 // Run `entry` on the thread `handle`, which ends with it.
 run_thread :: fn(handle: i64, entry: fn() -> void) -> void {
     defer thread_ended(handle)

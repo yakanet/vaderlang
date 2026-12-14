@@ -1,0 +1,1 @@
+[21:9] error[T3129] value written by several tasks: this writes `stats.seen` while line 18, which `in_parallel` runs at the same time, writes it too ; let each function return its part, or give each one its own value

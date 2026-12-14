@@ -1,0 +1,47 @@
+// in_parallel: a sum split in halves that run at the same time, three
+// computations of different types at once, and a failure handed back as a value.
+module "snippet"
+
+import "std/console"
+import "std/task"
+
+ParseError :: struct {
+    text: string
+}
+
+ParseError implements Error -> "not a number: ${self.text}"
+
+sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
+    if hi - lo <= 4 {
+        total: i64 = 0
+        for i in lo..<hi {
+            total += xs[i]
+        }
+        return total
+    }
+    middle :: lo + (hi - lo) / 2
+    [left, right] :: in_parallel(() -> sum(xs, lo, middle), () -> sum(xs, middle, hi))
+    return left + right
+}
+
+digit :: fn(text: string) -> i64 | ParseError {
+    if text == "7" {
+        return 7
+    }
+    return ParseError { .text }
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: []
+    for n in 1..=100 {
+        xs.push(n)
+    }
+    println("sum ${sum(xs, 0, xs.len())}")
+    [count, name, ratio] :: in_parallel(() -> xs.len(), () -> "hundred", () -> 0.5)
+    println("${count} ${name} ${ratio}")
+    [good, bad] :: in_parallel(() -> digit("7"), () -> digit("x"))
+    if good is i64 && bad is ParseError {
+        println("${good}, and `${bad.text}` is no digit")
+    }
+    return 0
+}

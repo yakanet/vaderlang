@@ -13,9 +13,9 @@
 // launched, and read what another task left.
 //
 // Every thread this module starts counts in `started()`, a task's and a timer
-// of `timeout`'s alike: a task's number is the one the runtime's reports give
-// it, as long as the program starts no thread of its own through
-// `std/runtime/scheduler`.
+// of `timeout`'s alike, but a fork of `in_parallel`, which a report names after
+// its task: a task's number is the one the runtime's reports give it, as long
+// as the program starts no thread of its own through `std/runtime/scheduler`.
 //
 // A combinator returns once every task it was given has ended: one it cancels
 // has run its `defer`s, so no task outlives the call. Those that cancel (`race`,

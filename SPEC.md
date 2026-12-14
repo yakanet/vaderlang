@@ -4827,6 +4827,33 @@ main :: fn() -> i32 {
 - When every task waits, and none on a sleep, a read of stdin or a child, nothing will wake one: the program stops on a deadlock and names the tasks.
 - A debug build names a task in these reports after the place of its `launch`, which `launch` takes through `@call_site()` (§17 *The place of a call: `@call_site()`*): `task #3 (launched at src/main.vader:12:5, in `main`)`. A release build names it `task #3`.
 
+### Several computations at once
+
+`in_parallel(a, b)` (`std/task`) runs the functions `a` and `b` at the same time, and gives back the tuple of what each returned. `in_parallel(a, b, c)` runs three.
+
+```vader
+import "std/task"
+
+sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
+    if hi - lo <= 1000 {
+        total: i64 = 0
+        for i in lo..<hi {
+            total += xs[i]
+        }
+        return total
+    }
+    middle :: lo + (hi - lo) / 2
+    [left, right] :: in_parallel(() -> sum(xs, lo, middle), () -> sum(xs, middle, hi))
+    return left + right
+}
+```
+
+- The call returns once every function has returned: nothing it runs outlives it, and there is no task to join.
+- The caller runs the first function itself. Each other one runs on a free core when there is one; otherwise the caller runs it once the first has returned, so a split nobody needed costs a call.
+- A failure is a value: a function that returns `T | SomeError` gives it back as it is, and the others still run to their end.
+- Cancelling the task that calls `in_parallel` cancels what it runs.
+- A report names a function `in_parallel` runs beside the caller as a fork of the caller's task: `a fork of task #3`, `a fork of main`.
+
 ### Values shared between tasks
 
 A value passes from one task to another through a gate:
@@ -4836,7 +4863,8 @@ A value passes from one task to another through a gate:
 - a message sent and received on a `Channel<T>`;
 - the value of a `Shared<T>`, inside `locked`;
 - a `@singleton` a task calls;
-- a function value a task runs.
+- a function value a task runs;
+- the functions `in_parallel` runs, against one another.
 
 At each gate, the compiler compares what the task does with the value and what the code beside it does while the task runs. A task runs until the `join` that follows its launch: the call itself, or a loop over the array or the literal that holds the tasks.
 
@@ -4859,6 +4887,7 @@ launch(() -> think(view)).join()   // ok: the task reads its own copy
 - A value two tasks write is an error, and so is a captured variable reassigned while a task holds it.
 - A loop variable is bound afresh at each turn (§7 *`for` (universal loop)*): `for f in files { launch(() -> scan(f)) }` gives each task its own `f`.
 - The comparison follows aliases through fields and calls: after `bots :: level.bots`, `bots.push(b)` writes `level`. A function that hands its parameter to a task hands it for its callers too.
+- A function that runs a parameter at the same time as something else, before it returns, says so to its callers too: a parameter run in a task and called beside it, two parameters run at once, or a parameter run while the function writes another. What a caller hands such a function is compared as the code of two tasks is, a lambda run twice at once included.
 - A task that runs a function value whose body the compiler cannot see, one read from a field or given back by a call, is an error. A parameter, a lambda of the body and a named function are seen.
 - A value of a trait that several tasks run at once, as the tasks a loop launches do, may be any of its implementations. Each implementation answers for its own members: what one writes below its `self` must go through a `Shared`, an `AtomicInt` or an `AtomicBool`, or through a field of another trait, whose implementations answer in turn. A write that does not is an error at the write, even in an implementation whose values never reach those tasks.
 

@@ -64,6 +64,9 @@ export Runtime :: trait {
     /// then `(launched at <site>)` unless `site` is empty, and hand back its
     /// handle. The runtime keeps a copy of `site`.
     spawn_thread :: fn(entry: fn() -> void, number: i64, site: string) -> i64
+    /// Take back `thread`, which the running thread launched under a lock: true
+    /// when no worker started it, and nothing will run it.
+    take_back :: fn(thread: i64) -> bool
     /// Suspend the running thread until another wakes it.
     park :: fn() -> void
     /// Make the thread `thread` ready to run.

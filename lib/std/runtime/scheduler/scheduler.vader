@@ -46,6 +46,16 @@ module "std/runtime/scheduler"
 export spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 =
     Runtime.spawn_thread(entry, number, site)
 
+/// Take back `thread`, which the running thread launched holding a `Mutex`: it
+/// waits unstarted on the running thread's worker until a worker takes it, and
+/// the newest such thread is taken back first.
+///
+/// @param thread  the handle `spawn_thread` gave back.
+/// @return        true when no worker had started it: it is freed, nothing will
+///                run it, and its handle names nothing.
+@target
+export take_back :: fn(thread: i64) -> bool = Runtime.take_back(thread)
+
 /// How a report names the task numbered `number`: `task #number`, then where it
 /// was launched unless `site` is empty.
 ///

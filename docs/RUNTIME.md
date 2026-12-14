@@ -490,7 +490,10 @@ stack yet on the worker of the thread that launched it, on one worker too,
 which runs the newest of those once its own threads wait; a worker with nothing
 to run takes the oldest from the worker that has the most waiting
 ([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md),
-[ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md)). Each
+[ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md)). The
+launcher of such a thread may take it back while it is still the newest on its
+worker, and nothing runs it then: a fork of `in_parallel` that no worker took is
+called in place ([ADR 0231](adr/0231-a-split-nobody-took-runs-in-place.md)). Each
 worker counts the threads it launches and those that end on it; the count of
 the program is the difference of their sums. Each
 worker keeps its queues and the scheduling state of its threads under a lock of

@@ -1,0 +1,107 @@
+# Typecheck
+
+## tests/snippets/sums_split_in_parallel
+  FnDecl         digit                :: fn(string) -> i64 | ParseError
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     ParseError           :: ParseError
+  FnDecl         sum                  :: fn(i64[], i64, i64) -> i64
+  expr 12:32    StringLitExpr  :: string
+  expr 12:49    FieldExpr      :: string
+  expr 12:49    IdentExpr      :: ParseError
+  expr 15:13    IdentExpr      :: i64
+  expr 15:5     IfExpr         :: void
+  expr 15:8     BinaryExpr     :: bool
+  expr 15:8     BinaryExpr     :: i64
+  expr 15:8     IdentExpr      :: i64
+  expr 17:18    IdentExpr      :: i64
+  expr 17:18    RangeExpr      :: Range<i64>
+  expr 17:23    IdentExpr      :: i64
+  expr 18:13    BinaryExpr     :: i64
+  expr 18:13    IdentExpr      :: i64
+  expr 18:22    IdentExpr      :: i64[]
+  expr 18:22    IndexExpr      :: i64
+  expr 18:25    IdentExpr      :: i64
+  expr 20:16    IdentExpr      :: i64
+  expr 22:15    BinaryExpr     :: i64
+  expr 22:15    IdentExpr      :: i64
+  expr 22:21    BinaryExpr     :: i64
+  expr 22:21    BinaryExpr     :: i64
+  expr 22:21    IdentExpr      :: i64
+  expr 22:26    IdentExpr      :: i64
+  expr 23:22    CallExpr       :: [i64, i64]
+  expr 23:22    IdentExpr      :: fn(fn() -> A, fn() -> B) -> [A, B]
+  expr 23:34    LambdaExpr     :: fn() -> i64
+  expr 23:40    CallExpr       :: i64
+  expr 23:40    IdentExpr      :: fn(i64[], i64, i64) -> i64
+  expr 23:44    IdentExpr      :: i64[]
+  expr 23:48    IdentExpr      :: i64
+  expr 23:52    IdentExpr      :: i64
+  expr 23:61    LambdaExpr     :: fn() -> i64
+  expr 23:67    CallExpr       :: i64
+  expr 23:67    IdentExpr      :: fn(i64[], i64, i64) -> i64
+  expr 23:71    IdentExpr      :: i64[]
+  expr 23:75    IdentExpr      :: i64
+  expr 23:83    IdentExpr      :: i64
+  expr 24:12    BinaryExpr     :: i64
+  expr 24:12    IdentExpr      :: i64
+  expr 24:19    IdentExpr      :: i64
+  expr 28:16    StringLitExpr  :: string
+  expr 28:5     IfExpr         :: void
+  expr 28:8     BinaryExpr     :: bool
+  expr 28:8     IdentExpr      :: string
+  expr 31:12    StructLitExpr  :: ParseError
+  expr 31:26    IdentExpr      :: string
+  expr 35:17    SeqLitExpr     :: i64[*]
+  expr 36:14    RangeExpr      :: Range<i32>
+  expr 37:17    IdentExpr      :: i32
+  expr 37:9     CallExpr       :: void
+  expr 37:9     FieldExpr      :: fn(i64) -> void
+  expr 37:9     IdentExpr      :: i64[*]
+  expr 39:13    StringLitExpr  :: string
+  expr 39:20    CallExpr       :: i64
+  expr 39:20    IdentExpr      :: fn(i64[], i64, i64) -> i64
+  expr 39:24    IdentExpr      :: i64[*]
+  expr 39:31    CallExpr       :: i64
+  expr 39:31    FieldExpr      :: fn() -> i64
+  expr 39:31    IdentExpr      :: i64[*]
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 40:29    CallExpr       :: [i64, string, f64]
+  expr 40:29    IdentExpr      :: fn(fn() -> A, fn() -> B, fn() -> C) -> [A, B, C]
+  expr 40:41    LambdaExpr     :: fn() -> i64
+  expr 40:47    CallExpr       :: i64
+  expr 40:47    FieldExpr      :: fn() -> i64
+  expr 40:47    IdentExpr      :: i64[*]
+  expr 40:57    LambdaExpr     :: fn() -> string
+  expr 40:63    StringLitExpr  :: string
+  expr 40:74    LambdaExpr     :: fn() -> f64
+  expr 41:13    StringLitExpr  :: string
+  expr 41:16    IdentExpr      :: i64
+  expr 41:25    IdentExpr      :: string
+  expr 41:33    IdentExpr      :: f64
+  expr 41:5     CallExpr       :: void
+  expr 41:5     IdentExpr      :: fn(T) -> void
+  expr 42:20    CallExpr       :: [i64 | ParseError, i64 | ParseError]
+  expr 42:20    IdentExpr      :: fn(fn() -> A, fn() -> B) -> [A, B]
+  expr 42:32    LambdaExpr     :: fn() -> i64 | ParseError
+  expr 42:38    CallExpr       :: i64 | ParseError
+  expr 42:38    IdentExpr      :: fn(string) -> i64 | ParseError
+  expr 42:44    StringLitExpr  :: string
+  expr 42:50    LambdaExpr     :: fn() -> i64 | ParseError
+  expr 42:56    CallExpr       :: i64 | ParseError
+  expr 42:56    IdentExpr      :: fn(string) -> i64 | ParseError
+  expr 42:62    StringLitExpr  :: string
+  expr 43:16    IdentExpr      :: i64
+  expr 43:23    BinaryExpr     :: bool
+  expr 43:23    IdentExpr      :: i64 | ParseError
+  expr 43:30    IdentExpr      :: ParseError
+  expr 43:5     IfExpr         :: void
+  expr 43:8     BinaryExpr     :: bool
+  expr 43:8     BinaryExpr     :: bool
+  expr 43:8     IdentExpr      :: i64 | ParseError
+  expr 44:17    StringLitExpr  :: string
+  expr 44:20    IdentExpr      :: i64
+  expr 44:34    FieldExpr      :: string
+  expr 44:34    IdentExpr      :: ParseError
+  expr 44:9     CallExpr       :: void
+  expr 44:9     IdentExpr      :: fn(T) -> void

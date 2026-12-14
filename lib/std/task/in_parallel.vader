@@ -1,0 +1,161 @@
+// std/task/in_parallel: a few computations at the same time, the caller waiting
+// for every one of them.
+//
+// Each function but the first runs as a fork: a thread launched under the fork's
+// mutex, which waits unstarted on the caller's worker until a worker with nothing
+// to run takes it (docs/adr/0218). The caller runs the first function meanwhile,
+// then finishes each fork, the newest first: one no worker took is taken back and
+// called right there, so a fork nobody needed costs a call. A fork is no `Task`:
+// nothing else names it, and it is cancelled with the caller, whose child it is.
+
+module "std/task"
+
+import "std/runtime/scheduler"
+
+/// Run `a` and `b` at the same time, and give back what each returned.
+///
+/// The caller runs `a` while another worker may take `b`; it calls `b` itself
+/// once `a` returns when no worker took it. Both have returned when the call
+/// does. A failure is a value: a function that returns `T | SomeError` gives
+/// it back as it is, and the other one runs to its end.
+///
+/// @param a  what the caller runs.
+/// @param b  what runs beside it.
+/// @return   what `a` returned, then what `b` returned.
+/// @example
+///   [low, high] :: in_parallel(() -> 1 + 2, () -> 3 * 4)
+///   low + high   // 15
+export in_parallel :: fn<A, B>(a: fn() -> A, b: fn() -> B) -> [A, B] {
+    second :: fork(b)
+    first :: a()
+    return [first, second.finish()]
+}
+
+/// Run `a`, `b` and `c` at the same time, and give back what each returned.
+///
+/// As `in_parallel(a, b)`, with two functions beside the one the caller runs.
+///
+/// @param a  what the caller runs.
+/// @param b  what runs beside it.
+/// @param c  what runs beside both.
+/// @return   what `a`, `b` and `c` returned, in that order.
+/// @example
+///   [x, y, z] :: in_parallel(() -> 1, () -> "two", () -> 3.0)
+export in_parallel :: fn<A, B, C>(a: fn() -> A, b: fn() -> B, c: fn() -> C) -> [A, B, C] {
+    // The newest fork is the first one taken back.
+    third :: fork(c)
+    second :: fork(b)
+    first :: a()
+    return [first, second.finish(), third.finish()]
+}
+
+// A function run beside the code that forked it, which waits for its result.
+Fork :: struct<T> {
+    entry: fn() -> T
+    /// Written by `fork` before the fork's thread runs, read-only from then on.
+    thread: i64 = -1
+    /// Held over `ended`, `result` and `waiter`.
+    mutex: Mutex = Mutex {}
+    ended: bool = false
+    /// What `entry` returned: empty when it was cancelled.
+    result: T[*] = []
+    /// The thread parked until the fork ends ; -1 for none.
+    waiter: i64 = -1
+}
+
+// Run `entry` beside the caller, which `finish` waits for.
+@task_primitive(runs = "entry")
+fork :: fn<T>(entry: fn() -> T) -> Fork<T> {
+    forked :: Fork<T> { .entry }
+    // Launched under the mutex, the thread waits unstarted on this worker. A fork
+    // takes no number: a report names it after the task that forked it.
+    forked.mutex.lock()
+    forked.thread = spawn_thread(() -> run_fork(forked), -1)
+    forked.mutex.unlock()
+    return forked
+}
+
+run_fork :: fn<T>(forked: Fork<T>) -> void {
+    defer end_fork(forked)
+    if is_cancelled() {
+        return
+    }
+    value :: forked.entry()
+    forked.mutex.lock()
+    forked.result.push(value)
+    forked.mutex.unlock()
+}
+
+// `forked` ended, returned or cancelled: wake who waits for it.
+end_fork :: fn<T>(forked: Fork<T>) -> void {
+    task_ended()
+    forked.mutex.lock()
+    forked.ended = true
+    if forked.waiter >= 0 {
+        wake(forked.waiter)
+    }
+    forked.mutex.unlock()
+}
+
+// Give back what the entry of `forked` returned, once it has: called here when no
+// worker started it, else waited for.
+@task_primitive(joins = "forked", parks = true)
+finish :: fn<T>(forked: Fork<T>) -> T {
+    if take_back(forked.thread) {
+        return forked.entry()
+    }
+    wait_for_fork(forked)
+    // A fork ends with no result only when its caller, this thread, was
+    // cancelled: it unwinds now.
+    if forked.result.len() == 0 {
+        cancel_thread(current_thread())
+    }
+    return forked.result[0]
+}
+
+wait_for_fork :: fn<T>(forked: Fork<T>) -> void {
+    forked.mutex.lock()
+    // A thread cancelled in `wait` takes the mutex back before its defers run,
+    // so this one lets it go on both ways out.
+    defer forked.mutex.unlock()
+    forked.waiter = current_thread()
+    for !forked.ended {
+        forked.mutex.wait()
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_in_parallel_gives_back_both_results :: fn() -> void {
+    [sum, word] :: in_parallel(() -> 1 + 2, () -> "fork")
+    assert_eq(sum, 3)
+    assert_eq(word, "fork")
+}
+
+@test
+test_in_parallel_of_three_keeps_the_order :: fn() -> void {
+    [x, y, z] :: in_parallel(() -> 1, () -> 2, () -> 3)
+    assert_eq("${x} ${y} ${z}", "1 2 3")
+}
+
+@test
+test_in_parallel_divides_a_sum :: fn() -> void {
+    assert_eq(sum_below(0, 1000), 499500)
+}
+
+// The sum of the integers in `lo..<hi`, halved until a few are left.
+sum_below :: fn(lo: i64, hi: i64) -> i64 {
+    if hi - lo <= 8 {
+        total: i64 = 0
+        for n in lo..<hi {
+            total += n
+        }
+        return total
+    }
+    middle :: lo + (hi - lo) / 2
+    [left, right] :: in_parallel(() -> sum_below(lo, middle), () -> sum_below(middle, hi))
+    return left + right
+}
