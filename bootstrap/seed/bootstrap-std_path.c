@@ -16,20 +16,20 @@ static vader_string_t std_path$without_trailing_separators(vader_string_t l0, ui
 
 vader_box_t vader_fn_tramp___lambda_std_path_0(void* env, vader_box_t a0) {
 	(void) env;
-	return vader_box_bool(1093u, __lambda_std_path_0(((uint32_t) a0.payload.i)));
+	return vader_box_bool(1100u, __lambda_std_path_0(((uint32_t) a0.payload.i)));
 }
 
 vader_fn_t vader_fn_static___lambda_std_path_0 = {
-	VADER_STATIC_HEADER(973u), (void*) &vader_fn_tramp___lambda_std_path_0, NULL,
+	VADER_STATIC_HEADER(980u), (void*) &vader_fn_tramp___lambda_std_path_0, NULL,
 };
 
 vader_box_t vader_fn_tramp___lambda_std_path_1(void* env, vader_box_t a0) {
 	(void) env;
-	return vader_box_bool(1093u, __lambda_std_path_1(((uint32_t) a0.payload.i)));
+	return vader_box_bool(1100u, __lambda_std_path_1(((uint32_t) a0.payload.i)));
 }
 
 vader_fn_t vader_fn_static___lambda_std_path_1 = {
-	VADER_STATIC_HEADER(973u), (void*) &vader_fn_tramp___lambda_std_path_1, NULL,
+	VADER_STATIC_HEADER(980u), (void*) &vader_fn_tramp___lambda_std_path_1, NULL,
 };
 
 bool __lambda_std_path_0(uint32_t l0) {
@@ -119,7 +119,7 @@ static bool std_path$is_anchored(vader_string_t l0, uint8_t l1) {
 	bool l3;
 	bool t0;
 	l2 = std_path$root_length(l0, l1);
-	t0 = std_string$starts_with(l0, 544u);
+	t0 = std_string$starts_with(l0, 550u);
 	if (t0) {
 		return true;
 	}
@@ -176,14 +176,14 @@ vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2
 		t1 = std_path$without_trailing_separators(l1, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l1, 544u);
+	t0 = std_string$starts_with(l1, 550u);
 	if (t0) {
 		l4 = std_path$prefix_length(l0, l2);
 		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$ends_with(l0, 544u);
+	t0 = std_string$ends_with(l0, 550u);
 	if (t0) {
 		l3 = true;
 	} else {
@@ -197,7 +197,7 @@ vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	l6 = 544u;
+	l6 = 550u;
 	t1 = concat_3(l0, l6, l1);
 	t3 = std_path$without_trailing_separators(t1, l2);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -212,7 +212,7 @@ static vader_box_t std_path$last_separator(vader_string_t l0, int64_t l1) {
 			if (!(vader_string_byte_at(l0, (size_t) l2) == INT32_C(47))) {
 				continue;
 			}
-			return vader_box_i64(1099u, l2);
+			return vader_box_i64(1106u, l2);
 		}
 		break;
 	}
@@ -238,7 +238,7 @@ static vader_box_t std_path$next_separator(vader_string_t l0, int64_t l1) {
 	l3 = (int64_t) vader_string_byte_len(l0);
 	while ((l2 < l3)) {
 		if (vader_string_byte_at(l0, (size_t) l2) == INT32_C(47)) {
-			return vader_box_i64(1099u, l2);
+			return vader_box_i64(1106u, l2);
 		}
 		l2 = (l2 + INT64_C(1));
 	}
@@ -283,7 +283,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	}
 	l3 = std_path$root_length(l0, l1);
 	l4 = std_path$is_anchored(l0, l1);
-	vader_array_t* _a0_arr = vader_array_new(415u, 0u, 0u, 1095u);
+	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	l5 = (void*) _a0_arr;
 	l6 = l3;
 	while ((l6 <= l2)) {
@@ -299,10 +299,10 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 		if (t0) {
 			continue;
 		}
-		if (l9 == 498u) {
+		if (l9 == 504u) {
 			continue;
 		}
-		if (l9 == 500u) {
+		if (l9 == 506u) {
 			t1 = vader_array_length(((vader_array_t*) l5));
 			l11 = (t1 > INT64_C(0));
 		} else {
@@ -316,7 +316,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 			VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l12)
 			t2 = vader_array_box_slots(_a1_slotarr->buf)[vader_array_offset(_a1_slotarr) + (size_t) l12];
 			t3 = t2.payload.s;
-			l10 = t3 != 500u;
+			l10 = t3 != 506u;
 		} else {
 			l10 = false;
 		}
@@ -324,25 +324,25 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 			t2 = vader_array_remove_last((vader_array_t*) l5);
 			continue;
 		}
-		if (l9 != 500u) {
+		if (l9 != 506u) {
 			l13 = true;
 		} else {
 			l13 = !(l4);
 		}
 		if (l13) {
-			vader_array_push_scalar((vader_array_t*) l5, vader_box_string(1095u, l9));
+			vader_array_push_scalar((vader_array_t*) l5, vader_box_string(1102u, l9));
 		}
 	}
 	if (l3 == INT64_C(0)) {
 		t0 = std_core$is_empty__string(l5);
 		if (t0) {
-			{ vader_gc_top = gc_frame.prev; return 498u; }
+			{ vader_gc_top = gc_frame.prev; return 504u; }
 		}
 	}
-	vader_array_t* _a2_arr = vader_array_new(415u, 0u, 0u, 1095u);
+	vader_array_t* _a2_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	t4 = (void*) _a2_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a3_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a3_obj, 1654u);
+	vader_obj_header_init(_a3_obj, 1666u);
 	_a3_obj->f_parts = t4;
 	l14 = (void*) _a3_obj;
 	l9 = vader_string_byte_slice(l0, INT64_C(0), l3);
@@ -351,7 +351,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	l3 = vader_array_length(((vader_array_t*) l5));
 	while ((l2 < l3)) {
 		if ((l2 > INT64_C(0))) {
-			std_string__builder$append(l14, 544u);
+			std_string__builder$append(l14, 550u);
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l5);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -462,7 +462,7 @@ vader_string_t std_path$to_native(vader_string_t l0) {
 	t0 = vader_host_std_core$Runtime$current_os();
 	if (!(t0 != INT32_C(0))) {
 		l1 = (void*) &vader_fn_static___lambda_std_path_0;
-		t1 = std_string$replace_chars_where(l0, l1, 1278u);
+		t1 = std_string$replace_chars_where(l0, l1, 1284u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -478,7 +478,7 @@ vader_string_t std_path$to_path(vader_string_t l0) {
 	uint8_t l1;
 	bool t0;
 	vader_string_t t1;
-	t0 = std_string$ends_with(l0, 544u);
+	t0 = std_string$ends_with(l0, 550u);
 	if (!(t0)) {
 		return l0;
 	}
@@ -515,15 +515,15 @@ static vader_string_t std_path$to_posix_on(vader_string_t l0, uint8_t l1) {
 		{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l2 = (void*) &vader_fn_static___lambda_std_path_1;
-	l3 = std_string$replace_chars_where(l0, l2, 544u);
-	t0 = std_string$starts_with(l3, 559u);
+	l3 = std_string$replace_chars_where(l0, l2, 550u);
+	t0 = std_string$starts_with(l3, 565u);
 	if (t0) {
 		l4 = (int64_t) vader_string_byte_len(l3);
 		l5 = vader_string_byte_slice(l3, INT64_C(8), l4);
-		t1 = concat_2(546u, l5);
+		t1 = concat_2(552u, l5);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l3, 558u);
+	t0 = std_string$starts_with(l3, 564u);
 	if (!(t0)) {
 		{ vader_string_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
