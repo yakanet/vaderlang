@@ -11,7 +11,8 @@ vader_string_t std_string__builder$StringBuilder$std_core$Display$to_string(void
 	void** gc_raw_roots[3] = { &l0, &l2, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l7, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = vader_array_length(((vader_array_t*) ((vader_struct_std_string__builder$StringBuilder_t*) l0)->f_parts));
@@ -59,7 +60,7 @@ void std_string__builder$append_char(void* l0, uint32_t l1) {
 	void** gc_raw_roots[3] = { &l0, &l2, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_std_string__builder$StringBuilder_t*) l0)->f_parts;

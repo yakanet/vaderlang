@@ -42,7 +42,7 @@ void __lambda_vader_lower_dce_0(void* l0, void* l1) {
 	void* l3 = NULL;
 	int32_t l4;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_core_types$struct_backing(l1);
 	if (l2 == NULL) {
@@ -57,7 +57,7 @@ void __lambda_vader_lower_dce_0(void* l0, void* l1) {
 void* __lambda_vader_lower_dce_2(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(816u, 0u, 13u, 2558u);
 	t0 = (void*) _a0_arr;
@@ -73,7 +73,7 @@ void __lambda_vader_lower_dce_3(void* l0, int32_t l1, vader_string_t l2) {
 	void** gc_raw_roots[5] = { &l0, &l3, &l4, &l5, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = std_collections$Map$std_core$Index$at__string__AnyObject(((vader_struct___lambda_env_vader_lower_dce_4_t*) l0)->f_cap_0, l2);
@@ -105,10 +105,10 @@ void __lambda_vader_lower_dce_5(void* l0, vader_string_t l1, vader_string_t l2) 
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l3 = concat_3(l1, 4054u, l2);
+	l3 = concat_3(l1, 4063u, l2);
 	t0 = std_collections$add__string(((vader_struct___lambda_env_vader_lower_dce_6_t*) l0)->f_cap_0, l3);
 	if (t0) {
 		vader_array_push_scalar((vader_array_t*) ((vader_struct___lambda_env_vader_lower_dce_6_t*) l0)->f_cap_1, vader_box_string(1102u, l3));
@@ -120,7 +120,7 @@ void __lambda_vader_lower_dce_5(void* l0, vader_string_t l1, vader_string_t l2) 
 void __lambda_vader_lower_dce_7(void* l0, void* l1) {
 	void* l2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_lower_dce_8_t*) l0)->f_cap_0;
 	vader_core_types$for_each_type(l1, l2);
@@ -169,7 +169,7 @@ static bool vader_lower_dce$is_fn_root(void* l0, bool l1, bool l2, void* l3, voi
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l3, &l4, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l1) {
 		if (!(l2)) {
@@ -219,7 +219,7 @@ static bool vader_lower_dce$is_target_hole(void* l0) {
 	bool l1;
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1715u)) {
 		l1 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 20);
@@ -240,7 +240,7 @@ static void vader_lower_dce$mark_reachable(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
 	vader_string_t* gc_atom_roots[1] = { &l5 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_lower_ir$LoweredFnDecl_t*) l0)->f_origin)->f_symbol;
@@ -343,7 +343,8 @@ void* vader_lower_dce$prune_unreachable_fns(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[4] = { &l15, &l16, &l18, &l27 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 24u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 24u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
@@ -598,7 +599,7 @@ void* vader_lower_dce$prune_unreachable_fns(void* l0, void* l1) {
 			t1 = vader_array_box_slots(_a37_slotarr->buf)[vader_array_offset(_a37_slotarr) + (size_t) l22];
 			l15 = t1.payload.s;
 			l16 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l12)->f_method_name;
-			l18 = concat_3(l15, 4054u, l16);
+			l18 = concat_3(l15, 4063u, l16);
 			l20 = (void*) &vader_fn_static___lambda_vader_lower_dce_2;
 			t0 = std_collections$get_or_put_with__string__vader_lower_ir_LoweredVtableEntry__(l9, l18, l20);
 			vader_array_push_ref((vader_array_t*) t0, l12);

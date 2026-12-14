@@ -8,7 +8,7 @@ bool system_windows$close_handle(void* l0) {
 	bool l1;
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
@@ -33,7 +33,9 @@ void* system_windows$create_file_w(void* l0, uint32_t l1, uint32_t l2, vader_box
 	void* t2 = NULL;
 	vader_box_t* gc_roots[3] = { &l3, &l6, &l7 };
 	void** gc_raw_roots[2] = { &l0, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l7 = vader_host_system_windows$create_file_w$extern_import(l0, l1, l2, l3, l4, l5, l6);
 	if (l7.tag == 0u) {
@@ -59,7 +61,7 @@ bool system_windows$find_close(void* l0) {
 	bool l1;
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (t0) {
@@ -94,7 +96,8 @@ vader_string_t system_windows$find_data_name(void* l0) {
 	void** gc_raw_roots[3] = { &l0, &l3, &t2 };
 	vader_string_t* gc_atom_roots[1] = { &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = INT64_C(0);
@@ -135,7 +138,9 @@ void* system_windows$find_first_file_w(void* l0, void* l1) {
 	void* t2 = NULL;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_host_system_windows$find_first_file_w$extern_import(l0, l1);
 	if (l2.tag == 0u) {
@@ -160,7 +165,7 @@ void* system_windows$find_first_file_w(void* l0, void* l1) {
 bool system_windows$find_next_file_w(void* l0, void* l1) {
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (!(t0)) {
@@ -177,7 +182,7 @@ vader_string_t system_windows$from_wide(void* l0, int32_t l1) {
 	void** gc_raw_roots[2] = { &l0, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = system_windows$wide_to_utf8(l0, l1);
@@ -192,7 +197,7 @@ void system_windows$get_console_mode(void* l0, bool* __o0, uint32_t* __o1) {
 	bool t0;
 	int32_t t1;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(422u, 1u, 3u, 1109u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
@@ -215,7 +220,7 @@ uint32_t system_windows$get_current_directory_w(void* l0) {
 	int64_t t0;
 	uint32_t t1;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	t1 = vader_host_system_windows$get_current_directory_w$extern_import((uint32_t) (int32_t) ((int32_t) (int64_t) t0), l0);
@@ -228,7 +233,7 @@ uint32_t system_windows$get_environment_variable_w(void* l0, void* l1) {
 	int32_t t1;
 	uint32_t t2;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	t1 = ((int32_t) (int64_t) t0);
@@ -243,7 +248,7 @@ void system_windows$get_file_size_ex(void* l0, bool* __o0, int64_t* __o1) {
 	int64_t l3;
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 1u, 8u, 1106u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
@@ -265,7 +270,7 @@ uint32_t system_windows$get_file_type(void* l0) {
 	bool t0;
 	uint32_t t1;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (!(t0)) {
@@ -283,7 +288,9 @@ uint32_t system_windows$get_module_file_name_w(vader_box_t l0, void* l1) {
 	uint32_t t2;
 	vader_box_t* gc_roots[1] = { &l0 };
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	t1 = ((int32_t) (int64_t) t0);
@@ -300,7 +307,9 @@ void* system_windows$get_std_handle(uint32_t l0) {
 	void* t2 = NULL;
 	vader_box_t* gc_roots[1] = { &l1 };
 	void** gc_raw_roots[1] = { &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l1 = vader_host_system_windows$get_std_handle$extern_import(l0);
 	if (l1.tag == 0u) {
@@ -329,7 +338,7 @@ int32_t system_windows$multi_byte_to_wide_char(uint32_t l0, uint32_t l1, vader_s
 	void** gc_raw_roots[1] = { &l4 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l4));
@@ -343,7 +352,7 @@ void system_windows$query_performance_counter(bool* __o0, int64_t* __o1) {
 	bool l1;
 	int64_t l2;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 1u, 8u, 1106u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
@@ -361,7 +370,7 @@ void system_windows$query_performance_frequency(bool* __o0, int64_t* __o1) {
 	bool l1;
 	int64_t l2;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 1u, 8u, 1106u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
@@ -384,7 +393,9 @@ void system_windows$read_file(void* l0, void* l1, vader_box_t l2, bool* __o0, ui
 	int32_t t2;
 	vader_box_t* gc_roots[2] = { &l2, &l4 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(422u, 1u, 3u, 1109u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
@@ -410,7 +421,7 @@ void system_windows$read_file(void* l0, void* l1, vader_box_t l2, bool* __o0, ui
 bool system_windows$set_console_mode(void* l0, uint32_t l1) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
 	if (!(t0)) {
@@ -430,7 +441,7 @@ void* system_windows$to_wide(vader_string_t l0) {
 	void** gc_raw_roots[2] = { &l1, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(421u, 0u, 2u, 1108u);
@@ -484,7 +495,9 @@ static int32_t system_windows$wide_char_to_multi_byte(uint32_t l0, uint32_t l1, 
 	int32_t t1;
 	vader_box_t* gc_roots[2] = { &l4, &l5 };
 	void** gc_raw_roots[2] = { &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l2));
 	l6 = ((int32_t) (int64_t) t0);
@@ -502,7 +515,7 @@ static void* system_windows$wide_to_utf8(void* l0, int32_t l1) {
 	void* t0 = NULL;
 	int32_t t1;
 	void** gc_raw_roots[4] = { &l0, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((int64_t) (int32_t) l1);
 	vader_array_t* _a0_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) l2);
@@ -540,7 +553,9 @@ void system_windows$write_console_w(void* l0, void* l1, vader_box_t l2, bool* __
 	int32_t t2;
 	vader_box_t* gc_roots[2] = { &l2, &l4 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(422u, 1u, 3u, 1109u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
@@ -573,7 +588,9 @@ void system_windows$write_file(void* l0, void* l1, vader_box_t l2, bool* __o0, u
 	int32_t t2;
 	vader_box_t* gc_roots[2] = { &l2, &l4 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(422u, 1u, 3u, 1109u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);

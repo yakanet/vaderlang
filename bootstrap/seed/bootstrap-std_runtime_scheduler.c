@@ -42,7 +42,7 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_push_i64((vader_array_t*) ((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_waiters, l1);
 	vader_struct___defer_env_std_runtime_scheduler_5_t* _a0_obj = (vader_struct___defer_env_std_runtime_scheduler_5_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_runtime_scheduler_5_t));
@@ -74,7 +74,7 @@ void* std_runtime_scheduler$gate_or_new(void* l0) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	if (l1 == NULL) {
@@ -111,7 +111,7 @@ static void std_runtime_scheduler$let_go(void* l0) {
 }
 
 void std_runtime_scheduler$monitor_enter(void) {
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
 	vader_gc_top = &gc_frame;
 	vader_host_std_core$Runtime$monitor_enter();
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -123,7 +123,7 @@ bool std_runtime_scheduler$run_gated(void* l0, void* l1) {
 	bool t1;
 	int64_t t2;
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = (void*) &vader_data_221;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
@@ -175,14 +175,14 @@ static vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t
 	void** gc_raw_roots[1] = { &l2 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l4, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty_1(l1);
 	if (t0) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 3529u);
+		l3 = std_core$write_string_at(l2, l3, 3538u);
 		l3 = std_core$write_int(l2, l3, l0);
 		t1 = std_core$finish_buffer(l2, l3);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -191,7 +191,7 @@ static vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t
 	l3 = (int64_t) vader_string_byte_len(l4);
 	l2 = (void*) vader_buffer_new((size_t) (INT64_C(41) + l3));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 3529u);
+	l3 = std_core$write_string_at(l2, l3, 3538u);
 	l3 = std_core$write_int(l2, l3, l0);
 	l3 = std_core$write_string_at(l2, l3, 62u);
 	l3 = std_core$write_string_at(l2, l3, l4);
@@ -207,7 +207,7 @@ vader_string_t std_runtime_scheduler$thread_name(int64_t l0, vader_string_t l1, 
 	void** gc_raw_roots[1] = { &l3 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!(l2)) {
@@ -217,10 +217,10 @@ vader_string_t std_runtime_scheduler$thread_name(int64_t l0, vader_string_t l1, 
 	if (!(l0 == INT64_C(0))) {
 		l3 = (void*) vader_buffer_new((size_t) INT64_C(36));
 		l4 = INT64_C(0);
-		l4 = std_core$write_string_at(l3, l4, 1984u);
+		l4 = std_core$write_string_at(l3, l4, 1993u);
 		l4 = std_core$write_int(l3, l4, l0);
 		t0 = std_core$finish_buffer(l3, l4);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 1983u; }
+	{ vader_gc_top = gc_frame.prev; return 1992u; }
 }

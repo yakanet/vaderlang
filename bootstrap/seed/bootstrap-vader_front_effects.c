@@ -954,7 +954,7 @@ static void* __lambda_vader_front_effects_1(void* l0) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_params;
 	l2 = (void*) &vader_fn_static___lambda_vader_front_effects_2;
@@ -968,7 +968,7 @@ void* __lambda_vader_front_effects_10(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l0 = (void*) _a0_arr;
@@ -1045,7 +1045,7 @@ static bool __lambda_vader_front_effects_109(void* l0, void* l1) {
 void* __lambda_vader_front_effects_11(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(708u, 0u, 13u, 2274u);
 	t0 = (void*) _a0_arr;
@@ -1082,13 +1082,13 @@ void* __lambda_vader_front_effects_115(void* l0) {
 static bool __lambda_vader_front_effects_116(void* l0) {
 	vader_string_t t0;
 	t0 = ((vader_struct_toolchain_ast$Decorator_t*) l0)->f_name;
-	return t0 == 3533u;
+	return t0 == 3542u;
 }
 
 static bool __lambda_vader_front_effects_117(void* l0) {
 	vader_string_t t0;
 	t0 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_name;
-	return t0 == 3171u;
+	return t0 == 3180u;
 }
 
 static bool __lambda_vader_front_effects_118(vader_box_t l0) {
@@ -1122,7 +1122,9 @@ static bool __lambda_vader_front_effects_121(void* l0, void* l1) {
 	bool t2;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$ParamEffects_t*) l1)->f_accesses;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_122_t*) l0)->f_cap_0;
@@ -1240,7 +1242,7 @@ static bool __lambda_vader_front_effects_138(void* l0, void* l1) {
 	int32_t l3;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2231u))) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -1260,7 +1262,7 @@ static bool __lambda_vader_front_effects_138(void* l0, void* l1) {
 void* __lambda_vader_front_effects_14(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	t0 = (void*) _a0_arr;
@@ -1316,7 +1318,7 @@ static bool __lambda_vader_front_effects_148(void* l0, void* l1) {
 void* __lambda_vader_front_effects_15(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	t0 = (void*) _a0_arr;
@@ -1384,7 +1386,7 @@ static bool __lambda_vader_front_effects_158(void* l0, void* l1) {
 void* __lambda_vader_front_effects_16(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(699u, 0u, 13u, 2256u);
 	t0 = (void*) _a0_arr;
@@ -1410,7 +1412,7 @@ static bool __lambda_vader_front_effects_163(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_164_t*) l0)->f_cap_0;
 	t0 = vader_front_effects$may_hold_view(l1, l2);
@@ -1423,7 +1425,7 @@ bool __lambda_vader_front_effects_165(void* l0, void* l1) {
 	void* l4 = NULL;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_166_t*) l0)->f_cap_0;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_166_t*) l0)->f_cap_1;
@@ -1457,7 +1459,7 @@ static bool __lambda_vader_front_effects_169(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_170_t*) l0)->f_cap_0;
 	t0 = vader_front_effects$expr_reaches(l1, l2);
@@ -1471,7 +1473,7 @@ void* __lambda_vader_front_effects_17(void) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	l0 = (void*) _a0_arr;
@@ -1498,7 +1500,7 @@ static bool __lambda_vader_front_effects_171(void* l0, void* l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_172_t*) l0)->f_cap_0;
 	vader_struct___lambda_env_vader_front_effects_174_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_174_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_174_t));
@@ -1535,7 +1537,9 @@ static bool __lambda_vader_front_effects_175(void* l0, void* l1) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_176_t*) l0)->f_cap_0;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_176_t*) l0)->f_cap_1;
@@ -1607,7 +1611,7 @@ void __lambda_vader_front_effects_179(void* l0, void* l1) {
 void* __lambda_vader_front_effects_18(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	t0 = (void*) _a0_arr;
@@ -1635,7 +1639,7 @@ static vader_string_t __lambda_vader_front_effects_184(int32_t l0) {
 	void** gc_raw_roots[1] = { &l1 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
@@ -1670,7 +1674,7 @@ static bool __lambda_vader_front_effects_188(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_189_t*) l0)->f_cap_0;
 	t0 = vader_front_effects$may_be_element(l1, l2);
@@ -1688,7 +1692,7 @@ static bool __lambda_vader_front_effects_190(void* l0, void* l1) {
 	void* l3 = NULL;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$CallArg_t*) l1)->f_value;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_191_t*) l0)->f_cap_0;
@@ -1715,7 +1719,7 @@ uint8_t __lambda_vader_front_effects_196(void* l0, void* l1) {
 	int64_t l4;
 	uint8_t t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_197_t*) l0)->f_cap_0;
 	l3 = ((vader_struct_vader_front_effects$UsedDecl_t*) ((vader_struct___lambda_env_vader_front_effects_197_t*) l0)->f_cap_1)->f_typed;
@@ -1736,11 +1740,11 @@ static vader_string_t __lambda_vader_front_effects_199(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$UseStep_t*) l0)->f_user;
-	t0 = concat_3(1369u, l1, 1369u);
+	t0 = concat_3(1378u, l1, 1378u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1751,7 +1755,7 @@ void* __lambda_vader_front_effects_2(void) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l0 = (void*) _a0_arr;
@@ -1848,7 +1852,7 @@ static bool __lambda_vader_front_effects_28(void* l0, void* l1) {
 void* __lambda_vader_front_effects_3(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(713u, 0u, 13u, 2281u);
 	t0 = (void*) _a0_arr;
@@ -1864,7 +1868,7 @@ static bool __lambda_vader_front_effects_30(void* l0, int32_t l1) {
 void* __lambda_vader_front_effects_32(void) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(687u, 0u, 13u, 2236u);
 	t0 = (void*) _a0_arr;
@@ -1884,7 +1888,7 @@ static bool __lambda_vader_front_effects_33(void* l0, void* l1) {
 static bool __lambda_vader_front_effects_35(void* l0, void* l1) {
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$runs_unknown_value(l1);
 	if (t0) {
@@ -1898,7 +1902,7 @@ uint8_t __lambda_vader_front_effects_37(void* l0, void* l1) {
 	void* l2 = NULL;
 	void* l3 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1718u)) {
 		l2 = ((vader_struct_vader_front_effects$BodyShape_t*) ((vader_struct___lambda_env_vader_front_effects_38_t*) l0)->f_cap_0)->f_repeats;
@@ -1945,7 +1949,7 @@ void* __lambda_vader_front_effects_4(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l0 = (void*) _a0_arr;
@@ -2008,7 +2012,7 @@ static bool __lambda_vader_front_effects_46(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_47_t*) l0)->f_cap_0;
 	t0 = vader_front_effects$holds(l1, l2);
@@ -2042,7 +2046,7 @@ static void* __lambda_vader_front_effects_52(void* l0, int64_t l1) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_53_t*) l0)->f_cap_0;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_53_t*) l0)->f_cap_1;
@@ -2053,7 +2057,7 @@ static void* __lambda_vader_front_effects_52(void* l0, int64_t l1) {
 bool __lambda_vader_front_effects_54(void* l0) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_ast$left_out_of_call(l0);
 	{ bool __vret = !(t0); vader_gc_top = gc_frame.prev; return __vret; }
@@ -2087,7 +2091,9 @@ bool __lambda_vader_front_effects_58(void* l0, void* l1) {
 	bool t1;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_59_t*) l0)->f_cap_0;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
@@ -2137,7 +2143,7 @@ static bool __lambda_vader_front_effects_60(void* l0, void* l1) {
 	void* l4 = NULL;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_61_t*) l0)->f_cap_0;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_61_t*) l0)->f_cap_1;
@@ -2211,7 +2217,9 @@ bool __lambda_vader_front_effects_7(void* l0, int32_t l1) {
 	void* t2 = NULL;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[5] = { &l0, &l2, &l4, &l5, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_8_t*) l0)->f_cap_0;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
@@ -2255,7 +2263,7 @@ static bool __lambda_vader_front_effects_72(void* l0, void* l1) {
 	int64_t l3;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_73_t*) l0)->f_cap_0;
 	l3 = ((vader_struct___lambda_env_vader_front_effects_73_t*) l0)->f_cap_1;
@@ -2309,7 +2317,7 @@ static bool __lambda_vader_front_effects_82(void* l0, void* l1) {
 	void* l3 = NULL;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct___lambda_env_vader_front_effects_83_t*) l0)->f_cap_0;
 	l3 = ((vader_struct_vader_front_effects$LambdaRun_t*) l1)->f_at;
@@ -2351,7 +2359,7 @@ void* __lambda_vader_front_effects_9(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l0 = (void*) _a0_arr;
@@ -2490,7 +2498,7 @@ static int64_t vader_front_effects$access_key(void* l0, void* l1) {
 	int64_t l2;
 	int64_t t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Access_t*) l1)->f_path;
 	t0 = vader_front_effects$key_of(l0, l2, l1);
@@ -2502,7 +2510,7 @@ static void vader_front_effects$add_access(void* l0, void* l1, int64_t l2, int64
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_cut(((vader_struct_vader_front_effects$Access_t*) l1)->f_path);
 	if (t0) {
@@ -2525,7 +2533,7 @@ static int64_t vader_front_effects$add_copy(void* l0, int64_t l1, int64_t l2) {
 	void* l4 = NULL;
 	void* l5 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$next_root(l0);
 	l4 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_flows;
@@ -2545,7 +2553,7 @@ static void vader_front_effects$add_flow(void* l0, int64_t l1, int64_t l2, int64
 	void* l4 = NULL;
 	void* l5 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_flows;
 	vader_struct_vader_front_effects$Flow_t* _a0_obj = (vader_struct_vader_front_effects$Flow_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Flow_t));
@@ -2563,7 +2571,7 @@ static void vader_front_effects$add_flow(void* l0, int64_t l1, int64_t l2, int64
 static void vader_front_effects$add_line(void* l0, int32_t l1, int32_t l2) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l1 != l2) {
 		t0 = std_core$$array$Contains$contains__i32(l0, l1);
@@ -2579,7 +2587,7 @@ static void vader_front_effects$add_line(void* l0, int32_t l1, int32_t l2) {
 static void vader_front_effects$add_mark(void* l0, int64_t l1, int64_t l2, uint8_t l3, void* l4, int64_t l5) {
 	void* l6 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l4, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_front_effects$Access_t* _a0_obj = (vader_struct_vader_front_effects$Access_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Access_t));
 	vader_obj_header_init(_a0_obj, 2224u);
@@ -2602,7 +2610,7 @@ static void vader_front_effects$add_mark(void* l0, int64_t l1, int64_t l2, uint8
 static int32_t vader_front_effects$add_node(void* l0, void* l1) {
 	int64_t t0, t1;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_push_ref((vader_array_t*) ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_functions, l1);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_functions));
@@ -2617,7 +2625,7 @@ static int64_t vader_front_effects$add_root(void* l0, int64_t l1) {
 	void* l5 = NULL;
 	void* l6 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l3, &l4, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$next_root(l0);
 	l4 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_seeds;
@@ -2661,7 +2669,7 @@ static void vader_front_effects$add_run(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8 };
 	vader_string_t* gc_atom_roots[1] = { &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = l0;
@@ -2709,7 +2717,7 @@ static int64_t vader_front_effects$add_site(void* l0, void* l1, void* l2, void* 
 	int64_t l7, l8, l10;
 	void* l9 = NULL;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l7 = vader_front_effects$fresh_slot(l0);
 	l8 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_arguments;
@@ -2743,7 +2751,7 @@ static vader_string_t vader_front_effects$also_label(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[2] = { &l4, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty__i32(l0);
@@ -2774,7 +2782,7 @@ static void* vader_front_effects$any_effects(void) {
 	void* l1 = NULL;
 	void* l2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l0 = (void*) _a0_arr;
@@ -2825,7 +2833,8 @@ static vader_box_t vader_front_effects$any_field(void* l0, void* l1, vader_box_t
 	void** gc_raw_roots[6] = { &l0, &l1, &l3, &l4, &l5, &l6 };
 	vader_string_t* gc_atom_roots[2] = { &l9, &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$struct_fields_of(l0, l1);
@@ -2865,12 +2874,12 @@ static vader_box_t vader_front_effects$any_field(void* l0, void* l1, vader_box_t
 static int64_t vader_front_effects$appended_path(void* l0, int64_t l1) {
 	int64_t t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!(l1 == INT64_C(0))) {
 		{ vader_gc_top = gc_frame.prev; return INT64_C(0); }
 	}
-	t0 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1279u);
+	t0 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1288u);
 	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -2884,7 +2893,7 @@ static bool vader_front_effects$apply_constraints(void* l0, void* l1, void* l2, 
 	void* l13 = NULL;
 	bool t0;
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l8, &l9, &l10, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l5 = false;
 	l6 = INT64_C(0);
@@ -2951,7 +2960,9 @@ static bool vader_front_effects$apply_site(void* l0, void* l1, void* l2, int64_t
 	void** gc_raw_roots[13] = {
 		&l0, &l1, &l2, &l4, &l9, &l15, &l16, &l18, &l19, &l20, &l21, &l24, &l26,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 13u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 13u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l6 = false;
 	l7 = INT64_C(0);
@@ -3033,7 +3044,8 @@ static vader_string_t vader_front_effects$argument_label(void* l0, void* l1, int
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
 	vader_string_t* gc_atom_roots[3] = { &l3, &l7, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$display_steps(l1, l2);
@@ -3042,14 +3054,14 @@ static vader_string_t vader_front_effects$argument_label(void* l0, void* l1, int
 	l6 = vader_front_effects$parameter_name(l4, l5);
 	if (!(l6.tag == 0u)) {
 		l7 = l6.payload.s;
-		t0 = concat_4(1369u, l7, l3, 1369u);
+		t0 = concat_4(1378u, l7, l3, 1378u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l3 == 0u)) {
-		t0 = concat_3(3004u, l3, 1369u);
+		t0 = concat_3(3013u, l3, 1378u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 2984u; }
+	{ vader_gc_top = gc_frame.prev; return 2993u; }
 }
 
 static void* vader_front_effects$as_touched(void* l0, void* l1, void* l2) {
@@ -3058,7 +3070,7 @@ static void* vader_front_effects$as_touched(void* l0, void* l1, void* l2) {
 	void* l5 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Access_t*) l2)->f_effect != INT32_C(6)) {
 		vader_array_t* _a0_arr = vader_array_new(683u, 1u, 13u, 2224u);
@@ -3105,7 +3117,8 @@ static void vader_front_effects$assign(void* l0, void* l1, vader_box_t l2) {
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
 	vader_string_t* gc_atom_roots[1] = { &l4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1720u)) {
@@ -3149,7 +3162,9 @@ static void vader_front_effects$assign_element(void* l0, void* l1, vader_box_t l
 	int64_t l6;
 	vader_box_t* gc_roots[3] = { &l2, &l4, &l5 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l3, &l7, &l8, &l9, &l10 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_target;
 	vader_front_effects$note_write(l0, l3);
@@ -3181,7 +3196,7 @@ static void vader_front_effects$assign_element(void* l0, void* l1, vader_box_t l
 			}
 		}
 	}
-	l6 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1279u);
+	l6 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1288u);
 	l3 = ((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_span;
 	vader_front_effects$mark(l0, l4, l6, (uint8_t) 0, l3);
 	l3 = ((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_span;
@@ -3202,7 +3217,8 @@ static void vader_front_effects$assign_name(void* l0, void* l1, vader_box_t l2) 
 	void** gc_raw_roots[4] = { &l0, &l1, &l5, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$ident_value(l0, l1);
@@ -3239,7 +3255,7 @@ static void* vader_front_effects$at_path(void* l0, int64_t l1) {
 	int64_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Root_t*) l0)->f_path;
 	if (!(l1 == l2)) {
@@ -3262,7 +3278,7 @@ static vader_box_t vader_front_effects$below(vader_string_t l0, vader_box_t l1) 
 	vader_box_t* gc_roots[2] = { &l1, &l3 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 0u, gc_roots, NULL, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = l1;
@@ -3301,7 +3317,8 @@ static void* vader_front_effects$beside_touches(void* l0, void* l1) {
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l4, &l7, &l11, &l14, &l17, &l24, &l25 };
 	vader_string_t* gc_atom_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 10u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 10u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(717u, 0u, 13u, 2289u);
@@ -3378,7 +3395,7 @@ static bool vader_front_effects$binary_reaches(void* l0, void* l1) {
 	bool l2;
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_toolchain_ast$BinaryExpr_t*) l0)->f_op == INT32_C(10)) {
 		l2 = true;
@@ -3411,7 +3428,9 @@ static vader_box_t vader_front_effects$binary_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l3, &l4, &t0 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l6, &l8, &l9, &l10, &l11, &l12 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$BinaryExpr_t*) l1)->f_left;
 	l3 = vader_front_effects$value(l0, l2);
@@ -3469,7 +3488,9 @@ static void vader_front_effects$bind(void* l0, void* l1, vader_box_t l2) {
 	vader_box_t l7 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l2, &l7 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1754u)) {
 		l3 = ((vader_struct_toolchain_ast$SimpleBinding_t*) l1)->f_name_span;
@@ -3485,7 +3506,7 @@ static void vader_front_effects$bind(void* l0, void* l1, vader_box_t l2) {
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l5)
 			l6 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l5);
-			l7 = vader_front_effects$step_slot(l0, l2, 1279u);
+			l7 = vader_front_effects$step_slot(l0, l2, 1288u);
 			vader_front_effects$bind(l0, l6, l7);
 			l5 = (l5 + INT64_C(1));
 			VADER_POLL()
@@ -3511,7 +3532,8 @@ static void vader_front_effects$bind_copy(void* l0, int64_t l1, vader_box_t l2, 
 	void** gc_raw_roots[4] = { &l0, &l3, &l4, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l2.tag == 0u) {
@@ -3560,7 +3582,8 @@ static void vader_front_effects$bind_pattern(void* l0, void* l1, vader_box_t l2)
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l6, &l7 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1733u)) {
@@ -3614,7 +3637,9 @@ static void vader_front_effects$bind_symbol(void* l0, void* l1, vader_box_t l2) 
 	int64_t l6;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_resolver$ResolvedModule_t*) ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed)->f_resolved)->f_idents;
 	l4 = toolchain_span$Span$std_core$Hash$hash(l1);
@@ -3636,7 +3661,7 @@ static uint8_t vader_front_effects$binding_outcome(void* l0, void* l1, bool l2) 
 	void* t1 = NULL;
 	uint8_t t2;
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = (void*) &vader_fn_static_vader_front_effects$modifies;
 	t0 = vader_front_effects$either(l1, l3);
@@ -3687,7 +3712,7 @@ static void* vader_front_effects$bindings(void* l0) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_typed;
 	l2 = ((vader_struct_vader_front_effects$BodyShape_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_shape)->f_lets;
@@ -3755,7 +3780,9 @@ static vader_box_t vader_front_effects$block_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$BlockExpr_t*) l1)->f_stmts;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -3784,7 +3811,7 @@ static void* vader_front_effects$body_ctx(void* l0, void* l1, void* l2, void* l3
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_effects$FrozenBody_t*) l0)->f_node;
 	if (!((t0 < INT32_C(0)))) {
@@ -3815,7 +3842,9 @@ static void* vader_front_effects$body_of(void* l0, int32_t l1) {
 	int64_t t1;
 	vader_box_t* gc_roots[1] = { &l15 };
 	void** gc_raw_roots[12] = { &l0, &l2, &l3, &l6, &l8, &l9, &l10, &l11, &l12, &l17, &l18, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 12u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 12u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -4022,7 +4051,9 @@ static bool vader_front_effects$bound_each_run(void* l0, vader_box_t l1, void* l
 	bool t0;
 	vader_box_t* gc_roots[2] = { &l1, &l4 };
 	void** gc_raw_roots[5] = { &l0, &l2, &l5, &l6, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = l1;
 	if (l4.tag == 0u) {
@@ -4131,7 +4162,9 @@ static vader_box_t vader_front_effects$branch_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (!((l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 1679u || ((vader_obj_header_t*) l1)->type_index == 1682u || ((vader_obj_header_t*) l1)->type_index == 1683u || ((vader_obj_header_t*) l1)->type_index == 1684u || ((vader_obj_header_t*) l1)->type_index == 1687u || ((vader_obj_header_t*) l1)->type_index == 1688u || ((vader_obj_header_t*) l1)->type_index == 1689u || ((vader_obj_header_t*) l1)->type_index == 1704u || ((vader_obj_header_t*) l1)->type_index == 1712u || ((vader_obj_header_t*) l1)->type_index == 1713u || ((vader_obj_header_t*) l1)->type_index == 1714u || ((vader_obj_header_t*) l1)->type_index == 1717u || ((vader_obj_header_t*) l1)->type_index == 1719u || ((vader_obj_header_t*) l1)->type_index == 1720u || ((vader_obj_header_t*) l1)->type_index == 1723u || ((vader_obj_header_t*) l1)->type_index == 1728u || ((vader_obj_header_t*) l1)->type_index == 1730u || ((vader_obj_header_t*) l1)->type_index == 1731u || ((vader_obj_header_t*) l1)->type_index == 1734u || ((vader_obj_header_t*) l1)->type_index == 1738u || ((vader_obj_header_t*) l1)->type_index == 1742u || ((vader_obj_header_t*) l1)->type_index == 1748u || ((vader_obj_header_t*) l1)->type_index == 1753u || ((vader_obj_header_t*) l1)->type_index == 1755u || ((vader_obj_header_t*) l1)->type_index == 1760u || ((vader_obj_header_t*) l1)->type_index == 1770u)))) {
 		l2 = l1;
@@ -4213,7 +4246,8 @@ static vader_box_t vader_front_effects$built_views(void* l0, void* l1, vader_box
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l5, &l6, &l7, &l10, &l11, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l13, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed)->f_expr_types;
@@ -4340,7 +4374,7 @@ static void* vader_front_effects$by_root_and_callee(void* l0) {
 	int64_t l3, l4, l10, l11;
 	bool t0;
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l5, &l6, &l7, &l8, &l9, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(400u, 0u, 13u, 717u);
 	l1 = (void*) _a0_arr;
@@ -4400,7 +4434,9 @@ static vader_box_t vader_front_effects$call(void* l0, void* l1, void* l2, void* 
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l6, &l14, &t1 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l7, &l8, &l9, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l7 = l1;
 	if (l7 == NULL) {
@@ -4486,7 +4522,7 @@ static bool vader_front_effects$call_reaches(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$expr_reaches(((vader_struct_toolchain_ast$CallExpr_t*) l0)->f_callee, l1);
 	if (t0) {
@@ -4526,7 +4562,7 @@ static void* vader_front_effects$call_sources(void* l0, void* l1, void* l2) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(878u, 0u, 13u, 3005u);
 	l3 = (void*) _a0_arr;
@@ -4564,7 +4600,9 @@ static void* vader_front_effects$call_targets(void* l0, void* l1, vader_box_t l2
 	void* t1 = NULL;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (!(l2.tag == 0u)) {
 		t0 = ((int64_t) l2.payload.i);
@@ -4598,7 +4636,9 @@ static vader_box_t vader_front_effects$call_value(void* l0, void* l1) {
 	vader_box_t t2 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l10, &l14, &t2 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l4, &l5, &l6, &l9, &l11, &l12, &l13, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$CallExpr_t*) l1)->f_id;
 	l4 = vader_front_effects$site_callee(l0, (uint8_t) 0, l3);
@@ -4670,7 +4710,7 @@ static void* vader_front_effects$callback_positions(void* l0) {
 	void* t0 = NULL;
 	void* t1 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l1 = (void*) _a0_arr;
@@ -4770,7 +4810,9 @@ static void* vader_front_effects$called_params(void* l0, void* l1, void* l2) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l16 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l9, &l10, &l11, &l14 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$task_spans(l1, l2);
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
@@ -4834,14 +4876,15 @@ static void* vader_front_effects$called_touch(void* l0, void* l1, vader_string_t
 	void** gc_raw_roots[7] = { &l0, &l1, &l3, &l12, &l13, &l14, &t0 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l7, &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = l0;
 	l4 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_root;
 	l5 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_path;
 	l6 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_kind;
-	l7 = concat_3(1369u, l2, 1369u);
+	l7 = concat_3(1378u, l2, 1378u);
 	l8 = vader_box_obj(0u, NULL);
 	l9 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_name;
 	l10 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_slot;
@@ -4890,7 +4933,7 @@ static void* vader_front_effects$callee_access(void* l0, void* l1, int64_t l2, i
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2231u)) {
 		if (l1 == NULL) {
@@ -4927,7 +4970,7 @@ static vader_string_t vader_front_effects$callee_label(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[4] = { &l1, &l2, &t0, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1720u)) {
@@ -4942,7 +4985,7 @@ static vader_string_t vader_front_effects$callee_label(void* l0) {
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1728u)) {
 		t0 = vader_front_effects$callee_label(((vader_struct_toolchain_ast$IndexExpr_t*) l0)->f_target);
-		t1 = concat_2(t0, 1279u);
+		t1 = concat_2(t0, 1288u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1687u))) {
@@ -4963,7 +5006,7 @@ static void* vader_front_effects$callee_nodes(void* l0) {
 	int32_t l9;
 	void* t0 = NULL;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l5, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l1 = (void*) _a0_arr;
@@ -5041,7 +5084,9 @@ static void* vader_front_effects$callee_stores(void* l0, int32_t l1, void* l2) {
 	void** gc_raw_roots[16] = {
 		&l0, &l2, &l3, &l4, &l5, &l8, &l9, &l12, &l14, &l17, &l24, &l28, &l32, &l33, &l34, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 16u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 16u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index)->f_functions);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -5157,7 +5202,7 @@ static void* vader_front_effects$callers_of(void* l0) {
 	void* l8 = NULL;
 	int32_t l7, l9;
 	void** gc_raw_roots[4] = { &l0, &l2, &l4, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_array_length(((vader_array_t*) l0));
 	l2 = (void*) &vader_fn_static___lambda_vader_front_effects_14;
@@ -5199,7 +5244,7 @@ static void* vader_front_effects$callers_of_1(void* l0, void* l1) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l2 = (void*) _a0_arr;
@@ -5276,7 +5321,7 @@ static void* vader_front_effects$calls_down(vader_string_t l0, void* l1) {
 	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 1u, 0u, 1102u);
@@ -5292,7 +5337,7 @@ static vader_string_t vader_front_effects$captured_name(void* l0, void* l1, void
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_effects$Touch_t*) l2)->f_name;
@@ -5318,7 +5363,7 @@ static void* vader_front_effects$captured_slots(void* l0, void* l1) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l9, &l10, &l13, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(719u, 0u, 13u, 2292u);
 	l2 = (void*) _a0_arr;
@@ -5407,7 +5452,7 @@ static void* vader_front_effects$carried(void* l0, void* l1) {
 	int64_t l2, l3;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Flow_t*) l1)->f_path;
 	l3 = ((vader_struct_vader_front_effects$Flow_t*) l1)->f_under;
@@ -5450,7 +5495,9 @@ static void* vader_front_effects$carried_of(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[13] = {
 		&l0, &l1, &l2, &l3, &l7, &l8, &l9, &l12, &l14, &l15, &l16, &l17, &t1,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 13u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 13u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_sending)->f_many;
 	if (t0) {
@@ -5601,7 +5648,9 @@ static bool vader_front_effects$carries_door_task(void* l0, void* l1, vader_box_
 	bool t0;
 	vader_box_t* gc_roots[2] = { &l2, &l12 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7, &l8, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1720u)) {
 		l4 = vader_front_effects$bindings(l0);
@@ -5713,7 +5762,8 @@ static void vader_front_effects$check_beside(void* l0, void* l1, void* l2, void*
 	};
 	vader_string_t* gc_atom_roots[2] = { &l8, &l26 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 16u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 16u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l7 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_param;
@@ -5760,7 +5810,7 @@ static void vader_front_effects$check_beside(void* l0, void* l1, void* l2, void*
 			l20 = l21;
 			l22 = (void*) vader_buffer_new((size_t) INT64_C(69));
 			l23 = INT64_C(0);
-			l23 = std_core$write_string_at(l22, l23, 2233u);
+			l23 = std_core$write_string_at(l22, l23, 2242u);
 			l24 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at)->f_start)->f_offset;
 			l23 = std_core$write_int(l22, l23, l24);
 			l23 = std_core$write_string_at(l22, l23, 19u);
@@ -5798,7 +5848,7 @@ static void vader_front_effects$check_beside(void* l0, void* l1, void* l2, void*
 		l14 = l15;
 		l16 = (void*) vader_buffer_new((size_t) INT64_C(69));
 		l12 = INT64_C(0);
-		l12 = std_core$write_string_at(l16, l12, 2233u);
+		l12 = std_core$write_string_at(l16, l12, 2242u);
 		l17 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at)->f_start)->f_offset;
 		l12 = std_core$write_int(l16, l12, l17);
 		l12 = std_core$write_string_at(l16, l12, 19u);
@@ -5826,7 +5876,7 @@ static void vader_front_effects$check_body(void* l0, void* l1, void* l2) {
 	int64_t l6, l7;
 	void* t0 = NULL;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	l3 = (void*) _a0_arr;
@@ -5906,7 +5956,8 @@ static void vader_front_effects$check_door(void* l0, void* l1, void* l2, void* l
 	};
 	vader_string_t* gc_atom_roots[4] = { &l9, &l24, &t2, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 28u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 28u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l6 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_param;
@@ -5929,7 +5980,7 @@ static void vader_front_effects$check_door(void* l0, void* l1, void* l2, void* l
 						l7 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at;
 						t2 = vader_front_effects$entry_label(l2);
 						t3 = concat_2(t2, 190u);
-						l9 = concat_2(t3, 2382u);
+						l9 = concat_2(t3, 2391u);
 						vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 						vader_obj_header_init(_a0_obj, 2287u);
 						_a0_obj->f_kind = (uint8_t) 6;
@@ -6005,7 +6056,7 @@ static void vader_front_effects$check_door(void* l0, void* l1, void* l2, void* l
 				l20 = (int64_t) vader_string_byte_len(l24);
 				l17 = (void*) vader_buffer_new((size_t) (INT64_C(49) + l20));
 				l25 = INT64_C(0);
-				l25 = std_core$write_string_at(l17, l25, 3343u);
+				l25 = std_core$write_string_at(l17, l25, 3352u);
 				l25 = std_core$write_int(l17, l25, l18);
 				l25 = std_core$write_string_at(l17, l25, 19u);
 				l25 = std_core$write_string_at(l17, l25, l24);
@@ -6168,7 +6219,7 @@ static void vader_front_effects$check_exclusive(void* l0, void* l1, void* l2) {
 	int64_t l4, l5, l7, l8;
 	bool t0;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l9, &l10, &l11, &l12 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_sites;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -6222,7 +6273,8 @@ static void vader_front_effects$check_kept(void* l0, void* l1, void* l2, void* l
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l10, &l11, &l12, &l15 };
 	vader_string_t* gc_atom_roots[1] = { &l14 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$lambda_param_roots(l1, l2);
@@ -6305,7 +6357,8 @@ static void vader_front_effects$check_kept_store(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l8, &l9, &l10, &l11, &l13 };
 	vader_string_t* gc_atom_roots[1] = { &l15 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$inside(((vader_struct_toolchain_ast$LambdaExpr_t*) l2)->f_span, l5);
@@ -6392,7 +6445,9 @@ static void vader_front_effects$check_main_thread(void* l0, void* l1, void* l2, 
 	void** gc_raw_roots[13] = {
 		&l0, &l1, &l2, &l3, &l5, &l9, &l11, &l12, &l13, &l14, &l15, &l16, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 13u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 13u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at)->f_start)->f_line;
 	l5 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_entry;
@@ -6496,7 +6551,8 @@ static void vader_front_effects$check_member(void* l0, void* l1, void* l2, void*
 		&l23, &l28, &l29, &l30, &l31, &l32, &l37, &l40, &l41, &l42, &t3,
 	};
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 21u, gc_roots, gc_raw_roots, 0u, NULL, 11u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 21u, .raw = gc_raw_roots,
+		.natoms = 11u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_typecheck$has_self_param(l3);
@@ -6558,7 +6614,7 @@ static void vader_front_effects$check_member(void* l0, void* l1, void* l2, void*
 					l25 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l24));
 					l26 = INT64_C(0);
 					l26 = std_core$write_string_at(l25, l26, l23);
-					l26 = std_core$write_string_at(l25, l26, 582u);
+					l26 = std_core$write_string_at(l25, l26, 591u);
 					l27 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) l21)->f_start)->f_offset;
 					l26 = std_core$write_int(l25, l26, l27);
 					l28 = std_core$finish_buffer(l25, l26);
@@ -6566,25 +6622,25 @@ static void vader_front_effects$check_member(void* l0, void* l1, void* l2, void*
 					if (t0) {
 						l29 = vader_core_types$display_type(l2);
 						l30 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TraitType_t*) ((vader_struct_vader_front_effects$RunAtOnce_t*) l1)->f_implemented)->f_symbol)->f_name;
-						l31 = concat_5(1369u, l29, 1509u, l30, 1777u);
+						l31 = concat_5(1378u, l29, 1518u, l30, 1786u);
 						l8 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$RunAtOnce_t*) l1)->f_door)->f_start)->f_line;
 						t3 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$RunAtOnce_t*) l1)->f_door)->f_start)->f_file;
 						l32 = vader_front_effects$file_name(t3);
 						l33 = (int64_t) vader_string_byte_len(l32);
 						l34 = (void*) vader_buffer_new((size_t) (INT64_C(50) + l33));
 						l35 = INT64_C(0);
-						l35 = std_core$write_string_at(l34, l35, 3535u);
+						l35 = std_core$write_string_at(l34, l35, 3544u);
 						l36 = ((int64_t) (int32_t) l8);
 						l35 = std_core$write_int(l34, l35, l36);
 						l35 = std_core$write_string_at(l34, l35, 233u);
 						l35 = std_core$write_string_at(l34, l35, l32);
-						l35 = std_core$write_string_at(l34, l35, 1370u);
+						l35 = std_core$write_string_at(l34, l35, 1379u);
 						l37 = std_core$finish_buffer(l34, l35);
 						l38 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index)->f_paths;
 						l39 = ((vader_struct_vader_front_effects$Access_t*) l10)->f_path;
-						l40 = vader_front_effects$place_label(l38, 3387u, l39);
-						l41 = concat_3(3370u, l40, 1763u);
-						l42 = concat_4(l31, l37, l41, 3597u);
+						l40 = vader_front_effects$place_label(l38, 3396u, l39);
+						l41 = concat_3(3379u, l40, 1772u);
+						l42 = concat_4(l31, l37, l41, 3606u);
 						vader_struct_vader_front_effects$TaskFault_t* _a3_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 						vader_obj_header_init(_a3_obj, 2287u);
 						_a3_obj->f_kind = (uint8_t) 1;
@@ -6640,7 +6696,8 @@ static void vader_front_effects$check_parks(void* l0, void* l1, void* l2, void* 
 	};
 	vader_string_t* gc_atom_roots[6] = { &l14, &l15, &l16, &l17, &l18, &l19 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 13u, gc_roots, gc_raw_roots, 0u, NULL, 6u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 13u, .raw = gc_raw_roots,
+		.natoms = 6u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_sites;
@@ -6666,14 +6723,14 @@ static void vader_front_effects$check_parks(void* l0, void* l1, void* l2, void* 
 			}
 			l13 = ((vader_struct_vader_front_effects$Site_t*) l7)->f_at;
 			l14 = vader_front_effects$display_chain(l12);
-			l15 = concat_3(3600u, l14, 481u);
+			l15 = concat_3(3609u, l14, 481u);
 			vader_array_t* _a1_slotarr = ((vader_array_t*) l12);
 			VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(0))
 			t2 = vader_array_box_slots(_a1_slotarr->buf)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(0)];
 			l16 = t2.payload.s;
 			l17 = vader_front_effects$outside_lock_help(l1, l7, l16);
-			l18 = concat_2(3107u, l17);
+			l18 = concat_2(3116u, l17);
 			l19 = concat_2(l15, l18);
 			vader_struct_vader_front_effects$TaskFault_t* _a2_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 			vader_obj_header_init(_a2_obj, 2287u);
@@ -6738,7 +6795,8 @@ static void vader_front_effects$check_rebinds(void* l0, void* l1, void* l2, void
 		&l30, &l32, &l33, &l37, &l38, &l39, &l40, &l56, &l58, &l63, &t2,
 	};
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 28u, NULL, gc_raw_roots, 0u, NULL, 11u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 28u, .raw = gc_raw_roots, .natoms = 11u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l7 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_entry;
@@ -6789,7 +6847,7 @@ static void vader_front_effects$check_rebinds(void* l0, void* l1, void* l2, void
 			if (t0) {
 				l27 = (void*) vader_buffer_new((size_t) INT64_C(27));
 				l28 = INT64_C(0);
-				l28 = std_core$write_string_at(l27, l28, 3321u);
+				l28 = std_core$write_string_at(l27, l28, 3330u);
 				l29 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Use_t*) l19)->f_at)->f_start)->f_offset;
 				l28 = std_core$write_int(l27, l28, l29);
 				l30 = std_core$finish_buffer(l27, l28);
@@ -6797,16 +6855,16 @@ static void vader_front_effects$check_rebinds(void* l0, void* l1, void* l2, void
 				if (t0) {
 					l31 = ((vader_struct_vader_front_effects$Use_t*) l19)->f_at;
 					l32 = ((vader_struct_vader_front_effects$Use_t*) l12)->f_name;
-					l33 = concat_3(1369u, l32, 1594u);
+					l33 = concat_3(1378u, l32, 1603u);
 					l34 = (void*) vader_buffer_new((size_t) INT64_C(67));
 					l35 = INT64_C(0);
-					l35 = std_core$write_string_at(l34, l35, 3034u);
+					l35 = std_core$write_string_at(l34, l35, 3043u);
 					l36 = ((int64_t) (int32_t) l8);
 					l35 = std_core$write_int(l34, l35, l36);
 					l35 = std_core$write_string_at(l34, l35, 175u);
 					l37 = std_core$finish_buffer(l34, l35);
 					l38 = ((vader_struct_vader_front_effects$Use_t*) l12)->f_name;
-					l39 = concat_3(1897u, l38, 1746u);
+					l39 = concat_3(1906u, l38, 1755u);
 					l40 = concat_3(l33, l37, l39);
 					vader_struct_vader_front_effects$TaskFault_t* _a2_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 					vader_obj_header_init(_a2_obj, 2287u);
@@ -6843,7 +6901,7 @@ static void vader_front_effects$check_rebinds(void* l0, void* l1, void* l2, void
 						if (t0) {
 							l53 = (void*) vader_buffer_new((size_t) INT64_C(27));
 							l54 = INT64_C(0);
-							l54 = std_core$write_string_at(l53, l54, 3321u);
+							l54 = std_core$write_string_at(l53, l54, 3330u);
 							l55 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Use_t*) l45)->f_at)->f_start)->f_offset;
 							l54 = std_core$write_int(l53, l54, l55);
 							l56 = std_core$finish_buffer(l53, l54);
@@ -6854,14 +6912,14 @@ static void vader_front_effects$check_rebinds(void* l0, void* l1, void* l2, void
 								l59 = (int64_t) vader_string_byte_len(l58);
 								l60 = (void*) vader_buffer_new((size_t) (INT64_C(64) + l59));
 								l61 = INT64_C(0);
-								l61 = std_core$write_string_at(l60, l61, 3590u);
+								l61 = std_core$write_string_at(l60, l61, 3599u);
 								l62 = ((int64_t) (int32_t) l8);
 								l61 = std_core$write_int(l60, l61, l62);
 								l61 = std_core$write_string_at(l60, l61, 256u);
 								l61 = std_core$write_string_at(l60, l61, l58);
-								l61 = std_core$write_string_at(l60, l61, 1708u);
+								l61 = std_core$write_string_at(l60, l61, 1717u);
 								t2 = std_core$finish_buffer(l60, l61);
-								l63 = concat_2(t2, 3612u);
+								l63 = concat_2(t2, 3621u);
 								vader_struct_vader_front_effects$TaskFault_t* _a4_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 								vader_obj_header_init(_a4_obj, 2287u);
 								_a4_obj->f_kind = (uint8_t) 2;
@@ -6922,7 +6980,8 @@ static void vader_front_effects$check_rebound_beside(void* l0, void* l1, void* l
 	};
 	vader_string_t* gc_atom_roots[6] = { &l3, &l31, &l33, &l38, &l39, &l40 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 23u, NULL, gc_raw_roots, 0u, NULL, 6u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 23u, .raw = gc_raw_roots, .natoms = 6u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l6 = ((vader_struct_vader_front_effects$Door_t*) l1)->f_entry;
@@ -7005,7 +7064,7 @@ static void vader_front_effects$check_rebound_beside(void* l0, void* l1, void* l
 			l19 = l20;
 			l27 = (void*) vader_buffer_new((size_t) INT64_C(55));
 			l28 = INT64_C(0);
-			l28 = std_core$write_string_at(l27, l28, 2234u);
+			l28 = std_core$write_string_at(l27, l28, 2243u);
 			l29 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_site)->f_at)->f_start)->f_offset;
 			l28 = std_core$write_int(l27, l28, l29);
 			l28 = std_core$write_string_at(l27, l28, 19u);
@@ -7019,16 +7078,16 @@ static void vader_front_effects$check_rebound_beside(void* l0, void* l1, void* l
 				l34 = (int64_t) vader_string_byte_len(l33);
 				l35 = (void*) vader_buffer_new((size_t) (INT64_C(52) + l34));
 				l36 = INT64_C(0);
-				l36 = std_core$write_string_at(l35, l36, 1369u);
+				l36 = std_core$write_string_at(l35, l36, 1378u);
 				l36 = std_core$write_string_at(l35, l36, l33);
-				l36 = std_core$write_string_at(l35, l36, 1593u);
+				l36 = std_core$write_string_at(l35, l36, 1602u);
 				t1 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Use_t*) l19)->f_at)->f_start)->f_line;
 				l37 = ((int64_t) (int32_t) t1);
 				l36 = std_core$write_int(l35, l36, l37);
 				l36 = std_core$write_string_at(l35, l36, 451u);
 				l38 = std_core$finish_buffer(l35, l36);
-				l39 = concat_3(3985u, l3, 265u);
-				l40 = concat_3(l38, l39, 3027u);
+				l39 = concat_3(3994u, l3, 265u);
+				l40 = concat_3(l38, l39, 3036u);
 				vader_struct_vader_front_effects$TaskFault_t* _a8_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 				vader_obj_header_init(_a8_obj, 2287u);
 				_a8_obj->f_kind = (uint8_t) 2;
@@ -7067,7 +7126,8 @@ static void vader_front_effects$check_repeated_rebinds(void* l0, void* l1, void*
 	};
 	vader_string_t* gc_atom_roots[5] = { &l18, &l20, &l21, &l22, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 13u, NULL, gc_raw_roots, 0u, NULL, 5u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 13u, .raw = gc_raw_roots, .natoms = 5u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$Door_t*) l1)->f_entry;
@@ -7100,7 +7160,7 @@ static void vader_front_effects$check_repeated_rebinds(void* l0, void* l1, void*
 		l12 = l14;
 		l15 = (void*) vader_buffer_new((size_t) INT64_C(27));
 		l16 = INT64_C(0);
-		l16 = std_core$write_string_at(l15, l16, 3321u);
+		l16 = std_core$write_string_at(l15, l16, 3330u);
 		l17 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Use_t*) l12)->f_at)->f_start)->f_offset;
 		l16 = std_core$write_int(l15, l16, l17);
 		l18 = std_core$finish_buffer(l15, l16);
@@ -7109,8 +7169,8 @@ static void vader_front_effects$check_repeated_rebinds(void* l0, void* l1, void*
 			l19 = ((vader_struct_vader_front_effects$Use_t*) l12)->f_at;
 			l20 = vader_front_effects$repeated_label(l1);
 			l21 = ((vader_struct_vader_front_effects$Use_t*) l9)->f_name;
-			t1 = concat_4(l20, 256u, l21, 1778u);
-			l22 = concat_2(t1, 3030u);
+			t1 = concat_4(l20, 256u, l21, 1787u);
+			l22 = concat_2(t1, 3039u);
 			vader_struct_vader_front_effects$TaskFault_t* _a1_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 			vader_obj_header_init(_a1_obj, 2287u);
 			_a1_obj->f_kind = (uint8_t) 2;
@@ -7138,7 +7198,7 @@ static void vader_front_effects$check_run_at_once(void* l0, void* l1) {
 	int64_t l6, l7, l9, l10, l13, l14;
 	void* t0 = NULL;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l8, &l11, &l12, &l15, &l16, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	l2 = (void*) _a0_arr;
@@ -7238,7 +7298,8 @@ static void vader_front_effects$check_unknown_calls(void* l0, void* l1, void* l2
 	};
 	vader_string_t* gc_atom_roots[3] = { &l20, &l32, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 24u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 24u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at)->f_start)->f_line;
@@ -7287,7 +7348,7 @@ static void vader_front_effects$check_unknown_calls(void* l0, void* l1, void* l2
 			if ((t1 > INT64_C(0))) {
 				l17 = (void*) vader_buffer_new((size_t) INT64_C(28));
 				l18 = INT64_C(0);
-				l18 = std_core$write_string_at(l17, l18, 3718u);
+				l18 = std_core$write_string_at(l17, l18, 3727u);
 				l19 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) l12)->f_at)->f_start)->f_offset;
 				l18 = std_core$write_int(l17, l18, l19);
 				l20 = std_core$finish_buffer(l17, l18);
@@ -7310,7 +7371,7 @@ static void vader_front_effects$check_unknown_calls(void* l0, void* l1, void* l2
 				l28 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l27);
 				l29 = (void*) vader_buffer_new((size_t) INT64_C(28));
 				l30 = INT64_C(0);
-				l30 = std_core$write_string_at(l29, l30, 3718u);
+				l30 = std_core$write_string_at(l29, l30, 3727u);
 				l31 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Unseen_t*) l28)->f_at)->f_start)->f_offset;
 				l30 = std_core$write_int(l29, l30, l31);
 				l32 = std_core$finish_buffer(l29, l30);
@@ -7389,7 +7450,8 @@ static void* vader_front_effects$clash(void* l0, void* l1, void* l2, void* l3, v
 		&l9, &l10, &l11, &l13, &l14, &l15, &l17, &l18, &l19, &t0, &t1,
 	};
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL, 11u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots, .natoms = 11u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l7 = ((vader_struct_vader_front_effects$Touch_t*) l4)->f_root;
@@ -7401,13 +7463,13 @@ static void* vader_front_effects$clash(void* l0, void* l1, void* l2, void* l3, v
 	vader_array_t* _a0_arr = vader_array_new(717u, 1u, 13u, 2289u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l3;
 	l12 = (void*) _a0_arr;
-	l13 = vader_front_effects$through_1(l0, l1, l12, 2984u);
+	l13 = vader_front_effects$through_1(l0, l1, l12, 2993u);
 	l14 = vader_front_effects$also_label(l6);
 	if (((vader_struct_vader_front_effects$Touch_t*) l3)->f_kind == INT32_C(1)) {
 		if (((vader_struct_vader_front_effects$Touch_t*) l4)->f_kind == INT32_C(1)) {
 			l12 = ((vader_struct_vader_front_effects$Touch_t*) l4)->f_at;
 			t0 = vader_front_effects$doer(l4);
-			t1 = concat_10(t0, 301u, l9, 1369u, l14, 297u, l10, 302u, l13, 90u);
+			t1 = concat_10(t0, 301u, l9, 1378u, l14, 297u, l10, 302u, l13, 90u);
 			l15 = concat_2(t1, l11);
 			vader_struct_vader_front_effects$TaskFault_t* _a1_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 			vader_obj_header_init(_a1_obj, 2287u);
@@ -7423,8 +7485,8 @@ static void* vader_front_effects$clash(void* l0, void* l1, void* l2, void* l3, v
 		l17 = vader_front_effects$doer(l4);
 		l18 = vader_front_effects$verb_of(l4);
 		l19 = vader_front_effects$verb_of(l3);
-		l17 = concat_12(l17, 19u, l18, 103u, l9, 1369u, l14, 297u, l10, 19u, l19, 19u);
-		l18 = concat_4(2984u, l13, 90u, l11);
+		l17 = concat_12(l17, 19u, l18, 103u, l9, 1378u, l14, 297u, l10, 19u, l19, 19u);
+		l18 = concat_4(2993u, l13, 90u, l11);
 		l17 = concat_2(l17, l18);
 		vader_struct_vader_front_effects$TaskFault_t* _a2_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 		vader_obj_header_init(_a2_obj, 2287u);
@@ -7439,8 +7501,8 @@ static void* vader_front_effects$clash(void* l0, void* l1, void* l2, void* l3, v
 	l7 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_root;
 	l8 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_path;
 	l15 = vader_front_effects$place_of(l0, l1, l7, l8);
-	l9 = concat_8(l10, 19u, l9, 103u, l15, 1369u, l13, 19u);
-	l10 = concat_4(3994u, l14, 90u, l11);
+	l9 = concat_8(l10, 19u, l9, 103u, l15, 1378u, l13, 19u);
+	l10 = concat_4(4003u, l14, 90u, l11);
 	l9 = concat_2(l9, l10);
 	vader_struct_vader_front_effects$TaskFault_t* _a3_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a3_obj, 2287u);
@@ -7465,7 +7527,7 @@ static void* vader_front_effects$clash_beside(void* l0, void* l1, void* l2, void
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l8, &l15, &t0 };
 	vader_string_t* gc_atom_roots[5] = { &l4, &l5, &l9, &l10, &l11 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL, 5u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots, .natoms = 5u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = 0u;
@@ -7479,7 +7541,7 @@ static void* vader_front_effects$clash_beside(void* l0, void* l1, void* l2, void
 	l9 = vader_front_effects$doer(l3);
 	l10 = vader_front_effects$verb_of(l3);
 	l11 = vader_front_effects$place_named(l0, l1, l3, l2);
-	l9 = concat_6(l9, 19u, l10, 103u, l11, 1709u);
+	l9 = concat_6(l9, 19u, l10, 103u, l11, 1718u);
 	l12 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Touch_t*) l2)->f_at)->f_start)->f_line;
 	l10 = l4;
 	l11 = vader_front_effects$verb_of(l2);
@@ -7500,7 +7562,7 @@ static void* vader_front_effects$clash_beside(void* l0, void* l1, void* l2, void
 	l13 = std_core$write_string_at(l15, l13, l5);
 	l13 = std_core$write_string_at(l15, l13, 90u);
 	l5 = std_core$finish_buffer(l15, l13);
-	l5 = concat_3(l9, l5, 3026u);
+	l5 = concat_3(l9, l5, 3035u);
 	vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a0_obj, 2287u);
 	_a0_obj->f_kind = l6;
@@ -7519,22 +7581,22 @@ static vader_string_t vader_front_effects$clash_help(void* l0, void* l1, void* l
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l5 };
 	vader_string_t* gc_atom_roots[3] = { &l6, &l8, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_task_result(l0, l1, l3);
 	if (t0) {
 		l7 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_root;
 		l8 = vader_front_effects$root_name(l0, l1, l7);
-		l8 = concat_3(1369u, l8, 530u);
-		t1 = concat_2(2602u, l8);
+		l8 = concat_3(1378u, l8, 531u);
+		t1 = concat_2(2611u, l8);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l9 = vader_front_effects$by_another_task(l1, l2, l4);
 	if (l9) {
 		if (((vader_struct_vader_front_effects$Touch_t*) l3)->f_kind == INT32_C(1)) {
 			if (((vader_struct_vader_front_effects$Touch_t*) l4)->f_kind == INT32_C(1)) {
-				{ vader_gc_top = gc_frame.prev; return 3028u; }
+				{ vader_gc_top = gc_frame.prev; return 3037u; }
 			}
 		}
 	}
@@ -7585,7 +7647,7 @@ static void* vader_front_effects$clash_with_callee(void* l0, void* l1, void* l2,
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t0 };
 	vader_string_t* gc_atom_roots[4] = { &l4, &l7, &l8, &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = vader_front_effects$beside_fault_kind(l2, l3);
@@ -7593,10 +7655,10 @@ static void* vader_front_effects$clash_with_callee(void* l0, void* l1, void* l2,
 	l7 = vader_front_effects$doer(l2);
 	l8 = vader_front_effects$verb_of(l2);
 	l9 = vader_front_effects$place_named(l0, l1, l2, l3);
-	l7 = concat_6(l7, 19u, l8, 103u, l9, 1708u);
+	l7 = concat_6(l7, 19u, l8, 103u, l9, 1717u);
 	l8 = vader_front_effects$verb_of(l3);
 	l8 = concat_4(l4, 487u, l8, 212u);
-	l7 = concat_3(l7, l8, 3026u);
+	l7 = concat_3(l7, l8, 3035u);
 	vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a0_obj, 2287u);
 	_a0_obj->f_kind = l5;
@@ -7621,7 +7683,9 @@ static bool vader_front_effects$collect_returned(void* l0, void* l1, void* l2, v
 	bool t2;
 	vader_box_t* gc_roots[2] = { &l13, &l24 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l5, &l8, &l17, &l18, &l19, &l22, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = false;
 	l5 = ((vader_struct_vader_front_effects$Site_t*) l1)->f_targets;
@@ -7737,7 +7801,7 @@ static void* vader_front_effects$constant_initialiser(void* l0, void* l1, void* 
 	int32_t l4;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$ConstDecl_t*) l0)->f_value;
 	l4 = ((vader_struct_vader_core_symbol$Symbol_t*) l1)->f_id;
@@ -7781,7 +7845,9 @@ static vader_box_t vader_front_effects$converted(void* l0, void* l1, vader_box_t
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l2, &t0 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = VADER_UNION_FIELD(int64_t, vader_struct_toolchain_ast$ArrayTypeExpr_t, f_id, l1);
 	l4 = vader_front_effects$site_callee(l0, (uint8_t) 4, l3);
@@ -7799,7 +7865,9 @@ static vader_box_t vader_front_effects$converted_by(void* l0, void* l1, vader_bo
 	int64_t t0;
 	vader_box_t* gc_roots[2] = { &l2, &l9 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = l1;
 	if (l4 == NULL) {
@@ -7831,33 +7899,33 @@ static vader_string_t vader_front_effects$copy_help(void* l0, void* l1, void* l2
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
 	vader_string_t* gc_atom_roots[3] = { &l6, &l7, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_root;
 	l5 = ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_singleton_base;
 	if ((l4 >= l5)) {
-		{ vader_gc_top = gc_frame.prev; return 2047u; }
+		{ vader_gc_top = gc_frame.prev; return 2056u; }
 	}
 	l6 = vader_front_effects$captured_name(l0, l1, l3);
 	t0 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_stored;
 	if (t0) {
-		t1 = concat_5(3463u, l6, 520u, l6, 1396u);
+		t1 = concat_5(3472u, l6, 521u, l6, 1405u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (((vader_struct_vader_front_effects$Door_t*) l2)->f_entry == NULL) {
 		t0 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_sending)->f_runs;
 		if (!(t0)) {
-			t1 = concat_5(2815u, l6, 520u, l6, 1395u);
+			t1 = concat_5(2824u, l6, 521u, l6, 1404u);
 			{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 	}
 	if (!(((vader_struct_vader_front_effects$Touch_t*) l3)->f_made == NULL)) {
 		l7 = ((vader_struct_vader_front_effects$Touch_t*) l3)->f_by;
-		t1 = concat_5(2468u, l6, 519u, l7, 132u);
+		t1 = concat_5(2477u, l6, 520u, l7, 132u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = concat_3(2467u, l6, 521u);
+	t1 = concat_3(2476u, l6, 522u);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -7868,7 +7936,7 @@ static vader_string_t vader_front_effects$copy_hint(void* l0, vader_string_t l1)
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_origin;
@@ -7878,7 +7946,7 @@ static vader_string_t vader_front_effects$copy_hint(void* l0, vader_string_t l1)
 		l3 = l2 == INT32_C(3);
 	}
 	if (l3) {
-		t0 = concat_2(2025u, l1);
+		t0 = concat_2(2034u, l1);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (l2 == INT32_C(1)) {
@@ -7889,14 +7957,14 @@ static vader_string_t vader_front_effects$copy_hint(void* l0, vader_string_t l1)
 	if (!(l3)) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t0 = concat_2(1795u, l1);
+	t0 = concat_2(1804u, l1);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static uint8_t vader_front_effects$copy_or_elided(void* l0, void* l1, void* l2) {
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$hands_on_written(l0, l1, l2);
 	if (!(t0)) {
@@ -7913,7 +7981,7 @@ static void* vader_front_effects$copy_to_effects(int64_t l0) {
 	void* l5 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[6] = { &l1, &l2, &l3, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$effects_of((uint8_t) 3, l0);
 	l2 = vader_front_effects$none();
@@ -7940,7 +8008,9 @@ static bool vader_front_effects$covered(void* l0, int64_t l1, uint8_t l2, int64_
 	int64_t t3, t4;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[2] = { &l0, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$key_at(l1, l2, l3);
 	l5 = ((vader_struct_vader_front_effects$ParamEffects_t*) l0)->f_keys;
@@ -8002,7 +8072,7 @@ static bool vader_front_effects$covers_key(void* l0, void* l1, int64_t l2) {
 	bool t0;
 	int64_t t1;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$key_path(l2);
 	if (((vader_struct_vader_front_effects$Access_t*) l1)->f_path == l3) {
@@ -8031,7 +8101,7 @@ static bool vader_front_effects$crosses_shared_at(void* l0, void* l1, void* l2, 
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l4, &l8, &l11, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2046u))) {
 		l7 = true;
@@ -8069,7 +8139,7 @@ static bool vader_front_effects$crosses_task_shared(void* l0, void* l1, void* l2
 	void* l5 = NULL;
 	uint8_t t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_front_effects$SharedWalk_t* _a0_obj = (vader_struct_vader_front_effects$SharedWalk_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$SharedWalk_t));
 	vader_obj_header_init(_a0_obj, 2279u);
@@ -8097,7 +8167,8 @@ static uint8_t vader_front_effects$crossing_from(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l9, &l10, &l13, &l14 };
 	vader_string_t* gc_atom_roots[1] = { &l12 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l6 = l3;
@@ -8152,7 +8223,7 @@ static uint8_t vader_front_effects$crossing_in_implementations(void* l0, void* l
 	int64_t l8, l9;
 	void* t0 = NULL;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l7, &l10, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l6 = (uint8_t) 2;
 	l7 = vader_front_effects$implementations(l0, l3);
@@ -8197,7 +8268,8 @@ static void vader_front_effects$decide(void* l0, void* l1, void* l2, void* l3, v
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l10, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l11, &l12 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TraceCtx_t*) l4)->f_index)->f_paths;
@@ -8276,7 +8348,8 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l6, &l10, &t1 };
 	vader_string_t* gc_atom_roots[4] = { &l7, &l8, &l11, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 7u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 7u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators;
@@ -8305,7 +8378,7 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 	l4 = ((vader_struct_toolchain_ast$Decorator_t*) l2)->f_id;
 	l3 = std_collections$Map$std_core$Index$at__i64__AnyObject(l3, l4);
 	if (l3 == NULL) {
-		t1 = vader_front_effects$malformed(l0, 2977u);
+		t1 = vader_front_effects$malformed(l0, 2986u);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l2 = l3;
@@ -8314,7 +8387,7 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 	if (l7 != l8) {
 		l7 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_front_typecheck$DecoratorUse_t*) l2)->f_symbol)->f_module_name;
 		l8 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_front_typecheck$DecoratorUse_t*) l2)->f_symbol)->f_name;
-		l7 = concat_5(2975u, l7, 504u, l8, 1369u);
+		l7 = concat_5(2984u, l7, 504u, l8, 1378u);
 		t1 = vader_front_effects$malformed(l0, l7);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -8322,13 +8395,13 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 	l9 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_front_typecheck$DecoratorUse_t*) l2)->f_symbol)->f_id;
 	l6 = std_collections$Map$std_core$Index$at__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo_(l6, l9);
 	if (l6 == NULL) {
-		t1 = vader_front_effects$malformed(l0, 2976u);
+		t1 = vader_front_effects$malformed(l0, 2985u);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = l6;
 	l6 = vader_front_typecheck$declared_fn_type(l1, l0);
 	if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2031u))) {
-		t1 = vader_front_effects$malformed(l0, 2979u);
+		t1 = vader_front_effects$malformed(l0, 2988u);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l6 = ((vader_struct_vader_core_types$FnType_t*) l6)->f_params;
@@ -8359,25 +8432,25 @@ static void* vader_front_effects$declared_primitive(void* l0, void* l1) {
 		t1 = (void*) &vader_data_83;
 		t0 = std_core$$array$Contains$contains__string(t1, l8);
 		if (!(t0)) {
-			l11 = concat_3(2818u, l8, 1696u);
+			l11 = concat_3(2827u, l8, 1705u);
 			vader_front_effects$fail(l2, l11);
 		}
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
-	l12 = vader_front_effects$parameter(l2, 3009u);
-	l13 = vader_front_effects$parameter(l2, 3372u);
-	l14 = vader_front_effects$parameter(l2, 2219u);
-	l15 = vader_front_effects$parameter(l2, 2383u);
-	l16 = vader_front_effects$parameter(l2, 2801u);
+	l12 = vader_front_effects$parameter(l2, 3018u);
+	l13 = vader_front_effects$parameter(l2, 3381u);
+	l14 = vader_front_effects$parameter(l2, 2228u);
+	l15 = vader_front_effects$parameter(l2, 2392u);
+	l16 = vader_front_effects$parameter(l2, 2810u);
 	l17 = vader_front_effects$joins_an_array(l2, l12);
 	l18 = vader_front_effects$joins_no_result(l2, l12);
-	l19 = vader_front_effects$parameter(l2, 2607u);
-	l20 = vader_front_effects$flag(l2, 3278u);
-	l7 = vader_front_effects$lent_field(l2, 4033u);
-	l8 = vader_front_effects$lent_field(l2, 2811u);
-	l21 = vader_front_effects$flag(l2, 3522u);
-	l11 = vader_front_effects$lent_field(l2, 2814u);
+	l19 = vader_front_effects$parameter(l2, 2616u);
+	l20 = vader_front_effects$flag(l2, 3287u);
+	l7 = vader_front_effects$lent_field(l2, 4042u);
+	l8 = vader_front_effects$lent_field(l2, 2820u);
+	l21 = vader_front_effects$flag(l2, 3531u);
+	l11 = vader_front_effects$lent_field(l2, 2823u);
 	vader_struct_vader_core_types$TaskPrimitive_t* _a4_obj = (vader_struct_vader_core_types$TaskPrimitive_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$TaskPrimitive_t));
 	vader_obj_header_init(_a4_obj, 2045u);
 	_a4_obj->f_runs = l13;
@@ -8440,7 +8513,8 @@ void* vader_front_effects$deep_copy_diagnostics(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[2] = { &l32, &l34 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 25u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 25u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(485u, 0u, 13u, 1779u);
@@ -8552,7 +8626,7 @@ static void vader_front_effects$defer_stmt(void* l0, void* l1) {
 	void* l3 = NULL;
 	void* l4 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$DeferStmt_t*) l1)->f_body;
 	l3 = l2;
@@ -8613,7 +8687,9 @@ static void vader_front_effects$destructure_assign(void* l0, void* l1) {
 	int64_t l4, l5;
 	vader_box_t* gc_roots[2] = { &l3, &l9 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l6, &l7, &l8, &l10, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$DestructureAssignStmt_t*) l1)->f_value;
 	l3 = vader_front_effects$value(l0, l2);
@@ -8629,7 +8705,7 @@ static void vader_front_effects$destructure_assign(void* l0, void* l1) {
 			l7 = ((vader_struct_toolchain_ast$PlaceTarget_t*) l6)->f_place;
 			vader_front_effects$note_place(l0, l7);
 			l8 = ((vader_struct_toolchain_ast$PlaceTarget_t*) l6)->f_place;
-			l9 = vader_front_effects$step_slot(l0, l3, 1279u);
+			l9 = vader_front_effects$step_slot(l0, l3, 1288u);
 			vader_front_effects$assign(l0, l8, l9);
 		} else if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 1751u)) {
 			l10 = ((vader_struct_toolchain_ast$RestTarget_t*) l6)->f_place;
@@ -8656,7 +8732,7 @@ static void* vader_front_effects$direct_targets(void* l0, void* l1) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_typecheck$DirectFn_t*) l1)->f_decl;
@@ -8708,7 +8784,8 @@ static void* vader_front_effects$dispatched_traits(void* l0, void* l1) {
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l9 };
 	vader_string_t* gc_atom_roots[2] = { &l12, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2366u)) {
@@ -8771,27 +8848,27 @@ static vader_string_t vader_front_effects$display_callee(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2366u)) {
 		l1 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_typecheck$DirectFn_t*) l0)->f_decl)->f_name;
-		l1 = concat_3(1369u, l1, 1369u);
+		l1 = concat_3(1378u, l1, 1378u);
 		{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2353u)) {
 		l2 = ((vader_struct_vader_front_typecheck$BoundMember_t*) l0)->f_member;
-		l1 = concat_3(1369u, l2, 1369u);
+		l1 = concat_3(1378u, l2, 1378u);
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2418u)) {
 		l2 = ((vader_struct_vader_front_typecheck$TraitMember_t*) l0)->f_member;
-		l1 = concat_3(1369u, l2, 1369u);
+		l1 = concat_3(1378u, l2, 1378u);
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2377u)) {
-		l1 = 1998u;
+		l1 = 2007u;
 	} else {
 		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2355u || ((vader_obj_header_t*) l0)->type_index == 2368u || ((vader_obj_header_t*) l0)->type_index == 2371u || ((vader_obj_header_t*) l0)->type_index == 2427u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3557u;
+		l1 = 3566u;
 	}
 	{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -8805,7 +8882,8 @@ static vader_string_t vader_front_effects$display_chain(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
@@ -8813,7 +8891,7 @@ static vader_string_t vader_front_effects$display_chain(void* l0) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
 	t0 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(0)];
 	l1 = t0.payload.s;
-	l1 = concat_3(1369u, l1, 1369u);
+	l1 = concat_3(1378u, l1, 1378u);
 	l2 = INT64_C(1);
 	l3 = vader_array_length(((vader_array_t*) l0));
 	while ((l2 < l3)) {
@@ -8822,7 +8900,7 @@ static vader_string_t vader_front_effects$display_chain(void* l0) {
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l2)
 		t0 = vader_array_box_slots(_a1_slotarr->buf)[vader_array_offset(_a1_slotarr) + (size_t) l2];
 		l4 = t0.payload.s;
-		l1 = concat_4(l1, 482u, l4, 1369u);
+		l1 = concat_4(l1, 482u, l4, 1378u);
 		l2 = (l2 + INT64_C(1));
 		VADER_POLL()
 	}
@@ -8836,7 +8914,7 @@ static vader_string_t vader_front_effects$display_path(void* l0, int64_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_cut(l1);
@@ -8864,7 +8942,8 @@ static vader_string_t vader_front_effects$display_steps(void* l0, int64_t l1) {
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &t0 };
 	vader_string_t* gc_atom_roots[3] = { &l7, &l9, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
@@ -8886,14 +8965,14 @@ static vader_string_t vader_front_effects$display_steps(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
 		t1 = vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6];
 		l7 = t1.payload.s;
-		if (l7 == 1279u) {
+		if (l7 == 1288u) {
 			l8 = true;
 		} else {
-			l8 = l7 == 641u;
+			l8 = l7 == 650u;
 		}
 		if (l8) {
 			std_string__builder$append(l2, l7);
-		} else if (l7 != 642u) {
+		} else if (l7 != 651u) {
 			l9 = concat_2(504u, l7);
 			std_string__builder$append(l2, l9);
 		}
@@ -8916,7 +8995,8 @@ static vader_string_t vader_front_effects$display_unknown(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &l3 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l5, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
@@ -8926,7 +9006,7 @@ static vader_string_t vader_front_effects$display_unknown(void* l0) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l1];
 	l2 = t1.payload.s;
-	l2 = concat_3(3373u, l2, 1369u);
+	l2 = concat_3(3382u, l2, 1378u);
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if (t0 == INT64_C(1)) {
 		{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
@@ -8946,7 +9026,7 @@ static vader_string_t vader_front_effects$display_unknown(void* l0) {
 		l1 = (l1 + INT64_C(1));
 	}
 	l5 = vader_front_effects$display_chain(l3);
-	t2 = concat_4(2359u, l5, 481u, l2);
+	t2 = concat_4(2368u, l5, 481u, l2);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -8962,12 +9042,12 @@ static vader_string_t vader_front_effects$display_way(void* l0) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t2 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty__vader_front_effects_UseStep(l0);
 	if (t0) {
-		{ vader_gc_top = gc_frame.prev; return 2987u; }
+		{ vader_gc_top = gc_frame.prev; return 2996u; }
 	}
 	l1 = l0;
 	t1 = vader_array_length(((vader_array_t*) l1));
@@ -8986,7 +9066,7 @@ static vader_string_t vader_front_effects$display_way(void* l0) {
 		VADER_POLL()
 	}
 	l5 = std_string$join(l2, 70u);
-	t3 = concat_2(3757u, l5);
+	t3 = concat_2(3766u, l5);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -8994,7 +9074,7 @@ static vader_string_t vader_front_effects$doer(void* l0) {
 	vader_string_t t0;
 	t0 = ((vader_struct_vader_front_effects$Touch_t*) l0)->f_by;
 	if (!(t0 != 0u)) {
-		return 3598u;
+		return 3607u;
 	}
 	t0 = ((vader_struct_vader_front_effects$Touch_t*) l0)->f_by;
 	return t0;
@@ -9007,7 +9087,7 @@ static void* vader_front_effects$door_at(void* l0, void* l1, int64_t l2) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_doors;
 	vader_struct___lambda_env_vader_front_effects_136_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_136_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_136_t));
@@ -9042,16 +9122,17 @@ static void* vader_front_effects$door_declared_by(void* l0, void* l1, void* l2) 
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t3 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_resolver$ResolvedModule_t*) ((vader_struct_vader_front_typecheck$TypedProgram_t*) l1)->f_resolved)->f_display_path;
-	if (t0 == 3440u) {
+	if (t0 == 3449u) {
 		l3 = vader_front_effects$declared_primitive(l0, l1);
 		l4 = l3;
 		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2263u)) {
 			l5 = ((vader_struct_vader_front_effects$MalformedPrimitive_t*) l4)->f_detail;
-			t0 = concat_2(2539u, l5);
+			t0 = concat_2(2548u, l5);
 			vader_host_std_core$Runtime$panic(t0);
 			vader_unreachable("a no-return call returned");
 		} else if (!(l3 == NULL)) {
@@ -9097,7 +9178,7 @@ static void* vader_front_effects$door_nodes(void* l0) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[6] = { &l0, &l1, &l4, &l5, &l9, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l1 = (void*) _a0_arr;
@@ -9161,7 +9242,9 @@ static void* vader_front_effects$door_params(void* l0, void* l1, void* l2) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l3 = (void*) _a0_arr;
@@ -9195,7 +9278,7 @@ static void vader_front_effects$drain(void* l0) {
 	void* l8 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[7] = { &l0, &l4, &l5, &l6, &l7, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = INT64_C(0);
 	for (;;) {
@@ -9246,7 +9329,9 @@ static bool vader_front_effects$drained_at_once(void* l0, void* l1, void* l2) {
 	void* t1 = NULL;
 	vader_box_t* gc_roots[1] = { &l12 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_sites;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -9320,7 +9405,9 @@ static void* vader_front_effects$drop_covered(void* l0, void* l1) {
 	bool l10;
 	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l6, &l7, &l8, &l9, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$first_covered(l1, l0);
 	if (l3.tag == 0u) {
@@ -9382,7 +9469,7 @@ static void* vader_front_effects$each_targets(void* l0, void* l1) {
 	void* l11 = NULL;
 	int64_t l5, l6, l9, l10;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l1;
 	vader_struct___lambda_env_vader_front_effects_193_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_193_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_193_t));
@@ -9474,7 +9561,7 @@ static void* vader_front_effects$effects_of(uint8_t l0, int64_t l1) {
 	void* l3 = NULL;
 	void* l4 = NULL;
 	void** gc_raw_roots[3] = { &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l2 = (void*) _a0_arr;
@@ -9528,7 +9615,9 @@ static bool vader_front_effects$either(void* l0, void* l1) {
 	bool t2;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$RootCase_t*) l0)->f_marked;
 	l3 = l1;
@@ -9587,7 +9676,7 @@ static int64_t vader_front_effects$element_of(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$path_to(l0, l1);
@@ -9613,7 +9702,9 @@ static vader_box_t vader_front_effects$else_value(void* l0, void* l1) {
 	void* l3 = NULL;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1722u)) {
 		l3 = ((vader_struct_toolchain_ast$IfElseIf_t*) l1)->f_branch;
@@ -9639,7 +9730,7 @@ static bool vader_front_effects$ended_before(void* l0, int64_t l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Region_t*) l0)->f_joins;
 	vader_struct___lambda_env_vader_front_effects_134_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_134_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_134_t));
@@ -9683,7 +9774,7 @@ static bool vader_front_effects$ended_inside(void* l0, void* l1, bool l2) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = l0;
 	vader_struct___lambda_env_vader_front_effects_77_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_77_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_77_t));
@@ -9710,7 +9801,7 @@ static bool vader_front_effects$ends_inside(void* l0, void* l1, void* l2) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$join_points(l0, l1);
 	t1 = vader_front_effects$ended_inside(t0, l2, false);
@@ -9727,12 +9818,13 @@ static vader_string_t vader_front_effects$entry_label(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Door_t*) l0)->f_param;
 	if (l2.tag == 0u) {
-		{ vader_gc_top = gc_frame.prev; return 3984u; }
+		{ vader_gc_top = gc_frame.prev; return 3993u; }
 	}
 	l1 = ((int64_t) l2.payload.i);
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_site)->f_sources));
@@ -9743,12 +9835,12 @@ static vader_string_t vader_front_effects$entry_label(void* l0) {
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
 		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1720u)) {
 			l5 = ((vader_struct_toolchain_ast$IdentExpr_t*) l4)->f_name;
-			t0 = concat_3(1369u, l5, 1369u);
+			t0 = concat_3(1378u, l5, 1378u);
 			{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 3984u; }
+		{ vader_gc_top = gc_frame.prev; return 3993u; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 3984u; }
+	{ vader_gc_top = gc_frame.prev; return 3993u; }
 }
 
 static void vader_front_effects$escape(void* l0, vader_box_t l1, uint8_t l2, void* l3) {
@@ -9786,7 +9878,7 @@ static void* vader_front_effects$escaping_lambdas(void* l0, void* l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(498u, 0u, 13u, 1825u);
 	l2 = (void*) _a0_arr;
@@ -9818,7 +9910,7 @@ static void* vader_front_effects$eval_ctx(void* l0, int32_t l1) {
 	void* l4 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l2, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_facts;
 	l3 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_components;
@@ -9837,7 +9929,7 @@ static bool vader_front_effects$evaluate(void* l0, void* l1, void* l2) {
 	void* l3 = NULL;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$settled_slots(l0, l1, false);
 	t0 = vader_front_effects$apply_constraints(l0, l3, l1, l2, l2);
@@ -9868,7 +9960,9 @@ static void* vader_front_effects$evaluate_roots(void* l0, void* l1) {
 	void** gc_raw_roots[17] = {
 		&l0, &l1, &l2, &l5, &l6, &l7, &l8, &l9, &l10, &l13, &l15, &l16, &l19, &l22, &l23, &l24, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 17u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 17u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$settled_slots(l0, l1, true);
 	l3 = ((vader_struct_vader_front_effects$Skeleton_t*) l0)->f_params;
@@ -9994,7 +10088,7 @@ static vader_box_t vader_front_effects$evaluated_arguments_walked(void* l0, void
 	uint8_t t0;
 	bool t1;
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = INT64_C(0);
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_toolchain_ast$IntrinsicCallExpr_t*) l1)->f_args));
@@ -10022,7 +10116,7 @@ static bool vader_front_effects$expr_reaches(void* l0, void* l1) {
 	int64_t l6, l7;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1687u)) {
 		t0 = vader_front_effects$same_span(((vader_struct_toolchain_ast$CallExpr_t*) l0)->f_span, l1);
@@ -10120,7 +10214,9 @@ static vader_box_t vader_front_effects$fallback_expr_value(void* l0, void* l1) {
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l3, &t1 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l7, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$FallbackExpr_t*) l1)->f_left;
 	l3 = vader_front_effects$value(l0, l2);
@@ -10163,7 +10259,8 @@ static void* vader_front_effects$fault_chain(void* l0, void* l1, void* l2, void*
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l6, &l8, &l10, &l14, &l17, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l15, &l16 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots, .natoms = 2u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l7 = ((vader_struct_vader_front_effects$FrozenRoot_t*) l2)->f_root;
@@ -10222,12 +10319,12 @@ static vader_string_t vader_front_effects$fault_detail(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[4] = { &l1, &l2, &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$frozen_what(l0);
 	l2 = vader_front_effects$modified_how(l0);
-	l3 = vader_front_effects$copy_hint(l0, 3134u);
+	l3 = vader_front_effects$copy_hint(l0, 3143u);
 	t0 = concat_5(l1, 457u, l2, 90u, l3);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -10242,7 +10339,9 @@ static vader_box_t vader_front_effects$fault_of(void* l0, void* l1) {
 	bool t2;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$RootCase_t*) l0)->f_marked;
 	l3 = l1;
@@ -10360,7 +10459,7 @@ static void* vader_front_effects$ffi_call_effects(int64_t l0) {
 	void* l4 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l1, &l2, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$none();
 	l2 = vader_front_effects$none();
@@ -10381,7 +10480,7 @@ static void* vader_front_effects$ffi_call_frame_effects(int64_t l0) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$none();
 	l2 = vader_front_effects$none();
@@ -10402,7 +10501,7 @@ static vader_string_t vader_front_effects$field_step(void* l0) {
 		t1 = ((vader_struct_toolchain_ast$FieldExpr_t*) l0)->f_field;
 		return t1;
 	}
-	return 1279u;
+	return 1288u;
 }
 
 static void* vader_front_effects$field_value(void* l0, vader_string_t l1) {
@@ -10412,12 +10511,12 @@ static void* vader_front_effects$field_value(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[3] = { &l0, &l2, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_collections$Map$std_core$Index$at__string__AnyObject(((vader_struct_vader_front_effects$PrimitiveReading_t*) l0)->f_fields, l1);
 	if (l2 == NULL) {
-		l3 = concat_3(2820u, l1, 1369u);
+		l3 = concat_3(2829u, l1, 1378u);
 		vader_front_effects$fail(l0, l3);
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
@@ -10442,7 +10541,8 @@ static vader_box_t vader_front_effects$field_value_1(void* l0, void* l1) {
 	void** gc_raw_roots[7] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7 };
 	vader_string_t* gc_atom_roots[1] = { &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$FieldExpr_t*) l1)->f_id;
@@ -10491,7 +10591,8 @@ static bool vader_front_effects$fields_may_be_written(void* l0, void* l1, void* 
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l5, &l6, &l7, &t3 };
 	vader_string_t* gc_atom_roots[1] = { &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l1)->f_symbol)->f_id;
@@ -10540,10 +10641,11 @@ static vader_string_t vader_front_effects$file_name(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &l1 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = std_string$split(l0, 550u);
+	l1 = std_string$split(l0, 559u);
 	t0 = vader_array_length(((vader_array_t*) l1));
 	l2 = vader_chk_sub(i64, t0, INT64_C(1));
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l1);
@@ -10551,7 +10653,7 @@ static vader_string_t vader_front_effects$file_name(vader_string_t l0) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l2)
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l2];
 	t2 = t1.payload.s;
-	l1 = std_string$split(t2, 1284u);
+	l1 = std_string$split(t2, 1293u);
 	t0 = vader_array_length(((vader_array_t*) l1));
 	l2 = vader_chk_sub(i64, t0, INT64_C(1));
 	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
@@ -10568,7 +10670,7 @@ static vader_box_t vader_front_effects$find_access(void* l0, int64_t l1) {
 	int64_t t0;
 	bool t1;
 	void** gc_raw_roots[2] = { &l0, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l1 == INT64_C(-1)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
@@ -10624,7 +10726,8 @@ static vader_box_t vader_front_effects$first_path(void* l0, void* l1) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l5 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = l1;
@@ -10655,7 +10758,7 @@ static void* vader_front_effects$first_step_ids(void) {
 	void* l1 = NULL;
 	void* l2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	l0 = (void*) _a0_arr;
@@ -10673,9 +10776,9 @@ static void* vader_front_effects$first_step_ids(void) {
 	_a3_obj->f_size = INT64_C(0);
 	_a3_obj->f_tombs = INT64_C(0);
 	l0 = (void*) _a3_obj;
-	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 1279u, INT32_C(1));
-	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 642u, INT32_C(2));
-	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 641u, INT32_C(3));
+	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 1288u, INT32_C(1));
+	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 651u, INT32_C(2));
+	std_collections$Map$std_core$IndexSet$set_at__string__i32(l0, 650u, INT32_C(3));
 	{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -10717,7 +10820,7 @@ static bool vader_front_effects$flag(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[2] = { &l0, &l2 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$field_value(l0, l1);
@@ -10725,7 +10828,7 @@ static bool vader_front_effects$flag(void* l0, vader_string_t l1) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1684u))) {
-		l3 = concat_3(2802u, l1, 1629u);
+		l3 = concat_3(2811u, l1, 1638u);
 		vader_front_effects$fail(l0, l3);
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
@@ -10741,7 +10844,9 @@ static void* vader_front_effects$flowed_root(void* l0, void* l1, void* l2) {
 	int64_t t2;
 	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Flow_t*) l1)->f_copy;
 	if (l3.tag == 0u) {
@@ -10775,7 +10880,9 @@ static void* vader_front_effects$fn_arg(void* l0, void* l1) {
 	int64_t t1;
 	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1734u)) {
 		vader_struct_vader_front_effects$LambdaArg_t* _a0_obj = (vader_struct_vader_front_effects$LambdaArg_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$LambdaArg_t));
@@ -10804,7 +10911,9 @@ static vader_box_t vader_front_effects$fn_node_of(void* l0, void* l1, void* l2) 
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1720u))) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
@@ -10836,7 +10945,7 @@ static void* vader_front_effects$fn_nodes_of(void* l0) {
 	int32_t l6;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(425u, 0u, 13u, 1117u);
 	l1 = (void*) _a0_arr;
@@ -10877,7 +10986,7 @@ static void* vader_front_effects$fn_value_of(void* l0, void* l1, void* l2) {
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2228u)) {
 		t0 = ((vader_struct_vader_front_effects$Access_t*) l2)->f_fn_param;
@@ -10910,7 +11019,9 @@ static void vader_front_effects$for_stmt(void* l0, void* l1) {
 	vader_box_t l5 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l5 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$ForStmt_t*) l1)->f_form;
 	l3 = l2;
@@ -10953,7 +11064,7 @@ static void* vader_front_effects$foreign_effects(void* l0) {
 	uint8_t t1;
 	void* t2 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_ast$writes_through(((vader_struct_toolchain_ast$FnParam_t*) l0)->f_decorators);
 	if (t0) {
@@ -10981,7 +11092,8 @@ static void* vader_front_effects$forwarded_effects(void* l0, void* l1, void* l2)
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t2 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = l2;
@@ -11062,7 +11174,8 @@ void* vader_front_effects$frozen_diagnostics(void* l0) {
 	};
 	vader_string_t* gc_atom_roots[7] = { &l9, &l12, &l14, &l15, &l16, &l20, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 14u, NULL, gc_raw_roots, 0u, NULL, 7u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 14u, .raw = gc_raw_roots, .natoms = 7u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(485u, 0u, 13u, 1779u);
@@ -11108,7 +11221,7 @@ void* vader_front_effects$frozen_diagnostics(void* l0) {
 			vader_array_push_ref((vader_array_t*) l1, l13);
 		} else if (l7 == INT32_C(7)) {
 			l14 = vader_front_effects$frozen_what(l4);
-			l15 = vader_front_effects$copy_hint(l4, 3012u);
+			l15 = vader_front_effects$copy_hint(l4, 3021u);
 			l16 = concat_3(l14, 90u, l15);
 			l17 = ((vader_struct_vader_front_effects$FrozenSite_t*) l4)->f_span;
 			l18 = toolchain_diagnostics$typecheck_error((uint8_t) 52, l17, l16);
@@ -11160,7 +11273,7 @@ static int64_t vader_front_effects$frozen_source(void* l0, void* l1, vader_strin
 	void** gc_raw_roots[5] = { &l0, &l1, &l4, &l5, &l7 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l6 = vader_front_effects$fresh_slot(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s);
@@ -11192,7 +11305,7 @@ static vader_box_t vader_front_effects$frozen_use(void* l0, void* l1, void* l2) 
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l8, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l7 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed;
@@ -11241,7 +11354,7 @@ static vader_box_t vader_front_effects$frozen_variant_data(void* l0, void* l1) {
 	void* t1 = NULL;
 	bool t2;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l4, &l5, &l6, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_toolchain_ast$CallExpr_t*) l1)->f_args));
 	if (t0 != INT64_C(1)) {
@@ -11297,27 +11410,27 @@ static vader_string_t vader_front_effects$frozen_what(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l2, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_origin;
 	if (l1 == INT32_C(0)) {
 		l2 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_root;
-		l2 = concat_3(1369u, l2, 1516u);
+		l2 = concat_3(1378u, l2, 1525u);
 		{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (l1 == INT32_C(1)) {
 		l3 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_root;
-		l2 = concat_3(1369u, l3, 1673u);
+		l2 = concat_3(1378u, l3, 1682u);
 	} else if (l1 == INT32_C(2)) {
 		l3 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_root;
-		l2 = concat_3(1369u, l3, 1449u);
+		l2 = concat_3(1378u, l3, 1458u);
 	} else {
 		if (!(l1 == INT32_C(3))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l3 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_root;
-		l2 = concat_3(1369u, l3, 1659u);
+		l2 = concat_3(1378u, l3, 1668u);
 	}
 	{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -11328,15 +11441,15 @@ static vader_string_t vader_front_effects$function_detail(void* l0, vader_string
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_core_types$display_type(l0);
 	if (!(l1 == 0u)) {
-		t0 = concat_5(1369u, l2, 1488u, l1, 1369u);
+		t0 = concat_5(1378u, l2, 1497u, l1, 1378u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = concat_3(1369u, l2, 1513u);
+	t0 = concat_3(1378u, l2, 1522u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -11349,7 +11462,7 @@ static vader_string_t vader_front_effects$function_key(void* l0, void* l1, void*
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
 	vader_string_t* gc_atom_roots[3] = { &l5, &l6, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_intrinsics;
@@ -11379,7 +11492,9 @@ static vader_box_t vader_front_effects$function_path(void* l0, void* l1) {
 	void* l3 = NULL;
 	vader_box_t* gc_roots[2] = { &l2, &l4 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2031u)) {
 		l2 = vader_box_string(1102u, 0u);
@@ -11391,7 +11506,7 @@ static vader_box_t vader_front_effects$function_path(void* l0, void* l1) {
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
 		l3 = ((vader_struct_vader_core_types$ArrayType_t*) l1)->f_element;
 		l4 = vader_front_effects$function_path(l0, l3);
-		l2 = vader_front_effects$below(1279u, l4);
+		l2 = vader_front_effects$below(1288u, l4);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2047u)) {
 		l3 = l1;
 		l2 = vader_front_effects$tuple_path(l0, l3);
@@ -11430,7 +11545,8 @@ static vader_string_t vader_front_effects$group_of(void* l0, void* l1, void* l2)
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l9, &l10, &l11 };
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_doors;
@@ -11455,7 +11571,7 @@ static vader_string_t vader_front_effects$group_of(void* l0, void* l1, void* l2)
 			if (t0) {
 				l11 = (void*) vader_buffer_new((size_t) INT64_C(46));
 				l12 = INT64_C(0);
-				l12 = std_core$write_string_at(l11, l12, 3528u);
+				l12 = std_core$write_string_at(l11, l12, 3537u);
 				l13 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_toolchain_ast$LambdaExpr_t*) l7)->f_span)->f_start)->f_offset;
 				l12 = std_core$write_int(l11, l12, l13);
 				l12 = std_core$write_string_at(l11, l12, 19u);
@@ -11470,7 +11586,7 @@ static vader_string_t vader_front_effects$group_of(void* l0, void* l1, void* l2)
 	}
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(47));
 	l4 = INT64_C(0);
-	l4 = std_core$write_string_at(l3, l4, 3622u);
+	l4 = std_core$write_string_at(l3, l4, 3631u);
 	l5 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Touch_t*) l2)->f_at)->f_start)->f_offset;
 	l4 = std_core$write_int(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 19u);
@@ -11511,7 +11627,9 @@ static void* vader_front_effects$handed_fns(void* l0, void* l1, void* l2) {
 	vader_box_t l12 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l12 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l9, &l10 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l3 = (void*) _a0_arr;
@@ -11566,7 +11684,7 @@ static void* vader_front_effects$handed_to(int64_t l0, int64_t l1, int64_t l2) {
 	int32_t l3, l4;
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((int32_t) (int64_t) l1);
 	l4 = ((int32_t) (int64_t) l2);
@@ -11613,12 +11731,12 @@ static int64_t vader_front_effects$handed_views(void* l0, void* l1, vader_string
 	void** gc_raw_roots[3] = { &l0, &l1, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$frozen_source(l0, l1, l2, (uint8_t) 2, vader_box_obj(0u, NULL).payload.obj, vader_box_obj(0u, NULL).payload.obj);
 	l4 = vader_front_effects$fresh_slot(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s);
-	l5 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 641u);
+	l5 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 650u);
 	vader_struct_vader_front_effects$Flow_t* _a0_obj = (vader_struct_vader_front_effects$Flow_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Flow_t));
 	vader_obj_header_init(_a0_obj, 2245u);
 	_a0_obj->f_into = l4;
@@ -11679,7 +11797,7 @@ static bool vader_front_effects$hands_a_value(void* l0, void* l1) {
 	int64_t l4, l5, l6;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$run_args(l0, l1);
 	vader_struct___lambda_env_vader_front_effects_69_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_69_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_69_t));
@@ -11708,9 +11826,9 @@ static bool vader_front_effects$hands_it_out(void* l0) {
 	void* l5 = NULL;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
-	l1 = vader_front_effects$path_to(((vader_struct_vader_front_effects$RootCase_t*) l0)->f_paths, 641u);
+	l1 = vader_front_effects$path_to(((vader_struct_vader_front_effects$RootCase_t*) l0)->f_paths, 650u);
 	l2 = ((vader_struct_vader_front_effects$RootCase_t*) l0)->f_marked;
 	vader_struct___lambda_env_vader_front_effects_29_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_29_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_29_t));
 	vader_obj_header_init(_a0_obj, 1244u);
@@ -11736,7 +11854,7 @@ static bool vader_front_effects$hands_on_written(void* l0, void* l1, void* l2) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct___lambda_env_vader_front_effects_59_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_59_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_59_t));
 	vader_obj_header_init(_a0_obj, 1255u);
@@ -11760,7 +11878,7 @@ static bool vader_front_effects$hands_to(void* l0, void* l1, int64_t l2) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Site_t*) l1)->f_targets;
 	vader_struct___lambda_env_vader_front_effects_73_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_73_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_73_t));
@@ -11814,7 +11932,7 @@ static bool vader_front_effects$has_news(void* l0, int32_t l1, void* l2) {
 	int32_t l8;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l2, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$Clock_t*) l0)->f_evaluated_at);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -11855,7 +11973,7 @@ static void* vader_front_effects$held_by(void* l0, void* l1) {
 	void* t0 = NULL;
 	int64_t t1;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!(((vader_struct_vader_front_effects$FrozenRoot_t*) l0)->f_binding.tag == 0u)) {
 		l2 = ((vader_struct_vader_front_effects$RootEffects_t*) l1)->f_took;
@@ -11918,7 +12036,9 @@ static void vader_front_effects$hold(void* l0, int64_t l1, vader_box_t l2, int64
 	void* l10 = NULL;
 	vader_box_t* gc_roots[2] = { &l2, &l7 };
 	void** gc_raw_roots[4] = { &l0, &l5, &l8, &l10 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l7 = l2;
 	if (l7.tag == 0u) {
@@ -11949,7 +12069,7 @@ static bool vader_front_effects$holds(void* l0, void* l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Touch_t*) l1)->f_kind != INT32_C(1)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -11981,7 +12101,9 @@ static bool vader_front_effects$holds_defer(void* l0) {
 	void* t0 = NULL;
 	vader_box_t* gc_roots[1] = { &l1 };
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_struct_$Cell_bool_cd2fd49b_t* _a0_obj = (vader_struct_$Cell_bool_cd2fd49b_t*) vader_gc_alloc(sizeof(vader_struct_$Cell_bool_cd2fd49b_t));
 	vader_obj_header_init(_a0_obj, 1123u);
@@ -12005,7 +12127,7 @@ static bool vader_front_effects$holds_defer(void* l0) {
 static bool vader_front_effects$holds_door_task(void* l0, void* l1, void* l2, int64_t l3, void* l4) {
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$shares_root_with_door(l0, l1, l2, l3);
 	if (t0) {
@@ -12056,7 +12178,9 @@ static bool vader_front_effects$holds_run_value(void* l0, void* l1, void* l2, in
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l7, &l8, &l10 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (l0 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -12121,7 +12245,7 @@ static bool vader_front_effects$holds_view(void* l0) {
 	int64_t l3, l4;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$RootCase_t*) l0)->f_held;
 	vader_struct___lambda_env_vader_front_effects_26_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_26_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_26_t));
@@ -12158,7 +12282,8 @@ static vader_box_t vader_front_effects$ident_value(void* l0, void* l1) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l4, &l9 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_resolver$ResolvedModule_t*) ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed)->f_resolved)->f_idents;
@@ -12211,7 +12336,9 @@ static vader_box_t vader_front_effects$if_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l3, &l4, &t0 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$IfExpr_t*) l1)->f_cond;
 	vader_front_effects$discard(l0, l2);
@@ -12243,7 +12370,8 @@ static void* vader_front_effects$implementations(void* l0, void* l1) {
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l5, &l6, &l9, &l10, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_core_types$trait_key_of(((vader_struct_vader_core_types$TraitType_t*) l1)->f_symbol);
@@ -12292,7 +12420,7 @@ static bool vader_front_effects$in_region(void* l0, void* l1, void* l2, int64_t 
 	bool t0;
 	int64_t t1;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$Door_t*) l1)->f_entry;
 	if (!(l5 == NULL)) {
@@ -12336,7 +12464,7 @@ static bool vader_front_effects$include(void* l0, int64_t l1, uint8_t l2, int64_
 	void* l5 = NULL;
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_front_effects$Access_t* _a0_obj = (vader_struct_vader_front_effects$Access_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Access_t));
 	vader_obj_header_init(_a0_obj, 2224u);
@@ -12357,7 +12485,9 @@ static bool vader_front_effects$include_access(void* l0, void* l1, int64_t l2, i
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$destination_in(l0, l1);
 	if (l4.tag == 0u) {
@@ -12383,7 +12513,7 @@ static bool vader_front_effects$include_kept(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_front_effects_66_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_66_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_66_t));
@@ -12417,7 +12547,7 @@ static bool vader_front_effects$include_kept(void* l0, void* l1) {
 static bool vader_front_effects$include_param(void* l0, int64_t l1) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_core$$array$Contains$contains__i64(l0, l1);
 	if (!(t0)) {
@@ -12435,7 +12565,7 @@ static bool vader_front_effects$include_param_touch(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_front_effects_168_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_168_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_168_t));
@@ -12469,7 +12599,7 @@ static bool vader_front_effects$include_param_touch(void* l0, void* l1) {
 static bool vader_front_effects$include_path(void* l0, int64_t l1) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_core$$array$Contains$contains__vader_front_effects_PartPath(l0, l1);
 	if (!(t0)) {
@@ -12487,7 +12617,7 @@ static bool vader_front_effects$include_root(void* l0, int64_t l1, void* l2) {
 	int64_t t0;
 	bool t1;
 	void** gc_raw_roots[5] = { &l0, &l2, &l5, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$SlotRoots_t*) l0)->f_root_count;
 	l3 = vader_chk_mul(i64, l1, l3);
@@ -12528,7 +12658,7 @@ static bool vader_front_effects$include_touch(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_front_effects_45_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_45_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_45_t));
@@ -12594,7 +12724,8 @@ static void* vader_front_effects$index_functions(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[2] = { &l26, &l27 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 25u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 25u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(696u, 0u, 13u, 2252u);
@@ -12900,9 +13031,9 @@ static void* vader_front_effects$index_functions(void* l0, void* l1) {
 	_a75_obj->f_overloaded_bases = l21;
 	l15 = (void*) _a75_obj;
 	vader_array_t* _a76_arr = vader_array_new(417u, 4u, 0u, 1102u);
-	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 3u] = vader_box_string(1102u, 641u);
-	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 2u] = vader_box_string(1102u, 642u);
-	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 1u] = vader_box_string(1102u, 1279u);
+	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 3u] = vader_box_string(1102u, 650u);
+	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 2u] = vader_box_string(1102u, 651u);
+	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 1u] = vader_box_string(1102u, 1288u);
 	vader_array_box_slots(_a76_arr->buf)[vader_array_offset(_a76_arr) + 0u] = vader_box_string(1102u, 0u);
 	l16 = (void*) _a76_arr;
 	l17 = vader_front_effects$first_step_ids();
@@ -13051,7 +13182,8 @@ static void vader_front_effects$index_module(void* l0, void* l1, void* l2, void*
 	};
 	vader_string_t* gc_atom_roots[1] = { &l23 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 25u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 25u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_resolver$Module_t*) ((vader_struct_vader_front_resolver$LoadedModule_t*) l1)->f_module)->f_files;
@@ -13144,7 +13276,9 @@ static vader_box_t vader_front_effects$index_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l3, &l4, &t0 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l6, &l7, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_target;
 	l3 = vader_front_effects$value(l0, l2);
@@ -13172,7 +13306,7 @@ static vader_box_t vader_front_effects$index_value(void* l0, void* l1) {
 		}
 	}
 	if (!((((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_index != NULL && ((vader_obj_header_t*) ((vader_struct_toolchain_ast$IndexExpr_t*) l1)->f_index)->type_index == 1748u))) {
-		t0 = vader_front_effects$step_slot(l0, l3, 1279u);
+		t0 = vader_front_effects$step_slot(l0, l3, 1288u);
 		{ vader_box_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_box_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -13187,7 +13321,7 @@ static void* vader_front_effects$inherited_function(void* l0, void* l1, void* l2
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l7, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_inherits;
@@ -13228,7 +13362,7 @@ static void* vader_front_effects$initialiser_ctx(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[16] = {
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11, &l12, &l13, &l14, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 16u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 16u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$new_skeleton(INT64_C(0));
 	l5 = ((vader_struct_vader_front_effects$Initialiser_t*) l3)->f_typed;
@@ -13356,7 +13490,7 @@ static void vader_front_effects$insert(void* l0, void* l1, int64_t l2, int64_t l
 	uint8_t l7;
 	int64_t t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$register_destination(l0, l1);
 	vader_array_push_ref((vader_array_t*) ((vader_struct_vader_front_effects$ParamEffects_t*) l0)->f_accesses, l1);
@@ -13410,7 +13544,7 @@ static void* vader_front_effects$intrinsic_sending(void* l0, void* l1, int64_t l
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l5, &l9, &l11, &l12, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2366u))) {
@@ -13491,7 +13625,8 @@ static vader_box_t vader_front_effects$intrinsic_value(void* l0, void* l1) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &t2 };
 	vader_string_t* gc_atom_roots[1] = { &l5 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_toolchain_ast$IntrinsicCallExpr_t*) l1)->f_intrinsic != INT32_C(13)) {
@@ -13553,7 +13688,9 @@ static bool vader_front_effects$is_door_task(void* l0, void* l1, vader_box_t l2,
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = VADER_UNION_FIELD(void*, vader_struct_toolchain_ast$ArrayTypeExpr_t, f_span, l3);
 	l5 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_site)->f_at;
@@ -13620,7 +13757,7 @@ static bool vader_front_effects$is_entry_1(void* l0, bool l1, bool l2, bool l3) 
 	void** gc_raw_roots[2] = { &l0, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 12);
@@ -13639,7 +13776,7 @@ static bool vader_front_effects$is_entry_1(void* l0, bool l1, bool l2, bool l3) 
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	t1 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_name;
-	if (t1 == 3081u) {
+	if (t1 == 3090u) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
 	if (l3) {
@@ -13659,7 +13796,9 @@ static bool vader_front_effects$is_generator(void* l0, void* l1) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l5 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_nodes;
 	l4 = ((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_id;
@@ -13684,9 +13823,9 @@ static bool vader_front_effects$is_iterator_step(void* l0, void* l1) {
 	vader_string_t t0;
 	if ((l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 2353u || ((vader_obj_header_t*) l1)->type_index == 2418u))) {
 		t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_vader_front_typecheck$BoundMember_t, f_trait_key, l1);
-		if (t0 == 3452u) {
+		if (t0 == 3461u) {
 			t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_vader_front_typecheck$BoundMember_t, f_member, l1);
-			l2 = t0 == 3171u;
+			l2 = t0 == 3180u;
 		} else {
 			l2 = false;
 		}
@@ -13796,7 +13935,7 @@ static bool vader_front_effects$is_take(void* l0, void* l1, void* l2) {
 	int64_t l6, l7;
 	bool t0;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Skeleton_t*) l1)->f_sites;
 	vader_struct___lambda_env_vader_front_effects_153_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_153_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_153_t));
@@ -13840,7 +13979,7 @@ static bool vader_front_effects$is_task_result(void* l0, void* l1, void* l2) {
 	bool t0;
 	l3 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index)->f_paths;
 	l4 = ((vader_struct_vader_front_effects$Touch_t*) l2)->f_path;
-	t0 = vader_front_effects$first_step_is(l3, l4, 3354u);
+	t0 = vader_front_effects$first_step_is(l3, l4, 3363u);
 	if (!(t0)) {
 		return false;
 	}
@@ -13859,7 +13998,7 @@ static bool vader_front_effects$is_task_shared_type(void* l0, void* l1) {
 	bool t1;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2043u)) {
 		t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l1)->f_symbol)->f_module_name;
-		if (!(t0 != 3440u)) {
+		if (!(t0 != 3449u)) {
 			l2 = ((vader_struct_vader_core_types$StructType_t*) l1)->f_symbol;
 			l3 = ((vader_struct_vader_front_typecheck$TypedProgram_t*) l0)->f_struct_decls;
 			l4 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l1)->f_symbol)->f_id;
@@ -13951,11 +14090,11 @@ static vader_string_t vader_front_effects$join_help(void* l0, vader_string_t l1)
 	void** gc_raw_roots[2] = { &l0, &l5 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l3, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l0 == NULL) {
-		{ vader_gc_top = gc_frame.prev; return 3031u; }
+		{ vader_gc_top = gc_frame.prev; return 3040u; }
 	}
 	l2 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$JoinPoint_t*) l0)->f_at)->f_start)->f_line;
 	t0 = ((vader_struct_vader_front_effects$JoinPoint_t*) l0)->f_by_loop;
@@ -13964,7 +14103,7 @@ static vader_string_t vader_front_effects$join_help(void* l0, vader_string_t l1)
 		l4 = (int64_t) vader_string_byte_len(l3);
 		l5 = (void*) vader_buffer_new((size_t) (INT64_C(49) + l4));
 		l6 = INT64_C(0);
-		l6 = std_core$write_string_at(l5, l6, 3144u);
+		l6 = std_core$write_string_at(l5, l6, 3153u);
 		l6 = std_core$write_string_at(l5, l6, l3);
 		l6 = std_core$write_string_at(l5, l6, 105u);
 		l7 = ((int64_t) (int32_t) l2);
@@ -13976,7 +14115,7 @@ static vader_string_t vader_front_effects$join_help(void* l0, vader_string_t l1)
 	l4 = (int64_t) vader_string_byte_len(l3);
 	l5 = (void*) vader_buffer_new((size_t) (INT64_C(72) + l4));
 	l4 = INT64_C(0);
-	l4 = std_core$write_string_at(l5, l4, 3144u);
+	l4 = std_core$write_string_at(l5, l4, 3153u);
 	l4 = std_core$write_string_at(l5, l4, l3);
 	l4 = std_core$write_string_at(l5, l4, 106u);
 	l6 = ((int64_t) (int32_t) l2);
@@ -13992,7 +14131,7 @@ static void* vader_front_effects$join_point(void* l0, void* l1, void* l2) {
 	uint8_t l5;
 	void* t0 = NULL;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$BlockExpr_t*) l0)->f_span;
 	l4 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_site)->f_at;
@@ -14049,7 +14188,9 @@ static void* vader_front_effects$join_points(void* l0, void* l1) {
 		&l22, &l23, &l24, &l25, &l26, &l27, &l28, &l29, &l30, &l31, &l35, &l36, &l37, &l38, &l39,
 		&l41,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 32u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 32u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(698u, 0u, 13u, 2255u);
 	l2 = (void*) _a0_arr;
@@ -14226,14 +14367,14 @@ static void* vader_front_effects$joined_effects(void* l0, bool l1) {
 	void* t0 = NULL;
 	int64_t t1;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
-	l2 = vader_front_effects$element_of(l0, 3354u);
+	l2 = vader_front_effects$element_of(l0, 3363u);
 	if (!(l1)) {
 		t0 = vader_front_effects$effects_of((uint8_t) 4, l2);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = vader_front_effects$path_to(l0, 1279u);
+	t1 = vader_front_effects$path_to(l0, 1288u);
 	l2 = vader_front_effects$joined(t1, l2);
 	t0 = vader_front_effects$effects_of((uint8_t) 4, l2);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -14255,7 +14396,8 @@ static void* vader_front_effects$joining_loop(void* l0, void* l1, void* l2, int6
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l4, &l5, &l6, &l9, &l10, &l11, &l12, &l13, &l16 };
 	vader_string_t* gc_atom_roots[2] = { &l14, &l15 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots, .natoms = 2u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$Site_t*) l2)->f_sources);
@@ -14337,10 +14479,10 @@ static bool vader_front_effects$joins_no_result(void* l0, vader_box_t l1) {
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l3);
 	l2 = vader_front_effects$element_or_self(t0);
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2043u))) {
-		vader_front_effects$fail(l0, 3010u);
+		vader_front_effects$fail(l0, 3019u);
 		return false;
 	}
-	t1 = vader_front_effects$has_field(l0, l2, 3354u);
+	t1 = vader_front_effects$has_field(l0, l2, 3363u);
 	return !(t1);
 }
 
@@ -14350,7 +14492,7 @@ static bool vader_front_effects$joins_on_every_path(void* l0, void* l1, void* l2
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$BlockExpr_t*) l1)->f_stmts;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -14405,7 +14547,8 @@ static void vader_front_effects$keep_outermost(void* l0, void* l1, void* l2, voi
 	};
 	vader_string_t* gc_atom_roots[4] = { &l18, &l20, &l21, &l22 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 19u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 19u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
@@ -14588,7 +14731,7 @@ static bool vader_front_effects$keeps_in_another(void* l0, void* l1, int64_t l2)
 	int32_t t0;
 	bool t1;
 	void** gc_raw_roots[5] = { &l0, &l1, &l5, &l7, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2231u)) {
 		t0 = ((vader_struct_vader_front_effects$CalleeNode_t*) l1)->f_node;
@@ -14657,11 +14800,11 @@ static void* vader_front_effects$kept_past_lock(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = concat_3(2033u, l1, 1650u);
-	l2 = concat_2(t0, 3221u);
+	t0 = concat_3(2042u, l1, 1659u);
+	l2 = concat_2(t0, 3230u);
 	vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a0_obj, 2287u);
 	_a0_obj->f_kind = (uint8_t) 3;
@@ -14687,11 +14830,13 @@ static int64_t vader_front_effects$key_of(void* l0, int64_t l1, void* l2) {
 	int64_t t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$destination_in(l0, l2);
 	if (l4.tag == 0u) {
-		vader_host_std_core$Runtime$panic(2541u);
+		vader_host_std_core$Runtime$panic(2550u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l3 = ((int64_t) l4.payload.i);
@@ -14713,7 +14858,7 @@ static void* vader_front_effects$key_set(void* l0) {
 	int64_t l4, l5, l6;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l1 = (void*) _a0_arr;
@@ -14786,7 +14931,7 @@ static void* vader_front_effects$lambda_calls(void* l0, void* l1) {
 	void* l15 = NULL;
 	int64_t l5, l6, l10, l11;
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9, &l12, &l13, &l14, &l15 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$bindings(l1);
 	vader_array_t* _a0_arr = vader_array_new(700u, 0u, 13u, 2259u);
@@ -14845,7 +14990,9 @@ static void* vader_front_effects$lambda_flows(void* l0, void* l1) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l20 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l6, &l9, &l10, &l11, &l12, &l16, &l21 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(691u, 0u, 13u, 2245u);
 	l2 = (void*) _a0_arr;
@@ -14934,7 +15081,7 @@ static void* vader_front_effects$lambda_param_roots(void* l0, void* l1) {
 	bool t1;
 	int64_t t2;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l7, &l11, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l2 = (void*) _a0_arr;
@@ -15003,7 +15150,7 @@ static void* vader_front_effects$lambda_source(void* l0, void* l1, int64_t l2) {
 	void* l5 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$Site_t*) l1)->f_sources));
 	if ((l2 >= l3)) {
@@ -15042,7 +15189,9 @@ static vader_box_t vader_front_effects$lambda_value(void* l0, void* l1) {
 	int32_t t1;
 	vader_box_t* gc_roots[1] = { &l16 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l10, &l11, &l13, &l14 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l2 = (void*) _a0_arr;
@@ -15105,7 +15254,9 @@ static void* vader_front_effects$landed(void* l0, void* l1, bool l2) {
 	bool t1;
 	vader_box_t* gc_roots[1] = { &l5 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l6, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Access_t*) l1)->f_effect != INT32_C(4)) {
 		l3 = ((vader_struct_vader_front_effects$Access_t*) l1)->f_path;
@@ -15246,7 +15397,9 @@ static uint8_t vader_front_effects$leaving_of(void* l0, void* l1, void* l2) {
 	void* t1 = NULL;
 	vader_box_t* gc_roots[2] = { &l3, &l4 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l5, &l6, &l7, &l10, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$contains(((vader_struct_toolchain_ast$BlockExpr_t*) l0)->f_span, l1);
 	if (!(t0)) {
@@ -15327,7 +15480,7 @@ static void* vader_front_effects$left_running_at(void* l0, void* l1) {
 	int64_t l4, l5, l11, l12;
 	int32_t l9;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l10, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(713u, 0u, 13u, 2281u);
 	l2 = (void*) _a0_arr;
@@ -15380,7 +15533,7 @@ static void* vader_front_effects$lent_effects(void* l0, void* l1, int64_t l2) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l4, &l6, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (vader_box_eq(((vader_struct_vader_core_types$TaskPrimitive_t*) l1)->f_joins, vader_box_i64(1106u, l2))) {
@@ -15473,7 +15626,8 @@ static vader_string_t vader_front_effects$lent_field(void* l0, vader_string_t l1
 	void** gc_raw_roots[2] = { &l0, &l4 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &l5 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$named_by(l0, l1);
@@ -15484,7 +15638,7 @@ static vader_string_t vader_front_effects$lent_field(void* l0, vader_string_t l1
 	l4 = std_core$first__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType(((vader_struct_vader_front_effects$PrimitiveReading_t*) l0)->f_params);
 	t0 = vader_front_effects$has_field(l0, l4, l2);
 	if (!(t0)) {
-		l5 = concat_5(3158u, l2, 1499u, l1, 1770u);
+		l5 = concat_5(3167u, l2, 1508u, l1, 1779u);
 		vader_front_effects$fail(l0, l5);
 		{ vader_gc_top = gc_frame.prev; return 0u; }
 	}
@@ -15495,7 +15649,7 @@ static void* vader_front_effects$lent_to_next(void* l0, void* l1) {
 	int64_t l2;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = VADER_UNION_FIELD(int64_t, vader_struct_toolchain_ast$ArrayTypeExpr_t, f_id, l1);
 	t0 = vader_front_effects$site_callee(l0, (uint8_t) 5, l2);
@@ -15545,7 +15699,8 @@ static vader_string_t vader_front_effects$lines_label(void* l0) {
 	void** gc_raw_roots[3] = { &l0, &l2, &l3 };
 	vader_string_t* gc_atom_roots[2] = { &l6, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = std_core$$array$Into$into__i32(l0);
@@ -15555,7 +15710,7 @@ static vader_string_t vader_front_effects$lines_label(void* l0) {
 	if (t0 == INT64_C(1)) {
 		l3 = (void*) vader_buffer_new((size_t) INT64_C(25));
 		l4 = INT64_C(0);
-		l4 = std_core$write_string_at(l3, l4, 3034u);
+		l4 = std_core$write_string_at(l3, l4, 3043u);
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l2);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
@@ -15581,7 +15736,7 @@ static vader_string_t vader_front_effects$lines_label(void* l0) {
 		VADER_POLL()
 	}
 	l6 = vader_front_effects$listed(l3);
-	t2 = concat_2(3035u, l6);
+	t2 = concat_2(3044u, l6);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -15597,7 +15752,8 @@ static vader_string_t vader_front_effects$listed(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l3, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
@@ -15682,7 +15838,8 @@ static int64_t vader_front_effects$local_slot(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l8 };
 	vader_string_t* gc_atom_roots[1] = { &l7 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_slots;
@@ -15716,7 +15873,9 @@ static vader_box_t vader_front_effects$loop_element(void* l0, void* l1, vader_bo
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[4] = { &l2, &l5, &l6, &t1 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 4u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 4u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$steps_through_elements(l0, l1);
 	if (!(t0)) {
@@ -15724,7 +15883,7 @@ static vader_box_t vader_front_effects$loop_element(void* l0, void* l1, vader_bo
 		l4 = vader_front_effects$site_callee(l0, (uint8_t) 5, l3);
 		l5 = vader_front_effects$converted_by(l0, l4, l2, l1);
 		l6 = vader_front_effects$stepped(l0, l1, l5);
-		l5 = vader_front_effects$step_slot(l0, l5, 641u);
+		l5 = vader_front_effects$step_slot(l0, l5, 650u);
 		vader_array_t* _a0_arr = vader_array_new(874u, 2u, 0u, 2932u);
 		vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = l5;
 		vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = l6;
@@ -15732,7 +15891,7 @@ static vader_box_t vader_front_effects$loop_element(void* l0, void* l1, vader_bo
 		t1 = vader_front_effects$union_of(l0, l4);
 		{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = vader_front_effects$step_slot(l0, l2, 1279u);
+	t1 = vader_front_effects$step_slot(l0, l2, 1288u);
 	{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -15759,7 +15918,9 @@ static void* vader_front_effects$made_at(void* l0, void* l1) {
 	void* t0 = NULL;
 	vader_box_t* gc_roots[1] = { &l6 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons;
 	l3 = ((vader_struct_vader_front_effects$CalleeAccess_t*) l1)->f_node;
@@ -15815,7 +15976,8 @@ static vader_box_t vader_front_effects$made_view(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l7 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_iterator_step(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index, l1);
@@ -15826,7 +15988,7 @@ static vader_box_t vader_front_effects$made_view(void* l0, void* l1, void* l2, v
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
 			l5 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(0)];
-			t1 = vader_front_effects$step_slot(l0, l5, 641u);
+			t1 = vader_front_effects$step_slot(l0, l5, 650u);
 			{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
@@ -15859,14 +16021,15 @@ static void* vader_front_effects$main_thread_fault(void* l0, int32_t l1, void* l
 	void** gc_raw_roots[4] = { &l0, &l2, &l5, &t2 };
 	vader_string_t* gc_atom_roots[2] = { &l3, &l7 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$display_chain(l2);
 	l4 = (int64_t) vader_string_byte_len(l3);
 	l5 = (void*) vader_buffer_new((size_t) (INT64_C(66) + l4));
 	l4 = INT64_C(0);
-	l4 = std_core$write_string_at(l5, l4, 3590u);
+	l4 = std_core$write_string_at(l5, l4, 3599u);
 	l6 = ((int64_t) (int32_t) l1);
 	l4 = std_core$write_int(l5, l4, l6);
 	l4 = std_core$write_string_at(l5, l4, 129u);
@@ -15880,8 +16043,8 @@ static void* vader_front_effects$main_thread_fault(void* l0, int32_t l1, void* l
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l4];
 	l7 = t1.payload.s;
-	l7 = concat_3(1369u, l7, 1391u);
-	l3 = concat_3(l3, 3229u, l7);
+	l7 = concat_3(1378u, l7, 1400u);
+	l3 = concat_3(l3, 3238u, l7);
 	vader_struct_vader_front_effects$TaskFault_t* _a1_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a1_obj, 2287u);
 	_a1_obj->f_kind = (uint8_t) 5;
@@ -15896,7 +16059,7 @@ static bool vader_front_effects$makes_view(void* l0, void* l1, void* l2) {
 	int64_t l4;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2366u)) {
 		l3 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_frozen_views;
@@ -15921,11 +16084,11 @@ static void* vader_front_effects$malformed(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_name;
-	t0 = concat_4(3548u, l2, 1370u, l1);
+	t0 = concat_4(3557u, l2, 1379u, l1);
 	vader_struct_vader_front_effects$MalformedPrimitive_t* _a0_obj = (vader_struct_vader_front_effects$MalformedPrimitive_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$MalformedPrimitive_t));
 	vader_obj_header_init(_a0_obj, 2263u);
 	_a0_obj->f_detail = t0;
@@ -15938,7 +16101,9 @@ static void vader_front_effects$mark(void* l0, vader_box_t l1, int64_t l2, uint8
 	int64_t l6;
 	vader_box_t* gc_roots[1] = { &l1 };
 	void** gc_raw_roots[3] = { &l0, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (l1.tag == 0u) {
 		{ vader_gc_top = gc_frame.prev; return; }
@@ -15955,7 +16120,7 @@ static bool vader_front_effects$mark_fresh(void* l0, void* l1) {
 	int32_t l4;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_typecheck$FreshReads_t*) ((vader_struct_vader_front_effects$FrozenSites_t*) l0)->f_fresh)->f_uses;
 	l3 = ((vader_struct_vader_front_effects$ConstantUse_t*) l1)->f_node;
@@ -15979,7 +16144,9 @@ static bool vader_front_effects$mark_handed(void* l0, void* l1, void* l2, void* 
 	bool t3;
 	vader_box_t* gc_roots[1] = { &l15 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l9, &l12, &l19, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2258u)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -16061,7 +16228,7 @@ static bool vader_front_effects$mark_root(void* l0, void* l1, void* l2, bool l3,
 	uint8_t l10;
 	bool t0;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Root_t*) l1)->f_under != INT64_C(0)) {
 		l6 = true;
@@ -16097,7 +16264,7 @@ static bool vader_front_effects$mark_roots(void* l0, void* l1, void* l2, bool l3
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l7, &l10, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l6 = false;
 	l7 = l1;
@@ -16137,7 +16304,9 @@ static vader_box_t vader_front_effects$match_value(void* l0, void* l1) {
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[3] = { &l3, &l12, &t1 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l4, &l7, &l8, &l9, &l10, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$MatchExpr_t*) l1)->f_scrutinee;
 	l3 = vader_front_effects$value(l0, l2);
@@ -16181,7 +16350,7 @@ static bool vader_front_effects$may_be_element(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2052u)) {
 		l3 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
@@ -16291,10 +16460,11 @@ static bool vader_front_effects$may_be_written(void* l0, void* l1, void* l2, voi
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = std_collections$Set$std_core$Contains$contains__string(l0, 2152u);
+	t0 = std_collections$Set$std_core$Contains$contains__string(l0, 2161u);
 	if (t0) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
@@ -16321,7 +16491,7 @@ static bool vader_front_effects$may_be_written(void* l0, void* l1, void* l2, voi
 		{ bool __vret = l5; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
-		t0 = std_collections$Set$std_core$Contains$contains__string(l0, 2165u);
+		t0 = std_collections$Set$std_core$Contains$contains__string(l0, 2174u);
 		if (t0) {
 			l5 = true;
 		} else {
@@ -16330,7 +16500,7 @@ static bool vader_front_effects$may_be_written(void* l0, void* l1, void* l2, voi
 			l5 = t2.payload.b;
 		}
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2047u)) {
-		t0 = std_collections$Set$std_core$Contains$contains__string(l0, 3634u);
+		t0 = std_collections$Set$std_core$Contains$contains__string(l0, 3643u);
 		if (t0) {
 			l5 = true;
 		} else {
@@ -16410,7 +16580,7 @@ static bool vader_front_effects$may_hold_view(void* l0, void* l1) {
 	int64_t l6, l7;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u)) {
 		l3 = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_element;
@@ -16483,7 +16653,8 @@ static void* vader_front_effects$member_summary(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = vader_core_bytecode$intrinsic_id(l0);
@@ -16530,7 +16701,8 @@ static void* vader_front_effects$member_targets(void* l0, vader_string_t l1, vad
 	};
 	vader_string_t* gc_atom_roots[4] = { &l1, &l2, &l3, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 14u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 14u, .raw = gc_raw_roots, .natoms = 4u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_core_mangle$vtable_key(l1, l2);
@@ -16644,7 +16816,8 @@ static bool vader_front_effects$members_cross(void* l0, void* l1, void* l2, void
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l13, &l16, &l20, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 12u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 12u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$SharedWalk_t*) l1)->f_assumed;
@@ -16742,7 +16915,7 @@ static void* vader_front_effects$memory_copy_effects(int64_t l0) {
 	void* l5 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[6] = { &l1, &l2, &l3, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$effects_of((uint8_t) 0, l0);
 	l2 = vader_front_effects$none();
@@ -16776,12 +16949,13 @@ static vader_string_t vader_front_effects$modified_how(void* l0) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
 	vader_string_t* gc_atom_roots[3] = { &l6, &l8, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$FrozenSite_t*) l0)->f_chain;
 	if (l1 == NULL) {
-		{ vader_gc_top = gc_frame.prev; return 1991u; }
+		{ vader_gc_top = gc_frame.prev; return 2000u; }
 	}
 	l2 = ((vader_struct_vader_front_effects$FaultChain_t*) l1)->f_via;
 	t0 = vader_array_length(((vader_array_t*) l2));
@@ -16870,7 +17044,7 @@ static void* vader_front_effects$moved(void* l0, int64_t l1, int64_t l2, bool l3
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Root_t*) l0)->f_under == INT64_C(0)) {
 		if (l2 == INT64_C(0)) {
@@ -16914,9 +17088,9 @@ static vader_string_t vader_front_effects$moved_label(void* l0) {
 	bool t0;
 	t0 = std_core$is_empty__i32(l0);
 	if (!(t0)) {
-		return 3596u;
+		return 3605u;
 	}
-	return 3598u;
+	return 3607u;
 }
 
 static vader_string_t vader_front_effects$name_of(void* l0, int64_t l1) {
@@ -16950,7 +17124,8 @@ static vader_box_t vader_front_effects$named_by(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[2] = { &l0, &l2 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$field_value(l0, l1);
@@ -16959,7 +17134,7 @@ static vader_box_t vader_front_effects$named_by(void* l0, vader_string_t l1) {
 	}
 	l4 = toolchain_ast$string_literal_text(l2);
 	if (l4.tag == 0u) {
-		l3 = concat_3(2802u, l1, 1630u);
+		l3 = concat_3(2811u, l1, 1639u);
 		vader_front_effects$fail(l0, l3);
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
@@ -16977,7 +17152,9 @@ static vader_box_t vader_front_effects$named_fn_node(void* l0, void* l1, void* l
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$Site_t*) l2)->f_sources));
 	if ((l3 >= l4)) {
@@ -17010,7 +17187,8 @@ static void vader_front_effects$named_fn_touches(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l7, &l10, &l11, &l12, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$Door_t*) l2)->f_param;
@@ -17038,7 +17216,7 @@ static void vader_front_effects$named_fn_touches(void* l0, void* l1, void* l2, v
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 	t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l6);
 	l9 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$Function_t*) t1)->f_decl)->f_name;
-	l9 = concat_3(1369u, l9, 1369u);
+	l9 = concat_3(1378u, l9, 1378u);
 	vader_array_t* _a1_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_reach);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l6)
@@ -17148,7 +17326,9 @@ static vader_box_t vader_front_effects$narrowed(void* l0, vader_box_t l1, void* 
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l1, &t1 };
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_view;
 	if (l4 == NULL) {
@@ -17158,7 +17338,7 @@ static vader_box_t vader_front_effects$narrowed(void* l0, vader_box_t l1, void* 
 	if (t0) {
 		t0 = vader_front_effects$may_hold_view(l3, l4);
 		if (!(t0)) {
-			t1 = vader_front_effects$step_slot(l0, l1, 642u);
+			t1 = vader_front_effects$step_slot(l0, l1, 651u);
 			{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		{ vader_box_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -17180,7 +17360,7 @@ static void* vader_front_effects$new_skeleton(int64_t l0) {
 	void* l11 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[12] = { &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(691u, 0u, 13u, 2245u);
 	l1 = (void*) _a0_arr;
@@ -17242,7 +17422,7 @@ static void* vader_front_effects$node_ctx(void* l0, void* l1, void* l2, int32_t 
 	void* l4 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l1)->f_any;
 	vader_struct_vader_front_effects$EvalCtx_t* _a0_obj = (vader_struct_vader_front_effects$EvalCtx_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$EvalCtx_t));
@@ -17261,7 +17441,7 @@ static void* vader_front_effects$none(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(683u, 0u, 13u, 2224u);
 	l0 = (void*) _a0_arr;
@@ -17289,7 +17469,9 @@ static void vader_front_effects$note_appended(void* l0, void* l1, void* l2, void
 	bool t2;
 	vader_box_t* gc_roots[1] = { &l6 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l10, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if (t0 != INT64_C(1)) {
@@ -17359,7 +17541,7 @@ static bool vader_front_effects$note_beside(void* l0, void* l1, void* l2, void* 
 	bool l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$door_params(l0, l1, l2);
 	l5 = vader_front_effects$note_beside_in_call(l0, l1, l2, l4, l3);
@@ -17387,7 +17569,7 @@ static bool vader_front_effects$note_beside_in_call(void* l0, void* l1, void* l2
 	int64_t l7, l8, l9, l16, l17, l18;
 	bool t0;
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l6, &l10, &l11, &l12, &l13, &l14, &l15 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty__i64(l3);
 	if (t0) {
@@ -17455,7 +17637,7 @@ static bool vader_front_effects$note_beside_task(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[14] = {
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l9, &l12, &l13, &l14, &l15, &l18,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 14u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 14u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_front_effects$region_of(l1, l2);
 	l6 = vader_front_effects$escaping_lambdas(l0, l1);
@@ -17554,7 +17736,8 @@ static void vader_front_effects$note_doors(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[1] = { &l18 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 16u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 16u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_sites;
@@ -17647,7 +17830,9 @@ static void vader_front_effects$note_frozen_body(void* l0, int32_t l1, vader_box
 	void* l6 = NULL;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[5] = { &l0, &l3, &l4, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (!(((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s)->f_seeds == NULL)) {
 		l3 = ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s;
@@ -17675,7 +17860,7 @@ static void vader_front_effects$note_holes(void* l0, void* l1) {
 	void* l6 = NULL;
 	int64_t l3, l4, l7;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_resolver$LoadedProject_t*) l1)->f_uncovered;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -17704,7 +17889,9 @@ static void vader_front_effects$note_initialisers(void* l0, void* l1, void* l2) 
 	vader_box_t l10 = vader_box_null(), l12 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l10, &l12 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9, &l11 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_constants;
 	l4 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_defaults;
@@ -17755,7 +17942,9 @@ static void vader_front_effects$note_kept_by_constant(void* l0, void* l1, void* 
 	void* t1 = NULL;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l5, &l6, &l7, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$FrozenBody_t*) ((vader_struct_vader_front_effects$RootCase_t*) l1)->f_body)->f_initialises;
 	if (l4.tag == 0u) {
@@ -17801,7 +17990,9 @@ static bool vader_front_effects$note_kept_into(void* l0, void* l1, int32_t l2) {
 	void** gc_raw_roots[16] = {
 		&l0, &l1, &l3, &l4, &l5, &l8, &l9, &l10, &l11, &l12, &l13, &l18, &l20, &l23, &l35, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 16u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 16u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -18021,7 +18212,7 @@ static void vader_front_effects$note_known_writes(void* l0, void* l1, int64_t l2
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l7, &l9, &l13, &l15, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = l1;
 	l5 = vader_array_length(((vader_array_t*) l4));
@@ -18106,7 +18297,8 @@ static void vader_front_effects$note_lambda_calls(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[1] = { &l35 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 26u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 26u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$lambda_calls(l0, l1);
@@ -18266,7 +18458,7 @@ static bool vader_front_effects$note_many(void* l0, void* l1, void* l2, void* l3
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l5, &l9, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = false;
@@ -18318,7 +18510,7 @@ static bool vader_front_effects$note_pair(void* l0, void* l1, int64_t l2, int64_
 	void** gc_raw_roots[6] = { &l0, &l1, &l5, &l6, &l11, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l12 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = false;
@@ -18370,7 +18562,7 @@ static void vader_front_effects$note_place(void* l0, void* l1) {
 	void* l2 = NULL;
 	int64_t l3;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1713u)) {
 		l2 = ((vader_struct_toolchain_ast$FieldExpr_t*) l1)->f_target;
@@ -18396,7 +18588,7 @@ static void vader_front_effects$note_run_at_once(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l5 };
 	vader_string_t* gc_atom_roots[1] = { &l4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_run_at_once_keys;
@@ -18426,7 +18618,7 @@ static bool vader_front_effects$note_runs_beside(void* l0, void* l1, int64_t l2,
 	void** gc_raw_roots[7] = { &l0, &l1, &l3, &l4, &l6, &l10, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l11 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = false;
@@ -18510,7 +18702,8 @@ static bool vader_front_effects$note_sending(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[3] = { &l15, &l23, &l47 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 19u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 19u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_sending;
@@ -18699,7 +18892,7 @@ static void vader_front_effects$note_singleton_touches(void* l0, void* l1, int32
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l7, &l8, &l9, &l10, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((int64_t) (int32_t) l2);
@@ -18737,7 +18930,7 @@ static void vader_front_effects$note_singletons(void* l0) {
 	void** gc_raw_roots[3] = { &l0, &l3, &l4 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = INT64_C(0);
@@ -18748,7 +18941,7 @@ static void vader_front_effects$note_singletons(void* l0) {
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 		l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
 		t0 = ((vader_struct_vader_front_resolver$ResolvedModule_t*) ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$Function_t*) l3)->f_typed)->f_resolved)->f_display_path;
-		if (!(t0 == 3437u)) {
+		if (!(t0 == 3446u)) {
 			t1 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$Function_t*) l3)->f_decl)->f_decorators, (uint8_t) 19);
 			if (t1) {
 				l4 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_singleton_nodes;
@@ -18800,7 +18993,8 @@ static void vader_front_effects$note_site_touches(void* l0, void* l1, void* l2, 
 	};
 	vader_string_t* gc_atom_roots[2] = { &l4, &l48 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 24u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 24u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$display_callee(((vader_struct_vader_front_effects$Site_t*) l2)->f_callee);
@@ -18958,7 +19152,7 @@ static void vader_front_effects$note_site_touches(void* l0, void* l1, void* l2, 
 		t2 = vader_array_ref_load_obj(_a7_slotarr->buf, vader_array_offset(_a7_slotarr) + (size_t) l46);
 		l4 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$Function_t*) t2)->f_decl)->f_name;
 		l8 = ((vader_struct_vader_front_effects$Site_t*) l2)->f_at;
-		l48 = concat_3(1369u, l4, 1369u);
+		l48 = concat_3(1378u, l4, 1378u);
 		vader_front_effects$note_singleton_touches(l0, l1, l46, l8, l48);
 		l7 = (l7 + INT64_C(1));
 		VADER_POLL()
@@ -18978,7 +19172,8 @@ static void vader_front_effects$note_stored_door(void* l0, void* l1, int64_t l2,
 	void** gc_raw_roots[10] = { &l0, &l1, &l3, &l4, &l5, &l6, &l8, &l9, &l12, &l14 };
 	vader_string_t* gc_atom_roots[1] = { &l13 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$inside(((vader_struct_toolchain_ast$LambdaExpr_t*) l3)->f_span, l6);
@@ -19098,7 +19293,7 @@ static void vader_front_effects$note_stored_doors(void* l0, void* l1) {
 	void** gc_raw_roots[15] = {
 		&l0, &l1, &l2, &l5, &l8, &l9, &l10, &l11, &l12, &l15, &l16, &l17, &l20, &l21, &l22,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 15u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 15u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_sites;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -19179,7 +19374,7 @@ static bool vader_front_effects$note_touched_beside(void* l0, void* l1, void* l2
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l4, &l8, &l11, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = false;
 	l4 = l1;
@@ -19234,7 +19429,8 @@ static void vader_front_effects$note_touches(void* l0, void* l1) {
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l7, &l9, &l12, &l15, &l18, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l16 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 11u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(425u, 0u, 13u, 1117u);
@@ -19460,7 +19656,7 @@ static void vader_front_effects$note_widened(void* l0, void* l1, void* l2, int64
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l5, &l7 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed)->f_widened_arguments;
@@ -19501,7 +19697,7 @@ static void vader_front_effects$note_write(void* l0, void* l1) {
 	void* l2 = NULL;
 	int64_t l3;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_typecheck$TypedProgram_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_typed)->f_expr_types;
 	l3 = VADER_UNION_FIELD(int64_t, vader_struct_toolchain_ast$ArrayTypeExpr_t, f_id, l1);
@@ -19519,7 +19715,8 @@ static void vader_front_effects$note_written(void* l0, void* l1) {
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
 	vader_string_t* gc_atom_roots[1] = { &l5 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$written_keys(l1);
@@ -19576,7 +19773,7 @@ static int64_t vader_front_effects$number_of(void* l0, int64_t l1) {
 	int64_t l3, l4;
 	int64_t t0;
 	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$SlotRoots_t*) l0)->f_numbered;
 	l3 = l1;
@@ -19594,7 +19791,9 @@ static vader_box_t vader_front_effects$one_of(void* l0, void* l1) {
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l3, &t1 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$union_of(l0, l1);
 	if (l3.tag == 0u) {
@@ -19647,7 +19846,9 @@ static bool vader_front_effects$only_called(void* l0, void* l1, void* l2) {
 	bool t3;
 	vader_box_t* gc_roots[1] = { &l5 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l4, &l8, &l9, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$LambdaCalls_t*) l1)->f_runs);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -19726,7 +19927,7 @@ static void* vader_front_effects$op_summary(uint8_t l0) {
 	void* t0 = NULL;
 	int64_t t1;
 	void** gc_raw_roots[4] = { &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(10)) {
 		t0 = vader_front_effects$none();
@@ -19927,7 +20128,7 @@ static void* vader_front_effects$origin_call(int64_t l0) {
 	int64_t l1, l2, l3;
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l0 < INT64_C(0)))) {
 		l1 = (l0 >> INT64_C(32));
@@ -19962,7 +20163,9 @@ static vader_box_t vader_front_effects$outcome(void* l0, void* l1, void* l2, boo
 	uint8_t t2;
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if (l3) {
 		t0 = vader_front_effects$view_outcome(l1);
@@ -19994,7 +20197,7 @@ static void* vader_front_effects$outermost_writes(void* l0) {
 	bool l8, l14;
 	bool t0;
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l5, &l6, &l7, &l11, &l12, &l13, &l17 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(717u, 0u, 13u, 2289u);
 	l1 = (void*) _a0_arr;
@@ -20095,10 +20298,10 @@ static vader_string_t vader_front_effects$outside_lock_help(void* l0, void* l1, 
 	void** gc_raw_roots[6] = { &l0, &l1, &l4, &l5, &l6, &l9 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l3, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l3 = concat_3(2346u, l2, 1414u);
+	l3 = concat_3(2355u, l2, 1423u);
 	l4 = ((vader_struct_vader_front_effects$BodyShape_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_shape)->f_calls;
 	vader_struct___lambda_env_vader_front_effects_155_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_155_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_155_t));
 	vader_obj_header_init(_a0_obj, 1220u);
@@ -20135,7 +20338,7 @@ static vader_string_t vader_front_effects$outside_lock_help(void* l0, void* l1, 
 	if (!(t0)) {
 		{ vader_string_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = concat_3(2346u, l2, 1390u);
+	t1 = concat_3(2355u, l2, 1399u);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -20170,7 +20373,7 @@ static void* vader_front_effects$own_singleton_touches(void* l0, int32_t l1) {
 	int64_t l5, l6, l8, l9, l10, l11, l12, l13;
 	uint8_t l14;
 	void** gc_raw_roots[6] = { &l0, &l2, &l3, &l4, &l7, &l15 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$body_of(l0, l1);
 	vader_array_t* _a0_arr = vader_array_new(713u, 0u, 13u, 2281u);
@@ -20225,7 +20428,7 @@ static void* vader_front_effects$own_unknown_call(void* l0, int64_t l1) {
 	void** gc_raw_roots[9] = { &l0, &l2, &l3, &l4, &l8, &l9, &l10, &l11, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l12, &l13 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons);
@@ -20369,7 +20572,7 @@ static void* vader_front_effects$param_touches(void* l0, void* l1) {
 	uint8_t l12;
 	void* t0 = NULL;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l6, &l13, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(705u, 0u, 13u, 2268u);
 	l2 = (void*) _a0_arr;
@@ -20416,7 +20619,8 @@ static vader_box_t vader_front_effects$parameter(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$named_by(l0, l1);
@@ -20426,7 +20630,7 @@ static vader_box_t vader_front_effects$parameter(void* l0, vader_string_t l1) {
 	l2 = l3.payload.s;
 	l3 = vader_front_typecheck$param_index_by_name(((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$PrimitiveReading_t*) l0)->f_decl)->f_params, l2);
 	if (l3.tag == 0u) {
-		l2 = concat_5(3158u, l2, 1499u, l1, 1771u);
+		l2 = concat_5(3167u, l2, 1508u, l1, 1780u);
 		vader_front_effects$fail(l0, l2);
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
@@ -20487,7 +20691,9 @@ static vader_box_t vader_front_effects$path_slot(void* l0, vader_box_t l1, int64
 	bool t0;
 	vader_box_t* gc_roots[2] = { &l1, &l4 };
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = l1;
 	if (l4.tag == 0u) {
@@ -20510,7 +20716,7 @@ static int64_t vader_front_effects$path_to(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$step_id(l0, l1);
@@ -20527,7 +20733,7 @@ static void* vader_front_effects$per_instance_trait(void* l0, void* l1) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_typecheck$DirectFn_t*) l1)->f_per_instance;
@@ -20556,7 +20762,7 @@ static int64_t vader_front_effects$place_key(void* l0, void* l1) {
 	void* l5 = NULL;
 	int64_t t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Root_t*) l1)->f_path;
 	l2 = vader_front_effects$number_of(l0, l2);
@@ -20580,7 +20786,7 @@ static vader_string_t vader_front_effects$place_label(void* l0, vader_string_t l
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[3] = { &l1, &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$display_path(l0, l2);
@@ -20594,7 +20800,7 @@ static vader_string_t vader_front_effects$place_named(void* l0, void* l1, void* 
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (!(((vader_struct_vader_front_effects$Touch_t*) l2)->f_kind == INT32_C(0))) {
@@ -20617,7 +20823,7 @@ static vader_string_t vader_front_effects$place_of(void* l0, void* l1, int64_t l
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index)->f_paths;
@@ -20632,7 +20838,7 @@ static void* vader_front_effects$placed(int64_t l0, int64_t l1, int64_t l2) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[1] = { &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_cut(l2);
 	if (!(t0)) {
@@ -20665,7 +20871,7 @@ static void* vader_front_effects$places_of(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l7 };
 	vader_string_t* gc_atom_roots[2] = { &l10, &l11 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
@@ -20681,7 +20887,7 @@ static void* vader_front_effects$places_of(void* l0, void* l1, void* l2) {
 		l8 = ((vader_struct_vader_front_effects$Touch_t*) l7)->f_root;
 		l9 = ((vader_struct_vader_front_effects$Touch_t*) l7)->f_path;
 		l10 = vader_front_effects$place_of(l0, l1, l8, l9);
-		l11 = concat_3(1369u, l10, 1369u);
+		l11 = concat_3(1378u, l10, 1378u);
 		t0 = std_core$$array$Contains$contains__string(l3, l11);
 		if (!(t0)) {
 			vader_array_push_scalar((vader_array_t*) l3, vader_box_string(1102u, l11));
@@ -20698,7 +20904,7 @@ static void* vader_front_effects$plain_at(void* l0, int64_t l1) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Access_t*) l0)->f_path;
 	if (l1 == l2) {
@@ -20781,7 +20987,7 @@ static void* vader_front_effects$primitive_effects(void* l0, void* l1, int64_t l
 	void* l6 = NULL;
 	int64_t l4;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct___lambda_env_vader_front_effects_53_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_53_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_53_t));
 	vader_obj_header_init(_a0_obj, 1254u);
@@ -20807,7 +21013,7 @@ static void* vader_front_effects$primitive_effects(void* l0, void* l1, int64_t l
 
 static int64_t vader_front_effects$pure_source(void* l0, int64_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	std_collections$add__i64(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_pure, l1);
 	{ int64_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -20818,7 +21024,7 @@ static void* vader_front_effects$push_effects(int64_t l0) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$effects_of((uint8_t) 1, INT64_C(0));
 	l2 = vader_front_effects$effects_of((uint8_t) 3, l0);
@@ -20832,7 +21038,7 @@ static void* vader_front_effects$push_effects(int64_t l0) {
 static vader_box_t vader_front_effects$range_value(void* l0, void* l1) {
 	void* l2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$RangeExpr_t*) l1)->f_lower;
 	vader_front_effects$discard(l0, l2);
@@ -20844,7 +21050,7 @@ static vader_box_t vader_front_effects$range_value(void* l0, void* l1) {
 static void vader_front_effects$reach(void* l0, int64_t l1, void* l2) {
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_collections$put_absent__i64__vader_front_effects_FirstUse(((vader_struct_vader_front_effects$UseWalk_t*) l0)->f_reached, l1, l2);
 	if (t0 == NULL) {
@@ -20863,7 +21069,7 @@ static void vader_front_effects$reach_defaults(void* l0, void* l1, void* l2, int
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l6, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_typecheck$TypedProgram_t*) l2)->f_expr_types;
 	l5 = ((vader_struct_toolchain_ast$StructLitExpr_t*) l1)->f_id;
@@ -20937,7 +21143,9 @@ static bool vader_front_effects$reach_sites(void* l0, void* l1, void* l2, int64_
 	void** gc_raw_roots[15] = {
 		&l0, &l1, &l2, &l5, &l9, &l10, &l12, &l13, &l14, &l16, &l20, &l23, &l24, &l25, &t2,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 15u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 15u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = false;
 	l5 = ((vader_struct_vader_front_effects$UseWalk_t*) l0)->f_roles;
@@ -21031,7 +21239,9 @@ static void vader_front_effects$reach_symbol(void* l0, void* l1, void* l2, void*
 	vader_box_t l8 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l8 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_resolver$ResolvedModule_t*) ((vader_struct_vader_front_typecheck$TypedProgram_t*) l2)->f_resolved)->f_imports_to;
 	l5 = ((vader_struct_vader_core_symbol$Symbol_t*) l1)->f_id;
@@ -21076,7 +21286,9 @@ static void* vader_front_effects$reached_chain(void* l0, void* l1, void* l2, voi
 	int64_t t2;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index;
 	l5 = ((vader_struct_vader_front_effects$Site_t*) l2)->f_callee;
@@ -21167,7 +21379,7 @@ static bool vader_front_effects$reaches(void* l0, void* l1) {
 	int64_t l2;
 	bool t0;
 	l2 = ((vader_struct_vader_front_effects$Root_t*) l1)->f_path;
-	t0 = vader_front_effects$first_step_is(l0, l2, 642u);
+	t0 = vader_front_effects$first_step_is(l0, l2, 651u);
 	return !(t0);
 }
 
@@ -21175,14 +21387,14 @@ static bool vader_front_effects$reaches_view(void* l0, void* l1) {
 	int64_t l2;
 	bool t0;
 	l2 = ((vader_struct_vader_front_effects$Access_t*) l1)->f_path;
-	t0 = vader_front_effects$first_step_is(l0, l2, 642u);
+	t0 = vader_front_effects$first_step_is(l0, l2, 651u);
 	return !(t0);
 }
 
 static void vader_front_effects$read_fresh(void* l0, void* l1) {
 	void* l2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$FrozenRoot_t*) l1)->f_constant;
 	if (l2 == NULL) {
@@ -21196,7 +21408,7 @@ static bool vader_front_effects$reads_fresh(void* l0, void* l1, uint8_t l2) {
 	bool l3, l5;
 	void* l4 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l2 == INT32_C(3)) {
 		l3 = true;
@@ -21251,7 +21463,7 @@ static void* vader_front_effects$rebind_in(void* l0, void* l1, int64_t l2) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_s)->f_rebinds;
 	vader_struct___lambda_env_vader_front_effects_151_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_151_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_151_t));
@@ -21283,7 +21495,7 @@ static bool vader_front_effects$rebound_before_crossing(void* l0, void* l1, void
 	bool t0;
 	uint8_t t1;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l5, &l6, &l7, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) l2)->f_start)->f_offset;
 	l4 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_site)->f_at)->f_end)->f_offset;
@@ -21335,7 +21547,7 @@ static vader_box_t vader_front_effects$receiver(void* l0, void* l1, void* l2) {
 	int64_t t0;
 	int32_t t1;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_front_effects$Access_t*) l2)->f_effect == INT32_C(4)) {
 		t0 = ((vader_struct_vader_front_effects$Site_t*) l0)->f_result;
@@ -21403,7 +21615,7 @@ static void* vader_front_effects$region_of(void* l0, void* l1) {
 	bool l10, l11;
 	bool t0;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l9, &l12, &l13, &l14 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$join_points(l0, l1);
 	l3 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_site)->f_at;
@@ -21504,7 +21716,7 @@ static void vader_front_effects$register(void* l0, void* l1, void* l2) {
 	int64_t l6;
 	int32_t l8;
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_typecheck$forwarded_operation(l1, l2);
 	l4 = vader_front_effects$door_declared_by(l1, l2, l3);
@@ -21570,7 +21782,7 @@ static void vader_front_effects$register_defaults(void* l0, void* l1, void* l2) 
 	int64_t l4, l5;
 	void* t0 = NULL;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l9, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$StructDecl_t*) l1)->f_fields;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -21605,7 +21817,9 @@ static int64_t vader_front_effects$register_destination(void* l0, void* l1) {
 	int64_t t0;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$destination_in(l0, l1);
 	if (!(l2.tag == 0u)) {
@@ -21637,7 +21851,8 @@ static void vader_front_effects$register_intrinsics(void* l0, void* l1, void* l2
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l10, &l12, &l14 };
 	vader_string_t* gc_atom_roots[4] = { &l8, &l9, &l13, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_typecheck$toolchain_trait_of(l1, l2);
@@ -21658,7 +21873,7 @@ static void vader_front_effects$register_intrinsics(void* l0, void* l1, void* l2
 			t0 = vader_core_bytecode$runtime_service(l8);
 			if (t0.tag == 0u) {
 				l9 = ((vader_struct_vader_core_symbol$Symbol_t*) l3)->f_name;
-				t1 = concat_5(2540u, l9, 504u, l8, 1460u);
+				t1 = concat_5(2549u, l9, 504u, l8, 1469u);
 				vader_host_std_core$Runtime$panic(t1);
 				vader_unreachable("a no-return call returned");
 			}
@@ -21689,7 +21904,9 @@ static void vader_front_effects$register_member(void* l0, void* l1, void* l2, vo
 	int32_t l9;
 	vader_box_t* gc_roots[1] = { &l8 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l5 = vader_front_effects$inherited_function(l0, l1, l2, l4);
 	if (l5 == NULL) {
@@ -21720,7 +21937,7 @@ static void* vader_front_effects$remove_last_effects(int64_t l0) {
 	void* l1 = NULL;
 	void* l2 = NULL;
 	void** gc_raw_roots[2] = { &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$effects_of((uint8_t) 2, INT64_C(0));
 	vader_struct_vader_front_effects$Access_t* _a0_obj = (vader_struct_vader_front_effects$Access_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Access_t));
@@ -21757,21 +21974,21 @@ static vader_string_t vader_front_effects$repeated_label(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_left));
 	if ((t0 > INT64_C(0))) {
 		l1 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_sending)->f_launcher;
-		t1 = concat_3(2536u, l1, 1606u);
+		t1 = concat_3(2545u, l1, 1615u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t2 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_sending)->f_many;
 	if (!(t2)) {
-		{ vader_gc_top = gc_frame.prev; return 2537u; }
+		{ vader_gc_top = gc_frame.prev; return 2546u; }
 	}
 	l1 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_sending)->f_launcher;
-	t1 = concat_3(2536u, l1, 1674u);
+	t1 = concat_3(2545u, l1, 1683u);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -21787,15 +22004,15 @@ static void* vader_front_effects$repeated_write(void* l0, void* l1, void* l2, vo
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l7, &t1 };
 	vader_string_t* gc_atom_roots[3] = { &l6, &l8, &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$SharedWrites_t*) l3)->f_writes;
 	l5 = vader_front_effects$places_of(l0, l1, l4);
-	l6 = 2984u;
+	l6 = 2993u;
 	t0 = vader_array_length(((vader_array_t*) l5));
 	if ((t0 > INT64_C(1))) {
-		l6 = 3596u;
+		l6 = 3605u;
 	}
 	l7 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_site)->f_at;
 	l8 = vader_front_effects$repeated_label(l2);
@@ -21804,7 +22021,7 @@ static void* vader_front_effects$repeated_write(void* l0, void* l1, void* l2, vo
 	l6 = vader_front_effects$through_1(l0, l1, l4, l6);
 	l9 = vader_front_effects$shared_with(l3);
 	l6 = concat_4(l6, 489u, l9, 90u);
-	l6 = concat_3(l8, l6, 3029u);
+	l6 = concat_3(l8, l6, 3038u);
 	vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a0_obj, 2287u);
 	_a0_obj->f_kind = (uint8_t) 1;
@@ -21819,7 +22036,7 @@ static void vader_front_effects$replace_body(void* l0, void* l1) {
 	int32_t l4, l5;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = INT64_C(0);
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$FrozenSites_t*) l0)->f_bodies));
@@ -21853,7 +22070,7 @@ static bool vader_front_effects$reroot(void* l0, void* l1, int64_t l2, int64_t l
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[7] = { &l0, &l1, &l4, &l5, &l7, &l9, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 7u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$SlotRoots_t*) l0)->f_roots;
 	l6 = ((vader_struct_vader_front_effects$Flow_t*) l1)->f_from;
@@ -21899,7 +22116,7 @@ static bool vader_front_effects$reroot_below(void* l0, int64_t l1, int64_t l2, i
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[5] = { &l0, &l8, &l11, &l12, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$SlotRoots_t*) l0)->f_roots);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -21961,7 +22178,7 @@ static int64_t vader_front_effects$rest_after(int64_t l0, int32_t l1) {
 static uint8_t vader_front_effects$result_effect_of(void* l0) {
 	bool t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 19);
 	if (!(t0)) {
@@ -21985,7 +22202,9 @@ static void vader_front_effects$return_stmt(void* l0, void* l1) {
 	uint8_t l4;
 	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$ReturnStmt_t*) l1)->f_value;
 	if (l2 == NULL) {
@@ -22035,7 +22254,7 @@ static bool vader_front_effects$returns_iterator(void* l0, void* l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$Site_t*) l1)->f_targets;
 	vader_struct___lambda_env_vader_front_effects_139_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_139_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_139_t));
@@ -22070,7 +22289,7 @@ static void* vader_front_effects$root_case(void* l0, void* l1, void* l2, void* l
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l10, &l11, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_front_effects$held_by(l1, l2);
 	if (l4 == NULL) {
@@ -22137,7 +22356,7 @@ static vader_string_t vader_front_effects$root_name(void* l0, void* l1, int64_t 
 	void** gc_raw_roots[4] = { &l0, &l1, &l4, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_decl)->f_params));
@@ -22168,7 +22387,7 @@ static vader_string_t vader_front_effects$root_name(void* l0, void* l1, int64_t 
 	}
 	l3 = ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_first_local;
 	if (!((l2 >= l3))) {
-		{ vader_gc_top = gc_frame.prev; return 2077u; }
+		{ vader_gc_top = gc_frame.prev; return 2086u; }
 	}
 	l4 = ((vader_struct_vader_front_effects$Skeleton_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_s)->f_locals;
 	l3 = ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_first_local;
@@ -22270,7 +22489,7 @@ static void* vader_front_effects$roots_at(void* l0, int64_t l1) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$SlotRoots_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_slots)->f_roots);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -22308,7 +22527,8 @@ static void* vader_front_effects$roots_of(void* l0) {
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l4, &l5, &l6, &l11, &l15, &l18, &l21, &l23, &t2 };
 	vader_string_t* gc_atom_roots[4] = { &l9, &l10, &l12, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 12u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 12u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
@@ -22336,7 +22556,7 @@ static void* vader_front_effects$roots_of(void* l0) {
 		l12 = ((vader_struct_vader_front_resolver$LoadedProject_t*) l0)->f_entry;
 		l13 = l10 == l12;
 		t1 = ((vader_struct_vader_front_resolver$Module_t*) ((vader_struct_vader_front_resolver$LoadedModule_t*) l11)->f_module)->f_module_name;
-		l14 = t1 == 3437u;
+		l14 = t1 == 3446u;
 		l15 = ((vader_struct_vader_front_resolver$Module_t*) ((vader_struct_vader_front_resolver$LoadedModule_t*) l11)->f_module)->f_files;
 		l16 = vader_array_length(((vader_array_t*) l15));
 		l17 = INT64_C(0);
@@ -22368,7 +22588,7 @@ static void* vader_front_effects$roots_of(void* l0) {
 					} else {
 						if (l13) {
 							t1 = ((vader_struct_toolchain_ast$FnDecl_t*) l21)->f_name;
-							l27 = t1 == 3081u;
+							l27 = t1 == 3090u;
 						} else {
 							l27 = false;
 						}
@@ -22407,7 +22627,7 @@ static void* vader_front_effects$run_args(void* l0, void* l1) {
 	int64_t l4, l5, l8, l9, l10;
 	bool t0;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l2 = (void*) _a0_arr;
@@ -22446,7 +22666,7 @@ static void* vader_front_effects$run_values(void* l0, void* l1, void* l2) {
 	int64_t l7, l8, l10, l11;
 	bool t0;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(878u, 0u, 13u, 3005u);
 	l3 = (void*) _a0_arr;
@@ -22518,7 +22738,7 @@ static bool vader_front_effects$runs_at_its_call(void* l0, void* l1, void* l2) {
 	bool t0;
 	int64_t t1;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l8, &l11, &l12, &l13, &l14, &l17 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$BodyShape_t*) ((vader_struct_vader_front_effects$TaskBody_t*) l1)->f_shape)->f_calls;
 	vader_struct___lambda_env_vader_front_effects_89_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_89_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_89_t));
@@ -22624,7 +22844,7 @@ static bool vader_front_effects$runs_at_once(void* l0, void* l1, void* l2, int64
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l4, &l5, &l8, &l9, &l10, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l2)->f_sending)->f_many;
 	if (t0) {
@@ -22689,7 +22909,7 @@ static bool vader_front_effects$runs_in(void* l0, void* l1) {
 	int64_t l4, l5;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_front_effects_85_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_85_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_85_t));
@@ -22718,7 +22938,7 @@ static void* vader_front_effects$runs_of(void* l0, void* l1) {
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l4, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2257u)) {
 		{ void* __vret = ((vader_struct_vader_front_effects$KnownEffects_t*) l1)->f_runs; vader_gc_top = gc_frame.prev; return __vret; }
@@ -22753,7 +22973,7 @@ static bool vader_front_effects$runs_one_of(void* l0, void* l1) {
 	int64_t l5, l6;
 	bool t0;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_collections$is_empty__i32(l1);
 	if (!(t0)) {
@@ -22798,7 +23018,7 @@ static bool vader_front_effects$runs_through(void* l0, void* l1, int32_t l2, int
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[11] = { &l0, &l1, &l5, &l8, &l9, &l10, &l14, &l15, &l20, &l22, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = false;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons);
@@ -22985,7 +23205,7 @@ static bool vader_front_effects$sees_value(void* l0, void* l1, void* l2, void* l
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1734u)) {
 		l4 = true;
@@ -23009,7 +23229,7 @@ static void* vader_front_effects$self_accesses(void* l0, void* l1) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_typecheck$has_self_param(l1);
 	if (!(t0)) {
@@ -23035,7 +23255,7 @@ static void* vader_front_effects$sending_at(void* l0, void* l1, int64_t l2) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l4, &l7, &l8, &l10, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index;
 	l4 = ((vader_struct_vader_front_effects$Site_t*) l1)->f_callee;
@@ -23086,13 +23306,13 @@ static void* vader_front_effects$sent_touch(void* l0, int64_t l1, uint8_t l2, vo
 	void** gc_raw_roots[4] = { &l0, &l3, &l5, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$Root_t*) l0)->f_param;
 	l5 = ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l3)->f_site)->f_at;
 	l6 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l3)->f_sending)->f_launcher;
-	l6 = concat_3(1369u, l6, 1369u);
+	l6 = concat_3(1378u, l6, 1378u);
 	vader_struct_vader_front_effects$Touch_t* _a0_obj = (vader_struct_vader_front_effects$Touch_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$Touch_t));
 	vader_obj_header_init(_a0_obj, 2289u);
 	_a0_obj->f_root = l4;
@@ -23118,10 +23338,12 @@ static vader_box_t vader_front_effects$sequence_value(void* l0, void* l1) {
 	vader_box_t l8 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l8 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l4, &l7, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$fresh_slot(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s);
-	l3 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1279u);
+	l3 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 1288u);
 	l4 = ((vader_struct_toolchain_ast$SeqLitExpr_t*) l1)->f_elements;
 	l5 = vader_array_length(((vader_array_t*) l4));
 	l6 = INT64_C(0);
@@ -23148,7 +23370,7 @@ static void* vader_front_effects$service_summary(uint8_t l0) {
 	void* t0 = NULL;
 	int64_t t1;
 	void** gc_raw_roots[5] = { &l1, &l2, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
 		vader_struct_vader_front_effects$MemberSummary_t* _a0_obj = (vader_struct_vader_front_effects$MemberSummary_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$MemberSummary_t));
@@ -23521,7 +23743,7 @@ static bool vader_front_effects$settle(void* l0, void* l1) {
 	int32_t l3;
 	bool t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$EvalCtx_t*) l1)->f_facts;
 	l3 = ((vader_struct_vader_front_effects$EvalCtx_t*) l1)->f_node;
@@ -23544,7 +23766,7 @@ static void vader_front_effects$settle_frozen(void* l0, void* l1, void* l2) {
 	void* l14 = NULL;
 	int64_t l4, l5, l12, l13;
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l9, &l10, &l11, &l14 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 11u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 11u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$FrozenSites_t*) l0)->f_bodies;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -23591,7 +23813,9 @@ static void* vader_front_effects$settle_kept_into(void* l0, void* l1) {
 	bool t2;
 	vader_box_t* gc_roots[1] = { &l11 };
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons));
 	l3 = (void*) &vader_fn_static___lambda_vader_front_effects_16;
@@ -23716,7 +23940,8 @@ static void* vader_front_effects$settle_reach(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[1] = { &l16 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 21u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 21u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons));
@@ -23901,7 +24126,9 @@ static void* vader_front_effects$settle_runs(void* l0, void* l1) {
 	int64_t t2;
 	vader_box_t* gc_roots[1] = { &l17 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l6, &l9, &l12, &l14, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_skeletons));
 	l3 = (void*) &vader_fn_static___lambda_vader_front_effects_15;
@@ -24017,7 +24244,9 @@ static void* vader_front_effects$settle_tasks(void* l0, void* l1, void* l2, void
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l9, &l10, &l11, &l12, &l13, &l14, &l15, &l16, &l17,
 		&l18, &t1,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 18u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 18u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l5 = l1;
 	t0 = vader_array_length(((vader_array_t*) l5));
@@ -24258,7 +24487,7 @@ static void* vader_front_effects$settle_widenings(void* l0, void* l1, void* l2) 
 	int64_t l5, l6;
 	int64_t t0;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	vader_array_t* _a0_arr = vader_array_reserve(722u, (int64_t) t0, 13u, 2297u);
@@ -24292,7 +24521,7 @@ static void* vader_front_effects$settled(void* l0) {
 	void* l10 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_effects$EffectBase_t*) l0)->f_index;
 	l2 = ((vader_struct_vader_front_effects$EffectBase_t*) l0)->f_frozen;
@@ -24348,7 +24577,7 @@ static void* vader_front_effects$settled_slots(void* l0, void* l1, bool l2) {
 	int64_t l4, l5, l11, l12, l13, l14;
 	void* t0 = NULL;
 	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l6, &l7, &l8, &l9, &l10, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(870u, 1u, 13u, 2813u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = vader_box_obj(0u, NULL).payload.obj;
@@ -24476,7 +24705,7 @@ static void* vader_front_effects$shape_of(void* l0) {
 	void* l6 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(498u, 0u, 13u, 1825u);
 	l1 = (void*) _a0_arr;
@@ -24525,7 +24754,7 @@ static vader_string_t vader_front_effects$shared_with(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty__i32(((vader_struct_vader_front_effects$SharedWrites_t*) l0)->f_lines);
@@ -24546,7 +24775,9 @@ static bool vader_front_effects$shares_root_with_door(void* l0, void* l1, void* 
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l5 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l7, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_front_effects$Site_t*) l2)->f_args);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -24649,7 +24880,7 @@ static void* vader_front_effects$singleton_touch(void* l0, void* l1, void* l2, v
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$TaskBody_t*) l0)->f_singleton_base;
@@ -24694,7 +24925,9 @@ static void* vader_front_effects$site_params(void* l0, void* l1, void* l2) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l9 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l10, &l11, &l12 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
 	l3 = (void*) _a0_arr;
@@ -24771,7 +25004,9 @@ static void* vader_front_effects$skeleton_of(void* l0, void* l1, void* l2, void*
 	void** gc_raw_roots[16] = {
 		&l0, &l1, &l2, &l3, &l4, &l6, &l7, &l8, &l9, &l11, &l12, &l13, &l14, &l15, &l16, &t1,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 16u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 16u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_params));
 	l6 = vader_front_effects$new_skeleton(t0);
@@ -24974,7 +25209,9 @@ static void* vader_front_effects$solve_with(void* l0, void* l1, void* l2) {
 	vader_box_t t2 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t2 };
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l6, &l7, &l12, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 9u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$EffectBase_t*) l0)->f_facts;
 	l4 = ((vader_struct_vader_front_effects$EffectBase_t*) l0)->f_successors;
@@ -25060,7 +25297,7 @@ static void* vader_front_effects$solved(void* l0) {
 	void** gc_raw_roots[14] = {
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11, &l12, &t0,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 14u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 14u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(695u, 0u, 13u, 2250u);
 	l1 = (void*) _a0_arr;
@@ -25241,7 +25478,7 @@ static void vader_front_effects$spread(void* l0, void* l1, void* l2, void* l3) {
 	bool l7;
 	bool t0;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l6, &l9, &l13, &l16 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 1u, 8u, 1106u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
@@ -25325,7 +25562,8 @@ static void vader_front_effects$spread_1(void* l0, int64_t l1, void* l2, void* l
 	void** gc_raw_roots[8] = { &l0, &l2, &l3, &l6, &l7, &l8, &l13, &l15 };
 	vader_string_t* gc_atom_roots[2] = { &l11, &l12 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = vader_front_effects$value(l0, l2);
@@ -25382,7 +25620,9 @@ static void vader_front_effects$spread_fresh(void* l0) {
 	bool t1;
 	vader_box_t* gc_roots[1] = { &l7 };
 	void** gc_raw_roots[5] = { &l0, &l2, &l3, &l4, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_std_collections$Map__i32__bool_t*) ((vader_struct_std_collections$Set__i32_t*) ((vader_struct_vader_front_typecheck$FreshReads_t*) ((vader_struct_vader_front_effects$FrozenSites_t*) l0)->f_fresh)->f_constants)->f_inner)->f_size;
 	if ((INT64_C(0) < l1)) {
@@ -25505,7 +25745,7 @@ static void vader_front_effects$spread_views(void* l0, void* l1, void* l2, void*
 		&l25, &l26, &l27, &l28, &l29, &l30, &l31, &l32, &l33, &l34, &l35, &l36, &l37, &l38, &l39,
 		&l40, &l41, &l42, &l43, &l44, &l47, &t1,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 38u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 38u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l6 = vader_front_effects$view_returners(l0, l1, l3, l4);
 	for (;;) {
@@ -25704,7 +25944,7 @@ static int32_t vader_front_effects$step_id(void* l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$PathTable_t*) l0)->f_step_names));
@@ -25724,9 +25964,9 @@ static void* vader_front_effects$step_of(void* l0, void* l1) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
-	l2 = vader_front_typecheck$impls_for(((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_impls, l1, 3452u);
+	l2 = vader_front_typecheck$impls_for(((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_impls, l1, 3461u);
 	t0 = std_core$is_empty__vader_front_typecheck_ImplEntry(l2);
 	if (t0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
@@ -25759,7 +25999,8 @@ static vader_box_t vader_front_effects$step_slot(void* l0, vader_box_t l1, vader
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = l1;
@@ -25778,13 +26019,13 @@ static void* vader_front_effects$step_type(void* l0, void* l1, vader_string_t l2
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
-	if (!(l2 == 1279u)) {
+	if (!(l2 == 1288u)) {
 		t0 = vader_front_typecheck$declared_struct_field_type(l1, l2, l0);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -25806,7 +26047,9 @@ static vader_box_t vader_front_effects$stepped(void* l0, void* l1, vader_box_t l
 	vader_box_t t1 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l2, &t1 };
 	void** gc_raw_roots[7] = { &l0, &l1, &l4, &l5, &l6, &l7, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 7u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = VADER_UNION_FIELD(int64_t, vader_struct_toolchain_ast$ArrayTypeExpr_t, f_id, l1);
 	l4 = vader_front_effects$site_callee(l0, (uint8_t) 6, l3);
@@ -25833,7 +26076,7 @@ static bool vader_front_effects$steps_iterator(void* l0, void* l1) {
 	void* l2;
 	vader_string_t t0;
 	t0 = ((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_name;
-	if (t0 != 3171u) {
+	if (t0 != 3180u) {
 		return false;
 	}
 	l2 = vader_front_typecheck$member_entry(((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_impls, l1);
@@ -25841,7 +26084,7 @@ static bool vader_front_effects$steps_iterator(void* l0, void* l1) {
 		return false;
 	}
 	t0 = ((vader_struct_vader_front_typecheck$ImplEntry_t*) l2)->f_trait_key;
-	return t0 == 3452u;
+	return t0 == 3461u;
 }
 
 static void* vader_front_effects$steps_of(int64_t l0) {
@@ -25850,7 +26093,7 @@ static void* vader_front_effects$steps_of(int64_t l0) {
 	int32_t l4;
 	int32_t t0;
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l1 = (void*) _a0_arr;
@@ -25919,7 +26162,8 @@ static void* vader_front_effects$steps_to(void* l0, int64_t l1) {
 	void** gc_raw_roots[8] = { &l0, &l2, &l4, &l5, &l8, &l9, &l12, &l14 };
 	vader_string_t* gc_atom_roots[2] = { &l10, &l11 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(720u, 0u, 13u, 2293u);
@@ -25977,7 +26221,9 @@ static void vader_front_effects$stmt(void* l0, void* l1) {
 	vader_box_t l4 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1735u)) {
 		l2 = ((vader_struct_toolchain_ast$LetStmt_t*) l1)->f_binding;
@@ -26024,7 +26270,7 @@ static bool vader_front_effects$stmt_reaches(void* l0, void* l1) {
 	bool l2;
 	bool t0;
 	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1735u)) {
 		l2 = vader_front_effects$expr_reaches(((vader_struct_toolchain_ast$LetStmt_t*) l0)->f_value, l1);
@@ -26061,7 +26307,9 @@ static void vader_front_effects$store(void* l0, vader_box_t l1, vader_box_t l2, 
 	void* l9 = NULL;
 	vader_box_t* gc_roots[3] = { &l1, &l2, &l6 };
 	void** gc_raw_roots[4] = { &l0, &l4, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 3u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l6 = l1;
 	if (l6.tag == 0u) {
@@ -26118,7 +26366,9 @@ static vader_box_t vader_front_effects$string_value(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t0 };
 	void** gc_raw_roots[11] = { &l0, &l1, &l2, &l5, &l6, &l8, &l9, &l10, &l11, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 11u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 11u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_toolchain_ast$StringLitExpr_t*) l1)->f_parts;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -26230,12 +26480,12 @@ static vader_string_t vader_front_effects$struct_key(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(21));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 3375u);
+	l2 = std_core$write_string_at(l1, l2, 3384u);
 	t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l0)->f_symbol)->f_id;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -26260,7 +26510,8 @@ static vader_box_t vader_front_effects$struct_literal_value(void* l0, void* l1) 
 	void** gc_raw_roots[10] = { &l0, &l1, &l3, &l4, &l5, &l8, &l10, &l13, &l15, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l9, &l11 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 10u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 10u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$fresh_slot(((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s);
@@ -26345,7 +26596,8 @@ static vader_box_t vader_front_effects$struct_path(void* l0, void* l1) {
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l5, &l6, &l10, &l11, &t2 };
 	vader_string_t* gc_atom_roots[4] = { &l2, &l9, &l12, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_front_effects$is_task_shared_type(((vader_struct_vader_front_effects$FunctionSearch_t*) l0)->f_typed, l1);
@@ -26401,7 +26653,7 @@ void* vader_front_effects$summarise_effects(void* l0, void* l1) {
 	void* t0 = NULL;
 	void* t1 = NULL;
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_typecheck$CheckResult_t*) l1)->f_all_modules;
 	t0 = vader_front_effects$index_functions(l0, l2);
@@ -26422,7 +26674,7 @@ static void* vader_front_effects$summarised_reach(void* l0, void* l1) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l5 };
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
@@ -26499,7 +26751,8 @@ static void* vader_front_effects$summary_target(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l4, &l5, &l6, &t2 };
 	vader_string_t* gc_atom_roots[1] = { &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_decorators, (uint8_t) 12);
@@ -26646,7 +26899,7 @@ static bool vader_front_effects$taken(void* l0, void* l1, void* l2, void* l3) {
 	void* l5 = NULL;
 	bool t0;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1720u))) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -26674,7 +26927,9 @@ static bool vader_front_effects$taken_anew(void* l0, void* l1, void* l2, void* l
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l7 };
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l11, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 10u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 10u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_front_effects$Sending_t*) ((vader_struct_vader_front_effects$Door_t*) l1)->f_sending)->f_many;
 	if (t0) {
@@ -26771,7 +27026,7 @@ static void* vader_front_effects$target_effects(void* l0, void* l1, int64_t l2, 
 	void* t0 = NULL;
 	void* t1 = NULL;
 	void** gc_raw_roots[8] = { &l0, &l1, &l3, &l4, &l5, &l6, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2228u))) {
 		t0 = vader_front_effects$known_params(l0, l1);
@@ -26806,7 +27061,7 @@ static bool vader_front_effects$target_hands_to(void* l0, void* l1, int64_t l2) 
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[6] = { &l0, &l1, &l3, &l4, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2231u))) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -26855,7 +27110,9 @@ static void* vader_front_effects$target_of_decl(void* l0, void* l1) {
 	void* t1 = NULL;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_nodes;
 	l3 = ((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_id;
@@ -26890,7 +27147,7 @@ static void* vader_front_effects$targets_of(void* l0, void* l1) {
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l3, &l4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2366u)) {
@@ -26965,7 +27222,7 @@ void* vader_front_effects$task_diagnostics(void* l0) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l5, &l7, &l9 };
 	vader_string_t* gc_atom_roots[1] = { &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$EffectSummary_t*) l0)->f_tasks));
@@ -27002,7 +27259,7 @@ static vader_string_t vader_front_effects$task_label(void* l0) {
 	void** gc_raw_roots[3] = { &l0, &l2, &l7 };
 	vader_string_t* gc_atom_roots[2] = { &l5, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Site_t*) ((vader_struct_vader_front_effects$Door_t*) l0)->f_site)->f_at)->f_start)->f_line;
@@ -27010,7 +27267,7 @@ static vader_string_t vader_front_effects$task_label(void* l0) {
 	if (t0) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(71));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 2060u);
+		l3 = std_core$write_string_at(l2, l3, 2069u);
 		l4 = ((int64_t) (int32_t) l1);
 		l3 = std_core$write_int(l2, l3, l4);
 		t1 = std_core$finish_buffer(l2, l3);
@@ -27022,9 +27279,9 @@ static vader_string_t vader_front_effects$task_label(void* l0) {
 		l3 = (int64_t) vader_string_byte_len(l5);
 		l2 = (void*) vader_buffer_new((size_t) (INT64_C(53) + l3));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 2057u);
+		l3 = std_core$write_string_at(l2, l3, 2066u);
 		l3 = std_core$write_string_at(l2, l3, l5);
-		l3 = std_core$write_string_at(l2, l3, 1605u);
+		l3 = std_core$write_string_at(l2, l3, 1614u);
 		l4 = ((int64_t) (int32_t) l1);
 		l3 = std_core$write_int(l2, l3, l4);
 		t1 = std_core$finish_buffer(l2, l3);
@@ -27038,7 +27295,7 @@ static vader_string_t vader_front_effects$task_label(void* l0) {
 	if (!(l6)) {
 		l7 = (void*) vader_buffer_new((size_t) INT64_C(52));
 		l8 = INT64_C(0);
-		l8 = std_core$write_string_at(l7, l8, 2059u);
+		l8 = std_core$write_string_at(l7, l8, 2068u);
 		l9 = ((int64_t) (int32_t) l1);
 		l8 = std_core$write_int(l7, l8, l9);
 		t1 = std_core$finish_buffer(l7, l8);
@@ -27046,7 +27303,7 @@ static vader_string_t vader_front_effects$task_label(void* l0) {
 	}
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(46));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 3590u);
+	l3 = std_core$write_string_at(l2, l3, 3599u);
 	l4 = ((int64_t) (int32_t) l1);
 	l3 = std_core$write_int(l2, l3, l4);
 	t1 = std_core$finish_buffer(l2, l3);
@@ -27068,7 +27325,7 @@ static void* vader_front_effects$task_spans(void* l0, void* l1) {
 	int64_t l5, l6, l11, l12, l17, l18;
 	bool t0;
 	void** gc_raw_roots[12] = { &l0, &l1, &l2, &l4, &l7, &l8, &l9, &l13, &l14, &l15, &l19, &l20 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 12u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 12u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(498u, 1u, 13u, 1825u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = ((vader_struct_toolchain_ast$LambdaExpr_t*) l1)->f_span;
@@ -27167,7 +27424,9 @@ static void* vader_front_effects$task_touches(void* l0, void* l1, void* l2) {
 	void** gc_raw_roots[15] = {
 		&l0, &l1, &l2, &l3, &l4, &l5, &l8, &l9, &l10, &l12, &l16, &l17, &l23, &l24, &l31,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 15u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 15u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(717u, 0u, 13u, 2289u);
 	l3 = (void*) _a0_arr;
@@ -27279,7 +27538,7 @@ static vader_string_t vader_front_effects$through(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l2, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
@@ -27312,7 +27571,7 @@ static vader_string_t vader_front_effects$through_1(void* l0, void* l1, void* l2
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l5, &l7, &l10, &l11, &l12, &t0 };
 	vader_string_t* gc_atom_roots[6] = { &l3, &l4, &l6, &l15, &l16, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL, 6u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots, .natoms = 6u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l2);
@@ -27356,7 +27615,7 @@ static vader_string_t vader_front_effects$through_1(void* l0, void* l1, void* l2
 		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l15 = vader_front_effects$lines_label(l5);
-	l15 = concat_2(2217u, l15);
+	l15 = concat_2(2226u, l15);
 	vader_array_t* _a3_slotarr = ((vader_array_t*) l2);
 	VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a3_slotarr, INT32_C(0))
@@ -27364,7 +27623,7 @@ static vader_string_t vader_front_effects$through_1(void* l0, void* l1, void* l2
 	l16 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) ((vader_struct_vader_front_effects$Touch_t*) t0)->f_at)->f_start)->f_file;
 	if (l6 != l16) {
 		l6 = vader_front_effects$file_name(l6);
-		l15 = concat_4(l15, 233u, l6, 1369u);
+		l15 = concat_4(l15, 233u, l6, 1378u);
 	}
 	vader_array_t* _a4_slotarr = ((vader_array_t*) l2);
 	VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -27385,7 +27644,7 @@ static bool vader_front_effects$took(void* l0, void* l1, vader_string_t l2) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l4, &l7 };
 	vader_string_t* gc_atom_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = false;
@@ -27522,7 +27781,8 @@ static void* vader_front_effects$trace(void* l0, void* l1, int64_t l2) {
 	};
 	vader_string_t* gc_atom_roots[7] = { &l26, &l33, &l34, &l35, &l37, &l47, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 29u, gc_roots, gc_raw_roots, 0u, NULL, 7u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 29u, .raw = gc_raw_roots,
+		.natoms = 7u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(689u, 0u, 13u, 2242u);
@@ -27590,7 +27850,7 @@ static void* vader_front_effects$trace(void* l0, void* l1, int64_t l2) {
 				t0 = vader_array_ref_load_obj(_a7_slotarr->buf, vader_array_offset(_a7_slotarr) + (size_t) l20);
 				l33 = ((vader_struct_toolchain_ast$FnParam_t*) t0)->f_name;
 				l34 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_effects$Function_t*) l32)->f_decl)->f_name;
-				l35 = concat_3(1369u, l34, 1369u);
+				l35 = concat_3(1378u, l34, 1378u);
 				l36 = ((vader_struct_vader_front_effects$Site_t*) l19)->f_at;
 				l37 = ((vader_struct_vader_front_effects$Link_t*) l4)->f_module;
 				vader_struct_vader_front_effects$FaultHop_t* _a8_obj = (vader_struct_vader_front_effects$FaultHop_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$FaultHop_t));
@@ -27653,7 +27913,7 @@ static void* vader_front_effects$trace(void* l0, void* l1, int64_t l2) {
 	}
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(83));
 	l5 = INT64_C(0);
-	l5 = std_core$write_string_at(l3, l5, 2542u);
+	l5 = std_core$write_string_at(l3, l5, 2551u);
 	l5 = std_core$write_int(l3, l5, INT64_C(4096));
 	l5 = std_core$write_string_at(l3, l5, 128u);
 	t1 = std_core$finish_buffer(l3, l5);
@@ -27673,7 +27933,7 @@ static void* vader_front_effects$trait_held(void* l0) {
 	void* t1 = NULL;
 	bool t2;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l5, &l6, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2046u)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -27748,7 +28008,8 @@ static void* vader_front_effects$trait_on_path(void* l0, void* l1, void* l2, int
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l4, &l7, &l8, &l11, &t3 };
 	vader_string_t* gc_atom_roots[1] = { &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = l2;
@@ -27794,7 +28055,8 @@ static vader_box_t vader_front_effects$tuple_path(void* l0, void* l1) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l4, &l8 };
 	vader_string_t* gc_atom_roots[2] = { &l6, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = INT64_C(0);
@@ -27838,7 +28100,8 @@ static void* vader_front_effects$type_below(void* l0, void* l1, void* l2, int64_
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l5, &l10 };
 	vader_string_t* gc_atom_roots[1] = { &l9 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = l2;
@@ -27887,16 +28150,17 @@ static void* vader_front_effects$uncovered_use(void* l0, void* l1) {
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l6, &l7, &l10, &l11, &l13, &l15, &t0 };
 	vader_string_t* gc_atom_roots[4] = { &l3, &l4, &l5, &l14 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 10u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 10u, .raw = gc_raw_roots,
+		.natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_front_resolver$UncoveredDecl_t*) l0)->f_decl;
 	l3 = ((vader_struct_toolchain_ast$FnDecl_t*) l2)->f_name;
 	l4 = ((vader_struct_vader_front_resolver$UncoveredDecl_t*) l0)->f_target;
-	l3 = concat_5(1369u, l3, 1462u, l4, 1404u);
+	l3 = concat_5(1378u, l3, 1471u, l4, 1413u);
 	l4 = ((vader_struct_vader_front_resolver$UncoveredDecl_t*) l0)->f_covered;
 	l5 = vader_front_effects$display_way(l1);
-	l4 = concat_4(3001u, l4, 90u, l5);
+	l4 = concat_4(3010u, l4, 90u, l5);
 	l3 = concat_2(l3, l4);
 	l6 = ((vader_struct_toolchain_ast$FnDecl_t*) l2)->f_name_span;
 	vader_array_t* _a0_arr = vader_array_new(488u, 0u, 13u, 1782u);
@@ -27932,7 +28196,7 @@ static void* vader_front_effects$uncovered_use(void* l0, void* l1) {
 			l11 = l13;
 			l4 = ((vader_struct_vader_front_effects$UseStep_t*) l10)->f_user;
 			l5 = ((vader_struct_vader_front_effects$UseStep_t*) l10)->f_used;
-			l14 = concat_5(1369u, l4, 1703u, l5, 1483u);
+			l14 = concat_5(1378u, l4, 1712u, l5, 1492u);
 			vader_struct_toolchain_diagnostics$Related_t* _a3_obj = (vader_struct_toolchain_diagnostics$Related_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Related_t));
 			vader_obj_header_init(_a3_obj, 1782u);
 			_a3_obj->f_span = l11;
@@ -27945,7 +28209,7 @@ static void* vader_front_effects$uncovered_use(void* l0, void* l1) {
 	}
 	l10 = ((vader_struct_toolchain_ast$FnDecl_t*) l2)->f_name_span;
 	l4 = ((vader_struct_toolchain_ast$FnDecl_t*) l2)->f_name;
-	l4 = concat_3(1369u, l4, 1529u);
+	l4 = concat_3(1378u, l4, 1538u);
 	vader_struct_toolchain_diagnostics$Related_t* _a4_obj = (vader_struct_toolchain_diagnostics$Related_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Related_t));
 	vader_obj_header_init(_a4_obj, 1782u);
 	_a4_obj->f_span = l10;
@@ -27982,7 +28246,7 @@ void* vader_front_effects$uncovered_use_diagnostics(void* l0, void* l1) {
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l5, &l9, &l11, &l12, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(485u, 0u, 13u, 1779u);
 	l2 = (void*) _a0_arr;
@@ -28051,7 +28315,9 @@ static vader_box_t vader_front_effects$union_of(void* l0, void* l1) {
 	bool t0;
 	vader_box_t* gc_roots[2] = { &l2, &l9 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_box_obj(0u, NULL);
 	l3 = INT32_C(0);
@@ -28115,21 +28381,21 @@ static void* vader_front_effects$unknown_fault(void* l0, int32_t l1, void* l2) {
 	void** gc_raw_roots[4] = { &l0, &l2, &l5, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$display_unknown(l2);
 	l4 = (int64_t) vader_string_byte_len(l3);
 	l5 = (void*) vader_buffer_new((size_t) (INT64_C(66) + l4));
 	l4 = INT64_C(0);
-	l4 = std_core$write_string_at(l5, l4, 3590u);
+	l4 = std_core$write_string_at(l5, l4, 3599u);
 	l6 = ((int64_t) (int32_t) l1);
 	l4 = std_core$write_int(l5, l4, l6);
 	l4 = std_core$write_string_at(l5, l4, 19u);
 	l4 = std_core$write_string_at(l5, l4, l3);
 	l4 = std_core$write_string_at(l5, l4, 455u);
 	t0 = std_core$finish_buffer(l5, l4);
-	l3 = concat_2(t0, 3995u);
+	l3 = concat_2(t0, 4004u);
 	vader_struct_vader_front_effects$TaskFault_t* _a0_obj = (vader_struct_vader_front_effects$TaskFault_t*) vader_gc_alloc(sizeof(vader_struct_vader_front_effects$TaskFault_t));
 	vader_obj_header_init(_a0_obj, 2287u);
 	_a0_obj->f_kind = (uint8_t) 6;
@@ -28156,7 +28422,8 @@ static void* vader_front_effects$unseen_values(void* l0, void* l1, void* l2, voi
 	void** gc_raw_roots[13] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l12, &l17, &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l13 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 13u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 13u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$BodyShape_t*) l2)->f_lets;
@@ -28278,7 +28545,7 @@ static uint8_t vader_front_effects$use_at(void* l0, void* l1, void* l2, int64_t 
 	uint64_t l7;
 	bool t0;
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l4, &l6, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 1679u || ((vader_obj_header_t*) l1)->type_index == 1682u || ((vader_obj_header_t*) l1)->type_index == 1683u || ((vader_obj_header_t*) l1)->type_index == 1684u || ((vader_obj_header_t*) l1)->type_index == 1687u || ((vader_obj_header_t*) l1)->type_index == 1688u || ((vader_obj_header_t*) l1)->type_index == 1689u || ((vader_obj_header_t*) l1)->type_index == 1704u || ((vader_obj_header_t*) l1)->type_index == 1712u || ((vader_obj_header_t*) l1)->type_index == 1713u || ((vader_obj_header_t*) l1)->type_index == 1714u || ((vader_obj_header_t*) l1)->type_index == 1717u || ((vader_obj_header_t*) l1)->type_index == 1719u || ((vader_obj_header_t*) l1)->type_index == 1720u || ((vader_obj_header_t*) l1)->type_index == 1723u || ((vader_obj_header_t*) l1)->type_index == 1728u || ((vader_obj_header_t*) l1)->type_index == 1730u || ((vader_obj_header_t*) l1)->type_index == 1731u || ((vader_obj_header_t*) l1)->type_index == 1734u || ((vader_obj_header_t*) l1)->type_index == 1738u || ((vader_obj_header_t*) l1)->type_index == 1742u || ((vader_obj_header_t*) l1)->type_index == 1748u || ((vader_obj_header_t*) l1)->type_index == 1753u || ((vader_obj_header_t*) l1)->type_index == 1755u || ((vader_obj_header_t*) l1)->type_index == 1760u || ((vader_obj_header_t*) l1)->type_index == 1770u))) {
 		l4 = ((vader_struct_vader_front_effects$UseWalk_t*) l0)->f_settled;
@@ -28340,7 +28607,9 @@ static vader_box_t vader_front_effects$use_outcome(void* l0, void* l1) {
 	bool t1;
 	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = (void*) &vader_fn_static_vader_front_effects$modifies;
 	l3 = vader_front_effects$fault_of(l1, l2);
@@ -28372,7 +28641,9 @@ static vader_box_t vader_front_effects$value(void* l0, void* l1) {
 	bool t1;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$value_of(l0, l1);
 	l2 = vader_front_effects$converted(l0, l1, l2);
@@ -28390,7 +28661,9 @@ static vader_box_t vader_front_effects$value_of(void* l0, void* l1) {
 	void* l4 = NULL;
 	vader_box_t* gc_roots[2] = { &l2, &l5 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1720u)) {
 		l3 = l1;
@@ -28468,7 +28741,7 @@ static int64_t vader_front_effects$variant_data_use(void* l0, void* l1, void* l2
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l5, &l7, &l8 };
 	vader_string_t* gc_atom_roots[2] = { &l6, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_toolchain_ast$CallExpr_t*) l1)->f_id;
@@ -28493,16 +28766,16 @@ static vader_string_t vader_front_effects$verb_of(void* l0) {
 	vader_string_t l2;
 	l1 = ((vader_struct_vader_front_effects$Touch_t*) l0)->f_kind;
 	if (l1 == INT32_C(0)) {
-		l2 = 3319u;
+		l2 = 3328u;
 		return l2;
 	}
 	if (l1 == INT32_C(1)) {
-		l2 = 4033u;
+		l2 = 4042u;
 	} else {
 		if (!(l1 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l2 = 3013u;
+		l2 = 3022u;
 	}
 	return l2;
 }
@@ -28513,7 +28786,7 @@ static vader_string_t vader_front_effects$view_label(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2366u)) {
@@ -28528,7 +28801,7 @@ static vader_string_t vader_front_effects$view_label(void* l0) {
 		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2355u || ((vader_obj_header_t*) l0)->type_index == 2368u || ((vader_obj_header_t*) l0)->type_index == 2371u || ((vader_obj_header_t*) l0)->type_index == 2377u || ((vader_obj_header_t*) l0)->type_index == 2427u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 1950u;
+		l1 = 1959u;
 	}
 	{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -28541,7 +28814,9 @@ static vader_box_t vader_front_effects$view_outcome(void* l0) {
 	bool t2;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_struct___lambda_env_vader_front_effects_63_t* _a0_obj = (vader_struct___lambda_env_vader_front_effects_63_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_front_effects_63_t));
 	vader_obj_header_init(_a0_obj, 1257u);
@@ -28602,7 +28877,7 @@ static void* vader_front_effects$view_returners(void* l0, void* l1, void* l2, vo
 		&l0, &l1, &l2, &l3, &l4, &l5, &l8, &l9, &l13, &l16, &l19, &l20, &l21, &l22, &l25, &l26,
 		&l27, &l28, &l29, &l33, &l35, &l39, &t1,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 23u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 23u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l4 = (void*) _a0_arr;
@@ -28761,7 +29036,8 @@ static int64_t vader_front_effects$visible_path(void* l0, void* l1, int64_t l2, 
 	void** gc_raw_roots[8] = { &l0, &l1, &l4, &l5, &l6, &l9, &l10, &l11 };
 	vader_string_t* gc_atom_roots[1] = { &l13 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 8u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$TaskCtx_t*) l0)->f_index)->f_paths;
@@ -28811,7 +29087,7 @@ static void vader_front_effects$walk_nodes(void* l0, int64_t l1, void* l2, void*
 	void** gc_raw_roots[13] = {
 		&l0, &l2, &l3, &l4, &l5, &l6, &l9, &l10, &l11, &l13, &l15, &l16, &l17,
 	};
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 13u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 13u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l7 = l1;
 	l8 = vader_array_length(((vader_array_t*) ((vader_struct_vader_front_effects$CalleeIndex_t*) l0)->f_functions));
@@ -28870,7 +29146,8 @@ static void* vader_front_effects$walk_of(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[3] = { &l12, &l13, &l22 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 19u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 19u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
@@ -29095,7 +29372,7 @@ static void* vader_front_effects$walked_again(void* l0, void* l1, void* l2) {
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l10, &l11, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 10u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 10u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l3 = (void*) _a0_arr;
@@ -29174,7 +29451,7 @@ static void* vader_front_effects$walked_literal(void* l0, void* l1) {
 	void* l2 = NULL;
 	void* l3 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1753u)) {
 		{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -29219,7 +29496,9 @@ static bool vader_front_effects$walks_handle(void* l0, void* l1, void* l2) {
 	bool t0;
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l5, &l8 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = vader_front_effects$walked_literal(l0, l2);
 	if (l3 == NULL) {
@@ -29253,27 +29532,27 @@ static bool vader_front_effects$walks_handle(void* l0, void* l1, void* l2) {
 static vader_string_t vader_front_effects$what_it_may_do(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2 = 0;
 	vader_string_t* gc_atom_roots[2] = { &l1, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 2u, gc_atom_roots };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 2u, .atoms = gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
-		l2 = concat_2(3103u, l1);
+		l2 = concat_2(3112u, l1);
 		{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (l0 == INT32_C(1)) {
-		l2 = concat_2(3104u, l1);
+		l2 = concat_2(3113u, l1);
 	} else if (l0 == INT32_C(3)) {
-		l2 = concat_2(3106u, l1);
+		l2 = concat_2(3115u, l1);
 	} else if (l0 == INT32_C(4)) {
-		l2 = concat_2(3108u, l1);
+		l2 = concat_2(3117u, l1);
 	} else if (l0 == INT32_C(5)) {
-		l2 = concat_3(3105u, l1, 285u);
+		l2 = concat_3(3114u, l1, 285u);
 	} else if (l0 == INT32_C(6)) {
-		l2 = concat_3(3105u, l1, 283u);
+		l2 = concat_3(3114u, l1, 283u);
 	} else {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l2 = concat_2(3109u, l1);
+		l2 = concat_2(3118u, l1);
 	}
 	{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -29282,7 +29561,7 @@ static void* vader_front_effects$where_made(void* l0, void* l1) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!(((vader_struct_vader_front_effects$Touch_t*) l1)->f_made == NULL)) {
 		{ void* __vret = ((vader_struct_vader_front_effects$Touch_t*) l1)->f_made; vader_gc_top = gc_frame.prev; return __vret; }
@@ -29304,7 +29583,7 @@ static vader_string_t vader_front_effects$widening_detail(void* l0, void* l1) {
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_front_effects$display_callee(((vader_struct_vader_front_effects$WideningSite_t*) l0)->f_callee);
@@ -29340,7 +29619,8 @@ void* vader_front_effects$widening_diagnostics(void* l0, void* l1) {
 	};
 	vader_string_t* gc_atom_roots[1] = { &l10 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 13u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 13u, .raw = gc_raw_roots, .natoms = 1u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(485u, 0u, 13u, 1779u);
@@ -29413,7 +29693,7 @@ void* vader_front_effects$widening_diagnostics(void* l0, void* l1) {
 			t1 = std_collections$Set$std_core$Contains$contains__i64(l3, l15);
 			if (!(t1)) {
 				l17 = ((vader_struct_vader_front_typecheck$WidenedArgument_t*) l16)->f_span;
-				l18 = toolchain_diagnostics$typecheck_error((uint8_t) 78, l17, 3183u);
+				l18 = toolchain_diagnostics$typecheck_error((uint8_t) 78, l17, 3192u);
 				vader_array_push_ref((vader_array_t*) l2, l18);
 			}
 			l8 = (l8 + INT64_C(1));
@@ -29449,7 +29729,8 @@ static void* vader_front_effects$widening_outcome(void* l0, void* l1, void* l2) 
 	};
 	vader_string_t* gc_atom_roots[2] = { &l10, &l25 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 16u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 16u, .raw = gc_raw_roots, .natoms = 2u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_front_effects$PendingWidening_t*) l0)->f_targets;
@@ -29529,14 +29810,14 @@ static vader_string_t vader_front_effects$write_phrase(void* l0) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l0 == NULL) {
-		{ vader_gc_top = gc_frame.prev; return 2988u; }
+		{ vader_gc_top = gc_frame.prev; return 2997u; }
 	}
 	l1 = ((vader_struct_vader_front_effects$FaultWrite_t*) l0)->f_place;
-	l1 = concat_3(1369u, l1, 1369u);
+	l1 = concat_3(1378u, l1, 1378u);
 	l2 = ((vader_struct_vader_front_effects$FaultWrite_t*) l0)->f_effect;
 	if (l2 == INT32_C(0)) {
 		l3 = concat_2(l1, 195u);
@@ -29564,7 +29845,7 @@ static vader_string_t vader_front_effects$write_phrase(void* l0) {
 static void* vader_front_effects$write_through(void* l0, void* l1, void* l2, int64_t l3, uint8_t l4) {
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	if (!(l4 != INT32_C(1))) {
 		t0 = vader_front_effects$trait_on_path(l0, l1, l2, l3);
@@ -29579,7 +29860,7 @@ static void* vader_front_effects$writes_bytes(int64_t l0) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_front_effects$effects_of((uint8_t) 0, l0);
 	l2 = vader_front_effects$none();
@@ -29611,7 +29892,7 @@ static bool vader_front_effects$written_at(void* l0, void* l1, void* l2, void* l
 	void* t0 = NULL;
 	bool t1;
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l6, &l7, &l9, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_vader_front_effects$RootCase_t*) l1)->f_body;
 	l5 = ((vader_struct_vader_front_effects$Root_t*) l2)->f_param;
@@ -29659,7 +29940,8 @@ static void* vader_front_effects$written_by(void* l0, void* l1, void* l2, void* 
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l6, &l8 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = ((vader_struct_vader_front_effects$Access_t*) l2)->f_effect;
@@ -29692,7 +29974,8 @@ static void* vader_front_effects$written_keys(void* l0) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l9, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 6u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 6u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
@@ -29704,11 +29987,11 @@ static void* vader_front_effects$written_keys(void* l0) {
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u)) {
 		vader_array_t* _a1_arr = vader_array_new(417u, 1u, 0u, 1102u);
-		vader_array_box_slots(_a1_arr->buf)[vader_array_offset(_a1_arr) + 0u] = vader_box_string(1102u, 2165u);
+		vader_array_box_slots(_a1_arr->buf)[vader_array_offset(_a1_arr) + 0u] = vader_box_string(1102u, 2174u);
 		l1 = (void*) _a1_arr;
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		vader_array_t* _a2_arr = vader_array_new(417u, 1u, 0u, 1102u);
-		vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 0u] = vader_box_string(1102u, 3634u);
+		vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 0u] = vader_box_string(1102u, 3643u);
 		l1 = (void*) _a2_arr;
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2052u)) {
 		l2 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
@@ -29740,7 +30023,7 @@ static void* vader_front_effects$written_keys(void* l0) {
 		l1 = vader_front_effects$written_keys(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing);
 	} else if ((l0 == NULL || (l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2027u || ((vader_obj_header_t*) l0)->type_index == 2042u || ((vader_obj_header_t*) l0)->type_index == 2046u || ((vader_obj_header_t*) l0)->type_index == 2049u || ((vader_obj_header_t*) l0)->type_index == 2053u)))) {
 		vader_array_t* _a6_arr = vader_array_new(417u, 1u, 0u, 1102u);
-		vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 0u] = vader_box_string(1102u, 2152u);
+		vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 0u] = vader_box_string(1102u, 2161u);
 		l1 = (void*) _a6_arr;
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2035u)) {
 		vader_core_types$leaked_infer_var(l0);
@@ -29761,7 +30044,9 @@ static void vader_front_effects$yielded(void* l0, vader_box_t l1, void* l2) {
 	void* l5 = NULL;
 	vader_box_t* gc_roots[2] = { &l1, &l4 };
 	void** gc_raw_roots[3] = { &l0, &l2, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l4 = l1;
 	if (l4.tag == 0u) {
@@ -29769,7 +30054,7 @@ static void vader_front_effects$yielded(void* l0, vader_box_t l1, void* l2) {
 	}
 	l3 = ((int64_t) l4.payload.i);
 	l5 = ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_s;
-	l6 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 641u);
+	l6 = vader_front_effects$path_to(((vader_struct_vader_front_effects$CalleeIndex_t*) ((vader_struct_vader_front_effects$WalkCtx_t*) l0)->f_index)->f_paths, 650u);
 	vader_front_effects$add_mark(l5, l3, INT64_C(0), (uint8_t) 4, l2, l6);
 	{ vader_gc_top = gc_frame.prev; return; }
 }

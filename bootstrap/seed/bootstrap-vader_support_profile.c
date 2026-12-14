@@ -68,7 +68,7 @@ void* __lambda_vader_support_profile_0(void) {
 	void* l0 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_support_profile$Counters_t* _a0_obj = (vader_struct_vader_support_profile$Counters_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$Counters_t));
 	vader_obj_header_init(_a0_obj, 2684u);
@@ -166,7 +166,7 @@ static void* vader_support_profile$build_log(void) {
 	void* t1 = NULL;
 	bool t2;
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$build_log$state;
 	if (t0 == INT32_C(2)) {
@@ -190,7 +190,7 @@ void vader_support_profile$build_log$keep(void) {
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[1] = { &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$build_log$state;
 	if (!(t0 == INT32_C(2))) {
@@ -208,7 +208,7 @@ static void* vader_support_profile$build_log$singleton(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(852u, 0u, 13u, 2685u);
 	l0 = (void*) _a0_arr;
@@ -237,7 +237,7 @@ static vader_string_t vader_support_profile$display_duration(int64_t l0) {
 	void** gc_raw_roots[1] = { &l1 };
 	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if ((l0 < INT64_C(10000000))) {
@@ -267,7 +267,7 @@ static void vader_support_profile$log_begin(uint8_t l0) {
 	int32_t t0;
 	bool t1;
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$build_log$state;
 	if (t0 == INT32_C(2)) {
@@ -302,7 +302,7 @@ static void vader_support_profile$log_end(uint8_t l0, int64_t l1) {
 	void** gc_raw_roots[3] = { &l2, &l4, &l7 };
 	vader_string_t* gc_atom_roots[2] = { &l3, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$build_log$state;
@@ -348,7 +348,7 @@ static bool vader_support_profile$measuring(void) {
 	int32_t t0;
 	bool t1;
 	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$profiling$state;
 	if (t0 == INT32_C(2)) {
@@ -382,7 +382,7 @@ void vader_support_profile$note_stage(vader_string_t l0, bool l1, int64_t l2) {
 	void** gc_raw_roots[5] = { &l3, &l4, &l5, &l6, &l9 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$build_log$state;
@@ -457,14 +457,14 @@ static vader_string_t vader_support_profile$open_name(vader_box_t l0) {
 		t1 = vader_support_profile$phase_name(t0);
 		return t1;
 	}
-	return 3205u;
+	return 3214u;
 }
 
 static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_string_t l1) {
 	vader_string_t l2 = 0;
 	vader_string_t t0 = 0;
 	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 3u, gc_atom_roots };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 3u, .atoms = gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT64_C(0)) {
 		t0 = std_tty$cyan(l1);
@@ -482,38 +482,38 @@ static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_strin
 static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 3042u;
+		l1 = 3051u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3666u;
+		l1 = 3675u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 2427u;
+		l1 = 2436u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3060u;
+		l1 = 3069u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3302u;
+		l1 = 3311u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 2390u;
+		l1 = 2399u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 2391u;
+		l1 = 2400u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 2597u;
+		l1 = 2606u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2306u;
+		l1 = 2315u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2321u;
+		l1 = 2330u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2387u;
+		l1 = 2396u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 3036u;
+		l1 = 3045u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3934u;
+		l1 = 3943u;
 	} else {
 		if (!(l0 == INT32_C(13))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3313u;
+		l1 = 3322u;
 	}
 	return l1;
 }
@@ -526,7 +526,7 @@ static void vader_support_profile$print_line(int64_t l0, vader_string_t l1, vade
 	vader_string_t l8 = 0;
 	vader_string_t t0 = 0;
 	vader_string_t* gc_atom_roots[7] = { &l1, &l2, &l5, &l6, &l7, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 7u, gc_atom_roots };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 7u, .atoms = gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_mul(i64, INT64_C(2), l0);
 	l4 = vader_chk_add(i64, INT64_C(2), l4);
@@ -569,7 +569,8 @@ static void vader_support_profile$print_step(void* l0) {
 	void** gc_raw_roots[7] = { &l0, &l2, &l9, &l10, &l11, &l12, &t2 };
 	vader_string_t* gc_atom_roots[3] = { &l7, &l8, &t4 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 7u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_vader_support_profile$BuildLog_t*) l0)->f_verbose;
@@ -656,7 +657,7 @@ static void vader_support_profile$print_step(void* l0) {
 				l1 = vader_chk_add(i64, l1, l14);
 				l4 = (l4 + INT64_C(1));
 			}
-			vader_support_profile$print_line(INT64_C(1), 3428u, 0u, l1);
+			vader_support_profile$print_line(INT64_C(1), 3437u, 0u, l1);
 			l1 = vader_array_length(((vader_array_t*) l2));
 			l3 = INT64_C(0);
 			while ((l3 < l1)) {
@@ -698,7 +699,8 @@ void vader_support_profile$prof_begin(uint8_t l0) {
 	void** gc_raw_roots[2] = { &l1, &l6 };
 	vader_string_t* gc_atom_roots[3] = { &l3, &l4, &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_support_profile$measuring();
@@ -714,7 +716,7 @@ void vader_support_profile$prof_begin(uint8_t l0) {
 	l2 = ((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open;
 	if (!(l2.tag == 0u)) {
 		l3 = vader_support_profile$phase_name(l0);
-		l3 = concat_3(1277u, l3, 185u);
+		l3 = concat_3(1286u, l3, 185u);
 		t2 = ((uint8_t) l2.payload.i);
 		t3 = vader_support_profile$phase_name(t2);
 		l4 = concat_2(t3, 431u);
@@ -758,7 +760,7 @@ void vader_support_profile$prof_end(uint8_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l7, &l8 };
 	vader_string_t* gc_atom_roots[3] = { &l3, &l4, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_support_profile$measuring();
@@ -774,7 +776,7 @@ void vader_support_profile$prof_end(uint8_t l0) {
 	l2 = std_time$since(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_started);
 	if (!(vader_box_eq(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open, vader_box_i32(1090u, (int32_t)(uint32_t) l0)))) {
 		l3 = vader_support_profile$phase_name(l0);
-		l3 = concat_3(1278u, l3, 477u);
+		l3 = concat_3(1287u, l3, 477u);
 		t2 = vader_support_profile$open_name(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open);
 		l4 = concat_2(t2, 430u);
 		t2 = concat_2(l3, l4);
@@ -817,7 +819,7 @@ static void* vader_support_profile$profiler(void) {
 	void* t1 = NULL;
 	bool t2;
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$profiler$state;
 	if (t0 == INT32_C(2)) {
@@ -841,7 +843,7 @@ void vader_support_profile$profiler$keep(void) {
 	int32_t t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[1] = { &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$profiler$state;
 	if (!(t0 == INT32_C(2))) {
@@ -859,7 +861,7 @@ static void* vader_support_profile$profiler$singleton(void) {
 	void* l2 = NULL;
 	void* t0 = NULL;
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(420u, 0u, 1u, 1107u);
 	l0 = (void*) _a0_arr;
@@ -902,7 +904,7 @@ static bool vader_support_profile$profiling(void) {
 	bool t1;
 	void* t2 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$profiling$state;
 	if (t0 == INT32_C(2)) {
@@ -925,7 +927,7 @@ static bool vader_support_profile$profiling(void) {
 void vader_support_profile$profiling$keep(void) {
 	int32_t t0;
 	bool t1;
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$vader_support_profile$profiling$state;
 	if (!(t0 == INT32_C(2))) {
@@ -939,9 +941,9 @@ void vader_support_profile$profiling$keep(void) {
 
 static bool vader_support_profile$profiling$singleton(void) {
 	bool t0;
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
 	vader_gc_top = &gc_frame;
-	t0 = std_env$is_env_flag_on(1230u);
+	t0 = std_env$is_env_flag_on(1239u);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
@@ -955,7 +957,9 @@ static void* vader_support_profile$read_counters(void) {
 	void* t0 = NULL;
 	vader_box_t* gc_roots[1] = { &l0 };
 	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l0 = std_runtime$peak_resident_bytes();
 	if (l0.tag == 0u) {
@@ -992,7 +996,7 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[2] = { &l2, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
@@ -1001,14 +1005,14 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_sources_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(3422u, l2);
+		l2 = concat_2(3431u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(1102u, l2));
 	}
 	t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(2251u, l2);
+		l2 = concat_2(2260u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(1102u, l2));
 		l2 = 451u;
 		t1 = std_string$join(l1, l2);

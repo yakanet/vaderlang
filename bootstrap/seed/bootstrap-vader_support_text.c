@@ -44,7 +44,8 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l5, &l6 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+		.natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = l1;
@@ -59,7 +60,7 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 		if (l0 == l5) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
-		l6 = concat_2(l5, 550u);
+		l6 = concat_2(l5, 559u);
 		t1 = std_string$starts_with(l0, l6);
 		if (t1) {
 			{ vader_gc_top = gc_frame.prev; return true; }
@@ -81,7 +82,7 @@ vader_string_t vader_support_text$sanitise_ident(vader_string_t l0) {
 	void** gc_raw_roots[2] = { &l1, &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);

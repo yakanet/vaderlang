@@ -7,7 +7,8 @@ vader_string_t concat_10(vader_string_t l0, vader_string_t l1, vader_string_t l2
 	void** gc_raw_roots[1] = { &l20 };
 	vader_string_t* gc_atom_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 11u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 11u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l10 = (int64_t) vader_string_byte_len(l0);
@@ -53,7 +54,8 @@ vader_string_t concat_11(vader_string_t l0, vader_string_t l1, vader_string_t l2
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &t0,
 	};
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 12u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 12u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l11 = (int64_t) vader_string_byte_len(l0);
@@ -102,7 +104,8 @@ vader_string_t concat_12(vader_string_t l0, vader_string_t l1, vader_string_t l2
 		&l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &l9, &l10, &l11, &t0,
 	};
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 13u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 13u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l12 = (int64_t) vader_string_byte_len(l0);
@@ -152,7 +155,7 @@ vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &l4 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = (int64_t) vader_string_byte_len(l0);
@@ -172,7 +175,7 @@ vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2)
 	void** gc_raw_roots[1] = { &l6 };
 	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = (int64_t) vader_string_byte_len(l0);
@@ -195,7 +198,7 @@ vader_string_t concat_4(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l8 };
 	vader_string_t* gc_atom_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 5u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 5u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l4 = (int64_t) vader_string_byte_len(l0);
@@ -221,7 +224,7 @@ vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l10 };
 	vader_string_t* gc_atom_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 6u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 6u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l5 = (int64_t) vader_string_byte_len(l0);
@@ -250,7 +253,7 @@ vader_string_t concat_6(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l12 };
 	vader_string_t* gc_atom_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 7u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 7u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l6 = (int64_t) vader_string_byte_len(l0);
@@ -282,7 +285,7 @@ vader_string_t concat_7(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l14 };
 	vader_string_t* gc_atom_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 8u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 8u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l7 = (int64_t) vader_string_byte_len(l0);
@@ -317,7 +320,7 @@ vader_string_t concat_8(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l16 };
 	vader_string_t* gc_atom_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 9u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 9u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l8 = (int64_t) vader_string_byte_len(l0);
@@ -355,7 +358,8 @@ vader_string_t concat_9(vader_string_t l0, vader_string_t l1, vader_string_t l2,
 	void** gc_raw_roots[1] = { &l18 };
 	vader_string_t* gc_atom_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l8, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 10u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 10u,
+		.atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l9 = (int64_t) vader_string_byte_len(l0);

@@ -33,7 +33,7 @@ bool __lambda_vader_support_fixpoint_1(void* l0, int32_t l1) {
 	int32_t l8;
 	bool t0, t1;
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct___lambda_env_vader_support_fixpoint_2_t*) l0)->f_cap_0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -98,7 +98,7 @@ void* vader_support_fixpoint$component_of_each_node(void* l0) {
 	void* l5 = NULL;
 	int32_t l8, l9;
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_support_fixpoint$Graph_t*) l0)->f_successors));
 	l2 = (void*) &vader_fn_static___lambda_vader_support_fixpoint_0;
@@ -148,7 +148,9 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 	vader_box_t t5 = vader_box_null();
 	vader_box_t* gc_roots[2] = { &l19, &t5 };
 	void** gc_raw_roots[10] = { &l0, &l2, &l3, &l4, &l5, &l6, &l7, &l21, &l28, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 10u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 10u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_support_fixpoint$Graph_t*) l0)->f_successors));
 	vader_array_t* _a0_arr = vader_array_new(418u, 1u, 7u, 1105u);
@@ -311,7 +313,7 @@ static void vader_support_fixpoint$enter(void* l0, int32_t l1) {
 	int32_t l3;
 	int32_t t0;
 	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_support_fixpoint$TarjanWalk_t*) l0)->f_order;
 	l3 = ((vader_struct_vader_support_fixpoint$TarjanWalk_t*) l0)->f_next_rank;
@@ -369,7 +371,9 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 	vader_box_t l4 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l2 = (void*) _a0_arr;
@@ -389,7 +393,7 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	vader_host_std_core$Runtime$panic(3561u);
+	vader_host_std_core$Runtime$panic(3570u);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
@@ -397,7 +401,7 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 static void* vader_support_fixpoint$reachability_step(void* l0, void* l1) {
 	void* t0 = NULL;
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct___lambda_env_vader_support_fixpoint_2_t* _a0_obj = (vader_struct___lambda_env_vader_support_fixpoint_2_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_support_fixpoint_2_t));
 	vader_obj_header_init(_a0_obj, 1387u);
@@ -422,7 +426,9 @@ void* vader_support_fixpoint$solve_bottom_up(void* l0, void* l1, int32_t l2) {
 	vader_box_t t2 = vader_box_null();
 	vader_box_t* gc_roots[1] = { &t2 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &l7 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l3 = (void*) _a0_arr;
@@ -463,7 +469,7 @@ void vader_support_fixpoint$solve_reachability(void* l0, void* l1) {
 	int64_t l4, l5;
 	int64_t t0;
 	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_support_fixpoint$Graph_t*) l0)->f_successors));
 	l2 = vader_chk_add(i32, ((int32_t) (int64_t) t0), INT32_C(1));
@@ -494,7 +500,9 @@ static bool vader_support_fixpoint$sweep_until_settled(void* l0, void* l1, int32
 	bool t2;
 	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[3] = { &l0, &l1, &l5 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = {
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
+	};
 	vader_gc_top = &gc_frame;
 	l3 = INT32_C(0);
 	while ((l3 < l2)) {

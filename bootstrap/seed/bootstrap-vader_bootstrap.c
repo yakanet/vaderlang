@@ -14,12 +14,13 @@ int32_t vader_bootstrap$main(void* l0) {
 	void** gc_raw_roots[4] = { &l0, &l2, &l3, &l4 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 4u, .raw = gc_raw_roots,
+		.natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if ((t0 < INT64_C(3))) {
-		std_console$eprintln__string(3752u);
+		std_console$eprintln__string(3761u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
@@ -33,7 +34,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	l3 = (void*) _a2_arr;
 	vader_struct_vader_pipeline$BuildRequest_t* _a3_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
 	vader_obj_header_init(_a3_obj, 2657u);
-	_a3_obj->f_emit = 2320u;
+	_a3_obj->f_emit = 2329u;
 	_a3_obj->f_out = 0u;
 	_a3_obj->f_release = true;
 	_a3_obj->f_verify = false;

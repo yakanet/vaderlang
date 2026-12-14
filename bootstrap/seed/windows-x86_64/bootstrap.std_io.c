@@ -18,7 +18,8 @@ void* std_io$bytes_of(vader_box_t l0) {
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
+		.natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	if (l0.tag == 1102u) {
@@ -36,7 +37,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
@@ -52,47 +53,47 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(1)) {
-		l2 = 2720u;
+		l2 = 2729u;
 		return l2;
 	}
 	if (l0 == INT32_C(2)) {
-		l2 = 3289u;
+		l2 = 3298u;
 	} else if (l0 == INT32_C(3)) {
-		l2 = 2947u;
+		l2 = 2956u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 2106u;
+		l2 = 2115u;
 	} else if (l0 == INT32_C(5)) {
-		l2 = 3206u;
+		l2 = 3215u;
 	} else if (l0 == INT32_C(6)) {
-		l2 = 2974u;
+		l2 = 2983u;
 	} else if (l0 == INT32_C(7)) {
-		l2 = 4008u;
+		l2 = 4017u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2269u;
+		l2 = 2278u;
 	} else if (l0 == INT32_C(9)) {
-		l2 = 3195u;
+		l2 = 3204u;
 	} else if (l0 == INT32_C(10)) {
-		l2 = 2962u;
+		l2 = 2971u;
 	} else if (l0 == INT32_C(11)) {
-		l2 = 2515u;
+		l2 = 2524u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2230u;
+		l2 = 2239u;
 	} else if (l0 == INT32_C(13)) {
-		l2 = 2568u;
+		l2 = 2577u;
 	} else if (l0 == INT32_C(14)) {
-		l2 = 2447u;
+		l2 = 2456u;
 	} else if (l0 == INT32_C(15)) {
-		l2 = 2448u;
+		l2 = 2457u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 2098u;
+		l2 = 2107u;
 	} else if (l0 == INT32_C(17)) {
-		l2 = 2099u;
+		l2 = 2108u;
 	} else if (l0 == INT32_C(18)) {
-		l2 = 3208u;
+		l2 = 3217u;
 	} else if (l0 == INT32_C(19)) {
-		l2 = 3615u;
+		l2 = 3624u;
 	} else if (l0 == INT32_C(20)) {
-		l2 = 3621u;
+		l2 = 3630u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -108,7 +109,7 @@ static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_io$win32_error_kind((uint32_t) (int32_t) l0);
@@ -122,7 +123,7 @@ void* std_io$last_io_error(vader_string_t l0) {
 	void** gc_raw_roots[1] = { &t1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_windows$get_last_error();
