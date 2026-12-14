@@ -231,6 +231,101 @@ static size_t vader_gc_obj_size(void* obj, uint32_t type_index) {
     return vader_obj_bytes(info->size);
 }
 
+/* ---- a minor of every worker ------------------------------------------- */
+
+/* Set while several workers trace at once: two of them may reach one object,
+ * and they settle which copies it on its header. */
+static int g_minor_parallel = 0;
+/* The span of every young semi-space while a minor collects every young
+ * generation, empty otherwise. */
+static const char* g_young_lo = NULL;
+static const char* g_young_hi = NULL;
+
+static void vader_young_span_note(void) {
+    g_young_lo = (const char*) UINTPTR_MAX;
+    g_young_hi = NULL;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        const vader_arena_t* halves[2] = { &g_workers[i]->young.from, &g_workers[i]->young.to };
+        for (size_t h = 0; h < 2u; h++) {
+            if (halves[h]->base < g_young_lo) g_young_lo = halves[h]->base;
+            if (halves[h]->end > g_young_hi) g_young_hi = halves[h]->end;
+        }
+    }
+}
+
+static void vader_young_span_clear(void) {
+    g_young_lo = NULL;
+    g_young_hi = NULL;
+}
+
+/* Whether `p` may lie in the young generation of another worker that the
+ * running minor collects too. */
+static int vader_in_young_span(const void* p) {
+    return (const char*) p >= g_young_lo && (const char*) p < g_young_hi && !vader_in_old(p);
+}
+
+/* Whether `p` lies in a from-space the minor of `w` collects. */
+static int vader_in_collected_young(const vader_worker_t* w, const void* p) {
+    if (vader_in_young_from(w, p)) return 1;
+    if (!vader_in_young_span(p)) return 0;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        if (vader_in_young_from(g_workers[i], p)) return 1;
+    }
+    return 0;
+}
+
+/* Whether `p`, a forwarded referent, still lies in a young generation. */
+static int vader_in_some_young(const vader_worker_t* w, const void* p) {
+    if (vader_in_young(w, p)) return 1;
+    if (!vader_in_young_span(p)) return 0;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        if (vader_in_young(g_workers[i], p)) return 1;
+    }
+    return 0;
+}
+
+static inline uint16_t* vader_obj_flags(void* obj) {
+    return &((vader_obj_header_t*) obj)->_reserved;
+}
+
+/* Claim `obj` for this worker to copy: NULL when it is its to copy, otherwise
+ * the copy made already, once forwarded. */
+static void* vader_gc_claim(void* obj) {
+    if (!g_minor_parallel) return vader_obj_forwarded_to(obj);
+    uint16_t* flags = vader_obj_flags(obj);
+    uint16_t seen = __atomic_load_n(flags, __ATOMIC_ACQUIRE);
+    for (;;) {
+        if (seen & VADER_OBJ_FLAG_FORWARDED) return vader_obj_link(obj);
+        if (seen & VADER_OBJ_FLAG_COPYING) {
+            vader_os_spin_pause();
+            seen = __atomic_load_n(flags, __ATOMIC_ACQUIRE);
+            continue;
+        }
+        uint16_t claimed = (uint16_t) (seen | VADER_OBJ_FLAG_COPYING);
+        if (__atomic_compare_exchange_n(flags, &seen, claimed, false, __ATOMIC_ACQUIRE, __ATOMIC_ACQUIRE)) {
+            return NULL;
+        }
+    }
+}
+
+/* Let go of a claim with nothing copied. */
+static void vader_gc_unclaim(void* obj) {
+    __atomic_fetch_and(vader_obj_flags(obj), (uint16_t) ~VADER_OBJ_FLAG_COPYING, __ATOMIC_RELEASE);
+}
+
+/* Forward `obj` to `dst`, its copy, made from it whole. The link goes first and
+ * the flag last: another worker reads the flag before the link. The copy took
+ * the claim along with the header. */
+static void vader_gc_forward_copy(void* obj, void* dst) {
+    uint16_t* dst_flags = vader_obj_flags(dst);
+    *dst_flags = (uint16_t) (*dst_flags & ~VADER_OBJ_FLAG_COPYING);
+    vader_obj_set_link(obj, dst);
+    uint16_t* flags = vader_obj_flags(obj);
+    uint16_t held = __atomic_load_n(flags, __ATOMIC_RELAXED);
+    uint16_t forwarded = (uint16_t) ((held | VADER_OBJ_FLAG_FORWARDED) & ~VADER_OBJ_FLAG_COPYING);
+    __atomic_store_n(flags, forwarded, __ATOMIC_RELEASE);
+}
+
 /* Place a copy of `obj` in `target` and return the new address, then forward
  * the source to it: the copy is made first, so it does not carry the flag. The
  * caller sets the destination's age. Returns NULL if `target` doesn't have room.
@@ -245,7 +340,7 @@ static void* vader_gc_copy_into(vader_worker_t* w, void* obj, size_t bytes, vade
     target->cur += aligned;
     memcpy(dst, obj, bytes);
     w->counts.copied += bytes;
-    vader_obj_forward_to(obj, dst);
+    vader_gc_forward_copy(obj, dst);
     return dst;
 }
 
@@ -257,7 +352,7 @@ static void* vader_gc_promote(vader_worker_t* w, void* obj, size_t bytes, uint8_
     void* dst = vader_old_alloc(w, bytes);
     if (dst == NULL) return NULL;
     memcpy(dst, obj, bytes);
-    vader_obj_forward_to(obj, dst);
+    vader_gc_forward_copy(obj, dst);
     vader_obj_header_t* dh = (vader_obj_header_t*) dst;
     dh->age  = age;
     vader_obj_publish_mark(dh);                      /* live in the current old epoch */
@@ -269,7 +364,10 @@ static void* vader_gc_promote(vader_worker_t* w, void* obj, size_t bytes, uint8_
  * referents back unchanged need no stack frame. */
 static VADER_NOINLINE void* vader_gc_evacuate(vader_worker_t* w, void* obj, vader_obj_header_t* hdr, uint32_t type_index) {
     size_t bytes = vader_gc_obj_size(obj, type_index);
-    if (bytes == 0) return obj;
+    if (bytes == 0) {
+        vader_gc_unclaim(obj);
+        return obj;
+    }
 
     /* Promote into the slab old gen once the object has earned its tenure, or is
      * a shared buffer the first callback escape needs still. If the
@@ -331,12 +429,11 @@ static inline void* vader_gc_forward(vader_worker_t* w, void* obj, uint32_t type
     }
 
     /* An old object does not move during a minor, and an immortal never does. */
-    if (!vader_in_young_from(w, obj)) return obj;
+    if (!vader_in_collected_young(w, obj)) return obj;
 
-    vader_obj_header_t* hdr = (vader_obj_header_t*) obj;
-    void* copy = vader_obj_forwarded_to(obj);
+    void* copy = vader_gc_claim(obj);
     if (copy != NULL) return copy;
-    return vader_gc_evacuate(w, obj, hdr, type_index);
+    return vader_gc_evacuate(w, obj, (vader_obj_header_t*) obj, type_index);
 }
 
 /* Forward the referent of `boxp`, of type `type_index`, and write the slot back
@@ -347,7 +444,7 @@ static void vader_gc_forward_box(vader_worker_t* w, vader_box_t* boxp, uint32_t 
     void* obj = boxp->payload.obj;
     void* moved = vader_gc_forward(w, obj, type_index);
     if (moved != obj) boxp->payload.obj = moved;
-    if (vader_in_young(w, moved)) vader_gc_dirty_card(w, boxp);
+    if (vader_in_some_young(w, moved)) vader_gc_dirty_card(w, boxp);
 }
 
 /* Scan a `vader_box_t` slot: if the tag identifies a heap-allocated kind and
@@ -391,10 +488,10 @@ static void vader_gc_scan_raw(vader_worker_t* w, void** slot) {
     void* obj = *slot;
     if (VADER_UNLIKELY(w->cycle == VADER_CYCLE_VERIFY)) {
         vader_gc_verify_reach(w, obj);
-    } else if (vader_in_young_from(w, obj)) {
+    } else if (vader_in_collected_young(w, obj)) {
         void* moved = vader_gc_forward(w, obj, ((vader_obj_header_t*) obj)->type_index);
         *slot = moved;
-        if (vader_in_young(w, moved)) vader_gc_dirty_card(w, slot);
+        if (vader_in_some_young(w, moved)) vader_gc_dirty_card(w, slot);
     } else if (w->cycle == VADER_CYCLE_MAJOR && vader_in_old(obj)) {
         (void) vader_gc_forward(w, obj, ((vader_obj_header_t*) obj)->type_index);
     }
@@ -682,12 +779,14 @@ static void vader_gc_scan_monitor_born(vader_worker_t* w) {
     }
 }
 
-static void vader_gc_minor(vader_worker_t* w) {
-    if (!g_gc_initialized) return;
+/* The first half of a minor of `w`: forward what its roots, its dirty cards and
+ * what it allocated under the monitor reach, and scan the copies. No from-space
+ * changes until every worker a minor collects has traced: another worker's
+ * referents are told by the from-space they lie in. */
+static void vader_gc_minor_trace(vader_worker_t* w) {
     vader_gen_t* young = &w->young;
-    vader_cycle_t saved = w->cycle;
-    if (saved == VADER_CYCLE_NONE) w->cycle = VADER_CYCLE_MINOR;
     /* MAJOR_DRAIN is preserved if the caller is `vader_major_collect`. */
+    if (w->cycle == VADER_CYCLE_NONE) w->cycle = VADER_CYCLE_MINOR;
 
     young->to.cur = young->to.base;
     char* young_scan = young->to.base;
@@ -713,7 +812,12 @@ static void vader_gc_minor(vader_worker_t* w) {
         }
         if (young_scan == y0 && !drained_gray) break;
     }
+}
 
+/* The second half of a minor of `w`, once it is traced: leave its young
+ * generation empty but for the survivors the old generation had no room for. */
+static void vader_gc_minor_finish(vader_worker_t* w) {
+    vader_gen_t* young = &w->young;
     /* The halves swap only when to-space received survivors; otherwise
      * from-space is reused from its base, and the next allocation lands on what
      * the minor abandoned. So a forwarding header does not outlive the minor
@@ -737,14 +841,22 @@ static void vader_gc_minor(vader_worker_t* w) {
     }
 
     /* A preliminary minor inside a major counts as part of that major. */
-    if (saved == VADER_CYCLE_NONE) w->counts.collections++;
-    w->cycle = saved;
+    if (w->cycle == VADER_CYCLE_MINOR) {
+        w->counts.collections++;
+        w->cycle = VADER_CYCLE_NONE;
+    }
     vader_old_report(w);
 
     /* Atoms are collected by the MAJOR cycle only (`vader_atom_gc_collect`, called
      * from `vader_major_collect`): a minor never touches them. A string is a
      * `u32` atom id, plain data to the GC, which the conservative scan
      * ignores. */
+}
+
+static void vader_gc_minor(vader_worker_t* w) {
+    if (!g_gc_initialized) return;
+    vader_gc_minor_trace(w);
+    vader_gc_minor_finish(w);
 }
 
 void vader_minor_collect(void) {
@@ -763,11 +875,23 @@ static vader_os_cond_t* g_gc_resumed = NULL;
 int vader_gc_stop_requested = 0;
 /* The workers that count as stopped. */
 static size_t g_gc_outside = 0;
+/* The workers a minor of every worker still waits for to trace. */
+static _Atomic size_t g_gc_minors_left = 0;
 /* The majors run so far: a worker that waited through another's needs none. */
 static size_t g_gc_majors = 0;
 /* The worker that trapped, NULL before any: every other one, once stopped,
  * stays stopped. */
 static vader_worker_t* _Atomic g_gc_trapped_by = NULL;
+
+/* Trace the young generation of `x` if a minor of every worker still waits
+ * for it, unless the collector or `x` itself took the trace first. */
+static void vader_gc_trace_if_due(vader_worker_t* x) {
+    int due = 1;
+    if (atomic_load_explicit(&x->minor_due, memory_order_relaxed) == 0) return;
+    if (!atomic_compare_exchange_strong(&x->minor_due, &due, 0)) return;
+    vader_gc_minor_trace(x);
+    atomic_fetch_sub(&g_gc_minors_left, 1u);
+}
 
 /* Whether `w` must stay stopped, now or once it stops. */
 static int vader_gc_must_stop(const vader_worker_t* w) {
@@ -805,7 +929,15 @@ static VADER_NOINLINE void vader_gc_blocking(void (*op)(void* arg), void* arg, v
          * would never stop. It is taken back before the guard, in the order
          * every other taker follows. */
         if (held != NULL) vader_os_unlock(held);
-        while (vader_gc_must_stop(w)) vader_os_cond_wait(g_gc_resumed, g_gc_stop_guard, -1);
+        while (vader_gc_must_stop(w)) {
+            if (atomic_load(&w->minor_due) != 0) {
+                vader_os_unlock(g_gc_stop_guard);
+                vader_gc_trace_if_due(w);
+                vader_os_lock(g_gc_stop_guard);
+                continue;
+            }
+            vader_os_cond_wait(g_gc_resumed, g_gc_stop_guard, -1);
+        }
         if (held == NULL) break;
         vader_os_unlock(g_gc_stop_guard);
         vader_os_lock(held);
@@ -861,6 +993,35 @@ static void vader_gc_resume_world(void) {
     vader_alloc_limit_refresh_all();
     vader_os_cond_broadcast(g_gc_resumed);
     vader_os_unlock(g_gc_stop_guard);
+}
+
+/* Empty the young generation of every worker, when `w`'s is full: a pointer
+ * into one may sit anywhere. ADR 0227. */
+static void vader_gc_minor_all(vader_worker_t* w) {
+    if (g_gc_stop_guard == NULL) {
+        vader_gc_minor(w);
+        return;
+    }
+    if (!vader_gc_stop_world()) return;
+    vader_young_span_note();
+    g_minor_parallel = 1;
+    vader_os_lock(g_gc_stop_guard);
+    atomic_store(&g_gc_minors_left, g_worker_count - 1u);
+    for (size_t i = 0; i < g_worker_count; i++) {
+        if (g_workers[i] != w) atomic_store(&g_workers[i]->minor_due, 1);
+    }
+    vader_os_cond_broadcast(g_gc_resumed);
+    vader_os_unlock(g_gc_stop_guard);
+    vader_gc_minor_trace(w);
+    for (size_t i = 0; i < g_worker_count; i++) {
+        vader_worker_t* x = g_workers[i];
+        if (x != w) vader_gc_trace_if_due(x);
+    }
+    while (atomic_load(&g_gc_minors_left) != 0u) vader_os_yield();
+    g_minor_parallel = 0;
+    vader_young_span_clear();
+    for (size_t i = 0; i < g_worker_count; i++) vader_gc_minor_finish(g_workers[i]);
+    vader_gc_resume_world();
 }
 
 static void vader_gc_stop_for_trap(void) {
@@ -1083,11 +1244,15 @@ void vader_major_collect(void) {
     /* 1. Drain every young generation (a minor each, with its own roots).
      * Survivors that earned tenure promote into the slab via vader_old_alloc;
      * the rest, and any the slab cannot take, stay in young.from. */
+    vader_young_span_note();
     for (size_t i = 0; i < g_worker_count; i++) {
-        vader_worker_t* x = g_workers[i];
-        x->cycle = VADER_CYCLE_MAJOR_DRAIN;
-        vader_gc_minor(x);
-        x->cycle = VADER_CYCLE_NONE;
+        g_workers[i]->cycle = VADER_CYCLE_MAJOR_DRAIN;
+        vader_gc_minor_trace(g_workers[i]);
+    }
+    vader_young_span_clear();
+    for (size_t i = 0; i < g_worker_count; i++) {
+        vader_gc_minor_finish(g_workers[i]);
+        g_workers[i]->cycle = VADER_CYCLE_NONE;
     }
 
     /* 2. Toggle the epoch mark value. Last epoch's live objects carry the old

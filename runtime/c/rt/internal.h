@@ -167,6 +167,7 @@ static void vader_gc_safepoint(vader_os_lock_t* held);
 static void vader_gc_stop_for_trap(void);
 /* Leave the young generation of `w`, the calling worker, empty. */
 static void vader_gc_empty_young(vader_worker_t* w);
+static void vader_gc_minor_all(vader_worker_t* w);
 /* Mark live what `w` allocated in old under the monitor, as it lets it go. */
 static void vader_gc_mark_monitor_born(vader_worker_t* w);
 /* Call `fn` with the range of each C stack a conservative scan reads during a

@@ -903,7 +903,11 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     if (VADER_UNLIKELY(g_gc_stress_major)) vader_major_collect();
     int young_full = (from->cur + aligned > from->end);
     if (VADER_UNLIKELY(young_full || g_gc_stress)) {
-        vader_gc_minor(w);
+        if (young_full) {
+            vader_gc_minor_all(w);
+        } else {
+            vader_gc_minor(w);
+        }
         if (VADER_UNLIKELY(from->cur + aligned > from->end)) {
             /* Minor didn't free enough: young still holds survivors that did
              * not promote, because the old slab was full or they have not

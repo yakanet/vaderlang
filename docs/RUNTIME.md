@@ -452,7 +452,11 @@ room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor. Its mark visits every live object once and marks the atoms each one names
 on the way, then it sweeps the atoms
 ([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)). With
-several workers, a major first stops the others, each at its next safepoint: the
+several workers, the minor that a full young generation starts empties every
+young generation at once: each worker traces its own, and two that reach one
+object settle which copies it on its header
+([ADR 0227](adr/0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md)).
+Such a minor, and a major, first stop the other workers, each at its next safepoint: the
 slow path of an allocation, a wait of the runtime, or the back-edge of a loop
 that holds a loop or a call that may reach a safepoint, in a function that roots
 its slots

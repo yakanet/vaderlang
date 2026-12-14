@@ -374,6 +374,9 @@ typedef struct {
 _Static_assert(sizeof(vader_obj_header_t) == 8u, "an object header is eight bytes");
 
 #define VADER_OBJ_FLAG_FORWARDED ((uint16_t) 0x8000u)
+/* A worker copies the object: another one that reaches it waits for the
+ * forward. */
+#define VADER_OBJ_FLAG_COPYING   ((uint16_t) 0x4000u)
 
 /* The least an object takes: its header and the word a forward is written in. */
 #define VADER_OBJ_MIN_BYTES (sizeof(vader_obj_header_t) + sizeof(void*))
@@ -403,12 +406,6 @@ static inline void* vader_obj_forwarded_to(const void* obj) {
     return vader_obj_link(obj);
 }
 
-/* Forward `obj` to `to`, its copy. Last, once the copy is made: this writes
- * over the first word `obj` held. */
-static inline void vader_obj_forward_to(void* obj, void* to) {
-    ((vader_obj_header_t*) obj)->_reserved |= VADER_OBJ_FLAG_FORWARDED;
-    vader_obj_set_link(obj, to);
-}
 
 
 /* ---- per-type allocation counter (VADER_ALLOC_BY_TYPE=1) -------------------
@@ -1505,6 +1502,9 @@ typedef struct vader_worker {
     /* While it may be stopped for a major (`vader_gc_blocking`): the low end of
      * its C stack, under the registers it stored there. */
     char*                        stop_sp;
+    /* Set while a minor of every worker waits for the trace of its young
+     * generation, which it or the collector takes. */
+    _Atomic int                  minor_due;
     vader_gc_counts_t            counts;
     /* The region of the old generation it allocates in, one per class of small
      * objects, NULL where it has none (rt/gc_heap.c). No other worker allocates
