@@ -1,42 +1,12 @@
 /* rt/scheduler.c: the scheduler of virtual threads: which thread runs, the ones
- * that sleep, and the ones cancelled.
+ * that sleep, and the ones cancelled. docs/RUNTIME.md, under "Virtual threads",
+ * says how it runs them.
  *
- * A thread runs until it parks, sleeps or ends; the scheduler then runs the
- * ready threads in the order they became ready. With none ready, it waits for
- * the nearest sleep to end or for what a thread watches (a descriptor to read
- * or to write, a child to end), and gives the stacks freed meanwhile back to
- * the OS; with neither, every thread waits on another and the program stops.
- * While threads
- * are ready, the OS is asked what it has once they have all run and
- * VADER_SCHEDULER_ASK_EVERY_NS has passed since it was last asked, so that
- * threads that never park do not starve the ones that watch. The scheduler
- * runs on a thread of its own (rt/virtual_threads.c), which runs no Vader code.
- *
- * A cancelled thread unwinds at its next run: it cancels the threads it
- * launched that have not ended and waits for their ends, then runs its pending
- * defers on its own stack, then ends. A defer may park meanwhile, and the
- * cancellation goes on where it stood. A thread that returns leaves the threads
- * it launched running, and so does the end of a cancellation: what its defers
- * launch runs on. A thread cancelled before it starts runs its entry all the
- * same, which `vader_scheduler_is_cancelled` tells, and unwinds at its first
- * park.
- *
- * Under `VADER_VIRTUAL_CLOCK`, the clock counts the sleeps alone: with no
- * thread ready and none waiting on the OS, it jumps to the end of the nearest
- * one instead of waiting for it.
- *
- * `VADER_THREADS` workers run the threads, each a system thread with its own
- * scheduler and ready queue; a thread runs on the worker of the thread that
- * created it, from its start to its end. Each worker has a lock over its queues
- * and the scheduling state of its threads; one lock more, taken before any of
- * them and never after, guards what is global (sleeps, watches, the waits for
- * parking locks, the end of the program). A worker never holds two workers'
- * locks but to walk every thread, then all of them in order. A worker with
- * nothing to run rests: on a condition
- * while another worker runs a thread, asking the OS now and then when a thread
- * watches it; the last one to rest keeps the program, as the one worker does
- * alone: it waits for the nearest sleep or for the OS, holding the global lock,
- * and finds the deadlocks. */
+ * Each worker has a lock over its queues and the scheduling state of its
+ * threads; the global lock guards the sleeps, the watches, the waits for
+ * parking locks and the end of the program. The global lock is taken before
+ * any worker's, never after, and a worker holds two workers' locks only to
+ * walk every thread, then all of them, in order: any other order can hang. */
 
 #include "internal.h"
 

@@ -503,7 +503,9 @@ worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps
 free thread records of its own, so a launch rarely takes a shared lock
-([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). Code
+([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A
+worker holds two workers' locks only to walk every thread, and then holds all of
+them, taken in order. Code
 reads the state of its worker from the thread register at each access, on macOS
 and Linux, so that a thread can come back from a park on another system thread
 ([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a worker with
@@ -526,7 +528,11 @@ and the thread checks again.
 While a watch is set, the scheduler asks the system without waiting once it has
 run every thread that was ready, at most every millisecond. With none ready, it waits on the system until
 the nearest sleep ends; with no sleep and no watch, every thread waits on
-another, and it stops the program on a deadlock that names them. A cycle of
+another, and it stops the program on a deadlock that names them. With several
+workers, one with nothing to run rests on a condition while another runs a
+thread, and asks the system now and then when a thread watches it; the last one
+to rest waits for the nearest sleep or for the system, as a lone worker does,
+and finds the deadlocks. A cycle of
 threads each waiting for a parking lock the next one holds stops the program as
 soon as it closes, naming them, while other threads still run
 ([ADR 0215](adr/0215-a-cycle-of-waits-between-locks-stops-the-program.md)). Under

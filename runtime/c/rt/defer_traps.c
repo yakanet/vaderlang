@@ -6,23 +6,15 @@
 
 #include "internal.h"
 
-/* Global LIFO of pending `defer` closures. The C-emit appends to it via
- * `vader_defer_push` at every `defer X` site, then drains the last N
- * entries via `vader_defer_pop_exec` at each normal exit (return /
- * break / continue / block fall-through).
+/* The pending `defer` closures of the running thread, LIFO, in the `running`
+ * state of its worker: `vader_defer_push` at each `defer`, `vader_defer_pop_exec`
+ * at each normal exit of the scope. A collection walks them as roots, since a
+ * closure's environment holds the cells it captured.
  *
- * GC roots: every entry's `payload.obj` is a `vader_fn_t*` whose env
- * pointer captures heap-promoted cells. The GC's frame-walking scan
- * also walks the defer stack so captures stay live between push and
- * exec.
- *
- * Panic-unwind : a trap runs the pending defers before aborting. No
- * setjmp/longjmp is needed: the defer stack already holds exactly the
- * pending defers of the live call chain (pushed at each `defer`, popped on
- * structured exit), so the three traps drain the whole stack LIFO, which is
- * precisely unwind order. `unwinding` guards against a defer that itself
- * traps (double-panic) : the second trap aborts at once without re-draining.
- * The stack is the running thread's, in its worker (`vader_worker_t`). */
+ * A trap runs the pending defers before it aborts: the stack holds exactly
+ * those of the live call chain, so draining it LIFO is the order of an unwind,
+ * and no setjmp is needed. `unwinding` stops a defer that traps in turn from
+ * draining again: the second trap aborts at once. */
 
 void vader_defer_push(vader_box_t closure) {
     vader_thread_state_t* running = &vader_worker.running;
