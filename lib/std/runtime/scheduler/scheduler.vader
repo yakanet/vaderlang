@@ -162,10 +162,6 @@ export watch_exit :: fn(child: i64) -> void = Runtime.watch_exit(child)
 /// parks lets it go meanwhile, and takes it back before it runs again.
 export monitor_enter :: fn() -> void = Runtime.monitor_enter()
 
-/// What the compiler of the bootstrap seed takes the monitor of a gate with,
-/// until the seed is emitted again.
-export monitor_enter_to_publish :: fn() -> void = monitor_enter()
-
 /// Let go of the monitor once.
 ///
 /// @error  stops the program when the running thread does not hold it.

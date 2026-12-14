@@ -1791,16 +1791,6 @@ int64_t vader_scheduler_current(void);
  * is away from its worker. */
 void    vader_scheduler_monitor_enter(void);
 void    vader_scheduler_monitor_exit(void);
-/* What the C of the bootstrap seed calls, until the seed is emitted again: it
- * passes `monitor_enter` an argument. */
-#define vader_scheduler_monitor_enter(...) (vader_scheduler_monitor_enter)()
-void        vader_scheduler_monitor_give_ref(void* value);
-void        vader_scheduler_monitor_give_box(vader_box_t value);
-void        vader_scheduler_publish_ref(void* value);
-void        vader_scheduler_publish_box(vader_box_t value);
-void        vader_scheduler_allocate_old(bool on);
-void*       vader_scheduler_hand_over_ref(void* value);
-vader_box_t vader_scheduler_hand_over_box(vader_box_t value);
 /* Take and let go of `mutex`, a `Mutex` of `std/runtime/scheduler`: an
  * exclusive lock over the state of one value. A leaf: its holder takes
  * no other mutex nor the monitor, and does not park; taking it under the

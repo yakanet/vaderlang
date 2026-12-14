@@ -310,7 +310,7 @@ static int vader_scheduler_pool_runs(void) {
 
 /* Take the monitor for the running thread. With one worker there is no
  * monitor. */
-void (vader_scheduler_monitor_enter)(void) {
+void vader_scheduler_monitor_enter(void) {
     if (!vader_scheduler_pool_runs()) return;
     if (vader_worker.in_monitor & VADER_HOLDS_MUTEX) {
         vader_trap("virtual threads: the monitor taken by a thread that holds a mutex");
@@ -327,17 +327,6 @@ void vader_scheduler_monitor_exit(void) {
     if (r->monitor_depth > 0u || !(vader_worker.in_monitor & VADER_HOLDS_MONITOR)) return;
     vader_monitor_let_go();
 }
-
-/* ---- mutexes ------------------------------------------------------------ */
-
-/* What the C of the bootstrap seed calls, until the seed is emitted again. */
-void vader_scheduler_monitor_give_ref(void* value) { (void) value; vader_scheduler_monitor_enter(); }
-void vader_scheduler_monitor_give_box(vader_box_t value) { (void) value; vader_scheduler_monitor_enter(); }
-void vader_scheduler_publish_ref(void* value) { (void) value; }
-void vader_scheduler_publish_box(vader_box_t value) { (void) value; }
-void vader_scheduler_allocate_old(bool on) { (void) on; }
-void* vader_scheduler_hand_over_ref(void* value) { return value; }
-vader_box_t vader_scheduler_hand_over_box(vader_box_t value) { return value; }
 
 /* The word of a mutex or a parking lock: the field of its struct, right after
  * its header. 0 when free, 1 when held, 2 when held while another thread may
