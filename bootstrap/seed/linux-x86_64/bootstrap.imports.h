@@ -154,7 +154,7 @@ static inline void* vader_host___c_struct_at_system_posix_LinuxDirent(int64_t a0
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$LinuxDirent_t* obj0 = NULL;
 	obj0 = (vader_struct_system_posix$LinuxDirent_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$LinuxDirent_t));
-	vader_obj_header_init(obj0, 1674u);
+	vader_obj_header_init(obj0, 1675u);
 	obj0->f_d_ino = (__typeof__(obj0->f_d_ino)) r.d_ino;
 	obj0->f_d_off = (__typeof__(obj0->f_d_off)) r.d_off;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;

@@ -54,13 +54,13 @@ vader_box_t toolchain_project$entry_name_problem(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_project$is_portable_name(l0);
 	if (!(t0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2369u); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2370u); }
 	}
 	t0 = toolchain_project$is_windows_device_name(l0);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2368u); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2369u); }
 }
 
 void* toolchain_project$entry_named(void* l0, vader_string_t l1) {
@@ -118,7 +118,7 @@ static bool toolchain_project$is_portable_name(vader_string_t l0) {
 	l1 = std_string$chars(l0);
 	for (;;) {
 		l2 = std_string$StringChars$std_core$Iterator$next(l1);
-		if (!(l2.tag == 1634u)) {
+		if (!(l2.tag == 1635u)) {
 			t1 = ((uint32_t) l2.payload.i);
 			t0 = __lambda_toolchain_project_0(t1);
 			if (t0) {
@@ -145,21 +145,21 @@ static bool toolchain_project$is_windows_device_name(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	l1 = std_string$to_lower(l0);
 	vader_array_t* _a0_arr = vader_array_new(417u, 4u, 0u, 1102u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1102u, 3213u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1102u, 2227u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1102u, 3296u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1102u, 2437u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1102u, 3215u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1102u, 2228u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1102u, 3299u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1102u, 2439u);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Contains$contains__string(t0, l1);
 	if (t1) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
 	if ((int64_t) vader_string_byte_len(l1) == INT64_C(4)) {
-		t1 = std_string$starts_with(l1, 2415u);
+		t1 = std_string$starts_with(l1, 2417u);
 		if (t1) {
 			l2 = true;
 		} else {
-			l2 = std_string$starts_with(l1, 3075u);
+			l2 = std_string$starts_with(l1, 3077u);
 		}
 	} else {
 		l2 = false;

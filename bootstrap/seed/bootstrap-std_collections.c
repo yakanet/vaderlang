@@ -1071,7 +1071,7 @@ void* std_collections$clone__i32__std_collections_Map_string__vader_front_typech
 	l6 = ((vader_struct_std_collections$Map__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo__t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo__t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo__t* _a0_obj = (vader_struct_std_collections$Map__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo__t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__std_collections_Map_string__vader_front_typecheck_StructFieldInfo__t));
-	vader_obj_header_init(_a0_obj, 1416u);
+	vader_obj_header_init(_a0_obj, 1417u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1100,7 +1100,7 @@ void* std_collections$clone__i32__string(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__string_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__string_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__string_t* _a0_obj = (vader_struct_std_collections$Map__i32__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__string_t));
-	vader_obj_header_init(_a0_obj, 1420u);
+	vader_obj_header_init(_a0_obj, 1421u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1129,7 +1129,7 @@ static void* std_collections$clone__i32__string__(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__string___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__string___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__string___t* _a0_obj = (vader_struct_std_collections$Map__i32__string___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__string___t));
-	vader_obj_header_init(_a0_obj, 1421u);
+	vader_obj_header_init(_a0_obj, 1422u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1158,7 +1158,7 @@ void* std_collections$clone__i32__toolchain_ast_FnDecl(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__toolchain_ast_FnDecl_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__toolchain_ast_FnDecl_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1187,7 +1187,7 @@ void* std_collections$clone__i32__toolchain_ast_StructDecl(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__toolchain_ast_StructDecl_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__toolchain_ast_StructDecl_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1216,7 +1216,7 @@ void* std_collections$clone__i32__toolchain_ast_TraitDecl(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__toolchain_ast_TraitDecl_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__toolchain_ast_TraitDecl_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1245,7 +1245,7 @@ void* std_collections$clone__i32__vader_core_types_AnyType___vader_core_types_Ar
 	l6 = ((vader_struct_std_collections$Map__i32__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1274,7 +1274,7 @@ void* std_collections$clone__i32__vader_core_types_TypeParamType__(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__vader_core_types_TypeParamType___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_core_types_TypeParamType___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject___t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject___t));
-	vader_obj_header_init(_a0_obj, 1404u);
+	vader_obj_header_init(_a0_obj, 1405u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1303,7 +1303,7 @@ void* std_collections$clone__i32__vader_front_resolver_ResolvedModule(void* l0) 
 	l6 = ((vader_struct_std_collections$Map__i32__vader_front_resolver_ResolvedModule_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_front_resolver_ResolvedModule_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1332,7 +1332,7 @@ void* std_collections$clone__i32__vader_front_resolver_SymbolTarget(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__vader_front_resolver_SymbolTarget_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_front_resolver_SymbolTarget_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1361,7 +1361,7 @@ void* std_collections$clone__i32__vader_front_typecheck_ArgBound__(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_ArgBound___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_ArgBound___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject___t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject___t));
-	vader_obj_header_init(_a0_obj, 1404u);
+	vader_obj_header_init(_a0_obj, 1405u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1390,7 +1390,7 @@ void* std_collections$clone__i32__vader_front_typecheck_StructSpreads(void* l0) 
 	l6 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_StructSpreads_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_StructSpreads_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1419,7 +1419,7 @@ void* std_collections$clone__i32__vader_front_typecheck_TypeParamBound(void* l0)
 	l6 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_TypeParamBound_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i32__vader_front_typecheck_TypeParamBound_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1403u);
+	vader_obj_header_init(_a0_obj, 1404u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1448,7 +1448,7 @@ void* std_collections$clone__i64__vader_core_types_AnyType___vader_core_types_Ar
 	l6 = ((vader_struct_std_collections$Map__i64__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i64__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i64__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i64__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i64__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1457u);
+	vader_obj_header_init(_a0_obj, 1458u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1477,7 +1477,7 @@ void* std_collections$clone__i64__vader_front_typecheck_GuardContract(void* l0) 
 	l6 = ((vader_struct_std_collections$Map__i64__vader_front_typecheck_GuardContract_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i64__vader_front_typecheck_GuardContract_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i64__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i64__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i64__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1457u);
+	vader_obj_header_init(_a0_obj, 1458u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1506,7 +1506,7 @@ void* std_collections$clone__i64__vader_front_typecheck_TypedProgram(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__i64__vader_front_typecheck_TypedProgram_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__i64__vader_front_typecheck_TypedProgram_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__i64__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__i64__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i64__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1457u);
+	vader_obj_header_init(_a0_obj, 1458u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1525,7 +1525,7 @@ void* std_collections$clone__string(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = std_collections$clone__string__bool(((vader_struct_std_collections$Set__string_t*) l0)->f_inner);
 	vader_struct_std_collections$Set__string_t* _a0_obj = (vader_struct_std_collections$Set__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__string_t));
-	vader_obj_header_init(_a0_obj, 1619u);
+	vader_obj_header_init(_a0_obj, 1620u);
 	_a0_obj->f_inner = t0;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1548,7 +1548,7 @@ static void* std_collections$clone__string___vader_core_types_AnyType___vader_co
 	l6 = ((vader_struct_std_collections$Map__string___vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType______t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string___vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType______t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__AnyObject_____t* _a0_obj = (vader_struct_std_collections$Map__string__AnyObject_____t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject_____t));
-	vader_obj_header_init(_a0_obj, 1503u);
+	vader_obj_header_init(_a0_obj, 1504u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1577,7 +1577,7 @@ static void* std_collections$clone__string__bool(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__string__bool_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__bool_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__bool_t* _a0_obj = (vader_struct_std_collections$Map__string__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__bool_t));
-	vader_obj_header_init(_a0_obj, 1508u);
+	vader_obj_header_init(_a0_obj, 1509u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1606,7 +1606,7 @@ static void* std_collections$clone__string__string__(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__string__string___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__string___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__string___t* _a0_obj = (vader_struct_std_collections$Map__string__string___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__string___t));
-	vader_obj_header_init(_a0_obj, 1528u);
+	vader_obj_header_init(_a0_obj, 1529u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1635,7 +1635,7 @@ void* std_collections$clone__string__vader_core_types_AnyType___vader_core_types
 	l6 = ((vader_struct_std_collections$Map__string__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__string__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1501u);
+	vader_obj_header_init(_a0_obj, 1502u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1664,7 +1664,7 @@ static void* std_collections$clone__string__vader_front_typecheck_BoundedImpl__(
 	l6 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_BoundedImpl___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_BoundedImpl___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__AnyObject___t* _a0_obj = (vader_struct_std_collections$Map__string__AnyObject___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject___t));
-	vader_obj_header_init(_a0_obj, 1502u);
+	vader_obj_header_init(_a0_obj, 1503u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1693,7 +1693,7 @@ static void* std_collections$clone__string__vader_front_typecheck_ImplMethod__(v
 	l6 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_ImplMethod___t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_ImplMethod___t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__AnyObject___t* _a0_obj = (vader_struct_std_collections$Map__string__AnyObject___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject___t));
-	vader_obj_header_init(_a0_obj, 1502u);
+	vader_obj_header_init(_a0_obj, 1503u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1722,7 +1722,7 @@ void* std_collections$clone__string__vader_front_typecheck_TypedProgram(void* l0
 	l6 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_TypedProgram_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__string__vader_front_typecheck_TypedProgram_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__string__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__string__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1501u);
+	vader_obj_header_init(_a0_obj, 1502u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1751,7 +1751,7 @@ void* std_collections$clone__u64__vader_core_symbol_Symbol(void* l0) {
 	l6 = ((vader_struct_std_collections$Map__u64__vader_core_symbol_Symbol_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__u64__vader_core_symbol_Symbol_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__u64__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__u64__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__u64__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1582u);
+	vader_obj_header_init(_a0_obj, 1583u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -1780,7 +1780,7 @@ void* std_collections$clone__u64__vader_front_typecheck_GeneratorState(void* l0)
 	l6 = ((vader_struct_std_collections$Map__u64__vader_front_typecheck_GeneratorState_t*) l0)->f_size;
 	l7 = ((vader_struct_std_collections$Map__u64__vader_front_typecheck_GeneratorState_t*) l0)->f_tombs;
 	vader_struct_std_collections$Map__u64__AnyObject_t* _a0_obj = (vader_struct_std_collections$Map__u64__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__u64__AnyObject_t));
-	vader_obj_header_init(_a0_obj, 1582u);
+	vader_obj_header_init(_a0_obj, 1583u);
 	_a0_obj->f_ekeys = l1;
 	_a0_obj->f_evals = l2;
 	_a0_obj->f_index = l3;
@@ -9001,7 +9001,7 @@ void std_collections$push__vader_core_symbol_Symbol(void* l0, void* l1) {
 			vader_array_push_ref((vader_array_t*) ((vader_struct_std_collections$Queue__vader_core_symbol_Symbol_t*) l0)->f_items, l1);
 		} else {
 			t0 = vader_chk_mul(i64, l2, INT64_C(2));
-			vader_array_t* _a1_arr = vader_array_reserve(621u, (int64_t) t0, 13u, 2023u);
+			vader_array_t* _a1_arr = vader_array_reserve(621u, (int64_t) t0, 13u, 2024u);
 			l3 = (void*) _a1_arr;
 			l6 = ((vader_struct_std_collections$Queue__vader_core_symbol_Symbol_t*) l0)->f_items;
 			l4 = ((vader_struct_std_collections$Queue__vader_core_symbol_Symbol_t*) l0)->f_head;
@@ -9056,7 +9056,7 @@ void std_collections$push__vader_core_types_StructType(void* l0, void* l1) {
 			vader_array_push_ref((vader_array_t*) ((vader_struct_std_collections$Queue__vader_core_types_StructType_t*) l0)->f_items, l1);
 		} else {
 			t0 = vader_chk_mul(i64, l2, INT64_C(2));
-			vader_array_t* _a1_arr = vader_array_reserve(634u, (int64_t) t0, 13u, 2042u);
+			vader_array_t* _a1_arr = vader_array_reserve(634u, (int64_t) t0, 13u, 2043u);
 			l3 = (void*) _a1_arr;
 			l6 = ((vader_struct_std_collections$Queue__vader_core_types_StructType_t*) l0)->f_items;
 			l4 = ((vader_struct_std_collections$Queue__vader_core_types_StructType_t*) l0)->f_head;
@@ -9111,7 +9111,7 @@ void std_collections$push__vader_lower_EnumTable(void* l0, void* l1) {
 			vader_array_push_ref((vader_array_t*) ((vader_struct_std_collections$Queue__vader_lower_EnumTable_t*) l0)->f_items, l1);
 		} else {
 			t0 = vader_chk_mul(i64, l2, INT64_C(2));
-			vader_array_t* _a1_arr = vader_array_reserve(786u, (int64_t) t0, 13u, 2450u);
+			vader_array_t* _a1_arr = vader_array_reserve(786u, (int64_t) t0, 13u, 2451u);
 			l3 = (void*) _a1_arr;
 			l6 = ((vader_struct_std_collections$Queue__vader_lower_EnumTable_t*) l0)->f_items;
 			l4 = ((vader_struct_std_collections$Queue__vader_lower_EnumTable_t*) l0)->f_head;
@@ -9166,7 +9166,7 @@ void std_collections$push__vader_lower_GenericFnInstance(void* l0, void* l1) {
 			vader_array_push_ref((vader_array_t*) ((vader_struct_std_collections$Queue__vader_lower_GenericFnInstance_t*) l0)->f_items, l1);
 		} else {
 			t0 = vader_chk_mul(i64, l2, INT64_C(2));
-			vader_array_t* _a1_arr = vader_array_reserve(791u, (int64_t) t0, 13u, 2462u);
+			vader_array_t* _a1_arr = vader_array_reserve(791u, (int64_t) t0, 13u, 2463u);
 			l3 = (void*) _a1_arr;
 			l6 = ((vader_struct_std_collections$Queue__vader_lower_GenericFnInstance_t*) l0)->f_items;
 			l4 = ((vader_struct_std_collections$Queue__vader_lower_GenericFnInstance_t*) l0)->f_head;
@@ -9221,7 +9221,7 @@ void std_collections$push__vader_lower_MemberInstance(void* l0, void* l1) {
 			vader_array_push_ref((vader_array_t*) ((vader_struct_std_collections$Queue__vader_lower_MemberInstance_t*) l0)->f_items, l1);
 		} else {
 			t0 = vader_chk_mul(i64, l2, INT64_C(2));
-			vader_array_t* _a1_arr = vader_array_reserve(795u, (int64_t) t0, 13u, 2474u);
+			vader_array_t* _a1_arr = vader_array_reserve(795u, (int64_t) t0, 13u, 2475u);
 			l3 = (void*) _a1_arr;
 			l6 = ((vader_struct_std_collections$Queue__vader_lower_MemberInstance_t*) l0)->f_items;
 			l4 = ((vader_struct_std_collections$Queue__vader_lower_MemberInstance_t*) l0)->f_head;
@@ -23779,7 +23779,7 @@ static void* std_collections$remove_first__vader_core_symbol_Symbol(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_collections$Queue__vader_core_symbol_Symbol_t*) l0)->f_size;
 	if (t0 == INT64_C(0)) {
-		vader_host_std_core$Runtime$panic(3338u);
+		vader_host_std_core$Runtime$panic(3341u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = ((vader_struct_std_collections$Queue__vader_core_symbol_Symbol_t*) l0)->f_items;
@@ -23815,7 +23815,7 @@ static void* std_collections$remove_first__vader_core_types_StructType(void* l0)
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_collections$Queue__vader_core_types_StructType_t*) l0)->f_size;
 	if (t0 == INT64_C(0)) {
-		vader_host_std_core$Runtime$panic(3338u);
+		vader_host_std_core$Runtime$panic(3341u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = ((vader_struct_std_collections$Queue__vader_core_types_StructType_t*) l0)->f_items;
@@ -23851,7 +23851,7 @@ static void* std_collections$remove_first__vader_lower_EnumTable(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_collections$Queue__vader_lower_EnumTable_t*) l0)->f_size;
 	if (t0 == INT64_C(0)) {
-		vader_host_std_core$Runtime$panic(3338u);
+		vader_host_std_core$Runtime$panic(3341u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = ((vader_struct_std_collections$Queue__vader_lower_EnumTable_t*) l0)->f_items;
@@ -23887,7 +23887,7 @@ static void* std_collections$remove_first__vader_lower_GenericFnInstance(void* l
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_collections$Queue__vader_lower_GenericFnInstance_t*) l0)->f_size;
 	if (t0 == INT64_C(0)) {
-		vader_host_std_core$Runtime$panic(3338u);
+		vader_host_std_core$Runtime$panic(3341u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = ((vader_struct_std_collections$Queue__vader_lower_GenericFnInstance_t*) l0)->f_items;
@@ -23923,7 +23923,7 @@ static void* std_collections$remove_first__vader_lower_MemberInstance(void* l0) 
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_collections$Queue__vader_lower_MemberInstance_t*) l0)->f_size;
 	if (t0 == INT64_C(0)) {
-		vader_host_std_core$Runtime$panic(3338u);
+		vader_host_std_core$Runtime$panic(3341u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l1 = ((vader_struct_std_collections$Queue__vader_lower_MemberInstance_t*) l0)->f_items;

@@ -93,7 +93,7 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 		t1 = concat_3(l0, 340u, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = concat_3(2789u, l0, 1569u);
+	t1 = concat_3(2791u, l0, 1569u);
 	vader_host_std_core$Runtime$panic(t1);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -102,20 +102,20 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 static vader_string_t vader_core_mangle$generated_word(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2937u;
+		l1 = 2939u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3018u;
+		l1 = 3020u;
 	} else if (l0 == INT32_C(2)) {
 		l1 = 906u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3297u;
+		l1 = 3300u;
 	} else {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3366u;
+		l1 = 3369u;
 	}
 	return l1;
 }
@@ -176,7 +176,7 @@ vader_string_t vader_core_mangle$instance_suffix(void* l0) {
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a1_obj, 1666u);
+	vader_obj_header_init(_a1_obj, 1667u);
 	_a1_obj->f_parts = t0;
 	l1 = (void*) _a1_obj;
 	l2 = l0;

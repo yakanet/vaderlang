@@ -83,33 +83,33 @@ bool vader_core_bytecode$ValType$Equals$equals$guard(uint8_t l0, vader_box_t l1)
 
 uint8_t vader_core_bytecode$array_kind_from_name(vader_string_t l0) {
 	uint8_t l1;
-	if (l0 == 3695u) {
+	if (l0 == 3698u) {
 		l1 = (uint8_t) 1;
 		return l1;
 	}
-	if (l0 == 3674u) {
+	if (l0 == 3677u) {
 		l1 = (uint8_t) 2;
-	} else if (l0 == 3675u) {
+	} else if (l0 == 3678u) {
 		l1 = (uint8_t) 3;
-	} else if (l0 == 3685u) {
+	} else if (l0 == 3688u) {
 		l1 = (uint8_t) 4;
-	} else if (l0 == 2873u) {
+	} else if (l0 == 2875u) {
 		l1 = (uint8_t) 5;
-	} else if (l0 == 2828u) {
+	} else if (l0 == 2830u) {
 		l1 = (uint8_t) 6;
-	} else if (l0 == 2829u) {
+	} else if (l0 == 2831u) {
 		l1 = (uint8_t) 7;
-	} else if (l0 == 2851u) {
+	} else if (l0 == 2853u) {
 		l1 = (uint8_t) 8;
-	} else if (l0 == 2661u) {
+	} else if (l0 == 2663u) {
 		l1 = (uint8_t) 9;
-	} else if (l0 == 2667u) {
+	} else if (l0 == 2669u) {
 		l1 = (uint8_t) 10;
-	} else if (l0 == 2393u) {
+	} else if (l0 == 2395u) {
 		l1 = (uint8_t) 11;
-	} else if (l0 == 2253u) {
+	} else if (l0 == 2254u) {
 		l1 = (uint8_t) 12;
-	} else if (l0 == 3325u) {
+	} else if (l0 == 3328u) {
 		l1 = (uint8_t) 13;
 	} else {
 		l1 = (uint8_t) 0;
@@ -189,38 +189,38 @@ vader_string_t vader_core_bytecode$array_kind_marker(uint8_t l0, int64_t l1) {
 vader_string_t vader_core_bytecode$array_kind_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(1)) {
-		l1 = 3695u;
+		l1 = 3698u;
 		return l1;
 	}
 	if (l0 == INT32_C(5)) {
-		l1 = 2873u;
+		l1 = 2875u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 2253u;
+		l1 = 2254u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 3674u;
+		l1 = 3677u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 2828u;
+		l1 = 2830u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3675u;
+		l1 = 3678u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 2829u;
+		l1 = 2831u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2661u;
+		l1 = 2663u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 2393u;
+		l1 = 2395u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3685u;
+		l1 = 3688u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2851u;
+		l1 = 2853u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2667u;
+		l1 = 2669u;
 	} else if (l0 == INT32_C(13)) {
-		l1 = 3325u;
+		l1 = 3328u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 2261u;
+		l1 = 2262u;
 	}
 	return l1;
 }
@@ -228,18 +228,18 @@ vader_string_t vader_core_bytecode$array_kind_name(uint8_t l0) {
 uint8_t vader_core_bytecode$array_kind_of(void* l0) {
 	uint8_t l1;
 	uint8_t t0;
-	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1859u || ((vader_obj_header_t*) l0)->type_index == 1862u || ((vader_obj_header_t*) l0)->type_index == 1866u))) {
+	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1860u || ((vader_obj_header_t*) l0)->type_index == 1863u || ((vader_obj_header_t*) l0)->type_index == 1867u))) {
 		l1 = vader_core_bytecode$array_kind_of_val(VADER_UNION_FIELD(uint8_t, vader_struct_vader_core_bytecode$BcNominal_t, f_val, l0));
 		return l1;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1865u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1866u)) {
 		l1 = (uint8_t) 13;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1851u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1852u)) {
 		l1 = (uint8_t) 13;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1854u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1855u)) {
 		l1 = (uint8_t) 13;
 	} else {
-		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1861u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1862u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		t0 = vader_core_bytecode$class_of_row(l0);
@@ -305,7 +305,7 @@ vader_box_t vader_core_bytecode$array_type_index(void* l0, int32_t l1) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l2);
-		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1851u)) {
+		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1852u)) {
 			t0 = ((vader_struct_vader_core_bytecode$BcArray_t*) l4)->f_element;
 			if (t0 == l1) {
 				if (((vader_struct_vader_core_bytecode$BcArray_t*) l4)->f_kind == INT32_C(0)) {
@@ -369,7 +369,7 @@ uint8_t vader_core_bytecode$bc_single_result(void* l0) {
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(125));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2311u);
+	l2 = std_core$write_string_at(l1, l2, 2312u);
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) l0)->f_results));
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 261u);
@@ -405,7 +405,7 @@ int32_t vader_core_bytecode$bc_single_result_type(void* l0) {
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(130));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2310u);
+	l2 = std_core$write_string_at(l1, l2, 2311u);
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) l0)->f_result_types));
 	l2 = std_core$write_int(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 261u);
@@ -448,49 +448,49 @@ vader_string_t vader_core_bytecode$bc_type_key(void* l0, int32_t l1) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
 	l6 = l5;
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1862u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1863u)) {
 		l8 = (void*) vader_buffer_new((size_t) INT64_C(22));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l8, l3, 3262u);
+		l3 = std_core$write_string_at(l8, l3, 3264u);
 		l4 = ((int64_t) (int32_t) ((int32_t) (uint8_t) ((vader_struct_vader_core_bytecode$BcScalar_t*) l6)->f_val));
 		l3 = std_core$write_int(l8, l3, l4);
 		l7 = std_core$finish_buffer(l8, l3);
 		{ vader_string_t __vret = l7; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1859u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1860u)) {
 		l9 = ((vader_struct_vader_core_bytecode$BcNominal_t*) l6)->f_name;
-		l7 = concat_2(3148u, l9);
-	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1865u)) {
+		l7 = concat_2(3150u, l9);
+	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1866u)) {
 		l9 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l6)->f_name;
-		l7 = concat_2(3377u, l9);
-	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1861u)) {
+		l7 = concat_2(3380u, l9);
+	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1862u)) {
 		t0 = ((vader_struct_vader_core_bytecode$BcRef_t*) l6)->f_object;
 		if (t0) {
-			l7 = 3306u;
+			l7 = 3309u;
 		} else {
 			l9 = ((vader_struct_vader_core_bytecode$BcRef_t*) l6)->f_trait_name;
-			l7 = concat_2(3305u, l9);
+			l7 = concat_2(3308u, l9);
 		}
-	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1851u)) {
+	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1852u)) {
 		l10 = ((vader_struct_vader_core_bytecode$BcArray_t*) l6)->f_kind;
 		l3 = ((vader_struct_vader_core_bytecode$BcArray_t*) l6)->f_length;
 		l9 = vader_core_bytecode$array_kind_marker(l10, l3);
 		l11 = ((vader_struct_vader_core_bytecode$BcArray_t*) l6)->f_element;
 		l12 = vader_core_bytecode$bc_type_key(l0, l11);
 		l7 = concat_5(1922u, l9, 626u, l12, 653u);
-	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1866u)) {
+	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1867u)) {
 		l8 = ((vader_struct_vader_core_bytecode$BcUnion_t*) l6)->f_variants;
-		l9 = vader_core_bytecode$key_join(l0, l8, 4048u);
-		l7 = concat_3(3696u, l9, 653u);
+		l9 = vader_core_bytecode$key_join(l0, l8, 4054u);
+		l7 = concat_3(3699u, l9, 653u);
 	} else {
-		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1854u))) {
+		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1855u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l5 = ((vader_struct_vader_core_bytecode$BcFn_t*) l6)->f_params;
-		l9 = vader_core_bytecode$key_join(l0, l5, 4048u);
+		l9 = vader_core_bytecode$key_join(l0, l5, 4054u);
 		l11 = ((vader_struct_vader_core_bytecode$BcFn_t*) l6)->f_return_type;
 		l12 = vader_core_bytecode$bc_type_key(l0, l11);
-		l7 = concat_4(2681u, l9, 432u, l12);
+		l7 = concat_4(2683u, l9, 432u, l12);
 	}
 	{ vader_string_t __vret = l7; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -513,7 +513,7 @@ void vader_core_bytecode$c_array_member(void* l0, void* l1, int32_t* __o0, int64
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 			l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-			if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1851u)) {
+			if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1852u)) {
 				if (!(((vader_struct_vader_core_bytecode$BcArray_t*) l5)->f_kind != INT32_C(2))) {
 					t0 = ((vader_struct_vader_core_bytecode$BcArray_t*) l5)->f_element;
 					if (!((t0 < INT32_C(0)))) {
@@ -526,7 +526,7 @@ void vader_core_bytecode$c_array_member(void* l0, void* l1, int32_t* __o0, int64
 							VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 							VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l4)
 							l6 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l4);
-							if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 1862u))) {
+							if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 1863u))) {
 								*__o2 = (uint8_t) 0; *__o1 = INT64_C(0); *__o0 = INT32_C(0); return;
 							}
 							l2 = ((vader_struct_vader_core_bytecode$BcArray_t*) l5)->f_length;
@@ -572,7 +572,7 @@ static vader_box_t vader_core_bytecode$c_field_align_at(void* l0, void* l1, int3
 		l4 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
 		vader_struct_vader_core_bytecode$CArrayMember_t* _a1_obj = &_a0_storage;
-		vader_obj_header_init(_a1_obj, 1885u);
+		vader_obj_header_init(_a1_obj, 1886u);
 		_a1_obj->f_length = l6;
 		_a1_obj->f_element = l11;
 		l4 = (void*) _a1_obj;
@@ -633,7 +633,7 @@ vader_box_t vader_core_bytecode$c_field_val_type(void* l0, void* l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1862u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1863u)) {
 		return vader_box_i32(1076u, (int32_t)(uint32_t) ((vader_struct_vader_core_bytecode$BcScalar_t*) l5)->f_val);
 	}
 	t1 = vader_core_bytecode$is_nullable_pointer_field(l0, l1);
@@ -681,7 +681,7 @@ static vader_box_t vader_core_bytecode$c_field_width_at(void* l0, void* l1, int3
 		l4 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
 		vader_struct_vader_core_bytecode$CArrayMember_t* _a1_obj = &_a0_storage;
-		vader_obj_header_init(_a1_obj, 1885u);
+		vader_obj_header_init(_a1_obj, 1886u);
 		_a1_obj->f_length = l5;
 		_a1_obj->f_element = l8;
 		l4 = (void*) _a1_obj;
@@ -795,7 +795,7 @@ static void* vader_core_bytecode$c_struct_layout_at(void* l0, void* l1, int32_t 
 	if (l8 == INT64_C(0)) {
 		l9 = l4;
 		vader_struct_vader_core_bytecode$CLayout_t* _a2_obj = (vader_struct_vader_core_bytecode$CLayout_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CLayout_t));
-		vader_obj_header_init(_a2_obj, 1886u);
+		vader_obj_header_init(_a2_obj, 1887u);
 		_a2_obj->f_offsets = l3;
 		_a2_obj->f_size = l9;
 		_a2_obj->f_unknown_field = l6;
@@ -805,7 +805,7 @@ static void* vader_core_bytecode$c_struct_layout_at(void* l0, void* l1, int32_t 
 	t2 = vader_chk_add(i64, l4, l5);
 	l9 = vader_chk_sub(i64, t2, l8);
 	vader_struct_vader_core_bytecode$CLayout_t* _a3_obj = (vader_struct_vader_core_bytecode$CLayout_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CLayout_t));
-	vader_obj_header_init(_a3_obj, 1886u);
+	vader_obj_header_init(_a3_obj, 1887u);
 	_a3_obj->f_offsets = l3;
 	_a3_obj->f_size = l9;
 	_a3_obj->f_unknown_field = l6;
@@ -878,12 +878,12 @@ vader_string_t vader_core_bytecode$checked_op_name(uint8_t l0) {
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3507u;
+		l1 = 3510u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3143u;
+		l1 = 3145u;
 	}
 	return l1;
 }
@@ -947,14 +947,14 @@ uint8_t vader_core_bytecode$class_of_kind(uint8_t l0) {
 uint8_t vader_core_bytecode$class_of_row(void* l0) {
 	uint8_t l1;
 	bool t0;
-	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1859u || ((vader_obj_header_t*) l0)->type_index == 1862u || ((vader_obj_header_t*) l0)->type_index == 1866u))) {
+	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1860u || ((vader_obj_header_t*) l0)->type_index == 1863u || ((vader_obj_header_t*) l0)->type_index == 1867u))) {
 		l1 = VADER_UNION_FIELD(uint8_t, vader_struct_vader_core_bytecode$BcNominal_t, f_val, l0);
 		return l1;
 	}
-	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1851u || ((vader_obj_header_t*) l0)->type_index == 1854u || ((vader_obj_header_t*) l0)->type_index == 1865u))) {
+	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1852u || ((vader_obj_header_t*) l0)->type_index == 1855u || ((vader_obj_header_t*) l0)->type_index == 1866u))) {
 		l1 = (uint8_t) 16;
 	} else {
-		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1861u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1862u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		t0 = ((vader_struct_vader_core_bytecode$BcRef_t*) l0)->f_object;
@@ -968,7 +968,7 @@ uint8_t vader_core_bytecode$class_of_row(void* l0) {
 }
 
 void* vader_core_bytecode$const_op_of(void* l0) {
-	if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1875u || ((vader_obj_header_t*) l0)->type_index == 1890u || ((vader_obj_header_t*) l0)->type_index == 1907u || ((vader_obj_header_t*) l0)->type_index == 1928u || ((vader_obj_header_t*) l0)->type_index == 1948u || ((vader_obj_header_t*) l0)->type_index == 1975u || ((vader_obj_header_t*) l0)->type_index == 1992u)))) {
+	if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1876u || ((vader_obj_header_t*) l0)->type_index == 1891u || ((vader_obj_header_t*) l0)->type_index == 1908u || ((vader_obj_header_t*) l0)->type_index == 1929u || ((vader_obj_header_t*) l0)->type_index == 1949u || ((vader_obj_header_t*) l0)->type_index == 1976u || ((vader_obj_header_t*) l0)->type_index == 1993u)))) {
 		return vader_box_obj(0u, NULL).payload.obj;
 	}
 	return l0;
@@ -1059,7 +1059,7 @@ void* vader_core_bytecode$data_pool_type_ids(void* l0) {
 			vader_array_t* _a3_slotarr = ((vader_array_t*) l5);
 			VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 			l8 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l7);
-			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1894u)) {
+			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1895u)) {
 				l9 = l8;
 				t2 = ((vader_struct_vader_core_bytecode$DataConst_t*) l9)->f_pool_index;
 				if ((t2 >= INT32_C(0))) {
@@ -1121,7 +1121,7 @@ static void* vader_core_bytecode$effect(int64_t l0, int64_t l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_bytecode$StackEffect_t* _a0_obj = (vader_struct_vader_core_bytecode$StackEffect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StackEffect_t));
-	vader_obj_header_init(_a0_obj, 1983u);
+	vader_obj_header_init(_a0_obj, 1984u);
 	_a0_obj->f_pops = l0;
 	_a0_obj->f_pushes = l1;
 	_a0_obj->f_flow = (uint8_t) 0;
@@ -1192,7 +1192,7 @@ void* vader_core_bytecode$fn_at(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if (!((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1854u))) {
+	if (!((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1855u))) {
 		return vader_box_obj(0u, NULL).payload.obj;
 	}
 	return l4;
@@ -1252,7 +1252,7 @@ int32_t vader_core_bytecode$held_type(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1851u)) {
+	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1852u)) {
 		t0 = ((vader_struct_vader_core_bytecode$BcArray_t*) l4)->f_held;
 		if ((t0 >= INT32_C(0))) {
 			t0 = ((vader_struct_vader_core_bytecode$BcArray_t*) l4)->f_held;
@@ -1462,7 +1462,7 @@ bool vader_core_bytecode$is_64_bit_int_val(uint8_t l0) {
 
 bool vader_core_bytecode$is_boxed_ref(void* l0) {
 	bool t0;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1861u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1862u)) {
 		t0 = ((vader_struct_vader_core_bytecode$BcRef_t*) l0)->f_object;
 		return !(t0);
 	}
@@ -1703,7 +1703,7 @@ bool vader_core_bytecode$is_scalar_at(void* l0, int32_t l1, uint8_t l2) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1862u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1863u)) {
 		return ((vader_struct_vader_core_bytecode$BcScalar_t*) l5)->f_val == l2;
 	}
 	return false;
@@ -1958,7 +1958,7 @@ bool vader_core_bytecode$lends_strings(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1851u)) {
+	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1852u)) {
 		l5 = ((vader_struct_vader_core_bytecode$BcArray_t*) l4)->f_element;
 		t0 = vader_core_bytecode$is_scalar_at(l0, l5, (uint8_t) 12);
 		return t0;
@@ -2085,7 +2085,7 @@ vader_box_t vader_core_bytecode$nullable_variant(void* l0, int32_t l1, uint8_t l
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1866u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1867u)) {
 		t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcUnion_t*) l5)->f_variants));
 		if (t0 != INT64_C(2)) {
 			return vader_box_obj(0u, NULL);
@@ -2107,14 +2107,14 @@ vader_box_t vader_core_bytecode$nullable_variant(void* l0, int32_t l1, uint8_t l
 					VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 					VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l8)
 					l11 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l8);
-					if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1862u)) {
+					if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1863u)) {
 						l12 = ((vader_struct_vader_core_bytecode$BcScalar_t*) l11)->f_val == INT32_C(13);
 					} else {
 						l12 = false;
 					}
 					if (l12) {
 						l6 = true;
-					} else if ((l11 != NULL && (((vader_obj_header_t*) l11)->type_index == 1859u || ((vader_obj_header_t*) l11)->type_index == 1862u))) {
+					} else if ((l11 != NULL && (((vader_obj_header_t*) l11)->type_index == 1860u || ((vader_obj_header_t*) l11)->type_index == 1863u))) {
 						if (VADER_UNION_FIELD(uint8_t, vader_struct_vader_core_bytecode$BcNominal_t, f_val, l11) == l2) {
 							l7 = vader_box_i32(1105u, l8);
 						}
@@ -2134,7 +2134,7 @@ vader_box_t vader_core_bytecode$nullable_variant(void* l0, int32_t l1, uint8_t l
 }
 
 bool vader_core_bytecode$op_shortens_array(void* l0) {
-	return (l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1838u || ((vader_obj_header_t*) l0)->type_index == 1845u));
+	return (l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1839u || ((vader_obj_header_t*) l0)->type_index == 1846u));
 }
 
 vader_box_t vader_core_bytecode$param_c_type(void* l0, int64_t l1) {
@@ -2208,41 +2208,41 @@ bool vader_core_bytecode$param_reads_without_const(void* l0, int64_t l1) {
 
 vader_box_t vader_core_bytecode$parse_val_type(vader_string_t l0) {
 	vader_box_t l1;
-	if (l0 == 2873u) {
+	if (l0 == 2875u) {
 		l1 = vader_box_i32(1076u, INT32_C(0));
 		return l1;
 	}
-	if (l0 == 2828u) {
+	if (l0 == 2830u) {
 		l1 = vader_box_i32(1076u, INT32_C(1));
-	} else if (l0 == 2829u) {
+	} else if (l0 == 2831u) {
 		l1 = vader_box_i32(1076u, INT32_C(2));
-	} else if (l0 == 2851u) {
+	} else if (l0 == 2853u) {
 		l1 = vader_box_i32(1076u, INT32_C(3));
-	} else if (l0 == 3695u) {
+	} else if (l0 == 3698u) {
 		l1 = vader_box_i32(1076u, INT32_C(4));
-	} else if (l0 == 3674u) {
+	} else if (l0 == 3677u) {
 		l1 = vader_box_i32(1076u, INT32_C(5));
-	} else if (l0 == 3675u) {
+	} else if (l0 == 3678u) {
 		l1 = vader_box_i32(1076u, INT32_C(6));
-	} else if (l0 == 3685u) {
+	} else if (l0 == 3688u) {
 		l1 = vader_box_i32(1076u, INT32_C(7));
-	} else if (l0 == 2661u) {
+	} else if (l0 == 2663u) {
 		l1 = vader_box_i32(1076u, INT32_C(8));
-	} else if (l0 == 2667u) {
+	} else if (l0 == 2669u) {
 		l1 = vader_box_i32(1076u, INT32_C(9));
-	} else if (l0 == 2253u) {
+	} else if (l0 == 2254u) {
 		l1 = vader_box_i32(1076u, INT32_C(10));
-	} else if (l0 == 2393u) {
+	} else if (l0 == 2395u) {
 		l1 = vader_box_i32(1076u, INT32_C(11));
-	} else if (l0 == 3469u) {
+	} else if (l0 == 3472u) {
 		l1 = vader_box_i32(1076u, INT32_C(12));
-	} else if (l0 == 3214u) {
+	} else if (l0 == 3216u) {
 		l1 = vader_box_i32(1076u, INT32_C(13));
-	} else if (l0 == 3951u) {
+	} else if (l0 == 3956u) {
 		l1 = vader_box_i32(1076u, INT32_C(14));
-	} else if (l0 == 3291u) {
+	} else if (l0 == 3294u) {
 		l1 = vader_box_i32(1076u, INT32_C(15));
-	} else if (l0 == 3325u) {
+	} else if (l0 == 3328u) {
 		l1 = vader_box_i32(1076u, INT32_C(16));
 	} else if (l0 == 2151u) {
 		l1 = vader_box_i32(1076u, INT32_C(17));
@@ -2403,7 +2403,7 @@ int64_t vader_core_bytecode$resource_address_rank(void* l0) {
 		}
 		l1 = (l1 + INT64_C(1));
 	}
-	vader_host_std_core$Runtime$panic(2309u);
+	vader_host_std_core$Runtime$panic(2310u);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
@@ -2430,7 +2430,7 @@ void* vader_core_bytecode$resource_at(void* l0, void* l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-	if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1866u))) {
+	if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1867u))) {
 		l7 = ((vader_struct_vader_core_bytecode$BcField_t*) l0)->f_type_index;
 		t1 = vader_core_bytecode$resource_struct_at(l1, l7);
 		return t1;
@@ -2485,7 +2485,7 @@ vader_box_t vader_core_bytecode$scalar_type_index(void* l0, uint8_t l1) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l2);
-		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1862u)) {
+		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1863u)) {
 			if (((vader_struct_vader_core_bytecode$BcScalar_t*) l4)->f_val == l1) {
 				return vader_box_i32(1105u, ((int32_t) (int64_t) l2));
 			}
@@ -2602,15 +2602,15 @@ int32_t vader_core_bytecode$size_of_val_type(uint8_t l0) {
 
 int32_t vader_core_bytecode$slot_touched(void* l0) {
 	int32_t t0;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1969u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u)) {
 		t0 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l0)->f_slot;
 		return t0;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1971u)) {
 		t0 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l0)->f_slot;
 		return t0;
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1971u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1972u))) {
 		return INT32_C(-1);
 	}
 	t0 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l0)->f_slot;
@@ -2660,34 +2660,34 @@ void* vader_core_bytecode$stack_effect(void* l0, void* l1, void* l2) {
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l1)->f_signature)->f_params));
 	l4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l1)->f_locals));
 	l3 = vader_chk_add(i64, l3, l4);
-	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1969u)) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1970u)) {
 		t0 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l2)->f_slot;
 		l5 = vader_core_bytecode$indexed_effect(t0, l3, INT64_C(0), INT64_C(1));
 		{ void* __vret = l5; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1970u)) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1971u)) {
 		t0 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l2)->f_slot;
 		l5 = vader_core_bytecode$indexed_effect(t0, l3, INT64_C(1), INT64_C(0));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1971u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1972u)) {
 		t0 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l2)->f_slot;
 		l5 = vader_core_bytecode$indexed_effect(t0, l3, INT64_C(1), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1992u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1993u)) {
 		l6 = ((vader_struct_vader_core_bytecode$StringConst_t*) l2)->f_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_strings));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1894u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1895u)) {
 		l6 = ((vader_struct_vader_core_bytecode$DataConst_t*) l2)->f_pool_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_data_pool));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1921u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1922u)) {
 		l6 = ((vader_struct_vader_core_bytecode$GlobalGet_t*) l2)->f_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_globals));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1922u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1923u)) {
 		l6 = ((vader_struct_vader_core_bytecode$GlobalSet_t*) l2)->f_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_globals));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(1), INT64_C(0));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1887u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1888u)) {
 		l6 = ((vader_struct_vader_core_bytecode$Call_t*) l2)->f_function_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_functions));
 		t1 = vader_core_bytecode$in_range(l6, l3);
@@ -2705,7 +2705,7 @@ void* vader_core_bytecode$stack_effect(void* l0, void* l1, void* l2) {
 		} else {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
 		}
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1888u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1889u)) {
 		l6 = ((vader_struct_vader_core_bytecode$CallImport_t*) l2)->f_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_imports));
 		t1 = vader_core_bytecode$in_range(l6, l3);
@@ -2723,10 +2723,10 @@ void* vader_core_bytecode$stack_effect(void* l0, void* l1, void* l2) {
 		} else {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
 		}
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1889u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1890u)) {
 		l6 = ((vader_struct_vader_core_bytecode$CallIndirect_t*) l2)->f_type_id;
 		l5 = vader_core_bytecode$indirect_effect(l0, l6);
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2017u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2018u)) {
 		t0 = ((vader_struct_vader_core_bytecode$VirtualCall_t*) l2)->f_parameter_count;
 		if ((t0 < INT32_C(0))) {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
@@ -2736,22 +2736,22 @@ void* vader_core_bytecode$stack_effect(void* l0, void* l1, void* l2) {
 			l4 = vader_core_bytecode$bc_results_arity(((vader_struct_vader_core_bytecode$VirtualCall_t*) l2)->f_results);
 			l5 = vader_core_bytecode$effect(l3, l4);
 		}
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1920u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1921u)) {
 		l6 = ((vader_struct_vader_core_bytecode$FnRef_t*) l2)->f_function_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_functions));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1919u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1920u)) {
 		l6 = ((vader_struct_vader_core_bytecode$FnAddr_t*) l2)->f_function_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_functions));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1973u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1974u)) {
 		l6 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l2)->f_function_index;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_functions));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(1), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1998u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1999u)) {
 		l6 = ((vader_struct_vader_core_bytecode$StructNew_t*) l2)->f_type_id;
 		l5 = vader_core_bytecode$struct_new_effect(l0, l6);
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1842u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1843u)) {
 		t0 = ((vader_struct_vader_core_bytecode$ArrayNew_t*) l2)->f_length;
 		if ((t0 >= INT32_C(0))) {
 			t0 = ((vader_struct_vader_core_bytecode$ArrayNew_t*) l2)->f_length;
@@ -2759,70 +2759,70 @@ void* vader_core_bytecode$stack_effect(void* l0, void* l1, void* l2) {
 		} else {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
 		}
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2001u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2002u)) {
 		l6 = ((vader_struct_vader_core_bytecode$TypeConst_t*) l2)->f_type_id;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_types));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1847u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1848u)) {
 		l6 = ((vader_struct_vader_core_bytecode$ArrayReserve_t*) l2)->f_type_id;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_types));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(1), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2000u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2001u)) {
 		l6 = ((vader_struct_vader_core_bytecode$TypeCheck_t*) l2)->f_type_id;
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BytecodeModule_t*) l0)->f_types));
 		l5 = vader_core_bytecode$indexed_effect(l6, l3, INT64_C(1), INT64_C(1));
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1891u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1892u)) {
 		t1 = vader_core_bytecode$is_integer_val(((vader_struct_vader_core_bytecode$CheckedArith_t*) l2)->f_kind);
 		if (t1) {
 			l5 = vader_core_bytecode$effect(INT64_C(2), INT64_C(1));
 		} else {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
 		}
-	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1892u)) {
+	} else if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1893u)) {
 		t1 = vader_core_bytecode$is_integer_val(((vader_struct_vader_core_bytecode$CheckedNeg_t*) l2)->f_kind);
 		if (t1) {
 			l5 = vader_core_bytecode$effect(INT64_C(1), INT64_C(1));
 		} else {
 			l5 = vader_box_obj(0u, NULL).payload.obj;
 		}
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1875u || ((vader_obj_header_t*) l2)->type_index == 1890u || ((vader_obj_header_t*) l2)->type_index == 1907u || ((vader_obj_header_t*) l2)->type_index == 1928u || ((vader_obj_header_t*) l2)->type_index == 1948u || ((vader_obj_header_t*) l2)->type_index == 1975u || ((vader_obj_header_t*) l2)->type_index == 2018u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1876u || ((vader_obj_header_t*) l2)->type_index == 1891u || ((vader_obj_header_t*) l2)->type_index == 1908u || ((vader_obj_header_t*) l2)->type_index == 1929u || ((vader_obj_header_t*) l2)->type_index == 1949u || ((vader_obj_header_t*) l2)->type_index == 1976u || ((vader_obj_header_t*) l2)->type_index == 2019u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(0), INT64_C(1));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1841u || ((vader_obj_header_t*) l2)->type_index == 1845u || ((vader_obj_header_t*) l2)->type_index == 1872u || ((vader_obj_header_t*) l2)->type_index == 1873u || ((vader_obj_header_t*) l2)->type_index == 1878u || ((vader_obj_header_t*) l2)->type_index == 1881u || ((vader_obj_header_t*) l2)->type_index == 1893u || ((vader_obj_header_t*) l2)->type_index == 1905u || ((vader_obj_header_t*) l2)->type_index == 1916u || ((vader_obj_header_t*) l2)->type_index == 1918u || ((vader_obj_header_t*) l2)->type_index == 1925u || ((vader_obj_header_t*) l2)->type_index == 1938u || ((vader_obj_header_t*) l2)->type_index == 1945u || ((vader_obj_header_t*) l2)->type_index == 1958u || ((vader_obj_header_t*) l2)->type_index == 1976u || ((vader_obj_header_t*) l2)->type_index == 1979u || ((vader_obj_header_t*) l2)->type_index == 1982u || ((vader_obj_header_t*) l2)->type_index == 1989u || ((vader_obj_header_t*) l2)->type_index == 1994u || ((vader_obj_header_t*) l2)->type_index == 1995u || ((vader_obj_header_t*) l2)->type_index == 1997u || ((vader_obj_header_t*) l2)->type_index == 2014u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1842u || ((vader_obj_header_t*) l2)->type_index == 1846u || ((vader_obj_header_t*) l2)->type_index == 1873u || ((vader_obj_header_t*) l2)->type_index == 1874u || ((vader_obj_header_t*) l2)->type_index == 1879u || ((vader_obj_header_t*) l2)->type_index == 1882u || ((vader_obj_header_t*) l2)->type_index == 1894u || ((vader_obj_header_t*) l2)->type_index == 1906u || ((vader_obj_header_t*) l2)->type_index == 1917u || ((vader_obj_header_t*) l2)->type_index == 1919u || ((vader_obj_header_t*) l2)->type_index == 1926u || ((vader_obj_header_t*) l2)->type_index == 1939u || ((vader_obj_header_t*) l2)->type_index == 1946u || ((vader_obj_header_t*) l2)->type_index == 1959u || ((vader_obj_header_t*) l2)->type_index == 1977u || ((vader_obj_header_t*) l2)->type_index == 1980u || ((vader_obj_header_t*) l2)->type_index == 1983u || ((vader_obj_header_t*) l2)->type_index == 1990u || ((vader_obj_header_t*) l2)->type_index == 1995u || ((vader_obj_header_t*) l2)->type_index == 1996u || ((vader_obj_header_t*) l2)->type_index == 1998u || ((vader_obj_header_t*) l2)->type_index == 2015u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(1), INT64_C(1));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1840u || ((vader_obj_header_t*) l2)->type_index == 1846u || ((vader_obj_header_t*) l2)->type_index == 1876u || ((vader_obj_header_t*) l2)->type_index == 1877u || ((vader_obj_header_t*) l2)->type_index == 1882u || ((vader_obj_header_t*) l2)->type_index == 1901u || ((vader_obj_header_t*) l2)->type_index == 1902u || ((vader_obj_header_t*) l2)->type_index == 1903u || ((vader_obj_header_t*) l2)->type_index == 1904u || ((vader_obj_header_t*) l2)->type_index == 1906u || ((vader_obj_header_t*) l2)->type_index == 1908u || ((vader_obj_header_t*) l2)->type_index == 1909u || ((vader_obj_header_t*) l2)->type_index == 1910u || ((vader_obj_header_t*) l2)->type_index == 1911u || ((vader_obj_header_t*) l2)->type_index == 1912u || ((vader_obj_header_t*) l2)->type_index == 1913u || ((vader_obj_header_t*) l2)->type_index == 1914u || ((vader_obj_header_t*) l2)->type_index == 1915u || ((vader_obj_header_t*) l2)->type_index == 1917u || ((vader_obj_header_t*) l2)->type_index == 1923u || ((vader_obj_header_t*) l2)->type_index == 1924u || ((vader_obj_header_t*) l2)->type_index == 1926u || ((vader_obj_header_t*) l2)->type_index == 1927u || ((vader_obj_header_t*) l2)->type_index == 1929u || ((vader_obj_header_t*) l2)->type_index == 1930u || ((vader_obj_header_t*) l2)->type_index == 1931u || ((vader_obj_header_t*) l2)->type_index == 1932u || ((vader_obj_header_t*) l2)->type_index == 1933u || ((vader_obj_header_t*) l2)->type_index == 1934u || ((vader_obj_header_t*) l2)->type_index == 1935u || ((vader_obj_header_t*) l2)->type_index == 1936u || ((vader_obj_header_t*) l2)->type_index == 1937u || ((vader_obj_header_t*) l2)->type_index == 1939u || ((vader_obj_header_t*) l2)->type_index == 1940u || ((vader_obj_header_t*) l2)->type_index == 1941u || ((vader_obj_header_t*) l2)->type_index == 1942u || ((vader_obj_header_t*) l2)->type_index == 1943u || ((vader_obj_header_t*) l2)->type_index == 1944u || ((vader_obj_header_t*) l2)->type_index == 1946u || ((vader_obj_header_t*) l2)->type_index == 1947u || ((vader_obj_header_t*) l2)->type_index == 1949u || ((vader_obj_header_t*) l2)->type_index == 1950u || ((vader_obj_header_t*) l2)->type_index == 1951u || ((vader_obj_header_t*) l2)->type_index == 1952u || ((vader_obj_header_t*) l2)->type_index == 1953u || ((vader_obj_header_t*) l2)->type_index == 1954u || ((vader_obj_header_t*) l2)->type_index == 1955u || ((vader_obj_header_t*) l2)->type_index == 1956u || ((vader_obj_header_t*) l2)->type_index == 1957u || ((vader_obj_header_t*) l2)->type_index == 1959u || ((vader_obj_header_t*) l2)->type_index == 1960u || ((vader_obj_header_t*) l2)->type_index == 1961u || ((vader_obj_header_t*) l2)->type_index == 1962u || ((vader_obj_header_t*) l2)->type_index == 1965u || ((vader_obj_header_t*) l2)->type_index == 1966u || ((vader_obj_header_t*) l2)->type_index == 1967u || ((vader_obj_header_t*) l2)->type_index == 1968u || ((vader_obj_header_t*) l2)->type_index == 1977u || ((vader_obj_header_t*) l2)->type_index == 1978u || ((vader_obj_header_t*) l2)->type_index == 1988u || ((vader_obj_header_t*) l2)->type_index == 1991u || ((vader_obj_header_t*) l2)->type_index == 1993u || ((vader_obj_header_t*) l2)->type_index == 1996u || ((vader_obj_header_t*) l2)->type_index == 2002u || ((vader_obj_header_t*) l2)->type_index == 2003u || ((vader_obj_header_t*) l2)->type_index == 2004u || ((vader_obj_header_t*) l2)->type_index == 2005u || ((vader_obj_header_t*) l2)->type_index == 2006u || ((vader_obj_header_t*) l2)->type_index == 2007u || ((vader_obj_header_t*) l2)->type_index == 2008u || ((vader_obj_header_t*) l2)->type_index == 2009u || ((vader_obj_header_t*) l2)->type_index == 2010u || ((vader_obj_header_t*) l2)->type_index == 2011u || ((vader_obj_header_t*) l2)->type_index == 2012u || ((vader_obj_header_t*) l2)->type_index == 2013u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1841u || ((vader_obj_header_t*) l2)->type_index == 1847u || ((vader_obj_header_t*) l2)->type_index == 1877u || ((vader_obj_header_t*) l2)->type_index == 1878u || ((vader_obj_header_t*) l2)->type_index == 1883u || ((vader_obj_header_t*) l2)->type_index == 1902u || ((vader_obj_header_t*) l2)->type_index == 1903u || ((vader_obj_header_t*) l2)->type_index == 1904u || ((vader_obj_header_t*) l2)->type_index == 1905u || ((vader_obj_header_t*) l2)->type_index == 1907u || ((vader_obj_header_t*) l2)->type_index == 1909u || ((vader_obj_header_t*) l2)->type_index == 1910u || ((vader_obj_header_t*) l2)->type_index == 1911u || ((vader_obj_header_t*) l2)->type_index == 1912u || ((vader_obj_header_t*) l2)->type_index == 1913u || ((vader_obj_header_t*) l2)->type_index == 1914u || ((vader_obj_header_t*) l2)->type_index == 1915u || ((vader_obj_header_t*) l2)->type_index == 1916u || ((vader_obj_header_t*) l2)->type_index == 1918u || ((vader_obj_header_t*) l2)->type_index == 1924u || ((vader_obj_header_t*) l2)->type_index == 1925u || ((vader_obj_header_t*) l2)->type_index == 1927u || ((vader_obj_header_t*) l2)->type_index == 1928u || ((vader_obj_header_t*) l2)->type_index == 1930u || ((vader_obj_header_t*) l2)->type_index == 1931u || ((vader_obj_header_t*) l2)->type_index == 1932u || ((vader_obj_header_t*) l2)->type_index == 1933u || ((vader_obj_header_t*) l2)->type_index == 1934u || ((vader_obj_header_t*) l2)->type_index == 1935u || ((vader_obj_header_t*) l2)->type_index == 1936u || ((vader_obj_header_t*) l2)->type_index == 1937u || ((vader_obj_header_t*) l2)->type_index == 1938u || ((vader_obj_header_t*) l2)->type_index == 1940u || ((vader_obj_header_t*) l2)->type_index == 1941u || ((vader_obj_header_t*) l2)->type_index == 1942u || ((vader_obj_header_t*) l2)->type_index == 1943u || ((vader_obj_header_t*) l2)->type_index == 1944u || ((vader_obj_header_t*) l2)->type_index == 1945u || ((vader_obj_header_t*) l2)->type_index == 1947u || ((vader_obj_header_t*) l2)->type_index == 1948u || ((vader_obj_header_t*) l2)->type_index == 1950u || ((vader_obj_header_t*) l2)->type_index == 1951u || ((vader_obj_header_t*) l2)->type_index == 1952u || ((vader_obj_header_t*) l2)->type_index == 1953u || ((vader_obj_header_t*) l2)->type_index == 1954u || ((vader_obj_header_t*) l2)->type_index == 1955u || ((vader_obj_header_t*) l2)->type_index == 1956u || ((vader_obj_header_t*) l2)->type_index == 1957u || ((vader_obj_header_t*) l2)->type_index == 1958u || ((vader_obj_header_t*) l2)->type_index == 1960u || ((vader_obj_header_t*) l2)->type_index == 1961u || ((vader_obj_header_t*) l2)->type_index == 1962u || ((vader_obj_header_t*) l2)->type_index == 1963u || ((vader_obj_header_t*) l2)->type_index == 1966u || ((vader_obj_header_t*) l2)->type_index == 1967u || ((vader_obj_header_t*) l2)->type_index == 1968u || ((vader_obj_header_t*) l2)->type_index == 1969u || ((vader_obj_header_t*) l2)->type_index == 1978u || ((vader_obj_header_t*) l2)->type_index == 1979u || ((vader_obj_header_t*) l2)->type_index == 1989u || ((vader_obj_header_t*) l2)->type_index == 1992u || ((vader_obj_header_t*) l2)->type_index == 1994u || ((vader_obj_header_t*) l2)->type_index == 1997u || ((vader_obj_header_t*) l2)->type_index == 2003u || ((vader_obj_header_t*) l2)->type_index == 2004u || ((vader_obj_header_t*) l2)->type_index == 2005u || ((vader_obj_header_t*) l2)->type_index == 2006u || ((vader_obj_header_t*) l2)->type_index == 2007u || ((vader_obj_header_t*) l2)->type_index == 2008u || ((vader_obj_header_t*) l2)->type_index == 2009u || ((vader_obj_header_t*) l2)->type_index == 2010u || ((vader_obj_header_t*) l2)->type_index == 2011u || ((vader_obj_header_t*) l2)->type_index == 2012u || ((vader_obj_header_t*) l2)->type_index == 2013u || ((vader_obj_header_t*) l2)->type_index == 2014u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(2), INT64_C(1));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1843u || ((vader_obj_header_t*) l2)->type_index == 1844u || ((vader_obj_header_t*) l2)->type_index == 1999u || ((vader_obj_header_t*) l2)->type_index == 2015u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1844u || ((vader_obj_header_t*) l2)->type_index == 1845u || ((vader_obj_header_t*) l2)->type_index == 2000u || ((vader_obj_header_t*) l2)->type_index == 2016u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(2), INT64_C(0));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1848u || ((vader_obj_header_t*) l2)->type_index == 1883u || ((vader_obj_header_t*) l2)->type_index == 1984u || ((vader_obj_header_t*) l2)->type_index == 1985u || ((vader_obj_header_t*) l2)->type_index == 1986u || ((vader_obj_header_t*) l2)->type_index == 1987u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1849u || ((vader_obj_header_t*) l2)->type_index == 1884u || ((vader_obj_header_t*) l2)->type_index == 1985u || ((vader_obj_header_t*) l2)->type_index == 1986u || ((vader_obj_header_t*) l2)->type_index == 1987u || ((vader_obj_header_t*) l2)->type_index == 1988u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(3), INT64_C(0));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1849u || ((vader_obj_header_t*) l2)->type_index == 1990u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1850u || ((vader_obj_header_t*) l2)->type_index == 1991u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(3), INT64_C(1));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1839u || ((vader_obj_header_t*) l2)->type_index == 1974u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1840u || ((vader_obj_header_t*) l2)->type_index == 1975u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(5), INT64_C(0));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1838u || ((vader_obj_header_t*) l2)->type_index == 1897u || ((vader_obj_header_t*) l2)->type_index == 1898u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1839u || ((vader_obj_header_t*) l2)->type_index == 1898u || ((vader_obj_header_t*) l2)->type_index == 1899u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(1), INT64_C(0));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1874u || ((vader_obj_header_t*) l2)->type_index == 1896u || ((vader_obj_header_t*) l2)->type_index == 1900u || ((vader_obj_header_t*) l2)->type_index == 1972u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1875u || ((vader_obj_header_t*) l2)->type_index == 1897u || ((vader_obj_header_t*) l2)->type_index == 1901u || ((vader_obj_header_t*) l2)->type_index == 1973u))) {
 		l5 = vader_core_bytecode$effect(INT64_C(0), INT64_C(0));
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1880u || ((vader_obj_header_t*) l2)->type_index == 1963u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1881u || ((vader_obj_header_t*) l2)->type_index == 1964u))) {
 		vader_struct_vader_core_bytecode$StackEffect_t* _a2_obj = (vader_struct_vader_core_bytecode$StackEffect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StackEffect_t));
-		vader_obj_header_init(_a2_obj, 1983u);
+		vader_obj_header_init(_a2_obj, 1984u);
 		_a2_obj->f_pops = INT64_C(1);
 		_a2_obj->f_pushes = INT64_C(0);
 		_a2_obj->f_flow = (uint8_t) 2;
 		l5 = (void*) _a2_obj;
-	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1879u || ((vader_obj_header_t*) l2)->type_index == 1899u))) {
+	} else if ((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1880u || ((vader_obj_header_t*) l2)->type_index == 1900u))) {
 		vader_struct_vader_core_bytecode$StackEffect_t* _a3_obj = (vader_struct_vader_core_bytecode$StackEffect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StackEffect_t));
-		vader_obj_header_init(_a3_obj, 1983u);
+		vader_obj_header_init(_a3_obj, 1984u);
 		_a3_obj->f_pops = INT64_C(0);
 		_a3_obj->f_pushes = INT64_C(0);
 		_a3_obj->f_flow = (uint8_t) 1;
 		l5 = (void*) _a3_obj;
 	} else {
-		if (!((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1980u || ((vader_obj_header_t*) l2)->type_index == 2016u)))) {
+		if (!((l2 != NULL && (((vader_obj_header_t*) l2)->type_index == 1981u || ((vader_obj_header_t*) l2)->type_index == 2017u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		vader_struct_vader_core_bytecode$StackEffect_t* _a4_obj = (vader_struct_vader_core_bytecode$StackEffect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StackEffect_t));
-		vader_obj_header_init(_a4_obj, 1983u);
+		vader_obj_header_init(_a4_obj, 1984u);
 		_a4_obj->f_pops = INT64_C(0);
 		_a4_obj->f_pushes = INT64_C(0);
 		_a4_obj->f_flow = (uint8_t) 3;
@@ -2846,7 +2846,7 @@ void* vader_core_bytecode$struct_at(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if (!((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1865u))) {
+	if (!((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1866u))) {
 		return vader_box_obj(0u, NULL).payload.obj;
 	}
 	return l4;
@@ -2883,7 +2883,7 @@ vader_box_t vader_core_bytecode$union_layout_struct(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1866u)) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1867u)) {
 		t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcUnion_t*) l2)->f_variants));
 		if (t0 == INT64_C(0)) {
 			return vader_box_obj(0u, NULL);
@@ -2896,7 +2896,7 @@ vader_box_t vader_core_bytecode$union_layout_struct(void* l0, int32_t l1) {
 		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
 		t1 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l3);
-		if (!((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 1865u))) {
+		if (!((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 1866u))) {
 			return vader_box_obj(0u, NULL);
 		}
 		return vader_box_i32(1105u, l3);
@@ -2907,41 +2907,41 @@ vader_box_t vader_core_bytecode$union_layout_struct(void* l0, int32_t l1) {
 vader_string_t vader_core_bytecode$val_type_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2873u;
+		l1 = 2875u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2828u;
+		l1 = 2830u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 2829u;
+		l1 = 2831u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 2851u;
+		l1 = 2853u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3695u;
+		l1 = 3698u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 3674u;
+		l1 = 3677u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 3675u;
+		l1 = 3678u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 3685u;
+		l1 = 3688u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2661u;
+		l1 = 2663u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2667u;
+		l1 = 2669u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2253u;
+		l1 = 2254u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 2393u;
+		l1 = 2395u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3469u;
+		l1 = 3472u;
 	} else if (l0 == INT32_C(13)) {
-		l1 = 3214u;
+		l1 = 3216u;
 	} else if (l0 == INT32_C(14)) {
-		l1 = 3951u;
+		l1 = 3956u;
 	} else if (l0 == INT32_C(15)) {
-		l1 = 3291u;
+		l1 = 3294u;
 	} else if (l0 == INT32_C(16)) {
-		l1 = 3325u;
+		l1 = 3328u;
 	} else {
 		if (!(l0 == INT32_C(17))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -2963,25 +2963,25 @@ void* vader_core_bytecode$with_remapped_slot(void* l0, int32_t l1) {
 	void** gc_raw_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1969u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u)) {
 		vader_struct_vader_core_bytecode$LocalGet_t* _a0_obj = (vader_struct_vader_core_bytecode$LocalGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalGet_t));
-		vader_obj_header_init(_a0_obj, 1969u);
+		vader_obj_header_init(_a0_obj, 1970u);
 		_a0_obj->f_slot = l1;
 		t0 = (void*) _a0_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1971u)) {
 		vader_struct_vader_core_bytecode$LocalSet_t* _a1_obj = (vader_struct_vader_core_bytecode$LocalSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalSet_t));
-		vader_obj_header_init(_a1_obj, 1970u);
+		vader_obj_header_init(_a1_obj, 1971u);
 		_a1_obj->f_slot = l1;
 		t0 = (void*) _a1_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1971u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1972u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct_vader_core_bytecode$LocalTee_t* _a2_obj = (vader_struct_vader_core_bytecode$LocalTee_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalTee_t));
-	vader_obj_header_init(_a2_obj, 1971u);
+	vader_obj_header_init(_a2_obj, 1972u);
 	_a2_obj->f_slot = l1;
 	t0 = (void*) _a2_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
