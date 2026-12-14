@@ -46,6 +46,66 @@ static void vader_scheduler_stop_for_trap(void);
 
 /* ---- gc_heap.c ----------------------------------------------------------- */
 
+/* Heap sizing.
+ *
+ * The PRIMARY interface is RAM-proportional and needs no manual tuning: at GC
+ * init the runtime detects physical RAM (`vader_os_physical_ram`) and derives
+ * the old reservation cap as a fraction of it: the same binary self-compiles on
+ * an 8 GB laptop and a 64 GB workstation. See `vader_gc_init`.
+ *
+ *   VADER_GC_RAM_PERCENT   commit ceiling the GC may reach, as % of RAM (default 50)
+ *   old cap   = clamp(RAM * PERCENT% - 2 * VADER_GC_YOUNG_BYTES, 256 MB, VADER_GC_OLD_MAX)
+ *
+ * The old gen is ONE non-moving reservation sized at the cap, lazily committed
+ * (no initial size, no 2x to-space, no relocation): untouched pages don't reside
+ * on POSIX, and are reserved-not-committed on Windows. Young is a doubled
+ * (from+to) malloc'd pair of semi-spaces. The `VADER_GC_OLD_MAX` env var
+ * overrides the cap (advanced escape hatch). Young is not RAM-scaled: a semi-space
+ * keeps `VADER_GC_YOUNG_BYTES` unless a larger object arrives (ADR 0167). */
+#ifndef VADER_GC_YOUNG_BYTES
+#define VADER_GC_YOUNG_BYTES (64u * 1024u * 1024u)   /* 64 MB young semi-space */
+#endif
+/* RAM-proportional old-reservation sizing policy (see `vader_gc_init`). The old
+ * gen is a single lazily-committed reservation == the cap; there is no separate
+ * initial size. All `-D`-tunable. */
+#ifndef VADER_GC_RAM_PERCENT
+#define VADER_GC_RAM_PERCENT     50u                   /* GC commit ceiling as % of physical RAM */
+#endif
+#ifndef VADER_GC_OLD_CAP_MIN
+#define VADER_GC_OLD_CAP_MIN     (256u * 1024u * 1024u) /* floor on the RAM-derived old reservation cap */
+#endif
+#ifndef VADER_TENURE_AGE
+#define VADER_TENURE_AGE     1u                      /* minors survived at promotion (docs/adr/0104) */
+#endif
+
+/* Old-gen reclamation headroom. The non-moving slab never compacts, so a major
+ * (which sweeps dead old in place) fires once the old footprint exceeds
+ * `live_after_last_major * headroom` (see `vader_old_maybe_major`). Headroom
+ * defaults to 3/2 (1.5x): enough slack that the next major isn't immediately
+ * back at the trigger. */
+#ifndef VADER_GC_OLD_HEADROOM_NUM
+#define VADER_GC_OLD_HEADROOM_NUM 3u
+#endif
+#ifndef VADER_GC_OLD_HEADROOM_DEN
+#define VADER_GC_OLD_HEADROOM_DEN 2u
+#endif
+/* Reclamation-trigger floor for the non-moving mark-sweep old gen: a major (which
+ * sweeps dead old) fires once the old footprint exceeds
+ * `live_after_last_major * HEADROOM`, but never before it passes this floor, so
+ * small programs never pay a major. Below the floor, the slab simply bumps. */
+#ifndef VADER_GC_OLD_MAJOR_FLOOR
+#define VADER_GC_OLD_MAJOR_FLOOR (64u * 1024u * 1024u)
+#endif
+#ifndef VADER_GC_OLD_MAX
+#define VADER_GC_OLD_MAX (4ull * 1024ull * 1024ull * 1024ull)  /* 4 GB hard cap on the old reservation */
+#endif
+/* Young grows to fit an oversized single object (one bigger than the current
+ * semi-space) or a working set the minor can't drain, capped here. */
+#ifndef VADER_GC_YOUNG_MAX
+#define VADER_GC_YOUNG_MAX (2ull * 1024ull * 1024ull * 1024ull)  /* 2 GB hard cap per young semi-space */
+#endif
+
+
 /* One carved extent of the reservation. Small regions hold many fixed-size
  * slots of one class; large regions hold exactly one object. */
 typedef struct vader_old_region {
