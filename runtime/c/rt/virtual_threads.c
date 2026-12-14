@@ -14,23 +14,20 @@
  * be freed while it runs.
  *
  * Darwin and Linux switch on arm64 and x86_64, Windows through fibers;
- * elsewhere the primitives trap. */
+ * elsewhere the runtime does not build. */
 
 #include "internal.h"
 
 _Thread_local vader_worker_t vader_worker_storage;
 
 #if defined(_WIN32)
-#  define VADER_VIRTUAL_THREAD_SUPPORTED 1
 #  define VADER_VIRTUAL_THREAD_FIBERS 1
 #  include <windows.h>
 #elif defined(__aarch64__) || defined(__x86_64__)
-#  define VADER_VIRTUAL_THREAD_SUPPORTED 1
 #  define VADER_VIRTUAL_THREAD_FIBERS 0
 #  include <sys/mman.h>
 #else
-#  define VADER_VIRTUAL_THREAD_SUPPORTED 0
-#  define VADER_VIRTUAL_THREAD_FIBERS 0
+#  error "virtual threads: no stack switch on this target"
 #endif
 
 /* Linux charges a writable mapping against the commit limit unless told not
@@ -265,7 +262,7 @@ static VOID CALLBACK vader_virtual_thread_fiber_main(LPVOID param) {
     for (;;) vader_virtual_thread_run(t);
 }
 
-#elif VADER_VIRTUAL_THREAD_SUPPORTED
+#else
 
 #  if defined(__APPLE__)
 #    define VADER_VIRTUAL_THREAD_SYM(name) "_" name
@@ -391,11 +388,9 @@ static void vader_virtual_thread_first_frame(vader_virtual_thread_t* t) {
 
 #endif
 
-#if VADER_VIRTUAL_THREAD_SUPPORTED
-
 /* ---- the stacks ------------------------------------------------------------ */
 
-#  if VADER_VIRTUAL_THREAD_FIBERS
+#if VADER_VIRTUAL_THREAD_FIBERS
 
 /* A fiber to run `t`, unless it has one: a warm fiber resumes where its last
  * thread ended, and runs the new entry from there; a new one bounds its stack
@@ -433,7 +428,7 @@ static void vader_virtual_thread_adopt_stack(vader_virtual_thread_t* t) {
     if (t->fiber == NULL) vader_trap("virtual threads: a system thread cannot become a fiber");
 }
 
-#  else
+#else
 
 /* What is left of the region stacks are carved from, under a lock of its own:
  * preparing a region takes long enough that a launch, which takes the pool's
@@ -459,11 +454,11 @@ static char* vader_virtual_thread_carve(void) {
         char* region = (char*) mmap(NULL, bytes, PROT_READ | PROT_WRITE,
                                     VADER_VIRTUAL_THREAD_MAP_FLAGS, -1, 0);
         if (region == (char*) MAP_FAILED) vader_trap("virtual threads: no room for a stack");
-#    if defined(MADV_NOHUGEPAGE)
+#  if defined(MADV_NOHUGEPAGE)
         /* Linux may back the first write with a huge page, which leaves the whole
          * 2 MiB around it resident for a thread that uses a few KiB. */
         madvise(region, bytes, MADV_NOHUGEPAGE);
-#    endif
+#  endif
         /* The guard zones made and the top pages written all at once, under the
          * lock: workers that change the mapping at the same time wait on each
          * other in the kernel, far longer than in turn. */
@@ -536,7 +531,7 @@ static void vader_virtual_thread_adopt_stack(vader_virtual_thread_t* t) {
     (void) t;
 }
 
-#  endif
+#endif
 
 /* Make `t` the thread that runs on the calling system thread's own stack. */
 static void vader_virtual_thread_adopt(vader_virtual_thread_t* t) {
@@ -723,12 +718,12 @@ static void vader_virtual_thread_switch_to(vader_virtual_thread_t* next) {
     vader_virtual_thread_note_ran(worker, next);
     worker->current = next;
     worker->running = next->saved;
-#  if VADER_VIRTUAL_THREAD_FIBERS
+#if VADER_VIRTUAL_THREAD_FIBERS
     vader_virtual_thread_fiber_swap(cur, next);
-#  else
+#else
     if (next->sp == NULL) vader_virtual_thread_give_stack(next);
     vader_virtual_thread_swap(&cur->sp, next->sp);
-#  endif
+#endif
     /* A warm fiber resumes here on the system thread that adopted it, which may
      * not be the one that ran its last thread: `worker` may name another's, so
      * nothing below may read it, and the worker is read again out of line. */
@@ -756,18 +751,18 @@ VADER_VIRTUAL_THREAD_RUN_LINKAGE void vader_virtual_thread_run(vader_virtual_thr
     vader_scheduler_ending();
     vader_scheduler_lock();
     vader_virtual_thread_finish(t);
-#  if !VADER_VIRTUAL_THREAD_FIBERS
+#if !VADER_VIRTUAL_THREAD_FIBERS
     vader_trap("virtual threads: an ended thread was resumed");
-#  endif
+#endif
 }
 
 /* ---- what the scheduler drives --------------------------------------------- */
 
 static void vader_virtual_thread_start_pool(void) {
     g_virtual_thread_pool_guard = vader_os_lock_new();
-#  if !VADER_VIRTUAL_THREAD_FIBERS
+#if !VADER_VIRTUAL_THREAD_FIBERS
     g_virtual_thread_carve_guard = vader_os_lock_new();
-#  endif
+#endif
 }
 
 static void vader_virtual_thread_start_scheduler(void) {
@@ -776,14 +771,6 @@ static void vader_virtual_thread_start_scheduler(void) {
         vader_worker.scheduler = vader_virtual_thread_take(NULL);
         vader_virtual_thread_live_add(vader_worker.scheduler);
     }
-}
-
-static int64_t vader_virtual_thread_create(vader_fn_t* entry) {
-    vader_virtual_thread_init();
-    vader_virtual_thread_count_one(&g_virtual_thread_counts[vader_worker.index].created);
-    vader_virtual_thread_t* t = vader_virtual_thread_take(entry);
-    vader_virtual_thread_live_add(t);
-    return vader_virtual_thread_handle(t);
 }
 
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
@@ -808,15 +795,12 @@ static int vader_virtual_thread_may_move(void) {
     return VADER_WORKER_REREAD && !VADER_VIRTUAL_THREAD_FIBERS;
 }
 
-static int vader_virtual_thread_is_running(int64_t handle) {
-    const vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
-    return t->worker != NULL && t->worker->current == t;
-}
-
-static void vader_virtual_thread_move_here(int64_t handle) {
+static int vader_virtual_thread_move_here(int64_t handle) {
     vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
+    if (t->worker->current == t) return 0;
     vader_virtual_thread_live_remove(t->worker, t);
     vader_virtual_thread_live_add(t);
+    return 1;
 }
 
 static void vader_virtual_thread_switch(int64_t to) {
@@ -830,9 +814,9 @@ static void vader_virtual_thread_switch_to_scheduler(void) {
 }
 
 static void vader_virtual_thread_end(void) {
-#  if VADER_VIRTUAL_THREAD_FIBERS
+#if VADER_VIRTUAL_THREAD_FIBERS
     vader_worker.current->reusable = 0;
-#  endif
+#endif
     vader_virtual_thread_finish(vader_worker.current);
     vader_trap("virtual threads: an ended thread was resumed");
 }
@@ -849,11 +833,6 @@ static int64_t vader_virtual_thread_main(void) {
 
 static int vader_virtual_thread_is_live(int64_t handle) {
     return vader_virtual_thread_of(handle) != NULL;
-}
-
-/* The worker of the live thread `handle`. */
-static vader_worker_t* vader_virtual_thread_worker(int64_t handle) {
-    return vader_virtual_thread_record(vader_virtual_thread_index(handle))->worker;
 }
 
 /* The ends are read before the launches, so that each end read comes with its
@@ -949,9 +928,9 @@ static int vader_virtual_thread_lives_on(const vader_worker_t* w, const vader_vi
     return t->worker == w && t->live_slot < w->live_count && w->live[t->live_slot] == t;
 }
 
-static void vader_virtual_thread_each_ran(const vader_worker_t* w,
-                                          void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                          void* ctx) {
+static void vader_virtual_thread_each_minor_root(const vader_worker_t* w,
+                                                 void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                                 void* ctx) {
     vader_virtual_thread_roots_t r;
     for (size_t i = 0; i < w->ran_count; i++) {
         vader_virtual_thread_t* t = w->ran[i];
@@ -960,16 +939,11 @@ static void vader_virtual_thread_each_ran(const vader_worker_t* w,
         vader_virtual_thread_roots_of(t, &r);
         fn(&r, ctx);
     }
-}
-
-static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
-                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                                  void* ctx) {
     if (g_virtual_thread_global_frame == NULL || g_virtual_thread_main.worker != w) return;
     /* Running, or among those that ran, its whole stack is read already. */
     if (w->current == &g_virtual_thread_main || g_virtual_thread_main.ran_since_minor) return;
-    vader_virtual_thread_roots_t r = { g_virtual_thread_global_frame, NULL, 0u, NULL, NULL };
-    fn(&r, ctx);
+    vader_virtual_thread_roots_t globals = { g_virtual_thread_global_frame, NULL, 0u, NULL, NULL };
+    fn(&globals, ctx);
 }
 
 static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
@@ -1001,131 +975,3 @@ static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_t
     vader_virtual_thread_visit_t visit = { fn, ctx };
     vader_scheduler_each_unstarted(vader_virtual_thread_visit_unstarted, &visit);
 }
-
-#else
-
-static void vader_virtual_thread_start_pool(void) {
-}
-
-static void vader_virtual_thread_start_scheduler(void) {
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static void vader_virtual_thread_init_worker(void) {
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static vader_worker_t* vader_virtual_thread_worker(int64_t handle) {
-    (void) handle;
-    return &vader_worker;
-}
-
-static int64_t vader_virtual_thread_create(vader_fn_t* entry) {
-    (void) entry;
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
-    return vader_virtual_thread_create(entry);
-}
-
-static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
-    (void) handle;
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static void vader_virtual_thread_discard_unstarted(int64_t handle) {
-    (void) handle;
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static int vader_virtual_thread_may_move(void) {
-    return 0;
-}
-
-static int vader_virtual_thread_is_running(int64_t handle) {
-    (void) handle;
-    return 0;
-}
-
-static void vader_virtual_thread_move_here(int64_t handle) {
-    (void) handle;
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static void vader_virtual_thread_switch(int64_t to) {
-    (void) to;
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static void vader_virtual_thread_switch_to_scheduler(void) {
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static void vader_virtual_thread_end(void) {
-    vader_trap("virtual threads: no stack switch on this target");
-}
-
-static int64_t vader_virtual_thread_current(void) {
-    return 0;
-}
-
-static int64_t vader_virtual_thread_main(void) {
-    return 0;
-}
-
-static int vader_virtual_thread_is_live(int64_t handle) {
-    return handle == 0;
-}
-
-static size_t vader_virtual_thread_count(void) {
-    return 0;
-}
-
-static void vader_virtual_thread_each_live(void (*fn)(int64_t handle)) {
-    (void) fn;
-}
-
-static void vader_virtual_thread_give_back_cold(void) {
-}
-
-static char* vader_virtual_thread_stack_top(const vader_worker_t* w) {
-    (void) w;
-    return vader_os_stack_base();
-}
-
-static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
-                                              void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                              void* ctx) {
-    (void) w;
-    (void) fn;
-    (void) ctx;
-}
-
-static void vader_virtual_thread_each_ran(const vader_worker_t* w,
-                                          void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                          void* ctx) {
-    (void) w;
-    (void) fn;
-    (void) ctx;
-}
-
-static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
-                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                                  void* ctx) {
-    (void) w;
-    (void) fn;
-    (void) ctx;
-}
-
-static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
-    (void) w;
-}
-
-static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                                void* ctx) {
-    (void) fn;
-    (void) ctx;
-}
-
-#endif

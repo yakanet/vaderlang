@@ -334,20 +334,15 @@ static char* vader_virtual_thread_stack_top(const vader_worker_t* w);
 static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
                                               void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                               void* ctx);
-/* Call `fn` with the roots of each thread of `w` alive but the one it runs
- * that ran since the last minor of `w` emptied young: no other holds anything
- * young, since that minor promoted all it reached, and only a thread writes
- * its frames and defers, but for the global roots under the main thread's
- * (`vader_virtual_thread_each_global_root`). */
-static void vader_virtual_thread_each_ran(const vader_worker_t* w,
-                                          void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                          void* ctx);
-/* Call `fn` with the program's global roots when the main thread lives on `w`
- * and does not run: they sit at the bottom of its stack, which a minor of `w`
- * reads whether or not the thread ran since the last one. */
-static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
-                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
-                                                  void* ctx);
+/* Call `fn` with the roots a minor of `w` reads besides those of the thread it
+ * runs: those of each other thread of `w` alive that ran since the last minor
+ * of `w` emptied young, since no other holds anything young once that minor
+ * promoted all it reached, and only a thread writes its frames and defers;
+ * then the program's global roots when the main thread lives on `w` and does
+ * not run, which sit at the bottom of its stack and which any thread writes. */
+static void vader_virtual_thread_each_minor_root(const vader_worker_t* w,
+                                                 void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                                 void* ctx);
 /* Count the threads of `w` as not having run, but the one it runs: a minor
  * just emptied young. */
 static void vader_virtual_thread_forget_ran(vader_worker_t* w);
@@ -369,15 +364,11 @@ static void vader_virtual_thread_start_pool(void);
 /* On a system thread of the pool other than the main thread: its own stack
  * runs its scheduler. */
 static void vader_virtual_thread_init_worker(void);
-/* The worker that runs the live thread `handle`, NULL while no worker started it. */
-static vader_worker_t* vader_virtual_thread_worker(int64_t handle);
-/* A thread of the calling worker that runs `entry` from the first switch to
- * it; its handle. */
-static int64_t vader_virtual_thread_create(vader_fn_t* entry);
 /* A thread that runs `entry` and that no worker runs yet: the first to take it
  * runs it, until it ends or moves. Its handle. */
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry);
-/* Make `handle`, which no worker started, one of the calling worker's. */
+/* Make `handle`, which no worker started, one of the calling worker's, which
+ * runs it from the first switch to it. */
 static void vader_virtual_thread_adopt_unstarted(int64_t handle);
 /* Free `handle`, which no worker started and nothing will run: it ends on the
  * calling worker. */
@@ -386,12 +377,10 @@ static void vader_virtual_thread_discard_unstarted(int64_t handle);
  * again at each access, and a thread's stack is not a fiber of the system
  * thread that adopted it. */
 static int vader_virtual_thread_may_move(void);
-/* Whether the started thread `handle` runs now, on its worker, whose lock the
- * caller holds: one made ready before it parked runs until it does. */
-static int vader_virtual_thread_is_running(int64_t handle);
 /* Make the started thread `handle`, which waits on another worker, one of the
- * calling worker's; the caller holds the lock of both workers. */
-static void vader_virtual_thread_move_here(int64_t handle);
+ * calling worker's, unless it runs now: one made ready before it parked runs
+ * until it does. Whether it moved. The caller holds the lock of both workers. */
+static int vader_virtual_thread_move_here(int64_t handle);
 /* Leave the running thread for the live thread `to`. */
 static void vader_virtual_thread_switch(int64_t to);
 /* Leave the running thread for the scheduler's. */

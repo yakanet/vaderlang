@@ -695,10 +695,13 @@ static void vader_scheduler_enqueue(int64_t thread) {
     /* Queued already, or among the threads no worker started, which runs once
      * one takes it. */
     if (s->queued) return;
-    vader_worker_t* owner = vader_virtual_thread_worker(thread);
-    if (owner == NULL) vader_trap("virtual threads: a thread that has ended was made ready");
+    if (!vader_virtual_thread_is_live(thread)) {
+        vader_trap("virtual threads: a thread that has ended was made ready");
+    }
     s->queued = 1;
-    vader_scheduler_worker_t* w = &g_scheduler_workers[owner->index];
+    /* Written under the lock of the worker it names, which the caller holds. */
+    uint32_t home = atomic_load_explicit(&s->home, memory_order_relaxed);
+    vader_scheduler_worker_t* w = &g_scheduler_workers[home];
     vader_scheduler_ring_push(&w->ready, thread);
     if (w->resting) vader_scheduler_rouse(w);
 }
@@ -775,18 +778,23 @@ static int vader_scheduler_take_unstarted(vader_scheduler_worker_t* me, int64_t*
     return 1;
 }
 
-/* The oldest ready thread of `w` that may change worker, out of its ring, into
- * `*thread`: one that has not ended, is not the main thread, which stays on the
- * main system thread, and does not run. 0 when none is. */
-static int vader_scheduler_pop_movable(vader_scheduler_worker_t* w, int64_t* thread) {
+/* The oldest ready thread of `w` that may change worker, out of its ring and
+ * made one of `me`'s, into `*thread`: one that has not ended, is not the main
+ * thread, which stays on the main system thread, and does not run. 0 when none
+ * is. */
+static int vader_scheduler_move_oldest(vader_scheduler_worker_t* w, vader_scheduler_worker_t* me,
+                                       int64_t* thread) {
     int64_t main = vader_virtual_thread_main();
     for (size_t left = w->ready.len; left > 0u; left--) {
         int64_t next = vader_scheduler_ring_pop_oldest(&w->ready);
         if (!vader_virtual_thread_is_live(next)) continue;
-        if (next == main || vader_virtual_thread_is_running(next)) {
+        if (next == main || !vader_virtual_thread_move_here(next)) {
             vader_scheduler_ring_push(&w->ready, next);
             continue;
         }
+        vader_scheduler_slot_t* s = vader_scheduler_slot_of(next);
+        s->home = (uint32_t) (me - g_scheduler_workers);
+        s->queued = 0;
         *thread = next;
         return 1;
     }
@@ -802,13 +810,7 @@ static int vader_scheduler_take_ready(vader_scheduler_worker_t* me, int64_t* thr
     if (victim == NULL) return 0;
     vader_scheduler_unlock();
     vader_scheduler_lock_two(victim);
-    int taken = vader_scheduler_pop_movable(victim, thread);
-    if (taken) {
-        vader_scheduler_slot_t* s = vader_scheduler_slot_of(*thread);
-        s->home = (uint32_t) (me - g_scheduler_workers);
-        vader_virtual_thread_move_here(*thread);
-        s->queued = 0;
-    }
+    int taken = vader_scheduler_move_oldest(victim, me, thread);
     vader_scheduler_let_go(victim);
     return taken;
 }
@@ -1962,14 +1964,11 @@ static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, c
     vader_scheduler_enter();
     int64_t launcher = vader_virtual_thread_current();
     /* Launched under a lock, it waits unstarted, for its launcher's worker or a
-     * free one to take; on one worker too, where the lock is only a bit. */
+     * free one to take; on one worker too, where the lock is only a bit.
+     * Otherwise its launcher's worker takes it at once. */
     int stealable = vader_worker.in_monitor;
-    int64_t thread = 0;
-    if (stealable) {
-        thread = vader_virtual_thread_create_unstarted(entry);
-    } else {
-        thread = vader_virtual_thread_create(entry);
-    }
+    int64_t thread = vader_virtual_thread_create_unstarted(entry);
+    if (!stealable) vader_virtual_thread_adopt_unstarted(thread);
     /* A fork takes the number of the task it forks. */
     uint64_t named = (uint64_t) number;
     if (number < 0) named = vader_scheduler_slot_of(launcher)->number;
