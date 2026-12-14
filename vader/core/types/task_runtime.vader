@@ -27,14 +27,23 @@ AST :: import "toolchain/ast"
 export TaskPrimitive :: struct {
     /// The fn a task runs.
     runs: i64 | null = null
+    /// The fn several threads run at once: during the call, or until a join of the
+    /// call's result when `runs` names it too.
+    at_once: i64 | null = null
+    /// The value whose tasks the call's result holds from then on: a join of the
+    /// result joins them.
+    carries: i64 | null = null
     /// A value handed on to other tasks, which may do anything with it.
     gives: i64 | null = null
     /// The task whose end the call waits for, or the array of tasks when
-    /// `joins_array`.
+    /// `joins_array`, with what it carries.
     joins: i64 | null = null
     /// The call waits for each task of the array `joins` names: a combinator returns
     /// once all of them ended.
     joins_array: bool = false
+    /// What `joins` names holds no `result`: the call may hand back anything it
+    /// reaches.
+    joins_whole: bool = false
     /// The fn run holding a lock, handed the value the lock guards.
     exclusive: i64 | null = null
     /// The call may park the task that makes it.

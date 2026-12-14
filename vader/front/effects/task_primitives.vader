@@ -39,6 +39,8 @@ MalformedPrimitive implements Error -> self.detail
 // no other.
 PRIMITIVE_FIELDS :: [
     "runs",
+    "at_once",
+    "carries",
     "gives",
     "joins",
     "exclusive",
@@ -105,9 +107,12 @@ declared_primitive :: fn(
     joins :: reading.parameter("joins")
     primitive :: TaskPrimitive {
         .runs = reading.parameter("runs"),
+        .at_once = reading.parameter_if_declared("at_once"),
+        .carries = reading.parameter_if_declared("carries"),
         .gives = reading.parameter("gives"),
         .joins,
         .joins_array = reading.joins_an_array(joins),
+        .joins_whole = reading.joins_no_result(joins),
         .exclusive = reading.parameter("exclusive"),
         .parks = reading.flag("parks"),
         .writes = reading.lent_field("writes"),
@@ -189,6 +194,13 @@ parameter :: fn(reading: PrimitiveReading, name: string) -> i64 | null {
     }
 }
 
+// What `parameter` reads of the field `name`, null when the declaration has none:
+// the seed that builds this compiler reads a `std/task` without it.
+parameter_if_declared :: fn(reading: PrimitiveReading, name: string) -> i64 | null {
+    _ :: reading.fields[name] else return null
+    return reading.parameter(name)
+}
+
 // The field the field `name` names on the struct the primitive is lent first, `""`
 // for none.
 lent_field :: fn(reading: PrimitiveReading, name: string) -> string {
@@ -200,18 +212,26 @@ lent_field :: fn(reading: PrimitiveReading, name: string) -> string {
     return named
 }
 
-// Whether the parameter `joins` names holds an array of tasks rather than one, each
-// a struct whose result is `TASK_RESULT`.
+// Whether the parameter `joins` names holds an array of tasks rather than one.
 joins_an_array :: fn(reading: PrimitiveReading, joins: i64 | null) -> bool {
     if joins == null {
         return false
     }
-    joined :: reading.params[joins]
-    task :: element_or_self(joined)
-    if !reading.has_field(task, TASK_RESULT) {
-        reading.fail("joins a parameter that holds no field `${TASK_RESULT}`")
+    return reading.params[joins] is ArrayType
+}
+
+// Whether the struct the parameter `joins` names, or each one of its array, holds
+// no field `TASK_RESULT`: the join hands back the whole of it.
+joins_no_result :: fn(reading: PrimitiveReading, joins: i64 | null) -> bool {
+    if joins == null {
+        return false
     }
-    return joined is ArrayType
+    joined :: element_or_self(reading.params[joins])
+    if joined !is StructType {
+        reading.fail("joins a parameter that holds no struct")
+        return false
+    }
+    return !reading.has_field(joined, TASK_RESULT)
 }
 
 // The element type of the array `t`, or `t` itself.
@@ -257,6 +277,8 @@ primitives_module :: fn(primitives: string) -> string = """
 
     task_primitive :: decorator(.Function) {
         runs: string = ""
+        at_once: string = ""
+        carries: string = ""
         gives: string = ""
         joins: string = ""
         exclusive: string = ""
@@ -373,7 +395,24 @@ test_task_primitive_join_of_no_task_is_malformed :: fn() -> void {
         @task_primitive(joins = "count")
         wait :: fn(count: i32) -> i32 = count
         """
-    assert(primitive_read(source, "wait") is MalformedPrimitive, "an `i32` holds no result")
+    assert(primitive_read(source, "wait") is MalformedPrimitive, "an `i32` holds no task")
+}
+
+@test
+test_task_primitive_join_of_a_struct_with_no_result_takes_the_whole :: fn() -> void {
+    source :: """
+        Batch :: struct {
+            run: fn() -> void
+        }
+
+        @task_primitive(joins = "batch", parks = true)
+        finish :: fn(batch: Batch) -> void = batch.run()
+
+        @task_primitive(joins = "task", parks = true)
+        join :: fn(task: Task) -> i32 = task.result
+        """
+    assert(primitive_of(source, "finish").joins_whole, "a batch holds no result")
+    assert(!primitive_of(source, "join").joins_whole, "a task holds its result")
 }
 
 @test

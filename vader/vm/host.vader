@@ -228,8 +228,9 @@ export dispatch_import :: fn(
         | .SchedulerMutexUnlock | .SchedulerTaskEnded -> {
         return HostOk { .value = NullVal {} }
     }
-    .SchedulerSpawn | .SchedulerTakeBack | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor
-        | .SchedulerCancel | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock
+    .SchedulerSpawn | .SchedulerTakeBack | .SchedulerWorkerCount | .SchedulerParkCount
+        | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
+        | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock
         | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
         | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
@@ -1398,6 +1399,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic -> null
     // A comptime evaluation treats threads as `vader run` does.
     .SchedulerSpawn | .SchedulerTakeBack | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null
+    .SchedulerWorkerCount | .SchedulerParkCount -> null
     .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving -> null
     .SchedulerWatchReadable | .SchedulerWatchExit -> null
     .SchedulerMonitorEnter | .SchedulerMonitorExit -> null

@@ -631,7 +631,8 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
     .FfiCallFrame       -> MemberSummary { .params = ffi_call_frame_effects(elements_of()) }
     // Their signature says it all: scalars and strings, which nothing writes.
     .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic
-        | .SchedulerSpawn | .SchedulerTakeBack | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor
+        | .SchedulerSpawn | .SchedulerTakeBack | .SchedulerWorkerCount | .SchedulerParkCount
+        | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor
         | .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving
         | .SchedulerWatchReadable | .SchedulerWatchExit | .SchedulerMonitorEnter
         | .SchedulerMonitorExit | .SchedulerTaskEnded

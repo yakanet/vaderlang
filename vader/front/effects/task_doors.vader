@@ -32,11 +32,17 @@ primitive_effects :: fn(paths: PathTable, p: TaskPrimitive, params: i64) -> Para
 // What the primitive `p` does with its parameter `q`: what it hands back of the task
 // it joins, the value it hands on, or what it does to the struct it is lent first.
 lent_effects :: fn(paths: PathTable, p: TaskPrimitive, q: i64) -> ParamEffects {
+    if p.joins == q && p.joins_whole {
+        return effects_of(.Returned, EVERYWHERE)
+    }
     if p.joins == q {
         return joined_effects(paths, p.joins_array)
     }
     if p.gives == q {
         return effects_of(.Stored, ROOT)
+    }
+    if p.carries == q {
+        return effects_of(.Returned, ROOT)
     }
     effects :: none()
     if q != 0 {
@@ -102,8 +108,14 @@ intrinsic_sending :: fn(index: CalleeIndex, callee: Callee, q: i64) -> Sending |
         return null
     }
     door :: index.doors[callee.decl.id] else return null
-    if door.runs == q {
-        return Sending { .runs = true, .launcher = callee.decl.name }
+    runs :: door.runs == q
+    at_once :: door.at_once == q
+    if runs || at_once {
+        return Sending {
+            .runs,
+            .many = at_once,
+            .launcher = callee.decl.name,
+        }
     }
     if door.gives == q {
         return Sending {
@@ -118,7 +130,7 @@ intrinsic_sending :: fn(index: CalleeIndex, callee: Callee, q: i64) -> Sending |
 // Whether `callee` hands something to a task, or holds a lock for a lambda.
 opens_door :: fn(index: CalleeIndex, callee: Callee) -> bool {
     door :: index.door_of(callee) else return false
-    return door.runs != null || door.gives != null || door.exclusive != null
+    return door.runs != null || door.at_once != null || door.gives != null || door.exclusive != null
 }
 
 // What the call to `callee`, summarised without its body, reaches: a C function

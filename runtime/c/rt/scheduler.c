@@ -44,6 +44,7 @@
 typedef struct {
     uint64_t number;        /* how a report names it; 0 for the main thread */
     uint8_t  fork;          /* a fork of the task `number` names, which has no number */
+    uint64_t parks;         /* how many times it parked; the thread alone writes and reads it */
     char*    site;          /* where it was launched, owned; NULL when unknown */
     int64_t  parent;        /* the thread that launched it */
     /* The threads it launched that have not ended, in the low half; the
@@ -1769,6 +1770,7 @@ static void vader_scheduler_block(vader_scheduler_slot_t* s) {
         vader_scheduler_abort_after_trap();
     }
     if (vader_scheduler_must_unwind(s)) vader_scheduler_unwind();
+    s->parks++;
     vader_scheduler_worker_t* counted = NULL;
     if (s->on_clock_or_os) {
         counted = vader_scheduler_me();
@@ -2011,6 +2013,15 @@ bool vader_scheduler_take_back(int64_t thread) {
     }
     vader_scheduler_unlock();
     return taken;
+}
+
+int64_t vader_scheduler_worker_count(void) {
+    return (int64_t) vader_scheduler_pool_size();
+}
+
+int64_t vader_scheduler_park_count(void) {
+    if (!g_scheduler_started) return 0;
+    return (int64_t) vader_scheduler_slot_of(vader_virtual_thread_current())->parks;
 }
 
 void vader_scheduler_park(void) {

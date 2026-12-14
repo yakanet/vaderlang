@@ -484,10 +484,31 @@ walks_handle :: fn(body: TaskBody, door: Door, iter: AST.Expr) -> bool {
     return literal.elements.any_match((e) -> body.is_door_task(door, handle, e))
 }
 
-// Whether `e` is the task `door` opens: the door's call, or `handle`, the name its
-// task is bound to.
+// Whether `e` is the task `door` opens: the door's call, `handle`, the name its
+// task is bound to, or a value that carries it.
 is_door_task :: fn(body: TaskBody, door: Door, handle: i32 | null, e: AST.Expr) -> bool =
     same_span(e.span, door.site.at) || body.names_symbol(e, handle)
+        || body.carries_door_task(door, handle, e)
+
+// Whether `e` is a call of a primitive whose result carries the tasks of an argument
+// that is the task `door` opens, or a constant local bound to one.
+carries_door_task :: fn(body: TaskBody, door: Door, handle: i32 | null, e: AST.Expr) -> bool {
+    if e is AST.IdentExpr {
+        bound :: body.bindings().bound_value(e) else return false
+        return body.is_door_task(door, handle, bound)
+    }
+    if e !is AST.CallExpr {
+        return false
+    }
+    site :: body.s.sites.find((s) -> same_span(s.at, e.span)) else return false
+    primitive :: body.index.door_of(site.callee) else return false
+    q :: primitive.carries else return false
+    if q >= site.sources.len() {
+        return false
+    }
+    source :: site.sources[q] else return false
+    return body.is_door_task(door, handle, source)
+}
 
 // The literal `iter` is, or the one the constant local `iter` names is bound to.
 walked_literal :: fn(body: TaskBody, iter: AST.Expr) -> AST.SeqLitExpr | null {
