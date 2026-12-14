@@ -125,13 +125,9 @@ VADER_NORETURN void vader_unreachable(const char* where);
 VADER_NORETURN void vader_trap(const char* msg);
 VADER_NORETURN void vader_panic(vader_string_t msg);
 
-/* `@extern` ABI helpers: return a NUL-terminated `const char*` view of
- * the atom's bytes. For owner atoms the runtime returns `data` directly
- * (no allocation) ; for slice atoms a heap dup is returned. Caller
- * pairs every `_to_cstr` with a `vader_cstr_free_for` on the same atom:
- * it no-ops on owner pointers and frees the dup otherwise. */
-const char*    vader_string_to_cstr(vader_string_t s);
-void           vader_cstr_free_for(vader_string_t s, const char* p);
+/* Free `p`, what `vader_atom_to_cstr` returned for `s`: nothing to do for an
+ * owner atom, which lent its own bytes, the copy for a slice. */
+void vader_cstr_free_for(vader_string_t s, const char* p);
 
 /* ------------------------------------------------------------------ atom */
 
@@ -2007,7 +2003,6 @@ static inline int32_t vader_string_compare(vader_string_t a, vader_string_t b) {
  * `vader_atom_data(s)` and whose `capacity` holds `s`, which
  * `vader_atom_mark_object` keeps alive. Backs `bytes()`. */
 vader_array_t* vader_string_bytes(vader_string_t s, uint32_t arr_type);
-vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag);
 /* Inverse of `bytes()` : materialise a `const u8[]` back into a string. A
  * borrowed view (a `bytes()` slice) is O(1): `vader_atom_slice` over the
  * owner atom, no copy of the byte storage. A materialised `u8[]` gathers the

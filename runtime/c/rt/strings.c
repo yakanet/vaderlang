@@ -2,10 +2,6 @@
 
 #include "internal.h"
 
-const char* vader_string_to_cstr(vader_string_t s) {
-    return vader_atom_to_cstr(s);
-}
-
 /* `s` needs no rooting across the allocation: an atom id is a value, and the
  * caller holds the string. Nothing allocates between the allocation and the
  * writes of the header. */
@@ -16,12 +12,6 @@ vader_array_t* vader_string_bytes(vader_string_t s, uint32_t arr_type) {
     view->buf    = NULL;
     vader_array_make_borrowed(view, s, vader_atom_len(s));
     return view;
-}
-
-/* The bootstrap seed calls it: it goes once the seed is regenerated. */
-vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag) {
-    (void) elem_tag;
-    return vader_string_bytes(s, arr_type);
 }
 
 /* Inverse of `vader_string_bytes`, see the header. A borrowed view
