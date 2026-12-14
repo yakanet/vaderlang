@@ -1,0 +1,2841 @@
+module _main
+type 0 scalar null
+type 1 scalar void
+type 2 scalar i32
+type 3 scalar string
+type 4 scalar i64
+type 5 scalar bool
+type 6 struct std_core$Buffer {  }
+type 7 scalar u8
+type 8 array 7
+type 9 fn () -> 1
+type 10 struct std_runtime_scheduler$Mutex { word:76 }
+type 11 struct std_task$AtomicInt shared { value:4 }
+type 12 struct std_task$AtomicBool shared { value:4 }
+type 13 struct std_core$Range__i64 { start:4,end:4,inclusive:5,done:5,cursor:4 }
+type 14 struct std_task$Parallel__i64 { length:4,feed:41,pull:68,at_most:4 }
+type 15 struct __lambda_env_std_task_51 { cap_0:17,cap_1:4 }
+type 16 struct __lambda_env_std_task_49 { cap_0:4 }
+type 17 fn (4) -> 1
+type 18 fn () -> 19
+type 19 ref obj
+type 20 struct std_task$Fork__AnyObject { entry:18,thread:4,mutex:10,ended:5,result:72,waiter:4 }
+type 21 struct __lambda_env_std_task_35 { cap_0:20 }
+type 22 fn () -> 5
+type 23 struct std_task$Fork__bool { entry:22,thread:4,mutex:10,ended:5,result:70,waiter:4 }
+type 24 struct __lambda_env_std_task_29 { cap_0:23 }
+type 25 struct __defer_env_std_task_45 { cap_0:20 }
+type 26 struct __defer_env_std_task_39 { cap_0:23 }
+type 27 struct std_task$Fork__std_task_Folded_bool___ { entry:18,thread:4,mutex:10,ended:5,result:72,waiter:4 }
+type 28 array* 30 29
+type 29 array 30
+type 30 struct std_task$Folded__bool { index:4,value:5 }
+type 31 struct __defer_env_std_task_47 { cap_0:20 }
+type 32 struct __defer_env_std_task_41 { cap_0:23 }
+type 33 array 3
+type 34 struct std_task$Parallel__string { length:4,feed:60,pull:61,at_most:4 }
+type 35 struct __lambda_env_std_task_3 { cap_0:37,cap_1:33 }
+type 36 struct __lambda_env_std_task_1 { cap_0:33 }
+type 37 fn (3) -> 1
+type 38 fn (4) -> 5
+type 39 struct __lambda_env_std_task_11 { cap_0:38,cap_1:17 }
+type 40 struct __lambda_env_std_task_9 { cap_0:38 }
+type 41 fn (17) -> 17
+type 42 struct __lambda_env_std_task_17 { cap_0:14,cap_1:41 }
+type 43 struct __lambda_env_std_task_19 { cap_0:68,cap_1:41 }
+type 44 union ref 0,45
+type 45 struct std_task$Pulled__i64 { index:4,elements:14 }
+type 46 struct __lambda_env_std_task_14 { cap_0:17 }
+type 47 struct __lambda_env_std_task_6 { cap_0:37 }
+type 48 struct std_task$Fold__i64__bool { start:22,add:67,combine:66,stop:12 }
+type 49 struct std_task$Fold__string__bool { start:22,add:65,combine:66,stop:12 }
+type 50 struct std_task$Run__i64__bool { parallel:14,fold:48,left:11 }
+type 51 struct __lambda_env_std_task_23 { cap_0:50,cap_1:4,cap_2:4,cap_3:4,cap_4:4 }
+type 52 struct std_task$Run__string__bool { parallel:34,fold:49,left:11 }
+type 53 struct __lambda_env_std_task_21 { cap_0:52,cap_1:4,cap_2:4,cap_3:4,cap_4:4 }
+type 54 struct __lambda_env_std_task_31 { cap_0:50,cap_1:4,cap_2:4 }
+type 55 struct __lambda_env_std_task_25 { cap_0:52,cap_1:4,cap_2:4 }
+type 56 struct __lambda_env_std_task_33 { cap_0:74,cap_1:50 }
+type 57 struct __lambda_env_std_task_27 { cap_0:74,cap_1:52 }
+type 58 struct __lambda_env_std_task_43 { cap_0:50,cap_1:4,cap_2:4 }
+type 59 struct __lambda_env_std_task_37 { cap_0:52,cap_1:4,cap_2:4 }
+type 60 fn (37) -> 17
+type 61 union ref 62,0
+type 62 fn (4) -> 63
+type 63 union ref 0,64
+type 64 struct std_task$Pulled__string { index:4,elements:34 }
+type 65 fn (5,3) -> 5
+type 66 fn (5,5) -> 5
+type 67 fn (5,4) -> 5
+type 68 union ref 69,0
+type 69 fn (4) -> 44
+type 70 array* 5 71
+type 71 array 5
+type 72 array* 19 73
+type 73 array 19
+type 74 ref _
+type 75 scalar u64
+type 76 scalar u32
+type 77 array* 3 33
+type 78 fn () -> 28
+type 79 array* 28 80
+type 80 array 29
+type 81 array 82
+type 82 union ref 30,0
+type 83 array* 82 81
+type 84 struct $Cell_bool_cd2fd49b { value:5 }
+string 0 "pear"
+string 1 "fig"
+string 2 "kiwi"
+string 3 "yam"
+string 4 "plum"
+string 5 "lime"
+string 6 "date"
+string 7 "sloe"
+string 8 " has "
+string 9 " letters"
+string 10 "square "
+string 11 "\n"
+string 12 ""
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=4 param_types=9,4,3 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 2 take_back std_core$Runtime$take_back service=take_back result_type=5 param_types=4 param_c_out= param_by_address= (i64) -> bool
+import 3 worker_count std_core$Runtime$worker_count service=worker_count result_type=4 () -> i64
+import 4 park_count std_core$Runtime$park_count service=park_count result_type=4 () -> i64
+import 5 wake std_core$Runtime$wake service=wake result_type=1 param_types=4 param_c_out= param_by_address= (i64) -> void
+import 6 cancel_thread std_core$Runtime$cancel_thread service=cancel_thread result_type=1 param_types=4 param_c_out= param_by_address= (i64) -> void
+import 7 current_thread std_core$Runtime$current_thread service=current_thread result_type=4 () -> i64
+import 8 is_cancelled std_core$Runtime$is_cancelled service=is_cancelled result_type=5 () -> bool
+import 9 task_ended std_core$Runtime$task_ended service=task_ended result_type=1 () -> void
+import 10 mutex_lock std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex service=mutex_lock result_type=1 param_types=10 param_c_out= param_by_address= (ref) -> void
+import 11 mutex_unlock std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=10 param_c_out= param_by_address= (ref) -> void
+import 12 mutex_wait std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=10 param_c_out= param_by_address= (ref) -> void
+import 13 atomic_load std_core$Runtime$atomic_load__std_task_AtomicInt service=atomic_load result_type=4 param_types=11 param_c_out= param_by_address= (ref) -> i64
+import 14 atomic_load std_core$Runtime$atomic_load__std_task_AtomicBool service=atomic_load result_type=4 param_types=12 param_c_out= param_by_address= (ref) -> i64
+import 15 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=4 param_types=11,4 param_c_out= param_by_address= (ref,i64) -> i64
+import 16 extern :write system_posix$write$extern_import result_type=4 param_types=2,8,75 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 17 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 18 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+impl 6 std_core$ByteAccess
+impl 13 std_core$Contains
+impl 13 std_core$Iterator
+export main 0
+
+fn 0 snippet$main () -> i32
+  local $call_11 ref
+  local $fn_ref_12 ref
+  string.const 0   ; "pear"
+  string.const 1   ; "fig"
+  string.const 2   ; "kiwi"
+  string.const 3   ; "yam"
+  string.const 4   ; "plum"
+  string.const 5   ; "lime"
+  string.const 6   ; "date"
+  string.const 7   ; "sloe"
+  array.new 33 8   ; string[]
+  i64.const 0
+  call 35   ; std_task$in_parallel__string
+  local.set 0   ; $call_11
+  fn.ref 1 37   ; __lambda_snippet_0 fn
+  local.set 1   ; $fn_ref_12
+  local.get 0   ; $call_11
+  local.get 1   ; $fn_ref_12
+  call 48   ; std_task$each__string
+  i64.const 0
+  i64.const 12
+  bool.const false
+  bool.const false
+  i64.const 0
+  struct.new 13   ; std_core$Range__i64
+  i64.const 0
+  call 12   ; std_task$in_parallel_3
+  local.set 0   ; $call_11
+  fn.ref 2 38   ; __lambda_snippet_1 fn
+  local.set 1   ; $fn_ref_12
+  local.get 0   ; $call_11
+  local.get 1   ; $fn_ref_12
+  call 38   ; std_task$filter__i64
+  local.set 0   ; $call_11
+  fn.ref 3 17   ; __lambda_snippet_2 fn
+  local.set 1   ; $fn_ref_12
+  local.get 0   ; $call_11
+  local.get 1   ; $fn_ref_12
+  call 44   ; std_task$each__i64
+  i32.const 0
+  return
+end
+
+fn 1 __lambda_snippet_0 (string) -> void
+  local __p_0 string
+  local $call_3 i64
+  local __buf_1 ref
+  local $call_12 i64
+  local.get 0   ; arg 0
+  local.tee 1   ; __p_0
+  string.byte_len
+  local.set 2   ; $call_3
+  i64.const 33
+  local.get 2   ; $call_3
+  i64.add
+  buffer.new
+  local.set 3   ; __buf_1
+  i64.const 0
+  local.set 2   ; $call_3
+  local.get 3   ; __buf_1
+  local.get 2   ; $call_3
+  local.get 1   ; __p_0
+  call 6   ; std_core$write_string_at
+  local.set 2   ; $call_3
+  local.get 3   ; __buf_1
+  local.get 2   ; $call_3
+  string.const 8   ; " has "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; $call_3
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 4   ; $call_12
+  local.get 3   ; __buf_1
+  local.get 2   ; $call_3
+  local.get 4   ; $call_12
+  call 7   ; std_core$write_int
+  local.set 2   ; $call_3
+  local.get 3   ; __buf_1
+  local.get 2   ; $call_3
+  string.const 9   ; " letters"
+  call 6   ; std_core$write_string_at
+  local.set 2   ; $call_3
+  local.get 3   ; __buf_1
+  local.get 2   ; $call_3
+  call 5   ; std_core$finish_buffer
+  call 11   ; std_console$println__string
+  return
+end
+
+fn 2 __lambda_snippet_1 (i64) -> bool
+  local.get 0   ; arg 0
+  i64.const 3
+  i64.rem
+  i64.const 0
+  i64.eq
+  return
+end
+
+fn 3 __lambda_snippet_2 (i64) -> void
+  local __buf_0 ref
+  local __off_1 i64
+  local $mul_checked_8 i64
+  i64.const 27
+  buffer.new
+  local.set 1   ; __buf_0
+  i64.const 0
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  string.const 10   ; "square "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 0   ; arg 0
+  local.get 0   ; arg 0
+  i64.checked_mul
+  local.set 3   ; $mul_checked_8
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 3   ; $mul_checked_8
+  call 7   ; std_core$write_int
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  call 5   ; std_core$finish_buffer
+  call 11   ; std_console$println__string
+  return
+end
+
+fn 4 concat_2 (string,string) -> string
+  local c0 i64
+  local $call_4 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 2   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 3   ; $call_4
+  local.get 2   ; c0
+  local.get 3   ; $call_4
+  i64.add
+  local.tee 3   ; $call_4
+  buffer.new
+  local.tee 4   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 2   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 3   ; $call_4
+  buffer_to_string
+  return
+end
+
+fn 5 std_core$finish_buffer (ref,i64) -> string
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  buffer_to_string
+  return
+end
+
+fn 6 std_core$write_string_at (ref,i64,string) -> i64
+  local $call_3 i64
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  buffer_write_string
+  local.get 2   ; arg 2
+  string.byte_len
+  local.set 3   ; $call_3
+  local.get 1   ; arg 1
+  local.get 3   ; $call_3
+  i64.checked_add
+  return
+end
+
+fn 7 std_core$write_int (ref,i64,i64) -> i64
+  local neg bool
+  local ndigits i64
+  local m i64
+  local $cast_36 u8
+  local $add_checked_37 u8
+  local.get 2   ; arg 2
+  i64.const 0
+  i64.eq
+  if $L0 void
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    i32.const 48
+    store_u8
+    local.get 1   ; arg 1
+    i64.const 1
+    i64.checked_add
+    return
+  end $L0
+  local.get 2   ; arg 2
+  i64.const 0
+  i64.lt
+  local.set 3   ; neg
+  local.get 2   ; arg 2
+  i64.const 0
+  i64.gt
+  if $L1 void
+    local.get 2   ; arg 2
+    i64.checked_neg
+    local.set 2   ; arg 2
+  end $L1
+  i64.const 0
+  local.set 4   ; ndigits
+  local.get 2   ; arg 2
+  local.set 5   ; m
+  loop $L2 void
+    local.get 5   ; m
+    i64.const 0
+    i64.ne
+    if $L3 void
+      local.get 4   ; ndigits
+      i64.const 1
+      i64.checked_add
+      local.set 4   ; ndigits
+      local.get 5   ; m
+      i64.const 10
+      i64.div
+      local.set 5   ; m
+      br $L2
+    end $L3
+  end $L2
+  local.get 3   ; neg
+  if $L4 void
+    local.get 4   ; ndigits
+    i64.const 1
+    i64.checked_add
+    local.set 5   ; m
+  else
+    local.get 4   ; ndigits
+    local.set 5   ; m
+  end $L4
+  local.get 1   ; arg 1
+  local.get 5   ; m
+  i64.checked_add
+  local.set 4   ; ndigits
+  loop $L5 void
+    local.get 2   ; arg 2
+    i64.const 0
+    i64.ne
+    if $L6 void
+      local.get 4   ; ndigits
+      i64.const 1
+      i64.checked_sub
+      local.set 4   ; ndigits
+      local.get 2   ; arg 2
+      i64.const 10
+      i64.rem
+      i64.checked_neg
+      i64.to_i32
+      i32.const 255
+      i32.bitand
+      local.set 6   ; $cast_36
+      i32.const 48
+      local.get 6   ; $cast_36
+      u8.checked_add
+      local.set 7   ; $add_checked_37
+      local.get 0   ; arg 0
+      local.get 4   ; ndigits
+      local.get 7   ; $add_checked_37
+      store_u8
+      local.get 2   ; arg 2
+      i64.const 10
+      i64.div
+      local.set 2   ; arg 2
+      br $L5
+    end $L6
+  end $L5
+  local.get 3   ; neg
+  if $L7 void
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    i32.const 45
+    store_u8
+    local.get 1   ; arg 1
+    local.get 5   ; m
+    i64.checked_add
+    return
+  end $L7
+  local.get 1   ; arg 1
+  local.get 5   ; m
+  i64.checked_add
+  return
+end
+
+fn 8 std_console$write (u8,string) -> void
+  local buf ref
+  local sent i64
+  local $len_7 i64
+  local $len_9 i64
+  local chunk ref
+  local n i32
+  local $cast_16 i64
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 9   ; std_console$write_text
+  if $L0 void
+    return
+  end $L0
+  local.get 1   ; arg 1
+  call.import 0   ; std_core$Runtime$bytes
+  local.set 2   ; buf
+  i64.const 0
+  local.set 3   ; sent
+  loop $L1 void
+    local.get 2   ; buf
+    array.len
+    local.set 4   ; $len_7
+    local.get 3   ; sent
+    local.get 4   ; $len_7
+    i64.ge
+    if $L2 void
+    else
+      local.get 2   ; buf
+      array.len
+      local.set 5   ; $len_9
+      local.get 2   ; buf
+      local.get 3   ; sent
+      local.get 5   ; $len_9
+      array.slice 8   ; u8[]
+      local.set 6   ; chunk
+      local.get 0   ; arg 0
+      local.get 6   ; chunk
+      call 10   ; std_console$write_bytes
+      local.tee 7   ; n
+      i32.const 0
+      i32.le
+      if $L3 void
+        return
+      end $L3
+      local.get 7   ; n
+      i32.to_i64
+      local.set 8   ; $cast_16
+      local.get 3   ; sent
+      local.get 8   ; $cast_16
+      i64.checked_add
+      local.set 3   ; sent
+      br $L1
+    end $L2
+  end $L1
+  return
+end
+
+fn 9 std_console$write_text (u8,string) -> bool
+  bool.const false
+  return
+end
+
+fn 10 std_console$write_bytes (u8,ref) -> i32
+  local fd i32
+  local written i64
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.eq
+  if $L0 void
+    i32.const 1
+    local.set 2   ; fd
+  else
+    i32.const 2
+    local.set 2   ; fd
+  end $L0
+  local.get 2   ; fd
+  local.get 1   ; arg 1
+  call 80   ; system_posix$write
+  local.tee 3   ; written
+  i64.const 0
+  i64.lt
+  if $L1 void
+    call.import 17   ; system_runtime$vader_last_errno
+    i32.const 32
+    i32.eq
+    if $L2 void
+      call.import 18   ; system_runtime$vader_end_on_broken_pipe
+      local.get 3   ; written
+      i64.to_i32
+      return
+    end $L2
+    local.get 3   ; written
+    i64.to_i32
+    return
+  end $L1
+  local.get 3   ; written
+  i64.to_i32
+  return
+end
+
+fn 11 std_console$println__string (string) -> void
+  local $call_3 string
+  local.get 0   ; arg 0
+  string.const 11   ; "\n"
+  call 4   ; concat_2
+  local.set 1   ; $call_3
+  i32.const 0
+  local.get 1   ; $call_3
+  call 8   ; std_console$write
+  return
+end
+
+fn 12 std_task$in_parallel_3 (ref,i64) -> ref
+  local first i64
+  local $field_4 i64
+  local $field_5 i64
+  local $field_6 bool
+  local $closure_9 ref
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_core$Range__i64.start
+  ref.cast 4   ; i64
+  local.set 2   ; first
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_core$Range__i64.start
+  ref.cast 4   ; i64
+  local.set 3   ; $field_4
+  local.get 0   ; arg 0
+  struct.get 13 1   ; std_core$Range__i64.end
+  ref.cast 4   ; i64
+  local.set 4   ; $field_5
+  local.get 0   ; arg 0
+  struct.get 13 2   ; std_core$Range__i64.inclusive
+  ref.cast 5   ; bool
+  local.set 5   ; $field_6
+  local.get 3   ; $field_4
+  local.get 4   ; $field_5
+  local.get 5   ; $field_6
+  call 17   ; std_task$range_length
+  local.set 3   ; $field_4
+  local.get 2   ; first
+  struct.new 16   ; __lambda_env_std_task_49
+  make_closure 14 41   ; __lambda_std_task_48 fn
+  local.set 6   ; $closure_9
+  local.get 3   ; $field_4
+  local.get 6   ; $closure_9
+  null.const
+  local.get 1   ; arg 1
+  struct.new 14   ; std_task$Parallel__i64
+  return
+end
+
+fn 13 __lambda_std_task_50 (ref,i64) -> void
+  local $field_2 ref
+  local.get 0   ; arg 0
+  struct.get 15 0   ; __lambda_env_std_task_51.cap_0
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 15 1   ; __lambda_env_std_task_51.cap_1
+  ref.cast 4   ; i64
+  local.get 1   ; arg 1
+  i64.checked_add
+  retag 4   ; i64
+  local.get 2   ; $field_2
+  call.indirect 17   ; fn
+  return
+end
+
+fn 14 __lambda_std_task_48 (ref,ref) -> ref
+  local $field_2 i64
+  local.get 0   ; arg 0
+  struct.get 16 0   ; __lambda_env_std_task_49.cap_0
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 1   ; arg 1
+  local.get 2   ; $field_2
+  struct.new 15   ; __lambda_env_std_task_51
+  make_closure 13 17   ; __lambda_std_task_50 fn
+  return
+end
+
+fn 15 std_task$lanes_for (i64) -> i64
+  local.get 0   ; arg 0
+  i64.const 2
+  i64.lt
+  if $L0 void
+    i64.const 2
+    return
+  end $L0
+  local.get 0   ; arg 0
+  return
+end
+
+fn 16 std_task$load_1 (ref) -> bool
+  local.get 0   ; arg 0
+  call 18   ; std_task$flag_of
+  return
+end
+
+fn 17 std_task$range_length (i64,i64,bool) -> i64
+  local last i64
+  local.get 1   ; arg 1
+  local.set 3   ; last
+  local.get 2   ; arg 2
+  if $L0 void
+    local.get 3   ; last
+    i64.const 1
+    i64.checked_add
+    local.set 3   ; last
+  end $L0
+  local.get 3   ; last
+  local.get 0   ; arg 0
+  i64.le
+  if $L1 void
+  else
+    local.get 3   ; last
+    local.get 0   ; arg 0
+    i64.checked_sub
+    return
+  end $L1
+  i64.const 0
+  return
+end
+
+fn 18 std_task$flag_of (ref) -> bool
+  local.get 0   ; arg 0
+  call.import 14   ; std_core$Runtime$atomic_load__std_task_AtomicBool
+  i64.const 0
+  i64.ne
+  return
+end
+
+fn 19 std_task$start_fork__AnyObject (ref) -> ref
+  local $struct_3 ref
+  local $arr_5 ref
+  local $call_14 i64
+  i32.const 0
+  struct.new 10   ; std_runtime_scheduler$Mutex
+  local.set 1   ; $struct_3
+  array.new 73 0   ; ref obj[]
+  local.set 2   ; $arr_5
+  local.get 0   ; arg 0
+  i64.const -1
+  local.get 1   ; $struct_3
+  bool.const false
+  local.get 2   ; $arr_5
+  i64.const -1
+  struct.new 20   ; std_task$Fork__AnyObject
+  local.tee 1   ; $struct_3
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 1   ; $struct_3
+  struct.new 21   ; __lambda_env_std_task_35
+  make_closure 20 9   ; __lambda_std_task_34 fn
+  i64.const -1
+  string.const 12   ; ""
+  call.import 1   ; std_core$Runtime$spawn_thread
+  local.set 3   ; $call_14
+  local.get 1   ; $struct_3
+  local.get 3   ; $call_14
+  struct.set 20 1   ; std_task$Fork__AnyObject.thread
+  local.get 1   ; $struct_3
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  local.get 1   ; $struct_3
+  return
+end
+
+fn 20 __lambda_std_task_34 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 21 0   ; __lambda_env_std_task_35.cap_0
+  call 23   ; std_task$run_fork__AnyObject
+  return
+end
+
+fn 21 std_task$start_fork__bool (ref) -> ref
+  local $struct_3 ref
+  local $arr_5 ref
+  local $call_14 i64
+  i32.const 0
+  struct.new 10   ; std_runtime_scheduler$Mutex
+  local.set 1   ; $struct_3
+  array.new 71 0   ; bool[]
+  local.set 2   ; $arr_5
+  local.get 0   ; arg 0
+  i64.const -1
+  local.get 1   ; $struct_3
+  bool.const false
+  local.get 2   ; $arr_5
+  i64.const -1
+  struct.new 23   ; std_task$Fork__bool
+  local.tee 1   ; $struct_3
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 1   ; $struct_3
+  struct.new 24   ; __lambda_env_std_task_29
+  make_closure 22 9   ; __lambda_std_task_28 fn
+  i64.const -1
+  string.const 12   ; ""
+  call.import 1   ; std_core$Runtime$spawn_thread
+  local.set 3   ; $call_14
+  local.get 1   ; $struct_3
+  local.get 3   ; $call_14
+  struct.set 23 1   ; std_task$Fork__bool.thread
+  local.get 1   ; $struct_3
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  local.get 1   ; $struct_3
+  return
+end
+
+fn 22 __lambda_std_task_28 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 24 0   ; __lambda_env_std_task_29.cap_0
+  call 25   ; std_task$run_fork__bool
+  return
+end
+
+fn 23 std_task$run_fork__AnyObject (ref) -> void
+  local value ref
+  local.get 0   ; arg 0
+  struct.new 25   ; __defer_env_std_task_45
+  make_closure 24 9   ; __defer_std_task_44 fn
+  defer.push
+  call.import 8   ; std_core$Runtime$is_cancelled
+  if $L0 void
+  else
+    local.get 0   ; arg 0
+    struct.get 20 0   ; std_task$Fork__AnyObject.entry
+    call.indirect 18   ; fn
+    local.set 1   ; value
+    local.get 0   ; arg 0
+    struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+    call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+    local.get 0   ; arg 0
+    struct.get 20 4   ; std_task$Fork__AnyObject.result
+    local.get 1   ; value
+    array.push 19   ; ref obj
+    local.get 0   ; arg 0
+    struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+    call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    defer.pop_exec 1
+    return
+  end $L0
+  defer.pop_exec 1
+  return
+end
+
+fn 24 __defer_std_task_44 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 25 0   ; __defer_env_std_task_45.cap_0
+  call 27   ; std_task$end_fork__AnyObject
+  return
+end
+
+fn 25 std_task$run_fork__bool (ref) -> void
+  local value bool
+  local.get 0   ; arg 0
+  struct.new 26   ; __defer_env_std_task_39
+  make_closure 26 9   ; __defer_std_task_38 fn
+  defer.push
+  call.import 8   ; std_core$Runtime$is_cancelled
+  if $L0 void
+  else
+    local.get 0   ; arg 0
+    struct.get 23 0   ; std_task$Fork__bool.entry
+    call.indirect 22   ; fn
+    local.set 1   ; value
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_task$Fork__bool.mutex
+    call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+    local.get 0   ; arg 0
+    struct.get 23 4   ; std_task$Fork__bool.result
+    local.get 1   ; value
+    array.push 5   ; bool
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_task$Fork__bool.mutex
+    call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    defer.pop_exec 1
+    return
+  end $L0
+  defer.pop_exec 1
+  return
+end
+
+fn 26 __defer_std_task_38 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 26 0   ; __defer_env_std_task_39.cap_0
+  call 28   ; std_task$end_fork__bool
+  return
+end
+
+fn 27 std_task$end_fork__AnyObject (ref) -> void
+  call.import 9   ; std_core$Runtime$task_ended
+  local.get 0   ; arg 0
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 0   ; arg 0
+  bool.const true
+  struct.set 20 3   ; std_task$Fork__AnyObject.ended
+  local.get 0   ; arg 0
+  struct.get 20 5   ; std_task$Fork__AnyObject.waiter
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.ge
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 20 5   ; std_task$Fork__AnyObject.waiter
+    ref.cast 4   ; i64
+    call.import 5   ; std_core$Runtime$wake
+    local.get 0   ; arg 0
+    struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+    call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    return
+  end $L0
+  local.get 0   ; arg 0
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  return
+end
+
+fn 28 std_task$end_fork__bool (ref) -> void
+  call.import 9   ; std_core$Runtime$task_ended
+  local.get 0   ; arg 0
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 0   ; arg 0
+  bool.const true
+  struct.set 23 3   ; std_task$Fork__bool.ended
+  local.get 0   ; arg 0
+  struct.get 23 5   ; std_task$Fork__bool.waiter
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.ge
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 23 5   ; std_task$Fork__bool.waiter
+    ref.cast 4   ; i64
+    call.import 5   ; std_core$Runtime$wake
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_task$Fork__bool.mutex
+    call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    return
+  end $L0
+  local.get 0   ; arg 0
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  return
+end
+
+fn 29 std_task$finish_fork__bool (ref) -> bool
+  local.get 0   ; arg 0
+  struct.get 23 1   ; std_task$Fork__bool.thread
+  ref.cast 4   ; i64
+  call.import 2   ; std_core$Runtime$take_back
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 23 0   ; std_task$Fork__bool.entry
+    call.indirect 22   ; fn
+    return
+  end $L0
+  local.get 0   ; arg 0
+  call 33   ; std_task$wait_for_fork__bool
+  local.get 0   ; arg 0
+  struct.get 23 4   ; std_task$Fork__bool.result
+  array.len
+  i64.const 0
+  i64.eq
+  if $L1 void
+    call.import 7   ; std_core$Runtime$current_thread
+    call.import 6   ; std_core$Runtime$cancel_thread
+  end $L1
+  local.get 0   ; arg 0
+  struct.get 23 4   ; std_task$Fork__bool.result
+  i32.const 0
+  array.get 70   ; bool[*]
+  ref.cast 5   ; bool
+  return
+end
+
+fn 30 std_task$finish_fork__std_task_Folded_bool___ (ref) -> ref
+  local.get 0   ; arg 0
+  struct.get 27 1   ; std_task$Fork__std_task_Folded_bool___.thread
+  ref.cast 4   ; i64
+  call.import 2   ; std_core$Runtime$take_back
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 27 0   ; std_task$Fork__std_task_Folded_bool___.entry
+    call.indirect 78   ; fn
+    return
+  end $L0
+  local.get 0   ; arg 0
+  call 31   ; std_task$wait_for_fork__AnyObject
+  local.get 0   ; arg 0
+  struct.get 27 4   ; std_task$Fork__std_task_Folded_bool___.result
+  array.len
+  i64.const 0
+  i64.eq
+  if $L1 void
+    call.import 7   ; std_core$Runtime$current_thread
+    call.import 6   ; std_core$Runtime$cancel_thread
+  end $L1
+  local.get 0   ; arg 0
+  struct.get 27 4   ; std_task$Fork__std_task_Folded_bool___.result
+  i32.const 0
+  array.get 79   ; std_task$Folded__bool[*][*]
+  return
+end
+
+fn 31 std_task$wait_for_fork__AnyObject (ref) -> void
+  local $call_4 i64
+  local.get 0   ; arg 0
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 0   ; arg 0
+  struct.new 31   ; __defer_env_std_task_47
+  make_closure 32 9   ; __defer_std_task_46 fn
+  defer.push
+  call.import 7   ; std_core$Runtime$current_thread
+  local.set 1   ; $call_4
+  local.get 0   ; arg 0
+  local.get 1   ; $call_4
+  struct.set 20 5   ; std_task$Fork__AnyObject.waiter
+  loop $L0 void
+    local.get 0   ; arg 0
+    struct.get 20 3   ; std_task$Fork__AnyObject.ended
+    ref.cast 5   ; bool
+    if $L1 void
+    else
+      local.get 0   ; arg 0
+      struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+      call.import 12   ; std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex
+      br $L0
+    end $L1
+  end $L0
+  defer.pop_exec 1
+  return
+end
+
+fn 32 __defer_std_task_46 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 31 0   ; __defer_env_std_task_47.cap_0
+  struct.get 20 2   ; std_task$Fork__AnyObject.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  return
+end
+
+fn 33 std_task$wait_for_fork__bool (ref) -> void
+  local $call_4 i64
+  local.get 0   ; arg 0
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  local.get 0   ; arg 0
+  struct.new 32   ; __defer_env_std_task_41
+  make_closure 34 9   ; __defer_std_task_40 fn
+  defer.push
+  call.import 7   ; std_core$Runtime$current_thread
+  local.set 1   ; $call_4
+  local.get 0   ; arg 0
+  local.get 1   ; $call_4
+  struct.set 23 5   ; std_task$Fork__bool.waiter
+  loop $L0 void
+    local.get 0   ; arg 0
+    struct.get 23 3   ; std_task$Fork__bool.ended
+    ref.cast 5   ; bool
+    if $L1 void
+    else
+      local.get 0   ; arg 0
+      struct.get 23 2   ; std_task$Fork__bool.mutex
+      call.import 12   ; std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex
+      br $L0
+    end $L1
+  end $L0
+  defer.pop_exec 1
+  return
+end
+
+fn 34 __defer_std_task_40 (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 32 0   ; __defer_env_std_task_41.cap_0
+  struct.get 23 2   ; std_task$Fork__bool.mutex
+  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  return
+end
+
+fn 35 std_task$in_parallel__string (ref,i64) -> ref
+  local $len_2 i64
+  local $closure_4 ref
+  local.get 0   ; arg 0
+  array.len
+  local.set 2   ; $len_2
+  local.get 0   ; arg 0
+  struct.new 36   ; __lambda_env_std_task_1
+  make_closure 37 60   ; __lambda_std_task_0 fn
+  local.set 3   ; $closure_4
+  local.get 2   ; $len_2
+  local.get 3   ; $closure_4
+  null.const
+  local.get 1   ; arg 1
+  struct.new 34   ; std_task$Parallel__string
+  return
+end
+
+fn 36 __lambda_std_task_2 (ref,i64) -> void
+  local $field_2 ref
+  local.get 0   ; arg 0
+  struct.get 35 0   ; __lambda_env_std_task_3.cap_0
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 35 1   ; __lambda_env_std_task_3.cap_1
+  local.get 1   ; arg 1
+  array.get 33   ; string[]
+  ref.cast 3   ; string
+  retag 3   ; string
+  local.get 2   ; $field_2
+  call.indirect 37   ; fn
+  return
+end
+
+fn 37 __lambda_std_task_0 (ref,ref) -> ref
+  local $field_2 ref
+  local.get 0   ; arg 0
+  struct.get 36 0   ; __lambda_env_std_task_1.cap_0
+  local.set 2   ; $field_2
+  local.get 1   ; arg 1
+  local.get 2   ; $field_2
+  struct.new 35   ; __lambda_env_std_task_3
+  make_closure 36 17   ; __lambda_std_task_2 fn
+  return
+end
+
+fn 38 std_task$filter__i64 (ref,ref) -> ref
+  local $closure_3 ref
+  local.get 1   ; arg 1
+  struct.new 40   ; __lambda_env_std_task_9
+  make_closure 40 41   ; __lambda_std_task_8 fn
+  local.set 2   ; $closure_3
+  local.get 0   ; arg 0
+  local.get 2   ; $closure_3
+  call 41   ; std_task$through__i64__i64
+  return
+end
+
+fn 39 __lambda_std_task_10 (ref,i64) -> void
+  local $field_2 ref
+  local.get 0   ; arg 0
+  struct.get 39 0   ; __lambda_env_std_task_11.cap_0
+  local.set 2   ; $field_2
+  local.get 1   ; arg 1
+  retag 4   ; i64
+  local.get 2   ; $field_2
+  call.indirect 38   ; fn
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 39 1   ; __lambda_env_std_task_11.cap_1
+    local.set 2   ; $field_2
+    local.get 1   ; arg 1
+    retag 4   ; i64
+    local.get 2   ; $field_2
+    call.indirect 17   ; fn
+    return
+  end $L0
+  return
+end
+
+fn 40 __lambda_std_task_8 (ref,ref) -> ref
+  local.get 0   ; arg 0
+  struct.get 40 0   ; __lambda_env_std_task_9.cap_0
+  local.get 1   ; arg 1
+  struct.new 39   ; __lambda_env_std_task_11
+  make_closure 39 17   ; __lambda_std_task_10 fn
+  return
+end
+
+fn 41 std_task$through__i64__i64 (ref,ref) -> ref
+  local $field_2 i64
+  local $closure_4 ref
+  local $field_6 i64
+  local pull ref
+  local.get 0   ; arg 0
+  struct.get 14 0   ; std_task$Parallel__i64.length
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  struct.new 42   ; __lambda_env_std_task_17
+  make_closure 42 41   ; __lambda_std_task_16 fn
+  local.set 3   ; $closure_4
+  local.get 0   ; arg 0
+  struct.get 14 3   ; std_task$Parallel__i64.at_most
+  ref.cast 4   ; i64
+  local.set 4   ; $field_6
+  local.get 2   ; $field_2
+  local.get 3   ; $closure_4
+  null.const
+  local.get 4   ; $field_6
+  struct.new 14   ; std_task$Parallel__i64
+  local.set 3   ; $closure_4
+  local.get 0   ; arg 0
+  struct.get 14 2   ; std_task$Parallel__i64.pull
+  local.tee 5   ; pull
+  type_check 0   ; null
+  if $L0 void
+    local.get 3   ; $closure_4
+    return
+  end $L0
+  local.get 5   ; pull
+  local.get 1   ; arg 1
+  struct.new 43   ; __lambda_env_std_task_19
+  make_closure 43 69   ; __lambda_std_task_18 fn
+  local.set 5   ; pull
+  local.get 3   ; $closure_4
+  local.get 5   ; pull
+  struct.set 14 2   ; std_task$Parallel__i64.pull
+  local.get 3   ; $closure_4
+  return
+end
+
+fn 42 __lambda_std_task_16 (ref,ref) -> ref
+  local $field_3 ref
+  local $field_4 ref
+  local.get 0   ; arg 0
+  struct.get 42 0   ; __lambda_env_std_task_17.cap_0
+  struct.get 14 1   ; std_task$Parallel__i64.feed
+  local.set 2   ; $field_3
+  local.get 0   ; arg 0
+  struct.get 42 1   ; __lambda_env_std_task_17.cap_1
+  local.set 3   ; $field_4
+  local.get 1   ; arg 1
+  local.get 3   ; $field_4
+  call.indirect 41   ; fn
+  local.get 2   ; $field_3
+  call.indirect 41   ; fn
+  return
+end
+
+fn 43 __lambda_std_task_18 (ref,i64) -> ref
+  local pulled ref
+  local __fallback_0 ref
+  local $field_10 i64
+  local.get 0   ; arg 0
+  struct.get 43 0   ; __lambda_env_std_task_19.cap_0
+  local.set 2   ; pulled
+  local.get 1   ; arg 1
+  retag 4   ; i64
+  local.get 2   ; pulled
+  call.indirect 69   ; fn
+  local.tee 3   ; __fallback_0
+  type_check 0   ; null
+  if $L0 void
+    null.const
+    return
+  end $L0
+  local.get 3   ; __fallback_0
+  local.tee 2   ; pulled
+  struct.get 45 0   ; std_task$Pulled__i64.index
+  ref.cast 4   ; i64
+  local.set 4   ; $field_10
+  local.get 2   ; pulled
+  struct.get 45 1   ; std_task$Pulled__i64.elements
+  local.set 2   ; pulled
+  local.get 0   ; arg 0
+  struct.get 43 1   ; __lambda_env_std_task_19.cap_1
+  local.set 3   ; __fallback_0
+  local.get 2   ; pulled
+  local.get 3   ; __fallback_0
+  call 41   ; std_task$through__i64__i64
+  local.set 2   ; pulled
+  local.get 4   ; $field_10
+  local.get 2   ; pulled
+  struct.new 45   ; std_task$Pulled__i64
+  return
+end
+
+fn 44 std_task$each__i64 (ref,ref) -> void
+  local $fn_ref_2 ref
+  local $closure_4 ref
+  local $fn_ref_5 ref
+  local $struct_7 ref
+  fn.ref 45 22   ; __lambda_std_task_12 fn
+  local.set 2   ; $fn_ref_2
+  local.get 1   ; arg 1
+  struct.new 46   ; __lambda_env_std_task_14
+  make_closure 46 67   ; __lambda_std_task_13 fn
+  local.set 3   ; $closure_4
+  fn.ref 47 66   ; __lambda_std_task_15 fn
+  local.set 4   ; $fn_ref_5
+  i64.const 0
+  struct.new 12   ; std_task$AtomicBool
+  local.set 5   ; $struct_7
+  local.get 2   ; $fn_ref_2
+  local.get 3   ; $closure_4
+  local.get 4   ; $fn_ref_5
+  local.get 5   ; $struct_7
+  struct.new 48   ; std_task$Fold__i64__bool
+  local.set 2   ; $fn_ref_2
+  local.get 0   ; arg 0
+  local.get 2   ; $fn_ref_2
+  call 52   ; std_task$gather__i64__bool
+  drop
+  return
+end
+
+fn 45 __lambda_std_task_12 () -> bool
+  bool.const true
+  return
+end
+
+fn 46 __lambda_std_task_13 (ref,bool,i64) -> bool
+  local $field_3 ref
+  local.get 0   ; arg 0
+  struct.get 46 0   ; __lambda_env_std_task_14.cap_0
+  local.set 3   ; $field_3
+  local.get 2   ; arg 2
+  retag 4   ; i64
+  local.get 3   ; $field_3
+  call.indirect 17   ; fn
+  local.get 1   ; arg 1
+  return
+end
+
+fn 47 __lambda_std_task_15 (bool,bool) -> bool
+  local.get 0   ; arg 0
+  return
+end
+
+fn 48 std_task$each__string (ref,ref) -> void
+  local $fn_ref_2 ref
+  local $closure_4 ref
+  local $fn_ref_5 ref
+  local $struct_7 ref
+  fn.ref 49 22   ; __lambda_std_task_4 fn
+  local.set 2   ; $fn_ref_2
+  local.get 1   ; arg 1
+  struct.new 47   ; __lambda_env_std_task_6
+  make_closure 50 65   ; __lambda_std_task_5 fn
+  local.set 3   ; $closure_4
+  fn.ref 51 66   ; __lambda_std_task_7 fn
+  local.set 4   ; $fn_ref_5
+  i64.const 0
+  struct.new 12   ; std_task$AtomicBool
+  local.set 5   ; $struct_7
+  local.get 2   ; $fn_ref_2
+  local.get 3   ; $closure_4
+  local.get 4   ; $fn_ref_5
+  local.get 5   ; $struct_7
+  struct.new 49   ; std_task$Fold__string__bool
+  local.set 2   ; $fn_ref_2
+  local.get 0   ; arg 0
+  local.get 2   ; $fn_ref_2
+  call 53   ; std_task$gather__string__bool
+  drop
+  return
+end
+
+fn 49 __lambda_std_task_4 () -> bool
+  bool.const true
+  return
+end
+
+fn 50 __lambda_std_task_5 (ref,bool,string) -> bool
+  local $field_3 ref
+  local.get 0   ; arg 0
+  struct.get 47 0   ; __lambda_env_std_task_6.cap_0
+  local.set 3   ; $field_3
+  local.get 2   ; arg 2
+  retag 3   ; string
+  local.get 3   ; $field_3
+  call.indirect 37   ; fn
+  local.get 1   ; arg 1
+  return
+end
+
+fn 51 __lambda_std_task_7 (bool,bool) -> bool
+  local.get 0   ; arg 0
+  return
+end
+
+fn 52 std_task$gather__i64__bool (ref,ref) -> bool
+  local streams bool
+  local workers i64
+  local wanted i64
+  local $struct_16 ref
+  local.get 0   ; arg 0
+  struct.get 14 2   ; std_task$Parallel__i64.pull
+  type_check 0   ; null
+  bool.not
+  local.set 2   ; streams
+  call.import 3   ; std_core$Runtime$worker_count
+  local.set 3   ; workers
+  local.get 2   ; streams
+  if $L0 void
+    local.get 3   ; workers
+    call 15   ; std_task$lanes_for
+    local.set 4   ; wanted
+  else
+    local.get 3   ; workers
+    i64.const 4
+    i64.checked_mul
+    local.set 4   ; wanted
+  end $L0
+  local.get 0   ; arg 0
+  local.get 4   ; wanted
+  call 54   ; std_task$within_at_most__i64
+  local.set 3   ; workers
+  local.get 0   ; arg 0
+  struct.get 14 3   ; std_task$Parallel__i64.at_most
+  ref.cast 4   ; i64
+  local.get 3   ; workers
+  i64.checked_sub
+  struct.new 11   ; std_task$AtomicInt
+  local.set 5   ; $struct_16
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 5   ; $struct_16
+  struct.new 50   ; std_task$Run__i64__bool
+  local.set 5   ; $struct_16
+  local.get 2   ; streams
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    struct.get 14 0   ; std_task$Parallel__i64.length
+    ref.cast 4   ; i64
+    local.set 4   ; wanted
+    local.get 5   ; $struct_16
+    i64.const 0
+    local.get 4   ; wanted
+    local.get 3   ; workers
+    call 56   ; std_task$split__i64__bool
+    return
+  end $L1
+  local.get 5   ; $struct_16
+  local.get 3   ; workers
+  call 60   ; std_task$drain__i64__bool
+  return
+end
+
+fn 53 std_task$gather__string__bool (ref,ref) -> bool
+  local streams bool
+  local workers i64
+  local wanted i64
+  local $struct_16 ref
+  local.get 0   ; arg 0
+  struct.get 34 2   ; std_task$Parallel__string.pull
+  type_check 0   ; null
+  bool.not
+  local.set 2   ; streams
+  call.import 3   ; std_core$Runtime$worker_count
+  local.set 3   ; workers
+  local.get 2   ; streams
+  if $L0 void
+    local.get 3   ; workers
+    call 15   ; std_task$lanes_for
+    local.set 4   ; wanted
+  else
+    local.get 3   ; workers
+    i64.const 4
+    i64.checked_mul
+    local.set 4   ; wanted
+  end $L0
+  local.get 0   ; arg 0
+  local.get 4   ; wanted
+  call 55   ; std_task$within_at_most__string
+  local.set 3   ; workers
+  local.get 0   ; arg 0
+  struct.get 34 3   ; std_task$Parallel__string.at_most
+  ref.cast 4   ; i64
+  local.get 3   ; workers
+  i64.checked_sub
+  struct.new 11   ; std_task$AtomicInt
+  local.set 5   ; $struct_16
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 5   ; $struct_16
+  struct.new 52   ; std_task$Run__string__bool
+  local.set 5   ; $struct_16
+  local.get 2   ; streams
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    struct.get 34 0   ; std_task$Parallel__string.length
+    ref.cast 4   ; i64
+    local.set 4   ; wanted
+    local.get 5   ; $struct_16
+    i64.const 0
+    local.get 4   ; wanted
+    local.get 3   ; workers
+    call 58   ; std_task$split__string__bool
+    return
+  end $L1
+  local.get 5   ; $struct_16
+  local.get 3   ; workers
+  call 61   ; std_task$drain__string__bool
+  return
+end
+
+fn 54 std_task$within_at_most__i64 (ref,i64) -> i64
+  local.get 0   ; arg 0
+  struct.get 14 3   ; std_task$Parallel__i64.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.gt
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 14 3   ; std_task$Parallel__i64.at_most
+    ref.cast 4   ; i64
+    local.get 1   ; arg 1
+    i64.lt
+    if $L1 void
+      local.get 0   ; arg 0
+      struct.get 14 3   ; std_task$Parallel__i64.at_most
+      ref.cast 4   ; i64
+      return
+    end $L1
+    local.get 1   ; arg 1
+    return
+  end $L0
+  local.get 1   ; arg 1
+  return
+end
+
+fn 55 std_task$within_at_most__string (ref,i64) -> i64
+  local.get 0   ; arg 0
+  struct.get 34 3   ; std_task$Parallel__string.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.gt
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 34 3   ; std_task$Parallel__string.at_most
+    ref.cast 4   ; i64
+    local.get 1   ; arg 1
+    i64.lt
+    if $L1 void
+      local.get 0   ; arg 0
+      struct.get 34 3   ; std_task$Parallel__string.at_most
+      ref.cast 4   ; i64
+      return
+    end $L1
+    local.get 1   ; arg 1
+    return
+  end $L0
+  local.get 1   ; arg 1
+  return
+end
+
+fn 56 std_task$split__i64__bool (ref,i64,i64,i64) -> bool
+  local pieces i64
+  local half i64
+  local $div_17 i64
+  local right ref
+  local left bool
+  local $field_27 ref
+  local $call_28 bool
+  local.get 2   ; arg 2
+  local.get 1   ; arg 1
+  i64.checked_sub
+  local.set 4   ; pieces
+  local.get 3   ; arg 3
+  local.get 4   ; pieces
+  i64.lt
+  if $L0 void
+    local.get 3   ; arg 3
+    local.set 4   ; pieces
+  else
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    local.set 4   ; pieces
+  end $L0
+  local.get 4   ; pieces
+  i64.const 1
+  i64.le
+  if $L1 void
+  else
+    local.get 4   ; pieces
+    i64.const 2
+    i64.div
+    local.set 5   ; half
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    local.get 5   ; half
+    i64.checked_mul
+    local.get 4   ; pieces
+    i64.div
+    local.set 6   ; $div_17
+    local.get 1   ; arg 1
+    local.get 6   ; $div_17
+    i64.checked_add
+    local.set 6   ; $div_17
+    local.get 0   ; arg 0
+    local.get 6   ; $div_17
+    local.get 2   ; arg 2
+    local.get 4   ; pieces
+    local.get 5   ; half
+    struct.new 51   ; __lambda_env_std_task_23
+    make_closure 57 22   ; __lambda_std_task_22 fn
+    call 21   ; std_task$start_fork__bool
+    local.set 7   ; right
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 6   ; $div_17
+    local.get 5   ; half
+    call 56   ; std_task$split__i64__bool
+    local.set 8   ; left
+    local.get 0   ; arg 0
+    struct.get 50 1   ; std_task$Run__i64__bool.fold
+    struct.get 48 2   ; std_task$Fold__i64__bool.combine
+    local.set 9   ; $field_27
+    local.get 7   ; right
+    call 29   ; std_task$finish_fork__bool
+    local.set 10   ; $call_28
+    local.get 8   ; left
+    retag 5   ; bool
+    local.get 10   ; $call_28
+    retag 5   ; bool
+    local.get 9   ; $field_27
+    call.indirect 66   ; fn
+    return
+  end $L1
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  bool.const true
+  call 68   ; std_task$part__i64__bool
+  return
+end
+
+fn 57 __lambda_std_task_22 (ref) -> bool
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local $field_4 i64
+  local $field_5 i64
+  local.get 0   ; arg 0
+  struct.get 51 0   ; __lambda_env_std_task_23.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 51 1   ; __lambda_env_std_task_23.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 51 2   ; __lambda_env_std_task_23.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 0   ; arg 0
+  struct.get 51 3   ; __lambda_env_std_task_23.cap_3
+  ref.cast 4   ; i64
+  local.set 4   ; $field_4
+  local.get 0   ; arg 0
+  struct.get 51 4   ; __lambda_env_std_task_23.cap_4
+  ref.cast 4   ; i64
+  local.set 5   ; $field_5
+  local.get 4   ; $field_4
+  local.get 5   ; $field_5
+  i64.checked_sub
+  local.set 4   ; $field_4
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  local.get 4   ; $field_4
+  call 56   ; std_task$split__i64__bool
+  return
+end
+
+fn 58 std_task$split__string__bool (ref,i64,i64,i64) -> bool
+  local pieces i64
+  local half i64
+  local $div_17 i64
+  local right ref
+  local left bool
+  local $field_27 ref
+  local $call_28 bool
+  local.get 2   ; arg 2
+  local.get 1   ; arg 1
+  i64.checked_sub
+  local.set 4   ; pieces
+  local.get 3   ; arg 3
+  local.get 4   ; pieces
+  i64.lt
+  if $L0 void
+    local.get 3   ; arg 3
+    local.set 4   ; pieces
+  else
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    local.set 4   ; pieces
+  end $L0
+  local.get 4   ; pieces
+  i64.const 1
+  i64.le
+  if $L1 void
+  else
+    local.get 4   ; pieces
+    i64.const 2
+    i64.div
+    local.set 5   ; half
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    local.get 5   ; half
+    i64.checked_mul
+    local.get 4   ; pieces
+    i64.div
+    local.set 6   ; $div_17
+    local.get 1   ; arg 1
+    local.get 6   ; $div_17
+    i64.checked_add
+    local.set 6   ; $div_17
+    local.get 0   ; arg 0
+    local.get 6   ; $div_17
+    local.get 2   ; arg 2
+    local.get 4   ; pieces
+    local.get 5   ; half
+    struct.new 53   ; __lambda_env_std_task_21
+    make_closure 59 22   ; __lambda_std_task_20 fn
+    call 21   ; std_task$start_fork__bool
+    local.set 7   ; right
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 6   ; $div_17
+    local.get 5   ; half
+    call 58   ; std_task$split__string__bool
+    local.set 8   ; left
+    local.get 0   ; arg 0
+    struct.get 52 1   ; std_task$Run__string__bool.fold
+    struct.get 49 2   ; std_task$Fold__string__bool.combine
+    local.set 9   ; $field_27
+    local.get 7   ; right
+    call 29   ; std_task$finish_fork__bool
+    local.set 10   ; $call_28
+    local.get 8   ; left
+    retag 5   ; bool
+    local.get 10   ; $call_28
+    retag 5   ; bool
+    local.get 9   ; $field_27
+    call.indirect 66   ; fn
+    return
+  end $L1
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  bool.const true
+  call 70   ; std_task$part__string__bool
+  return
+end
+
+fn 59 __lambda_std_task_20 (ref) -> bool
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local $field_4 i64
+  local $field_5 i64
+  local.get 0   ; arg 0
+  struct.get 53 0   ; __lambda_env_std_task_21.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 53 1   ; __lambda_env_std_task_21.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 53 2   ; __lambda_env_std_task_21.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 0   ; arg 0
+  struct.get 53 3   ; __lambda_env_std_task_21.cap_3
+  ref.cast 4   ; i64
+  local.set 4   ; $field_4
+  local.get 0   ; arg 0
+  struct.get 53 4   ; __lambda_env_std_task_21.cap_4
+  ref.cast 4   ; i64
+  local.set 5   ; $field_5
+  local.get 4   ; $field_4
+  local.get 5   ; $field_5
+  i64.checked_sub
+  local.set 4   ; $field_4
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  local.get 4   ; $field_4
+  call 58   ; std_task$split__string__bool
+  return
+end
+
+fn 60 std_task$drain__i64__bool (ref,i64) -> bool
+  local packets ref
+  local placed ref
+  local i i64
+  local __for_hi_0 i64
+  local packet ref
+  local $field_23 i64
+  local folded bool
+  local $field_42 bool
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 62   ; std_task$lanes__i64__bool
+  local.tee 2   ; packets
+  array.len
+  array.reserve 81   ; union[]
+  local.set 3   ; placed
+  i64.const 0
+  local.set 4   ; i
+  local.get 2   ; packets
+  array.len
+  local.set 5   ; __for_hi_0
+  loop $L0 void
+    local.get 4   ; i
+    local.get 5   ; __for_hi_0
+    i64.lt
+    if $L1 void
+      local.get 3   ; placed
+      null.const
+      array.push 82 3   ; union placed
+      local.get 4   ; i
+      i64.const 1
+      i64.add
+      local.set 4   ; i
+      br $L0
+    end $L1
+  end $L0
+  local.get 2   ; packets
+  array.len
+  local.set 4   ; i
+  i64.const 0
+  local.set 5   ; __for_hi_0
+  loop $L2 void
+    local.get 5   ; __for_hi_0
+    local.get 4   ; i
+    i64.lt
+    if $L3 void
+      local.get 2   ; packets
+      local.get 5   ; __for_hi_0
+      array.get 28   ; std_task$Folded__bool[*]
+      local.tee 6   ; packet
+      struct.get 30 0   ; std_task$Folded__bool.index
+      ref.cast 4   ; i64
+      local.set 7   ; $field_23
+      local.get 3   ; placed
+      local.get 7   ; $field_23
+      local.get 6   ; packet
+      array.set 83   ; union[*]
+      local.get 5   ; __for_hi_0
+      i64.const 1
+      i64.add
+      local.set 5   ; __for_hi_0
+      br $L2
+    end $L3
+  end $L2
+  local.get 0   ; arg 0
+  struct.get 50 1   ; std_task$Run__i64__bool.fold
+  struct.get 48 0   ; std_task$Fold__i64__bool.start
+  call.indirect 22   ; fn
+  local.set 8   ; folded
+  local.get 3   ; placed
+  local.tee 2   ; packets
+  array.len
+  local.set 4   ; i
+  i64.const 0
+  local.set 5   ; __for_hi_0
+  loop $L4 void
+    local.get 5   ; __for_hi_0
+    local.get 4   ; i
+    i64.lt
+    if $L5 void
+      local.get 2   ; packets
+      local.get 5   ; __for_hi_0
+      array.get 83   ; union[*]
+      local.tee 3   ; placed
+      type_check 0   ; null
+      if $L6 void
+      else
+        local.get 0   ; arg 0
+        struct.get 50 1   ; std_task$Run__i64__bool.fold
+        struct.get 48 2   ; std_task$Fold__i64__bool.combine
+        local.set 6   ; packet
+        local.get 3   ; placed
+        struct.get 30 1   ; std_task$Folded__bool.value
+        ref.cast 5   ; bool
+        local.set 9   ; $field_42
+        local.get 8   ; folded
+        retag 5   ; bool
+        local.get 9   ; $field_42
+        retag 5   ; bool
+        local.get 6   ; packet
+        call.indirect 66   ; fn
+        local.set 8   ; folded
+      end $L6
+      local.get 5   ; __for_hi_0
+      i64.const 1
+      i64.add
+      local.set 5   ; __for_hi_0
+      br $L4
+    end $L5
+  end $L4
+  local.get 8   ; folded
+  return
+end
+
+fn 61 std_task$drain__string__bool (ref,i64) -> bool
+  local packets ref
+  local placed ref
+  local i i64
+  local __for_hi_0 i64
+  local packet ref
+  local $field_23 i64
+  local folded bool
+  local $field_42 bool
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 64   ; std_task$lanes__string__bool
+  local.tee 2   ; packets
+  array.len
+  array.reserve 81   ; union[]
+  local.set 3   ; placed
+  i64.const 0
+  local.set 4   ; i
+  local.get 2   ; packets
+  array.len
+  local.set 5   ; __for_hi_0
+  loop $L0 void
+    local.get 4   ; i
+    local.get 5   ; __for_hi_0
+    i64.lt
+    if $L1 void
+      local.get 3   ; placed
+      null.const
+      array.push 82 3   ; union placed
+      local.get 4   ; i
+      i64.const 1
+      i64.add
+      local.set 4   ; i
+      br $L0
+    end $L1
+  end $L0
+  local.get 2   ; packets
+  array.len
+  local.set 4   ; i
+  i64.const 0
+  local.set 5   ; __for_hi_0
+  loop $L2 void
+    local.get 5   ; __for_hi_0
+    local.get 4   ; i
+    i64.lt
+    if $L3 void
+      local.get 2   ; packets
+      local.get 5   ; __for_hi_0
+      array.get 28   ; std_task$Folded__bool[*]
+      local.tee 6   ; packet
+      struct.get 30 0   ; std_task$Folded__bool.index
+      ref.cast 4   ; i64
+      local.set 7   ; $field_23
+      local.get 3   ; placed
+      local.get 7   ; $field_23
+      local.get 6   ; packet
+      array.set 83   ; union[*]
+      local.get 5   ; __for_hi_0
+      i64.const 1
+      i64.add
+      local.set 5   ; __for_hi_0
+      br $L2
+    end $L3
+  end $L2
+  local.get 0   ; arg 0
+  struct.get 52 1   ; std_task$Run__string__bool.fold
+  struct.get 49 0   ; std_task$Fold__string__bool.start
+  call.indirect 22   ; fn
+  local.set 8   ; folded
+  local.get 3   ; placed
+  local.tee 2   ; packets
+  array.len
+  local.set 4   ; i
+  i64.const 0
+  local.set 5   ; __for_hi_0
+  loop $L4 void
+    local.get 5   ; __for_hi_0
+    local.get 4   ; i
+    i64.lt
+    if $L5 void
+      local.get 2   ; packets
+      local.get 5   ; __for_hi_0
+      array.get 83   ; union[*]
+      local.tee 3   ; placed
+      type_check 0   ; null
+      if $L6 void
+      else
+        local.get 0   ; arg 0
+        struct.get 52 1   ; std_task$Run__string__bool.fold
+        struct.get 49 2   ; std_task$Fold__string__bool.combine
+        local.set 6   ; packet
+        local.get 3   ; placed
+        struct.get 30 1   ; std_task$Folded__bool.value
+        ref.cast 5   ; bool
+        local.set 9   ; $field_42
+        local.get 8   ; folded
+        retag 5   ; bool
+        local.get 9   ; $field_42
+        retag 5   ; bool
+        local.get 6   ; packet
+        call.indirect 66   ; fn
+        local.set 8   ; folded
+      end $L6
+      local.get 5   ; __for_hi_0
+      i64.const 1
+      i64.add
+      local.set 5   ; __for_hi_0
+      br $L4
+    end $L5
+  end $L4
+  local.get 8   ; folded
+  return
+end
+
+fn 62 std_task$lanes__i64__bool (ref,i64) -> ref
+  local half i64
+  local right ref
+  local left ref
+  local.get 1   ; arg 1
+  i64.const 1
+  i64.le
+  if $L0 void
+  else
+    local.get 1   ; arg 1
+    i64.const 2
+    i64.div
+    local.set 2   ; half
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 2   ; half
+    struct.new 54   ; __lambda_env_std_task_31
+    make_closure 63 78   ; __lambda_std_task_30 fn
+    call 19   ; std_task$start_fork__AnyObject
+    local.set 3   ; right
+    local.get 0   ; arg 0
+    local.get 2   ; half
+    call 62   ; std_task$lanes__i64__bool
+    local.set 4   ; left
+    local.get 3   ; right
+    call 30   ; std_task$finish_fork__std_task_Folded_bool___
+    local.set 3   ; right
+    local.get 4   ; left
+    local.get 3   ; right
+    array.push_all
+    local.get 4   ; left
+    return
+  end $L0
+  local.get 0   ; arg 0
+  call 66   ; std_task$lane__i64__bool
+  return
+end
+
+fn 63 __lambda_std_task_30 (ref) -> ref
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local.get 0   ; arg 0
+  struct.get 54 0   ; __lambda_env_std_task_31.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 54 1   ; __lambda_env_std_task_31.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 54 2   ; __lambda_env_std_task_31.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  i64.checked_sub
+  local.set 2   ; $field_2
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  call 62   ; std_task$lanes__i64__bool
+  return
+end
+
+fn 64 std_task$lanes__string__bool (ref,i64) -> ref
+  local half i64
+  local right ref
+  local left ref
+  local.get 1   ; arg 1
+  i64.const 1
+  i64.le
+  if $L0 void
+  else
+    local.get 1   ; arg 1
+    i64.const 2
+    i64.div
+    local.set 2   ; half
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 2   ; half
+    struct.new 55   ; __lambda_env_std_task_25
+    make_closure 65 78   ; __lambda_std_task_24 fn
+    call 19   ; std_task$start_fork__AnyObject
+    local.set 3   ; right
+    local.get 0   ; arg 0
+    local.get 2   ; half
+    call 64   ; std_task$lanes__string__bool
+    local.set 4   ; left
+    local.get 3   ; right
+    call 30   ; std_task$finish_fork__std_task_Folded_bool___
+    local.set 3   ; right
+    local.get 4   ; left
+    local.get 3   ; right
+    array.push_all
+    local.get 4   ; left
+    return
+  end $L0
+  local.get 0   ; arg 0
+  call 67   ; std_task$lane__string__bool
+  return
+end
+
+fn 65 __lambda_std_task_24 (ref) -> ref
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local.get 0   ; arg 0
+  struct.get 55 0   ; __lambda_env_std_task_25.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 55 1   ; __lambda_env_std_task_25.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 55 2   ; __lambda_env_std_task_25.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  i64.checked_sub
+  local.set 2   ; $field_2
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  call 64   ; std_task$lanes__string__bool
+  return
+end
+
+fn 66 std_task$lane__i64__bool (ref) -> ref
+  local folded ref
+  local pull ref
+  local size i64
+  local pulled ref
+  local __fallback_1 ref
+  local packet ref
+  local __spread_2 ref
+  local $field_21 ref
+  local $field_22 ref
+  local $field_23 ref
+  local $field_25 i64
+  local $field_28 i64
+  local $call_30 bool
+  local $struct_31 ref
+  local if_res i64
+  array.new 29 0   ; std_task$Folded__bool[]
+  local.set 1   ; folded
+  local.get 0   ; arg 0
+  struct.get 50 0   ; std_task$Run__i64__bool.parallel
+  struct.get 14 2   ; std_task$Parallel__i64.pull
+  local.tee 2   ; pull
+  type_check 0   ; null
+  if $L0 void
+    local.get 1   ; folded
+    return
+  end $L0
+  i64.const 1
+  local.set 3   ; size
+  block $L1 void
+    loop $L2 void
+      local.get 0   ; arg 0
+      struct.get 50 1   ; std_task$Run__i64__bool.fold
+      struct.get 48 3   ; std_task$Fold__i64__bool.stop
+      call 16   ; std_task$load_1
+      if $L3 void
+      else
+        local.get 3   ; size
+        retag 4   ; i64
+        local.get 2   ; pull
+        call.indirect 69   ; fn
+        local.tee 5   ; __fallback_1
+        type_check 0   ; null
+        br_if $L1
+        local.get 5   ; __fallback_1
+        local.set 4   ; pulled
+        local.get 0   ; arg 0
+        local.set 7   ; __spread_2
+        local.get 4   ; pulled
+        struct.get 45 1   ; std_task$Pulled__i64.elements
+        local.set 8   ; $field_21
+        local.get 7   ; __spread_2
+        struct.get 50 1   ; std_task$Run__i64__bool.fold
+        local.set 9   ; $field_22
+        local.get 7   ; __spread_2
+        struct.get 50 2   ; std_task$Run__i64__bool.left
+        local.set 10   ; $field_23
+        local.get 8   ; $field_21
+        local.get 9   ; $field_22
+        local.get 10   ; $field_23
+        struct.new 50   ; std_task$Run__i64__bool
+        local.set 6   ; packet
+        local.get 4   ; pulled
+        struct.get 45 0   ; std_task$Pulled__i64.index
+        ref.cast 4   ; i64
+        local.set 11   ; $field_25
+        local.get 4   ; pulled
+        struct.get 45 1   ; std_task$Pulled__i64.elements
+        struct.get 14 0   ; std_task$Parallel__i64.length
+        ref.cast 4   ; i64
+        local.set 12   ; $field_28
+        local.get 6   ; packet
+        i64.const 0
+        local.get 12   ; $field_28
+        bool.const true
+        call 68   ; std_task$part__i64__bool
+        local.set 13   ; $call_30
+        local.get 11   ; $field_25
+        local.get 13   ; $call_30
+        struct.new 30   ; std_task$Folded__bool
+        local.set 14   ; $struct_31
+        local.get 1   ; folded
+        local.get 14   ; $struct_31
+        array.push 30   ; std_task$Folded__bool
+        local.get 3   ; size
+        i64.const 2
+        i64.checked_mul
+        i64.const 1024
+        i64.lt
+        if $L4 void
+          local.get 3   ; size
+          i64.const 2
+          i64.checked_mul
+          local.set 15   ; if_res
+        else
+          i64.const 1024
+          local.set 15   ; if_res
+        end $L4
+        local.get 15   ; if_res
+        local.set 3   ; size
+        br $L2
+      end $L3
+    end $L2
+  end $L1
+  local.get 1   ; folded
+  return
+end
+
+fn 67 std_task$lane__string__bool (ref) -> ref
+  local folded ref
+  local pull ref
+  local size i64
+  local pulled ref
+  local __fallback_1 ref
+  local packet ref
+  local __spread_2 ref
+  local $field_21 ref
+  local $field_22 ref
+  local $field_23 ref
+  local $field_25 i64
+  local $field_28 i64
+  local $call_30 bool
+  local $struct_31 ref
+  local if_res i64
+  array.new 29 0   ; std_task$Folded__bool[]
+  local.set 1   ; folded
+  local.get 0   ; arg 0
+  struct.get 52 0   ; std_task$Run__string__bool.parallel
+  struct.get 34 2   ; std_task$Parallel__string.pull
+  local.tee 2   ; pull
+  type_check 0   ; null
+  if $L0 void
+    local.get 1   ; folded
+    return
+  end $L0
+  i64.const 1
+  local.set 3   ; size
+  block $L1 void
+    loop $L2 void
+      local.get 0   ; arg 0
+      struct.get 52 1   ; std_task$Run__string__bool.fold
+      struct.get 49 3   ; std_task$Fold__string__bool.stop
+      call 16   ; std_task$load_1
+      if $L3 void
+      else
+        local.get 3   ; size
+        retag 4   ; i64
+        local.get 2   ; pull
+        call.indirect 62   ; fn
+        local.tee 5   ; __fallback_1
+        type_check 0   ; null
+        br_if $L1
+        local.get 5   ; __fallback_1
+        local.set 4   ; pulled
+        local.get 0   ; arg 0
+        local.set 7   ; __spread_2
+        local.get 4   ; pulled
+        struct.get 64 1   ; std_task$Pulled__string.elements
+        local.set 8   ; $field_21
+        local.get 7   ; __spread_2
+        struct.get 52 1   ; std_task$Run__string__bool.fold
+        local.set 9   ; $field_22
+        local.get 7   ; __spread_2
+        struct.get 52 2   ; std_task$Run__string__bool.left
+        local.set 10   ; $field_23
+        local.get 8   ; $field_21
+        local.get 9   ; $field_22
+        local.get 10   ; $field_23
+        struct.new 52   ; std_task$Run__string__bool
+        local.set 6   ; packet
+        local.get 4   ; pulled
+        struct.get 64 0   ; std_task$Pulled__string.index
+        ref.cast 4   ; i64
+        local.set 11   ; $field_25
+        local.get 4   ; pulled
+        struct.get 64 1   ; std_task$Pulled__string.elements
+        struct.get 34 0   ; std_task$Parallel__string.length
+        ref.cast 4   ; i64
+        local.set 12   ; $field_28
+        local.get 6   ; packet
+        i64.const 0
+        local.get 12   ; $field_28
+        bool.const true
+        call 70   ; std_task$part__string__bool
+        local.set 13   ; $call_30
+        local.get 11   ; $field_25
+        local.get 13   ; $call_30
+        struct.new 30   ; std_task$Folded__bool
+        local.set 14   ; $struct_31
+        local.get 1   ; folded
+        local.get 14   ; $struct_31
+        array.push 30   ; std_task$Folded__bool
+        local.get 3   ; size
+        i64.const 2
+        i64.checked_mul
+        i64.const 1024
+        i64.lt
+        if $L4 void
+          local.get 3   ; size
+          i64.const 2
+          i64.checked_mul
+          local.set 15   ; if_res
+        else
+          i64.const 1024
+          local.set 15   ; if_res
+        end $L4
+        local.get 15   ; if_res
+        local.set 3   ; size
+        br $L2
+      end $L3
+    end $L2
+  end $L1
+  local.get 1   ; folded
+  return
+end
+
+fn 68 std_task$part__i64__bool (ref,i64,i64,bool) -> bool
+  local folded any
+  local $field_10 ref
+  local stop ref
+  local parks i64
+  local i i64
+  local $field_29 ref
+  local $cell_get_30 bool
+  local $add_checked_32 i64
+  local $call_33 bool
+  local.get 0   ; arg 0
+  struct.get 50 1   ; std_task$Run__i64__bool.fold
+  struct.get 48 0   ; std_task$Fold__i64__bool.start
+  call.indirect 22   ; fn
+  struct.new 84   ; $Cell_bool_cd2fd49b
+  local.set 4   ; folded
+  local.get 0   ; arg 0
+  struct.get 50 0   ; std_task$Run__i64__bool.parallel
+  struct.get 14 1   ; std_task$Parallel__i64.feed
+  local.set 5   ; $field_10
+  local.get 4   ; folded
+  local.get 0   ; arg 0
+  struct.new 56   ; __lambda_env_std_task_33
+  make_closure 69 17   ; __lambda_std_task_32 fn
+  local.get 5   ; $field_10
+  call.indirect 41   ; fn
+  local.set 5   ; $field_10
+  local.get 0   ; arg 0
+  struct.get 50 1   ; std_task$Run__i64__bool.fold
+  struct.get 48 3   ; std_task$Fold__i64__bool.stop
+  local.set 6   ; stop
+  call.import 4   ; std_core$Runtime$park_count
+  local.set 7   ; parks
+  local.get 1   ; arg 1
+  local.set 8   ; i
+  block $L0 void
+    loop $L1 void
+      local.get 8   ; i
+      local.get 2   ; arg 2
+      i64.lt
+      if $L2 void
+        local.get 6   ; stop
+        call 16   ; std_task$load_1
+        br_if $L0
+        local.get 8   ; i
+        retag 4   ; i64
+        local.get 5   ; $field_10
+        call.indirect 17   ; fn
+        local.get 3   ; arg 3
+        if $L3 void
+          local.get 8   ; i
+          i64.const 1
+          i64.checked_add
+          local.get 2   ; arg 2
+          i64.lt
+          if $L4 void
+            call.import 4   ; std_core$Runtime$park_count
+            local.get 7   ; parks
+            i64.ne
+            if $L5 void
+              local.get 0   ; arg 0
+              struct.get 50 1   ; std_task$Run__i64__bool.fold
+              struct.get 48 2   ; std_task$Fold__i64__bool.combine
+              local.set 9   ; $field_29
+              local.get 4   ; folded
+              struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+              local.set 10   ; $cell_get_30
+              local.get 8   ; i
+              i64.const 1
+              i64.checked_add
+              local.set 11   ; $add_checked_32
+              local.get 0   ; arg 0
+              local.get 11   ; $add_checked_32
+              local.get 2   ; arg 2
+              call 72   ; std_task$spread__i64__bool
+              local.set 12   ; $call_33
+              local.get 10   ; $cell_get_30
+              retag 5   ; bool
+              local.get 12   ; $call_33
+              retag 5   ; bool
+              local.get 9   ; $field_29
+              call.indirect 66   ; fn
+              return
+            end $L5
+          end $L4
+        end $L3
+        local.get 8   ; i
+        i64.const 1
+        i64.add
+        local.set 8   ; i
+        br $L1
+      end $L2
+    end $L1
+  end $L0
+  local.get 4   ; folded
+  struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+  return
+end
+
+fn 69 __lambda_std_task_32 (ref,i64) -> void
+  local $field_2 any
+  local $field_5 ref
+  local $call_ind_8 bool
+  local.get 0   ; arg 0
+  struct.get 56 0   ; __lambda_env_std_task_33.cap_0
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 56 1   ; __lambda_env_std_task_33.cap_1
+  struct.get 50 1   ; std_task$Run__i64__bool.fold
+  struct.get 48 1   ; std_task$Fold__i64__bool.add
+  local.set 3   ; $field_5
+  local.get 0   ; arg 0
+  struct.get 56 0   ; __lambda_env_std_task_33.cap_0
+  struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+  retag 5   ; bool
+  local.get 1   ; arg 1
+  retag 4   ; i64
+  local.get 3   ; $field_5
+  call.indirect 67   ; fn
+  local.set 4   ; $call_ind_8
+  local.get 2   ; $field_2
+  local.get 4   ; $call_ind_8
+  struct.set 84 0   ; $Cell_bool_cd2fd49b.value
+  return
+end
+
+fn 70 std_task$part__string__bool (ref,i64,i64,bool) -> bool
+  local folded any
+  local $field_10 ref
+  local stop ref
+  local parks i64
+  local i i64
+  local $field_29 ref
+  local $cell_get_30 bool
+  local $add_checked_32 i64
+  local $call_33 bool
+  local.get 0   ; arg 0
+  struct.get 52 1   ; std_task$Run__string__bool.fold
+  struct.get 49 0   ; std_task$Fold__string__bool.start
+  call.indirect 22   ; fn
+  struct.new 84   ; $Cell_bool_cd2fd49b
+  local.set 4   ; folded
+  local.get 0   ; arg 0
+  struct.get 52 0   ; std_task$Run__string__bool.parallel
+  struct.get 34 1   ; std_task$Parallel__string.feed
+  local.set 5   ; $field_10
+  local.get 4   ; folded
+  local.get 0   ; arg 0
+  struct.new 57   ; __lambda_env_std_task_27
+  make_closure 71 37   ; __lambda_std_task_26 fn
+  local.get 5   ; $field_10
+  call.indirect 60   ; fn
+  local.set 5   ; $field_10
+  local.get 0   ; arg 0
+  struct.get 52 1   ; std_task$Run__string__bool.fold
+  struct.get 49 3   ; std_task$Fold__string__bool.stop
+  local.set 6   ; stop
+  call.import 4   ; std_core$Runtime$park_count
+  local.set 7   ; parks
+  local.get 1   ; arg 1
+  local.set 8   ; i
+  block $L0 void
+    loop $L1 void
+      local.get 8   ; i
+      local.get 2   ; arg 2
+      i64.lt
+      if $L2 void
+        local.get 6   ; stop
+        call 16   ; std_task$load_1
+        br_if $L0
+        local.get 8   ; i
+        retag 4   ; i64
+        local.get 5   ; $field_10
+        call.indirect 17   ; fn
+        local.get 3   ; arg 3
+        if $L3 void
+          local.get 8   ; i
+          i64.const 1
+          i64.checked_add
+          local.get 2   ; arg 2
+          i64.lt
+          if $L4 void
+            call.import 4   ; std_core$Runtime$park_count
+            local.get 7   ; parks
+            i64.ne
+            if $L5 void
+              local.get 0   ; arg 0
+              struct.get 52 1   ; std_task$Run__string__bool.fold
+              struct.get 49 2   ; std_task$Fold__string__bool.combine
+              local.set 9   ; $field_29
+              local.get 4   ; folded
+              struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+              local.set 10   ; $cell_get_30
+              local.get 8   ; i
+              i64.const 1
+              i64.checked_add
+              local.set 11   ; $add_checked_32
+              local.get 0   ; arg 0
+              local.get 11   ; $add_checked_32
+              local.get 2   ; arg 2
+              call 74   ; std_task$spread__string__bool
+              local.set 12   ; $call_33
+              local.get 10   ; $cell_get_30
+              retag 5   ; bool
+              local.get 12   ; $call_33
+              retag 5   ; bool
+              local.get 9   ; $field_29
+              call.indirect 66   ; fn
+              return
+            end $L5
+          end $L4
+        end $L3
+        local.get 8   ; i
+        i64.const 1
+        i64.add
+        local.set 8   ; i
+        br $L1
+      end $L2
+    end $L1
+  end $L0
+  local.get 4   ; folded
+  struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+  return
+end
+
+fn 71 __lambda_std_task_26 (ref,string) -> void
+  local $field_2 any
+  local $field_5 ref
+  local $call_ind_8 bool
+  local.get 0   ; arg 0
+  struct.get 57 0   ; __lambda_env_std_task_27.cap_0
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 57 1   ; __lambda_env_std_task_27.cap_1
+  struct.get 52 1   ; std_task$Run__string__bool.fold
+  struct.get 49 1   ; std_task$Fold__string__bool.add
+  local.set 3   ; $field_5
+  local.get 0   ; arg 0
+  struct.get 57 0   ; __lambda_env_std_task_27.cap_0
+  struct.get 84 0   ; $Cell_bool_cd2fd49b.value
+  retag 5   ; bool
+  local.get 1   ; arg 1
+  retag 3   ; string
+  local.get 3   ; $field_5
+  call.indirect 65   ; fn
+  local.set 4   ; $call_ind_8
+  local.get 2   ; $field_2
+  local.get 4   ; $call_ind_8
+  struct.set 84 0   ; $Cell_bool_cd2fd49b.value
+  return
+end
+
+fn 72 std_task$spread__i64__bool (ref,i64,i64) -> bool
+  local or_res bool
+  local $div_14 i64
+  local right ref
+  local $field_24 ref
+  local $call_25 bool
+  local.get 2   ; arg 2
+  local.get 1   ; arg 1
+  i64.checked_sub
+  i64.const 1
+  i64.eq
+  if $L0 void
+    bool.const true
+    local.set 3   ; or_res
+  else
+    local.get 0   ; arg 0
+    call 76   ; std_task$take_fork__i64__bool
+    bool.not
+    local.set 3   ; or_res
+  end $L0
+  local.get 3   ; or_res
+  if $L1 void
+  else
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    i64.const 2
+    i64.div
+    local.set 4   ; $div_14
+    local.get 1   ; arg 1
+    local.get 4   ; $div_14
+    i64.checked_add
+    local.set 4   ; $div_14
+    local.get 0   ; arg 0
+    local.get 4   ; $div_14
+    local.get 2   ; arg 2
+    struct.new 58   ; __lambda_env_std_task_43
+    make_closure 73 22   ; __lambda_std_task_42 fn
+    call 21   ; std_task$start_fork__bool
+    local.set 5   ; right
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 4   ; $div_14
+    call 72   ; std_task$spread__i64__bool
+    local.set 3   ; or_res
+    local.get 0   ; arg 0
+    struct.get 50 1   ; std_task$Run__i64__bool.fold
+    struct.get 48 2   ; std_task$Fold__i64__bool.combine
+    local.set 6   ; $field_24
+    local.get 5   ; right
+    call 29   ; std_task$finish_fork__bool
+    local.set 7   ; $call_25
+    local.get 3   ; or_res
+    retag 5   ; bool
+    local.get 7   ; $call_25
+    retag 5   ; bool
+    local.get 6   ; $field_24
+    call.indirect 66   ; fn
+    local.set 3   ; or_res
+    local.get 0   ; arg 0
+    call 78   ; std_task$give_fork__i64__bool
+    local.get 3   ; or_res
+    return
+  end $L1
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  bool.const false
+  call 68   ; std_task$part__i64__bool
+  return
+end
+
+fn 73 __lambda_std_task_42 (ref) -> bool
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local.get 0   ; arg 0
+  struct.get 58 0   ; __lambda_env_std_task_43.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 58 1   ; __lambda_env_std_task_43.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 58 2   ; __lambda_env_std_task_43.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  call 72   ; std_task$spread__i64__bool
+  return
+end
+
+fn 74 std_task$spread__string__bool (ref,i64,i64) -> bool
+  local or_res bool
+  local $div_14 i64
+  local right ref
+  local $field_24 ref
+  local $call_25 bool
+  local.get 2   ; arg 2
+  local.get 1   ; arg 1
+  i64.checked_sub
+  i64.const 1
+  i64.eq
+  if $L0 void
+    bool.const true
+    local.set 3   ; or_res
+  else
+    local.get 0   ; arg 0
+    call 77   ; std_task$take_fork__string__bool
+    bool.not
+    local.set 3   ; or_res
+  end $L0
+  local.get 3   ; or_res
+  if $L1 void
+  else
+    local.get 2   ; arg 2
+    local.get 1   ; arg 1
+    i64.checked_sub
+    i64.const 2
+    i64.div
+    local.set 4   ; $div_14
+    local.get 1   ; arg 1
+    local.get 4   ; $div_14
+    i64.checked_add
+    local.set 4   ; $div_14
+    local.get 0   ; arg 0
+    local.get 4   ; $div_14
+    local.get 2   ; arg 2
+    struct.new 59   ; __lambda_env_std_task_37
+    make_closure 75 22   ; __lambda_std_task_36 fn
+    call 21   ; std_task$start_fork__bool
+    local.set 5   ; right
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 4   ; $div_14
+    call 74   ; std_task$spread__string__bool
+    local.set 3   ; or_res
+    local.get 0   ; arg 0
+    struct.get 52 1   ; std_task$Run__string__bool.fold
+    struct.get 49 2   ; std_task$Fold__string__bool.combine
+    local.set 6   ; $field_24
+    local.get 5   ; right
+    call 29   ; std_task$finish_fork__bool
+    local.set 7   ; $call_25
+    local.get 3   ; or_res
+    retag 5   ; bool
+    local.get 7   ; $call_25
+    retag 5   ; bool
+    local.get 6   ; $field_24
+    call.indirect 66   ; fn
+    local.set 3   ; or_res
+    local.get 0   ; arg 0
+    call 79   ; std_task$give_fork__string__bool
+    local.get 3   ; or_res
+    return
+  end $L1
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  bool.const false
+  call 70   ; std_task$part__string__bool
+  return
+end
+
+fn 75 __lambda_std_task_36 (ref) -> bool
+  local $field_1 ref
+  local $field_2 i64
+  local $field_3 i64
+  local.get 0   ; arg 0
+  struct.get 59 0   ; __lambda_env_std_task_37.cap_0
+  local.set 1   ; $field_1
+  local.get 0   ; arg 0
+  struct.get 59 1   ; __lambda_env_std_task_37.cap_1
+  ref.cast 4   ; i64
+  local.set 2   ; $field_2
+  local.get 0   ; arg 0
+  struct.get 59 2   ; __lambda_env_std_task_37.cap_2
+  ref.cast 4   ; i64
+  local.set 3   ; $field_3
+  local.get 1   ; $field_1
+  local.get 2   ; $field_2
+  local.get 3   ; $field_3
+  call 74   ; std_task$spread__string__bool
+  return
+end
+
+fn 76 std_task$take_fork__i64__bool (ref) -> bool
+  local.get 0   ; arg 0
+  struct.get 50 0   ; std_task$Run__i64__bool.parallel
+  struct.get 14 3   ; std_task$Parallel__i64.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.eq
+  if $L0 void
+    bool.const true
+    return
+  end $L0
+  local.get 0   ; arg 0
+  struct.get 50 2   ; std_task$Run__i64__bool.left
+  call.import 13   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+  i64.const 0
+  i64.le
+  if $L1 void
+    bool.const false
+    return
+  end $L1
+  local.get 0   ; arg 0
+  struct.get 50 2   ; std_task$Run__i64__bool.left
+  i64.const -1
+  call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  i64.const 0
+  i64.gt
+  if $L2 void
+  else
+    local.get 0   ; arg 0
+    struct.get 50 2   ; std_task$Run__i64__bool.left
+    i64.const 1
+    call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    drop
+    bool.const false
+    return
+  end $L2
+  bool.const true
+  return
+end
+
+fn 77 std_task$take_fork__string__bool (ref) -> bool
+  local.get 0   ; arg 0
+  struct.get 52 0   ; std_task$Run__string__bool.parallel
+  struct.get 34 3   ; std_task$Parallel__string.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.eq
+  if $L0 void
+    bool.const true
+    return
+  end $L0
+  local.get 0   ; arg 0
+  struct.get 52 2   ; std_task$Run__string__bool.left
+  call.import 13   ; std_core$Runtime$atomic_load__std_task_AtomicInt
+  i64.const 0
+  i64.le
+  if $L1 void
+    bool.const false
+    return
+  end $L1
+  local.get 0   ; arg 0
+  struct.get 52 2   ; std_task$Run__string__bool.left
+  i64.const -1
+  call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+  i64.const 0
+  i64.gt
+  if $L2 void
+  else
+    local.get 0   ; arg 0
+    struct.get 52 2   ; std_task$Run__string__bool.left
+    i64.const 1
+    call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    drop
+    bool.const false
+    return
+  end $L2
+  bool.const true
+  return
+end
+
+fn 78 std_task$give_fork__i64__bool (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 50 0   ; std_task$Run__i64__bool.parallel
+  struct.get 14 3   ; std_task$Parallel__i64.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.gt
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 50 2   ; std_task$Run__i64__bool.left
+    i64.const 1
+    call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    drop
+    return
+  end $L0
+  return
+end
+
+fn 79 std_task$give_fork__string__bool (ref) -> void
+  local.get 0   ; arg 0
+  struct.get 52 0   ; std_task$Run__string__bool.parallel
+  struct.get 34 3   ; std_task$Parallel__string.at_most
+  ref.cast 4   ; i64
+  i64.const 0
+  i64.gt
+  if $L0 void
+    local.get 0   ; arg 0
+    struct.get 52 2   ; std_task$Run__string__bool.left
+    i64.const 1
+    call.import 15   ; std_core$Runtime$atomic_add__std_task_AtomicInt
+    drop
+    return
+  end $L0
+  return
+end
+
+fn 80 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 16   ; system_posix$write$extern_import
+  return
+end

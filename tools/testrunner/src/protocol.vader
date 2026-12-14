@@ -116,6 +116,9 @@ request_record :: fn(case: Case) -> string {
     if case.vm_from_build {
         entries["vm_from"] = JsonString("build")
     }
+    if case.unordered {
+        entries["order"] = JsonString("any")
+    }
     expected :: case.expected_tasks
     if expected != null {
         entries["expect"] = JsonString(expected)
@@ -189,6 +192,7 @@ read_request :: fn(line: string) -> Case | null {
         .modules = strings_member(message, "modules"),
         .target,
         .vm_from_build = string_member(message, "vm_from") == "build",
+        .unordered = string_member(message, "order") == "any",
         .expected_tasks = string_member(message, "expect"),
     }
 }
@@ -260,6 +264,7 @@ test_a_request_reads_back_as_its_case :: fn() -> void {
         .modules = ["helper"],
         .target = Target { .os = .Darwin, .arch = .Arm64 },
         .vm_from_build = true,
+        .unordered = true,
         .expected_tasks = "T3128 T3129",
     }
     sent :: request_record(case)

@@ -1,0 +1,14 @@
+// in_parallel: `each` runs its function on several elements at a time, so the
+// lines it prints come in no set order; `_config.json` compares them as a set.
+module "snippet"
+
+import "std/console"
+import "std/task"
+
+main :: fn() -> i32 {
+    words: string[*]: ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"]
+    words.in_parallel().each((w: string) -> println("${w} has ${w.byte_len()} letters"))
+    n: i64: 12
+    (0..<n).in_parallel().filter((k: i64) -> k % 3 == 0).each((k: i64) -> println("square ${k * k}"))
+    return 0
+}

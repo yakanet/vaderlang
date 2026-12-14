@@ -1,0 +1,45 @@
+# Typecheck
+
+## tests/snippets/each_in_parallel_prints_in_any_order
+  FnDecl         main                 :: fn() -> i32
+  expr 10:30    LambdaExpr     :: fn(string) -> void
+  expr 10:45    CallExpr       :: void
+  expr 10:45    IdentExpr      :: fn(T) -> void
+  expr 10:5     CallExpr       :: Parallel<string>
+  expr 10:5     CallExpr       :: void
+  expr 10:5     FieldExpr      :: fn(fn(string) -> void) -> void
+  expr 10:5     FieldExpr      :: fn(i64) -> Parallel<string>
+  expr 10:5     IdentExpr      :: string[*]
+  expr 10:53    StringLitExpr  :: string
+  expr 10:56    IdentExpr      :: string
+  expr 10:65    CallExpr       :: i64
+  expr 10:65    FieldExpr      :: fn() -> i64
+  expr 10:65    IdentExpr      :: string
+  expr 12:10    IdentExpr      :: i64
+  expr 12:34    LambdaExpr     :: fn(i64) -> bool
+  expr 12:46    BinaryExpr     :: bool
+  expr 12:46    BinaryExpr     :: i64
+  expr 12:46    IdentExpr      :: i64
+  expr 12:6     CallExpr       :: Parallel<i64>
+  expr 12:6     CallExpr       :: Parallel<i64>
+  expr 12:6     CallExpr       :: void
+  expr 12:6     FieldExpr      :: fn(fn(i64) -> bool) -> Parallel<i64>
+  expr 12:6     FieldExpr      :: fn(fn(i64) -> void) -> void
+  expr 12:6     FieldExpr      :: fn(i64) -> Parallel<i64>
+  expr 12:6     RangeExpr      :: Range<i64>
+  expr 12:63    LambdaExpr     :: fn(i64) -> void
+  expr 12:75    CallExpr       :: void
+  expr 12:75    IdentExpr      :: fn(T) -> void
+  expr 12:83    StringLitExpr  :: string
+  expr 12:93    BinaryExpr     :: i64
+  expr 12:93    IdentExpr      :: i64
+  expr 12:97    IdentExpr      :: i64
+  expr 9:23     SeqLitExpr     :: string[*]
+  expr 9:24     StringLitExpr  :: string
+  expr 9:32     StringLitExpr  :: string
+  expr 9:39     StringLitExpr  :: string
+  expr 9:47     StringLitExpr  :: string
+  expr 9:54     StringLitExpr  :: string
+  expr 9:62     StringLitExpr  :: string
+  expr 9:70     StringLitExpr  :: string
+  expr 9:78     StringLitExpr  :: string

@@ -204,6 +204,17 @@ report_of :: fn(
     }
 }
 
+// `actual`, the text of a run of the program of `case`, or its `vm.snapshot` when
+// that records the same run with the lines of stdout in another order, for a case
+// whose lines come in any order: compared alike, and not written again.
+as_recorded :: fn(case: Case, actual: string) -> string {
+    if !case.unordered {
+        return actual
+    }
+    expected :: read_file_string("${case.dir}/${VM_SNAPSHOT}") else return actual
+    return if in_any_order(expected) == in_any_order(actual) { expected } else { actual }
+}
+
 // What shows a stage that fails: the unified diff from its snapshot, at `path`,
 // to its text, or the whole text when it has no snapshot. Null for one that does
 // not fail.

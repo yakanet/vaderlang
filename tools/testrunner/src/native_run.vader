@@ -29,7 +29,7 @@ check_native :: fn(ctx: WorkerContext, case: Case, dir: string) -> StageReport |
     prepared :: program_of(file, BuildRequest { .verify_bounds = true }) else return prepared
     binary :: build_binary(ctx, case, prepared, file, dir) else return binary
     actual :: run_line([binary]) else return actual
-    report :: report_of(case, NATIVE_STAGE, actual, false, began)
+    report :: report_of(case, NATIVE_STAGE, case.as_recorded(actual), false, began)
     detail :: report.detail else return report
     return StageReport { ...report, .detail = "${detail}(the binary is kept: ${binary})\n" }
 }

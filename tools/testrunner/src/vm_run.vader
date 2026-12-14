@@ -29,7 +29,7 @@ check_run :: fn(case: Case, update: bool) -> StageReport | CaseFailure {
     began :: monotonic()
     bytecode :: program_bytecode(case) else return bytecode
     actual :: run_program(case, bytecode)
-    return report_of(case, VM_STAGE, actual, update, began)
+    return report_of(case, VM_STAGE, case.as_recorded(actual), update, began)
 }
 
 // The `.virt` text of the program of `case`, or why there is none.

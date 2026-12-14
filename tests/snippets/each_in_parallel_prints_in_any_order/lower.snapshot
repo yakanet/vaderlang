@@ -1,0 +1,203 @@
+# Lower
+
+## snippet
+  snippet.main :: fn() -> i32 {  // snippet$main
+      words: string[*] = ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"] :string[*]
+      std.task.each<string>(std.task.in_parallel<string>(words, i64(0)), __lambda_snippet_0)
+      n: i64 = 12
+      std.task.each<i64>(std.task.filter<i64>(std.task.in_parallel(Range<i64> {
+          .start = i64(0),
+          .end = n,
+          .inclusive = false,
+          .done = false,
+          .cursor = i64(0),
+      }, i64(0)), __lambda_snippet_1), __lambda_snippet_2)
+      return 0
+  }
+  __lambda_snippet_0 :: fn(w: string) -> void {
+      std.console.println<string>({
+          __p_0: string = w
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " has ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, std_core$Intrinsic$byte_len(w))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " letters")
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  __lambda_snippet_1 :: fn(k: i64) -> bool {
+      (k % i64(3)) == i64(0)
+  }
+  __lambda_snippet_2 :: fn(k: i64) -> void {
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "square ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, k * k)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.Range<i64>.contains  // std_core$Range$Contains$contains__i64
+    fn std.core.Range<i64>.next  // std_core$Range$Iterator$next__i64
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.i64.step  // std_core$i64$Step$step
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Range<i64>  // std_core$Range__i64
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/runtime/scheduler
+    struct std.runtime.scheduler.Mutex  // std_runtime_scheduler$Mutex
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/task
+    fn __defer_std_task_38
+    fn __defer_std_task_40
+    fn __defer_std_task_44
+    fn __defer_std_task_46
+    fn __lambda_std_task_0
+    fn __lambda_std_task_10
+    fn __lambda_std_task_12
+    fn __lambda_std_task_13
+    fn __lambda_std_task_15
+    fn __lambda_std_task_16
+    fn __lambda_std_task_18
+    fn __lambda_std_task_2
+    fn __lambda_std_task_20
+    fn __lambda_std_task_22
+    fn __lambda_std_task_24
+    fn __lambda_std_task_26
+    fn __lambda_std_task_28
+    fn __lambda_std_task_30
+    fn __lambda_std_task_32
+    fn __lambda_std_task_34
+    fn __lambda_std_task_36
+    fn __lambda_std_task_4
+    fn __lambda_std_task_42
+    fn __lambda_std_task_48
+    fn __lambda_std_task_5
+    fn __lambda_std_task_50
+    fn __lambda_std_task_7
+    fn __lambda_std_task_8
+    fn std.task.drain<i64, bool>  // std_task$drain__i64__bool
+    fn std.task.drain<string, bool>  // std_task$drain__string__bool
+    fn std.task.each<i64>  // std_task$each__i64
+    fn std.task.each<string>  // std_task$each__string
+    fn std.task.end_fork<AnyObject>  // std_task$end_fork__AnyObject
+    fn std.task.end_fork<bool>  // std_task$end_fork__bool
+    fn std.task.filter<i64>  // std_task$filter__i64
+    fn std.task.finish_fork<Folded<bool>[*]>  // std_task$finish_fork__std_task_Folded_bool___
+    fn std.task.finish_fork<bool>  // std_task$finish_fork__bool
+    fn std.task.flag_of  // std_task$flag_of
+    fn std.task.gather<i64, bool>  // std_task$gather__i64__bool
+    fn std.task.gather<string, bool>  // std_task$gather__string__bool
+    fn std.task.give_fork<i64, bool>  // std_task$give_fork__i64__bool
+    fn std.task.give_fork<string, bool>  // std_task$give_fork__string__bool
+    fn std.task.in_parallel  // std_task$in_parallel_3
+    fn std.task.in_parallel<string>  // std_task$in_parallel__string
+    fn std.task.lane<i64, bool>  // std_task$lane__i64__bool
+    fn std.task.lane<string, bool>  // std_task$lane__string__bool
+    fn std.task.lanes<i64, bool>  // std_task$lanes__i64__bool
+    fn std.task.lanes<string, bool>  // std_task$lanes__string__bool
+    fn std.task.lanes_for  // std_task$lanes_for
+    fn std.task.load  // std_task$load_1
+    fn std.task.part<i64, bool>  // std_task$part__i64__bool
+    fn std.task.part<string, bool>  // std_task$part__string__bool
+    fn std.task.range_length  // std_task$range_length
+    fn std.task.run_fork<AnyObject>  // std_task$run_fork__AnyObject
+    fn std.task.run_fork<bool>  // std_task$run_fork__bool
+    fn std.task.split<i64, bool>  // std_task$split__i64__bool
+    fn std.task.split<string, bool>  // std_task$split__string__bool
+    fn std.task.spread<i64, bool>  // std_task$spread__i64__bool
+    fn std.task.spread<string, bool>  // std_task$spread__string__bool
+    fn std.task.start_fork<Folded<bool>[*]>  // std_task$start_fork__AnyObject
+    fn std.task.start_fork<bool>  // std_task$start_fork__bool
+    fn std.task.take_fork<i64, bool>  // std_task$take_fork__i64__bool
+    fn std.task.take_fork<string, bool>  // std_task$take_fork__string__bool
+    fn std.task.through<i64, i64>  // std_task$through__i64__i64
+    fn std.task.wait_for_fork<Folded<bool>[*]>  // std_task$wait_for_fork__AnyObject
+    fn std.task.wait_for_fork<bool>  // std_task$wait_for_fork__bool
+    fn std.task.within_at_most<i64>  // std_task$within_at_most__i64
+    fn std.task.within_at_most<string>  // std_task$within_at_most__string
+    struct __defer_env_std_task_39
+    struct __defer_env_std_task_41
+    struct __defer_env_std_task_45
+    struct __defer_env_std_task_47
+    struct __lambda_env_std_task_1
+    struct __lambda_env_std_task_11
+    struct __lambda_env_std_task_14
+    struct __lambda_env_std_task_17
+    struct __lambda_env_std_task_19
+    struct __lambda_env_std_task_21
+    struct __lambda_env_std_task_23
+    struct __lambda_env_std_task_25
+    struct __lambda_env_std_task_27
+    struct __lambda_env_std_task_29
+    struct __lambda_env_std_task_3
+    struct __lambda_env_std_task_31
+    struct __lambda_env_std_task_33
+    struct __lambda_env_std_task_35
+    struct __lambda_env_std_task_37
+    struct __lambda_env_std_task_43
+    struct __lambda_env_std_task_49
+    struct __lambda_env_std_task_51
+    struct __lambda_env_std_task_6
+    struct __lambda_env_std_task_9
+    struct std.task.AtomicBool  // std_task$AtomicBool
+    struct std.task.AtomicInt  // std_task$AtomicInt
+    struct std.task.Fold<i64, bool>  // std_task$Fold__i64__bool
+    struct std.task.Fold<string, bool>  // std_task$Fold__string__bool
+    struct std.task.Folded<bool>  // std_task$Folded__bool
+    struct std.task.Fork<AnyObject>  // std_task$Fork__AnyObject
+    struct std.task.Fork<Folded<bool>[]>  // std_task$Fork__std_task_Folded_bool___
+    struct std.task.Fork<bool>  // std_task$Fork__bool
+    struct std.task.Parallel<i64>  // std_task$Parallel__i64
+    struct std.task.Parallel<string>  // std_task$Parallel__string
+    struct std.task.Pulled<i64>  // std_task$Pulled__i64
+    struct std.task.Pulled<string>  // std_task$Pulled__string
+    struct std.task.Run<i64, bool>  // std_task$Run__i64__bool
+    struct std.task.Run<string, bool>  // std_task$Run__string__bool
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

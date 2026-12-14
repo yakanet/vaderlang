@@ -236,6 +236,9 @@ Case :: struct {
     /// links from source: its `_config.json` says so, or it has no bytecode
     /// snapshot.
     vm_from_build: bool = false
+    /// Whether the lines of its stdout come in any order, as its `_config.json`
+    /// says.
+    unordered: bool = false
     /// What the task check answers on it, `accepted` or its codes (`T3128 T3129`),
     /// as the header of a fixture of the concurrency corpus says; null elsewhere.
     expected_tasks: string | null = null
@@ -357,6 +360,7 @@ find_snippets :: fn(found: Discovery, phases: string[]) -> void {
                     .phases = kept,
                     .modules = config.modules,
                     .vm_from_build = vm_from_build(dir, config),
+                    .unordered = config.unordered,
                 },
             )
         }

@@ -119,7 +119,7 @@ program_end :: fn(slot: Slot, case: Case, reports: Reports, died: string) -> Sta
         return null
     }
     actual :: run_text(reports.output.stdout.to_string(), stderr, STOPPED_EXIT)
-    return report_of(case, VM_STAGE, actual, slot.update, began)
+    return report_of(case, VM_STAGE, case.as_recorded(actual), slot.update, began)
 }
 
 // Send `case` to `worker` and read its reports until the end of the case or of

@@ -32,8 +32,8 @@ check_wasi :: fn(case: Case, dir: string) -> StageReport | CaseFailure {
     path :: "${case.dir}/${VM_SNAPSHOT}"
     expected :: read_file_string(path)
         else return CaseFailure { .message = "`${path}`: ${expected.message()}" }
-    want :: kept_by_wasi(expected)
-    got :: kept_by_wasi(actual)
+    want :: kept_by_wasi(expected, case.unordered)
+    got :: kept_by_wasi(actual, case.unordered)
     config :: read_config(case.dir)
     result :: wasi_verdict(want == got, config is SnippetConfig && config.wasi.differs)
     detail :: if result == .Failed {
@@ -65,10 +65,12 @@ skipped :: fn(began: Monotonic) -> StageReport = StageReport {
 }
 
 // What a run under WASI keeps of `run`, a text `run_text` records: its stdout,
-// and whether it failed.
-kept_by_wasi :: fn(run: string) -> string {
+// its lines sorted when they come in any order (`unordered`), and whether it
+// failed.
+kept_by_wasi :: fn(run: string, unordered: bool) -> string {
     failed :: if run_section(run, EXIT_HEADER).trim() == "0" { "no" } else { "yes" }
-    return "${STDOUT_HEADER}\n${run_section(run, STDOUT_HEADER)}# failed\n${failed}\n"
+    kept :: "${STDOUT_HEADER}\n${run_section(run, STDOUT_HEADER)}# failed\n${failed}\n"
+    return if unordered { in_any_order(kept) } else { kept }
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -78,14 +80,14 @@ import "std/testing"
 @test
 test_kept_by_wasi_drops_the_exit_code :: fn() -> void {
     assert_eq(
-        kept_by_wasi("# stdout\na\n# stderr\nboom\n# exit\n3\n"),
+        kept_by_wasi("# stdout\na\n# stderr\nboom\n# exit\n3\n", false),
         "# stdout\na\n# failed\nyes\n",
     )
 }
 
 @test
 test_kept_by_wasi_of_a_silent_success :: fn() -> void {
-    assert_eq(kept_by_wasi("# exit\n0\n"), "# stdout\n# failed\nno\n")
+    assert_eq(kept_by_wasi("# exit\n0\n", false), "# stdout\n# failed\nno\n")
 }
 
 @test

@@ -3,8 +3,9 @@
 // Every key is optional, and a snippet without the file takes every default. The
 // file may name the phases its snapshots cover (`phases`), the modules the
 // module-scoped dumps show (`modules`), where its native run is not checked
-// (`native`), where and from what its run on the VM is (`vm`), and why its run
-// under wasmtime is not checked or differs from it (`wasi`). A file with a
+// (`native`), where and from what its run on the VM is (`vm`), why its run
+// under wasmtime is not checked or differs from it (`wasi`), and why the lines
+// of its stdout come in any order (`unordered`). A file with a
 // problem is reported and its snippet is not checked: read as the defaults, a
 // mistyped phase would turn a check off in silence, or let `--update` write the
 // snapshots of phases the snippet does not keep.
@@ -27,6 +28,9 @@ SnippetConfig :: struct {
     native: RunConfig = RunConfig {}
     vm: RunConfig = RunConfig {}
     wasi: RunConfig = RunConfig {}
+    /// The lines of its stdout come in any order: its runs are compared with its
+    /// `vm.snapshot` line for line, whatever their order (`unordered`, the reason).
+    unordered: bool = false
 }
 
 // What a `_config.json` says of a run of its snippet.
@@ -52,7 +56,7 @@ ConfigProblems :: struct {
 CONFIG_FILE :: "_config.json"
 
 // The keys of a `_config.json`, and those each run takes.
-CONFIG_KEYS: string[*]: ["phases", "modules", "native", "vm", "wasi"]
+CONFIG_KEYS: string[*]: ["phases", "modules", "native", "vm", "wasi", "unordered"]
 NATIVE_KEYS: string[*]: ["skip", "skip_on"]
 VM_KEYS: string[*]: ["skip", "skip_on", "from"]
 WASI_KEYS: string[*]: ["skip", "differs"]
@@ -88,12 +92,17 @@ config_of :: fn(raw: JsonObject, problems: string[*]) -> SnippetConfig {
     for key in unknown_keys(raw, CONFIG_KEYS) {
         problems.push("unknown key `${key}`")
     }
+    unordered :: raw.entries["unordered"]
+    if unordered != null {
+        check_reason("unordered", unordered, problems)
+    }
     return SnippetConfig {
         .phases = listed_phases(raw.entries["phases"], problems),
         .modules = listed_modules(raw.entries["modules"], problems),
         .native = run_of("native", raw.entries["native"], NATIVE_KEYS, problems),
         .vm = run_of("vm", raw.entries["vm"], VM_KEYS, problems),
         .wasi = run_of("wasi", raw.entries["wasi"], WASI_KEYS, problems),
+        .unordered = unordered != null,
     }
 }
 
@@ -214,7 +223,7 @@ file_problems :: fn(raw: JsonObject, config: SnippetConfig, dir: string) -> stri
     if exists("${dir}/${VM_SNAPSHOT}") {
         return out
     }
-    for side in ["native", "vm", "wasi"] {
+    for side in ["native", "vm", "wasi", "unordered"] {
         if raw.entries[side] != null {
             out.push("`${side}` describes a run, and no `${VM_SNAPSHOT}` records one")
         }
@@ -247,6 +256,15 @@ problems_of :: fn(text: string) -> string[*] {
 test_a_config_with_known_keys_has_no_problem :: fn() -> void {
     text :: "{\"phases\": [\"lexer\"], \"modules\": [\"m\"], \"vm\": {\"from\": \"build\"}}"
     assert_eq(problems_of(text).len(), 0)
+}
+
+@test
+test_an_unordered_config_gives_its_reason :: fn() -> void {
+    assert_eq(problems_of("{\"unordered\": \"tasks print\"}").len(), 0)
+    assert_eq(
+        problems_of("{\"unordered\": true}").join("|"),
+        "`unordered` is its reason, a non-empty string",
+    )
 }
 
 @test

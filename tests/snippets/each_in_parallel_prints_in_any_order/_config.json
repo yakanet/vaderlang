@@ -1,0 +1,3 @@
+{
+  "unordered": "`each` runs on several workers at once: its lines come in any order"
+}

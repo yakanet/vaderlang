@@ -12,6 +12,7 @@ module "tools/testrunner/src"
 import "std/char"
 import "std/console"
 import "std/iter"
+import "std/sort"
 import "std/string"
 import "std/string_builder"
 
@@ -69,6 +70,23 @@ run_section :: fn(run: string, header: string) -> string {
         }
     }
     return out.to_string()
+}
+
+// `run`, a text `run_text` records, with the lines of its stdout sorted: two runs
+// that wrote the same lines in another order read alike.
+in_any_order :: fn(run: string) -> string {
+    lines :: run.split("\n")
+    if lines[0] != STDOUT_HEADER {
+        return run
+    }
+    end := 1
+    for end < lines.len() && !lines[end].starts_with("# ") {
+        end += 1
+    }
+    out: string[*]: [STDOUT_HEADER]
+    out.push_all(sort(lines[1..<end], (a, b) -> a < b))
+    out.push_all(lines[end..<lines.len()])
+    return out.join("\n")
 }
 
 // Whether `stderr` holds the line a run stopped by a trap or a panic ends on.
@@ -142,4 +160,13 @@ test_a_vm_panic_keeps_its_word :: fn() -> void {
 @test
 test_a_message_keeps_a_pc_it_does_not_end_on :: fn() -> void {
     assert_eq(native_line("vader vm: at pc=x"), "vader: trap: at pc=x")
+}
+
+@test
+test_in_any_order_sorts_the_lines_of_stdout_only :: fn() -> void {
+    assert_eq(
+        in_any_order("# stdout\nb\na\n# stderr\nz\ny\n# exit\n0\n"),
+        "# stdout\na\nb\n# stderr\nz\ny\n# exit\n0\n",
+    )
+    assert_eq(in_any_order("# exit\n1\n"), "# exit\n1\n")
 }
