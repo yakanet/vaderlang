@@ -1232,35 +1232,33 @@ void vader_major_collect(void);
  * free. */
 typedef struct vader_gc_frame {
     struct vader_gc_frame* prev;
-    uint32_t               nrefs;
-    /* Count of raw-ref roots: `void*` locals carrying a concrete ref unboxed. */
-    uint32_t               nraw;
+    /* Boxed roots: `ptrs[i]` addresses a `vader_box_t` local. */
     vader_box_t**          ptrs;
     /* Raw-ref roots : `raw[i]` is a `void**` addressing a `void*` local that
      * holds a concrete ref. Scanned via `vader_gc_scan_raw` (forwards the
-     * referent, handles NULL, fires the write barrier). NULL in a frame with no
-     * raw-ref local. */
+     * referent, handles NULL, fires the write barrier). */
     void***                raw;
-    /* Count of stack-object roots: GC structs the escape analysis proved
-     * non-escaping and stack-allocated (a `StructNew.stack` in the emit). */
-    uint32_t               nstack;
     /* Stack-object roots : `stack_objs[i]` is a `void*` to a GC struct living
-     * on the C stack. Scanned via `vader_gc_scan_object` so its pointer FIELDS
-     * are forwarded across a collection: the object itself never moves. A stack
-     * address is off-arena, so `vader_gc_forward` skips the object entirely;
-     * without this its captured heap refs go stale. NULL until codegen registers
-     * the object once fully initialised. */
+     * on the C stack, which the escape analysis proved does not escape.
+     * Scanned via `vader_gc_scan_object` so its pointer FIELDS are forwarded
+     * across a collection: the object itself never moves. A stack address is
+     * off-arena, so `vader_gc_forward` skips the object entirely; without this
+     * its captured heap refs go stale. */
     void**                 stack_objs;
-    /* Count of atom roots: `string` locals and parameters. */
-    uint32_t               natoms;
-    /* Atom roots : `atoms[i]` addresses a `vader_string_t` local. A string is an
-     * atom ID (`uint32_t`), not a pointer, so it CANNOT live in `ptrs` or `raw`:
-     * both are pointer arrays. The conservative C-stack scan is no substitute:
-     * it finds an ID only if the C compiler spilled it rather than kept it in a
-     * register, and a string must survive a collection point between two reads
-     * (`concat_N` reads its parameters' lengths, allocates the output buffer,
-     * then reads their bytes). */
+    /* Atom roots : `atoms[i]` addresses a `vader_string_t` local or parameter.
+     * A string is an atom ID (`uint32_t`), not a pointer, so it CANNOT live in
+     * `ptrs` or `raw`: both are pointer arrays. The conservative C-stack scan is
+     * no substitute: it finds an ID only if the C compiler spilled it rather
+     * than kept it in a register, and a string must survive a collection point
+     * between two reads (`concat_N` reads its parameters' lengths, allocates the
+     * output buffer, then reads their bytes). */
     vader_string_t**       atoms;
+    /* How many roots each list holds. The four counts sit together after the
+     * pointers, which leaves the frame no padding. */
+    uint32_t               nrefs;
+    uint32_t               nraw;
+    uint32_t               nstack;
+    uint32_t               natoms;
 } vader_gc_frame_t;
 
 /* What a virtual thread carries from one run to the next. The worker that runs
