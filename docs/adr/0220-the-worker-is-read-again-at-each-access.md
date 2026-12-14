@@ -11,13 +11,22 @@ worker is a thread-local again. A prototype moved a parked task that had
 allocated nothing in young since its worker's last minor emptied it, let an idle
 worker take ready tasks in batches, asked a busy one to empty its young when none
 could move, brought a task woken towards a resting worker to the waker's, and let
-an idle worker look for work for 50 µs before resting. Medians of fifteen
+an idle worker look for work for 50 microseconds before resting. Medians of fifteen
 interleaved runs, macOS arm64: `tasks_shifting_load` 180 -> 147 ms on 2 workers
 and 121 -> 110 on 8, but `tasks_pool` 412 -> 445 on 2 and 78 -> 137 on 8,
 `tasks_many_waiting` 418 -> 530 on 2. A task that allocates stays on its worker
 until a minor of that worker, however fast the wake; and `tasks_many_waiting`
 costs what it costs on one worker. A young generation that follows its task
 would lift the first limit.
+
+**Restored (2026-12-14)**: each minor now empties every young generation
+([0227](0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md),
+[0228](0228-a-value-passes-to-another-worker-as-it-is.md)), so a thread holds
+nothing that pins it to a worker, and
+[0229](0229-a-started-thread-goes-where-a-worker-is-free.md) moves it. The read
+costs `tasks_locked` 57 to 83 % from 2 workers and `task_switch` 6 to 8 %; a
+first measure gave `sort_by` 17 to 28 %, which the measures of 0229 no longer
+show.
 
 ## Context
 

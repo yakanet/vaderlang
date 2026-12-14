@@ -822,9 +822,6 @@ static void vader_gc_minor_finish(vader_worker_t* w) {
     } else {
         young->from.cur = young->from.base;
     }
-    /* Survivors that stayed young, the old generation being full, keep the
-     * threads that may hold them in the list. */
-    if (young->from.cur == young->from.base) vader_virtual_thread_forget_ran(w);
     vader_alloc_limit_refresh(w);
     if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_minor(w, abandoned.base, abandoned.cur);
     if (VADER_UNLIKELY(g_gc_poison)) {
@@ -842,6 +839,21 @@ static void vader_gc_minor_finish(vader_worker_t* w) {
      * from `vader_major_collect`): a minor never touches them. A string is a
      * `u32` atom id, plain data to the GC, which the conservative scan
      * ignores. */
+}
+
+/* Finish every young generation, once each is traced; whether none of them
+ * holds a survivor after. A thread may hold a survivor of any of them, which
+ * the old generation had no room for: the lists of the threads that ran are
+ * forgotten only when every young generation is empty. */
+static bool vader_gc_minor_finish_all(void) {
+    bool empty = true;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        vader_gc_minor_finish(g_workers[i]);
+        if (g_workers[i]->young.from.cur != g_workers[i]->young.from.base) empty = false;
+    }
+    if (!empty) return false;
+    for (size_t i = 0; i < g_worker_count; i++) vader_virtual_thread_forget_ran(g_workers[i]);
+    return true;
 }
 
 void vader_minor_collect(void) {
@@ -1010,12 +1022,7 @@ static bool vader_gc_minor_stopped(vader_worker_t* w) {
         g_minor_parallel = 0;
         vader_young_span_clear();
     }
-    bool empty = true;
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_gc_minor_finish(g_workers[i]);
-        if (g_workers[i]->young.from.cur != g_workers[i]->young.from.base) empty = false;
-    }
-    return empty;
+    return vader_gc_minor_finish_all();
 }
 
 /* Empty every young generation, from `w`: a pointer into one may sit
@@ -1132,10 +1139,8 @@ void vader_major_collect(void) {
         vader_gc_minor_trace(g_workers[i], g_workers[i] == w);
     }
     vader_young_span_clear();
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_gc_minor_finish(g_workers[i]);
-        g_workers[i]->cycle = VADER_CYCLE_NONE;
-    }
+    (void) vader_gc_minor_finish_all();
+    for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->cycle = VADER_CYCLE_NONE;
 
     /* 2. Toggle the epoch mark value. Last epoch's live objects carry the old
      * value, so they now read as "unmarked" with no clear pass; the mark phase

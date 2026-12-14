@@ -359,6 +359,9 @@ static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_t
  * thread has one from the start. One thread is the scheduler's, which runs
  * `vader_scheduler_loop` and which a thread switches to when it ends. */
 
+/* Make the calling system thread's storage the worker `vader_worker` reads:
+ * first thing on a system thread that runs Vader code. */
+static void vader_worker_bind(void);
 /* Make the scheduler's thread, once. */
 static void vader_virtual_thread_start_scheduler(void);
 /* Several workers start: the pool of records takes a lock of its own. */
@@ -378,6 +381,16 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry);
 static size_t vader_virtual_thread_unstarted_count(void);
 /* Make `handle`, which no worker started, one of the calling worker's. */
 static void vader_virtual_thread_adopt_unstarted(int64_t handle);
+/* Whether a started thread may go on on another worker: the worker is read
+ * again at each access, and a thread's stack is not a fiber of the system
+ * thread that adopted it. */
+static int vader_virtual_thread_may_move(void);
+/* Whether the started thread `handle` runs now, on its worker, whose lock the
+ * caller holds: one made ready before it parked runs until it does. */
+static int vader_virtual_thread_is_running(int64_t handle);
+/* Make the started thread `handle`, which waits on another worker, one of the
+ * calling worker's; the caller holds the lock of both workers. */
+static void vader_virtual_thread_move_here(int64_t handle);
 /* Leave the running thread for the live thread `to`. */
 static void vader_virtual_thread_switch(int64_t to);
 /* Leave the running thread for the scheduler's. */

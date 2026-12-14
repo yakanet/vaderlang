@@ -475,7 +475,8 @@ leaves. Each thread
 has its own shadow stack and defer stack. A major walks those of every thread,
 and scans each parked stack conservatively, its saved registers included. A minor
 walks those of the thread its worker runs, and of the parked threads that ran
-since the last minor of that worker emptied young: the others hold nothing young
+there since the last minor that emptied every young generation: the others hold
+nothing young
 ([ADR 0216](adr/0216-a-minor-reads-only-the-threads-that-ran.md)). It also walks
 the global roots, the cells of the singletons, which sit at the bottom of the main
 thread's shadow stack and which any thread writes, and the entries of the threads
@@ -492,7 +493,15 @@ worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps
 free thread records of its own, so a launch rarely takes a shared lock
-([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A thread can watch a
+([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). Code
+reads the state of its worker from the thread register at each access, on macOS
+and Linux, so that a thread can come back from a park on another system thread
+([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a worker with
+nothing to run takes the oldest ready thread of the worker that has the most, and
+a thread made ready behind another on a busy worker rouses a resting one to take
+one. The main
+thread stays on the main system thread
+([ADR 0229](adr/0229-a-started-thread-goes-where-a-worker-is-free.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a

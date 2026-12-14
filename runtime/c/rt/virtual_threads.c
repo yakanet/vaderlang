@@ -18,7 +18,7 @@
 
 #include "internal.h"
 
-_Thread_local vader_worker_t vader_worker;
+_Thread_local vader_worker_t vader_worker_storage;
 
 #if defined(_WIN32)
 #  define VADER_VIRTUAL_THREAD_SUPPORTED 1
@@ -98,9 +98,9 @@ typedef struct vader_virtual_thread {
     /* Read without a lock by a worker that wakes or cancels the thread. */
     _Atomic uint32_t generation;
     size_t   live_slot;     /* in its worker's `live` */
-    /* The worker that runs it, from its start to its end: the worker of the
-     * thread that created it, or the first to take it from the threads no
-     * worker started, NULL until then. */
+    /* The worker whose live threads hold it: the worker of the thread that
+     * created it, or the first to take it from the threads no worker started,
+     * NULL until then; then any worker it moves to. */
     vader_worker_t* worker;
     _Atomic uint8_t state;
     /* Windows: whether its fiber can run the next thread, which it does from
@@ -553,6 +553,13 @@ static void vader_virtual_thread_live_add(vader_virtual_thread_t* t) {
     vader_virtual_thread_note_ran(&vader_worker, t);
 }
 
+/* Take `t` out of the live threads of `w`: the last one takes its place. */
+static void vader_virtual_thread_live_remove(vader_worker_t* w, vader_virtual_thread_t* t) {
+    vader_virtual_thread_t* last = w->live[--w->live_count];
+    w->live[t->live_slot] = last;
+    last->live_slot = t->live_slot;
+}
+
 static void vader_virtual_thread_init(void) {
     if (vader_worker.current != NULL) return;
     vader_gc_frame_t* bottom = vader_worker.running.gc_top;
@@ -660,9 +667,7 @@ static VADER_NOINLINE void vader_virtual_thread_release_ended(void) {
     vader_virtual_thread_t* t = vader_worker.ended;
     if (t == NULL) return;
     vader_worker.ended = NULL;
-    vader_virtual_thread_t* last = vader_worker.live[--vader_worker.live_count];
-    vader_worker.live[t->live_slot] = last;
-    last->live_slot = t->live_slot;
+    vader_virtual_thread_live_remove(&vader_worker, t);
     free(t->saved.defer_stack);
     t->saved.defer_stack = NULL;
     t->saved.defer_len = 0u;
@@ -778,6 +783,21 @@ static size_t vader_virtual_thread_unstarted_count(void) {
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
     g_virtual_thread_unstarted_len--;
     vader_virtual_thread_live_add(vader_virtual_thread_record(vader_virtual_thread_index(handle)));
+}
+
+static int vader_virtual_thread_may_move(void) {
+    return VADER_WORKER_REREAD && !VADER_VIRTUAL_THREAD_FIBERS;
+}
+
+static int vader_virtual_thread_is_running(int64_t handle) {
+    const vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
+    return t->worker != NULL && t->worker->current == t;
+}
+
+static void vader_virtual_thread_move_here(int64_t handle) {
+    vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
+    vader_virtual_thread_live_remove(t->worker, t);
+    vader_virtual_thread_live_add(t);
 }
 
 static void vader_virtual_thread_switch(int64_t to) {
@@ -985,6 +1005,20 @@ static size_t vader_virtual_thread_unstarted_count(void) {
 }
 
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
+    (void) handle;
+    vader_trap("virtual threads: no stack switch on this target");
+}
+
+static int vader_virtual_thread_may_move(void) {
+    return 0;
+}
+
+static int vader_virtual_thread_is_running(int64_t handle) {
+    (void) handle;
+    return 0;
+}
+
+static void vader_virtual_thread_move_here(int64_t handle) {
     (void) handle;
     vader_trap("virtual threads: no stack switch on this target");
 }

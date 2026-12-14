@@ -5,6 +5,9 @@
 Accepted (2026-11-20), on the branch that spreads tasks over several cores.
 Where an unstarted task starts is now
 [0218](0218-a-launched-task-waits-on-its-launchers-worker.md).
+Superseded on macOS and Linux by
+[0229](0229-a-started-thread-goes-where-a-worker-is-free.md): a started task
+changes worker.
 
 ## Context
 
