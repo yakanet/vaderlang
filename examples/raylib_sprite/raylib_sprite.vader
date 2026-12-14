@@ -24,8 +24,8 @@ SPRITE :: @comptime {
     return read
 }
 
-SCREEN_WIDTH: i32: 800
-SCREEN_HEIGHT: i32: 450
+SCREEN_WIDTH :: 800
+SCREEN_HEIGHT:: 450
 /// Sprite speed, in pixels per second.
 SPEED: f32: 240.0
 
@@ -39,17 +39,12 @@ main :: fn() -> i32 {
         return 1
     }
     defer unload_texture(sprite)
-    max_x :: f32(SCREEN_WIDTH - sprite.width)
+    max_x :: f32(SCREEN_WIDTH  - sprite.width)
     max_y :: f32(SCREEN_HEIGHT - sprite.height)
     position :: Vector2 { .x = max_x / 2.0, .y = max_y / 2.0 }
     for !window_should_close() {
         step :: SPEED * get_frame_time()
-        if is_key_down(.Right) { position.x += step }
-        if is_key_down(.Left)  { position.x -= step }
-        if is_key_down(.Down)  { position.y += step }
-        if is_key_down(.Up)    { position.y -= step }
-        position.x = clamp(position.x, 0.0, max_x)
-        position.y = clamp(position.y, 0.0, max_y)
+        position.update(step, max_x..<max_y)
         begin_drawing()
         clear_background(RAYWHITE)
         draw_texture_v(sprite, position, WHITE)
@@ -58,4 +53,13 @@ main :: fn() -> i32 {
         end_drawing()
     }
     return 0
+}
+
+update :: fn (position: Vector2, step: f32, max: Range<f32>) {
+    if is_key_down(.Right) { position.x += step }
+    if is_key_down(.Left)  { position.x -= step }
+    if is_key_down(.Down)  { position.y += step }
+    if is_key_down(.Up)    { position.y -= step }
+    position.x = clamp(position.x, 0.0, max.start)
+    position.y = clamp(position.y, 0.0, max.end)
 }
