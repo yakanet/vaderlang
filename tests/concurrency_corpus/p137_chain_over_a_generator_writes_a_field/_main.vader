@@ -1,0 +1,28 @@
+// P137: the function a step runs on the elements of a generator, several at a
+// time, writes one field.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+numbers :: fn(n: i64) -> Iterator<i64> {
+    for k in 0..<n {
+        yield k
+    }
+}
+
+main :: fn() -> i32 {
+    c :: Counter {}
+    total :: numbers(10).in_parallel().map(fn(k: i64) -> i64 {
+        c.n += k
+        return k
+    }).sum()
+    return i32(total + c.n)
+}

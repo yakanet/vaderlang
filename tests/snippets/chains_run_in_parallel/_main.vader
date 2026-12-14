@@ -1,5 +1,6 @@
-// in_parallel on arrays and ranges: steps chained up to a terminal, the order of
-// the source kept, and `at_most` bounding the elements that wait at once.
+// in_parallel on arrays, ranges and a generator: steps chained up to a terminal,
+// the order of the source kept, and `at_most` bounding the elements that wait at
+// once.
 module "snippet"
 
 import "std/console"
@@ -23,6 +24,15 @@ wait_a_little :: fn(peak: Peak, k: i64) -> i64 {
     return k
 }
 
+// The even integers below `n`, one at a time.
+evens :: fn(n: i64) -> Iterator<i64> {
+    for k in 0..<n {
+        if k % 2 == 0 {
+            yield k
+        }
+    }
+}
+
 main :: fn() -> i32 {
     words: string[*]: ["pear", "fig", "kiwi", "yam", "plum"]
     println("${words.in_parallel().map((w: string) -> w.byte_len()).collect()}")
@@ -32,6 +42,8 @@ main :: fn() -> i32 {
     println((1..=n).in_parallel().filter((k: i64) -> k % 7 == 0).map((k: i64) -> k * k).sum())
     println("${(0..<10).in_parallel().flat_map((k: i32) -> [k, -k]).collect()}")
     println((0..<n).in_parallel().any_match((k: i64) -> k == 999))
+    println("${evens(20).in_parallel().map((k: i64) -> k * k).collect()}")
+    println(evens(n).in_parallel().filter((k: i64) -> k % 3 == 0).count())
     peak :: Peak {}
     waited :: (0..<24).in_parallel(at_most = 3).map((k: i32) -> wait_a_little(peak, i64(k))).sum()
     println("${waited}, never more than 3 at once: ${peak.most.load() <= 3}")

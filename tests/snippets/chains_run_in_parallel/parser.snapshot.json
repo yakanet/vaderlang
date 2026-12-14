@@ -336,6 +336,105 @@
       },
       {
         "kind": "FnDecl",
+        "name": "evens",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [
+          {
+            "name": "n",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "i64"
+            },
+            "defaultValue": null,
+            "variadic": false
+          }
+        ],
+        "returnType": {
+          "kind": "GenericInstExpr",
+          "callee": {
+            "kind": "IdentExpr",
+            "name": "Iterator"
+          },
+          "typeArgs": [
+            {
+              "kind": "IdentExpr",
+              "name": "i64"
+            }
+          ]
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [
+            {
+              "kind": "ForStmt",
+              "label": null,
+              "form": {
+                "kind": "in",
+                "binding": "k",
+                "iter": {
+                  "kind": "RangeExpr",
+                  "inclusive": false,
+                  "lower": {
+                    "kind": "IntLitExpr",
+                    "value": "0n"
+                  },
+                  "upper": {
+                    "kind": "IdentExpr",
+                    "name": "n"
+                  }
+                }
+              },
+              "body": {
+                "kind": "BlockExpr",
+                "stmts": [],
+                "trailing": {
+                  "kind": "IfExpr",
+                  "cond": {
+                    "kind": "BinaryExpr",
+                    "op": "eq",
+                    "left": {
+                      "kind": "BinaryExpr",
+                      "op": "mod",
+                      "left": {
+                        "kind": "IdentExpr",
+                        "name": "k"
+                      },
+                      "right": {
+                        "kind": "IntLitExpr",
+                        "value": "2n"
+                      }
+                    },
+                    "right": {
+                      "kind": "IntLitExpr",
+                      "value": "0n"
+                    }
+                  },
+                  "then": {
+                    "kind": "BlockExpr",
+                    "stmts": [
+                      {
+                        "kind": "YieldStmt",
+                        "value": {
+                          "kind": "IdentExpr",
+                          "name": "k"
+                        }
+                      }
+                    ],
+                    "trailing": null
+                  },
+                  "else": null
+                }
+              },
+              "isComptime": false
+            }
+          ],
+          "trailing": null
+        },
+        "decorators": []
+      },
+      {
+        "kind": "FnDecl",
         "name": "main",
         "visibility": "private",
         "typeParams": [],
@@ -1017,6 +1116,208 @@
                           "spread": false
                         }
                       ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "CallExpr",
+                                    "callee": {
+                                      "kind": "FieldExpr",
+                                      "target": {
+                                        "kind": "CallExpr",
+                                        "callee": {
+                                          "kind": "IdentExpr",
+                                          "name": "evens"
+                                        },
+                                        "args": [
+                                          {
+                                            "name": null,
+                                            "value": {
+                                              "kind": "IntLitExpr",
+                                              "value": "20n"
+                                            },
+                                            "spread": false
+                                          }
+                                        ]
+                                      },
+                                      "field": "in_parallel"
+                                    },
+                                    "args": []
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "k",
+                                          "type": {
+                                            "kind": "IdentExpr",
+                                            "name": "i64"
+                                          },
+                                          "defaultValue": null,
+                                          "variadic": false
+                                        }
+                                      ],
+                                      "returnType": null,
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [],
+                                        "trailing": {
+                                          "kind": "BinaryExpr",
+                                          "op": "mul",
+                                          "left": {
+                                            "kind": "IdentExpr",
+                                            "name": "k"
+                                          },
+                                          "right": {
+                                            "kind": "IdentExpr",
+                                            "name": "k"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "CallExpr",
+                      "callee": {
+                        "kind": "FieldExpr",
+                        "target": {
+                          "kind": "CallExpr",
+                          "callee": {
+                            "kind": "FieldExpr",
+                            "target": {
+                              "kind": "CallExpr",
+                              "callee": {
+                                "kind": "FieldExpr",
+                                "target": {
+                                  "kind": "CallExpr",
+                                  "callee": {
+                                    "kind": "IdentExpr",
+                                    "name": "evens"
+                                  },
+                                  "args": [
+                                    {
+                                      "name": null,
+                                      "value": {
+                                        "kind": "IdentExpr",
+                                        "name": "n"
+                                      },
+                                      "spread": false
+                                    }
+                                  ]
+                                },
+                                "field": "in_parallel"
+                              },
+                              "args": []
+                            },
+                            "field": "filter"
+                          },
+                          "args": [
+                            {
+                              "name": null,
+                              "value": {
+                                "kind": "LambdaExpr",
+                                "params": [
+                                  {
+                                    "name": "k",
+                                    "type": {
+                                      "kind": "IdentExpr",
+                                      "name": "i64"
+                                    },
+                                    "defaultValue": null,
+                                    "variadic": false
+                                  }
+                                ],
+                                "returnType": null,
+                                "body": {
+                                  "kind": "BlockExpr",
+                                  "stmts": [],
+                                  "trailing": {
+                                    "kind": "BinaryExpr",
+                                    "op": "eq",
+                                    "left": {
+                                      "kind": "BinaryExpr",
+                                      "op": "mod",
+                                      "left": {
+                                        "kind": "IdentExpr",
+                                        "name": "k"
+                                      },
+                                      "right": {
+                                        "kind": "IntLitExpr",
+                                        "value": "3n"
+                                      }
+                                    },
+                                    "right": {
+                                      "kind": "IntLitExpr",
+                                      "value": "0n"
+                                    }
+                                  }
+                                }
+                              },
+                              "spread": false
+                            }
+                          ]
+                        },
+                        "field": "count"
+                      },
+                      "args": []
                     },
                     "spread": false
                   }

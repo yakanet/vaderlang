@@ -2032,14 +2032,16 @@ void vader_scheduler_park(void) {
 
 /* Make `thread` ready under its worker's lock, unless it has ended. When it
  * waits there behind another ready thread, on a worker other than the caller's,
- * which runs it once the caller waits, a resting worker is roused to take one,
- * unless one roused already has not looked yet. The caller holds no worker's
- * lock. */
-static void vader_scheduler_wake_home(int64_t thread) {
+ * or alone on the caller's when the caller `goes_on` running, a resting worker
+ * is roused to take one, unless one roused already has not looked yet. The
+ * caller holds no worker's lock. */
+static void vader_scheduler_wake_home(int64_t thread, int goes_on) {
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(thread);
     if (w == NULL) return;
     vader_scheduler_enqueue(thread);
-    int rouse = w->ready.len >= 2u && w != vader_scheduler_me() && vader_virtual_thread_may_move()
+    int mine = w == vader_scheduler_me();
+    int behind = (w->ready.len >= 2u && !mine) || (goes_on && mine);
+    int rouse = behind && vader_virtual_thread_may_move()
              && g_scheduler_resting > 0u && g_scheduler_arriving == 0u;
     vader_scheduler_let_go(w);
     if (rouse) vader_scheduler_rouse_one_but(w);
@@ -2047,7 +2049,7 @@ static void vader_scheduler_wake_home(int64_t thread) {
 
 void vader_scheduler_wake(int64_t thread) {
     vader_scheduler_start();
-    vader_scheduler_wake_home(thread);
+    vader_scheduler_wake_home(thread, 0);
 }
 
 /* ---- parking locks ----------------------------------------------------------- */
@@ -2180,14 +2182,16 @@ static int vader_parking_forget(_Atomic uint32_t* word, int64_t thread) {
 
 /* Make the first thread waiting for `word` ready, if one waits: it tries the
  * lock again, and another thread may take it first. */
-static void vader_parking_wake_one(_Atomic uint32_t* word) {
+/* Wake a thread waiting for `word`, which rouses a resting worker for it when
+ * the caller `goes_on` running on the waiter's worker: `vader_scheduler_wake_home`. */
+static void vader_parking_wake_one(_Atomic uint32_t* word, int goes_on) {
     vader_parking_bucket_t* b = vader_parking_bucket_of(word);
     for (size_t i = 0; i < b->len; i++) {
         if (b->waiters[i].word != word) continue;
         int64_t thread = b->waiters[i].thread;
         vader_parking_drop(b, i);
         if (vader_virtual_thread_is_live(thread)) vader_scheduler_slot_of(thread)->waits_for = NULL;
-        vader_scheduler_wake_home(thread);
+        vader_scheduler_wake_home(thread, goes_on);
         return;
     }
 }
@@ -2257,14 +2261,15 @@ static void vader_parking_give_up(void) {
     int64_t me = vader_virtual_thread_current();
     vader_scheduler_slot_of(me)->waits_for = NULL;
     _Atomic uint32_t* word = vader_lock_word(*held);
-    if (!vader_parking_forget(word, me)) vader_parking_wake_one(word);
+    if (!vader_parking_forget(word, me)) vader_parking_wake_one(word, 0);
     vader_scheduler_unlock_global();
 }
 
 static VADER_NOINLINE void vader_parking_wake_next(_Atomic uint32_t* word) {
     vader_scheduler_start();
     vader_scheduler_lock_global();
-    vader_parking_wake_one(word);
+    /* The thread that lets a lock go goes on with what it did outside it. */
+    vader_parking_wake_one(word, 1);
     vader_scheduler_unlock_global();
 }
 

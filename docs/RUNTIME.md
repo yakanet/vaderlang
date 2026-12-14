@@ -509,9 +509,11 @@ and Linux, so that a thread can come back from a park on another system thread
 ([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a worker with
 nothing to run takes the oldest ready thread of the worker that has the most, and
 a thread made ready behind another on a busy worker rouses a resting one to take
-one. The main
+one, as does a thread a parking lock lets in on the worker of the thread that let
+it go, which goes on running. The main
 thread stays on the main system thread
-([ADR 0229](adr/0229-a-started-thread-goes-where-a-worker-is-free.md)). A thread can watch a
+([ADR 0229](adr/0229-a-started-thread-goes-where-a-worker-is-free.md),
+[ADR 0235](adr/0235-a-lock-let-go-rouses-a-worker-for-its-next-holder.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a

@@ -4856,7 +4856,7 @@ sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
 
 ### The elements of an array, several at a time
 
-`xs.in_parallel()` (`std/task`) runs the steps that follow on several elements of the array `xs` at a time, up to a terminal that gives back the result. A range of integers works as an array does.
+`xs.in_parallel()` (`std/task`) runs the steps that follow on several elements of the array `xs` at a time, up to a terminal that gives back the result. A range of integers works as an array does, and so does an iterator, a generator's included.
 
 ```vader
 import "std/task"
@@ -4874,6 +4874,7 @@ total :: (1..=n).in_parallel().filter((k: i64) -> k % 7 == 0).sum()
 - An element must not wait for what another element of the same chain does: the elements of a part start in turn, so the one it waits for may never start, and the program stops on a deadlock.
 - `xs.in_parallel(at_most = n)` never runs more than `n` elements at once: a bound on the requests a loop of fetches makes.
 - `any_match`, `all_match` and `find` stop looking once they know their answer.
+- An iterator gives its elements one at a time: what it runs to give one, and the steps written before `.in_parallel()`, run for one element at a time, beside the steps that follow.
 
 ### Values shared between tasks
 
