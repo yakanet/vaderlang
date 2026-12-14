@@ -61,10 +61,6 @@ __attribute__((constructor)) static void vader_worker_bind_first(void) {
 #  endif
 #endif
 
-#ifndef MAP_ANONYMOUS
-#  define MAP_ANONYMOUS MAP_ANON
-#endif
-
 #if defined(__linux__)
 /* GNU, so left undeclared by the `_DEFAULT_SOURCE` rt/internal.h sets. */
 int pthread_getattr_np(pthread_t thread, pthread_attr_t* attr);
@@ -105,11 +101,7 @@ static void vader_os_discard(char* base, char* end) {
     uintptr_t a = ((uintptr_t) base + page - 1u) & ~(uintptr_t)(page - 1u);
     uintptr_t b = (uintptr_t) end & ~(uintptr_t)(page - 1u);
     if (b <= a) return;
-#if defined(MADV_FREE)
     madvise((void*) a, (size_t)(b - a), MADV_FREE);
-#elif defined(MADV_DONTNEED)
-    madvise((void*) a, (size_t)(b - a), MADV_DONTNEED);
-#endif
 }
 
 static void vader_os_release(char* base, size_t bytes) {
@@ -370,19 +362,6 @@ static void vader_os_wait_events(int64_t timeout_ns) {
         vader_os_close_pidfd(id);
         vader_scheduler_on_event(VADER_WATCH_EXIT, id);
     }
-}
-
-#else
-
-/* No watch is taken: each is a short sleep instead. */
-static int vader_os_watch(int kind, int64_t id) {
-    (void) kind;
-    (void) id;
-    return 0;
-}
-
-static void vader_os_wait_events(int64_t timeout_ns) {
-    if (timeout_ns > 0) vader_os_sleep_ns(timeout_ns);
 }
 
 #endif

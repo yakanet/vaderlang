@@ -142,9 +142,9 @@ int32_t vader_current_os(void) {
  * build error for the same reason as the OS: guessing an architecture would be
  * wrong in the one place the answer is trusted. */
 int32_t vader_current_arch(void) {
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if defined(__aarch64__)
     return 1;   /* Arch.Arm64 */
-#elif defined(__x86_64__) || defined(_M_X64)
+#elif defined(__x86_64__)
     return 0;   /* Arch.X86_64 */
 #else
 #  error "vader_current_arch: unsupported architecture - add it to std/target::Arch first"

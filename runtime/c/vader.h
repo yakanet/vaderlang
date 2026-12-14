@@ -26,7 +26,7 @@
  * `@c_header("<time.h>")`) and GNU extensions behind feature-test macros.
  * Under `-std=c11` ISO mode none is exposed by default. Define `_GNU_SOURCE`
  * before any system include so emitted code reaches all of them on Linux ;
- * Darwin / BSD expose these APIs unconditionally so the macro is a no-op there.
+ * Darwin exposes these APIs unconditionally so the macro is a no-op there.
  * The runtime sets `_DEFAULT_SOURCE` first instead (rt/internal.h). */
 #if defined(__linux__) && !defined(_GNU_SOURCE) && !defined(_DEFAULT_SOURCE)
 #  define _GNU_SOURCE
@@ -55,51 +55,34 @@
  * branch and `VADER_UNLIKELY` on the trap branch ; the compiler then
  * lays out the cold path past the function epilogue and keeps the
  * hot path in-line for the I-cache. GCC and clang both accept these. */
-#if defined(__GNUC__) || defined(__clang__)
-#  define VADER_LIKELY(x)   __builtin_expect(!!(x), 1)
-#  define VADER_UNLIKELY(x) __builtin_expect(!!(x), 0)
-#  define VADER_NOINLINE    __attribute__((noinline))
+#if !defined(__GNUC__) && !defined(__clang__)
+#  error "the runtime needs GCC or clang"
+#endif
+#define VADER_LIKELY(x)   __builtin_expect(!!(x), 1)
+#define VADER_UNLIKELY(x) __builtin_expect(!!(x), 0)
+#define VADER_NOINLINE    __attribute__((noinline))
 /* A runtime function the INTERPRETER resolves by name at run time, not the
  * linker. Two things have to hold and neither is automatic: link-time
  * optimisation must not inline a small body and drop the symbol, and on Windows
  * the name must reach the EXE's export table: `GetProcAddress` reads that, and
  * a plain global is absent from it. POSIX needs only the first half, since
  * `dlopen(NULL)` exposes the global scope. */
-#  if defined(_WIN32)
-/* mingw takes this arm too: `dllexport` is what puts the name in the EXE's
- * export table, which is the only thing `GetProcAddress` reads. */
-#    define VADER_HOST_EXPORT __attribute__((used, noinline, dllexport))
-#  else
-#    define VADER_HOST_EXPORT __attribute__((used, noinline))
-#  endif
+#if defined(_WIN32)
+#  define VADER_HOST_EXPORT __attribute__((used, noinline, dllexport))
+#else
+#  define VADER_HOST_EXPORT __attribute__((used, noinline))
+#endif
 /* Reads memory, writes none: lets the optimiser CSE the call and, crucially,
  * keep hoisting loop-invariant loads across it. Without this an out-of-line
  * helper is an opaque barrier that clobbers every alias. */
-#  define VADER_PURE        __attribute__((pure))
-#  define VADER_NORETURN    __attribute__((noreturn))
+#define VADER_PURE        __attribute__((pure))
+#define VADER_NORETURN    __attribute__((noreturn))
 /* A runtime global the emitted code reads: the runtime is linked into the same
  * image, so the read needs no indirection through the global offset table. */
-#  if defined(_WIN32)
-#    define VADER_IN_IMAGE
-#  else
-#    define VADER_IN_IMAGE  __attribute__((visibility("hidden")))
-#  endif
-#elif defined(_MSC_VER)
-#  define VADER_LIKELY(x)   (x)
-#  define VADER_UNLIKELY(x) (x)
-#  define VADER_NOINLINE    __declspec(noinline)
-#  define VADER_HOST_EXPORT __declspec(dllexport) __declspec(noinline)
-#  define VADER_PURE
-#  define VADER_NORETURN
+#if defined(_WIN32)
 #  define VADER_IN_IMAGE
 #else
-#  define VADER_LIKELY(x)   (x)
-#  define VADER_UNLIKELY(x) (x)
-#  define VADER_NOINLINE
-#  define VADER_HOST_EXPORT
-#  define VADER_PURE
-#  define VADER_NORETURN
-#  define VADER_IN_IMAGE
+#  define VADER_IN_IMAGE  __attribute__((visibility("hidden")))
 #endif
 
 /* ------------------------------------------------------ scalar primitives */

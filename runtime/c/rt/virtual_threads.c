@@ -30,14 +30,6 @@ _Thread_local vader_worker_t vader_worker_storage;
 #  error "virtual threads: no stack switch on this target"
 #endif
 
-/* Linux charges a writable mapping against the commit limit unless told not
- * to: a stack reserves its size, it does not commit it. */
-#if defined(MAP_NORESERVE)
-#  define VADER_VIRTUAL_THREAD_MAP_FLAGS (MAP_PRIVATE | MAP_ANON | MAP_NORESERVE)
-#else
-#  define VADER_VIRTUAL_THREAD_MAP_FLAGS (MAP_PRIVATE | MAP_ANON)
-#endif
-
 /* A record waits in a free list, then runs its entry, then waits for the
  * scheduler to free its stack. */
 #define VADER_VIRTUAL_THREAD_FREE  0u
@@ -238,14 +230,14 @@ VADER_VIRTUAL_THREAD_RUN_LINKAGE void vader_virtual_thread_run(vader_virtual_thr
 
 /* An address below every frame of its caller, the registers that caller's
  * prologue saved included. */
-static __attribute__((noinline)) char* vader_virtual_thread_below_caller(void) {
+static VADER_NOINLINE char* vader_virtual_thread_below_caller(void) {
     return (char*) __builtin_frame_address(0);
 }
 
 /* Store the callee-saved registers on the running stack and note its pointer
  * below them, then leave for `next`: a fiber keeps its registers in a context
  * the collector does not read. */
-static __attribute__((noinline)) void vader_virtual_thread_fiber_swap(
+static VADER_NOINLINE void vader_virtual_thread_fiber_swap(
     vader_virtual_thread_t* cur, vader_virtual_thread_t* next) {
     jmp_buf regs;
     (void) setjmp(regs);
@@ -451,8 +443,10 @@ static char* vader_virtual_thread_carve(void) {
     vader_virtual_thread_carve_lock();
     if (g_virtual_thread_region_next == g_virtual_thread_region_end) {
         size_t bytes = (size_t) VADER_VIRTUAL_THREAD_REGION_STACKS * VADER_VIRTUAL_THREAD_STACK_BYTES;
+        /* Linux charges a writable mapping against the commit limit unless
+         * told not to: a stack reserves its size, it does not commit it. */
         char* region = (char*) mmap(NULL, bytes, PROT_READ | PROT_WRITE,
-                                    VADER_VIRTUAL_THREAD_MAP_FLAGS, -1, 0);
+                                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (region == (char*) MAP_FAILED) vader_trap("virtual threads: no room for a stack");
 #  if defined(MADV_NOHUGEPAGE)
         /* Linux may back the first write with a huge page, which leaves the whole

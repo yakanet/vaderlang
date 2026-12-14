@@ -64,10 +64,8 @@ int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
  * One arm per arity, with the cast written HERE so `cc` emits a call that obeys
  * the platform ABI. Silencing -Wcast-function-type is the point of the pragma:
  * the mismatch is deliberate and is what the file exists to do. */
-#if defined(__GNUC__) || defined(__clang__)
-#  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wcast-function-type"
-#endif
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
 
 /* Argument / result classes for `vader_ffi_call_n`. Mirrored by
  * `vader/vm/host.vader`'s `FFI_VOID` / `FFI_WORD` / `FFI_F64` / `FFI_ADDR` /
@@ -462,6 +460,4 @@ void vader_c_array_fill(void* into, vader_array_t* a, size_t size) {
     memset((uint8_t*) into + copied, 0, size - copied);
 }
 
-#if defined(__GNUC__) || defined(__clang__)
-#  pragma GCC diagnostic pop
-#endif
+#pragma GCC diagnostic pop
