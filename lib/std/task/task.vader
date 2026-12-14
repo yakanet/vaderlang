@@ -88,7 +88,7 @@ next_number :: fn() -> i64 = started().fetch_add(1) + 1
 ///   })
 ///   t.join()   // 42, after 10 ms
 @task_primitive(runs = "entry", quiet = "launch_quiet")
-export launch :: fn<T>(entry: fn() -> T, site: SourceLocation | null = @call_site()) -> Task<T> {
+export launch :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
     // Written here, where a release build reads `site` as `null` and drops it;
     // before the mutex, which the formatting would hold.
     text :: if site != null { "${site}" } else { "" }
@@ -100,7 +100,7 @@ export launch :: fn<T>(entry: fn() -> T, site: SourceLocation | null = @call_sit
 // the compiler calls it in place of a `launch` it proves that of.
 @task_primitive(runs = "entry")
 @allow_unused
-launch_quiet :: fn<T>(entry: fn() -> T, site: SourceLocation | null = @call_site()) -> Task<T> {
+launch_quiet :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
     text :: if site != null { "${site}" } else { "" }
     return start(entry, text, true)
 }

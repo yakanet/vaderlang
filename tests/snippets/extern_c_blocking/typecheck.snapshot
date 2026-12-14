@@ -39,4 +39,4 @@
   expr 28:10    CallExpr       :: Cancelled | Closed | i64
   expr 28:10    FieldExpr      :: fn() -> Cancelled | Closed | i64
   expr 28:10    IdentExpr      :: Task<Closed | i64>
-  expr 91:72    IntrinsicCallExpr :: null | SourceLocation
+  expr 91:49    IntrinsicCallExpr :: null | SourceLocation

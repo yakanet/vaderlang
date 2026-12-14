@@ -3142,11 +3142,7 @@ An array renders its elements through their own `Display`, separated by `, ` bet
 An enum gets `Display` from `@displayable` (§4 *Enums*), any other user type from an impl:
 
 ```vader
-Point implements Display {
-    to_string :: fn(self) -> string {
-        return "(${self.x}, ${self.y})"
-    }
-}
+Point implements Display -> "(${self.x}, ${self.y})"
 ```
 
 ---
@@ -5042,7 +5038,7 @@ The branch is for diagnostics, not for what the program does: code whose effects
 A parameter whose default is `@call_site()` receives the place of each call that leaves it out, a `SourceLocation` (`std/core`): the function the call is written in (`function`, the one around a lambda), its module (`module`), and the file, line and column of the call (`file`, `line`, `column`). The file is named from the root of the project, or from the working directory for a file compiled on its own, and by its whole path outside them. Its `Display` form is the one an editor's terminal opens on a click.
 
 ```vader
-log :: fn(message: string, site: SourceLocation | null = @call_site()) -> void {
+log :: fn(message: string, site = @call_site()) -> void {
     if site != null {
         println("${site}: ${message}")   // src/server.vader:42:9, in `serve`: listening
     } else {
@@ -5051,11 +5047,11 @@ log :: fn(message: string, site: SourceLocation | null = @call_site()) -> void {
 }
 
 // Hands on the place of its own call.
-warn :: fn(message: string, site: SourceLocation | null = @call_site()) -> void =
+warn :: fn(message: string, site = @call_site()) -> void =
     log("warning: ${message}", site)
 ```
 
-- `@call_site()` is the whole default of a parameter of type `SourceLocation | null`, which a parameter written without a type takes (`site = @call_site()`); written anywhere else, it is an error.
+- `@call_site()` is the whole default of a parameter of type `SourceLocation | null`, the type a parameter written without one takes, as `site` does above; written anywhere else, it is an error.
 - A function that wraps another hands on its own parameter, as `warn` does: called without it, the inner function would name the line inside the wrapper.
 - A release build keeps no place: every call passes `null`, and the parameter is `null` in its function whatever a call passes, so the code its test guards is left out of the binary.
 

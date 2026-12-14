@@ -14,7 +14,7 @@ module "std/core"
 ///
 /// @example
 ///   # import "std/console"
-///   log :: fn(message: string, site: SourceLocation | null = @call_site()) -> void {
+///   log :: fn(message: string, site = @call_site()) -> void {
 ///       if site != null {
 ///           println("${site}: ${message}")
 ///       } else {

@@ -162,7 +162,7 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
         .result    = "call_site",
         .signature = "@call_site() -> SourceLocation | null",
         .doc       = "The place of the call, as the default of a parameter: a `SourceLocation` in a debug build, `null` in a release one, where the parameter is `null` whatever the call passes.",
-        .default_form = "site: SourceLocation | null = @call_site()",
+        .default_form = "site = @call_site()",
     },
     // `@c_length(buffer)`: the length of the array parameter `buffer`, as the
     // default of an integer parameter of an `@extern`. The call leaves the
