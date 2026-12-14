@@ -618,7 +618,6 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_STRESS_SWITCH` | a major at every switch between virtual threads |
 | `VADER_GC_CHECK_BOX` | traps on a box whose tag is out of range |
 | `VADER_GC_POISON` | fills the abandoned semi-space after each minor |
-| `VADER_GC_SCAN_ALL_OLD` | every card counts as dirty |
 | `VADER_GC_VERIFY` | after each minor, traps when an old object or a thread points into the young memory it left; at each card scan, on an old buffer larger than its slot |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_PROFILE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), the atom table |

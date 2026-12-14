@@ -1,8 +1,8 @@
 /* rt/gc_diag.c: the collector's debugging switches and reports.
  *
  * `VADER_GC_STRESS`, `VADER_GC_STRESS_MAJOR`, `VADER_GC_STRESS_SWITCH`,
- * `VADER_GC_CHECK_BOX`, `VADER_GC_POISON`, `VADER_GC_SCAN_ALL_OLD` and
- * `VADER_GC_NO_CSTACK_SCAN` change how the collector runs; `VADER_GC_PROFILE`
+ * `VADER_GC_CHECK_BOX`, `VADER_GC_POISON` and `VADER_GC_NO_CSTACK_SCAN`
+ * change how the collector runs; `VADER_GC_PROFILE`
  * prints what it saw. */
 
 #include "internal.h"
@@ -47,14 +47,6 @@ static int g_gc_check_box = 0;
  * OBJECTS. It is a diagnostic: with it on, a failure names a ref the precise
  * rooting misses, and never a tuning knob. */
 static int g_gc_no_cstack_scan = 0;
-
-/* Old-gen scan override: set via `VADER_GC_SCAN_ALL_OLD=1`. Forces
- * `vader_gc_scan_old_dirty_cards` to treat every card as dirty, i.e. to scan
- * and forward EVERY old object's slots on each minor. A/B probe: if a crash
- * disappears with this on, the bug is a missing card-mark (a write barrier
- * that didn't fire on an old->young edge), not the GC scan itself. Off by
- * default. */
-static int g_gc_scan_all_old = 0;
 
 /* Young poison mode, set via `VADER_GC_POISON=1`: at the end of every minor, the
  * young bytes it abandons are filled with VADER_GC_POISON_BYTE, so a read of an
@@ -157,23 +149,9 @@ static int vader_gc_prof_cmp(const void* a, const void* b) {
     return 0;
 }
 
-/* Per-object tally: shared by the young contiguous walk and the old region walk
- * (via vader_old_foreach_live), since the old gen spans several regions. */
+/* Per-object tally, shared by the walk of young and that of old. */
 typedef struct {
     vader_gc_prof_entry_t* tally;
-    size_t  array_buf_bucket;
-    size_t* arr_kind_bytes;
-    size_t* arr_kind_count;
-    size_t* arr_boxed_slots;
-    /* Slots of BOXED bufs whose every live slot holds a ref or null (a STRUCT,
-     * ARRAY or FN tag): a buf that could have been `VADER_ARRAY_KIND_REF`, its
-     * tags recovered from the object headers. An `Any[]` mixing boxed
-     * primitives is not counted. */
-    size_t* arr_ref_slots;
-    /* Sum of ptr_count over live STRUCT objects: their `vader_box_t` fields.
-     * Upper bound on what riding those fields as raw refs would reclaim, since
-     * a union holding a primitive has to stay boxed. */
-    size_t* struct_ptr_slots;
     size_t* total;
 } vader_gc_prof_ctx_t;
 
@@ -181,55 +159,15 @@ static void vader_gc_prof_tally(char* scan, uint32_t type_index, void* vctx) {
     vader_gc_prof_ctx_t* c = (vader_gc_prof_ctx_t*) vctx;
     size_t bytes = vader_gc_obj_size(scan, type_index);
     if (bytes == 0) return;
+    size_t bucket = 0;
     if (type_index == VADER_TYPE_INDEX_ARRAY_BUF) {
-        vader_array_buf_t* abuf = (vader_array_buf_t*) scan;
-        uint8_t ek = abuf->element_kind;
-        if (ek < 16u) { c->arr_kind_bytes[ek] += bytes; c->arr_kind_count[ek] += 1u; }
-        if (ek == VADER_ARRAY_KIND_BOXED) {
-            *c->arr_boxed_slots += abuf->capacity;
-            /* Realistic array win : is every live slot a ref-or-null? element_tag
-             * is unused for BOXED, so sample the [0,length) slot tags. */
-            vader_box_t* slots = vader_array_box_slots(abuf);
-            int all_refs = 1, seen = 0;
-            for (size_t i = 0; i < abuf->length; i++) {
-                uint32_t t = slots[i].tag;
-                if (t == VADER_BOX_TAG_NULL) continue;
-                seen = 1;
-                vader_type_kind_t k = (t < vader_type_info_count)
-                    ? vader_type_info_table[t].kind : VADER_TYPE_KIND_NONE;
-                if (k != VADER_TYPE_KIND_STRUCT && k != VADER_TYPE_KIND_ARRAY &&
-                    k != VADER_TYPE_KIND_FN) {
-                    all_refs = 0; break;
-                }
-            }
-            if (seen && all_refs) *c->arr_ref_slots += abuf->capacity;
-        }
-    } else if (type_index < vader_type_info_count &&
-               vader_type_info_table[type_index].kind == VADER_TYPE_KIND_STRUCT) {
-        *c->struct_ptr_slots += vader_type_info_table[type_index].ptr_count;
+        bucket = vader_type_info_count;
+    } else if (type_index < vader_type_info_count) {
+        bucket = type_index;
     }
-    size_t bucket = (type_index == VADER_TYPE_INDEX_ARRAY_BUF)
-        ? c->array_buf_bucket
-        : (type_index < vader_type_info_count ? type_index : 0);
     c->tally[bucket].count += 1u;
     c->tally[bucket].bytes += bytes;
     *c->total += bytes;
-}
-
-/* Name of an ARRAY_BUF element kind, in `vader_array_kind_t` order: a kind
- * added there takes its name here. */
-static const char* vader_array_kind_name(int kind) {
-    static const char* names[] = {
-        [VADER_ARRAY_KIND_BOXED] = "BOXED", [VADER_ARRAY_KIND_U8]   = "U8",
-        [VADER_ARRAY_KIND_U16]   = "U16",   [VADER_ARRAY_KIND_U32]  = "U32",
-        [VADER_ARRAY_KIND_U64]   = "U64",   [VADER_ARRAY_KIND_I8]   = "I8",
-        [VADER_ARRAY_KIND_I16]   = "I16",   [VADER_ARRAY_KIND_I32]  = "I32",
-        [VADER_ARRAY_KIND_I64]   = "I64",   [VADER_ARRAY_KIND_F32]  = "F32",
-        [VADER_ARRAY_KIND_F64]   = "F64",   [VADER_ARRAY_KIND_CHAR] = "CHAR",
-        [VADER_ARRAY_KIND_BOOL]  = "BOOL",  [VADER_ARRAY_KIND_REF]  = "REF",
-    };
-    if (kind < 0 || kind >= (int) (sizeof names / sizeof names[0]) || names[kind] == NULL) return "?";
-    return names[kind];
 }
 
 /* Walk young's from-space and old's live slots and tally objects bucketed by
@@ -247,22 +185,14 @@ static void vader_gc_profile_dump(void) {
     if (tally == NULL) return;
     for (size_t i = 0; i < nbuckets; i++) tally[i].type_index = (uint32_t) i;
 
-    /* ARRAY_BUF element-kind breakdown, and the boxed slots that could ride as
-     * raw refs. */
-    size_t arr_kind_bytes[16] = { 0 };
-    size_t arr_kind_count[16] = { 0 };
-    size_t arr_boxed_slots = 0;
-    size_t arr_ref_slots = 0;
-    size_t struct_ptr_slots = 0;
-
     /* Young: one contiguous from-space walk. Old: the non-moving slab's live
      * slots, by region. The BUFFER sentinel has no dedicated bucket: it falls
      * into bucket 0 (a cosmetic miscount in this debug-only profile, never a
      * GC-correctness issue ; the size walk handles its bytes correctly). */
     size_t totals[2] = { 0, 0 };
-    vader_gc_prof_ctx_t cy = { tally, array_buf_bucket, arr_kind_bytes, arr_kind_count, &arr_boxed_slots, &arr_ref_slots, &struct_ptr_slots, &totals[0] };
+    vader_gc_prof_ctx_t cy = { tally, &totals[0] };
     vader_young_foreach(vader_gc_prof_tally, &cy);
-    vader_gc_prof_ctx_t co = { tally, array_buf_bucket, arr_kind_bytes, arr_kind_count, &arr_boxed_slots, &arr_ref_slots, &struct_ptr_slots, &totals[1] };
+    vader_gc_prof_ctx_t co = { tally, &totals[1] };
     vader_old_foreach_live(vader_gc_prof_tally, &co);
     qsort(tally, nbuckets, sizeof(vader_gc_prof_entry_t), vader_gc_prof_cmp);
 
@@ -304,26 +234,4 @@ static void vader_gc_profile_dump(void) {
         shown++;
     }
     free(tally);
-
-    fprintf(stderr, "ARRAY_BUF by element_kind :\n");
-    for (int k = 0; k < 16; k++) {
-        if (arr_kind_count[k] == 0u) continue;
-        fprintf(stderr, "  kind %-6s : %8.2f MB  (%llu bufs)\n",
-                vader_array_kind_name(k),
-                (double) arr_kind_bytes[k] / (1024.0 * 1024.0),
-                (unsigned long long) arr_kind_count[k]);
-    }
-    fprintf(stderr, "  BOXED slots = %llu\n", (unsigned long long) arr_boxed_slots);
-
-    /* A boxed slot holding a ref would shrink to a raw `void*`. */
-    const size_t saving = sizeof(vader_box_t) - sizeof(void*);
-
-    double arr_real_mb    = (double) (arr_ref_slots    * saving) / (1024.0 * 1024.0);
-    double struct_real_mb = (double) (struct_ptr_slots * saving) / (1024.0 * 1024.0);
-    fprintf(stderr, "reclaimable as raw refs (%zu B/slot) :\n", saving);
-    fprintf(stderr, "  array all-ref slots = %llu  ->  %.2f MB (Any[] excluded)\n",
-            (unsigned long long) arr_ref_slots, arr_real_mb);
-    fprintf(stderr, "  struct box fields   = %llu  ->  %.2f MB (upper bound, a union of primitives stays boxed)\n",
-            (unsigned long long) struct_ptr_slots, struct_real_mb);
-    fprintf(stderr, "  combined            ->  %.2f MB\n", arr_real_mb + struct_real_mb);
 }

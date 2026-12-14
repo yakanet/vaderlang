@@ -66,10 +66,6 @@ ENV_TOGGLES: EnvToggle[*]: [
         .effect = "box tags are validated on every access",
     },
     EnvToggle {
-        .name = "VADER_GC_SCAN_ALL_OLD", .status = .Warn,
-        .effect = "every minor rescans the whole old generation",
-    },
-    EnvToggle {
         .name = "VADER_GC_POISON", .status = .Warn,
         .effect = "every minor fills the young space it abandons with 0xA5",
     },

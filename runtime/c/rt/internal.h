@@ -200,7 +200,6 @@ static int g_gc_stress_major;
 static int g_gc_stress_switch;
 static int g_gc_check_box;
 static int g_gc_no_cstack_scan;
-static int g_gc_scan_all_old;
 static int g_gc_poison;
 static int g_gc_verify;
 static int g_gc_profile;

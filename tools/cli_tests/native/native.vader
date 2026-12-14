@@ -420,9 +420,9 @@ test_a_byte_buffer_emits_the_helpers_of_its_abi :: fn() -> void {
 
 @test
 test_a_byte_buffer_survives_a_moving_collection :: fn() -> void {
-    // A small young arena, every old object scanned: the garbage overflows the
-    // arena many times over, so collections move the rooted buffer, whose 42
-    // must read back through the forwarded reference.
+    // A small young arena: the garbage overflows it many times over, so
+    // collections move the rooted buffer, whose 42 must read back through the
+    // forwarded reference.
     if !has_cc() {
         return
     }
@@ -430,7 +430,7 @@ test_a_byte_buffer_survives_a_moving_collection :: fn() -> void {
         else panic(binary.message())
     for kilobytes in [16, 32, 64, 128] {
         options :: RunOptions {
-            .env = [["VADER_GC_YOUNG_BYTES", "${kilobytes * 1024}"], ["VADER_GC_SCAN_ALL_OLD", "1"]],
+            .env = [["VADER_GC_YOUNG_BYTES", "${kilobytes * 1024}"]],
         }
         ran :: run_command([binary], options)
         assert(

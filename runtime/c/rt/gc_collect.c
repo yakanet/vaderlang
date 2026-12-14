@@ -715,8 +715,7 @@ static bool vader_gc_scan_old_card(vader_worker_t* w, vader_card_scan_t* scan, s
  *
  * Invariant: the mutator write barrier dirties a field's card on every
  * old->young store, so before the minor every live old->young field sits under
- * a dirty snapshot card: none is missed. `VADER_GC_SCAN_ALL_OLD` skips the
- * snapshot and the clear, and scans every card. */
+ * a dirty snapshot card: none is missed. */
 static void vader_gc_scan_old_dirty_cards(vader_worker_t* w) {
     /* Other workers carve and fill old meanwhile, each region published whole
      * under the bump (`vader_old_carve_region`) and each object by its mark
@@ -728,11 +727,6 @@ static void vader_gc_scan_old_dirty_cards(vader_worker_t* w) {
     size_t used_cards = vader_old_used_cards();
     if (used_cards == 0u) return;
     size_t last_card = used_cards - 1u;
-
-    if (g_gc_scan_all_old) {
-        for (size_t c = 0; c <= last_card && vader_gc_scan_old_card(w, &scan, c); c++) {}
-        return;
-    }
 
     /* Snapshot, then clear. Clearing here is safe because the only forwarding
      * done earlier in the minor (vader_gc_scan_roots) touches off-heap root /
