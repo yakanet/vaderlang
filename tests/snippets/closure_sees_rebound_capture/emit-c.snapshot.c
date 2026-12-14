@@ -329,6 +329,7 @@ static int32_t snippet$main(void) {
 			l1 = std_core$write_int(l0, l1, l2);
 			t1 = std_core$finish_buffer(l0, l1);
 			std_console$println__string(t1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -364,6 +365,7 @@ static vader_box_t snippet$$genstate_stepped$Iterator$next(void* l0) {
 		t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_snippet$$genstate_stepped_t*) l0)->f_state;
@@ -428,6 +430,7 @@ static vader_box_t snippet$$genstate_stepped$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -589,6 +592,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

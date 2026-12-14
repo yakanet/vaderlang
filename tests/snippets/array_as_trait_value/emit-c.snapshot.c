@@ -1104,6 +1104,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$Poke$poke$$dispatch(t2);
 		std_console$println__string(t1);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a13_arr = vader_array_new(16u, 3u, 11u, 17u);
 	((int32_t*) _a13_arr->buf->slots)[vader_array_offset(_a13_arr) + 2u] = (int32_t) (int32_t) (uint32_t) 101u;
@@ -2428,6 +2429,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

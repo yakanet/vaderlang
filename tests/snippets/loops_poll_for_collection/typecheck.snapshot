@@ -1,0 +1,42 @@
+# Typecheck
+
+## tests/snippets/loops_poll_for_collection
+  FnDecl         digits               :: fn(i64) -> i64
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         widths               :: fn(i64) -> i64[]
+  expr 14:10    IdentExpr      :: i64
+  expr 15:9     BinaryExpr     :: bool
+  expr 15:9     IdentExpr      :: i64
+  expr 16:13    BinaryExpr     :: i64
+  expr 16:13    IdentExpr      :: i64
+  expr 16:9     IdentExpr      :: i64
+  expr 17:9     BinaryExpr     :: i64
+  expr 17:9     IdentExpr      :: i64
+  expr 19:12    IdentExpr      :: i64
+  expr 25:18    SeqLitExpr     :: i64[*]
+  expr 26:14    RangeExpr      :: Range<i64>
+  expr 26:18    IdentExpr      :: i64
+  expr 28:18    RangeExpr      :: Range<i64>
+  expr 28:22    IdentExpr      :: i64
+  expr 29:13    BinaryExpr     :: i64
+  expr 29:13    IdentExpr      :: i64
+  expr 29:22    BinaryExpr     :: i64
+  expr 29:22    IdentExpr      :: i64
+  expr 29:26    IdentExpr      :: i64
+  expr 31:18    CallExpr       :: i64
+  expr 31:18    IdentExpr      :: fn(i64) -> i64
+  expr 31:25    IdentExpr      :: i64
+  expr 31:9     CallExpr       :: void
+  expr 31:9     FieldExpr      :: fn(i64) -> void
+  expr 31:9     IdentExpr      :: i64[*]
+  expr 33:12    IdentExpr      :: i64[*]
+  expr 37:10    CallExpr       :: i64[]
+  expr 37:10    IdentExpr      :: fn(i64) -> i64[]
+  expr 38:13    StringLitExpr  :: string
+  expr 38:16    CallExpr       :: i64
+  expr 38:16    FieldExpr      :: fn() -> i64
+  expr 38:16    IdentExpr      :: i64[]
+  expr 38:27    IdentExpr      :: i64[]
+  expr 38:27    IndexExpr      :: i64
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void

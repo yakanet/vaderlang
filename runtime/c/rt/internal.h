@@ -179,9 +179,6 @@ static void vader_gc_each_root_thread(const vader_worker_t* x,
                                       void (*fn)(vader_gc_frame_t* top, vader_box_t* defers,
                                                  size_t ndefers, void* ctx),
                                       void* ctx);
-/* A major waits for every other worker to stop. Read without a lock by the
- * slow path of the allocation. */
-static _Atomic int g_gc_stop_requested;
 
 static size_t vader_gc_obj_size(void* obj, uint32_t type_index);
 static void* vader_gc_force_tenure(void* obj);

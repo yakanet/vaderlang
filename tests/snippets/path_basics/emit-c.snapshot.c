@@ -673,6 +673,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1034,6 +1035,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 		l9 = t2.payload.s;
 		std_string__builder$append(l14, l9);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	t3 = std_string__builder$StringBuilder$std_core$Display$to_string(l14);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }

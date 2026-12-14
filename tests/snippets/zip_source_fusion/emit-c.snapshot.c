@@ -246,6 +246,7 @@ static void snippet$show(vader_string_t l0, void* l1) {
 		l10 = std_core$write_int(l9, l10, l11);
 		l2 = std_core$finish_buffer(l9, l10);
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	std_console$println__string(l2);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -326,6 +327,7 @@ static int32_t snippet$main(void) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 11u))) {
 			l7 = snippet$product(l3);
 			vader_array_push_i32((vader_array_t*) l2, l7);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -380,6 +382,7 @@ static int32_t snippet$main(void) {
 			if (t1) {
 				l6 = vader_chk_add(i64, l6, INT64_C(1));
 			}
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -595,6 +598,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(t2);
 		l5 = vader_chk_add(i64, l5, INT64_C(1));
 		l11 = (l11 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a27_arr = vader_array_new(6u, 0u, 7u, 3u);
 	l2 = (void*) _a27_arr;
@@ -756,6 +760,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

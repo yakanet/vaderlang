@@ -192,6 +192,7 @@ static int32_t snippet$main(void) {
 				l2 = vader_chk_add(i64, l2, INT64_C(1));
 				t1 = std_core$char$Display$to_string(((uint32_t) (uint8_t) l4));
 				std_console$println__string(t1);
+				VADER_POLL()
 				continue;
 			}
 			std_core$decode_tail(l1, l4, l2, &t2, &t3);
@@ -211,6 +212,7 @@ static int32_t snippet$main(void) {
 			}
 			t1 = std_core$char$Display$to_string(((uint32_t) (uint32_t) l5));
 			std_console$println__string(t1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -562,6 +564,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

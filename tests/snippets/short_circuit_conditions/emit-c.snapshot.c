@@ -418,10 +418,13 @@ static int32_t snippet$main(void) {
 				t1 = std_core$finish_buffer(l14, l15);
 				std_console$println__string(t1);
 				l10 = (l10 + INT64_C(1));
+				VADER_POLL()
 			}
 			l6 = (l6 + INT64_C(1));
+			VADER_POLL()
 		}
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a6_arr = vader_array_new(5u, 5u, 7u, 6u);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 4u] = (int32_t) INT32_C(9);
@@ -615,6 +618,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

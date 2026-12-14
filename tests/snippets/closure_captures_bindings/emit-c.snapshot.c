@@ -738,6 +738,7 @@ static int32_t snippet$over_lazy_indexed(void) {
 			t0 = (void*) _a1_obj;
 			l6 = __lambda_snippet_22(t0);
 			l0 = vader_chk_add(i32, l0, l6);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1145,6 +1146,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1226,6 +1228,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
@@ -1315,6 +1318,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;

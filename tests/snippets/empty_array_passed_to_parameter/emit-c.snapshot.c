@@ -193,6 +193,7 @@ static int32_t snippet$main(void) {
 		snippet$append_word(l2, l1);
 		vader_array_push_ref((vader_array_t*) l0, l2);
 		l1 = (l1 + INT32_C(1));
+		VADER_POLL()
 	}
 	l3 = vader_array_length(((vader_array_t*) l0));
 	l4 = INT64_C(0);
@@ -204,6 +205,7 @@ static int32_t snippet$main(void) {
 		t1 = vader_host_std_core$Runtime$bytes_to_string(t0);
 		std_console$println__string(t1);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a3_arr = vader_array_new(3u, 0u, 1u, 4u);
 	l0 = (void*) _a3_arr;
@@ -432,6 +434,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

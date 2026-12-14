@@ -377,6 +377,7 @@ static int32_t snippet$main(void) {
 		l5 = vader_chk_mul(i32, l3, INT32_C(7));
 		std_collections$Map$std_core$IndexSet$set_at__u8__i32(l0, l4, l5);
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(103));
 	l6 = INT64_C(0);
@@ -561,6 +562,7 @@ static int32_t snippet$main(void) {
 		l5 = vader_chk_add(i32, l3, INT32_C(1000));
 		std_collections$Map$std_core$IndexSet$set_at__u64__i32(l0, l9, l5);
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(104));
 	l6 = INT64_C(0);
@@ -792,6 +794,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -990,6 +993,7 @@ static void std_collections$rehash__char__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__char__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__char__i32_t*) l0);
@@ -1081,6 +1085,7 @@ static void std_collections$rehash__i16__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__i16__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i16__i32_t*) l0);
@@ -1168,6 +1173,7 @@ static void std_collections$rehash__i64__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__i64__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i64__i32_t*) l0);
@@ -1259,6 +1265,7 @@ static void std_collections$rehash__u16__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__u16__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__u16__i32_t*) l0);
@@ -1346,6 +1353,7 @@ static void std_collections$rehash__u64__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__u64__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__u64__i32_t*) l0);
@@ -1437,6 +1445,7 @@ static void std_collections$rehash__u8__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__u8__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__u8__i32_t*) l0);

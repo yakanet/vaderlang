@@ -402,6 +402,7 @@ static int32_t snippet$main(void) {
 				goto end_36;
 			}
 			l9 = (l9 + INT64_C(1));
+			VADER_POLL()
 		}
 		l7 = false;
 	} end_36: ;
@@ -432,6 +433,7 @@ static int32_t snippet$main(void) {
 				t2 = t1.payload.b;
 				if (t2) {
 					l9 = (l9 + INT64_C(1));
+					VADER_POLL()
 					continue;
 				}
 				l7 = false;
@@ -470,6 +472,7 @@ static int32_t snippet$main(void) {
 				goto end_168;
 			}
 			l9 = (l9 + INT64_C(1));
+			VADER_POLL()
 		}
 		l10 = vader_box_obj(0u, NULL);
 	} end_168: ;
@@ -508,6 +511,7 @@ static int32_t snippet$main(void) {
 				goto end_249;
 			}
 			l9 = (l9 + INT64_C(1));
+			VADER_POLL()
 		}
 		l7 = false;
 	} end_249: ;
@@ -538,6 +542,7 @@ static int32_t snippet$main(void) {
 			l8 = vader_chk_add(i64, l8, INT64_C(1));
 		}
 		l12 = (l12 + INT64_C(1));
+		VADER_POLL()
 	}
 	l3 = std_core$write_int(l1, l3, l8);
 	t3 = std_core$finish_buffer(l1, l3);
@@ -588,6 +593,7 @@ static int32_t snippet$main(void) {
 			vader_array_push_i32((vader_array_t*) l5, l15);
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	l8 = vader_array_length(((vader_array_t*) l5));
 	l3 = std_core$write_int(l1, l3, l8);
@@ -620,6 +626,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t3);
 		}
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l3 = INT64_C(0);
@@ -634,6 +641,7 @@ static int32_t snippet$main(void) {
 		t0 = ((int32_t) t1.payload.i);
 		l8 = vader_chk_add(i64, l8, INT64_C(1));
 		l15 = (l15 + INT32_C(1));
+		VADER_POLL()
 	}
 	l3 = std_core$write_int(l0, l3, l8);
 	t3 = std_core$finish_buffer(l0, l3);
@@ -662,6 +670,7 @@ static int32_t snippet$main(void) {
 		t3 = std_core$finish_buffer(l2, l9);
 		std_console$println__string(t3);
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	l3 = vader_array_length(((vader_array_t*) l1));
 	l8 = INT64_C(0);
@@ -678,6 +687,7 @@ static int32_t snippet$main(void) {
 		t3 = std_core$finish_buffer(l0, l9);
 		std_console$println__string(t3);
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	l11 = snippet$bound(17u, INT32_C(0));
 	l15 = snippet$bound(18u, INT32_C(2));
@@ -700,6 +710,7 @@ static int32_t snippet$main(void) {
 			l3 = std_core$write_int(l1, l3, l8);
 			t3 = std_core$finish_buffer(l1, l3);
 			std_console$println__string(t3);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -715,6 +726,7 @@ static int32_t snippet$main(void) {
 		t3 = std_core$finish_buffer(l0, l3);
 		std_console$println__string(t3);
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	l11 = INT32_C(0);
 	while ((l11 < INT32_C(2))) {
@@ -726,6 +738,7 @@ static int32_t snippet$main(void) {
 		t3 = std_core$finish_buffer(l0, l3);
 		std_console$println__string(t3);
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	l11 = INT32_C(-1);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(10));
@@ -930,6 +943,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

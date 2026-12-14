@@ -1162,6 +1162,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -1321,6 +1322,7 @@ static vader_string_t std_core$$array$Display$to_string__u8(void* l0) {
 		l2 = vader_chk_add(i64, l2, l7);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(3u, l6));
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if ((t0 > INT64_C(1))) {
@@ -1383,6 +1385,7 @@ static vader_string_t std_core$$array$Display$to_string__i32(void* l0) {
 		l2 = vader_chk_add(i64, l2, l7);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(3u, l6));
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if ((t0 > INT64_C(1))) {
@@ -2482,6 +2485,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

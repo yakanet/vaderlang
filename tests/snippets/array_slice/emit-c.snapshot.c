@@ -170,6 +170,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l2, l6);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	l3 = INT64_C(3);
 	vader_array_t* _a3_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) l3);
@@ -196,6 +197,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l2, l6);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_struct_std_core$Range__i32_t* _a6_obj = &_a5_storage;
 	vader_obj_header_init(_a6_obj, 8u);
@@ -240,6 +242,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l2, l6);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a9_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) INT64_C(3));
 	l1 = (void*) _a9_arr;
@@ -265,6 +268,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l2, l6);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a11_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(2), (int64_t) INT64_C(2));
 	l0 = (void*) _a11_arr;
@@ -396,6 +400,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

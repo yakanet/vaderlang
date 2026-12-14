@@ -431,6 +431,7 @@ static void snippet$worker(vader_string_t l0, int64_t l1) {
 		std_console$println__string(t0);
 		snippet$yield_now();
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = concat_2(l0, 2u);
 	std_console$println__string(t0);
@@ -494,6 +495,7 @@ static int32_t snippet$main(void) {
 			{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 		}
 		vader_host_std_core$Runtime$park();
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -754,6 +756,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -909,6 +912,7 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 		t1 = ((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_held;
 		if (t1) {
 			vader_host_std_core$Runtime$park();
+			VADER_POLL()
 			continue;
 		}
 		break;

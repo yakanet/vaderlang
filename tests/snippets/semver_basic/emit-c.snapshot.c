@@ -1023,6 +1023,7 @@ static void* semver$parse_range(vader_string_t l0) {
 				l7 = l6;
 				vader_array_push_ref((vader_array_t*) l2, l7);
 				l5 = (l5 + INT64_C(1));
+				VADER_POLL()
 				continue;
 			}
 			if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 15u))) {
@@ -1142,6 +1143,7 @@ static void* semver$parse_core(vader_string_t l0) {
 		l5 = ((int32_t) l6.payload.i);
 		vader_array_push_i32((vader_array_t*) l2, l5);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a4_slotarr = ((vader_array_t*) l2);
 	VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -1316,6 +1318,7 @@ static void* semver$parse_clause(vader_string_t l0) {
 					l6 = l10;
 					vader_array_push_all((vader_array_t*) l2, (vader_array_t*) l6);
 					l4 = vader_chk_add(i64, l4, INT64_C(2));
+					VADER_POLL()
 					continue;
 				}
 			}
@@ -1367,6 +1370,7 @@ static void* semver$parse_clause(vader_string_t l0) {
 				l22 = semver$expand_hyphen(l13, l17);
 				vader_array_push_all((vader_array_t*) l2, (vader_array_t*) l22);
 				l4 = vader_chk_add(i64, l4, INT64_C(3));
+				VADER_POLL()
 				continue;
 			}
 		}
@@ -1383,6 +1387,7 @@ static void* semver$parse_clause(vader_string_t l0) {
 		l23 = l24;
 		vader_array_push_all((vader_array_t*) l2, (vader_array_t*) l23);
 		l4 = vader_chk_add(i64, l4, INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l2));
 	if (!(t0 == INT64_C(0))) {
@@ -1500,6 +1505,7 @@ static vader_box_t semver$validate_identifiers(vader_string_t l0, void* l1) {
 			{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
@@ -2522,6 +2528,7 @@ static bool semver$VersionRange$std_core$Contains$contains(void* l0, void* l1) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return false; }
 }
@@ -2655,6 +2662,7 @@ static bool semver$clause_contains(void* l0, void* l1) {
 			{ vader_gc_top = gc_frame.prev; return false; }
 		}
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return true; }
 }
@@ -2700,6 +2708,7 @@ static int32_t semver$compare_prerelease(vader_string_t l0, vader_string_t l1) {
 			{ int32_t __vret = l10; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l7 = (l7 + INT64_C(1));
+		VADER_POLL()
 	}
 	if ((l4 < l5)) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
@@ -2964,6 +2973,7 @@ static void* std_string$split_where(vader_string_t l0, void* l1) {
 					std_string__builder$append_char(l3, l9);
 					l4 = true;
 				}
+				VADER_POLL()
 				continue;
 			}
 			std_core$decode_tail(l5, l8, l6, &t3, &t4);
@@ -3001,6 +3011,7 @@ static void* std_string$split_where(vader_string_t l0, void* l1) {
 				std_string__builder$append_char(l3, l13);
 				l4 = true;
 			}
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -3201,6 +3212,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

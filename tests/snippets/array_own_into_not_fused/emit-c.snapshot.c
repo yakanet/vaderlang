@@ -328,6 +328,7 @@ static int32_t snippet$drain(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 13u))) {
 			l4 = ((vader_struct_snippet$Mon_t*) l3)->f_v;
 			l1 = vader_chk_add(i32, l1, l4);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -356,6 +357,7 @@ static vader_string_t snippet$join_labels(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 13u))) {
 			l4 = ((vader_struct_snippet$Label_t*) l3)->f_s;
 			l1 = concat_3(l1, l4, 1u);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -413,6 +415,7 @@ static int32_t snippet$main(void) {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 13u))) {
 			l6 = __lambda_snippet_0(l0);
 			l4 = vader_chk_add(i32, l4, l6);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -531,6 +534,7 @@ static void* snippet$$genstate_labels$Iterator$next(void* l0) {
 		t0 = ((vader_struct_snippet$$genstate_labels_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_snippet$$genstate_labels_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_snippet$$genstate_labels_t*) l0)->f_state;
@@ -601,6 +605,7 @@ static void* snippet$$genstate_labels$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -856,6 +861,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

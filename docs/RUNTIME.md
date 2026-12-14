@@ -451,7 +451,12 @@ least 64 MB; when a minor cannot make
 room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor. Its mark visits every live object once and marks the atoms each one names
 on the way, then it sweeps the atoms
-([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)).
+([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)). With
+several workers, a major first stops the others, each at its next safepoint: the
+slow path of an allocation, a wait of the runtime, or the back-edge of a loop
+that holds a loop or a call that may reach a safepoint, in a function that roots
+its slots
+([ADR 0226](adr/0226-a-loop-that-reaches-a-safepoint-polls-for-a-collection.md)).
 
 **Roots.** A function whose locals must survive a collection pushes a frame on a
 shadow stack when it starts: the addresses of its boxes, raw pointers, structs on

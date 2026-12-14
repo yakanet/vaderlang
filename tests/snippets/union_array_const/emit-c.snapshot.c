@@ -1151,6 +1151,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$cell(t0);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) &vader_data_1;
 	l1 = vader_array_length(((vader_array_t*) l0));
@@ -1163,6 +1164,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$cell(t0);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	t1 = snippet$cell(vader_box_i32(3u, INT32_C(8)));
 	std_console$println__string(t1);
@@ -1177,6 +1179,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$mixed(t0);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) &vader_data_3;
 	l1 = vader_array_length(((vader_array_t*) l0));
@@ -1189,6 +1192,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$small(t0);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) &vader_data_4;
 	l1 = vader_array_length(((vader_array_t*) l0));
@@ -1211,6 +1215,7 @@ static int32_t snippet$main(void) {
 		}
 		std_console$println__string(l4);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) &vader_data_5;
 	l1 = vader_array_length(((vader_array_t*) l0));
@@ -1239,6 +1244,7 @@ static int32_t snippet$main(void) {
 		}
 		std_console$println__string(l4);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) &vader_data_6;
 	l1 = vader_array_length(((vader_array_t*) l0));
@@ -1253,6 +1259,7 @@ static int32_t snippet$main(void) {
 		t1 = concat_3(l4, 10u, l8);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -2095,6 +2102,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

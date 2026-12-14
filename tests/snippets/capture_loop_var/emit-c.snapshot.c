@@ -277,6 +277,7 @@ static int32_t snippet$main(void) {
 		vader_fn_t* _a6_fnobj = (vader_fn_t*) t3;
 		((vader_fn_erased_sig_0_t) _a6_fnobj->code)(_a6_fnobj->env);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	l5 = INT32_C(0);
 	while ((l5 < INT32_C(3))) {
@@ -299,6 +300,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(t2);
 		vader_defer_pop_exec(1u);
 		l5 = (l5 + INT32_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a9_arr = vader_array_reserve(16u, (int64_t) INT64_C(3), 13u, 17u);
 	l0 = (void*) _a9_arr;
@@ -327,6 +329,7 @@ static int32_t snippet$main(void) {
 		vader_fn_t* _a13_fnobj = (vader_fn_t*) t3;
 		((vader_fn_erased_sig_0_t) _a13_fnobj->code)(_a13_fnobj->env);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	l5 = INT32_C(0);
 	while ((l5 < INT32_C(5))) {
@@ -583,6 +586,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

@@ -203,6 +203,8 @@ emit_open_scope :: fn(s: FnState, pc: i32, kind: ScopeKind) -> void {
         if plan != null {
             pc_emit_preheader(s, plan)
             s.push_caches.push(plan)
+        } else if s.polls_loops && loop_reaches_safepoint(s, pc) {
+            s.polled_loops.push(pc)
         }
     }
     open_scope(s, if kind == .Loop && pc in s.continue_targets { "loop_${pc}" } else { "" })
@@ -246,18 +248,50 @@ emit_branch :: fn(s: FnState, pc: i32, conditional: bool) -> void {
     target :: s.function.jump_table[pc]
     found :: branch_target(s.scopes, target)
     if found is ScopeInfo {
-        dest :: if is_continue_branch(found, target) { "loop_${found.opener_pc}" } else { "end_${found.opener_pc}" }
-        if conditional {
-            cond :: pop(s)
-            assert_stack_empty(s, "br_if (pc ${pc})")
-            append_statement(s, CGoto { .label = dest, .condition = expression_of(cond) })
-        } else {
-            assert_stack_empty(s, "br (pc ${pc})")
-            append_statement(s, CGoto { .label = dest })
+        continues :: is_continue_branch(found, target)
+        dest :: if continues { "loop_${found.opener_pc}" } else { "end_${found.opener_pc}" }
+        polls :: continues && found.opener_pc in s.polled_loops
+        condition :: if conditional { branch_condition(s, polls) } else { null }
+        assert_stack_empty(s, "branch (pc ${pc})")
+        if polls {
+            statement_macro(s, "VADER_POLL", [])
         }
+        append_statement(s, CGoto { .label = dest, .condition })
     } else {
         todo("emit_branch: unresolved target at pc ${pc} (jump_table=${target})")
     }
+}
+
+// The test of a conditional branch. Before a poll it is evaluated first: it may
+// read a cached array header, which the poll can move.
+branch_condition :: fn(s: FnState, polls: bool) -> CExpression {
+    popped :: pop(s)
+    if polls {
+        return expression_of(materialise_entry(s, popped))
+    }
+    return expression_of(popped)
+}
+
+// Whether the loop opening at `pc` holds a nested loop or a call that may reach
+// a safepoint, which makes its back-edge poll. A poll is an opaque call: in a
+// loop that reaches none it keeps `cc` from vectorising and hoisting.
+loop_reaches_safepoint :: fn(s: FnState, pc: i32) -> bool {
+    sc :: scope_ending_for_opener(s.scopes, pc) else return false
+    for i in pc + 1..<sc.end_pc {
+        if op_reaches_safepoint(s, s.function.body[i]) {
+            return true
+        }
+    }
+    return false
+}
+
+// @partial: a safepoint in another function is reached through a call or a
+// nested loop; an allocation stops at its own slow path.
+op_reaches_safepoint :: fn(s: FnState, op: Bc.Op) -> bool = @partial match op {
+    is Bc.Loop | Bc.CallIndirect | Bc.VirtualCall -> true
+    is Bc.Call                                    -> s.ctx.may_alloc[op.function_index]
+    is Bc.CallImport                              -> s.ctx.import_may_collect[op.index]
+    _                                             -> false
 }
 
 // ---- calls ----------------------------------------------------------------

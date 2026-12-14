@@ -131,6 +131,7 @@ static void snippet$scan(void) {
 			while ((l1 < INT32_C(3))) {
 				if (l1 == INT32_C(2)) {
 					l0 = (l0 + INT32_C(1));
+					VADER_POLL()
 					goto loop_3;
 				}
 				if (l0 == INT32_C(2)) goto end_2;
@@ -145,8 +146,10 @@ static void snippet$scan(void) {
 				t0 = std_core$finish_buffer(l2, l3);
 				std_console$println__string(t0);
 				l1 = (l1 + INT32_C(1));
+				VADER_POLL()
 			}
 			l0 = (l0 + INT32_C(1));
+			VADER_POLL()
 		}
 	} end_2: ;
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -203,6 +206,7 @@ static void snippet$sift(void) {
 				if (l7 == INT32_C(5)) goto end_24;
 				if (l7 == INT32_C(2)) {
 					l4 = (l4 + INT64_C(1));
+					VADER_POLL()
 					goto loop_25;
 				}
 				l2 = (void*) vader_buffer_new((size_t) INT64_C(25));
@@ -213,8 +217,10 @@ static void snippet$sift(void) {
 				t0 = std_core$finish_buffer(l2, l8);
 				std_console$println__string(t0);
 				l6 = (l6 + INT64_C(1));
+				VADER_POLL()
 			}
 			l4 = (l4 + INT64_C(1));
+			VADER_POLL()
 		}
 	} end_24: ;
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -346,6 +352,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

@@ -133,6 +133,15 @@ FnState :: struct {
     /// ref slots get their `= NULL` / `= vader_box_null()` / `= 0` root-init.
     /// Decided by `new_fn_state`, before the walk.
     needs_frame: bool
+    /// True when its loops may poll for a stop of the world (`VADER_POLL`): it
+    /// reaches a safepoint already and has a frame. A poll in a fn without one
+    /// would frame it and every caller.
+    polls_loops: bool
+    /// The openers of the loops whose back-edges poll, see
+    /// `loop_reaches_safepoint`. A loop whose array state is lifted into C
+    /// locals (`push_caches`) is never one: it holds a pointer into a GC object
+    /// across its iterations.
+    polled_loops: i32[*]
     /// Loops whose array state is currently lifted into C locals, innermost
     /// last. Pushed by the `Loop` opener that planned one, popped by its `end`.
     /// See `push_cache_emit.vader`.
@@ -182,6 +191,8 @@ new_fn_state :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> FnState
         .break_targets = [],
         .safepoint_free = !ctx.may_alloc[fn_index] && !framed,
         .needs_frame = framed,
+        .polls_loops = ctx.may_alloc[fn_index] && framed,
+        .polled_loops = [],
         .push_caches = [],
         .bound_arrays = [],
         .drop_call_result = false,

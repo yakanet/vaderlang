@@ -209,6 +209,7 @@ static vader_string_t snippet$joined(void) {
 		l4 = t0.payload.s;
 		l0 = concat_3(l0, l4, 4u);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -515,6 +516,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

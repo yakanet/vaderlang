@@ -183,6 +183,7 @@ static int32_t snippet$sum_tripled_hi(vader_box_t l0) {
 				l5 = l4;
 				l1 = vader_chk_add(i32, l1, l5);
 			}
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -208,6 +209,7 @@ static void* snippet$drain(vader_box_t l0) {
 			t0 = ((int32_t) l3.payload.i);
 			l4 = snippet$triple(t0);
 			vader_array_push_i32((vader_array_t*) l1, l4);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -468,6 +470,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

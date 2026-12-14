@@ -1342,6 +1342,7 @@ static double std_core$parse_f64_slow(vader_string_t l0, bool l1) {
 		while ((l7 < l8)) {
 			l4 = std_core$BigInt$Mul$mul(l4, (uint32_t) 5);
 			l7 = (l7 + INT32_C(1));
+			VADER_POLL()
 		}
 		l5 = ((vader_struct_std_core$SlowParts_t*) l2)->f_e;
 	} else {
@@ -1359,6 +1360,7 @@ static double std_core$parse_f64_slow(vader_string_t l0, bool l1) {
 				l6 = true;
 			}
 			l9 = (l9 + INT32_C(1));
+			VADER_POLL()
 		}
 		t1 = ((vader_struct_std_core$SlowParts_t*) l2)->f_e;
 		l5 = vader_chk_sub(i32, t1, l8);
@@ -1524,6 +1526,7 @@ static void* std_core$sd_scan(vader_string_t l0) {
 			l3 = true;
 		}
 		l2 = vader_chk_add(i64, l2, INT64_C(1));
+		VADER_POLL()
 	}
 	if ((l2 < l1)) {
 		if (vader_string_byte_at(l0, (size_t) l2) == INT32_C(46)) {
@@ -1548,6 +1551,7 @@ static void* std_core$sd_scan(vader_string_t l0) {
 				}
 				l5 = vader_chk_sub(i32, l5, INT32_C(1));
 				l2 = vader_chk_add(i64, l2, INT64_C(1));
+				VADER_POLL()
 			}
 		}
 	}
@@ -2198,6 +2202,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

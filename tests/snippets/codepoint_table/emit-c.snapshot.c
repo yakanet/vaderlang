@@ -362,6 +362,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$describe(((int64_t) (int32_t) t2));
 		std_console$println__string(t1);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t3 = snippet$from_byte((uint8_t) 72);
 	l4 = std_core$char$Display$to_string(t3);
@@ -432,6 +433,7 @@ static int32_t snippet$main(void) {
 		l11 = (uint32_t) 1;
 		t2 = (l10 + l11);
 		l10 = (uint32_t) (int32_t) t2;
+		VADER_POLL()
 	}
 	l4 = std_string$join(l0, 5u);
 	t1 = concat_2(7u, l4);
@@ -452,6 +454,7 @@ static int32_t snippet$main(void) {
 			t3 = ((uint32_t) l13.payload.i);
 			l4 = snippet$walk_codes(t3);
 			vader_array_push_scalar((vader_array_t*) l0, vader_box_string(3u, l4));
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -494,6 +497,7 @@ static int32_t snippet$main(void) {
 		l15 = (uint32_t) 1;
 		t2 = (l11 + l15);
 		l11 = (uint32_t) (int32_t) t2;
+		VADER_POLL()
 	}
 	l11 = 55294u;
 	while ((l11 < l10)) {
@@ -506,6 +510,7 @@ static int32_t snippet$main(void) {
 		l15 = (uint32_t) 1;
 		t2 = (l11 + l15);
 		l11 = (uint32_t) (int32_t) t2;
+		VADER_POLL()
 	}
 	l4 = std_string$join(l0, 5u);
 	t1 = concat_2(10u, l4);
@@ -519,6 +524,7 @@ static int32_t snippet$main(void) {
 		l11 = (uint32_t) 1;
 		t2 = (l10 + l11);
 		l10 = (uint32_t) (int32_t) t2;
+		VADER_POLL()
 	}
 	l4 = std_string$join(l0, 0u);
 	t1 = concat_2(11u, l4);
@@ -865,6 +871,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -943,6 +950,7 @@ static vader_string_t std_string$join(void* l0, vader_string_t l1) {
 		l5 = t1.payload.s;
 		std_string__builder$append(l2, l5);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t2 = std_string__builder$StringBuilder$std_core$Display$to_string(l2);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }

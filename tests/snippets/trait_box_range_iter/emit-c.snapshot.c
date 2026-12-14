@@ -181,9 +181,11 @@ static int32_t snippet$count__i32(vader_box_t l0) {
 		t0 = std_core$Iterator$next$$dispatch(l0);
 		if (t0.tag == 9u) {
 			l2 = false;
+			VADER_POLL()
 			continue;
 		}
 		l1 = vader_chk_add(i32, l1, INT32_C(1));
+		VADER_POLL()
 	}
 	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }

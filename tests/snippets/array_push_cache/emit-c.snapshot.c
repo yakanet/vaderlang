@@ -365,6 +365,7 @@ static void* snippet$allocates(int32_t l0) {
 		l4 = snippet$mk(l3);
 		vader_array_push_scalar((vader_array_t*) l2, vader_box_string(5u, l4));
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -491,6 +492,7 @@ static int32_t snippet$break_outer(int32_t l0) {
 				l3 = (l3 + INT32_C(1));
 			}
 			l2 = (l2 + INT32_C(1));
+			VADER_POLL()
 		}
 	} end_4: ;
 	t2 = vader_array_length(((vader_array_t*) l1));
@@ -584,6 +586,7 @@ static int32_t snippet$nested(int32_t l0) {
 		l9 = ((int32_t) (int64_t) t0);
 		l1 = vader_chk_add(i32, l1, l9);
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l3));
 	l4 = ((int32_t) (int64_t) t0);
@@ -1182,6 +1185,7 @@ static vader_string_t snippet$join(void* l0) {
 		l5 = t0.payload.s;
 		l1 = concat_3(l1, l5, 4u);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1594,6 +1598,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

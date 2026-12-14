@@ -388,6 +388,7 @@ static int32_t snippet$main(void) {
 			t3 = ((int32_t) l3.payload.i);
 			l4 = __lambda_snippet_1(t3);
 			vader_array_push_scalar((vader_array_t*) l1, vader_box_string(4u, l4));
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -427,6 +428,7 @@ static int32_t snippet$main(void) {
 		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 10u))) {
 			l4 = __lambda_snippet_2(l5);
 			vader_array_push_scalar((vader_array_t*) l1, vader_box_string(4u, l4));
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -447,6 +449,7 @@ static int32_t snippet$main(void) {
 			l7 = vader_chk_add(i64, l7, INT64_C(1));
 			l8 = vader_chk_add(i64, l8, INT64_C(1));
 			if ((l8 >= l6)) break;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1076,6 +1079,7 @@ static void std_collections$rehash__string__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__string__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__i32_t*) l0);
@@ -1241,6 +1245,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1318,6 +1323,7 @@ static int64_t std_iter$count__i32(vader_box_t l0) {
 		t0 = std_core$Iterator$next$$dispatch(l2);
 		if (!(t0.tag == 10u)) {
 			l1 = vader_chk_add(i64, l1, INT64_C(1));
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1370,6 +1376,7 @@ static vader_string_t std_string$to_upper(vader_string_t l0) {
 				}
 				l8 = ((uint32_t) (uint32_t) l6);
 				std_string__builder$append_char(l1, l8);
+				VADER_POLL()
 				continue;
 			}
 			std_core$decode_tail(l2, l5, l3, &t1, &t2);
@@ -1400,6 +1407,7 @@ static vader_string_t std_string$to_upper(vader_string_t l0) {
 			}
 			l14 = ((uint32_t) (uint32_t) l12);
 			std_string__builder$append_char(l1, l14);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1441,6 +1449,7 @@ static vader_string_t std_string$join(void* l0, vader_string_t l1) {
 		l5 = t1.payload.s;
 		std_string__builder$append(l2, l5);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t2 = std_string__builder$StringBuilder$std_core$Display$to_string(l2);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }

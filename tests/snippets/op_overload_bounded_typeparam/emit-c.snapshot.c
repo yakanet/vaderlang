@@ -1069,6 +1069,7 @@ static void* snippet$total__snippet_V(void* l0) {
 		l5 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l4);
 		l1 = snippet$V$std_core$Add$add(l1, l5);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1104,6 +1105,7 @@ static vader_string_t snippet$total__string(void* l0) {
 		l5 = t0.payload.s;
 		l1 = concat_2(l1, l5);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_string_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1944,6 +1946,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

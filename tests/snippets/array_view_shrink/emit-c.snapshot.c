@@ -211,6 +211,7 @@ static void snippet$print_nodes(vader_string_t l0, void* l1) {
 		t1 = std_core$finish_buffer(l6, l7);
 		std_console$print__string(t1);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	std_console$println__string(0u);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -370,6 +371,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

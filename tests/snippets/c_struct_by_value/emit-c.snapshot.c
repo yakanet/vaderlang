@@ -1263,6 +1263,7 @@ static int32_t snippet$main(void) {
 			vader_array_push_ref((vader_array_t*) l1, l12);
 		}
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	l13 = 0.0;
 	l0 = l1;
@@ -1277,6 +1278,7 @@ static int32_t snippet$main(void) {
 		l14 = ((double) (float) t5);
 		l13 = (l13 + l14);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	l2 = vader_array_length(((vader_array_t*) l1));
 	l7 = std_core$f64$Display$to_string(l13);
@@ -2227,6 +2229,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

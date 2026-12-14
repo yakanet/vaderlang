@@ -455,6 +455,7 @@ static void snippet$flat_map_find(void) {
 				l7 = (l7 + INT64_C(1));
 			}
 			l4 = (l4 + INT64_C(1));
+			VADER_POLL()
 		}
 		l1 = vader_box_obj(0u, NULL);
 	} end_11: ;
@@ -627,6 +628,7 @@ static void snippet$flat_map_break(void) {
 				l6 = (l6 + INT64_C(1));
 			}
 			l3 = (l3 + INT64_C(1));
+			VADER_POLL()
 		}
 	} end_10: ;
 	l7 = INT32_C(0);
@@ -643,6 +645,7 @@ static void snippet$flat_map_break(void) {
 			l10 = ((int32_t) l9.payload.i);
 			l7 = vader_chk_add(i32, l7, INT32_C(1));
 			if ((l10 > INT32_C(10))) break;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -725,6 +728,7 @@ static void snippet$flat_map_take_calls(void) {
 					l10 = (l10 + INT64_C(1));
 				}
 				l7 = (l7 + INT64_C(1));
+				VADER_POLL()
 			}
 		} end_26: ;
 	}
@@ -741,6 +745,7 @@ static void snippet$flat_map_take_calls(void) {
 	for (;;) {
 		t2 = std_core$Iterator$next$$dispatch(l12);
 		if (!(t2.tag == 10u)) {
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -948,6 +953,7 @@ static void snippet$generator_of_generator(void) {
 			t0 = std_core$finish_buffer(l5, l6);
 			std_console$println__string(t0);
 			l0 = (l0 + INT32_C(1));
+			VADER_POLL()
 		}
 		l0 = INT32_C(99);
 		if (!(l0 == INT32_C(0))) {
@@ -968,6 +974,7 @@ static void snippet$generator_of_generator(void) {
 		if (!(l9.tag == 10u)) {
 			l0 = ((int32_t) l9.payload.i);
 			if (l0 == INT32_C(0)) {
+				VADER_POLL()
 				continue;
 			}
 			if (l0 == INT32_C(10)) break;
@@ -978,6 +985,7 @@ static void snippet$generator_of_generator(void) {
 			l3 = std_core$write_int(l2, l3, l4);
 			t0 = std_core$finish_buffer(l2, l3);
 			std_console$println__string(t0);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1051,6 +1059,7 @@ static void snippet$chain_break(void) {
 			l8 = ((int32_t) l7.payload.i);
 			if (l8 == INT32_C(2)) break;
 			l5 = vader_chk_add(i32, l5, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1117,6 +1126,7 @@ static void snippet$chain_break_by_name(void) {
 				l8 = (l8 + INT64_C(1));
 			}
 			l4 = (l4 + INT64_C(1));
+			VADER_POLL()
 		}
 		l3 = vader_array_length(((vader_array_t*) l2));
 		l4 = INT64_C(0);
@@ -1141,6 +1151,7 @@ static void snippet$chain_break_by_name(void) {
 				l8 = (l8 + INT64_C(1));
 			}
 			l4 = (l4 + INT64_C(1));
+			VADER_POLL()
 		}
 	} end_15: ;
 	l5 = INT32_C(0);
@@ -1175,6 +1186,7 @@ static void snippet$chain_break_by_name(void) {
 					l5 = vader_chk_add(i32, l5, l12);
 					l4 = (l4 + INT64_C(1));
 				}
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -1266,11 +1278,14 @@ static void snippet$nested_break_outer(void) {
 						l10 = vader_chk_add(i64, l10, INT64_C(1));
 						if ((l10 >= l9)) break;
 						l12 = (l12 + INT64_C(1));
+						VADER_POLL()
 					}
 				}
 				l6 = (l6 + INT64_C(1));
+				VADER_POLL()
 			}
 			l3 = (l3 + INT64_C(1));
+			VADER_POLL()
 		}
 	} end_11: ;
 	l18 = 0u;
@@ -1309,10 +1324,12 @@ static void snippet$nested_break_outer(void) {
 						l2 = std_core$write_int(l1, l2, l5);
 						l23 = std_core$finish_buffer(l1, l2);
 						l18 = concat_2(l18, l23);
+						VADER_POLL()
 						continue;
 					}
 					break;
 				}
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -1392,6 +1409,7 @@ static void snippet$generator_break_by_name(void) {
 				l12 = (l12 + INT64_C(1));
 			}
 			l3 = (l3 + INT64_C(1));
+			VADER_POLL()
 		}
 	} end_15: ;
 	l5 = INT32_C(0);
@@ -1424,6 +1442,7 @@ static void snippet$generator_break_by_name(void) {
 					l5 = vader_chk_add(i32, l5, INT32_C(1));
 					l4 = (l4 + INT64_C(1));
 				}
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -1624,6 +1643,7 @@ static vader_box_t snippet$$genstate_outer_counts$Iterator$next(void* l0) {
 		t0 = ((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state;
@@ -1691,6 +1711,7 @@ static vader_box_t snippet$$genstate_outer_counts$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -1918,6 +1939,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2002,6 +2024,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state;
@@ -2144,6 +2167,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -2195,6 +2219,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
@@ -2320,6 +2345,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -2343,6 +2369,7 @@ static vader_box_t std_iter$find__i32(vader_box_t l0, void* l1) {
 			t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, l4));
 			t1 = t0.payload.b;
 			if (!(t1)) {
+				VADER_POLL()
 				continue;
 			}
 			{ vader_box_t __vret = vader_box_i32(2u, l4); vader_gc_top = gc_frame.prev; return __vret; }
@@ -2389,6 +2416,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state;
@@ -2522,6 +2550,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;

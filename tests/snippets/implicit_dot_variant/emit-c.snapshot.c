@@ -189,6 +189,7 @@ static int32_t snippet$main(void) {
 		t0 = snippet$show_day(((uint8_t) t1.payload.i));
 		std_console$println__string(t0);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_struct_snippet$Some_t* _a3_obj = &_a2_storage;
 	vader_obj_header_init(_a3_obj, 5u);
@@ -349,6 +350,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

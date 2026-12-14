@@ -1004,6 +1004,7 @@ static int64_t snippet$receivers_round(void) {
 		l5 = std_task$launch__std_task_Closed___i64(l2, l3);
 		vader_array_push_ref((vader_array_t*) l1, l5);
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	l4 = INT32_C(0);
 	while ((l4 < INT32_C(8))) {
@@ -1016,12 +1017,14 @@ static int64_t snippet$receivers_round(void) {
 			std_task$cancel__std_task_Closed___i64(t0);
 		}
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	l4 = INT32_C(1);
 	while ((l4 <= INT32_C(4))) {
 		l6 = ((int64_t) (int32_t) l4);
 		std_task$send__i64(l0, l6);
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	std_task$close__i64(l0);
 	l6 = INT64_C(0);
@@ -1039,6 +1042,7 @@ static int64_t snippet$receivers_round(void) {
 			l6 = vader_chk_add(i64, l6, l10);
 		}
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ int64_t __vret = l6; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1131,6 +1135,7 @@ static bool snippet$senders_round(void) {
 		l5 = std_task$launch_quiet__i64(l2, l3);
 		vader_array_push_ref((vader_array_t*) l1, l5);
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	l4 = INT32_C(0);
 	while ((l4 < INT32_C(8))) {
@@ -1143,6 +1148,7 @@ static bool snippet$senders_round(void) {
 			std_task$cancel__i64(t0);
 		}
 		l4 = (l4 + INT32_C(1));
+		VADER_POLL()
 	}
 	vader_struct___lambda_env_snippet_5_t* _a15_obj = (vader_struct___lambda_env_snippet_5_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_snippet_5_t));
 	vader_obj_header_init(_a15_obj, 9u);
@@ -1176,6 +1182,7 @@ static bool snippet$senders_round(void) {
 			l6 = vader_chk_add(i64, l6, l10);
 		}
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	std_task$close__i64(l0);
 	l9 = std_task$join__i64(l2);
@@ -1212,6 +1219,7 @@ static int32_t snippet$main(void) {
 			l1 = vader_chk_add(i64, l1, INT64_C(1));
 		}
 		l2 = (l2 + INT32_C(1));
+		VADER_POLL()
 	}
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(68));
 	l4 = INT64_C(0);
@@ -1250,6 +1258,7 @@ static int64_t __lambda_snippet_4(void* l0) {
 		if (!(l3.tag == 28u)) {
 			l4 = ((int64_t) l3.payload.i);
 			l1 = vader_chk_add(i64, l1, l4);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1453,6 +1462,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1532,6 +1542,7 @@ static void std_task$wake_all(void* l0) {
 			std_collections$remove_first__std_task_Parked(((vader_struct_std_task$Waiters_t*) l0)->f_parked);
 			t0 = ((vader_struct_std_task$Parked_t*) l1)->f_thread;
 			vader_host_std_core$Runtime$wake(t0);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1605,6 +1616,7 @@ static void* std_task$first_waiting(void* l0) {
 				{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			std_collections$remove_first__std_task_Parked(((vader_struct_std_task$Waiters_t*) l0)->f_parked);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1822,6 +1834,7 @@ static void std_task$await_room__i64(void* l0) {
 			if (t2) break;
 			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Channel__i64_t*) l0)->f_mutex);
 			((vader_struct_std_task$Waiters_t*) ((vader_struct_std_task$Channel__i64_t*) l0)->f_senders)->f_woken = false;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1876,6 +1889,7 @@ static void std_task$await_message__i64(void* l0) {
 			if (t2) break;
 			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Channel__i64_t*) l0)->f_mutex);
 			((vader_struct_std_task$Waiters_t*) ((vader_struct_std_task$Channel__i64_t*) l0)->f_receivers)->f_woken = false;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2259,6 +2273,7 @@ static void std_task$end__Any(void* l0, bool l1) {
 			std_task$note_ended(l7, l8, l9);
 		}
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -2313,6 +2328,7 @@ static void std_task$end__i64(void* l0, bool l1) {
 			std_task$note_ended(l7, l8, l9);
 		}
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -2365,6 +2381,7 @@ static vader_box_t std_task$join__i64(void* l0) {
 			t1 = ((vader_struct_std_task$Task__i64_t*) l0)->f_ended;
 			if (!(t1)) {
 				vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Task__i64_t*) l0)->f_mutex);
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -2438,6 +2455,7 @@ static vader_box_t std_task$join__std_task_Closed___i64(void* l0) {
 			t1 = ((vader_struct_std_task$Task__Any_t*) l0)->f_ended;
 			if (!(t1)) {
 				vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Task__Any_t*) l0)->f_mutex);
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -2957,6 +2975,7 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 		t1 = ((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_held;
 		if (t1) {
 			vader_host_std_core$Runtime$park();
+			VADER_POLL()
 			continue;
 		}
 		break;

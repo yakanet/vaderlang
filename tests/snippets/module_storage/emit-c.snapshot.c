@@ -706,6 +706,7 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_CHECK_INDEX(_a15_slotarr, l3)
 		vader_array_box_slots(_a15_slotarr->buf)[vader_array_offset(_a15_slotarr) + (size_t) l3] = vader_box_string(7u, l0);
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	vader_host_std_core$Runtime$collect();
 	l3 = INT32_C(0);
@@ -732,6 +733,7 @@ static int32_t snippet$main(void) {
 			l3 = vader_chk_add(i32, l3, INT32_C(1));
 		}
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	t5 = vader_global$snippet$slots$state;
 	if (t5 == INT32_C(2)) {
@@ -854,6 +856,7 @@ static int32_t snippet$main(void) {
 			l3 = vader_chk_add(i32, l3, INT32_C(1));
 		}
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(54));
 	l1 = INT64_C(0);
@@ -918,6 +921,7 @@ static int32_t snippet$main(void) {
 		l15 = (void*) _a26_obj;
 		vader_array_push_ref((vader_array_t*) l2, l15);
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	vader_host_std_core$Runtime$collect();
 	l3 = INT32_C(0);
@@ -959,6 +963,7 @@ static int32_t snippet$main(void) {
 			l3 = vader_chk_add(i32, l3, INT32_C(1));
 		}
 		l11 = (l11 + INT32_C(1));
+		VADER_POLL()
 	}
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(79));
 	l1 = INT64_C(0);
@@ -1189,6 +1194,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

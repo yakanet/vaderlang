@@ -227,6 +227,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l7, l8);
 		std_console$println__string(t1);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = (void*) &vader_data_0;
 	l1 = vader_host___copy__snippet_Item__(t0);
@@ -366,6 +367,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

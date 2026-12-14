@@ -251,6 +251,7 @@ static int64_t snippet$zip_with__string(void* l0, void* l1) {
 		l6 = ((int64_t) t0.payload.i);
 		l2 = vader_chk_add(i64, l2, l6);
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ int64_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -552,6 +553,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

@@ -175,6 +175,7 @@ static void snippet$fill(void* l0) {
 			l3 = (l3 + INT64_C(1));
 		}
 		l1 = (l1 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -282,6 +283,7 @@ static void* snippet$build__i32__(int64_t l0, void* l1) {
 		l4 = t0.payload.obj;
 		vader_array_push_ref((vader_array_t*) l2, l4);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -404,6 +406,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

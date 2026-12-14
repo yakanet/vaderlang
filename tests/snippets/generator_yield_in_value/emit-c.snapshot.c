@@ -122,6 +122,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l0 = (l0 + INT32_C(1));
+		VADER_POLL()
 	}
 	l0 = INT32_C(3);
 	l1 = INT32_C(1);
@@ -137,6 +138,7 @@ static int32_t snippet$main(void) {
 		snippet$keep(l1);
 		l5 = (l1 < l0);
 		l1 = (l1 + INT32_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -250,6 +252,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

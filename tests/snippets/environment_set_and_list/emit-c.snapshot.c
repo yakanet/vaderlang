@@ -455,6 +455,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = std_env$set_env(l0, 0u);
 	std_testing$assert_succeeds(t0);
@@ -724,6 +725,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -838,11 +840,13 @@ static void* std_env$env_vars(void) {
 			l1 = vader_chk_add(i64, l1, INT64_C(1));
 			l5 = std_string$split_first(l2, 17u);
 			if (l5 == NULL) {
+				VADER_POLL()
 				continue;
 			}
 			l4 = l5;
 			t0 = ((vader_struct___Tuple_string_string_66940ed4_t*) l4)->f__0;
 			if (!(t0 != 0u)) {
+				VADER_POLL()
 				continue;
 			}
 			l6 = ((vader_struct___Tuple_string_string_66940ed4_t*) l4)->f__0;
@@ -853,6 +857,7 @@ static void* std_env$env_vars(void) {
 			_a1_obj->f_value = l7;
 			l8 = (void*) _a1_obj;
 			vader_array_push_ref((vader_array_t*) l0, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1368,6 +1373,7 @@ static void std_sort$merge_sort_range__AnyObject(void* l0, void* l1, int64_t l2,
 			}
 		}
 		l9 = (l9 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -1411,6 +1417,7 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 			vader_array_ref_store(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l6, l10);
 			VADER_WRITE_BARRIER(_a3_slotarr->buf);
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
+			VADER_POLL()
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -1418,6 +1425,7 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 		vader_array_ref_store(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l6, l5);
 		VADER_WRITE_BARRIER(_a4_slotarr->buf);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -1484,6 +1492,7 @@ static void* std_iter$collect__std_env_EnvVar(vader_box_t l0) {
 		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 12u))) {
 			l4 = l3;
 			vader_array_push_ref((vader_array_t*) l1, l4);
+			VADER_POLL()
 			continue;
 		}
 		break;

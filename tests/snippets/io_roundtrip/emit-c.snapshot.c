@@ -787,6 +787,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1077,6 +1078,7 @@ static void* std_fs$read_file_bytes(vader_string_t l0, int64_t l1) {
 			vader_array_t* _a9_arr = vader_array_slice((vader_array_t*) l4, (int64_t) INT64_C(0), (int64_t) l5);
 			l10 = (void*) _a9_arr;
 			vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l10);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1253,6 +1255,7 @@ static vader_box_t std_fs$read_into(vader_box_t l0, void* l1) {
 				{ vader_box_t __vret = vader_box_i64(5u, l2); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l2 = vader_chk_add(i64, l2, l4);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1274,6 +1277,7 @@ static vader_box_t std_fs$system_read(vader_box_t l0, void* l1) {
 		if (!((l2 >= INT64_C(0)))) {
 			t0 = vader_host_system_runtime$vader_last_errno();
 			if (!(t0 != INT32_C(4))) {
+				VADER_POLL()
 				continue;
 			}
 			t1 = std_io$last_io_error(5u);
@@ -1584,6 +1588,7 @@ static vader_box_t std_fs$File$std_io$Writer$write(void* l0, vader_box_t l1) {
 				{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l3 = vader_chk_add(i64, l3, l5);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1605,6 +1610,7 @@ static vader_box_t std_fs$system_write(vader_box_t l0, void* l1) {
 		if (!((l2 >= INT64_C(0)))) {
 			t0 = vader_host_system_runtime$vader_last_errno();
 			if (!(t0 != INT32_C(4))) {
+				VADER_POLL()
 				continue;
 			}
 			t1 = std_io$last_io_error(21u);

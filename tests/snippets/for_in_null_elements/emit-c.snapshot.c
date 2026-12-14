@@ -228,10 +228,12 @@ static int32_t snippet$main(void) {
 			l2 = vader_chk_add(i32, l2, INT32_C(1));
 			if (l10.tag == 0u) {
 				l7 = vader_chk_add(i32, l7, INT32_C(1));
+				VADER_POLL()
 				continue;
 			}
 			l11 = ((int32_t) l10.payload.i);
 			l8 = vader_chk_add(i32, l8, l11);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -415,6 +417,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

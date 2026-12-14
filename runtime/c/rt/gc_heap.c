@@ -139,7 +139,7 @@ static void vader_alloc_limit_refresh(vader_worker_t* w) {
     atomic_store(&w->alloc_limit, limit);
     /* After the store: a major that asked before it sets the limit to NULL
      * after it, or is seen here. */
-    if (atomic_load(&g_gc_stop_requested)) atomic_store(&w->alloc_limit, NULL);
+    if (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) atomic_store(&w->alloc_limit, NULL);
 }
 
 /* The bound of the inline bump, as its owner reads it. */

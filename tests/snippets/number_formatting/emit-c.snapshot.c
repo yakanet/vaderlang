@@ -2180,6 +2180,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2513,6 +2514,7 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 		l5 = (uint32_t) (int32_t) t3;
 		std_string__builder$append_char(l6, l5);
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	t4 = std_string__builder$StringBuilder$std_core$Display$to_string(l6);
 	{ vader_string_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2579,6 +2581,7 @@ static vader_string_t std_numbers$grouped(vader_string_t l0, vader_string_t l1, 
 		l6 = vader_string_byte_slice(l0, l4, l7);
 		std_string__builder$append(l5, l6);
 		l4 = vader_chk_add(i64, l4, l2);
+		VADER_POLL()
 	}
 	t1 = std_string__builder$StringBuilder$std_core$Display$to_string(l5);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -3075,6 +3078,7 @@ static vader_string_t std_string$pad_start(vader_string_t l0, int64_t l1, uint32
 	while ((l3 < l1)) {
 		std_string__builder$append_char(l4, l2);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	std_string__builder$append(l4, l0);
 	t1 = std_string__builder$StringBuilder$std_core$Display$to_string(l4);
@@ -3169,6 +3173,7 @@ static vader_string_t std_string$pad_end(vader_string_t l0, int64_t l1, uint32_t
 	while ((l3 < l1)) {
 		std_string__builder$append_char(l4, l2);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t1 = std_string__builder$StringBuilder$std_core$Display$to_string(l4);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }

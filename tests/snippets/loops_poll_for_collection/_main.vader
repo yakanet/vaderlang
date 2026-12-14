@@ -1,0 +1,40 @@
+// A loop that holds a loop, or calls a function that may allocate, polls for a
+// collection at its back-edge, in a function that already roots its slots. A
+// loop that reaches no safepoint does not, nor does a function that never
+// allocates: a poll there would cost the loop its optimisations, or the
+// function a frame.
+
+module "main"
+
+import "std/console"
+
+// Never allocates, so it roots nothing: its loop does not poll.
+digits :: fn(n: i64) -> i64 {
+    count: i64 = 0
+    x := n
+    for x > 0 {
+        x = x / 10
+        count += 1
+    }
+    return count
+}
+
+// Allocates, so it roots its slots. The outer loop holds a loop and polls; the
+// inner loop reaches no safepoint and does not.
+widths :: fn(rows: i64) -> i64[] {
+    out: i64[*]: []
+    for r in 0..<rows {
+        total: i64 = 0
+        for c in 0..<rows {
+            total += r * c
+        }
+        out.push(digits(total))
+    }
+    return out
+}
+
+main :: fn() -> i32 {
+    w :: widths(12)
+    println("${w.len()} ${w[11]}")
+    return 0
+}

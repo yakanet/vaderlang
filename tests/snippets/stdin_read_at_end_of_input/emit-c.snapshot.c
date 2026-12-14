@@ -432,6 +432,7 @@ static vader_box_t std_console$read_line(void) {
 		l6 = ((uint8_t) t2.payload.i);
 		vader_array_push_u8((vader_array_t*) l0, (int32_t) (uint8_t) l6);
 		l1 = (l1 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_struct_std_io$IOError_t* _a4_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
 	vader_obj_header_init(_a4_obj, 13u);
@@ -462,6 +463,7 @@ static vader_box_t std_console$read_stdin_to_end(void) {
 		if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 13u))) {
 			l1 = l2;
 			vader_array_push_all((vader_array_t*) l0, (vader_array_t*) l1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -503,6 +505,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -540,6 +543,7 @@ static void* std_console$read_ready(int64_t l0) {
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l2 = (l2 + INT32_C(1));
+		VADER_POLL()
 	}
 	t0 = std_io$last_io_error(6u);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }

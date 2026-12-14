@@ -256,6 +256,7 @@ static int32_t snippet$main(void) {
 		l6 = std_core$finish_buffer(l1, l4);
 		std_collections$add__string(l0, l6);
 		l3 = (l3 + INT32_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a5_arr = vader_array_new(15u, 0u, 0u, 3u);
 	l1 = (void*) _a5_arr;
@@ -291,6 +292,7 @@ static int32_t snippet$main(void) {
 			l6 = std_core$finish_buffer(l7, l4);
 			vader_array_push_scalar((vader_array_t*) l2, vader_box_string(3u, l6));
 			l9 = (l9 + INT32_C(1));
+			VADER_POLL()
 		}
 		vader_host_std_core$Runtime$collect();
 		l10 = l2;
@@ -316,8 +318,10 @@ static int32_t snippet$main(void) {
 				std_collections$Map$std_core$IndexSet$set_at__string__i32(l1, l13, l17);
 			}
 			l12 = (l12 + INT64_C(1));
+			VADER_POLL()
 		}
 		l8 = (l8 + INT32_C(1));
+		VADER_POLL()
 	}
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(76));
 	l4 = INT64_C(0);
@@ -551,6 +555,7 @@ static void std_collections$rehash__string__bool(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__string__bool_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__bool_t*) l0);
@@ -645,6 +650,7 @@ static void std_collections$rehash__string__i32(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__string__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__i32_t*) l0);
@@ -1033,6 +1039,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

@@ -326,6 +326,7 @@ static int32_t snippet$main(void) {
 			l1 = std_core$finish_buffer(l9, l10);
 			vader_array_push_scalar((vader_array_t*) l3, vader_box_string(2u, l1));
 			l4 = (l4 + INT32_C(1));
+			VADER_POLL()
 		}
 		vader_host_std_core$Runtime$collect();
 		l13 = (void*) vader_buffer_new((size_t) INT64_C(42));
@@ -355,6 +356,7 @@ static int32_t snippet$main(void) {
 		l28 = std_core$finish_buffer(l25, l26);
 		snippet$show(l24, l28);
 		l2 = (l2 + INT32_C(1));
+		VADER_POLL()
 	}
 	l0 = 23u;
 	t1 = std_core$string$Index$at(l0, INT64_C(4));
@@ -989,6 +991,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1067,6 +1070,7 @@ static vader_string_t std_string$join(void* l0, vader_string_t l1) {
 		l5 = t1.payload.s;
 		std_string__builder$append(l2, l5);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	t2 = std_string__builder$StringBuilder$std_core$Display$to_string(l2);
 	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }

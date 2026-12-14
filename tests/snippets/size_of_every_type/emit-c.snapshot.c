@@ -791,6 +791,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l4, l30);
 		std_console$println__string(t0);
 		l27 = (l27 + INT64_C(1));
+		VADER_POLL()
 	}
 	l32 = (float) (double) 1.5;
 	vader_struct_snippet$Point_t* _a27_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
@@ -977,6 +978,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

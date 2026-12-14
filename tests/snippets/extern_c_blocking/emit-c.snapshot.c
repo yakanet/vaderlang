@@ -1030,6 +1030,7 @@ static vader_string_t std_core$$array$Display$to_string__u8(void* l0) {
 		l2 = vader_chk_add(i64, l2, l7);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(7u, l6));
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if ((t0 > INT64_C(1))) {
@@ -1215,6 +1216,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1381,6 +1383,7 @@ static void* std_task$first_waiting(void* l0) {
 				{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			std_collections$remove_first__std_task_Parked(((vader_struct_std_task$Waiters_t*) l0)->f_parked);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1531,6 +1534,7 @@ static void std_task$await_room__i64(void* l0) {
 			if (t2) break;
 			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Channel__i64_t*) l0)->f_mutex);
 			((vader_struct_std_task$Waiters_t*) ((vader_struct_std_task$Channel__i64_t*) l0)->f_senders)->f_woken = false;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1585,6 +1589,7 @@ static void std_task$await_message__i64(void* l0) {
 			if (t2) break;
 			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Channel__i64_t*) l0)->f_mutex);
 			((vader_struct_std_task$Waiters_t*) ((vader_struct_std_task$Channel__i64_t*) l0)->f_receivers)->f_woken = false;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1833,6 +1838,7 @@ static void std_task$end__Any(void* l0, bool l1) {
 			std_task$note_ended(l7, l8, l9);
 		}
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -1885,6 +1891,7 @@ static vader_box_t std_task$join__std_task_Closed___i64(void* l0) {
 			t1 = ((vader_struct_std_task$Task__Any_t*) l0)->f_ended;
 			if (!(t1)) {
 				vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Task__Any_t*) l0)->f_mutex);
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -2304,6 +2311,7 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 		t1 = ((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_held;
 		if (t1) {
 			vader_host_std_core$Runtime$park();
+			VADER_POLL()
 			continue;
 		}
 		break;

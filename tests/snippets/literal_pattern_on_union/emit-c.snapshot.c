@@ -810,6 +810,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -900,6 +901,7 @@ static vader_string_t std_string$to_lower(vader_string_t l0) {
 				}
 				l8 = ((uint32_t) (uint32_t) l6);
 				std_string__builder$append_char(l1, l8);
+				VADER_POLL()
 				continue;
 			}
 			std_core$decode_tail(l2, l5, l3, &t1, &t2);
@@ -930,6 +932,7 @@ static vader_string_t std_string$to_lower(vader_string_t l0) {
 			}
 			l14 = ((uint32_t) (uint32_t) l12);
 			std_string__builder$append_char(l1, l14);
+			VADER_POLL()
 			continue;
 		}
 		break;

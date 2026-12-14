@@ -312,6 +312,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l9, l10);
 		std_console$println__string(t0);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a6_arr = vader_array_new(4u, 3u, 7u, 2u);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 2u] = (int32_t) INT32_C(3);
@@ -337,6 +338,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l9, l4);
 		std_console$println__string(t0);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	l2 = vader_array_length(((vader_array_t*) l1));
 	l3 = INT64_C(0);
@@ -353,6 +355,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l0, l4);
 		std_console$println__string(t0);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a10_arr = vader_array_new(19u, 3u, 0u, 5u);
 	vader_array_box_slots(_a10_arr->buf)[vader_array_offset(_a10_arr) + 2u] = vader_box_string(5u, 11u);
@@ -379,6 +382,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(t0);
 		l2 = vader_chk_add(i64, l2, INT64_C(1));
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a12_arr = vader_array_new(4u, 3u, 7u, 2u);
 	((int32_t*) _a12_arr->buf->slots)[vader_array_offset(_a12_arr) + 2u] = (int32_t) INT32_C(3);
@@ -399,6 +403,7 @@ static int32_t snippet$main(void) {
 			l2 = std_core$write_int(l0, l2, l3);
 			t0 = std_core$finish_buffer(l0, l2);
 			std_console$println__string(t0);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -629,6 +634,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -720,6 +726,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
@@ -845,6 +852,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;

@@ -211,6 +211,7 @@ static int32_t snippet$main(void) {
 		t1 = snippet$name_of__f64(t2);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = (void*) &vader_fn_static_snippet$id__i32;
 	t3 = snippet$twice__i32(t0, INT32_C(7));
@@ -417,6 +418,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

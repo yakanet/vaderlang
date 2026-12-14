@@ -1881,6 +1881,7 @@ static double std_core$parse_f64_slow(vader_string_t l0, bool l1) {
 		while ((l7 < l8)) {
 			l4 = std_core$BigInt$Mul$mul(l4, (uint32_t) 5);
 			l7 = (l7 + INT32_C(1));
+			VADER_POLL()
 		}
 		l5 = ((vader_struct_std_core$SlowParts_t*) l2)->f_e;
 	} else {
@@ -1898,6 +1899,7 @@ static double std_core$parse_f64_slow(vader_string_t l0, bool l1) {
 				l6 = true;
 			}
 			l9 = (l9 + INT32_C(1));
+			VADER_POLL()
 		}
 		t1 = ((vader_struct_std_core$SlowParts_t*) l2)->f_e;
 		l5 = vader_chk_sub(i32, t1, l8);
@@ -2089,6 +2091,7 @@ static void* std_core$sd_scan(vader_string_t l0) {
 			l3 = true;
 		}
 		l2 = vader_chk_add(i64, l2, INT64_C(1));
+		VADER_POLL()
 	}
 	if ((l2 < l1)) {
 		if (vader_string_byte_at(l0, (size_t) l2) == INT32_C(46)) {
@@ -2113,6 +2116,7 @@ static void* std_core$sd_scan(vader_string_t l0) {
 				}
 				l5 = vader_chk_sub(i32, l5, INT32_C(1));
 				l2 = vader_chk_add(i64, l2, INT64_C(1));
+				VADER_POLL()
 			}
 		}
 	}
@@ -3479,6 +3483,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -3825,6 +3830,7 @@ static vader_box_t json$parse_string(void* l0) {
 			{ vader_box_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = json$fail(l0, 41u);
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
@@ -3919,6 +3925,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 			l14 = json$peek_byte(l0);
 			if (l14 == 44u) {
 				json$advance(l0);
+				VADER_POLL()
 				continue;
 			}
 			if (!(l14 == 125u)) {
@@ -3993,6 +4000,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 			if (l7 == 44u) {
 				json$advance(l0);
 				json$skip_ws(l0);
+				VADER_POLL()
 				continue;
 			}
 			if (!(l7 == 93u)) {
@@ -4276,6 +4284,7 @@ static void json$write_object(void* l0, void* l1, int32_t l2, int32_t l3) {
 		json$write_value(l0, l13, l2, l15);
 		l4 = false;
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	json$write_indent(l0, l2, l3);
 	std_string__builder$append(l0, 58u);
@@ -4317,6 +4326,7 @@ static void json$write_array(void* l0, void* l1, int32_t l2, int32_t l3) {
 		json$write_value(l0, l8, l2, l10);
 		l4 = false;
 		l7 = (l7 + INT64_C(1));
+		VADER_POLL()
 	}
 	json$write_indent(l0, l2, l3);
 	std_string__builder$append(l0, 61u);
@@ -4343,6 +4353,7 @@ static void json$write_string(void* l0, vader_string_t l1, vader_string_t l2) {
 		l7 = json$escape_of(vader_string_byte_at(l1, (size_t) l5));
 		if (l7.tag == 0u) {
 			l5 = (l5 + INT64_C(1));
+			VADER_POLL()
 			continue;
 		}
 		l6 = l7.payload.s;
@@ -4353,6 +4364,7 @@ static void json$write_string(void* l0, vader_string_t l1, vader_string_t l2) {
 		std_string__builder$append(l0, l6);
 		l4 = vader_chk_add(i64, l5, INT64_C(1));
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	if (l4 == INT64_C(0)) {
 		std_string__builder$append(l0, l1);
@@ -4466,6 +4478,7 @@ static vader_box_t json$parse_string_with_escapes(void* l0, void* l1) {
 						{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 					}
 				}
+				VADER_POLL()
 				continue;
 			}
 			l8 = ((vader_struct_json$Parser_t*) l0)->f_pos;
@@ -4491,6 +4504,7 @@ static vader_box_t json$parse_string_with_escapes(void* l0, void* l1) {
 			l14 = ((vader_struct_json$Parser_t*) l0)->f_pos;
 			l15 = vader_string_byte_slice(l13, l8, l14);
 			std_string__builder$append(l1, l15);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -4791,6 +4805,7 @@ static vader_string_t std_string$pad_start(vader_string_t l0, int64_t l1, uint32
 	while ((l3 < l1)) {
 		std_string__builder$append_char(l4, l2);
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	std_string__builder$append(l4, l0);
 	t1 = std_string__builder$StringBuilder$std_core$Display$to_string(l4);
@@ -5113,6 +5128,7 @@ static void std_collections$rehash__string__json_JsonArray___json_JsonBool___jso
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString_t*) l0);
@@ -5365,6 +5381,7 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 		l5 = (uint32_t) (int32_t) t3;
 		std_string__builder$append_char(l6, l5);
 		l8 = (l8 + INT64_C(1));
+		VADER_POLL()
 	}
 	t4 = std_string__builder$StringBuilder$std_core$Display$to_string(l6);
 	{ vader_string_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }

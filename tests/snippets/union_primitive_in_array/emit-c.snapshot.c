@@ -215,6 +215,7 @@ static int32_t snippet$main(void) {
 		t1 = concat_2(5u, l3);
 		std_console$println__string(t1);
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a3_arr = vader_array_new(13u, 3u, 0u, 2u);
 	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 2u] = vader_box_i32(3u, INT32_C(3));
@@ -244,6 +245,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a5_arr = vader_array_new(15u, 2u, 0u, 4u);
 	vader_array_box_slots(_a5_arr->buf)[vader_array_offset(_a5_arr) + 1u] = vader_box_string(4u, 10u);
@@ -377,6 +379,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

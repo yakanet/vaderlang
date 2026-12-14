@@ -192,6 +192,7 @@ static int32_t snippet$walk(vader_box_t l0) {
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l1 = vader_chk_add(i32, l1, l3);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -229,6 +230,7 @@ static int32_t snippet$Tally$Adder$add_all(void* l0, vader_box_t l1) {
 		if (!(l4.tag == 11u)) {
 			l5 = ((int32_t) l4.payload.i);
 			l2 = vader_chk_add(i32, l2, l5);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -323,6 +325,7 @@ static int32_t snippet$main(void) {
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l0 = vader_chk_add(i32, l0, l3);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -348,6 +351,7 @@ static int32_t snippet$main(void) {
 		if (!(l2.tag == 11u)) {
 			l3 = ((int32_t) l2.payload.i);
 			l0 = vader_chk_add(i32, l0, l3);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -569,6 +573,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

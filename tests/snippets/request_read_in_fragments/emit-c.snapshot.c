@@ -583,6 +583,7 @@ static int32_t snippet$main(void) {
 			l2 = l6.payload.s;
 			t2 = concat_3(20u, l2, 5u);
 			std_console$println__string(t2);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -897,6 +898,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1076,6 +1078,7 @@ static void* std_io$peek(void* l0, int64_t l1) {
 			l12 = ((int64_t) l6.payload.i);
 			l13 = vader_chk_add(i64, l11, l12);
 			((vader_struct_std_io$BufferedReader_t*) l0)->f_filled = l13;
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1158,6 +1161,7 @@ static void* std_io$read_exact(void* l0, int64_t l1) {
 		}
 		l10 = ((int64_t) l4.payload.i);
 		l3 = vader_chk_add(i64, l3, l10);
+		VADER_POLL()
 	}
 	{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1221,6 +1225,7 @@ static void* std_io$read_to_end(void* l0, int64_t l1) {
 		vader_array_push_all((vader_array_t*) l2, (vader_array_t*) l10);
 		l15 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_filled;
 		((vader_struct_std_io$BufferedReader_t*) l0)->f_next = l15;
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -1314,6 +1319,7 @@ static void* std_io$take_through(void* l0, uint8_t l1, int64_t l2) {
 			vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l11);
 			l23 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_filled;
 			((vader_struct_std_io$BufferedReader_t*) l0)->f_next = l23;
+			VADER_POLL()
 			continue;
 		}
 		l17 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_next;

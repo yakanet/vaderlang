@@ -226,6 +226,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l7, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l3 = l0;
 	t3 = vader_array_length(((vader_array_t*) l3));
@@ -241,6 +242,7 @@ static int32_t snippet$main(void) {
 		l7 = __lambda_snippet_0(t0);
 		vader_array_push_ref((vader_array_t*) l4, l7);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l3 = l4;
 	l5 = vader_array_length(((vader_array_t*) l3));
@@ -263,6 +265,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l7, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a12_arr = vader_array_new(11u, 0u, 13u, 3u);
 	l3 = (void*) _a12_arr;
@@ -301,6 +304,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l4, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l2 = l0;
 	l3 = l1;
@@ -324,6 +328,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l7, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l5 = vader_array_length(((vader_array_t*) l3));
 	l6 = INT64_C(0);
@@ -345,6 +350,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l4, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l5 = vader_array_length(((vader_array_t*) l0));
 	l6 = INT64_C(0);
@@ -366,6 +372,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l3, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	l5 = vader_array_length(((vader_array_t*) l1));
 	l6 = INT64_C(0);
@@ -387,6 +394,7 @@ static int32_t snippet$main(void) {
 		t1 = std_core$finish_buffer(l2, l10);
 		std_console$println__string(t1);
 		l6 = (l6 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -537,6 +545,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

@@ -207,6 +207,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l3, l7);
 		std_console$println__string(t0);
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	l1 = l0;
 	vader_array_t* _a5_slotarr = ((vader_array_t*) l1);
@@ -326,6 +327,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l3, l7);
 		std_console$println__string(t0);
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a11_slotarr = ((vader_array_t*) l0);
 	VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
@@ -553,6 +555,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

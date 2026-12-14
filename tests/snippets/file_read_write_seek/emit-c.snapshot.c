@@ -1069,6 +1069,7 @@ static int32_t snippet$main(void) {
 			l3 = l6.payload.s;
 			t0 = concat_2(11u, l3);
 			std_console$println__string(t0);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1401,6 +1402,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2150,6 +2152,7 @@ static vader_box_t std_fs$remove_directory(vader_string_t l0, void* l1) {
 				{ vader_box_t __vret = vader_ref_box(t3); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l5 = (l5 + INT64_C(1));
+			VADER_POLL()
 		}
 	}
 	t1 = std_fs$system_remove_directory(l0);
@@ -2272,9 +2275,11 @@ static void* std_fs$list_dir(vader_string_t l0) {
 			l3 = l4;
 			l5 = std_core$string_until_nul(((vader_struct_system_posix$LinuxDirent_t*) l3)->f_d_name);
 			if (!(l5 != 41u)) {
+				VADER_POLL()
 				continue;
 			}
 			if (!(l5 != 42u)) {
+				VADER_POLL()
 				continue;
 			}
 			t1 = ((vader_struct_system_posix$LinuxDirent_t*) l3)->f_d_type;
@@ -2286,6 +2291,7 @@ static void* std_fs$list_dir(vader_string_t l0) {
 			_a3_obj->f_kind = l7;
 			l8 = (void*) _a3_obj;
 			vader_array_push_ref((vader_array_t*) l2, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2401,6 +2407,7 @@ static vader_box_t std_fs$File$std_io$Writer$write(void* l0, vader_box_t l1) {
 				{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l3 = vader_chk_add(i64, l3, l5);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -2422,6 +2429,7 @@ static vader_box_t std_fs$system_read(vader_box_t l0, void* l1) {
 		if (!((l2 >= INT64_C(0)))) {
 			t0 = vader_host_system_runtime$vader_last_errno();
 			if (!(t0 != INT32_C(4))) {
+				VADER_POLL()
 				continue;
 			}
 			t1 = std_io$last_io_error(44u);
@@ -2446,6 +2454,7 @@ static vader_box_t std_fs$system_write(vader_box_t l0, void* l1) {
 		if (!((l2 >= INT64_C(0)))) {
 			t0 = vader_host_system_runtime$vader_last_errno();
 			if (!(t0 != INT32_C(4))) {
+				VADER_POLL()
 				continue;
 			}
 			t1 = std_io$last_io_error(45u);
@@ -2556,6 +2565,7 @@ static void* std_io$take_through(void* l0, uint8_t l1, int64_t l2) {
 			vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l11);
 			l23 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_filled;
 			((vader_struct_std_io$BufferedReader_t*) l0)->f_next = l23;
+			VADER_POLL()
 			continue;
 		}
 		l17 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_next;

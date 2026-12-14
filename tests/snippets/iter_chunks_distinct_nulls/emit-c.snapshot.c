@@ -447,6 +447,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(t1);
 		l1 = vader_chk_add(i64, l1, INT64_C(1));
 		l3 = (l3 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a2_arr = vader_array_new(6u, 5u, 7u, 2u);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 4u] = (int32_t) INT32_C(5);
@@ -478,6 +479,7 @@ static int32_t snippet$main(void) {
 					vader_array_t* _a4_arr = vader_array_reserve(6u, (int64_t) l2, 7u, 2u);
 					l0 = (void*) _a4_arr;
 				}
+				VADER_POLL()
 				continue;
 			}
 			break;
@@ -506,6 +508,7 @@ static int32_t snippet$main(void) {
 			l5 = std_core$$array$Display$to_string__i32(l0);
 			t1 = concat_2(7u, l5);
 			std_console$println__string(t1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -556,6 +559,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a13_arr = vader_array_new(8u, 6u, 0u, 3u);
 	vader_array_box_slots(_a13_arr->buf)[vader_array_offset(_a13_arr) + 5u] = vader_box_string(3u, 10u);
@@ -573,6 +577,7 @@ static int32_t snippet$main(void) {
 			l5 = l10.payload.s;
 			t1 = concat_2(13u, l5);
 			std_console$println__string(t1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -603,6 +608,7 @@ static int32_t snippet$main(void) {
 			std_console$println__string(t1);
 		}
 		l2 = (l2 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = std_core$$array$Into$into__i32___null(l0);
 	l9 = std_iter$filter_not_null__i32(t0);
@@ -618,6 +624,7 @@ static int32_t snippet$main(void) {
 			l1 = std_core$write_int(l0, l1, l2);
 			t1 = std_core$finish_buffer(l0, l1);
 			std_console$println__string(t1);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -791,6 +798,7 @@ static vader_string_t std_core$$array$Display$to_string__i32(void* l0) {
 		l2 = vader_chk_add(i64, l2, l7);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(3u, l6));
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if ((t0 > INT64_C(1))) {
@@ -1110,6 +1118,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
@@ -1198,6 +1207,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
@@ -1356,6 +1366,7 @@ static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -1408,6 +1419,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_1_t*) l0)->f_state;
@@ -1526,6 +1538,7 @@ static vader_box_t std_iter$__gen_state_std_iter_1$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -1564,6 +1577,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* l0) {
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state;
 		if (t0 == INT32_C(0)) {
 			((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state = INT32_C(-1);
+			VADER_POLL()
 			continue;
 		}
 		t0 = ((vader_struct_std_iter$__gen_state_std_iter_2_t*) l0)->f_state;
@@ -1653,6 +1667,7 @@ static vader_box_t std_iter$__gen_state_std_iter_2$Iterator$next(void* l0) {
 				}
 			}
 		}
+		VADER_POLL()
 		continue;
 	}
 	vader_gc_top = gc_frame.prev;
@@ -1758,6 +1773,7 @@ static void std_collections$rehash__i32__bool(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__i32__bool_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i32__bool_t*) l0);
@@ -1852,6 +1868,7 @@ static void std_collections$rehash__string__bool(void* l0, int64_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l7)
 		((int32_t*) _a3_slotarr->buf->slots)[vader_array_offset(_a3_slotarr) + (size_t) l7] = (int32_t) l8;
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	((vader_struct_std_collections$Map__string__bool_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__bool_t*) l0);

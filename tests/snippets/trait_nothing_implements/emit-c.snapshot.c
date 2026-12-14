@@ -127,6 +127,7 @@ static int32_t main$tell(void* l0, int32_t l1) {
 		l7 = t0;
 		l2 = vader_chk_add(i32, l2, l7);
 		l5 = (l5 + INT64_C(1));
+		VADER_POLL()
 	}
 	{ int32_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -274,6 +275,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;

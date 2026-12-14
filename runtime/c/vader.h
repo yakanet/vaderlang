@@ -77,6 +77,13 @@
  * helper is an opaque barrier that clobbers every alias. */
 #  define VADER_PURE        __attribute__((pure))
 #  define VADER_NORETURN    __attribute__((noreturn))
+/* A runtime global the emitted code reads: the runtime is linked into the same
+ * image, so the read needs no indirection through the global offset table. */
+#  if defined(_WIN32)
+#    define VADER_IN_IMAGE
+#  else
+#    define VADER_IN_IMAGE  __attribute__((visibility("hidden")))
+#  endif
 #elif defined(_MSC_VER)
 #  define VADER_LIKELY(x)   (x)
 #  define VADER_UNLIKELY(x) (x)
@@ -84,6 +91,7 @@
 #  define VADER_HOST_EXPORT __declspec(dllexport) __declspec(noinline)
 #  define VADER_PURE
 #  define VADER_NORETURN
+#  define VADER_IN_IMAGE
 #else
 #  define VADER_LIKELY(x)   (x)
 #  define VADER_UNLIKELY(x) (x)
@@ -91,6 +99,7 @@
 #  define VADER_HOST_EXPORT
 #  define VADER_PURE
 #  define VADER_NORETURN
+#  define VADER_IN_IMAGE
 #endif
 
 /* ------------------------------------------------------ scalar primitives */
@@ -1281,6 +1290,21 @@ void vader_gc_collect(void);
  * `std/runtime.count_allocations()`. Counting stays on for the rest of the
  * run. */
 void vader_gc_count_allocations(void);
+
+/* Set while a collection waits for every other worker to stop. */
+extern VADER_IN_IMAGE int vader_gc_stop_requested;
+
+/* Stop here for the collection that asks it. */
+void vader_gc_poll(void);
+
+/* The back-edge of a loop in a function that roots its slots: a worker running
+ * a loop that calls nothing that allocates still stops when a collection asks
+ * it. A whole statement, braces included. */
+#define VADER_POLL()                                                                     \
+    {                                                                                    \
+        if (VADER_UNLIKELY(__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_RELAXED))) \
+            vader_gc_poll();                                                             \
+    }
 
 /* Minor: collect the young generation only, using the shadow stack and any
  * marked cards in old as roots. Promotes into old the survivors whose age

@@ -480,6 +480,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l7, l9);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_struct___Tuple_string_i32_4ccf6d4f_t* _a13_obj = &_a12_storage;
 	vader_obj_header_init(_a13_obj, 18u);
@@ -521,6 +522,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l7, l9);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	vader_array_t* _a20_arr = vader_array_new(21u, 3u, 7u, 3u);
 	((int32_t*) _a20_arr->buf->slots)[vader_array_offset(_a20_arr) + 2u] = (int32_t) INT32_C(30);
@@ -542,6 +544,7 @@ static int32_t snippet$main(void) {
 		t0 = std_core$finish_buffer(l6, l8);
 		std_console$println__string(t0);
 		l4 = (l4 + INT64_C(1));
+		VADER_POLL()
 	}
 	l2 = 1u;
 	l3 = (int64_t) vader_string_byte_len(l2);
@@ -685,6 +688,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 			}
 			l8 = ((int64_t) (int32_t) l7);
 			l3 = vader_chk_add(i64, l3, l8);
+			VADER_POLL()
 			continue;
 		}
 		break;
