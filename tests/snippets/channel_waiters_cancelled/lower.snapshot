@@ -111,7 +111,7 @@
       {
           __for_discard_0: i32 = 0
           for __for_discard_0 < 8 {
-              @array.push(tasks, std.task.launch_quiet<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = ch }), SourceLocation {
+              @array.push(tasks, std.task.launch<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = ch }), SourceLocation {
                   .function = "senders_round",
                   .module = "snippet",
                   .file = "tests/snippets/channel_waiters_cancelled/_main.vader",
@@ -132,7 +132,7 @@
               i = i +% 1
           }
       }
-      drainer: Task<i64> = std.task.launch_quiet<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = ch }), SourceLocation {
+      drainer: Task<i64> = std.task.launch<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = ch }), SourceLocation {
           .function = "senders_round",
           .module = "snippet",
           .file = "tests/snippets/channel_waiters_cancelled/_main.vader",
@@ -273,7 +273,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -317,7 +317,7 @@
     fn std.task.join<Closed | i64>  // std_task$join__std_task_Closed___i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.launch<Closed | i64>  // std_task$launch__std_task_Closed___i64
-    fn std.task.launch_quiet<i64>  // std_task$launch_quiet__i64
+    fn std.task.launch<i64>  // std_task$launch__i64
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<Any>  // std_task$outcome__Any

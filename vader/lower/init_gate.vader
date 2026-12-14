@@ -6,7 +6,7 @@
 // which `run_gated` of `std/runtime/scheduler` runs under a gate kept in a global
 // slot of the program:
 //
-//     monitor_enter_to_publish()
+//     monitor_enter()
 //     gate :: gate_or_new(gate_slot)
 //     gate_slot = gate
 //     if !run_gated(gate, build) { stop: read again while it is built }

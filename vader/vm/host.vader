@@ -224,13 +224,9 @@ export dispatch_import :: fn(
         return HostOk { .value = BoolVal(true) }
     }
     // One system thread runs every guest thread: no other worker to keep out.
-    .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit | .SchedulerPublish
-        | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerTaskEnded
-        | .SchedulerAllocateOld -> {
+    .SchedulerMonitorEnter | .SchedulerMonitorExit | .SchedulerMutexLock
+        | .SchedulerMutexUnlock | .SchedulerTaskEnded -> {
         return HostOk { .value = NullVal {} }
-    }
-    .SchedulerHandOver -> {
-        return HostOk { .value = stack[arg_base] }
     }
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock | .SchedulerCurrent
@@ -1404,10 +1400,9 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null
     .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving -> null
     .SchedulerWatchReadable | .SchedulerWatchExit -> null
-    .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit -> null
+    .SchedulerMonitorEnter | .SchedulerMonitorExit -> null
     .SchedulerTaskEnded -> null
-    .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
-    .SchedulerHandOver | .SchedulerAllocateOld -> null
+    .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
     .SchedulerParkingLock | .SchedulerParkingUnlock -> null
     .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet -> null
     .WaitStop | .WaitFor -> null

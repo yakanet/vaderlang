@@ -20,19 +20,19 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       started: AtomicInt = AtomicInt { .value = i64(0) }
-      naps: Task<i64>[3] = [std.task.launch_quiet<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
+      naps: Task<i64>[3] = [std.task.launch<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
           .line = 23,
           .column = 9,
-      }), std.task.launch_quiet<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = started }), SourceLocation {
+      }), std.task.launch<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
           .line = 24,
           .column = 9,
-      }), std.task.launch_quiet<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = started }), SourceLocation {
+      }), std.task.launch<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
@@ -157,7 +157,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -182,7 +182,7 @@
     fn std.task.end<i64>  // std_task$end__i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
-    fn std.task.launch_quiet<i64>  // std_task$launch_quiet__i64
+    fn std.task.launch<i64>  // std_task$launch__i64
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i64>  // std_task$outcome__i64

@@ -24,7 +24,7 @@
       if @global(0) == 2 {
           return @global(1)
       }
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(2))
       @global(2) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$config$keep) {
@@ -36,7 +36,7 @@
       if @global(3) == 2 {
           return @global(4)
       }
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(5))
       @global(5) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$pool_entered$keep) {
@@ -48,7 +48,7 @@
       if @global(6) == 2 {
           return @global(7)
       }
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(8))
       @global(8) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$pool$keep) {
@@ -60,7 +60,7 @@
       @global(15) = snippet.compute_answer()
   }
   __const_snippet$ANSWER :: fn() -> i32 {
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(16))
       @global(16) = gate
       if !std.runtime.scheduler.run_gated(gate, __compute_snippet$ANSWER) {
@@ -80,7 +80,7 @@
       if @global(9) == 2 {
           return @global(10)
       }
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(11))
       @global(11) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$warmup$keep) {
@@ -96,7 +96,7 @@
       @global(17) = snippet.next()
   }
   __const_snippet$LOOP :: fn() -> i32 {
-      std.runtime.scheduler.monitor_enter_to_publish()
+      std.runtime.scheduler.monitor_enter()
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(18))
       @global(18) = gate
       if !std.runtime.scheduler.run_gated(gate, __compute_snippet$LOOP) {
@@ -108,14 +108,14 @@
       snippet.LOOP + 1
   }
   snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
-      first: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_0, SourceLocation {
+      first: Task<string> = std.task.launch<string>(__lambda_snippet_0, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
           .line = 62,
           .column = 14,
       })
-      second: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_1, SourceLocation {
+      second: Task<string> = std.task.launch<string>(__lambda_snippet_1, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -123,7 +123,7 @@
           .column = 15,
       })
       std.console.println<string>(concat_5(@vcall(std.core.Display.to_string, std.task.join<string>(first)), " ", @vcall(std.core.Display.to_string, std.task.join<string>(second)), " ", if @global(0) == 2 { @global(1) } else { snippet.config() } :string))
-      cancelled: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_2, SourceLocation {
+      cancelled: Task<string> = std.task.launch<string>(__lambda_snippet_2, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -133,7 +133,7 @@
       for !std.task.load(if @global(3) == 2 { @global(4) } else { snippet.pool_entered() } :AtomicBool) {
           std.task.sleep(std.time.millis(i64(1)))
       }
-      waiting: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_3, SourceLocation {
+      waiting: Task<string> = std.task.launch<string>(__lambda_snippet_3, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -143,14 +143,14 @@
       std.task.sleep(std.time.millis(i64(1)))
       std.task.cancel<string>(cancelled)
       std.console.println<string>(concat_3(@vcall(std.core.Display.to_string, std.task.join<string>(cancelled)), " ", @vcall(std.core.Display.to_string, std.task.join<string>(waiting))))
-      reader: Task<i32> = std.task.launch_quiet<i32>(snippet.read_answer, SourceLocation {
+      reader: Task<i32> = std.task.launch<i32>(snippet.read_answer, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
           .line = 73,
           .column = 15,
       })
-      other: Task<i32> = std.task.launch_quiet<i32>(snippet.read_answer, SourceLocation {
+      other: Task<i32> = std.task.launch<i32>(snippet.read_answer, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -158,7 +158,7 @@
           .column = 14,
       })
       std.console.println<string>(concat_3(@vcall(std.core.Display.to_string, std.task.join<i32>(reader)), " ", @vcall(std.core.Display.to_string, std.task.join<i32>(other))))
-      joiner: Task<i32> = std.task.launch_quiet<i32>(__lambda_snippet_4, SourceLocation {
+      joiner: Task<i32> = std.task.launch<i32>(__lambda_snippet_4, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -214,7 +214,7 @@
       @global(6) = 2
   }
   snippet$warmup$singleton :: fn() -> Task<i32> {
-      std.task.launch_quiet<i32>(snippet.warm, SourceLocation {
+      std.task.launch<i32>(snippet.warm, SourceLocation {
           .function = "warmup",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -364,7 +364,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -398,8 +398,8 @@
     fn std.task.flag_of  // std_task$flag_of
     fn std.task.join<i32>  // std_task$join__i32
     fn std.task.join<string>  // std_task$join__string
-    fn std.task.launch_quiet<i32>  // std_task$launch_quiet__i32
-    fn std.task.launch_quiet<string>  // std_task$launch_quiet__string
+    fn std.task.launch<i32>  // std_task$launch__i32
+    fn std.task.launch<string>  // std_task$launch__string
     fn std.task.load  // std_task$load_1
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended

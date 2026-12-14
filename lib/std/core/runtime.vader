@@ -84,22 +84,10 @@ export Runtime :: trait {
     watch_readable :: fn(fd: i64) -> void
     /// Wake the parked threads once the child `child` has ended.
     watch_exit :: fn(child: i64) -> void
-    /// Take the monitor over the state tasks share, for the running thread ;
-    /// `publishes` when the holder stores in that state values it made before.
-    monitor_enter :: fn(publishes: bool) -> void
-    /// Take the monitor as `monitor_enter` does, to store `value` in that state:
-    /// publishes only when `value` reaches what the holder made before.
-    monitor_give :: fn<T>(value: T) -> void
+    /// Take the monitor over the state tasks share, for the running thread.
+    monitor_enter :: fn() -> void
     /// Let go of the monitor once.
     monitor_exit :: fn() -> void
-    /// Make `value`, and what it reaches, readable from every system thread.
-    publish :: fn<T>(value: T) -> void
-    /// `value`, readable from every system thread, to hand to another thread:
-    /// itself, published as `publish` does, or its copy.
-    hand_over :: fn<T>(value: T) -> T
-    /// From `allocate_old(true)` to `allocate_old(false)`, what the running
-    /// thread allocates is readable from every system thread, as under a mutex.
-    allocate_old :: fn(on: bool) -> void
     /// Take `mutex`, a `Mutex` of `std/runtime/scheduler`, which `std/core`
     /// cannot name.
     mutex_lock :: fn<T>(mutex: T) -> void

@@ -159,59 +159,22 @@ export watch_exit :: fn(child: i64) -> void = Runtime.watch_exit(child)
 /// it.
 ///
 /// It is reentrant: a thread lets it go as often as it took it. A thread that
-/// parks lets it go meanwhile, and takes it back before it runs again. What the
-/// holder allocates stays readable from every system thread; a value it made
-/// before it took the monitor does not, and goes in through
-/// `monitor_enter_to_publish`.
-export monitor_enter :: fn() -> void = Runtime.monitor_enter(false)
+/// parks lets it go meanwhile, and takes it back before it runs again.
+export monitor_enter :: fn() -> void = Runtime.monitor_enter()
 
-/// Take the monitor as `monitor_enter` does, to store in the shared state values
-/// the running thread made before: the captures of a task, a message, a result.
-/// Every system thread can then read them.
-export monitor_enter_to_publish :: fn() -> void = Runtime.monitor_enter(true)
-
-/// Take the monitor to store `value` in the shared state, as
-/// `monitor_enter_to_publish` does, but only as far as `value` needs: a scalar, a
-/// string or a value every system thread reads already publishes nothing.
-///
-/// @param value  what the holder stores, a message or a shared value.
-export monitor_enter_to_give :: fn<T>(value: T) -> void = Runtime.monitor_give(value)
+/// What the compiler of the bootstrap seed takes the monitor of a gate with,
+/// until the seed is emitted again.
+export monitor_enter_to_publish :: fn() -> void = monitor_enter()
 
 /// Let go of the monitor once.
 ///
 /// @error  stops the program when the running thread does not hold it.
 export monitor_exit :: fn() -> void = Runtime.monitor_exit()
 
-// ---- mutexes and publication ----------------------------------------------
-
-/// Make `value`, and all it reaches, readable from every system thread: what
-/// the running thread does before it stores `value` where a thread of another
-/// system thread reads it, such as a message in a channel. A scalar, a string
-/// or a value every system thread reads already publishes nothing.
-///
-/// @param value  what the running thread is about to store in shared state.
-export publish :: fn<T>(value: T) -> void = Runtime.publish(value)
-
-/// Make `value` readable from every system thread, as `publish` does, and give
-/// back what to hand to the other thread: `value` itself, or a copy that costs
-/// less to publish. A closure whose captures hold no heap reference is copied;
-/// a function has no identity, so the copy runs the same.
-///
-/// @param value  what the running thread hands to a thread it starts.
-/// @return       `value`, or its copy.
-export hand_over :: fn<T>(value: T) -> T = Runtime.hand_over(value)
-
-/// Allocate where every system thread reads, from `allocate_old(true)` to
-/// `allocate_old(false)`, as the holder of a mutex does, but holding none: the
-/// values built meanwhile need no publication. The stretch neither parks nor
-/// takes a mutex.
-///
-/// @param on  whether the stretch starts or ends.
-export allocate_old :: fn(on: bool) -> void = Runtime.allocate_old(on)
+// ---- mutexes ---------------------------------------------------------------
 
 /// An exclusive lock over the state of one value, which one thread holds at a
-/// time, whichever system thread runs it: a channel has one. What the holder
-/// allocates is readable from every system thread.
+/// time, whichever system thread runs it: a channel has one.
 ///
 /// It serves the standard library, for a short body over a value's state: it
 /// is not reentrant, and it is a leaf. Its holder takes no other mutex, nor the
@@ -254,8 +217,7 @@ export wait :: fn(mutex: Mutex) -> void = Runtime.mutex_wait(mutex)
 /// It is not reentrant: a thread that takes it twice waits for itself. A
 /// thread that holds a mutex does not take it. Threads that wait for each
 /// other's parking locks, and for nothing else, stop the program, which names
-/// them. What the holder allocates is readable from every system thread once
-/// it lets it go, and so is what it made before it took it.
+/// them.
 export ParkingLock :: struct {
     /// Free, held, or held while another thread waits for it: the runtime
     /// alone reads and writes it.
@@ -298,7 +260,7 @@ export InitGate :: struct {
 }
 
 /// `gate`, or a new gate when there is none yet. The caller holds the monitor
-/// (`monitor_enter_to_publish`) from its read of `gate`, stores the gate where
+/// (`monitor_enter`) from its read of `gate`, stores the gate where
 /// the next reader finds it, then hands it to `run_gated`, which lets the
 /// monitor go.
 ///
@@ -313,8 +275,7 @@ export gate_or_new :: fn(gate: InitGate | null) -> InitGate = gate else InitGate
 /// cancelled while it holds `gate` lets it go, and the next one builds.
 ///
 /// `build` runs holding the monitor its caller took to read the gate, which
-/// `run_gated` lets go: the value it builds is readable from every system
-/// thread once it is stored.
+/// `run_gated` lets go.
 ///
 /// @param gate   the gate of the value.
 /// @param build  builds the value, unless it is built already.
@@ -360,7 +321,7 @@ import "std/testing"
 // `gate`, with the monitor taken, as the compiler reads a gate before
 // `run_gated`.
 gated :: fn(gate: InitGate) -> InitGate {
-    monitor_enter_to_publish()
+    monitor_enter()
     return gate
 }
 

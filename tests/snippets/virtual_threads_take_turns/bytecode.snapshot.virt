@@ -41,7 +41,7 @@ import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
 import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=5 param_c_out= param_by_address= (i64) -> void
 import 4 current_thread std_core$Runtime$current_thread service=current_thread result_type=5 () -> i64
-import 5 monitor_enter std_core$Runtime$monitor_enter service=monitor_enter result_type=1 param_types=10 param_c_out= param_by_address= (bool) -> void
+import 5 monitor_enter std_core$Runtime$monitor_enter service=monitor_enter result_type=1 () -> void
 import 6 monitor_exit std_core$Runtime$monitor_exit service=monitor_exit result_type=1 () -> void
 import 7 extern :write system_posix$write$extern_import result_type=5 param_types=6,15,21 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 8 extern :vader_last_errno system_runtime$vader_last_errno result_type=6 result_c_type=int32_t library_headers=vader.h () -> i32
@@ -59,7 +59,7 @@ fn 0 snippet$joiner () -> ref
     global.get 1   ; joiner.instance
     return
   end $L0
-  call 27   ; std_runtime_scheduler$monitor_enter_to_publish
+  call 27   ; std_runtime_scheduler$monitor_enter
   global.get 2   ; joiner.gate
   call 23   ; std_runtime_scheduler$gate_or_new
   local.tee 0   ; gate
@@ -835,8 +835,7 @@ fn 26 __defer_std_runtime_scheduler_2 (ref) -> void
   return
 end
 
-fn 27 std_runtime_scheduler$monitor_enter_to_publish () -> void
-  bool.const true
+fn 27 std_runtime_scheduler$monitor_enter () -> void
   call.import 5   ; std_core$Runtime$monitor_enter
   return
 end

@@ -89,6 +89,7 @@ static size_t vader_gc_align(size_t n);
  * half. */
 static int vader_in_young_from(const vader_worker_t* w, const void* p);
 static int vader_in_young(const vader_worker_t* w, const void* p);
+static int vader_in_any_young(const void* p);
 static int vader_in_old(const void* p);
 static int vader_gc_env_bool(const char* env_name);
 /* `bytes` of old storage for `w`, NULL at the cap of the reservation. */
@@ -165,11 +166,17 @@ static void vader_gc_safepoint(vader_os_lock_t* held);
  * runs alone and collects alone until it aborts. A worker that traps after
  * another one stops for good itself. */
 static void vader_gc_stop_for_trap(void);
-/* Leave the young generation of `w`, the calling worker, empty. */
+/* Leave every young generation empty, from `w`, the calling worker. */
 static void vader_gc_empty_young(vader_worker_t* w);
-static void vader_gc_minor_all(vader_worker_t* w);
-/* Mark live what `w` allocated in old under the monitor, as it lets it go. */
-static void vader_gc_mark_monitor_born(vader_worker_t* w);
+static bool vader_gc_stop_world(bool after_any);
+static void vader_gc_resume_world(bool major);
+/* Empty every young generation, from `w`. */
+static void vader_gc_minor(vader_worker_t* w);
+/* The same, the world stopped already; whether no young generation holds a
+ * survivor after. */
+static bool vader_gc_minor_stopped(vader_worker_t* w);
+/* The same, run even when another worker collected meanwhile. */
+static bool vader_gc_minor_empties(vader_worker_t* w);
 /* Call `fn` with the range of each C stack a conservative scan reads during a
  * major: the stack each worker runs on (the collector's from its spilled
  * registers, another's from where it stopped), and each waiting thread's. */
@@ -395,11 +402,9 @@ static void vader_virtual_thread_give_back_cold(void);
 /* ---- scheduler.c --------------------------------------------------------- */
 
 /* The bits of `vader_worker_t.in_monitor`, one per kind of lock the running
- * thread holds, and one for a stretch it allocates in old holding none. */
-#define VADER_HOLDS_MONITOR      1u
-#define VADER_HOLDS_MUTEX        2u
-#define VADER_HOLDS_PARKING_LOCK 4u
-#define VADER_ALLOCATES_OLD      8u
+ * thread holds that it may not park with. */
+#define VADER_HOLDS_MONITOR 1u
+#define VADER_HOLDS_MUTEX   2u
 
 /* The scheduler's thread: runs the ready threads, never returns. */
 static void vader_scheduler_loop(void);

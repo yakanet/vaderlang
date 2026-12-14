@@ -276,12 +276,7 @@ static int vader_in_collected_young(const vader_worker_t* w, const void* p) {
 
 /* Whether `p`, a forwarded referent, still lies in a young generation. */
 static int vader_in_some_young(const vader_worker_t* w, const void* p) {
-    if (vader_in_young(w, p)) return 1;
-    if (!vader_in_young_span(p)) return 0;
-    for (size_t i = 0; i < g_worker_count; i++) {
-        if (vader_in_young(g_workers[i], p)) return 1;
-    }
-    return 0;
+    return vader_in_young(w, p) || (vader_in_young_span(p) && vader_in_any_young(p));
 }
 
 static inline uint16_t* vader_obj_flags(void* obj) {
@@ -596,6 +591,12 @@ static void vader_gc_scan_roots(vader_worker_t* w, const vader_worker_t* x) {
     vader_gc_each_root_thread(x, vader_gc_scan_root_thread, w);
 }
 
+/* The roots of the threads no worker started yet: their entries. */
+static void vader_gc_scan_unstarted(vader_worker_t* w) {
+    vader_gc_root_visit_t visit = { vader_gc_scan_root_thread, w };
+    vader_virtual_thread_each_unstarted(vader_gc_visit_waiting_roots, &visit);
+}
+
 /* Forward the roots a minor of `w` reads: those of the thread it runs, of its
  * waiting threads that ran since its last minor emptied young, and the global
  * ones, which a thread that did not run may have written. */
@@ -769,21 +770,11 @@ static char* vader_gc_drain(vader_worker_t* w, char* scan, const vader_arena_t* 
     return scan;
 }
 
-/* Forward what the objects `w` allocated in old under the monitor, still
- * unmarked, point to: the scan of the cards passes over an unmarked object, and
- * clears the cards they were born under. A slot left pointing young dirties
- * its card again, which covers it once the object is marked. */
-static void vader_gc_scan_monitor_born(vader_worker_t* w) {
-    for (size_t i = 0; i < w->monitor_born_len; i++) {
-        (void) vader_gc_scan_object(w, w->monitor_born[i]);
-    }
-}
-
-/* The first half of a minor of `w`: forward what its roots, its dirty cards and
- * what it allocated under the monitor reach, and scan the copies. No from-space
- * changes until every worker a minor collects has traced: another worker's
- * referents are told by the from-space they lie in. */
-static void vader_gc_minor_trace(vader_worker_t* w) {
+/* The first half of a minor of `w`: forward what its roots and its dirty cards
+ * reach, and with `collector` what the threads no worker started reach, which
+ * any worker may adopt; then scan the copies. No from-space changes until every
+ * worker has traced: a referent is told young by the from-space it lies in. */
+static void vader_gc_minor_trace(vader_worker_t* w, bool collector) {
     vader_gen_t* young = &w->young;
     /* MAJOR_DRAIN is preserved if the caller is `vader_major_collect`. */
     if (w->cycle == VADER_CYCLE_NONE) w->cycle = VADER_CYCLE_MINOR;
@@ -793,8 +784,8 @@ static void vader_gc_minor_trace(vader_worker_t* w) {
     w->gray_len = 0;                                     /* promotions queue here */
 
     vader_gc_scan_minor_roots(w);
+    if (collector) vader_gc_scan_unstarted(w);
     vader_gc_scan_old_dirty_cards(w);
-    vader_gc_scan_monitor_born(w);
 
     /* Drain young.to and the gray worklist until neither advances: forwarding a
      * young root can promote into the (scattered, non-contiguous) slab, and
@@ -853,12 +844,6 @@ static void vader_gc_minor_finish(vader_worker_t* w) {
      * ignores. */
 }
 
-static void vader_gc_minor(vader_worker_t* w) {
-    if (!g_gc_initialized) return;
-    vader_gc_minor_trace(w);
-    vader_gc_minor_finish(w);
-}
-
 void vader_minor_collect(void) {
     vader_gc_minor(&vader_worker);
 }
@@ -879,6 +864,9 @@ static size_t g_gc_outside = 0;
 static _Atomic size_t g_gc_minors_left = 0;
 /* The majors run so far: a worker that waited through another's needs none. */
 static size_t g_gc_majors = 0;
+/* The collections run so far, majors and minors: a minor that waited through
+ * another's needs none. */
+static size_t g_gc_collections = 0;
 /* The worker that trapped, NULL before any: every other one, once stopped,
  * stays stopped. */
 static vader_worker_t* _Atomic g_gc_trapped_by = NULL;
@@ -889,7 +877,7 @@ static void vader_gc_trace_if_due(vader_worker_t* x) {
     int due = 1;
     if (atomic_load_explicit(&x->minor_due, memory_order_relaxed) == 0) return;
     if (!atomic_compare_exchange_strong(&x->minor_due, &due, 0)) return;
-    vader_gc_minor_trace(x);
+    vader_gc_minor_trace(x, false);
     atomic_fetch_sub(&g_gc_minors_left, 1u);
 }
 
@@ -958,19 +946,20 @@ void vader_gc_poll(void) {
     vader_gc_blocking(NULL, NULL, NULL);
 }
 
-/* Stop every other worker; false, with none stopped, when another worker
- * collected while this one waited for it to finish, so that no major is due.
- * With one worker there is nothing to stop. */
-static bool vader_gc_stop_world(void) {
+/* Stop every other worker; false, with none stopped, when another worker ran a
+ * major while this one waited for it to finish, or any collection with
+ * `after_any`, so that none is due. With one worker there is nothing to stop. */
+static bool vader_gc_stop_world(bool after_any) {
     if (g_gc_stop_guard == NULL) return true;
     vader_os_lock(g_gc_stop_guard);
     size_t seen = g_gc_majors;
+    size_t seen_any = g_gc_collections;
     while (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) {
         vader_os_unlock(g_gc_stop_guard);
         vader_gc_safepoint(NULL);
         vader_os_lock(g_gc_stop_guard);
     }
-    if (g_gc_majors != seen) {
+    if (g_gc_majors != seen || (after_any && g_gc_collections != seen_any)) {
         vader_os_unlock(g_gc_stop_guard);
         return false;
     }
@@ -985,43 +974,58 @@ static bool vader_gc_stop_world(void) {
     return true;
 }
 
-static void vader_gc_resume_world(void) {
+/* Let the other workers go on, after a major when `major`. */
+static void vader_gc_resume_world(bool major) {
     if (g_gc_stop_guard == NULL) return;
     vader_os_lock(g_gc_stop_guard);
-    g_gc_majors++;
+    if (major) g_gc_majors++;
+    g_gc_collections++;
     __atomic_store_n(&vader_gc_stop_requested, 0, __ATOMIC_SEQ_CST);
     vader_alloc_limit_refresh_all();
     vader_os_cond_broadcast(g_gc_resumed);
     vader_os_unlock(g_gc_stop_guard);
 }
 
-/* Empty the young generation of every worker, when `w`'s is full: a pointer
- * into one may sit anywhere. ADR 0227. */
-static void vader_gc_minor_all(vader_worker_t* w) {
-    if (g_gc_stop_guard == NULL) {
-        vader_gc_minor(w);
-        return;
+/* Trace and finish every young generation, the world stopped by `w`; whether
+ * none of them holds a survivor after. ADR 0227. */
+static bool vader_gc_minor_stopped(vader_worker_t* w) {
+    if (g_worker_count == 1u) {
+        vader_gc_minor_trace(w, true);
+    } else {
+        vader_young_span_note();
+        g_minor_parallel = 1;
+        vader_os_lock(g_gc_stop_guard);
+        atomic_store(&g_gc_minors_left, g_worker_count - 1u);
+        for (size_t i = 0; i < g_worker_count; i++) {
+            if (g_workers[i] != w) atomic_store(&g_workers[i]->minor_due, 1);
+        }
+        vader_os_cond_broadcast(g_gc_resumed);
+        vader_os_unlock(g_gc_stop_guard);
+        vader_gc_minor_trace(w, true);
+        for (size_t i = 0; i < g_worker_count; i++) {
+            vader_worker_t* x = g_workers[i];
+            if (x != w) vader_gc_trace_if_due(x);
+        }
+        while (atomic_load(&g_gc_minors_left) != 0u) vader_os_yield();
+        g_minor_parallel = 0;
+        vader_young_span_clear();
     }
-    if (!vader_gc_stop_world()) return;
-    vader_young_span_note();
-    g_minor_parallel = 1;
-    vader_os_lock(g_gc_stop_guard);
-    atomic_store(&g_gc_minors_left, g_worker_count - 1u);
+    bool empty = true;
     for (size_t i = 0; i < g_worker_count; i++) {
-        if (g_workers[i] != w) atomic_store(&g_workers[i]->minor_due, 1);
+        vader_gc_minor_finish(g_workers[i]);
+        if (g_workers[i]->young.from.cur != g_workers[i]->young.from.base) empty = false;
     }
-    vader_os_cond_broadcast(g_gc_resumed);
-    vader_os_unlock(g_gc_stop_guard);
-    vader_gc_minor_trace(w);
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_worker_t* x = g_workers[i];
-        if (x != w) vader_gc_trace_if_due(x);
-    }
-    while (atomic_load(&g_gc_minors_left) != 0u) vader_os_yield();
-    g_minor_parallel = 0;
-    vader_young_span_clear();
-    for (size_t i = 0; i < g_worker_count; i++) vader_gc_minor_finish(g_workers[i]);
-    vader_gc_resume_world();
+    return empty;
+}
+
+/* Empty every young generation, from `w`: a pointer into one may sit
+ * anywhere, so a minor collects them all, every worker stopped. None when
+ * another worker collected while this one waited. */
+static void vader_gc_minor(vader_worker_t* w) {
+    if (!g_gc_initialized) return;
+    if (!vader_gc_stop_world(true)) return;
+    (void) vader_gc_minor_stopped(w);
+    vader_gc_resume_world(false);
 }
 
 static void vader_gc_stop_for_trap(void) {
@@ -1039,30 +1043,11 @@ static void vader_gc_stop_for_trap(void) {
     /* The stop waits until every other worker is stopped; `g_gc_trapped_by`,
      * set before, keeps them so through the resume, which lets this worker
      * alone go on, and collect as it needs. */
-    while (!vader_gc_stop_world()) continue;
-    vader_gc_resume_world();
-}
-
-/* The roots of the threads no worker started yet: their entries, which a
- * worker that collects young never sees, since they are old. */
-static void vader_gc_scan_unstarted(vader_worker_t* w) {
-    vader_gc_root_visit_t visit = { vader_gc_scan_root_thread, w };
-    vader_virtual_thread_each_unstarted(vader_gc_visit_waiting_roots, &visit);
+    while (!vader_gc_stop_world(false)) continue;
+    vader_gc_resume_world(false);
 }
 
 /* ---- verification (VADER_GC_VERIFY) -------------------------------------- */
-
-/* A walk of what one worker reaches, or the unstarted threads (`owner` NULL),
- * which any worker may adopt: the objects seen so far, in an open-addressing
- * set. The objects left to scan wait on the gray worklist of the collector. */
-typedef struct {
-    const vader_worker_t* owner;
-    char**                seen;
-    size_t                seen_len;
-    size_t                seen_cap;
-} vader_gc_verify_walk_t;
-
-static vader_gc_verify_walk_t g_verify_walk;
 
 /* After a minor of the worker of this thread, the young memory it left: its
  * walk reads the slots of each old object once, for a pointer there. Workers
@@ -1078,114 +1063,14 @@ static size_t vader_gc_verify_worker_index(const vader_worker_t* x) {
     return g_worker_count;
 }
 
-static VADER_NORETURN void vader_gc_verify_fail(const vader_worker_t* young_of, const void* obj) {
-    fprintf(stderr, "VADER_GC_VERIFY: walk %zu (%zu: the unstarted threads) reaches %p, "
-            "young in worker %zu\n", vader_gc_verify_worker_index(g_verify_walk.owner),
-            g_worker_count, obj, vader_gc_verify_worker_index(young_of));
-    vader_trap("VADER_GC_VERIFY: a worker reaches the young generation of another");
-}
-
-/* The home slot of `obj` in a set of `log2_cap` bits: the high bits of the
- * product, which every bit of the address reaches. */
-static size_t vader_gc_verify_slot_of(const char* obj, unsigned log2_cap) {
-    return (size_t) ((((uintptr_t) obj >> 4) * UINT64_C(0x9E3779B97F4A7C15)) >> (64u - log2_cap));
-}
-
-static unsigned vader_gc_verify_log2(size_t cap) {
-    unsigned bits = 0u;
-    while (((size_t) 1u << bits) < cap) bits++;
-    return bits;
-}
-
-/* Add `obj` to the set: 1 when it was not in it. */
-static int vader_gc_verify_first_visit(char* obj) {
-    vader_gc_verify_walk_t* v = &g_verify_walk;
-    if (2u * (v->seen_len + 1u) > v->seen_cap) {
-        size_t cap = 1024u;
-        if (v->seen_cap != 0u) cap = v->seen_cap * 2u;
-        unsigned bits = vader_gc_verify_log2(cap);
-        char** grown = (char**) calloc(cap, sizeof(char*));
-        if (grown == NULL) vader_trap("VADER_GC_VERIFY: out of memory");
-        for (size_t i = 0; i < v->seen_cap; i++) {
-            char* o = v->seen[i];
-            if (o == NULL) continue;
-            size_t at = vader_gc_verify_slot_of(o, bits);
-            while (grown[at] != NULL) at = (at + 1u) & (cap - 1u);
-            grown[at] = o;
-        }
-        free(v->seen);
-        v->seen = grown;
-        v->seen_cap = cap;
-    }
-    size_t at = vader_gc_verify_slot_of(obj, vader_gc_verify_log2(v->seen_cap));
-    while (v->seen[at] != NULL) {
-        if (v->seen[at] == obj) return 0;
-        at = (at + 1u) & (v->seen_cap - 1u);
-    }
-    v->seen[at] = obj;
-    v->seen_len++;
-    return 1;
-}
-
-/* What the walk does with each slot `w` reads: trap on the young generation of
- * another worker, and queue an old or own young object once. An immortal or
- * off-heap pointer ends the walk there. */
+/* What the walk after a minor does with each slot `w` reads: trap on the young
+ * memory the minor left. */
 static void vader_gc_verify_reach(vader_worker_t* w, void* p) {
-    if (p == NULL) return;
-    if (t_verify_left_end != NULL) {
-        const char* q = (const char*) p;
-        if (q >= t_verify_left_base && q < t_verify_left_end) {
-            fprintf(stderr, "VADER_GC_VERIFY: an old object or a root points to %p, in the young "
-                    "memory worker %zu left in a minor\n", p, vader_gc_verify_worker_index(w));
-            vader_trap("VADER_GC_VERIFY: an old object or a root kept a young referent the minor moved");
-        }
-        return;
-    }
-    if (!vader_in_old(p)) {
-        int young = 0;
-        for (size_t i = 0; i < g_worker_count && !young; i++) {
-            const vader_worker_t* x = g_workers[i];
-            if (!vader_in_young(x, p)) continue;
-            if (x != g_verify_walk.owner) vader_gc_verify_fail(x, p);
-            young = 1;
-        }
-        if (!young) return;
-    }
-    if (vader_gc_verify_first_visit((char*) p)) vader_gray_push(w, (char*) p);
-}
-
-/* Forget the objects seen by the walk before, for a walk of what `owner`
- * reaches. */
-static void vader_gc_verify_begin(const vader_worker_t* owner) {
-    vader_gc_verify_walk_t* v = &g_verify_walk;
-    v->owner = owner;
-    v->seen_len = 0u;
-    if (v->seen != NULL) memset(v->seen, 0, v->seen_cap * sizeof(char*));
-}
-
-/* Scan everything the roots queued, and what it reaches in turn. */
-static void vader_gc_verify_drain(vader_worker_t* w) {
-    char* obj = NULL;
-    while (vader_gray_pop(w, &obj)) (void) vader_gc_scan_object(w, obj);
-}
-
-/* What a worker reaches lies in no young generation of another, and the
- * unstarted threads reach none: what passes between workers is old, since
- * each door of std/task publishes it. Run by `w` with the world stopped, no
- * minor under way and its gray worklist empty. The conservative scan of the
- * C stacks is left out: a stale word there is no reference. */
-static void vader_gc_verify_workers(vader_worker_t* w) {
-    vader_cycle_t saved = w->cycle;
-    w->cycle = VADER_CYCLE_VERIFY;
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_gc_verify_begin(g_workers[i]);
-        vader_gc_scan_roots(w, g_workers[i]);
-        vader_gc_verify_drain(w);
-    }
-    vader_gc_verify_begin(NULL);
-    vader_gc_scan_unstarted(w);
-    vader_gc_verify_drain(w);
-    w->cycle = saved;
+    const char* q = (const char*) p;
+    if (q < t_verify_left_base || q >= t_verify_left_end) return;
+    fprintf(stderr, "VADER_GC_VERIFY: an old object or a root points to %p, in the young "
+            "memory worker %zu left in a minor\n", p, vader_gc_verify_worker_index(w));
+    vader_trap("VADER_GC_VERIFY: an old object or a root kept a young referent the minor moved");
 }
 
 /* Scan the old object `obj` for the `VADER_GC_VERIFY` walk after a minor, by
@@ -1195,10 +1080,10 @@ static void vader_gc_verify_old_object(char* obj, uint32_t type_index, void* ctx
     (void) vader_gc_scan_object((vader_worker_t*) ctx, obj);
 }
 
-/* After a minor of `w`, which left `[left_base, left_end)`: no old object points
- * there, published or among those `w` allocated in old and has not published.
- * One that does held a young referent the minor did not see, and keeps its old
- * address. Run by `w` before it runs Vader code again. */
+/* After a minor of `w`, which left `[left_base, left_end)`: no old object and no
+ * root of any worker points there. One that does held a young referent the
+ * minor did not see, and keeps its old address. Run with every worker stopped,
+ * before `w` runs Vader code again. */
 static void vader_gc_verify_minor(vader_worker_t* w, const char* left_base, const char* left_end) {
     if (left_base == left_end) return;
     vader_cycle_t saved = w->cycle;
@@ -1206,11 +1091,10 @@ static void vader_gc_verify_minor(vader_worker_t* w, const char* left_base, cons
     t_verify_left_base = left_base;
     t_verify_left_end = left_end;
     vader_old_foreach_live(vader_gc_verify_old_object, w);
-    for (size_t i = 0; i < w->monitor_born_len; i++) {
-        (void) vader_gc_scan_object(w, w->monitor_born[i]);
-    }
     /* Every thread, the minor read only those that ran. */
-    vader_gc_scan_roots(w, w);
+    for (size_t i = 0; i < g_worker_count; i++) vader_gc_scan_roots(w, g_workers[i]);
+    vader_gc_scan_unstarted(w);
+    t_verify_left_base = NULL;
     t_verify_left_end = NULL;
     w->cycle = saved;
 }
@@ -1237,9 +1121,7 @@ static void vader_gc_verify_whole(char* s, size_t slot_size) {
 void vader_major_collect(void) {
     if (!g_gc_initialized) return;
     vader_worker_t* w = &vader_worker;
-    if (!vader_gc_stop_world()) return;
-    /* Before the drain: each young generation still holds all it made. */
-    if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_workers(w);
+    if (!vader_gc_stop_world(false)) return;
 
     /* 1. Drain every young generation (a minor each, with its own roots).
      * Survivors that earned tenure promote into the slab via vader_old_alloc;
@@ -1247,7 +1129,7 @@ void vader_major_collect(void) {
     vader_young_span_note();
     for (size_t i = 0; i < g_worker_count; i++) {
         g_workers[i]->cycle = VADER_CYCLE_MAJOR_DRAIN;
-        vader_gc_minor_trace(g_workers[i]);
+        vader_gc_minor_trace(g_workers[i], g_workers[i] == w);
     }
     vader_young_span_clear();
     for (size_t i = 0; i < g_worker_count; i++) {
@@ -1288,7 +1170,6 @@ void vader_major_collect(void) {
      * region back from the workers. What a worker allocated under the monitor is
      * marked now, or freed. */
     vader_old_sweep();
-    for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->monitor_born_len = 0u;
     vader_gc_old_histogram();
 
     /* The card table stays as it is. Step 1's minor left a card dirty exactly
@@ -1299,7 +1180,7 @@ void vader_major_collect(void) {
     w->counts.collections++;
     vader_atom_gc_collect();
     g_live_after_major = g_old_live_bytes + g_atom_live_bytes;   /* reclamation-trigger baseline */
-    vader_gc_resume_world();
+    vader_gc_resume_world(true);
 }
 
 /* Public alias. `runtime.collect()` in Vader maps here; tests rely on it
@@ -1344,7 +1225,7 @@ int64_t vader_gc_statistic(int32_t which) {
 void vader_ffi_callback_first_escape(void) {
     vader_ffi_callback_escaped = 1u;
     g_minor_promote_shared = 1u;
-    vader_gc_minor(&vader_worker);
+    (void) vader_gc_minor_empties(&vader_worker);
     g_minor_promote_shared = 0u;
 }
 
@@ -1367,7 +1248,7 @@ void vader_ffi_callback_first_escape(void) {
  * Returns the tenured address, or the original when the old generation is at its
  * cap: the object then stays movable. */
 static void* vader_gc_force_tenure(void* obj) {
-    if (!vader_in_young_from(&vader_worker, obj)) return obj;   /* old or immortal: already still */
+    if (vader_in_old(obj) || !vader_in_any_young(obj)) return obj;   /* old or immortal: already still */
     vader_obj_header_t* hdr = (vader_obj_header_t*) obj;
     void* copy = vader_obj_forwarded_to(obj);
     if (copy != NULL) return copy;

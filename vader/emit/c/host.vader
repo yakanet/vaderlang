@@ -1091,20 +1091,9 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     .SchedulerIsLeaving     -> return [returning("vader_scheduler_is_leaving", [a0])]
     .SchedulerWatchReadable -> return [perform("vader_scheduler_watch_readable", [a0])]
     .SchedulerWatchExit     -> return [perform("vader_scheduler_watch_exit", [a0])]
-    .SchedulerMonitorEnter  -> return [perform("vader_scheduler_monitor_enter", [a0])]
-    .SchedulerMonitorGive   -> return [monitor_give(imp.signature.params[0])]
+    .SchedulerMonitorEnter  -> return [perform("vader_scheduler_monitor_enter", [])]
     .SchedulerMonitorExit   -> return [perform("vader_scheduler_monitor_exit", [])]
     .SchedulerTaskEnded     -> return [perform("vader_scheduler_task_ended", [])]
-    .SchedulerPublish       -> return publish(imp.signature.params[0])
-    .SchedulerHandOver      -> {
-        handed :: returned_through(
-            imp.signature.params[0],
-            "vader_scheduler_hand_over_ref",
-            "vader_scheduler_hand_over_box",
-        )
-        return [handed]
-    }
-    .SchedulerAllocateOld   -> return [perform("vader_scheduler_allocate_old", [a0])]
     .SchedulerMutexLock     -> return [perform("vader_scheduler_mutex_lock", [a0])]
     .SchedulerMutexUnlock   -> return [perform("vader_scheduler_mutex_unlock", [a0])]
     .SchedulerMutexWait     -> return [perform("vader_scheduler_mutex_wait", [a0])]
@@ -1229,7 +1218,7 @@ struct_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
 
 // What a host returns of `a0`, carried as `carried`, when it hands a reference to
 // `of_reference` and a box to `of_box`, which may give back another value (a
-// `deep_copy`, a hand over) ; any other value is its own.
+// `deep_copy`) ; any other value is its own.
 returned_through :: fn(
     carried: ValType,
     of_reference: string,
@@ -1240,31 +1229,6 @@ returned_through :: fn(
     .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 -> CReturn { .value = argument(0) }
     .F32 | .F64 | .Bool | .Char | .String | .Void | .Pointer -> CReturn { .value = argument(0) }
 }
-
-// What taking the monitor to give `a0`, carried as `carried`, performs: a
-// reference or a box goes to the runtime, which empties the young generation
-// when it lies there; any other value reaches none, and takes the monitor alone.
-monitor_give :: fn(carried: ValType) -> CStatement = match carried {
-    .Ref         -> perform("vader_scheduler_monitor_give_ref", [argument(0)])
-    .Any | .Null -> perform("vader_scheduler_monitor_give_box", [argument(0)])
-    .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 -> monitor_take_alone()
-    .F32 | .F64 | .Bool | .Char | .String | .Void | .Pointer -> monitor_take_alone()
-}
-
-// What publishing `a0`, carried as `carried`, performs: a reference or a box
-// goes to the runtime, which empties the young generation when it leads there;
-// any other value reaches none.
-publish :: fn(carried: ValType) -> CStatement[*] = match carried {
-    .Ref         -> [perform("vader_scheduler_publish_ref", [argument(0)])]
-    .Any | .Null -> [perform("vader_scheduler_publish_box", [argument(0)])]
-    .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 -> []
-    .F32 | .F64 | .Bool | .Char | .String | .Void | .Pointer -> []
-}
-
-monitor_take_alone :: fn() -> CStatement = perform(
-    "vader_scheduler_monitor_enter",
-    [verbatim("false")],
-)
 
 // `vader_trap("message");`: a runtime abort naming what went wrong.
 trap :: fn(message: string) -> CStatement = perform("vader_trap", [verbatim(c_string_lit(message))])

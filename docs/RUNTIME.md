@@ -253,10 +253,8 @@ one `Value` per field, in order.
 ## Arrays and views
 
 A native array is two objects: a header, which a `T[]` slot points at, and a
-buffer holding the elements. A new array allocates both as one block, or as two
-objects under a monitor, where it is born in the old generation and each object
-takes a slot of its own; a `push` that outgrows the buffer allocates a larger one
-and points the header at it. An array created empty allocates its header alone,
+buffer holding the elements. A new array allocates both as one block; a `push`
+that outgrows the buffer allocates a larger one and points the header at it. An array created empty allocates its header alone,
 over an empty buffer of capacity 0 shared by every array of its element kind and
 tag, built once outside the heap: its first `push` allocates the buffer of its own.
 
@@ -432,17 +430,6 @@ below are the defaults of `runtime/c/vader.h`.
   store of a pointer into an object, and a minor visits only the dirty cards, not
   the whole old generation
   ([ADR 0105](adr/0105-a-major-leaves-the-card-table-as-its-minor-left-it.md)).
-  An object born in old under a lock (the monitor, a mutex, a parking lock) is
-  written with no barrier: its cards are dirty from its birth, and a minor of its
-  worker before it is published scans it whole. A thread that parks holding a
-  parking lock publishes what it allocated under it, and allocates in old again
-  as it comes back
-  ([ADR 0213](adr/0213-a-shared-value-has-a-lock-of-its-own.md)). A `Task` is
-  born in old the same way, holding no lock, so that `launch` publishes nothing;
-  an entry that captures no value of the heap is copied to old, any other is
-  published; and a task the compiler proves has nothing to publish ends without
-  a minor
-  ([ADR 0223](adr/0223-a-task-is-born-old-and-a-quiet-one-ends-publishing-nothing.md)).
 
 **Collections.** A **major** marks what is live in the old generation and frees
 the rest in place. It runs after a minor once the old generation and the atoms'
@@ -451,12 +438,13 @@ least 64 MB; when a minor cannot make
 room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor. Its mark visits every live object once and marks the atoms each one names
 on the way, then it sweeps the atoms
-([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)). With
-several workers, the minor that a full young generation starts empties every
-young generation at once: each worker traces its own, and two that reach one
-object settle which copies it on its header
-([ADR 0227](adr/0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md)).
-Such a minor, and a major, first stop the other workers, each at its next safepoint: the
+([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)). Any
+object may point into the young generation of any worker, so with several
+workers a minor empties every young generation at once: each worker traces its
+own, and two that reach one object settle which copies it on its header
+([ADR 0227](adr/0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md),
+[ADR 0228](adr/0228-a-value-passes-to-another-worker-as-it-is.md)).
+A minor, and a major, first stop the other workers, each at its next safepoint: the
 slow path of an allocation, a wait of the runtime, or the back-edge of a loop
 that holds a loop or a call that may reach a safepoint, in a function that roots
 its slots
@@ -490,7 +478,8 @@ walks those of the thread its worker runs, and of the parked threads that ran
 since the last minor of that worker emptied young: the others hold nothing young
 ([ADR 0216](adr/0216-a-minor-reads-only-the-threads-that-ran.md)). It also walks
 the global roots, the cells of the singletons, which sit at the bottom of the main
-thread's shadow stack and which any thread writes. Windows switches through
+thread's shadow stack and which any thread writes, and the entries of the threads
+no worker has started. Windows switches through
 fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
@@ -571,7 +560,7 @@ and fails the test when it named one.
 when the scheduler runs and another thread exists; alone, the task's thread
 makes it. A helper is a system thread of a pool that runs C only, never Vader,
 and is no worker. Before the call, the shim roots the objects it lends, and when
-it lends one, empties the worker's young generation, since the worker runs other
+it lends one, empties every young generation, since the workers run other
 threads meanwhile; it then converts the arguments into a frame on the task's
 stack. The task waits on the helper's bell, a pipe, as it waits on a socket. The
 helper writes the result into the frame, keeps `errno` (`GetLastError`), and
@@ -591,7 +580,9 @@ across anything that may allocate. A foreign call is the exception: C may keep a
 pointer into an array it was lent, and calls back into Vader may collect. Once a
 Vader function's address has been handed to C, an array lent to C is first moved
 to the old generation, which does not move, and so is a young buffer that a slice
-shares ([ADR 0023](adr/0023-a-header-never-points-at-a-moved-buffer.md)).
+shares ([ADR 0023](adr/0023-a-header-never-points-at-a-moved-buffer.md)). A lock
+a thread waits for goes to the old generation first too, since the threads that
+wait find it by its address.
 
 The collector reads its settings and diagnostics from the environment at start-up,
 in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
@@ -607,7 +598,7 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_CHECK_BOX` | traps on a box whose tag is out of range |
 | `VADER_GC_POISON` | fills the abandoned semi-space after each minor |
 | `VADER_GC_SCAN_ALL_OLD` | every card counts as dirty |
-| `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object; after each minor, when an old object or a thread points into the young memory it left; at each card scan, on a published buffer larger than its slot |
+| `VADER_GC_VERIFY` | after each minor, traps when an old object or a thread points into the young memory it left; at each card scan, on an old buffer larger than its slot |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_HISTOGRAM` | the old live set after a major, at each new high |
 | `VADER_GC_PROFILE`, `VADER_ALLOC_BY_TYPE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), allocations by type, the atom table |

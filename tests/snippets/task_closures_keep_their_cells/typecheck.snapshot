@@ -34,4 +34,4 @@
   expr 24:20    IdentExpr      :: Cancelled | i32
   expr 24:9     CallExpr       :: void
   expr 24:9     IdentExpr      :: fn(T) -> void
-  expr 91:49    IntrinsicCallExpr :: null | SourceLocation
+  expr 87:49    IntrinsicCallExpr :: null | SourceLocation

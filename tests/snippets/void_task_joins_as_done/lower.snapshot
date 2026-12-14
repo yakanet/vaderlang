@@ -18,7 +18,7 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      one: Task<void> = std.task.launch_quiet<void>(snippet.work, SourceLocation {
+      one: Task<void> = std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
@@ -26,7 +26,7 @@
           .column = 12,
       })
       std.console.println<string>(snippet.outcome_of(std.task.join<void>(one)))
-      two: Task<void> = std.task.launch_quiet<void>(snippet.work, SourceLocation {
+      two: Task<void> = std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
@@ -34,13 +34,13 @@
           .column = 12,
       })
       std.console.println<string>(snippet.outcome_of(std.task.timeout<void>(two, std.time.seconds(i64(5)))))
-      tasks: Task<void>[*] = [std.task.launch_quiet<void>(snippet.work, SourceLocation {
+      tasks: Task<void>[*] = [std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
           .line = 24,
           .column = 28,
-      }), std.task.launch_quiet<void>(snippet.work, SourceLocation {
+      }), std.task.launch<void>(snippet.work, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/void_task_joins_as_done/_main.vader",
@@ -108,7 +108,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -142,7 +142,7 @@
     fn std.task.is_ready<void>  // std_task$is_ready__void
     fn std.task.join<void>  // std_task$join__void
     fn std.task.join_all<void>  // std_task$join_all__void
-    fn std.task.launch_quiet<void>  // std_task$launch_quiet__void
+    fn std.task.launch<void>  // std_task$launch__void
     fn std.task.load  // std_task$load_1
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended

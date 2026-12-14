@@ -133,7 +133,7 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 static void std_runtime_scheduler$await_gate(void* l0, int64_t l1);
 static void* std_runtime_scheduler$gate_or_new(void* l0);
 static void std_runtime_scheduler$let_go(void* l0);
-static void std_runtime_scheduler$monitor_enter_to_publish(void);
+static void std_runtime_scheduler$monitor_enter(void);
 static bool std_runtime_scheduler$run_gated(void* l0, void* l1);
 static int64_t system_posix$write(int32_t l0, void* l1);
 
@@ -301,8 +301,8 @@ static int64_t vader_host_std_core$Runtime$current_thread(void) {
 	return vader_scheduler_current();
 }
 
-static void vader_host_std_core$Runtime$monitor_enter(bool a0) {
-	vader_scheduler_monitor_enter(a0);
+static void vader_host_std_core$Runtime$monitor_enter(void) {
+	vader_scheduler_monitor_enter();
 }
 
 static void vader_host_std_core$Runtime$monitor_exit(void) {
@@ -347,7 +347,7 @@ static void* snippet$joiner(void) {
 		t1 = vader_global$snippet$joiner$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter_to_publish();
+	std_runtime_scheduler$monitor_enter();
 	t1 = vader_global$snippet$joiner$gate;
 	l0 = std_runtime_scheduler$gate_or_new(t1);
 	vader_global$snippet$joiner$gate = l0;
@@ -883,10 +883,10 @@ static void __defer_std_runtime_scheduler_2(void* l0) {
 	return;
 }
 
-static void std_runtime_scheduler$monitor_enter_to_publish(void) {
+static void std_runtime_scheduler$monitor_enter(void) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$monitor_enter(true);
+	vader_host_std_core$Runtime$monitor_enter();
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 

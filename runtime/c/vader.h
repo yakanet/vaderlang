@@ -1466,8 +1466,8 @@ typedef struct vader_worker {
     struct vader_virtual_thread** ran;
     size_t                       ran_count;
     size_t                       ran_cap;
-    /* Its young generation, which only its own minors collect: no other worker
-     * holds a pointer into it. */
+    /* Its young generation: it allocates there, and every minor collects it
+     * with the others, since any worker may hold a pointer into it. */
     vader_gen_t                  young;
     /* The bound the inline bump of `vader_gc_alloc` tests against: the end of
      * `young.from`, or NULL to send every allocation to the slow path. A major
@@ -1487,16 +1487,9 @@ typedef struct vader_worker {
     char**                       gray_stack;
     size_t                       gray_len;
     size_t                       gray_cap;
-    /* What the thread it runs holds over shared state: the monitor, a mutex, a
-     * parking lock, as the bits `VADER_HOLDS_*` (rt/internal.h). Any one, it
-     * allocates in the old generation, which keeps its young one empty. */
+    /* What the thread it runs holds over shared state: the monitor, a mutex,
+     * as the bits `VADER_HOLDS_*` (rt/internal.h). */
     uint8_t                      in_monitor;
-    /* What it allocated in old under a lock: unmarked, so that no scan reads
-     * them before they are whole, until it lets them go. Its minors scan them
-     * meanwhile (`vader_gc_scan_monitor_born`). */
-    char**                       monitor_born;
-    size_t                       monitor_born_len;
-    size_t                       monitor_born_cap;
     /* The collection it runs. */
     vader_cycle_t                cycle;
     /* While it may be stopped for a major (`vader_gc_blocking`): the low end of
@@ -1544,8 +1537,8 @@ extern _Thread_local vader_worker_t vader_worker;
 /* The shim of a `@c_blocking` `@extern`. `vader_relay_begin`, first, says whether
  * the call goes to a thread of the runtime, which it does when another thread
  * could run meanwhile. When C is lent an object of the heap (`pins`), it then
- * leaves the young generation of the worker empty, so that nothing C receives
- * moves while the task parks. The shim roots its arguments before it, and
+ * leaves every young generation empty, so that nothing C receives moves while
+ * the task parks. The shim roots its arguments before it, and
  * converts them after. `vader_relay_call` runs `fn(frame)`, here or on a thread
  * of the runtime while the task parks, and puts the error the call left back on
  * this thread. */
@@ -1794,34 +1787,22 @@ void    vader_scheduler_sleep_for(int64_t nanos);
 void    vader_scheduler_cancel(int64_t thread);
 int64_t vader_scheduler_current(void);
 /* Take and let go of the monitor, which `std/task` holds over the state its
- * tasks share. With several workers, the worker allocates in the old
- * generation while it holds it, and taking it to store values the caller made,
- * `publishes`, first empties the young one: whatever a task stores in that
- * state is old, which every worker reads. Reentrant, held by the running
- * thread, let go while the thread is away from its worker. */
-void    vader_scheduler_monitor_enter(bool publishes);
-void    vader_scheduler_monitor_give_ref(void* value);
-void    vader_scheduler_monitor_give_box(vader_box_t value);
+ * tasks share. Reentrant, held by the running thread, let go while the thread
+ * is away from its worker. */
+void    vader_scheduler_monitor_enter(void);
 void    vader_scheduler_monitor_exit(void);
-/* Make `value`, and all it reaches, readable from every worker, before the
- * caller stores it in shared state: with several workers, the young generation
- * of the worker is emptied when `value` leads into it. */
-void    vader_scheduler_publish_ref(void* value);
-void    vader_scheduler_publish_box(vader_box_t value);
-/* From `vader_scheduler_allocate_old(true)` to `(false)`, the running thread
- * allocates in the old generation, as under a lock, but holding none: what it
- * builds there every worker reads once the stretch ends. No-op on one worker. */
-void    vader_scheduler_allocate_old(bool on);
-/* `value`, readable from every worker, to hand to another thread: a closure
- * whose captures hold no heap reference is copied into the old generation and
- * the copy comes back; any other value is published as by
- * `vader_scheduler_publish_ref` and comes back itself, where the collection
- * moved it. */
+/* What the C of the bootstrap seed calls, until the seed is emitted again: it
+ * passes `monitor_enter` an argument. */
+#define vader_scheduler_monitor_enter(...) (vader_scheduler_monitor_enter)()
+void        vader_scheduler_monitor_give_ref(void* value);
+void        vader_scheduler_monitor_give_box(vader_box_t value);
+void        vader_scheduler_publish_ref(void* value);
+void        vader_scheduler_publish_box(vader_box_t value);
+void        vader_scheduler_allocate_old(bool on);
 void*       vader_scheduler_hand_over_ref(void* value);
 vader_box_t vader_scheduler_hand_over_box(vader_box_t value);
 /* Take and let go of `mutex`, a `Mutex` of `std/runtime/scheduler`: an
- * exclusive lock over the state of one value. With several workers, the worker
- * allocates in the old generation while it holds it. A leaf: its holder takes
+ * exclusive lock over the state of one value. A leaf: its holder takes
  * no other mutex nor the monitor, and does not park; taking it under the
  * monitor is allowed. With one worker, nothing: the test is inline, so that a
  * program on one worker pays no call. */

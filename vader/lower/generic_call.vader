@@ -51,15 +51,10 @@ try_lower_generic_fn_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> 
 // (`try_lower_namespace_call`, `io.println` -> `println<T: Display>`). Null when the
 // fn takes no type argument or they are not all concrete (recovery: the caller
 // falls through to its non-generic handling).
-//
-// A launch the effect summary found quiet calls the form of its primitive that
-// ends the task publishing nothing (`TypedProject.quiet_launches`), at the same
-// type arguments: the form declares as many as the primitive, in the same order.
 emit_generic_fn_call :: fn(
     ctx: FnLowerCtx, call: CallExpr, type: Type, fn_sym: Symbol, params: Type[], callee_span: Span,
 ) -> LoweredExpr | null {
-    called :: ctx.called_form(call, fn_sym)
-    mangled :: recorded_instance_mangle(ctx, call, .Call, fn_sym, called) else return null
+    mangled :: recorded_instance_mangle(ctx, call, .Call, fn_sym) else return null
     lowered_args :: lower_call_args(ctx, call.args, params, 0)
     return LoweredCall {
         .span = call.span,
@@ -67,38 +62,23 @@ emit_generic_fn_call :: fn(
         .callee = LoweredIdent {
             .span = callee_span,
             .type,
-            .symbol = instance_symbol(called, mangled),
+            .symbol = instance_symbol(fn_sym, mangled),
         },
         .args = lowered_args,
     }
 }
 
-// The fn `call` runs: the quiet form of the primitive `fn_sym` when the effect
-// summary found the task it launches quiet (`quiet_form_of`), else `fn_sym`.
-called_form :: fn(ctx: FnLowerCtx, call: CallExpr, fn_sym: Symbol) -> Symbol {
-    form :: ctx.quiet_form_of(call) else return fn_sym
-    return ctx.project.fn_symbols[form.id] else fn_sym
-}
-
-// The form the lowering calls at `node` in place of the primitive the typecheck
-// recorded there, a launch whose task has nothing to publish ; null for any other
-// node.
-quiet_form_of :: fn(ctx: FnLowerCtx, node: Expr) -> FnDecl | null =
-    ctx.project.typed.quiet_launches[node.id]
-
 // The mangle of the instance of the generic `fn_sym` that the site `role` plays at
 // `node` names, at the type arguments the typecheck recorded there, registered for
-// materialisation ; the instance is of `called` when given, a fn that takes the
-// same type parameters. Null for a fn that takes none, or for arguments not all
-// concrete.
+// materialisation. Null for a fn that takes none, or for arguments not all concrete.
 recorded_instance_mangle :: fn(
-    ctx: FnLowerCtx, node: Expr, role: CallRole, fn_sym: Symbol, called: Symbol | null = null,
+    ctx: FnLowerCtx, node: Expr, role: CallRole, fn_sym: Symbol,
 ) -> string | null {
     type_args :: recorded_type_args(ctx, node, role, fn_sym) else return null
     if !all_concrete(type_args) {
         return null
     }
-    return register_fn_instance_mangle(ctx, called else fn_sym, type_args)
+    return register_fn_instance_mangle(ctx, fn_sym, type_args)
 }
 
 // The callee naming the instance `mangled` of `fn_sym`. It carries `fn_sym.id` : the

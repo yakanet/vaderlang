@@ -128,14 +128,13 @@ static size_t        g_young_max_bytes = 0;
 static int g_count_allocations = 0;
 
 /* Set `w->alloc_limit`: NULL before init, under the stress modes, once
- * allocations are counted, which act on or count every allocation, while the
- * worker allocates in old under the monitor, and while a major waits for the
- * workers to stop at the slow path. Refreshed
+ * allocations are counted, which act on or count every allocation, and while a
+ * collection waits for the workers to stop at the slow path. Refreshed
  * whenever `w->young.from` moves and when counting turns on; the stress flags
  * are set before the first carve. */
 static void vader_alloc_limit_refresh(vader_worker_t* w) {
     char* limit = w->young.from.end;
-    if (g_gc_stress || g_gc_stress_major || g_count_allocations || w->in_monitor) limit = NULL;
+    if (g_gc_stress || g_gc_stress_major || g_count_allocations) limit = NULL;
     atomic_store(&w->alloc_limit, limit);
     /* After the store: a major that asked before it sets the limit to NULL
      * after it, or is seen here. */
@@ -171,6 +170,16 @@ static int vader_in_young_from(const vader_worker_t* w, const void* p) {
 static int vader_in_young(const vader_worker_t* w, const void* p) {
     return ((const char*)p >= w->young.to.base && (const char*)p < w->young.to.end)
         || vader_in_young_from(w, p);
+}
+
+/* Membership in the young generation of any worker. Outside a collection the
+ * halves move only with every worker stopped, so a running worker reads those
+ * of the others. */
+static int vader_in_any_young(const void* p) {
+    for (size_t i = 0; i < g_worker_count; i++) {
+        if (vader_in_young(g_workers[i], p)) return 1;
+    }
+    return 0;
 }
 
 /* Membership in the non-moving old gen: a pointer is an old object iff it falls
@@ -749,8 +758,8 @@ static void* vader_gc_alloc_young_unchecked(vader_worker_t* w, size_t aligned) {
 }
 
 /* Grow the young generation to `new_half` per semi-space: point its to-space at
- * a fresh, larger block and run a minor, which copies into it every live young
- * object that does not promote (forwarding fixes the pointers). Then free the
+ * a fresh, larger block and run a minor, which copies into it the young objects
+ * the trace of `w` keeps young (forwarding fixes the pointers). Then free the
  * old block and carve both halves out of the new one. Young carries no card
  * table or write-barrier bounds. NULL malloc is the real RAM ceiling. */
 static void vader_young_grow_to(vader_worker_t* w, size_t new_half) {
@@ -765,10 +774,13 @@ static void vader_young_grow_to(vader_worker_t* w, size_t new_half) {
         vader_trap("vader_young_grow: out of memory (RAM ceiling)");
     }
     char* old_block = young->block;
+    /* Stopped before the to-space changes: a minor of another worker would
+     * otherwise copy into it and swap. */
+    while (!vader_gc_stop_world(false)) continue;
     young->to.base = new_block;
     young->to.cur  = new_block;
     young->to.end  = new_block + new_half;
-    vader_gc_minor(w);
+    (void) vader_gc_minor_stopped(w);
     /* With survivors, the minor swapped and `from` is the new block's first
      * half; without, that half is empty and `from` still names the old block,
      * freed below. */
@@ -776,6 +788,7 @@ static void vader_young_grow_to(vader_worker_t* w, size_t new_half) {
     if (young->from.base == new_block) survivors_end = young->from.cur;
     free(old_block);
     vader_young_carve(w, new_block, new_half, survivors_end);
+    vader_gc_resume_world(false);
 }
 
 /* Pick a new young semi-space size large enough that, after a relocating
@@ -827,56 +840,23 @@ static void vader_old_make_room(void) {
     g_old_alloc_failed_at_cap = 0;
 }
 
-/* `bytes` in the old generation for `w`, which holds the monitor, and which a
- * major makes room in when it is full. An old slot starts on the alignment of
- * an array buffer. The object stays unmarked until `w` lets the monitor go
- * (`vader_gc_mark_monitor_born`).
- *
- * Its stores go through no barrier, as a young object's: its cards are dirty
- * from birth, and a minor of `w` before it is marked scans it from the list
- * (`vader_gc_scan_monitor_born`). Like a young object, it is whole by the next
- * safepoint. */
-static void* vader_gc_alloc_old(vader_worker_t* w, size_t bytes) {
-    void* p = vader_old_alloc(w, bytes);
-    if (p == NULL) {
-        vader_old_make_room();
-        p = vader_old_alloc(w, bytes);
-    }
-    if (p == NULL) vader_trap("vader_gc_alloc: old reservation exhausted at cap (VADER_GC_OLD_MAX)");
-    if (w->monitor_born_len == w->monitor_born_cap) {
-        size_t cap = 64u;
-        if (w->monitor_born_cap != 0u) cap = w->monitor_born_cap * 2u;
-        char** grown = (char**) realloc(w->monitor_born, cap * sizeof(char*));
-        if (grown == NULL) vader_trap("vader_gc_alloc: out of memory");
-        w->monitor_born = grown;
-        w->monitor_born_cap = cap;
-    }
-    w->monitor_born[w->monitor_born_len++] = (char*) p;
-    for (size_t at = 0u; at < bytes; at += VADER_CARD_BYTES) VADER_CARD_MARK(w, (char*) p + at);
-    VADER_CARD_MARK(w, (char*) p + bytes - 1u);
-    return p;
+/* Whether a minor from `w` left every young generation empty. The workers
+ * allocate again once they resume, so it is told before. */
+static bool vader_gc_minor_empties(vader_worker_t* w) {
+    if (!g_gc_initialized) return true;
+    while (!vader_gc_stop_world(false)) continue;
+    bool empty = vader_gc_minor_stopped(w);
+    vader_gc_resume_world(false);
+    return empty;
 }
 
-/* Mark live what `w` allocated under the monitor, whole by now: from here on a
- * minor scans them under a dirty card, and their writes go through the
- * barrier as any old object's. */
-static void vader_gc_mark_monitor_born(vader_worker_t* w) {
-    for (size_t i = 0; i < w->monitor_born_len; i++) {
-        vader_obj_publish_mark((vader_obj_header_t*) w->monitor_born[i]);
-    }
-    w->monitor_born_len = 0u;
-}
-
-/* Leave the young generation of `w` empty: a minor promotes every survivor,
- * unless the old generation is full, which a major makes room in. */
+/* Leave every young generation empty, from `w`: a minor promotes every
+ * survivor, unless the old generation is full, which a major makes room in. */
 static void vader_gc_empty_young(vader_worker_t* w) {
-    if (!g_gc_initialized || w->young.from.cur == w->young.from.base) return;
-    vader_gc_minor(w);
-    if (w->young.from.cur == w->young.from.base) return;
+    if (vader_gc_minor_empties(w)) return;
     vader_old_make_room();
-    vader_gc_minor(w);
-    if (w->young.from.cur != w->young.from.base) {
-        vader_trap("vader_gc: the old reservation is full, a value cannot pass to another worker");
+    if (!vader_gc_minor_empties(w)) {
+        vader_trap("vader_gc: the old reservation is full, a value cannot be kept still");
     }
 }
 
@@ -891,7 +871,6 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
      * report an alloc'd-vs-survived ratio. One increment per call. */
     w->counts.alloc_bytes += bytes;
     w->counts.alloc_count += 1;
-    if (VADER_UNLIKELY(w->in_monitor)) return vader_gc_alloc_old(w, bytes);
     size_t aligned = vader_gc_align(bytes);
     /* A single object bigger than a young semi-space can never fit, however
      * much we collect: grow young to hold it (relocating the live set into a
@@ -903,11 +882,7 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     if (VADER_UNLIKELY(g_gc_stress_major)) vader_major_collect();
     int young_full = (from->cur + aligned > from->end);
     if (VADER_UNLIKELY(young_full || g_gc_stress)) {
-        if (young_full) {
-            vader_gc_minor_all(w);
-        } else {
-            vader_gc_minor(w);
-        }
+        vader_gc_minor(w);
         if (VADER_UNLIKELY(from->cur + aligned > from->end)) {
             /* Minor didn't free enough: young still holds survivors that did
              * not promote, because the old slab was full or they have not
@@ -987,8 +962,6 @@ static VADER_NOINLINE void* vader_gc_alloc_slot_aligned(size_t bytes) {
         w->young.from.cur = cur + pad + aligned;
         return cur + pad;
     }
-    /* An old slot is aligned already. */
-    if (VADER_UNLIKELY(w->in_monitor)) return vader_gc_alloc_slow(w, bytes);
     /* The slow path bumps the young cursor last, so a block that lands on the
      * boundary hands its spare filler back. */
     char* block = (char*) vader_gc_alloc_slow(w, bytes + VADER_GC_ALIGN);

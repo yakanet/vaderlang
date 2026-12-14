@@ -39,10 +39,6 @@ task_primitive :: decorator(.Function) {
     takes: bool = false
     /// The field the lock guards.
     guards: string = ""
-    /// The private function of this module that launches the same task, and ends it
-    /// publishing nothing: the compiler calls it in place of the primitive where the
-    /// task returns no value of the heap and writes nothing it reaches from outside.
-    quiet: string = ""
 }
 
 /// The struct below is shared by design: every task holding one reaches the same

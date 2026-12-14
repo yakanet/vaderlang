@@ -112,8 +112,6 @@ Site :: struct {
     /// What the call names, for a diagnostic, and where it is.
     callee: Callee
     at: Span
-    /// The node of the call, `-1` for a call no `CallExpr` writes.
-    node: i64 = -1
     /// The expression each parameter receives, where the walk has it: the task
     /// check (`tasks.vader`) reads what a door is handed.
     sources: (AST.Expr | null)[*] = []
@@ -253,7 +251,6 @@ add_mark :: fn(
 /// @param at       where the call is.
 /// @param sources  the expression each parameter receives, where known.
 /// @param fn_args  what each parameter receives as a function value, where known.
-/// @param node     the node of the call, `-1` for a call no `CallExpr` writes.
 /// @return         the slot of the call's result.
 add_site :: fn(
     s: Skeleton,
@@ -263,7 +260,6 @@ add_site :: fn(
     at: Span,
     sources: (AST.Expr | null)[*] = [],
     fn_args: (LambdaArg | ParamArg | null)[*] = [],
-    node: i64 = -1,
 ) -> i64 {
     result :: s.fresh_slot()
     site :: Site {
@@ -273,7 +269,6 @@ add_site :: fn(
         .first_argument = s.arguments,
         .callee,
         .at,
-        .node,
         .sources,
         .fn_args,
     }

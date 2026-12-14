@@ -16,13 +16,13 @@
       return @cell(acc)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      workers: Task<i32>[2] = [std.task.launch_quiet<i32>(__lambda_snippet_2, SourceLocation {
+      workers: Task<i32>[2] = [std.task.launch<i32>(__lambda_snippet_2, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
           .line = 22,
           .column = 17,
-      }), std.task.launch_quiet<i32>(__lambda_snippet_3, SourceLocation {
+      }), std.task.launch<i32>(__lambda_snippet_3, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
@@ -145,7 +145,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -170,7 +170,7 @@
     fn std.task.end<i32>  // std_task$end__i32
     fn std.task.join<i32>  // std_task$join__i32
     fn std.task.join_all<i32>  // std_task$join_all__i32
-    fn std.task.launch_quiet<i32>  // std_task$launch_quiet__i32
+    fn std.task.launch<i32>  // std_task$launch__i32
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i32>  // std_task$outcome__i32

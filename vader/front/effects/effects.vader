@@ -16,8 +16,6 @@ import "vader/front/resolver"
 import "vader/front/typecheck"
 import "vader/support/fixpoint"
 
-AST :: import "toolchain/ast"
-
 /// The most sweeps one strongly connected component of the call graph may take.
 /// A component still moving then is set to any effects at all.
 SWEEP_CAP: i32: 64
@@ -38,10 +36,6 @@ export EffectSummary :: struct {
     widenings: WideningSite[*]
     /// What tasks race on (`tasks.vader`).
     tasks: TaskFault[*] = []
-    /// The launches whose task has nothing to publish as it ends, by the node of the
-    /// call, with the form of the primitive the lowering calls instead
-    /// (`task_quiet.vader`).
-    quiet_launches: Map<i64, AST.FnDecl> = Map<i64, AST.FnDecl> {}
 }
 
 /// Summarise every function of a checked project.
@@ -246,7 +240,6 @@ settled :: fn(base: EffectBase) -> EffectSummary {
         .facts = base.facts,
     }
     settle_frozen(frozen, trace, base.components)
-    tasks :: settle_tasks(index, base.skeletons, base.facts, base.components, base.successors)
     return EffectSummary {
         .index,
         .facts = base.facts,
@@ -254,8 +247,7 @@ settled :: fn(base: EffectBase) -> EffectSummary {
         .frozen = frozen.sites,
         .fresh = frozen.fresh,
         .widenings = settle_widenings(base.widenings, base.facts, index),
-        .tasks = tasks.faults,
-        .quiet_launches = tasks.quiet,
+        .tasks = settle_tasks(index, base.skeletons, base.facts, base.components, base.successors),
     }
 }
 

@@ -48,10 +48,6 @@ export TaskPrimitive :: struct {
     takes: bool = false
     /// The field the lock guards, which the call hands to the fn `exclusive` names.
     guards: string = ""
-    /// The function of the primitive's module that launches the same task, and ends
-    /// it publishing nothing: the lowering calls it in place of the primitive where
-    /// the task has nothing to publish (`vader/front/effects/task_quiet.vader`).
-    quiet: AST.FnDecl | null = null
 }
 
 /// The field of `Task` that holds what the task returns, which `join` hands back.

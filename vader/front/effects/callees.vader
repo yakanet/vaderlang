@@ -634,17 +634,14 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
         | .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor
         | .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving
         | .SchedulerWatchReadable | .SchedulerWatchExit | .SchedulerMonitorEnter
-        | .SchedulerMonitorExit | .SchedulerTaskEnded | .SchedulerAllocateOld
+        | .SchedulerMonitorExit | .SchedulerTaskEnded
         | .WaitStop | .WaitFor
         | .AbortPanic | .TargetCurrentOs | .TargetCurrentArch
         | .FfiOpen | .FfiOpenPath | .FfiSymbol | .CStringAt | .CElementsAt | .CStructAt
         | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory -> MemberSummary {}
-    // Read where their value lies, and write none of it. `hand_over` gives back
-    // its value or a copy of it, which the signature says.
-    .SchedulerMonitorGive | .SchedulerHandOver -> MemberSummary { .params = [none()] }
-    // Read where their value lies, or take and let go of a mutex its holder
-    // alone writes, which no task sees as a write of the value.
-    .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock
+    // Take and let go of a mutex its holder alone writes, which no task sees as
+    // a write of the value.
+    .SchedulerMutexLock | .SchedulerMutexUnlock
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock -> MemberSummary {
         .params = [none()],
     }

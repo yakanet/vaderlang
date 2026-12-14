@@ -121,4 +121,4 @@
   expr 83:5     CallExpr       :: void
   expr 83:5     IdentExpr      :: fn(T) -> void
   expr 83:60    IdentExpr      :: i64
-  expr 91:49    IntrinsicCallExpr :: null | SourceLocation
+  expr 87:49    IntrinsicCallExpr :: null | SourceLocation

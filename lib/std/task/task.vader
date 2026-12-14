@@ -9,11 +9,7 @@
 // The state of a task (its end, its result, who waits for it) is under the
 // task's own mutex, and the indices a `Group` collects under the group's: two
 // tasks never wait for each other's lock. A mutex is a leaf, so a function
-// never holds a task's and a group's at once. What a task's state reaches is
-// readable from every system thread once it goes in: the entry of `launch` is
-// copied to old or published, and a result is stored under the task's mutex,
-// then published as the task ends, unless the compiler calls `launch_quiet`,
-// whose task has nothing to publish. Any system thread may then run a task
+// never holds a task's and a group's at once. Any system thread may run a task
 // launched, and read what another task left.
 //
 // Every thread this module starts counts in `started()`, a task's and a timer
@@ -87,51 +83,30 @@ next_number :: fn() -> i64 = started().fetch_add(1) + 1
 ///       return 42
 ///   })
 ///   t.join()   // 42, after 10 ms
-@task_primitive(runs = "entry", quiet = "launch_quiet")
+@task_primitive(runs = "entry")
 export launch :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
     // Written here, where a release build reads `site` as `null` and drops it;
     // before the mutex, which the formatting would hold.
     text :: if site != null { "${site}" } else { "" }
-    return start(entry, text, false)
+    return start(entry, text)
 }
 
-// `launch`, for a task that has nothing to publish as it ends: it returns no value
-// of the heap and writes nothing it reaches from outside. Nothing calls it by name:
-// the compiler calls it in place of a `launch` it proves that of.
-@task_primitive(runs = "entry")
-@allow_unused
-launch_quiet :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
-    text :: if site != null { "${site}" } else { "" }
-    return start(entry, text, true)
-}
-
-// Start a task that runs `entry`, named `text` in what the runtime reports, and
-// that publishes nothing as it ends when `quiet`.
-start :: fn<T>(entry: fn() -> T, text: string, quiet: bool) -> Task<T> {
-    number :: next_number()
-    // Born where every system thread reads it, so that nothing publishes it.
-    allocate_old(true)
-    task :: Task<T> { .number = number }
-    allocate_old(false)
-    // A closure that captures no heap value is copied rather than published.
-    handed :: hand_over(entry)
-    // Under the mutex, the entry built below is allocated in old, where every
-    // system thread reads it, and the runtime lets another worker start the
-    // thread.
+// Start a task that runs `entry`, named `text` in what the runtime reports.
+start :: fn<T>(entry: fn() -> T, text: string) -> Task<T> {
+    task :: Task<T> { .number = next_number() }
+    // Launched under a mutex, the thread may start on another worker.
     task.mutex.lock()
-    task.thread = spawn_thread(() -> run(task, handed, quiet), task.number, text)
+    task.thread = spawn_thread(() -> run(task, entry), task.number, text)
     task.mutex.unlock()
     return task
 }
 
-run :: fn<T>(task: Task<T>, entry: fn() -> T, quiet: bool) -> void {
-    defer end(task, quiet)
+run :: fn<T>(task: Task<T>, entry: fn() -> T) -> void {
+    defer end(task)
     if is_cancelled() {
         return
     }
     value :: entry()
-    // Under the mutex, the storage of the result is born where the thread that
-    // joins reads it.
     task.mutex.lock()
     task.result.push(value)
     task.mutex.unlock()
@@ -156,13 +131,8 @@ Group :: struct {
     taken: i64 = 0
 }
 
-// `task` ended, returned or cancelled: wake who waits for it. Its result, and
-// what it wrote in the values it was given, become readable from every system
-// thread ; a `quiet` task has none of either to publish.
-end :: fn<T>(task: Task<T>, quiet: bool) -> void {
-    if !quiet {
-        publish(task)
-    }
+// `task` ended, returned or cancelled: wake who waits for it.
+end :: fn<T>(task: Task<T>) -> void {
     task_ended()
     task.mutex.lock()
     task.ended = true
@@ -358,8 +328,6 @@ export join_any :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
 // the order they end, those that had ended before in the order of `tasks`.
 watch :: fn<T>(tasks: Task<T>[]) -> Group {
     group :: Group {}
-    // The end of a task reads the group from its own system thread.
-    publish(group)
     me :: current_thread()
     for i in 0..<tasks.len() {
         task :: tasks[i]

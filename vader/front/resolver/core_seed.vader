@@ -74,7 +74,7 @@ export RUN_GATED :: "run_gated"
 
 /// The function that takes the monitor a gate is read and built under, by its
 /// name in the scheduler.
-export GATE_MONITOR :: "monitor_enter_to_publish"
+export GATE_MONITOR :: "monitor_enter"
 
 /// The function of the scheduler a WASI component's `run` calls once the entry
 /// returns, by its name in the scheduler.

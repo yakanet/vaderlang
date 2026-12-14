@@ -841,8 +841,7 @@ FixedAnswer :: enum {
 
 // The answer of the member `id`, null for a member with no WASM form yet.
 fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
-    .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit | .SchedulerPublish
-        | .SchedulerAllocateOld
+    .SchedulerMonitorEnter | .SchedulerMonitorExit
         | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerParkingLock
         | .SchedulerParkingUnlock | .SchedulerCurrent | .SchedulerIsCancelled
         | .SchedulerIsLeaving | .RuntimeCollect | .RuntimeCountAllocations
@@ -854,8 +853,6 @@ fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
         | .ComptimeSetWorkingDirectory | .CStringAt | .CElementsAt | .CStructAt -> .Trap
     // No `@comptime` evaluation runs in a WASM program: null.
     .ComptimeWorkingDirectory -> .Zero
-    // One thread: nothing to hand over to.
-    .SchedulerHandOver -> .Argument
     // A function of its own serves these (`service_function`): none asks for a
     // fixed answer.
     .Bytes | .BytesToString | .DeepCopy | .WasmStreamRead | .WasmFutureWait

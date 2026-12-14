@@ -94,7 +94,6 @@ Channel<T> implements<T> Iterator<T> {
 ///   jobs.receive()   // 1
 @task_primitive(gives = "message", parks = true, grows = "messages")
 export send :: fn<T>(channel: Channel<T>, message: T) -> void {
-    publish(message)
     // No defer lets the mutex go: a cancelled sender leaves from `await_room`,
     // whose `gave_up_sending` lets it go.
     channel.mutex.lock()
@@ -171,7 +170,6 @@ export poll :: fn<T>(channel: Channel<T>) -> T | Empty | Closed {
 ///   jobs.offer(2)   // 2
 @task_primitive(gives = "message", grows = "messages", takes = true)
 export offer :: fn<T>(channel: Channel<T>, message: T) -> T | Sent {
-    publish(message)
     channel.mutex.lock()
     if channel.closed || channel.messages.len() >= channel.capacity {
         channel.mutex.unlock()

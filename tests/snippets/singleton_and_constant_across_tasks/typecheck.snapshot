@@ -165,4 +165,4 @@
   expr 79:20    IdentExpr      :: i32
   expr 79:9     CallExpr       :: void
   expr 79:9     IdentExpr      :: fn(T) -> void
-  expr 91:49    IntrinsicCallExpr :: null | SourceLocation
+  expr 87:49    IntrinsicCallExpr :: null | SourceLocation

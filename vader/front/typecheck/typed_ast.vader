@@ -912,10 +912,6 @@ export TypedProject :: struct {
     /// The uses of constants the lowering must not share. No default: a driver
     /// that lowers without running the effect summary has to say so.
     fresh: FreshReads
-    /// The launches whose task has nothing to publish as it ends, by the node of the
-    /// call, with the form of the primitive the lowering calls in place of the one
-    /// recorded: filled by the effect summary, empty where it did not run.
-    quiet_launches: Map<i64, AST.FnDecl> = Map<i64, AST.FnDecl> {}
 }
 
 /// The uses of module constants that read a fresh value of their constant rather

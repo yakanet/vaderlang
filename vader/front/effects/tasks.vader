@@ -98,14 +98,6 @@ export TaskFault :: struct {
     detail: string
 }
 
-/// What the task check settles: the faults it reports, and the launches whose task
-/// has nothing to publish as it ends (`task_quiet.vader`).
-SettledTasks :: struct {
-    faults: TaskFault[*] = []
-    /// By the node of the call, the form of the primitive the lowering calls instead.
-    quiet: Map<i64, AST.FnDecl> = Map<i64, AST.FnDecl> {}
-}
-
 /// The errors of the task check.
 export TaskFaultKind :: enum {
     WrittenWhileUsed,
@@ -124,14 +116,14 @@ export TaskFaultKind :: enum {
 /// @param facts       the settled summary.
 /// @param components  each node's component of the call graph.
 /// @param successors  each node's callees.
-/// @return            nothing for a program that launches no task.
+/// @return            the faults, empty for a program that launches no task.
 settle_tasks :: fn(
     index: CalleeIndex,
     skeletons: Skeleton[*],
     facts: ParamEffects[*][*],
     components: i32[*],
     successors: i32[*][],
-) -> SettledTasks {
+) -> TaskFault[*] {
     ctx :: TaskCtx {
         .index,
         .skeletons,
@@ -142,7 +134,7 @@ settle_tasks :: fn(
     }
     work :: ctx.door_nodes()
     if work.len() == 0 {
-        return SettledTasks {}
+        return []
     }
     ctx.note_singletons()
     callers :: callers_of(successors)
@@ -172,14 +164,12 @@ settle_tasks :: fn(
             }
         }
     }
-    settled :: SettledTasks {}
+    faults: TaskFault[*]: []
     for node in order {
-        body :: ctx.body_of(node)
-        ctx.check_body(body, settled.faults)
-        ctx.note_quiet_launches(body, settled.quiet)
+        ctx.check_body(ctx.body_of(node), faults)
     }
-    ctx.check_run_at_once(settled.faults)
-    return settled
+    ctx.check_run_at_once(faults)
+    return faults
 }
 
 // The nodes whose body calls a primitive that opens a door, or holds a lock for a

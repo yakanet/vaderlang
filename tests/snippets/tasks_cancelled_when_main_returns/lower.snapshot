@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      _: Task<void> = std.task.launch_quiet<void>(__lambda_snippet_0, SourceLocation {
+      _: Task<void> = std.task.launch<void>(__lambda_snippet_0, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_cancelled_when_main_returns/_main.vader",
@@ -44,7 +44,7 @@
       std.console.println<string>("second defers")
   }
   __lambda_snippet_3 :: fn() -> Cancelled | void {
-      inner: Task<void> = std.task.launch_quiet<void>(__lambda_snippet_4, SourceLocation {
+      inner: Task<void> = std.task.launch<void>(__lambda_snippet_4, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_cancelled_when_main_returns/_main.vader",
@@ -104,7 +104,7 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
+    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
@@ -134,7 +134,7 @@
     fn std.task.end<void>  // std_task$end__void
     fn std.task.join<void>  // std_task$join__void
     fn std.task.launch<Cancelled | void>  // std_task$launch__std_core_Cancelled___void
-    fn std.task.launch_quiet<void>  // std_task$launch_quiet__void
+    fn std.task.launch<void>  // std_task$launch__void
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<void>  // std_task$outcome__void

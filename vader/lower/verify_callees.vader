@@ -306,7 +306,7 @@ compare :: fn(
         return
     }
     verifier.observed += 1
-    recorded :: quiet_or_recorded(ctx, node, role)
+    recorded :: recorded_callee(ctx, node, role)
     if recorded == null {
         // A value no conversion reaches has no `into` site on either side.
         if converts(role) && observed is ObservedNoCall {
@@ -411,18 +411,6 @@ gathered :: fn(parts: ObservedCallee[*]) -> ObservedCallee {
         return parts[0]
     }
     return ObservedEach { .parts }
-}
-
-// What the typecheck recorded at the site `role` plays at `node`, but the quiet form
-// of the primitive a launch calls when the effect summary found its task quiet
-// (`called_form`).
-quiet_or_recorded :: fn(ctx: FnLowerCtx, node: Expr, role: CallRole) -> Callee | null {
-    recorded :: recorded_callee(ctx, node, role)
-    if recorded !is DirectFn || role != .Call {
-        return recorded
-    }
-    form :: ctx.quiet_form_of(node) else return recorded
-    return DirectFn { ...recorded, .decl = form }
 }
 
 // Whether `observed` is what `recorded` says the site runs.

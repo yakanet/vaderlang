@@ -4,6 +4,10 @@
 
 Accepted (2026-12-13).
 
+**Superseded by
+[0228](0228-a-value-passes-to-another-worker-as-it-is.md) (2026-12-14)**: nothing
+publishes any more, so a task is born young and no launch takes a quiet form.
+
 ## Context
 
 Every worker allocates in a young generation of its own, and a value another
