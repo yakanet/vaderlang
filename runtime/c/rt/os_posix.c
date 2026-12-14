@@ -85,12 +85,12 @@ static char* vader_os_reserve(size_t bytes) {
 
 /* An anonymous mapping is demand-paged: a page is committed at its first write.
  * `base` starts on a page, as `madvise` requires. */
-static int vader_os_commit(char* base, size_t bytes) {
+static bool vader_os_commit(char* base, size_t bytes) {
     (void) base; (void) bytes;
 #if defined(MADV_DODUMP)
     madvise(base, bytes, MADV_DODUMP);
 #endif
-    return 1;
+    return true;
 }
 
 /* `madvise` takes whole pages, so only the page-aligned interior of the range
@@ -152,7 +152,7 @@ static int vader_os_timeout_ms(int64_t timeout_ns) {
 
 /* Whether `fd` is as `events` say within `timeout_ms`. A poll that fails
  * answers yes: the read or write that follows reports the failure. */
-static int vader_os_poll_one(int64_t fd, short events, int timeout_ms) {
+static bool vader_os_poll_one(int64_t fd, short events, int timeout_ms) {
     struct pollfd probe;
     probe.fd = (int) fd;
     probe.events = events;
@@ -160,33 +160,33 @@ static int vader_os_poll_one(int64_t fd, short events, int timeout_ms) {
     return poll(&probe, 1, timeout_ms) != 0;
 }
 
-static int vader_os_readable_now(int64_t fd) {
+static bool vader_os_readable_now(int64_t fd) {
     return vader_os_poll_one(fd, POLLIN, 0);
 }
 
-static int vader_os_writable_now(int64_t fd) {
+static bool vader_os_writable_now(int64_t fd) {
     return vader_os_poll_one(fd, POLLOUT, 0);
 }
 
-static int vader_os_block_until(int kind, int64_t fd, int64_t nanos) {
+static bool vader_os_block_until(vader_watch_kind_t kind, int64_t fd, int64_t nanos) {
     short events = POLLIN;
     if (kind == VADER_WATCH_WRITABLE) events = POLLOUT;
     return vader_os_poll_one(fd, events, vader_os_timeout_ms(nanos));
 }
 
-static int vader_os_only_reports(int64_t id) {
+static bool vader_os_only_reports(int64_t id) {
     (void) id;
-    return 0;
+    return false;
 }
 
-static int vader_os_bell_new(int64_t* bell, int64_t* ringer) {
+static bool vader_os_bell_new(int64_t* bell, int64_t* ringer) {
     int ends[2];
-    if (pipe(ends) != 0) return 0;
+    if (pipe(ends) != 0) return false;
     fcntl(ends[0], F_SETFD, FD_CLOEXEC);
     fcntl(ends[1], F_SETFD, FD_CLOEXEC);
     *bell = ends[0];
     *ringer = ends[1];
-    return 1;
+    return true;
 }
 
 static void vader_os_bell_ring(int64_t ringer) {
@@ -208,19 +208,19 @@ static void vader_os_set_error(int error) {
 }
 
 /* kqueue and epoll watch without `EV_CLEAR` or `EPOLLET`. */
-static int vader_os_reports_by_level(int64_t id) {
+static bool vader_os_reports_by_level(int64_t id) {
     (void) id;
-    return 1;
+    return true;
 }
 
 #if defined(__APPLE__)
 
 static int g_os_queue = -1;
 
-static int vader_os_watch(int kind, int64_t id) {
+static bool vader_os_watch(vader_watch_kind_t kind, int64_t id) {
     if (g_os_queue < 0) {
         g_os_queue = kqueue();
-        if (g_os_queue < 0) return 0;
+        if (g_os_queue < 0) return false;
         fcntl(g_os_queue, F_SETFD, FD_CLOEXEC);
     }
     struct kevent change;
@@ -244,7 +244,7 @@ static void vader_os_wait_events(int64_t timeout_ns) {
     struct kevent events[VADER_OS_EVENTS];
     int got = kevent(g_os_queue, NULL, 0, events, VADER_OS_EVENTS, until);
     for (int i = 0; i < got; i++) {
-        int kind = VADER_WATCH_READABLE;
+        vader_watch_kind_t kind = VADER_WATCH_READABLE;
         if (events[i].filter == EVFILT_PROC) kind = VADER_WATCH_EXIT;
         if (events[i].filter == EVFILT_WRITE) kind = VADER_WATCH_WRITABLE;
         vader_scheduler_on_event(kind, (int64_t) events[i].ident);
@@ -267,10 +267,10 @@ static size_t g_os_pidfd_cap = 0;
 
 /* Have `fd` reported once, when it meets `events`, under the name `id`: that
  * of a child that has ended when `child`, else of the descriptor itself. */
-static int vader_os_arm(int fd, uint32_t events, int child, int64_t id) {
+static bool vader_os_arm(int fd, uint32_t events, bool child, int64_t id) {
     if (g_os_queue < 0) {
         g_os_queue = epoll_create1(EPOLL_CLOEXEC);
-        if (g_os_queue < 0) return 0;
+        if (g_os_queue < 0) return false;
     }
     struct epoll_event event;
     memset(&event, 0, sizeof event);
@@ -278,49 +278,49 @@ static int vader_os_arm(int fd, uint32_t events, int child, int64_t id) {
     /* A descriptor and a pid both fit in 32 bits. */
     event.data.u64 = ((uint64_t) (uint32_t) child << 32) | (uint64_t) (uint32_t) id;
     /* Watched before, it is armed again: a one-shot watch stays registered. */
-    if (epoll_ctl(g_os_queue, EPOLL_CTL_MOD, fd, &event) == 0) return 1;
+    if (epoll_ctl(g_os_queue, EPOLL_CTL_MOD, fd, &event) == 0) return true;
     return errno == ENOENT && epoll_ctl(g_os_queue, EPOLL_CTL_ADD, fd, &event) == 0;
 }
 
 /* Without a pidfd (a kernel before 5.3, a filter on system calls), the child
  * is not watched. */
-static int vader_os_watch_child(int64_t child) {
+static bool vader_os_watch_child(int64_t child) {
     for (size_t i = 0; i < g_os_pidfd_len; i++) {
-        if (g_os_pidfds[i].child == child) return vader_os_arm(g_os_pidfds[i].fd, EPOLLIN, 1, child);
+        if (g_os_pidfds[i].child == child) return vader_os_arm(g_os_pidfds[i].fd, EPOLLIN, true, child);
     }
     int fd = (int) syscall(SYS_pidfd_open, (pid_t) child, 0);
-    if (fd < 0) return 0;
+    if (fd < 0) return false;
     if (g_os_pidfd_len == g_os_pidfd_cap) {
         size_t cap = 16u;
         if (g_os_pidfd_cap != 0u) cap = g_os_pidfd_cap * 2u;
         vader_os_pidfd_t* grown = (vader_os_pidfd_t*) realloc(g_os_pidfds, cap * sizeof(vader_os_pidfd_t));
         if (grown == NULL) {
             close(fd);
-            return 0;
+            return false;
         }
         g_os_pidfds = grown;
         g_os_pidfd_cap = cap;
     }
-    if (!vader_os_arm(fd, EPOLLIN, 1, child)) {
+    if (!vader_os_arm(fd, EPOLLIN, true, child)) {
         close(fd);
-        return 0;
+        return false;
     }
     g_os_pidfds[g_os_pidfd_len++] = (vader_os_pidfd_t) { child, fd };
-    return 1;
+    return true;
 }
 
 /* A descriptor has one registration, for the read and the write it is watched
  * for: the side `kind` asks for, and the other one while a thread waits for it. */
-static int vader_os_watch(int kind, int64_t id) {
+static bool vader_os_watch(vader_watch_kind_t kind, int64_t id) {
     if (kind == VADER_WATCH_EXIT) return vader_os_watch_child(id);
     uint32_t events = EPOLLIN;
-    int other = VADER_WATCH_WRITABLE;
+    vader_watch_kind_t other = VADER_WATCH_WRITABLE;
     if (kind == VADER_WATCH_WRITABLE) {
         events = EPOLLOUT;
         other = VADER_WATCH_READABLE;
     }
     if (vader_scheduler_watched(other, id)) events = EPOLLIN | EPOLLOUT;
-    return vader_os_arm((int) id, events, 0, id);
+    return vader_os_arm((int) id, events, false, id);
 }
 
 /* Report the sides of the descriptor `id` that `events` say are ready, a failure
@@ -333,7 +333,7 @@ static void vader_os_report_descriptor(uint32_t events, int64_t id) {
     uint32_t left = 0;
     if (vader_scheduler_watched(VADER_WATCH_READABLE, id)) left |= EPOLLIN;
     if (vader_scheduler_watched(VADER_WATCH_WRITABLE, id)) left |= EPOLLOUT;
-    if (left == 0u || vader_os_arm((int) id, left, 0, id)) return;
+    if (left == 0u || vader_os_arm((int) id, left, false, id)) return;
     /* Not watched again, a descriptor closed while a thread waited for it: the
      * thread wakes and its read or write reports the failure. */
     vader_scheduler_on_event(VADER_WATCH_READABLE, id);
@@ -353,7 +353,7 @@ static void vader_os_wait_events(int64_t timeout_ns) {
     struct epoll_event events[VADER_OS_EVENTS];
     int got = epoll_wait(g_os_queue, events, VADER_OS_EVENTS, vader_os_timeout_ms(timeout_ns));
     for (int i = 0; i < got; i++) {
-        int child = (int) (events[i].data.u64 >> 32);
+        bool child = (events[i].data.u64 >> 32) != 0u;
         int64_t id = (int64_t) (uint32_t) events[i].data.u64;
         if (!child) {
             vader_os_report_descriptor(events[i].events, id);
@@ -392,7 +392,7 @@ static void vader_os_unlock(vader_os_lock_t* lock) {
     pthread_mutex_unlock(&lock->mutex);
 }
 
-static int vader_os_try_lock(vader_os_lock_t* lock) {
+static bool vader_os_try_lock(vader_os_lock_t* lock) {
     return pthread_mutex_trylock(&lock->mutex) == 0;
 }
 

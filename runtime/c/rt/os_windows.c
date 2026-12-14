@@ -44,7 +44,7 @@ static char* vader_os_reserve(size_t bytes) {
 }
 
 /* A reserved page takes no write until it is committed. */
-static int vader_os_commit(char* base, size_t bytes) {
+static bool vader_os_commit(char* base, size_t bytes) {
     return VirtualAlloc(base, bytes, MEM_COMMIT, PAGE_READWRITE) != NULL;
 }
 
@@ -122,7 +122,7 @@ static HANDLE vader_os_port(void) {
  * which comes first. */
 typedef struct vader_os_wait {
     OVERLAPPED            overlapped;
-    int                   kind;
+    vader_watch_kind_t    kind;
     int64_t               id;
     HANDLE                process;     /* a child's end: the copy of its handle waited on */
     HANDLE                registered;  /* a child's end: the thread pool's wait */
@@ -147,15 +147,15 @@ typedef LONG (NTAPI* vader_query_file_t)(HANDLE, vader_io_status_t*, PVOID, ULON
 #define VADER_FILE_SYNCHRONOUS_IO 0x30u
 
 /* Whether `h` was opened for overlapped I/O. */
-static int vader_os_is_overlapped(HANDLE h) {
+static bool vader_os_is_overlapped(HANDLE h) {
     static vader_query_file_t query = NULL;
     if (query == NULL) {
         query = (vader_query_file_t) (void*) GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtQueryInformationFile");
     }
-    if (query == NULL) return 0;
+    if (query == NULL) return false;
     vader_io_status_t io;
     ULONG mode = 0;
-    if (query(h, &io, &mode, sizeof mode, VADER_FILE_MODE_INFORMATION) != 0) return 0;
+    if (query(h, &io, &mode, sizeof mode, VADER_FILE_MODE_INFORMATION) != 0) return false;
     return (mode & VADER_FILE_SYNCHRONOUS_IO) == 0;
 }
 
@@ -165,12 +165,12 @@ static int vader_os_is_overlapped(HANDLE h) {
  * fails on the ones it holds already. One another port holds reports there,
  * never here. A read that succeeds at once is reported through the port all
  * the same; one that fails at once is not, so it is posted here. */
-static int vader_os_watch_pipe(vader_os_wait_t* w) {
+static bool vader_os_watch_pipe(vader_os_wait_t* w) {
     HANDLE h = (HANDLE) (intptr_t) w->id;
-    if (!vader_os_is_overlapped(h)) return 0;
+    if (!vader_os_is_overlapped(h)) return false;
     CreateIoCompletionPort(h, g_os_port, 0, 0);
-    if (ReadFile(h, &g_os_nothing, 0, NULL, &w->overlapped)) return 1;
-    if (GetLastError() == ERROR_IO_PENDING) return 1;
+    if (ReadFile(h, &g_os_nothing, 0, NULL, &w->overlapped)) return true;
+    if (GetLastError() == ERROR_IO_PENDING) return true;
     return PostQueuedCompletionStatus(g_os_port, 0, 0, &w->overlapped);
 }
 
@@ -181,15 +181,15 @@ static VOID CALLBACK vader_os_child_ended(PVOID w, BOOLEAN timed_out) {
 
 /* The thread pool waits on a copy of the handle: the library closes its own
  * once the child is reaped, and a handle must outlive the wait on it. */
-static int vader_os_watch_child(vader_os_wait_t* w) {
+static bool vader_os_watch_child(vader_os_wait_t* w) {
     HANDLE self = GetCurrentProcess();
-    if (!DuplicateHandle(self, (HANDLE) (intptr_t) w->id, self, &w->process, SYNCHRONIZE, FALSE, 0)) return 0;
+    if (!DuplicateHandle(self, (HANDLE) (intptr_t) w->id, self, &w->process, SYNCHRONIZE, FALSE, 0)) return false;
     if (RegisterWaitForSingleObject(&w->registered, w->process, vader_os_child_ended, w,
                                     INFINITE, WT_EXECUTEONLYONCE)) {
-        return 1;
+        return true;
     }
     CloseHandle(w->process);
-    return 0;
+    return false;
 }
 
 /* ---- sockets ------------------------------------------------------------- */
@@ -248,11 +248,11 @@ static void vader_os_report_socket(vader_os_socket_t* record) {
 }
 
 /* Whether `record` was signalled since a wait of `kind` last asked. */
-static int vader_os_socket_take(vader_os_socket_t* record, int kind) {
+static bool vader_os_socket_take(vader_os_socket_t* record, vader_watch_kind_t kind) {
     uint8_t bit = (uint8_t) (1u << kind);
-    if ((record->pending & bit) == 0) return 0;
+    if ((record->pending & bit) == 0) return false;
     record->pending = (uint8_t) (record->pending & ~bit);
-    return 1;
+    return true;
 }
 
 /* Have the scheduler follow `socket`: the event returned, once the library
@@ -333,7 +333,7 @@ static CRITICAL_SECTION g_os_stdin_lock;
 static HANDLE           g_os_stdin_go;      /* the reader has a wait to make */
 static HANDLE           g_os_stdin_done;    /* the reader made one */
 static HANDLE           g_os_stdin_reader = NULL;
-static int              g_os_stdin_busy = 0;
+static bool             g_os_stdin_busy = false;
 static OVERLAPPED       g_os_stdin_report;
 
 /* What console reads brought past what was taken, as UTF-8. */
@@ -344,8 +344,8 @@ static size_t  g_os_typed_at = 0;
 static wchar_t g_os_typed_high = 0;
 /* A read reached the end of the input, or failed with `g_os_typed_error`, and
  * no read has said so yet. */
-static int     g_os_typed_end = 0;
-static int     g_os_typed_failed = 0;
+static bool    g_os_typed_end = false;
+static bool    g_os_typed_failed = false;
 static DWORD   g_os_typed_error = 0;
 
 static void vader_os_stdin_init(void) {
@@ -364,9 +364,9 @@ static void vader_os_stdin_init(void) {
 }
 
 /* A pipe that fails a peek has lost its writer: a read then reports the end. */
-static int vader_os_pipe_readable(HANDLE h) {
+static bool vader_os_pipe_readable(HANDLE h) {
     DWORD avail = 0;
-    if (!PeekNamedPipe(h, NULL, 0, NULL, &avail, NULL)) return 1;
+    if (!PeekNamedPipe(h, NULL, 0, NULL, &avail, NULL)) return true;
     return avail > 0;
 }
 
@@ -394,13 +394,13 @@ static void vader_console_fill(void) {
     BOOL ok = ReadConsoleW(h, units + 1, VADER_CONSOLE_READ_UNITS, &got, NULL);
     DWORD error = GetLastError();
     DWORD mode = 0;
-    int lines = GetConsoleMode(h, &mode) && (mode & ENABLE_LINE_INPUT) != 0;
+    bool lines = GetConsoleMode(h, &mode) && (mode & ENABLE_LINE_INPUT) != 0;
     EnterCriticalSection(&g_os_stdin_lock);
     if (!ok) {
-        g_os_typed_failed = 1;
+        g_os_typed_failed = true;
         g_os_typed_error = error;
     } else if (got == 0 || (units[1] == VADER_CTRL_Z && lines)) {
-        g_os_typed_end = 1;
+        g_os_typed_end = true;
     } else {
         wchar_t* text = units + 1;
         int n = (int) got;
@@ -431,16 +431,16 @@ static DWORD WINAPI vader_os_stdin_wait(LPVOID unused) {
             ReadFile(GetStdHandle(STD_INPUT_HANDLE), &g_os_nothing, 0, &got, NULL);
         }
         EnterCriticalSection(&g_os_stdin_lock);
-        g_os_stdin_busy = 0;
+        g_os_stdin_busy = false;
         LeaveCriticalSection(&g_os_stdin_lock);
         SetEvent(g_os_stdin_done);
         PostQueuedCompletionStatus(g_os_port, 0, 0, &g_os_stdin_report);
     }
 }
 
-static int vader_os_stdin_reading(void) {
+static bool vader_os_stdin_reading(void) {
     EnterCriticalSection(&g_os_stdin_lock);
-    int busy = g_os_stdin_busy;
+    bool busy = g_os_stdin_busy;
     LeaveCriticalSection(&g_os_stdin_lock);
     return busy;
 }
@@ -448,34 +448,34 @@ static int vader_os_stdin_reading(void) {
 /* On a pipe, a read of the reader outlives a wait given up, and a peek would
  * wait behind it until the pipe holds data. That read ends once it does, and
  * only this thread starts one, so none starts before the peek. */
-static int vader_os_stdin_readable(void) {
+static bool vader_os_stdin_readable(void) {
     vader_os_stdin_init();
     if (g_os_stdin_kind == VADER_STDIN_PIPE) {
-        if (vader_os_stdin_reading()) return 0;
+        if (vader_os_stdin_reading()) return false;
         return vader_os_pipe_readable(GetStdHandle(STD_INPUT_HANDLE));
     }
-    if (g_os_stdin_kind != VADER_STDIN_CONSOLE) return 1;
+    if (g_os_stdin_kind != VADER_STDIN_CONSOLE) return true;
     EnterCriticalSection(&g_os_stdin_lock);
-    int ready = g_os_typed_at < g_os_typed_len || g_os_typed_end || g_os_typed_failed;
+    bool ready = g_os_typed_at < g_os_typed_len || g_os_typed_end || g_os_typed_failed;
     LeaveCriticalSection(&g_os_stdin_lock);
     return ready;
 }
 
 /* Readable already, stdin is reported at once. Otherwise the reader waits,
  * unless a wait is under way, whose report wakes as well. */
-static int vader_os_watch_stdin(void) {
+static bool vader_os_watch_stdin(void) {
     if (vader_os_stdin_readable()) return PostQueuedCompletionStatus(g_os_port, 0, 0, &g_os_stdin_report);
     if (g_os_stdin_reader == NULL) {
         g_os_stdin_reader = CreateThread(NULL, 64 * 1024, vader_os_stdin_wait, NULL,
                                          STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
-        if (g_os_stdin_reader == NULL) return 0;
+        if (g_os_stdin_reader == NULL) return false;
     }
     EnterCriticalSection(&g_os_stdin_lock);
-    int start = !g_os_stdin_busy;
-    g_os_stdin_busy = 1;
+    bool start = !g_os_stdin_busy;
+    g_os_stdin_busy = true;
     LeaveCriticalSection(&g_os_stdin_lock);
     if (start) SetEvent(g_os_stdin_go);
-    return 1;
+    return true;
 }
 
 /* ---- the reactor --------------------------------------------------------- */
@@ -483,16 +483,16 @@ static int vader_os_watch_stdin(void) {
 /* A watch of `id` already under way reports for this one too. Stdin is
  * descriptor 0, any other id a handle. A followed socket reports at each
  * signal, with nothing to arm. */
-static int vader_os_watch(int kind, int64_t id) {
-    if (kind != VADER_WATCH_EXIT && vader_os_socket_of(id) != NULL) return 1;
-    if (kind == VADER_WATCH_WRITABLE) return 0;
-    if (vader_os_port() == NULL) return 0;
+static bool vader_os_watch(vader_watch_kind_t kind, int64_t id) {
+    if (kind != VADER_WATCH_EXIT && vader_os_socket_of(id) != NULL) return true;
+    if (kind == VADER_WATCH_WRITABLE) return false;
+    if (vader_os_port() == NULL) return false;
     if (kind == VADER_WATCH_READABLE && id == 0) return vader_os_watch_stdin();
     for (vader_os_wait_t* w = g_os_waits; w != NULL; w = w->next) {
-        if (w->kind == kind && w->id == id) return 1;
+        if (w->kind == kind && w->id == id) return true;
     }
     vader_os_wait_t* w = (vader_os_wait_t*) calloc(1, sizeof(vader_os_wait_t));
-    if (w == NULL) return 0;
+    if (w == NULL) return false;
     w->kind = kind;
     w->id = id;
     int armed;
@@ -503,11 +503,11 @@ static int vader_os_watch(int kind, int64_t id) {
     }
     if (!armed) {
         free(w);
-        return 0;
+        return false;
     }
     w->next = g_os_waits;
     g_os_waits = w;
-    return 1;
+    return true;
 }
 
 /* A packet whose `OVERLAPPED` is no watch's comes from a read other code
@@ -530,7 +530,7 @@ static void vader_os_report(ULONG_PTR key, OVERLAPPED* overlapped) {
         UnregisterWaitEx(w->registered, INVALID_HANDLE_VALUE);
         CloseHandle(w->process);
     }
-    int kind = w->kind;
+    vader_watch_kind_t kind = w->kind;
     int64_t id = w->id;
     free(w);
     vader_scheduler_on_event(kind, id);
@@ -544,7 +544,7 @@ static void vader_os_wait_events(int64_t timeout_ns) {
     for (ULONG i = 0; i < got; i++) vader_os_report(events[i].lpCompletionKey, events[i].lpOverlapped);
 }
 
-static int vader_os_readable_now(int64_t fd) {
+static bool vader_os_readable_now(int64_t fd) {
     if (fd == 0) return vader_os_stdin_readable();
     vader_os_socket_t* record = vader_os_socket_of(fd);
     if (record != NULL) return vader_os_socket_take(record, VADER_WATCH_READABLE);
@@ -553,19 +553,19 @@ static int vader_os_readable_now(int64_t fd) {
 
 /* Only a followed socket is watched for a write: on anything else the write
  * itself waits. */
-static int vader_os_writable_now(int64_t fd) {
+static bool vader_os_writable_now(int64_t fd) {
     vader_os_socket_t* record = vader_os_socket_of(fd);
     if (record != NULL) return vader_os_socket_take(record, VADER_WATCH_WRITABLE);
-    return 1;
+    return true;
 }
 
-static int vader_os_bell_new(int64_t* bell, int64_t* ringer) {
+static bool vader_os_bell_new(int64_t* bell, int64_t* ringer) {
     HANDLE r = NULL;
     HANDLE w = NULL;
-    if (!vader_overlapped_pipe(&r, &w)) return 0;
+    if (!vader_overlapped_pipe(&r, &w)) return false;
     *bell = (int64_t) (intptr_t) r;
     *ringer = (int64_t) (intptr_t) w;
-    return 1;
+    return true;
 }
 
 static void vader_os_bell_ring(int64_t ringer) {
@@ -610,22 +610,22 @@ static void vader_os_set_error(int error) {
 /* A socket, the one descriptor waited for once it would block, is waited for
  * by the scheduler (`vader_os_only_reports`); anything else waits in the read
  * or the write that follows. */
-static int vader_os_block_until(int kind, int64_t fd, int64_t nanos) {
+static bool vader_os_block_until(vader_watch_kind_t kind, int64_t fd, int64_t nanos) {
     (void) kind;
     (void) fd;
     (void) nanos;
-    return 1;
+    return true;
 }
 
-static int vader_os_only_reports(int64_t id) {
+static bool vader_os_only_reports(int64_t id) {
     return vader_os_socket_of(id) != NULL;
 }
 
 /* What the completion port posts for a socket is taken by the next ask
  * (`vader_os_socket_take`), which a wait must make. */
-static int vader_os_reports_by_level(int64_t id) {
+static bool vader_os_reports_by_level(int64_t id) {
     (void) id;
-    return 0;
+    return false;
 }
 
 /* ---- threads ------------------------------------------------------------- */
@@ -653,7 +653,7 @@ static void vader_os_unlock(vader_os_lock_t* lock) {
     ReleaseSRWLockExclusive(&lock->lock);
 }
 
-static int vader_os_try_lock(vader_os_lock_t* lock) {
+static bool vader_os_try_lock(vader_os_lock_t* lock) {
     return TryAcquireSRWLockExclusive(&lock->lock) != 0;
 }
 
@@ -749,9 +749,9 @@ static void vader_os_skip_crash_reports(void) {
 /* Write UTF-8 `text` to the console `h` as UTF-16, which it renders whatever its
  * code page; 0, with nothing written, when the conversion cannot be made. A
  * UTF-8 text never takes more UTF-16 units than it has bytes. */
-static int vader_write_console(HANDLE h, const char* text, size_t len) {
+static bool vader_write_console(HANDLE h, const char* text, size_t len) {
     wchar_t* wide = (wchar_t*) malloc(len * sizeof(wchar_t));
-    if (wide == NULL) return 0;
+    if (wide == NULL) return false;
     int units = MultiByteToWideChar(CP_UTF8, 0, text, (int) len, wide, (int) len);
     if (units > 0) WriteConsoleW(h, wide, (DWORD) units, NULL, NULL);
     free(wide);
@@ -760,22 +760,22 @@ static int vader_write_console(HANDLE h, const char* text, size_t len) {
 
 /* The report for a `detail` beyond ASCII on a console, whose code page, the OEM
  * one by default, would garble it: the line goes out as UTF-16, as `std/console`
- * writes `eprint`. 0, with nothing written, when that does not apply or cannot be
- * done. */
-static int vader_report_fatal_console(const char* what, const char* detail, size_t detail_len) {
+ * writes `eprint`. False, with nothing written, when that does not apply or
+ * cannot be done. */
+static bool vader_report_fatal_console(const char* what, const char* detail, size_t detail_len) {
     DWORD mode;
-    if (vader_atom_ascii_flag(detail, detail_len) != 0) return 0;
+    if (vader_atom_ascii_flag(detail, detail_len) != 0) return false;
     HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
-    if (!GetConsoleMode(h, &mode)) return 0;
+    if (!GetConsoleMode(h, &mode)) return false;
     size_t what_len = strlen(what);
     size_t len = 7 + what_len + detail_len + 1;
     char* line = (char*) malloc(len);
-    if (line == NULL) return 0;
+    if (line == NULL) return false;
     memcpy(line, "vader: ", 7);
     memcpy(line + 7, what, what_len);
     memcpy(line + 7 + what_len, detail, detail_len);
     line[len - 1] = '\n';
-    int written = vader_write_console(h, line, len);
+    bool written = vader_write_console(h, line, len);
     free(line);
     return written;
 }
@@ -843,17 +843,17 @@ int64_t vader_console_read(void* buf, int64_t max) {
             return (int64_t) n;
         }
         if (g_os_typed_end) {
-            g_os_typed_end = 0;
+            g_os_typed_end = false;
             LeaveCriticalSection(&g_os_stdin_lock);
             return 0;
         }
         if (g_os_typed_failed) {
-            g_os_typed_failed = 0;
+            g_os_typed_failed = false;
             LeaveCriticalSection(&g_os_stdin_lock);
             SetLastError(g_os_typed_error);
             return -1;
         }
-        int busy = g_os_stdin_busy;
+        bool busy = g_os_stdin_busy;
         LeaveCriticalSection(&g_os_stdin_lock);
         if (busy) {
             WaitForSingleObject(g_os_stdin_done, INFINITE);

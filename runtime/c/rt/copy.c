@@ -176,9 +176,9 @@ static void* vader_copy_ref(vader_copy_t* c, void* obj) {
     return obj;
 }
 
-static int vader_box_holds_object(vader_box_t value) {
-    if (value.tag == VADER_TYPE_INDEX_BUFFER) return 1;
-    if (value.tag >= vader_type_info_count) return 0;
+static bool vader_box_holds_object(vader_box_t value) {
+    if (value.tag == VADER_TYPE_INDEX_BUFFER) return true;
+    if (value.tag >= vader_type_info_count) return false;
     return vader_type_info_table[value.tag].kind != VADER_TYPE_KIND_NONE;
 }
 
@@ -252,17 +252,17 @@ static bool vader_copy_close(vader_copy_t* c) {
 
 /* Whether the object `obj` holds no reference: a struct with no reference field,
  * or an array of scalars. A shared struct is not flat: it is kept, not copied. */
-static int vader_copy_is_flat(void* obj) {
+static bool vader_copy_is_flat(void* obj) {
     uint32_t type_index = ((vader_obj_header_t*) obj)->type_index;
-    if (type_index >= vader_type_info_count) return 0;
+    if (type_index >= vader_type_info_count) return false;
     const vader_type_info_t* info = &vader_type_info_table[type_index];
     if (info->kind == VADER_TYPE_KIND_STRUCT) {
         return info->ptr_count == 0u && info->ref_count == 0u
             && (info->flags & VADER_TYPE_FLAG_SHARED) == 0u;
     }
-    if (info->kind != VADER_TYPE_KIND_ARRAY) return 0;
+    if (info->kind != VADER_TYPE_KIND_ARRAY) return false;
     vader_array_t* a = vader_array_resolve((vader_array_t*) obj);
-    if (vader_array_is_borrowed(a)) return 1;
+    if (vader_array_is_borrowed(a)) return true;
     vader_array_resolve_buf(a);
     uint8_t kind = a->buf->element_kind;
     return kind != VADER_ARRAY_KIND_BOXED && kind != VADER_ARRAY_KIND_REF;

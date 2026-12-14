@@ -87,11 +87,11 @@ static size_t vader_gc_env_count(const char* env_name, size_t fallback, size_t m
 static size_t vader_gc_align(size_t n);
 /* Whether `p` lies in the young generation of `w`: its from-space, or either
  * half. */
-static int vader_in_young_from(const vader_worker_t* w, const void* p);
-static int vader_in_young(const vader_worker_t* w, const void* p);
-static int vader_in_any_young(const void* p);
-static int vader_in_old(const void* p);
-static int vader_gc_env_bool(const char* env_name);
+static bool vader_in_young_from(const vader_worker_t* w, const void* p);
+static bool vader_in_young(const vader_worker_t* w, const void* p);
+static bool vader_in_any_young(const void* p);
+static bool vader_in_old(const void* p);
+static bool vader_gc_env_bool(const char* env_name);
 /* `bytes` of old storage for `w`, NULL at the cap of the reservation. */
 static void* vader_old_alloc(vader_worker_t* w, size_t bytes);
 /* Add what `w` allocated in old to the total the collector reads. */
@@ -128,7 +128,7 @@ static inline void vader_obj_publish_mark(vader_obj_header_t* h) {
 /* Whether `h` is marked in the current epoch, with the writes its publication
  * covers when it is. An acquire load and not a fence: ThreadSanitizer models
  * the one and not the other. */
-static inline int vader_obj_is_published(const vader_obj_header_t* h) {
+static inline bool vader_obj_is_published(const vader_obj_header_t* h) {
     return __atomic_load_n(&h->mark, __ATOMIC_ACQUIRE) == g_mark_value;
 }
 
@@ -308,7 +308,7 @@ static const uint8_t* vader_array_src_region(vader_array_t* src, size_t extra, u
 /* ---- copy.c -------------------------------------------------------------- */
 
 /* Whether a boxed value holds an object: a buffer, or a value of a heap kind. */
-static int vader_box_holds_object(vader_box_t value);
+static bool vader_box_holds_object(vader_box_t value);
 
 /* ---- virtual_threads.c --------------------------------------------------- */
 
@@ -373,11 +373,11 @@ static void vader_virtual_thread_discard_unstarted(int64_t handle);
 /* Whether a started thread may go on on another worker: the worker is read
  * again at each access, and a thread's stack is not a fiber of the system
  * thread that adopted it. */
-static int vader_virtual_thread_may_move(void);
+static bool vader_virtual_thread_may_move(void);
 /* Make the started thread `handle`, which waits on another worker, one of the
  * calling worker's, unless it runs now: one made ready before it parked runs
  * until it does. Whether it moved. The caller holds the lock of both workers. */
-static int vader_virtual_thread_move_here(int64_t handle);
+static bool vader_virtual_thread_move_here(int64_t handle);
 /* Leave the running thread for the live thread `to`. */
 static void vader_virtual_thread_switch(int64_t to);
 /* Leave the running thread for the scheduler's. */
@@ -388,7 +388,7 @@ static void vader_virtual_thread_end(void);
 static int64_t vader_virtual_thread_current(void);
 static int64_t vader_virtual_thread_main(void);
 /* Whether `handle` names a thread that has not ended. */
-static int vader_virtual_thread_is_live(int64_t handle);
+static bool vader_virtual_thread_is_live(int64_t handle);
 /* The index of a handle's thread: from 0, dense, reused once it ends. */
 static uint32_t vader_virtual_thread_index(int64_t handle);
 /* How many threads have not ended, the main thread and the scheduler's aside. */
@@ -420,11 +420,15 @@ static void vader_scheduler_unlock(void);
 /* What a thread waits for the OS to report: a descriptor that reads without
  * blocking or has reached its end, a child process that has ended, a
  * descriptor that takes a write without blocking. */
-enum { VADER_WATCH_READABLE = 0, VADER_WATCH_EXIT = 1, VADER_WATCH_WRITABLE = 2 };
+typedef enum {
+    VADER_WATCH_READABLE = 0,
+    VADER_WATCH_EXIT = 1,
+    VADER_WATCH_WRITABLE = 2,
+} vader_watch_kind_t;
 /* The OS reports `id`, watched as `kind`: wake the thread that waits for it. */
-static void vader_scheduler_on_event(int kind, int64_t id);
+static void vader_scheduler_on_event(vader_watch_kind_t kind, int64_t id);
 /* Whether a thread still waits for the OS to report `id`, watched as `kind`. */
-static int vader_scheduler_watched(int kind, int64_t id);
+static bool vader_scheduler_watched(vader_watch_kind_t kind, int64_t id);
 
 /* ---- os_posix.c, os_windows.c -------------------------------------------- */
 
@@ -436,8 +440,8 @@ static int vader_scheduler_watched(int kind, int64_t id);
 /* Reserve `bytes` of address space, whose pages cost no memory until committed
  * and written. NULL when the address space runs out. */
 static char* vader_os_reserve(size_t bytes);
-/* Make [base, base + bytes) of a reservation writable. 0 when the OS refuses. */
-static int vader_os_commit(char* base, size_t bytes);
+/* Make [base, base + bytes) of a reservation writable. False when the OS refuses. */
+static bool vader_os_commit(char* base, size_t bytes);
 /* Hand the memory under [base, end) back to the OS where it can be, the range
  * staying reserved and writable. What it held is undefined afterwards. */
 static void vader_os_discard(char* base, char* end);
@@ -452,31 +456,31 @@ static void vader_os_sleep_ns(int64_t ns);
 /* Have the OS report once, through `vader_scheduler_on_event`, that `id` is as
  * `kind` waits for: the descriptor reads without blocking or has reached its
  * end, the child process has ended, the descriptor takes a write without
- * blocking. 0 when it will not watch `id`. */
-static int vader_os_watch(int kind, int64_t id);
+ * blocking. False when it will not watch `id`. */
+static bool vader_os_watch(vader_watch_kind_t kind, int64_t id);
 /* Wait at most `timeout_ns` for what the OS watches, not at all for 0 and
  * without bound for a negative one, and report what it has. */
 static void vader_os_wait_events(int64_t timeout_ns);
 /* Whether a read of `fd` would not block: it holds data, has reached its end,
  * or fails. */
-static int vader_os_readable_now(int64_t fd);
+static bool vader_os_readable_now(int64_t fd);
 /* Whether a write to `fd` would not block: it has room, or fails. */
-static int vader_os_writable_now(int64_t fd);
+static bool vader_os_writable_now(int64_t fd);
 /* Wait on the calling system thread until `fd` is as `kind` waits for, at most
  * `nanos` when not negative: false once they have passed. */
-static int vader_os_block_until(int kind, int64_t fd, int64_t nanos);
+static bool vader_os_block_until(vader_watch_kind_t kind, int64_t fd, int64_t nanos);
 /* Whether the OS only reports `id`, and cannot be asked whether it is ready: a
  * wait on it parks even when no other thread runs, since its caller has
  * nothing to wait on by itself. */
-static int vader_os_only_reports(int64_t id);
+static bool vader_os_only_reports(int64_t id);
 /* Whether a watch of `id` reports a state rather than an event: one set while
  * the state holds reports at once. A thread that found `id` would block needs
  * not ask before it watches, nor again once the report woke it. */
-static int vader_os_reports_by_level(int64_t id);
+static bool vader_os_reports_by_level(int64_t id);
 /* A pipe a thread of the runtime writes one byte into once a relayed call
  * returns: its read end in `*bell`, a descriptor the scheduler watches, its
- * write end in `*ringer`. 0 when it cannot be made. */
-static int vader_os_bell_new(int64_t* bell, int64_t* ringer);
+ * write end in `*ringer`. False when it cannot be made. */
+static bool vader_os_bell_new(int64_t* bell, int64_t* ringer);
 /* Write the byte, from any system thread. */
 static void vader_os_bell_ring(int64_t ringer);
 /* Read the byte, waiting on the calling system thread until it comes. */
@@ -492,7 +496,7 @@ static vader_os_lock_t* vader_os_lock_new(void);
 static void vader_os_lock(vader_os_lock_t* lock);
 static void vader_os_unlock(vader_os_lock_t* lock);
 /* Take `lock` when it is free: 1, else 0 at once. */
-static int vader_os_try_lock(vader_os_lock_t* lock);
+static bool vader_os_try_lock(vader_os_lock_t* lock);
 /* Give the processor to another thread, as a lock that spun too long does. */
 static void vader_os_yield(void);
 /* Tell the processor that this thread spins on a lock. */

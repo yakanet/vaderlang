@@ -160,14 +160,14 @@ static size_t vader_gc_align(size_t n) {
     return (n + (VADER_GC_ALIGN - 1u)) & ~(size_t)(VADER_GC_ALIGN - 1u);
 }
 
-static int vader_in_young_from(const vader_worker_t* w, const void* p) {
+static bool vader_in_young_from(const vader_worker_t* w, const void* p) {
     return (const char*)p >= w->young.from.base && (const char*)p < w->young.from.end;
 }
 
 /* Membership in either half of the young generation : `to` is where a minor
  * forwards a referent it does not promote, and a major leaves young referents
  * in `from`. An immortal (`.rodata`) or off-heap pointer is in neither. */
-static int vader_in_young(const vader_worker_t* w, const void* p) {
+static bool vader_in_young(const vader_worker_t* w, const void* p) {
     return ((const char*)p >= w->young.to.base && (const char*)p < w->young.to.end)
         || vader_in_young_from(w, p);
 }
@@ -175,11 +175,11 @@ static int vader_in_young(const vader_worker_t* w, const void* p) {
 /* Membership in the young generation of any worker. Outside a collection the
  * halves move only with every worker stopped, so a running worker reads those
  * of the others. */
-static int vader_in_any_young(const void* p) {
+static bool vader_in_any_young(const void* p) {
     for (size_t i = 0; i < g_worker_count; i++) {
-        if (vader_in_young(g_workers[i], p)) return 1;
+        if (vader_in_young(g_workers[i], p)) return true;
     }
-    return 0;
+    return false;
 }
 
 /* Membership in the non-moving old gen: a pointer is an old object iff it falls
@@ -189,7 +189,7 @@ static int vader_in_any_young(const void* p) {
  * marked/written). Old objects never move, so there is no from/to distinction:
  * one predicate covers both the minor (old is stable) and the major (old is
  * sweepable). */
-static int vader_in_old(const void* p) {
+static bool vader_in_old(const void* p) {
     return (const char*)p >= g_old_block && (const char*)p < g_old_bump;
 }
 
@@ -273,7 +273,7 @@ static double vader_gc_env_percent(const char* env_name, double fallback) {
 
 /* Read a boolean toggle from `env_name`: true when set to a non-empty value
  * other than "0". Used for the GC debug knobs (stress / box-check / scan-all). */
-static int vader_gc_env_bool(const char* env_name) {
+static bool vader_gc_env_bool(const char* env_name) {
     const char* raw = getenv(env_name);
     return raw != NULL && raw[0] != '\0' && raw[0] != '0';
 }
@@ -370,7 +370,7 @@ static void vader_old_report(vader_worker_t* w) {
 }
 
 /* Whether the small region `r` can take one more object. */
-static int vader_old_region_has_room(const vader_old_region_t* r) {
+static bool vader_old_region_has_room(const vader_old_region_t* r) {
     return r->free_head != NULL || r->cur + r->slot_size <= r->end;
 }
 
@@ -869,7 +869,7 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     }
     /* Major-stress forces a full mark+sweep at every safepoint (debug-only). */
     if (VADER_UNLIKELY(g_gc_stress_major)) vader_major_collect();
-    int young_full = (from->cur + aligned > from->end);
+    bool young_full = from->cur + aligned > from->end;
     if (VADER_UNLIKELY(young_full || g_gc_stress)) {
         vader_gc_minor(w);
         if (VADER_UNLIKELY(from->cur + aligned > from->end)) {

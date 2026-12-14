@@ -260,22 +260,22 @@ static void vader_young_span_clear(void) {
 
 /* Whether `p` may lie in the young generation of another worker that the
  * running minor collects too. */
-static int vader_in_young_span(const void* p) {
+static bool vader_in_young_span(const void* p) {
     return (const char*) p >= g_young_lo && (const char*) p < g_young_hi && !vader_in_old(p);
 }
 
 /* Whether `p` lies in a from-space the minor of `w` collects. */
-static int vader_in_collected_young(const vader_worker_t* w, const void* p) {
-    if (vader_in_young_from(w, p)) return 1;
-    if (!vader_in_young_span(p)) return 0;
+static bool vader_in_collected_young(const vader_worker_t* w, const void* p) {
+    if (vader_in_young_from(w, p)) return true;
+    if (!vader_in_young_span(p)) return false;
     for (size_t i = 0; i < g_worker_count; i++) {
-        if (vader_in_young_from(g_workers[i], p)) return 1;
+        if (vader_in_young_from(g_workers[i], p)) return true;
     }
-    return 0;
+    return false;
 }
 
 /* Whether `p`, a forwarded referent, still lies in a young generation. */
-static int vader_in_some_young(const vader_worker_t* w, const void* p) {
+static bool vader_in_some_young(const vader_worker_t* w, const void* p) {
     return vader_in_young(w, p) || (vader_in_young_span(p) && vader_in_any_young(p));
 }
 
@@ -887,8 +887,8 @@ static void vader_gc_trace_if_due(vader_worker_t* x) {
 }
 
 /* Whether `w` must stay stopped, now or once it stops. */
-static int vader_gc_must_stop(const vader_worker_t* w) {
-    if (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) return 1;
+static bool vader_gc_must_stop(const vader_worker_t* w) {
+    if (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) return true;
     vader_worker_t* by = atomic_load(&g_gc_trapped_by);
     return by != NULL && by != w;
 }
@@ -1106,7 +1106,7 @@ static void vader_gc_verify_whole(char* s, size_t slot_size) {
     uint32_t type_index = ((vader_obj_header_t*) s)->type_index;
     if (type_index != VADER_TYPE_INDEX_ARRAY_BUF && type_index != VADER_TYPE_INDEX_BUFFER) return;
     size_t bytes = vader_gc_obj_size(s, type_index);
-    int whole = bytes <= slot_size;
+    bool whole = bytes <= slot_size;
     if (type_index == VADER_TYPE_INDEX_ARRAY_BUF) {
         const vader_array_buf_t* buf = (const vader_array_buf_t*) s;
         whole = whole && buf->length <= buf->capacity;

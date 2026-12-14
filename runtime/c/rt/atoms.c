@@ -23,7 +23,7 @@ static vader_os_lock_t* g_atom_guard = NULL;
 
 /* The pool runs: writers publish through `vader_atom_publish`, and an index the
  * table leaves stays until the next sweep. */
-static int vader_atom_pooled(void) {
+static bool vader_atom_pooled(void) {
     return g_atom_guard != NULL;
 }
 static vader_u32_t g_atom_reserved = 0;

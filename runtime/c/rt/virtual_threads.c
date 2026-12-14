@@ -32,9 +32,11 @@ _Thread_local vader_worker_t vader_worker_storage;
 
 /* A record waits in a free list, then runs its entry, then waits for the
  * scheduler to free its stack. */
-#define VADER_VIRTUAL_THREAD_FREE  0u
-#define VADER_VIRTUAL_THREAD_LIVE  1u
-#define VADER_VIRTUAL_THREAD_ENDED 2u
+typedef enum {
+    VADER_VIRTUAL_THREAD_FREE,
+    VADER_VIRTUAL_THREAD_LIVE,
+    VADER_VIRTUAL_THREAD_ENDED,
+} vader_virtual_thread_state_t;
 
 /* Reserved per stack. Only the pages written are resident. The part at the low
  * end is never writable: wide enough that no frame steps over it. */
@@ -91,10 +93,10 @@ typedef struct vader_virtual_thread {
      * created it, or the first to take it from the threads no worker started,
      * NULL until then; then any worker it moves to. */
     vader_worker_t* worker;
-    _Atomic uint8_t state;
+    _Atomic uint8_t state;  /* a `vader_virtual_thread_state_t` */
     /* Windows: whether its fiber can run the next thread, which it does from
      * where the last one ended. One that ended deep in its stack cannot. */
-    uint8_t  reusable;
+    bool     reusable;
 } vader_virtual_thread_t;
 
 static vader_virtual_thread_t  g_virtual_thread_main;
@@ -396,7 +398,7 @@ static void vader_virtual_thread_prepare(vader_virtual_thread_t* t) {
     t->hi = NULL;
 }
 
-static int vader_virtual_thread_stackless(const vader_virtual_thread_t* t) {
+static bool vader_virtual_thread_stackless(const vader_virtual_thread_t* t) {
     return t->fiber == NULL;
 }
 
@@ -471,7 +473,7 @@ static char* vader_virtual_thread_carve(void) {
     return hi;
 }
 
-static int vader_virtual_thread_stackless(const vader_virtual_thread_t* t) {
+static bool vader_virtual_thread_stackless(const vader_virtual_thread_t* t) {
     return t->hi == NULL;
 }
 
@@ -628,7 +630,7 @@ static vader_virtual_thread_t* vader_virtual_thread_take(vader_fn_t* entry) {
     t->saved.parking_locks = 0u;
     t->saved.parking_wait = NULL;
     t->state = VADER_VIRTUAL_THREAD_LIVE;
-    t->reusable = 1;
+    t->reusable = true;
     vader_virtual_thread_prepare(t);
     return t;
 }
@@ -785,16 +787,16 @@ static void vader_virtual_thread_discard_unstarted(int64_t handle) {
     vader_virtual_thread_recycle(t);
 }
 
-static int vader_virtual_thread_may_move(void) {
+static bool vader_virtual_thread_may_move(void) {
     return VADER_WORKER_REREAD && !VADER_VIRTUAL_THREAD_FIBERS;
 }
 
-static int vader_virtual_thread_move_here(int64_t handle) {
+static bool vader_virtual_thread_move_here(int64_t handle) {
     vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
-    if (t->worker->current == t) return 0;
+    if (t->worker->current == t) return false;
     vader_virtual_thread_live_remove(t->worker, t);
     vader_virtual_thread_live_add(t);
-    return 1;
+    return true;
 }
 
 static void vader_virtual_thread_switch(int64_t to) {
@@ -809,7 +811,7 @@ static void vader_virtual_thread_switch_to_scheduler(void) {
 
 static void vader_virtual_thread_end(void) {
 #if VADER_VIRTUAL_THREAD_FIBERS
-    vader_worker.current->reusable = 0;
+    vader_worker.current->reusable = false;
 #endif
     vader_virtual_thread_finish(vader_worker.current);
     vader_trap("virtual threads: an ended thread was resumed");
@@ -825,7 +827,7 @@ static int64_t vader_virtual_thread_main(void) {
     return vader_virtual_thread_handle(&g_virtual_thread_main);
 }
 
-static int vader_virtual_thread_is_live(int64_t handle) {
+static bool vader_virtual_thread_is_live(int64_t handle) {
     return vader_virtual_thread_of(handle) != NULL;
 }
 
@@ -918,7 +920,7 @@ static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
 /* A thread of the list `ran` stays there once it ends, and its record may run
  * another thread since, of `w` or of another worker: only a live thread of `w`
  * counts. */
-static int vader_virtual_thread_lives_on(const vader_worker_t* w, const vader_virtual_thread_t* t) {
+static bool vader_virtual_thread_lives_on(const vader_worker_t* w, const vader_virtual_thread_t* t) {
     return t->worker == w && t->live_slot < w->live_count && w->live[t->live_slot] == t;
 }
 

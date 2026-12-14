@@ -1822,9 +1822,9 @@ void    vader_scheduler_monitor_exit(void);
  * monitor is allowed. With one worker, only the bit a launch reads: the test is
  * inline, so that such a program pays no call past its first lock, which
  * starts the pool when there is one. */
-extern int vader_scheduler_pooled;
+extern bool vader_scheduler_pooled;
 /* No pool will start: one worker runs the program. */
-extern int vader_scheduler_alone;
+extern bool vader_scheduler_alone;
 void    vader_scheduler_mutex_lock_pooled(void* mutex);
 void    vader_scheduler_mutex_unlock_pooled(void* mutex);
 void    vader_scheduler_mutex_lock_first(void* mutex);
