@@ -89,7 +89,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 static int32_t vader_host_snippet$format_ints$extern_import(void* a0, uint64_t a1, vader_string_t a2, int32_t a3, int32_t a4) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
-	const char* c2 = vader_string_to_cstr(a2);
+	const char* c2 = vader_atom_to_cstr(a2);
 	VADER_FOREIGN_ENTER("format_into");
 	int32_t r = format_into((void*) s0.ptr, a1, c2, a3, a4);
 	VADER_FOREIGN_LEAVE();
@@ -99,7 +99,7 @@ static int32_t vader_host_snippet$format_ints$extern_import(void* a0, uint64_t a
 
 static int32_t vader_host_snippet$format_real$extern_import(void* a0, uint64_t a1, vader_string_t a2, double a3) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
-	const char* c2 = vader_string_to_cstr(a2);
+	const char* c2 = vader_atom_to_cstr(a2);
 	VADER_FOREIGN_ENTER("format_into");
 	int32_t r = format_into((void*) s0.ptr, a1, c2, a3);
 	VADER_FOREIGN_LEAVE();
@@ -109,7 +109,7 @@ static int32_t vader_host_snippet$format_real$extern_import(void* a0, uint64_t a
 
 static int32_t vader_host_snippet$format_plain$extern_import(void* a0, uint64_t a1, vader_string_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
-	const char* c2 = vader_string_to_cstr(a2);
+	const char* c2 = vader_atom_to_cstr(a2);
 	VADER_FOREIGN_ENTER("format_into");
 	int32_t r = format_into((void*) s0.ptr, a1, c2);
 	VADER_FOREIGN_LEAVE();
@@ -118,7 +118,7 @@ static int32_t vader_host_snippet$format_plain$extern_import(void* a0, uint64_t 
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 2u, 3u);
+	return (void*) vader_string_bytes(a0, 2u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {

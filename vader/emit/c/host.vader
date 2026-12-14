@@ -448,7 +448,7 @@ string_argument :: fn(class: ValType, a: CExpression) -> CExpression {
 // The C string of the `string` argument `a` of class `class`: NULL for the `null`
 // of a `string | null` box.
 c_string_of :: fn(class: ValType, a: CExpression) -> CExpression {
-    copy :: call("vader_string_to_cstr", [string_argument(class, a)])
+    copy :: call("vader_atom_to_cstr", [string_argument(class, a)])
     if class == .String {
         return copy
     }
@@ -1034,7 +1034,7 @@ shim_signature :: fn(ctx: EmitCtx, imp: BcImport) -> CSignature {
 
 // The body of a shim opening a library through `opener`, named by the string `name`.
 library_open_shim :: fn(opener: string, name: CExpression) -> CStatement[*] = [
-    declaration("const char*", "c0", call("vader_string_to_cstr", [name])),
+    declaration("const char*", "c0", call("vader_atom_to_cstr", [name])),
     declaration("void*", "r", call(opener, [verbatim("c0")])),
     perform("vader_cstr_free_for", [name, verbatim("c0")]),
     CReturn { .value = address_as_integer(verbatim("r")) },
@@ -1057,7 +1057,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     .Bytes -> {
         u8 :: scalar_type_index(types, .U8) else return [trap("bytes: no u8 type")]
         u8arr :: array_type_index(types, u8) else return [trap("bytes: no u8[] type")]
-        view :: call("vader_string_bytes_view", [a0, unsigned(i64(u8arr)), unsigned(i64(u8))])
+        view :: call("vader_string_bytes", [a0, unsigned(i64(u8arr))])
         return [CReturn { .value = cast("void*", view) }]
     }
     // `bytes_to_string` is backed by the runtime symbol `vader_string_as_string`.
@@ -1122,7 +1122,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     .FfiSymbol -> {
         symbol :: call("vader_ffi_symbol", [integer_as_address(a0), verbatim("c1")])
         return [
-            declaration("const char*", "c1", call("vader_string_to_cstr", [a1])),
+            declaration("const char*", "c1", call("vader_atom_to_cstr", [a1])),
             declaration("void*", "r", symbol),
             perform("vader_cstr_free_for", [a1, verbatim("c1")]),
             CReturn { .value = address_as_integer(verbatim("r")) },
@@ -1247,7 +1247,7 @@ integer_as_address :: fn(value: CExpression) -> CExpression = cast("void*", cast
 
 /// Forward an `@extern` import to its foreign symbol, marshalling each
 /// `string` arg (a `vader_string_t` atom id) to a NUL-terminated
-/// `const char*` via `vader_string_to_cstr` : owner atoms hand out their
+/// `const char*` via `vader_atom_to_cstr` : owner atoms hand out their
 /// bytes with no copy, slice atoms get a heap dup. Every marshalled arg
 /// is paired with `vader_cstr_free_for(atom, cstr)`, which tells owner from
 /// dup by the atom id. A `string` result is INTERNED before the frees, not

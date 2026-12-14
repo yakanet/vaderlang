@@ -204,7 +204,7 @@ export string_until_nul :: fn(bytes: u8[]) -> string {
 
 /// Borrow the UTF-8 bytes of a string as a read-only `u8[]` view: the canonical
 /// string->bytes primitive, inverse of `bytes_to_string`. The runtime backs it
-/// with `vader_string_bytes_view` (no new runtime symbol) ; a zero-copy borrowed
+/// with `vader_string_bytes` (no new runtime symbol) ; a zero-copy borrowed
 /// view of the interned bytes on native, read in place on the VM until a write
 /// copies it. To read a string's bytes, `byte_len`, `byte_at` and `byte_slice` take
 /// the string itself.

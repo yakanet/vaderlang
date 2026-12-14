@@ -76,7 +76,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 6u, 7u);
+	return (void*) vader_string_bytes(a0, 6u);
 }
 
 static void vader_host_std_core$Runtime$panic(vader_string_t a0) {

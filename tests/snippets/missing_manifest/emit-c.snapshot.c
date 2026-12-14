@@ -428,7 +428,7 @@ _Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_nsec)) -1 < 0) == 1, 
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 6u, 7u);
+	return (void*) vader_string_bytes(a0, 6u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -440,7 +440,7 @@ static vader_box_t vader_host_std_core$Runtime$comptime_working_directory(void) 
 }
 
 static int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("open");
 	int32_t r = open(c0, a1, a2);
 	VADER_FOREIGN_LEAVE();

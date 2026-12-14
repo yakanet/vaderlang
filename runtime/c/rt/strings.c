@@ -6,20 +6,10 @@ const char* vader_string_to_cstr(vader_string_t s) {
     return vader_atom_to_cstr(s);
 }
 
-/* Zero-copy `const u8[]` view over `s`'s interned bytes, see the header
- * decl. Allocates only the array header ; `buf` stays NULL and reads route
- * through `vader_atom_data(s)` (`vader_array_read_u8` / `_slice`). `capacity`
- * holds the id of the owner atom, which `vader_atom_mark_object` recovers. The
- * view is flagged VADER_ARRAY_FLAG_BORROWED. A byte read as a box takes the
- * tag the type `arr_type` gives its elements, which `elem_tag` repeats.
- *
- * `s` needs no extra rooting across the alloc : it is an atom id (a value,
- * not a heap pointer) and the caller holds the source string live on the
- * shadow stack, so any major cycle inside `vader_gc_alloc` keeps the atom
- * marked. No allocation runs between the alloc and the field writes, so
- * `view` cannot move before it is populated. */
-vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag) {
-    (void) elem_tag;
+/* `s` needs no rooting across the allocation: an atom id is a value, and the
+ * caller holds the string. Nothing allocates between the allocation and the
+ * writes of the header. */
+vader_array_t* vader_string_bytes(vader_string_t s, uint32_t arr_type) {
     vader_array_t* view = (vader_array_t*) vader_gc_alloc(vader_gc_align(sizeof(vader_array_t)));
     vader_obj_header_init(view, arr_type);
     view->offset = 0;
@@ -28,7 +18,13 @@ vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint
     return view;
 }
 
-/* Inverse of `vader_string_bytes_view`, see the header. A borrowed view
+/* The bootstrap seed calls it: it goes once the seed is regenerated. */
+vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag) {
+    (void) elem_tag;
+    return vader_string_bytes(s, arr_type);
+}
+
+/* Inverse of `vader_string_bytes`, see the header. A borrowed view
  * aliases `owner[offset .. offset+len]`, so `vader_atom_slice` reinterprets
  * those bytes as a string atom in O(1) (intern-deduped, no copy of the byte
  * storage). A materialised `u8[]` (e.g. a built array) is interned straight

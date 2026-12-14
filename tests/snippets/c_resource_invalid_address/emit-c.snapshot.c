@@ -158,7 +158,7 @@ static int32_t vader_host_snippet$slot_number$extern_import(vader_box_t a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 13u, 12u);
+	return (void*) vader_string_bytes(a0, 13u);
 }
 
 static void vader_host_snippet_pool$slot_give$extern_import(vader_box_t a0) {

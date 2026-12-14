@@ -691,7 +691,7 @@ dispatch_extern :: fn(
         } else if v is StringVal {
             // A `string` crosses as a NUL-terminated buffer in the frame's data
             // area: the same ADDR mechanism a lent array uses. The native shim
-            // reaches the same place through `vader_string_to_cstr`.
+            // reaches the same place through `vader_atom_to_cstr`.
             desc.push(u8(FFI_ADDR))
             addr_slots.push(slot_words.len())
             slot_words.push(data.len())

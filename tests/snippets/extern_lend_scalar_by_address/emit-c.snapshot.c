@@ -169,7 +169,7 @@ static vader_string_t vader_host_snippet$format_time(void* a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 4u, 5u);
+	return (void*) vader_string_bytes(a0, 4u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

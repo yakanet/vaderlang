@@ -88,7 +88,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 
 static int32_t vader_host_snippet$next_option$extern_import(int32_t a0, void* a1, vader_string_t a2) {
 	char** p1 = vader_array_lend_strings((vader_array_t*) a1);
-	const char* c2 = vader_string_to_cstr(a2);
+	const char* c2 = vader_atom_to_cstr(a2);
 	VADER_FOREIGN_ENTER("getopt");
 	int32_t r = getopt(a0, (char**) p1, c2);
 	VADER_FOREIGN_LEAVE();
@@ -98,7 +98,7 @@ static int32_t vader_host_snippet$next_option$extern_import(int32_t a0, void* a1
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 7u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

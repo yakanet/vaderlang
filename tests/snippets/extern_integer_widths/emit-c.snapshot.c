@@ -98,7 +98,7 @@ static int64_t vader_host_snippet$magnitude_of_i8(int8_t a0) {
 }
 
 static uint8_t vader_host_snippet$parse_u8(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("atoi");
 	uint8_t r = atoi(c0);
 	VADER_FOREIGN_LEAVE();
@@ -107,7 +107,7 @@ static uint8_t vader_host_snippet$parse_u8(vader_string_t a0) {
 }
 
 static int8_t vader_host_snippet$parse_i8(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("atoi");
 	int8_t r = atoi(c0);
 	VADER_FOREIGN_LEAVE();
@@ -116,7 +116,7 @@ static int8_t vader_host_snippet$parse_i8(vader_string_t a0) {
 }
 
 static uint16_t vader_host_snippet$parse_u16(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("atoi");
 	uint16_t r = atoi(c0);
 	VADER_FOREIGN_LEAVE();
@@ -125,7 +125,7 @@ static uint16_t vader_host_snippet$parse_u16(vader_string_t a0) {
 }
 
 static int16_t vader_host_snippet$parse_i16(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("atoi");
 	int16_t r = atoi(c0);
 	VADER_FOREIGN_LEAVE();
@@ -134,7 +134,7 @@ static int16_t vader_host_snippet$parse_i16(vader_string_t a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 12u, 7u);
+	return (void*) vader_string_bytes(a0, 12u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

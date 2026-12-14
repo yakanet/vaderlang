@@ -156,7 +156,7 @@ static int32_t vader_host_snippet$c_abs(int32_t a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 11u, 10u);
+	return (void*) vader_string_bytes(a0, 11u);
 }
 
 static void vader_host_std_core$Runtime$collect(void) {

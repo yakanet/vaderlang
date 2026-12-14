@@ -742,7 +742,7 @@ static void* vader_host___c_struct_at_system_posix_LinuxDirent(int64_t a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 9u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -762,7 +762,7 @@ static vader_box_t vader_host_std_core$Runtime$comptime_working_directory(void) 
 }
 
 static vader_box_t vader_host_system_posix$opendir$extern_import(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("opendir");
 	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
@@ -787,7 +787,7 @@ static vader_box_t vader_host_system_posix$readdir$extern_import(vader_box_t a0)
 }
 
 static int32_t vader_host_system_posix$mkdir_linux(vader_string_t a0, uint32_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("mkdir");
 	int32_t r = mkdir(c0, (mode_t) a1);
 	VADER_FOREIGN_LEAVE();
@@ -796,7 +796,7 @@ static int32_t vader_host_system_posix$mkdir_linux(vader_string_t a0, uint32_t a
 }
 
 static int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("open");
 	int32_t r = open(c0, a1, a2);
 	VADER_FOREIGN_LEAVE();
@@ -805,7 +805,7 @@ static int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32
 }
 
 static vader_box_t vader_host_system_posix$realpath(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("realpath");
 	const char* r = realpath(c0, (void*) s1.ptr);
@@ -816,7 +816,7 @@ static vader_box_t vader_host_system_posix$realpath(vader_string_t a0, void* a1)
 }
 
 static int32_t vader_host_system_posix$chmod_linux(vader_string_t a0, uint32_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("chmod");
 	int32_t r = chmod(c0, (mode_t) a1);
 	VADER_FOREIGN_LEAVE();
@@ -825,7 +825,7 @@ static int32_t vader_host_system_posix$chmod_linux(vader_string_t a0, uint32_t a
 }
 
 static int32_t vader_host_system_posix$stat(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	struct stat p1 = { 0 };
 	p1.st_dev = (__typeof__(p1.st_dev)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_dev;
 	p1.st_ino = (__typeof__(p1.st_ino)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_ino;
@@ -866,7 +866,7 @@ static int32_t vader_host_system_posix$stat(vader_string_t a0, void* a1) {
 }
 
 static int32_t vader_host_system_posix$lstat(vader_string_t a0, void* a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	struct stat p1 = { 0 };
 	p1.st_dev = (__typeof__(p1.st_dev)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_dev;
 	p1.st_ino = (__typeof__(p1.st_ino)) ((vader_struct_system_posix$LinuxX86Stat_t*) a1)->f_st_ino;
@@ -969,7 +969,7 @@ static int32_t vader_host_system_posix$close(int32_t a0) {
 }
 
 static int32_t vader_host_system_posix$access(vader_string_t a0, int32_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("access");
 	int32_t r = access(c0, a1);
 	VADER_FOREIGN_LEAVE();
@@ -978,7 +978,7 @@ static int32_t vader_host_system_posix$access(vader_string_t a0, int32_t a1) {
 }
 
 static int32_t vader_host_system_posix$unlink(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("unlink");
 	int32_t r = unlink(c0);
 	VADER_FOREIGN_LEAVE();
@@ -987,7 +987,7 @@ static int32_t vader_host_system_posix$unlink(vader_string_t a0) {
 }
 
 static int32_t vader_host_system_posix$rmdir(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("rmdir");
 	int32_t r = rmdir(c0);
 	VADER_FOREIGN_LEAVE();
@@ -1010,7 +1010,7 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 }
 
 static vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
@@ -1020,8 +1020,8 @@ static vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
 }
 
 static int32_t vader_host_system_libc$rename(vader_string_t a0, vader_string_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c0 = vader_atom_to_cstr(a0);
+	const char* c1 = vader_atom_to_cstr(a1);
 	VADER_FOREIGN_ENTER("rename");
 	int32_t r = rename(c0, c1);
 	VADER_FOREIGN_LEAVE();

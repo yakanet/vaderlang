@@ -100,7 +100,7 @@ static int32_t vader_host_snippet$apply_twice(int32_t a0, void* a1, int32_t a2) 
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 7u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static void vader_host_std_core$Runtime$collect(void) {

@@ -100,7 +100,7 @@ static void vader_host_snippet$slice_fill(void* a0, int64_t a1) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 9u, 8u);
+	return (void*) vader_string_bytes(a0, 9u);
 }
 
 static void vader_host_std_core$Runtime$collect(void) {

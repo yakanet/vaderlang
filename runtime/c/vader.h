@@ -466,7 +466,7 @@ static inline size_t vader_array_element_size(uint8_t kind) {
 
 /* Borrowed-view discriminator: stored in `vader_obj_header_t._reserved` of a
  * `vader_array_t`. Set on the read-only `const u8[]` views returned by
- * `vader_string_bytes_view` : the header aliases an interned string's bytes
+ * `vader_string_bytes` : the header aliases an interned string's bytes
  * instead of owning a GC-backed `buf` (which is NULL). On a borrowed view
  * `capacity` is repurposed to carry the id of the owner atom: the
  * view is never grown in place (modifying it is T3072, and the runtime traps on
@@ -2002,13 +2002,11 @@ static inline int32_t vader_string_compare(vader_string_t a, vader_string_t b) {
     if (order != 0) return order < 0 ? -1 : 1;
     return la < lb ? -1 : 1;
 }
-/* Zero-copy `const u8[]` view over `s`'s interned bytes: backs
- * `std/string::bytes`. Allocates only a small `vader_array_t` header
- * (flagged VADER_ARRAY_FLAG_BORROWED, `buf == NULL`) ; reads route through
- * `vader_atom_data(s)`. `arr_type` is the module's `u8[]` ArrayType index
- * (stamped onto the header) ; `elem_tag` is the `u8` element BcType index,
- * packed into `capacity` so reads box bytes with the right virtual-dispatch
- * tag. The owner atom is kept alive by `vader_atom_mark_object`. */
+/* The bytes of `s` as a read-only `u8[]` of type `arr_type`, with no copy: a
+ * borrowed view (`VADER_ARRAY_FLAG_BORROWED`), whose reads go to
+ * `vader_atom_data(s)` and whose `capacity` holds `s`, which
+ * `vader_atom_mark_object` keeps alive. Backs `bytes()`. */
+vader_array_t* vader_string_bytes(vader_string_t s, uint32_t arr_type);
 vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag);
 /* Inverse of `bytes()` : materialise a `const u8[]` back into a string. A
  * borrowed view (a `bytes()` slice) is O(1): `vader_atom_slice` over the

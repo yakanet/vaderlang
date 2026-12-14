@@ -551,7 +551,7 @@ _Static_assert(((__typeof__(((struct stat*) 0)->st_mtim.tv_nsec)) -1 < 0) == 1, 
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 9u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static uint8_t vader_host_std_core$Runtime$current_os(void) {
@@ -563,7 +563,7 @@ static vader_box_t vader_host_std_core$Runtime$comptime_working_directory(void) 
 }
 
 static int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("open");
 	int32_t r = open(c0, a1, a2);
 	VADER_FOREIGN_LEAVE();
@@ -648,7 +648,7 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 }
 
 static vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();

@@ -81,7 +81,7 @@ static uint64_t vader_host_snippet$measure$extern_import(void* a0, uint64_t a1) 
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 2u, 3u);
+	return (void*) vader_string_bytes(a0, 2u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

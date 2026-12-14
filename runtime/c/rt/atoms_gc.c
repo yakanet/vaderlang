@@ -116,7 +116,7 @@ static void vader_atom_mark_object(char* scan, uint32_t type_index) {
             vader_string_t* sp = (vader_string_t*) (scan + info->string_offsets[i]);
             vader_atom_mark(*sp);
         }
-        /* Borrowed `const u8[]` byte view (`vader_string_bytes_view`) : the array
+        /* Borrowed `const u8[]` byte view (`vader_string_bytes`) : the array
          * header carries no string field, but its capacity holds the id of the
          * owner atom whose interned bytes the view aliases. Mark it so the
          * bytes aren't swept under us. */

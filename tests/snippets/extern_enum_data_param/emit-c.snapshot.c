@@ -162,7 +162,7 @@ static int64_t vader_host_snippet$labs_step$extern_import(int64_t a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 2u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static int32_t vader_host_snippet_status$abs_status$extern_import(int32_t a0) {

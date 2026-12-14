@@ -670,7 +670,7 @@ static void vader_relay_snippet$relayed_length_run(void* raw) {
 
 static int64_t vader_host_snippet$relayed_length(vader_string_t a0) {
 	int __relay = vader_relay_begin(0);
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	struct vader_relay_snippet$relayed_length __relay_frame;
 	__relay_frame.a0 = c0;
 	vader_relay_call(__relay, vader_relay_snippet$relayed_length_run, &__relay_frame);
@@ -705,7 +705,7 @@ static void vader_host_snippet$relayed_fill(void* a0, int32_t a1, int64_t a2) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 9u);
+	return (void*) vader_string_bytes(a0, 8u);
 }
 
 static int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {

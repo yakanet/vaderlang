@@ -96,7 +96,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static int32_t vader_host_snippet$count_letter(vader_string_t a0, uint32_t a1) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("count_letter");
 	int32_t r = count_letter((char*) c0, a1);
 	VADER_FOREIGN_LEAVE();
@@ -113,7 +113,7 @@ static int32_t vader_host_snippet$sum_bytes$extern_import(void* a0, int32_t a1) 
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 2u, 3u);
+	return (void*) vader_string_bytes(a0, 2u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

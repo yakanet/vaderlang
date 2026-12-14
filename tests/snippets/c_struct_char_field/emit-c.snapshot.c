@@ -124,7 +124,7 @@ static void* vader_host_snippet$zero_pair(void* a0, int32_t a1, int64_t a2) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 11u, 12u);
+	return (void*) vader_string_bytes(a0, 11u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {

@@ -337,7 +337,7 @@ _Static_assert(sizeof(int64_t) == sizeof(int64_t) && (int64_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 13u, 14u);
+	return (void*) vader_string_bytes(a0, 13u);
 }
 
 static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
@@ -345,8 +345,8 @@ static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
 }
 
 static int32_t vader_host_system_posix$setenv(vader_string_t a0, vader_string_t a1, int32_t a2) {
-	const char* c0 = vader_string_to_cstr(a0);
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c0 = vader_atom_to_cstr(a0);
+	const char* c1 = vader_atom_to_cstr(a1);
 	VADER_FOREIGN_ENTER("setenv");
 	int32_t r = setenv(c0, c1, a2);
 	VADER_FOREIGN_LEAVE();
@@ -356,7 +356,7 @@ static int32_t vader_host_system_posix$setenv(vader_string_t a0, vader_string_t 
 }
 
 static int32_t vader_host_system_posix$unsetenv(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("unsetenv");
 	int32_t r = unsetenv(c0);
 	VADER_FOREIGN_LEAVE();
@@ -395,7 +395,7 @@ static vader_box_t vader_host_system_runtime$vader_environ_entry(int64_t a0) {
 }
 
 static vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
+	const char* c0 = vader_atom_to_cstr(a0);
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();

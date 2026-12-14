@@ -912,7 +912,7 @@ static void* vader_host_snippet$copy_f64s(void* a0, void* a1, uint64_t a2) {
 
 static uint64_t vader_host_snippet$to_wide(void* a0, vader_string_t a1, uint64_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
-	const char* c1 = vader_string_to_cstr(a1);
+	const char* c1 = vader_atom_to_cstr(a1);
 	VADER_FOREIGN_ENTER("mbstowcs");
 	uint64_t r = mbstowcs((void*) s0.ptr, c1, a2);
 	VADER_FOREIGN_LEAVE();
@@ -921,7 +921,7 @@ static uint64_t vader_host_snippet$to_wide(void* a0, vader_string_t a1, uint64_t
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 19u, 20u);
+	return (void*) vader_string_bytes(a0, 19u);
 }
 
 static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
