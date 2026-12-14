@@ -1,0 +1,31 @@
+// P124: a function hands both its parameters to one that runs them at the same
+// time: its own callers' lambdas race, one rebinding what the other reads.
+//
+// corpus: probe
+// expect: T3130
+
+module "snippet"
+
+import "std/abort"
+import "std/task"
+
+both :: fn<A, B>(a: fn() -> A, b: fn() -> B) -> [A, B] {
+    task :: launch(b)
+    first :: a()
+    second :: task.join() else panic("cancelled")
+    return [first, second]
+}
+
+sum_of :: fn(f: fn() -> i64, g: fn() -> i64) -> i64 {
+    [x, y] :: both(f, g)
+    return x + y
+}
+
+main :: fn() -> i32 {
+    count: i64 = 0
+    total :: sum_of(fn() -> i64 {
+        count += 1
+        return 1
+    }, () -> 2 + count)
+    return i32(total)
+}

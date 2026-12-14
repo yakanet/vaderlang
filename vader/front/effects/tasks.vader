@@ -47,18 +47,24 @@ Sending :: struct {
     /// again while one still runs. True even when the callee joins them all, since
     /// they race with one another during the call.
     many: bool = false
+    /// The other parameters whose function value runs at the same time as this one
+    /// during the call (`task_beside.vader`).
+    beside: i64[*] = []
+    /// What runs at the same time as this parameter during the call does to the
+    /// other parameters.
+    touched_beside: ParamTouch[*] = []
 }
 
 // Whether the task `s` describes may still run once the call returns: a door that
-// is only `many` ends with its call.
+// is only `many`, or only runs the parameter beside other code, ends with its call.
 outlives_call :: fn(s: Sending) -> bool = s.runs || s.given.len() > 0 || s.written.len() > 0
 
 // Whether `s` hands anything to a task.
-is_door :: fn(s: Sending) -> bool = s.many || outlives_call(s)
+is_door :: fn(s: Sending) -> bool = runs_value(s) || outlives_call(s)
 
 // Whether a task runs the parameter `s` describes, a function value: one task
-// that may outlive the call, or several during it.
-runs_value :: fn(s: Sending) -> bool = s.runs || s.many
+// that may outlive the call, several during it, or one beside other code.
+runs_value :: fn(s: Sending) -> bool = s.runs || s.many || runs_beside(s)
 
 /// What the task check reads of the summary, and the facts it settles.
 TaskCtx :: struct {
@@ -886,6 +892,9 @@ note_sending :: fn(ctx: TaskCtx, body: TaskBody) -> bool {
         if ctx.note_many(body, door, facts) {
             grew = true
         }
+        if ctx.note_beside(body, door, facts) {
+            grew = true
+        }
         if body.ends_inside(door, body.decl_span()) {
             continue
         }
@@ -954,6 +963,9 @@ runs_at_once :: fn(ctx: TaskCtx, body: TaskBody, door: Door, q: i64) -> bool {
     if door.sending.many {
         return true
     }
+    if !outlives_call(door.sending) {
+        return false
+    }
     region :: body.region_of(door)
     if region.repeats != null {
         return true
@@ -979,7 +991,7 @@ door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[*] {
         out.push(forwards)
     }
     entry :: door.entry
-    if door.sending.runs && entry != null {
+    if runs_value(door.sending) && entry != null {
         out.push_all(ctx.called_params(body, entry))
     }
     return out
@@ -1013,14 +1025,12 @@ task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
     ctx.named_fn_touches(body, door, out)
     arg :: door.arg else return out
     for r in body.roots_at(arg) {
-        // A read takes whole a part that holds `r`, as a keep does ; a write there may
-        // be one unseen code makes.
         for g in door.sending.given {
-            read :: lands_at(r, g, .Stored) else continue
+            read :: lands_at(r, g, landing_effect(.Read)) else continue
             out.push(sent_touch(r, read, .Read, door))
         }
         for w in door.sending.written {
-            written :: lands_at(r, w, .Unknown) else continue
+            written :: lands_at(r, w, landing_effect(.Write)) else continue
             out.push(sent_touch(r, written, .Write, door))
         }
     }

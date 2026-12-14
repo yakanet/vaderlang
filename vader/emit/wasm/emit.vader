@@ -841,6 +841,8 @@ FixedAnswer :: enum {
 
 // The answer of the member `id`, null for a member with no WASM form yet.
 fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
+    // No thread waits unstarted: one is never taken back.
+    .SchedulerTakeBack -> .Zero
     .SchedulerMonitorEnter | .SchedulerMonitorExit
         | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerParkingLock
         | .SchedulerParkingUnlock | .SchedulerCurrent | .SchedulerIsCancelled

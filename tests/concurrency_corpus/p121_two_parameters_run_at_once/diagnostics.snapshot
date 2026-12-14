@@ -1,0 +1,1 @@
+[29:9] error[T3129] value written by several tasks: this writes `c.n` while line 26, which `both` runs at the same time, writes it too ; let each function return its part, or give each one its own value

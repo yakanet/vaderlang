@@ -1,0 +1,1 @@
+[14:35] error[T3130] captured variable rebound while a task holds it: each task launched here rebinds `count`, which they all hold ; let each task return its part, or share an atomic

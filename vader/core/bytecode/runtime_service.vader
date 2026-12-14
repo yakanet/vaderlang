@@ -58,6 +58,7 @@ export RuntimeService :: enum(ServiceFacts) {
     // once, cancelling the running one never returns, and both let the others
     // run.
     SchedulerSpawn         { .member = "spawn_thread", .during_call = .NothingMoves },
+    SchedulerTakeBack      { .member = "take_back", .during_call = .NothingMoves },
     SchedulerPark          { .member = "park", .during_call = .Suspends },
     SchedulerWake          { .member = "wake", .during_call = .NothingMoves },
     SchedulerSleepFor      { .member = "sleep_for", .during_call = .Suspends },

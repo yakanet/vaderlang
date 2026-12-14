@@ -1,0 +1,24 @@
+// P120: as P119, the two runs of the lambda writing a field instead.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+twice :: fn(f: fn() -> void) -> void {
+    t :: launch(f)
+    f()
+    _ :: t.join()
+}
+
+main :: fn() -> i32 {
+    c :: Counter {}
+    twice(() -> { c.n += 1 })
+    return i32(c.n)
+}

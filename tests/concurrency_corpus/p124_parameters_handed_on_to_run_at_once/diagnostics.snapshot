@@ -1,0 +1,1 @@
+[27:9] error[T3130] captured variable rebound while a task holds it: `count` is rebound here while line 29, which `sum_of` runs at the same time, holds it ; let each function return its part, or share an atomic

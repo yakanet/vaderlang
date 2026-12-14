@@ -1,0 +1,1 @@
+[23:29] error[T3129] value written by several tasks: this writes `c.n` while `count_beside`, which runs this function, writes it at the same time ; let each function return its part, or give each one its own value

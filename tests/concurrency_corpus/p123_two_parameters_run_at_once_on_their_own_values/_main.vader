@@ -1,0 +1,45 @@
+// P123: as P121, each lambda writing a value of its own and both reading a third:
+// nothing is shared but reads. A function that calls its parameter before it
+// launches it, and after the join, runs it once at a time.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/abort"
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+both :: fn<A, B>(a: fn() -> A, b: fn() -> B) -> [A, B] {
+    task :: launch(b)
+    first :: a()
+    second :: task.join() else panic("cancelled")
+    return [first, second]
+}
+
+in_turn :: fn(f: fn() -> void) -> void {
+    f()
+    t :: launch(f)
+    _ :: t.join()
+    f()
+}
+
+main :: fn() -> i32 {
+    left :: Counter {}
+    right :: Counter {}
+    step :: Counter { .n = 5 }
+    [x, y] :: both(fn() -> i64 {
+        left.n += step.n
+        return 1
+    }, fn() -> i64 {
+        right.n += step.n
+        return 2
+    })
+    count: i64 = 0
+    in_turn(() -> { count += 1 })
+    return i32(left.n + right.n + x + y + count)
+}

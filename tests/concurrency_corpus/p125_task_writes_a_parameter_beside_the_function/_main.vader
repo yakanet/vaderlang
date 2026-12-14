@@ -1,0 +1,25 @@
+// P125: a function's task writes a parameter while the function runs another one,
+// a lambda its caller writes the same value in.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+count_while :: fn(c: Counter, f: fn() -> void) -> void {
+    t :: launch(() -> { c.n += 1 })
+    f()
+    _ :: t.join()
+}
+
+main :: fn() -> i32 {
+    c :: Counter {}
+    count_while(c, () -> { c.n += 1 })
+    return i32(c.n)
+}

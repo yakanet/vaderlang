@@ -30,8 +30,11 @@ WasiStderr :: import "wasi:cli/stderr@0.3.0"
 // What the scheduler keeps of a thread that has not ended.
 WasiThread :: struct {
     handle: i64
-    /// How a report names it, `task #number`; 0 for the main thread.
+    /// How a report names it, `task #number`; 0 for the main thread. A fork has
+    /// the number of the task that launched it.
     number: i64
+    /// A fork, which a report names after the task that launched it.
+    fork: bool = false
     /// Where it was launched, which a report names after its number; empty when
     /// the program keeps no place.
     site: string = ""
@@ -83,9 +86,11 @@ wasi_scheduler :: fn() -> WasiScheduler {
 spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 {
     s :: wasi_scheduler()
     launcher :: running(s)
+    fork :: number < 0
     thread :: WasiThread {
         .handle = s.next_handle,
-        .number,
+        .number = if fork { launcher.number } else { number },
+        .fork,
         .site,
         .parent = launcher.handle,
         .outlives = launcher.unwinding,
@@ -205,7 +210,8 @@ exit_threads :: fn(code: i32) -> i32 {
     // leave.
     for t in s.threads {
         if t.handle != MAIN_THREAD && !is_leaving(t.handle) && !t.task_ended {
-            line :: "vader: ${task_name(t.number, t.site)} still runs when main returns: cancelled\n"
+            name :: thread_name(t.number, t.site, t.fork)
+            line :: "vader: ${name} still runs when main returns: cancelled\n"
             // A report that does not reach stderr has nowhere else to go.
             _ :: WasiStderr.write_via_stream(line.bytes()).wait()
             left_running = true

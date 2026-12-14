@@ -674,18 +674,9 @@ static void vader_virtual_thread_spill_spares(void) {
     vader_virtual_thread_pool_unlock();
 }
 
-/* Free the thread that ended, now that its stack no longer runs. Out of line,
- * so that it reads the worker of the system thread it runs on afresh. */
-static VADER_NOINLINE void vader_virtual_thread_release_ended(void) {
-    vader_virtual_thread_t* t = vader_worker.ended;
-    if (t == NULL) return;
-    vader_worker.ended = NULL;
-    vader_virtual_thread_live_remove(&vader_worker, t);
-    free(t->saved.defer_stack);
-    t->saved.defer_stack = NULL;
-    t->saved.defer_len = 0u;
-    t->saved.defer_cap = 0u;
-    t->saved.unwinding = 0;
+/* Free the record `t`, whose thread ran nothing more: a spare of the calling
+ * worker, unless its stack goes back. */
+static void vader_virtual_thread_recycle(vader_virtual_thread_t* t) {
     t->entry = NULL;
     t->worker = NULL;
     t->state = VADER_VIRTUAL_THREAD_FREE;
@@ -700,6 +691,21 @@ static VADER_NOINLINE void vader_virtual_thread_release_ended(void) {
     }
     if (vader_worker.spare_len == VADER_SPARE_RECORDS) vader_virtual_thread_spill_spares();
     vader_worker.spare[vader_worker.spare_len++] = t;
+}
+
+/* Free the thread that ended, now that its stack no longer runs. Out of line,
+ * so that it reads the worker of the system thread it runs on afresh. */
+static VADER_NOINLINE void vader_virtual_thread_release_ended(void) {
+    vader_virtual_thread_t* t = vader_worker.ended;
+    if (t == NULL) return;
+    vader_worker.ended = NULL;
+    vader_virtual_thread_live_remove(&vader_worker, t);
+    free(t->saved.defer_stack);
+    t->saved.defer_stack = NULL;
+    t->saved.defer_len = 0u;
+    t->saved.defer_cap = 0u;
+    t->saved.unwinding = 0;
+    vader_virtual_thread_recycle(t);
 }
 
 /* Leave the running thread for `next`; back here when something switches to
@@ -790,6 +796,12 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
 
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
     vader_virtual_thread_live_add(vader_virtual_thread_record(vader_virtual_thread_index(handle)));
+}
+
+static void vader_virtual_thread_discard_unstarted(int64_t handle) {
+    vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
+    vader_virtual_thread_count_one(&g_virtual_thread_counts[vader_worker.index].ended);
+    vader_virtual_thread_recycle(t);
 }
 
 static int vader_virtual_thread_may_move(void) {
@@ -1018,6 +1030,11 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
 }
 
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
+    (void) handle;
+    vader_trap("virtual threads: no stack switch on this target");
+}
+
+static void vader_virtual_thread_discard_unstarted(int64_t handle) {
     (void) handle;
     vader_trap("virtual threads: no stack switch on this target");
 }

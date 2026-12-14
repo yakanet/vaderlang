@@ -1,0 +1,21 @@
+// P119: a function launches its parameter, calls it beside the task, then joins:
+// the lambda runs twice at once, and both runs rebind `count`.
+//
+// corpus: probe
+// expect: T3130
+
+module "snippet"
+
+import "std/task"
+
+twice :: fn(f: fn() -> void) -> void {
+    t :: launch(f)
+    f()
+    _ :: t.join()
+}
+
+main :: fn() -> i32 {
+    count: i64 = 0
+    twice(() -> { count += 1 })
+    return i32(count)
+}

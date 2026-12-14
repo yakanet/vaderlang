@@ -33,8 +33,13 @@ import "std/string"
 
 // A guest thread that has not ended.
 GuestThread :: struct {
-    /// How a report names it: `task #N`.
+    /// How a report names it: `task #N`. A fork has the number of the task that
+    /// launched it.
     number: i64
+    /// A fork, which a report names after the task that launched it.
+    fork: bool = false
+    /// The id a debugger knows it by.
+    id: i32
     /// Where it was launched, which a report names after its number; empty when
     /// the program keeps no place.
     site: string = ""
@@ -55,6 +60,8 @@ GuestThreads :: struct {
     /// The threads waiting for a parking lock, whichever: each tries its own
     /// again when one is let go.
     lock_waiters: i64[*] = []
+    /// The forks started so far, which number their ids.
+    forks: i32 = 0
 }
 
 @singleton
@@ -76,6 +83,9 @@ serve_thread_primitive :: fn(
     .SchedulerParkingLock -> take_parking_lock(args[0], origin)
     .SchedulerParkingUnlock -> let_go_parking_lock(args[0], origin)
     .SchedulerWake -> on_i64(args[0], origin, "wake", (n) -> wake(n))
+    // A guest's mutex holds no lock of the host: its threads start as they are
+    // launched, and none is taken back.
+    .SchedulerTakeBack -> HostOk { .value = BoolVal(false) }
     .SchedulerSleepFor -> on_i64(args[0], origin, "sleep_for", (n) -> sleep_for(n))
     .SchedulerWatchReadable -> on_i64(args[0], origin, "watch_readable", (n) -> watch_readable(n))
     .SchedulerWatchExit -> on_i64(args[0], origin, "watch_exit", (n) -> watch_exit(n))
@@ -120,13 +130,22 @@ start_guest_thread :: fn(
     }
     given :: read_i64(args[1], origin, "spawn_thread") else return given
     given_site :: read_string(args[2], origin, "spawn_thread") else return given_site
-    number :: i64(given)
     site :: string(given_site)
-    session :: debug_session(debug, debugged_thread_id(number))
+    threads :: guest_threads()
+    fork :: given < 0
+    number :: if fork { number_of(threads, current_thread()) } else { i64(given) }
+    id :: if fork { fork_id(threads) } else { debugged_thread_id(number) }
+    session :: debug_session(debug, id)
     body :: () -> run_guest_thread(state, entry, is_comptime, session)
     // Named alike by the host, in a deadlock it reports.
-    thread :: spawn_thread(body, number, site)
-    guest_threads().live[thread] = GuestThread { .number, .site }
+    thread :: spawn_thread(body, i64(given), site)
+    guest :: GuestThread {
+        .number,
+        .fork,
+        .id,
+        .site,
+    }
+    threads.live[thread] = guest
     return HostOk { .value = I64Val(thread) }
 }
 
@@ -279,6 +298,15 @@ run_guest_thread :: fn(
 // The id a debugger knows the task of number `number` by.
 debugged_thread_id :: fn(number: i64) -> i32 = i32(number) + MAIN_THREAD_ID
 
+// The ids of forks, past those of any task a run starts.
+FIRST_FORK_ID: i32: 1 << 30
+
+// The id a debugger knows the next fork by.
+fork_id :: fn(threads: GuestThreads) -> i32 {
+    threads.forks += 1
+    return FIRST_FORK_ID + threads.forks
+}
+
 // The threads of a debugged run, the entry's first and then the tasks by number.
 debugged_threads :: fn(state: VmState) -> PauseThread[*] {
     threads :: guest_threads()
@@ -287,8 +315,8 @@ debugged_threads :: fn(state: VmState) -> PauseThread[*] {
     for guest in sort(threads.live.values().collect(), (a, b) -> a.number < b.number) {
         machine :: guest.machine
         listed.push(PauseThread {
-            .id    = debugged_thread_id(guest.number),
-            .name  = task_name(guest.number, guest.site),
+            .id    = guest.id,
+            .name  = thread_name(guest.number, guest.site, guest.fork),
             .stack = () -> parked_stack(state, machine),
         })
     }
@@ -339,7 +367,7 @@ finish_guest_threads :: fn(announce: bool, io: ProgramIo | null) -> string[*] {
         if is_leaving(thread) {
             continue
         }
-        name :: task_name(guest.number, guest.site)
+        name :: thread_name(guest.number, guest.site, guest.fork)
         names.push(name)
         if announce {
             announce_cancelled(name, io)

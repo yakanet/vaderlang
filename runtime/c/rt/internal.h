@@ -379,6 +379,9 @@ static int64_t vader_virtual_thread_create(vader_fn_t* entry);
 static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry);
 /* Make `handle`, which no worker started, one of the calling worker's. */
 static void vader_virtual_thread_adopt_unstarted(int64_t handle);
+/* Free `handle`, which no worker started and nothing will run: it ends on the
+ * calling worker. */
+static void vader_virtual_thread_discard_unstarted(int64_t handle);
 /* Whether a started thread may go on on another worker: the worker is read
  * again at each access, and a thread's stack is not a fiber of the system
  * thread that adopted it. */

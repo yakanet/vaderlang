@@ -1,0 +1,29 @@
+// P122: as P121, one lambda reading what the other writes.
+//
+// corpus: probe
+// expect: T3128
+
+module "snippet"
+
+import "std/abort"
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+both :: fn<A, B>(a: fn() -> A, b: fn() -> B) -> [A, B] {
+    task :: launch(b)
+    first :: a()
+    second :: task.join() else panic("cancelled")
+    return [first, second]
+}
+
+main :: fn() -> i32 {
+    c :: Counter {}
+    [x, y] :: both(fn() -> i64 {
+        c.n += 1
+        return 1
+    }, () -> c.n * 2)
+    return i32(x + y)
+}

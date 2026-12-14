@@ -1,0 +1,28 @@
+// P130: a function joins its task inside the array it returns: the task has
+// ended once the call returns, so the caller writes what it wrote afterwards.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/task"
+
+Counter :: struct {
+    n: i64 = 0
+}
+
+pair :: fn(f: fn() -> i64) -> i64[2] {
+    t :: launch(f)
+    return [1, t.join() else 0]
+}
+
+main :: fn() -> i32 {
+    c :: Counter {}
+    both :: pair(fn() -> i64 {
+        c.n += 1
+        return 2
+    })
+    c.n += both[0] + both[1]
+    return i32(c.n - 4)
+}

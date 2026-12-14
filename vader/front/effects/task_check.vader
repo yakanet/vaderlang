@@ -64,6 +64,7 @@ check_door :: fn(
         }
     }
     task :: ctx.task_touches(body, door)
+    ctx.check_beside(body, door, task, out, seen)
     region :: body.region_of(door)
     // A store under a lock crossed again stores under the same lock: what each
     // crossing hands on is reached under it, not by tasks of their own.
@@ -90,6 +91,7 @@ check_door :: fn(
                 shared.push(SharedWrites { .writes = group })
             }
         }
+        body.check_repeated_rebinds(door, repeats, out, seen)
     }
     // A door that is only `many` ends with its call: its tasks race with one
     // another alone.
@@ -492,6 +494,37 @@ check_rebinds :: fn(
         }
     }
 }
+
+// A variable captured from outside `repeats` that the lambda of a door crossed again
+// rebinds: every task the door opens rebinds the one variable.
+check_repeated_rebinds :: fn(
+    body: TaskBody,
+    door: Door,
+    repeats: Span,
+    out: TaskFault[*],
+    seen: Set<string>,
+) -> void {
+    entry :: door.entry else return
+    for c in body.captured_slots(entry) {
+        if body.bound_inside(body.root_of_slot(c.slot), repeats) {
+            continue
+        }
+        r :: body.rebind_in(entry, c.slot) else continue
+        if seen.add("rebind ${r.at.start.offset}") {
+            fault :: TaskFault {
+                .kind = .CapturedRebound,
+                .span = r.at,
+                .detail = "${repeated_label(door)} rebinds `${c.name}`, which they all hold ; "
+                    + "let each task return its part, or share an atomic",
+            }
+            out.push(fault)
+        }
+    }
+}
+
+// The first rebind of slot `slot` inside the lambda `entry` ; null when it has none.
+rebind_in :: fn(body: TaskBody, entry: AST.LambdaExpr, slot: i64) -> Use | null =
+    body.s.rebinds.find((r) -> r.slot == slot && inside(entry.span, r.at))
 
 // The variables the lambda `entry` captures: the locals and parameters it reads
 // or rebinds, bound outside it.

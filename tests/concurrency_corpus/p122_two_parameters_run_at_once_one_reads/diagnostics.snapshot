@@ -1,0 +1,1 @@
+[27:14] error[T3128] value written while a task uses it: this reads `c.n` while line 25, which `both` runs at the same time, writes it ; let each function return its part, or give each one its own value

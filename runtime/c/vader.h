@@ -1834,10 +1834,16 @@ void vader_defer_pop_exec(uint32_t count);
  * its thread has ended, a handle names nothing, and waking or cancelling it
  * does nothing. */
 /* Start `entry` as a thread a report names `task #number`, then where it was
- * launched unless `site` is empty. The runtime keeps a copy of `site`. */
+ * launched unless `site` is empty; a negative `number` starts a fork, which a
+ * report names after the task that launched it. The runtime keeps a copy of
+ * `site`. */
 int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site);
 /* The same with no site, which the bootstrap seed calls. */
 int64_t vader_scheduler_spawn_numbered(vader_fn_t* entry, int64_t number);
+/* Take back `thread`, which the running thread launched under a lock: true when
+ * it still waited unstarted at the top of the worker's ring, and nothing will
+ * run it. */
+bool    vader_scheduler_take_back(int64_t thread);
 void    vader_scheduler_park(void);
 void    vader_scheduler_wake(int64_t thread);
 void    vader_scheduler_sleep_for(int64_t nanos);

@@ -43,6 +43,7 @@
 /* What the scheduler keeps of a thread, at the thread's index. */
 typedef struct {
     uint64_t number;        /* how a report names it; 0 for the main thread */
+    uint8_t  fork;          /* a fork of the task `number` names, which has no number */
     char*    site;          /* where it was launched, owned; NULL when unknown */
     int64_t  parent;        /* the thread that launched it */
     /* The threads it launched that have not ended, in the low half; the
@@ -1299,9 +1300,11 @@ static void vader_scheduler_report_append(const char* text) {
 }
 
 /* Append how a report names `thread`: `main`, or `task #N`, since every thread
-   a program starts is a task, then where it was launched when that is known. */
+   a program starts is a task or a fork of one, then where it was launched when
+   that is known. */
 static void vader_scheduler_report_name(int64_t thread) {
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
+    if (s->fork) vader_scheduler_report_append("a fork of ");
     if (s->number == 0u) {
         vader_scheduler_report_append("main");
         return;
@@ -1965,8 +1968,12 @@ static int64_t vader_scheduler_spawn_owning(vader_fn_t* entry, int64_t number, c
     } else {
         thread = vader_virtual_thread_create(entry);
     }
-    vader_scheduler_fresh_slot(thread, (uint64_t) number, site, vader_worker.index);
+    /* A fork takes the number of the task it forks. */
+    uint64_t named = (uint64_t) number;
+    if (number < 0) named = vader_scheduler_slot_of(launcher)->number;
+    vader_scheduler_fresh_slot(thread, named, site, vader_worker.index);
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
+    s->fork = number < 0;
     s->parent = launcher;
     s->outlives = vader_scheduler_slot_of(launcher)->unwinding;
     atomic_fetch_add_explicit(&vader_scheduler_slot_of(launcher)->children, 1u, memory_order_relaxed);
@@ -1987,6 +1994,23 @@ int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t si
 
 int64_t vader_scheduler_spawn_numbered(vader_fn_t* entry, int64_t number) {
     return vader_scheduler_spawn_owning(entry, number, NULL);
+}
+
+/* Under the worker's lock, which a thief takes to pop the oldest end of the
+ * ring. The launcher is the running thread, which no child's end wakes. */
+bool vader_scheduler_take_back(int64_t thread) {
+    vader_scheduler_enter();
+    vader_scheduler_ring_t* r = &vader_scheduler_me()->unstarted;
+    bool taken = r->len > 0u && r->items[(r->head + r->len - 1u) & (r->cap - 1u)] == thread;
+    if (taken) {
+        (void) vader_scheduler_ring_pop_newest(r);
+        vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
+        s->queued = 0;
+        (void) vader_scheduler_count_down(vader_scheduler_slot_of(s->parent), s->parent);
+        vader_virtual_thread_discard_unstarted(thread);
+    }
+    vader_scheduler_unlock();
+    return taken;
 }
 
 void vader_scheduler_park(void) {

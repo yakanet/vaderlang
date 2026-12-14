@@ -567,7 +567,7 @@ expr_reaches :: fn(e: AST.Expr, call: Span) -> bool {
         return true
     }
     // @partial: a branch, a lambda or a literal of no call runs the call on some
-    // paths at most.
+    // paths at most. An array literal evaluates each of its elements.
     return @partial match e {
         is AST.CallExpr   -> call_reaches(e, call)
         is AST.FieldExpr  -> expr_reaches(e.target, call)
@@ -575,6 +575,7 @@ expr_reaches :: fn(e: AST.Expr, call: Span) -> bool {
         is AST.BinaryExpr -> binary_reaches(e, call)
         is AST.UnaryExpr  -> expr_reaches(e.operand, call)
         is AST.CastExpr   -> expr_reaches(e.value, call)
+        is AST.SeqLitExpr -> e.elements.any_match((x) -> expr_reaches(x, call))
         // The left of `else` runs always, its clauses on some paths.
         is AST.FallbackExpr -> expr_reaches(e.left, call)
         _                 -> false

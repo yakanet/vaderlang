@@ -1,0 +1,346 @@
+// vader/front/effects/task_beside: what runs at the same time as a function value a
+// call runs.
+//
+// A function that runs a parameter, a function value, beside a task it joins
+// before it returns leaves no task running, yet what it was handed runs at the same
+// time as something else during the call: the task, another parameter it runs, or
+// its own code. Its callers see the call alone, so the function says so in the
+// facts of that parameter (`Sending.beside`, `Sending.touched_beside`), and each
+// caller crosses what its arguments do with one another, as it crosses a task with
+// the code after its door. A caller that hands its own parameters on says so in
+// turn.
+
+module "vader/front/effects"
+
+import "std/collections"
+import "std/iter"
+import "vader/core/types"
+
+/// What code that runs at the same time as a parameter does to another parameter.
+ParamTouch :: struct {
+    param: i64
+    path: PartPath
+    kind: TouchKind
+}
+
+// Whether the callee runs the parameter `s` describes at the same time as other
+// code during the call.
+runs_beside :: fn(s: Sending) -> bool = s.beside.len() > 0 || s.touched_beside.len() > 0
+
+// ---- facts ----------------------------------------------------------------
+
+// Add to `facts`, those of `body`'s parameters, what runs at the same time as the
+// parameters the task `door` opens runs: what the callee runs beside them, and
+// the code beside a task that may outlive its call. True when they grew.
+note_beside :: fn(ctx: TaskCtx, body: TaskBody, door: Door, facts: Sending[]) -> bool {
+    runs :: ctx.door_params(body, door)
+    grew := ctx.note_beside_in_call(body, door, runs, facts)
+    if outlives_call(door.sending) && ctx.note_beside_task(body, door, runs, facts) {
+        grew = true
+    }
+    return grew
+}
+
+// What the callee of `door` runs beside the parameters `runs` of `body`: the other
+// arguments it runs at the same time, and what it does to the others meanwhile.
+note_beside_in_call :: fn(ctx: TaskCtx, body: TaskBody, door: Door, runs: i64[], facts: Sending[]) -> bool {
+    if runs.is_empty() {
+        return false
+    }
+    grew := false
+    for k in door.sending.beside {
+        other :: body.door_at(door.site, k) else continue
+        touches :: body.param_touches(ctx.task_touches(body, other))
+        for p in ctx.door_params(body, other) {
+            if note_runs_beside(body, facts, p, runs, touches) {
+                grew = true
+            }
+        }
+    }
+    if note_touched_beside(facts, runs, body.param_touches(body.beside_touches(door))) {
+        grew = true
+    }
+    return grew
+}
+
+// The code of `body` beside the task `door` opens, which runs the parameters
+// `runs`: the parameters it runs there run at the same time as those, and what it
+// does there to the parameters happens at the same time as them.
+note_beside_task :: fn(ctx: TaskCtx, body: TaskBody, door: Door, runs: i64[], facts: Sending[]) -> bool {
+    region :: body.region_of(door)
+    escaping :: ctx.escaping_lambdas(body)
+    task :: body.param_touches(ctx.task_touches(body, door))
+    grew := false
+    for site in body.s.sites {
+        if same_span(site.at, door.site.at) {
+            continue
+        }
+        p :: body.effective_offset(door, escaping, site.at, site.at.start.offset)
+        for q in ctx.site_params(body, site) {
+            if body.in_region(door, region, p, q) && note_runs_beside(body, facts, q, runs, task) {
+                grew = true
+            }
+        }
+    }
+    beside: Touch[*]: []
+    for s in body.touches {
+        p :: body.effective_offset(door, escaping, s.at, position(s))
+        if body.in_region(door, region, p, s.root) {
+            beside.push(s)
+        }
+    }
+    return note_touched_beside(facts, runs, body.param_touches(beside)) || grew
+}
+
+// Note that the parameter `p` of `body` runs at the same time as the parameters
+// `runs`, which touch the parameters as `touches` says. True when it grew.
+note_runs_beside :: fn(
+    body: TaskBody,
+    facts: Sending[],
+    p: i64,
+    runs: i64[],
+    touches: ParamTouch[],
+) -> bool {
+    grew := false
+    for q in runs {
+        if q != p {
+            if note_pair(body, facts, p, q) {
+                grew = true
+            }
+        } else if !facts[p].many {
+            facts[p].many = true
+            facts[p].launcher = body.decl.name
+            grew = true
+        }
+    }
+    return note_touched_beside(facts, [p], touches) || grew
+}
+
+// Note that the parameters `p` and `q` of `body` run at the same time. True when
+// it grew.
+note_pair :: fn(body: TaskBody, facts: Sending[], p: i64, q: i64) -> bool {
+    grew := false
+    for [one, other] in [[p, q], [q, p]] {
+        if include_param(facts[one].beside, other) {
+            facts[one].launcher = body.decl.name
+            grew = true
+        }
+    }
+    return grew
+}
+
+// Note that `touches` happen at the same time as each parameter of `runs`. True
+// when it grew.
+note_touched_beside :: fn(facts: Sending[], runs: i64[], touches: ParamTouch[]) -> bool {
+    grew := false
+    for q in runs {
+        for touch in touches {
+            if include_param_touch(facts[q].touched_beside, touch) {
+                grew = true
+            }
+        }
+    }
+    return grew
+}
+
+// The parameters of `body` that `site` runs: as its callee, as an argument a
+// callee runs, or as what a door there hands a task.
+site_params :: fn(ctx: TaskCtx, body: TaskBody, site: Site) -> i64[*] {
+    out: i64[*]: []
+    for read in ctx.run_values(body.shape, site) {
+        q :: body.param_named(read) else continue
+        include_param(out, q)
+    }
+    for door in body.doors {
+        if same_span(door.site.at, site.at) {
+            for q in ctx.door_params(body, door) {
+                include_param(out, q)
+            }
+        }
+    }
+    return out
+}
+
+// What `touches` do to the parameters of `body` that hold no function: a function
+// value is never written.
+param_touches :: fn(body: TaskBody, touches: Touch[]) -> ParamTouch[*] {
+    out: ParamTouch[*]: []
+    for t in touches {
+        if t.root >= body.s.params || body.root_type(t.root) is FnType {
+            continue
+        }
+        include_param_touch(out, ParamTouch { .param = t.root, .path = t.path, .kind = t.kind })
+    }
+    return out
+}
+
+// What the callee of `door` does, while it runs what the door hands it, to the roots
+// its arguments hold, as touches at the call.
+beside_touches :: fn(body: TaskBody, door: Door) -> Touch[*] {
+    out: Touch[*]: []
+    by :: display_callee(door.site.callee)
+    for touch in door.sending.touched_beside {
+        if touch.param >= door.site.args.len() {
+            continue
+        }
+        arg :: door.site.args[touch.param] else continue
+        for r in body.roots_at(arg) {
+            path :: lands_at(r, touch.path, landing_effect(touch.kind)) else continue
+            t :: Touch {
+                .root = r.param,
+                .path,
+                .kind = touch.kind,
+                .at = door.site.at,
+                .by,
+            }
+            out.push(t)
+        }
+    }
+    return out
+}
+
+// The effect a touch of `kind` stands for where it lands below a root: a read takes
+// whole a part that holds the root, as a keep does ; a write there may be one
+// unseen code makes.
+landing_effect :: fn(kind: TouchKind) -> Effect = match kind {
+    .Read | .Kept -> .Stored
+    .Write        -> .Unknown
+}
+
+// The door of `body` that hands the argument `k` of `site` on ; null when it hands
+// nothing.
+door_at :: fn(body: TaskBody, site: Site, k: i64) -> Door | null =
+    body.doors.find((d) -> same_span(d.site.at, site.at) && d.param == k)
+
+// Add `q` to `params` ; false when it held it.
+include_param :: fn(params: i64[*], q: i64) -> bool {
+    if q in params {
+        return false
+    }
+    params.push(q)
+    return true
+}
+
+// Add `t` to `touches` ; false when it held it.
+include_param_touch :: fn(touches: ParamTouch[*], t: ParamTouch) -> bool {
+    held :: touches.any_match((u) -> u.param == t.param && u.path == t.path && u.kind == t.kind)
+    if held {
+        return false
+    }
+    touches.push(t)
+    return true
+}
+
+// ---- check ----------------------------------------------------------------
+
+// Cross what the task `door` opens touches, `task`, with what runs at the same time
+// as it during the call: the other functions the callee runs, each pair once, and
+// what the callee itself does meanwhile.
+check_beside :: fn(
+    ctx: TaskCtx,
+    body: TaskBody,
+    door: Door,
+    task: Touch[],
+    out: TaskFault[*],
+    seen: Set<string>,
+) -> void {
+    q :: door.param else return
+    callee :: display_callee(door.site.callee)
+    for k in door.sending.beside {
+        if k <= q {
+            continue
+        }
+        other :: body.door_at(door.site, k) else continue
+        for s in ctx.task_touches(body, other) {
+            t :: strongest_clash(task, s) else continue
+            if seen.add("beside ${door.site.at.start.offset} ${k} ${s.root}") {
+                out.push(ctx.clash_beside(body, t, s, callee))
+            }
+        }
+        body.check_rebound_beside(door, other, callee, out, seen)
+    }
+    for s in body.beside_touches(door) {
+        t :: strongest_clash(task, s) else continue
+        if seen.add("beside ${door.site.at.start.offset} ${q} ${s.root}") {
+            out.push(ctx.clash_with_callee(body, t, s, callee))
+        }
+    }
+}
+
+// A variable the lambda of `door` or of `other`, run at the same time, captures and
+// rebinds while the other one uses it: both hold the one variable. The same lambda
+// at both rebinds it while it runs twice.
+check_rebound_beside :: fn(
+    body: TaskBody,
+    door: Door,
+    other: Door,
+    callee: string,
+    out: TaskFault[*],
+    seen: Set<string>,
+) -> void {
+    first :: door.entry else return
+    second :: other.entry else return
+    for [rebinding, using] in [[first, second], [second, first]] {
+        for c in body.captured_slots(rebinding) {
+            r :: body.rebind_in(rebinding, c.slot) else continue
+            used :: body.captured_slots(using).find((u) -> u.slot == c.slot) else continue
+            if seen.add("beside rebind ${door.site.at.start.offset} ${c.slot}") {
+                fault :: TaskFault {
+                    .kind = .CapturedRebound,
+                    .span = r.at,
+                    .detail = "`${c.name}` is rebound here while line ${used.at.start.line}, "
+                        + "which ${callee} runs at the same time, holds it ; "
+                        + "let each function return its part, or share an atomic",
+                }
+                out.push(fault)
+            }
+        }
+    }
+}
+
+// The fault of `s`, made by a function `callee` runs, against `t`, made by another
+// one it runs at the same time.
+clash_beside :: fn(ctx: TaskCtx, body: TaskBody, t: Touch, s: Touch, callee: string) -> TaskFault {
+    too := ""
+    if t.kind == s.kind {
+        too = " too"
+    }
+    return TaskFault {
+        .kind = beside_fault_kind(t, s),
+        .span = s.at,
+        .detail = "${doer(s)} ${verb_of(s)} `${ctx.place_named(body, s, t)}` while line "
+            + "${t.at.start.line}, which ${callee} runs at the same time, ${verb_of(t)} it${too} ; "
+            + BESIDE_HELP,
+    }
+}
+
+// The fault of `t`, made by a function `callee` runs, against `s`, what `callee`
+// does at the same time.
+clash_with_callee :: fn(ctx: TaskCtx, body: TaskBody, t: Touch, s: Touch, callee: string) -> TaskFault =
+    TaskFault {
+        .kind = beside_fault_kind(t, s),
+        .span = t.at,
+        .detail = "${doer(t)} ${verb_of(t)} `${ctx.place_named(body, t, s)}` while "
+            + "${callee}, which runs this function, ${verb_of(s)} it at the same time ; "
+            + BESIDE_HELP,
+    }
+
+// The place a clash of `named` with `other` names: a read takes a whole value, of
+// which the other side's touch names the part.
+place_named :: fn(ctx: TaskCtx, body: TaskBody, named: Touch, other: Touch) -> string {
+    if named.kind == .Read {
+        return ctx.place_of(body, other.root, other.path)
+    }
+    return ctx.place_of(body, named.root, named.path)
+}
+
+// Two writes are a value written by several at once, any other clash a value
+// written while the other side uses it.
+beside_fault_kind :: fn(t: Touch, s: Touch) -> TaskFaultKind {
+    if t.kind == .Write && s.kind == .Write {
+        return .WrittenBySeveral
+    }
+    return .WrittenWhileUsed
+}
+
+BESIDE_HELP :: "let each function return its part, or give each one its own value"
