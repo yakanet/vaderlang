@@ -594,7 +594,7 @@ static void vader_gc_worker_init(vader_worker_t* w) {
 void vader_gc_init(void) {
     if (g_gc_initialized) return;
 
-    /* Stack-object roots (vader_gc_frame_t.stack_objs) depend on type_index 0
+    /* Stack-object roots (vader_gc_shape_t.nstack) depend on type_index 0
      * being a scan no-op. A hoisted stack storage is zero-init'd (type 0) and may
      * be handed to vader_gc_scan_object in the window before its `struct.new`
      * writes the real header: that scan must trace no fields. Type 0 is reserved

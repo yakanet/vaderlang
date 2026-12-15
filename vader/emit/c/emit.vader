@@ -669,22 +669,33 @@ emit_global_roots :: fn(ctx: EmitCtx, items: CTopLevel[*]) -> void {
     if ctx.globals.len() == 0 {
         return
     }
-    boxes :: global_slot_addresses(ctx.globals, .Any)
-    raws :: global_slot_addresses(ctx.globals, .Ref)
-    atoms :: global_slot_addresses(ctx.globals, .String)
+    roots :: RootSet {
+        .boxes = global_slot_addresses(ctx.globals, .Any),
+        .raws = global_slot_addresses(ctx.globals, .Ref),
+        .atoms = global_slot_addresses(ctx.globals, .String),
+    }
+    items.push(CGlobal {
+        .storage = .Internal,
+        .type = "const vader_gc_shape_t",
+        .declarator = CDeclarator { .name = "vader_global_shape", .value = shape_of(roots) },
+    })
     // The base of the chain.
-    fields: CExpression[*]: [designated(".prev", NULL_POINTER)]
-    if boxes.len() > 0 {
-        box_roots :: root_list(items, "vader_box_t*", "vader_global_box_roots", boxes)
-        fields.push_all(frame_roots(".nrefs", ".ptrs", boxes.len(), box_roots))
-    }
-    if raws.len() > 0 {
-        raw_roots :: root_list(items, "void**", "vader_global_raw_roots", raws)
-        fields.push_all(frame_roots(".nraw", ".raw", raws.len(), raw_roots))
-    }
-    if atoms.len() > 0 {
-        atom_roots :: root_list(items, "vader_string_t*", "vader_global_atom_roots", atoms)
-        fields.push_all(frame_roots(".natoms", ".atoms", atoms.len(), atom_roots))
+    fields: CExpression[*]: [
+        designated(".prev", NULL_POINTER),
+        designated(".shape", address_of(verbatim("vader_global_shape"))),
+    ]
+    addresses :: roots.listed()
+    if addresses.len() > 0 {
+        items.push(CGlobal {
+            .storage = .Internal,
+            .type = "void*",
+            .declarator = CDeclarator {
+                .name = "vader_global_roots",
+                .length = UNSIZED,
+                .value = initializer_list(addresses),
+            },
+        })
+        fields.push(designated(".roots", verbatim("vader_global_roots")))
     }
     // `main` installs the frame, and under `--split` `main` lives in a different
     // unit from the globals, so `static` here would leave it undeclared there.
@@ -810,36 +821,50 @@ zero_of :: fn(val: ValType) -> CExpression {
 global_slot_addresses :: fn(globals: CGlobalSlot[], val: ValType) -> CExpression[*] =
     globals.filter((g) -> g.val == val).map((g) -> address_of(verbatim(g.name))).collect()
 
-/// The two fields of a frame that hold one kind of root: how many, then where.
-/// A frame leaves out the kinds it has none of, which read as 0 and NULL.
+/// The initializer of the `vader_gc_shape_t` of a frame: how many roots of each
+/// kind it lists.
 ///
-/// @param count  the field of the count, `.nrefs` for instance.
-/// @param list   the field of the list, `.ptrs` for instance.
-/// @param n      how many roots of the kind.
-/// @param roots  the array that addresses them.
-frame_roots :: fn(count: string, list: string, n: i64, roots: CExpression) -> CExpression[*] = [
-    designated(count, unsigned(n)),
-    designated(list, roots),
-]
-
-// A root array of the permanent frame: a `type` array named `name` listing
-// `addresses`, emitted into `items`, or `NULL` when there is none to list.
-root_list :: fn(
-    items: CTopLevel[*], type: string, name: string, addresses: CExpression[*],
-) -> CExpression {
-    if addresses.len() == 0 {
-        return NULL_POINTER
+/// A kind with no root is left out of the shape, and a shape with none at all
+/// names one count, so the initializer is never empty.
+///
+/// @param roots  the addresses of the roots, by kind.
+shape_of :: fn(roots: RootSet) -> CExpression {
+    counts: CExpression[*]: []
+    push_count(counts, ".nrefs", roots.boxes)
+    push_count(counts, ".nraw", roots.raws)
+    push_count(counts, ".nstack", roots.stack_objects)
+    push_count(counts, ".natoms", roots.atoms)
+    if counts.len() == 0 {
+        counts.push(designated(".nrefs", unsigned(0)))
     }
-    items.push(CGlobal {
-        .storage = .Internal,
-        .type,
-        .declarator = CDeclarator {
-            .name,
-            .length = UNSIZED,
-            .value = initializer_list(addresses),
-        },
-    })
-    return verbatim(name)
+    return initializer_list(counts)
+}
+
+// The count of `addresses` as the shape's `field`, unless there is none.
+push_count :: fn(counts: CExpression[*], field: string, addresses: CExpression[]) -> void {
+    if addresses.len() > 0 {
+        counts.push(designated(field, unsigned(addresses.len())))
+    }
+}
+
+/// The roots of a shadow-stack frame, by kind: each an address. The kinds
+/// follow the order of the fields of `vader_gc_shape_t`, which `listed` keeps.
+RootSet :: struct {
+    boxes: CExpression[*] = []
+    raws: CExpression[*] = []
+    stack_objects: CExpression[*] = []
+    atoms: CExpression[*] = []
+}
+
+/// Every root of `roots` in one list, kind after kind, in the order of the
+/// fields of `vader_gc_shape_t`.
+listed :: fn(roots: RootSet) -> CExpression[*] {
+    out: CExpression[*]: []
+    out.push_all(roots.boxes)
+    out.push_all(roots.raws)
+    out.push_all(roots.stack_objects)
+    out.push_all(roots.atoms)
+    return out
 }
 
 // One aggregate (struct / tuple / nested) `.rodata` array : a boxed slot buffer

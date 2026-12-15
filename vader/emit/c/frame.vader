@@ -16,7 +16,7 @@ import "vader/core/bytecode"
 ///
 /// A function that may reach a safepoint roots its ref slots, unless it is a
 /// tail forwarder (`is_tail_forwarder`). One that cannot needs a frame only to
-/// root a GC struct it builds on the C stack, through `gc_stack_objs[]`
+/// root a GC struct it builds on the C stack, listed in `gc_roots[]`
 /// (ADR 0003). A forwarder builds none, so the first case covers both there.
 ///
 /// @param ctx       the module context : `may_alloc`, and the callee

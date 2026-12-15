@@ -65,20 +65,24 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
                                    void* unused) {
     (void) unused;
     for (vader_gc_frame_t* fr = top; fr != NULL; fr = fr->prev) {
-        if (fr->ptrs != NULL) {
-            for (uint32_t i = 0; i < fr->nrefs; i++) {
-                vader_atom_mark_box(fr->ptrs[i]);
-            }
-        }
-        /* String locals. A `vader_string_t` is an atom ID, not a pointer, so it
-         * cannot appear in `ptrs` or `raw`: this list is the only PRECISE root
-         * an atom has. */
-        if (fr->atoms != NULL) {
+        if (fr->shape == NULL) {
+            for (uint32_t i = 0; i < fr->nrefs; i++) vader_atom_mark_box(fr->ptrs[i]);
             for (uint32_t i = 0; i < fr->natoms; i++) {
-                if (fr->atoms[i] != NULL) {
-                    vader_atom_mark(*fr->atoms[i]);
-                }
+                if (fr->atoms[i] != NULL) vader_atom_mark(*fr->atoms[i]);
             }
+            continue;
+        }
+        const vader_gc_shape_t* shape = fr->shape;
+        void** root = fr->roots;
+        for (uint32_t i = 0; i < shape->nrefs; i++) {
+            vader_atom_mark_box((vader_box_t*) root[i]);
+        }
+        /* String locals, the only PRECISE root an atom has
+         * (`vader_gc_shape_t.natoms`). */
+        size_t first = (size_t) shape->nrefs + shape->nraw + shape->nstack;
+        for (uint32_t i = 0; i < shape->natoms; i++) {
+            vader_string_t* atom = (vader_string_t*) root[first + i];
+            if (atom != NULL) vader_atom_mark(*atom);
         }
     }
     for (size_t i = 0; i < ndefers; i++) {

@@ -161,8 +161,8 @@ FnState :: struct {
     drop_call_result: bool
     /// Escape-stack-allocated GC structs to hoist to the function top: one per
     /// stack `StructNew` in a framed fn (see `emit_struct_new`). Hoisting makes
-    /// each storage FUNCTION-scoped so its address in the `gc_stack_objs[]` root
-    /// array never dangles past a nested block, and its zeroed decl reads as type
+    /// each storage FUNCTION-scoped so its address in the `gc_roots[]` array of
+    /// the frame never dangles past a nested block, and its zeroed decl reads as type
     /// 0 (a scan no-op) until the `StructNew` writes the real header + fields.
     /// The GC scans each object's FIELDS in place so its captured heap refs are
     /// forwarded across a safepoint (else they dangle: the walk_elements

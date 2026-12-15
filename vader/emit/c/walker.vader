@@ -93,11 +93,12 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
     // them. See `ast/loops.vader`.
     structure_loops(s.root)
     // GC roots : ref-typed params, then locals + temps (collected by the
-    // decl emitters). Order is irrelevant to the GC scan. A fn without a frame
-    // skips the whole shadow-stack apparatus.
-    // Three root lists: box roots (`vader_box_t*`, for `.Any` slots), raw roots
-    // (`void**`, for `.Ref` concrete-ref slots, scanned via scan_raw) and atom
-    // roots (`vader_string_t*`, for `string` slots).
+    // decl emitters). Order within a kind is irrelevant to the GC scan. A fn
+    // without a frame skips the whole shadow-stack apparatus.
+    // Three root lists: box roots (a `vader_box_t`, for `.Any` slots), raw roots
+    // (a `void*` holding a concrete ref, for `.Ref` slots, scanned via scan_raw)
+    // and atom roots (a `vader_string_t`, for `string` slots). The frame lists
+    // them in one array, kind after kind (`RootSet`).
     root_addrs: CExpression[*]: []
     raw_root_addrs: CExpression[*]: []
     atom_root_addrs: CExpression[*]: []
@@ -126,16 +127,6 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         s.needs_frame,
     )
     if s.needs_frame {
-        frame: CExpression[*]: [designated(".prev", verbatim("vader_gc_top"))]
-        if root_addrs.len() > 0 {
-            prologue.push(array_declaration("vader_box_t*", "gc_roots", root_addrs))
-            frame.push_all(frame_roots(".nrefs", ".ptrs", root_addrs.len(), verbatim("gc_roots")))
-        }
-        if raw_root_addrs.len() > 0 {
-            prologue.push(array_declaration("void**", "gc_raw_roots", raw_root_addrs))
-            raw_roots :: verbatim("gc_raw_roots")
-            frame.push_all(frame_roots(".nraw", ".raw", raw_root_addrs.len(), raw_roots))
-        }
         // Stack-object roots : the escape-stack-allocated GC structs discovered
         // during the walk (see `emit_struct_new`). Their decls are hoisted here so
         // they are function-scoped, and the array is initialised with their
@@ -145,18 +136,23 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         stack_addrs: CExpression[*]: []
         for ss in s.stack_storages {
             prologue.push(declaration(ss.cname, ss.storage, verbatim("{0}")))
-            stack_addrs.push(cast("void*", address_of(verbatim(ss.storage))))
+            stack_addrs.push(address_of(verbatim(ss.storage)))
         }
-        if stack_addrs.len() > 0 {
-            prologue.push(array_declaration("void*", "gc_stack_objs", stack_addrs))
-            stack_roots :: verbatim("gc_stack_objs")
-            frame.push_all(frame_roots(".nstack", ".stack_objs", stack_addrs.len(), stack_roots))
+        roots :: RootSet {
+            .boxes = root_addrs,
+            .raws = raw_root_addrs,
+            .stack_objects = stack_addrs,
+            .atoms = atom_root_addrs,
         }
-        // Atom roots : `string` slots.
-        if atom_root_addrs.len() > 0 {
-            prologue.push(array_declaration("vader_string_t*", "gc_atom_roots", atom_root_addrs))
-            atom_roots :: verbatim("gc_atom_roots")
-            frame.push_all(frame_roots(".natoms", ".atoms", atom_root_addrs.len(), atom_roots))
+        prologue.push(declaration("static const vader_gc_shape_t", "gc_shape", shape_of(roots)))
+        frame: CExpression[*]: [
+            designated(".prev", verbatim("vader_gc_top")),
+            designated(".shape", address_of(verbatim("gc_shape"))),
+        ]
+        addresses :: roots.listed()
+        if addresses.len() > 0 {
+            prologue.push(array_declaration("void*", "gc_roots", addresses))
+            frame.push(designated(".roots", verbatim("gc_roots")))
         }
         prologue.push(
             declaration("vader_gc_frame_t", "gc_frame", CInitializerList { .elements = frame }),
@@ -255,7 +251,7 @@ emit_slot_decls :: fn(
         is_raw_ref :: val == .Ref || val == .Pointer
         rooted :: is_ref_val(val) && framed
         // A `string` slot holds an ATOM ID, not a pointer, so it belongs to
-        // neither root list above: `ptrs` and `raw` are pointer arrays. It gets
+        // neither root list above: the box and raw roots hold pointers. It gets
         // its own list; without it an atom's only root is the conservative stack
         // scan, which finds the id only when `cc` spills it instead of keeping
         // it in a register.

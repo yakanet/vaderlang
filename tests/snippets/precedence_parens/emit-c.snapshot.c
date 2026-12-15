@@ -30,8 +30,9 @@ static int32_t snippet$main(void) {
 	void* t0 = NULL;
 	bool t1;
 	int32_t t2, t3;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l0 = INT32_C(1);
 	if ((l0 < INT32_C(2)) == true) {

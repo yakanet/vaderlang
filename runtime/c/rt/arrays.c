@@ -129,7 +129,7 @@ vader_array_t* vader_array_slice(vader_array_t* a, int64_t lo_bound, int64_t hi_
     vader_array_resolve_buf(a);
     /* Root the parent array across the alloc: a collection inside
      * `vader_gc_alloc` would forward it otherwise. */
-    void** roots[1] = { (void**) &a };
+    void* roots[1] = { &a };
     VADER_GC_PUSH_RAW(frame, roots, 1);
     vader_array_t* view = (vader_array_t*) vader_gc_alloc(vader_gc_align(sizeof(vader_array_t)));
     VADER_GC_POP_FRAME(frame);
@@ -338,11 +338,12 @@ static vader_array_t* vader_array_detach(vader_array_t* a, size_t need, vader_bo
     uint8_t kind      = a->buf->element_kind;
     size_t  elem_size = vader_array_element_size(kind);
     vader_box_t a_box = vader_box_obj(a->header.type_index, a);
-    vader_box_t* roots[2] = { &a_box, keep };
+    static const vader_gc_shape_t shape = { .nrefs = 2u };
+    void* roots[2] = { &a_box, keep };
     vader_gc_frame_t frame = {
         .prev = vader_gc_top,
-        .nrefs = 2u,
-        .ptrs = roots,
+        .shape = &shape,
+        .roots = roots,
     };
     vader_gc_top = &frame;
     size_t cap = vader_array_capacity(a) == 0 ? 4 : vader_array_capacity(a) * 2;

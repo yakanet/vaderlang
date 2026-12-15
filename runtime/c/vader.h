@@ -1225,40 +1225,48 @@ void vader_major_collect(void);
  * exist chain through `prev` to form the precise root list the GC walks at
  * collection time.
  *
- * Indirect layout: each frame holds a `ptrs` array pointing to the calling
- * C function's ref-typed locals/tmps. Taking their address pins them to the
- * C stack, which a precise GC needs. A frame is written with designated
- * initializers, a kind of root it lacks left out: the order of the fields is
- * free. */
+ * Each frame lists the addresses of the calling C function's ref-typed locals
+ * and temporaries: taking their address pins them to the C stack, which a
+ * precise GC needs. The counts are the function's, constant, so they sit in a
+ * `static const` shape the frame points to, and one array lists every root,
+ * kind after kind, in the order of the shape's fields. */
+typedef struct vader_gc_shape {
+    /* Boxed roots: each addresses a `vader_box_t` local. */
+    uint32_t nrefs;
+    /* Raw-ref roots: each is a `void**` addressing a `void*` local that holds a
+     * concrete ref. Scanned via `vader_gc_scan_raw` (forwards the referent,
+     * handles NULL, fires the write barrier). */
+    uint32_t nraw;
+    /* Stack-object roots: each is a GC struct living on the C stack, which the
+     * escape analysis proved does not escape. Scanned via
+     * `vader_gc_scan_object` so its pointer FIELDS are forwarded across a
+     * collection: the object itself never moves. A stack address is off-arena,
+     * so `vader_gc_forward` skips the object entirely; without this its
+     * captured heap refs go stale. */
+    uint32_t nstack;
+    /* Atom roots: each addresses a `vader_string_t` local or parameter. A
+     * string is an atom ID (`uint32_t`), not a pointer, so it CANNOT be a boxed
+     * or a raw root. The conservative C-stack scan is no substitute: it finds an
+     * ID only if the C compiler spilled it rather than kept it in a register,
+     * and a string must survive a collection point between two reads
+     * (`concat_N` reads its parameters' lengths, allocates the output buffer,
+     * then reads their bytes). */
+    uint32_t natoms;
+} vader_gc_shape_t;
+
 typedef struct vader_gc_frame {
-    struct vader_gc_frame* prev;
-    /* Boxed roots: `ptrs[i]` addresses a `vader_box_t` local. */
-    vader_box_t**          ptrs;
-    /* Raw-ref roots : `raw[i]` is a `void**` addressing a `void*` local that
-     * holds a concrete ref. Scanned via `vader_gc_scan_raw` (forwards the
-     * referent, handles NULL, fires the write barrier). */
-    void***                raw;
-    /* Stack-object roots : `stack_objs[i]` is a `void*` to a GC struct living
-     * on the C stack, which the escape analysis proved does not escape.
-     * Scanned via `vader_gc_scan_object` so its pointer FIELDS are forwarded
-     * across a collection: the object itself never moves. A stack address is
-     * off-arena, so `vader_gc_forward` skips the object entirely; without this
-     * its captured heap refs go stale. */
-    void**                 stack_objs;
-    /* Atom roots : `atoms[i]` addresses a `vader_string_t` local or parameter.
-     * A string is an atom ID (`uint32_t`), not a pointer, so it CANNOT live in
-     * `ptrs` or `raw`: both are pointer arrays. The conservative C-stack scan is
-     * no substitute: it finds an ID only if the C compiler spilled it rather
-     * than kept it in a register, and a string must survive a collection point
-     * between two reads (`concat_N` reads its parameters' lengths, allocates the
-     * output buffer, then reads their bytes). */
-    vader_string_t**       atoms;
-    /* How many roots each list holds. The four counts sit together after the
-     * pointers, which leaves the frame no padding. */
-    uint32_t               nrefs;
-    uint32_t               nraw;
-    uint32_t               nstack;
-    uint32_t               natoms;
+    struct vader_gc_frame*  prev;
+    const vader_gc_shape_t* shape;
+    void**                  roots;
+    /* The layout the committed seed emits, read while `shape` is NULL. */
+    vader_box_t**           ptrs;
+    void***                 raw;
+    void**                  stack_objs;
+    vader_string_t**        atoms;
+    uint32_t                nrefs;
+    uint32_t                nraw;
+    uint32_t                nstack;
+    uint32_t                natoms;
 } vader_gc_frame_t;
 
 /* What a virtual thread carries from one run to the next. The worker that runs
@@ -1678,23 +1686,26 @@ vader_box_t vader_deep_copy_box(vader_box_t value);
  * `__roots`/`__frame` in the enclosing block, so a nested push needs a block of
  * its own. */
 #define VADER_GC_PUSH1(box_lvalue)                                               \
-    vader_box_t* __roots[1] = { &(box_lvalue) };                                 \
+    static const vader_gc_shape_t __shape = { .nrefs = 1u };                     \
+    void* __roots[1] = { &(box_lvalue) };                                        \
     vader_gc_frame_t __frame = {                                                 \
         .prev = vader_gc_top,                                                    \
-        .nrefs = 1u,                                                             \
-        .ptrs = __roots,                                                         \
+        .shape = &__shape,                                                       \
+        .roots = __roots,                                                        \
     };                                                                           \
     vader_gc_top = &__frame
 #define VADER_GC_POP() (vader_gc_top = __frame.prev)
 
 /* Push a frame holding N RAW roots: `void*` slots whose pointee is a heap
- * object, the shape `vader_gc_scan_raw` walks. Named rather than fixed like
+ * object, the shape `vader_gc_scan_raw` walks. `list` is a `void*` array of
+ * their addresses and `n` a constant. Named rather than fixed like
  * `VADER_GC_PUSH1` so several can nest. */
-#define VADER_GC_PUSH_RAW(frame, roots, n)                                       \
+#define VADER_GC_PUSH_RAW(frame, list, n)                                        \
+    static const vader_gc_shape_t frame##_shape = { .nraw = (n) };               \
     vader_gc_frame_t frame = {                                                   \
         .prev = vader_gc_top,                                                    \
-        .nraw = (uint32_t)(n),                                                   \
-        .raw = (roots),                                                          \
+        .shape = &frame##_shape,                                                 \
+        .roots = (void**) (void*) (list),                                        \
     };                                                                           \
     vader_gc_top = &frame
 #define VADER_GC_POP_FRAME(frame) (vader_gc_top = (frame).prev)

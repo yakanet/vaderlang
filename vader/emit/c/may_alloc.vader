@@ -45,7 +45,7 @@ direct_callees :: fn(fn_decl: BcFunction) -> i32[*] {
 
 /// True when the fn builds a GC struct on the C stack (`struct.new` with the
 /// escape-proven `stack` flag). Such a storage is hoisted into the prologue and
-/// its address goes into `gc_stack_objs[]` so the collector traces its FIELDS;
+/// its address goes into the frame's `gc_roots[]` so the collector traces its FIELDS;
 /// left unrooted, the heap refs it captured go stale across a safepoint. Kept
 /// separate from `op_may_collect`: a stack `struct.new` does NOT allocate, and
 /// folding it in would wrongly mark its callers as collectors too.

@@ -231,7 +231,7 @@ static void vader_lock_bit_let_go(vader_worker_t* w, uint8_t bit) {
  * lock find it by its address. */
 static VADER_NOINLINE void* vader_lock_still(void* lock) {
     if (!vader_in_any_young(lock)) return lock;
-    void** raw[1] = { &lock };
+    void* raw[1] = { &lock };
     VADER_GC_PUSH_RAW(frame, raw, 1);
     vader_gc_empty_young(&vader_worker);
     VADER_GC_POP_FRAME(frame);
@@ -417,7 +417,7 @@ void vader_scheduler_mutex_unlock_pooled(void* mutex) {
  * meanwhile, and `mutex_away` names the root to the unwinding of a
  * cancellation (`vader_mutex_take_back`). */
 void vader_scheduler_mutex_wait(void* mutex) {
-    void** raw[1] = { &mutex };
+    void* raw[1] = { &mutex };
     VADER_GC_PUSH_RAW(frame, raw, 1);
     vader_scheduler_mutex_unlock(mutex);
     vader_worker.running.mutex_away = &mutex;
@@ -2096,7 +2096,7 @@ static bool vader_parking_take_spinning(_Atomic uint32_t* word) {
  * of a cancellation. */
 static VADER_NOINLINE void* vader_parking_wait(void* lock) {
     lock = vader_lock_still(lock);
-    void** raw[1] = { &lock };
+    void* raw[1] = { &lock };
     VADER_GC_PUSH_RAW(frame, raw, 1);
     vader_scheduler_start();
     vader_scheduler_lock_global();

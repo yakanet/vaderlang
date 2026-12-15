@@ -81,7 +81,7 @@ typedef struct vader_virtual_thread {
     /* The function it runs. `entry_frame` roots it, at the bottom of the
      * thread's shadow stack, until the thread ends. */
     vader_fn_t* entry;
-    void** entry_slot[1];
+    void* entry_slot[1];
     vader_gc_frame_t entry_frame;
     /* A handle is the generation in the high half and the index in the low
      * one: a record outlives its thread, and a reuse bumps the generation. */
@@ -597,8 +597,9 @@ static vader_virtual_thread_t* vader_virtual_thread_take_pooled(void) {
     }
     vader_virtual_thread_t* t = (vader_virtual_thread_t*) calloc(1, sizeof(vader_virtual_thread_t));
     if (t == NULL) vader_trap("virtual threads: out of memory");
-    t->entry_slot[0] = (void**) &t->entry;
-    t->entry_frame = (vader_gc_frame_t) { .nraw = 1u, .raw = t->entry_slot };
+    static const vader_gc_shape_t entry_shape = { .nraw = 1u };
+    t->entry_slot[0] = &t->entry;
+    t->entry_frame = (vader_gc_frame_t) { .shape = &entry_shape, .roots = t->entry_slot };
     vader_virtual_thread_add_record(t);
     return t;
 }

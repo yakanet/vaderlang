@@ -545,30 +545,27 @@ static size_t vader_gc_scan_object(vader_worker_t* w, char* scan) {
  * pending defers. */
 static void vader_gc_scan_thread(vader_worker_t* w, vader_gc_frame_t* top, vader_box_t* defers, size_t ndefers) {
     for (vader_gc_frame_t* fr = top; fr != NULL; fr = fr->prev) {
-        if (fr->ptrs != NULL) {
-            for (uint32_t i = 0; i < fr->nrefs; i++) {
-                vader_gc_scan_box(w, fr->ptrs[i]);
-            }
-        }
-        // Raw-ref roots: `void*` locals carrying a concrete ref unboxed. NULL /
-        // 0 in a frame with none.
-        if (fr->raw != NULL) {
-            for (uint32_t i = 0; i < fr->nraw; i++) {
-                vader_gc_scan_raw(w, fr->raw[i]);
-            }
-        }
-        // Stack-object roots: GC structs the escape analysis stack-allocated.
-        // Scan their FIELDS in place: the object never moves (it's off-arena on
-        // the C stack), but its captured heap pointers must be forwarded across
-        // this collection, else they dangle. NULL until codegen registers the
-        // object post-init (a fully-initialised header + slots). See
-        // vader_gc_frame_t.stack_objs.
-        if (fr->stack_objs != NULL) {
+        if (fr->shape == NULL) {
+            for (uint32_t i = 0; i < fr->nrefs; i++) vader_gc_scan_box(w, fr->ptrs[i]);
+            for (uint32_t i = 0; i < fr->nraw; i++) vader_gc_scan_raw(w, fr->raw[i]);
             for (uint32_t i = 0; i < fr->nstack; i++) {
-                if (fr->stack_objs[i] != NULL) {
-                    (void) vader_gc_scan_object(w, (char*) fr->stack_objs[i]);
-                }
+                if (fr->stack_objs[i] != NULL) (void) vader_gc_scan_object(w, (char*) fr->stack_objs[i]);
             }
+            continue;
+        }
+        const vader_gc_shape_t* shape = fr->shape;
+        void** root = fr->roots;
+        for (uint32_t i = 0; i < shape->nrefs; i++) {
+            vader_gc_scan_box(w, (vader_box_t*) *root++);
+        }
+        for (uint32_t i = 0; i < shape->nraw; i++) {
+            vader_gc_scan_raw(w, (void**) *root++);
+        }
+        // Stack-object roots: their FIELDS are scanned in place, the object
+        // itself never moves (`vader_gc_shape_t.nstack`).
+        for (uint32_t i = 0; i < shape->nstack; i++) {
+            char* object = (char*) *root++;
+            if (object != NULL) (void) vader_gc_scan_object(w, object);
         }
     }
     /* Defer-stack: every entry's `payload.obj` is a vader_fn_t* whose env

@@ -32,11 +32,9 @@ static int32_t snippet$main(void) {
 	int64_t t1;
 	int32_t t2;
 	vader_box_t t3 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l4, &t3 };
-	void** gc_raw_roots[3] = { &l1, &l3, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 3u };
+	void* gc_roots[5] = { &l4, &t3, &l1, &l3, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l0 = INT32_C(0);
 	vader_array_t* _a0_arr = vader_array_new(3u, 1u, 7u, 2u);

@@ -489,10 +489,10 @@ mirror_result :: fn(
     } else {
         roots: CExpression[*]: []
         for name in names[1..<names.len()] {
-            roots.push(cast("void**", address_of(verbatim(name))))
+            roots.push(address_of(verbatim(name)))
         }
         frame :: verbatim("__result_frame")
-        settle.push(array_declaration("void**", "__result_roots", roots))
+        settle.push(array_declaration("void*", "__result_roots", roots))
         count :: number(roots.len())
         settle.push(perform("VADER_GC_PUSH_RAW", [frame, verbatim("__result_roots"), count]))
         settle.push_all(allocations)
@@ -1280,7 +1280,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
         }
         if relay_roots.len() > 0 {
             count :: number(relay_roots.len())
-            before.push(array_declaration("void**", "__relay_roots", relay_roots))
+            before.push(array_declaration("void*", "__relay_roots", relay_roots))
             before.push(perform("VADER_GC_PUSH_RAW", [verbatim("__relay_gc"), verbatim("__relay_roots"), count]))
         }
         pins :: number(if pinned { 1 } else { 0 })
@@ -1393,7 +1393,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     after: CStatement[*]: []
     if write_back_roots.len() > 0 {
         count :: number(write_back_roots.len())
-        before.push(array_declaration("void**", "__wb_roots", write_back_roots))
+        before.push(array_declaration("void*", "__wb_roots", write_back_roots))
         frame :: verbatim("__wb_frame")
         before.push(perform("VADER_GC_PUSH_RAW", [frame, verbatim("__wb_roots"), count]))
         // Popped first, before the write-back that needs the rewritten pointer.
