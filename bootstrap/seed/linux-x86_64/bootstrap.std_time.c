@@ -12,8 +12,9 @@ static int64_t std_time$monotonic_ns(void) {
 	void* l0 = NULL;
 	int32_t t0;
 	int64_t t1;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
 	vader_obj_header_init(_a0_obj, 1677u);
@@ -31,7 +32,8 @@ static int64_t std_time$monotonic_ns(void) {
 int64_t std_time$since(int64_t l0) {
 	int64_t l1, l2;
 	int64_t t0;
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
+	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
 	l1 = std_time$monotonic_ns();
 	l2 = l0;

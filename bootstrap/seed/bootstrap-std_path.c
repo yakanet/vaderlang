@@ -44,8 +44,9 @@ vader_string_t std_path$Path$std_core$Div$div(vader_string_t l0, vader_string_t 
 	vader_string_t l2 = 0;
 	uint8_t l3;
 	vader_string_t t0 = 0;
-	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 4u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	l3 = vader_host_std_core$Runtime$current_os();
@@ -119,7 +120,7 @@ static bool std_path$is_anchored(vader_string_t l0, uint8_t l1) {
 	bool l3;
 	bool t0;
 	l2 = std_path$root_length(l0, l1);
-	t0 = std_string$starts_with(l0, 559u);
+	t0 = std_string$starts_with(l0, 557u);
 	if (t0) {
 		return true;
 	}
@@ -158,8 +159,9 @@ vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2
 	vader_string_t t1 = 0;
 	vader_string_t t3 = 0;
 	int64_t t2;
-	vader_string_t* gc_atom_roots[5] = { &l0, &l1, &l6, &t1, &t3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 5u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l6, &t1, &t3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_core$is_empty_1(l1);
 	if (t0) {
@@ -176,14 +178,14 @@ vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2
 		t1 = std_path$without_trailing_separators(l1, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l1, 559u);
+	t0 = std_string$starts_with(l1, 557u);
 	if (t0) {
 		l4 = std_path$prefix_length(l0, l2);
 		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$ends_with(l0, 559u);
+	t0 = std_string$ends_with(l0, 557u);
 	if (t0) {
 		l3 = true;
 	} else {
@@ -197,7 +199,7 @@ vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2
 		t3 = std_path$without_trailing_separators(t1, l2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	l6 = 559u;
+	l6 = 557u;
 	t1 = concat_3(l0, l6, l1);
 	t3 = std_path$without_trailing_separators(t1, l2);
 	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -249,8 +251,9 @@ vader_string_t std_path$normalize(vader_string_t l0) {
 	vader_string_t l1 = 0;
 	uint8_t l2;
 	vader_string_t t0 = 0;
-	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 3u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 3u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	l2 = vader_host_std_core$Runtime$current_os();
@@ -270,13 +273,9 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	vader_box_t t2 = vader_box_null();
 	vader_string_t t3 = 0;
 	void* t4 = NULL;
-	vader_box_t* gc_roots[2] = { &l8, &t2 };
-	void** gc_raw_roots[3] = { &l5, &l14, &t4 };
-	vader_string_t* gc_atom_roots[3] = { &l0, &l9, &t3 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 2u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-		.natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 2u, .nraw = 3u, .natoms = 3u };
+	void* gc_roots[8] = { &l8, &t2, &l5, &l14, &t4, &l0, &l9, &t3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = (int64_t) vader_string_byte_len(l0);
 	if (l2 == INT64_C(0)) {
@@ -352,7 +351,7 @@ static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
 	l3 = vader_array_length(((vader_array_t*) l5));
 	while ((l2 < l3)) {
 		if ((l2 > INT64_C(0))) {
-			std_string__builder$append(l14, 559u);
+			std_string__builder$append(l14, 557u);
 		}
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l5);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -454,16 +453,14 @@ vader_string_t std_path$to_native(vader_string_t l0) {
 	void* l1 = NULL;
 	uint8_t t0;
 	vader_string_t t1 = 0;
-	void** gc_raw_roots[1] = { &l1 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &l1, &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_std_core$Runtime$current_os();
 	if (!(t0 != INT32_C(0))) {
 		l1 = (void*) &vader_fn_static___lambda_std_path_0;
-		t1 = std_string$replace_chars_where(l0, l1, 1293u);
+		t1 = std_string$replace_chars_where(l0, l1, 1291u);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -479,7 +476,7 @@ vader_string_t std_path$to_path(vader_string_t l0) {
 	uint8_t l1;
 	bool t0;
 	vader_string_t t1;
-	t0 = std_string$ends_with(l0, 559u);
+	t0 = std_string$ends_with(l0, 557u);
 	if (!(t0)) {
 		return l0;
 	}
@@ -491,8 +488,9 @@ vader_string_t std_path$to_path(vader_string_t l0) {
 vader_string_t std_path$to_posix(vader_string_t l0) {
 	uint8_t l1;
 	vader_string_t t0 = 0;
-	vader_string_t* gc_atom_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 2u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_host_std_core$Runtime$current_os();
 	t0 = std_path$to_posix_on(l0, l1);
@@ -506,25 +504,23 @@ static vader_string_t std_path$to_posix_on(vader_string_t l0, uint8_t l1) {
 	int64_t l4;
 	bool t0;
 	vader_string_t t1 = 0;
-	void** gc_raw_roots[1] = { &l2 };
-	vader_string_t* gc_atom_roots[4] = { &l0, &l3, &l5, &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 4u };
+	void* gc_roots[5] = { &l2, &l0, &l3, &l5, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l1 != INT32_C(0)) {
 		{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l2 = (void*) &vader_fn_static___lambda_std_path_1;
-	l3 = std_string$replace_chars_where(l0, l2, 559u);
-	t0 = std_string$starts_with(l3, 574u);
+	l3 = std_string$replace_chars_where(l0, l2, 557u);
+	t0 = std_string$starts_with(l3, 572u);
 	if (t0) {
 		l4 = (int64_t) vader_string_byte_len(l3);
 		l5 = vader_string_byte_slice(l3, INT64_C(8), l4);
-		t1 = concat_2(561u, l5);
+		t1 = concat_2(559u, l5);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$starts_with(l3, 573u);
+	t0 = std_string$starts_with(l3, 571u);
 	if (!(t0)) {
 		{ vader_string_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}

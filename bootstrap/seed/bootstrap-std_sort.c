@@ -18,11 +18,9 @@ static void std_sort$insertion_sort_range__AnyObject(void* l0, int64_t l1, int64
 	void* l10 = NULL;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[5] = { &l0, &l3, &l5, &l8, &l10 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 5u };
+	void* gc_roots[6] = { &t0, &l0, &l3, &l5, &l8, &l10 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -72,11 +70,9 @@ static void std_sort$insertion_sort_range___string__vader_midir_ranges_RangeTall
 	void* l10 = NULL;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[5] = { &l0, &l3, &l5, &l8, &l10 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 5u };
+	void* gc_roots[6] = { &t0, &l0, &l3, &l5, &l8, &l10 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -124,11 +120,9 @@ static void std_sort$insertion_sort_range__i32(void* l0, int64_t l1, int64_t l2,
 	int32_t l5, l8, l10;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[2] = { &l0, &l3 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
+	void* gc_roots[3] = { &t0, &l0, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -173,11 +167,9 @@ static void std_sort$insertion_sort_range__i64(void* l0, int64_t l1, int64_t l2,
 	int64_t l4, l5, l6, l7, l8, l9, l10;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[2] = { &l0, &l3 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
+	void* gc_roots[3] = { &t0, &l0, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -225,13 +217,9 @@ static void std_sort$insertion_sort_range__string(void* l0, int64_t l1, int64_t 
 	vader_string_t l10 = 0;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[2] = { &l0, &l3 };
-	vader_string_t* gc_atom_roots[3] = { &l5, &l8, &l10 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
-		.natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u, .natoms = 3u };
+	void* gc_roots[6] = { &t0, &l0, &l3, &l5, &l8, &l10 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l4 = vader_chk_add(i64, l1, INT64_C(1));
 	while ((l4 < l2)) {
@@ -285,11 +273,9 @@ static void std_sort$merge_sort_range__AnyObject(void* l0, void* l1, int64_t l2,
 	void* l14 = NULL;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[9] = { &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 9u };
+	void* gc_roots[10] = { &t0, &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -392,11 +378,9 @@ static void std_sort$merge_sort_range___string__vader_midir_ranges_RangeTally_(v
 	void* l14 = NULL;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[9] = { &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 9u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 9u };
+	void* gc_roots[10] = { &t0, &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -494,11 +478,9 @@ static void std_sort$merge_sort_range__i32(void* l0, void* l1, int64_t l2, int64
 	int32_t l7, l10, l11, l12, l13, l14;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &t0, &l0, &l1, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -590,11 +572,9 @@ static void std_sort$merge_sort_range__i64(void* l0, void* l1, int64_t l2, int64
 	int64_t l5, l6, l7, l8, l9, l10, l11, l12, l13, l14;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &t0, &l0, &l1, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -692,13 +672,9 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 	vader_string_t l14 = 0;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
-	vader_string_t* gc_atom_roots[6] = { &l7, &l10, &l11, &l12, &l13, &l14 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-		.natoms = 6u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u, .natoms = 6u };
+	void* gc_roots[10] = { &t0, &l0, &l1, &l4, &l7, &l10, &l11, &l12, &l13, &l14 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = vader_chk_sub(i64, l3, l2);
 	if ((l5 < INT64_C(2))) {
@@ -797,11 +773,9 @@ void* std_sort$sort___string__vader_midir_ranges_RangeTally_(vader_box_t l0, voi
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect___string__vader_midir_ranges_RangeTally_(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -817,11 +791,9 @@ void* std_sort$sort__i32(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__i32(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -837,11 +809,9 @@ void* std_sort$sort__i64(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__i64(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -857,11 +827,9 @@ void* std_sort$sort__string(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__string(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -877,11 +845,9 @@ void* std_sort$sort__toolchain_diagnostics_Diagnostic(vader_box_t l0, void* l1) 
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__toolchain_diagnostics_Diagnostic(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -897,11 +863,9 @@ void* std_sort$sort__vader_core_symbol_Symbol(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__vader_core_symbol_Symbol(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -917,11 +881,9 @@ void* std_sort$sort__vader_front_effects_LambdaCalls(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__vader_front_effects_LambdaCalls(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -937,11 +899,9 @@ void* std_sort$sort__vader_lower_PendingFnInstance(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__vader_lower_PendingFnInstance(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -957,11 +917,9 @@ void* std_sort$sort__vader_midir_ranges_RangeSite(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__vader_midir_ranges_RangeSite(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -977,11 +935,9 @@ void* std_sort$sort__vader_vm_GuestThread(vader_box_t l0, void* l1) {
 	void* l2 = NULL;
 	void* l4 = NULL;
 	int64_t l3;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[3] = { &l1, &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_iter$collect__vader_vm_GuestThread(l0);
 	l3 = vader_array_length(((vader_array_t*) l2));

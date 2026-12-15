@@ -14,13 +14,9 @@ vader_string_t std_io$IOError$std_core$Error$message(void* l0) {
 void* std_io$bytes_of(vader_box_t l0) {
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[1] = { &t1 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
-		.natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 1u, .natoms = 1u };
+	void* gc_roots[3] = { &l0, &t1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l0.tag == 1102u) {
 		t0 = l0.payload.s;
@@ -34,11 +30,9 @@ void* std_io$bytes_of(vader_box_t l0) {
 static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) {
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	void** gc_raw_roots[1] = { &t1 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &t1, &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
@@ -53,47 +47,47 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(1)) {
-		l2 = 2729u;
+		l2 = 2728u;
 		return l2;
 	}
 	if (l0 == INT32_C(2)) {
-		l2 = 3298u;
+		l2 = 3295u;
 	} else if (l0 == INT32_C(3)) {
-		l2 = 2956u;
+		l2 = 2953u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 2115u;
+		l2 = 2113u;
 	} else if (l0 == INT32_C(5)) {
-		l2 = 3215u;
+		l2 = 3212u;
 	} else if (l0 == INT32_C(6)) {
-		l2 = 2983u;
+		l2 = 2980u;
 	} else if (l0 == INT32_C(7)) {
-		l2 = 4017u;
+		l2 = 4012u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2278u;
+		l2 = 2276u;
 	} else if (l0 == INT32_C(9)) {
-		l2 = 3204u;
+		l2 = 3201u;
 	} else if (l0 == INT32_C(10)) {
-		l2 = 2971u;
+		l2 = 2968u;
 	} else if (l0 == INT32_C(11)) {
-		l2 = 2524u;
+		l2 = 2523u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2239u;
+		l2 = 2237u;
 	} else if (l0 == INT32_C(13)) {
-		l2 = 2577u;
+		l2 = 2576u;
 	} else if (l0 == INT32_C(14)) {
-		l2 = 2456u;
+		l2 = 2454u;
 	} else if (l0 == INT32_C(15)) {
-		l2 = 2457u;
+		l2 = 2455u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 2107u;
+		l2 = 2105u;
 	} else if (l0 == INT32_C(17)) {
-		l2 = 2108u;
+		l2 = 2106u;
 	} else if (l0 == INT32_C(18)) {
-		l2 = 3217u;
+		l2 = 3214u;
 	} else if (l0 == INT32_C(19)) {
-		l2 = 3624u;
+		l2 = 3622u;
 	} else if (l0 == INT32_C(20)) {
-		l2 = 3630u;
+		l2 = 3628u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -106,11 +100,9 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {
 	uint8_t l2;
 	void* t0 = NULL;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &t0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_io$win32_error_kind((uint32_t) (int32_t) l0);
 	t0 = std_io$classified_error(l1, l2, l0);
@@ -120,11 +112,9 @@ static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {
 void* std_io$last_io_error(vader_string_t l0) {
 	uint32_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[1] = { &t1 };
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &t1, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_host_system_windows$get_last_error();
 	t1 = std_io$io_error_of(((int32_t) (uint32_t) t0), l0);

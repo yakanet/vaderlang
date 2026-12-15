@@ -40,13 +40,9 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 	vader_string_t l6 = 0;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[2] = { &l1, &l2 };
-	vader_string_t* gc_atom_roots[3] = { &l0, &l5, &l6 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
-		.natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u, .natoms = 3u };
+	void* gc_roots[6] = { &t0, &l1, &l2, &l0, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l1;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -60,7 +56,7 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 		if (l0 == l5) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
-		l6 = concat_2(l5, 559u);
+		l6 = concat_2(l5, 557u);
 		t1 = std_string$starts_with(l0, l6);
 		if (t1) {
 			{ vader_gc_top = gc_frame.prev; return true; }
@@ -79,11 +75,9 @@ vader_string_t vader_support_text$sanitise_ident(vader_string_t l0) {
 	void* t0 = NULL;
 	bool t1;
 	vader_string_t t2 = 0;
-	void** gc_raw_roots[2] = { &l1, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &t2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
+	void* gc_roots[4] = { &l1, &t0, &l0, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
 	t0 = (void*) _a0_arr;

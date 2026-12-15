@@ -5,8 +5,9 @@ void system_darwin$ns_get_executable_path(void* l0, uint32_t l1, int32_t* __o0, 
 	int32_t l3;
 	uint32_t l4;
 	int32_t t0;
-	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(422u, 1u, 3u, 1109u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) (int32_t) (uint32_t) l1;

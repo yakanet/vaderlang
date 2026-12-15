@@ -148,7 +148,7 @@ vader_box_t vader_fn_lift___lambda_vader_core_types_2(void* env, vader_box_t a0,
 static bool __lambda_vader_core_types_0(void* l0) {
 	vader_string_t t0;
 	t0 = ((vader_struct_toolchain_ast$Decorator_t*) l0)->f_name;
-	return t0 == 3543u;
+	return t0 == 3541u;
 }
 
 bool __lambda_vader_core_types_1(void* l0) {
@@ -170,13 +170,9 @@ bool __lambda_vader_core_types_2(void* l0, int64_t l1, int64_t l2) {
 	vader_string_t l6 = 0;
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[3] = { &l0, &l3, &l5 };
-	vader_string_t* gc_atom_roots[2] = { &l4, &l6 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 3u, .raw = gc_raw_roots,
-		.natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 3u, .natoms = 2u };
+	void* gc_roots[6] = { &t0, &l0, &l3, &l5, &l4, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct___lambda_env_vader_core_types_3_t*) l0)->f_cap_0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
@@ -224,7 +220,7 @@ bool __lambda_vader_core_types_8(void) {
 static bool __lambda_vader_core_types_9(void* l0) {
 	vader_string_t t0;
 	t0 = ((vader_struct_toolchain_ast$StructField_t*) l0)->f_name;
-	return t0 == 3363u;
+	return t0 == 3360u;
 }
 
 static bool vader_core_types$absorbed(void* l0, void* l1, void* l2) {
@@ -237,11 +233,9 @@ static bool vader_core_types$absorbed(void* l0, void* l1, void* l2) {
 	bool l9;
 	vader_string_t t0 = 0;
 	bool t1;
-	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l12 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 8u, .natoms = 1u };
+	void* gc_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l12, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$primitive_name(l0);
 	if (t0 == 0u) {
@@ -424,19 +418,17 @@ vader_string_t vader_core_types$any_name(void* l0) {
 	bool t0;
 	t0 = ((vader_struct_vader_core_types$AnyType_t*) l0)->f_object;
 	if (t0) {
-		return 709u;
+		return 707u;
 	}
-	return 708u;
+	return 706u;
 }
 
 bool vader_core_types$any_type(void* l0, void* l1) {
 	vader_box_t t0 = vader_box_null();
 	bool t1;
-	vader_box_t* gc_roots[1] = { &t0 };
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 2u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 2u };
+	void* gc_roots[3] = { &t0, &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l1;
 	t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_ref_box(l0));
@@ -484,8 +476,9 @@ static bool vader_core_types$any_type_each(void* l0, void* l1) {
 	int64_t l3, l4;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -537,8 +530,9 @@ void* vader_core_types$array_kinds_meet(void* l0, void* l1) {
 	void* l2 = NULL;
 	void* l3 = NULL;
 	bool t0;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u)) {
 		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
@@ -565,11 +559,9 @@ static vader_string_t vader_core_types$array_suffix(void* l0) {
 	uint8_t l1;
 	int64_t l2;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_kind;
 	l2 = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_length;
@@ -582,8 +574,9 @@ static void vader_core_types$bind_infer_var(void* l0, void* l1, void* l2, void* 
 	void* l6 = NULL;
 	void* l7 = NULL;
 	bool t0;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$type_contains_unresolved(l1);
 	if (t0) {
@@ -762,11 +755,9 @@ vader_string_t vader_core_types$canonical_args_key(void* l0) {
 	int64_t t0;
 	void* t1 = NULL;
 	vader_string_t t2 = 0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l6, &t1 };
-	vader_string_t* gc_atom_roots[2] = { &l7, &t2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u, .natoms = 2u };
+	void* gc_roots[7] = { &l0, &l1, &l3, &l6, &t1, &l7, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if (t0 == INT64_C(0)) {
@@ -809,15 +800,13 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 	vader_string_t t0 = 0;
 	int32_t t1;
 	bool t2;
-	void** gc_raw_roots[2] = { &l0, &l4 };
-	vader_string_t* gc_atom_roots[3] = { &l1, &l6, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 3u };
+	void* gc_roots[5] = { &l0, &l4, &l1, &l6, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		l1 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
-		t0 = concat_2(3272u, l1);
+		t0 = concat_2(3269u, l1);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
@@ -826,12 +815,12 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 		l3 = (int64_t) vader_string_byte_len(l1);
 		l4 = (void*) vader_buffer_new((size_t) (INT64_C(23) + l3));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l4, l3, 3384u);
+		l3 = std_core$write_string_at(l4, l3, 3381u);
 		l5 = ((int64_t) (int32_t) l2);
 		l3 = std_core$write_int(l4, l3, l5);
-		l3 = std_core$write_string_at(l4, l3, 640u);
+		l3 = std_core$write_string_at(l4, l3, 638u);
 		l3 = std_core$write_string_at(l4, l3, l1);
-		l3 = std_core$write_string_at(l4, l3, 662u);
+		l3 = std_core$write_string_at(l4, l3, 660u);
 		t0 = std_core$finish_buffer(l4, l3);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -841,41 +830,41 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 		l3 = (int64_t) vader_string_byte_len(l1);
 		l4 = (void*) vader_buffer_new((size_t) (INT64_C(23) + l3));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l4, l3, 3527u);
+		l3 = std_core$write_string_at(l4, l3, 3525u);
 		l5 = ((int64_t) (int32_t) l2);
 		l3 = std_core$write_int(l4, l3, l5);
-		l3 = std_core$write_string_at(l4, l3, 640u);
+		l3 = std_core$write_string_at(l4, l3, 638u);
 		l3 = std_core$write_string_at(l4, l3, l1);
-		l3 = std_core$write_string_at(l4, l3, 662u);
+		l3 = std_core$write_string_at(l4, l3, 660u);
 		t0 = std_core$finish_buffer(l4, l3);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u)) {
 		l1 = vader_core_types$array_suffix(l0);
 		l6 = vader_core_types$canonical_key(((vader_struct_vader_core_types$ArrayType_t*) l0)->f_element);
-		t0 = concat_5(1931u, l1, 386u, l6, 403u);
+		t0 = concat_5(1929u, l1, 386u, l6, 403u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		l1 = vader_core_types$canonical_args_key(((vader_struct_vader_core_types$TupleType_t*) l0)->f_elements);
-		t0 = concat_3(1199u, l1, 662u);
+		t0 = concat_3(1197u, l1, 660u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2031u)) {
 		l1 = vader_core_types$canonical_args_key(((vader_struct_vader_core_types$FnType_t*) l0)->f_params);
 		l6 = vader_core_types$canonical_key(((vader_struct_vader_core_types$FnType_t*) l0)->f_return_type);
-		t0 = concat_4(794u, l1, 667u, l6);
+		t0 = concat_4(792u, l1, 665u, l6);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2052u)) {
 		l1 = vader_core_types$canonical_args_key(((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants);
-		t0 = concat_3(1217u, l1, 662u);
+		t0 = concat_3(1215u, l1, 660u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2049u)) {
 		l4 = (void*) vader_buffer_new((size_t) INT64_C(21));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l4, l3, 946u);
+		l3 = std_core$write_string_at(l4, l3, 944u);
 		t1 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TypeParamType_t*) l0)->f_symbol)->f_id;
 		l5 = ((int64_t) (int32_t) t1);
 		l3 = std_core$write_int(l4, l3, l5);
@@ -885,7 +874,7 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2030u)) {
 		l4 = (void*) vader_buffer_new((size_t) INT64_C(21));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l4, l3, 2544u);
+		l3 = std_core$write_string_at(l4, l3, 2543u);
 		t1 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$EnumType_t*) l0)->f_symbol)->f_id;
 		l5 = ((int64_t) (int32_t) t1);
 		l3 = std_core$write_int(l4, l3, l5);
@@ -895,7 +884,7 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2029u)) {
 		l4 = (void*) vader_buffer_new((size_t) INT64_C(21));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l4, l3, 2489u);
+		l3 = std_core$write_string_at(l4, l3, 2488u);
 		t1 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$DistinctType_t*) l0)->f_symbol)->f_id;
 		l5 = ((int64_t) (int32_t) t1);
 		l3 = std_core$write_int(l4, l3, l5);
@@ -907,39 +896,39 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2048u)) {
-		{ vader_gc_top = gc_frame.prev; return 920u; }
+		{ vader_gc_top = gc_frame.prev; return 918u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2042u)) {
-		{ vader_gc_top = gc_frame.prev; return 1043u; }
+		{ vader_gc_top = gc_frame.prev; return 1041u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2053u)) {
-		{ vader_gc_top = gc_frame.prev; return 670u; }
+		{ vader_gc_top = gc_frame.prev; return 668u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2037u)) {
 		{ vader_gc_top = gc_frame.prev; return 316u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2034u)) {
-		{ vader_gc_top = gc_frame.prev; return 797u; }
-	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2032u)) {
 		{ vader_gc_top = gc_frame.prev; return 795u; }
 	}
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2032u)) {
+		{ vader_gc_top = gc_frame.prev; return 793u; }
+	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2033u)) {
-		{ vader_gc_top = gc_frame.prev; return 796u; }
+		{ vader_gc_top = gc_frame.prev; return 794u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2027u)) {
 		t2 = ((vader_struct_vader_core_types$AnyType_t*) l0)->f_object;
 		if (t2) {
-			{ vader_gc_top = gc_frame.prev; return 701u; }
+			{ vader_gc_top = gc_frame.prev; return 699u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 700u; }
+		{ vader_gc_top = gc_frame.prev; return 698u; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2035u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	l4 = (void*) vader_buffer_new((size_t) INT64_C(21));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l4, l3, 839u);
+	l3 = std_core$write_string_at(l4, l3, 837u);
 	t1 = ((vader_struct_vader_core_types$InferVar_t*) l0)->f_id;
 	l5 = ((int64_t) (int32_t) t1);
 	l3 = std_core$write_int(l4, l3, l5);
@@ -950,8 +939,9 @@ vader_string_t vader_core_types$canonical_key(void* l0) {
 bool vader_core_types$carries_own_tag(void* l0) {
 	bool l1;
 	bool t0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
 		t0 = vader_core_types$is_untagged(l0);
@@ -982,8 +972,9 @@ static bool vader_core_types$check_common(void* l0, void* l1) {
 	void* l5 = NULL;
 	int64_t l3, l4;
 	bool t0;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l5 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l5 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2052u)) {
 		l2 = ((vader_struct_vader_core_types$UnionType_t*) l1)->f_variants;
@@ -1014,8 +1005,9 @@ static void* vader_core_types$collapse_distinct(void* l0, bool l1) {
 	bool t0;
 	void* t1 = NULL;
 	void* t2 = NULL;
-	void** gc_raw_roots[6] = { &l0, &l2, &l3, &l6, &t1, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l2, &l3, &l6, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2039u || ((vader_obj_header_t*) l0)->type_index == 2040u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1091,11 +1083,12 @@ static void* vader_core_types$collapse_each(void* l0, bool l1) {
 	int64_t l4, l5;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l2, &l3, &l6, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l2, &l3, &l6, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3254u);
 	l2 = (void*) _a0_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -1116,8 +1109,9 @@ static void vader_core_types$collect_structs(void* l0, void* l1) {
 	void* l2 = NULL;
 	int64_t l3, l4;
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
 		l2 = l0;
@@ -1153,8 +1147,9 @@ static void vader_core_types$collect_variant(void* l0, void* l1) {
 	int64_t l3, l4;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l5, &l6, &l7, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 8u };
+	void* gc_roots[8] = { &l0, &l1, &l2, &l5, &l6, &l7, &l8, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2037u)) {
 		{ vader_gc_top = gc_frame.prev; return; }
@@ -1211,11 +1206,9 @@ static bool vader_core_types$comes_before(void* l0, vader_string_t l1, void* l2,
 	vader_string_t l6 = 0;
 	vader_string_t l7 = 0;
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l2 };
-	vader_string_t* gc_atom_roots[6] = { &l1, &l3, &l4, &l5, &l6, &l7 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 6u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 6u };
+	void* gc_roots[8] = { &l0, &l2, &l1, &l3, &l4, &l5, &l6, &l7 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l1 != l3) {
 		t0 = std_string$compare_ascending_ci(l1, l3);
@@ -1243,8 +1236,9 @@ void* vader_core_types$common_structs(void* l0, void* l1) {
 	bool l10;
 	int64_t t0;
 	bool t1;
-	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9, &l13 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u };
+	void* gc_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9, &l13 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(634u, 0u, 13u, 2043u);
 	l2 = (void*) _a0_arr;
@@ -1305,14 +1299,15 @@ void* vader_core_types$compared_pairs(void* l0, void* l1) {
 	void* l12 = NULL;
 	int64_t l5, l6, l9, l10;
 	bool t0;
-	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l11, &l12 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u };
+	void* gc_roots[9] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l11, &l12 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(428u, 0u, 13u, 1126u);
 	l2 = (void*) _a0_arr;
 	l4 = vader_core_types$union_variants(l0);
 	if (l4 == NULL) {
-		vader_array_t* _a1_arr = vader_array_new(895u, 1u, 13u, 3253u);
+		vader_array_t* _a1_arr = vader_array_new(895u, 1u, 13u, 3254u);
 		((void**) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = l0;
 		l3 = (void*) _a1_arr;
 	} else {
@@ -1327,7 +1322,7 @@ void* vader_core_types$compared_pairs(void* l0, void* l1) {
 		l4 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l6);
 		l8 = vader_core_types$union_variants(l1);
 		if (l8 == NULL) {
-			vader_array_t* _a3_arr = vader_array_new(895u, 1u, 13u, 3253u);
+			vader_array_t* _a3_arr = vader_array_new(895u, 1u, 13u, 3254u);
 			((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l1;
 			l7 = (void*) _a3_arr;
 		} else {
@@ -1361,8 +1356,9 @@ void* vader_core_types$compared_pairs(void* l0, void* l1) {
 static bool vader_core_types$compares_with(void* l0, void* l1) {
 	bool l2;
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$same_variant(l0, l1);
 	if (t0) {
@@ -1531,7 +1527,7 @@ void* vader_core_types$core_trait_arg(void* l0, vader_string_t l1) {
 
 vader_string_t vader_core_types$core_trait_key(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = vader_core_mangle$declaration_mangle(3443u, l0, 0u);
+	t0 = vader_core_mangle$declaration_mangle(3441u, l0, 0u);
 	return t0;
 }
 
@@ -1540,12 +1536,13 @@ void* vader_core_types$counterpart(void* l0, void* l1) {
 	void* l3 = NULL;
 	int64_t l4, l5;
 	bool t0;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_core_types$union_variants(l0);
 	if (l3 == NULL) {
-		vader_array_t* _a0_arr = vader_array_new(895u, 1u, 13u, 3253u);
+		vader_array_t* _a0_arr = vader_array_new(895u, 1u, 13u, 3254u);
 		((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l0;
 		l2 = (void*) _a0_arr;
 	} else {
@@ -1586,11 +1583,9 @@ vader_string_t vader_core_types$declaration_key(void* l0) {
 	int64_t l2, l3;
 	int32_t t0;
 	vader_string_t t1 = 0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_string_t* gc_atom_roots[1] = { &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
+	void* gc_roots[3] = { &l0, &l1, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(21));
 	l2 = INT64_C(0);
@@ -1609,8 +1604,9 @@ void* vader_core_types$default_free_members(void* l0) {
 	int64_t l3, l4;
 	void* t0 = NULL;
 	int64_t t1;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_core_types$union_variants(l0);
 	if (l1 == NULL) {
@@ -1622,7 +1618,7 @@ void* vader_core_types$default_free_members(void* l0) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t1 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 	l2 = (void*) _a0_arr;
 	l3 = vader_array_length(((vader_array_t*) l1));
 	l4 = INT64_C(0);
@@ -1668,11 +1664,9 @@ vader_box_t vader_core_types$dispatched_instance_key(vader_string_t l0, void* l1
 	vader_string_t l3 = 0;
 	bool t0;
 	int64_t t1;
-	void** gc_raw_roots[2] = { &l1, &l2 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &l3 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
+	void* gc_roots[4] = { &l1, &l2, &l0, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = std_collections$is_empty__string__string(l2);
 	if (t0) {
@@ -1704,11 +1698,9 @@ vader_string_t vader_core_types$display_bounds(void* l0) {
 	bool t0;
 	vader_string_t t1 = 0;
 	uint64_t t2;
-	void** gc_raw_roots[2] = { &l0, &l5 };
-	vader_string_t* gc_atom_roots[3] = { &l3, &l4, &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 3u };
+	void* gc_roots[5] = { &l0, &l5, &l3, &l4, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_support_integer$Interval_t*) l0)->f_lo_open;
 	l2 = ((vader_struct_vader_support_integer$Interval_t*) l0)->f_lo;
@@ -1749,11 +1741,9 @@ vader_string_t vader_core_types$display_range(void* l0) {
 	vader_string_t l4 = 0;
 	bool l2;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[4] = { &l1, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 4u };
+	void* gc_roots[5] = { &l0, &l1, &l3, &l4, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_support_integer$machine_integer_name(((vader_struct_vader_core_types$RangeType_t*) l0)->f_bounds);
 	if (l1 != 0u) {
@@ -1768,18 +1758,18 @@ vader_string_t vader_core_types$display_range(void* l0) {
 		l2 = false;
 	}
 	if (l2) {
-		t0 = concat_3(1378u, l1, 1378u);
+		t0 = concat_3(1376u, l1, 1376u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t0 = ((vader_struct_vader_core_types$RangeType_t*) l0)->f_name;
 	if (!(t0 == 0u)) {
 		l3 = ((vader_struct_vader_core_types$RangeType_t*) l0)->f_name;
 		l4 = vader_core_types$display_bounds(((vader_struct_vader_core_types$RangeType_t*) l0)->f_bounds);
-		t0 = concat_5(1378u, l3, 1380u, l4, 403u);
+		t0 = concat_5(1376u, l3, 1378u, l4, 403u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l1 = vader_core_types$display_bounds(((vader_struct_vader_core_types$RangeType_t*) l0)->f_bounds);
-	t0 = concat_3(1378u, l1, 1378u);
+	t0 = concat_3(1376u, l1, 1376u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1788,11 +1778,9 @@ vader_string_t vader_core_types$display_type(void* l0) {
 	vader_string_t t0 = 0;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 1u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
@@ -1817,25 +1805,25 @@ vader_string_t vader_core_types$display_type(void* l0) {
 			}
 		} else {
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2053u)) {
-				{ vader_gc_top = gc_frame.prev; return 670u; }
+				{ vader_gc_top = gc_frame.prev; return 668u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2037u)) {
-				{ vader_gc_top = gc_frame.prev; return 3176u; }
+				{ vader_gc_top = gc_frame.prev; return 3173u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2034u)) {
-				{ vader_gc_top = gc_frame.prev; return 4061u; }
+				{ vader_gc_top = gc_frame.prev; return 4056u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2033u)) {
-				{ vader_gc_top = gc_frame.prev; return 4060u; }
+				{ vader_gc_top = gc_frame.prev; return 4055u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2032u)) {
-				{ vader_gc_top = gc_frame.prev; return 4059u; }
+				{ vader_gc_top = gc_frame.prev; return 4054u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2042u)) {
-				{ vader_gc_top = gc_frame.prev; return 1045u; }
+				{ vader_gc_top = gc_frame.prev; return 1043u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2048u)) {
-				{ vader_gc_top = gc_frame.prev; return 3652u; }
+				{ vader_gc_top = gc_frame.prev; return 3650u; }
 			}
 			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2027u)) {
 				t0 = vader_core_types$any_name(l0);
@@ -1867,8 +1855,9 @@ vader_string_t vader_core_types$display_type(void* l0) {
 void* vader_core_types$enum_data_of(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
-	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2030u)) {
 		l2 = ((vader_struct_vader_core_types$EnumType_t*) l0)->f_data;
@@ -1892,13 +1881,11 @@ void* vader_core_types$enum_value_runs(void* l0) {
 	int64_t l3, l6, l7, l9, l10;
 	vader_box_t l8 = vader_box_null();
 	int64_t t0;
-	vader_box_t* gc_roots[1] = { &l8 };
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l4, &l5 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 5u };
+	void* gc_roots[6] = { &l8, &l0, &l1, &l2, &l4, &l5 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(850u, 0u, 13u, 2681u);
+	vader_array_t* _a0_arr = vader_array_new(850u, 0u, 13u, 2682u);
 	l1 = (void*) _a0_arr;
 	l2 = ((vader_struct_vader_core_types$EnumType_t*) l0)->f_indices;
 	l3 = ((vader_struct_std_collections$Map__string__i64_t*) l2)->f_size;
@@ -2134,8 +2121,9 @@ static void* vader_core_types$erase_params_in(void* l0) {
 	int64_t l5, l6;
 	void* t0 = NULL;
 	int64_t t1;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l7, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l7, &l8, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2049u)) {
 		t0 = (void*) &vader_data_55;
@@ -2163,7 +2151,7 @@ static void* vader_core_types$erase_params_in(void* l0) {
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		l2 = ((vader_struct_vader_core_types$TupleType_t*) l0)->f_elements;
 		t1 = vader_array_length(((vader_array_t*) l2));
-		vader_array_t* _a3_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+		vader_array_t* _a3_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 		l3 = (void*) _a3_arr;
 		l5 = vader_array_length(((vader_array_t*) l2));
 		l6 = INT64_C(0);
@@ -2181,7 +2169,7 @@ static void* vader_core_types$erase_params_in(void* l0) {
 		l2 = ((vader_struct_vader_core_types$StructType_t*) l0)->f_symbol;
 		l3 = ((vader_struct_vader_core_types$StructType_t*) l0)->f_args;
 		t1 = vader_array_length(((vader_array_t*) l3));
-		vader_array_t* _a5_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+		vader_array_t* _a5_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 		l7 = (void*) _a5_arr;
 		l5 = vader_array_length(((vader_array_t*) l3));
 		l6 = INT64_C(0);
@@ -2199,7 +2187,7 @@ static void* vader_core_types$erase_params_in(void* l0) {
 		l2 = ((vader_struct_vader_core_types$TraitType_t*) l0)->f_symbol;
 		l3 = ((vader_struct_vader_core_types$TraitType_t*) l0)->f_args;
 		t1 = vader_array_length(((vader_array_t*) l3));
-		vader_array_t* _a7_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+		vader_array_t* _a7_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 		l7 = (void*) _a7_arr;
 		l5 = vader_array_length(((vader_array_t*) l3));
 		l6 = INT64_C(0);
@@ -2220,7 +2208,7 @@ static void* vader_core_types$erase_params_in(void* l0) {
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2031u)) {
 		l2 = ((vader_struct_vader_core_types$FnType_t*) l0)->f_params;
 		t1 = vader_array_length(((vader_array_t*) l2));
-		vader_array_t* _a10_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+		vader_array_t* _a10_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 		l3 = (void*) _a10_arr;
 		l5 = vader_array_length(((vader_array_t*) l2));
 		l6 = INT64_C(0);
@@ -2240,7 +2228,7 @@ static void* vader_core_types$erase_params_in(void* l0) {
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2052u)) {
 		l2 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
 		t1 = vader_array_length(((vader_array_t*) l2));
-		vader_array_t* _a13_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+		vader_array_t* _a13_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 		l3 = (void*) _a13_arr;
 		l5 = vader_array_length(((vader_array_t*) l2));
 		l6 = INT64_C(0);
@@ -2278,8 +2266,9 @@ static void* vader_core_types$erase_ranges(void* l0) {
 	int64_t l6;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2352,11 +2341,12 @@ static void* vader_core_types$erase_ranges_each(void* l0) {
 	int64_t l3, l4;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3254u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -2377,8 +2367,9 @@ static void* vader_core_types$erase_ranges_each(void* l0) {
 void* vader_core_types$erase_type_params(void* l0) {
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$type_contains_type_param(l0);
 	if (t0) {
@@ -2392,8 +2383,9 @@ static void* vader_core_types$erase_union(void* l0) {
 	bool t0;
 	void* t1 = NULL;
 	void* t2 = NULL;
-	void** gc_raw_roots[3] = { &l0, &t1, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$contains_range(l0, true);
 	if (!(t0)) {
@@ -2439,8 +2431,9 @@ static bool vader_core_types$fits_tuple_field(void* l0, void* l1) {
 	bool l2;
 	void* l3 = NULL;
 	bool t0;
-	void** gc_raw_roots[3] = { &l0, &l1, &l3 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$adopts_any_layout(l0);
 	if (t0) {
@@ -2469,8 +2462,9 @@ static bool vader_core_types$fn_param_compatible(void* l0, void* l1) {
 
 static bool vader_core_types$fn_signature_compatible(void* l0, void* l1) {
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_assignable(l0, l1);
 	if (t0) {
@@ -2484,8 +2478,9 @@ void vader_core_types$for_each_type(void* l0, void* l1) {
 	void* l2 = NULL;
 	int64_t l3, l4;
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l1;
 	((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_ref_box(l0));
@@ -2594,10 +2589,10 @@ void* vader_core_types$free_member(void* l0) {
 bool vader_core_types$has_builtin_impl(void* l0, vader_string_t l1) {
 	bool l2;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2030u)) {
-		if (l1 == 3455u) {
+		if (l1 == 3453u) {
 			l2 = true;
 		} else {
-			l2 = l1 == 3457u;
+			l2 = l1 == 3455u;
 		}
 		return l2;
 	}
@@ -2615,8 +2610,9 @@ bool vader_core_types$has_nominal_tag(void* l0) {
 
 bool vader_core_types$has_run_time_tag(void* l0) {
 	uint8_t t0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$holding_of(l0);
 	{ bool __vret = t0 == INT32_C(0); vader_gc_top = gc_frame.prev; return __vret; }
@@ -2624,8 +2620,9 @@ bool vader_core_types$has_run_time_tag(void* l0) {
 
 static void* vader_core_types$held_as(uint8_t l0, uint8_t l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$Representation_t* _a0_obj = (vader_struct_vader_core_types$Representation_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$Representation_t));
 	vader_obj_header_init(_a0_obj, 2041u);
@@ -2678,8 +2675,9 @@ void* vader_core_types$held_values(void* l0) {
 
 uint8_t vader_core_types$holding_of(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$representation_of(l0);
 	{ uint8_t __vret = ((vader_struct_vader_core_types$Representation_t*) t0)->f_holding; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2691,8 +2689,9 @@ static bool vader_core_types$holds_dynamic_or_fixed_array(void* l0) {
 	void* l5 = NULL;
 	int64_t l2, l3;
 	bool t0;
-	void** gc_raw_roots[4] = { &l0, &l1, &l4, &l5 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l4, &l5 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	l2 = vader_array_length(((vader_array_t*) l1));
@@ -2821,18 +2820,16 @@ static bool vader_core_types$holds_refinement_union(void* l0) {
 vader_string_t vader_core_types$impl_base_key(void* l0) {
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
+	void* gc_roots[3] = { &l0, &t1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2030u || ((vader_obj_header_t*) l0)->type_index == 2043u || ((vader_obj_header_t*) l0)->type_index == 2046u))) {
 		t0 = vader_core_types$declaration_key(VADER_UNION_FIELD(void*, vader_struct_vader_core_types$DistinctType_t, f_symbol, l0));
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u)) {
-		{ vader_gc_top = gc_frame.prev; return 1288u; }
+		{ vader_gc_top = gc_frame.prev; return 1286u; }
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2040u)) {
 		t1 = vader_core_types$storage_integer(l0);
@@ -2850,8 +2847,9 @@ vader_string_t vader_core_types$impl_base_key(void* l0) {
 static void* vader_core_types$instance_type(void* l0) {
 	void* t0 = NULL;
 	void* t1 = NULL;
-	void** gc_raw_roots[3] = { &l0, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &t0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$collapse_distinct(l0, true);
 	t1 = vader_core_types$slices_within(t0);
@@ -2861,8 +2859,9 @@ static void* vader_core_types$instance_type(void* l0) {
 void* vader_core_types$instance_types(void* l0) {
 	void* t0 = NULL;
 	void* t1 = NULL;
-	void** gc_raw_roots[3] = { &l0, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &t0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$collapse_each(l0, true);
 	t1 = vader_core_types$slices_within_each(t0);
@@ -2902,11 +2901,9 @@ void* vader_core_types$integer_set(void* l0) {
 	void* t1 = NULL;
 	void* t2 = NULL;
 	bool t3;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &t1, &t2 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u, .natoms = 1u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &t1, &t2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2039u || ((vader_obj_header_t*) l0)->type_index == 2040u)))) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
@@ -2914,7 +2911,7 @@ void* vader_core_types$integer_set(void* l0) {
 	l1 = vader_core_types$strip_distinct(l0);
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l1)->f_name;
-		if (t0 == 2404u) {
+		if (t0 == 2402u) {
 			t1 = (void*) &vader_data_59;
 			t2 = vader_host___copy__vader_support_integer_Interval__(t1);
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2931,7 +2928,7 @@ void* vader_core_types$integer_set(void* l0) {
 	}
 	t3 = ((vader_struct_vader_support_integer$Interval_t*) l1)->f_hi_open;
 	if (!(t3)) {
-		vader_array_t* _a0_arr = vader_array_new(850u, 1u, 13u, 2681u);
+		vader_array_t* _a0_arr = vader_array_new(850u, 1u, 13u, 2682u);
 		((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l1;
 		t1 = (void*) _a0_arr;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2950,8 +2947,9 @@ static void* vader_core_types$interval_hull(void* l0) {
 	int64_t l1, l2;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if (!(t0 == INT64_C(0))) {
@@ -2978,8 +2976,9 @@ bool vader_core_types$is_assignable(void* l0, void* l1) {
 	void* l6 = NULL;
 	bool l4;
 	bool t0;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2053u)) {
 		{ vader_gc_top = gc_frame.prev; return true; }
@@ -3059,8 +3058,9 @@ static bool vader_core_types$is_assignable_array(void* l0, void* l1, void* l2) {
 	void* l3 = NULL;
 	void* l4 = NULL;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2028u))) {
 		l3 = l2;
@@ -3095,8 +3095,9 @@ static bool vader_core_types$is_assignable_fn(void* l0, void* l1, void* l2) {
 	void* l5 = NULL;
 	void* l6 = NULL;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2031u))) {
 		t0 = vader_core_types$check_common(l0, l2);
@@ -3133,8 +3134,9 @@ static bool vader_core_types$is_assignable_fn(void* l0, void* l1, void* l2) {
 
 static bool vader_core_types$is_assignable_free_literal(void* l0, void* l1) {
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$literal_takes(l0, l1);
 	if (!(t0)) {
@@ -3149,8 +3151,9 @@ static bool vader_core_types$is_assignable_struct(void* l0, void* l1, void* l2) 
 	void* l5 = NULL;
 	void* l6 = NULL;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2043u)) {
 		l3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l1)->f_symbol)->f_id;
@@ -3175,8 +3178,9 @@ static bool vader_core_types$is_assignable_trait_from(void* l0, void* l1, void* 
 	void* l5 = NULL;
 	void* l6 = NULL;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2046u)) {
 		l3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TraitType_t*) l1)->f_symbol)->f_id;
@@ -3201,8 +3205,9 @@ static bool vader_core_types$is_assignable_tuple(void* l0, void* l1, void* l2) {
 	void* l5 = NULL;
 	void* l6 = NULL;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2047u))) {
 		t0 = vader_core_types$check_common(l0, l2);
@@ -3240,8 +3245,9 @@ static bool vader_core_types$is_assignable_union(void* l0, void* l1, void* l2) {
 	void* l7 = NULL;
 	int64_t l4, l5;
 	bool t0;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2052u))) {
 		t0 = vader_core_types$check_common(l0, l2);
@@ -3269,7 +3275,7 @@ static bool vader_core_types$is_assignable_union(void* l0, void* l1, void* l2) {
 bool vader_core_types$is_c_library(void* l0) {
 	bool t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
-		t0 = vader_core_types$is_core_struct(l0, 751u);
+		t0 = vader_core_types$is_core_struct(l0, 749u);
 		return t0;
 	}
 	return false;
@@ -3284,7 +3290,7 @@ bool vader_core_types$is_c_resource(void* l0) {
 		l1 = false;
 	}
 	if (l1) {
-		t0 = vader_core_types$is_core_struct(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing, 753u);
+		t0 = vader_core_types$is_core_struct(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing, 751u);
 		return t0;
 	}
 	return false;
@@ -3294,7 +3300,7 @@ bool vader_core_types$is_char(void* l0) {
 	vader_string_t t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
-		return t0 == 2404u;
+		return t0 == 2402u;
 	}
 	return false;
 }
@@ -3302,7 +3308,7 @@ bool vader_core_types$is_char(void* l0) {
 bool vader_core_types$is_core_struct(void* l0, vader_string_t l1) {
 	vader_string_t t0;
 	t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l0)->f_symbol)->f_module_name;
-	if (t0 == 3443u) {
+	if (t0 == 3441u) {
 		t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l0)->f_symbol)->f_name;
 		return t0 == l1;
 	}
@@ -3312,7 +3318,7 @@ bool vader_core_types$is_core_struct(void* l0, vader_string_t l1) {
 bool vader_core_types$is_core_trait(void* l0, vader_string_t l1) {
 	vader_string_t t0;
 	t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TraitType_t*) l0)->f_symbol)->f_module_name;
-	if (t0 == 3443u) {
+	if (t0 == 3441u) {
 		t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TraitType_t*) l0)->f_symbol)->f_name;
 		return t0 == l1;
 	}
@@ -3441,7 +3447,7 @@ bool vader_core_types$is_null_type(void* l0) {
 	vader_string_t t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
-		return t0 == 3225u;
+		return t0 == 3222u;
 	}
 	return false;
 }
@@ -3568,7 +3574,7 @@ bool vader_core_types$is_task_shared(void* l0, void* l1) {
 	void* t1;
 	bool t2;
 	t0 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_module_name;
-	if (t0 != 3449u) {
+	if (t0 != 3447u) {
 		return false;
 	}
 	if (l1 == NULL) {
@@ -3634,8 +3640,9 @@ bool vader_core_types$is_untagged(void* l0) {
 	void* l4 = NULL;
 	int64_t l2, l3;
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l4, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2027u)) {
 		{ vader_gc_top = gc_frame.prev; return true; }
@@ -3670,13 +3677,13 @@ bool vader_core_types$is_void(void* l0) {
 		return false;
 	}
 	t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
-	return t0 == 3965u;
+	return t0 == 3960u;
 }
 
 bool vader_core_types$is_wasm_interface(void* l0) {
 	bool t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
-		t0 = vader_core_types$is_core_struct(l0, 1277u);
+		t0 = vader_core_types$is_core_struct(l0, 1275u);
 		return t0;
 	}
 	return false;
@@ -3687,8 +3694,9 @@ static void* vader_core_types$joined_ranges(void* l0, void* l1) {
 	void* l3 = NULL;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == NULL) {
 		{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -3718,8 +3726,9 @@ void* vader_core_types$kept_type_argument(void* l0) {
 	bool l1;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_scalar_distinct(l0);
 	if (t0) {
@@ -3743,8 +3752,9 @@ bool vader_core_types$laid_out_alike(void* l0, void* l1) {
 	void* l3 = NULL;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$integer_values(l0);
 	if (t0 == NULL) {
@@ -3769,8 +3779,9 @@ void* vader_core_types$laid_out_unions(void* l0) {
 	int64_t l5;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$holds_refinement_union(l0);
 	if (!(t0)) {
@@ -3838,11 +3849,12 @@ static void* vader_core_types$laid_out_unions_each(void* l0) {
 	int64_t l3, l4;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3254u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -3863,14 +3875,12 @@ static void* vader_core_types$laid_out_unions_each(void* l0) {
 void vader_core_types$leaked_infer_var(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$InferVar_t*) l0)->f_origin)->f_name;
-	t0 = concat_3(2147u, l1, 1658u);
+	t0 = concat_3(2145u, l1, 1656u);
 	vader_host_std_core$Runtime$panic(t0);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -3926,11 +3936,9 @@ void* vader_core_types$machine_integer_type(void* l0) {
 	void* l1 = NULL;
 	vader_string_t l2 = 0;
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 1u };
+	void* gc_roots[4] = { &l0, &l1, &t0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_support_integer$MachineInteger_t*) l0)->f_values;
 	l2 = ((vader_struct_vader_support_integer$MachineInteger_t*) l0)->f_name;
@@ -3946,11 +3954,9 @@ vader_string_t vader_core_types$mangle_type_arg(void* l0) {
 	void* t0 = NULL;
 	vader_string_t t1 = 0;
 	vader_string_t t2 = 0;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
+	void* gc_roots[4] = { &l0, &t0, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$instance_type(l0);
 	t1 = vader_core_types$qualified_display_type(t0);
@@ -3981,8 +3987,9 @@ bool vader_core_types$mentions_infer_var(void* l0, int32_t l1) {
 
 void* vader_core_types$mk_array(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$ArrayType_t* _a0_obj = (vader_struct_vader_core_types$ArrayType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$ArrayType_t));
 	vader_obj_header_init(_a0_obj, 2028u);
@@ -3995,8 +4002,9 @@ void* vader_core_types$mk_array(void* l0) {
 
 void* vader_core_types$mk_distinct(void* l0, void* l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$DistinctType_t* _a0_obj = (vader_struct_vader_core_types$DistinctType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$DistinctType_t));
 	vader_obj_header_init(_a0_obj, 2029u);
@@ -4008,8 +4016,9 @@ void* vader_core_types$mk_distinct(void* l0, void* l1) {
 
 void* vader_core_types$mk_dynamic_array(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$ArrayType_t* _a0_obj = (vader_struct_vader_core_types$ArrayType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$ArrayType_t));
 	vader_obj_header_init(_a0_obj, 2028u);
@@ -4022,8 +4031,9 @@ void* vader_core_types$mk_dynamic_array(void* l0) {
 
 void* vader_core_types$mk_fixed_array(void* l0, int64_t l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$ArrayType_t* _a0_obj = (vader_struct_vader_core_types$ArrayType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$ArrayType_t));
 	vader_obj_header_init(_a0_obj, 2028u);
@@ -4036,8 +4046,9 @@ void* vader_core_types$mk_fixed_array(void* l0, int64_t l1) {
 
 void* vader_core_types$mk_fn(void* l0, void* l1, void* l2) {
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$FnType_t* _a0_obj = (vader_struct_vader_core_types$FnType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$FnType_t));
 	vader_obj_header_init(_a0_obj, 2031u);
@@ -4054,8 +4065,9 @@ void* vader_core_types$mk_fn_drop_self(void* l0) {
 	void* l4 = NULL;
 	int64_t l2;
 	void* t0 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l4, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l3, &l4, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_types$FnType_t*) l0)->f_params;
 	l2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_types$FnType_t*) l0)->f_params));
@@ -4076,11 +4088,9 @@ void* vader_core_types$mk_fn_drop_self(void* l0) {
 void* vader_core_types$mk_primitive(vader_string_t l0) {
 	void* l1 = NULL;
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l1, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
+	void* gc_roots[3] = { &l1, &t0, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_support_integer$machine_integer_named(l0);
 	if (l1 == NULL) {
@@ -4096,8 +4106,9 @@ void* vader_core_types$mk_primitive(vader_string_t l0) {
 
 void* vader_core_types$mk_struct(void* l0, void* l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$StructType_t* _a0_obj = (vader_struct_vader_core_types$StructType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$StructType_t));
 	vader_obj_header_init(_a0_obj, 2043u);
@@ -4109,8 +4120,9 @@ void* vader_core_types$mk_struct(void* l0, void* l1) {
 
 void* vader_core_types$mk_trait(void* l0, void* l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$TraitType_t* _a0_obj = (vader_struct_vader_core_types$TraitType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$TraitType_t));
 	vader_obj_header_init(_a0_obj, 2046u);
@@ -4122,8 +4134,9 @@ void* vader_core_types$mk_trait(void* l0, void* l1) {
 
 void* vader_core_types$mk_tuple(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$TupleType_t* _a0_obj = (vader_struct_vader_core_types$TupleType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$TupleType_t));
 	vader_obj_header_init(_a0_obj, 2047u);
@@ -4134,8 +4147,9 @@ void* vader_core_types$mk_tuple(void* l0) {
 
 void* vader_core_types$mk_type_param(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$TypeParamType_t* _a0_obj = (vader_struct_vader_core_types$TypeParamType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$TypeParamType_t));
 	vader_obj_header_init(_a0_obj, 2049u);
@@ -4146,8 +4160,9 @@ void* vader_core_types$mk_type_param(void* l0) {
 
 void* vader_core_types$mk_union(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$UnionType_t* _a0_obj = (vader_struct_vader_core_types$UnionType_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$UnionType_t));
 	vader_obj_header_init(_a0_obj, 2052u);
@@ -4159,8 +4174,9 @@ void* vader_core_types$mk_union(void* l0) {
 void* vader_core_types$narrow_for_expected(void* l0, void* l1) {
 	void* l2 = NULL;
 	bool t0;
-	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2052u)) {
 		l2 = l1;
@@ -4184,8 +4200,9 @@ void* vader_core_types$narrow_for_expected(void* l0, void* l1) {
 void* vader_core_types$narrowest_integer(void* l0) {
 	void* t0 = NULL;
 	void* t1 = NULL;
-	void** gc_raw_roots[3] = { &l0, &t0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &t0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_support_integer$narrowest_machine_integer(l0);
 	t1 = vader_core_types$machine_integer_type(t0);
@@ -4197,8 +4214,9 @@ void* vader_core_types$new_substitution(void) {
 	void* l1 = NULL;
 	void* l2 = NULL;
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(418u, 0u, 7u, 1105u);
 	l0 = (void*) _a0_arr;
@@ -4236,11 +4254,9 @@ static bool vader_core_types$nominal_eq(int32_t l0, void* l1, int32_t l2, void* 
 
 static vader_string_t vader_core_types$nominal_name(void* l0, bool l1) {
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!(l1)) {
 		t0 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
@@ -4264,11 +4280,9 @@ static vader_string_t vader_core_types$open_or(bool l0, int64_t l1) {
 	void* l2 = NULL;
 	int64_t l3;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l2 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!(l0)) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(20));
@@ -4282,11 +4296,12 @@ static vader_string_t vader_core_types$open_or(bool l0, int64_t l1) {
 
 void* vader_core_types$param_types_of(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2031u))) {
-		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 		t0 = (void*) _a0_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -4295,20 +4310,18 @@ void* vader_core_types$param_types_of(void* l0) {
 
 void* vader_core_types$primitive_from_name(vader_string_t l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &t0, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if (l0 == 3652u) {
+	if (l0 == 3650u) {
 		t0 = (void*) &vader_data_64;
 		vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (l0 == 1045u) {
+	if (l0 == 1043u) {
 		t0 = (void*) &vader_data_65;
 		vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
@@ -4379,11 +4392,9 @@ vader_string_t vader_core_types$qualified_display_type(void* l0) {
 	vader_string_t t0 = 0;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 1u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
@@ -4425,11 +4436,9 @@ vader_string_t vader_core_types$qualified_symbol_name(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t l2 = 0;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_module_name;
 	l2 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
@@ -4441,19 +4450,17 @@ static vader_string_t vader_core_types$range_key(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t l2 = 0;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[3] = { &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 3u };
+	void* gc_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_support_integer$machine_integer_name(((vader_struct_vader_core_types$RangeType_t*) l0)->f_bounds);
 	if (!(l1 != 0u)) {
 		l2 = vader_core_types$display_bounds(((vader_struct_vader_core_types$RangeType_t*) l0)->f_bounds);
-		t0 = concat_2(3316u, l2);
+		t0 = concat_2(3313u, l2);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = concat_2(3272u, l1);
+	t0 = concat_2(3269u, l1);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -4503,11 +4510,9 @@ static bool vader_core_types$removed_covers(void* l0, void* l1) {
 vader_string_t vader_core_types$representation_name(void* l0) {
 	void* l1 = NULL;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2030u)) {
 		t0 = ((vader_struct_vader_support_integer$MachineInteger_t*) ((vader_struct_vader_core_types$EnumType_t*) l0)->f_repr)->f_name;
@@ -4530,11 +4535,9 @@ void* vader_core_types$representation_of(void* l0) {
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
 	bool t2;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t1 };
-	vader_string_t* gc_atom_roots[2] = { &l4, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 2u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &t1, &l4, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
@@ -4576,11 +4579,11 @@ void* vader_core_types$representation_of(void* l0) {
 	} else if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2035u || ((vader_obj_header_t*) l0)->type_index == 2042u || ((vader_obj_header_t*) l0)->type_index == 2048u || ((vader_obj_header_t*) l0)->type_index == 2053u))) {
 		l1 = vader_core_types$held_as((uint8_t) 3, (uint8_t) 2);
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2034u)) {
-		l1 = vader_core_types$scalar_of(2840u, (uint8_t) 2);
+		l1 = vader_core_types$scalar_of(2837u, (uint8_t) 2);
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2033u)) {
-		l1 = vader_core_types$scalar_of(2678u, (uint8_t) 2);
+		l1 = vader_core_types$scalar_of(2677u, (uint8_t) 2);
 	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2032u)) {
-		l1 = vader_core_types$scalar_of(2404u, (uint8_t) 2);
+		l1 = vader_core_types$scalar_of(2402u, (uint8_t) 2);
 	} else {
 		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2037u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -4593,8 +4596,9 @@ void* vader_core_types$representation_of(void* l0) {
 static bool vader_core_types$same_variant(void* l0, void* l1) {
 	bool l2, l3;
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$equals_type(l0, l1);
 	if (t0) {
@@ -4634,11 +4638,9 @@ void* vader_core_types$scalar_backing(void* l0) {
 
 static void* vader_core_types$scalar_of(vader_string_t l0, uint8_t l1) {
 	void* t0 = NULL;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &t0, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_types$Representation_t* _a0_obj = (vader_struct_vader_core_types$Representation_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_types$Representation_t));
 	vader_obj_header_init(_a0_obj, 2041u);
@@ -4657,8 +4659,9 @@ void* vader_core_types$slices_within(void* l0) {
 	void* l5 = NULL;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2039u || ((vader_obj_header_t*) l0)->type_index == 2040u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -4713,15 +4716,16 @@ void* vader_core_types$slices_within_each(void* l0) {
 	bool t0;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$holds_dynamic_or_fixed_array(l0);
 	if (!(t0)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t1 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t1, 13u, 3254u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -4741,8 +4745,9 @@ void* vader_core_types$slices_within_each(void* l0) {
 
 int64_t vader_core_types$slot_byte_align(void* l0) {
 	int64_t l1;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_core_types$slot_byte_size(l0);
 	if (!((l1 > INT64_C(8)))) {
@@ -4757,11 +4762,9 @@ int64_t vader_core_types$slot_byte_size(void* l0) {
 	int64_t l3;
 	bool l4;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
+	void* gc_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_core_types$representation_of(l0);
 	l2 = ((vader_struct_vader_core_types$Representation_t*) l1)->f_kind;
@@ -4799,13 +4802,9 @@ static void* vader_core_types$sort_by_display_key(void* l0) {
 	void* t1 = NULL;
 	bool t2;
 	vader_box_t t3 = vader_box_null();
-	vader_box_t* gc_roots[1] = { &t3 };
-	void** gc_raw_roots[5] = { &l0, &l1, &l3, &l7, &t1 };
-	vader_string_t* gc_atom_roots[2] = { &l2, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 5u, .raw = gc_raw_roots,
-		.natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 5u, .natoms = 2u };
+	void* gc_roots[8] = { &t3, &l0, &l1, &l3, &l7, &t1, &l2, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if (t0 == INT64_C(2)) {
@@ -4830,7 +4829,7 @@ static void* vader_core_types$sort_by_display_key(void* l0) {
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, INT32_C(1))
 		l1 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(1));
 		l3 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(0));
-		vader_array_t* _a3_arr = vader_array_new(895u, 2u, 13u, 3253u);
+		vader_array_t* _a3_arr = vader_array_new(895u, 2u, 13u, 3254u);
 		((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = l3;
 		((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l1;
 		t1 = (void*) _a3_arr;
@@ -4855,7 +4854,7 @@ static void* vader_core_types$sort_by_display_key(void* l0) {
 		l5 = (l5 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a7_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a7_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l7 = (void*) _a7_arr;
 	vader_struct___lambda_env_vader_core_types_3_t* _a8_obj = (vader_struct___lambda_env_vader_core_types_3_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_core_types_3_t));
 	vader_obj_header_init(_a8_obj, 1158u);
@@ -4903,8 +4902,9 @@ void* vader_core_types$storage_integer(void* l0) {
 
 void* vader_core_types$stored_as(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2030u)) {
 		t0 = vader_core_types$machine_integer_type(((vader_struct_vader_core_types$EnumType_t*) l0)->f_repr);
@@ -4931,8 +4931,9 @@ bool vader_core_types$struct_args_compatible(void* l0, void* l1) {
 	void* l8 = NULL;
 	void* l9 = NULL;
 	bool t0;
-	void** gc_raw_roots[8] = { &l0, &l1, &l4, &l5, &l6, &l7, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 8u };
+	void* gc_roots[8] = { &l0, &l1, &l4, &l5, &l6, &l7, &l8, &l9 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) l0));
 	l3 = vader_array_length(((vader_array_t*) l1));
@@ -5003,8 +5004,9 @@ void* vader_core_types$substitute(void* l0, void* l1) {
 	void* l3 = NULL;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_empty_substitution(l1);
 	if (!(t0)) {
@@ -5023,11 +5025,12 @@ static void* vader_core_types$substitute_each_in(void* l0, void* l1, void* l2) {
 	int64_t l5, l6;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3254u);
 	l3 = (void*) _a0_arr;
 	l4 = l0;
 	l5 = vader_array_length(((vader_array_t*) l4));
@@ -5056,8 +5059,9 @@ static void* vader_core_types$substitute_fn_in(void* l0, void* l1, void* l2) {
 	void* l4 = NULL;
 	void* l5 = NULL;
 	void* t0 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_core_types$substitute_each_in(((vader_struct_vader_core_types$FnType_t*) l0)->f_params, l1, l2);
 	l4 = vader_core_types$substitute_in(((vader_struct_vader_core_types$FnType_t*) l0)->f_return_type, l1, l2);
@@ -5084,8 +5088,9 @@ static void* vader_core_types$substitute_in(void* l0, void* l1, void* l2) {
 	uint8_t l6;
 	int64_t l7;
 	void* t0 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l5, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2049u)) {
 		l3 = vader_core_types$binding_of(l0, l1);
@@ -5155,11 +5160,12 @@ void* vader_core_types$subtract_type(void* l0, void* l1) {
 	bool t0;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2052u)) {
-		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 		l2 = (void*) _a0_arr;
 		l3 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
 		l4 = vader_array_length(((vader_array_t*) l3));
@@ -5233,11 +5239,9 @@ vader_string_t vader_core_types$trait_instance_key(vader_string_t l0, void* l1) 
 	int64_t t0;
 	void* t1 = NULL;
 	vader_string_t t2 = 0;
-	void** gc_raw_roots[4] = { &l1, &l2, &l3, &t1 };
-	vader_string_t* gc_atom_roots[3] = { &l0, &l6, &t2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 3u };
+	void* gc_roots[7] = { &l1, &l2, &l3, &t1, &l0, &l6, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	vader_array_t* _a0_arr = vader_array_reserve(417u, (int64_t) t0, 0u, 1102u);
@@ -5286,18 +5290,19 @@ void* vader_core_types$tuple_backing(void* l0) {
 
 void* vader_core_types$type_arguments(void* l0) {
 	void* t0 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
 		{ void* __vret = ((vader_struct_vader_core_types$StructType_t*) l0)->f_args; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2028u))) {
-		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+		vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 		t0 = (void*) _a0_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(895u, 1u, 13u, 3253u);
+	vader_array_t* _a1_arr = vader_array_new(895u, 1u, 13u, 3254u);
 	((void**) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_element;
 	t0 = (void*) _a1_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -5307,8 +5312,9 @@ void* vader_core_types$type_bounds(void* l0) {
 	bool t0;
 	void* t1 = NULL;
 	void* t2 = NULL;
-	void** gc_raw_roots[3] = { &l0, &t1, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_char(l0);
 	if (t0) {
@@ -5370,8 +5376,9 @@ bool vader_core_types$type_contains_type_param(void* l0) {
 bool vader_core_types$type_contains_unresolved(void* l0) {
 	void* l1 = NULL;
 	bool t0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = (void*) &vader_fn_static___lambda_vader_core_types_1;
 	t0 = vader_core_types$any_type(l0, l1);
@@ -5471,8 +5478,9 @@ static void* vader_core_types$unbound_quantifier(void* l0, void* l1) {
 	int64_t l4, l5;
 	int32_t l8;
 	bool t0;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l1 == NULL) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -5506,8 +5514,9 @@ static void vader_core_types$unify_args(void* l0, void* l1, void* l2) {
 	int64_t l3, l4;
 	void* l5 = NULL;
 	void* l6 = NULL;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_array_length(((vader_array_t*) l0));
 	l4 = vader_array_length(((vader_array_t*) l1));
@@ -5537,8 +5546,9 @@ void vader_core_types$unify_infer(void* l0, void* l1, void* l2, void* l3, bool l
 	int64_t l7, l8;
 	int32_t l9, l10;
 	bool l11;
-	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l5, &l6, &l12, &l13 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 8u };
+	void* gc_roots[8] = { &l0, &l1, &l2, &l3, &l5, &l6, &l12, &l13 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2035u)) {
 		vader_core_types$bind_infer_var(l0, l1, l2, l3, l4);
@@ -5595,7 +5605,7 @@ void vader_core_types$unify_infer(void* l0, void* l1, void* l2, void* l3, bool l
 			l6 = ((vader_struct_vader_core_types$TraitType_t*) l1)->f_args;
 			vader_core_types$unify_infer_each(l5, l6, l2, l3, l4);
 		} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
-			l5 = vader_core_types$core_trait_arg(l0, 874u);
+			l5 = vader_core_types$core_trait_arg(l0, 872u);
 			if (!(l5 == NULL)) {
 				l6 = ((vader_struct_vader_core_types$ArrayType_t*) l1)->f_element;
 				vader_core_types$unify_infer(l5, l6, l2, l3, l4);
@@ -5614,7 +5624,7 @@ void vader_core_types$unify_infer(void* l0, void* l1, void* l2, void* l3, bool l
 		l5 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
 		l6 = vader_core_types$union_variants(l1);
 		if (l6 == NULL) {
-			vader_array_t* _a2_arr = vader_array_new(895u, 1u, 13u, 3253u);
+			vader_array_t* _a2_arr = vader_array_new(895u, 1u, 13u, 3254u);
 			((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = l1;
 			l12 = (void*) _a2_arr;
 		} else {
@@ -5642,8 +5652,9 @@ void vader_core_types$unify_infer_each(void* l0, void* l1, void* l2, void* l3, b
 	int64_t l5, l6, l7;
 	void* l8 = NULL;
 	void* l9 = NULL;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l8, &l9 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l8, &l9 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l5 = INT64_C(0);
 	l6 = vader_array_length(((vader_array_t*) l0));
@@ -5673,8 +5684,9 @@ void vader_core_types$unify_type_param(void* l0, void* l1, void* l2) {
 	void* l10 = NULL;
 	int64_t l6, l7;
 	bool t0;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l4, &l5, &l9, &l10 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l4, &l5, &l9, &l10 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2049u)) {
 		t0 = vader_core_types$type_contains_unresolved(l1);
@@ -5760,7 +5772,7 @@ void vader_core_types$unify_type_param(void* l0, void* l1, void* l2) {
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
 		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
-			l4 = vader_core_types$core_trait_arg(l0, 874u);
+			l4 = vader_core_types$core_trait_arg(l0, 872u);
 			if (!(l4 == NULL)) {
 				l5 = ((vader_struct_vader_core_types$ArrayType_t*) l1)->f_element;
 				vader_core_types$unify_type_param(l4, l5, l2);
@@ -5800,7 +5812,7 @@ void vader_core_types$unify_type_param(void* l0, void* l1, void* l2) {
 	l4 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
 	l5 = vader_core_types$union_variants(l1);
 	if (l5 == NULL) {
-		vader_array_t* _a4_arr = vader_array_new(895u, 1u, 13u, 3253u);
+		vader_array_t* _a4_arr = vader_array_new(895u, 1u, 13u, 3254u);
 		((void**) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = l1;
 		l9 = (void*) _a4_arr;
 	} else {
@@ -5836,13 +5848,14 @@ void* vader_core_types$union_leftovers(void* l0, void* l1) {
 	bool t0, t3;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l5, &l7, &l11, &l12, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u };
+	void* gc_roots[9] = { &l0, &l1, &l3, &l4, &l5, &l7, &l11, &l12, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = vader_array_length(((vader_array_t*) l1));
 	l3 = (void*) &vader_fn_static___lambda_vader_core_types_8;
 	l3 = std_core$filled__bool(l2, l3);
-	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l4 = (void*) _a0_arr;
 	l5 = l0;
 	l2 = vader_array_length(((vader_array_t*) l5));
@@ -5871,7 +5884,7 @@ void* vader_core_types$union_leftovers(void* l0, void* l1) {
 		t2 = (void*) _a3_arr;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a4_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a4_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l5 = (void*) _a4_arr;
 	l2 = INT64_C(0);
 	l6 = vader_array_length(((vader_array_t*) l1));
@@ -5949,10 +5962,11 @@ void* vader_core_types$union_literal_candidates(void* l0, void* l1) {
 	void* l6 = NULL;
 	int64_t l4, l5;
 	bool t0;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &l6 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l2 = (void*) _a0_arr;
 	l3 = ((vader_struct_vader_core_types$UnionType_t*) l1)->f_variants;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -5979,8 +5993,9 @@ void* vader_core_types$union_literal_member(void* l0, void* l1) {
 	bool t0;
 	int64_t t1;
 	void* t2 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_free_numeric(l0);
 	if (!(t0)) {
@@ -6018,10 +6033,11 @@ void* vader_core_types$union_of(void* l0) {
 	void* t0 = NULL;
 	void* t2 = NULL;
 	int64_t t1;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &t0, &t2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &t0, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -6065,11 +6081,12 @@ void* vader_core_types$union_of_paths(void* l0) {
 	int64_t l4, l5;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 8u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 8u };
+	void* gc_roots[8] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_box_obj(0u, NULL).payload.obj;
-	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l2 = (void*) _a0_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -6088,7 +6105,7 @@ void* vader_core_types$union_of_paths(void* l0) {
 		l5 = (l5 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a2_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a2_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l3 = (void*) _a2_arr;
 	l6 = l2;
 	l4 = vader_array_length(((vader_array_t*) l6));
@@ -6109,7 +6126,7 @@ void* vader_core_types$union_of_paths(void* l0) {
 			vader_array_push_ref((vader_array_t*) l3, l1);
 		}
 	}
-	vader_array_t* _a4_arr = vader_array_new(895u, 0u, 13u, 3253u);
+	vader_array_t* _a4_arr = vader_array_new(895u, 0u, 13u, 3254u);
 	l1 = (void*) _a4_arr;
 	l6 = l3;
 	l4 = vader_array_length(((vader_array_t*) l6));
@@ -6133,8 +6150,9 @@ static void* vader_core_types$union_representation(void* l0) {
 	uint8_t l1, l2;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$is_reference_union(l0);
 	if (t0) {
@@ -6156,11 +6174,9 @@ vader_box_t vader_core_types$union_tag_name(void* l0) {
 	vader_string_t l4 = 0;
 	bool t0;
 	vader_string_t t1 = 0;
-	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_string_t* gc_atom_roots[3] = { &l3, &l4, &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 3u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l4, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$has_nominal_tag(l0);
 	if (t0) {
@@ -6195,11 +6211,9 @@ static int64_t vader_core_types$value_abi_leaf_size(void* l0) {
 	vader_string_t t0 = 0;
 	bool t1;
 	int64_t t2;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
@@ -6232,8 +6246,9 @@ int64_t vader_core_types$value_abi_sum_leaves(void* l0) {
 	void* l2 = NULL;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l2, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l2, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if (t0 == INT64_C(0)) {
@@ -6265,8 +6280,9 @@ int64_t vader_core_types$value_abi_sum_leaves(void* l0) {
 void* vader_core_types$value_abi_tuple_elements(void* l0) {
 	void* t0 = NULL;
 	int64_t t1;
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2029u)) {
 		t0 = vader_core_types$value_abi_tuple_elements(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing);
@@ -6288,8 +6304,9 @@ void* vader_core_types$value_abi_tuple_elements(void* l0) {
 
 int64_t vader_core_types$value_abi_type_size(void* l0) {
 	int64_t t0;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		t0 = vader_core_types$value_abi_sum_leaves(((vader_struct_vader_core_types$TupleType_t*) l0)->f_elements);
@@ -6308,8 +6325,9 @@ static bool vader_core_types$variant_keeps_tag(void* l0, void* l1) {
 	int64_t l3, l4;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 5u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l5, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$integer_values(l0);
 	if (t0 == NULL) {
@@ -6341,8 +6359,9 @@ static void vader_core_types$write_named(void* l0, void* l1, void* l2) {
 	bool l3;
 	int64_t t0;
 	bool t1;
-	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (((vader_struct_vader_core_symbol$Symbol_t*) l1)->f_kind == INT32_C(15)) {
 		t0 = vader_array_length(((vader_array_t*) l2));
@@ -6357,7 +6376,7 @@ static void vader_core_types$write_named(void* l0, void* l1, void* l2) {
 		l3 = false;
 	}
 	if (l3) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 874u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 872u);
 	} else {
 		vader_core_types$write_nominal(l0, l1);
 	}
@@ -6377,11 +6396,9 @@ static void vader_core_types$write_nominal(void* l0, void* l1) {
 	bool l4;
 	vader_string_t l5 = 0;
 	int64_t l6, l7;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l3 };
-	vader_string_t* gc_atom_roots[1] = { &l5 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 1u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &l5 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_names;
 	if (l2 == NULL) {
@@ -6412,11 +6429,9 @@ static void vader_core_types$write_range(void* l0, void* l1, bool l2) {
 	vader_string_t l5 = 0;
 	bool l4;
 	vader_string_t t0 = 0;
-	void** gc_raw_roots[2] = { &l0, &l1 };
-	vader_string_t* gc_atom_roots[3] = { &l3, &l5, &t0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 3u };
+	void* gc_roots[5] = { &l0, &l1, &l3, &l5, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_support_integer$machine_integer_name(((vader_struct_vader_core_types$RangeType_t*) l1)->f_bounds);
 	if (l3 != 0u) {
@@ -6435,7 +6450,7 @@ static void vader_core_types$write_range(void* l0, void* l1, bool l2) {
 	}
 	if (l2) {
 		l3 = vader_core_types$display_bounds(((vader_struct_vader_core_types$RangeType_t*) l1)->f_bounds);
-		l3 = concat_2(866u, l3);
+		l3 = concat_2(864u, l3);
 		std_string__builder$append(l0, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
@@ -6455,11 +6470,9 @@ static void vader_core_types$write_type(void* l0, void* l1) {
 	void* l4 = NULL;
 	vader_string_t l3 = 0;
 	bool l5;
-	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l4 };
-	vader_string_t* gc_atom_roots[1] = { &l3 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 1u };
+	void* gc_roots[5] = { &l0, &l1, &l2, &l4, &l3 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2039u)) {
 		l2 = ((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb;
@@ -6484,19 +6497,19 @@ static void vader_core_types$write_type(void* l0, void* l1) {
 		l3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$TypeParamType_t*) l1)->f_symbol)->f_name;
 		std_string__builder$append(l2, l3);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2048u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 3652u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 3650u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2042u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 1045u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 1043u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2053u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 670u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 668u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2037u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 3176u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 3173u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2034u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4061u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4056u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2033u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4060u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4055u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2032u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4059u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 4054u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2028u)) {
 		if ((((vader_struct_vader_core_types$ArrayType_t*) l1)->f_element != NULL && ((vader_obj_header_t*) ((vader_struct_vader_core_types$ArrayType_t*) l1)->f_element)->type_index == 2052u)) {
 			l5 = true;
@@ -6520,7 +6533,7 @@ static void vader_core_types$write_type(void* l0, void* l1) {
 		vader_core_types$write_type_list(l0, l2, 451u);
 		std_string__builder$append_char(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 93u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2031u)) {
-		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 2741u);
+		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 2740u);
 		l2 = ((vader_struct_vader_core_types$FnType_t*) l1)->f_params;
 		vader_core_types$write_type_list(l0, l2, 451u);
 		std_string__builder$append(((vader_struct_vader_core_types$TypeWriter_t*) l0)->f_sb, 407u);
@@ -6549,11 +6562,9 @@ static void vader_core_types$write_type_list(void* l0, void* l1, vader_string_t 
 	void* l4 = NULL;
 	void* l7 = NULL;
 	int64_t l5, l6;
-	void** gc_raw_roots[4] = { &l0, &l1, &l4, &l7 };
-	vader_string_t* gc_atom_roots[1] = { &l2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 1u };
+	void* gc_roots[5] = { &l0, &l1, &l4, &l7, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = true;
 	l4 = l1;
@@ -6578,8 +6589,9 @@ static void vader_core_types$write_type_list(void* l0, void* l1, vader_string_t 
 void* vader_core_types$zonk(void* l0, void* l1) {
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
+	void* gc_roots[3] = { &l0, &l1, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_core_types$type_contains_infer_var(l0);
 	if (!(t0)) {
@@ -6596,11 +6608,12 @@ static void* vader_core_types$zonk_each(void* l0, void* l1) {
 	int64_t l4, l5;
 	int64_t t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 6u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3253u);
+	vader_array_t* _a0_arr = vader_array_reserve(895u, (int64_t) t0, 13u, 3254u);
 	l2 = (void*) _a0_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -6626,8 +6639,9 @@ static void* vader_core_types$zonk_in(void* l0, void* l1) {
 	uint8_t l5;
 	int64_t l6;
 	void* t0 = NULL;
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 7u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
+	void* gc_roots[7] = { &l0, &l1, &l2, &l3, &l4, &l7, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2035u)) {
 		l2 = vader_core_types$zonk_var(l0, l1);
@@ -6683,8 +6697,9 @@ static void* vader_core_types$zonk_var(void* l0, void* l1) {
 	int32_t l2;
 	void* l3 = NULL;
 	void* t0 = NULL;
-	void** gc_raw_roots[4] = { &l0, &l1, &l3, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .nraw = 4u, .raw = gc_raw_roots };
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &l3, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_core_types$InferVar_t*) l0)->f_id;
 	l3 = std_collections$Map$std_core$Index$at__i32__AnyObject(l1, l2);

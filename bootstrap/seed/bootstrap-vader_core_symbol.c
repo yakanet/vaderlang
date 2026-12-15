@@ -6,7 +6,7 @@ bool vader_core_symbol$is_compiler_decorator_symbol(void* l0) {
 	t0 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_is_decorator;
 	if (t0) {
 		t1 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_module_name;
-		return t1 == 3443u;
+		return t1 == 3441u;
 	}
 	return false;
 }
@@ -69,11 +69,9 @@ bool vader_core_symbol$is_type_kind(uint8_t l0) {
 void* vader_core_symbol$make(void* l0, uint8_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, uint8_t l5, void* l6) {
 	int32_t l7, l8;
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l6, &t0 };
-	vader_string_t* gc_atom_roots[3] = { &l2, &l3, &l4 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 3u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 3u };
+	void* gc_roots[6] = { &l0, &l6, &t0, &l2, &l3, &l4 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l7 = ((vader_struct_vader_core_symbol$SymbolFactory_t*) l0)->f_next;
 	l8 = vader_chk_add(i32, l7, INT32_C(1));

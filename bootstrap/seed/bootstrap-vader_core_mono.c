@@ -10,11 +10,9 @@ void* vader_core_mono$stub_decl_for(void* l0) {
 	void* l8 = NULL;
 	vader_string_t l2 = 0;
 	void* t0 = NULL;
-	void** gc_raw_roots[9] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7, &l8, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &l2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 9u, .raw = gc_raw_roots, .natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u, .natoms = 1u };
+	void* gc_roots[10] = { &l0, &l1, &l3, &l4, &l5, &l6, &l7, &l8, &t0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (!(((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_kind == INT32_C(1))) {
 		l1 = toolchain_span$empty_span();

@@ -13,7 +13,8 @@ static int64_t std_time$monotonic_ns(void) {
 	int64_t l1, l2, l3;
 	bool t0;
 	int64_t t1, t2;
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
+	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
 	system_windows$query_performance_frequency(&t0, &t1);
 	l1 = t1;
@@ -42,7 +43,8 @@ static int64_t std_time$monotonic_ns(void) {
 int64_t std_time$since(int64_t l0) {
 	int64_t l1, l2;
 	int64_t t0;
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top };
+	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
 	l1 = std_time$monotonic_ns();
 	l2 = l0;

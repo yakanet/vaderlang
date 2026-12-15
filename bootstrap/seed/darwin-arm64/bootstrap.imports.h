@@ -329,7 +329,7 @@ static inline int32_t vader_host_system_posix$clock_gettime(int32_t a0, void* a1
 	struct timespec p1 = { 0 };
 	p1.tv_sec = (__typeof__(p1.tv_sec)) ((vader_struct_system_posix$Timespec_t*) a1)->f_tv_sec;
 	p1.tv_nsec = (__typeof__(p1.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) a1)->f_tv_nsec;
-	void** __wb_roots[1] = { &a1 };
+	void* __wb_roots[1] = { &a1 };
 	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
 	VADER_FOREIGN_ENTER("clock_gettime");
 	int32_t r = clock_gettime((clockid_t) a0, &p1);
@@ -412,7 +412,7 @@ static inline int32_t vader_host_system_posix$stat(vader_string_t a0, void* a1) 
 	p1.st_birthtimespec.tv_sec = (__typeof__(p1.st_birthtimespec.tv_sec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_sec;
 	p1.st_birthtimespec.tv_nsec = (__typeof__(p1.st_birthtimespec.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_nsec;
 	p1.st_size = (__typeof__(p1.st_size)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_size;
-	void** __wb_roots[1] = { &a1 };
+	void* __wb_roots[1] = { &a1 };
 	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
 	VADER_FOREIGN_ENTER("stat");
 	int32_t r = stat(c0, &p1);
@@ -457,7 +457,7 @@ static inline int32_t vader_host_system_posix$lstat(vader_string_t a0, void* a1)
 	p1.st_birthtimespec.tv_sec = (__typeof__(p1.st_birthtimespec.tv_sec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_sec;
 	p1.st_birthtimespec.tv_nsec = (__typeof__(p1.st_birthtimespec.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_nsec;
 	p1.st_size = (__typeof__(p1.st_size)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_size;
-	void** __wb_roots[1] = { &a1 };
+	void* __wb_roots[1] = { &a1 };
 	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
 	VADER_FOREIGN_ENTER("lstat");
 	int32_t r = lstat(c0, &p1);
@@ -501,7 +501,7 @@ static inline int32_t vader_host_system_posix$fstat(int32_t a0, void* a1) {
 	p1.st_birthtimespec.tv_sec = (__typeof__(p1.st_birthtimespec.tv_sec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_sec;
 	p1.st_birthtimespec.tv_nsec = (__typeof__(p1.st_birthtimespec.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_birthtimespec)->f_tv_nsec;
 	p1.st_size = (__typeof__(p1.st_size)) ((vader_struct_system_posix$DarwinStat_t*) a1)->f_st_size;
-	void** __wb_roots[1] = { &a1 };
+	void* __wb_roots[1] = { &a1 };
 	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
 	VADER_FOREIGN_ENTER("fstat");
 	int32_t r = fstat(a0, &p1);

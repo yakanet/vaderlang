@@ -36,31 +36,33 @@ bool __lambda_toolchain_project_1(uint32_t l0) {
 vader_box_t toolchain_project$asset_problem(vader_string_t l0) {
 	bool t0;
 	vader_string_t t1 = 0;
-	vader_string_t* gc_atom_roots[2] = { &l0, &t1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 2u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 2u };
+	void* gc_roots[2] = { &l0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_project$leaves_project(l0);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	t1 = concat_3(2219u, l0, 1594u);
+	t1 = concat_3(2217u, l0, 1592u);
 	{ vader_box_t __vret = vader_box_string(1102u, t1); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 vader_box_t toolchain_project$entry_name_problem(vader_string_t l0) {
 	bool t0;
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .natoms = 1u, .atoms = gc_atom_roots };
+	static const vader_gc_shape_t gc_shape = { .natoms = 1u };
+	void* gc_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = toolchain_project$is_portable_name(l0);
 	if (!(t0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2379u); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2377u); }
 	}
 	t0 = toolchain_project$is_windows_device_name(l0);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2378u); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_string(1102u, 2376u); }
 }
 
 void* toolchain_project$entry_named(void* l0, vader_string_t l1) {
@@ -70,11 +72,9 @@ void* toolchain_project$entry_named(void* l0, vader_string_t l1) {
 	int64_t l4, l5;
 	vader_string_t t0 = 0;
 	vader_string_t t1 = 0;
-	void** gc_raw_roots[3] = { &l0, &l3, &l6 };
-	vader_string_t* gc_atom_roots[4] = { &l1, &l2, &t0, &t1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 3u, .raw = gc_raw_roots, .natoms = 4u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 3u, .natoms = 4u };
+	void* gc_roots[7] = { &l0, &l3, &l6, &l1, &l2, &t0, &t1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = std_string$to_lower(l1);
 	l3 = l0;
@@ -101,13 +101,9 @@ static bool toolchain_project$is_portable_name(vader_string_t l0) {
 	vader_box_t l2 = vader_box_null();
 	bool t0;
 	uint32_t t1;
-	vader_box_t* gc_roots[1] = { &l2 };
-	void** gc_raw_roots[1] = { &l1 };
-	vader_string_t* gc_atom_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nrefs = 1u, .ptrs = gc_roots, .nraw = 1u, .raw = gc_raw_roots,
-		.natoms = 1u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 1u, .natoms = 1u };
+	void* gc_roots[3] = { &l2, &l1, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l0 == 0u) {
 		{ vader_gc_top = gc_frame.prev; return false; }
@@ -138,29 +134,27 @@ static bool toolchain_project$is_windows_device_name(vader_string_t l0) {
 	uint8_t l3;
 	void* t0 = NULL;
 	bool t1;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 1u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &t0, &l0, &l1 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = std_string$to_lower(l0);
 	vader_array_t* _a0_arr = vader_array_new(417u, 4u, 0u, 1102u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1102u, 3224u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1102u, 2237u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1102u, 3308u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1102u, 2448u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(1102u, 3221u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(1102u, 2235u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(1102u, 3305u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(1102u, 2446u);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Contains$contains__string(t0, l1);
 	if (t1) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
 	if ((int64_t) vader_string_byte_len(l1) == INT64_C(4)) {
-		t1 = std_string$starts_with(l1, 2426u);
+		t1 = std_string$starts_with(l1, 2424u);
 		if (t1) {
 			l2 = true;
 		} else {
-			l2 = std_string$starts_with(l1, 3086u);
+			l2 = std_string$starts_with(l1, 3083u);
 		}
 	} else {
 		l2 = false;
@@ -183,24 +177,22 @@ static bool toolchain_project$leaves_project(vader_string_t l0) {
 	bool l3;
 	bool t0;
 	void* t1 = NULL;
-	void** gc_raw_roots[2] = { &l1, &t1 };
-	vader_string_t* gc_atom_roots[2] = { &l0, &l2 };
-	vader_gc_frame_t gc_frame = {
-		.prev = vader_gc_top, .nraw = 2u, .raw = gc_raw_roots, .natoms = 2u, .atoms = gc_atom_roots,
-	};
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
+	void* gc_roots[4] = { &l1, &t1, &l0, &l2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = (void*) &vader_fn_static___lambda_toolchain_project_1;
-	l2 = std_string$replace_chars_where(l0, l1, 559u);
-	t0 = std_string$starts_with(l2, 559u);
+	l2 = std_string$replace_chars_where(l0, l1, 557u);
+	t0 = std_string$starts_with(l2, 557u);
 	if (t0) {
 		l3 = true;
 	} else {
-		l3 = std_core$string$Contains$contains(l2, 591u);
+		l3 = std_core$string$Contains$contains(l2, 589u);
 	}
 	if (l3) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
-	t1 = std_string$split(l2, 559u);
+	t1 = std_string$split(l2, 557u);
 	t0 = std_core$$array$Contains$contains__string(t1, 506u);
 	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

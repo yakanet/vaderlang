@@ -1008,6 +1008,7 @@ typedef struct vader_struct_vader_emit_c$ForwardedResult_t vader_struct_vader_em
 typedef struct vader_struct_vader_emit_c$MirrorCrossings_t vader_struct_vader_emit_c$MirrorCrossings_t;
 typedef struct vader_struct_vader_emit_c$PoolArray_t vader_struct_vader_emit_c$PoolArray_t;
 typedef struct vader_struct_vader_emit_c$PushCache_t vader_struct_vader_emit_c$PushCache_t;
+typedef struct vader_struct_vader_emit_c$RootSet_t vader_struct_vader_emit_c$RootSet_t;
 typedef struct vader_struct_vader_emit_c$ScopeInfo_t vader_struct_vader_emit_c$ScopeInfo_t;
 typedef struct vader_struct_vader_emit_c$SlotFill_t vader_struct_vader_emit_c$SlotFill_t;
 typedef struct vader_struct_vader_emit_c$StackExpr_t vader_struct_vader_emit_c$StackExpr_t;
@@ -7827,6 +7828,13 @@ struct vader_struct_vader_emit_c$PushCache_t {
 	int32_t f_slot;
 	uint8_t f_kind;
 };
+struct vader_struct_vader_emit_c$RootSet_t {
+	vader_obj_header_t header;
+	void* f_boxes;
+	void* f_raws;
+	void* f_stack_objects;
+	void* f_atoms;
+};
 struct vader_struct_vader_emit_c$ScopeInfo_t {
 	vader_obj_header_t header;
 	int32_t f_opener_pc;
@@ -13981,7 +13989,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4071u
+#define VADER_COMPTIME_ATOM_COUNT 4066u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
