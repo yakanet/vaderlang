@@ -435,8 +435,9 @@ print_line_read :: fn() -> void {
 
 // A thread ticks while main polls stdin: a first poll ends at its deadline, and a
 // second one once the harness writes the line it waits for, on reading the last
-// tick. The thread waits for the first poll to give up before its next tick: a
-// deadline of a few milliseconds may pass the tick on a loaded machine.
+// tick. Main polls once the thread has ticked, and the thread waits for the first
+// poll to give up before its next tick: on a loaded machine a deadline of a few
+// milliseconds may pass before the thread first runs, or pass its next tick.
 stdin_polls :: fn() -> void {
     spawn(fn() {
         println("tick 0")
@@ -446,6 +447,9 @@ stdin_polls :: fn() -> void {
             println("tick ${i}")
         }
     })
+    for threads().waiting.len() == 0 {
+        yield_now()
+    }
     if !poll_stdin(10.millis()) {
         println("a first poll gives up")
     }
