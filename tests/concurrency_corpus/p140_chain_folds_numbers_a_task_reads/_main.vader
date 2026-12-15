@@ -1,0 +1,30 @@
+// P140: a number a chain keeps is a copy: folding the elements of an array of
+// numbers, or the messages of a channel of numbers, keeps no part of it.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/abort"
+import "std/iter"
+import "std/task"
+
+fill :: fn(jobs: Channel<i64>) -> void {
+    for k in 0..<3 {
+        jobs.send(k)
+    }
+    jobs.close()
+}
+
+main :: fn() -> i32 {
+    xs: i64[*]: [1, 2, 3]
+    t :: launch(() -> xs.len())
+    total :: xs.filter((n: i64) -> n > 1).sum()
+    firsts :: xs.take(2).collect()
+    size :: t.join() else panic("the task was cancelled")
+    jobs :: Channel<i64> { .capacity = 2 }
+    _ :: launch(() -> fill(jobs))
+    taken :: jobs.take(3).sum()
+    return i32(total + firsts.len() + size + taken) - 13
+}

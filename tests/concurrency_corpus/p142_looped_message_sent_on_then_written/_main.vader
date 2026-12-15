@@ -1,0 +1,40 @@
+// P142: the message a loop takes is its own until it sends it on: the write that
+// follows may run beside the task it went to.
+//
+// corpus: probe
+// expect: T3129
+
+module "snippet"
+
+import "std/task"
+
+Job :: struct {
+    size: i64
+}
+
+fill :: fn(jobs: Channel<Job>) -> void {
+    for k in 0..<3 {
+        jobs.send(Job { .size = k })
+    }
+    jobs.close()
+}
+
+grow :: fn(jobs: Channel<Job>) -> void {
+    for job in jobs {
+        job.size += 1
+    }
+}
+
+main :: fn() -> i32 {
+    jobs :: Channel<Job> { .capacity = 2 }
+    onward :: Channel<Job> { .capacity = 3 }
+    _ :: launch(() -> fill(jobs))
+    t :: launch(() -> grow(onward))
+    for job in jobs {
+        onward.send(job)
+        job.size = 0
+    }
+    onward.close()
+    _ :: t.join()
+    return 0
+}

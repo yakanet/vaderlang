@@ -34,7 +34,7 @@ evens :: fn(n: i64) -> Iterator<i64> {
 }
 
 main :: fn() -> i32 {
-    words: string[*]: ["pear", "fig", "kiwi", "yam", "plum"]
+    words: string[]: ["pear", "fig", "kiwi", "yam", "plum"]
     println("${words.in_parallel().map((w: string) -> w.byte_len()).collect()}")
     println("${words.in_parallel().filter((w: string) -> w.byte_len() == 4).collect()}")
     println(words.in_parallel().min_by((w: string) -> w.byte_len()) else "none")

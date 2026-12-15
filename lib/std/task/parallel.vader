@@ -10,16 +10,20 @@
 //
 // A part runs its elements in turn until one of them parks: that element waited
 // on something, so the rest of the part splits again down to one element per
-// fork, which run while the others wait. With `at_most`, the parts and those
-// forks together never run more elements at once. The rest of a part splits once
-// the element that parked has returned: an element that waits for a later one of
-// its part waits forever.
+// fork, which run while the others wait. The rest of a part splits once the
+// element that parked has returned: an element that waits for a later one of its
+// part waits forever.
 //
 // An iterator has no length: a lane per worker, two at least, takes its elements
 // in turn, under a lock, by packets that grow from one element, and folds each packet as an
 // array's part. A packet stops early when the iterator parked to give an element:
 // what came goes on, and the lock with it. The packets are numbered as they are
-// taken, and combined in that order.
+// taken, and combined in that order. With `at_most`, the lanes and the forks of
+// their packets together never run more elements at once.
+//
+// With `at_most`, an array or a range goes by lanes too, `at_most` of them: a lane
+// whose elements are done takes the next ones, where a part fixed beforehand would
+// leave them to the lane that waits.
 //
 // The task check sees what the steps and the terminals run through their
 // decorators: several threads run each function at once, from its step to the
@@ -32,8 +36,8 @@ import "std/runtime/scheduler"
 /// The elements of an array, a range or an iterator, which the steps that follow run several
 /// at a time, up to a terminal: `xs.in_parallel().map(f).collect()`.
 ///
-/// Not an `Iterator`: a `for` cannot walk it, and its steps and terminals are its
-/// own.
+/// Not an `Iterator`: a `for` cannot walk it, `each` runs a body on every element,
+/// and its steps and terminals are its own.
 export Parallel :: struct<T> {
     /// How many elements the source holds ; unused for an iterator.
     @internal
@@ -43,7 +47,8 @@ export Parallel :: struct<T> {
     @internal
     feed: fn(fn(T) -> void) -> fn(i64) -> void
     /// For an iterator, its next elements, at most as many as asked, through the
-    /// steps, null once it has no more ; null for an array or a range.
+    /// steps, null once it has no more ; null for an array or a range, until a
+    /// bounded terminal runs it in lanes.
     @internal
     pull: (fn(i64) -> Pulled<T> | null) | null = null
     /// The most elements that run at once ; 0 for no limit.
@@ -55,8 +60,8 @@ export Parallel :: struct<T> {
 
 /// The elements of `items`, which the steps that follow run several at a time.
 ///
-/// A part of the elements runs on each worker, and an element that waits (on a
-/// channel, a socket, a sleep) lets the others of its part run meanwhile.
+/// The elements are spread over the workers, and one that waits (on a channel, a
+/// socket, a sleep) lets others run meanwhile.
 ///
 /// @param items    the elements.
 /// @param at_most  the most elements that run at once, 0 for no limit: a bound on
@@ -71,31 +76,18 @@ export in_parallel :: fn<T>(items: T[], at_most: i64 = 0) -> Parallel<T> = Paral
 
 /// The integers of `range`, which the steps that follow run several at a time.
 ///
-/// @param range    the integers.
-/// @param at_most  as for an array.
-/// @example
-///   n: i64 = 4
-///   (0..<n).in_parallel().map((k: i64) -> k * 10).sum()   // 60
-export in_parallel :: fn(range: Range<i64>, at_most: i64 = 0) -> Parallel<i64> {
-    first :: range.start
-    return Parallel<i64> {
-        .length = range_length(range.start, range.end, range.inclusive),
-        .feed = (sink) -> (i) -> sink(first + i),
-        .at_most,
-    }
-}
-
-/// The integers of `range`, which the steps that follow run several at a time.
+/// The range splits by its bounds, as an array does by its indices: no lane waits
+/// for another to give it an integer, as those of an iterator do.
 ///
-/// @param range    the integers.
+/// @param range    the integers, of any integer type within `i64`.
 /// @param at_most  as for an array.
 /// @example
 ///   (0..<4).in_parallel().map((n: i32) -> n * 10).sum()   // 60
-export in_parallel :: fn(range: Range<i32>, at_most: i64 = 0) -> Parallel<i32> {
-    first :: range.start
-    return Parallel<i32> {
-        .length = range_length(i64(range.start), i64(range.end), range.inclusive),
-        .feed = (sink) -> (i) -> sink(first + i32(i)),
+export in_parallel :: fn<T: Int>(range: Range<T>, at_most: i64 = 0) -> Parallel<T> {
+    first :: i64(range.start)
+    return Parallel<T> {
+        .length = range_length(first, i64(range.end), range.inclusive),
+        .feed = (sink) -> (i) -> sink(T(first + i)),
         .at_most,
     }
 }
@@ -134,10 +126,13 @@ Stream :: struct<T> {
     done: bool = false
 }
 
-// A packet of elements of an iterator, numbered in the order they were taken.
+// A packet of elements, numbered in the order they were taken: those of `elements`
+// from `first` up to `end`.
 Pulled :: struct<T> {
     index: i64
     elements: Parallel<T>
+    first: i64 = 0
+    end: i64
 }
 
 // The next elements of `stream`, at most `n`, a packet `at_most` runs ; null once
@@ -162,13 +157,54 @@ take :: fn<T>(stream: Stream<T>, n: i64, at_most: i64) -> Pulled<T> | null {
     index :: stream.taken
     stream.taken += 1
     stream.given += elements.len()
-    return Pulled<T> { .index, .elements = elements.in_parallel(at_most) }
+    return Pulled<T> {
+        .index,
+        .elements = elements.in_parallel(at_most),
+        .end = elements.len(),
+    }
+}
+
+// The indices of an array or a range, which the lanes of a bounded terminal take
+// from, in order.
+Cursor :: struct {
+    guard: ParkingLock = ParkingLock {}
+    /// How many packets were taken.
+    packets: i64 = 0
+    /// The first index no packet holds.
+    next: i64 = 0
+}
+
+// The next elements of `parallel`, an array or a range, at most `n`, for one of
+// `lanes` lanes ; null once every one is taken. A packet holds a share of what is
+// left, so that near the end no lane works long alone on one.
+take_from :: fn<T>(cursor: Cursor, parallel: Parallel<T>, n: i64, lanes: i64) -> Pulled<T> | null {
+    lock(cursor.guard)
+    defer unlock(cursor.guard)
+    first :: cursor.next
+    left :: parallel.length - first
+    if left <= 0 {
+        return null
+    }
+    index :: cursor.packets
+    cursor.packets += 1
+    cursor.next += packet_share(left, lanes, n)
+    return Pulled<T> {
+        .index,
+        .elements = parallel,
+        .first,
+        .end = cursor.next,
+    }
 }
 
 // How many elements a packet takes when `n` are asked: a share of those given
 // so far at most, so that near the end no lane works long alone on a packet.
-packet_most :: fn<T>(stream: Stream<T>, n: i64) -> i64 {
-    share :: stream.given / (worker_count() * PACKETS_PER_LANE)
+packet_most :: fn<T>(stream: Stream<T>, n: i64) -> i64 =
+    packet_share(stream.given, worker_count(), n)
+
+// The share of `elements` a packet of one of `lanes` lanes takes: one at least, `n`
+// at most.
+packet_share :: fn(elements: i64, lanes: i64, n: i64) -> i64 {
+    share :: elements / (lanes * PACKETS_PER_LANE)
     if share < 1 {
         return 1
     }
@@ -238,7 +274,12 @@ through :: fn<T, U>(
     if pull != null {
         stepped.pull = (n) -> {
             pulled :: pull(n) else return null
-            return Pulled<U> { .index = pulled.index, .elements = pulled.elements.through(wrap) }
+            return Pulled<U> {
+                .index = pulled.index,
+                .elements = pulled.elements.through(wrap),
+                .first = pulled.first,
+                .end = pulled.end,
+            }
         }
     }
     return stepped
@@ -352,7 +393,8 @@ export max_by :: fn<T, K: Comparable>(parallel: Parallel<T>, key: fn(T) -> K) ->
 /// @param pred      what runs on each, several at a time.
 @task_primitive(joins = "parallel", at_once = "pred", parks = true)
 export any_match :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> bool =
-    parallel.find(pred) != null
+    // Over what `pred` says: the `null` of a `find` over the elements may be one of them.
+    parallel.map(pred).find((holds) -> holds) != null
 
 /// Whether `pred` holds for every element. Stops the parts once one fails it.
 ///
@@ -360,7 +402,7 @@ export any_match :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> bool =
 /// @param pred      what runs on each, several at a time.
 @task_primitive(joins = "parallel", at_once = "pred", parks = true)
 export all_match :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> bool =
-    parallel.find((x) -> !pred(x)) == null
+    !parallel.any_match((x) -> !pred(x))
 
 /// An element `pred` holds for, not always the first: several parts look at once,
 /// and the first to find one stops the others ; `null` when none holds.
@@ -450,22 +492,34 @@ Run :: struct<T, R> {
 PARTS_PER_WORKER: i64: 4
 
 // Fold every element of `parallel` with `fold`: an array or a range in a few parts
-// per worker, an iterator in a lane per worker, two at least so that one takes
-// elements while the other waits.
+// per worker, or in `at_most` lanes when it is bounded, an iterator in a lane per
+// worker, two at least so that one takes elements while the other waits.
 gather :: fn<T, R>(parallel: Parallel<T>, fold: Fold<T, R>) -> R {
-    streams :: parallel.pull != null
     workers :: worker_count()
-    wanted :: if streams { lanes_for(workers) } else { workers * PARTS_PER_WORKER }
-    parts :: parallel.within_at_most(wanted)
-    run :: Run<T, R> {
-        .parallel,
-        .fold,
-        .left = AtomicInt { .value = parallel.at_most - parts },
+    if parallel.pull != null {
+        lanes :: parallel.within_at_most(lanes_for(workers))
+        return parallel.run_of(fold, lanes).drain(lanes)
     }
-    if streams {
-        return run.drain(parts)
+    if parallel.at_most > 0 {
+        lanes :: parallel.within_at_most(parallel.length)
+        return parallel.in_lanes(lanes).run_of(fold, lanes).drain(lanes)
     }
-    return run.split(0, parallel.length, parts)
+    parts :: workers * PARTS_PER_WORKER
+    return parallel.run_of(fold, parts).split(0, parallel.length, parts)
+}
+
+// A run of `fold` over `parallel`, `parts` of whose elements run at once from the
+// start.
+run_of :: fn<T, R>(parallel: Parallel<T>, fold: Fold<T, R>, parts: i64) -> Run<T, R> = Run<T, R> {
+    .parallel,
+    .fold,
+    .left = AtomicInt { .value = parallel.at_most - parts },
+}
+
+// `parallel`, an array or a range, for `lanes` lanes to take its elements in turn.
+in_lanes :: fn<T>(parallel: Parallel<T>, lanes: i64) -> Parallel<T> {
+    cursor :: Cursor {}
+    return Parallel<T> { ...parallel, .pull = (n) -> cursor.take_from(parallel, n, lanes) }
 }
 
 // The lanes an iterator's elements take on `workers` workers.
@@ -540,18 +594,25 @@ lanes :: fn<T, R>(run: Run<T, R>, count: i64) -> Folded<R>[*] {
 }
 
 // The packets one lane takes and folds, each twice the last up to `PACKET_MOST`.
+// After a packet that waited and could not spread, one element at a time: the
+// others of a packet would wait behind it.
 lane :: fn<T, R>(run: Run<T, R>) -> Folded<R>[*] {
     folded: Folded<R>[*]: []
     pull :: run.parallel.pull else return folded
     size: i64 = 1
     for !run.fold.stop.load() {
         pulled :: pull(size) else break
+        parks :: park_count()
         packet :: Run<T, R> { ...run, .parallel = pulled.elements }
         folded.push(Folded<R> {
             .index = pulled.index,
-            .value = packet.part(0, pulled.elements.length, true),
+            .value = packet.part(pulled.first, pulled.end, true),
         })
-        size = if size * 2 < PACKET_MOST { size * 2 } else { PACKET_MOST }
+        if run.is_full() && park_count() != parks {
+            size = 1
+        } else if size < PACKET_MOST {
+            size *= 2
+        }
     }
     return folded
 }
@@ -589,13 +650,17 @@ spread :: fn<T, R>(run: Run<T, R>, lo: i64, hi: i64) -> R {
     return folded
 }
 
+// Whether `at_most` lets no more fork wait.
+is_full :: fn<T, R>(run: Run<T, R>) -> bool =
+    run.parallel.at_most > 0 && run.left.load() <= 0
+
 // Whether one more fork may wait, which takes it.
 take_fork :: fn<T, R>(run: Run<T, R>) -> bool {
+    if run.is_full() {
+        return false
+    }
     if run.parallel.at_most == 0 {
         return true
-    }
-    if run.left.load() <= 0 {
-        return false
     }
     if run.left.fetch_add(-1) > 0 {
         return true
@@ -614,6 +679,7 @@ give_fork :: fn<T, R>(run: Run<T, R>) -> void {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+import "std/time"
 
 @test
 test_parallel_collect_keeps_the_order :: fn() -> void {
@@ -648,6 +714,13 @@ test_parallel_sum_of_an_inclusive_range :: fn() -> void {
 @test
 test_parallel_sum_of_an_i32_range :: fn() -> void {
     assert_eq((0..<100).in_parallel().map((k: i32) -> k * 2).sum(), 9900)
+}
+
+@test
+test_parallel_range_up_to_the_end_of_its_type :: fn() -> void {
+    low: u8: 250
+    high: u8: 255
+    assert_eq("${(low..=high).in_parallel().collect()}", "[250, 251, 252, 253, 254, 255]")
 }
 
 @test
@@ -736,4 +809,60 @@ test_parallel_empty_iterator :: fn() -> void {
 test_parallel_iterator_find_stops :: fn() -> void {
     found :: counted(100000).in_parallel().find((k: i64) -> k == 70) else -1
     assert_eq(found, 70)
+}
+
+@test
+test_parallel_matches_a_null_element :: fn() -> void {
+    items: (i64 | null)[*]: [1, null, 3]
+    is_absent :: (x: i64 | null) -> x == null
+    assert(items.in_parallel().any_match(is_absent), "the null element holds")
+    assert(!items.in_parallel().all_match((x: i64 | null) -> x != null), "the null element fails")
+}
+
+@test
+test_parallel_bounded_keeps_the_order :: fn() -> void {
+    n: i64: 1000
+    doubled :: (0..<n).in_parallel(at_most = 3).map((k: i64) -> k * 2).collect()
+    assert_eq(doubled.len(), n)
+    for i in 0..<n {
+        assert_eq(doubled[i], i * 2)
+    }
+}
+
+@test
+test_parallel_bounded_past_the_source :: fn() -> void {
+    n: i64: 3
+    assert_eq((0..<n).in_parallel(at_most = 8).sum(), 3)
+    assert_eq((0..<0).in_parallel(at_most = 8).count(), 0)
+}
+
+// Counts the elements that run at once, and those that ended.
+Gauge :: struct {
+    running: AtomicInt = AtomicInt {}
+    peak: AtomicInt = AtomicInt {}
+    ended: AtomicInt = AtomicInt {}
+}
+
+@test
+test_parallel_bounded_goes_on_beside_an_element_that_waits :: fn() -> void {
+    gauge :: Gauge {}
+    n: i64: 12
+    // The first element waits for all the others: they must not be behind it.
+    (0..<n).in_parallel(at_most = 2).each((k: i64) -> {
+        now :: gauge.running.fetch_add(1) + 1
+        if now > gauge.peak.load() {
+            gauge.peak.store(now)
+        }
+        turns := 0
+        for k == 0 && gauge.ended.load() < n - 1 && turns < 1000 {
+            sleep(1.millis())
+            turns += 1
+        }
+        if k == 0 {
+            assert_eq(gauge.ended.load(), n - 1)
+        }
+        _ :: gauge.ended.fetch_add(1)
+        _ :: gauge.running.fetch_add(-1)
+    })
+    assert(gauge.peak.load() <= 2, "two elements at once at most")
 }

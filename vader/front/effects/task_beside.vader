@@ -57,7 +57,7 @@ note_beside_in_call :: fn(ctx: TaskCtx, body: TaskBody, door: Door, runs: i64[],
             }
         }
     }
-    if note_touched_beside(facts, runs, body.param_touches(body.beside_touches(door))) {
+    if note_touched_beside(facts, runs, body.param_touches(ctx.beside_touches(body, door))) {
         grew = true
     }
     return grew
@@ -175,8 +175,9 @@ param_touches :: fn(body: TaskBody, touches: Touch[]) -> ParamTouch[*] {
 }
 
 // What the callee of `door` does, while it runs what the door hands it, to the roots
-// its arguments hold, as touches at the call.
-beside_touches :: fn(body: TaskBody, door: Door) -> Touch[*] {
+// its arguments hold, as touches at the call. A struct tasks share by design is its
+// fns' to answer for, as where a call lends one.
+beside_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
     out: Touch[*]: []
     by :: display_callee(door.site.callee)
     for touch in door.sending.touched_beside {
@@ -184,6 +185,9 @@ beside_touches :: fn(body: TaskBody, door: Door) -> Touch[*] {
             continue
         }
         arg :: door.site.args[touch.param] else continue
+        if is_task_shared_type(body.typed, lent_type(body, door.site, touch.param)) {
+            continue
+        }
         for r in body.roots_at(arg) {
             path :: lands_at(r, touch.path, landing_effect(touch.kind)) else continue
             t :: Touch {
@@ -193,7 +197,7 @@ beside_touches :: fn(body: TaskBody, door: Door) -> Touch[*] {
                 .at = door.site.at,
                 .by,
             }
-            out.push(t)
+            ctx.note_touch(body, t, out)
         }
     }
     return out
@@ -259,7 +263,7 @@ check_beside :: fn(
         }
         body.check_rebound_beside(door, other, callee, out, seen)
     }
-    for s in body.beside_touches(door) {
+    for s in ctx.beside_touches(body, door) {
         t :: strongest_clash(task, s) else continue
         if seen.add("beside ${door.site.at.start.offset} ${q} ${s.root}") {
             out.push(ctx.clash_with_callee(body, t, s, callee))

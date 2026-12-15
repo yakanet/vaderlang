@@ -376,7 +376,7 @@ yield_turn :: fn() -> void {
 
 // Launch a thread that parks, and note its handle in `handle`: a `defer` that
 // launches it keeps no result.
-launch_parked :: fn(handle: i64[*]) -> void {
+launch_parked :: fn(handle: i64[]) -> void {
     handle[0] = spawn_thread(() -> park(), 1)
 }
 

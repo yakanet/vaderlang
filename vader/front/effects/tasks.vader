@@ -417,7 +417,7 @@ note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
                 .name = u.name,
                 .slot = u.slot,
             }
-            body.touches.push(touch)
+            ctx.note_touch(body, touch, body.touches)
         }
     }
     for k in 0..<body.s.marks.len() {
@@ -435,7 +435,7 @@ note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
                 .at = m.at,
                 .slot = m.slot,
             }
-            body.touches.push(touch)
+            ctx.note_touch(body, touch, body.touches)
         }
     }
     for site in body.s.sites {
@@ -450,6 +450,60 @@ note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
         }
         body.touches.push(touch)
     }
+}
+
+// Push `touch` onto `out`, unless it is none two tasks could race on.
+note_touch :: fn(ctx: TaskCtx, body: TaskBody, touch: Touch, out: Touch[*]) -> void {
+    if ctx.may_race(body, touch) {
+        out.push(touch)
+    }
+}
+
+// Whether `touch` reaches a value another task may reach too, followed down from
+// the type of its root. It does not
+// - past what a struct tasks share hands out as an iterator, a message of a
+//   channel, which belongs to the code that took it ;
+// - by keeping a value that holds no reference, a number or a string, which is
+//   kept as a copy, whatever code that takes any type does below it ;
+// - by a field the type has not: a call through a trait may run every
+//   implementation, and the path is another one's.
+may_race :: fn(ctx: TaskCtx, body: TaskBody, touch: Touch) -> bool {
+    at := body.root_type(touch.root)
+    for k in 0..<i64(length_of(touch.path)) {
+        if touch.kind == .Kept && !holds_references(at) {
+            return false
+        }
+        step :: step_at(touch.path, k)
+        if step == ITEM_STEP && is_task_shared_type(body.typed, at) {
+            return false
+        }
+        if step > ITEM_STEP && body.lacks_field(at, ctx.index.paths.step_names[step]) {
+            return false
+        }
+        at = ctx.part_type(body, at, step) else return true
+    }
+    return touch.kind != .Kept || holds_references(at)
+}
+
+// Whether `t` is a struct that declares no field `name` ; false for a type whose
+// declaration is not known.
+lacks_field :: fn(body: TaskBody, t: Type | null, name: string) -> bool {
+    known :: t else return false
+    st :: struct_backing(known) else return false
+    if body.typed.struct_decls[st.symbol.id] == null {
+        return false
+    }
+    return struct_field_info(body.typed, st.symbol.id, name) == null
+}
+
+// The type of what `step` reaches below a value of type `t`: what an iterator hands
+// out, an element or a field ; null when it is not known.
+part_type :: fn(ctx: TaskCtx, body: TaskBody, t: Type | null, step: i32) -> Type | null {
+    if step != ITEM_STEP {
+        return step_type(body.typed, t, ctx.index.paths.step_names[step])
+    }
+    iterable :: t else return null
+    return for_in_element(iterable, body.typed)
 }
 
 // What a mark or a callee's access does to a root, for the check ; null for a value
@@ -516,7 +570,7 @@ note_site_touches :: fn(ctx: TaskCtx, body: TaskBody, site: Site, stores: bool) 
                             .through,
                             .slot = arg,
                         }
-                        body.touches.push(touch)
+                        ctx.note_touch(body, touch, body.touches)
                     }
                 }
             }
@@ -1027,11 +1081,11 @@ task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
     for r in body.roots_at(arg) {
         for g in door.sending.given {
             read :: lands_at(r, g, landing_effect(.Read)) else continue
-            out.push(sent_touch(r, read, .Read, door))
+            ctx.note_touch(body, sent_touch(r, read, .Read, door), out)
         }
         for w in door.sending.written {
             written :: lands_at(r, w, landing_effect(.Write)) else continue
-            out.push(sent_touch(r, written, .Write, door))
+            ctx.note_touch(body, sent_touch(r, written, .Write, door), out)
         }
     }
     return out

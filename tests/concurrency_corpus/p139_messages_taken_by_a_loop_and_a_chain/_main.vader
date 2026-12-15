@@ -1,0 +1,54 @@
+// P139: a message a channel hands out belongs to the code that takes it, which
+// writes it, keeps it or sends it on while the task that fills the channel runs:
+// a loop, a chain of `std/iter`, and a channel reached through a struct.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/iter"
+import "std/task"
+
+Job :: struct {
+    size: i64
+    done: bool = false
+}
+
+Pipes :: struct {
+    jobs: Channel<Job>
+}
+
+fill :: fn(jobs: Channel<Job>) -> void {
+    for k in 0..<3 {
+        jobs.send(Job { .size = k })
+    }
+    jobs.close()
+}
+
+main :: fn() -> i32 {
+    kept: Job[*]: []
+    looped :: Channel<Job> { .capacity = 2 }
+    _ :: launch(() -> fill(looped))
+    for job in looped {
+        job.done = true
+        kept.push(job)
+    }
+    chained :: Channel<Job> { .capacity = 2 }
+    _ :: launch(() -> fill(chained))
+    kept.push_all(chained.filter((job: Job) -> job.size > 0).take(2).collect())
+    pipes :: Pipes { .jobs = Channel<Job> { .capacity = 2 } }
+    _ :: launch(() -> fill(pipes.jobs))
+    for job in pipes.jobs.skip(1) {
+        job.done = true
+        kept.push(job)
+    }
+    source :: Channel<Job> { .capacity = 2 }
+    onward :: Channel<Job> { .capacity = 3 }
+    _ :: launch(() -> fill(source))
+    for job in source {
+        onward.send(job)
+    }
+    onward.close()
+    return i32(kept.len() + onward.count()) - 10
+}

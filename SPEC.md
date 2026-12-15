@@ -4856,7 +4856,7 @@ sum :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
 
 ### The elements of an array, several at a time
 
-`xs.in_parallel()` (`std/task`) runs the steps that follow on several elements of the array `xs` at a time, up to a terminal that gives back the result. A range of integers works as an array does, and so does an iterator, a generator's included.
+`xs.in_parallel()` (`std/task`) runs the steps that follow on several elements of the array `xs` at a time, up to a terminal that gives back the result. A range of an integer type within `i64` works as an array does, and so does an iterator, a generator's included. A range of `u64` or `char` is an error.
 
 ```vader
 import "std/task"

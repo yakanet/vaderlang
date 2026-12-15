@@ -180,8 +180,7 @@ bump_loop_depth :: fn(ctx: FnContext | null) -> FnContext | null {
 // ---- iterable elements ----------------------------------------------------
 
 /// The element a `for` loop over `iter_ty` binds : an array's element, else the
-/// element of the iterable's `Iterator` impl (or of its `Into` toward one), else
-/// a generic struct's first type argument.
+/// element of the iterable's `Iterator` impl, or of its `Into` toward one.
 ///
 /// The lowerer applies the same rule to the instance's concrete iterable, so
 /// the loop it builds and the variable the typer bound agree.
@@ -211,12 +210,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
                 return TY_UNRESOLVED
             }
             elem :: impl_side(typed, typed.impl_tables.iter_element_types, iter_ty, "")
-                else {
-                    if iter_ty.args.len() >= 1 {
-                        return iter_ty.args[0]
-                    }
-                    return TY_UNRESOLVED
-                }
+                else return TY_UNRESOLVED
             // The element is recorded in the struct's own parameters
             // (`Range<T> implements<T> Iterator<T>` records Range's `T`) : the
             // receiver's arguments take their place.

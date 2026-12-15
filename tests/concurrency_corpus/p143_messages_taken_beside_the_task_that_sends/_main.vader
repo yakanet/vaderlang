@@ -1,0 +1,34 @@
+// P143: a function runs the lambda that fills a channel in a task, and writes
+// meanwhile the messages it takes from the iterator it is handed: that channel.
+//
+// corpus: probe
+// expect: accepted
+
+module "snippet"
+
+import "std/task"
+
+Job :: struct {
+    size: i64
+}
+
+fill :: fn(jobs: Channel<Job>) -> void {
+    jobs.send(Job { .size = 1 })
+    jobs.close()
+}
+
+drain_beside :: fn(jobs: Iterator<Job>, work: fn() -> void) -> i64 {
+    t :: launch(work)
+    n: i64 = 0
+    for job in jobs {
+        job.size = 0
+        n += 1
+    }
+    _ :: t.join()
+    return n
+}
+
+main :: fn() -> i32 {
+    jobs :: Channel<Job> { .capacity = 2 }
+    return i32(drain_beside(jobs, () -> fill(jobs))) - 1
+}

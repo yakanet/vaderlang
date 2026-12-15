@@ -1,0 +1,28 @@
+// P141: a chain over an array of structs keeps the structs themselves, which a
+// task writes meanwhile.
+//
+// corpus: probe
+// expect: T3128
+
+module "snippet"
+
+import "std/iter"
+import "std/task"
+
+Box :: struct {
+    n: i64 = 0
+}
+
+bump :: fn(boxes: Box[*]) -> void {
+    for b in boxes {
+        b.n += 1
+    }
+}
+
+main :: fn() -> i32 {
+    boxes: Box[*]: [Box {}, Box {}]
+    t :: launch(() -> bump(boxes))
+    some :: boxes.filter((b: Box) -> b.n == 0).collect()
+    _ :: t.join()
+    return i32(some.len())
+}

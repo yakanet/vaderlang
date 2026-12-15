@@ -1,0 +1,1 @@
+[35:9] error[T3129] value written by several tasks: this writes `job.size` while a task it was handed to at line 34 writes it too (through `send`) ; hand on a copy, `job.deep_copy()`, or leave `job` alone once handed on

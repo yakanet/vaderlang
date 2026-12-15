@@ -1,2 +1,3 @@
-[10:14] error[T3088] not iterable: a `for` walks an array, a string or an `Iterator`, got `i32`
-[7:14] error[T3088] not iterable: a `for` walks an array, a string or an `Iterator`, got `i32[*] | string[*]`
+[13:14] error[T3088] not iterable: a `for` walks an array, a string or an `Iterator`, got `i32[*] | string[*]`
+[16:14] error[T3088] not iterable: a `for` walks an array, a string or an `Iterator`, got `i32`
+[19:17] error[T3088] not iterable: a `for` walks an array, a string or an `Iterator`, got `Pair<i32>`

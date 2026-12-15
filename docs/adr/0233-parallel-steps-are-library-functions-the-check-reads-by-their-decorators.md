@@ -6,6 +6,14 @@ Accepted (2026-12-14). Builds on
 [0231](0231-a-split-nobody-took-runs-in-place.md) and
 [0232](0232-a-function-that-runs-its-parameters-at-once-says-so.md).
 
+**Amended (2026-12-15)**: with `at_most`, an array or a range no longer splits in
+fixed parts. The parts took all of `at_most`, so a part whose element waited could
+not spread, and kept the rest of its elements behind it while the other parts had
+ended: 16 elements, the first 4 asleep for 100 ms, took 409 ms with `at_most = 4`.
+`at_most` lanes now take the elements in order, as those of an iterator do
+([0234](0234-an-iterator-in-parallel-is-taken-by-lanes-a-packet-at-a-time.md)), a
+packet at a time, one element at a time once one has waited: 107 ms.
+
 ## Context
 
 `in_parallel(a, b)` runs a few computations at once. A loop over the elements of

@@ -1,8 +1,14 @@
 module "snippet"
 
 // A `for` walks an array, a string or an `Iterator`: a union of two array
-// types is none of them, and neither is a plain integer.
-count :: fn(xs: i32[*] | string[*], n: i32) -> i32 {
+// types is none of them, and neither is a plain integer, nor a generic struct with
+// no `Iterator` impl.
+Pair :: struct<T> {
+    left: T
+    right: T
+}
+
+count :: fn(xs: i32[*] | string[*], n: i32, pair: Pair<i32>) -> i32 {
     total := 0
     for x in xs {
         total += 1
@@ -10,7 +16,10 @@ count :: fn(xs: i32[*] | string[*], n: i32) -> i32 {
     for i in n {
         total += 1
     }
+    for side in pair {
+        total += 1
+    }
     return total
 }
 
-main :: fn() -> i32 = count([1], 2)
+main :: fn() -> i32 = count([1], 2, Pair<i32> { .left = 1, .right = 2 })
