@@ -452,7 +452,9 @@ its slots
 
 **Roots.** A function whose locals must survive a collection pushes a frame on a
 shadow stack when it starts: the addresses of its boxes, raw pointers, structs on
-the stack and string locals. A function the C emitter proves cannot allocate
+the stack and string locals, in one array, and a pointer to the constant counts of
+its function ([ADR 0236](adr/0236-a-shadow-stack-frame-points-to-the-shape-of-its-function.md)).
+A function the C emitter proves cannot allocate
 pushes none unless it builds a struct on the stack
 ([ADR 0003](adr/0003-stack-allocated-gc-structs-are-rooted.md)), nor does a
 function that only forwards its arguments to a call in tail position

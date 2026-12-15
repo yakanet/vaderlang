@@ -1258,15 +1258,6 @@ typedef struct vader_gc_frame {
     struct vader_gc_frame*  prev;
     const vader_gc_shape_t* shape;
     void**                  roots;
-    /* The layout the committed seed emits, read while `shape` is NULL. */
-    vader_box_t**           ptrs;
-    void***                 raw;
-    void**                  stack_objs;
-    vader_string_t**        atoms;
-    uint32_t                nrefs;
-    uint32_t                nraw;
-    uint32_t                nstack;
-    uint32_t                natoms;
 } vader_gc_frame_t;
 
 /* What a virtual thread carries from one run to the next. The worker that runs
@@ -1705,7 +1696,7 @@ vader_box_t vader_deep_copy_box(vader_box_t value);
     vader_gc_frame_t frame = {                                                   \
         .prev = vader_gc_top,                                                    \
         .shape = &frame##_shape,                                                 \
-        .roots = (void**) (void*) (list),                                        \
+        .roots = (list),                                                         \
     };                                                                           \
     vader_gc_top = &frame
 #define VADER_GC_POP_FRAME(frame) (vader_gc_top = (frame).prev)

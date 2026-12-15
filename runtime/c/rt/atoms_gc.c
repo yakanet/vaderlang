@@ -65,13 +65,6 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
                                    void* unused) {
     (void) unused;
     for (vader_gc_frame_t* fr = top; fr != NULL; fr = fr->prev) {
-        if (fr->shape == NULL) {
-            for (uint32_t i = 0; i < fr->nrefs; i++) vader_atom_mark_box(fr->ptrs[i]);
-            for (uint32_t i = 0; i < fr->natoms; i++) {
-                if (fr->atoms[i] != NULL) vader_atom_mark(*fr->atoms[i]);
-            }
-            continue;
-        }
         const vader_gc_shape_t* shape = fr->shape;
         void** root = fr->roots;
         for (uint32_t i = 0; i < shape->nrefs; i++) {
