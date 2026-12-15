@@ -498,6 +498,21 @@ typedef enum {
 static void vader_scheduler_on_event(vader_watch_kind_t kind, int64_t id);
 /* Whether a thread still waits for the OS to report `id`, watched as `kind`. */
 static bool vader_scheduler_watched(vader_watch_kind_t kind, int64_t id);
+/* Park the running thread until `fd` is as `kind` waits for, at most `nanos`
+ * when not negative: false once they have passed. `blocked` when the caller
+ * found `fd` would block. */
+static bool vader_scheduler_wait_for(vader_watch_kind_t kind, int64_t fd, int64_t nanos, bool blocked);
+/* Set once the scheduler has started: until then the main thread is the only
+ * one. */
+static bool g_scheduler_started;
+/* Mark the running thread as waiting for a relayed call, which writes into its
+ * stack, or no longer: a cancellation waits until the call has returned. */
+static void vader_scheduler_shield(bool shielded);
+
+/* ---- relay.c ------------------------------------------------------------- */
+
+/* Make what the relay of `@c_blocking` calls needs, as the scheduler starts. */
+static void vader_relay_start(void);
 
 /* ---- os_posix.c, os_windows.c -------------------------------------------- */
 

@@ -33,6 +33,7 @@
 #include "vm/ffi.c"
 #include "rt/virtual_threads.c"
 #include "rt/scheduler.c"
+#include "rt/relay.c"
 #if defined(_WIN32)
 #  include "rt/os_windows.c"
 #else
