@@ -494,6 +494,23 @@ test_tasks_taking_two_locks_in_opposite_orders_stop_the_program :: fn() -> void 
     }
 }
 
+// Only a native build runs threads on several workers, and none moves a started
+// one to another on Windows.
+@test
+test_a_task_left_behind_one_that_runs_on_is_taken_by_a_free_worker :: fn() -> void {
+    if current_os() == .Windows {
+        return
+    }
+    for engine in [Engine.Debug, Engine.Release] {
+        for workers in ["2", "8"] {
+            ran :: run_case(engine, "left_behind", [["VADER_THREADS", workers]]) else continue
+            said :: "`left_behind` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
+            assert(ran.exit == 0 && ran.stderr == "", said)
+            assert_eq(ran.stdout, "the woken task ran beside its waker\n")
+        }
+    }
+}
+
 // Only a native build runs threads on several workers.
 @test
 test_two_shared_values_are_locked_at_once :: fn() -> void {

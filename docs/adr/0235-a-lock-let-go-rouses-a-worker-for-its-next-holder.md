@@ -2,6 +2,9 @@
 
 ## Status
 
+Replaced by [0237](0237-a-woken-thread-runs-where-its-waker-does.md), whose
+rule covers every wake.
+
 Accepted (2026-12-14). Amends
 [0229](0229-a-started-thread-goes-where-a-worker-is-free.md).
 

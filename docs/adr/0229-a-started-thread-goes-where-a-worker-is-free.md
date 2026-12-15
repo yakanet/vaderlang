@@ -2,6 +2,9 @@
 
 ## Status
 
+Amended by [0237](0237-a-woken-thread-runs-where-its-waker-does.md): a
+woken thread does move to its waker's worker when its own rests.
+
 Accepted (2026-12-14). Supersedes
 [0163](0163-a-started-task-stays-on-the-worker-that-started-it.md) on macOS and
 Linux; Windows, whose threads are fibers, keeps it.

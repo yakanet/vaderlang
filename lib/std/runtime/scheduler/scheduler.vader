@@ -31,6 +31,10 @@ module "std/runtime/scheduler"
 /// its first park: an entry that must run nothing then asks `is_cancelled`
 /// first.
 ///
+/// A thread launched while its launcher holds a `Mutex` may run on any worker.
+/// One launched outside a lock never leaves its launcher's worker: such threads
+/// never run at the same instant, and take turns in the order they became ready.
+///
 /// The number names the thread in what the runtime reports, a deadlock or a
 /// trap: `task #number`, then `(launched at <site>)` when the site is known. The
 /// caller numbers its threads; the runtime keeps no count. A fork has no number

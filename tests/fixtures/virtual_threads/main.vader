@@ -1025,6 +1025,42 @@ locks_in_opposite_orders :: fn() -> void {
     println("both tasks took both locks")
 }
 
+// Receive from `inbox`, then say so in `ran`.
+runs_once_woken :: fn(inbox: Channel<i64>, ran: AtomicBool) -> void {
+    inbox.receive()
+    ran.store(true)
+}
+
+// Wake the task that waits on `inbox`, then run on without a park until it says
+// in `ran` that it ran, 2 s at most: whether it did.
+wakes_then_runs_on :: fn(inbox: Channel<i64>, ran: AtomicBool) -> bool {
+    sleep_for(2_000_000)
+    inbox.send(1)
+    deadline :: monotonic() + 2.seconds()
+    for !ran.load() {
+        if monotonic() > deadline {
+            return false
+        }
+    }
+    return true
+}
+
+// A task wakes another, then runs on for long, its first wake: a free worker
+// takes the one it left behind.
+left_behind :: fn() -> void {
+    inbox :: Channel<i64> { .capacity = 1 }
+    ran :: AtomicBool {}
+    woken :: launch(() -> runs_once_woken(inbox, ran))
+    waker :: launch(() -> wakes_then_runs_on(inbox, ran))
+    beside :: waker.join() else panic("the waker was cancelled")
+    woken.join() else panic("the woken task was cancelled")
+    if beside {
+        println("the woken task ran beside its waker")
+    } else {
+        println("the woken task waited for its waker to park")
+    }
+}
+
 main :: fn() -> i32 {
     case :: get_env("THREADS_CASE") else ""
     match case {
@@ -1067,6 +1103,7 @@ main :: fn() -> i32 {
         "lock_held_asleep"      -> lock_held_asleep()
         "lock_waiter_cancelled" -> lock_waiter_cancelled()
         "locks_in_opposite_orders" -> locks_in_opposite_orders()
+        "left_behind"           -> left_behind()
         _                       -> {
             eprintln("THREADS_CASE: `${case}` names no case")
             return 2

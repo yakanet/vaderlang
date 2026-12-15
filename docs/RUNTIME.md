@@ -486,7 +486,7 @@ no worker has started. Windows switches through
 fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
-runs the ready threads in the order they became ready. A thread launched under
+runs the ready threads of a worker in the order they became ready. A thread launched under
 a lock, as `launch` launches one under its mutex, waits unstarted and with no
 stack yet on the worker of the thread that launched it, on one worker too,
 which runs the newest of those once its own threads wait; a worker with nothing
@@ -506,18 +506,22 @@ its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps
 free thread records of its own, so a launch rarely takes a shared lock
 ([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A
-worker holds two workers' locks only to walk every thread, and then holds all of
-them, taken in order. Code
+worker takes the locks of two workers to move a thread, and all of them to walk
+every thread, always in the order of the workers. Code
 reads the state of its worker from the thread register at each access, on macOS
 and Linux, so that a thread can come back from a park on another system thread
-([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a worker with
-nothing to run takes the oldest ready thread of the worker that has the most, and
-a thread made ready behind another on a busy worker rouses a resting one to take
-one, as does a thread a parking lock lets in on the worker of the thread that let
-it go, which goes on running. The main
-thread stays on the main system thread
+([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a thread
+whose worker rests is made ready on the worker of the thread that wakes it, and a
+worker with nothing to run takes half of the ready threads of the worker that has
+the most, then rouses another if some are left. A thread made ready behind another
+rouses a resting worker to take one, as does one left alone behind a waker that
+ran on the last time, until another worker had to take what waited behind it; a resting worker also looks every millisecond, while
+another runs, for a thread left behind. The main thread stays on the main system
+thread, and a thread launched outside a lock on the worker that launched it, as
+those of a program the VM runs do: with several workers, they wait apart from the
+others and run before them, though not twice in a row while one of those waits
 ([ADR 0229](adr/0229-a-started-thread-goes-where-a-worker-is-free.md),
-[ADR 0235](adr/0235-a-lock-let-go-rouses-a-worker-for-its-next-holder.md)). A thread can watch a
+[ADR 0237](adr/0237-a-woken-thread-runs-where-its-waker-does.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a
