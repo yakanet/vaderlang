@@ -140,9 +140,10 @@ static _Atomic uint32_t g_scheduler_joined = 0;
 static uint32_t g_scheduler_poller = VADER_SCHEDULER_NO_POLLER;
 /* `main` has returned: the workers rest for good. */
 static _Atomic int g_scheduler_closed = 0;
-/* A thread trapped: `g_scheduler_trapped` is the one thread left to run. */
-static _Atomic int g_scheduler_trapping = 0;
-static int64_t g_scheduler_trapped = 0;
+/* A thread trapped (`vader_scheduler_stop_for_trap`): `g_scheduler_trap_thread`
+ * is the one thread left to run. */
+static _Atomic bool g_scheduler_stopped_for_trap = false;
+static int64_t g_scheduler_trap_thread = 0;
 
 /* The trapping thread waits for what a stopped thread holds or would do: the
  * defers of the trap end here. */
@@ -244,7 +245,7 @@ static void vader_monitor_hold(void) {
     vader_worker_t* w = &vader_worker;
     if (!vader_monitor_take_spinning()) {
         /* After a trap, a holder is stopped for good. */
-        if (g_scheduler_trapping) vader_scheduler_abort_after_trap();
+        if (g_scheduler_stopped_for_trap) vader_scheduler_abort_after_trap();
         vader_gc_blocking(vader_monitor_take, NULL, NULL);
     }
     vader_lock_bit_take(w, VADER_HOLDS_MONITOR);
@@ -370,7 +371,7 @@ static void vader_mutex_take(void* mutex) {
         if (vader_lock_try(word)) return;
         vader_spin_pause();
     }
-    if (g_scheduler_trapping) vader_scheduler_abort_after_trap();
+    if (g_scheduler_stopped_for_trap) vader_scheduler_abort_after_trap();
     word = vader_lock_word(vader_lock_still(mutex));
     while (atomic_exchange_explicit(word, VADER_LOCK_WAITED, memory_order_acquire)
            != VADER_LOCK_FREE) {
@@ -443,17 +444,19 @@ static vader_scheduler_worker_t* vader_scheduler_me(void) {
     return &g_scheduler_workers[vader_worker.index];
 }
 
-/* A worker that waits for a lock of the scheduler does not stop for a major:
+/* Take and let go the lock of another worker `w` (`vader_scheduler_lock` takes
+ * the calling worker's own). A worker that waits for a lock of the scheduler
+ * does not stop for a major:
  * an entry such as `wake` holds young references the collector does not see.
  * No worker waits for a major holding one (`vader_gc_blocking`), so the wait is
  * short. */
-static void vader_scheduler_take(vader_scheduler_worker_t* w) {
+static void vader_scheduler_lock_other(vader_scheduler_worker_t* w) {
     if (g_scheduler_guard == NULL) return;
     vader_os_lock(w->lock);
     vader_scheduler_me()->holds_other = w;
 }
 
-static void vader_scheduler_let_go(vader_scheduler_worker_t* w) {
+static void vader_scheduler_unlock_other(vader_scheduler_worker_t* w) {
     if (g_scheduler_guard == NULL) return;
     vader_scheduler_me()->holds_other = NULL;
     vader_os_unlock(w->lock);
@@ -482,11 +485,11 @@ static void vader_scheduler_unlock(void) {
  * the workers, as `vader_scheduler_lock_all` takes them. */
 static void vader_scheduler_lock_two(vader_scheduler_worker_t* w) {
     if (w < vader_scheduler_me()) {
-        vader_scheduler_take(w);
+        vader_scheduler_lock_other(w);
         vader_scheduler_lock();
     } else {
         vader_scheduler_lock();
-        vader_scheduler_take(w);
+        vader_scheduler_lock_other(w);
     }
 }
 
@@ -620,9 +623,9 @@ static vader_scheduler_worker_t* vader_scheduler_lock_home(int64_t thread) {
         vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
         uint32_t home = s->home;
         vader_scheduler_worker_t* w = &g_scheduler_workers[home];
-        vader_scheduler_take(w);
+        vader_scheduler_lock_other(w);
         if (s->home == home && vader_virtual_thread_is_live(thread)) return w;
-        vader_scheduler_let_go(w);
+        vader_scheduler_unlock_other(w);
     }
 }
 
@@ -691,10 +694,10 @@ static void vader_scheduler_rouse_one_but(const vader_scheduler_worker_t* skip) 
     for (uint32_t i = 0; i < g_scheduler_threads; i++) {
         vader_scheduler_worker_t* w = &g_scheduler_workers[i];
         if (w == skip || !w->resting) continue;
-        vader_scheduler_take(w);
+        vader_scheduler_lock_other(w);
         int rested = w->resting;
         if (rested) vader_scheduler_rouse(w);
-        vader_scheduler_let_go(w);
+        vader_scheduler_unlock_other(w);
         if (rested) return;
     }
 }
@@ -735,20 +738,20 @@ static vader_scheduler_worker_t* vader_scheduler_victim(const vader_scheduler_wo
  * the biggest share of the work left. False when none waits. `me`'s lock is held,
  * and let go while it takes another worker's. */
 static bool vader_scheduler_take_unstarted(vader_scheduler_worker_t* me, int64_t* thread) {
-    if (g_scheduler_trapping) return false;
+    if (g_scheduler_stopped_for_trap) return false;
     if (me->unstarted.len > 0u) {
         *thread = vader_scheduler_ring_pop_newest(&me->unstarted);
     } else {
         vader_scheduler_worker_t* victim = vader_scheduler_victim(me, false);
         if (victim == NULL) return false;
         vader_scheduler_unlock();
-        vader_scheduler_take(victim);
+        vader_scheduler_lock_other(victim);
         bool taken = victim->unstarted.len > 0u;
         if (taken) {
             *thread = vader_scheduler_ring_pop_oldest(&victim->unstarted);
             vader_scheduler_slot_of(*thread)->home = (uint32_t) (me - g_scheduler_workers);
         }
-        vader_scheduler_let_go(victim);
+        vader_scheduler_unlock_other(victim);
         vader_scheduler_lock();
         if (!taken) return false;
     }
@@ -784,13 +787,13 @@ static bool vader_scheduler_move_oldest(vader_scheduler_worker_t* w, vader_sched
  * oldest of the worker with the most. False when none may move. `me`'s lock is
  * held, and let go while both are taken in the order of the workers. */
 static bool vader_scheduler_take_ready(vader_scheduler_worker_t* me, int64_t* thread) {
-    if (g_scheduler_trapping || !vader_virtual_thread_may_move()) return false;
+    if (g_scheduler_stopped_for_trap || !vader_virtual_thread_may_move()) return false;
     vader_scheduler_worker_t* victim = vader_scheduler_victim(me, true);
     if (victim == NULL) return false;
     vader_scheduler_unlock();
     vader_scheduler_lock_two(victim);
     bool taken = vader_scheduler_move_oldest(victim, me, thread);
-    vader_scheduler_let_go(victim);
+    vader_scheduler_unlock_other(victim);
     return taken;
 }
 
@@ -830,7 +833,7 @@ static bool vader_scheduler_pop_ready(vader_scheduler_worker_t* w, int64_t* thre
     while (w->ready.len > 0u) {
         int64_t next = vader_scheduler_ring_pop_oldest(&w->ready);
         if (!vader_virtual_thread_is_live(next)) continue;
-        if (g_scheduler_trapping && next != g_scheduler_trapped) continue;
+        if (g_scheduler_stopped_for_trap && next != g_scheduler_trap_thread) continue;
         vader_scheduler_slot_of(next)->queued = 0;
         *thread = next;
         return true;
@@ -966,7 +969,7 @@ static void vader_scheduler_fire_due_timers(void) {
         vader_scheduler_worker_t* w = vader_scheduler_lock_home(due[i].thread);
         if (w == NULL) continue;
         if (vader_scheduler_timer_wakes(&due[i])) vader_scheduler_enqueue(due[i].thread);
-        vader_scheduler_let_go(w);
+        vader_scheduler_unlock_other(w);
     }
 }
 
@@ -1015,7 +1018,7 @@ static void vader_scheduler_wake_watcher(const vader_scheduler_watch_t* watch, i
         }
         vader_scheduler_enqueue(watch->thread);
     }
-    vader_scheduler_let_go(home);
+    vader_scheduler_unlock_other(home);
 }
 
 /* The cell a watch of `id` as `kind` is looked for from. */
@@ -1230,7 +1233,8 @@ static void vader_scheduler_deadlock(void);
  * the global lock, unless a worker was roused while it held neither lock. */
 static void vader_scheduler_keep_program(vader_scheduler_worker_t* w) {
     vader_scheduler_own_to_global();
-    if (w->resting && (g_scheduler_resting == g_scheduler_threads || g_scheduler_trapping)) {
+    bool all_rest = g_scheduler_resting == g_scheduler_threads;
+    if (w->resting && (all_rest || g_scheduler_stopped_for_trap)) {
         int64_t deadline = 0;
         int sleeping = vader_scheduler_next_deadline(&g_scheduler_sleeps, &deadline);
         if (!sleeping && !vader_scheduler_waits_on_os()) vader_scheduler_deadlock();
@@ -1254,8 +1258,8 @@ static void vader_scheduler_rest(vader_scheduler_worker_t* w) {
      * counted itself before it read whether a thread waits, each past a
      * fence. */
     atomic_thread_fence(memory_order_seq_cst);
-    bool unstarted = vader_scheduler_unstarted_waits() && !g_scheduler_trapping;
-    if (!unstarted && resting < g_scheduler_threads && !g_scheduler_trapping) {
+    bool unstarted = vader_scheduler_unstarted_waits() && !g_scheduler_stopped_for_trap;
+    if (!unstarted && resting < g_scheduler_threads && !g_scheduler_stopped_for_trap) {
         vader_scheduler_wait_for_work(w);
     } else if (!unstarted) {
         vader_scheduler_keep_program(w);
@@ -1372,7 +1376,7 @@ static bool vader_scheduler_wake_main_at_exit(void) {
     vader_scheduler_unlock();
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(main);
     if (g_scheduler_exiting) vader_scheduler_enqueue(main);
-    vader_scheduler_let_go(w);
+    vader_scheduler_unlock_other(w);
     vader_scheduler_lock();
     return true;
 }
@@ -1417,10 +1421,10 @@ static void vader_scheduler_worker_main(void* arg) {
     vader_gc_worker_init(&vader_worker);
     vader_scheduler_unlock_global();
     vader_scheduler_worker_t* first = &g_scheduler_workers[0];
-    vader_scheduler_take(first);
+    vader_scheduler_lock_other(first);
     g_scheduler_joined++;
     vader_os_cond_signal(first->wake);
-    vader_scheduler_let_go(first);
+    vader_scheduler_unlock_other(first);
     vader_scheduler_lock();
     vader_scheduler_loop();
 }
@@ -1650,7 +1654,7 @@ static bool vader_scheduler_must_unwind(const vader_scheduler_slot_t* s) {
  * runs again. A thread cancelled before it started unwinds instead of leaving,
  * one cancelled meanwhile instead of returning. */
 static void vader_scheduler_block(vader_scheduler_slot_t* s) {
-    if (g_scheduler_trapping && !s->queued && !s->on_clock_or_os) {
+    if (g_scheduler_stopped_for_trap && !s->queued && !s->on_clock_or_os) {
         vader_scheduler_abort_after_trap();
     }
     if (vader_scheduler_must_unwind(s)) vader_scheduler_unwind();
@@ -1671,13 +1675,13 @@ static void vader_scheduler_stop_for_trap(void) {
     if (g_scheduler_guard != NULL) {
         vader_scheduler_worker_t* me = vader_scheduler_me();
         if (me->holds_all) vader_scheduler_unlock_all();
-        if (me->holds_other != NULL) vader_scheduler_let_go(me->holds_other);
+        if (me->holds_other != NULL) vader_scheduler_unlock_other(me->holds_other);
         if (me->holds_own) vader_scheduler_unlock();
         if (me->holds_global) vader_scheduler_unlock_global();
     }
     vader_gc_stop_for_trap();
-    g_scheduler_trapped = vader_virtual_thread_current();
-    g_scheduler_trapping = 1;
+    g_scheduler_trap_thread = vader_virtual_thread_current();
+    g_scheduler_stopped_for_trap = true;
 }
 
 static void vader_scheduler_ending(void) {
@@ -1694,7 +1698,7 @@ static void vader_scheduler_ending(void) {
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(parent);
     if (w == NULL) return;
     if (p->reaping) vader_scheduler_enqueue(parent);
-    vader_scheduler_let_go(w);
+    vader_scheduler_unlock_other(w);
 }
 
 static void vader_scheduler_park_locked(void) {
@@ -1916,7 +1920,7 @@ static void vader_scheduler_wake_home(int64_t thread, bool goes_on) {
     bool behind = (w->ready.len >= 2u && !mine) || (goes_on && mine);
     bool rouse = behind && vader_virtual_thread_may_move()
              && g_scheduler_resting > 0u && g_scheduler_arriving == 0u;
-    vader_scheduler_let_go(w);
+    vader_scheduler_unlock_other(w);
     if (rouse) vader_scheduler_rouse_one_but(w);
 }
 
@@ -2273,7 +2277,7 @@ void vader_scheduler_cancel(int64_t thread) {
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(thread);
     if (w == NULL) return;
     vader_scheduler_cancel_locked(thread);
-    vader_scheduler_let_go(w);
+    vader_scheduler_unlock_other(w);
 }
 
 int64_t vader_scheduler_current(void) {
