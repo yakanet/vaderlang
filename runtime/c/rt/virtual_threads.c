@@ -76,7 +76,7 @@ typedef struct vader_virtual_thread {
      * record that has none: a thread is given one when it first runs. */
     char*  hi;
     /* Whether it is in the `ran` list of its worker. */
-    bool    ran_since_minor;
+    bool   ran_since_minor;
     vader_thread_state_t saved;  /* its state while it does not run */
     /* The function it runs. `entry_frame` roots it, at the bottom of the
      * thread's shadow stack, until the thread ends. */
@@ -96,7 +96,7 @@ typedef struct vader_virtual_thread {
     _Atomic uint8_t state;  /* a `vader_virtual_thread_state_t` */
     /* Windows: whether its fiber can run the next thread, which it does from
      * where the last one ended. One that ended deep in its stack cannot. */
-    bool     reusable;
+    bool   reusable;
 } vader_virtual_thread_t;
 
 static vader_virtual_thread_t  g_virtual_thread_main;
@@ -845,13 +845,13 @@ static size_t vader_virtual_thread_count(void) {
     return (size_t) (created - ended);
 }
 
-/* In no set order: the end of a thread moves the last one of its worker into
- * its place. */
 /* `fn`, called with `handle` through a walk that passes a context. */
 static void vader_virtual_thread_call_with(int64_t handle, void* fn) {
     (*(void (**)(int64_t)) fn)(handle);
 }
 
+/* In no set order: the end of a thread moves the last one of its worker into
+ * its place. */
 static void vader_virtual_thread_each_live(void (*fn)(int64_t handle)) {
     for (size_t w = 0; w < g_worker_count; w++) {
         const vader_worker_t* worker = g_workers[w];

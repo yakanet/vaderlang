@@ -409,7 +409,7 @@ A native build uses a generational collector: objects are born in a young
 generation collected often, and the survivors move to an old generation collected
 rarely
 ([ADR 0007](adr/0007-generational-gc-copying-young-non-moving-old.md)). The sizes
-below are the defaults of `runtime/c/vader.h`.
+below are the defaults of `runtime/c/rt/internal.h`.
 
 - **Young** is a pair of semi-spaces, 64 MB each, where allocation
   bumps a pointer. A **minor** collection copies every live young object into the
