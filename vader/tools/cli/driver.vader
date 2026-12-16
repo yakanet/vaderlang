@@ -17,15 +17,17 @@
 // does nothing, with no diagnostic. The generated `main` makes `build` reachable,
 // so no DCE rule has to change.
 //
-// The shim is written BESIDE the driver, declaring the SAME module, and calls
-// `build` directly rather than importing it. A single `.vader` file at a
+// The shim reads as a file BESIDE the driver, declaring the SAME module, and calls
+// `build` directly rather than importing it. It is handed to the loader as a
+// source in memory (`BuildRequest.overlay`), never written: two compiles of one
+// project would otherwise take it from each other. A single `.vader` file at a
 // project root is not importable by module name (the loader maps a module to a
 // folder of the same name), so `import "build"` cannot resolve a root-level
-// `build.vader`: sharing the module sidesteps that, and needs no directory
-// creation, which `std/io` cannot do anyway.
+// `build.vader`: sharing the module sidesteps that.
 
 module "vader/tools/cli"
 
+import "std/collections"
 import "std/env"
 import "std/console"
 import "std/fs"
@@ -50,8 +52,8 @@ Prof :: import "vader/support/profile"
 
 // ---- discovery ------------------------------------------------------------
 
-/// Filename of the generated entry, written beside the driver. Named so it reads
-/// as machine-written in a directory listing.
+/// Filename the generated entry goes by, beside the driver: no file holds it. Named
+/// so that it reads as machine-written in a diagnostic.
 export DRIVER_ENTRY_FILENAME :: "vader_build_entry.vader"
 
 // The module a driver's entry imports: the contract between a `build.vader`
@@ -102,23 +104,33 @@ driver_input_key :: fn(driver_path: string, fingerprint: string) -> string {
     return "${driver_hash}-${fingerprint}"
 }
 
-/// True when the driver of the project `root` can be reused for `key`.
+/// True when the driver kept in `artefacts` can be reused for `key`.
 ///
 /// Both halves matter: the stamp says what the binary was built from, and the
 /// binary has to still be there: `build/` is a directory users delete.
 ///
-/// @param root  the project folder.
-/// @param key   the key of the current inputs (`driver_input_key`).
-driver_is_current :: fn(root: string, key: string) -> bool {
-    if linked_binary(driver_binary_path(root)) == null {
+/// @param artefacts  the folder of a driver (`driver_dir`, `editor_driver_dir`).
+/// @param key        the key of the current inputs (`driver_input_key`).
+driver_is_current :: fn(artefacts: string, key: string) -> bool {
+    if linked_binary(driver_binary_path(artefacts)) == null {
         return false
     }
-    recorded :: read_file_string(driver_stamp_path(root)) else return false
+    recorded :: read_file_string(driver_stamp_path(artefacts)) else return false
     return recorded.trim() == key
 }
 
-// The driver binary of the project `root`.
-driver_binary_path :: fn(root: string) -> string = join_path(driver_dir(root), "driver")
+// The driver binary kept in `artefacts`.
+driver_binary_path :: fn(artefacts: string) -> string = join_path(artefacts, "driver")
+
+// Where the driver a command runs for the project `root` is kept: the one of the
+// commands, or for an editor, its own when that one is of other inputs than `key`.
+driver_artefacts :: fn(root: string, key: string, for_editor: bool) -> string {
+    artefacts :: driver_dir(root)
+    if for_editor && !driver_is_current(artefacts, key) {
+        return editor_driver_dir(root)
+    }
+    return artefacts
+}
 
 // The fingerprint of the build contract of the `lib/` this `vader` reads, which
 // every driver it serves is compiled against: read once, `vader info` asking
@@ -164,15 +176,11 @@ compiler_digest :: fn() -> string | null =
 ///                     folder named `DRIVER_ENTRY_MODULE`.
 export render_driver_entry :: fn(fingerprint: string) -> string {
     out :: StringBuilder {}
-    // The banner is what `sweep_generated` deletes on; this shim escapes the
-    // sweep only because it is written at the project root, outside the
-    // generated tree.
     out.append("${Server.GENERATED_BANNER}\n")
     out.append("//\n")
     out.append("// Entry shim for this project's `${DRIVER_FILENAME}`: it shares that file's\n")
     out.append("// module so it can call `build` without an import, and gives the lowerer the\n")
-    out.append("// `main` it recognises as the entry. Written before each driven build and\n")
-    out.append("// removed after; delete it freely.\n")
+    out.append("// `main` it recognises as the entry.\n")
     out.append("\n")
     out.append("module \"${DRIVER_MODULE}\"\n")
     out.append("\n")
@@ -198,7 +206,7 @@ export driver_entry_path :: fn(root: string) -> string =
 /// drain (`toolchain/build::drain`) and a file that reimplements it would teach
 /// the long way round. Declares `DRIVER_MODULE` because a single file at a
 /// project root is not importable by module name; the compiler writes an entry
-/// shim beside it that shares the module. See `vader/tools/cli/driver.vader`.
+/// shim that shares the module. See `vader/tools/cli/driver.vader`.
 ///
 /// @param manifest  the search roots, entries and assets to declare.
 render_driver :: fn(manifest: Manifest) -> string {
@@ -328,11 +336,11 @@ may_return_i32 :: fn(f: AST.FnDecl) -> bool {
 /// Compile the project's driver and run it, serving it the builds it configures.
 ///
 /// The driver decides what to build, so this function's job is to hand control
-/// over: write the entry shim, build it, start the driver with its launch
-/// arguments, serve its builds (`serve_driver`), and clean the shim up.
+/// over: compile the driver when its inputs changed, start it with its launch
+/// arguments and serve its builds (`serve_driver`).
 ///
 /// @param command  the command running the driver, which names its messages.
-/// @param root     project root, where the driver and the shim live.
+/// @param root     project root, where the driver lives.
 /// @param request  what the command asks of the builds. Its `cc` and `ldflags`
 ///                 also compile the driver itself.
 /// @return         the worst of the builds' codes and the driver's exit code,
@@ -351,12 +359,18 @@ export run_build_driver :: fn(command: string, root: string, request: DriverRequ
         return 1
     }
     key :: driver_input_key(driver, fingerprint)
-    binary :: driver_binary_path(root)
+    artefacts :: driver_artefacts(root, key, request.for_editor)
+    binary :: driver_binary_path(artefacts)
     cc :: cc_or_default(request.build.cc)
     // A driver produces the same binary every time its inputs are unchanged,
     // which for anyone iterating on their project is every build but the first.
-    if !driver_is_current(root, key) {
-        build_code :: rebuild_driver(command, root, key, fingerprint, cc, request.build.ldflags)
+    if !driver_is_current(artefacts, key) {
+        sources :: DriverSources {
+            .root,
+            .key,
+            .fingerprint,
+        }
+        build_code :: rebuild_driver(command, sources, artefacts, cc, request.build.ldflags)
         if build_code != 0 {
             return build_code
         }
@@ -380,45 +394,40 @@ export run_build_driver :: fn(command: string, root: string, request: DriverRequ
     return serve_driver(command, argv, rooted, fingerprint)
 }
 
-/// Whether the project `root`'s driver is compiled as it stands, from its
-/// `build.vader` and this toolchain's `lib/toolchain`: what `run_build_driver`
-/// would run to describe the project without compiling first.
+/// Whether a command already compiled the driver of the project `root`, whatever
+/// it was compiled from: whoever typed it ran the project's code, and an editor may
+/// run it in turn. Opening an unknown project runs nothing.
 ///
 /// @param root  the project folder, holding a `build.vader`.
-export driver_is_compiled :: fn(root: string) -> bool {
-    driver :: find_build_driver(root) else return false
-    fingerprint :: toolchain_fingerprint() else return false
-    return driver_is_current(root, driver_input_key(driver, fingerprint))
+export project_was_built :: fn(root: string) -> bool = exists(driver_stamp_path(driver_dir(root)))
+
+// What a driver is compiled from: the project `root`, whose `build.vader` and
+// build contract of that `fingerprint` make `key`.
+DriverSources :: struct {
+    root: string
+    key: string
+    fingerprint: string
 }
 
-// Write the entry shim, compile the driver, record what it was built from.
-//
-// The shim is removed whether or not the build worked: leaving a generated file
-// behind after a failure is how a stale one gets compiled next time. The stamp is
-// written only on success, so a failed build never looks fresh.
+// Compile the driver of `sources` into `artefacts`, and record what it was built
+// from. The stamp is written only on success, so a failed build never looks fresh.
 rebuild_driver :: fn(
     command: string,
-    root: string,
-    key: string,
-    fingerprint: string,
+    sources: DriverSources,
+    artefacts: string,
     cc: string,
     ldflags: string,
 ) -> i32 {
-    entry :: driver_entry_path(root)
-    written :: write_file(entry, render_driver_entry(fingerprint)) else {
-        eprintln("vader ${command}: cannot write the build entry at ${entry.to_native()}: "
-            + written.msg)
-        return 1
-    }
     // Artefacts go under `build/`, not the project root: a driven build should
     // not litter the directory the user works in. `create_dir` makes the path
     // rather than requiring it to exist.
-    artefacts :: driver_dir(root)
     made :: create_dir(artefacts) else {
         eprintln("vader ${command}: cannot create ${artefacts.to_native()}: ${made.msg}")
-        remove_entry(entry)
         return 1
     }
+    entry :: driver_entry_path(sources.root)
+    overlay :: Map<string, string> {}
+    overlay[entry.to_posix()] = render_driver_entry(sources.fingerprint)
     // The driver is a normal native build, always a debug one: it does little,
     // the project being compiled by `vader`. `toolchain/build` resolves in the
     // toolchain's `lib/`, and the driver's module through the entry's folder.
@@ -429,19 +438,19 @@ rebuild_driver :: fn(
         .cc,
         .ldflags,
         .cc_jobs = DRIVER_CC_JOBS,
+        .overlay,
     }
-    binary :: driver_binary_path(root)
     eprintln("vader ${command}: compiling the build driver `${DRIVER_FILENAME}`...")
+    binary :: driver_binary_path(artefacts)
     code :: build_driver_binary(command, Path(entry), Path(binary), request)
     // The last line of the build names the programs of the project, not its driver.
     Prof.forget_programs()
-    remove_entry(entry)
     if code != 0 {
         return code
     }
     // A stamp we cannot write is not fatal: it only costs the next build a
     // rebuild, which is what happens today anyway.
-    _ :: write_file(driver_stamp_path(root), key)
+    _ :: write_file(driver_stamp_path(artefacts), sources.key)
     return 0
 }
 
@@ -460,13 +469,6 @@ build_driver_binary :: fn(
 ) -> i32 {
     b :: prepared_program(entry, request, command) else return 1
     return emit_program(b, entry, binary, request)
-}
-
-// Best-effort deletion: a leftover shim is a nuisance, not a failure, so the
-// error is dropped. It matters that this really unlinks: a blanked file left in
-// the project root would be a `.vader` that declares nothing.
-remove_entry :: fn(path: string) -> void {
-    _ :: remove(path)
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -591,10 +593,15 @@ test_string_literal_escapes_what_a_raw_literal_cannot_hold :: fn() -> void {
 @test
 test_a_driver_is_current_for_the_inputs_its_stamp_records :: fn() -> void {
     root :: join_path(temp_dir(), "vader_driver_probe_stamp")
-    assert_succeeds(create_dir(driver_dir(root)))
-    assert_succeeds(write_file(driver_binary_path(root), ""))
-    assert_succeeds(write_file(driver_stamp_path(root), "key\n"))
-    assert(driver_is_current(root, "key"), "a driver of the same inputs is taken")
-    assert(!driver_is_current(root, "other"), "a driver of other inputs is not")
+    artefacts :: driver_dir(root)
+    assert_succeeds(create_dir(artefacts))
+    assert_succeeds(write_file(driver_binary_path(artefacts), ""))
+    assert_succeeds(write_file(driver_stamp_path(artefacts), "key\n"))
+    assert(driver_is_current(artefacts, "key"), "a driver of the same inputs is taken")
+    assert(!driver_is_current(artefacts, "other"), "a driver of other inputs is not")
+    // An editor runs the driver of the commands, or compiles one apart from it.
+    assert_eq(driver_artefacts(root, "key", true), artefacts)
+    assert_eq(driver_artefacts(root, "other", true), editor_driver_dir(root))
+    assert_eq(driver_artefacts(root, "other", false), artefacts)
     _ :: remove(root, RemoveOptions { .recursive = true })
 }

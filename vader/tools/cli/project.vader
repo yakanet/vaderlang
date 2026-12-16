@@ -163,7 +163,8 @@ prepared_project :: fn(command: string, dir: string, selected: string) -> Manife
 }
 
 // The project the `build.vader` of the folder `dir` describes, its driver run
-// in `mode` with `selected` as `--entry`. The driver writes the description to
+// in `mode` with `selected` as `--entry`, `for_editor` when the language server
+// asks (`DriverRequest.for_editor`). The driver writes the description to
 // a file beside it, read back and removed at once, so that its own output never
 // mixes with it. Null after the driver, or this function, said why there is
 // none.
@@ -172,12 +173,12 @@ described_project :: fn(
     dir: string,
     mode: DriverMode,
     selected: string,
+    for_editor: bool = false,
 ) -> Manifest | null {
-    // Beside the driver, in a folder only this project's commands write, and
-    // unique to this run: the language server may describe the project while a
-    // command in a terminal prepares it.
-    artefacts :: join_path(dir, DRIVER_ARTEFACT_DIR)
-    path :: join_path(artefacts, "description-${i64(Time.monotonic())}.json")
+    // Beside the driver of the commands, even `for_editor`, under a name unique to
+    // this run: the language server may describe the project while a command in a
+    // terminal prepares it.
+    path :: join_path(driver_dir(dir), "description-${i64(Time.monotonic())}.json")
     // Even when the driver fails: one that failed after describing itself (a
     // generation round, its own reports) has written it all the same.
     defer remove(path)
@@ -185,6 +186,7 @@ described_project :: fn(
         .mode,
         .selected,
         .description = path,
+        .for_editor,
     }
     if run_build_driver(command, dir, request) != 0 {
         return null

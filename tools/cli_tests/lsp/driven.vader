@@ -1,11 +1,11 @@
 // tools/cli_tests/lsp/driven: the server reads the search roots a project's
 // `build.vader` declares.
 //
-// The server has the driver describe itself through `vader info --json`,
-// without waiting on it and without ever compiling it, and holds the document's
-// diagnostics back until the roots are known: the import of a module under a
-// root the driver declares never shows as unresolved. A build typed in a
-// terminal compiles the driver, as `vader info` does here.
+// The server has the driver describe itself through `vader info --json --editor`,
+// without waiting on it, and holds the document's diagnostics back until the roots
+// are known: the import of a module under a root the driver declares never shows as
+// unresolved. It compiles a driver that changed in a folder of its own, and runs
+// none of a project no command built yet, as `vader info` does here.
 
 module "tools/cli_tests/lsp"
 
@@ -52,6 +52,21 @@ GREETED_MAIN :: r"""
 // What `vader info .` did in the project `dir`, its driver compiled first.
 described :: fn(dir: string) -> ProcessResult = vader_in(dir, ["info", "."], [], HEAVY_TIMEOUT)
 
+// A project in the scratch folder `name`, whose `main` imports a module of the
+// search root its driver declares.
+rooted_project :: fn(name: string) -> string {
+    dir :: scratch_dir(name)
+    write_files(dir, [
+        ["build.vader", ROOTED_DRIVER],
+        ["src/main.vader", GREETED_MAIN],
+        [
+            "vendor/greet/greet.vader",
+            "module \"greet\"\n\nexport greeting :: fn() -> string = \"hi\"\n",
+        ],
+    ])
+    return dir
+}
+
 // The diagnostics of the next publication for `uri` from the position `from` on,
 // as JSON; none fails the test.
 published_from :: fn(client: Client, uri: string, from: i64) -> string =
@@ -63,15 +78,7 @@ import "std/testing"
 
 @test
 test_the_server_reads_the_search_roots_a_driver_declares :: fn() -> void {
-    dir :: scratch_dir("lsp_driven")
-    assert_succeeds(create_dir("${dir}/src"))
-    assert_succeeds(create_dir("${dir}/vendor/greet"))
-    assert_succeeds(write_file("${dir}/build.vader", ROOTED_DRIVER))
-    assert_succeeds(write_file("${dir}/src/main.vader", GREETED_MAIN))
-    assert_succeeds(write_file(
-        "${dir}/vendor/greet/greet.vader",
-        "module \"greet\"\n\nexport greeting :: fn() -> string = \"hi\"\n",
-    ))
+    dir :: rooted_project("lsp_driven")
     compiled :: described(dir)
     assert_eq(compiled.exit, 0)
     assert("packaged" !in compiled.stderr, compiled.stderr)
@@ -80,20 +87,53 @@ test_the_server_reads_the_search_roots_a_driver_declares :: fn() -> void {
     client.send(did_open(uri, GREETED_MAIN))
     first :: published_from(client, uri, 0)
     assert("R2001" !in first && "R2006" !in first, first)
-    // A saved `build.vader` that no longer declares the root, compiled again from
-    // a terminal: the project describes itself again, and the import no longer
-    // resolves.
+    // A saved `build.vader` that no longer declares the root: the server compiles
+    // it, the project describes itself again, and the import no longer resolves.
     after_first :: mark(client)
     driver :: "${dir}/build.vader"
     assert_succeeds(
         write_file(driver, ROOTED_DRIVER.replace_all("    ctx.include_paths.push(\"vendor\")\n", "")),
     )
-    assert_eq(described(dir).exit, 0)
     saved :: """{"textDocument":{"uri":${quoted(file_uri(driver))}}}"""
     client.send(notification("textDocument/didSave", saved))
     second :: published_from(client, uri, after_first)
     assert("R2001" in second, second)
     close_client(client)
+}
+
+@test
+test_the_server_compiles_the_driver_of_another_toolchain_in_its_own_folder :: fn() -> void {
+    dir :: rooted_project("lsp_driven_other_toolchain")
+    assert_eq(described(dir).exit, 0)
+    stamp :: "${dir}/build/driver/driver.stamp"
+    assert_succeeds(write_file(stamp, "another toolchain"))
+    client :: start_client(dir, "{}", RunOptions { .cwd = dir, .env = toolchain_env() })
+    uri :: file_uri("${dir}/src/main.vader")
+    client.send(did_open(uri, GREETED_MAIN))
+    assert_eq(published_from(client, uri, 0), "")
+    close_client(client)
+    kept :: read_file_string(stamp) else ""
+    assert_eq(kept, "another toolchain")
+    assert(exists("${dir}/build/driver-editor/driver.stamp"), "the driver of the server")
+}
+
+@test
+test_the_server_runs_nothing_of_a_project_never_built :: fn() -> void {
+    dir :: rooted_project("lsp_driven_never_built")
+    client :: start_client(dir, "{}", RunOptions { .cwd = dir, .env = toolchain_env() })
+    uri :: file_uri("${dir}/src/main.vader")
+    client.send(did_open(uri, GREETED_MAIN))
+    told :: client.awaited(
+        (m) -> string_member(m, "method") == "window/showMessage",
+        "a message that the project needs a build",
+    )
+    message :: string_at(told, ["params", "message"]) else ""
+    assert("run `vader build` there" in message, message)
+    published :: published_from(client, uri, 0)
+    assert("R2001" in published, published)
+    close_client(client)
+    assert(!exists("${dir}/build/driver"), "no driver is compiled")
+    assert(!exists("${dir}/build/driver-editor"), "not even in the folder of the server")
 }
 
 @test

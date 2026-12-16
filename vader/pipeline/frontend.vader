@@ -42,6 +42,7 @@ export EvaluatedPipeline :: struct {
     include_path_flags: string[*]
     view:               Selection | null
     build:              Build = .Debug
+    overlay:            Map<string, string> = Map<string, string> {}
 }
 
 // Load, typecheck and evaluate `file`. The `--include-paths` search roots are
@@ -52,7 +53,8 @@ export EvaluatedPipeline :: struct {
 // dependency what the program reaches (`load_project`): a caller that lists
 // what the modules it loads declare turns it off. `keep_docs` keeps the
 // vaderdoc of every declaration, which a driven build answers questions with.
-// `build` is how the build is made, which `VADER_BUILD` holds.
+// `build` is how the build is made, which `VADER_BUILD` holds. `overlay` holds
+// sources by path, read before the disk.
 export prepare_evaluated_project_with :: fn(
     file: Path, include_path_flags: string[*],
     project_root: string | null,
@@ -61,6 +63,7 @@ export prepare_evaluated_project_with :: fn(
     only_reached: bool = true,
     keep_docs: bool = false,
     build: Build = .Debug,
+    overlay: Map<string, string> = Map<string, string> {},
 ) -> EvaluatedPipeline {
     // Per-pass profiling brackets (here + in lower_to_entry_from /
     // prepare_cfg_bytecode_from / the C emit of `output.vader`). `prof_begin` / `prof_end` are
@@ -80,6 +83,7 @@ export prepare_evaluated_project_with :: fn(
         only_reached = only_reached,
         keep_docs = keep_docs,
         build = build,
+        overlay = overlay,
     )
     Prof.prof_end(.Load)
     typecheck_diags: Diagnostic[*]: []
@@ -109,7 +113,7 @@ export prepare_evaluated_project_with :: fn(
         && !any_error_diag(typecheck_diags)
     if bakes_own_values(loaded, evaluated, front_end_ok && !any_error_diag(comptime_diags)) {
         bake_deferred_values(
-            file, include_path_flags, view, build, loaded, evaluated, null, comptime_diags,
+            file, include_path_flags, view, build, overlay, loaded, evaluated, null, comptime_diags,
         )
     }
     return EvaluatedPipeline {
@@ -123,6 +127,7 @@ export prepare_evaluated_project_with :: fn(
         .include_path_flags,
         .view,
         .build,
+        .overlay,
     }
 }
 
@@ -167,6 +172,7 @@ export bake_awaited_values :: fn(pipeline: EvaluatedPipeline, owners: string[*])
         pipeline.include_path_flags,
         pipeline.view,
         pipeline.build,
+        pipeline.overlay,
         pipeline.loaded,
         pipeline.evaluated,
         owners,
@@ -186,10 +192,10 @@ export bake_awaited_values :: fn(pipeline: EvaluatedPipeline, owners: string[*])
 // declared decorator that waits for one of them is evaluated after.
 bake_deferred_values :: fn(
     file: Path, include_path_flags: string[*], view: Selection | null, build: Build,
-    loaded: LoadedProject, evaluated: EvaluatedProject, owners: string[*] | null,
-    diags: Diagnostic[*],
+    overlay: Map<string, string>, loaded: LoadedProject, evaluated: EvaluatedProject,
+    owners: string[*] | null, diags: Diagnostic[*],
 ) -> void {
-    bake_on_the_vm(file, include_path_flags, view, build, loaded, evaluated, owners, diags)
+    bake_on_the_vm(file, include_path_flags, view, build, overlay, loaded, evaluated, owners, diags)
     evaluate_awaiting_decorator_uses(evaluated, owners, diags)
 }
 
@@ -198,6 +204,7 @@ bake_on_the_vm :: fn(
     include_path_flags: string[*],
     view: Selection | null,
     build: Build,
+    overlay: Map<string, string>,
     loaded: LoadedProject,
     evaluated: EvaluatedProject,
     owners: string[*] | null,
@@ -213,6 +220,7 @@ bake_on_the_vm :: fn(
         loaded.project_root,
         HostBodies { .target = view },
         build = build,
+        overlay = overlay,
     )
     // The host's bodies are another platform's code to this build, and `@target`
     // keeps their errors out of it. When they do not compile, the values are

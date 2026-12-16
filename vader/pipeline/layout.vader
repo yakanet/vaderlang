@@ -20,10 +20,14 @@ import "toolchain/span"
 import "vader/front/resolver"
 import "vader/support/target"
 
-/// Where a driven build keeps the driver's own binary and C, relative to the
-/// project root (`driver_dir`). Under `build/`, so the ignore rule that covers a
-/// project's binaries covers its driver too.
-export DRIVER_ARTEFACT_DIR :: "build/driver"
+// Where a driven build keeps the driver's own binary and C, relative to the
+// project root (`driver_dir`). Under `build/`, so the ignore rule that covers a
+// project's binaries covers its driver too.
+DRIVER_ARTEFACT_DIR :: "build/driver"
+
+// Where the language server keeps the driver it compiles, apart from the one a
+// command in a terminal may be compiling or running.
+EDITOR_DRIVER_DIR :: "build/driver-editor"
 
 // Where a project keeps the adapter libraries of its interpreted runs
 // (`ffi_adapters.vader`), relative to its root.
@@ -46,17 +50,22 @@ export DRIVER_STAMP_FILENAME :: "driver.stamp"
 /// @return     `<dir>/build/driver`.
 export driver_dir :: fn(dir: string) -> string = dir.join_path(DRIVER_ARTEFACT_DIR)
 
-/// Where the stamp of the project `dir`'s driver sits.
+/// The folder of the driver the language server compiles for the project `dir`.
 ///
 /// @param dir  the project folder.
-export driver_stamp_path :: fn(dir: string) -> string =
-    driver_dir(dir).join_path(DRIVER_STAMP_FILENAME)
+/// @return     `<dir>/build/driver-editor`.
+export editor_driver_dir :: fn(dir: string) -> string = dir.join_path(EDITOR_DRIVER_DIR)
 
-/// The exit code of `vader info --no-driver-build` for a project whose driver
-/// is not compiled, or compiled from another `build.vader` or compiler: nothing
-/// is described, and nothing is wrong with the project. Never a driver's own
-/// exit code: `vader info` reports any failure of the driver as 1.
-export DRIVER_NOT_COMPILED_EXIT: i32: 3
+/// Where the stamp of the driver kept in `artefacts` sits.
+///
+/// @param artefacts  a `driver_dir` or an `editor_driver_dir`.
+export driver_stamp_path :: fn(artefacts: string) -> string =
+    artefacts.join_path(DRIVER_STAMP_FILENAME)
+
+/// The exit code of `vader info --editor` for a project no command built yet:
+/// nothing is described, and nothing is wrong with the project. Never a driver's
+/// own exit code: `vader info` reports any failure of the driver as 1.
+export NEVER_BUILT_EXIT: i32: 3
 
 /// The folder a project build writes its binaries to by default.
 ///
@@ -343,5 +352,6 @@ test_a_body_belongs_to_its_module :: fn() -> void {
 @test
 test_driver_dir_sits_under_build :: fn() -> void {
     assert_eq(driver_dir("app"), "app/build/driver")
-    assert_eq(driver_stamp_path("app"), "app/build/driver/driver.stamp")
+    assert_eq(driver_stamp_path(driver_dir("app")), "app/build/driver/driver.stamp")
+    assert_eq(editor_driver_dir("app"), "app/build/driver-editor")
 }

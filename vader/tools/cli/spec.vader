@@ -379,9 +379,9 @@ INFO_FLAGS: FlagSpec[]: [
         .help = "Report as JSON, for tools",
     },
     FlagSpec {
-        .name = "no-driver-build",
+        .name = "editor",
         .kind = .Bool,
-        .help = "Describe a driven project only if its driver is compiled; exit 3 otherwise",
+        .help = "Describe a driven project for an editor: exit 3 for one never built",
     },
 ]
 

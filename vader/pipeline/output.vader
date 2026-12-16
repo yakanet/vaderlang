@@ -9,6 +9,7 @@
 module "vader/pipeline"
 
 import "std/abort"
+import "std/collections"
 import "std/console"
 import "std/env"
 import "std/path"
@@ -48,6 +49,8 @@ export BuildRequest :: struct {
     /// How many `cc` a split build runs at once, 0 for one per processor: a
     /// build that does not own the machine runs fewer.
     cc_jobs:       i32 = 0
+    /// Path -> source text, read before the disk: a source no file holds.
+    overlay:       Map<string, string> = Map<string, string> {}
 }
 
 /// Prepare `file` for the artefact `request` asks for: front end, lowering and
@@ -66,6 +69,7 @@ export prepare_program :: fn(file: Path, request: BuildRequest) -> CfgBytecode =
             request.target,
             request.verify,
             build = build_for(request.release),
+            overlay = request.overlay,
         ),
         file,
         wants_debug(request),

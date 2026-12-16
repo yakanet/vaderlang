@@ -42,9 +42,6 @@ WRITTEN_TREES: [string, string][]: [
 // What the path of the project reads as in a snapshot.
 PROJECT :: "<project>"
 
-// What a build writes beside its project for the time it runs.
-BUILD_LEFTOVERS: string[]: ["vader_build_entry.vader", "vader_build_driver"]
-
 // The fixtures of `HOOK_CORPUS`, pushed on `found`.
 find_hook_fixtures :: fn(found: Discovery) -> void {
     for name in entries_where(found, HOOK_CORPUS, is_dir) {
@@ -74,11 +71,6 @@ check_hook :: fn(case: Case, dir: string, update: bool) -> StageReport | CaseFai
     built :: ran_or_failure(run_vader(["build"], options)) else return hook_failure(built.message)
     actual :: normalised(run_text(built.stdout, built.stderr, built.exit), project)
     report :: report_of(case, HOOK_STAGE, actual, update, began)
-    for name in BUILD_LEFTOVERS {
-        if exists("${project}/${name}") {
-            return hook_failure("the build left `${name}` behind")
-        }
-    }
     if is_failure(report.result) || built.exit != 0 {
         return report
     }

@@ -545,8 +545,8 @@ import "std/testing"
 }
 
 @test test_driver_template_declares_the_build_module :: fn() -> void {
-    // A root-level file is not importable by module name; the compiler writes an
-    // entry shim beside it that shares this module.
+    // A root-level file is not importable by module name; the compiler
+    // compiles it with an entry shim that shares this module.
     src :: render_driver(scaffolded_manifest("demo"))
     assert("module \"build\"" in src, "the driver declares `module \"build\"`")
     assert("build :: fn(args: string[]) -> i32" in src, "with the reserved shape")

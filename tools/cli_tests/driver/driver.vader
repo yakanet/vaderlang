@@ -130,10 +130,11 @@ test_info_check_run_build_run_and_the_build_flags_take_a_driven_project :: fn() 
         "${dir}/extra/greet/greet.vader",
         "module \"greet\"\n\nexport greeting :: fn() -> string = \"hi\"\n",
     ))
-    // Asked not to compile the driver, `info` describes nothing until it is.
-    uncompiled :: driven(dir, ["info", "--json", "--no-driver-build", "."])
-    assert_eq(uncompiled.exit, 3)
-    assert("is not compiled as it stands" in uncompiled.stderr, uncompiled.stderr)
+    // For an editor, `info` runs nothing of a project no command built yet.
+    unbuilt :: driven(dir, ["info", "--json", "--editor", "."])
+    assert_eq(unbuilt.exit, 3)
+    assert("was never built" in unbuilt.stderr, unbuilt.stderr)
+    assert(!exists("${dir}/build"), "nothing is compiled")
     // The driver prints its own counters to stderr, leaving stdout to the JSON.
     info :: driven(dir, ["info", "--json", "."])
     assert_eq(info.exit, 0)

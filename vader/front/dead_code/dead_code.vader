@@ -346,8 +346,8 @@ dead_count_in :: fn(src: string, module_name: string) -> i64 {
 
 @test test_driver_entry_is_a_root :: fn() -> void {
     // `build` in `build.vader` is an entry point exactly as `main` is: its only
-    // caller is the shim `vader build` writes beside it and removes afterwards,
-    // so nothing in the module reaches it. Flagging it told every driver author
+    // caller is the shim `vader build` compiles it with, which no file holds, so
+    // nothing in the module reaches it. Flagging it told every driver author
     // their driver was dead code.
     // The module NAME is what decides, not the source text: the lint is handed
     // the name its caller resolved.

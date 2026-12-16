@@ -208,7 +208,7 @@ x: f64
 - `--preserve-manifest` keeps the `vader.json`, to remove before the next build: a folder holding both is refused.
 - A folder with `.vader` sources at its root is refused: move them into a folder such as `src/` first.
 
-`vader info [path]` describes a project folder without building: its entries, search roots and assets, and which of `vader.json` and `build.vader` declares them. Each path is shown absolute, marked `missing` when nothing is there, and a search root says whose modules its folder holds, `toolchain` or `project`; the output folder of each profile follows, then the source stages its `build.vader` plugs, in the order a load runs them, the compiler's own left out: each with the decorators it reads and writes, and `gives bodies` for one with a body stage of its name. `--json` prints them in the shape of a `vader.json`, with the `name` and `version` a `vader.json` gives, plus `kind` (`manifest` or `driver`), `root`, and `resolved`: each entry, search root and asset with its absolute `path` and `status` (`found` or `missing`), a found root with its `origin`, and the `output` folder of each profile; and `stages`, each with its `name`, the decorators it reads (`given`) and writes (`generates`), each a `decorator` and the `module` that declares it, none for the compiler's, and `bodies`, true for a stage with a body stage of its name. Under `--no-driver-build`, a driven project whose driver is not compiled exits with 3.
+`vader info [path]` describes a project folder without building: its entries, search roots and assets, and which of `vader.json` and `build.vader` declares them. Each path is shown absolute, marked `missing` when nothing is there, and a search root says whose modules its folder holds, `toolchain` or `project`; the output folder of each profile follows, then the source stages its `build.vader` plugs, in the order a load runs them, the compiler's own left out: each with the decorators it reads and writes, and `gives bodies` for one with a body stage of its name. `--json` prints them in the shape of a `vader.json`, with the `name` and `version` a `vader.json` gives, plus `kind` (`manifest` or `driver`), `root`, and `resolved`: each entry, search root and asset with its absolute `path` and `status` (`found` or `missing`), a found root with its `origin`, and the `output` folder of each profile; and `stages`, each with its `name`, the decorators it reads (`given`) and writes (`generates`), each a `decorator` and the `module` that declares it, none for the compiler's, and `bodies`, true for a stage with a body stage of its name. Under `--editor`, which the language server passes, a driven project no command built yet exits with 3, and a driver to compile goes to `build/driver-editor/`.
 
 `vader doctor` checks the toolchain (*Toolchain*), the C compiler `--cc` names, the wasmtime and wasm-opt a WebAssembly build runs (a warning when one is missing) and the environment (`$CC`, the runtime's variables of [`RUNTIME.md`](RUNTIME.md)), saying where it looked; the project is `vader info`'s. It exits with 1 on a failed check, 0 on a warning. `--json` prints `{ "ok": ..., "checks": [...] }`, each check with its `name`, `status`, `summary` and `detail`.
 
@@ -238,7 +238,7 @@ What a command writes for a project goes under `build/`, which the `.gitignore` 
 
 - `<profile>-<target>/`: the binaries, their assets, `c/` and `obj/`;
 - `generated/`: the modules a driver generates (SPEC §11 *Generated modules*);
-- `driver/`: the compiled driver;
+- `driver/`: the compiled driver, and `driver-editor/` the one the language server compiled;
 - `ffi/`: the VM's adapter libraries.
 
 No compiled module is kept between invocations.
@@ -370,8 +370,9 @@ A file's project is the nearest folder above it holding a `vader.json` or a buil
 
 Only running a driver tells its search roots. For a driven project, the server:
 
-- asks `vader info --json --no-driver-build` in the background, holding the project's diagnostics back until the first answer;
-- never compiles the driver: one not compiled as it stands keeps the known roots (none at first), and the server says once that `vader build` compiles it;
+- asks `vader info --json --editor` in the background, holding the project's diagnostics back until the first answer;
+- runs the driver only in a project already built once (`build/driver/` holds a driver): it is the project's own code, and opening an unknown project runs none of it. Until then the project has no search roots, and the server says once to run `vader build`;
+- compiles a driver that changed, or that another toolchain compiled, in `build/driver-editor/`, apart from a `vader build` running in a terminal;
 - asks again when `build.vader` changes or a build compiles the driver, keeping the known roots until the answer.
 
 The server reads open documents from the editor's buffer, also to list a module's files. A file never saved belongs to its folder's module, under the `module` line it declares. The server watches the workspace's `.vader` and `vader.json` files, and rereads one changed outside the editor once the editor reports it.

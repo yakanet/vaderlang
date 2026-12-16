@@ -24,6 +24,8 @@ export DriverRequest :: struct {
     selected: string = ""
     /// Where a build run with `--describe` or `--prepare` writes the project.
     description: string = ""
+    /// The language server asks: a driver to compile goes to `editor_driver_dir`.
+    for_editor: bool = false
     /// The build options; `project_root` names the project folder, and an
     /// empty `cc` the default C compiler.
     build: BuildRequest = BuildRequest {}

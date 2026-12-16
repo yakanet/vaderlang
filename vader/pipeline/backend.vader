@@ -12,6 +12,7 @@
 
 module "vader/pipeline"
 
+import "std/collections"
 import "std/console"
 import "std/iter"
 import "std/path"
@@ -211,13 +212,16 @@ export LoweredEntry :: struct {
 /// @param keep_frames         a call to a function that only forwards to a
 ///                            primitive operation stays a call (`begin_lowering`).
 /// @param build               how the build is made, which `VADER_BUILD` holds.
+/// @param overlay             path -> source text, read before the disk.
 export lower_to_entry_with :: fn(
     file: Path, include_path_flags: string[*], project_root: string | null,
     target: Target | null = null, verify: bool = false, keep_frames: bool = false,
-    build: Build = .Debug,
+    build: Build = .Debug, overlay: Map<string, string> = Map<string, string> {},
 ) -> LoweredEntry =
     lower_to_entry_from(
-        prepare_evaluated_project_with(file, include_path_flags, project_root, target, build = build),
+        prepare_evaluated_project_with(
+            file, include_path_flags, project_root, target, build = build, overlay = overlay,
+        ),
         verify,
         keep_frames,
     )

@@ -38,7 +38,7 @@ cmd_info :: fn(args: string[]) -> i32 {
     if reject_extra_positionals("info", parsed) {
         return 1
     }
-    info :: project_info(action_input(parsed), !parsed.bool_flag("no-driver-build"))
+    info :: project_info(action_input(parsed), parsed.bool_flag("editor"))
     if info is i32 {
         return info
     }
@@ -64,15 +64,15 @@ ProjectInfo :: struct {
 
 // What the project folder `dir` describes, or the exit code after saying it
 // describes none. A project with no entry is described all the same: saying so
-// is the report's job. A driver not compiled as it stands is compiled first
-// when `may_compile`.
-project_info :: fn(dir: string, may_compile: bool) -> ProjectInfo | i32 {
+// is the report's job. `for_editor` describes a driven project no command built
+// yet as nothing, and leaves the driver of the commands alone.
+project_info :: fn(dir: string, for_editor: bool) -> ProjectInfo | i32 {
     if !is_dir(dir) {
         eprintln(not_a_folder("info", dir))
         return 1
     }
     described_by :: project_description("info", dir, ", so it describes no project") else return 1
-    manifest :: declared_project(dir, described_by, may_compile)
+    manifest :: declared_project(dir, described_by, for_editor)
     if manifest is i32 {
         return manifest
     }
@@ -85,19 +85,19 @@ project_info :: fn(dir: string, may_compile: bool) -> ProjectInfo | i32 {
 }
 
 // What the project `dir` declares in `described_by`, or the exit code after
-// saying why it could not be read: `DRIVER_NOT_COMPILED_EXIT` for a driver not
-// compiled as it stands, unless `may_compile`.
-declared_project :: fn(dir: string, described_by: string, may_compile: bool) -> Manifest | i32 {
+// saying why it could not be read: `NEVER_BUILT_EXIT` when `for_editor` asks about
+// a driven project no command built yet.
+declared_project :: fn(dir: string, described_by: string, for_editor: bool) -> Manifest | i32 {
     if described_by == MANIFEST_FILENAME {
         manifest :: checked_manifest("info", dir) else return 1
         return manifest
     }
-    if !may_compile && !driver_is_compiled(dir) {
-        eprintln("vader info: the `${DRIVER_FILENAME}` of `${dir.to_native()}` is not compiled "
-            + "as it stands; `vader build` compiles it")
-        return DRIVER_NOT_COMPILED_EXIT
+    if for_editor && !project_was_built(dir) {
+        eprintln("vader info: `${dir.to_native()}` was never built, and an editor runs its "
+            + "`${DRIVER_FILENAME}` only once `vader build` did")
+        return NEVER_BUILT_EXIT
     }
-    described :: described_project("info", dir, .Describe, "") else return 1
+    described :: described_project("info", dir, .Describe, "", for_editor) else return 1
     return described
 }
 
