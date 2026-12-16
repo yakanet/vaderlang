@@ -10,9 +10,9 @@
       colors: Box<Color[*]> = Box<Color[*]> { .value = [Color(0), Color(1)] :Color[*] }
       bytes: Box<u8[*]> = Box<u8[*]> { .value = [u8(7)] :u8[*] }
       std.console.println<string>(concat_7(snippet.Box<Meters[]>.show(metres), " ", snippet.Box<f64[]>.show(plain), " ", snippet.Box<Color[]>.show(colors), " ", snippet.Box<u8[]>.show(bytes)))
-      shown: Shown[*] = [metres, plain, colors, bytes] :Shown[*]
+      shown: Shown[] = [metres, plain, colors, bytes] :Shown[]
       {
-          __for_arr_0: Shown[*] = shown
+          __for_arr_0: Shown[] = shown
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

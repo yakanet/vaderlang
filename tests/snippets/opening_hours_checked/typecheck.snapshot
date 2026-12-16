@@ -20,23 +20,23 @@
   expr 17:20    IdentExpr      :: Hour
   expr 20:34    StringLitExpr  :: string
   expr 20:37    IdentExpr      :: Hour
-  expr 23:23    SeqLitExpr     :: i64[*]
-  expr 24:13    IdentExpr      :: i64[*]
+  expr 23:22    SeqLitExpr     :: i64[]
+  expr 24:13    IdentExpr      :: i64[]
   expr 24:13    IndexExpr      :: i64
   expr 25:18    IdentExpr      :: i64
   expr 25:5     CallExpr       :: void
   expr 25:5     IdentExpr      :: fn(i64) -> void
-  expr 26:14    IdentExpr      :: i64[*]
+  expr 26:14    IdentExpr      :: i64[]
   expr 26:14    IndexExpr      :: i64
   expr 27:5     CallExpr       :: void
   expr 27:5     FieldExpr      :: fn() -> void
   expr 27:5     IdentExpr      :: i64
-  expr 28:18    IdentExpr      :: i64[*]
+  expr 28:18    IdentExpr      :: i64[]
   expr 28:18    IndexExpr      :: i64
   expr 29:18    IdentExpr      :: i64
   expr 29:5     CallExpr       :: void
   expr 29:5     IdentExpr      :: fn(i64) -> void
-  expr 30:14    IdentExpr      :: i64[*]
+  expr 30:14    IdentExpr      :: i64[]
   expr 30:14    IndexExpr      :: i64
   expr 31:14    CallExpr       :: i64
   expr 31:14    IdentExpr      :: fn(Hour, i64) -> i64

@@ -12,7 +12,6 @@ type 9 scalar bool
 type 10 scalar u8
 type 11 array 10
 type 12 scalar u64
-type 13 array* 2 5
 string 0 "array="
 string 1 "mirror="
 string 2 " "

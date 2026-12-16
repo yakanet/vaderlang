@@ -19,11 +19,11 @@ fill :: fn(@c(.Writes, length = count) out: i32[], count: u64, value: i32) -> vo
 sum_of_three :: fn(@c(length = 3) values: i32[]) -> i32
 
 main :: fn() -> i32 {
-    values: i32[*]: [1, 2, 3, 4]
+    values: i32[]: [1, 2, 3, 4]
     println("sum of 4: ${sum(values, 4)}")
     println("sum of 2: ${sum(values, 2)}")
     println("sum of 0: ${sum([], 0)}")
-    filled: i32[*]: [0, 0, 0]
+    filled: i32[]: [0, 0, 0]
     fill(filled, 3, 7)
     println("filled ${filled}")
     println("sum of three: ${sum_of_three(values)}")

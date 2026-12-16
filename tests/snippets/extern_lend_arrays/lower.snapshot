@@ -16,7 +16,7 @@
       chars: char[2] = ['-', '-'] :char[2]
       snippet.copy_chars(chars, ['\u{e9}', 'z'] :char[], u64(8))
       std.console.println<string>(std.core.char[].to_string(chars))
-      singles: f32[*] = [f32(0.0), f32(0.0)] :f32[*]
+      singles: f32[] = [f32(0.0), f32(0.0)] :f32[]
       snippet.copy_f32s(singles, [f32(1.5), f32(-2.25)] :f32[], u64(8))
       std.console.println<string>(std.core.f32[].to_string(singles))
       doubles: f64[2] = [0.0, 0.0] :f64[2]

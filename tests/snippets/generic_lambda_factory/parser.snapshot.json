@@ -676,8 +676,7 @@
                     "name": "i32"
                   },
                   "suffix": "[*]"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "CallExpr",
@@ -795,8 +794,7 @@
                     "name": "i32"
                   },
                   "suffix": "[*]"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "CallExpr",

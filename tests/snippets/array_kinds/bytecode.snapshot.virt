@@ -13,7 +13,7 @@ type 10 scalar bool
 type 11 scalar u64
 type 12 array[3] 3 2
 type 13 array 2
-type 14 array* 15 13
+type 14 array 15 13
 type 15 array[2] 3 2
 string 0 "dynamic "
 string 1 " len "
@@ -246,7 +246,7 @@ fn 2 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; dynamic
   i32.const 1
-  array.get 14   ; i32[2][*]
+  array.get 14   ; i32[2][]
   call 0   ; snippet$total
   i32.to_i64
   local.set 4   ; $cast_21

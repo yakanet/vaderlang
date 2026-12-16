@@ -28,16 +28,16 @@ utc_time :: fn(@c(.Reads, type = "time_t") seconds: i64) -> CPointer
 format_time :: fn(time: CPointer) -> string
 
 main :: fn() -> i32 {
-    wide: u8[*]: [0, 0, 0, 0, 0, 0, 0, 0]
+    wide: u8[]: [0, 0, 0, 0, 0, 0, 0, 0]
     copy_f64(wide, -1.5, 8)
     println("f64 ${wide}")
-    narrow: u8[*]: [0, 0, 0, 0]
+    narrow: u8[]: [0, 0, 0, 0]
     copy_f32(narrow, 1.5, 4)
     println("f32 ${narrow}")
-    flag: u8[*]: [7]
+    flag: u8[]: [7]
     copy_bool(flag, true, 1)
     println("bool ${flag}")
-    letter: u8[*]: [0, 0, 0, 0]
+    letter: u8[]: [0, 0, 0, 0]
     copy_char(letter, 'é', 4)
     println("char ${letter}")
     print("time ${format_time(utc_time(0))}")

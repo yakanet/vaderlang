@@ -60,7 +60,7 @@ export sha256_bytes :: fn(input: string | u8[]) -> u8[*] {
     data :: to_bytes(input)
     // The eight working hash values (SHA-256 initial constants : the first 32
     // bits of the fractional parts of the square roots of the first 8 primes).
-    h: u32[*]: [
+    h: u32[]: [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ]
@@ -131,7 +131,7 @@ append_u32_be :: fn(out: u8[*], x: u32) -> void {
 /// @param bytes  the bytes to render.
 /// @return       a `2 * bytes.len()`-char lowercase hex string.
 export hex_of_bytes :: fn(bytes: u8[]) -> string {
-    out: u8[*]: [0] * (bytes.len() * 2)
+    out: u8[]: [0] * (bytes.len() * 2)
     for i in 0..<bytes.len() {
         put_hex_u8(out, i * 2, bytes[i])
     }
@@ -303,7 +303,7 @@ export md5 :: fn(input: string) -> string {
     }
 
     // Output : a0, b0, c0, d0 as 16 bytes little-endian.
-    out: u8[*]: [0] * 32
+    out: u8[]: [0] * 32
     put_hex_u32_le(out, 0, a0)
     put_hex_u32_le(out, 8, b0)
     put_hex_u32_le(out, 16, c0)

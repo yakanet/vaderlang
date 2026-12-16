@@ -19,8 +19,6 @@ type 16 array 2
 type 17 array 5
 type 18 array 8
 type 19 array 7
-type 20 array* 8 18
-type 21 array* 7 19
 string 0 "codec reads"
 string 1 "codec writes"
 string 2 "#"
@@ -163,7 +161,7 @@ fn 7 snippet$main () -> i32
     if $L1 void
       local.get 1   ; $idx_5
       local.get 4   ; __for_i_2
-      array.get 20   ; ref snippet$Stage__string__i64[*]
+      array.get 18   ; ref snippet$Stage__string__i64[]
       local.tee 5   ; r
       virtual.call 1 snippet$Stage__string__i64.name -> string
       local.tee 6   ; __p_3
@@ -219,7 +217,7 @@ fn 7 snippet$main () -> i32
     if $L3 void
       local.get 0   ; $idx_2
       local.get 4   ; __for_i_2
-      array.get 21   ; ref snippet$Stage__i64__string[*]
+      array.get 19   ; ref snippet$Stage__i64__string[]
       local.tee 5   ; r
       virtual.call 1 snippet$Stage__i64__string.name -> string
       local.set 6   ; __p_3

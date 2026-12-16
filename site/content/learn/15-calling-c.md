@@ -129,7 +129,7 @@ fill :: fn(
 ) -> CPointer
 
 main :: fn() -> i32 {
-    bytes: u8[*]: [0] * 6
+    bytes: u8[]: [0] * 6
     fill(bytes[2..<5], '*')
     println("${bytes}")
     return 0

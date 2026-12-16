@@ -941,8 +941,7 @@
                       "name": "string"
                     }
                   ]
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -1092,8 +1091,7 @@
                       "name": "i32"
                     }
                   ]
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -18,10 +18,10 @@
   expr 27:22    IdentExpr      :: Day
   expr 27:5     CallExpr       :: void
   expr 27:5     IdentExpr      :: fn(T) -> void
-  expr 30:19    SeqLitExpr     :: Day[*]
-  expr 30:20    DotVariantExpr :: Day
-  expr 30:29    DotVariantExpr :: Day
-  expr 31:14    IdentExpr      :: Day[*]
+  expr 30:18    SeqLitExpr     :: Day[]
+  expr 30:19    DotVariantExpr :: Day
+  expr 30:28    DotVariantExpr :: Day
+  expr 31:14    IdentExpr      :: Day[]
   expr 31:21    CallExpr       :: void
   expr 31:21    IdentExpr      :: fn(T) -> void
   expr 31:29    CallExpr       :: string

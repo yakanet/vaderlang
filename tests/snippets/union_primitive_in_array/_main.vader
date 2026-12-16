@@ -39,7 +39,7 @@ main :: fn() -> i32 {
         }
     }
 
-    names: string[*]: ["ten", "twenty"]
+    names: string[]: ["ten", "twenty"]
     first :: first_name(names)
     if first is string {
         println("widened argument: ${first}")

@@ -56,7 +56,7 @@
               __for_i_5 = __for_i_5 +% i64(1)
           }
       }
-      names: string[*] = ["ten", "twenty"] :string[*]
+      names: string[] = ["ten", "twenty"] :string[]
       first: null | string = snippet.first_name(names)
       if first is string {
           std.console.println<string>(concat_2("widened argument: ", string(first)))

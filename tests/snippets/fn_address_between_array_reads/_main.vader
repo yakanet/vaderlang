@@ -21,7 +21,7 @@ twice :: fn(x: i32) -> i32 = x * 2
 @extern(PROCESS) apply :: fn(f: fn(i32) -> i32, x: i32) -> i32
 
 main :: fn() -> i32 {
-    xs: i32[*]: [10, 20, 30]
+    xs: i32[]: [10, 20, 30]
     first :: xs[0]
     second :: apply(twice, xs[1])
     println("first: ${first}, through the callback: ${second}")

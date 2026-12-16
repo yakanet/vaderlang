@@ -59,8 +59,7 @@ type 56 array[256] 9 8
 type 57 array 18
 type 58 fn () -> 1
 type 59 array* 3 38
-type 60 array* 9 8
-type 61 array* 41 40
+type 60 array* 41 40
 string 0 "/vader_snippet_metadata_copy_remove"
 string 1 "/a.txt"
 string 2 "hello"
@@ -2250,7 +2249,7 @@ fn 55 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 61   ; std_fs$ListedEntry[*]
+      array.get 60   ; std_fs$ListedEntry[*]
       struct.get 41 0   ; std_fs$ListedEntry.name
       ref.cast 3   ; string
       local.set 5   ; $field_24

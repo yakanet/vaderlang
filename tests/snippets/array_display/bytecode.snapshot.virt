@@ -31,12 +31,11 @@ type 28 array 22
 type 29 array[3] 4 14
 type 30 array[2] 3 9
 type 31 array[1] 16 15
-type 32 array* 4 14
-type 33 array[1] 2 17
-type 34 array[2] 14 18
-type 35 array[1] 0 19
-type 36 array* 3 9
-type 37 array 13
+type 32 array[1] 2 17
+type 33 array[2] 14 18
+type 34 array[1] 0 19
+type 35 array* 3 9
+type 36 array 13
 string 0 "("
 string 1 ", "
 string 2 ")"
@@ -831,7 +830,7 @@ fn 13 std_core$$array$Display$to_string__i32 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -952,7 +951,7 @@ fn 14 std_core$$array$Display$to_string__string (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -1073,7 +1072,7 @@ fn 15 std_core$$array$Display$to_string__bool (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -1193,7 +1192,7 @@ fn 16 std_core$$array$Display$to_string__snippet_Point (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -1313,7 +1312,7 @@ fn 17 std_core$$array$Display$to_string__i32__ (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -1434,7 +1433,7 @@ fn 18 std_core$$array$Display$to_string__null (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -1554,7 +1553,7 @@ fn 19 std_core$$array$Display$to_string__f64 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 36   ; string[*]
+      array.get 35   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -2862,11 +2861,11 @@ fn 47 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 37   ; pool[0] u64[]
+  data.const 0 36   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 37   ; pool[0] u64[]
+  data.const 0 36   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

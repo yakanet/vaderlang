@@ -36,7 +36,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[11] = {
+const vader_type_info_t vader_type_info_table[10] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
@@ -51,12 +51,8 @@ const vader_type_info_t vader_type_info_table[11] = {
 	},
 	[8] = { .slot_size = 8 },
 	[9] = { .slot_size = 1 },
-	[10] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
-	},
 };
-const size_t vader_type_info_count = 11;
+const size_t vader_type_info_count = 10;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <string.h>

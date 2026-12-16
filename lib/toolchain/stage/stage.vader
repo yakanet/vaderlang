@@ -80,8 +80,8 @@ plan_order :: fn<Spec: Placed>(specs: Spec[]) -> i64[*] | PlanError {
         }
     }
     // `before[i]` holds the stages `i` runs after, `why[i]` the reason of each.
-    before: i64[*][*]: n.filled(() -> [])
-    why: string[*][*]: n.filled(() -> [])
+    before: i64[*][]: n.filled(() -> [])
+    why: string[*][]: n.filled(() -> [])
     for i in 0..<n {
         for j in 0..<n {
             if i == j {
@@ -95,7 +95,7 @@ plan_order :: fn<Spec: Placed>(specs: Spec[]) -> i64[*] | PlanError {
         }
     }
     order: i64[*]: []
-    placed: bool[*]: [false] * n
+    placed: bool[]: [false] * n
     for order.len() < n {
         next :: first_free(before, placed) else {
             return PlanError { .message = "no order holds: ${waits(specs, before, why, placed)}" }

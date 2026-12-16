@@ -62,8 +62,8 @@ rebound :: fn(start: i64) -> i64 {
 }
 
 copied :: fn(h: Hour) -> i32 {
-    from: i32[*]: [1, 2, 3, 4]
-    into: i32[*]: [0, 0, 0, 0]
+    from: i32[]: [1, 2, 3, 4]
+    into: i32[]: [0, 0, 0, 0]
     from.copy_to(h, into, h, 2)
     return into[1] + into[2]
 }

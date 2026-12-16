@@ -1205,8 +1205,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Row"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -1725,8 +1724,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "string"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

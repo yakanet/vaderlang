@@ -19,8 +19,8 @@ main :: fn() -> i32 {
     // and an existing binding the author knowingly shares.
     marks :: [Marker {}] * 2
     zeros :: [0] * 3
-    nulls: (Cell | null)[*]: [null] * 3
-    prealloc: i32[*]: [] * 4
+    nulls: (Cell | null)[]: [null] * 3
+    prealloc: i32[]: [] * 4
     shared :: [rows] * 2
 
     return i32(rows.len() + cells.len() + maps.len() + marks.len()

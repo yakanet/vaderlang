@@ -723,7 +723,7 @@ run_vm :: fn(p: Pattern, input: string, start: i64, full: bool) -> i64[*] | null
     // (higher-priority) thread this step. Kills the exponential thread
     // blowup on `(a+)+` AND bounds `add_thread`'s epsilon recursion on
     // cyclic programs (`(a*)*`).
-    seen: i64[*]: [0] * p.insts.len()
+    seen: i64[]: [0] * p.insts.len()
     gen: i64 = 1
 
     seed_groups: i64[*]: [SLOT_UNSET] * slots

@@ -233,7 +233,7 @@ note_fn_alias :: fn(s: AST.LetStmt, got: Type, typed: TypedProgram) -> void {
 /// @param typed  the module.
 /// @param diags  receives T3069 and T3006.
 settle_fn_references :: fn(typed: TypedProgram, diags: Diagnostic[*]) -> void {
-    roles: CallRole[*]: [.Reference, .MethodValue]
+    roles: CallRole[]: [.Reference, .MethodValue]
     for role in roles {
         settle_instances(role, typed, diags)
     }

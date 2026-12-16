@@ -668,8 +668,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Reader"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -736,8 +735,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Writer"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

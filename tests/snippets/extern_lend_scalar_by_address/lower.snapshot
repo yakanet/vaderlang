@@ -10,16 +10,16 @@
   snippet.utc_time :: fn(seconds: i64) -> CPointer  // snippet$utc_time
   snippet.format_time :: fn(time: CPointer) -> string  // snippet$format_time
   snippet.main :: fn() -> i32 {  // snippet$main
-      wide: u8[*] = [u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0)] :u8[*]
+      wide: u8[] = [u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0), u8(0)] :u8[]
       snippet.copy_f64(wide, -1.5, u64(8))
       std.console.println<string>(concat_2("f64 ", std.core.u8[].to_string(wide)))
-      narrow: u8[*] = [u8(0), u8(0), u8(0), u8(0)] :u8[*]
+      narrow: u8[] = [u8(0), u8(0), u8(0), u8(0)] :u8[]
       snippet.copy_f32(narrow, f32(1.5), u64(4))
       std.console.println<string>(concat_2("f32 ", std.core.u8[].to_string(narrow)))
-      flag: u8[*] = [u8(7)] :u8[*]
+      flag: u8[] = [u8(7)] :u8[]
       snippet.copy_bool(flag, true, u64(1))
       std.console.println<string>(concat_2("bool ", std.core.u8[].to_string(flag)))
-      letter: u8[*] = [u8(0), u8(0), u8(0), u8(0)] :u8[*]
+      letter: u8[] = [u8(0), u8(0), u8(0), u8(0)] :u8[]
       snippet.copy_char(letter, '\u{e9}', u64(4))
       std.console.println<string>(concat_2("char ", std.core.u8[].to_string(letter)))
       std.console.print<string>(concat_2("time ", snippet.format_time(snippet.utc_time(i64(0)))))

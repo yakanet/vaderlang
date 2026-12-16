@@ -15,9 +15,9 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      mixed: (i32 | null | string)[*] = [null, "a", 2, null, 3] :(i32 | null | string)[*]
+      mixed: (i32 | null | string)[] = [null, "a", 2, null, 3] :(i32 | null | string)[]
       {
-          __fuse_arr_0: (i32 | null | string)[*] = mixed
+          __fuse_arr_0: (i32 | null | string)[] = mixed
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
           __fuse_i_2: i64 = 0
           for __fuse_i_2 < __fuse_len_1 {

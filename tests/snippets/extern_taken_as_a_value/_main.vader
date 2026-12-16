@@ -17,7 +17,7 @@ twice :: fn(f: fn(i32) -> i32, x: i32) -> i32 = f(f(x))
 main :: fn() -> i32 {
     println("called: ${negate(3)}")
     println("passed: ${twice(negate, 4)}")
-    stored: (fn(i32) -> i32)[*]: [negate]
+    stored: (fn(i32) -> i32)[]: [negate]
     println("stored: ${stored[0](5)}")
     println("lent to C: ${apply_to(negate, 6)}")
     return 0

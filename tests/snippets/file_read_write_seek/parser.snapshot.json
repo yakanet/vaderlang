@@ -352,8 +352,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "u8"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "BinaryExpr",

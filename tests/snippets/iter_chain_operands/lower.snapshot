@@ -41,7 +41,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       xs: i32[5] = [1, 2, 3, 4, 5] :i32[5]
-      empty: i32[*] = [] :i32[*]
+      empty: i32[] = [] :i32[]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
           __off_3: i64 = 0

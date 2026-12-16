@@ -52,10 +52,10 @@
           __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_anchor(null))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
-      cells: (CPointer | null)[*] = [null, a] :(CPointer | null)[*]
+      cells: (CPointer | null)[] = [null, a] :(CPointer | null)[]
       snippet.fill_pointers(cells)
       std.console.println<string>(concat_4("swapped: ", snippet.describe(cells[0], a), " ", snippet.describe(cells[1], a)))
-      handles: (Handle | null)[*] = [Handle(a), null] :(Handle | null)[*]
+      handles: (Handle | null)[] = [Handle(a), null] :(Handle | null)[]
       snippet.fill_handles(handles)
       std.console.println<string>(concat_4("swapped handles: ", snippet.describe_handle(handles[0], a), " ", snippet.describe_handle(handles[1], a)))
       slot: Slot = Slot { .handle = null, .tag = 0 }

@@ -41,16 +41,16 @@
   expr 44:12    IdentExpr      :: Pair
   expr 44:23    FieldExpr      :: i32
   expr 44:23    IdentExpr      :: Pair
-  expr 49:20    SeqLitExpr     :: i32[*]
+  expr 49:19    SeqLitExpr     :: i32[]
   expr 51:11    IdentExpr      :: i32
-  expr 51:5     IdentExpr      :: i32[*]
+  expr 51:5     IdentExpr      :: i32[]
   expr 51:5     IndexExpr      :: i32
   expr 52:9     IdentExpr      :: i32
   expr 55:12    BinaryExpr     :: i32
   expr 55:12    BinaryExpr     :: i32
-  expr 55:12    IdentExpr      :: i32[*]
+  expr 55:12    IdentExpr      :: i32[]
   expr 55:12    IndexExpr      :: i32
-  expr 55:28    IdentExpr      :: i32[*]
+  expr 55:28    IdentExpr      :: i32[]
   expr 55:28    IndexExpr      :: i32
   expr 60:14    StructLitExpr  :: Pair
   expr 61:10    IdentExpr      :: Pair

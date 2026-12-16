@@ -20,9 +20,9 @@ total_tricks :: fn(pets: (Cat | Dog)[]) -> i32 {
 }
 
 main :: fn() -> i32 {
-    pets: (Cat | Dog)[*]: [Cat { .name = "tom" }, Dog { .tricks = 3 }, Dog { .tricks = 4 }]
+    pets: (Cat | Dog)[]: [Cat { .name = "tom" }, Dog { .tricks = 3 }, Dog { .tricks = 4 }]
     names :: pets.filter_is<Cat>().map((c: Cat) -> c.name).collect()
-    mixed: (i32 | string | f64)[*]: [1, "a", 2.5, 3]
+    mixed: (i32 | string | f64)[]: [1, "a", 2.5, 3]
     println("tricks=${total_tricks(pets)} cats=${names.len()} first=${names[0]}")
     direct :: filter_is<Dog>(pets).count()
     println("numbers=${mixed.filter_is<i32 | f64>().count()} direct=${direct}")

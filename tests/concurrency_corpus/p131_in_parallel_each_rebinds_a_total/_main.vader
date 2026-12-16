@@ -9,7 +9,7 @@ module "snippet"
 import "std/task"
 
 main :: fn() -> i32 {
-    xs: i64[*]: [1, 2, 3]
+    xs: i64[]: [1, 2, 3]
     total: i64 = 0
     xs.in_parallel().each((x: i64) -> { total += x })
     return i32(total)

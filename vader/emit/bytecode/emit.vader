@@ -816,14 +816,14 @@ drop_unbranched_blocks :: fn(function: BcFunction) -> BcFunction {
     body :: function.body
     jump_table :: function.jump_table
     n :: body.len()
-    branched_to: bool[*]: [false] * (n + 1)
+    branched_to: bool[]: [false] * (n + 1)
     for pc in 0..<n {
         target :: jump_table[pc]
         if body[pc] is Branch | BranchIf && target >= 0 && i64(target) <= n {
             branched_to[target] = true
         }
     }
-    dropped: bool[*]: [false] * n
+    dropped: bool[]: [false] * n
     any := false
     for pc in 0..<n {
         after_end :: jump_table[pc]

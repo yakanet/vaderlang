@@ -78,7 +78,7 @@
       [returned, i32(out0[i64(0)])] :[i32, i32]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      buf: u8[*] = @array.repeat([u8(0)] :u8[*], 4)
+      buf: u8[] = @array.repeat([u8(0)] :u8[], 4)
       std.console.println<string>({
           __p_0: i64 = snippet.fill(buf, u64(3))
           __p_1: string = std.core.u8[].to_string(buf)

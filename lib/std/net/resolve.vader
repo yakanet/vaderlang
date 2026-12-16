@@ -62,7 +62,7 @@ MOST_ADDRESSES: i64: 32
 
 // The addresses the system's resolver gives for `host`, each given `port`.
 system_resolve :: fn(host: string, port: u16) -> SocketAddress[*] | IOError {
-    slots: u8[*]: [0] * (MOST_ADDRESSES * SOCKADDR_IN6_BYTES)
+    slots: u8[]: [0] * (MOST_ADDRESSES * SOCKADDR_IN6_BYTES)
     return resolved(host, port, slots, resolve_into(host, slots))
 }
 

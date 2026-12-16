@@ -324,7 +324,7 @@ emit_call_to :: fn(s: FnState, callee_name: string, sig: BcSignature) -> void {
     // holds nothing: no value was pushed for it, and the C function does not
     // declare it.
     n :: sig.params.len()
-    popped: CExpression[*]: [verbatim("")] * n
+    popped: CExpression[]: [verbatim("")] * n
     for k in 0..<n {
         slot :: n - 1 - k
         if sig.params[slot] != .Void {

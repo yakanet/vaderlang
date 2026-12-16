@@ -61,7 +61,7 @@ define_root :: fn(ctx: ModuleCtx) -> i32 {
     copy :: frame.local(.EqRef)
     scan :: frame.local(.I64)
     walked :: table_entry(ctx, i32_wrap_i64(local_get(scan)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         global_set(table, empty_reference_array(gc)),
         local_set(copy, call(ctx.deep_reach(), [local_get(value)])),
         local_set(scan, i64_const(1)),
@@ -194,7 +194,7 @@ define_array :: fn(ctx: ModuleCtx) -> i32 {
         ctx.array_copy(),
         [local_get(array), i64_const(0), local_get(copy), i64_const(0), local_get(length)],
     )
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         local_set(capacity, local_get(length)),
         clamp(capacity, i64_const(4), .I64LtS),
@@ -216,7 +216,7 @@ define_note :: fn(ctx: ModuleCtx) -> i32 {
     copy :: 1
     frame :: HelperFrame { .signature = func_of([.EqRef, .EqRef], [.EqRef]) }
     push :: ctx.array_push(.EqRef)
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         call(push, [global_get(table), local_get(source)]),
         call(push, [global_get(table), local_get(copy)]),
         local_get(copy),

@@ -148,7 +148,7 @@ export collect_module_no_index :: fn(
 ) -> CollectedModule {
     empty_index :: Map<string, DiscoveredModule> {}
     discard: Diagnostic[*]: []
-    no_paths: IncludePath[*]: []
+    no_paths: IncludePath[]: []
     return collect_module(program, module_path, module_path, factory, empty_index, no_paths, discard)
 }
 

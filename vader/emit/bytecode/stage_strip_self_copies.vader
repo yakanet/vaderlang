@@ -39,7 +39,7 @@ strip_self_copies :: fn(function: BcFunction) -> BcFunction {
     }
 
     out: Op[*]: []
-    old_to_new: i32[*]: [-1] * n
+    old_to_new: i32[]: [-1] * n
     i: i64 = 0
     for i < n {
         op :: body[i]

@@ -41,13 +41,13 @@
   expr 30:20    IdentExpr      :: Holder
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(T) -> void
-  expr 32:21    SeqLitExpr     :: f32[*]
-  expr 32:22    CallExpr       :: f32
-  expr 32:22    IdentExpr      :: fn(f32) -> f32
+  expr 32:20    SeqLitExpr     :: f32[]
+  expr 32:21    CallExpr       :: f32
+  expr 32:21    IdentExpr      :: fn(f32) -> f32
   expr 33:13    StringLitExpr  :: string
   expr 33:16    CallExpr       :: f64
   expr 33:16    IdentExpr      :: type
-  expr 33:20    IdentExpr      :: f32[*]
+  expr 33:20    IdentExpr      :: f32[]
   expr 33:20    IndexExpr      :: f32
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void

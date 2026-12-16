@@ -47,9 +47,9 @@ run_all :: fn<In, Out>(stages: Stage<In, Out>[], input: In) -> Out[*] {
 }
 
 main :: fn() -> i32 {
-    numbers: Numbers[*]: [Double {}, Square {}]
+    numbers: Numbers[]: [Double {}, Square {}]
     println("${run_all(numbers, 3)}")
-    lists: ListStage<string>[*]: [Reverse {}]
+    lists: ListStage<string>[]: [Reverse {}]
     println("${lists[0].run(["a", "b", "c"])}")
     return 0
 }

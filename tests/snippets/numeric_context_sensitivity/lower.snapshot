@@ -82,7 +82,7 @@
       if signed_wide <= i64(0) {
           std.console.println<string>("signed_neg ok")
       }
-      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
+      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
       n: i64 = @array.len(arr)
       sub: i32[] = arr[i64(0)..<n - i64(1)]
       std.console.println<string>({

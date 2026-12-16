@@ -855,8 +855,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Shown"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

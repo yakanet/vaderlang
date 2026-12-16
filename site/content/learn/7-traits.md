@@ -27,7 +27,7 @@ Square implements Shape {
     name :: fn(self) -> string = "square"
 }
 # main :: fn() -> i32 {
-#     shapes: Shape[*]: [Circle { .radius = 1.0 }, Square { .side = 2.0 }]
+#     shapes: Shape[]: [Circle { .radius = 1.0 }, Square { .side = 2.0 }]
 #     for s in shapes {
 #         println("${s.name()}: ${s.area()}")
 #     }

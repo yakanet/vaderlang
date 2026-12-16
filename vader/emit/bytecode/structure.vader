@@ -81,7 +81,7 @@ shape_of :: fn(fn_: CFGFunction, preds: BlockId[*][], idom: i32[]) -> StructureS
     }
     // An edge that does not go forward in reverse postorder must close a loop
     // its target heads; any other enters a loop past its header.
-    forward_preds: i32[*]: [0] * n
+    forward_preds: i32[]: [0] * n
     for b in rpo {
         for p in preds[i32(b)] {
             if rpo_index[i32(p)] < 0 {
@@ -99,7 +99,7 @@ shape_of :: fn(fn_: CFGFunction, preds: BlockId[*][], idom: i32[]) -> StructureS
     // Whether a loop header lies in each block's dominator subtree. A block
     // comes after its immediate dominator in reverse postorder, so walking it
     // backwards settles a subtree before its root.
-    holds_loop: bool[*]: [false] * n
+    holds_loop: bool[]: [false] * n
     for i in 0..<rpo.len() {
         b :: rpo[rpo.len() - 1 - i]
         holds_loop[i32(b)] = holds_loop[i32(b)] || loop_header[i32(b)]
@@ -112,7 +112,7 @@ shape_of :: fn(fn_: CFGFunction, preds: BlockId[*][], idom: i32[]) -> StructureS
     merges: BlockId[*][*]: []
     exits: BlockId[*][*]: []
     // The loop header each exit is emitted after, -1 for any other block.
-    exit_of: i32[*]: [-1] * n
+    exit_of: i32[]: [-1] * n
     for _ in 0..<n {
         merges.push([])
         exits.push([])

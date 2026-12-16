@@ -60,7 +60,7 @@
       holder: Holder = Holder { .bytes = field }
       snippet.append_word(holder.bytes, 10)
       element: u8[*] = [] :u8[*]
-      outer: u8[*][*] = [element] :u8[*][*]
+      outer: u8[*][] = [element] :u8[*][]
       snippet.append_word(outer[0], 11)
       returned: u8[*] = snippet.made()
       snippet.append_word(returned, 13)

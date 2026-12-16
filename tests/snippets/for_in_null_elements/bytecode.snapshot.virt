@@ -15,9 +15,8 @@ type 12 scalar bool
 type 13 scalar u64
 type 14 array 15
 type 15 union any 3,0
-type 16 array* 15 14
-type 17 ref $genstate_maybe
-type 18 array 6
+type 16 ref $genstate_maybe
+type 17 array 6
 string 0 "array  seen="
 string 1 " nulls="
 string 2 " sum="
@@ -80,7 +79,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 3   ; __for_arr_0
       local.get 5   ; __for_i_2
-      array.get 16   ; union[*]
+      array.get 14   ; union[]
       local.set 6   ; x
       local.get 0   ; seen
       i32.const 1
@@ -328,9 +327,9 @@ fn 2 snippet$$genstate_maybe$Iterator$next (ref) -> any
   i32.eq
   if $L6 void
   else
-    data.const 0 18   ; pool[0] std_core$Stop[]
+    data.const 0 17   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 18 safe   ; std_core$Stop[]
+    array.get 17 safe   ; std_core$Stop[]
     return
   end $L6
   local.get 0   ; arg 0

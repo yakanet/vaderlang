@@ -862,8 +862,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Poke"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

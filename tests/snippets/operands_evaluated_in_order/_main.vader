@@ -46,7 +46,7 @@ struct_fields :: fn() -> i32 {
 
 // The element written to is chosen before the value is computed.
 element_written :: fn() -> i32 {
-    cells: i32[*]: [0, 0]
+    cells: i32[]: [0, 0]
     at := 0
     cells[at] = {
         at = 1

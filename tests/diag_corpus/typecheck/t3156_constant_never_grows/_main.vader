@@ -28,5 +28,6 @@ main :: fn() -> i32 {
     copy: i32[*]: SIZES.clone()
     copy.push(3)
     grown: i32[*]: NUMBERS
+    grown.push(6)
     return i32(copy.len() + LIMITS.len() + ROWS.len() + PAIR.len() + TEAM.names.len() + grown.len())
 }

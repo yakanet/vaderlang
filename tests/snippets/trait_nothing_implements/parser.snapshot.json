@@ -240,8 +240,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Listener"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

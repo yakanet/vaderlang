@@ -4,7 +4,7 @@
 
 module "parenthesised_array_element_type"
 
-apply_all :: fn(fns: (fn(i64) -> i64)[*], seed: i64) -> i64 = seed
+apply_all :: fn(fns: (fn(i64) -> i64)[], seed: i64) -> i64 = seed
 
 boxed :: fn() -> (fn(i64) -> i64)[*] = []
 

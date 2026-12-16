@@ -64,7 +64,7 @@ export peak_resident_bytes :: fn() -> i64 | null = null
 
 @target(.Linux, .Darwin)
 peak_resident_bytes :: fn() -> i64 | null {
-    usage: i64[*]: [0] * RUSAGE_CELLS
+    usage: i64[]: [0] * RUSAGE_CELLS
     if getrusage(RUSAGE_SELF, usage) != 0 {
         return null
     }
@@ -80,7 +80,7 @@ export resident_bytes :: fn() -> i64 | null = peak_resident_bytes()
 
 @target(.Darwin)
 resident_bytes :: fn() -> i64 | null {
-    info: u64[*]: [0] * 6
+    info: u64[]: [0] * 6
     task :: mach_task_self()
     [status, _] :: task_info(task, MACH_TASK_BASIC_INFO, info, MACH_TASK_BASIC_INFO_COUNT)
     if status != KERN_SUCCESS {

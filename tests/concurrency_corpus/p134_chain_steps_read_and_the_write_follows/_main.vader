@@ -13,7 +13,7 @@ Counter :: struct {
 }
 
 main :: fn() -> i32 {
-    xs: i64[*]: [1, 2, 3]
+    xs: i64[]: [1, 2, 3]
     c :: Counter { .n = 2 }
     ys :: xs.in_parallel().map((x: i64) -> x * c.n).filter((x: i64) -> x > c.n).collect()
     c.n += ys.len()

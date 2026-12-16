@@ -1,2 +1,1 @@
-[16:12] warning[W0026] a `T[*]` parameter is never grown: declare `boxes: Box[]`
 [25:13] error[T3128] value written while a task uses it: `collect` keeps `boxes[]` while the task launched at line 24 writes it (through `bump`, which writes it at line 18) ; move this after the join at line 26

@@ -22,7 +22,7 @@ main :: fn() -> i32 {
         println("open failed: ${f.msg}")
         return 1
     }
-    first: u8[*]: [0] * 2
+    first: u8[]: [0] * 2
     if f.read(first) is i64 {
         println("read: ${first.bytes_to_string()}")
     }

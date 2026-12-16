@@ -28,11 +28,11 @@
   expr 30:37    IdentExpr      :: Hour
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(T) -> void
-  expr 31:23    SeqLitExpr     :: Hour[*]
+  expr 31:22    SeqLitExpr     :: Hour[]
   expr 32:13    StringLitExpr  :: string
   expr 32:23    CallExpr       :: Hour
   expr 32:23    FieldExpr      :: fn() -> Hour
-  expr 32:23    IdentExpr      :: Hour[*]
+  expr 32:23    IdentExpr      :: Hour[]
   expr 32:5     CallExpr       :: void
   expr 32:5     IdentExpr      :: fn(T) -> void
   expr 33:13    StringLitExpr  :: string
@@ -40,7 +40,7 @@
   expr 33:28    CallExpr       :: Iterator<Hour>
   expr 33:28    FieldExpr      :: fn() -> Hour
   expr 33:28    FieldExpr      :: fn(fn(Hour) -> bool) -> Iterator<Hour>
-  expr 33:28    IdentExpr      :: Hour[*]
+  expr 33:28    IdentExpr      :: Hour[]
   expr 33:43    LambdaExpr     :: fn(Hour) -> bool
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void

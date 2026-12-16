@@ -9,7 +9,7 @@ fold_constants :: fn(function: BcFunction) -> BcFunction {
     body :: function.body
     n :: body.len()
     out: Op[*]: []
-    old_to_new: i32[*]: [-1] * n
+    old_to_new: i32[]: [-1] * n
     for i in 0..<n {
         op :: body[i]
         folded :: try_fold_arith(op, out)

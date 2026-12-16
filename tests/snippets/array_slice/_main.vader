@@ -10,7 +10,7 @@ module "snippet"
 import "std/console"
 
 main :: fn() -> i32 {
-    arr: i32[*]: [10, 20, 30, 40, 50]
+    arr: i32[]: [10, 20, 30, 40, 50]
 
     // half-open literal range
     s1 :: arr[1..<4]

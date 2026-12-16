@@ -209,8 +209,7 @@
                     "kind": "IdentExpr",
                     "name": "Dog"
                   }
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -377,8 +376,7 @@
                     "kind": "IdentExpr",
                     "name": "f64"
                   }
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

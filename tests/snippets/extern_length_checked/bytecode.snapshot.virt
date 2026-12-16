@@ -12,7 +12,6 @@ type 9 array 8
 type 10 array* 6 11
 type 11 array 6
 type 12 scalar bool
-type 13 array* 3 2
 string 0 "sum of 4: "
 string 1 "sum of 2: "
 string 2 "sum of 0: "

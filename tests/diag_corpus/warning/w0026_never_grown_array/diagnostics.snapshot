@@ -1,0 +1,14 @@
+[14:13] warning[W0026] an array declared `T[*]` is never grown: declare `xs: i32[]`
+    fix: declare `xs: i32[]`
+[34:13] warning[W0026] an array declared `T[*]` is never grown: declare `xs: i32[]`
+    fix: declare `xs: i32[]`
+[48:9] warning[W0026] an array declared `T[*]` is never grown: declare `extra: i32[]`
+    fix: declare `extra: i32[]`
+[56:5] warning[W0026] an array declared `T[*]` is never grown: declare `read: i32[]`
+    fix: declare `read: i32[]`
+[57:5] warning[W0026] an array declared `T[*]` is never grown: declare `written: i32[]`
+    fix: declare `written: i32[]`
+[59:5] warning[W0026] an array declared `T[*]` is never grown: declare `maybe: (i32 | null)[]`
+    fix: declare `maybe: (i32 | null)[]`
+[60:5] warning[W0026] an array declared `T[*]` is never grown: declare `rows: i32[*][]`
+    fix: declare `rows: i32[*][]`

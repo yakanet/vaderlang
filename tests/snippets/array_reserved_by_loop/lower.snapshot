@@ -190,7 +190,7 @@
       } :i64[*])
       snippet.show("filtered", snippet.odd_squares(a))
       snippet.show("until", snippet.until_big(a))
-      empty: i32[*] = [] :i32[*]
+      empty: i32[] = [] :i32[]
       snippet.show("empty array", snippet.over_array(empty))
       snippet.show("inclusive", snippet.over_inclusive(1, 3))
       snippet.show("empty inclusive", snippet.over_inclusive(3, 1))

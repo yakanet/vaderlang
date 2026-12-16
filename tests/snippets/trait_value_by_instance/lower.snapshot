@@ -34,10 +34,10 @@
       return "a reader only"
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      readers: Stage<string, i64>[*] = [Codec {}, Counter {}, Wrapper<string> { .inner = "w" }] :Stage<string, i64>[*]
-      writers: Stage<i64, string>[*] = [Codec {}] :Stage<i64, string>[*]
+      readers: Stage<string, i64>[] = [Codec {}, Counter {}, Wrapper<string> { .inner = "w" }] :Stage<string, i64>[]
+      writers: Stage<i64, string>[] = [Codec {}] :Stage<i64, string>[]
       {
-          __for_arr_0: Stage<string, i64>[*] = readers
+          __for_arr_0: Stage<string, i64>[] = readers
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -56,7 +56,7 @@
           }
       }
       {
-          __for_arr_6: Stage<i64, string>[*] = writers
+          __for_arr_6: Stage<i64, string>[] = writers
           __for_len_7: i64 = @array.len(__for_arr_6)
           __for_i_8: i64 = 0
           for __for_i_8 < __for_len_7 {

@@ -59,7 +59,7 @@ note_lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> void {
     }
     for g in sort(groups, (a, b) -> a.lambda.span.end.offset < b.lambda.span.end.offset) {
         span :: g.lambda.span
-        inner: Touch[*]: body.touches.filter((t) -> inside(span, t.at)).collect()
+        inner: Touch[]: body.touches.filter((t) -> inside(span, t.at)).collect()
         if body.only_called(g, reads) {
             body.touches = body.touches.filter((t) -> !inside(span, t.at)).collect()
         }

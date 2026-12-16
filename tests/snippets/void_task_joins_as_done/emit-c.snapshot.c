@@ -174,7 +174,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		VADER_STATIC_BOX(3u, obj, (void*) (struct vader_struct_std_core$Cancelled_t*) &vader_data_0_e0),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(50u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(49u, 1u, &vader_data_0_buf);
 static const struct vader_struct___defer_env_std_runtime_scheduler_1_t vader_data_1_e0 = {
 	VADER_STATIC_HEADER(45u),
 };
@@ -184,7 +184,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		VADER_STATIC_BOX(45u, obj, (void*) (struct vader_struct___defer_env_std_runtime_scheduler_1_t*) &vader_data_1_e0),
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(51u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(50u, 1u, &vader_data_1_buf);
 static int32_t vader_global$std_task$started$state = 0u;
 static void* vader_global$std_task$started$instance = 0u;
 static void* vader_global$std_task$started$gate = 0u;
@@ -332,7 +332,7 @@ static vader_box_t vader_fn_lift___defer_std_runtime_scheduler_4(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[52] = {
+const vader_type_info_t vader_type_info_table[51] = {
 	[2] = { .slot_size = 16 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Cancelled_t),
@@ -514,18 +514,14 @@ const vader_type_info_t vader_type_info_table[52] = {
 	[48] = { .slot_size = 4 },
 	[49] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 22u,
-	},
-	[50] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
-	[51] = {
+	[50] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 45u,
 	},
 };
-const size_t vader_type_info_count = 52;
+const size_t vader_type_info_count = 51;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -699,7 +695,7 @@ static int32_t snippet$main(void) {
 	_a2_obj->f_module = 6u;
 	_a2_obj->f_file = 7u;
 	_a2_obj->f_line = INT32_C(24);
-	_a2_obj->f_column = INT32_C(28);
+	_a2_obj->f_column = INT32_C(27);
 	l1 = (void*) _a2_obj;
 	l0 = std_task$launch__void(l0, l1);
 	l1 = (void*) &vader_fn_static_snippet$work;
@@ -709,7 +705,7 @@ static int32_t snippet$main(void) {
 	_a3_obj->f_module = 6u;
 	_a3_obj->f_file = 7u;
 	_a3_obj->f_line = INT32_C(24);
-	_a3_obj->f_column = INT32_C(42);
+	_a3_obj->f_column = INT32_C(41);
 	l3 = (void*) _a3_obj;
 	l1 = std_task$launch__void(l1, l3);
 	vader_array_t* _a4_arr = vader_array_new(28u, 2u, VADER_ARRAY_KIND_REF, 22u);

@@ -116,9 +116,9 @@
               }
           }
       }
-      maybe: (i32 | null)[*] = [1, null, 3, null] :(i32 | null)[*]
+      maybe: (i32 | null)[] = [1, null, 3, null] :(i32 | null)[]
       {
-          __fuse_arr_19: (i32 | null)[*] = maybe
+          __fuse_arr_19: (i32 | null)[] = maybe
           __fuse_len_20: i64 = @array.len(__fuse_arr_19)
           __fuse_i_21: i64 = 0
           for __fuse_i_21 < __fuse_len_20 {

@@ -153,13 +153,13 @@
   expr 50:50    IdentExpr      :: [i32, i32]
   expr 50:9     CallExpr       :: void
   expr 50:9     IdentExpr      :: fn(T) -> void
-  expr 52:20    SeqLitExpr     :: i32[*]
+  expr 52:19    SeqLitExpr     :: i32[]
   expr 53:13    StringLitExpr  :: string
   expr 53:29    CallExpr       :: Iterator<[i32, i32]>
   expr 53:29    CallExpr       :: i64
   expr 53:29    FieldExpr      :: fn() -> i64
   expr 53:29    IdentExpr      :: fn(T[], U[]) -> Iterator<[T, U]>
   expr 53:33    IdentExpr      :: i32[4]
-  expr 53:36    IdentExpr      :: i32[*]
+  expr 53:36    IdentExpr      :: i32[]
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(T) -> void

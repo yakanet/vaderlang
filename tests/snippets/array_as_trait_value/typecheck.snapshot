@@ -81,10 +81,10 @@
   expr 58:26    StringLitExpr  :: string
   expr 58:5     CallExpr       :: void
   expr 58:5     IdentExpr      :: fn(T) -> void
-  expr 59:21    SeqLitExpr     :: Poke[*]
-  expr 59:22    SeqLitExpr     :: f64[1]
-  expr 59:29    SeqLitExpr     :: f64[2]
-  expr 60:17    IdentExpr      :: Poke[*]
+  expr 59:20    SeqLitExpr     :: Poke[]
+  expr 59:21    SeqLitExpr     :: f64[1]
+  expr 59:28    SeqLitExpr     :: f64[2]
+  expr 60:17    IdentExpr      :: Poke[]
   expr 61:17    CallExpr       :: string
   expr 61:17    FieldExpr      :: fn() -> string
   expr 61:17    IdentExpr      :: Poke

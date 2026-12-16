@@ -245,8 +245,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Day"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

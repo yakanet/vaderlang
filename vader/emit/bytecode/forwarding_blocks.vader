@@ -26,13 +26,13 @@ import "vader/midir"
 /// @return     the same function, its terminators retargeted.
 skip_forwarding_blocks :: fn(fn_: CFGFunction) -> CFGFunction {
     n :: fn_.blocks.len()
-    entries: i32[*]: [0] * n
+    entries: i32[]: [0] * n
     for b in fn_.blocks {
         for s in successors_of(b) {
             entries[i32(s)] += 1
         }
     }
-    hop: i32[*]: [-1] * n
+    hop: i32[]: [-1] * n
     forwards := false
     shared: BlockId[*]: []
     for b in fn_.blocks {

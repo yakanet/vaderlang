@@ -21,7 +21,7 @@ tell :: fn(listeners: Listener[], n: i32) -> i32 {
 }
 
 main :: fn() -> i32 {
-    nobody: Listener[*]: []
+    nobody: Listener[]: []
     println("total ${tell(nobody, 3)}")
     return 0
 }

@@ -10,11 +10,11 @@
       snippet$name_colours$extern_import(names, count)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      names: (CPointer | null)[*] = [null, null, null] :(CPointer | null)[*]
+      names: (CPointer | null)[] = [null, null, null] :(CPointer | null)[]
       snippet.name_colours(names, 3)
       filled: i32 = 0
       {
-          __for_arr_0: (CPointer | null)[*] = names
+          __for_arr_0: (CPointer | null)[] = names
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

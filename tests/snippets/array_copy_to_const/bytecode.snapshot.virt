@@ -14,7 +14,6 @@ type 11 scalar u8
 type 12 array 11
 type 13 scalar bool
 type 14 scalar u64
-type 15 array* 5 4
 string 0 "x"
 string 1 "y"
 string 2 " inner="
@@ -80,7 +79,7 @@ fn 0 snippet$main () -> i32
     if $L1 void
       local.get 0   ; $arr_1
       local.get 3   ; __for_i_2
-      array.get 15   ; snippet$Item[*]
+      array.get 4   ; snippet$Item[]
       local.tee 1   ; $arr_4
       struct.get 5 0   ; snippet$Item.name
       ref.cast 3   ; string
@@ -149,13 +148,13 @@ fn 0 snippet$main () -> i32
   array.copy
   local.get 0   ; $arr_1
   i32.const 0
-  array.get 15   ; snippet$Item[*]
+  array.get 4   ; snippet$Item[]
   struct.get 5 0   ; snippet$Item.name
   ref.cast 3   ; string
   local.set 4   ; __p_3
   local.get 0   ; $arr_1
   i32.const 1
-  array.get 15   ; snippet$Item[*]
+  array.get 4   ; snippet$Item[]
   struct.get 5 0   ; snippet$Item.name
   ref.cast 3   ; string
   local.set 9   ; $field_58

@@ -93,7 +93,7 @@ define_checked_neg :: fn(ctx: ModuleCtx, key: string, kind: Bc.ValType) -> i32 {
     } else {
         i64_eq(local_get(LEFT), i64_const(I64_LEAST))
     }
-    body: WasmExpression[*]: [trap_if(ctx, overflows), i64_sub(i64_const(0), local_get(LEFT))]
+    body: WasmExpression[]: [trap_if(ctx, overflows), i64_sub(i64_const(0), local_get(LEFT))]
     return ctx.define_tree_helper(key, frame, body)
 }
 
@@ -147,7 +147,7 @@ wide_body :: fn(
     a :: local_get(LEFT)
     b :: local_get(RIGHT)
     exact :: local_get(result)
-    overflow: WasmExpression[*]: match op {
+    overflow: WasmExpression[]: match op {
         // `u64`: the result is below an operand. `i64`: both operands differ in
         // sign from the result.
         .Add -> [

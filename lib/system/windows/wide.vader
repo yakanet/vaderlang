@@ -12,7 +12,7 @@ module "system/windows"
 ///
 /// @param s  the text to convert.
 export to_wide :: fn(s: string) -> u16[*] {
-    empty: u16[*]: []
+    empty: u16[]: []
     // `-1` measures the NUL-terminated input AND counts the terminator, so the
     // result is directly usable as an `LPCWSTR`.
     units :: multi_byte_to_wide_char(CP_UTF8, 0, s, -1, empty)
@@ -80,7 +80,7 @@ export find_data_name :: fn(data: u16[]) -> string {
     for n < MAX_PATH && data[FIND_DATA_NAME_AT + n] != 0 {
         n += 1
     }
-    units: u16[*]: [0] * n
+    units: u16[]: [0] * n
     data.copy_to(FIND_DATA_NAME_AT, units, 0, n)
     return from_wide(units, i32(n))
 }

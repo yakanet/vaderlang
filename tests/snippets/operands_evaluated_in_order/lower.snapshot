@@ -39,7 +39,7 @@
       return (p.a * 10) + p.b
   }
   snippet.element_written :: fn() -> i32 {  // snippet$element_written
-      cells: i32[*] = [0, 0] :i32[*]
+      cells: i32[] = [0, 0] :i32[]
       at: i32 = 0
       cells[at] = {
           at = 1

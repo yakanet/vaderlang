@@ -45,7 +45,7 @@ export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) 
         // It grew past its size: the chunks read on.
         out = whole
     }
-    chunk: u8[*]: [0] * READ_CHUNK
+    chunk: u8[]: [0] * READ_CHUNK
     for {
         if out.len() > max_bytes {
             return IOError { .msg = "file too large" }
@@ -342,7 +342,7 @@ system_real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
 @target(.Linux, .Darwin)
 system_real_path :: fn(path: string) -> Path | IOError {
     // `PATH_MAX` is 1024 on Darwin and 4096 on Linux.
-    resolved: u8[*]: [0] * 4096
+    resolved: u8[]: [0] * 4096
     real :: realpath(path, resolved) else return last_io_error("cannot resolve path")
     return real.to_path()
 }
@@ -357,7 +357,7 @@ system_real_path :: fn(path: string) -> Path | IOError {
     // last-error slot before `CloseHandle` overwrites it.
     defer close_handle(h)
     // The longest path Windows names, in UTF-16 units, and its NUL.
-    buf: u16[*]: [0] * 32768
+    buf: u16[]: [0] * 32768
     n :: get_final_path_name_by_handle_w(h, buf, VOLUME_NAME_DOS)
     if n == 0 {
         return last_io_error("cannot resolve path")
@@ -450,7 +450,7 @@ list_dir :: fn(path: string) -> ListedEntry[*] | IOError {
     // silently start listing `C:\`. A bare `C:` is left alone for the same
     // reason: in Win32 it means "the current directory on C", not `C:\`.
     sep :: glob_separator(path)
-    data: u16[*]: [0] * FIND_DATA_UNITS
+    data: u16[]: [0] * FIND_DATA_UNITS
     h :: find_first_file_w(to_wide("${path}${sep}*"), data)
         else return last_io_error("cannot read directory")
     defer find_close(h)

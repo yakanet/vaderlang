@@ -73,7 +73,7 @@
   expr 59:58    IdentExpr      :: Meters
   expr 59:63    SeqLitExpr     :: i64[]
   expr 62:20    RangeExpr      :: Range<i64>
-  expr 63:17    SeqLitExpr     :: i64[*]
+  expr 63:16    SeqLitExpr     :: i64[]
   expr 64:13    StringLitExpr  :: string
   expr 64:28    CallExpr       :: bool
   expr 64:28    IdentExpr      :: fn(i64) -> bool
@@ -139,11 +139,11 @@
   expr 71:67    IdentExpr      :: Range<i64>
   expr 72:13    StringLitExpr  :: string
   expr 72:23    BinaryExpr     :: bool
-  expr 72:40    IdentExpr      :: i64[*]
+  expr 72:40    IdentExpr      :: i64[]
   expr 72:46    BinaryExpr     :: bool
   expr 72:5     CallExpr       :: void
   expr 72:5     IdentExpr      :: fn(T) -> void
-  expr 72:51    IdentExpr      :: i64[*]
+  expr 72:51    IdentExpr      :: i64[]
   expr 74:13    StringLitExpr  :: string
   expr 74:29    BinaryExpr     :: bool
   expr 74:34    RangeExpr      :: Range<i32>

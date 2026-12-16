@@ -298,7 +298,7 @@
               }
           }
       }
-      empty: i32[*] = [] :i32[*]
+      empty: i32[] = [] :i32[]
       std.console.println<string>({
           __buf_22: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
           __off_23: i64 = 0

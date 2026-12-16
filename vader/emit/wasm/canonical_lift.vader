@@ -533,7 +533,7 @@ define_string :: fn(ctx: ModuleCtx) -> i32 {
     at :: frame.local(.I32)
     byte_storage :: storage_type(ctx.gc, .I8)
     byte :: load(.I32Load8U, i32_add(local_get(address), local_get(at)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(bytes, array_new_default(byte_storage, local_get(length))),
         repeat(.I32, at, length, [array_set(byte_storage, local_get(bytes), local_get(at), byte)]),
         call(ctx.atom_intern(), [local_get(bytes), i32_const(0), local_get(length), i32_const(0)]),

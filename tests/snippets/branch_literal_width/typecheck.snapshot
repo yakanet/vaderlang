@@ -125,18 +125,18 @@
   expr 75:33    IfExpr         :: null | u8
   expr 75:36    IdentExpr      :: bool
   expr 76:12    IdentExpr      :: u8
-  expr 80:17    SeqLitExpr     :: u8[*]
+  expr 80:16    SeqLitExpr     :: u8[]
   expr 81:13    IfExpr         :: u8
   expr 81:16    BinaryExpr     :: bool
   expr 81:16    CallExpr       :: i64
   expr 81:16    FieldExpr      :: fn() -> i64
-  expr 81:16    IdentExpr      :: u8[*]
-  expr 81:32    IdentExpr      :: u8[*]
+  expr 81:16    IdentExpr      :: u8[]
+  expr 81:32    IdentExpr      :: u8[]
   expr 81:32    IndexExpr      :: u8
   expr 81:36    BinaryExpr     :: i64
   expr 81:36    CallExpr       :: i64
   expr 81:36    FieldExpr      :: fn() -> i64
-  expr 81:36    IdentExpr      :: u8[*]
+  expr 81:36    IdentExpr      :: u8[]
   expr 82:13    IfExpr         :: string
   expr 82:16    BinaryExpr     :: bool
   expr 82:16    IdentExpr      :: u8
@@ -144,13 +144,13 @@
   expr 82:5     CallExpr       :: void
   expr 82:5     IdentExpr      :: fn(T) -> void
   expr 82:64    StringLitExpr  :: string
-  expr 83:19    SeqLitExpr     :: u8[*]
+  expr 83:18    SeqLitExpr     :: u8[]
   expr 84:14    IfExpr         :: u8
   expr 84:17    BinaryExpr     :: bool
   expr 84:17    CallExpr       :: i64
   expr 84:17    FieldExpr      :: fn() -> i64
-  expr 84:17    IdentExpr      :: u8[*]
-  expr 84:35    IdentExpr      :: u8[*]
+  expr 84:17    IdentExpr      :: u8[]
+  expr 84:35    IdentExpr      :: u8[]
   expr 84:35    IndexExpr      :: u8
   expr 85:13    IfExpr         :: string
   expr 85:16    BinaryExpr     :: bool
@@ -161,10 +161,10 @@
   expr 85:58    StringLitExpr  :: string
   expr 86:10    CallExpr       :: i64
   expr 86:10    FieldExpr      :: fn() -> i64
-  expr 86:10    IdentExpr      :: u8[*]
+  expr 86:10    IdentExpr      :: u8[]
   expr 87:15    MatchExpr      :: u8
   expr 87:21    IdentExpr      :: i64
-  expr 89:14    IdentExpr      :: u8[*]
+  expr 89:14    IdentExpr      :: u8[]
   expr 89:14    IndexExpr      :: u8
   expr 89:20    BinaryExpr     :: i64
   expr 89:20    IdentExpr      :: i64

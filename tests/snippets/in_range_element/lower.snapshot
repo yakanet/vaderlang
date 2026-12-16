@@ -45,7 +45,7 @@
           .done = false,
           .cursor = i64(0),
       }
-      xs: i64[*] = [i64(5000000000), i64(7)] :i64[*]
+      xs: i64[] = [i64(5000000000), i64(7)] :i64[]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
           __off_1: i64 = 0

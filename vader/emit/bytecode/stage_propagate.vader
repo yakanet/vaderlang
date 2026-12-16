@@ -47,11 +47,11 @@ propagated_once :: fn(function: BcFunction) -> BcFunction {
 
     // Per-slot stats : how many sets / gets / tees ; index of the (only)
     // set + (only) get when there's exactly one of each.
-    set_count: i32[*]: [0] * total_slots
-    get_count: i32[*]: [0] * total_slots
-    tee_count: i32[*]: [0] * total_slots
-    set_idx:   i32[*]: [-1] * total_slots
-    get_idx:   i32[*]: [-1] * total_slots
+    set_count: i32[]: [0] * total_slots
+    get_count: i32[]: [0] * total_slots
+    tee_count: i32[]: [0] * total_slots
+    set_idx:   i32[]: [-1] * total_slots
+    get_idx:   i32[]: [-1] * total_slots
     body :: function.body
     n :: body.len()
     for i in 0..<n {
@@ -108,7 +108,7 @@ propagated_once :: fn(function: BcFunction) -> BcFunction {
     // Rewrite the body : skip deleted indices, replace `local.get` sites.
     new_body: Op[*]: []
     new_debug: (DebugPos | null)[*]: []
-    old_to_new: i32[*]: [-1] * n
+    old_to_new: i32[]: [-1] * n
     j: i64 = 0
     for j < n {
         if to_delete_set[i32(j)] is bool {

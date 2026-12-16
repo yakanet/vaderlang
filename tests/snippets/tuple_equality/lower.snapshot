@@ -117,7 +117,7 @@
           } :bool)
           std.core.finish_buffer(__buf_32, __off_33)
       } :string)
-      calls: i32[*] = [0] :i32[*]
+      calls: i32[] = [0] :i32[]
       counted: __lambda_env_snippet_1 = __lambda_env_snippet_1 { .cap_0 = calls }
       _: bool = {
           __eq_l_35: [i32, string] = __lambda_snippet_0(counted, 1)
@@ -133,7 +133,7 @@
       } :string)
       return 0
   }
-  __lambda_env_snippet_1 :: struct { cap_0: i32[*] }
+  __lambda_env_snippet_1 :: struct { cap_0: i32[] }
   __lambda_snippet_0 :: fn(__env_34: __lambda_env_snippet_1, n: i32) -> [i32, string] {
       __env_34.cap_0[0] = __env_34.cap_0[0] + 1
       return [n, "e"] :[i32, string]

@@ -47,7 +47,7 @@ main :: fn(argv: string[]) -> i32 {
     println("clamped ${late} ${early} ${byte}")
     december: Month: 12
     println("next ${wrap_next(late)} ${wrap_next(december)} ${wrap_next(byte)}")
-    hours: Hour[*]: [9, 4, 12]
+    hours: Hour[]: [9, 4, 12]
     println("lowest ${hours.lowest()} over ${span_of(late, hours.lowest())}")
     println(show(december))
     count :: argv.len() + 2

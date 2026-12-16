@@ -18,7 +18,7 @@ perimeter :: fn(s: Later) -> i32 = if s is k.Square { 4 * s.side } else { 6 * s.
 Later :: k.Square | sh.Circle
 
 main :: fn() -> i32 {
-    shapes: k.Shape[*]: [k.Square { .side = 2 }, sh.Circle { .r = 1 }]
+    shapes: k.Shape[]: [k.Square { .side = 2 }, sh.Circle { .r = 1 }]
     for s in shapes {
         println("area ${u.area(s)} perimeter ${perimeter(s)}")
     }

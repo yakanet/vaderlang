@@ -52,7 +52,7 @@ main :: fn() -> i32 {
     holder :: Holder { .bytes = field }
     append_word(holder.bytes, 10)
     element :: []
-    outer: u8[*][*]: [element]
+    outer: u8[*][]: [element]
     append_word(outer[0], 11)
     returned :: made()
     append_word(returned, 13)

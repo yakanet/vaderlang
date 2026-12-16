@@ -46,7 +46,7 @@
           __off_2 = std.core.write_int(__buf_1, __off_2, snippet.relayed_length("hello"))
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
-      buf: u8[*] = [u8(0), u8(0), u8(0)] :u8[*]
+      buf: u8[] = [u8(0), u8(0), u8(0)] :u8[]
       snippet.relayed_fill(buf, 7, i64(3))
       std.console.println<string>(concat_2("memset: ", std.core.u8[].to_string(buf)))
       std.task.send<i64>(gate, i64(1))

@@ -22,9 +22,9 @@
       return n
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      pets: (Cat | Dog)[*] = [Cat { .name = "tom" }, Dog { .tricks = 3 }, Dog { .tricks = 4 }] :(Cat | Dog)[*]
+      pets: (Cat | Dog)[] = [Cat { .name = "tom" }, Dog { .tricks = 3 }, Dog { .tricks = 4 }] :(Cat | Dog)[]
       names: string[*] = {
-          __fuse_arr_0: (Cat | Dog)[*] = pets
+          __fuse_arr_0: (Cat | Dog)[] = pets
           f: fn(Cat) -> string = __lambda_snippet_0
           out: string[*] = [] :string[*]
           {
@@ -43,7 +43,7 @@
           }
           out
       }
-      mixed: (f64 | i32 | string)[*] = [1, "a", 2.5, 3] :(f64 | i32 | string)[*]
+      mixed: (f64 | i32 | string)[] = [1, "a", 2.5, 3] :(f64 | i32 | string)[]
       std.console.println<string>({
           __p_2: i32 = snippet.total_tricks(pets)
           __p_3: i64 = @array.len(names)
@@ -59,7 +59,7 @@
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
       direct: i64 = {
-          __fuse_arr_7: (Cat | Dog)[*] = pets
+          __fuse_arr_7: (Cat | Dog)[] = pets
           total: i64 = 0
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_7)
@@ -81,7 +81,7 @@
           __off_12: i64 = 0
           __off_12 = std.core.write_string_at(__buf_11, __off_12, "numbers=")
           __off_12 = std.core.write_int(__buf_11, __off_12, {
-              __fuse_arr_9: (f64 | i32 | string)[*] = mixed
+              __fuse_arr_9: (f64 | i32 | string)[] = mixed
               total: i64 = 0
               {
                   __fuse_len_0: i64 = @array.len(__fuse_arr_9)

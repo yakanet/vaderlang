@@ -18,7 +18,7 @@ ALPHABET :: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 /// @param input  the raw bytes to encode.
 export encode :: fn(input: u8[]) -> string {
     n :: input.len()
-    out: u8[*]: [0] * ((n + 2) / 3 * 4)
+    out: u8[]: [0] * ((n + 2) / 3 * 4)
     whole :: n / 3
     for t in 0..<whole {
         i :: t * 3

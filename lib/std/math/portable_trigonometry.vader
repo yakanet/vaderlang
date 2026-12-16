@@ -299,7 +299,7 @@ TERM_CAPACITY: i64: 20
 reduce_large :: fn(x: f64) -> LargeReduction {
     bits :: x.to_bits()
     z := ((bits & (ALL_BITS >> 12)) | ((EXPONENT_BIAS + 23) << 52)).from_bits()
-    digits: f64[*]: [0.0, 0.0, 0.0]
+    digits: f64[]: [0.0, 0.0, 0.0]
     for i in 0..<2 {
         digits[i] = f64(i64(z))
         z = (z - digits[i]) * TWO_TO_24
@@ -321,17 +321,17 @@ reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) ->
     // exponent of the last product.
     first_entry :: max((exponent - 3) / 24, 0)
     scale := exponent - 24 * (first_entry + 1)
-    factors: f64[*]: [0.0] * TERM_CAPACITY
+    factors: f64[]: [0.0] * TERM_CAPACITY
     for i in 0..=last_digit + EXTRA_TERMS {
         entry :: first_entry - last_digit + i
         factors[i] = if entry < 0 { 0.0 } else { f64(TWO_OVER_PI_DIGITS[entry]) }
     }
-    products: f64[*]: [0.0] * TERM_CAPACITY
+    products: f64[]: [0.0] * TERM_CAPACITY
     for i in 0..=EXTRA_TERMS {
         products[i] = digit_product(digits, last_digit, factors, i)
     }
     last_product := EXTRA_TERMS
-    integer_digits: i64[*]: [0] * TERM_CAPACITY
+    integer_digits: i64[]: [0] * TERM_CAPACITY
     quadrant: i64 = 0
     // 0 below one half, else 1 or 2, the fraction being then 1 - z.
     half: i64 = 0
@@ -427,7 +427,7 @@ reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) ->
         weight = weight * TWO_TO_MINUS_24
         i -= 1
     }
-    times_pi: f64[*]: [0.0] * TERM_CAPACITY
+    times_pi: f64[]: [0.0] * TERM_CAPACITY
     i = last_product
     for i >= 0 {
         sum := 0.0

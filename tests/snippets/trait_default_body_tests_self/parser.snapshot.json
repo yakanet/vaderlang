@@ -633,8 +633,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Probe"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -16,7 +16,7 @@
       return acc
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
+      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
       x: Foo = Foo { .v = 7 }
       r: i32 = snippet.leaf(x, arr)
       expected: i32 = 5000 * (7 + 3)

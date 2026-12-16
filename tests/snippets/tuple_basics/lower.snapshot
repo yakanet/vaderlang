@@ -107,9 +107,9 @@
           __off_24 = std.core.write_bool(__buf_23, __off_24, e.coord._1 == 7.25)
           std.core.finish_buffer(__buf_23, __off_24)
       } :string)
-      rows: [i32, string][*] = [[1, "one"] :[i32, string], [2, "two"] :[i32, string], [3, "three"] :[i32, string]] :[i32, string][*]
+      rows: [i32, string][] = [[1, "one"] :[i32, string], [2, "two"] :[i32, string], [3, "three"] :[i32, string]] :[i32, string][]
       {
-          __for_arr_25: [i32, string][*] = rows
+          __for_arr_25: [i32, string][] = rows
           __for_len_26: i64 = @array.len(__for_arr_25)
           __for_i_27: i64 = 0
           for __for_i_27 < __for_len_26 {
@@ -129,9 +129,9 @@
               __for_i_27 = __for_i_27 +% i64(1)
           }
       }
-      pairs: [string, i32][*] = [["a", 1] :[string, i32], ["b", 2] :[string, i32], ["c", 3] :[string, i32]] :[string, i32][*]
+      pairs: [string, i32][] = [["a", 1] :[string, i32], ["b", 2] :[string, i32], ["c", 3] :[string, i32]] :[string, i32][]
       {
-          __for_arr_33: [string, i32][*] = pairs
+          __for_arr_33: [string, i32][] = pairs
           __for_len_34: i64 = @array.len(__for_arr_33)
           __for_i_35: i64 = 0
           for __for_i_35 < __for_len_34 {

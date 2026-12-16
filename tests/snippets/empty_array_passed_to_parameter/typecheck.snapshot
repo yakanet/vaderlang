@@ -78,9 +78,9 @@
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(u8[*], i32) -> void
   expr 54:16    SeqLitExpr     :: u8[*]
-  expr 55:22    SeqLitExpr     :: u8[*][*]
-  expr 55:23    IdentExpr      :: u8[*]
-  expr 56:17    IdentExpr      :: u8[*][*]
+  expr 55:21    SeqLitExpr     :: u8[*][]
+  expr 55:22    IdentExpr      :: u8[*]
+  expr 56:17    IdentExpr      :: u8[*][]
   expr 56:17    IndexExpr      :: u8[*]
   expr 56:5     CallExpr       :: void
   expr 56:5     IdentExpr      :: fn(u8[*], i32) -> void

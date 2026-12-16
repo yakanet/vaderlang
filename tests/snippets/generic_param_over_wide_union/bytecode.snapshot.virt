@@ -13,7 +13,6 @@ type 10 scalar u8
 type 11 array 10
 type 12 scalar bool
 type 13 scalar u64
-type 14 array* 6 5
 string 0 "int "
 string 1 "str "
 string 2 "a"
@@ -97,7 +96,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 1   ; __fuse_arr_0
       local.get 3   ; __fuse_i_2
-      array.get 14   ; union[*]
+      array.get 5   ; union[]
       local.tee 4   ; x
       type_check 0   ; null
       if $L2 void

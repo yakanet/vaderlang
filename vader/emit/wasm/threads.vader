@@ -38,7 +38,7 @@ define_new :: fn(ctx: ModuleCtx) -> i32 {
         builtin(ctx, .ThreadNewIndirect, null),
         [i32_const(ctx.trampoline_slot()), local_get(slot)],
     )
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(slot, i32_wrap_i64(header_get(gc, records, HEADER_LENGTH))),
         call(ctx.array_push(.EqRef), [records, record]),
         i64_extend_i32_u(started),
@@ -62,7 +62,7 @@ define_trampoline :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([.I32], []) }
     record :: frame.local(.EqRef)
     entry :: frame.local(.EqRef)
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         call(builtin(ctx, .ContextSet, null), [local_get(context)]),
         call(builtin(ctx, .ContextSetBlock, null), [i32_const(NO_THREAD_BLOCK)]),
         local_set(record, ctx.record_at(local_get(context))),
@@ -99,7 +99,7 @@ define_defers :: fn(ctx: ModuleCtx) -> i32 {
     record :: frame.local(.EqRef)
     defers :: struct_get(gc.thread, RECORD_DEFERS, local_get(record))
     made :: struct_set(gc.thread, RECORD_DEFERS, local_get(record), empty_reference_array(gc))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(record, ctx.record_at(call(builtin(ctx, .ContextGet, null), []))),
         when(unary(.RefIsNull, defers), [made]),
         defers,
@@ -146,7 +146,7 @@ thread_exit_function :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["thread.exit"] e
 define_exit :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([], []) }
     count :: header_get(ctx.gc, defer_array(ctx), HEADER_LENGTH)
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         call(ctx.defer_pop_exec(), [i32_wrap_i64(count)]),
         apply(Throw { .tag = ctx.exit_tag() }, []),
     ]

@@ -27,7 +27,7 @@ main :: fn() -> i32 {
     for w in words {
         println("lazy distinct ${w}")
     }
-    maybe: (i32 | null)[*]: [1, null, 3, null]
+    maybe: (i32 | null)[]: [1, null, 3, null]
     for x in maybe.filter_not_null() {
         println("not null ${x + 1}")
     }

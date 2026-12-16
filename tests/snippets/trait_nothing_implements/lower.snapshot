@@ -18,7 +18,7 @@
       return total
   }
   main.main :: fn() -> i32 {  // main$main
-      nobody: Listener[*] = [] :Listener[*]
+      nobody: Listener[] = [] :Listener[]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
           __off_1: i64 = 0

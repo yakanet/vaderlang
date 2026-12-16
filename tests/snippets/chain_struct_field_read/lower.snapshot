@@ -3,11 +3,11 @@
 ## snippet
   snippet.Rec :: struct { name: string, value: i32 }  // snippet$Rec
   snippet.main :: fn() -> i32 {  // snippet$main
-      a: Rec[*] = [Rec { .name = "a", .value = 1 }, Rec { .name = "b", .value = 2 }] :Rec[*]
-      b: Rec[*] = [Rec { .name = "c", .value = 3 }] :Rec[*]
+      a: Rec[] = [Rec { .name = "a", .value = 1 }, Rec { .name = "b", .value = 2 }] :Rec[]
+      b: Rec[] = [Rec { .name = "c", .value = 3 }] :Rec[]
       merged: Rec[*] = {
-          __fuse_arr_0: Rec[*] = a
-          __fuse_arr_1: Rec[*] = b
+          __fuse_arr_0: Rec[] = a
+          __fuse_arr_1: Rec[] = b
           out: Rec[*] = [] :Rec[*]
           {
               __fuse_len_0: i64 = @array.len(__fuse_arr_0)
@@ -58,7 +58,7 @@
           }
       }
       doubled: Rec[*] = {
-          __fuse_arr_11: Rec[*] = a
+          __fuse_arr_11: Rec[] = a
           f: fn(Rec) -> Rec = __lambda_snippet_0
           out: Rec[*] = @array.reserve(@array.len(__fuse_arr_11))
           {
@@ -134,8 +134,8 @@
           }
       }
       {
-          __fuse_arr_30: Rec[*] = a
-          __fuse_arr_31: Rec[*] = b
+          __fuse_arr_30: Rec[] = a
+          __fuse_arr_31: Rec[] = b
           __fuse_len_32: i64 = @array.len(__fuse_arr_30)
           __fuse_i_33: i64 = 0
           for __fuse_i_33 < __fuse_len_32 {
@@ -174,8 +174,8 @@
           }
       }
       {
-          __fuse_arr_39: Rec[*] = a
-          __fuse_arr_40: Rec[*] = b
+          __fuse_arr_39: Rec[] = a
+          __fuse_arr_40: Rec[] = b
           __fuse_len_41: i64 = @array.len(__fuse_arr_39)
           __fuse_i_42: i64 = 0
           for __fuse_i_42 < __fuse_len_41 {

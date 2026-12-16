@@ -7,14 +7,14 @@
   expr 11:18    StringLitExpr  :: string
   expr 12:34    StringLitExpr  :: string
   expr 12:85    StringLitExpr  :: string
-  expr 15:19    SeqLitExpr     :: u8[*]
+  expr 15:18    SeqLitExpr     :: u8[]
   expr 16:13    StringLitExpr  :: string
   expr 16:16    CallExpr       :: u64
   expr 16:16    IdentExpr      :: fn(u8[]) -> u64
-  expr 16:24    IdentExpr      :: u8[*]
+  expr 16:24    IdentExpr      :: u8[]
   expr 16:34    CallExpr       :: u64
   expr 16:34    IdentExpr      :: fn(u8[]) -> u64
-  expr 16:42    IdentExpr      :: u8[*]
+  expr 16:42    IdentExpr      :: u8[]
   expr 16:42    IndexExpr      :: u8[]
   expr 16:48    RangeExpr      :: Range<i32>
   expr 16:5     CallExpr       :: void

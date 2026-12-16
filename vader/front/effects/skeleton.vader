@@ -415,8 +415,8 @@ spread :: fn(slots: SlotRoots, s: Skeleton, ctx: EvalCtx, flows: Flow[]) -> void
     // How many roots of its source each flow has carried, and each argument of each
     // call has had collected: a round reads only the roots that arrived since, those
     // before it land where they already are. The callees' facts hold still meanwhile.
-    flowed: i64[*]: [0] * flows.len()
-    collected: i64[*]: [0] * s.arguments
+    flowed: i64[]: [0] * flows.len()
+    collected: i64[]: [0] * s.arguments
     for {
         grew := false
         for i in 0..<flows.len() {

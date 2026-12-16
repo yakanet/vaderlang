@@ -5,9 +5,9 @@
       if s is Square { 4 * Square(s).side } else { 6 * Circle(s).r } :i32
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      shapes: (Circle | Square)[*] = [Square { .side = 2 }, Circle { .r = 1 }] :(Circle | Square)[*]
+      shapes: (Circle | Square)[] = [Square { .side = 2 }, Circle { .r = 1 }] :(Circle | Square)[]
       {
-          __for_arr_0: (Circle | Square)[*] = shapes
+          __for_arr_0: (Circle | Square)[] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

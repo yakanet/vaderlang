@@ -923,7 +923,7 @@ An array has one of three kinds, written after its element type:
 The kinds mix in one direction:
 
 - A `T[*]` or a `T[N]` goes where a `T[]` is expected, so a function that only reads an array, or writes its elements, takes a `T[]`. The other way is an error, as is a `T[N]` where another length is expected.
-- The compiler warns about a `T[*]` parameter of a function that never makes it grow: no use passes it where a `T[*]` is expected. A function whose type is imposed is exempt: an impl member, and one named as a value.
+- The compiler warns about a parameter or a local written `T[*]` that nothing grows: no use puts it where a `T[*]` may be expected. The parameters of a function whose type is imposed are exempt: an impl member, and one named as a value.
 - `clone()` gives an array of its own, which grows, from any kind.
 - Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`). The slot a call's result fills decides over its arguments.
 - Each suffix applies to what stands on its left: `i32[2][*]` is a growing array of `i32[2]`, and `i32[][]` a view on `i32` arrays.

@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
+      arr: i32[] = [10, 20, 30, 40, 50] :i32[]
       s1: i32[] = arr[1..<4]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))

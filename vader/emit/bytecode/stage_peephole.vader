@@ -23,9 +23,9 @@ apply_peepholes :: fn(function: BcFunction) -> BcFunction {
     // branches (`set_count == 2`) and must fold to a tee, or its join read keeps
     // one copy chain per arm alive that `drop_dead_stores` cannot reclaim.
     total_slots :: function.signature.params.len() + function.locals.len()
-    set_count: i32[*]: [0] * total_slots
-    get_count: i32[*]: [0] * total_slots
-    tee_count: i32[*]: [0] * total_slots
+    set_count: i32[]: [0] * total_slots
+    get_count: i32[]: [0] * total_slots
+    tee_count: i32[]: [0] * total_slots
     for op in body {
         if op is LocalSet { set_count[op.slot] += 1 }
         if op is LocalGet { get_count[op.slot] += 1 }
@@ -43,7 +43,7 @@ apply_peepholes :: fn(function: BcFunction) -> BcFunction {
     is_jump_target :: mark_jump_targets(function.jump_table, n)
     out: Op[*]: []
     // Per-old-PC : new PC in `out` (or -1 when the op was dropped).
-    old_to_new: i32[*]: [-1] * n
+    old_to_new: i32[]: [-1] * n
     i: i64 = 0
     for i < n {
         op :: body[i]

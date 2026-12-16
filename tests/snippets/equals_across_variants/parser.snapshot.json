@@ -479,8 +479,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Shape"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -590,8 +589,7 @@
                     "kind": "IdentExpr",
                     "name": "string"
                   }
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

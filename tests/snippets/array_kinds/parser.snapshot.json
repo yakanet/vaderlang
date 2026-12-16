@@ -514,8 +514,7 @@
                     "name": "i32"
                   },
                   "suffix": "[2]"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

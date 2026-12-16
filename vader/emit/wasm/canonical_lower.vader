@@ -150,7 +150,7 @@ define_string_out :: fn(ctx: ModuleCtx) -> i32 {
     copy :: frame.local(.I32)
     k :: frame.local(.I32)
     byte :: byte_in(ctx.gc, local_get(bytes), i32_add(local_get(start), local_get(k)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(entry, entry_at(ctx, stored_value())),
         local_set(bytes, entry_field(ctx, entry, ATOM_BYTES)),
         local_set(start, entry_field(ctx, entry, ATOM_START)),

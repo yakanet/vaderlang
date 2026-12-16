@@ -5,12 +5,12 @@
       return $genstate_maybe { .state = 5 }
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: (i32 | null)[*] = [1, null, 3, null, 5] :(i32 | null)[*]
+      xs: (i32 | null)[] = [1, null, 3, null, 5] :(i32 | null)[]
       seen: i32 = 0
       nulls: i32 = 0
       sum: i32 = 0
       {
-          __for_arr_0: (i32 | null)[*] = xs
+          __for_arr_0: (i32 | null)[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

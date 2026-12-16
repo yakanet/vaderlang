@@ -46,7 +46,7 @@ export Walk :: enum {
 ///               once its children are walked.
 /// @return       true when the visitor answered `Stop`.
 /// @example
-///   names: string[]: []
+///   names: string[*]: []
 ///   inspect(decl, (n) -> {
 ///       if n is IdentExpr {
 ///           names.push(n.name)

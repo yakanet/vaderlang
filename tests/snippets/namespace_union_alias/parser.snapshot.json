@@ -192,8 +192,7 @@
                     "name": "k"
                   },
                   "field": "Shape"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

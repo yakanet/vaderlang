@@ -14,7 +14,7 @@
       } :Entry | null
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      cursor: i32[*] = [0] :i32[*]
+      cursor: i32[] = [0] :i32[]
       kept: Entry[*] = [] :Entry[*]
       for {
           entry: Entry = {

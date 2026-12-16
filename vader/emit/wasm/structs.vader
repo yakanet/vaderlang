@@ -426,7 +426,7 @@ size_of_type :: fn(ctx: ModuleCtx) -> i32 {
     named :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], [.I64]) }
     type_id :: struct_get(ctx.gc.type_value, 0, local_get(named))
-    body: WasmExpression[*]: [array_get(storage, call(table, []), type_id)]
+    body: WasmExpression[]: [array_get(storage, call(table, []), type_id)]
     return ctx.define_tree_helper("size_of.type", frame, body)
 }
 

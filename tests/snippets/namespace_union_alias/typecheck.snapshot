@@ -14,10 +14,10 @@
   expr 16:75    BinaryExpr     :: i32
   expr 16:79    FieldExpr      :: i32
   expr 16:79    IdentExpr      :: Circle
-  expr 21:25    SeqLitExpr     :: (Circle | Square)[*]
-  expr 21:26    StructLitExpr  :: Square
-  expr 21:50    StructLitExpr  :: Circle
-  expr 22:14    IdentExpr      :: (Circle | Square)[*]
+  expr 21:24    SeqLitExpr     :: (Circle | Square)[]
+  expr 21:25    StructLitExpr  :: Square
+  expr 21:49    StructLitExpr  :: Circle
+  expr 22:14    IdentExpr      :: (Circle | Square)[]
   expr 23:17    StringLitExpr  :: string
   expr 23:25    CallExpr       :: i32
   expr 23:25    FieldExpr      :: fn(Circle | Square) -> i32

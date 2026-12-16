@@ -15,7 +15,7 @@ name_colours :: fn(
 ) -> void
 
 main :: fn() -> i32 {
-    names: (CPointer | null)[*]: [null, null, null]
+    names: (CPointer | null)[]: [null, null, null]
     name_colours(names, 3)
     filled: i32 = 0
     for name in names {

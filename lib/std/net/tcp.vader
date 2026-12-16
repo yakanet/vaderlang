@@ -493,7 +493,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
     }
     // A wait ends for more than the end of the attempt: the socket tells
     // whether it is over, and how it went.
-    happened: i32[*]: [0] * NETWORK_EVENTS_CELLS
+    happened: i32[]: [0] * NETWORK_EVENTS_CELLS
     for happened[0] & FD_CONNECT == 0 {
         if !wait_writable_for(handle, time_left(deadline).nanos()) {
             return abandoning(handle, not_connected_in_time(address))
@@ -679,7 +679,7 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError
 
 @target(.Linux, .Darwin)
 system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
-    encoded: u8[*]: [0] * SOCKADDR_IN6_BYTES
+    encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
         getpeername(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
     } else {
@@ -694,7 +694,7 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
 @target(.Windows)
 system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
     handle :: handle_of(socket)
-    encoded: u8[*]: [0] * SOCKADDR_IN6_BYTES
+    encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
         getpeername(handle, encoded, i32(SOCKADDR_IN6_BYTES))
     } else {

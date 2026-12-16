@@ -58,7 +58,7 @@ main :: fn() -> i32 {
     println("${circles.total()}")
     println("${present(circles)}")
     println("${rows_present([circles, circles])}")
-    mixed: Shape[*]: [Circle { .r = 1 }, Square { .s = 4 }]
+    mixed: Shape[]: [Circle { .r = 1 }, Square { .s = 4 }]
     println("${total(mixed)}")
     println("${total([Square { .s = 3 }])}")
     return 0

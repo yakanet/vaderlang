@@ -52,7 +52,7 @@ f64 implements Probe {
 }
 
 main :: fn() -> i32 {
-    probes: Probe[*]: [Square { .side = 3 }, 41, 1.5]
+    probes: Probe[]: [Square { .side = 3 }, 41, 1.5]
     for p in probes {
         println("${p.describe()} ${p.kind()} ${p.guarded()} ${p.aliased()} ${p.absent()}")
     }

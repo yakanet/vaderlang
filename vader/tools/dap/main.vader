@@ -62,7 +62,7 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
     // Monotonic DAP `seq`, shared (by cell) with the output-sink + pause-loop
     // closures so response / event / program-output frames all draw from one
     // counter.
-    seq_cell: i32[*]: [0]
+    seq_cell: i32[]: [0]
     // Breakpoints : absolute file -> set of 1-based lines. Populated by
     // `setBreakpoints` BEFORE `configurationDone`, then handed to the VM inside
     // the `DebugController` (shared by reference, so mid-pause `setBreakpoints`
@@ -172,7 +172,7 @@ run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set
         .on_pause      = pause,
         .on_fatal_trap = fatal_trap,
     }
-    no_args: string[*]: []
+    no_args: string[]: []
     result :: exec_entry(state, prog.entry_index, no_args, null, false, controller)
     exit_code := 0
     if result is Trap {

@@ -17,10 +17,10 @@ split_float :: fn(x: f64, @c(.Writes, type = "int") exponent: i32[]) -> f64
 now :: fn(@c(.Writes, type = "time_t") at: i64[]) -> i64
 
 main :: fn() -> i32 {
-    exponent: i32[*]: [0]
+    exponent: i32[]: [0]
     mantissa :: split_float(8.0, exponent)
     println("${mantissa} ${exponent[0]}")
-    at: i64[*]: [0]
+    at: i64[]: [0]
     returned :: now(at)
     println("${returned == at[0] && returned > 0}")
     return 0

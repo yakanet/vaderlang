@@ -44,8 +44,8 @@ export compute_liveness :: fn(fn_: CFGFunction) -> Liveness =
 block_liveness :: fn(blocks: BasicBlock[], local_count: i64) -> Liveness {
     n :: blocks.len()
     words :: (local_count + 63) / 64
-    use_: u64[*]: [0] * (n * words)
-    def_: u64[*]: [0] * (n * words)
+    use_: u64[]: [0] * (n * words)
+    def_: u64[]: [0] * (n * words)
     for i in 0..<n {
         b :: blocks[i]
         base :: i * words

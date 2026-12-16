@@ -18,8 +18,7 @@ type 15 array* 6 16
 type 16 array 6
 type 17 scalar bool
 type 18 array 5
-type 19 array* 3 2
-type 20 array* 5 18
+type 19 array* 5 18
 string 0 " kind="
 string 1 " name="
 string 2 "entries: "
@@ -105,7 +104,7 @@ fn 1 snippet$main () -> i32
     if $L3 void
       local.get 2   ; entry
       local.get 5   ; __for_i_3
-      array.get 20   ; snippet$Entry[*]
+      array.get 19   ; snippet$Entry[*]
       local.tee 3   ; __fallback_0
       struct.get 5 0   ; snippet$Entry.id
       ref.cast 9   ; i64

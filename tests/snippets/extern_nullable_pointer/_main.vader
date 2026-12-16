@@ -68,11 +68,11 @@ main :: fn() -> i32 {
     held: Handle | null: Handle(a)
     println("handle passed: ${is_anchor(held)} ${is_anchor(null)}")
 
-    cells: (CPointer | null)[*]: [null, a]
+    cells: (CPointer | null)[]: [null, a]
     fill_pointers(cells)
     println("swapped: ${describe(cells[0], a)} ${describe(cells[1], a)}")
 
-    handles: (Handle | null)[*]: [Handle(a), null]
+    handles: (Handle | null)[]: [Handle(a), null]
     fill_handles(handles)
     println("swapped handles: ${describe_handle(handles[0], a)} ${describe_handle(handles[1], a)}")
 

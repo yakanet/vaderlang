@@ -1281,8 +1281,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i32"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

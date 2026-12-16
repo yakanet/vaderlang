@@ -262,8 +262,8 @@ project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod:
     // when the current pc is inside it (`optimize = false` gives each source
     // local its own slot, so the window ≈ its lexical scope). This hides
     // not-yet-declared locals and the `v` of already-finished sibling loops.
-    first: i32[*]: [-1] * total_slots
-    last:  i32[*]: [-1] * total_slots
+    first: i32[]: [-1] * total_slots
+    last:  i32[]: [-1] * total_slots
     for pc in 0..<fn_body.body.len() {
         s :: bc.slot_touched(fn_body.body[pc])
         if s >= 0 && i64(s) < total_slots {
@@ -485,7 +485,7 @@ export exec :: fn(state: VmState, host_argv: string[]) -> VmResult = exec_entry(
 ///                 takes another number of arguments.
 export exec_fn :: fn(state: VmState, mangled: string, args: Value[*] = []) -> VmResult {
     idx :: entry_named(state, mangled) else return idx
-    no_args: string[*]: []
+    no_args: string[]: []
     ran :: run_entry(state, idx, no_args, null, false, null, args)
     outcome :: without_frames(after_entry(ran, "the test"))
     // Only its own: the tests of a process may run side by side.
@@ -510,7 +510,7 @@ export exec_fn :: fn(state: VmState, mangled: string, args: Value[*] = []) -> Vm
 ///                 budget, a refused host, a global slot, or a VM-level error).
 export exec_comptime_value :: fn(state: VmState, mangled: string) -> ValueResult | StackOverflow {
     idx :: entry_named(state, mangled) else return idx
-    no_args: string[*]: []
+    no_args: string[]: []
     capture: Value[*]: [zero_value()]
     ran :: run_entry(state, idx, no_args, capture, true, null)
     outcome :: after_entry(ran, "the evaluation")

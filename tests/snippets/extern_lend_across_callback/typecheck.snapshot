@@ -22,13 +22,13 @@
   expr 34:17    IdentExpr      :: fn(i32) -> void
   expr 34:5     CallExpr       :: void
   expr 34:5     IdentExpr      :: fn(fn(i32) -> void) -> void
-  expr 36:17    SeqLitExpr     :: i32[*]
-  expr 37:21    IdentExpr      :: i32[*]
+  expr 36:16    SeqLitExpr     :: i32[]
+  expr 37:21    IdentExpr      :: i32[]
   expr 37:5     CallExpr       :: void
   expr 37:5     IdentExpr      :: fn(i32[], i64) -> void
   expr 39:14    RangeExpr      :: Range<i32>
   expr 40:12    BinaryExpr     :: bool
-  expr 40:12    IdentExpr      :: i32[*]
+  expr 40:12    IdentExpr      :: i32[]
   expr 40:12    IndexExpr      :: i32
   expr 40:15    IdentExpr      :: i32
   expr 40:21    BinaryExpr     :: i32

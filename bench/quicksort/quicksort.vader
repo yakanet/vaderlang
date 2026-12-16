@@ -72,7 +72,7 @@ qsort :: fn(a: i32[], lo: i64, hi: i64) -> void {
 
 main :: fn() -> i32 {
     n: i64: i64(N)
-    a: i32[*]: [0] * n
+    a: i32[]: [0] * n
     for i in 0..<n {
         a[i] = i32(i * STRIDE % N_MOD)
     }

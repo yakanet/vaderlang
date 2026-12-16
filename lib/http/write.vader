@@ -274,7 +274,7 @@ write_framed :: fn(
     }
     // The first read tells an empty body, which needs no chunk, from one that
     // has bytes.
-    chunk: u8[*]: [0] * COPY_CHUNK
+    chunk: u8[]: [0] * COPY_CHUNK
     first :: read_some(body, chunk) else is HttpError { return first }
     if first == null {
         if framing.content_awaited {
@@ -360,7 +360,7 @@ write_counted :: fn(
     if length == 0 {
         return send_head(writer, head, answer)
     }
-    chunk: u8[*]: [0] * COPY_CHUNK
+    chunk: u8[]: [0] * COPY_CHUNK
     first :: read_counted(body, chunk, length) else return first
     started :: send_head(writer, head, answer, chunk[0..<first]) else is HttpError {
         return started

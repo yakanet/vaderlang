@@ -431,7 +431,7 @@ static vader_box_t vader_fn_lift___defer_std_fs_2(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[62] = {
+const vader_type_info_t vader_type_info_table[61] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 8 },
@@ -593,14 +593,10 @@ const vader_type_info_t vader_type_info_table[62] = {
 	},
 	[60] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
-	},
-	[61] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 41u,
 	},
 };
-const size_t vader_type_info_count = 62;
+const size_t vader_type_info_count = 61;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <dirent.h>

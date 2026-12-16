@@ -106,7 +106,7 @@ write_text :: fn(out: Stream, msg: string) -> bool {
     size :: msg.byte_len()
     // No more UTF-16 units than UTF-8 bytes. An empty `msg` converts to nothing,
     // which Win32 reports as a failure, and writes nothing either way.
-    units: u16[*]: [0] * size
+    units: u16[]: [0] * size
     n :: multi_byte_to_wide_char(CP_UTF8, 0, msg, i32(size), units)
     handle :: std_handle(out)
     if n > 0 && handle != null {
@@ -315,7 +315,7 @@ READ_ATTEMPTS :: 3
 
 @target(.Linux, .Darwin)
 read_ready :: fn(max: i64) -> u8[] | IOError {
-    buf: u8[*]: [0] * max
+    buf: u8[]: [0] * max
     // `read` hands over what has ARRIVED, not what was asked: a pipe delivers
     // in bursts, so a short return is normal and only `0` means end of file.
     for 0..<READ_ATTEMPTS {
@@ -339,7 +339,7 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     }
     // A process given no standard input has nothing to read.
     input :: get_std_handle(STD_INPUT_HANDLE) else return END_OF_INPUT
-    buf: u8[*]: [0] * max
+    buf: u8[]: [0] * max
     [filled, got] :: read_file(input, buf, null)
     if !filled {
         failed :: last_io_error("stdin read failed")
@@ -362,7 +362,7 @@ END_OF_INPUT :: IOError { .msg = "end of input", .kind = .EndOfInput }
 
 // What `vader_console_read` hands out, as a read of stdin answers it.
 read_console :: fn(max: i64) -> u8[] | IOError {
-    buf: u8[*]: [0] * max
+    buf: u8[]: [0] * max
     got :: vader_console_read(buf, max)
     if got < 0 {
         return last_io_error("stdin read failed")

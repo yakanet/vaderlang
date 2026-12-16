@@ -77,11 +77,11 @@
   expr 49:63    CallExpr       :: u8
   expr 49:63    IdentExpr      :: fn(T) -> T
   expr 49:73    IdentExpr      :: u8
-  expr 50:21    SeqLitExpr     :: Hour[*]
+  expr 50:20    SeqLitExpr     :: Hour[]
   expr 51:13    StringLitExpr  :: string
   expr 51:23    CallExpr       :: Hour
   expr 51:23    FieldExpr      :: fn() -> Hour
-  expr 51:23    IdentExpr      :: Hour[*]
+  expr 51:23    IdentExpr      :: Hour[]
   expr 51:46    CallExpr       :: i64
   expr 51:46    IdentExpr      :: fn(T, T) -> i64
   expr 51:5     CallExpr       :: void
@@ -89,7 +89,7 @@
   expr 51:54    IdentExpr      :: Hour
   expr 51:60    CallExpr       :: Hour
   expr 51:60    FieldExpr      :: fn() -> Hour
-  expr 51:60    IdentExpr      :: Hour[*]
+  expr 51:60    IdentExpr      :: Hour[]
   expr 52:13    CallExpr       :: string
   expr 52:13    IdentExpr      :: fn(T) -> string
   expr 52:18    IdentExpr      :: Month

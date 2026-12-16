@@ -13,14 +13,14 @@ Box :: struct {
     n: i64 = 0
 }
 
-bump :: fn(boxes: Box[*]) -> void {
+bump :: fn(boxes: Box[]) -> void {
     for b in boxes {
         b.n += 1
     }
 }
 
 main :: fn() -> i32 {
-    boxes: Box[*]: [Box {}, Box {}]
+    boxes: Box[]: [Box {}, Box {}]
     t :: launch(() -> bump(boxes))
     some :: boxes.filter((b: Box) -> b.n == 0).collect()
     _ :: t.join()

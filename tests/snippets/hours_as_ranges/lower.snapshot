@@ -135,7 +135,7 @@
           __off_10 = std.core.write_unsigned(__buf_9, __off_10, snippet.six_later(Hour(20)))
           std.core.finish_buffer(__buf_9, __off_10)
       } :string)
-      taken: Hour[*] = [Hour(0), Hour(1), Hour(2)] :Hour[*]
+      taken: Hour[] = [Hour(0), Hour(1), Hour(2)] :Hour[]
       std.console.println<string>({
           __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(31))
           __off_13: i64 = 0

@@ -1,2 +1,0 @@
-[13:13] warning[W0026] a `T[*]` parameter is never grown: declare `xs: i32[]`
-[33:13] warning[W0026] a `T[*]` parameter is never grown: declare `xs: i32[]`

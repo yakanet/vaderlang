@@ -14,7 +14,7 @@ describe :: fn(s: Spec<bool> | Spec<string>) -> string = match s {
 }
 
 main :: fn() -> i32 {
-    specs: (Spec<bool> | Spec<string>)[*]: [
+    specs: (Spec<bool> | Spec<string>)[]: [
         Spec<bool> { .name = "release", .dflt = false },
         Spec<string> { .name = "cc", .dflt = "cc" },
     ]

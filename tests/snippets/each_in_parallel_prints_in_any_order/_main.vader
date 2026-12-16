@@ -6,7 +6,7 @@ import "std/console"
 import "std/task"
 
 main :: fn() -> i32 {
-    words: string[*]: ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"]
+    words: string[]: ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"]
     words.in_parallel().each((w: string) -> println("${w} has ${w.byte_len()} letters"))
     n: i64: 12
     (0..<n).in_parallel().filter((k: i64) -> k % 3 == 0).each((k: i64) -> println("square ${k * k}"))

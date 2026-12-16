@@ -33,7 +33,7 @@ format_plain :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: stri
 text_of :: fn(buf: u8[], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
 
 main :: fn() -> i32 {
-    buf: u8[*]: [0] * 32
+    buf: u8[]: [0] * 32
     pair :: format_pair(buf, 32, 7, -2)
     println("pair ${text_of(buf, pair)}")
     real :: format_real(buf, 32, "%.2f", 2.5)

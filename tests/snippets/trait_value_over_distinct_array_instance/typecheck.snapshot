@@ -56,12 +56,12 @@
   expr 47:66    CallExpr       :: string
   expr 47:66    FieldExpr      :: fn() -> string
   expr 47:66    IdentExpr      :: Box<u8[*]>
-  expr 48:22    SeqLitExpr     :: Shown[*]
-  expr 48:23    IdentExpr      :: Box<Meters[*]>
-  expr 48:31    IdentExpr      :: Box<f64[*]>
-  expr 48:38    IdentExpr      :: Box<Color[*]>
-  expr 48:46    IdentExpr      :: Box<u8[*]>
-  expr 49:14    IdentExpr      :: Shown[*]
+  expr 48:21    SeqLitExpr     :: Shown[]
+  expr 48:22    IdentExpr      :: Box<Meters[*]>
+  expr 48:30    IdentExpr      :: Box<f64[*]>
+  expr 48:37    IdentExpr      :: Box<Color[*]>
+  expr 48:45    IdentExpr      :: Box<u8[*]>
+  expr 49:14    IdentExpr      :: Shown[]
   expr 50:17    CallExpr       :: string
   expr 50:17    FieldExpr      :: fn() -> string
   expr 50:17    IdentExpr      :: Shown

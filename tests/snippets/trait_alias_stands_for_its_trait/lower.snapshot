@@ -24,9 +24,9 @@
       return out
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      numbers: Stage<i32, i32>[*] = [Double {}, Square {}] :Stage<i32, i32>[*]
+      numbers: Stage<i32, i32>[] = [Double {}, Square {}] :Stage<i32, i32>[]
       std.console.println<string>(std.core.i32[].to_string(snippet.run_all<i32, i32>(numbers, 3)))
-      lists: Stage<string[*], string[*]>[*] = [Reverse {}] :Stage<string[*], string[*]>[*]
+      lists: Stage<string[*], string[*]>[] = [Reverse {}] :Stage<string[*], string[*]>[]
       std.console.println<string>(std.core.string[].to_string(@vcall(snippet.Stage.run, lists[0], ["a", "b", "c"] :string[*])))
       return 0
   }

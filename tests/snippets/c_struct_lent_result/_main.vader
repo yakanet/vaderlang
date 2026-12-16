@@ -22,7 +22,7 @@ Entry :: struct {
 entry_next :: fn(@c(.Writes) cursor: i32[]) -> @c(.Lent) Entry | null
 
 main :: fn() -> i32 {
-    cursor: i32[*]: [0]
+    cursor: i32[]: [0]
     kept: Entry[*]: []
     for {
         entry :: entry_next(cursor) else break

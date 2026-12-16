@@ -82,7 +82,7 @@
           __off_7 = std.core.write_int(__buf_6, __off_7, snippet.rows_present([circles, circles] :Circle[2][]))
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
-      mixed: Shape[*] = [Circle { .r = 1 }, Square { .s = 4 }] :Shape[*]
+      mixed: Shape[] = [Circle { .r = 1 }, Square { .s = 4 }] :Shape[]
       std.console.println<string>({
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_9: i64 = 0

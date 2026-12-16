@@ -9,7 +9,6 @@ type 6 scalar string
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
 type 9 scalar u64
-type 10 array* 3 5
 string 0 "ends at "
 string 1 "worked "
 string 2 "long shifts "
@@ -118,7 +117,7 @@ fn 0 snippet$main () -> i32
       if $L2 void
         local.get 1   ; __buf_0
         local.get 7   ; __fuse_i_3
-        array.get 10   ; u8[*]
+        array.get 5   ; u8[]
         ref.cast 3   ; u8
         local.tee 8   ; x
         call 1   ; __lambda_snippet_0

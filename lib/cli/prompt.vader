@@ -556,7 +556,7 @@ export multiselect :: fn(question: string, choices: Choice[]) -> i64[*] | Prompt
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
     step :: Step { .question, .glyphs = g }
-    checked: bool[*]: [false] * choices.len()
+    checked: bool[]: [false] * choices.len()
     cursor: i64 = 0
     for {
         frame :: render_multiselect(question, choices, checked, cursor, render_width(), g)

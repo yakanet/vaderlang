@@ -26,7 +26,7 @@ main :: fn() -> i32 {
     w: f64 | string: 0.0
     n: f64 | string: nan
     println("union    : ${u == w} ${u != w} ${n == n} ${n != n}")
-    us: (f64 | string)[*]: [w]
+    us: (f64 | string)[]: [w]
     println("in       : ${u in us} ${n in [n]}")
     println("match    : ${pick(u)} ${pick(n)}")
     println("generic  : ${same(nz, 0.0)} ${same(nan, nan)} ${same(u, w)} ${same(n, n)}")

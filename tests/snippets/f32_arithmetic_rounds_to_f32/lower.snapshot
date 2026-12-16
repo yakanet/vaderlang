@@ -21,7 +21,7 @@
       std.console.println<string>(std.core.f64.to_string(f64(tenth)))
       held: Holder = Holder { .v = snippet.third(f32(1.0)) }
       std.console.println<string>(std.core.f64.to_string(f64(held.v)))
-      thirds: f32[*] = [snippet.third(f32(2.0))] :f32[*]
+      thirds: f32[] = [snippet.third(f32(2.0))] :f32[]
       std.console.println<string>(std.core.f64.to_string(f64(thirds[0])))
       std.console.println<string>(std.core.f64.to_string(f64(snippet.chain(f32(0.7), f32(1.3), f32(2.9)))))
       past_mantissa: i64 = 16777217

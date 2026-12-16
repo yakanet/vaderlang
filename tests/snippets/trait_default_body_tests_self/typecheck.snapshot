@@ -43,9 +43,9 @@
   expr 38:59    IdentExpr      :: Square
   expr 39:34    BinaryExpr     :: bool
   expr 39:34    IdentExpr      :: Self
-  expr 55:23    SeqLitExpr     :: Probe[*]
-  expr 55:24    StructLitExpr  :: Square
-  expr 56:14    IdentExpr      :: Probe[*]
+  expr 55:22    SeqLitExpr     :: Probe[]
+  expr 55:23    StructLitExpr  :: Square
+  expr 56:14    IdentExpr      :: Probe[]
   expr 57:17    StringLitExpr  :: string
   expr 57:20    CallExpr       :: i32
   expr 57:20    FieldExpr      :: fn() -> i32

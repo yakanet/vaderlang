@@ -328,7 +328,7 @@ fn 6 snippet$main () -> i32
   retag 5   ; string
   array.new 33 2   ; union[]
   i32.const 0
-  array.get 32   ; union[*]
+  array.get 33   ; union[]
   call 4   ; snippet$cell_of
   call 87   ; std_console$println__string
   array.new 31 0   ; string[]

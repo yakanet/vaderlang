@@ -199,7 +199,7 @@ linger :: fn(stream: TcpStream, time: Duration | null) -> void {
         return
     }
     stream.read_by(instant_in(time))
-    dropped: u8[*]: [0] * COPY_CHUNK
+    dropped: u8[]: [0] * COPY_CHUNK
     for {
         got :: stream.read(dropped)
         if got !is i64 {

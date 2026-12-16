@@ -29,7 +29,7 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
         cname :: s.ctx.struct_c_names[op.type_id]
         n :: i32(t.fields.len())
         // Pop top-to-bottom : pop #k is the value for field `n-1-k`.
-        field_vals: CExpression[*]: [verbatim("")] * i64(n)
+        field_vals: CExpression[]: [verbatim("")] * i64(n)
         // A `void` field holds nothing, and nothing was pushed for it.
         for k in 0..<n {
             fi :: n - 1 - k

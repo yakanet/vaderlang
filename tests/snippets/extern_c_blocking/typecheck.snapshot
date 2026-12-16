@@ -25,12 +25,12 @@
   expr 23:39    StringLitExpr  :: string
   expr 23:5     CallExpr       :: void
   expr 23:5     IdentExpr      :: fn(T) -> void
-  expr 24:17    SeqLitExpr     :: u8[*]
-  expr 25:18    IdentExpr      :: u8[*]
+  expr 24:16    SeqLitExpr     :: u8[]
+  expr 25:18    IdentExpr      :: u8[]
   expr 25:5     CallExpr       :: void
   expr 25:5     IdentExpr      :: fn(u8[], i32, i64) -> void
   expr 26:13    StringLitExpr  :: string
-  expr 26:24    IdentExpr      :: u8[*]
+  expr 26:24    IdentExpr      :: u8[]
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void
   expr 27:5     CallExpr       :: void

@@ -57,7 +57,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[22] = {
+const vader_type_info_t vader_type_info_table[20] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
@@ -92,24 +92,16 @@ const vader_type_info_t vader_type_info_table[22] = {
 	},
 	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
 	},
-	[17] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
-	},
-	[18] = { .slot_size = 16 },
-	[19] = {
+	[17] = { .slot_size = 16 },
+	[18] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
-	[20] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
-	},
-	[21] = { .slot_size = 16 },
+	[19] = { .slot_size = 16 },
 };
-const size_t vader_type_info_count = 22;
+const size_t vader_type_info_count = 20;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -224,7 +216,7 @@ static int32_t snippet$main(void) {
 		l5 = (l5 + INT64_C(1));
 	}
 	l1 = l3;
-	vader_array_t* _a6_arr = vader_array_new(17u, 4u, VADER_ARRAY_KIND_BOXED, 18u);
+	vader_array_t* _a6_arr = vader_array_new(16u, 4u, VADER_ARRAY_KIND_BOXED, 17u);
 	vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 3u] = vader_box_i32(6u, INT32_C(3));
 	vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 2u] = vader_box_f64(14u, 2.5);
 	vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 1u] = vader_box_string(7u, 2u);

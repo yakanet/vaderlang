@@ -880,7 +880,7 @@ fixed_function :: fn(
     if known != null {
         return known
     }
-    body: WasmExpression[*]: match answer {
+    body: WasmExpression[]: match answer {
         .Zero     -> results.map((r) -> zero_of(r)).collect()
         .Trap     -> [unreachable()]
         .Argument -> [local_get(0)]

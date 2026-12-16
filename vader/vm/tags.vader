@@ -219,7 +219,7 @@ infer_function_tags :: fn(ctx: TagContext, f: bc.BcFunction, deepest: i64) -> Fu
     params :: f.signature.params
     slots :: params.len() + f.locals.len()
     blocks :: new_blocks(ctx.module, f, slots + deepest)
-    start: u8[*]: [0] * blocks.width
+    start: u8[]: [0] * blocks.width
     for i in 0..<params.len() {
         start[i] = tags_of_val(params[i])
     }
@@ -227,7 +227,7 @@ infer_function_tags :: fn(ctx: TagContext, f: bc.BcFunction, deepest: i64) -> Fu
         start[i] = TAGS_NULL
     }
     merge_block(blocks, 0, 0, start)
-    state: u8[*]: [0] * blocks.width
+    state: u8[]: [0] * blocks.width
     for blocks.work.len() > 0 {
         b :: blocks.work.remove_last() else break
         blocks.queued[b] = false
@@ -260,7 +260,7 @@ Blocks :: struct {
 // fall through alone.
 new_blocks :: fn(module: bc.BytecodeModule, f: bc.BcFunction, width: i64) -> Blocks {
     n :: f.body.len()
-    leader: bool[*]: [false] * n
+    leader: bool[]: [false] * n
     leader[0] = true
     for pc in 0..<n {
         e :: bc.stack_effect(module, f, f.body[pc]) else continue

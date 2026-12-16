@@ -33,8 +33,6 @@ type 30 array* 7 31
 type 31 array 7
 type 32 array* 6 33
 type 33 array 6
-type 34 array* 12 11
-type 35 array* 14 13
 string 0 "point"
 string 1 "absent"
 string 2 " "

@@ -32,7 +32,7 @@ main :: fn() -> i32 {
     chars :: ['-', '-']
     copy_chars(chars, ['é', 'z'], 8)
     println("${chars}")
-    singles: f32[*]: [0.0, 0.0]
+    singles: f32[]: [0.0, 0.0]
     copy_f32s(singles, [1.5, -2.25], 8)
     println("${singles}")
     doubles :: [0.0, 0.0]

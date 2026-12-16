@@ -69,13 +69,13 @@
   expr 60:39    IdentExpr      :: Circle[2]
   expr 60:5     CallExpr       :: void
   expr 60:5     IdentExpr      :: fn(T) -> void
-  expr 61:22    SeqLitExpr     :: Shape[*]
-  expr 61:23    StructLitExpr  :: Circle
-  expr 61:42    StructLitExpr  :: Square
+  expr 61:21    SeqLitExpr     :: Shape[]
+  expr 61:22    StructLitExpr  :: Circle
+  expr 61:41    StructLitExpr  :: Square
   expr 62:13    StringLitExpr  :: string
   expr 62:16    CallExpr       :: i32
   expr 62:16    IdentExpr      :: fn(Shape[]) -> i32
-  expr 62:22    IdentExpr      :: Shape[*]
+  expr 62:22    IdentExpr      :: Shape[]
   expr 62:5     CallExpr       :: void
   expr 62:5     IdentExpr      :: fn(T) -> void
   expr 63:13    StringLitExpr  :: string

@@ -812,8 +812,7 @@
                     "name": "u8"
                   },
                   "suffix": "[*]"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

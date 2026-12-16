@@ -107,12 +107,12 @@
   expr 50:61    IdentExpr      :: Color
   expr 50:72    FieldExpr      :: Color
   expr 50:72    IdentExpr      :: Color
-  expr 51:33    SeqLitExpr     :: (Color | string)[*]
-  expr 51:34    DotVariantExpr :: Color
-  expr 51:42    StringLitExpr  :: string
+  expr 51:32    SeqLitExpr     :: (Color | string)[]
+  expr 51:33    DotVariantExpr :: Color
+  expr 51:41    StringLitExpr  :: string
   expr 52:13    CallExpr       :: string
   expr 52:13    IdentExpr      :: fn(Color | string) -> string
-  expr 52:21    IdentExpr      :: (Color | string)[*]
+  expr 52:21    IdentExpr      :: (Color | string)[]
   expr 52:21    IndexExpr      :: Color | string
   expr 52:5     CallExpr       :: void
   expr 52:5     IdentExpr      :: fn(T) -> void

@@ -245,7 +245,7 @@ export count_uses :: fn(fn_: CFGFunction) -> i32[*] {
 /// before predecessors (backward).
 export reverse_postorder :: fn(fn_: CFGFunction) -> BlockId[*] {
     order: BlockId[*]: []
-    visited: bool[*]: [false] * fn_.blocks.len()
+    visited: bool[]: [false] * fn_.blocks.len()
     walk_rpo(fn_, fn_.entry, visited, order)
     // Reverse in place.
     out: BlockId[*]: [] * order.len()

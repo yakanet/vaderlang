@@ -27,10 +27,10 @@ second :: fn(p: [i32 | string, i32]) -> i32 {
 }
 
 main :: fn() -> i32 {
-    nums: i32[*]: [1, 2, 3]
-    circles: Circle[*]: [Circle { .r = 1.0 }]
-    names: string[*]: ["a"]
-    pairs: ([i32, i32] | null)[*]: [[1, 2], null]
+    nums: i32[]: [1, 2, 3]
+    circles: Circle[]: [Circle { .r = 1.0 }]
+    names: string[]: ["a"]
+    pairs: ([i32, i32] | null)[]: [[1, 2], null]
     pair: [i32, i32]: [1, 2]
     total :: count_mixed(nums) + count_shapes(circles) + count_nullable(circles) + count_strings(names)
     return i32(total + count_pairs(pairs)) + second(pair)

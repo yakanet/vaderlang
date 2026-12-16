@@ -220,7 +220,7 @@ baked_array :: fn(
 define_cached :: fn(ctx: ModuleCtx, key: string, built: WasmExpression) -> i32 {
     global :: i32(ctx.globals.len())
     ctx.globals.push(.EqRef)
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         when(unary(.RefIsNull, global_get(global)), [global_set(global, built)]),
         global_get(global),
     ]

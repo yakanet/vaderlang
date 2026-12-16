@@ -42,21 +42,21 @@
   expr 44:9     FieldExpr      :: fn(Out) -> void
   expr 44:9     IdentExpr      :: Out[*]
   expr 46:12    IdentExpr      :: Out[*]
-  expr 50:26    SeqLitExpr     :: Stage<i32, i32>[*]
-  expr 50:27    StructLitExpr  :: Double
-  expr 50:38    StructLitExpr  :: Square
+  expr 50:25    SeqLitExpr     :: Stage<i32, i32>[]
+  expr 50:26    StructLitExpr  :: Double
+  expr 50:37    StructLitExpr  :: Square
   expr 51:13    StringLitExpr  :: string
   expr 51:16    CallExpr       :: i32[*]
   expr 51:16    IdentExpr      :: fn(Stage<In, Out>[], In) -> Out[*]
-  expr 51:24    IdentExpr      :: Stage<i32, i32>[*]
+  expr 51:24    IdentExpr      :: Stage<i32, i32>[]
   expr 51:5     CallExpr       :: void
   expr 51:5     IdentExpr      :: fn(T) -> void
-  expr 52:34    SeqLitExpr     :: Stage<string[*], string[*]>[*]
-  expr 52:35    StructLitExpr  :: Reverse
+  expr 52:33    SeqLitExpr     :: Stage<string[*], string[*]>[]
+  expr 52:34    StructLitExpr  :: Reverse
   expr 53:13    StringLitExpr  :: string
   expr 53:16    CallExpr       :: string[*]
   expr 53:16    FieldExpr      :: fn(string[*]) -> string[*]
-  expr 53:16    IdentExpr      :: Stage<string[*], string[*]>[*]
+  expr 53:16    IdentExpr      :: Stage<string[*], string[*]>[]
   expr 53:16    IndexExpr      :: Stage<string[*], string[*]>
   expr 53:29    SeqLitExpr     :: string[*]
   expr 53:30    StringLitExpr  :: string

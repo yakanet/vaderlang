@@ -82,14 +82,13 @@ type 79 array 16
 type 80 ref _
 type 81 scalar u64
 type 82 scalar u32
-type 83 array* 3 30
-type 84 fn () -> 25
-type 85 array* 25 86
-type 86 array 26
-type 87 array 88
-type 88 union ref 27,0
-type 89 array* 88 87
-type 90 struct $Cell_bool_cd2fd49b { value:5 }
+type 83 fn () -> 25
+type 84 array* 25 85
+type 85 array 26
+type 86 array 87
+type 87 union ref 27,0
+type 88 array* 87 86
+type 89 struct $Cell_bool_cd2fd49b { value:5 }
 string 0 "pear"
 string 1 "fig"
 string 2 "kiwi"
@@ -871,7 +870,7 @@ fn 28 std_task$finish_fork__std_task_Folded_bool___ (ref) -> ref
   if $L0 void
     local.get 0   ; arg 0
     struct.get 24 0   ; std_task$Fork__std_task_Folded_bool___.entry
-    call.indirect 84   ; fn
+    call.indirect 83   ; fn
     return
   end $L0
   local.get 0   ; arg 0
@@ -888,7 +887,7 @@ fn 28 std_task$finish_fork__std_task_Folded_bool___ (ref) -> ref
   local.get 0   ; arg 0
   struct.get 24 4   ; std_task$Fork__std_task_Folded_bool___.result
   i32.const 0
-  array.get 85   ; std_task$Folded__bool[*][*]
+  array.get 84   ; std_task$Folded__bool[*][*]
   return
 end
 
@@ -2107,7 +2106,7 @@ fn 71 std_task$drain__i64__bool (ref,i64) -> bool
   call 73   ; std_task$lanes__i64__bool
   local.tee 2   ; packets
   array.len
-  array.reserve 87   ; union[]
+  array.reserve 86   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -2121,7 +2120,7 @@ fn 71 std_task$drain__i64__bool (ref,i64) -> bool
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 88 3   ; union placed
+      array.push 87 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -2149,7 +2148,7 @@ fn 71 std_task$drain__i64__bool (ref,i64) -> bool
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 89   ; union[*]
+      array.set 88   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -2175,7 +2174,7 @@ fn 71 std_task$drain__i64__bool (ref,i64) -> bool
     if $L5 void
       local.get 2   ; packets
       local.get 5   ; __for_hi_0
-      array.get 89   ; union[*]
+      array.get 88   ; union[*]
       local.tee 3   ; placed
       type_check 0   ; null
       if $L6 void
@@ -2221,7 +2220,7 @@ fn 72 std_task$drain__string__bool (ref,i64) -> bool
   call 75   ; std_task$lanes__string__bool
   local.tee 2   ; packets
   array.len
-  array.reserve 87   ; union[]
+  array.reserve 86   ; union[]
   local.set 3   ; placed
   i64.const 0
   local.set 4   ; i
@@ -2235,7 +2234,7 @@ fn 72 std_task$drain__string__bool (ref,i64) -> bool
     if $L1 void
       local.get 3   ; placed
       null.const
-      array.push 88 3   ; union placed
+      array.push 87 3   ; union placed
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -2263,7 +2262,7 @@ fn 72 std_task$drain__string__bool (ref,i64) -> bool
       local.get 3   ; placed
       local.get 7   ; $field_23
       local.get 6   ; packet
-      array.set 89   ; union[*]
+      array.set 88   ; union[*]
       local.get 5   ; __for_hi_0
       i64.const 1
       i64.add
@@ -2289,7 +2288,7 @@ fn 72 std_task$drain__string__bool (ref,i64) -> bool
     if $L5 void
       local.get 2   ; packets
       local.get 5   ; __for_hi_0
-      array.get 89   ; union[*]
+      array.get 88   ; union[*]
       local.tee 3   ; placed
       type_check 0   ; null
       if $L6 void
@@ -2338,7 +2337,7 @@ fn 73 std_task$lanes__i64__bool (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 62   ; __lambda_env_std_task_41
-    make_closure 74 84   ; __lambda_std_task_40 fn
+    make_closure 74 83   ; __lambda_std_task_40 fn
     call 17   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -2401,7 +2400,7 @@ fn 75 std_task$lanes__string__bool (ref,i64) -> ref
     local.get 1   ; arg 1
     local.get 2   ; half
     struct.new 63   ; __lambda_env_std_task_33
-    make_closure 76 84   ; __lambda_std_task_32 fn
+    make_closure 76 83   ; __lambda_std_task_32 fn
     call 17   ; std_task$start_fork__AnyObject
     local.set 3   ; right
     local.get 0   ; arg 0
@@ -2711,7 +2710,7 @@ fn 79 std_task$part__i64__bool (ref,i64,i64,bool) -> bool
   struct.get 56 1   ; std_task$Run__i64__bool.fold
   struct.get 54 0   ; std_task$Fold__i64__bool.start
   call.indirect 19   ; fn
-  struct.new 90   ; $Cell_bool_cd2fd49b
+  struct.new 89   ; $Cell_bool_cd2fd49b
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 56 0   ; std_task$Run__i64__bool.parallel
@@ -2762,7 +2761,7 @@ fn 79 std_task$part__i64__bool (ref,i64,i64,bool) -> bool
               struct.get 54 2   ; std_task$Fold__i64__bool.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+              struct.get 89 0   ; $Cell_bool_cd2fd49b.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -2792,7 +2791,7 @@ fn 79 std_task$part__i64__bool (ref,i64,i64,bool) -> bool
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.get 89 0   ; $Cell_bool_cd2fd49b.value
   return
 end
 
@@ -2810,7 +2809,7 @@ fn 80 __lambda_std_task_44 (ref,i64) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 64 0   ; __lambda_env_std_task_45.cap_0
-  struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.get 89 0   ; $Cell_bool_cd2fd49b.value
   retag 5   ; bool
   local.get 1   ; arg 1
   retag 4   ; i64
@@ -2819,7 +2818,7 @@ fn 80 __lambda_std_task_44 (ref,i64) -> void
   local.set 4   ; $call_ind_8
   local.get 2   ; $field_2
   local.get 4   ; $call_ind_8
-  struct.set 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.set 89 0   ; $Cell_bool_cd2fd49b.value
   return
 end
 
@@ -2837,7 +2836,7 @@ fn 81 std_task$part__string__bool (ref,i64,i64,bool) -> bool
   struct.get 57 1   ; std_task$Run__string__bool.fold
   struct.get 55 0   ; std_task$Fold__string__bool.start
   call.indirect 19   ; fn
-  struct.new 90   ; $Cell_bool_cd2fd49b
+  struct.new 89   ; $Cell_bool_cd2fd49b
   local.set 4   ; folded
   local.get 0   ; arg 0
   struct.get 57 0   ; std_task$Run__string__bool.parallel
@@ -2888,7 +2887,7 @@ fn 81 std_task$part__string__bool (ref,i64,i64,bool) -> bool
               struct.get 55 2   ; std_task$Fold__string__bool.combine
               local.set 9   ; $field_29
               local.get 4   ; folded
-              struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+              struct.get 89 0   ; $Cell_bool_cd2fd49b.value
               local.set 10   ; $cell_get_30
               local.get 8   ; i
               i64.const 1
@@ -2918,7 +2917,7 @@ fn 81 std_task$part__string__bool (ref,i64,i64,bool) -> bool
     end $L1
   end $L0
   local.get 4   ; folded
-  struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.get 89 0   ; $Cell_bool_cd2fd49b.value
   return
 end
 
@@ -2936,7 +2935,7 @@ fn 82 __lambda_std_task_36 (ref,string) -> void
   local.set 3   ; $field_5
   local.get 0   ; arg 0
   struct.get 65 0   ; __lambda_env_std_task_37.cap_0
-  struct.get 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.get 89 0   ; $Cell_bool_cd2fd49b.value
   retag 5   ; bool
   local.get 1   ; arg 1
   retag 3   ; string
@@ -2945,7 +2944,7 @@ fn 82 __lambda_std_task_36 (ref,string) -> void
   local.set 4   ; $call_ind_8
   local.get 2   ; $field_2
   local.get 4   ; $call_ind_8
-  struct.set 90 0   ; $Cell_bool_cd2fd49b.value
+  struct.set 89 0   ; $Cell_bool_cd2fd49b.value
   return
 end
 

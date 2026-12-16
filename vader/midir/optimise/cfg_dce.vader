@@ -41,7 +41,7 @@ optimise_function :: fn(f: CFGFunction) -> CFGFunction = compact_locals(fold_mov
 
 fold_moves :: fn(f: CFGFunction) -> CFGFunction {
     use_count :: count_uses(f)
-    is_param: bool[*]: [false] * f.locals.len()
+    is_param: bool[]: [false] * f.locals.len()
     for p in f.params {
         is_param[i64(p.local)] = true
     }
@@ -93,7 +93,7 @@ fold_moves_in_block :: fn(
             // Reused mutable cell for the closure below: declared once, reset
             // per iteration (a fresh `[false]` per step would heap-allocate on
             // every backward step).
-            reads_cell: bool[*]: [false]
+            reads_cell: bool[]: [false]
             j: i64 = folded.len() - 1
             for j >= 0 {
                 cand :: folded[j]
@@ -144,7 +144,7 @@ mark_referenced :: fn(referenced: bool[], l: LocalId) -> void {
 // whose dst renumbered to -1 (unused) drops entirely.
 compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     n :: f.locals.len()
-    referenced: bool[*]: [false] * n
+    referenced: bool[]: [false] * n
     keep :: (l: LocalId) -> mark_referenced(referenced, l)
     // Params keep their slots regardless.
     for p in f.params {

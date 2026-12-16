@@ -28,7 +28,7 @@ main :: fn() -> i32 {
     start: Hour: 20
     short: Hour: 3
     println("ends at ${later(start, short)}")
-    lengths: Hour[*]: [2, 3, 4]
+    lengths: Hour[]: [2, 3, 4]
     println("worked ${lengths.total()}")
     println("long shifts ${lengths.filter((h) -> h > 2).sum()}")
     march: Month: 3

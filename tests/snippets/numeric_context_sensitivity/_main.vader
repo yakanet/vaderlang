@@ -52,7 +52,7 @@ main :: fn() -> i32 {
 
     // (6) index-range bounds: the `0` and `n - 1` adopt `i64` from the
     // built-in `arr[start..<end]` slice's index context (no cast needed).
-    arr: i32[*]: [10, 20, 30, 40, 50]
+    arr: i32[]: [10, 20, 30, 40, 50]
     n: i64: arr.len()
     sub :: arr[0..<n - 1]
     println("slice_array: ${sub.len()}")

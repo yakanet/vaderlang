@@ -18,7 +18,7 @@ fill :: fn(jobs: Channel<i64>) -> void {
 }
 
 main :: fn() -> i32 {
-    xs: i64[*]: [1, 2, 3]
+    xs: i64[]: [1, 2, 3]
     t :: launch(() -> xs.len())
     total :: xs.filter((n: i64) -> n > 1).sum()
     firsts :: xs.take(2).collect()

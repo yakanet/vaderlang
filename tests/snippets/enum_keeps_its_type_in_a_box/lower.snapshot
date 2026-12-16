@@ -50,7 +50,7 @@
           __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.same(Color(0), Color(2)))
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      cells: (Color | string)[*] = [Color(1), "x"] :(Color | string)[*]
+      cells: (Color | string)[] = [Color(1), "x"] :(Color | string)[]
       std.console.println<string>(snippet.cell_of(cells[0]))
       by_name: Map<string, Color | string> = Map<string, Color | string> {
           .ekeys = [] :string[*],

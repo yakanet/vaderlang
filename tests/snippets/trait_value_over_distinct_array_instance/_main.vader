@@ -45,7 +45,7 @@ main :: fn() -> i32 {
     colors :: Box<Color[*]> { .value = [.Red, .Green] }
     bytes :: Box<u8[*]> { .value = [7] }
     println("${metres.show()} ${plain.show()} ${colors.show()} ${bytes.show()}")
-    shown: Shown[*]: [metres, plain, colors, bytes]
+    shown: Shown[]: [metres, plain, colors, bytes]
     for s in shown {
         println(s.show())
     }

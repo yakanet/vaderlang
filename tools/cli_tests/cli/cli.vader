@@ -128,7 +128,7 @@ export spawn_vader :: fn(
 // Start `argv` where `options` says, its environment without `VADER_HOME` but
 // for the changes of `options`.
 spawn_command :: fn(argv: string[], options: RunOptions) -> ChildProcess | ProcessError {
-    changes: [string, string | null][*]: [[HOME_VARIABLE, null]]
+    changes: [string, string | null][]: [[HOME_VARIABLE, null]]
     spawned :: SpawnOptions { .cwd = options.cwd, .env = changes + options.env }
     return spawn_interactive(argv, spawned)
 }

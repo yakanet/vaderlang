@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      words: string[*] = ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"] :string[*]
+      words: string[] = ["pear", "fig", "kiwi", "yam", "plum", "lime", "date", "sloe"] :string[]
       std.task.each<string>(std.task.in_parallel<string>(words, i64(0)), __lambda_snippet_0)
       n: i64 = 12
       std.task.each<i64>(std.task.filter<i64>(std.task.in_parallel<i64>(Range<i64> {

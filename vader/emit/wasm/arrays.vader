@@ -471,7 +471,7 @@ define_push :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i32 
         position_in(gc, array, length),
         local_get(element),
     )
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         when(i64_eq(header_field(gc, array, HEADER_CAPACITY), local_get(length)), grow),
         store,
@@ -499,7 +499,7 @@ define_reserve :: fn(ctx: ModuleCtx, key: string, storage: WasmStorageType) -> i
         .capacity = local_get(count),
         .storage = array_new_default(storage_type(ctx.gc, storage), i32_wrap_i64(local_get(count))),
     }
-    body: WasmExpression[*]: [clamp(count, i64_const(0), .I64LtS), new_header(ctx.gc, header)]
+    body: WasmExpression[]: [clamp(count, i64_const(0), .I64LtS), new_header(ctx.gc, header)]
     return ctx.define_tree_helper(key, frame, body)
 }
 
@@ -593,7 +593,7 @@ define_remove_last :: fn(ctx: ModuleCtx) -> i32 {
     length :: frame.local(.I64)
     last :: frame.local(.EqRef)
     before_end :: i64_sub(local_get(length), i64_const(1))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         when(
             i64_eqz(local_tee(length, header_field(gc, array, HEADER_LENGTH))),
             [return_([ref_null()])],
@@ -612,7 +612,7 @@ array_clear :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["array.clear"] else defin
 define_clear :: fn(ctx: ModuleCtx) -> i32 {
     array :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], []) }
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         header_set(ctx.gc, array, HEADER_LENGTH, i64_const(0)),
         shrunk(ctx.gc, array),
     ]
@@ -650,7 +650,7 @@ define_slice :: fn(ctx: ModuleCtx) -> i32 {
         .storage = header_field(gc, array, HEADER_STORAGE),
         .shared = i32_const(1),
     }
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(length, header_field(gc, array, HEADER_LENGTH)),
         clamp(lo, i64_const(0), .I64LtS),
         clamp(lo, local_get(length), .I64GtS),
@@ -676,7 +676,7 @@ define_push_all :: fn(ctx: ModuleCtx) -> i32 {
     count :: frame.local(.I64)
     counter :: frame.local(.I64)
     element :: call(ctx.recorded_array_get(), [local_get(source), local_get(counter)])
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(count, header_field(ctx.gc, source, HEADER_LENGTH)),
         repeat(
             .I64,
@@ -712,7 +712,7 @@ define_repeat :: fn(ctx: ModuleCtx) -> i32 {
         .capacity = local_get(capacity),
         .storage = local_get(storage),
     }
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         clamp(count, i64_const(0), .I64LtS),
         when(i64_eqz(header_field(gc, array, HEADER_LENGTH)), [local_set(count, i64_const(0))]),
         too_many(local_get(count)),
@@ -804,7 +804,7 @@ define_copy :: fn(ctx: ModuleCtx) -> i32 {
             array_get(references, local_get(window), at),
         ],
     )
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         clamp(count, i64_const(0), .I64LtS),
         clamp(source_start, i64_const(0), .I64LtS),
         clamp(destination_start, i64_const(0), .I64LtS),
@@ -838,7 +838,7 @@ define_is :: fn(ctx: ModuleCtx) -> i32 {
     type_id :: 1
     frame :: HelperFrame { .signature = func_of([.EqRef, .I32], [.I32]) }
     made_as :: i32_eq(struct_get(header, HEADER_TYPE, local_get(value)), local_get(type_id))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         when(ref_test(header, local_get(value)), [return_([made_as])]),
         i32_const(0),
     ]

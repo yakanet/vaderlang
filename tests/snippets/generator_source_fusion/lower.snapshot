@@ -295,7 +295,7 @@
           __off_13 = std.core.write_int(__buf_12, __off_13, total)
           std.core.finish_buffer(__buf_12, __off_13)
       } :string)
-      xs: i32[*] = [1, 2, 3, 4, 5] :i32[*]
+      xs: i32[] = [1, 2, 3, 4, 5] :i32[]
       snippet.show("window fused", {
           self: i32[] = xs
           size: i64 = 3

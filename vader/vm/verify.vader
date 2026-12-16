@@ -63,7 +63,7 @@ verify_function :: fn(module: bc.BytecodeModule, f: bc.BcFunction) -> i64 | Veri
     }
     deepest: i64 = 0
     results :: bc.bc_result_arity(f.signature)
-    depth: i64[*]: [-1] * n
+    depth: i64[]: [-1] * n
     depth[0] = 0
     work: i64[*]: [0]
     for work.len() > 0 {

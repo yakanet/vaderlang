@@ -22,19 +22,19 @@
   expr 101:25   IdentExpr      :: Counter
   expr 101:5    CallExpr       :: void
   expr 101:5    IdentExpr      :: fn(T) -> void
-  expr 103:23   SeqLitExpr     :: string[*]
-  expr 103:24   StringLitExpr  :: string
-  expr 103:29   StringLitExpr  :: string
+  expr 103:22   SeqLitExpr     :: string[]
+  expr 103:23   StringLitExpr  :: string
+  expr 103:28   StringLitExpr  :: string
   expr 104:11   CallExpr       :: i64
   expr 104:11   IdentExpr      :: fn(i64) -> i64
   expr 104:23   StringLitExpr  :: string
   expr 104:5    BinaryExpr     :: string
-  expr 104:5    IdentExpr      :: string[*]
+  expr 104:5    IdentExpr      :: string[]
   expr 104:5    IndexExpr      :: string
   expr 105:13   StringLitExpr  :: string
-  expr 105:24   IdentExpr      :: string[*]
+  expr 105:24   IdentExpr      :: string[]
   expr 105:24   IndexExpr      :: string
-  expr 105:36   IdentExpr      :: string[*]
+  expr 105:36   IdentExpr      :: string[]
   expr 105:36   IndexExpr      :: string
   expr 105:5    CallExpr       :: void
   expr 105:5    IdentExpr      :: fn(T) -> void
@@ -170,23 +170,23 @@
   expr 89:44    IndexExpr      :: i32
   expr 89:5     CallExpr       :: void
   expr 89:5     IdentExpr      :: fn(T) -> void
-  expr 91:19    SeqLitExpr     :: Row[*]
-  expr 91:20    StructLitExpr  :: Row
-  expr 91:35    SeqLitExpr     :: i32[*]
-  expr 91:45    StructLitExpr  :: Row
-  expr 91:60    SeqLitExpr     :: i32[*]
+  expr 91:18    SeqLitExpr     :: Row[]
+  expr 91:19    StructLitExpr  :: Row
+  expr 91:34    SeqLitExpr     :: i32[*]
+  expr 91:44    StructLitExpr  :: Row
+  expr 91:59    SeqLitExpr     :: i32[*]
   expr 92:10    CallExpr       :: i64
   expr 92:10    IdentExpr      :: fn(i64) -> i64
   expr 92:25    CallExpr       :: i64
   expr 92:25    IdentExpr      :: fn(i64) -> i64
   expr 92:5     BinaryExpr     :: i32
   expr 92:5     FieldExpr      :: i32[*]
-  expr 92:5     IdentExpr      :: Row[*]
+  expr 92:5     IdentExpr      :: Row[]
   expr 92:5     IndexExpr      :: Row
   expr 92:5     IndexExpr      :: i32
   expr 93:13    StringLitExpr  :: string
   expr 93:23    FieldExpr      :: i32[*]
-  expr 93:23    IdentExpr      :: Row[*]
+  expr 93:23    IdentExpr      :: Row[]
   expr 93:23    IndexExpr      :: Row
   expr 93:23    IndexExpr      :: i32
   expr 93:5     CallExpr       :: void

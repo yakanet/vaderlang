@@ -1046,7 +1046,7 @@ parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
         return BcAggregateData { .elements = [] }
     }
     count :: token_to_int(tokens[0])
-    pos: i32[*]: [1]
+    pos: i32[]: [1]
     elements: BcDataValue[*]: []
     for _ in 0..<count { elements.push(parse_data_value(tokens, pos, strings)) }
     return BcAggregateData { .elements }
@@ -1063,7 +1063,7 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
     type_id :: token_to_int(tokens[0])
     nfields :: token_to_int(tokens[1])
     count :: token_to_int(tokens[2])
-    pos: i32[*]: [3]
+    pos: i32[]: [3]
     elements: BcDataValue[*]: []
     for _ in 0..<count {
         fields: BcDataValue[*]: []

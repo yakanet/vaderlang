@@ -19,7 +19,7 @@ look :: fn(stats: Stats) -> i64 = stats.seen
 
 main :: fn() -> i32 {
     stats :: Stats {}
-    ns: i64[*]: [1, 2]
+    ns: i64[]: [1, 2]
     doubled :: ns.map(n -> {
         stats.seen += 1
         return n * 2

@@ -120,7 +120,7 @@ translate_function :: fn(
         .nominal_tags = ridden,
     }
     leader :: bc.mark_jump_targets(f.jump_table, n)
-    start: i64[*]: [0] * (n + 1)
+    start: i64[]: [0] * (n + 1)
     for pc in 0..<n {
         if leader[pc] {
             flush(t, pc)

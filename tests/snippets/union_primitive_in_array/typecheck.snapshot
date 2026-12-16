@@ -51,12 +51,12 @@
   expr 38:13    IdentExpr      :: fn(T) -> void
   expr 38:21    StringLitExpr  :: string
   expr 38:46    IdentExpr      :: i32
-  expr 42:23    SeqLitExpr     :: string[*]
-  expr 42:24    StringLitExpr  :: string
-  expr 42:31    StringLitExpr  :: string
+  expr 42:22    SeqLitExpr     :: string[]
+  expr 42:23    StringLitExpr  :: string
+  expr 42:30    StringLitExpr  :: string
   expr 43:14    CallExpr       :: null | string
   expr 43:14    IdentExpr      :: fn((null | string)[]) -> null | string
-  expr 43:25    IdentExpr      :: string[*]
+  expr 43:25    IdentExpr      :: string[]
   expr 44:17    IdentExpr      :: string
   expr 44:5     IfExpr         :: void
   expr 44:8     BinaryExpr     :: bool

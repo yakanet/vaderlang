@@ -318,7 +318,7 @@ export WarningCode :: enum(CodeInfo) {
     DiscardedError              { .id = "W0023", .message = "an error is thrown away" },
     CostlyConstant              { .id = "W0024", .message = "a constant written without `@comptime` costs every build a long computation" },
     DiscardedTask               { .id = "W0025", .message = "a task is thrown away" },
-    NeverGrownParam             { .id = "W0026", .message = "a `T[*]` parameter is never grown" },
+    NeverGrownArray             { .id = "W0026", .message = "an array declared `T[*]` is never grown" },
 }
 
 /// `H6xxx`: the build driver (`build.vader`) and the hooks it registers.

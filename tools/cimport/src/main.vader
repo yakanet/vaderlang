@@ -486,7 +486,7 @@ dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[], header
     for [path, text] in header.texts {
         entries[path] = JsonString(text)
     }
-    files: [string, string][*]: [
+    files: [string, string][]: [
         ["ast.json", ast],
         ["defines.h", defines],
         ["macros.json", stringify(JsonArray { .items = macros.map(macro_json).collect() })],

@@ -887,8 +887,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Color"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -1051,8 +1050,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Display"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

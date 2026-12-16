@@ -77,7 +77,7 @@ fn 0 snippet$main () -> i32
     if $L1 void
       local.get 2   ; merged
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.set 7   ; x
       local.get 4   ; out
       local.get 7   ; x
@@ -101,7 +101,7 @@ fn 0 snippet$main () -> i32
     if $L3 void
       local.get 3   ; __fuse_arr_1
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.set 7   ; x
       local.get 4   ; out
       local.get 7   ; x
@@ -212,7 +212,7 @@ fn 0 snippet$main () -> i32
     if $L7 void
       local.get 3   ; __fuse_arr_1
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       call 1   ; __lambda_snippet_0
       local.set 7   ; x
       local.get 4   ; out
@@ -398,7 +398,7 @@ fn 0 snippet$main () -> i32
     if $L16 void
       local.get 2   ; merged
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.tee 4   ; out
       struct.get 3 0   ; snippet$Rec.name
       ref.cast 5   ; string
@@ -460,7 +460,7 @@ fn 0 snippet$main () -> i32
     if $L18 void
       local.get 3   ; __fuse_arr_1
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.tee 2   ; merged
       struct.get 3 0   ; snippet$Rec.name
       ref.cast 5   ; string
@@ -522,7 +522,7 @@ fn 0 snippet$main () -> i32
     if $L20 void
       local.get 0   ; $struct_2
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.tee 2   ; merged
       struct.get 3 0   ; snippet$Rec.name
       ref.cast 5   ; string
@@ -584,7 +584,7 @@ fn 0 snippet$main () -> i32
     if $L22 void
       local.get 1   ; $struct_5
       local.get 6   ; __fuse_i_1
-      array.get 12   ; snippet$Rec[*]
+      array.get 11   ; snippet$Rec[]
       local.tee 0   ; $struct_2
       struct.get 3 0   ; snippet$Rec.name
       ref.cast 5   ; string

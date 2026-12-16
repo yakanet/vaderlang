@@ -43,7 +43,7 @@ SingletonTouch :: struct {
 // up to its callers, and to the functions that hand it to a callee that runs it.
 settle_reach :: fn(ctx: TaskCtx, callers: i32[*][]) -> Reach[*] {
     reach: Reach[*]: ctx.skeletons.len().filled(() -> Reach {})
-    handed_by: i32[*][*]: ctx.skeletons.len().filled(() -> [])
+    handed_by: i32[*][]: ctx.skeletons.len().filled(() -> [])
     work: i32[*]: []
     for node in 0..<ctx.skeletons.len() {
         f :: ctx.index.functions[node]

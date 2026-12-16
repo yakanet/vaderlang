@@ -40,21 +40,21 @@
   expr 33:56    IndexExpr      :: null | string
   expr 33:61    StructLitExpr  :: Point
   expr 33:84    StringLitExpr  :: string
-  expr 34:23    SeqLitExpr     :: (Label | Point)[*]
-  expr 34:24    StructLitExpr  :: Point
+  expr 34:22    SeqLitExpr     :: (Label | Point)[]
+  expr 34:23    StructLitExpr  :: Point
   expr 35:19    StructLitExpr  :: Label
   expr 36:13    StringLitExpr  :: string
   expr 36:16    BinaryExpr     :: bool
   expr 36:16    IdentExpr      :: Label | Point
-  expr 36:25    IdentExpr      :: (Label | Point)[*]
+  expr 36:25    IdentExpr      :: (Label | Point)[]
   expr 36:5     CallExpr       :: void
   expr 36:5     IdentExpr      :: fn(T) -> void
-  expr 37:33    SeqLitExpr     :: (f64 | string)[*]
-  expr 37:39    StringLitExpr  :: string
+  expr 37:32    SeqLitExpr     :: (f64 | string)[]
+  expr 37:38    StringLitExpr  :: string
   expr 39:13    StringLitExpr  :: string
   expr 39:16    BinaryExpr     :: bool
   expr 39:16    IdentExpr      :: f64 | string
-  expr 39:25    IdentExpr      :: (f64 | string)[*]
+  expr 39:25    IdentExpr      :: (f64 | string)[]
   expr 39:5     CallExpr       :: void
   expr 39:5     IdentExpr      :: fn(T) -> void
   expr 40:17    StructLitExpr  :: Point

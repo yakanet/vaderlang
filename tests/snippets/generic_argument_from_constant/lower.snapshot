@@ -11,9 +11,9 @@
       p.x * 2
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: Point[*] = [snippet.ORIGIN, Point { .x = 4 }] :Point[*]
-      doubled: i32[*] = {
-          __fuse_arr_0: Point[*] = xs
+      xs: Point[] = [snippet.ORIGIN, Point { .x = 4 }] :Point[]
+      doubled: i32[] = {
+          __fuse_arr_0: Point[] = xs
           f: fn(Point) -> i32 = snippet.double
           out: i32[*] = @array.reserve(@array.len(__fuse_arr_0))
           {
@@ -28,7 +28,7 @@
               }
           }
           out
-      }
+      } :i32[*]
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
           __off_3: i64 = 0

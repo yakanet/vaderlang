@@ -261,8 +261,7 @@
                       }
                     ]
                   }
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

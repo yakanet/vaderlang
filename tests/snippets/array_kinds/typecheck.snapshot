@@ -48,16 +48,16 @@
   expr 26:36    RangeExpr      :: Range<i32>
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void
-  expr 27:23    SeqLitExpr     :: i32[2][*]
-  expr 27:24    SeqLitExpr     :: i32[2]
-  expr 27:32    SeqLitExpr     :: i32[2]
+  expr 27:22    SeqLitExpr     :: i32[2][]
+  expr 27:23    SeqLitExpr     :: i32[2]
+  expr 27:31    SeqLitExpr     :: i32[2]
   expr 28:13    StringLitExpr  :: string
   expr 28:22    CallExpr       :: i64
   expr 28:22    FieldExpr      :: fn() -> i64
-  expr 28:22    IdentExpr      :: i32[2][*]
+  expr 28:22    IdentExpr      :: i32[2][]
   expr 28:37    CallExpr       :: i32
   expr 28:37    IdentExpr      :: fn(i32[]) -> i32
-  expr 28:43    IdentExpr      :: i32[2][*]
+  expr 28:43    IdentExpr      :: i32[2][]
   expr 28:43    IndexExpr      :: i32[2]
   expr 28:5     CallExpr       :: void
   expr 28:5     IdentExpr      :: fn(T) -> void

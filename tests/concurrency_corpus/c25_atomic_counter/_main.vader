@@ -12,7 +12,7 @@ scan :: fn(f: string) -> i64 = 1
 
 main :: fn() -> i32 {
     hits :: AtomicInt {}
-    files: string[*]: ["a", "b"]
+    files: string[]: ["a", "b"]
     for f in files {
         _ :: launch(() -> {
             scan(f)

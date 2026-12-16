@@ -21,9 +21,9 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      specs: (Spec<bool> | Spec<string>)[*] = [Spec<bool> { .name = "release", .dflt = false }, Spec<string> { .name = "cc", .dflt = "cc" }] :(Spec<bool> | Spec<string>)[*]
+      specs: (Spec<bool> | Spec<string>)[] = [Spec<bool> { .name = "release", .dflt = false }, Spec<string> { .name = "cc", .dflt = "cc" }] :(Spec<bool> | Spec<string>)[]
       {
-          __for_arr_0: (Spec<bool> | Spec<string>)[*] = specs
+          __for_arr_0: (Spec<bool> | Spec<string>)[] = specs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

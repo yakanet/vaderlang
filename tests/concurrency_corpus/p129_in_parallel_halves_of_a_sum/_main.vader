@@ -22,7 +22,7 @@ sum_of :: fn(xs: i64[], lo: i64, hi: i64) -> i64 {
 }
 
 main :: fn() -> i32 {
-    xs: i64[*]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    xs: i64[]: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     [whole, first, last] :: in_parallel(
         () -> sum_of(xs, 0, xs.len()),
         () -> xs[0],

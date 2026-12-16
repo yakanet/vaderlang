@@ -30,9 +30,9 @@
       std.console.println<string>(@vcall(snippet.Poke.poke, h.item))
       std.console.println<string>(@vcall(snippet.Poke.poke, snippet.as_poke(["x"] :string[])))
       std.console.println<string>(snippet.render(["u", "v"] :string[2]))
-      pokes: Poke[*] = [[1.5] :f64[1], [2.5, 3.5] :f64[2]] :Poke[*]
+      pokes: Poke[] = [[1.5] :f64[1], [2.5, 3.5] :f64[2]] :Poke[]
       {
-          __for_arr_0: Poke[*] = pokes
+          __for_arr_0: Poke[] = pokes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

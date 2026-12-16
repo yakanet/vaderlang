@@ -14,7 +14,6 @@ type 11 scalar u64
 type 12 union any 0,6
 type 13 struct std_core$Buffer {  }
 type 14 array 6
-type 15 array* 6 14
 string 0 "u8 "
 string 1 "null"
 string 2 "other"
@@ -304,7 +303,7 @@ fn 6 snippet$main () -> i32
     local.set 2   ; $sub_checked_9
     local.get 0   ; out
     local.get 2   ; $sub_checked_9
-    array.get 15   ; u8[*]
+    array.get 14   ; u8[]
     ref.cast 6   ; u8
     local.set 1   ; last
   else
@@ -331,7 +330,7 @@ fn 6 snippet$main () -> i32
   if $L2 void
     local.get 0   ; out
     i32.const 0
-    array.get 15   ; u8[*]
+    array.get 14   ; u8[]
     ref.cast 6   ; u8
     local.set 1   ; last
   else
@@ -365,7 +364,7 @@ fn 6 snippet$main () -> i32
     local.set 4   ; $sub_checked_38
     local.get 0   ; out
     local.get 4   ; $sub_checked_38
-    array.get 15   ; u8[*]
+    array.get 14   ; u8[]
     ref.cast 6   ; u8
     local.set 1   ; last
   end $L4

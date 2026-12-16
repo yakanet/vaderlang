@@ -1,0 +1,279 @@
+// vader/front/typecheck/never_grown: W0026, a `T[*]` parameter or local nothing grows.
+//
+// A function that takes a `T[*]` and never needs it to grow should take a `T[]`,
+// which every kind of array reaches ; a local written `T[*]` promises as much to
+// who reads its function. An array grows when one of its uses reaches a place
+// typed `T[*]` : an argument whose parameter is a `T[*]` (`push` and its kin are
+// such functions), and, read conservatively, every use this walk does not classify
+// (a binding, an assignment, a field, a `return`, a capture by a method value).
+// The uses known not to grow it are an index, the iterable of a `for`, an operand
+// of an operator (an impl is on the slice, never on a `T[*]`), an interpolated
+// value, and an argument whose parameter is anything but a `T[*]`.
+//
+// A parameter whose function has its signature imposed from outside is never
+// reported : an impl member or a trait default, an `@extern` (no body), and a
+// function named as a value anywhere in the project, whose type a slot fixes. The
+// locals of those functions are reported as any other.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/front/resolver"
+
+AST :: import "toolchain/ast"
+
+// A top-level declaration, and the locals it declares with a type written.
+WalkedDecl :: struct {
+    decl: AST.Decl
+    typed: TypedProgram
+    diags: Diagnostic[*]
+    locals: AST.LetStmt[*] = []
+}
+
+// A name declared `T[*]` : where, and the type as written.
+GrowingName :: struct {
+    name: string
+    span: Span
+    written: AST.TypeExpr
+    element: Type
+}
+
+// Warn on each `T[*]` parameter of a top-level function, and on each `T[*]` local,
+// that nothing grows, in every module of the project, once every body is typed.
+warn_never_grown_arrays :: fn(
+    project: LoadedProject,
+    per_module: Map<string, TypedProgram>,
+    entry_diags: Diagnostic[*],
+) -> void {
+    as_values :: Set<string> {}
+    walked: WalkedDecl[*]: []
+    for [id, loaded] in project.modules {
+        typed :: per_module[id] else continue
+        diags :: if id == project.entry { entry_diags } else { typed.resolved.diags }
+        for decl in concat_file_decls(loaded.module.files) {
+            found :: WalkedDecl {
+                .decl,
+                .typed,
+                .diags,
+            }
+            walk_declaration(found, as_values)
+            walked.push(found)
+        }
+    }
+    for w in walked {
+        warn_in_declaration(w, as_values)
+    }
+}
+
+value_key :: fn(module: string, name: string) = "${module}:${name}"
+
+// Note in `as_values` each function a name of `w` designates outside the callee of a
+// call, and in `w` the locals it declares with a type written.
+walk_declaration :: fn(w: WalkedDecl, as_values: Set<string>) -> void {
+    callees :: Set<i64> {}
+    AST.inspect(w.decl, (n) -> {
+        if n is AST.CallExpr {
+            callees.add(n.callee.id)
+        } else if n is AST.LetStmt {
+            if n.ty != null {
+                w.locals.push(n)
+            }
+        } else if n is AST.IdentExpr && n.id !in callees {
+            sym :: w.typed.resolved.idents[n.span.hash()]
+            if sym != null && sym.kind == .Fn {
+                as_values.add(value_key(sym.module, sym.name))
+            }
+        }
+        return .Descend
+    })
+}
+
+// Warn on each `T[*]` name `w` declares and never grows.
+warn_in_declaration :: fn(w: WalkedDecl, as_values: Set<string>) -> void {
+    decl :: w.decl
+    // Code a stage or the comptime wrote: nobody can edit the type there.
+    if is_generated_file(decl.span.start.file) || AST.is_comptime_made(decl) {
+        return
+    }
+    candidates :: Map<i32, GrowingName> {}
+    if decl is AST.FnDecl {
+        if decl.materialized || decl.sam_synthetic {
+            return
+        }
+        if decl.body != null && value_key(w.typed.resolved.path, decl.name) !in as_values {
+            for p in decl.params {
+                found :: growing_name(p.name, p.name_span, p.ty, w.typed.param_types[p.span.hash()])
+                    else continue
+                sym :: w.typed.resolved.idents[p.span.hash()] else continue
+                candidates[sym.id] = found
+            }
+        }
+    }
+    for s in w.locals {
+        b :: s.binding
+        if b !is AST.SimpleBinding {
+            continue
+        }
+        found :: growing_name(b.name, b.name_span, s.ty, w.typed.local_types[b.name_span.hash()])
+            else continue
+        sym :: w.typed.resolved.idents[b.name_span.hash()] else continue
+        candidates[sym.id] = found
+    }
+    if candidates.len() == 0 {
+        return
+    }
+    grown :: grown_names(decl, candidates, w.typed)
+    for [id, found] in candidates {
+        if id !in grown {
+            w.diags.push(never_grown(found))
+        }
+    }
+}
+
+// The name declared at `span` with the type `t`, written `written` ; null when that
+// is no `T[*]`.
+growing_name :: fn(
+    name: string, span: Span, written: AST.TypeExpr | null, t: Type | null,
+) -> GrowingName | null {
+    if written == null || t !is ArrayType || t.kind != .Dynamic {
+        return null
+    }
+    return GrowingName {
+        .name,
+        .span,
+        .written,
+        .element = t.element,
+    }
+}
+
+// W0026 on `found`, with the fix that drops the `*` of the type, when the type is
+// written there and not behind an alias.
+never_grown :: fn(found: GrowingName) -> Diagnostic {
+    repair :: "declare `${found.name}: ${display_type(mk_array(found.element))}`"
+    warned :: warning(.NeverGrownArray, found.span, repair)
+    written :: found.written
+    if written !is AST.ArrayTypeExpr {
+        return warned
+    }
+    // The last characters of the type: the span of an element in parentheses stops
+    // before the closing one.
+    suffix :: AST.array_type_suffix(written)
+    end :: written.span.end
+    width :: suffix.byte_len()
+    start :: Position { ...end, .offset = end.offset - width, .column = end.column - i32(width) }
+    return warned.with_fix(Fix {
+        .title = repair,
+        .edits = [Edit {
+            .span = Span { .start, .end },
+            .new_text = AST.array_suffix_text(.Slice, 0),
+            .expected = suffix,
+        }],
+    })
+}
+
+// The symbol ids of the `candidates` some use in `decl` grows.
+grown_names :: fn(
+    decl: AST.Decl,
+    candidates: Map<i32, GrowingName>,
+    typed: TypedProgram,
+) -> Set<i32> {
+    reads :: Set<i64> {}
+    grown :: Set<i32> {}
+    AST.inspect(decl, (n) -> {
+        // @partial: every other node reads none of its children and grows nothing.
+        @partial match n {
+            is AST.IndexExpr -> reads.add(n.target.id)
+            is AST.BinaryExpr -> {
+                reads.add(n.left.id)
+                reads.add(n.right.id)
+            }
+            is AST.StringLitExpr -> {
+                for part in n.parts.filter_is<AST.StringLitInterpolation>() {
+                    reads.add(part.expr.id)
+                }
+            }
+            is AST.ForStmt -> {
+                form :: n.form
+                if form is AST.InFor {
+                    reads.add(form.iter.id)
+                }
+            }
+            is AST.CallExpr -> note_read_arguments(n, typed, reads)
+            is AST.IdentExpr -> {
+                sym :: typed.resolved.idents[n.span.hash()]
+                if sym != null && sym.id in candidates && n.id !in reads {
+                    grown.add(sym.id)
+                }
+            }
+            _ -> {}
+        }
+        return .Descend
+    })
+    return grown
+}
+
+// Note in `reads` each argument of `call`, its receiver included, whose parameter
+// is no `T[*]`. A call to anything but a known function notes none.
+note_read_arguments :: fn(call: AST.CallExpr, typed: TypedProgram, reads: Set<i64>) -> void {
+    callee :: typed.call_sites.calls[call.id] else return
+    if callee !is DirectFn {
+        return
+    }
+    decl :: callee.decl
+    shift :: receiver_offset(call, decl, typed)
+    target :: call.callee
+    if shift == 1 && target is AST.FieldExpr && takes_without_growing(decl, 0) {
+        reads.add(target.target.id)
+    }
+    for i in 0..<call.args.len() {
+        arg :: call.args[i]
+        if arg.name == null && !arg.spread && takes_without_growing(decl, i + shift) {
+            reads.add(arg.value.id)
+        }
+    }
+}
+
+// Whether the parameter `index` of `decl` is written as no `T[*]` : another kind
+// of array, a type parameter, a generic instance. A name that may stand for a
+// `T[*]` (an alias) counts as one.
+takes_without_growing :: fn(decl: AST.FnDecl, index: i64) -> bool {
+    if index >= decl.params.len() {
+        return false
+    }
+    p :: decl.params[index]
+    ty :: p.ty else return false
+    if p.variadic {
+        return false
+    }
+    // @partial: any other type expression may name a `T[*]` (an alias, a distinct).
+    return @partial match ty {
+        is AST.ArrayTypeExpr   -> ty.kind != .Dynamic
+        is AST.GenericInstExpr -> true
+        is AST.IdentExpr       -> is_lone_type_param(decl, index, ty.name)
+        _                      -> false
+    }
+}
+
+// Whether `name` is a type parameter of `decl` that only its parameter `index`
+// names : one written elsewhere in the signature ties the argument's kind to
+// another type (`put_absent(map, key, value: V)` stores the value in the map).
+is_lone_type_param :: fn(decl: AST.FnDecl, index: i64, name: string) -> bool {
+    if !decl.type_params.any_match(tp -> tp.name == name) {
+        return false
+    }
+    for i in 0..<decl.params.len() {
+        ty :: decl.params[i].ty
+        if i != index && ty != null && names_type(ty, name) {
+            return false
+        }
+    }
+    written :: decl.return_type else return true
+    return !names_type(written, name)
+}
+
+names_type :: fn(ty: AST.TypeExpr, name: string) -> bool =
+    AST.find_expr(ty, e -> e is AST.IdentExpr && e.name == name) != null

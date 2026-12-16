@@ -24,7 +24,7 @@ main :: fn() -> i32 {
     println("dynamic ${total(dynamic)} len ${dynamic.len()}")
     println("fixed ${total(fixed)} len ${fixed.len()} first ${fixed[0]}")
     println("slice ${total(dynamic[1..<3])}")
-    pairs: i32[2][*]: [[1, 2], [3, 4]]
+    pairs: i32[2][]: [[1, 2], [3, 4]]
     println("pairs ${pairs.len()} ${total(pairs[1])}")
     return 0
 }

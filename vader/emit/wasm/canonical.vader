@@ -512,7 +512,7 @@ define_wait :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([.I32], []) }
     set :: frame.local(.I32)
     wait :: call(ctx.builtin(.WaitableSetWait, null), [local_get(set), ctx.in_block(EVENT_OFFSET)])
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(set, call(ctx.builtin(.WaitableSetNew, null), [])),
         call(ctx.builtin(.WaitableJoin, null), [local_get(waitable), local_get(set)]),
         drop(wait),
@@ -582,7 +582,7 @@ define_write :: fn(ctx: ModuleCtx, key: string, stream: WitType) -> i32 {
         while_below(.I32, done, chunk, write_some),
         local_set(sent, i32_add(local_get(sent), local_get(chunk))),
     ]
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(chunk_at, ctx.in_block(CHUNK_OFFSET)),
         local_set(length, i32_wrap_i64(header_field(gc, items, HEADER_LENGTH))),
         local_set(offset, header_field(gc, items, HEADER_OFFSET)),

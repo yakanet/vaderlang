@@ -20,6 +20,6 @@ main :: fn() -> i32 {
     half :: pair_of(1)
 
     // Silent : the slot binds it.
-    annotated: i32[*]: empty_of()
+    annotated: i32[]: empty_of()
     return i32(loose.len() + half.len() + annotated.len())
 }

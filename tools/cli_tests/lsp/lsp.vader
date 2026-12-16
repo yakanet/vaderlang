@@ -217,7 +217,7 @@ export drive :: fn(
 ) -> JsonValue[*] {
     dir :: scratch_dir("lsp_${name}")
     file :: "${dir}/${project.name}"
-    document: [string, string][*]: [[project.name, source]]
+    document: [string, string][]: [[project.name, source]]
     write_files(dir, document + project.files)
     uri :: file_uri(file)
     sent: string[*]: [initialize(1, dir, project.capabilities), INITIALIZED]

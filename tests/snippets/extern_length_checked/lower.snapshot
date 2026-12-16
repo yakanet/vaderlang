@@ -22,7 +22,7 @@
       snippet$sum_of_three$extern_import(values)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      values: i32[*] = [1, 2, 3, 4] :i32[*]
+      values: i32[] = [1, 2, 3, 4] :i32[]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
           __off_1: i64 = 0
@@ -44,7 +44,7 @@
           __off_5 = std.core.write_int(__buf_4, __off_5, snippet.sum([] :i32[], i64(0)))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
-      filled: i32[*] = [0, 0, 0] :i32[*]
+      filled: i32[] = [0, 0, 0] :i32[]
       snippet.fill(filled, u64(3), 7)
       std.console.println<string>(concat_2("filled ", std.core.i32[].to_string(filled)))
       std.console.println<string>({

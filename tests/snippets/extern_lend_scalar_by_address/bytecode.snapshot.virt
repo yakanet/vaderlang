@@ -15,7 +15,6 @@ type 12 scalar pointer
 type 13 struct std_core$Buffer {  }
 type 14 array* 3 15
 type 15 array 3
-type 16 array* 5 4
 string 0 "f64 "
 string 1 "f32 "
 string 2 "bool "

@@ -68,11 +68,11 @@
   expr 115:29   IdentExpr      :: i32[5]
   expr 115:5    CallExpr       :: void
   expr 115:5    IdentExpr      :: fn(string, i64[]) -> void
-  expr 116:20   SeqLitExpr     :: i32[*]
+  expr 116:19   SeqLitExpr     :: i32[]
   expr 117:10   StringLitExpr  :: string
   expr 117:25   CallExpr       :: i64[*]
   expr 117:25   IdentExpr      :: fn(i32[]) -> i64[*]
-  expr 117:36   IdentExpr      :: i32[*]
+  expr 117:36   IdentExpr      :: i32[]
   expr 117:5    CallExpr       :: void
   expr 117:5    IdentExpr      :: fn(string, i64[]) -> void
   expr 118:10   StringLitExpr  :: string

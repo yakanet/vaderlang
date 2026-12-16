@@ -613,8 +613,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Numbers"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",
@@ -708,8 +707,7 @@
                       "name": "string"
                     }
                   ]
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

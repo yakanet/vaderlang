@@ -64,10 +64,10 @@
   expr 68:16    BinaryExpr     :: i32
   expr 68:16    FieldExpr      :: i32
   expr 68:16    IdentExpr      :: Square
-  expr 74:23    SeqLitExpr     :: Shape[*]
-  expr 74:24    StructLitExpr  :: Square
-  expr 74:46    StructLitExpr  :: Square
-  expr 75:14    IdentExpr      :: Shape[*]
+  expr 74:22    SeqLitExpr     :: Shape[]
+  expr 74:23    StructLitExpr  :: Square
+  expr 74:45    StructLitExpr  :: Square
+  expr 75:14    IdentExpr      :: Shape[]
   expr 76:17    CallExpr       :: string
   expr 76:17    IdentExpr      :: fn(Shape) -> string
   expr 76:26    IdentExpr      :: Shape

@@ -19,7 +19,7 @@ main :: fn() -> i32 {
     v :: Vec { .x = 1, .y = 2 }
     println("${v * 3}")
     println("${[7, 9] * 2}")
-    reserved: i32[*]: [] * 4
+    reserved: i32[]: [] * 4
     println("${reserved.len()}")
     println("${repeat_twice(["a"])}")
     return 0

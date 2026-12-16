@@ -89,7 +89,7 @@ defer_push :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["defer.push"] else define_
 define_defer_push :: fn(ctx: ModuleCtx) -> i32 {
     closure :: 0
     frame :: HelperFrame { .signature = func_of([.EqRef], []) }
-    body: WasmExpression[*]: [call(ctx.array_push(.EqRef), [defer_array(ctx), local_get(closure)])]
+    body: WasmExpression[]: [call(ctx.array_push(.EqRef), [defer_array(ctx), local_get(closure)])]
     return ctx.define_tree_helper("defer.push", frame, body)
 }
 

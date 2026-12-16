@@ -316,9 +316,9 @@ export kill :: fn(child: ChildProcess) -> void = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
 start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
-    out_fds: i32[*]: [0, 0]
-    err_fds: i32[*]: [0, 0]
-    in_fds: i32[*]: [0, 0]
+    out_fds: i32[]: [0, 0]
+    err_fds: i32[]: [0, 0]
+    in_fds: i32[]: [0, 0]
     if pipe(out_fds) != 0 {
         return null
     }
@@ -340,7 +340,7 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     if piped_input {
         close_pair_on_exec(in_fds)
     }
-    actions: u8[*]: [0] * SPAWN_ACTIONS_BYTES
+    actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
     if !init_actions(actions, options.cwd) {
         close_pair(out_fds)
         close_pair(err_fds)
@@ -456,7 +456,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool = panic(NO_CHILD)
 @target(.Linux, .Darwin)
 drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool {
     fd :: fd_of(pipe)
-    chunk: u8[*]: [0] * DRAIN_CHUNK
+    chunk: u8[]: [0] * DRAIN_CHUNK
     pfd :: Pollfd { .fd, .events = POLLIN, .revents = 0 }
     for {
         if poll(pfd, 1, 0) <= 0 {
@@ -843,7 +843,7 @@ needs_quoting :: fn(word: u8[]) -> bool {
 @target(.Windows)
 drain_pipe :: fn(pipe: Descriptor, into: u8[*]) -> bool {
     h :: pipe_handle_of(pipe)
-    chunk: u8[*]: [0] * DRAIN_CHUNK
+    chunk: u8[]: [0] * DRAIN_CHUNK
     for {
         [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
         if !peeked {
@@ -1176,7 +1176,7 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
     // No file action: the child keeps descriptors 0, 1 and 2 as they are here.
-    actions: u8[*]: [0] * SPAWN_ACTIONS_BYTES
+    actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
     if !init_actions(actions, cwd) {
         return cannot_launch(argv[0])
     }

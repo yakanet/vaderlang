@@ -37,9 +37,9 @@
   expr 22:33    IdentExpr      :: IOError
   expr 22:9     CallExpr       :: void
   expr 22:9     IdentExpr      :: fn(T) -> void
-  expr 25:19    BinaryExpr     :: u8[*]
-  expr 25:19    SeqLitExpr     :: u8[*]
-  expr 26:15    IdentExpr      :: u8[*]
+  expr 25:18    BinaryExpr     :: u8[*]
+  expr 25:18    SeqLitExpr     :: u8[]
+  expr 26:15    IdentExpr      :: u8[]
   expr 26:25    IdentExpr      :: i64
   expr 26:5     IfExpr         :: void
   expr 26:8     BinaryExpr     :: bool
@@ -49,7 +49,7 @@
   expr 27:17    StringLitExpr  :: string
   expr 27:26    CallExpr       :: string
   expr 27:26    FieldExpr      :: fn() -> string
-  expr 27:26    IdentExpr      :: u8[*]
+  expr 27:26    IdentExpr      :: u8[]
   expr 27:9     CallExpr       :: void
   expr 27:9     IdentExpr      :: fn(T) -> void
   expr 29:13    StringLitExpr  :: string
@@ -140,7 +140,7 @@
   expr 43:14    CallExpr       :: i64 | IOError | null
   expr 43:14    FieldExpr      :: fn(u8[]) -> i64 | IOError | null
   expr 43:14    IdentExpr      :: File
-  expr 43:21    IdentExpr      :: u8[*]
+  expr 43:21    IdentExpr      :: u8[]
   expr 44:17    IdentExpr      :: IOError
   expr 44:5     IfExpr         :: void
   expr 44:8     BinaryExpr     :: bool

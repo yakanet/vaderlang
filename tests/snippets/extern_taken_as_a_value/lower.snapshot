@@ -23,7 +23,7 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, snippet.twice(snippet$negate$extern_value, 4))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      stored: (fn(i32) -> i32)[*] = [snippet$negate$extern_value] :(fn(i32) -> i32)[*]
+      stored: (fn(i32) -> i32)[] = [snippet$negate$extern_value] :(fn(i32) -> i32)[]
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
           __off_5: i64 = 0

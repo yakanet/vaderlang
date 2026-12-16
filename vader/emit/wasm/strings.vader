@@ -282,7 +282,7 @@ define_intern :: fn(ctx: ModuleCtx) -> i32 {
     )
     new_slot :: i64_or(i64_shl(local_get(low), i64_const(32)), i64_extend_i32_u(local_get(atom)))
     three_quarters :: i32_mul(i32_shr_u(local_get(mask), i32_const(2)), i32_const(3))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         when(i32_eqz(local_get(length)), [return_([i32_const(0)])]),
         local_set(
             hash,
@@ -327,7 +327,7 @@ define_room :: fn(ctx: ModuleCtx) -> i32 {
     frame :: HelperFrame { .signature = func_of([], []) }
     grown :: frame.local(.EqRef)
     full :: i32_eq(global_get(table.count), array_len(references, global_get(table.entries)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         when(
             full,
             [
@@ -371,7 +371,7 @@ define_rehash :: fn(ctx: ModuleCtx) -> i32 {
         loop_until(i64_eqz(taken), [next_slot(at, mask)]),
         array_set(i64_storage, local_get(grown), local_get(at), local_get(slot)),
     ]
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(old, global_get(table.slots)),
         local_set(length, array_len(i64_storage, local_get(old))),
         local_set(mask, i32_shl(local_get(length), i32_const(1))),
@@ -406,7 +406,7 @@ define_equal :: fn(ctx: ModuleCtx) -> i32 {
     k :: frame.local(.I32)
     x_byte :: byte_in(gc, local_get(x), i32_add(local_get(x_start), local_get(k)))
     y_byte :: byte_in(gc, local_get(y), i32_add(local_get(y_start), local_get(k)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         repeat(.I32, k, length, [when(i32_ne(x_byte, y_byte), [return_([i32_const(0)])])]),
         i32_const(1),
     ]
@@ -426,7 +426,7 @@ define_ascii :: fn(ctx: ModuleCtx) -> i32 {
     // The bits of every byte.
     bits :: frame.local(.I32)
     byte :: byte_in(ctx.gc, local_get(bytes), i32_add(local_get(start), local_get(k)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         repeat(.I32, k, length, [local_set(bits, i32_or(local_get(bits), byte))]),
         i32_lt_u(local_get(bits), i32_const(0x80)),
     ]
@@ -522,7 +522,7 @@ define_hash :: fn(ctx: ModuleCtx) -> i32 {
         [i64_xor(local_get(a), i64_const(HASH_S1)), i64_xor(local_get(b), local_get(seed))],
     )
     first :: i64_xor(i64_xor(local_get(a), i64_const(HASH_S0)), i64_extend_i32_u(local_get(length)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(p, local_get(start)),
         local_set(seed, i64_const(HASH_SEED)),
         when_else(
@@ -599,7 +599,7 @@ define_mum :: fn(ctx: ModuleCtx) -> i32 {
     high_low :: frame.local(.I64)
     middle :: frame.local(.I64)
     product :: fn(x: i32, y: i32) -> WasmExpression = i64_mul(local_get(x), local_get(y))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(a_low, half_low(a)),
         local_set(a_high, half_high(a)),
         local_set(b_low, half_low(b)),
@@ -680,7 +680,7 @@ define_byte_at :: fn(ctx: ModuleCtx) -> i32 {
     entry :: frame.local(.EqRef)
     length :: i64_extend_i32_u(entry_field(ctx, entry, ATOM_LENGTH))
     at :: i32_add(entry_field(ctx, entry, ATOM_START), i32_wrap_i64(local_get(index)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(entry, ctx.entry_at(local_get(atom))),
         trap_if(ctx, binary(.I64GeU, local_get(index), length)),
         byte_in(ctx.gc, entry_field(ctx, entry, ATOM_BYTES), at),
@@ -775,7 +775,7 @@ define_byte_slice :: fn(ctx: ModuleCtx) -> i32 {
     length :: frame.local(.I64)
     start :: i32_add(entry_field(ctx, entry, ATOM_START), i32_wrap_i64(local_get(from)))
     count :: i32_wrap_i64(binary(.I64Sub, local_get(to), local_get(from)))
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(entry, ctx.entry_at(local_get(atom))),
         local_set(length, i64_extend_i32_u(entry_field(ctx, entry, ATOM_LENGTH))),
         clamp(from, i64_const(0), .I64LtS),
@@ -829,7 +829,7 @@ define_string_bytes :: fn(ctx: ModuleCtx, key: string, type_id: i32) -> i32 {
         .storage = entry_field(ctx, entry, ATOM_BYTES),
         .shared = i32_const(1),
     }
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         local_set(entry, ctx.entry_at(local_get(atom))),
         new_header(ctx.gc, header),
     ]
@@ -858,7 +858,7 @@ buffer_new :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["buffer.new"] else define_
 define_buffer_new :: fn(ctx: ModuleCtx) -> i32 {
     size :: 0
     frame :: HelperFrame { .signature = func_of([.I64], [.EqRef]) }
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         offset_check(ctx, size),
         array_new_default(storage_type(ctx.gc, .I8), i32_wrap_i64(local_get(size))),
     ]
@@ -876,7 +876,7 @@ define_write_string :: fn(ctx: ModuleCtx) -> i32 {
     atom :: 2
     frame :: HelperFrame { .signature = func_of([.EqRef, .I64, .I32], []) }
     entry :: frame.local(.EqRef)
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         offset_check(ctx, offset),
         local_set(entry, ctx.entry_at(local_get(atom))),
         array_copy(
@@ -906,7 +906,7 @@ define_buffer_to_string :: fn(ctx: ModuleCtx) -> i32 {
         ctx.atom_intern(),
         [local_get(buffer), i32_const(0), i32_wrap_i64(local_get(length)), i32_const(1)],
     )
-    body: WasmExpression[*]: [trap_above(ctx, local_get(length), size), string]
+    body: WasmExpression[]: [trap_above(ctx, local_get(length), size), string]
     return ctx.define_tree_helper("buffer.to_string", frame, body)
 }
 
@@ -955,7 +955,7 @@ define_memory_copy :: fn(ctx: ModuleCtx) -> i32 {
         ArraySpan { .array = local_get(source), .at = i32_wrap_i64(local_get(from)) },
         i32_wrap_i64(local_get(count)),
     )
-    body: WasmExpression[*]: [
+    body: WasmExpression[]: [
         offset_check(ctx, at),
         offset_check(ctx, from),
         offset_check(ctx, count),

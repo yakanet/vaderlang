@@ -14,7 +14,7 @@ Shape :: Circle | Square
 apply :: fn(s: Shape, f: fn(Shape) -> i32) -> i32 = f(s)
 
 main :: fn() -> i32 {
-    shapes: Shape[*]: [Circle { .radius = 2 }, Square { .side = 3 }]
+    shapes: Shape[]: [Circle { .radius = 2 }, Square { .side = 3 }]
     total := 0
     for s in shapes {
         total += apply(s, (shape) -> {

@@ -7,7 +7,7 @@
       snippet$measure$extern_import(s, u64(@array.len(s)))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      bytes: u8[*] = [u8(97), u8(98), u8(99), u8(0), u8(100), u8(101)] :u8[*]
+      bytes: u8[] = [u8(97), u8(98), u8(99), u8(0), u8(100), u8(101)] :u8[]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(62))
           __off_1: i64 = 0

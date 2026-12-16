@@ -21,7 +21,7 @@ main :: fn() -> i32 {
     gate :: Channel<i64> { .capacity = 1 }
     waiting :: launch(() -> gate.receive())
     println("strlen: ${relayed_length("hello")}")
-    buf: u8[*]: [0, 0, 0]
+    buf: u8[]: [0, 0, 0]
     relayed_fill(buf, 7, 3)
     println("memset: ${buf}")
     gate.send(1)

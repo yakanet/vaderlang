@@ -266,8 +266,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "UserId"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

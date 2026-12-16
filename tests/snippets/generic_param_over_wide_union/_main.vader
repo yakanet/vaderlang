@@ -25,7 +25,7 @@ first_present :: fn<T>(xs: (T | null)[]) -> T | null {
 or_zero :: fn<T>(x: T | null, zero: T) -> T = if x == null { zero } else { x }
 
 main :: fn() -> i32 {
-    mixed: (i32 | string | null)[*]: [null, "a", 2, null, 3]
+    mixed: (i32 | string | null)[]: [null, "a", 2, null, 3]
     for v in mixed.filter_not_null() {
         println(describe(v))
     }

@@ -53,8 +53,8 @@ describe :: fn(x: Reader | Writer) -> string {
 }
 
 main :: fn() -> i32 {
-    readers: Reader[*]: [Codec {}, Counter {}, Wrapper<string> { .inner = "w" }]
-    writers: Writer[*]: [Codec {}]
+    readers: Reader[]: [Codec {}, Counter {}, Wrapper<string> { .inner = "w" }]
+    writers: Writer[]: [Codec {}]
     for r in readers {
         println("${r.name()}: ${r.run("four")}")
     }

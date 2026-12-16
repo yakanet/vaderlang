@@ -59,13 +59,12 @@ type 56 struct __defer_env_std_runtime_scheduler_3 { cap_0:54 }
 type 57 struct __defer_env_std_runtime_scheduler_5 { cap_0:54,cap_1:6 }
 type 58 scalar u32
 type 59 fn () -> 4
-type 60 array* 9 8
-type 61 union any 23,5,6
-type 62 array 5
-type 63 array 23
-type 64 array* 27 65
-type 65 array 27
-type 66 array 55
+type 60 union any 23,5,6
+type 61 array 5
+type 62 array 23
+type 63 array* 27 64
+type 64 array 27
+type 65 array 55
 string 0 "main"
 string 1 "snippet"
 string 2 "tests/snippets/extern_c_blocking/_main.vader"
@@ -1133,9 +1132,9 @@ fn 25 std_task$receive__i64 (ref) -> any
   local.get 0   ; arg 0
   struct.get 10 1   ; std_task$Channel__i64.mutex
   call.import 12   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
-  data.const 0 62   ; pool[0] std_task$Closed[]
+  data.const 0 61   ; pool[0] std_task$Closed[]
   i64.const 0
-  array.get 62 safe   ; std_task$Closed[]
+  array.get 61 safe   ; std_task$Closed[]
   return
 end
 
@@ -1721,9 +1720,9 @@ fn 43 std_task$outcome__Any (ref) -> any
     array.get 40   ; ref[*]
     return
   end $L0
-  data.const 1 63   ; pool[1] std_core$Cancelled[]
+  data.const 1 62   ; pool[1] std_core$Cancelled[]
   i64.const 0
-  array.get 63 safe   ; std_core$Cancelled[]
+  array.get 62 safe   ; std_core$Cancelled[]
   return
 end
 
@@ -1992,7 +1991,7 @@ fn 49 std_collections$push__std_task_Parked (ref,ref) -> void
     local.get 3   ; $field_7
     local.get 4   ; $field_8
     local.get 1   ; arg 1
-    array.set 64   ; std_task$Parked[*]
+    array.set 63   ; std_task$Parked[*]
   else
     local.get 0   ; arg 0
     struct.get 45 1   ; std_collections$Queue__std_task_Parked.head
@@ -2008,7 +2007,7 @@ fn 49 std_collections$push__std_task_Parked (ref,ref) -> void
       local.get 2   ; capacity
       i64.const 2
       i64.checked_mul
-      array.reserve 65   ; std_task$Parked[]
+      array.reserve 64   ; std_task$Parked[]
       local.set 3   ; $field_7
       local.get 0   ; arg 0
       struct.get 45 0   ; std_collections$Queue__std_task_Parked.items
@@ -2020,7 +2019,7 @@ fn 49 std_collections$push__std_task_Parked (ref,ref) -> void
       local.get 6   ; $field_20
       local.get 4   ; $field_8
       local.get 2   ; capacity
-      array.slice 65   ; std_task$Parked[]
+      array.slice 64   ; std_task$Parked[]
       local.set 6   ; $field_20
       local.get 3   ; $field_7
       local.get 6   ; $field_20
@@ -2035,7 +2034,7 @@ fn 49 std_collections$push__std_task_Parked (ref,ref) -> void
       local.get 6   ; $field_20
       i64.const 0
       local.get 4   ; $field_8
-      array.slice 65   ; std_task$Parked[]
+      array.slice 64   ; std_task$Parked[]
       local.set 6   ; $field_20
       local.get 3   ; $field_7
       local.get 6   ; $field_20
@@ -2169,7 +2168,7 @@ fn 51 std_collections$remove_first__std_task_Parked (ref) -> ref
     local.set 2   ; $field_6
     local.get 1   ; $field_5
     local.get 2   ; $field_6
-    array.get 64   ; std_task$Parked[*]
+    array.get 63   ; std_task$Parked[*]
     local.set 1   ; $field_5
     local.get 0   ; arg 0
     struct.get 45 2   ; std_collections$Queue__std_task_Parked.size
@@ -2251,9 +2250,9 @@ end
 
 fn 55 std_runtime_scheduler$run_gated (ref,ref) -> bool
   local me i64
-  data.const 2 66   ; pool[2] __defer_env_std_runtime_scheduler_1[]
+  data.const 2 65   ; pool[2] __defer_env_std_runtime_scheduler_1[]
   i64.const 0
-  array.get 66 safe   ; __defer_env_std_runtime_scheduler_1[]
+  array.get 65 safe   ; __defer_env_std_runtime_scheduler_1[]
   make_closure 56 18   ; __defer_std_runtime_scheduler_0 fn
   defer.push
   call.import 6   ; std_core$Runtime$current_thread

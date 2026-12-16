@@ -49,10 +49,10 @@
   expr 28:34    IdentExpr      :: string
   expr 28:9     CallExpr       :: void
   expr 28:9     IdentExpr      :: fn(T) -> void
-  expr 30:29    SeqLitExpr     :: (i32 | null)[*]
+  expr 30:28    SeqLitExpr     :: (i32 | null)[]
   expr 31:14    CallExpr       :: Iterator<i32>
   expr 31:14    FieldExpr      :: fn() -> Iterator<i32>
-  expr 31:14    IdentExpr      :: (i32 | null)[*]
+  expr 31:14    IdentExpr      :: (i32 | null)[]
   expr 32:17    StringLitExpr  :: string
   expr 32:29    BinaryExpr     :: i32
   expr 32:29    IdentExpr      :: i32
@@ -60,7 +60,7 @@
   expr 32:9     IdentExpr      :: fn(T) -> void
   expr 34:16    CallExpr       :: Iterator<i32>
   expr 34:16    FieldExpr      :: fn() -> Iterator<i32>
-  expr 34:16    IdentExpr      :: (i32 | null)[*]
+  expr 34:16    IdentExpr      :: (i32 | null)[]
   expr 35:14    IdentExpr      :: Iterator<i32>
   expr 36:17    StringLitExpr  :: string
   expr 36:34    BinaryExpr     :: i32

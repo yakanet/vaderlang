@@ -15,7 +15,7 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      empty: i32[*] = [] :i32[*]
+      empty: i32[] = [] :i32[]
       std.console.println<string>(concat_7(std.core.i32[].to_string([1, 2, 3] :i32[3]), " ", std.core.string[].to_string(["a", "b"] :string[2]), " ", std.core.bool[].to_string([true] :bool[1]), " ", std.core.i32[].to_string(empty)))
       std.console.println<string>(concat_3(std.core.Point[].to_string([Point { .x = 1, .y = 2 }] :Point[1]), " ", std.core.i32[][].to_string([[1] :i32[1], [2, 3] :i32[2]] :i32[][2])))
       std.console.println<string>(concat_3(snippet.listed<f64>([1.5, 2.0] :f64[]), " ", snippet.listed<string>(["x"] :string[])))

@@ -20,11 +20,9 @@ type 17 scalar bool
 type 18 scalar u64
 type 19 array 2
 type 20 array 4
-type 21 array* 10 9
-type 22 array 5
-type 23 array 24
-type 24 ref snippet$Stage
-type 25 array* 24 23
+type 21 array 5
+type 22 array 23
+type 23 ref snippet$Stage
 string 0 "a"
 string 1 "b"
 string 2 "c"
@@ -130,12 +128,12 @@ fn 3 snippet$main () -> i32
   call 4   ; snippet$run_all__i32__i32
   call 6   ; std_core$$array$Display$to_string__i32
   call 16   ; std_console$println__string
-  data.const 2 22   ; pool[2] snippet$Reverse[]
+  data.const 2 21   ; pool[2] snippet$Reverse[]
   i64.const 0
-  array.get 22 safe   ; snippet$Reverse[]
-  array.new 23 1   ; ref snippet$Stage[]
+  array.get 21 safe   ; snippet$Reverse[]
+  array.new 22 1   ; ref snippet$Stage[]
   i32.const 0
-  array.get 25   ; ref snippet$Stage[*]
+  array.get 22   ; ref snippet$Stage[]
   local.set 2   ; $idx_17
   string.const 0   ; "a"
   string.const 1   ; "b"

@@ -26,7 +26,7 @@ export main :: fn() -> i32 {
     late: Hour: 30
     early: Hour: -1
     alarm :: Alarm { .at = 99 }
-    hours: Hour[*]: [1, 24]
+    hours: Hour[]: [1, 24]
     converted :: Hour(25)
     slot :: Slot(26)
     code :: Code(4) + -1

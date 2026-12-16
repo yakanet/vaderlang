@@ -296,7 +296,7 @@ compare_and_yield :: fn(a: CPointer, b: CPointer) -> i32 {
 
 // A switch after the call is free; one inside it stops the program.
 switch_in_callback :: fn() -> void {
-    values: i32[*]: [3, 1, 2]
+    values: i32[]: [3, 1, 2]
     c_qsort(values, 3, 4, compare_nothing)
     yield_now()
     println("back from qsort")
@@ -325,7 +325,7 @@ take_turns :: fn() -> void {
 // Under the virtual clock: the shortest sleep ends first, whatever the order
 // the threads fell asleep in.
 sleep_order :: fn() -> void {
-    durations: i64[*]: [30, 10, 20]
+    durations: i64[]: [30, 10, 20]
     for ms in durations {
         spawn(fn() {
             sleep_for(ms * 1_000_000)

@@ -917,8 +917,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "Hour"
-                },
-                "suffix": "[*]"
+                }
               },
               "value": {
                 "kind": "SeqLitExpr",

@@ -56,7 +56,7 @@ Tally :: struct {
 sd_genmat :: fn() -> SdAux {
     r_table: u16[*]: [0] * (324 * 9)
     c_table: u16[*]: [0] * (729 * 4)
-    nr: i8[*]: [0] * 324
+    nr: i8[]: [0] * 324
     r: i64 = 0
     for i in 0..<9 {
         for j in 0..<9 {
@@ -140,11 +140,11 @@ sd_update_revert :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> void {
 
 sd_solve :: fn(aux: SdAux, s: u8[], tally: Tally) -> void {
     r_table :: aux.r
-    sr: i8[*]: [0] * 729
-    cr: i8[*]: [0] * 81
-    sc: u8[*]: [0] * 324
-    cc: i16[*]: [0] * 81
-    out: u8[*]: [0] * 81
+    sr: i8[]: [0] * 729
+    cr: i8[]: [0] * 81
+    sc: u8[]: [0] * 324
+    cc: i16[]: [0] * 81
+    out: u8[]: [0] * 81
     hints: i64 = 0
     for c in 0..<324 {
         sc[c] = 9

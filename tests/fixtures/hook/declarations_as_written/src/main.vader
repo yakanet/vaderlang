@@ -26,7 +26,7 @@ SMALL :: settings_for(limit = 8)
 
 main :: fn() -> i32 {
     settings :: Settings {}
-    readings: Celsius[*]: []
+    readings: Celsius[]: []
     println("${greet(settings.name)} ${TABLE.len()} ${SMALL.limit} ${readings.len()}")
     return 0
 }

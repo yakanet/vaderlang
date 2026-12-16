@@ -524,7 +524,7 @@ normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnos
     if c.args.len() == params.len() && in_parameter_order(params, c.args) {
         return null
     }
-    slots: (AST.CallArg | null)[*]: [null] * params.len()
+    slots: (AST.CallArg | null)[]: [null] * params.len()
     seen_named := false
     next_pos: i64 = 0
     ok := true

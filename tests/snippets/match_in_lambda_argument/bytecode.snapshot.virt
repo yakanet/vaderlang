@@ -14,7 +14,6 @@ type 11 array 10
 type 12 scalar bool
 type 13 scalar u64
 type 14 array 2
-type 15 array* 2 14
 string 0 "?"
 string 1 "circle"
 string 2 "square"
@@ -66,7 +65,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; $struct_1
       local.get 4   ; __for_i_2
-      array.get 15   ; union[*]
+      array.get 14   ; union[]
       local.set 1   ; $struct_3
       fn.ref 2 5   ; __lambda_snippet_0 fn
       local.set 5   ; $fn_ref_16
