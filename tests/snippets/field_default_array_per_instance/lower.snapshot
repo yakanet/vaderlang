@@ -2,10 +2,10 @@
 
 ## snippet
   storage
-    const NO_TAGS: string[*]  data pool #0, copied by __copy__string__ for a use that reads it fresh
-  __copy__string__ :: fn(value: string[*]) -> string[*]
+    const EMPTY: Log  data pool #0, element 0, copied by __copy__snippet_Log for a use that reads it fresh
   snippet.Log :: struct { lines: string[*] }  // snippet$Log
-  snippet.Tagged :: struct { tags: string[*] }  // snippet$Tagged
+  __copy__snippet_Log :: fn(value: Log) -> Log
+  snippet.Tagged :: struct { tags: Log }  // snippet$Tagged
   snippet.main :: fn() -> i32 {  // snippet$main
       a: Log = Log { .lines = [] :string[*] }
       b: Log = Log { .lines = [] :string[*] }
@@ -38,18 +38,18 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, @array.len(logs[1].lines))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
-      c: Tagged = Tagged { .tags = @fresh(snippet.NO_TAGS) }
-      d: Tagged = Tagged { .tags = @fresh(snippet.NO_TAGS) }
-      @array.push(c.tags, "t")
+      c: Tagged = Tagged { .tags = @fresh(snippet.EMPTY) }
+      d: Tagged = Tagged { .tags = @fresh(snippet.EMPTY) }
+      @array.push(c.tags.lines, "t")
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(81))
           __off_5: i64 = 0
           __off_5 = std.core.write_string_at(__buf_4, __off_5, "a module constant: ")
-          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(c.tags))
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(c.tags.lines))
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
-          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(d.tags))
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(d.tags.lines))
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
-          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(snippet.NO_TAGS))
+          __off_5 = std.core.write_int(__buf_4, __off_5, @array.len(snippet.EMPTY.lines))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       return 0

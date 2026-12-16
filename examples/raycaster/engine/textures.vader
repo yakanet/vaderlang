@@ -83,7 +83,7 @@ keyed_pixel :: fn(red: u32, green: u32, blue: u32) -> u32 {
 
 // The wall, floor or ceiling texture in the PPM file at `path`: one that is not
 // `TEXTURE_SIZE` square stops the build.
-load_texture :: fn(path: string) -> u32[*] {
+load_texture :: fn(path: string) -> u32[] {
     picture :: load_picture(path)
     if picture.width != TEXTURE_SIZE || picture.height != TEXTURE_SIZE {
         size :: "${picture.width}x${picture.height}"
@@ -96,7 +96,7 @@ load_texture :: fn(path: string) -> u32[*] {
 // on a transparent square canvas, centred and standing on its bottom edge: a
 // sprite is drawn one cell tall, so a picture shorter than the canvas stands
 // shorter than that. One that does not fit stops the build.
-load_sprite :: fn(path: string, scale: f64) -> u32[*] {
+load_sprite :: fn(path: string, scale: f64) -> u32[] {
     picture :: load_picture(path)
     width :: i32(f64(picture.width) * scale)
     height :: i32(f64(picture.height) * scale)
@@ -118,10 +118,10 @@ load_sprite :: fn(path: string, scale: f64) -> u32[*] {
 // ---- mipmaps --------------------------------------------------------------
 
 // The texture in the PPM file at `path`, with its mipmaps.
-load_mipmapped :: fn(path: string) -> u32[*] = with_mipmaps(load_texture(path))
+load_mipmapped :: fn(path: string) -> u32[] = with_mipmaps(load_texture(path))
 
 // `texture` followed by its smaller levels, each half the size of the one before.
-with_mipmaps :: fn(texture: u32[]) -> u32[*] {
+with_mipmaps :: fn(texture: u32[]) -> u32[] {
     out :: texture.clone()
     above := texture
     size := TEXTURE_SIZE
@@ -197,7 +197,7 @@ level_start :: fn(level: i32) -> i64 {
 // A door made from the metal plate `base`: a dark frame, a seam down the middle
 // where the two halves meet, two handles, and yellow and black hazard stripes
 // across its foot.
-compose_door :: fn(base: u32[]) -> u32[*] {
+compose_door :: fn(base: u32[]) -> u32[] {
     door: u32[*]: [] * base.len()
     for y in 0..<TEXTURE_SIZE {
         for x in 0..<TEXTURE_SIZE {
@@ -262,7 +262,7 @@ PANEL_TOP: i32: 64
 
 // The exit switch: the EXIT sign and the switch's panel in the PPM file at
 // `panel_path` (Freedoom's patches), drawn on a bare steel plate.
-compose_exit :: fn(panel_path: string) -> u32[*] {
+compose_exit :: fn(panel_path: string) -> u32[] {
     exit :: load_texture("../assets/textures/Metal021.ppm")
     exit.stamp_centred(load_picture("../assets/patches/exit1.ppm"), SIGN_TOP)
     exit.stamp_centred(load_picture(panel_path), PANEL_TOP)
@@ -305,7 +305,7 @@ stamp :: fn(
 
 // The walls, indexed by `CellInfo.texture`, mipmapped: the door first, then one
 // per kind of wall cell, the exit switch last, off then on.
-WALL_TEXTURES: u32[*][*]: @comptime [
+WALL_TEXTURES: u32[][]: @comptime [
     with_mipmaps(compose_door(load_texture("../assets/textures/MetalPlates014.ppm"))),
     load_mipmapped("../assets/textures/Bricks106A.ppm"),
     load_mipmapped("../assets/textures/Bricks105.ppm"),
@@ -319,20 +319,20 @@ WALL_TEXTURES: u32[*][*]: @comptime [
     with_mipmaps(compose_exit("../assets/patches/sw2s1.ppm")),
 ]
 // Steel floor plates, mipmapped.
-FLOOR_TEXTURE: u32[*]: @comptime load_mipmapped("../assets/textures/MetalPlates006.ppm")
+FLOOR_TEXTURE: u32[]: @comptime load_mipmapped("../assets/textures/MetalPlates006.ppm")
 // Bare concrete overhead, mipmapped.
-CEILING_TEXTURE: u32[*]: @comptime load_mipmapped("../assets/textures/Concrete031.ppm")
+CEILING_TEXTURE: u32[]: @comptime load_mipmapped("../assets/textures/Concrete031.ppm")
 // The sprites: the things', indexed by `ThingInfo.sprite`, then the zombie's
 // (`ZOMBIE_WALK` and after, in `enemies.vader`).
-SPRITE_TEXTURES: u32[*][*]: @comptime sprite_textures()
+SPRITE_TEXTURES: u32[][]: @comptime sprite_textures()
 
 // The sprites in the order `SPRITE_TEXTURES` keeps them: the things, each step
 // of the zombie's walk seen from its `ROTATIONS` sides (Freedoom's rotations 1
 // to 8, the first facing the eye), then its aim, its shot and its flinch, seen
 // from the front, and its fall, the same from every side; then the effects'
 // pictures, each in the order it shows them.
-sprite_textures :: fn() -> u32[*][*] {
-    sprites: u32[*][*]: [
+sprite_textures :: fn() -> u32[][] {
+    sprites: u32[][*]: [
         load_sprite("../assets/sprites/bar1a0.ppm", 2.0),
         load_sprite("../assets/sprites/col1a0.ppm", 2.0),
         load_sprite("../assets/sprites/colua0.ppm", 2.0),
@@ -361,7 +361,7 @@ sprite_textures :: fn() -> u32[*][*] {
 ZOMBIE_SCALE :: 1.7
 
 // The pistol: at rest, then the three pictures of its recoil (`weapon.vader`).
-WEAPON_TEXTURES: u32[*][*]: @comptime [
+WEAPON_TEXTURES: u32[][]: @comptime [
     load_sprite("../assets/sprites/pisga0.ppm", 1.0),
     compose_shot(load_sprite("../assets/sprites/pisgb0.ppm", 1.0), "../assets/sprites/pisfa0.ppm"),
     load_sprite("../assets/sprites/pisgc0.ppm", 1.0),

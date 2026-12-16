@@ -10,7 +10,7 @@
   FnDecl         kind_of              :: fn(Color | Fruit) -> string
   FnDecl         main                 :: fn() -> i32
   FnDecl         name_of              :: fn(Color | u8) -> string
-  ConstDecl      PALETTE              :: (Color | string)[*]
+  ConstDecl      PALETTE              :: (Color | string)[]
   FnDecl         pick                 :: fn(i32) -> Color | string
   FnDecl         render               :: fn(Display) -> string
   FnDecl         same                 :: fn(Equals, Equals) -> bool
@@ -19,9 +19,9 @@
   expr 12:45    IdentExpr      :: Fruit
   expr 13:19    StringLitExpr  :: string
   expr 14:18    StringLitExpr  :: string
-  expr 26:31    SeqLitExpr     :: (Color | string)[*]
-  expr 26:32    DotVariantExpr :: Color
-  expr 26:39    StringLitExpr  :: string
+  expr 26:30    SeqLitExpr     :: (Color | string)[]
+  expr 26:31    DotVariantExpr :: Color
+  expr 26:38    StringLitExpr  :: string
   expr 28:37    IfExpr         :: string
   expr 28:40    BinaryExpr     :: bool
   expr 28:40    IdentExpr      :: Color | u8
@@ -165,7 +165,7 @@
   expr 64:9     IdentExpr      :: fn(T) -> void
   expr 66:13    CallExpr       :: string
   expr 66:13    IdentExpr      :: fn(Color | string) -> string
-  expr 66:21    IdentExpr      :: (Color | string)[*]
+  expr 66:21    IdentExpr      :: (Color | string)[]
   expr 66:21    IndexExpr      :: Color | string
   expr 66:5     CallExpr       :: void
   expr 66:5     IdentExpr      :: fn(T) -> void

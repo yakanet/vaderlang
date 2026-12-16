@@ -118,7 +118,7 @@ resolve_impl_member :: fn(
 ) -> UfcsMember | null {
     if type_surface_name(target_type) == "" { return null }
     target :: impl_base_key(target_type)
-    candidates: ImplEntry[*]: if trait_key == "" { ctx.project.impls.impls_on(target) } else {
+    candidates: ImplEntry[]: if trait_key == "" { ctx.project.impls.impls_on(target) } else {
         ctx.project.impls.impls_of(target, trait_key)
     }
     for entry in covering_first(candidates, target_type) {

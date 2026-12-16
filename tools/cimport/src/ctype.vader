@@ -40,7 +40,7 @@ export CFunctionType :: struct {
 export CType :: CNamed | CPointerTo | CArrayOf | CFunctionType
 
 // Words a declarator ignores: they do not change what crosses the boundary.
-IGNORED: string[*]: [
+IGNORED: string[]: [
     "volatile", "restrict", "__restrict", "_Nonnull", "_Null_unspecified",
     "__attribute__", "__unaligned", "_Atomic",
 ]

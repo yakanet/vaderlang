@@ -65,8 +65,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -96,8 +95,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Counter"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -185,8 +183,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          },
-          "suffix": "[*]"
+          }
         },
         "body": {
           "kind": "BlockExpr",
@@ -210,8 +207,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Counter"
-          },
-          "suffix": "[*]"
+          }
         },
         "body": {
           "kind": "BlockExpr",

@@ -177,7 +177,7 @@ build_expr_lines :: fn(m: DumpedModule) -> string[*] {
     return sort(out, (a: string, b: string) -> compare_ascending(a, b))
 }
 
-SKIPPED_KINDS: string[*]: [
+SKIPPED_KINDS: string[]: [
     "IntLitExpr",
     "FloatLitExpr",
     "BoolLitExpr",

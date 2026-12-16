@@ -1,30 +1,30 @@
 # Typecheck
 
 ## tests/snippets/extern_constant_lent_after_a_callback
-  FnDecl         count_matching       :: fn(i32[*], i64, fn(i32) -> i32) -> i32
-  ConstDecl      EVENS_AND_ODDS       :: i32[*]
+  FnDecl         count_matching       :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  ConstDecl      EVENS_AND_ODDS       :: i32[]
   FnDecl         is_even              :: fn(i32) -> i32
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
   expr 10:12    StructLitExpr  :: CLibrary
   expr 10:34    SeqLitExpr     :: string[*]
   expr 10:35    StringLitExpr  :: string
-  expr 14:25    SeqLitExpr     :: i32[*]
+  expr 14:24    SeqLitExpr     :: i32[]
   expr 16:32    IfExpr         :: i32
   expr 16:35    BinaryExpr     :: bool
   expr 16:35    BinaryExpr     :: i32
   expr 16:35    IdentExpr      :: i32
   expr 19:13    StringLitExpr  :: string
   expr 19:22    CallExpr       :: i32
-  expr 19:22    IdentExpr      :: fn(i32[*], i64, fn(i32) -> i32) -> i32
-  expr 19:37    IdentExpr      :: i32[*]
+  expr 19:22    IdentExpr      :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  expr 19:37    IdentExpr      :: i32[]
   expr 19:5     CallExpr       :: void
   expr 19:5     IdentExpr      :: fn(T) -> void
   expr 19:56    IdentExpr      :: fn(i32) -> i32
   expr 20:13    StringLitExpr  :: string
   expr 20:23    CallExpr       :: i32
-  expr 20:23    IdentExpr      :: fn(i32[*], i64, fn(i32) -> i32) -> i32
-  expr 20:38    IdentExpr      :: i32[*]
+  expr 20:23    IdentExpr      :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  expr 20:38    IdentExpr      :: i32[]
   expr 20:5     CallExpr       :: void
   expr 20:5     IdentExpr      :: fn(T) -> void
   expr 20:57    IdentExpr      :: fn(i32) -> i32

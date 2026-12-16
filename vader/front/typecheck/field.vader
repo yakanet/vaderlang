@@ -1033,6 +1033,16 @@ takes_receiver :: fn(overloads: FnCandidate[], receiver: Type, typed: TypedProgr
     return false
 }
 
+// Whether `target_ty` is a slice or a fixed array, and the function `e` names takes
+// the growing array of its elements: `xs.push` on a `T[]`.
+takes_it_growing :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
+    if target_ty !is ArrayType || target_ty.kind == .Dynamic {
+        return false
+    }
+    overloads :: collect_overload_candidates(e.field, e.span.start.file, typed)
+    return takes_receiver(overloads, mk_dynamic_array(target_ty.element), typed)
+}
+
 // Whether `e` reads the struct field of its name: `target_ty` declares one this
 // module may read and, when `e` is called, that field holds a function. Reports
 // nothing.
@@ -1117,6 +1127,16 @@ resolve_struct_field :: fn(
                     .MemberDoesNotExist,
                     e.span,
                     "no `${e.field}` overload accepts a receiver of type `${display_type(target_ty)}`, so narrow the union with `if`, `match` or `else` first",
+                ),
+            )
+            return TY_UNRESOLVED
+        }
+        if takes_it_growing(target_ty, e, typed) {
+            diags.push(
+                typecheck_error(
+                    .MemberDoesNotExist,
+                    e.span,
+                    "`${e.field}` takes an array that grows, got `${display_type(target_ty)}` ; `clone()` gives a copy that does",
                 ),
             )
             return TY_UNRESOLVED

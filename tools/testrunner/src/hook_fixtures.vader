@@ -34,7 +34,7 @@ HOOK_CORPUS :: "tests/fixtures/hook"
 // What a driven build writes under its project and a fixture pins, each folder
 // with its snapshot: the modules its driver generates, and the code the compiler
 // writes as source.
-WRITTEN_TREES: [string, string][*]: [
+WRITTEN_TREES: [string, string][]: [
     ["build/generated", "generated.snapshot"],
     ["build/expanded", "expanded.snapshot"],
 ]
@@ -43,7 +43,7 @@ WRITTEN_TREES: [string, string][*]: [
 PROJECT :: "<project>"
 
 // What a build writes beside its project for the time it runs.
-BUILD_LEFTOVERS: string[*]: ["vader_build_entry.vader", "vader_build_driver"]
+BUILD_LEFTOVERS: string[]: ["vader_build_entry.vader", "vader_build_driver"]
 
 // The fixtures of `HOOK_CORPUS`, pushed on `found`.
 find_hook_fixtures :: fn(found: Discovery) -> void {

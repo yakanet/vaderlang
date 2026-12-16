@@ -15,24 +15,6 @@
         "decorators": []
       },
       {
-        "kind": "ConstDecl",
-        "name": "NO_TAGS",
-        "visibility": "private",
-        "type": {
-          "kind": "ArrayTypeExpr",
-          "element": {
-            "kind": "IdentExpr",
-            "name": "string"
-          },
-          "suffix": "[*]"
-        },
-        "value": {
-          "kind": "SeqLitExpr",
-          "elements": []
-        },
-        "decorators": []
-      },
-      {
         "kind": "StructDecl",
         "name": "Log",
         "visibility": "private",
@@ -58,6 +40,21 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "EMPTY",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "StructLitExpr",
+          "typeName": {
+            "kind": "IdentExpr",
+            "name": "Log"
+          },
+          "items": []
+        },
+        "decorators": []
+      },
+      {
         "kind": "StructDecl",
         "name": "Tagged",
         "visibility": "private",
@@ -66,17 +63,13 @@
           {
             "name": "tags",
             "type": {
-              "kind": "ArrayTypeExpr",
-              "element": {
-                "kind": "IdentExpr",
-                "name": "string"
-              },
-              "suffix": "[*]"
+              "kind": "IdentExpr",
+              "name": "Log"
             },
             "visibility": "public",
             "default": {
               "kind": "IdentExpr",
-              "name": "NO_TAGS"
+              "name": "EMPTY"
             }
           }
         ],
@@ -463,10 +456,14 @@
                   "target": {
                     "kind": "FieldExpr",
                     "target": {
-                      "kind": "IdentExpr",
-                      "name": "c"
+                      "kind": "FieldExpr",
+                      "target": {
+                        "kind": "IdentExpr",
+                        "name": "c"
+                      },
+                      "field": "tags"
                     },
-                    "field": "tags"
+                    "field": "lines"
                   },
                   "field": "push"
                 },
@@ -514,10 +511,41 @@
                               "target": {
                                 "kind": "FieldExpr",
                                 "target": {
-                                  "kind": "IdentExpr",
-                                  "name": "c"
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "IdentExpr",
+                                    "name": "c"
+                                  },
+                                  "field": "tags"
                                 },
-                                "field": "tags"
+                                "field": "lines"
+                              },
+                              "field": "len"
+                            },
+                            "args": []
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "FieldExpr",
+                                "target": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "IdentExpr",
+                                    "name": "d"
+                                  },
+                                  "field": "tags"
+                                },
+                                "field": "lines"
                               },
                               "field": "len"
                             },
@@ -538,28 +566,9 @@
                                 "kind": "FieldExpr",
                                 "target": {
                                   "kind": "IdentExpr",
-                                  "name": "d"
+                                  "name": "EMPTY"
                                 },
-                                "field": "tags"
-                              },
-                              "field": "len"
-                            },
-                            "args": []
-                          }
-                        },
-                        {
-                          "kind": "text",
-                          "value": " "
-                        },
-                        {
-                          "kind": "interpolation",
-                          "expr": {
-                            "kind": "CallExpr",
-                            "callee": {
-                              "kind": "FieldExpr",
-                              "target": {
-                                "kind": "IdentExpr",
-                                "name": "NO_TAGS"
+                                "field": "lines"
                               },
                               "field": "len"
                             },

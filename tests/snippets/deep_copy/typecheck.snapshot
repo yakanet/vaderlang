@@ -2,12 +2,12 @@
 
 ## tests/snippets/deep_copy
   FnDecl         follow               :: fn(Node) -> Node
-  ConstDecl      LIMITS               :: i32[*]
+  ConstDecl      LIMITS               :: i32[]
   FnDecl         main                 :: fn() -> i32
   StructDecl     Node                 :: Node
   StructDecl     Point                :: Point
   StructDecl     Shape                :: Shape
-  expr 27:17    SeqLitExpr     :: i32[*]
+  expr 27:16    SeqLitExpr     :: i32[]
   expr 29:33    FallbackExpr   :: Node
   expr 29:33    FieldExpr      :: Node | null
   expr 29:33    IdentExpr      :: Node
@@ -130,58 +130,55 @@
   expr 57:5     IdentExpr      :: fn(T) -> void
   expr 57:51    IdentExpr      :: i32[]
   expr 57:51    IndexExpr      :: i32
-  expr 59:15    CallExpr       :: i32[*]
-  expr 59:15    FieldExpr      :: fn() -> i32[*]
-  expr 59:15    IdentExpr      :: i32[*]
-  expr 60:5     CallExpr       :: void
-  expr 60:5     FieldExpr      :: fn(i32) -> void
-  expr 60:5     IdentExpr      :: i32[*]
-  expr 61:5     IdentExpr      :: i32[*]
-  expr 61:5     IndexExpr      :: i32
-  expr 62:13    StringLitExpr  :: string
-  expr 62:25    CallExpr       :: i64
-  expr 62:25    FieldExpr      :: fn() -> i64
-  expr 62:25    IdentExpr      :: i32[*]
-  expr 62:41    IdentExpr      :: i32[*]
-  expr 62:41    IndexExpr      :: i32
-  expr 62:5     CallExpr       :: void
-  expr 62:5     IdentExpr      :: fn(T) -> void
-  expr 62:54    CallExpr       :: i64
-  expr 62:54    FieldExpr      :: fn() -> i64
-  expr 62:54    IdentExpr      :: i32[*]
-  expr 62:70    IdentExpr      :: i32[*]
-  expr 62:70    IndexExpr      :: i32
-  expr 64:14    CallExpr       :: u8[]
-  expr 64:14    CallExpr       :: u8[]
-  expr 64:14    FieldExpr      :: fn() -> u8[]
-  expr 64:14    FieldExpr      :: fn() -> u8[]
-  expr 64:14    StringLitExpr  :: string
-  expr 65:5     IdentExpr      :: u8[]
-  expr 65:5     IndexExpr      :: u8
-  expr 66:13    StringLitExpr  :: string
-  expr 66:22    CallExpr       :: i64
-  expr 66:22    FieldExpr      :: fn() -> i64
-  expr 66:22    IdentExpr      :: u8[]
-  expr 66:37    IdentExpr      :: u8[]
-  expr 66:37    IndexExpr      :: u8
-  expr 66:5     CallExpr       :: void
-  expr 66:5     IdentExpr      :: fn(T) -> void
-  expr 68:24    StructLitExpr  :: Point
-  expr 69:11    CallExpr       :: Point | string
-  expr 69:11    FieldExpr      :: fn() -> Point | string
-  expr 69:11    IdentExpr      :: Point | string
-  expr 70:14    IdentExpr      :: Point
-  expr 70:5     IfExpr         :: void
-  expr 70:8     BinaryExpr     :: bool
-  expr 70:8     IdentExpr      :: Point | string
-  expr 71:9     FieldExpr      :: i32
-  expr 71:9     IdentExpr      :: Point
-  expr 73:13    IdentExpr      :: Point
-  expr 73:5     IfExpr         :: void
-  expr 73:8     BinaryExpr     :: bool
-  expr 73:8     IdentExpr      :: Point | string
-  expr 74:17    StringLitExpr  :: string
-  expr 74:26    FieldExpr      :: i32
-  expr 74:26    IdentExpr      :: Point
-  expr 74:9     CallExpr       :: void
-  expr 74:9     IdentExpr      :: fn(T) -> void
+  expr 59:15    CallExpr       :: i32[]
+  expr 59:15    FieldExpr      :: fn() -> i32[]
+  expr 59:15    IdentExpr      :: i32[]
+  expr 60:5     IdentExpr      :: i32[]
+  expr 60:5     IndexExpr      :: i32
+  expr 61:13    StringLitExpr  :: string
+  expr 61:25    CallExpr       :: i64
+  expr 61:25    FieldExpr      :: fn() -> i64
+  expr 61:25    IdentExpr      :: i32[]
+  expr 61:41    IdentExpr      :: i32[]
+  expr 61:41    IndexExpr      :: i32
+  expr 61:5     CallExpr       :: void
+  expr 61:5     IdentExpr      :: fn(T) -> void
+  expr 61:54    CallExpr       :: i64
+  expr 61:54    FieldExpr      :: fn() -> i64
+  expr 61:54    IdentExpr      :: i32[]
+  expr 61:70    IdentExpr      :: i32[]
+  expr 61:70    IndexExpr      :: i32
+  expr 63:14    CallExpr       :: u8[]
+  expr 63:14    CallExpr       :: u8[]
+  expr 63:14    FieldExpr      :: fn() -> u8[]
+  expr 63:14    FieldExpr      :: fn() -> u8[]
+  expr 63:14    StringLitExpr  :: string
+  expr 64:5     IdentExpr      :: u8[]
+  expr 64:5     IndexExpr      :: u8
+  expr 65:13    StringLitExpr  :: string
+  expr 65:22    CallExpr       :: i64
+  expr 65:22    FieldExpr      :: fn() -> i64
+  expr 65:22    IdentExpr      :: u8[]
+  expr 65:37    IdentExpr      :: u8[]
+  expr 65:37    IndexExpr      :: u8
+  expr 65:5     CallExpr       :: void
+  expr 65:5     IdentExpr      :: fn(T) -> void
+  expr 67:24    StructLitExpr  :: Point
+  expr 68:11    CallExpr       :: Point | string
+  expr 68:11    FieldExpr      :: fn() -> Point | string
+  expr 68:11    IdentExpr      :: Point | string
+  expr 69:14    IdentExpr      :: Point
+  expr 69:5     IfExpr         :: void
+  expr 69:8     BinaryExpr     :: bool
+  expr 69:8     IdentExpr      :: Point | string
+  expr 70:9     FieldExpr      :: i32
+  expr 70:9     IdentExpr      :: Point
+  expr 72:13    IdentExpr      :: Point
+  expr 72:5     IfExpr         :: void
+  expr 72:8     BinaryExpr     :: bool
+  expr 72:8     IdentExpr      :: Point | string
+  expr 73:17    StringLitExpr  :: string
+  expr 73:26    FieldExpr      :: i32
+  expr 73:26    IdentExpr      :: Point
+  expr 73:9     CallExpr       :: void
+  expr 73:9     IdentExpr      :: fn(T) -> void

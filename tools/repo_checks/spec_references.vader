@@ -32,7 +32,7 @@ SECTION_SIGN :: "§"
 SAME_CHAPTER_OPENING :: "(*"
 
 // What may close one, from the `*` of its title on.
-SAME_CHAPTER_CLOSINGS: string[*]: ["*, below)", "*, above)"]
+SAME_CHAPTER_CLOSINGS: string[]: ["*, below)", "*, above)"]
 
 /// The headings of SPEC.md, as citations name them.
 SpecOutline :: struct {

@@ -49,7 +49,7 @@ export Enemy :: struct {
 
 // The four ways a zombie may face at rest, a quarter turn apart: east, south,
 // west, north.
-QUARTERS: [f64, f64][*]: [
+QUARTERS: [f64, f64][]: [
     [1.0, 0.0],
     [0.0, 1.0],
     [-1.0, 0.0],
@@ -250,7 +250,7 @@ PUFF_SPRITE: i32: BLOOD_SPRITE + 3
 
 // The eight directions a zombie is seen from, an eighth of a turn apart, as
 // (along, across) its facing: `across` counts towards its left.
-EIGHTHS: [f64, f64][*]: [
+EIGHTHS: [f64, f64][]: [
     [1.0, 0.0],
     [0.70710678, 0.70710678],
     [0.0, 1.0],

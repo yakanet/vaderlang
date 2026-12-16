@@ -33,14 +33,14 @@ VERIFIER_FINDING :: "error[I7"
 CALLEE_SITES :: "tests/fixtures/callee/sites.vader"
 
 // The environment that turns the callee verifier on.
-VERIFY_CALLEES: [string, string | null][*]: [["VADER_VERIFY_CALLEES", "1"]]
+VERIFY_CALLEES: [string, string | null][]: [["VADER_VERIFY_CALLEES", "1"]]
 
 // A line of the report of the callee verifier: how many sites, then the
 // disagreement they share.
 REPORTED_LINE :: r"^    \d+ x (.*)$"
 
 // Each kind of disagreement the compiler is known to hold, with its reason.
-EXPLAINED: [string, string][*]: [
+EXPLAINED: [string, string][]: [
     [
         r"fn mul( \(per instance\))? / no call array\.(repeat|reserve)",
         "`[x] * n` emitted as the `array.repeat` intrinsic, `[] * n` as `array.reserve`",

@@ -411,7 +411,7 @@ export has_wasm_opt :: fn() -> bool {
 REBUILD :: "build it with `bash bootstrap/build.sh`"
 
 // The folders `vader` is built from.
-SOURCES: string[*]: ["vader", "lib"]
+SOURCES: string[]: ["vader", "lib"]
 
 /// Why `vader` cannot be run as the repository's: it is missing, or older than
 /// one of its sources; null when it can.

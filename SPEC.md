@@ -970,7 +970,7 @@ A module constant is frozen (§5 *Frozen values*): nothing can write it. A modul
 
 ```vader
 DIGITS :: ["0", "1", "2"]           // a string[3], frozen, built at compile time
-LIMITS: i32[*]: [10, 20, 30]        // frozen all the same: it never grows
+LIMITS: i32[]: [10, 20, 30]         // `i32[*]` is an error: a frozen array never grows
 
 @singleton
 counts :: fn() -> i32[*] = [0, 0, 0] // state: one instance, built on first call
@@ -978,7 +978,9 @@ counts :: fn() -> i32[*] = [0, 0, 0] // state: one instance, built on first call
 bump :: fn(i: i64) -> void { counts()[i] += 1 }   // persists across calls
 ```
 
-`DIGITS.clone()` is a fresh array that can be written.
+A constant written `T[*]` is an error, and one whose type is left out reads a growing value as a `T[]`. A growing array it holds deeper, in a field, is frozen with it.
+
+`DIGITS.clone()` is a fresh array that can be written, and grows.
 
 A type is printed as written (`i32[]`, `Box<Cfg>`), and `@type_name` gives the same text.
 
@@ -4483,7 +4485,7 @@ TABLE :: @comptime {
 }
 
 // typed form: built at compile time
-SQUARES: u32[*]: @comptime { ... }
+SQUARES: u32[]: @comptime { ... }
 ```
 
 A block runs as a function body, where `return` or a trailing expression gives the value. The typed form `NAME: T: @comptime <expr>` gives the value the type `T`.

@@ -3,7 +3,7 @@
 ## snippet
   storage
     const KNOWN: u64  inline
-    const LENGTHS: i64[*]  data pool #0
+    const LENGTHS: i64[]  data pool #0
     const SEED: string  inline
   snippet.SEED: string: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"  // snippet$SEED
   snippet.__comptime_KNOWN :: fn() -> u64 {  // snippet$__comptime_KNOWN
@@ -12,7 +12,7 @@
   snippet.KNOWN: u64: 14353300979366558788  // snippet$KNOWN
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __for_arr_0: i64[*] = snippet.LENGTHS
+          __for_arr_0: i64[] = snippet.LENGTHS
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

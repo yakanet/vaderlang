@@ -390,7 +390,7 @@ fn 6 snippet$main () -> i32
   call 87   ; std_console$println__string
   data.const 0 33   ; pool[0] union[]
   i32.const 0
-  array.get 32   ; union[*]
+  array.get 33   ; union[]
   call 4   ; snippet$cell_of
   call 87   ; std_console$println__string
   i32.const 0

@@ -2,14 +2,14 @@
 
 ## tests/snippets/const_nested_arrays_keep_their_element_type
   FnDecl         describe             :: fn(i32 | string) -> string
-  ConstDecl      GRID                 :: i32[*][*]
+  ConstDecl      GRID                 :: i32[*][]
   FnDecl         main                 :: fn() -> i32
   StructDecl     Point                :: Point
   ConstDecl      SHELF                :: Shelf
   StructDecl     Shelf                :: Shelf
-  expr 20:18    SeqLitExpr     :: i32[*][*]
-  expr 20:19    SeqLitExpr     :: i32[*]
-  expr 20:23    SeqLitExpr     :: i32[*]
+  expr 20:17    SeqLitExpr     :: i32[*][]
+  expr 20:18    SeqLitExpr     :: i32[*]
+  expr 20:22    SeqLitExpr     :: i32[*]
   expr 22:10    StructLitExpr  :: Shelf
   expr 23:14    SeqLitExpr     :: (i32 | string)[*]
   expr 23:18    StringLitExpr  :: string
@@ -25,17 +25,17 @@
   expr 29:72    IdentExpr      :: string
   expr 29:85    StringLitExpr  :: string
   expr 29:92    IdentExpr      :: i32
-  expr 32:13    IdentExpr      :: i32[*][*]
+  expr 32:13    IdentExpr      :: i32[*][]
   expr 33:5     CallExpr       :: void
   expr 33:5     FieldExpr      :: fn(i32) -> void
-  expr 33:5     IdentExpr      :: i32[*][*]
+  expr 33:5     IdentExpr      :: i32[*][]
   expr 33:5     IndexExpr      :: i32[*]
   expr 34:13    StringLitExpr  :: string
   expr 34:16    BinaryExpr     :: i32
-  expr 34:16    IdentExpr      :: i32[*][*]
+  expr 34:16    IdentExpr      :: i32[*][]
   expr 34:16    IndexExpr      :: i32
   expr 34:16    IndexExpr      :: i32[*]
-  expr 34:29    IdentExpr      :: i32[*][*]
+  expr 34:29    IdentExpr      :: i32[*][]
   expr 34:29    IndexExpr      :: i32
   expr 34:29    IndexExpr      :: i32[*]
   expr 34:5     CallExpr       :: void

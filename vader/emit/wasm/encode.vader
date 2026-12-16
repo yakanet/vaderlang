@@ -102,7 +102,7 @@ EXTERNAL_FUNCTION: u8: 0x00
 EXTERNAL_TABLE: u8: 0x01
 EXTERNAL_MEMORY: u8: 0x02
 // The limits of a memory of one page at least and no maximum.
-ONE_PAGE_OR_MORE: u8[*]: [0x00, 0x01]
+ONE_PAGE_OR_MORE: u8[]: [0x00, 0x01]
 // The byte that closes an expression, a function body included.
 END: u8: 0x0B
 

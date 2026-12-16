@@ -15,7 +15,7 @@ import "std/string"
 import "tools/cli_tests/cli"
 
 // The statuses a check reports.
-STATUSES: string[*]: ["ok", "warn", "fail"]
+STATUSES: string[]: ["ok", "warn", "fail"]
 
 // What `vader doctor --json` reported, and how it ended.
 Report :: struct {

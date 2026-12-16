@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const DIGITS: u8[*]  data pool #1
+    const DIGITS: u8[]  data pool #1
     const PROCESS: CLibrary  data pool #0, element 0
   snippet.sum_bytes :: fn(data: u8[], count: i32) -> i32 {  // snippet$sum_bytes
       if (i64(count) < i64(0)) || (@array.len(data) < i64(count)) {

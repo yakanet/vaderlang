@@ -54,7 +54,7 @@ export GcTypes :: struct {
 }
 
 // The scalar classes a box exists for.
-BOXED_CLASSES: Bc.ValType[*]: [
+BOXED_CLASSES: Bc.ValType[]: [
     .I8,
     .I16,
     .I32,

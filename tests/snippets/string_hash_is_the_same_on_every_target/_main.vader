@@ -9,7 +9,7 @@ import "std/console"
 
 SEED :: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-LENGTHS: i64[*]: [0, 1, 3, 4, 8, 15, 16, 17, 32, 33, 48, 49, 64]
+LENGTHS: i64[]: [0, 1, 3, 4, 8, 15, 16, 17, 32, 33, 48, 49, 64]
 
 KNOWN: u64: @comptime "content".hash()
 

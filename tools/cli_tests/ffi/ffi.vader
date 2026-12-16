@@ -20,7 +20,7 @@ import "std/task"
 import "tools/cli_tests/cli"
 
 // The two ways a native build assembles its C units.
-BUILD_MODES: string[*][*]: [[], ["--no-split"]]
+BUILD_MODES: string[*][]: [[], ["--no-split"]]
 
 // The programs of the fixtures that pass a struct by value.
 BY_VALUE :: "tests/fixtures/ffi_by_value"

@@ -190,7 +190,7 @@ union_trait_instance :: fn(u: UnionType, sym: Symbol, typed: TypedProgram) -> Tr
     }
     per_variant: Type[*][*]: []
     for v in u.variants {
-        written :: resolve_struct_trait_args(v, key, typed) else NO_TYPES
+        written :: resolve_struct_trait_args(v, key, typed) else []
         per_variant.push(with_trait_defaults(v, written, sym, typed))
     }
     args: Type[*]: []
@@ -199,8 +199,6 @@ union_trait_instance :: fn(u: UnionType, sym: Symbol, typed: TypedProgram) -> Tr
     }
     return TraitType { .symbol = sym, .args }
 }
-
-NO_TYPES: Type[*]: []
 
 // The argument at `i` every variant's instance agrees on : one type, or each
 // variant itself, which the union reads as `Self`.

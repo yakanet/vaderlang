@@ -178,7 +178,7 @@ builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[*] {
         out.push(CanonicalBuiltin { .kind = .StreamDropWritable, .type = p.type })
     }
     for t in returned_handles(f.result) {
-        kinds: CanonicalKind[*]: if t is WitStream { STREAM_READ_BUILTINS } else {
+        kinds: CanonicalKind[]: if t is WitStream { STREAM_READ_BUILTINS } else {
             FUTURE_READ_BUILTINS
         }
         for kind in kinds {
@@ -198,8 +198,8 @@ builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[*] {
     return out
 }
 
-STREAM_READ_BUILTINS: CanonicalKind[*]: [.StreamRead, .StreamCancelRead, .StreamDropReadable]
-FUTURE_READ_BUILTINS: CanonicalKind[*]: [.FutureRead, .FutureDropReadable]
+STREAM_READ_BUILTINS: CanonicalKind[]: [.StreamRead, .StreamCancelRead, .StreamDropReadable]
+FUTURE_READ_BUILTINS: CanonicalKind[]: [.FutureRead, .FutureDropReadable]
 
 // The streams and the futures `t` holds as the handles the host gives: `t`
 // itself, or the elements of a tuple.
@@ -219,7 +219,7 @@ push_handles :: fn(out: (WitStream | WitFuture)[*], t: WitType | null) -> void {
     }
 }
 
-WAITABLE_SET_BUILTINS: CanonicalKind[*]: [
+WAITABLE_SET_BUILTINS: CanonicalKind[]: [
     .WaitableSetNew,
     .WaitableJoin,
     .WaitableSetWait,

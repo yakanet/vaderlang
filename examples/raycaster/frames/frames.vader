@@ -37,7 +37,7 @@ Shot :: struct {
     minimap: bool = false
 }
 
-SHOTS: Shot[*]: [
+SHOTS: Shot[]: [
     Shot {
         .x = 1.5,
         .y = 1.5,

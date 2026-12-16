@@ -89,7 +89,7 @@ Parameter :: struct {
 
 // ---- names ----------------------------------------------------------------
 
-KEYWORDS: string[*]: [
+KEYWORDS: string[]: [
     "as", "break", "const", "continue", "decorator", "defer", "else", "enum", "export",
     "false", "fn", "for", "if", "implements", "import", "in", "is", "match", "null",
     "return", "self", "struct", "trait", "true", "yield", "module", "type", "impl",

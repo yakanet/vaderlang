@@ -26,7 +26,7 @@
   ConstDecl      SHOWN                :: string
   ConstDecl      TOP                  :: string
   ConstDecl      ZERO                 :: i32
-  ConstDecl      ZEROS                :: i32[*]
+  ConstDecl      ZEROS                :: i32[]
   expr 10:32    StringLitExpr  :: string
   expr 12:35    StringLitExpr  :: string
   expr 14:36    IntrinsicCallExpr :: string
@@ -126,7 +126,7 @@
   expr 43:13    StringLitExpr  :: string
   expr 43:16    CallExpr       :: i64
   expr 43:16    FieldExpr      :: fn() -> i64
-  expr 43:16    IdentExpr      :: i32[*]
+  expr 43:16    IdentExpr      :: i32[]
   expr 43:34    BinaryExpr     :: i32[*]
   expr 43:34    CallExpr       :: i64
   expr 43:34    FieldExpr      :: fn() -> i64

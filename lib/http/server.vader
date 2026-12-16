@@ -962,7 +962,7 @@ cut_or_null :: fn(count: i64, may_be_cut: bool) -> i64 | null {
     return null
 }
 
-BEHAVIOURS: Behaviour[*]: [
+BEHAVIOURS: Behaviour[]: [
     .ReadsNothing,
     .ReadsPart,
     .ReadsAll,
@@ -974,7 +974,7 @@ BEHAVIOURS: Behaviour[*]: [
     .RewritesRequest,
 ]
 
-SHAPES: Shape[*]: [
+SHAPES: Shape[]: [
     .NoBody,
     .Length,
     .Chunks,

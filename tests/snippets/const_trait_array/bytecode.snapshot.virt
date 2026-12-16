@@ -13,7 +13,6 @@ type 10 scalar bool
 type 11 scalar u64
 type 12 array 13
 type 13 ref snippet$Shape
-type 14 array* 13 12
 string 0 " "
 string 1 "\n"
 data 0 agg 2 struct 2 1 i32 01000000 struct 4 1 i32 02000000
@@ -85,7 +84,7 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 14   ; ref snippet$Shape[*]
+      array.get 12   ; ref snippet$Shape[]
       virtual.call 1 snippet$Shape.area -> i32
       local.set 4   ; $vcall_11
       local.get 0   ; total

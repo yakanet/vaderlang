@@ -47,7 +47,7 @@ STRING_FOR :: r"""
 UNREAD_CHECKS_PROGRAM :: "tests/snippets/unused_value_still_traps/_main.vader"
 
 // Each case, and what both backends say when it stops.
-UNREAD_CHECKS: [string, string][*]: [
+UNREAD_CHECKS: [string, string][]: [
     ["index", "out of bounds"],
     ["divide", "i32.div by zero"],
     ["remainder", "i32.mod by zero"],

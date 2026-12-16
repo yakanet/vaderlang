@@ -20,7 +20,7 @@ import "std/string"
 import "vader/tools/testing"
 
 // The folders whose modules' tests run.
-TEST_ROOTS: string[*]: ["lib", "vader", "tools"]
+TEST_ROOTS: string[]: ["lib", "vader", "tools"]
 
 // The modules of `TEST_ROOTS` that hold a test, pushed on `found` in path order.
 find_module_tests :: fn(found: Discovery) -> void {

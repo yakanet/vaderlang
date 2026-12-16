@@ -630,7 +630,7 @@ export TypedProgram :: struct {
 
     /// `FieldExpr` id -> the members a callee is offered by several impls of one
     /// trait (`Add<f64>`, `Add<Vec2>`) ; the call picks among them by its arguments.
-    overloaded_members: Map<i64, ImplMethod[*]>
+    overloaded_members: Map<i64, ImplMethod[]>
 
     /// Integer literal id -> a literal `check_expr` left free that does not fit the
     /// `i32` it defaults to: T3066 unless a later context repins it
@@ -968,7 +968,7 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .ufcs_receiver_types         = Map<i64, Type> {},
     .chosen_fns                  = Map<i64, FnCandidate> {},
     .chosen_impl_methods         = Map<i64, ImplMethod> {},
-    .overloaded_members          = Map<i64, ImplMethod[*]> {},
+    .overloaded_members          = Map<i64, ImplMethod[]> {},
     .literals_past_default       = Map<i64, AST.IntLitExpr> {},
     .static_members              = Map<i64, StaticMember> {},
     .type_param_bound_traits     = Map<i32, TypeParamBound> {},

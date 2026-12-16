@@ -4,4 +4,4 @@
 module "typed_const"
 
 MASK: u64: 0xFFFFFFFF
-NAMES: string[*]: ["a", "b"]
+NAMES: string[]: ["a", "b"]

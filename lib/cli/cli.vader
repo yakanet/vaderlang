@@ -79,7 +79,7 @@ export FlagSpec :: struct {
     kind:         FlagKind = .Str
     /// Closed value set. Empty means any string is accepted. Meaningless on
     /// `Bool`, and on `Int` the range check is the caller's business.
-    values:       ValueSpec[*] = []
+    values:       ValueSpec[] = []
     /// The flag may be given more than once: every value is kept, in order, and
     /// read with `string_flags`; `string_flag` reads the last, the only one any
     /// other flag keeps. Meaningless on `Bool`.
@@ -104,7 +104,7 @@ export CommandSpec :: struct {
     summary: string
     /// Usage tail after the action name, e.g. `"<file>"` / `"[path]"`.
     usage:   string
-    flags:   FlagSpec[*]
+    flags:   FlagSpec[]
     tail:    TailKind
 }
 

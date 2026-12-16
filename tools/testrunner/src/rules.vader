@@ -22,7 +22,7 @@ Effects :: import "vader/front/effects"
 ERROR_OPENING :: "error["
 
 // The locals the `fusion_*` snippets bind a chain to, so that it runs lazily.
-LAZY_LOCALS: string[*]: ["it", "outer", "inner"]
+LAZY_LOCALS: string[]: ["it", "outer", "inner"]
 
 // What a fixture's header says of a program the task check lets through.
 ACCEPTED :: "accepted"

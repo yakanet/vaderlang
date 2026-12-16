@@ -24,7 +24,7 @@ Node :: struct {
     next: Node | null = null
 }
 
-LIMITS: i32[*]: [10, 20, 30]
+LIMITS: i32[]: [10, 20, 30]
 
 follow :: fn(n: Node) -> Node = n.next else n
 
@@ -57,7 +57,6 @@ main :: fn() -> i32 {
     println("view ${xs[1]} ${pc.len()} ${pc[0]} ${pc[1]}")
 
     limits :: LIMITS.deep_copy()
-    limits.push(40)
     limits[0] = 1
     println("constant ${LIMITS.len()} ${LIMITS[0]} ${limits.len()} ${limits[0]}")
 

@@ -9,10 +9,10 @@
   FnDecl         build_mixed          :: fn() -> (i32[*] | string)[*]
   ConstDecl      CARD                 :: Card
   StructDecl     Card                 :: Card
-  ConstDecl      GRID                 :: string[*][*]
+  ConstDecl      GRID                 :: string[*][]
   FnDecl         kind                 :: fn(null | string | u8[]) -> string
   FnDecl         main                 :: fn() -> i32
-  ConstDecl      MIXED                :: (i32[*] | string)[*]
+  ConstDecl      MIXED                :: (i32[*] | string)[]
   FnDecl         show                 :: fn(Display) -> string
   expr 16:21    SeqLitExpr     :: u8[*]
   expr 17:22    SeqLitExpr     :: i32[*][*]
@@ -128,14 +128,14 @@
   expr 70:13    StringLitExpr  :: string
   expr 70:21    CallExpr       :: i64
   expr 70:21    FieldExpr      :: fn() -> i64
-  expr 70:21    IdentExpr      :: string[*][*]
+  expr 70:21    IdentExpr      :: string[*][]
   expr 70:35    CallExpr       :: string
   expr 70:35    IdentExpr      :: fn(Display) -> string
-  expr 70:40    IdentExpr      :: string[*][*]
+  expr 70:40    IdentExpr      :: string[*][]
   expr 70:40    IndexExpr      :: string[*]
   expr 70:5     CallExpr       :: void
   expr 70:5     IdentExpr      :: fn(T) -> void
-  expr 71:14    IdentExpr      :: (i32[*] | string)[*]
+  expr 71:14    IdentExpr      :: (i32[*] | string)[]
   expr 72:12    BinaryExpr     :: bool
   expr 72:12    IdentExpr      :: i32[*] | string
   expr 72:17    IdentExpr      :: string

@@ -40,7 +40,7 @@ StageCorpus :: struct {
     phase: string
 }
 
-STAGE_CORPORA: StageCorpus[*]: [
+STAGE_CORPORA: StageCorpus[]: [
     StageCorpus { .root = "tests/fixtures/callee", .phase = CALLEES_PHASE },
     StageCorpus { .root = "tests/fixtures/range", .phase = RANGES_PHASE },
     StageCorpus { .root = "tests/fixtures/effect", .phase = EFFECTS_PHASE },

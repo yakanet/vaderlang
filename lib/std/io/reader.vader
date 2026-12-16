@@ -344,7 +344,7 @@ cut :: fn(text: string, size: i64, capacity: i64) = BufferedReader {
 }
 
 // Every way of cutting a short source that a test is run under.
-CUTS: i64[*]: [1, 2, 3, 7, 64]
+CUTS: i64[]: [1, 2, 3, 7, 64]
 
 @test
 test_read_line_takes_each_line_without_its_break :: fn() -> void {

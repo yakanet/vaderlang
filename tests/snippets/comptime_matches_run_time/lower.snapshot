@@ -12,7 +12,7 @@
     const SHOWN: string  inline
     const TOP: string  inline
     const ZERO: i32  inline
-    const ZEROS: i32[*]  data pool #0
+    const ZEROS: i32[]  data pool #0
     global #0 i32  NAMED_PLAIN.state
   snippet$pick :: fn(x: i32) -> string {
       "int"

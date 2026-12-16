@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const LIMITS: i32[*]  data pool #0
+    const LIMITS: i32[]  data pool #0
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
   snippet.Shape :: struct { name: string, corners: Point[*], origin: Point, alias: Point }  // snippet$Shape
   snippet.Node :: struct { label: string, next: Node | null }  // snippet$Node
@@ -98,8 +98,7 @@
           __off_14 = std.core.write_int(__buf_13, __off_14, pc[1])
           std.core.finish_buffer(__buf_13, __off_14)
       } :string)
-      limits: i32[*] = std_core$Runtime$deep_copy__i32__(snippet.LIMITS)
-      @array.push(limits, 40)
+      limits: i32[] = std_core$Runtime$deep_copy__i32__(snippet.LIMITS)
       limits[0] = 1
       std.console.println<string>({
           __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(92))

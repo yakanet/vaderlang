@@ -2,18 +2,18 @@
 
 ## snippet
   storage
-    const DIGITS: string[*]  data pool #0
+    const DIGITS: string[]  data pool #0
     const GREETING: string  inline
     const LIMITS: i32[3]  data pool #1
     const MAX: i32  inline
     const MODE: Mode  inline
-    const NARROW: f32[*]  data pool #3
+    const NARROW: f32[]  data pool #3
     const ORIGIN: Spec  data pool #6, element 0
     const PAIR: [i32, string]  data pool #8, element 0
-    const RULES: Rule[*]  data pool #7
-    const SPECS: Spec[*]  data pool #5
-    const TRICKY: string[*]  data pool #4
-    const WIDE: f64[*]  data pool #2
+    const RULES: Rule[]  data pool #7
+    const SPECS: Spec[]  data pool #5
+    const TRICKY: string[]  data pool #4
+    const WIDE: f64[]  data pool #2
     global #0 i32  counts.state
     global #1 i32[*]  counts.instance
     global #2 i32  slots.state

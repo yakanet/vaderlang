@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const PALETTE: (Color | string)[*]  data pool #0
+    const PALETTE: (Color | string)[]  data pool #0
   snippet.Holder :: struct { cell: Color | string }  // snippet$Holder
   snippet.name_of :: fn(v: Color | u8) -> string {  // snippet$name_of
       if v is Color {
@@ -186,7 +186,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[*]  data pool #1
+    const POW5_128: u64[]  data pool #1
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.equals  // std_core$bool$Equals$equals
     fn std.core.bool.to_string  // std_core$bool$Display$to_string

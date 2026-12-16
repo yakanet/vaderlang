@@ -314,7 +314,7 @@ lifted_prefix :: fn(kind: LiftedKind, is_env: bool) -> string = match kind {
 }
 
 // Every kind of lifted function.
-LIFTED_KINDS: LiftedKind[*]: [.Lambda, .Defer, .Generator, .Method]
+LIFTED_KINDS: LiftedKind[]: [.Lambda, .Defer, .Generator, .Method]
 
 /// The name of the state struct of the generator function `fn_name`, its
 /// overload suffix after: `$genstate_count`. The leading `$` keeps it from any

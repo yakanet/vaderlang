@@ -160,7 +160,7 @@ DOOR_PASSABLE :: 0.9
 
 /// The levels, in the order they are played, read and checked when the program
 /// is compiled. The first, the hangar, is the one `frames` walks through.
-export LEVELS: Level[*]: @comptime [
+export LEVELS: Level[]: @comptime [
     load_level("../assets/levels/hangar.txt"),
     load_level("../assets/levels/depot.txt"),
 ]

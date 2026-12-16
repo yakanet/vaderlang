@@ -1,0 +1,18 @@
+// T3009: `push` takes an array that grows. On a slice, a fixed array or a module
+// constant, which never do, the error says so rather than that `push` does not
+// exist ; a name no function bears keeps the plain error.
+module "snippet"
+
+LIMITS: i32[]: [1, 2]
+
+add :: fn(xs: i32[], pair: i32[2]) -> void {
+    xs.push(3)
+    pair.push(3)
+    LIMITS.push(3)
+    xs.shove(3)
+}
+
+main :: fn() -> i32 {
+    add([1], [1, 2])
+    return 0
+}

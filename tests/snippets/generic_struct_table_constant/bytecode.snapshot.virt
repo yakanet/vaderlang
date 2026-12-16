@@ -11,7 +11,6 @@ type 8 array 7
 type 9 scalar bool
 type 10 scalar u64
 type 11 array 4
-type 12 array* 4 11
 string 0 "gamma="
 string 1 "gamma"
 string 2 "missing="
@@ -46,7 +45,7 @@ fn 0 snippet$lookup (string) -> i32
     if $L1 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 12   ; snippet$Spec__i32[*]
+      array.get 11   ; snippet$Spec__i32[]
       local.tee 4   ; s
       struct.get 4 0   ; snippet$Spec__i32.name
       ref.cast 2   ; string

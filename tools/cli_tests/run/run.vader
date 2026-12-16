@@ -57,7 +57,7 @@ comptime_table_program :: fn() -> string = """
         return out
     }
 
-    TABLE: i32[*]: @comptime multiples(${TABLE_ELEMENTS})
+    TABLE: i32[]: @comptime multiples(${TABLE_ELEMENTS})
 
     main :: fn() -> i32 {
         copy :: TABLE

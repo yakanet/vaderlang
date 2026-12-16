@@ -105,8 +105,8 @@ portable_acos :: fn(x: f64) -> f64 {
 // ---- arctangent ------------------------------------------------------------
 
 // atan(1/2), atan(1), atan(3/2) and atan(inf) as pairs.
-ARCTANGENT_HIGH: f64[*]: [0.4636476090008061, PI_OVER_4, 0.982793723247329, PI_OVER_2_HIGH]
-ARCTANGENT_LOW: f64[*]: [
+ARCTANGENT_HIGH: f64[]: [0.4636476090008061, PI_OVER_4, 0.982793723247329, PI_OVER_2_HIGH]
+ARCTANGENT_LOW: f64[]: [
     2.2698777452961687e-17, PI_OVER_4_LOW, 1.3903311031230998e-17, PI_OVER_2_LOW,
 ]
 

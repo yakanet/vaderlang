@@ -35,7 +35,7 @@ export PrimitiveMeta :: struct {
     is_reference: bool = false
 }
 
-export PRIMITIVE_META: PrimitiveMeta[*]: [
+export PRIMITIVE_META: PrimitiveMeta[]: [
     PrimitiveMeta {
         .name = "f32",
         .size = 4,
@@ -271,7 +271,7 @@ export core_trait_arg :: fn(t: Type, name: string) -> Type | null {
 /// The traits every enum implements with no impl written: `Equals`, comparing by
 /// variant, and `Hash`, so it keys a `Map`. `has_builtin_impl` answers the same
 /// keys without reading the array, which a read would copy.
-export ENUM_BUILTIN_TRAITS: string[*]: [EQUALS_TRAIT_KEY, HASH_TRAIT_KEY]
+export ENUM_BUILTIN_TRAITS: string[]: [EQUALS_TRAIT_KEY, HASH_TRAIT_KEY]
 
 /// Whether `t` implements `trait_key` with no impl written (`ENUM_BUILTIN_TRAITS`).
 /// Where the type is known, a call compares or hashes the integer in place; a

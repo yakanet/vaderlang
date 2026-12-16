@@ -23,7 +23,7 @@ Stage :: struct {
     snapshot: string
 }
 
-STAGES: Stage[*]: [
+STAGES: Stage[]: [
     Stage {
         .phase = "lexer",
         .dump = "lexer",

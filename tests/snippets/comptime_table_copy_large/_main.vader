@@ -14,7 +14,7 @@ squares :: fn() -> i32[*] {
     return out
 }
 
-TABLE: i32[*]: @comptime squares()
+TABLE: i32[]: @comptime squares()
 
 main :: fn() -> i32 {
     table :: TABLE

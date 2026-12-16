@@ -38,7 +38,7 @@ import "std/task"
 import "std/time"
 import "tools/cli_tests/cli"
 
-FLAGS: FlagSpec[*]: [
+FLAGS: FlagSpec[]: [
     FlagSpec {
         .name = "worker",
         .help = "Run the cases a runner writes on stdin",
@@ -88,7 +88,7 @@ scratch_root :: fn() -> string {
 }
 
 // The folders the binary is built from.
-SOURCES: string[*]: ["vader", "lib", "tools/testrunner", "tools/cli_tests"]
+SOURCES: string[]: ["vader", "lib", "tools/testrunner", "tools/cli_tests"]
 
 // The folder of the tests of the command line.
 CLI_TESTS :: "tools/cli_tests/"
@@ -216,7 +216,7 @@ runnable_phases :: fn(phases: string[*]) -> string[*] {
 }
 
 // The phases that run the `vader` the repository builds.
-VADER_PHASES: string[*]: [EXAMPLE_PHASE, NATIVE_EXAMPLE_PHASE, HOOK_PHASE, DOC_PHASE]
+VADER_PHASES: string[]: [EXAMPLE_PHASE, NATIVE_EXAMPLE_PHASE, HOOK_PHASE, DOC_PHASE]
 
 // Whether `case` runs the `vader` the repository builds: the runs of an example,
 // the driven projects, the data of the documentation, and the tests of the

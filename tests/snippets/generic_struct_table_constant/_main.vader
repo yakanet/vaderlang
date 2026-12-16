@@ -12,7 +12,7 @@ Spec :: struct<T> {
     code: T
 }
 
-SPECS: Spec<i32>[*]: [
+SPECS: Spec<i32>[]: [
     Spec<i32> { .name = "alpha", .code = 10 },
     Spec<i32> { .name = "beta",  .code = 20 },
     Spec<i32> { .name = "gamma", .code = 30 },

@@ -87,7 +87,7 @@ release_major :: fn(printed: string) -> i32 | null {
 
 /// The features wasm-opt is told the core module uses: those the emitter writes.
 /// `--all-features` would let it write some that wasmtime does not read.
-WASM_OPT_FEATURES: string[*]: [
+WASM_OPT_FEATURES: string[]: [
     "--enable-gc",
     "--enable-reference-types",
     "--enable-exception-handling",

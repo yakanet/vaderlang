@@ -19,7 +19,7 @@
   FnDecl         first_wide_square    :: fn() -> Box<i64> | null
   ConstDecl      Hour                 :: type
   StructDecl     Label                :: Label
-  ConstDecl      LABELS               :: Label[*]
+  ConstDecl      LABELS               :: Label[]
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PAIR                 :: [i32, string]
   FnDecl         show                 :: fn(Display) -> string
@@ -79,15 +79,15 @@
   expr 116:13   StringLitExpr  :: string
   expr 116:23   CallExpr       :: i64
   expr 116:23   FieldExpr      :: fn() -> i64
-  expr 116:23   IdentExpr      :: Label[*]
+  expr 116:23   IdentExpr      :: Label[]
   expr 116:39   FieldExpr      :: string
-  expr 116:39   IdentExpr      :: Label[*]
+  expr 116:39   IdentExpr      :: Label[]
   expr 116:39   IndexExpr      :: Label
   expr 116:5    CallExpr       :: void
   expr 116:5    IdentExpr      :: fn(T) -> void
   expr 116:57   BinaryExpr     :: bool
   expr 116:57   FieldExpr      :: Color
-  expr 116:57   IdentExpr      :: Label[*]
+  expr 116:57   IdentExpr      :: Label[]
   expr 116:57   IndexExpr      :: Label
   expr 116:74   DotVariantExpr :: Color
   expr 117:13   CallExpr       :: string

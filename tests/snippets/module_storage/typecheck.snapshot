@@ -3,7 +3,7 @@
 ## tests/snippets/module_storage
   FnDecl         bump                 :: fn(i64) -> void
   FnDecl         counts               :: fn() -> i32[*]
-  ConstDecl      DIGITS               :: string[*]
+  ConstDecl      DIGITS               :: string[]
   FnDecl         flags                :: fn() -> bool[*]
   ConstDecl      GREETING             :: string
   ConstDecl      LIMITS               :: i32[3]
@@ -11,24 +11,24 @@
   ConstDecl      MAX                  :: i32
   ConstDecl      MODE                 :: Mode
   EnumDecl       Mode                 :: Mode
-  ConstDecl      NARROW               :: f32[*]
+  ConstDecl      NARROW               :: f32[]
   ConstDecl      ORIGIN               :: Spec
   ConstDecl      PAIR                 :: [i32, string]
   FnDecl         queue                :: fn() -> Spec[*]
   StructDecl     Rule                 :: Rule
-  ConstDecl      RULES                :: Rule[*]
+  ConstDecl      RULES                :: Rule[]
   FnDecl         slots                :: fn() -> string[*]
   StructDecl     Spec                 :: Spec
-  ConstDecl      SPECS                :: Spec[*]
-  ConstDecl      TRICKY               :: string[*]
-  ConstDecl      WIDE                 :: f64[*]
+  ConstDecl      SPECS                :: Spec[]
+  ConstDecl      TRICKY               :: string[]
+  ConstDecl      WIDE                 :: f64[]
   expr 100:13   StringLitExpr  :: string
-  expr 100:16   IdentExpr      :: string[*]
+  expr 100:16   IdentExpr      :: string[]
   expr 100:16   IndexExpr      :: string
   expr 100:29   IdentExpr      :: i32[3]
   expr 100:29   IndexExpr      :: i32
   expr 100:42   FieldExpr      :: string
-  expr 100:42   IdentExpr      :: Spec[*]
+  expr 100:42   IdentExpr      :: Spec[]
   expr 100:42   IndexExpr      :: Spec
   expr 100:5    CallExpr       :: void
   expr 100:5    IdentExpr      :: fn(T) -> void
@@ -43,31 +43,31 @@
   expr 101:5    IdentExpr      :: fn(T) -> void
   expr 102:13   StringLitExpr  :: string
   expr 102:24   BinaryExpr     :: bool
-  expr 102:24   IdentExpr      :: f64[*]
+  expr 102:24   IdentExpr      :: f64[]
   expr 102:24   IndexExpr      :: f64
   expr 102:42   BinaryExpr     :: bool
-  expr 102:42   IdentExpr      :: f32[*]
+  expr 102:42   IdentExpr      :: f32[]
   expr 102:42   IndexExpr      :: f32
   expr 102:5    CallExpr       :: void
   expr 102:5    IdentExpr      :: fn(T) -> void
-  expr 103:13   IdentExpr      :: string[*]
+  expr 103:13   IdentExpr      :: string[]
   expr 103:13   IndexExpr      :: string
   expr 103:5    CallExpr       :: void
   expr 103:5    IdentExpr      :: fn(T) -> void
   expr 104:13   StringLitExpr  :: string
   expr 104:25   CallExpr       :: i64
   expr 104:25   FieldExpr      :: fn() -> i64
-  expr 104:25   IdentExpr      :: string[*]
+  expr 104:25   IdentExpr      :: string[]
   expr 104:41   CallExpr       :: i64
   expr 104:41   FieldExpr      :: fn() -> i64
-  expr 104:41   IdentExpr      :: string[*]
+  expr 104:41   IdentExpr      :: string[]
   expr 104:5    CallExpr       :: void
   expr 104:5    IdentExpr      :: fn(T) -> void
   expr 104:62   FieldExpr      :: i32
-  expr 104:62   IdentExpr      :: Spec[*]
+  expr 104:62   IdentExpr      :: Spec[]
   expr 104:62   IndexExpr      :: Spec
   expr 105:13   FieldExpr      :: string
-  expr 105:13   IdentExpr      :: Rule[*]
+  expr 105:13   IdentExpr      :: Rule[]
   expr 105:13   IndexExpr      :: Rule
   expr 105:5    CallExpr       :: void
   expr 105:5    IdentExpr      :: fn(T) -> void
@@ -75,18 +75,18 @@
   expr 106:24   CallExpr       :: i64
   expr 106:24   FieldExpr      :: Mode[*]
   expr 106:24   FieldExpr      :: fn() -> i64
-  expr 106:24   IdentExpr      :: Rule[*]
+  expr 106:24   IdentExpr      :: Rule[]
   expr 106:24   IndexExpr      :: Rule
   expr 106:48   CallExpr       :: i32
   expr 106:48   IdentExpr      :: type
   expr 106:5    CallExpr       :: void
   expr 106:5    IdentExpr      :: fn(T) -> void
   expr 106:52   FieldExpr      :: Mode[*]
-  expr 106:52   IdentExpr      :: Rule[*]
+  expr 106:52   IdentExpr      :: Rule[]
   expr 106:52   IndexExpr      :: Mode
   expr 106:52   IndexExpr      :: Rule
   expr 106:74   FieldExpr      :: string
-  expr 106:74   IdentExpr      :: Rule[*]
+  expr 106:74   IdentExpr      :: Rule[]
   expr 106:74   IndexExpr      :: Rule
   expr 109:5    CallExpr       :: void
   expr 109:5    IdentExpr      :: fn(i64) -> void
@@ -259,24 +259,24 @@
   expr 170:5    IdentExpr      :: fn(T) -> void
   expr 46:13    StringLitExpr  :: string
   expr 48:13    DotVariantExpr :: Mode
-  expr 50:20    SeqLitExpr     :: string[*]
-  expr 50:21    StringLitExpr  :: string
-  expr 50:26    StringLitExpr  :: string
-  expr 50:31    StringLitExpr  :: string
+  expr 50:19    SeqLitExpr     :: string[]
+  expr 50:20    StringLitExpr  :: string
+  expr 50:25    StringLitExpr  :: string
+  expr 50:30    StringLitExpr  :: string
   expr 52:11    SeqLitExpr     :: i32[3]
-  expr 53:15    SeqLitExpr     :: f64[*]
-  expr 54:17    SeqLitExpr     :: f32[*]
-  expr 55:20    SeqLitExpr     :: string[*]
-  expr 55:21    StringLitExpr  :: string
-  expr 55:29    StringLitExpr  :: string
-  expr 57:17    SeqLitExpr     :: Spec[*]
+  expr 53:14    SeqLitExpr     :: f64[]
+  expr 54:16    SeqLitExpr     :: f32[]
+  expr 55:19    SeqLitExpr     :: string[]
+  expr 55:20    StringLitExpr  :: string
+  expr 55:28    StringLitExpr  :: string
+  expr 57:16    SeqLitExpr     :: Spec[]
   expr 58:20    StringLitExpr  :: string
   expr 58:5     StructLitExpr  :: Spec
   expr 59:20    StringLitExpr  :: string
   expr 59:5     StructLitExpr  :: Spec
   expr 63:15    StructLitExpr  :: Spec
   expr 63:30    StringLitExpr  :: string
-  expr 65:17    SeqLitExpr     :: Rule[*]
+  expr 65:16    SeqLitExpr     :: Rule[]
   expr 66:5     StructLitExpr  :: Rule
   expr 67:17    StringLitExpr  :: string
   expr 68:18    SeqLitExpr     :: Mode[*]

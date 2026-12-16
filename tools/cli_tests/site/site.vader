@@ -34,7 +34,7 @@ CONTENT :: "site/content"
 FENCE :: "```"
 
 // The environment every program and build of the site runs in.
-VIRTUAL_CLOCK: [string, string | null][*]: [["VADER_VIRTUAL_CLOCK", "1"]]
+VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
 // A fenced block of a page.
 Block :: struct {

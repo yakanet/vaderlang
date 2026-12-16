@@ -2,18 +2,18 @@
 
 ## tests/snippets/array_add_concat
   StructDecl     Item                 :: Item
-  ConstDecl      LEFT                 :: Item[*]
+  ConstDecl      LEFT                 :: Item[]
   FnDecl         main                 :: fn() -> i32
-  ConstDecl      RIGHT                :: Item[*]
-  expr 17:16    SeqLitExpr     :: Item[*]
-  expr 17:17    StructLitExpr  :: Item
-  expr 17:32    StringLitExpr  :: string
-  expr 17:46    SeqLitExpr     :: string[*]
-  expr 17:47    StringLitExpr  :: string
-  expr 18:17    SeqLitExpr     :: Item[*]
-  expr 18:18    StructLitExpr  :: Item
-  expr 18:33    StringLitExpr  :: string
-  expr 18:47    SeqLitExpr     :: string[*]
+  ConstDecl      RIGHT                :: Item[]
+  expr 17:15    SeqLitExpr     :: Item[]
+  expr 17:16    StructLitExpr  :: Item
+  expr 17:31    StringLitExpr  :: string
+  expr 17:45    SeqLitExpr     :: string[*]
+  expr 17:46    StringLitExpr  :: string
+  expr 18:16    SeqLitExpr     :: Item[]
+  expr 18:17    StructLitExpr  :: Item
+  expr 18:32    StringLitExpr  :: string
+  expr 18:46    SeqLitExpr     :: string[*]
   expr 21:15    SeqLitExpr     :: i32[]
   expr 22:15    SeqLitExpr     :: i32[]
   expr 23:15    BinaryExpr     :: i32[*]
@@ -69,8 +69,8 @@
   expr 34:5     CallExpr       :: void
   expr 34:5     IdentExpr      :: fn(T) -> void
   expr 38:13    BinaryExpr     :: Item[*]
-  expr 38:13    IdentExpr      :: Item[*]
-  expr 38:20    IdentExpr      :: Item[*]
+  expr 38:13    IdentExpr      :: Item[]
+  expr 38:20    IdentExpr      :: Item[]
   expr 39:13    StringLitExpr  :: string
   expr 39:24    CallExpr       :: i64
   expr 39:24    FieldExpr      :: fn() -> i64

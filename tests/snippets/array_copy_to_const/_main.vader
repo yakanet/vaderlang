@@ -36,7 +36,7 @@ Item :: struct {
     inner: Inner[*]
 }
 
-ITEMS: Item[*]: [
+ITEMS: Item[]: [
     Item { .name = "first", .inner = [Inner { .tag = "a" }] },
     Item { .name = "second", .inner = [] },
 ]

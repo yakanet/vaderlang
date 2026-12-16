@@ -3,8 +3,8 @@
 ## snippet
   storage
     const CARD: Card  data pool #0, element 0
-    const GRID: string[*][*]  data pool #1
-    const MIXED: (i32[*] | string)[*]  data pool #2
+    const GRID: string[*][]  data pool #1
+    const MIXED: (i32[*] | string)[]  data pool #2
   snippet.Card :: struct { weights: u8[*], rows: i32[*][*], either: null | string | u8[*] }  // snippet$Card
   snippet.build_card :: fn() -> Card {  // snippet$build_card
       weights: u8[*] = @array.reserve(i64(3))
@@ -122,7 +122,7 @@
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
       {
-          __for_arr_8: (i32[*] | string)[*] = snippet.MIXED
+          __for_arr_8: (i32[*] | string)[] = snippet.MIXED
           __for_len_9: i64 = @array.len(__for_arr_8)
           __for_i_10: i64 = 0
           for __for_i_10 < __for_len_9 {
@@ -156,7 +156,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[*]  data pool #3
+    const POW5_128: u64[]  data pool #3
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

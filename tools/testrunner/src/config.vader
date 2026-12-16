@@ -56,13 +56,13 @@ ConfigProblems :: struct {
 CONFIG_FILE :: "_config.json"
 
 // The keys of a `_config.json`, and those each run takes.
-CONFIG_KEYS: string[*]: ["phases", "modules", "native", "vm", "wasi", "unordered"]
-NATIVE_KEYS: string[*]: ["skip", "skip_on"]
-VM_KEYS: string[*]: ["skip", "skip_on", "from"]
-WASI_KEYS: string[*]: ["skip", "differs"]
+CONFIG_KEYS: string[]: ["phases", "modules", "native", "vm", "wasi", "unordered"]
+NATIVE_KEYS: string[]: ["skip", "skip_on"]
+VM_KEYS: string[]: ["skip", "skip_on", "from"]
+WASI_KEYS: string[]: ["skip", "differs"]
 
 // The platforms `skip_on` may name: the names `host_platform` gives.
-PLATFORMS: string[*]: ["darwin", "linux", "win32"]
+PLATFORMS: string[]: ["darwin", "linux", "win32"]
 
 // The `_config.json` of the snippet in `dir`, or what is wrong with it.
 read_config :: fn(dir: string) -> SnippetConfig | ConfigProblems {

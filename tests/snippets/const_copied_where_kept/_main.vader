@@ -14,17 +14,17 @@ Counter :: struct {
 }
 
 START :: Counter { .n = 1 }
-PRIMES: i32[*]: [2, 3, 5]
-STARTS: Counter[*]: [START, START]
+PRIMES: i32[]: [2, 3, 5]
+STARTS: Counter[]: [START, START]
 ALIAS :: START
 
 start :: fn() -> Counter = START
 
 first_prime :: fn() -> i32 = PRIMES[0]
 
-primes :: fn() -> i32[*] = PRIMES
+primes :: fn() -> i32[] = PRIMES
 
-starts :: fn() -> Counter[*] = STARTS
+starts :: fn() -> Counter[] = STARTS
 
 alias :: fn() -> Counter = ALIAS
 

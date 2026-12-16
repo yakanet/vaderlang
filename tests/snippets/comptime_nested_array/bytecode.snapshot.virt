@@ -27,12 +27,11 @@ type 24 scalar f32
 type 25 scalar f64
 type 26 array 8
 type 27 array 17
-type 28 array* 29 27
+type 28 array 29 27
 type 29 array* 3 17
 type 30 array 31
 type 31 union any 12,3
-type 32 array* 31 30
-type 33 array 16
+type 32 array 16
 string 0 "null"
 string 1 "string"
 string 2 "array "
@@ -219,7 +218,7 @@ fn 2 snippet$main () -> i32
   local.set 0   ; __p_0
   data.const 1 27   ; pool[1] string[][]
   i32.const 1
-  array.get 28   ; string[*][*]
+  array.get 28   ; string[*][]
   call 0   ; snippet$show
   local.tee 1   ; __p_1
   string.byte_len
@@ -268,7 +267,7 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 3   ; __buf_2
       local.get 2   ; $call_25
-      array.get 32   ; union[*]
+      array.get 30   ; union[]
       local.tee 4   ; m
       type_check 3   ; string
       if $L2 void
@@ -2181,11 +2180,11 @@ fn 38 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 3 33   ; pool[3] u64[]
+  data.const 3 32   ; pool[3] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 3 33   ; pool[3] u64[]
+  data.const 3 32   ; pool[3] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

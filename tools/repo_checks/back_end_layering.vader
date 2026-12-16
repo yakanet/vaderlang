@@ -15,7 +15,7 @@ module "tools/repo_checks"
 import "std/iter"
 import "std/string"
 
-CHECKED_TREES: string[*]: [
+CHECKED_TREES: string[]: [
     "vader/midir",
     "vader/emit",
     "vader/lower/ir",
@@ -24,7 +24,7 @@ CHECKED_TREES: string[*]: [
 ]
 
 // The libraries a checked tree may import.
-LIBRARIES: string[*]: ["std", "toolchain", "json"]
+LIBRARIES: string[]: ["std", "toolchain", "json"]
 
 // What an import opens with, after its alias if it has one.
 IMPORT_OPENING :: "import \""

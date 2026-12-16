@@ -304,13 +304,13 @@ export impl_type_params_of :: fn(impl_: ImplDecl, resolved: ResolvedModule) -> T
 
 // ---- query API ------------------------------------------------------------
 
-NO_IMPLS: ImplEntry[*]: []
+NO_IMPLS: ImplEntry[]: []
 
 /// The impls of the trait `trait_key` whose target is `target`.
 ///
 /// @param target     an `impl_base_key`.
 /// @param trait_key  a `trait_key`.
-export impls_of :: fn(self: ImplRegistry, target: string, trait_key: string) -> ImplEntry[*] {
+export impls_of :: fn(self: ImplRegistry, target: string, trait_key: string) -> ImplEntry[] {
     found :: self.by_target["${target}::${trait_key}"] else return NO_IMPLS
     return found
 }
@@ -318,7 +318,7 @@ export impls_of :: fn(self: ImplRegistry, target: string, trait_key: string) -> 
 /// The impls whose target is `target`, every trait together.
 ///
 /// @param target  an `impl_base_key`.
-export impls_on :: fn(self: ImplRegistry, target: string) -> ImplEntry[*] {
+export impls_on :: fn(self: ImplRegistry, target: string) -> ImplEntry[] {
     found :: self.by_base[target] else return NO_IMPLS
     return found
 }
@@ -345,7 +345,7 @@ any_instance_impl :: fn(entries: ImplEntry[]) -> bool {
 ///
 /// @param receiver   the type asked about.
 /// @param trait_key  a `trait_key`.
-export impls_for :: fn(self: ImplRegistry, receiver: Type, trait_key: string) -> ImplEntry[*] =
+export impls_for :: fn(self: ImplRegistry, receiver: Type, trait_key: string) -> ImplEntry[] =
     covering_first(self.impls_of(impl_base_key(receiver), trait_key), receiver)
 
 /// `entries` that cover `receiver`, the instance impls first, less the generic impls
@@ -354,7 +354,7 @@ export impls_for :: fn(self: ImplRegistry, receiver: Type, trait_key: string) ->
 ///
 /// @param entries   impls of `receiver`'s base.
 /// @param receiver  the type asked about.
-export covering_first :: fn(entries: ImplEntry[*], receiver: Type) -> ImplEntry[*] {
+export covering_first :: fn(entries: ImplEntry[], receiver: Type) -> ImplEntry[] {
     if !any_instance_impl(entries) {
         return entries
     }

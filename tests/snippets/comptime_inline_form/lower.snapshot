@@ -4,7 +4,7 @@
   storage
     const ANSWER: i32  inline
     const PICKED: i32  inline
-    const SQUARES: u32[*]  data pool #0
+    const SQUARES: u32[]  data pool #0
   snippet.__comptime_SQUARES :: fn() -> u32[*] {  // snippet$__comptime_SQUARES
       r: u32[*] = @array.reserve(i64(6))
       {

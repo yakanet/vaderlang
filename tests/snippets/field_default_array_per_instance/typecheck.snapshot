@@ -1,13 +1,13 @@
 # Typecheck
 
 ## tests/snippets/field_default_array_per_instance
+  ConstDecl      EMPTY                :: Log
   StructDecl     Log                  :: Log
   FnDecl         main                 :: fn() -> i32
-  ConstDecl      NO_TAGS              :: string[*]
   StructDecl     Tagged               :: Tagged
-  expr 11:21    SeqLitExpr     :: string[*]
-  expr 14:24    SeqLitExpr     :: string[*]
-  expr 18:23    IdentExpr      :: string[*]
+  expr 12:24    SeqLitExpr     :: string[*]
+  expr 15:10    StructLitExpr  :: Log
+  expr 18:17    IdentExpr      :: Log
   expr 22:10    StructLitExpr  :: Log
   expr 23:10    StructLitExpr  :: Log
   expr 24:18    StringLitExpr  :: string
@@ -53,22 +53,26 @@
   expr 32:62    IndexExpr      :: Log
   expr 34:10    StructLitExpr  :: Tagged
   expr 35:10    StructLitExpr  :: Tagged
-  expr 36:17    StringLitExpr  :: string
+  expr 36:23    StringLitExpr  :: string
   expr 36:5     CallExpr       :: void
+  expr 36:5     FieldExpr      :: Log
   expr 36:5     FieldExpr      :: fn(string) -> void
   expr 36:5     FieldExpr      :: string[*]
   expr 36:5     IdentExpr      :: Tagged
   expr 37:13    StringLitExpr  :: string
   expr 37:35    CallExpr       :: i64
+  expr 37:35    FieldExpr      :: Log
   expr 37:35    FieldExpr      :: fn() -> i64
   expr 37:35    FieldExpr      :: string[*]
   expr 37:35    IdentExpr      :: Tagged
   expr 37:5     CallExpr       :: void
   expr 37:5     IdentExpr      :: fn(T) -> void
-  expr 37:51    CallExpr       :: i64
-  expr 37:51    FieldExpr      :: fn() -> i64
-  expr 37:51    FieldExpr      :: string[*]
-  expr 37:51    IdentExpr      :: Tagged
-  expr 37:67    CallExpr       :: i64
-  expr 37:67    FieldExpr      :: fn() -> i64
-  expr 37:67    IdentExpr      :: string[*]
+  expr 37:57    CallExpr       :: i64
+  expr 37:57    FieldExpr      :: Log
+  expr 37:57    FieldExpr      :: fn() -> i64
+  expr 37:57    FieldExpr      :: string[*]
+  expr 37:57    IdentExpr      :: Tagged
+  expr 37:79    CallExpr       :: i64
+  expr 37:79    FieldExpr      :: fn() -> i64
+  expr 37:79    FieldExpr      :: string[*]
+  expr 37:79    IdentExpr      :: Log

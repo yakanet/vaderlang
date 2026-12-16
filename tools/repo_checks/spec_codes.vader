@@ -26,7 +26,7 @@ Family :: struct {
     letter: string
 }
 
-FAMILIES: Family[*]: [
+FAMILIES: Family[]: [
     Family { .enum_name = "LexerCode", .letter = "L" },
     Family { .enum_name = "ParserCode", .letter = "P" },
     Family { .enum_name = "ResolverCode", .letter = "R" },

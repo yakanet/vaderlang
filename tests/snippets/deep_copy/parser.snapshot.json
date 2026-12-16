@@ -136,8 +136,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i32"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -1159,30 +1158,6 @@
                   "field": "deep_copy"
                 },
                 "args": []
-              }
-            },
-            {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "FieldExpr",
-                  "target": {
-                    "kind": "IdentExpr",
-                    "name": "limits"
-                  },
-                  "field": "push"
-                },
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "IntLitExpr",
-                      "value": "40n"
-                    },
-                    "spread": false
-                  }
-                ]
               }
             },
             {

@@ -1,10 +1,14 @@
-// Pushing onto a module constant grows it: the push would land on a copy rebuilt
-// at the read and be lost. T3072, `push` modifying what it is lent.
+// Pushing onto an array a module constant holds grows it: the push would land on a
+// copy rebuilt at the read and be lost. T3072, `push` modifying what it is lent.
 module "snippet"
 
-WORDS: string[*]: ["fn", "if"]
+Lexicon :: struct {
+    words: string[*]
+}
+
+LEXICON :: Lexicon { .words = ["fn", "if"] }
 
 main :: fn() -> i32 {
-    WORDS.push("else")
+    LEXICON.words.push("else")
     return 0
 }

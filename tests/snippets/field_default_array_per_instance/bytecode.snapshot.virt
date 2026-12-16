@@ -3,9 +3,9 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 array* 3 5
-type 5 array 3
-type 6 struct snippet$Log { lines:4 }
+type 4 struct snippet$Log { lines:5 }
+type 5 array* 3 6
+type 6 array 3
 type 7 struct snippet$Tagged { tags:4 }
 type 8 struct std_core$Buffer {  }
 type 9 scalar i64
@@ -13,8 +13,8 @@ type 10 scalar u8
 type 11 array 10
 type 12 scalar bool
 type 13 scalar u64
-type 14 array 6
-type 15 array* 6 14
+type 14 array 4
+type 15 array* 4 14
 string 0 "first"
 string 1 "two literals: "
 string 2 " "
@@ -23,8 +23,8 @@ string 4 "one literal run twice: "
 string 5 "t"
 string 6 "a module constant: "
 string 7 "\n"
-data 0 str
-import 0 __copy__string__ __copy__string__ service=deep_copy result_type=4 param_types=4 param_c_out= param_by_address= (ref) -> ref
+data 0 structs 4 1 1 array 6 0
+import 0 __copy__snippet_Log __copy__snippet_Log service=deep_copy result_type=4 param_types=4 param_c_out= param_by_address= (ref) -> ref
 import 1 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 2 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
@@ -39,14 +39,14 @@ fn 0 snippet$main () -> i32
   local __off_1 i64
   local $len_16 i64
   local _ i32
-  array.new 5 0   ; string[]
-  struct.new 6   ; snippet$Log
+  array.new 6 0   ; string[]
+  struct.new 4   ; snippet$Log
   local.set 0   ; a
-  array.new 5 0   ; string[]
-  struct.new_stack 6   ; snippet$Log
+  array.new 6 0   ; string[]
+  struct.new_stack 4   ; snippet$Log
   local.set 1   ; b
   local.get 0   ; a
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   string.const 0   ; "first"
   array.push 3   ; string
   i64.const 55
@@ -60,7 +60,7 @@ fn 0 snippet$main () -> i32
   call 3   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; a
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -74,7 +74,7 @@ fn 0 snippet$main () -> i32
   call 3   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 1   ; b
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -96,12 +96,12 @@ fn 0 snippet$main () -> i32
     i32.const 2
     i32.lt
     if $L1 void
-      array.new 5 0   ; string[]
-      struct.new 6   ; snippet$Log
+      array.new 6 0   ; string[]
+      struct.new 4   ; snippet$Log
       local.set 1   ; b
       local.get 0   ; a
       local.get 1   ; b
-      array.push 6   ; snippet$Log
+      array.push 4   ; snippet$Log
       local.get 5   ; _
       i32.const 1
       i32.add
@@ -112,7 +112,7 @@ fn 0 snippet$main () -> i32
   local.get 0   ; a
   i32.const 0
   array.get 15   ; snippet$Log[*]
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   string.const 3   ; "x"
   array.push 3   ; string
   i64.const 64
@@ -128,7 +128,7 @@ fn 0 snippet$main () -> i32
   local.get 0   ; a
   i32.const 0
   array.get 15   ; snippet$Log[*]
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 1   ; b
@@ -144,7 +144,7 @@ fn 0 snippet$main () -> i32
   local.get 0   ; a
   i32.const 1
   array.get 15   ; snippet$Log[*]
-  struct.get 6 0   ; snippet$Log.lines
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 1   ; b
@@ -156,16 +156,21 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __off_1
   call 2   ; std_core$finish_buffer
   call 8   ; std_console$println__string
-  data.const 0 5   ; pool[0] string[]
-  call.import 0   ; __copy__string__
+  data.const 0 14   ; pool[0] snippet$Log[]
+  i64.const 0
+  array.get 14 safe   ; snippet$Log[]
+  call.import 0   ; __copy__snippet_Log
   struct.new 7   ; snippet$Tagged
   local.set 0   ; a
-  data.const 0 5   ; pool[0] string[]
-  call.import 0   ; __copy__string__
+  data.const 0 14   ; pool[0] snippet$Log[]
+  i64.const 0
+  array.get 14 safe   ; snippet$Log[]
+  call.import 0   ; __copy__snippet_Log
   struct.new_stack 7   ; snippet$Tagged
   local.set 1   ; b
   local.get 0   ; a
   struct.get 7 0   ; snippet$Tagged.tags
+  struct.get 4 0   ; snippet$Log.lines
   string.const 5   ; "t"
   array.push 3   ; string
   i64.const 81
@@ -180,6 +185,7 @@ fn 0 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 0   ; a
   struct.get 7 0   ; snippet$Tagged.tags
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -194,6 +200,7 @@ fn 0 snippet$main () -> i32
   local.set 3   ; __off_1
   local.get 1   ; b
   struct.get 7 0   ; snippet$Tagged.tags
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -206,7 +213,10 @@ fn 0 snippet$main () -> i32
   string.const 2   ; " "
   call 3   ; std_core$write_string_at
   local.set 3   ; __off_1
-  data.const 0 5   ; pool[0] string[]
+  data.const 0 14   ; pool[0] snippet$Log[]
+  i64.const 0
+  array.get 14 safe   ; snippet$Log[]
+  struct.get 4 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0

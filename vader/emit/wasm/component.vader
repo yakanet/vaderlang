@@ -275,7 +275,7 @@ TYPE_BOUND_SUB_RESOURCE: u8: 0x01
 
 // A function type's results: one unnamed value, or none.
 ONE_RESULT: u8: 0x00
-NO_RESULT: u8[*]: [0x01, 0x00]
+NO_RESULT: u8[]: [0x01, 0x00]
 // A case of a variant that refines none of the others.
 NO_REFINEMENT: u8: 0x00
 // An optional type left out, or given.
@@ -285,13 +285,13 @@ SOME_TYPE: u8: 0x01
 NO_OPTIONS: u8: 0x00
 // The options of a built-in that copies through the memory 0 and returns
 // `BLOCKED` rather than wait.
-ASYNC_WITH_MEMORY: u8[*]: [0x02, 0x06, 0x03, 0x00]
+ASYNC_WITH_MEMORY: u8[]: [0x02, 0x06, 0x03, 0x00]
 // The options of a lowered function: async for an async function; UTF-8
 // strings and the allocator, the core function 0, for one that `allocates`; the
 // memory 0 for those and for one whose result comes back through the memory.
 lowering_options :: fn(f: WitFunction) -> u8[*] {
     allocating :: allocates(f)
-    options: u8[*][*]: []
+    options: u8[][*]: []
     if f.is_async {
         options.push([ASYNC_OPTION])
     }
@@ -313,14 +313,14 @@ lowering_options :: fn(f: WitFunction) -> u8[*] {
 
 ASYNC_OPTION: u8: 0x06
 UTF8_OPTION: u8: 0x00
-MEMORY_OPTION: u8[*]: [0x03, 0x00]
-REALLOC_OPTION: u8[*]: [0x04, 0x00]
+MEMORY_OPTION: u8[]: [0x03, 0x00]
+REALLOC_OPTION: u8[]: [0x04, 0x00]
 // The option of a cancellation that returns once the copy or the subtask has
 // stopped.
 NOT_ASYNC: u8: 0x00
 // `waitable-set.wait` and `poll` on the memory 0, which no cancellation
 // interrupts.
-NOT_CANCELLABLE_ON_MEMORY: u8[*]: [0x00, 0x00]
+NOT_CANCELLABLE_ON_MEMORY: u8[]: [0x00, 0x00]
 // An import or export name that is a plain name, with no version or URL.
 PLAIN_NAME: u8: 0x00
 // An export whose type is not ascribed.
@@ -884,7 +884,7 @@ canonical_opcode :: fn(k: CanonicalKind) -> u8 = match k {
 
 // The options of the built-in `b`: a read that the host writes a string or a list
 // into takes the allocator, its strings UTF-8.
-builtin_options :: fn(b: CanonicalBuiltin) -> u8[*] {
+builtin_options :: fn(b: CanonicalBuiltin) -> u8[] {
     if builtin_allocates(b) {
         return ASYNC_WITH_ALLOCATOR
     }
@@ -909,9 +909,9 @@ builtin_allocates :: fn(b: CanonicalBuiltin) -> bool {
 
 // The options of a read that copies through the memory 0, its strings UTF-8 in
 // room the allocator gives, and returns `BLOCKED` rather than wait.
-ASYNC_WITH_ALLOCATOR: u8[*]: [0x04, 0x06, 0x00, 0x03, 0x00, 0x04, 0x00]
+ASYNC_WITH_ALLOCATOR: u8[]: [0x04, 0x06, 0x00, 0x03, 0x00, 0x04, 0x00]
 
-kind_options :: fn(k: CanonicalKind) -> u8[*] = match k {
+kind_options :: fn(k: CanonicalKind) -> u8[] = match k {
     .StreamNew          -> []
     .StreamRead         -> ASYNC_WITH_MEMORY
     .StreamWrite        -> ASYNC_WITH_MEMORY
@@ -946,8 +946,8 @@ NOT_CANCELLABLE: u8: 0x00
 // The slots of the thread's context, each an `i32`: the slot of the thread's
 // record (`threads.vader`), then the address of its block of the memory
 // (`arena.vader`).
-RECORD_SLOT: u8[*]: [0x7F, 0x00]
-BLOCK_SLOT: u8[*]: [0x7F, 0x01]
+RECORD_SLOT: u8[]: [0x7F, 0x00]
+BLOCK_SLOT: u8[]: [0x7F, 0x01]
 
 // ---- instances ------------------------------------------------------------
 

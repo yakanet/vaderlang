@@ -82,7 +82,7 @@ export EXIT_THREADS :: "exit_threads"
 
 /// The functions the compiler calls with no source that writes their name: a
 /// load that keeps only what is reached keeps them.
-export CALLED_BY_NAME: string[*]: [GATE_OR_NEW, RUN_GATED, GATE_MONITOR, EXIT_THREADS]
+export CALLED_BY_NAME: string[]: [GATE_OR_NEW, RUN_GATED, GATE_MONITOR, EXIT_THREADS]
 
 // The id of the loaded module declared as `name`.
 find_module_id :: fn(project: LoadedProject, name: string) -> string | null {

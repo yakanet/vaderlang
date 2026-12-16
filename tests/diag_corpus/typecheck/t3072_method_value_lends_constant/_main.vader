@@ -5,10 +5,14 @@ module "main"
 
 import "std/console"
 
-WEIGHTS: i32[*]: [1, 2]
+Scale :: struct {
+    weights: i32[*]
+}
+
+SCALE :: Scale { .weights = [1, 2] }
 
 main :: fn() -> i32 {
-    add :: WEIGHTS.push
+    add :: SCALE.weights.push
     add(3)
     return 0
 }

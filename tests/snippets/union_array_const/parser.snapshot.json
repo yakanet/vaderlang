@@ -197,8 +197,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Cell"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -233,8 +232,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Cell"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -274,8 +272,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Mixed"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -314,8 +311,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Small"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -346,8 +342,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Wide"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -378,8 +373,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Shape"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -431,8 +425,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Holder"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",

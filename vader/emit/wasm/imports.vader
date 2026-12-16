@@ -53,7 +53,7 @@ ImportedFunctions :: struct {
 }
 
 // The built-ins of a program that starts threads.
-THREAD_BUILTINS: CanonicalKind[*]: [
+THREAD_BUILTINS: CanonicalKind[]: [
     .ThreadNewIndirect,
     .ThreadResumeLater,
     .ThreadYield,
@@ -78,7 +78,7 @@ WAIT_FOR: ComponentFunction: ComponentFunction {
 }
 
 // The built-ins a read with a deadline calls beside those of its stream.
-DEADLINE_BUILTINS: CanonicalKind[*]: [.WaitableSetPoll, .SubtaskCancel, .SubtaskDrop]
+DEADLINE_BUILTINS: CanonicalKind[]: [.WaitableSetPoll, .SubtaskCancel, .SubtaskDrop]
 
 // The imports of `m`, their core types interned in `types`, and `get-arguments`
 // when the entry `takes_arguments`.

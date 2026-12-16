@@ -39,8 +39,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "i64"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",

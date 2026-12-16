@@ -10,7 +10,7 @@
   StructDecl     Maybe                :: Maybe
   ConstDecl      PICKED               :: i32
   FnDecl         some_or_none         :: fn(i32) -> Maybe | null
-  ConstDecl      SQUARES              :: u32[*]
+  ConstDecl      SQUARES              :: u32[]
   expr 18:1     IdentExpr      :: fn() -> u32[*]
   expr 18:12    CallExpr       :: u32[*]
   expr 19:16    SeqLitExpr     :: u32[*]
@@ -45,7 +45,7 @@
   expr 45:16    FieldExpr      :: i32
   expr 45:16    IdentExpr      :: Maybe
   expr 51:13    StringLitExpr  :: string
-  expr 51:16    IdentExpr      :: u32[*]
+  expr 51:16    IdentExpr      :: u32[]
   expr 51:16    IndexExpr      :: u32
   expr 51:5     CallExpr       :: void
   expr 51:5     IdentExpr      :: fn(T) -> void

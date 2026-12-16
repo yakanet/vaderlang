@@ -17,7 +17,7 @@ Shelf :: struct {
     points: (Point | null)[*]
 }
 
-GRID: i32[*][*]: [[], [1, 2]]
+GRID: i32[*][]: [[], [1, 2]]
 
 SHELF :: Shelf {
     .mixed = [1, "a", 2],

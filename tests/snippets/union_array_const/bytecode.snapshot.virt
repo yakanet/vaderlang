@@ -19,20 +19,14 @@ type 16 scalar u64
 type 17 array* 10 18
 type 18 array 10
 type 19 array 2
-type 20 array* 2 19
-type 21 array 5
-type 22 array* 5 21
-type 23 array 9
-type 24 array* 9 23
-type 25 array 26
-type 26 union any 15,4
-type 27 array* 26 25
-type 28 array 29
-type 29 union ref 11,12
-type 30 array* 29 28
-type 31 array 13
-type 32 array* 13 31
-type 33 array 16
+type 20 array 5
+type 21 array 9
+type 22 array 23
+type 23 union any 15,4
+type 24 array 25
+type 25 union ref 11,12
+type 26 array 13
+type 27 array 16
 string 0 "i32 "
 string 1 "string "
 string 2 "f64 "
@@ -259,7 +253,7 @@ fn 3 snippet$main () -> i32
     if $L1 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 20   ; union[*]
+      array.get 19   ; union[]
       call 0   ; snippet$cell
       call 39   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -282,7 +276,7 @@ fn 3 snippet$main () -> i32
     if $L3 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 20   ; union[*]
+      array.get 19   ; union[]
       call 0   ; snippet$cell
       call 39   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -296,7 +290,7 @@ fn 3 snippet$main () -> i32
   retag 3   ; i32
   call 0   ; snippet$cell
   call 39   ; std_console$println__string
-  data.const 2 21   ; pool[2] union[]
+  data.const 2 20   ; pool[2] union[]
   local.tee 0   ; __for_arr_0
   array.len
   local.set 1   ; __for_len_1
@@ -309,7 +303,7 @@ fn 3 snippet$main () -> i32
     if $L5 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 22   ; union[*]
+      array.get 20   ; union[]
       call 1   ; snippet$mixed
       call 39   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -319,7 +313,7 @@ fn 3 snippet$main () -> i32
       br $L4
     end $L5
   end $L4
-  data.const 3 23   ; pool[3] union[]
+  data.const 3 21   ; pool[3] union[]
   local.tee 0   ; __for_arr_0
   array.len
   local.set 1   ; __for_len_1
@@ -332,7 +326,7 @@ fn 3 snippet$main () -> i32
     if $L7 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 24   ; union[*]
+      array.get 21   ; union[]
       call 2   ; snippet$small
       call 39   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -342,7 +336,7 @@ fn 3 snippet$main () -> i32
       br $L6
     end $L7
   end $L6
-  data.const 4 25   ; pool[4] union[]
+  data.const 4 22   ; pool[4] union[]
   local.tee 0   ; __for_arr_0
   array.len
   local.set 1   ; __for_len_1
@@ -355,7 +349,7 @@ fn 3 snippet$main () -> i32
     if $L9 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 27   ; union[*]
+      array.get 22   ; union[]
       local.tee 3   ; w
       type_check 15   ; i64
       if $L10 void
@@ -399,7 +393,7 @@ fn 3 snippet$main () -> i32
       br $L8
     end $L9
   end $L8
-  data.const 5 28   ; pool[5] union[]
+  data.const 5 24   ; pool[5] union[]
   local.tee 0   ; __for_arr_0
   array.len
   local.set 1   ; __for_len_1
@@ -412,7 +406,7 @@ fn 3 snippet$main () -> i32
     if $L12 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 30   ; union[*]
+      array.get 24   ; union[]
       local.tee 5   ; __buf_15
       type_check 11   ; snippet$Circle
       if $L13 void
@@ -475,7 +469,7 @@ fn 3 snippet$main () -> i32
       br $L11
     end $L12
   end $L11
-  data.const 6 31   ; pool[6] snippet$Holder[]
+  data.const 6 26   ; pool[6] snippet$Holder[]
   local.tee 0   ; __for_arr_0
   array.len
   local.set 1   ; __for_len_1
@@ -488,7 +482,7 @@ fn 3 snippet$main () -> i32
     if $L15 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 32   ; snippet$Holder[*]
+      array.get 26   ; snippet$Holder[]
       local.tee 5   ; __buf_15
       struct.get 13 0   ; snippet$Holder.label
       ref.cast 4   ; string
@@ -1572,11 +1566,11 @@ fn 21 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 7 33   ; pool[7] u64[]
+  data.const 7 27   ; pool[7] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 7 33   ; pool[7] u64[]
+  data.const 7 27   ; pool[7] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

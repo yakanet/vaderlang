@@ -47,14 +47,14 @@ GREETING :: "hello"
 // Enum: a value through and through, like a primitive.
 MODE: Mode: .Fast
 // Annotated -> pooled.
-DIGITS: string[*]: ["0", "1", "2"]
+DIGITS: string[]: ["0", "1", "2"]
 // Unannotated -> same storage.
 LIMITS :: [10, 20, 30]
-WIDE: f64[*]: [1.5, 2.5, 3.5]
-NARROW: f32[*]: [0.25, 0.5]
-TRICKY: string[*]: [r"a\b", "x"]
+WIDE: f64[]: [1.5, 2.5, 3.5]
+NARROW: f32[]: [0.25, 0.5]
+TRICKY: string[]: [r"a\b", "x"]
 // Struct elements pool as an aggregate.
-SPECS: Spec[*]: [
+SPECS: Spec[]: [
     Spec { .name = "alpha", .code = 1 },
     Spec { .name = "beta",  .code = 2 },
 ]
@@ -62,7 +62,7 @@ SPECS: Spec[*]: [
 // read a `pool[k][0]` pointer to one read-only static.
 ORIGIN: Spec: Spec { .name = "origin", .code = 0 }
 // Depth 2: each struct points at its own baked array of enums.
-RULES: Rule[*]: [
+RULES: Rule[]: [
     Rule {
         .name = "size_of",
         .modes = [.Small],

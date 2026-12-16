@@ -3,7 +3,7 @@
 
 module "vars"
 
-export LIMITS: i32[*]: [7, 8]
+export LIMITS: i32[]: [7, 8]
 
 @singleton
 export totals :: fn() -> i32[*] = [0]

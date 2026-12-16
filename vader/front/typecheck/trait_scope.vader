@@ -109,8 +109,8 @@ imports_trait :: fn(scope: TraitScope, trait_sym: Symbol) -> bool {
 /// @param file     the file of the call.
 /// @param typed    the module checking the call.
 export members_in_scope :: fn(
-    members: ImplMethod[*], file: string, typed: TypedProgram,
-) -> ImplMethod[*] {
+    members: ImplMethod[], file: string, typed: TypedProgram,
+) -> ImplMethod[] {
     for m in members {
         if !member_in_scope(m, file, typed) {
             return seen_members(members, file, typed)
@@ -120,7 +120,7 @@ export members_in_scope :: fn(
 }
 
 // The members of `members` whose trait `file` sees, in a new array.
-seen_members :: fn(members: ImplMethod[], file: string, typed: TypedProgram) -> ImplMethod[*] {
+seen_members :: fn(members: ImplMethod[], file: string, typed: TypedProgram) -> ImplMethod[] {
     out: ImplMethod[*]: []
     for m in members {
         if member_in_scope(m, file, typed) {

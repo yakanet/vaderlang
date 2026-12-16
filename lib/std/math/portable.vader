@@ -206,7 +206,7 @@ multiply_high_64 :: fn(a: u64, b: u64) -> u64 {
 // the start, and holds round(2^17 / (sqrt(lo) + sqrt(hi))), the value of least
 // relative error over it. A table, not a `@comptime` value: computing it takes
 // `sqrt`, which reads it where no libm is.
-RECIPROCAL_SQRT_TABLE: u16[*]: [
+RECIPROCAL_SQRT_TABLE: u16[]: [
     0xB451, 0xB2F0, 0xB196, 0xB044, 0xAEF9, 0xADB6, 0xAC79, 0xAB43,
     0xAA14, 0xA8EB, 0xA7C8, 0xA6AA, 0xA592, 0xA480, 0xA373, 0xA26B,
     0xA168, 0xA06A, 0x9F70, 0x9E7B, 0x9D8A, 0x9C9D, 0x9BB5, 0x9AD1,

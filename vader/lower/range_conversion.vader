@@ -269,7 +269,7 @@ lower_in_type :: fn(ctx: FnLowerCtx, binary: BinaryExpr) -> LoweredExpr {
 // The values `x in t` tests against, `t` as this instance reads it : an enum's runs of
 // values, the Unicode scalar values, an integer type's bounds ; null for any other
 // type.
-tested_runs :: fn(ctx: FnLowerCtx, t: Type) -> Interval[*] | null {
+tested_runs :: fn(ctx: FnLowerCtx, t: Type) -> Interval[] | null {
     if t is EnumType && t.data == null {
         return enum_value_runs(t)
     }

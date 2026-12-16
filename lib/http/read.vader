@@ -330,7 +330,7 @@ cut :: fn(text: string, size: i64) = BufferedReader {
 
 // Every way of cutting a message that a test is run under: a parser that
 // reads ahead breaks where a line break or a field is cut in two.
-CUTS: i64[*]: [1, 2, 3, 7, 4096]
+CUTS: i64[]: [1, 2, 3, 7, 4096]
 
 whole :: fn(text: string) = cut(text, 4096)
 

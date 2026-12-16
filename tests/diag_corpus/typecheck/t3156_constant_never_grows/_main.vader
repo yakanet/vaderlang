@@ -1,0 +1,32 @@
+// T3156: a module constant is frozen, so one written `T[*]` would never grow. It
+// is written `T[]`, or `T[N]`; a growing array made from it is a copy. The type of
+// a field stays the struct's: `TEAM.names` is frozen with the constant.
+module "snippet"
+
+LIMITS: i32[*]: [10, 20, 30]
+
+@alias
+Buffer :: i32[*]
+
+ROWS: Buffer: [1, 2]
+
+SIZES: i32[]: [1, 2]
+PAIR: i32[2]: [1, 2]
+
+Team :: struct {
+    names: string[*]
+}
+
+TEAM: Team: Team { .names = ["ada"] }
+
+numbers :: fn() -> i32[*] = [4, 5]
+
+// Its type left out, a growing value is read as a slice, which no `T[*]` takes.
+NUMBERS :: @comptime numbers()
+
+main :: fn() -> i32 {
+    copy: i32[*]: SIZES.clone()
+    copy.push(3)
+    grown: i32[*]: NUMBERS
+    return i32(copy.len() + LIMITS.len() + ROWS.len() + PAIR.len() + TEAM.names.len() + grown.len())
+}

@@ -17,10 +17,8 @@ type 14 array 13
 type 15 struct __Tuple_i32_string_d0b3dcb6 { _0:4,_1:3 }
 type 16 array 15
 type 17 array 2
-type 18 array* 2 17
-type 19 array 7
-type 20 array* 7 19
-type 21 array 11
+type 18 array 7
+type 19 array 11
 string 0 " has no parent"
 string 1 " under "
 string 2 "box "
@@ -235,7 +233,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 2   ; __buf_1
       local.get 5   ; $cast_37
-      array.get 18   ; snippet$Item[*]
+      array.get 17   ; snippet$Item[]
       call 0   ; snippet$describe
       call 34   ; std_console$println__string
       local.get 5   ; $cast_37
@@ -245,7 +243,7 @@ fn 1 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  data.const 2 19   ; pool[2] snippet$Row[]
+  data.const 2 18   ; pool[2] snippet$Row[]
   local.tee 2   ; __buf_1
   array.len
   local.set 1   ; $call_7
@@ -258,7 +256,7 @@ fn 1 snippet$main () -> i32
     if $L3 void
       local.get 2   ; __buf_1
       local.get 5   ; $cast_37
-      array.get 20   ; snippet$Row[*]
+      array.get 18   ; snippet$Row[]
       local.tee 6   ; row
       struct.get 7 0   ; snippet$Row.code
       ref.cast 4   ; i32
@@ -1152,11 +1150,11 @@ fn 16 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 3 21   ; pool[3] u64[]
+  data.const 3 19   ; pool[3] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 3 21   ; pool[3] u64[]
+  data.const 3 19   ; pool[3] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

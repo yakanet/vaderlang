@@ -320,7 +320,7 @@ check_const_value :: fn(cd: AST.ConstDecl, typed: TypedProgram, diags: Diagnosti
     got :: check_expr(cd.value, annot, typed, diags)
     check_no_singleton_call(cd, typed, diags)
     if annot == null {
-        inferred :: default_if_free(got)
+        inferred :: frozen_const_type(default_if_free(got))
         typed.decl_types[sym.id] = inferred
         if leaves_export_type_to_inference(cd, inferred) {
             detail :: "write `${cd.name}: ${display_type(inferred)}: ...`"
@@ -328,9 +328,24 @@ check_const_value :: fn(cd: AST.ConstDecl, typed: TypedProgram, diags: Diagnosti
         }
         return
     }
+    written :: cd.ty
+    if written != null && annot is ArrayType && annot.kind == .Dynamic {
+        diags.push(typecheck_error(.ConstantNeverGrows, written.span,
+            "declare `${cd.name}: ${display_type(frozen_const_type(annot))}`"))
+    }
     // Held to its written type as a typed local is, through an `Into` the
     // lowering then runs.
     emit_mismatch_if(got, annot, cd.span, cd.value, .TypeMismatch, typed, diags)
+}
+
+// The type a constant is read at when its value is a `t`: a growing array is seen
+// as a slice, since nothing grows a frozen value. The arrays its elements hold keep
+// their kind, which the types that declare them give.
+frozen_const_type :: fn(t: Type) -> Type {
+    if t is ArrayType && t.kind == .Dynamic {
+        return mk_array(t.element)
+    }
+    return t
 }
 
 // An exported constant with no type written nor shown by its value: another

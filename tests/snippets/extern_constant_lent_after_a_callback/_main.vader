@@ -9,9 +9,9 @@ import "std/console"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern(PROCESS) count_matching :: fn(@c(length = count) items: i32[*], count: i64, keep: fn(i32) -> i32) -> i32
+@extern(PROCESS) count_matching :: fn(@c(length = count) items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
 
-EVENS_AND_ODDS: i32[*]: [1, 2, 3, 4, 5, 6]
+EVENS_AND_ODDS: i32[]: [1, 2, 3, 4, 5, 6]
 
 is_even :: fn(x: i32) -> i32 = if x % 2 == 0 { 1 } else { 0 }
 

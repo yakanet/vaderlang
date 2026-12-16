@@ -1,99 +1,99 @@
 # effects
 
 ## frozen
-fn writes_a_field 26:8
+fn writes_a_field 31:8
   none
-fn pushes_onto_a_table 30:8
+fn pushes_onto_a_held_array 35:8
   none
-fn bump 34:8
+fn bump 39:8
   assigned c.n
-fn bumps_a_constant 38:8
+fn bumps_a_constant 43:8
   none
-fn lends_to_a_callback 42:8
+fn lends_to_a_callback 47:8
   none
-fn binds_a_constant 46:8
+fn binds_a_constant 51:8
   none
-fn binds_an_untouched_constant 51:8
+fn binds_an_untouched_constant 56:8
   none
-fn stores_a_constant 56:8
+fn stores_a_constant 61:8
   none
-fn returns_a_constant 58:8
+fn returns_a_constant 63:8
   none
-fn reads_a_constant 60:8
+fn reads_a_constant 65:8
   none
-fn binds_a_view 62:8
+fn binds_a_view 67:8
   none
-fn iterates_a_table 67:8
+fn iterates_a_table 72:8
   none
-fn stores_an_untouched_constant 79:8
+fn stores_an_untouched_constant 84:8
   none
-fn writes_a_copy 82:8
+fn writes_a_copy 87:8
   none
-fn hands_back 88:8
+fn hands_back 93:8
   returned c
-fn bumps_what_a_call_returns 90:8
+fn bumps_what_a_call_returns 95:8
   none
-fn set 94:8
+fn set 99:8
   assigned c.n
-fn fill 99:8
+fn fill 104:8
   assigned c.n
-fn fills_a_constant 106:8
+fn fills_a_constant 111:8
   none
-fn clear 119:8
+fn clear 124:8
   assigned n.kids[]...
-fn clears_a_constant 126:8
+fn clears_a_constant 131:8
   none
-fn writes_a_view 132:8
+fn writes_a_view 137:8
   none
-fn keeps_a_view 141:8
+fn keeps_a_view 146:8
   none
-fn hands_a_view 143:8
+fn hands_a_view 148:8
   none
-fn zero_first 145:1
+fn zero_first 150:1
   assigned b[]
-fn writes_a_handed_view 149:8
+fn writes_a_handed_view 154:8
   none
-fn writes_a_copy_of_a_view 154:8
+fn writes_a_copy_of_a_view 159:8
   none
-fn view_or_failure 164:8
+fn view_or_failure 169:8
   none
-fn keeps_a_failure 173:8
+fn keeps_a_failure 178:8
   resized out
 
 # frozen
-  frozen 27:5 write fault CFG
-    assigned CFG.n frozen 27:5
-  frozen 31:5 call fault TABLE
-    resized TABLE by `push` frozen 31:5
-  frozen 39:10 call fault CFG
-    via `bump` (`c`) frozen 39:5
-    assigned c.n frozen 35:5
-  frozen 43:7 unknown call CFG
-  frozen 47:5 binding shared CFG
-  frozen 52:5 binding shared UNTOUCHED
-  frozen 56:62 copy CFG
-  frozen 58:44 copy CFG
-  frozen 69:9 binding shared TABLE
-  frozen 80:36 copy elided UNTOUCHED
-  frozen 83:5 copy CFG
-  frozen 91:21 call fault CFG
-    via `bump` (`c`) frozen 91:5
-    assigned c.n frozen 35:5
-  frozen 107:10 call fault CFG
-    via `fill` (`c`) frozen 107:5
-    via `set` (`c`) frozen 103:5
-    assigned c.n frozen 95:5
-  frozen 127:11 call fault TREE
-    via `clear` (`n`) frozen 127:5
-    assigned n.kids[]... frozen 121:9
-  frozen 133:5 write fault bytes()
-    assigned bs[] frozen 134:5
-  frozen 141:62 view kept bytes()
-  frozen 143:48 view returned bytes()
-  frozen 150:16 call fault hands_a_view()
-    via `zero_first` (`b`) frozen 150:5
-    assigned b[] frozen 146:5
-  frozen 168:12 view returned bytes()
+  frozen 32:5 write fault CFG
+    assigned CFG.n frozen 32:5
+  frozen 36:5 call fault STORED
+    resized STORED.rows by `push` frozen 36:5
+  frozen 44:10 call fault CFG
+    via `bump` (`c`) frozen 44:5
+    assigned c.n frozen 40:5
+  frozen 48:7 unknown call CFG
+  frozen 52:5 binding shared CFG
+  frozen 57:5 binding shared UNTOUCHED
+  frozen 61:62 copy CFG
+  frozen 63:44 copy CFG
+  frozen 74:9 binding shared TABLE
+  frozen 85:36 copy elided UNTOUCHED
+  frozen 88:5 copy CFG
+  frozen 96:21 call fault CFG
+    via `bump` (`c`) frozen 96:5
+    assigned c.n frozen 40:5
+  frozen 112:10 call fault CFG
+    via `fill` (`c`) frozen 112:5
+    via `set` (`c`) frozen 108:5
+    assigned c.n frozen 100:5
+  frozen 132:11 call fault TREE
+    via `clear` (`n`) frozen 132:5
+    assigned n.kids[]... frozen 126:9
+  frozen 138:5 write fault bytes()
+    assigned bs[] frozen 139:5
+  frozen 146:62 view kept bytes()
+  frozen 148:48 view returned bytes()
+  frozen 155:16 call fault hands_a_view()
+    via `zero_first` (`b`) frozen 155:5
+    assigned b[] frozen 151:5
+  frozen 173:12 view returned bytes()
 write fault: 2, call fault: 6, unknown call: 1, copy: 3, copy elided: 1, binding shared: 3, copy unread: 0, view kept: 1, view returned: 2
 
 # variance
@@ -102,12 +102,12 @@ covariant: 0, breaks: 0, unknown callee: 0
 functions: 280, unsettled: 0
 
 # Diagnostics
-[27:5] error[T3070] a frozen value cannot be modified: `CFG` is a module constant, and `CFG.n` is assigned ; a name bound to it holds a copy to modify
-[31:5] error[T3072] a frozen value cannot be lent to a function that modifies it: `TABLE` is a module constant, and `push` modifies it (`TABLE` grows) ; a name bound to it holds a copy to modify
-[39:10] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `bump` modifies it (`c.n` is assigned) ; a name bound to it holds a copy to modify
-[91:21] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `bump` modifies it (`c.n` is assigned) ; a name bound to it holds a copy to modify
-[107:10] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `fill` modifies it through `set` (`c.n` is assigned) ; a name bound to it holds a copy to modify
-[127:11] error[T3072] a frozen value cannot be lent to a function that modifies it: `TREE` is a module constant, and `clear` modifies it (`n.kids[]...` is assigned) ; a name bound to it holds a copy to modify
-[133:5] error[T3070] a frozen value cannot be modified: `bytes()` returns a view of a string's bytes, and `bs[]` is assigned ; `.clone()` makes a copy to modify
-[141:62] error[T3071] a view of a string's bytes cannot be kept: `bytes()` returns a view of a string's bytes ; `.clone()` makes a copy to keep
-[150:16] error[T3072] a frozen value cannot be lent to a function that modifies it: `hands_a_view()` returns a view of a string's bytes, and `zero_first` modifies it (`b[]` is assigned) ; `.clone()` makes a copy to modify
+[32:5] error[T3070] a frozen value cannot be modified: `CFG` is a module constant, and `CFG.n` is assigned ; a name bound to it holds a copy to modify
+[36:5] error[T3072] a frozen value cannot be lent to a function that modifies it: `STORED` is a module constant, and `push` modifies it (`STORED.rows` grows) ; a name bound to it holds a copy to modify
+[44:10] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `bump` modifies it (`c.n` is assigned) ; a name bound to it holds a copy to modify
+[96:21] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `bump` modifies it (`c.n` is assigned) ; a name bound to it holds a copy to modify
+[112:10] error[T3072] a frozen value cannot be lent to a function that modifies it: `CFG` is a module constant, and `fill` modifies it through `set` (`c.n` is assigned) ; a name bound to it holds a copy to modify
+[132:11] error[T3072] a frozen value cannot be lent to a function that modifies it: `TREE` is a module constant, and `clear` modifies it (`n.kids[]...` is assigned) ; a name bound to it holds a copy to modify
+[138:5] error[T3070] a frozen value cannot be modified: `bytes()` returns a view of a string's bytes, and `bs[]` is assigned ; `.clone()` makes a copy to modify
+[146:62] error[T3071] a view of a string's bytes cannot be kept: `bytes()` returns a view of a string's bytes ; `.clone()` makes a copy to keep
+[155:16] error[T3072] a frozen value cannot be lent to a function that modifies it: `hands_a_view()` returns a view of a string's bytes, and `zero_first` modifies it (`b[]` is assigned) ; `.clone()` makes a copy to modify

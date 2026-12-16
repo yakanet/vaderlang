@@ -21,7 +21,7 @@ bump :: fn(c: L.Cfg) -> void {
 
 hands_out :: fn() -> L.Cfg = L.CFG
 
-limits :: fn() -> i32[*] = CAPS
+limits :: fn() -> i32[] = CAPS
 
 main :: fn() -> i32 {
     c :: L.Cfg { .n = 9 }

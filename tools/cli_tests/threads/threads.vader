@@ -27,15 +27,15 @@ Engine :: enum {
     Vm,
 }
 
-ENGINES: Engine[*]: [.Debug, .Release, .Vm]
+ENGINES: Engine[]: [.Debug, .Release, .Vm]
 
 // The environment of a run on the virtual clock.
-VIRTUAL_CLOCK: [string, string | null][*]: [["VADER_VIRTUAL_CLOCK", "1"]]
+VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
 // What the stress modes of the collector check, each on a run of its own. The
 // VM runs the compile before the program under the mode too, which takes minutes
 // under the first two.
-GC_MODES: string[*]: [
+GC_MODES: string[]: [
     "",
     "VADER_GC_STRESS",
     "VADER_GC_STRESS_MAJOR",
@@ -44,7 +44,7 @@ GC_MODES: string[*]: [
     "VADER_GC_NO_CSTACK_SCAN",
     "VADER_GC_VERIFY",
 ]
-VM_GC_MODES: string[*]: [
+VM_GC_MODES: string[]: [
     "",
     "VADER_GC_STRESS_SWITCH",
     "VADER_GC_CHECK_BOX",
@@ -144,7 +144,7 @@ expect_cancelled_at_exit :: fn(name: string, stdout: string, stderr: string) -> 
 
 // The cases that end well: what each shows, its name in the fixture, and what it
 // prints.
-CLEAN_CASES: [string, string, string][*]: [
+CLEAN_CASES: [string, string, string][]: [
     ["the ready threads run in turn", "take_turns", "a0\nb0\nc0\na1\nb1\nc1\njoined\n"],
     ["a wake does not end a sleep", "real_sleep", "slept at least 20 ms\n"],
     [
@@ -388,7 +388,7 @@ test_a_deadlock_stops_the_program_and_names_the_threads :: fn() -> void {
 
 // The environment of a run on eight workers, where a thread whose task ended
 // lingers before it leaves the runtime.
-LINGERING_ENDS: [string, string | null][*]: [
+LINGERING_ENDS: [string, string | null][]: [
     ["VADER_THREADS", "8"],
     ["VADER_SCHEDULER_SLOW_END", "1"],
 ]
@@ -453,20 +453,20 @@ test_a_test_that_leaves_a_thread_fails_and_the_thread_ends_before_the_next :: fn
 }
 
 // The environment of a run on eight workers whose young generations fill fast.
-SMALL_YOUNG_ON_EIGHT: [string, string | null][*]: [
+SMALL_YOUNG_ON_EIGHT: [string, string | null][]: [
     ["VADER_THREADS", "8"],
     ["VADER_GC_YOUNG_BYTES", "1m"],
 ]
 
 // The cases where a thread holds young values under the monitor, and what each
 // prints.
-UNDER_THE_MONITOR: [string, string][*]: [
+UNDER_THE_MONITOR: [string, string][]: [
     ["born_under_monitor", "the rows held under the monitor survived\n"],
     ["race_young_array", "160 races over young arrays\n"],
 ]
 
 // The cases where a thread waits for a parking lock, and what each prints.
-PARKING_LOCKS: [string, string][*]: [
+PARKING_LOCKS: [string, string][]: [
     ["lock_held_asleep", "the parking lock waited for its holder\n"],
     ["lock_waiter_cancelled", "a cancelled waiter left the lock to the next: 1 took it\n"],
 ]

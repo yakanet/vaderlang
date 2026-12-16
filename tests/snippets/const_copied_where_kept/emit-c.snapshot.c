@@ -36,12 +36,12 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_0_e0),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(7u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(5u, 1u, &vader_data_0_buf);
 static const VADER_ARRAY_STATIC_BUF(int32_t, 3) vader_data_1_buf = {
 	VADER_STATIC_BUF_HEADER(3u, VADER_ARRAY_KIND_I32, 3u),
 	.slots = { (int32_t) UINT64_C(2), (int32_t) UINT64_C(3), (int32_t) UINT64_C(5) },
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(5u, 3u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(4u, 3u, &vader_data_1_buf);
 static const struct vader_struct_snippet$Counter_t vader_data_2_e0 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(1),
 };
@@ -55,7 +55,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_2_buf = {
 		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_2_e1),
 	},
 };
-static const vader_array_t vader_data_2 = VADER_STATIC_ARRAY(7u, 2u, &vader_data_2_buf);
+static const vader_array_t vader_data_2 = VADER_STATIC_ARRAY(5u, 2u, &vader_data_2_buf);
 static const struct vader_struct_snippet$Counter_t vader_data_3_e0 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(1),
 };
@@ -65,7 +65,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_3_buf = {
 		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_3_e0),
 	},
 };
-static const vader_array_t vader_data_3 = VADER_STATIC_ARRAY(7u, 1u, &vader_data_3_buf);
+static const vader_array_t vader_data_3 = VADER_STATIC_ARRAY(5u, 1u, &vader_data_3_buf);
 
 static void* snippet$alias(void);
 static void snippet$bump(void* l0);
@@ -88,7 +88,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[15] = {
+const vader_type_info_t vader_type_info_table[13] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Counter_t),
 		.slot_size = 8,
@@ -100,31 +100,23 @@ const vader_type_info_t vader_type_info_table[15] = {
 	},
 	[5] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[6] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
-	},
-	[7] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
-	},
-	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 8 },
-	[10] = { .slot_size = 4 },
-	[11] = { .slot_size = 1 },
-	[12] = {
+	[7] = { .slot_size = 8 },
+	[8] = { .slot_size = 4 },
+	[9] = { .slot_size = 1 },
+	[10] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
 	},
-	[13] = { .slot_size = 1 },
-	[14] = { .slot_size = 8 },
+	[11] = { .slot_size = 1 },
+	[12] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 15;
+const size_t vader_type_info_count = 13;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -151,7 +143,7 @@ static void* vader_host___copy__snippet_Counter__(void* a0) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 12u);
+	return (void*) vader_string_bytes(a0, 10u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

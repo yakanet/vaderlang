@@ -286,8 +286,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Item"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",
@@ -396,8 +395,7 @@
           "element": {
             "kind": "IdentExpr",
             "name": "Row"
-          },
-          "suffix": "[*]"
+          }
         },
         "value": {
           "kind": "SeqLitExpr",

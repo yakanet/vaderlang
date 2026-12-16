@@ -23,7 +23,7 @@ Holder :: struct {
     cell: Color | string
 }
 
-PALETTE: (Color | string)[*]: [.Blue, "ink"]
+PALETTE: (Color | string)[]: [.Blue, "ink"]
 
 name_of :: fn(v: Shown) -> string = if v is Color { "color ${v}" } else { "byte ${v}" }
 

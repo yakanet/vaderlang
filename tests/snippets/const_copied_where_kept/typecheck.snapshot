@@ -7,23 +7,23 @@
   StructDecl     Counter              :: Counter
   FnDecl         first_prime          :: fn() -> i32
   FnDecl         main                 :: fn() -> i32
-  ConstDecl      PRIMES               :: i32[*]
-  FnDecl         primes               :: fn() -> i32[*]
+  ConstDecl      PRIMES               :: i32[]
+  FnDecl         primes               :: fn() -> i32[]
   ConstDecl      START                :: Counter
   FnDecl         start                :: fn() -> Counter
-  ConstDecl      STARTS               :: Counter[*]
-  FnDecl         starts               :: fn() -> Counter[*]
+  ConstDecl      STARTS               :: Counter[]
+  FnDecl         starts               :: fn() -> Counter[]
   expr 16:10    StructLitExpr  :: Counter
-  expr 17:17    SeqLitExpr     :: i32[*]
-  expr 18:21    SeqLitExpr     :: Counter[*]
-  expr 18:22    IdentExpr      :: Counter
-  expr 18:29    IdentExpr      :: Counter
+  expr 17:16    SeqLitExpr     :: i32[]
+  expr 18:20    SeqLitExpr     :: Counter[]
+  expr 18:21    IdentExpr      :: Counter
+  expr 18:28    IdentExpr      :: Counter
   expr 19:10    IdentExpr      :: Counter
   expr 21:28    IdentExpr      :: Counter
-  expr 23:30    IdentExpr      :: i32[*]
+  expr 23:30    IdentExpr      :: i32[]
   expr 23:30    IndexExpr      :: i32
-  expr 25:28    IdentExpr      :: i32[*]
-  expr 27:32    IdentExpr      :: Counter[*]
+  expr 25:27    IdentExpr      :: i32[]
+  expr 27:31    IdentExpr      :: Counter[]
   expr 29:28    IdentExpr      :: Counter
   expr 32:5     BinaryExpr     :: i32
   expr 32:5     FieldExpr      :: i32
@@ -45,16 +45,16 @@
   expr 40:13    IdentExpr      :: fn() -> i32
   expr 40:5     CallExpr       :: void
   expr 40:5     IdentExpr      :: fn(T) -> void
-  expr 41:13    CallExpr       :: i32[*]
+  expr 41:13    CallExpr       :: i32[]
   expr 41:13    CallExpr       :: i64
   expr 41:13    FieldExpr      :: fn() -> i64
-  expr 41:13    IdentExpr      :: fn() -> i32[*]
+  expr 41:13    IdentExpr      :: fn() -> i32[]
   expr 41:5     CallExpr       :: void
   expr 41:5     IdentExpr      :: fn(T) -> void
-  expr 42:13    CallExpr       :: Counter[*]
+  expr 42:13    CallExpr       :: Counter[]
   expr 42:13    CallExpr       :: i64
   expr 42:13    FieldExpr      :: fn() -> i64
-  expr 42:13    IdentExpr      :: fn() -> Counter[*]
+  expr 42:13    IdentExpr      :: fn() -> Counter[]
   expr 42:5     CallExpr       :: void
   expr 42:5     IdentExpr      :: fn(T) -> void
   expr 43:13    CallExpr       :: Counter

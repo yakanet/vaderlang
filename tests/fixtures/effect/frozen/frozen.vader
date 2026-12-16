@@ -19,16 +19,21 @@ export Holder :: struct {
     cfg: Cfg
 }
 
+export Table :: struct {
+    rows: Cfg[*]
+}
+
 export CFG :: Cfg { .n = 1 }
-export TABLE: Cfg[*]: [Cfg { .n = 1 }]
+export TABLE: Cfg[]: [Cfg { .n = 1 }]
+export STORED :: Table { .rows = [] }
 export UNTOUCHED :: Untouched { .n = 1 }
 
 export writes_a_field :: fn() -> void {
     CFG.n = 2
 }
 
-export pushes_onto_a_table :: fn() -> void {
-    TABLE.push(Cfg { .n = 2 })
+export pushes_onto_a_held_array :: fn() -> void {
+    STORED.rows.push(Cfg { .n = 2 })
 }
 
 export bump :: fn(c: Cfg) -> void {

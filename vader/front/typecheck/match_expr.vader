@@ -358,11 +358,11 @@ infer_match :: fn(
 // by the arm's own check when no value is left at all ; values out of the type are
 // T3066's.
 covering :: fn(
-    uncovered: Interval[*],
-    whole: Interval[*],
+    uncovered: Interval[],
+    whole: Interval[],
     pattern: AST.Pattern,
     diags: Diagnostic[*],
-) -> Interval[*] {
+) -> Interval[] {
     if pattern is AST.OrPattern {
         left := uncovered
         for sub in pattern.patterns {
@@ -469,7 +469,7 @@ counted_integer :: fn(scrut: Type) -> Type | null {
 }
 
 // The values of `counted` (`integer_set`), null when there is none.
-integer_set_of :: fn(counted: Type | null) -> Interval[*] | null {
+integer_set_of :: fn(counted: Type | null) -> Interval[] | null {
     if counted == null {
         return null
     }

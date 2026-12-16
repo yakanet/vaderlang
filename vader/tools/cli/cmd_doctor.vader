@@ -189,7 +189,7 @@ check_cc :: fn(cc: string) -> Check {
 /// user reaching this list has already overridden the host default. MSVC's `cl` is
 /// deliberately absent: `build.ps1` states it is not supported, so naming it
 /// would send someone down a path the toolchain does not take.
-CC_CANDIDATES: string[*]: ["cc", "gcc", "clang"]
+CC_CANDIDATES: string[]: ["cc", "gcc", "clang"]
 
 // The first of `names` that resolves on PATH, or "" when none does.
 first_available :: fn(names: string[]) -> string {

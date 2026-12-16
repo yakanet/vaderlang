@@ -31,7 +31,7 @@ import "vader/tools/dump"
 
 // Where a program looks for its temporary folder: `TMPDIR` on POSIX, `TMP` then
 // `TEMP` on Windows.
-TEMP_VARIABLES: string[*]: ["TMPDIR", "TMP", "TEMP"]
+TEMP_VARIABLES: string[]: ["TMPDIR", "TMP", "TEMP"]
 
 // What the cases a worker runs share.
 WorkerContext :: struct {

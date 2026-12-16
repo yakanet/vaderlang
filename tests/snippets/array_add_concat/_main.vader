@@ -14,8 +14,8 @@ Item :: struct {
     inner: string[*]
 }
 
-LEFT: Item[*]: [Item { .name = "a", .inner = ["x"] }]
-RIGHT: Item[*]: [Item { .name = "b", .inner = [] }]
+LEFT: Item[]: [Item { .name = "a", .inner = ["x"] }]
+RIGHT: Item[]: [Item { .name = "b", .inner = [] }]
 
 main :: fn() -> i32 {
     a: i32[]: [1, 2]

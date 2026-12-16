@@ -16,7 +16,7 @@ import "std/string"
 import "vader/tools/lsp/analysis"
 
 // The skeletons a keyword opens: label, detail, body.
-KEYWORD_SNIPPETS: [string, string, string][*]: [
+KEYWORD_SNIPPETS: [string, string, string][]: [
     ["fn", "function declaration", "\${1:name} :: fn(\${2}) -> \${3:void} {\n\t\$0\n}"],
     ["test", "test function", "@test\ntest_\${1:subject} :: fn() -> void {\n\t\$0\n}"],
     ["struct", "struct declaration", "\${1:Name} :: struct {\n\t\$0\n}"],
