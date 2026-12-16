@@ -1,1 +1,0 @@
-[11:28] error[T3001] type mismatch: expected Iterator<i32>, got i32[3]

@@ -17,11 +17,11 @@ import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 
 import 1 extern :write system_posix$write$extern_import result_type=6 param_types=4,8,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 2 snippet$Display
+impl 2 snippet$Labelled
 impl 7 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$Point$Display$to_string (ref) -> string
+fn 0 snippet$Point$Labelled$label (ref) -> string
   string.const 0   ; "point"
   return
 end
@@ -30,7 +30,7 @@ fn 1 snippet$main () -> i32
   f64.const 0.0 0
   f64.const 0.0 0
   struct.new 2   ; snippet$Point
-  call 0   ; snippet$Point$Display$to_string
+  call 0   ; snippet$Point$Labelled$label
   call 6   ; std_console$println__string
   i32.const 0
   return

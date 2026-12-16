@@ -1,0 +1,24 @@
+module "snippet"
+
+import "std/console"
+
+// A type may be named `Display`, which hides the trait of the prelude:
+// `@displayable` still gives the enum that trait, the one `${...}` renders through.
+
+Display :: struct {
+    width: i32
+}
+
+@displayable
+Side :: enum {
+    Left,
+    Right,
+}
+
+main :: fn() -> i32 {
+    screen :: Display { .width = 80 }
+    for side in [Side.Left, Side.Right] {
+        println("${side} of ${screen.width}")
+    }
+    return 0
+}

@@ -3346,7 +3346,7 @@ import "app/paint" { area }             // error: the wildcard already brings `a
 
 #### Prelude
 
-`std/core` is an implicit prelude: every export of `std/core` is in scope in every other module without an import, so `Range`, `Field`, `Display`, `Iterator` and the rest are usable directly. A declaration of the module, or a rename in an import (`import "std/string" { trim as Range }`), hides a prelude name of the same spelling. The prelude does not apply inside `std/core` itself. An explicit `import "std/core"` in another module is an error.
+`std/core` is an implicit prelude: every export of `std/core` is in scope in every other module without an import, so `Range`, `Field`, `Display`, `Iterator` and the rest are usable directly. A declaration of the module, or a rename in an import (`import "std/string" { trim as Range }`), hides a prelude name of the same spelling. A trait is the exception: one declared, imported or aliased under the name of a trait of the prelude is an error, since `${x}`, `a + b` or `for` would go on calling the prelude's. The prelude does not apply inside `std/core` itself. An explicit `import "std/core"` in another module is an error.
 
 ### Visibility
 

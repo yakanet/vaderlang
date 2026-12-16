@@ -1,7 +1,7 @@
 # Typecheck
 
 ## tests/snippets/trait_impl
-  TraitDecl      Display              :: Display
+  TraitDecl      Labelled             :: Labelled
   FnDecl         main                 :: fn() -> i32
   StructDecl     Point                :: Point
   expr 16:16    StringLitExpr  :: string

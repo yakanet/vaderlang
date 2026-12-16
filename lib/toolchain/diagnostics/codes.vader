@@ -262,6 +262,7 @@ export ResolverCode :: enum(CodeInfo) {
     WitPackageInTwoRoots         { .id = "R2046", .message = "a WIT package is found in two folders" },
     WitDoesNotRead               { .id = "R2047", .message = "the WIT of an imported interface does not read" },
     DefaultReadsParameter        { .id = "R2048", .message = "a default value cannot read a parameter of its function" },
+    PreludeTraitName             { .id = "R2049", .message = "this name belongs to a trait of the prelude" },
 }
 
 // C-codes belong to the comptime evaluator.

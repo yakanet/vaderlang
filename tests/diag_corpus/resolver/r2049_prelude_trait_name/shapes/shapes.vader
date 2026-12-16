@@ -1,0 +1,9 @@
+module "snippet/shapes"
+
+export Show :: trait {
+    show :: fn(self) -> string
+}
+
+export Panel :: struct {
+    width: i32
+}

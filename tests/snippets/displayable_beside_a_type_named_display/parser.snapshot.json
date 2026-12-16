@@ -15,31 +15,19 @@
         "decorators": []
       },
       {
-        "kind": "TraitDecl",
+        "kind": "StructDecl",
         "name": "Display",
         "visibility": "private",
         "typeParams": [],
-        "requires": null,
-        "members": [
+        "fields": [
           {
-            "kind": "FnDecl",
-            "name": "draw",
-            "visibility": "private",
-            "typeParams": [],
-            "params": [
-              {
-                "name": "self",
-                "type": null,
-                "defaultValue": null,
-                "variadic": false
-              }
-            ],
-            "returnType": {
+            "name": "width",
+            "type": {
               "kind": "IdentExpr",
-              "name": "string"
+              "name": "i32"
             },
-            "body": null,
-            "decorators": []
+            "visibility": "public",
+            "default": null
           }
         ],
         "decorators": []
@@ -69,86 +57,6 @@
         ]
       },
       {
-        "kind": "ImplDecl",
-        "typeParams": [],
-        "forType": {
-          "kind": "IdentExpr",
-          "name": "Side"
-        },
-        "implemented": {
-          "kind": "IdentExpr",
-          "name": "Display"
-        },
-        "members": [
-          {
-            "kind": "FnDecl",
-            "name": "draw",
-            "visibility": "private",
-            "typeParams": [],
-            "params": [
-              {
-                "name": "self",
-                "type": null,
-                "defaultValue": null,
-                "variadic": false
-              }
-            ],
-            "returnType": {
-              "kind": "IdentExpr",
-              "name": "string"
-            },
-            "body": {
-              "kind": "BlockExpr",
-              "stmts": [],
-              "trailing": {
-                "kind": "IfExpr",
-                "cond": {
-                  "kind": "BinaryExpr",
-                  "op": "eq",
-                  "left": {
-                    "kind": "IdentExpr",
-                    "name": "self"
-                  },
-                  "right": {
-                    "kind": "DotVariantExpr",
-                    "variant": "Left"
-                  }
-                },
-                "then": {
-                  "kind": "BlockExpr",
-                  "stmts": [],
-                  "trailing": {
-                    "kind": "StringLitExpr",
-                    "parts": [
-                      {
-                        "kind": "text",
-                        "value": "<-"
-                      }
-                    ]
-                  }
-                },
-                "else": {
-                  "kind": "BlockExpr",
-                  "stmts": [],
-                  "trailing": {
-                    "kind": "StringLitExpr",
-                    "parts": [
-                      {
-                        "kind": "text",
-                        "value": "->"
-                      }
-                    ]
-                  }
-                }
-              }
-            },
-            "decorators": [],
-            "isExpressionBodied": true
-          }
-        ],
-        "decorators": []
-      },
-      {
         "kind": "FnDecl",
         "name": "main",
         "visibility": "private",
@@ -161,6 +69,32 @@
         "body": {
           "kind": "BlockExpr",
           "stmts": [
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "screen"
+              },
+              "type": null,
+              "value": {
+                "kind": "StructLitExpr",
+                "typeName": {
+                  "kind": "IdentExpr",
+                  "name": "Display"
+                },
+                "items": [
+                  {
+                    "kind": "field",
+                    "name": "width",
+                    "value": {
+                      "kind": "IntLitExpr",
+                      "value": "80n"
+                    }
+                  }
+                ]
+              }
+            },
             {
               "kind": "ForStmt",
               "label": null,
@@ -213,21 +147,17 @@
                           },
                           {
                             "kind": "text",
-                            "value": " "
+                            "value": " of "
                           },
                           {
                             "kind": "interpolation",
                             "expr": {
-                              "kind": "CallExpr",
-                              "callee": {
-                                "kind": "FieldExpr",
-                                "target": {
-                                  "kind": "IdentExpr",
-                                  "name": "side"
-                                },
-                                "field": "draw"
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "IdentExpr",
+                                "name": "screen"
                               },
-                              "args": []
+                              "field": "width"
                             }
                           }
                         ]

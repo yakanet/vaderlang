@@ -1,0 +1,5 @@
+[10:8] error[R2049] this name belongs to a trait of the prelude: `Iterator`
+[14:8] error[R2049] this name belongs to a trait of the prelude: `Hash`
+[16:8] error[R2049] this name belongs to a trait of the prelude: `Equals`
+[19:8] error[R2049] this name belongs to a trait of the prelude: `Into`
+[6:41] error[R2049] this name belongs to a trait of the prelude: `Display`

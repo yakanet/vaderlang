@@ -187,12 +187,16 @@ export resolve_module_files :: fn(
     clashes: Diagnostic[*]: []
     for file in files {
         imports :: file_imports(collected, file.program.file)
-        scopes[file.program.file] = file_scope(imports, collected, name_index, core_seed, builtins)
+        scope :: file_scope(imports, collected, name_index, core_seed, builtins)
+        scopes[file.program.file] = scope
         programs.push(file.program)
         for [_, binding] in imports.bindings {
             bindings.push(binding)
         }
         clashes.push_all(binding_clashes(collected, imports))
+        clashes.push_all(prelude_trait_clashes(
+            file, imports, module_path, collected, scope.root, name_index, core_seed,
+        ))
     }
     resolved :: resolve_module_programs(programs, scopes, module_path, factory)
     resolved.diags.push_all(clashes)
@@ -352,6 +356,67 @@ binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagn
         }
     }
     return out
+}
+
+// R2049 for each trait `file` declares, or names by an import or an alias, under the
+// name of a trait of the prelude. Only a trait is refused: `${x}`, `a + b` and `for`
+// call the prelude's, and a type of that name is never mistaken for it. `root` is
+// what the file sees at its top level.
+prelude_trait_clashes :: fn(
+    file: SourceFile,
+    imports: FileImports,
+    module_path: string,
+    collected: CollectedModule,
+    root: Map<string, Symbol>,
+    name_index: Map<string, LoadedModule>,
+    core_seed: Map<string, Symbol>,
+) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
+    for [name, binding] in imports.bindings {
+        if !names_prelude_trait(name, module_path, core_seed) {
+            continue
+        }
+        imported :: name_in_file_scope(name, collected, root, name_index) else continue
+        span :: binding.defined_at else continue
+        if imported.kind == .Trait {
+            out.push(resolver_error(.PreludeTraitName, span, "`${name}`"))
+        }
+    }
+    for d in file.program.decls {
+        if d !is TraitDecl | ConstDecl | TypeAliasDecl {
+            continue
+        }
+        if names_prelude_trait(d.name, module_path, core_seed)
+            && stands_for_trait(d, collected, root, name_index) {
+            out.push(resolver_error(.PreludeTraitName, d.name_span, "`${d.name}`"))
+        }
+    }
+    return out
+}
+
+// Whether `name` is a trait of the prelude, read from another module than its own.
+names_prelude_trait :: fn(
+    name: string, module_path: string, core_seed: Map<string, Symbol>,
+) -> bool {
+    seeded :: core_seed[name] else return false
+    return seeded.kind == .Trait && seeded.module != module_path
+}
+
+// Whether `d` declares a trait, or names one: `Display :: Show`.
+stands_for_trait :: fn(
+    d: TraitDecl | ConstDecl | TypeAliasDecl,
+    collected: CollectedModule,
+    root: Map<string, Symbol>,
+    name_index: Map<string, LoadedModule>,
+) -> bool {
+    named: Expr: match d {
+        is TraitDecl     -> return true
+        is ConstDecl     -> d.value
+        is TypeAliasDecl -> d.aliased
+    }
+    found :: trait_in_file_scope(instance_head(named), collected, root, name_index)
+        else return false
+    return found.kind == .Trait
 }
 
 sort_by_name :: fn(syms: Symbol[]) -> Symbol[*] {

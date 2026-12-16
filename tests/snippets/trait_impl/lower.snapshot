@@ -2,12 +2,12 @@
 
 ## snippet
   snippet.Point :: struct { x: f64, y: f64 }  // snippet$Point
-  snippet.Point.to_string :: fn(self: Point) -> string {  // snippet$Point$Display$to_string
+  snippet.Point.label :: fn(self: Point) -> string {  // snippet$Point$Labelled$label
       return "point"
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       p: Point = Point { .x = 0.0, .y = 0.0 }
-      std.console.println<string>(snippet.Point.to_string(p))
+      std.console.println<string>(snippet.Point.label(p))
       return 0
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
@@ -18,7 +18,7 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
-  vtable snippet.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$Display$to_string
+  vtable snippet.Labelled.label for Point  snippet.Point.label  // snippet$Point$Labelled$label
 
 ## lowered in dependencies
   std/console

@@ -6,7 +6,7 @@
 // the checks a written one does. Each impl reports at the decorator that asked
 // for it, since its own spans name no file on disk: a conflict with a written
 // impl points there, and so does an "implementations" lookup. It names the trait
-// through an alias of the prelude: the module may declare a `Display` of its own.
+// through an alias of the prelude: a type of the module may be named `Display`.
 
 module "vader/front/resolver"
 

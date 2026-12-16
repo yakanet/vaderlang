@@ -1,0 +1,31 @@
+// R2049: a trait declared, imported or aliased under the name of a trait of the prelude.
+// `${x}`, `a + b` and `for` would go on calling the prelude's. A type, or a trait of
+// another name, is free to hide a name of the prelude: `Add` and `Step` are.
+module "snippet"
+
+import "snippet/shapes" { Panel as Add, Show as Display }
+
+Shapes :: import "snippet/shapes"
+
+export Iterator :: trait {
+    advance :: fn(self) -> i32
+}
+
+export Hash :: trait = Iterator
+
+export Equals :: Display
+
+@alias
+export Into :: Shapes.Show
+
+export Step :: struct {
+    count: i32
+}
+
+export Sub :: Step
+
+main :: fn() -> i32 {
+    panel :: Add { .width = 1 }
+    step :: Step { .count = panel.width }
+    return step.count
+}

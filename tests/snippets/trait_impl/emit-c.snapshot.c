@@ -26,7 +26,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 2u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static vader_string_t snippet$Point$Display$to_string(void* l0);
+static vader_string_t snippet$Point$Labelled$label(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -101,7 +101,7 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_string_t snippet$Point$Display$to_string(void* l0) {
+static vader_string_t snippet$Point$Labelled$label(void* l0) {
 	return 1u;
 }
 
@@ -117,7 +117,7 @@ static int32_t snippet$main(void) {
 	_a0_obj->f_x = 0.0;
 	_a0_obj->f_y = 0.0;
 	t0 = (void*) _a0_obj;
-	t1 = snippet$Point$Display$to_string(t0);
+	t1 = snippet$Point$Labelled$label(t0);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
