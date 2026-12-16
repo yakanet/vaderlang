@@ -119,8 +119,8 @@
   __lambda_snippet_4 :: fn(k: i64) -> i64 {
       k * k
   }
-  __lambda_snippet_5 :: fn(k: i32) -> i32[*] {
-      [k, -k] :i32[*]
+  __lambda_snippet_5 :: fn(k: i32) -> i32[] {
+      [k, -k] :i32[]
   }
   __lambda_snippet_6 :: fn(k: i64) -> bool {
       k == i64(999)

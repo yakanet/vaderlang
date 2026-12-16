@@ -253,7 +253,7 @@ export filter :: fn<T>(parallel: Parallel<T>, pred: fn(T) -> bool) -> Parallel<T
 /// @param parallel  the elements.
 /// @param f         what runs on each, several at a time.
 @task_primitive(runs = "f", at_once = "f", carries = "parallel")
-export flat_map :: fn<T, U>(parallel: Parallel<T>, f: fn(T) -> U[*]) -> Parallel<U> =
+export flat_map :: fn<T, U>(parallel: Parallel<T>, f: fn(T) -> U[]) -> Parallel<U> =
     parallel.through((sink) -> (x) -> {
         for y in f(x) {
             sink(y)
@@ -703,6 +703,12 @@ test_parallel_flat_map_keeps_the_order :: fn() -> void {
     items: i64[*]: [1, 2, 3]
     spread :: items.in_parallel().flat_map((x: i64) -> [x, x * 10]).collect()
     assert_eq("${spread}", "[1, 10, 2, 20, 3, 30]")
+}
+
+@test
+test_parallel_flat_map_takes_the_slices_it_is_given :: fn() -> void {
+    rows: i64[][]: [[1, 2], [3]]
+    assert_eq("${rows.in_parallel().flat_map(row -> row).collect()}", "[1, 2, 3]")
 }
 
 @test

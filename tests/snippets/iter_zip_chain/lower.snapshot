@@ -126,8 +126,8 @@
       }
       return 0
   }
-  __lambda_snippet_0 :: fn(x: i32) -> i32[*] {
-      [x, x * 10] :i32[*]
+  __lambda_snippet_0 :: fn(x: i32) -> i32[] {
+      [x, x * 10] :i32[]
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

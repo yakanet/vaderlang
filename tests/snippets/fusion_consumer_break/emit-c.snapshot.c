@@ -139,7 +139,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		VADER_STATIC_BOX(10u, obj, (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_0_e0),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(37u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(38u, 1u, &vader_data_0_buf);
 
 static void* __lambda_snippet_0(void* l0, int32_t l1);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -191,7 +191,7 @@ static vader_box_t vader_fn_tramp_snippet$spread(void* env, vader_box_t a0) {
 	return vader_ref_box(snippet$spread(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$spread = VADER_STATIC_FN(21u, &vader_fn_tramp_snippet$spread);
+static vader_fn_t vader_fn_static_snippet$spread = VADER_STATIC_FN(29u, &vader_fn_tramp_snippet$spread);
 
 static vader_box_t vader_fn_tramp_snippet$over_ten(void* env, vader_box_t a0) {
 	(void) env;
@@ -214,7 +214,7 @@ static vader_box_t vader_fn_lift___lambda_snippet_0(void* env, vader_box_t a0) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[38] = {
+const vader_type_info_t vader_type_info_table[39] = {
 	[2] = { .slot_size = 4 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -304,26 +304,30 @@ const vader_type_info_t vader_type_info_table[38] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[28] = { .slot_size = 16 },
-	[29] = { .slot_size = 16 },
+	[29] = {
+		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
+		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+	},
 	[30] = { .slot_size = 16 },
-	[31] = {
+	[31] = { .slot_size = 16 },
+	[32] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_$Cell_i32_2af2b319_t),
 		.slot_size = 8,
 	},
-	[32] = {
+	[33] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
-	[33] = { .slot_size = 16 },
 	[34] = { .slot_size = 16 },
 	[35] = { .slot_size = 16 },
 	[36] = { .slot_size = 16 },
-	[37] = {
+	[37] = { .slot_size = 16 },
+	[38] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
 };
-const size_t vader_type_info_count = 38;
+const size_t vader_type_info_count = 39;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -657,7 +661,7 @@ static void snippet$flat_map_take_calls(void) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_$Cell_i32_2af2b319_t* _a0_obj = (vader_struct_$Cell_i32_2af2b319_t*) vader_gc_alloc(sizeof(vader_struct_$Cell_i32_2af2b319_t));
-	vader_obj_header_init(_a0_obj, 31u);
+	vader_obj_header_init(_a0_obj, 32u);
 	_a0_obj->f_value = INT32_C(0);
 	t0 = (void*) _a0_obj;
 	l0 = vader_ref_box(t0);
@@ -666,7 +670,7 @@ static void snippet$flat_map_take_calls(void) {
 	_a1_obj->f_cap_0 = l0;
 	t0 = (void*) _a1_obj;
 	vader_fn_t* _a2_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a2_closure, 21u);
+	vader_obj_header_init(_a2_closure, 29u);
 	_a2_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
 	_a2_closure->env = t0;
 	l1 = (void*) _a2_closure;

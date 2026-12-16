@@ -109,7 +109,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		VADER_STATIC_BOX(10u, obj, (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_0_e0),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(32u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(33u, 1u, &vader_data_0_buf);
 
 static int32_t __lambda_snippet_0(void* l0, int32_t l1);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -146,7 +146,7 @@ static vader_box_t vader_fn_tramp_snippet$spread(void* env, vader_box_t a0) {
 	return vader_ref_box(snippet$spread(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$spread = VADER_STATIC_FN(18u, &vader_fn_tramp_snippet$spread);
+static vader_fn_t vader_fn_static_snippet$spread = VADER_STATIC_FN(30u, &vader_fn_tramp_snippet$spread);
 
 static vader_box_t vader_fn_lift___lambda_snippet_0(void* env, vader_box_t a0) {
 	return vader_box_i32(3u, __lambda_snippet_0(env, ((int32_t) a0.payload.i)));
@@ -155,7 +155,7 @@ static vader_box_t vader_fn_lift___lambda_snippet_0(void* env, vader_box_t a0) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[33] = {
+const vader_type_info_t vader_type_info_table[34] = {
 	[2] = { .slot_size = 8 },
 	[3] = { .slot_size = 4 },
 	[4] = {
@@ -246,14 +246,18 @@ const vader_type_info_t vader_type_info_table[33] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
-	[30] = { .slot_size = 16 },
+	[30] = {
+		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
+		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+	},
 	[31] = { .slot_size = 16 },
-	[32] = {
+	[32] = { .slot_size = 16 },
+	[33] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
 };
-const size_t vader_type_info_count = 33;
+const size_t vader_type_info_count = 34;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>

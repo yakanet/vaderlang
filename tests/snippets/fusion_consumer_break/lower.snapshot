@@ -14,7 +14,7 @@
       fused: i32 = {
           __fallback_0: i32 | null = {
               __fuse_arr_1: i32[2] = [1, 2] :i32[2]
-              f: fn(i32) -> i32[*] = snippet.spread
+              f: fn(i32) -> i32[] = snippet.spread
               pred: fn(i32) -> bool = snippet.over_ten
               __consumed_2: i32 | null = null
               $exit$i10: {
@@ -24,7 +24,7 @@
                       for __fuse_i_1 < __fuse_len_0 {
                           x: i32 = __fuse_arr_1[__fuse_i_1]
                           {
-                              __for_arr_0: i32[*] = snippet.spread(x)
+                              __for_arr_0: i32[] = snippet.spread(x)
                               __for_len_1: i64 = @array.len(__for_arr_0)
                               __for_i_2: i64 = 0
                               for __for_i_2 < __for_len_1 {
@@ -122,14 +122,14 @@
       fused: i32 = 0
       {
           __fuse_arr_0: i32[2] = [1, 2] :i32[2]
-          f: fn(i32) -> i32[*] = snippet.spread
+          f: fn(i32) -> i32[] = snippet.spread
           $leave46: {
               __fuse_len_1: i64 = @array.len(__fuse_arr_0)
               __fuse_i_2: i64 = 0
               for __fuse_i_2 < __fuse_len_1 {
                   x: i32 = __fuse_arr_0[__fuse_i_2]
                   {
-                      __for_arr_0: i32[*] = snippet.spread(x)
+                      __for_arr_0: i32[] = snippet.spread(x)
                       __for_len_1: i64 = @array.len(__for_arr_0)
                       __for_i_2: i64 = 0
                       for __for_i_2 < __for_len_1 {
@@ -180,7 +180,7 @@
       counted: fn(i32) -> i32[*] = @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = calls })
       {
           __fuse_arr_1: i32[3] = [1, 2, 3] :i32[3]
-          f: fn(i32) -> i32[*] = counted
+          f: fn(i32) -> i32[] = counted
           n: i64 = 1
           $exit$i69: {
               if n <= i64(0) {
@@ -193,7 +193,7 @@
                   for __fuse_i_3 < __fuse_len_2 {
                       x: i32 = __fuse_arr_1[__fuse_i_3]
                       {
-                          __for_arr_0: i32[*] = f(x)
+                          __for_arr_0: i32[] = f(x)
                           __for_len_1: i64 = @array.len(__for_arr_0)
                           __for_i_2: i64 = 0
                           for __for_i_2 < __for_len_1 {
@@ -592,14 +592,14 @@
       fused: string = ""
       {
           __fuse_arr_5: i32[3] = [1, 2, 3] :i32[3]
-          f: fn(i32) -> i32[*] = snippet.spread
+          f: fn(i32) -> i32[] = snippet.spread
           $leave193: {
               __fuse_len_6: i64 = @array.len(__fuse_arr_5)
               __fuse_i_7: i64 = 0
               for __fuse_i_7 < __fuse_len_6 {
                   x: i32 = __fuse_arr_5[__fuse_i_7]
                   {
-                      __for_arr_0: i32[*] = snippet.spread(x)
+                      __for_arr_0: i32[] = snippet.spread(x)
                       __for_len_1: i64 = @array.len(__for_arr_0)
                       __for_i_2: i64 = 0
                       for __for_i_2 < __for_len_1 {

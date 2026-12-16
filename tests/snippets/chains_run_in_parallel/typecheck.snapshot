@@ -121,13 +121,13 @@
   expr 43:17    CallExpr       :: Parallel<i32>
   expr 43:17    CallExpr       :: i32[*]
   expr 43:17    FieldExpr      :: fn() -> i32[*]
-  expr 43:17    FieldExpr      :: fn(fn(i32) -> i32[*]) -> Parallel<i32>
+  expr 43:17    FieldExpr      :: fn(fn(i32) -> i32[]) -> Parallel<i32>
   expr 43:17    FieldExpr      :: fn(i64) -> Parallel<i32>
   expr 43:17    RangeExpr      :: Range<i32>
-  expr 43:48    LambdaExpr     :: fn(i32) -> i32[*]
+  expr 43:48    LambdaExpr     :: fn(i32) -> i32[]
   expr 43:5     CallExpr       :: void
   expr 43:5     IdentExpr      :: fn(T) -> void
-  expr 43:60    SeqLitExpr     :: i32[*]
+  expr 43:60    SeqLitExpr     :: i32[]
   expr 43:61    IdentExpr      :: i32
   expr 43:64    UnaryExpr      :: i32
   expr 43:65    IdentExpr      :: i32

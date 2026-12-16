@@ -95,7 +95,7 @@
       fused: string = ""
       {
           __fuse_arr_2: i32[2] = [1, 3] :i32[2]
-          f: fn(i32) -> i32[*] = snippet.spread
+          f: fn(i32) -> i32[] = snippet.spread
           stop: i32 = 2
           $leave57: {
               __fuse_len_3: i64 = @array.len(__fuse_arr_2)
@@ -103,7 +103,7 @@
               for __fuse_i_4 < __fuse_len_3 {
                   x: i32 = __fuse_arr_2[__fuse_i_4]
                   {
-                      __for_arr_0: i32[*] = snippet.spread(x)
+                      __for_arr_0: i32[] = snippet.spread(x)
                       __for_len_1: i64 = @array.len(__for_arr_0)
                       __for_i_2: i64 = 0
                       for __for_i_2 < __for_len_1 {

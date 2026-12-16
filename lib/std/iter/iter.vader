@@ -281,7 +281,7 @@ export filter_is :: fn<U, T>(self: Iterator<T>) -> Iterator<U> {
 /// @param self  source iterator.
 /// @param f     mapper from one element to an array of outputs.
 /// @return      an iterator over `f(x0)` then `f(x1)` then ... , flattened.
-export flat_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U[*]) -> Iterator<U> {
+export flat_map :: fn<T, U>(self: Iterator<T>, f: fn(T) -> U[]) -> Iterator<U> {
     for x in self {
         for y in f(x) {
             yield y
@@ -830,6 +830,12 @@ take_pulls_lazy :: fn(n: i64) -> i32 {
 
 @test test_take_negative_pulls_nothing_lazy :: fn() -> void {
     assert_eq(take_pulls_lazy(-1), 0)
+}
+
+@test
+test_flat_map_takes_the_slices_it_is_given :: fn() -> void {
+    rows: i32[][]: [[1, 2], [3]]
+    assert_eq("${rows.flat_map(row -> row).collect()}", "[1, 2, 3]")
 }
 
 @test
