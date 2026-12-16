@@ -1,0 +1,2 @@
+[27:20] error[T3128] value written while a task uses it: the task launched at line 24 writes `ticket.last` while this reads it ; move this after the join at line 28
+[27:5] error[T3129] value written by several tasks: `into` writes `ticket.last` while the task launched at line 24 writes it too ; move this after the join at line 28

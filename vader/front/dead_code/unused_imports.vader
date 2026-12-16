@@ -160,8 +160,9 @@ impls_run :: fn(
     if typed == null {
         return run
     }
-    // Every table is keyed by the id of an expression: the call, the operands'
-    // operator, the indexed value, the iterable, the interpolated value.
+    // Every table is keyed by the id of an expression (the call, the operands'
+    // operator, the indexed value, the iterable, the interpolated value) or of the
+    // `[...]` pattern that takes a value through its `into`.
     tables :: all_roles().map((role) -> sites_of(typed.call_sites, role)).collect()
     for d in file.program.decls {
         AST.inspect(d, (n) -> note_site(n, tables, module_of_file, run))
@@ -169,7 +170,8 @@ impls_run :: fn(
     return run
 }
 
-// Note what the node `n` runs, when one of `tables` holds a site at it.
+// Note what the node `n` and the patterns it declares names by run, when one of
+// `tables` holds a site there.
 note_site :: fn(
     n: AST.Node,
     tables: Map<i64, Callee>[],
@@ -177,12 +179,26 @@ note_site :: fn(
     run: ImplsRun,
 ) -> AST.Walk {
     if n is AST.Expr {
-        for table in tables {
-            callee :: table[n.id] else continue
-            note_callee_run(callee, module_of_file, run)
+        note_site_at(n.id, tables, module_of_file, run)
+    }
+    if n is AST.PatternHolder {
+        for pattern in AST.tuple_patterns(n) {
+            note_site_at(pattern.id, tables, module_of_file, run)
         }
     }
     return .Descend
+}
+
+note_site_at :: fn(
+    id: i64,
+    tables: Map<i64, Callee>[],
+    module_of_file: Map<string, string>,
+    run: ImplsRun,
+) -> void {
+    for table in tables {
+        callee :: table[id] else continue
+        note_callee_run(callee, module_of_file, run)
+    }
 }
 
 note_callee_run :: fn(callee: Callee, module_of_file: Map<string, string>, run: ImplsRun) -> void {

@@ -1,0 +1,116 @@
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+// A `[...]` pattern takes a value through the `into` of its type toward a tuple of
+// its arity, whatever that `into` does: gather fields in any order, compute, print,
+// widen an element. A struct, an enum and a distinct type go through it alike, in a
+// declaration, a loop, a lambda's parameter and a nested pattern.
+
+Span :: struct {
+    start: i32
+    len: i32
+}
+
+Span implements Into<[i32, i32]> {
+    into :: fn(self) -> [i32, i32] {
+        println("into ${self.start}")
+        return [self.start, self.start + self.len]
+    }
+}
+
+// Two tuples of one arity: the first is the one a pattern takes.
+Price :: struct {
+    cents: i64
+    currency: string
+}
+
+Price implements Into<[i64, i64]> {
+    into :: fn(self) -> [i64, i64] = [self.cents / 100, self.cents % 100]
+}
+
+Price implements Into<[i64, string]> {
+    into :: fn(self) -> [i64, string] = [self.cents, self.currency]
+}
+
+Pair :: struct<A, B> {
+    a: A
+    b: B
+}
+
+Pair<A, B> implements<A, B: Display> Into<[string, A]> {
+    into :: fn(self) -> [string, A] = ["<${self.b}>", self.a]
+}
+
+// A second tuple of one arity on a generic type: a typed slot picks it.
+Pair<A, B> implements<A, B> Into<[i32, B]> {
+    into :: fn(self) -> [i32, B] = [2, self.b]
+}
+
+Labelled :: struct {
+    pair: Pair<i32, i32>
+    label: string
+}
+
+Labelled implements Into<[Pair<i32, i32>, string]> {
+    into :: fn(self) -> [Pair<i32, i32>, string] = [self.pair, self.label]
+}
+
+Reading :: struct {
+    value: i32 | null
+    station: i32
+}
+
+Reading implements Into<[i64, i32 | null]> {
+    into :: fn(self) -> [i64, i32 | null] = [self.station, self.value]
+}
+
+Side :: enum {
+    Left,
+    Right,
+}
+
+Side implements Into<[i32, string]> {
+    into :: fn(self) -> [i32, string] = if self == .Left { [-1, "left"] } else { [1, "right"] }
+}
+
+Distance :: i32
+
+Distance implements Into<[i32, string]> {
+    into :: fn(self) -> [i32, string] = [i32(self), "km"]
+}
+
+show :: fn<A: Display, B: Display>(p: Pair<A, B>) -> void {
+    [b, a] :: p
+    println("${b} ${a}")
+}
+
+main :: fn() -> i32 {
+    spans :: [Span { .start = 1, .len = 2 }, Span { .start = 5, .len = 1 }]
+    for [start, end] in spans {
+        println("${start}..${end}")
+    }
+    println("${spans.map(([start, end]) -> end - start).sum()}")
+
+    [units, cents] :: Price { .cents = 1250, .currency = "EUR" }
+    println("${units},${cents}")
+
+    show(Pair<i32, string> { .a = 1, .b = "x" })
+    show(Pair<f64, bool> { .a = 1.5, .b = true })
+    slot: [string, i32]: Pair<i32, bool> { .a = 3, .b = false }
+    println("${slot.0} ${slot.1}")
+    second: [i32, bool]: Pair<string, bool> { .a = "x", .b = true }
+    println("${second.0} ${second.1}")
+
+    [[b, a], label] :: Labelled { .pair = Pair<i32, i32> { .a = 8, .b = 9 }, .label = "deep" }
+    println("${b} ${a} ${label}")
+
+    [station, value] :: Reading { .value = null, .station = -3 }
+    println("${station} ${value == null}")
+
+    [way, side] :: Side.Right
+    [length, unit] :: Distance(4)
+    println("${way} ${side} ${length} ${unit}")
+    return 0
+}

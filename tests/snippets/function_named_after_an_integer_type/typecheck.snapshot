@@ -1,0 +1,47 @@
+# Typecheck
+
+## tests/snippets/function_named_after_an_integer_type
+  FnDecl         __comptime_BUILT     :: fn() -> i64
+  ConstDecl      BUILT                :: i64
+  FnDecl         char                 :: fn(i64) -> i64
+  ConstDecl      CONVERTED            :: u16
+  FnDecl         doubled              :: fn(i64) -> i64
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      NEXT                 :: i64
+  ConstDecl      PLAIN                :: i64
+  FnDecl         u8                   :: fn(i64) -> i64
+  expr 10:29    BinaryExpr     :: i64
+  expr 10:29    IdentExpr      :: i64
+  expr 12:10    CallExpr       :: i64
+  expr 12:10    IdentExpr      :: fn(i64) -> i64
+  expr 14:1     IdentExpr      :: fn() -> i64
+  expr 14:10    CallExpr       :: i64
+  expr 14:20    CallExpr       :: i64
+  expr 14:20    IdentExpr      :: fn(i64) -> i64
+  expr 16:9     CallExpr       :: i64
+  expr 16:9     IdentExpr      :: fn(i64) -> i64
+  expr 19:14    CallExpr       :: u16
+  expr 19:14    IdentExpr      :: type
+  expr 23:13    IdentExpr      :: i64
+  expr 24:12    BinaryExpr     :: i64
+  expr 24:12    IdentExpr      :: i64
+  expr 28:13    StringLitExpr  :: string
+  expr 28:16    IdentExpr      :: i64
+  expr 28:25    IdentExpr      :: i64
+  expr 28:34    IdentExpr      :: i64
+  expr 28:42    IdentExpr      :: u16
+  expr 28:5     CallExpr       :: void
+  expr 28:5     IdentExpr      :: fn(T) -> void
+  expr 29:13    StringLitExpr  :: string
+  expr 29:16    CallExpr       :: i64
+  expr 29:16    IdentExpr      :: fn(i64) -> i64
+  expr 29:27    CallExpr       :: i64
+  expr 29:27    IdentExpr      :: fn(i64) -> i64
+  expr 29:36    CallExpr       :: i64
+  expr 29:36    IdentExpr      :: fn(i64) -> i64
+  expr 29:48    CallExpr       :: i64
+  expr 29:48    IdentExpr      :: fn(i64) -> i64
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
+  expr 8:27     BinaryExpr     :: i64
+  expr 8:27     IdentExpr      :: i64

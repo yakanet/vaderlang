@@ -30,33 +30,8 @@ emit_let_binding_leaves :: fn(
             return
         }
     }
-    // `[...]` over a value that is neither a tuple nor an array : destructure
-    // through an `Into<[...]>` impl on the value's type (a user struct that
-    // ships `implements Into<[...]>`). When the impl's `into` body is a tuple
-    // literal of plain `self.<field>` reads, bind each leaf DIRECTLY to
-    // `target.<field>`: no `into()` call, no per-iteration tuple allocation.
-    // `build_leaf_access` reads these names instead of the `_<i>` tuple field.
-    if !(resolved is TupleType) && !(resolved is ArrayType) {
-        candidate :: into_tuple_fields(ctx, resolved, binding.elements.len())
-        if candidate != null {
-            for i in 0..<binding.elements.len() {
-                emit_let_leaf(ctx, binding.elements[i], target, resolved, i, span, out, candidate)
-            }
-            return
-        }
-        // No inlinable `Into<[...]>` shape : either the typer already rejected
-        // this (T3001), or the `Into` impl's `into` body isn't the zero-alloc
-        // `[self.f0, ...]` tuple literal we can inline. Don't silently emit
-        // `_<index>` field reads against a struct (a miscompile): trap loudly.
-        // A general allocating `into()` fallback could land here if a
-        // computed-body `Into<[...]>` impl ever needs it.
-        out.push(LoweredExprStmt {
-            .span,
-            .expr = LoweredUnreachable {
-                .span, .type = TY_VOID,
-                .reason = "destructure of ${display_type(target_type)} : no inlinable Into<[...]> coercion",
-            },
-        })
+    if resolved !is TupleType | ArrayType {
+        emit_converted_destructure(ctx, binding, target, span, out)
         return
     }
     for i in 0..<binding.elements.len() {
@@ -65,26 +40,73 @@ emit_let_binding_leaves :: fn(
     }
 }
 
-// Resolve the field names a `[...]` destructure of `arity` leaves should read when
-// its target type coerces through `Into<[...]>`. Returns the per-element field
-// names when the `into` of that arity has a body that is a tuple literal of plain
-// `self.<field>` reads (the zero-alloc inline case) and null otherwise. Mirror of
-// the typer's `into_tuple_target`, which picks the first `Into` of that arity too.
-into_tuple_fields :: fn(ctx: FnLowerCtx, target_type: Type, arity: i64) -> string[*] | null {
-    for entry in ctx.project.impls.impls_for(target_type, INTO_TRAIT_KEY) {
-        for m in entry.decl.members {
-            if m.name != METHOD_INTO { continue }
-            names :: seq_self_field_names(m)
-            if names != null && names.len() == arity { return names }
+// `[...]` over a value that is neither a tuple nor an array : the tuple the `into`
+// the typecheck recorded at the pattern makes of it. An `into` that only gathers
+// fields of its receiver is not run : each leaf reads its field off `target`, which
+// saves the tuple.
+emit_converted_destructure :: fn(
+    ctx: FnLowerCtx, binding: TupleBinding, target: LoweredExpr, span: Span, out: LoweredStmt[*],
+) -> void {
+    callee :: sites_of(ctx.typed.call_sites, .Into)[binding.id]
+    converted :: converted_tuple(ctx, binding)
+    if callee == null || converted == null {
+        // The typecheck refused the pattern (T3001).
+        out.push(LoweredExprStmt {
+            .span,
+            .expr = LoweredUnreachable {
+                .span, .type = TY_VOID,
+                .reason = "destructure of ${display_type(target.type)} : no Into<[...]>",
+            },
+        })
+        return
+    }
+    fields :: gathered_fields(ctx, callee, target.type, converted)
+    if fields != null {
+        for i in 0..<binding.elements.len() {
+            emit_let_leaf(ctx, binding.elements[i], target, converted, i, span, out, fields)
         }
+        return
+    }
+    sym :: fresh_synthetic_symbol(ctx, "into")
+    out.push(LoweredLet {
+        .span, .name = sym.name, .symbol = sym, .type = converted,
+        .value = converted_through(ctx, callee, target, converted, span),
+    })
+    tuple :: LoweredIdent { .span, .type = converted, .symbol = sym }
+    emit_let_binding_leaves(ctx, binding, tuple, converted, span, out)
+}
+
+// The tuple the typecheck converts the value of `binding` into, at this instance ;
+// null when it converts none.
+converted_tuple :: fn(ctx: FnLowerCtx, binding: TupleBinding) -> TupleType | null {
+    declared :: ctx.typed.into_coercions[binding.id] else return null
+    converted :: ctx.types.apply(declared)
+    return if converted is TupleType { converted } else { null }
+}
+
+// The fields of a `source` the `into` recorded as `callee` gathers, in order, each
+// of the very type its element has in `converted`. Null when that `into` does
+// anything else : it has to run.
+gathered_fields :: fn(
+    ctx: FnLowerCtx, callee: Callee, source: Type, converted: TupleType,
+) -> string[*] | null {
+    if callee !is DirectFn { return null }
+    entry :: recorded_impl(ctx, callee, source) else return null
+    for m in entry.decl.members {
+        if m.name != METHOD_INTO { continue }
+        names :: seq_self_field_names(m) else return null
+        if names.len() != converted.elements.len() { return null }
+        for i in 0..<names.len() {
+            held :: struct_field_type(ctx, source, names[i])
+            if !equals_type(held, laid_out_unions(converted.elements[i])) { return null }
+        }
+        return names
     }
     return null
 }
 
-// Field names of an `into` member whose body is `[self.f0, self.f1, ...]`.
-// Returns null unless the body is exactly a tuple/array literal of `self.<f>`
-// field reads (no stmts, no computed elements): anything else routes through
-// the allocating `into()` fallback, not this zero-alloc inline.
+// Field names of an `into` member whose body is `[self.f0, self.f1, ...]`. Null
+// for any other body (a statement, a computed element).
 seq_self_field_names :: fn(m: FnDecl) -> string[*] | null {
     body :: m.body else return null
     if body.stmts.len() != 0 { return null }

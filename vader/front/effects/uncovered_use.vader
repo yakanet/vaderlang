@@ -176,10 +176,18 @@ drain :: fn(walk: UseWalk) -> void {
 
 // Reach what the node `n` of the declaration `user`, typed by `typed`, uses.
 use_at :: fn(walk: UseWalk, n: AST.Node, typed: TypedProgram, user: i64) -> AST.Walk {
+    if n is AST.PatternHolder {
+        for pattern in AST.tuple_patterns(n) {
+            walk.reach_sites(pattern.id, pattern.span, typed, user)
+        }
+    }
     if n !is AST.Expr || n.id in walk.settled {
         return .Descend
     }
-    if walk.reach_sites(n, typed, user) {
+    if walk.reach_sites(n.id, name_span(n), typed, user) {
+        if n is AST.CallExpr {
+            walk.settled.add(n.callee.id)
+        }
         return .Descend
     }
     if n is AST.IdentExpr {
@@ -194,14 +202,14 @@ use_at :: fn(walk: UseWalk, n: AST.Node, typed: TypedProgram, user: i64) -> AST.
     return .Descend
 }
 
-// Reach what the sites at `e` run, and settle the callee of a call there: the
-// call says what it runs. False when no site is at `e`.
-reach_sites :: fn(walk: UseWalk, e: AST.Expr, typed: TypedProgram, user: i64) -> bool {
+// Reach what the sites at the node `id`, written at `at`, run. False when no site is
+// there.
+reach_sites :: fn(walk: UseWalk, id: i64, at: Span, typed: TypedProgram, user: i64) -> bool {
     found := false
     for role in walk.roles {
-        callee :: sites_of(typed.call_sites, role)[e.id] else continue
+        callee :: sites_of(typed.call_sites, role)[id] else continue
         found = true
-        first :: FirstUse { .user, .at = name_span(e) }
+        first :: FirstUse { .user, .at }
         if callee is DirectFn && !callee.per_instance {
             walk.reach(callee.decl.id, first)
             continue
@@ -212,9 +220,6 @@ reach_sites :: fn(walk: UseWalk, e: AST.Expr, typed: TypedProgram, user: i64) ->
         for target in walk.index.targets_of(callee).filter_is<CalleeNode>() {
             walk.reach(walk.index.functions[target.node].decl.id, first)
         }
-    }
-    if found && e is AST.CallExpr {
-        walk.settled.add(e.callee.id)
     }
     return found
 }

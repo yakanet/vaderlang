@@ -80,10 +80,10 @@ assign_tuple :: fn(
     // A `[...]` pattern against a value that is neither a tuple nor an
     // array: a struct that implements `Into<[...]>` of the same arity.
     // The value destructures by binding each leaf to the coerced tuple's
-    // element type. (Maps no longer take this path : they yield `[K, V]`
-    // tuples, an ordinary tuple destructure.)
+    // element type.
     coerced :: into_tuple_target(declared, tb.elements.len(), typed)
-    if coerced is TupleType {
+    if coerced != null {
+        note_into_at(typed, tb.id, declared, coerced)
         for i in 0..<tb.elements.len() {
             assign_binding_types(tb.elements[i], coerced.elements[i], typed, diags)
         }
@@ -105,29 +105,22 @@ assign_tuple :: fn(
     }
 }
 
-// Resolve the `[...]` destructure coercion for a non-tuple / non-array
-// value : when `declared` is a struct implementing `Into<[...]>` of
-// `arity` elements, return that target tuple with the impl's type params
-// substituted by the concrete instance args (so a `Pair<string, i32>`
-// implementing `Into<[string, i32]>` yields `[string, i32]`). Returns null
-// when no such coercion applies.
-// The lowerer resolves the matching `into` member's field names from the
-// impl body (`into_tuple_fields`) to bind each leaf zero-alloc.
-into_tuple_target :: fn(declared: Type, arity: i64, typed: TypedProgram) -> Type | null {
-    if declared !is StructType {
-        return null
-    }
+// The tuple of `arity` elements a `[...]` pattern takes a value of type `declared`
+// as, neither a tuple nor an array itself: the target of its first `Into` toward
+// one, at the arguments of `declared` (`[string, i32]` for a `Pair<string, i32>`
+// implementing `Into<[A, B]>`). Null when no `Into` of `declared` fits.
+into_tuple_target :: fn(declared: Type, arity: i64, typed: TypedProgram) -> TupleType | null {
     // Among its `Into` impls (`Into<[string, i32]>` beside `Into<Label>`), the one
     // toward a tuple of that arity.
-    for into_args in struct_trait_arg_lists(declared, INTO_TRAIT_KEY, typed) {
-        if into_args.len() != 1 {
+    for written in struct_trait_arg_lists(declared, INTO_TRAIT_KEY, typed) {
+        if written.len() != 1 {
             continue
         }
-        target :: substitute_struct_args(into_args[0], declared, typed)
-        if target is TupleType {
-            if target.elements.len() == arity {
-                return target
-            }
+        target :: resolve_trait_args_for(declared, written, typed)[0]
+        if target is TupleType
+            && target.elements.len() == arity
+            && into_converting(typed, declared, target) != null {
+            return target
         }
     }
     return null

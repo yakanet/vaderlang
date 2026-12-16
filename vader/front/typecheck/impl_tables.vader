@@ -266,8 +266,14 @@ into_impl_key :: fn(source: Type, target: Type) -> string =
     "${impl_type_key(source)}::into::${impl_type_key(target)}"
 
 // The suffix a generic impl's `into` is keyed under after its side key : the base
-// of the type it converts into (`"[]::into::<Iterator>"`).
-into_toward_suffix :: fn(target: Type) -> string = "::${METHOD_INTO}::${impl_base_key(target)}"
+// of the type it converts into (`"[]::into::<Iterator>"`), the arity of a tuple,
+// whose elements may name the impl's parameters.
+into_toward_suffix :: fn(target: Type) -> string {
+    if target is TupleType {
+        return "::${METHOD_INTO}::[${target.elements.len()}]"
+    }
+    return "::${METHOD_INTO}::${impl_base_key(target)}"
+}
 
 /// The `into` member registered for converting `source` into `target` : the impl
 /// of that exact pair, else the one impl of `source`'s base toward `target`'s base
@@ -286,23 +292,28 @@ into_impl_method :: fn(
     source: Type,
     target: Type,
 ) -> ImplMethod | null {
-    // One impl per (source, target) pair : a second is R2030.
-    exact :: typed.impl_tables.impl_methods[into_impl_key(source, target)]
-    if exact != null {
-        return exact[0]
-    }
-    // One generic impl per target base, two would overlap (R2030) ; a type may
-    // convert into two instances of one base, which a target naming neither
-    // cannot choose between.
-    key :: "${dispatch_key(source)}${into_toward_suffix(target)}"
-    found :: typed.impl_tables.impl_methods[key] else return null
+    // A type may convert into two instances of one base, which a target naming
+    // neither cannot choose between.
+    found :: into_candidates(typed, source, target)
     if found.len() != 1 {
         return null
     }
     return found[0]
 }
 
-/// The `into` that converts `source` into `target` (`into_impl_method`), when what
+// The `into` members registered for `source` toward `target` : that of the impl of
+// the exact pair, else those of the impls of `source`'s base toward `target`'s.
+into_candidates :: fn(typed: TypedProgram, source: Type, target: Type) -> ImplMethod[*] {
+    // One impl per (source, target) pair : a second is R2030.
+    exact :: typed.impl_tables.impl_methods[into_impl_key(source, target)]
+    if exact != null {
+        return [exact[0]]
+    }
+    key :: "${dispatch_key(source)}${into_toward_suffix(target)}"
+    return typed.impl_tables.impl_methods[key] else []
+}
+
+/// The first `into` registered for `source` toward `target`'s base, when what
 /// it returns at `source`'s arguments fits `target` and its impl's bounds hold for
 /// them : a generic impl toward the target's base may convert into another
 /// instance of it, or only the instances its bounds admit.
@@ -311,12 +322,13 @@ into_impl_method :: fn(
 /// @param source  the converted value's type.
 /// @param target  the type it converts into.
 into_converting :: fn(typed: TypedProgram, source: Type, target: Type) -> ImplMethod | null {
-    method :: into_impl_method(typed, source, target) else return null
-    converted :: into_return_type(typed, method, source) else return null
-    if !is_assignable(converted, target) {
-        return null
+    for method in into_candidates(typed, source, target) {
+        converted :: into_return_type(typed, method, source) else continue
+        if is_assignable(converted, target) {
+            return method
+        }
     }
-    return method
+    return null
 }
 
 /// What `method`, an `into` registered for `source`, returns at `source`'s

@@ -1,0 +1,31 @@
+module "snippet"
+
+import "std/console"
+
+// A function may take the name of a primitive type. A constant calling it runs it,
+// as a call in a function does, rather than converting its argument.
+
+u8 :: fn(x: i64) -> i64 = x * 2
+
+char :: fn(x: i64) -> i64 = x + 1
+
+PLAIN :: u8(500)
+
+BUILT :: @comptime u8(6)
+
+NEXT :: char(65)
+
+// No function takes this name: a conversion.
+CONVERTED :: u16(700)
+
+// So may a parameter.
+doubled :: fn(i32: i64) -> i64 {
+    held :: i32
+    return held * 2
+}
+
+main :: fn() -> i32 {
+    println("${PLAIN} ${BUILT} ${NEXT} ${CONVERTED}")
+    println("${u8(500)} ${u8(6)} ${char(65)} ${doubled(4)}")
+    return 0
+}

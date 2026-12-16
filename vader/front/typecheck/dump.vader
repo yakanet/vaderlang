@@ -57,10 +57,12 @@ export dump_typed_project :: fn(
     return sb.to_string()
 }
 
-// A typed module of the dump, with the expressions its files write, by node id.
+// A typed module of the dump, with the expressions its files write and the spans of
+// their `[...]` patterns, by node id.
 DumpedModule :: struct {
     typed: TypedProgram
-    exprs: Map<i64, AST.Expr>
+    exprs: Map<i64, AST.Expr> = Map<i64, AST.Expr> {}
+    patterns: Map<i64, Span> = Map<i64, Span> {}
 }
 
 // The modules of the project `scope` selects (`module_in_scope`), by path.
@@ -73,25 +75,29 @@ modules_in_scope :: fn(
     for [id, typed] in modules {
         loaded :: project.modules[id] else continue
         if module_in_scope(typed.resolved.display_path, scope) {
-            exprs :: written_exprs(concat_file_decls(loaded.module.files))
-            selected.push(DumpedModule { .typed, .exprs })
+            selected.push(dumped_module(typed, concat_file_decls(loaded.module.files)))
         }
     }
     return sort(selected, (a, b) -> a.typed.resolved.path < b.typed.resolved.path)
 }
 
-// The expressions `decls` write, by node id.
-written_exprs :: fn(decls: AST.Decl[]) -> Map<i64, AST.Expr> {
-    out :: Map<i64, AST.Expr> {}
+// The module `typed`, whose files write `decls`.
+dumped_module :: fn(typed: TypedProgram, decls: AST.Decl[]) -> DumpedModule {
+    m :: DumpedModule { .typed }
     for d in decls {
         AST.inspect(d, (n) -> {
             if n is AST.Expr {
-                out[n.id] = n
+                m.exprs[n.id] = n
+            }
+            if n is AST.PatternHolder {
+                for pattern in AST.tuple_patterns(n) {
+                    m.patterns[pattern.id] = pattern.span
+                }
             }
             return .Descend
         })
     }
-    return out
+    return m
 }
 
 // `## <path>`, then the declarations of `m` and its typed expressions, a line each.
@@ -254,7 +260,7 @@ dump_call_sites :: fn(m: DumpedModule) -> string {
 
 // Where the node `id` of `m` lies ; nowhere for a node no file writes.
 node_span :: fn(m: DumpedModule, id: i64) -> Span {
-    node :: m.exprs[id] else return empty_span()
+    node :: m.exprs[id] else return m.patterns[id] else empty_span()
     return node.span
 }
 
@@ -291,7 +297,7 @@ dump_test :: fn(src: string) -> string {
     rm :: resolve_module(parsed.program, "t", factory)
     diags: Diagnostic[*]: []
     result :: check_module(parsed.program, rm, diags)
-    m :: DumpedModule { .typed = result.typed, .exprs = written_exprs(parsed.program.decls) }
+    m :: dumped_module(result.typed, parsed.program.decls)
     return "# Typecheck${module_section(m)}"
 }
 

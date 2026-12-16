@@ -462,6 +462,44 @@ inspect_decorators :: fn(
     return false
 }
 
+// ---- what the walk leaves out ---------------------------------------------
+
+/// A node that may declare names by a `[...]` pattern: a declaration, a loop's
+/// variable, a lambda's parameters.
+export PatternHolder :: LetStmt | ForStmt | LambdaExpr
+
+/// The `[...]` patterns by which `n` itself declares names, a nested one after the
+/// one that holds it. `inspect` leaves them to its visitor, a binding being no node.
+///
+/// @param n  the node ; the patterns of those under it are theirs.
+export tuple_patterns :: fn(n: PatternHolder) -> TupleBinding[*] {
+    found: TupleBinding[*]: []
+    match n {
+        is LetStmt    -> { collect_tuple_patterns(n.binding, found) }
+        is ForStmt    -> {
+            form :: n.form
+            if form is InFor && form.loop_var is DestructureVar {
+                collect_tuple_patterns(form.loop_var.pattern, found)
+            }
+        }
+        is LambdaExpr -> {
+            for p in n.params {
+                collect_tuple_patterns(p.pattern else continue, found)
+            }
+        }
+    }
+    return found
+}
+
+collect_tuple_patterns :: fn(b: LetBinding, out: TupleBinding[*]) -> void {
+    if b is TupleBinding {
+        out.push(b)
+        for element in b.elements {
+            collect_tuple_patterns(element, out)
+        }
+    }
+}
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/string"

@@ -244,6 +244,10 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                     add_literal_fields(index, typed, e)
                 }
             }
+            for b in found.tuple_patterns {
+                at :: recorded[b.id] else continue
+                add_implicit_sites(index, b.span, at.implicit, [])
+            }
             for tp in found.patterns {
                 add_pattern_fields(index, typed, tp)
             }
@@ -442,8 +446,8 @@ add_recorded_sites :: fn(
 ) -> void {
     listed: i64[*]: []
     if names_through_alias(typed, e) {
-        add_implicit_sites(index, e, at.called, listed)
-        add_implicit_sites(index, e, at.referenced, listed)
+        add_implicit_sites(index, e.span, at.called, listed)
+        add_implicit_sites(index, e.span, at.referenced, listed)
     } else {
         span :: callee_name_span(site_name(e))
         if span != null {
@@ -455,19 +459,19 @@ add_recorded_sites :: fn(
     for decl in at.called {
         listed.push(fn_key(decl))
     }
-    add_implicit_sites(index, e, at.implicit, listed)
+    add_implicit_sites(index, e.span, at.implicit, listed)
 }
 
-// An implicit site at `e` for each of `decls` not `listed` yet.
+// An implicit site at `span` for each of `decls` not `listed` yet.
 add_implicit_sites :: fn(
-    index: IndexBuilder, e: AST.Expr, decls: AST.FnDecl[], listed: i64[*],
+    index: IndexBuilder, span: Span, decls: AST.FnDecl[], listed: i64[*],
 ) -> void {
     for decl in decls {
         key :: fn_key(decl)
         if key !in listed {
             listed.push(key)
             index.sites.push(RefSite {
-                .span = e.span,
+                .span,
                 .key,
                 .implicit = true,
             })
@@ -634,6 +638,8 @@ Collected :: struct {
     members: AST.FnDecl[*] = []
     params: AST.FnParam[*] = []
     patterns: TypedPattern[*] = []
+    /// The `[...]` patterns that declare names, which may run an `into`.
+    tuple_patterns: AST.TupleBinding[*] = []
 }
 
 // A `{ ... }` pattern, and the expression whose type is the struct it reads : the
@@ -745,7 +751,12 @@ collect_fn :: fn(d: AST.FnDecl, out: Collected) -> void {
 collect_binding :: fn(b: AST.LetBinding, out: Collected) -> void {
     match b {
         is AST.SimpleBinding -> { out.spans.push(b.name_span) }
-        is AST.TupleBinding -> { for e in b.elements { collect_binding(e, out) } }
+        is AST.TupleBinding -> {
+            out.tuple_patterns.push(b)
+            for e in b.elements {
+                collect_binding(e, out)
+            }
+        }
         is AST.WildcardBinding -> {}
         is AST.RestBinding -> { out.spans.push(b.span) }
     }

@@ -1,0 +1,371 @@
+# Lower
+
+## snippet
+  snippet.Span :: struct { start: i32, len: i32 }  // snippet$Span
+  snippet.Span.into :: fn(self: Span) -> [i32, i32] {  // snippet$Span$std_core$Into$into
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "into ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.start)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      return [self.start, self.start + self.len] :[i32, i32]
+  }
+  snippet.Price :: struct { cents: i64, currency: string }  // snippet$Price
+  snippet$Price$std_core$Into$into :: fn(self: Price) -> [i64, i64] {
+      [self.cents / i64(100), self.cents % i64(100)] :[i64, i64]
+  }
+  snippet$Price$std_core$Into$into$1 :: fn(self: Price) -> [i64, string] {
+      [self.cents, self.currency] :[i64, string]
+  }
+  snippet.Labelled :: struct { pair: Pair<i32, i32>, label: string }  // snippet$Labelled
+  snippet.Labelled.into :: fn(self: Labelled) -> [Pair<i32, i32>, string] {  // snippet$Labelled$std_core$Into$into
+      [self.pair, self.label] :[Pair<i32, i32>, string]
+  }
+  snippet.Reading :: struct { value: i32 | null, station: i32 }  // snippet$Reading
+  snippet.Reading.into :: fn(self: Reading) -> [i64, i32 | null] {  // snippet$Reading$std_core$Into$into
+      [self.station, self.value] :[i64, i32 | null]
+  }
+  snippet.Side.into :: fn(self: Side) -> [i32, string] {  // snippet$Side$std_core$Into$into
+      if self == Side(0) { [-1, "left"] :[i32, string] } else { [1, "right"] :[i32, string] } :[i32, string]
+  }
+  snippet.Distance.into :: fn(self: Distance) -> [i32, string] {  // snippet$Distance$std_core$Into$into
+      [i32(self), "km"] :[i32, string]
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      spans: Span[2] = [Span { .start = 1, .len = 2 }, Span { .start = 5, .len = 1 }] :Span[2]
+      {
+          __for_arr_1: Span[2] = spans
+          __for_len_2: i64 = @array.len(__for_arr_1)
+          __for_i_3: i64 = 0
+          for __for_i_3 < __for_len_2 {
+              __for_elem_6: Span = __for_arr_1[__for_i_3]
+              __into_7: [i32, i32] = snippet.Span.into(__for_elem_6)
+              start: i32 = __into_7._0
+              end: i32 = __into_7._1
+              std.console.println<string>({
+                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+                  __off_5: i64 = 0
+                  __off_5 = std.core.write_int(__buf_4, __off_5, start)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, "..")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, end)
+                  std.core.finish_buffer(__buf_4, __off_5)
+              } :string)
+          } @step {
+              __for_i_3 = __for_i_3 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_int(__buf_10, __off_11, {
+              __fuse_arr_8: Span[2] = spans
+              f: fn(Span) -> i32 = __lambda_snippet_0
+              s: i32 = std_core$i32$Zero$zero()
+              {
+                  __fuse_len_0: i64 = @array.len(__fuse_arr_8)
+                  __fuse_i_1: i64 = 0
+                  for __fuse_i_1 < __fuse_len_0 {
+                      x: Span = __fuse_arr_8[__fuse_i_1]
+                      x: i32 = __lambda_snippet_0(x)
+                      s = s + x
+                  } @step {
+                      __fuse_i_1 = __fuse_i_1 +% i64(1)
+                  }
+              }
+              s
+          } :i32)
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      __tup_12: Price = Price { .cents = i64(1250), .currency = "EUR" }
+      __into_13: [i64, i64] = snippet$Price$std_core$Into$into(__tup_12)
+      units: i64 = __into_13._0
+      cents: i64 = __into_13._1
+      std.console.println<string>({
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_int(__buf_14, __off_15, units)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, ",")
+          __off_15 = std.core.write_int(__buf_14, __off_15, cents)
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
+      snippet.show<i32, string>(Pair<i32, string> { .a = 1, .b = "x" })
+      snippet.show<f64, bool>(Pair<f64, bool> { .a = 1.5, .b = true })
+      slot: [string, i32] = snippet$Pair$std_core$Into$into__i32__bool(Pair<i32, bool> { .a = 3, .b = false })
+      std.console.println<string>({
+          __p_16: string = slot._0
+          __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_16))
+          __off_18: i64 = 0
+          __off_18 = std.core.write_string_at(__buf_17, __off_18, __p_16)
+          __off_18 = std.core.write_string_at(__buf_17, __off_18, " ")
+          __off_18 = std.core.write_int(__buf_17, __off_18, slot._1)
+          std.core.finish_buffer(__buf_17, __off_18)
+      } :string)
+      second: [i32, bool] = snippet$Pair$std_core$Into$into__string__bool$1(Pair<string, bool> { .a = "x", .b = true })
+      std.console.println<string>({
+          __buf_19: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_20: i64 = 0
+          __off_20 = std.core.write_int(__buf_19, __off_20, second._0)
+          __off_20 = std.core.write_string_at(__buf_19, __off_20, " ")
+          __off_20 = std.core.write_bool(__buf_19, __off_20, second._1)
+          std.core.finish_buffer(__buf_19, __off_20)
+      } :string)
+      __tup_21: Labelled = Labelled { .pair = Pair<i32, i32> { .a = 8, .b = 9 }, .label = "deep" }
+      __into_22: [string, i32] = snippet$Pair$std_core$Into$into__i32__i32(__tup_21.pair)
+      b: string = __into_22._0
+      a: i32 = __into_22._1
+      label: string = __tup_21.label
+      std.console.println<string>({
+          __p_23: string = b
+          __p_24: string = label
+          __buf_25: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_23) +% std_core$Intrinsic$byte_len(__p_24)))
+          __off_26: i64 = 0
+          __off_26 = std.core.write_string_at(__buf_25, __off_26, __p_23)
+          __off_26 = std.core.write_string_at(__buf_25, __off_26, " ")
+          __off_26 = std.core.write_int(__buf_25, __off_26, a)
+          __off_26 = std.core.write_string_at(__buf_25, __off_26, " ")
+          __off_26 = std.core.write_string_at(__buf_25, __off_26, __p_24)
+          std.core.finish_buffer(__buf_25, __off_26)
+      } :string)
+      __tup_27: Reading = Reading { .value = null, .station = -3 }
+      __into_28: [i64, i32 | null] = snippet.Reading.into(__tup_27)
+      station: i64 = __into_28._0
+      value: i32 | null = __into_28._1
+      std.console.println<string>({
+          __buf_29: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_30: i64 = 0
+          __off_30 = std.core.write_int(__buf_29, __off_30, station)
+          __off_30 = std.core.write_string_at(__buf_29, __off_30, " ")
+          __off_30 = std.core.write_bool(__buf_29, __off_30, value is null)
+          std.core.finish_buffer(__buf_29, __off_30)
+      } :string)
+      __tup_31: Side = 1
+      __into_32: [i32, string] = snippet.Side.into(__tup_31)
+      way: i32 = __into_32._0
+      side: string = __into_32._1
+      __tup_33: Distance = Distance(4)
+      __into_34: [i32, string] = snippet.Distance.into(__tup_33)
+      length: i32 = __into_34._0
+      unit: string = __into_34._1
+      std.console.println<string>({
+          __p_35: string = side
+          __p_36: string = unit
+          __buf_37: Buffer = std_core$Intrinsic$new_byte_buffer(i64(43) +% (std_core$Intrinsic$byte_len(__p_35) +% std_core$Intrinsic$byte_len(__p_36)))
+          __off_38: i64 = 0
+          __off_38 = std.core.write_int(__buf_37, __off_38, way)
+          __off_38 = std.core.write_string_at(__buf_37, __off_38, " ")
+          __off_38 = std.core.write_string_at(__buf_37, __off_38, __p_35)
+          __off_38 = std.core.write_string_at(__buf_37, __off_38, " ")
+          __off_38 = std.core.write_int(__buf_37, __off_38, length)
+          __off_38 = std.core.write_string_at(__buf_37, __off_38, " ")
+          __off_38 = std.core.write_string_at(__buf_37, __off_38, __p_36)
+          std.core.finish_buffer(__buf_37, __off_38)
+      } :string)
+      return 0
+  }
+  __lambda_snippet_0 :: fn(_: Span) -> i32 {
+      __into_0: [i32, i32] = snippet.Span.into(_)
+      start: i32 = __into_0._0
+      end: i32 = __into_0._1
+      end - start
+  }
+  snippet.Pair<i32, string> :: struct { a: i32, b: string }  // snippet$Pair__i32__string
+  snippet$Pair$std_core$Into$into__i32__string :: fn(self: Pair<i32, string>) -> [string, i32] {
+      [concat_3("<", self.b, ">"), self.a] :[string, i32]
+  }
+  snippet$Pair$std_core$Into$into__i32__string$1 :: fn(self: Pair<i32, string>) -> [i32, string] {
+      [2, self.b] :[i32, string]
+  }
+  snippet.Pair<f64, bool> :: struct { a: f64, b: bool }  // snippet$Pair__f64__bool
+  snippet$Pair$std_core$Into$into__f64__bool :: fn(self: Pair<f64, bool>) -> [string, f64] {
+      [{
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(7))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "<")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, self.b)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ">")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, self.a] :[string, f64]
+  }
+  snippet$Pair$std_core$Into$into__f64__bool$1 :: fn(self: Pair<f64, bool>) -> [i32, bool] {
+      [2, self.b] :[i32, bool]
+  }
+  snippet.Pair<i32, bool> :: struct { a: i32, b: bool }  // snippet$Pair__i32__bool
+  snippet$Pair$std_core$Into$into__i32__bool :: fn(self: Pair<i32, bool>) -> [string, i32] {
+      [{
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(7))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "<")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, self.b)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ">")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, self.a] :[string, i32]
+  }
+  snippet$Pair$std_core$Into$into__i32__bool$1 :: fn(self: Pair<i32, bool>) -> [i32, bool] {
+      [2, self.b] :[i32, bool]
+  }
+  snippet.Pair<string, bool> :: struct { a: string, b: bool }  // snippet$Pair__string__bool
+  snippet$Pair$std_core$Into$into__string__bool :: fn(self: Pair<string, bool>) -> [string, string] {
+      [{
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(7))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "<")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, self.b)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ">")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, self.a] :[string, string]
+  }
+  snippet$Pair$std_core$Into$into__string__bool$1 :: fn(self: Pair<string, bool>) -> [i32, bool] {
+      [2, self.b] :[i32, bool]
+  }
+  snippet.Pair<i32, i32> :: struct { a: i32, b: i32 }  // snippet$Pair__i32__i32
+  snippet$Pair$std_core$Into$into__i32__i32 :: fn(self: Pair<i32, i32>) -> [string, i32] {
+      [{
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "<")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.b)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ">")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, self.a] :[string, i32]
+  }
+  snippet$Pair$std_core$Into$into__i32__i32$1 :: fn(self: Pair<i32, i32>) -> [i32, i32] {
+      [2, self.b] :[i32, i32]
+  }
+  snippet.show<f64, bool> :: fn(p: Pair<f64, bool>) -> void {  // snippet$show__f64__bool
+      __tup_0: Pair<f64, bool> = p
+      __into_1: [string, f64] = snippet$Pair$std_core$Into$into__f64__bool(__tup_0)
+      b: string = __into_1._0
+      a: f64 = __into_1._1
+      std.console.println<string>(concat_3(b, " ", std.core.f64.to_string(a)))
+  }
+  snippet.show<i32, string> :: fn(p: Pair<i32, string>) -> void {  // snippet$show__i32__string
+      __tup_0: Pair<i32, string> = p
+      __into_1: [string, i32] = snippet$Pair$std_core$Into$into__i32__string(__tup_0)
+      b: string = __into_1._0
+      a: i32 = __into_1._1
+      std.console.println<string>({
+          __p_2: string = b
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_2))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_2)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, a)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  snippet$Side$Equals$equals :: fn(self: Side, other: Side) -> bool {
+      self == other
+  }
+  snippet$Distance$Equals$equals :: fn(self: Distance, other: Distance) -> bool {
+      self == other
+  }
+  snippet$Side$Equals$equals$guard :: fn(self: Side, other: Any) -> bool {
+      (other is Side) && snippet$Side$Equals$equals(self, Side(other))
+  }
+  snippet$Distance$Equals$equals$guard :: fn(self: Distance, other: Any) -> bool {
+      (other is Distance) && snippet$Distance$Equals$equals(self, Distance(other))
+  }
+  vtable std.core.Equals.equals for Distance  snippet$Distance$Equals$equals$guard
+  vtable std.core.Equals.equals for Side  snippet$Side$Equals$equals$guard
+  vtable std.core.Into.into (and std_core$Into___i64__i64_) for Price  snippet$Price$std_core$Into$into
+  vtable std.core.Into.into (and std_core$Into___i64__string_) for Price  snippet$Price$std_core$Into$into$1
+  vtable std.core.Into.into for Distance  snippet.Distance.into  // snippet$Distance$std_core$Into$into
+  vtable std.core.Into.into for Labelled  snippet.Labelled.into  // snippet$Labelled$std_core$Into$into
+  vtable std.core.Into.into for Pair<f64, bool>  snippet$Pair$std_core$Into$into__f64__bool
+  vtable std.core.Into.into for Pair<f64, bool>  snippet$Pair$std_core$Into$into__f64__bool$1
+  vtable std.core.Into.into for Pair<i32, bool>  snippet$Pair$std_core$Into$into__i32__bool
+  vtable std.core.Into.into for Pair<i32, bool>  snippet$Pair$std_core$Into$into__i32__bool$1
+  vtable std.core.Into.into for Pair<i32, i32>  snippet$Pair$std_core$Into$into__i32__i32
+  vtable std.core.Into.into for Pair<i32, i32>  snippet$Pair$std_core$Into$into__i32__i32$1
+  vtable std.core.Into.into for Pair<i32, string>  snippet$Pair$std_core$Into$into__i32__string
+  vtable std.core.Into.into for Pair<i32, string>  snippet$Pair$std_core$Into$into__i32__string$1
+  vtable std.core.Into.into for Pair<string, bool>  snippet$Pair$std_core$Into$into__string__bool
+  vtable std.core.Into.into for Pair<string, bool>  snippet$Pair$std_core$Into$into__string__bool$1
+  vtable std.core.Into.into for Reading  snippet.Reading.into  // snippet$Reading$std_core$Into$into
+  vtable std.core.Into.into for Side  snippet.Side.into  // snippet$Side$std_core$Into$into
+  vtable std.core.Into.into for Span  snippet.Span.into  // snippet$Span$std_core$Into$into
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[*]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$i32$Zero$zero
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

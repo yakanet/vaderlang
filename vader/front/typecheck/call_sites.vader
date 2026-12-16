@@ -103,7 +103,8 @@ export CallRole :: enum {
     IndexRead,
     /// `x[i] = v`, and the write-back of `x[i] op= v`.
     IndexWrite,
-    /// The `into` an implicit conversion runs, at the converted value.
+    /// The `into` an implicit conversion runs, at the converted value ; the one a
+    /// `[...]` pattern takes its value through, at the pattern.
     Into,
     /// The `into` a `for` makes an iterator of its iterable with, at the iterable.
     IterInto,
@@ -310,17 +311,21 @@ record_call_site :: fn(typed: TypedProgram, c: AST.CallExpr, callee: Callee) -> 
 // File what the site `role` plays at `node` invokes. A node built after the
 // numbering (the comparison of a `match` literal pattern) has no id of its own and
 // is not filed.
-record_site :: fn(typed: TypedProgram, node: AST.Expr, role: CallRole, callee: Callee) -> void {
-    if node.id == AST.UNASSIGNED_NODE_ID {
+record_site :: fn(typed: TypedProgram, node: AST.Expr, role: CallRole, callee: Callee) -> void =
+    record_site_at(typed, node.id, role, callee)
+
+// `record_site` for the node `id`, which may be a binding pattern.
+record_site_at :: fn(typed: TypedProgram, id: i64, role: CallRole, callee: Callee) -> void {
+    if id == AST.UNASSIGNED_NODE_ID {
         return
     }
     table :: sites_of(typed.call_sites, role)
     filed :: table.len()
-    table[node.id] = callee
+    table[id] = callee
     // A node checked twice (an overload's first argument, a lambda's rounds) is
     // listed once.
     if role == .Call && table.len() > filed {
-        file_in_fn(typed, node.id)
+        file_in_fn(typed, id)
     }
 }
 

@@ -37,10 +37,14 @@ evaluate_call_expr :: fn(
         return vm_required(expr.span, "CallExpr (non-ident callee)")
     }
     callee :: expr.callee
+    recorded :: sites_of(context.typed.call_sites, .Call)[expr.id]
     // A primitive conversion written as a call keeps its argument's value: an
     // integer cast (`i64(16)`) wraps it to the target width, `char(0xFFFD)` holds
-    // the codepoint it names.
-    if expr.args.len() == 1 && (is_int_name(callee.name) || callee.name == "char") {
+    // the codepoint it names. A call of a function the program named `u8` is recorded
+    // as running it, so the record tells the two apart, not the name.
+    if (recorded == null || recorded is Builtin)
+        && expr.args.len() == 1
+        && (is_int_name(callee.name) || callee.name == "char") {
         arg_result :: evaluate_expr(expr.args[0].value, context)
         value :: arg_result.value else return arg_result
         converted :: converted_integer(value, callee.name)
@@ -48,7 +52,6 @@ evaluate_call_expr :: fn(
             return ok(converted)
         }
     }
-    recorded :: sites_of(context.typed.call_sites, .Call)[expr.id]
     if recorded !is DirectFn {
         return vm_required(expr.span, "CallExpr (callee not a known fn)")
     }

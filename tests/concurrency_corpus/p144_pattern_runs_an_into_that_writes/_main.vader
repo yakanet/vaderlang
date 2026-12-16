@@ -1,0 +1,30 @@
+// P144: a `[...]` pattern takes a struct through an `into` that writes it, while a
+// task writes it too.
+//
+// corpus: probe
+// expect: T3128 T3129
+
+module "snippet"
+
+import "std/task"
+
+Ticket :: struct {
+    last: i32 = 0
+}
+
+Ticket implements Into<[i32, i32]> {
+    into :: fn(self) -> [i32, i32] {
+        self.last = 1
+        return [0, 1]
+    }
+}
+
+main :: fn() -> i32 {
+    ticket :: Ticket {}
+    t :: launch(() -> {
+        ticket.last = 5
+    })
+    [low, high] :: ticket
+    _ :: t.join()
+    return low + high - 1
+}

@@ -50,9 +50,17 @@ try_into :: fn(got: Type, expected: Type, typed: TypedProgram, value: AST.Expr) 
 /// @param value   the converted value.
 /// @param source  its type.
 /// @param target  the slot's type.
-note_into :: fn(typed: TypedProgram, value: AST.Expr, source: Type, target: Type) -> void {
-    typed.into_coercions[value.id] = target
-    record_site(typed, value, .Into, conversion_callee(typed, source, target) else BUILTIN_CALLEE)
+note_into :: fn(typed: TypedProgram, value: AST.Expr, source: Type, target: Type) -> void =
+    note_into_at(typed, value.id, source, target)
+
+/// `note_into` for the node `id`: a value, or the `[...]` pattern that takes one.
+///
+/// @param id      the node's id.
+/// @param source  the converted value's type.
+/// @param target  the type it converts into.
+note_into_at :: fn(typed: TypedProgram, id: i64, source: Type, target: Type) -> void {
+    typed.into_coercions[id] = target
+    record_site_at(typed, id, .Into, conversion_callee(typed, source, target) else BUILTIN_CALLEE)
 }
 
 /// What a value of type `got` becomes through its `into` toward the base of `slot`,

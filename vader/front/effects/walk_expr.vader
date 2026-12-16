@@ -9,6 +9,7 @@ module "vader/front/effects"
 
 import "std/collections"
 import "std/iter"
+import "toolchain/span"
 import "vader/core/types"
 import "vader/front/typecheck"
 
@@ -41,15 +42,20 @@ discard :: fn(ctx: WalkCtx, e: AST.Expr) -> void {
 
 // What an implicit `into` at `e` returns of `held`, or `held` when none runs there.
 converted :: fn(ctx: WalkCtx, e: AST.Expr, held: i64 | null) -> i64 | null =
-    ctx.converted_by(ctx.site_callee(.Into, e.id), held, e)
+    ctx.converted_by(ctx.site_callee(.Into, e.id), held, e.span, e)
 
-// What the conversion `callee` returns of `held`, which `source` evaluates to, or
-// `held` when nothing runs.
+// What the conversion `callee`, run at `at`, returns of `held`, or `held` when
+// nothing runs. `source` is the expression `held` comes from, where the walk has it:
+// a `[...]` pattern may take what no expression writes (a lambda's argument).
 converted_by :: fn(
-    ctx: WalkCtx, callee: Callee | null, held: i64 | null, source: AST.Expr,
+    ctx: WalkCtx,
+    callee: Callee | null,
+    held: i64 | null,
+    at: Span,
+    source: AST.Expr | null = null,
 ) -> i64 | null {
     conversion :: callee else return held
-    result :: ctx.call(conversion, [held], source.span, [source]) else return held
+    result :: ctx.call(conversion, [held], at, [source]) else return held
     return result
 }
 
@@ -360,6 +366,11 @@ lambda_value :: fn(ctx: WalkCtx, l: AST.LambdaExpr) -> i64 | null {
             // A destructured parameter's leaves hold its elements, as a loop's do.
             pattern :: p.pattern else continue
             ctx.bind(pattern, slot)
+        }
+    } else {
+        // The `into` a destructured parameter goes through runs all the same.
+        for pattern in AST.tuple_patterns(l) {
+            ctx.converted_by(ctx.site_callee(.Into, pattern.id), null, pattern.span)
         }
     }
     ctx.lambda_depth += 1

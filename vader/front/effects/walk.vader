@@ -186,7 +186,7 @@ loop_element :: fn(ctx: WalkCtx, iter: AST.Expr, iterable: i64 | null) -> i64 | 
     if ctx.steps_through_elements(iter) {
         return ctx.step_slot(iterable, ELEMENT)
     }
-    iterator :: ctx.converted_by(ctx.site_callee(.IterInto, iter.id), iterable, iter)
+    iterator :: ctx.converted_by(ctx.site_callee(.IterInto, iter.id), iterable, iter.span, iter)
     return ctx.union_of([ctx.stepped(iter, iterator), ctx.step_slot(iterator, ITEM)])
 }
 
@@ -311,8 +311,9 @@ bind :: fn(ctx: WalkCtx, b: AST.LetBinding, value: i64 | null) -> void {
     match b {
         is AST.SimpleBinding   -> { ctx.bind_symbol(b.name_span, value) }
         is AST.TupleBinding    -> {
+            taken :: ctx.converted_by(ctx.site_callee(.Into, b.id), value, b.span)
             for element in b.elements {
-                ctx.bind(element, ctx.step_slot(value, ELEMENT))
+                ctx.bind(element, ctx.step_slot(taken, ELEMENT))
             }
         }
         is AST.RestBinding     -> { ctx.bind_symbol(b.span, value) }

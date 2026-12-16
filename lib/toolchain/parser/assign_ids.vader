@@ -151,6 +151,9 @@ walk_fn_decl :: fn(d: FnDecl, f: NodeIdFactory) -> void {
 
 walk_fn_param :: fn(p: FnParam, f: NodeIdFactory) -> void {
     p.id = f.mint()
+    if p.pattern != null {
+        walk_let_binding(p.pattern, f)
+    }
     if p.ty !is null {
         walk_expr(p.ty, f)
     }
@@ -417,7 +420,12 @@ walk_for_form :: fn(form: ForForm, f: NodeIdFactory) -> void {
     match form {
         is InfiniteFor -> {}
         is WhileFor -> { walk_expr(form.cond, f) }
-        is InFor -> { walk_expr(form.iter, f) }
+        is InFor -> {
+            if form.loop_var is DestructureVar {
+                walk_let_binding(form.loop_var.pattern, f)
+            }
+            walk_expr(form.iter, f)
+        }
     }
 }
 

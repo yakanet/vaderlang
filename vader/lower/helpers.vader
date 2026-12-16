@@ -41,8 +41,19 @@ prepare_into :: fn(
 // it recorded none.
 recorded_conversion :: fn(
     ctx: FnLowerCtx, node: Expr, role: CallRole, expr: LoweredExpr, slot: Type, span: Span,
+) -> LoweredExpr = converted_through(ctx, recorded_callee(ctx, node, role), expr, slot, span)
+
+/// `expr` through the `into` the record `callee` names, toward a value of type
+/// `slot` ; `expr` itself when it names none.
+///
+/// @param callee  a site's record ; null for a site with none.
+/// @param expr    the lowered value.
+/// @param slot    the type the value converts into.
+/// @param span    span to attribute the call to.
+converted_through :: fn(
+    ctx: FnLowerCtx, callee: Callee | null, expr: LoweredExpr, slot: Type, span: Span,
 ) -> LoweredExpr {
-    into :: recorded_target(ctx, node, role, expr.type)
+    into :: callee_target(ctx, callee, expr.type)
     if into is UfcsMember {
         return build_member_call_or_inline(ctx, into, [expr], slot, span)
     }

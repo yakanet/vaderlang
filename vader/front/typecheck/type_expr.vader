@@ -595,10 +595,9 @@ export names_a_type :: fn(sym: Symbol, resolved: ResolvedModule) -> bool =
 /// pending once they are.
 is_type_expr :: fn(e: AST.Expr, resolved: ResolvedModule) -> bool {
     if e is AST.IdentExpr {
-        if primitive_from_name(e.name) !is null {
-            return true
-        }
-        named :: resolved.idents[e.span.hash()] else return false
+        // A function or a value of the program may take the name of a primitive : the
+        // name is then its own.
+        named :: resolved.idents[e.span.hash()] else return primitive_from_name(e.name) != null
         // A renamed import (`{ Weekday as Day }`) names its target.
         sym :: resolved.imports_to[named.id] else named
         return names_a_type(sym, resolved) || resolved.alias_types[named.id] !is null
