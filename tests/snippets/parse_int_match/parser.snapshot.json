@@ -67,7 +67,7 @@
                       "kind": "IsPattern",
                       "type": {
                         "kind": "IdentExpr",
-                        "name": "i32"
+                        "name": "i64"
                       },
                       "inner": null
                     },
@@ -163,7 +163,7 @@
                       "kind": "IsPattern",
                       "type": {
                         "kind": "IdentExpr",
-                        "name": "i32"
+                        "name": "i64"
                       },
                       "inner": null
                     },

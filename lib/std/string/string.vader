@@ -392,43 +392,50 @@ ParseError implements Error {
     message :: fn(self) -> string = self.msg
 }
 
-/// Parse `s` as a base-10 `i32`. No prefix, no underscores, no leading
-/// `+` sign ; a leading `-` is accepted.
+/// Parse `s` as a base-10 `i64`: ASCII digits, after a `-` for a negative
+/// number. No prefix, no underscores, no leading `+`.
 ///
-/// Returns the explicit union `i32 | ParseError` : callers match the
-/// concrete `is ParseError` (a plain field read) instead of `is Error`.
-/// The existential `Error`-trait dispatch on a stdlib error value
-/// mis-executes on the self-host VM ; the concrete-type match sidesteps it.
-/// @param s   the digits-only input.
-/// @return    the parsed integer, or `ParseError` on failure.
-/// @error     `ParseError` on empty input, malformed digit, or overflow.
-export parse_int :: fn(s: string) -> i32 | ParseError {
+/// @param s   the text of the integer, and nothing else.
+/// @return    the parsed integer.
+/// @error     `ParseError` on empty input, a character that is no digit, or a
+///            value `i64` does not hold.
+/// @example
+///   "-12".parse_int() else 0         // -12
+///   "twelve".parse_int() else 0      // 0
+export parse_int :: fn(s: string) -> i64 | ParseError {
     n :: s.byte_len()
-    if n == 0 { return ParseError { .msg = "parse_int: empty string" } }
+    if n == 0 {
+        return ParseError { .msg = "parse_int: empty string" }
+    }
+    negative :: s.byte_at(0) == '-'
     i: i64 = 0
-    neg := false
-    if s.byte_at(0) == '-' {
-        neg = true
+    if negative {
         i = 1
     }
-    if i >= n { return ParseError { .msg = "parse_int: no digits" } }
-    // Accumulate in i64 so i32 overflow is detectable before truncation.
-    acc: i64 = 0
+    if i >= n {
+        return ParseError { .msg = "parse_int: no digits" }
+    }
+    // Accumulated below zero: `i64` holds one more negative value than positive.
+    below: i64 = 0
     for i < n {
         b :: s.byte_at(i)
         if b < '0' || b > '9' {
             return ParseError { .msg = "parse_int: invalid digit" }
         }
-        acc = acc * 10 + i64(b - '0')
-        if neg {
-            if acc > 0x7FFF_FFFF + 1 { return ParseError { .msg = "parse_int: overflow" } }
-        } else {
-            if acc > 0x7FFF_FFFF { return ParseError { .msg = "parse_int: overflow" } }
+        digit :: i64(b - '0')
+        if below < (@min(i64) + digit) / 10 {
+            return ParseError { .msg = "parse_int: overflow" }
         }
-        i = i + 1
+        below = below * 10 - digit
+        i += 1
     }
-    if neg { return i32(-acc) }
-    return i32(acc)
+    if negative {
+        return below
+    }
+    if below == @min(i64) {
+        return ParseError { .msg = "parse_int: overflow" }
+    }
+    return -below
 }
 
 /// Parse `s` as an `f64`: sign, mantissa, optional exponent. Correctly rounded
@@ -740,41 +747,23 @@ import "std/testing"
     assert_eq(to_upper("你好"), "你好")
 }
 
-@test test_parse_int_ok :: fn() -> void {
-    match v :: parse_int("42") {
-        is i32        -> assert_eq(v, 42)
-        is ParseError -> assert(false, "expected ok i32")
-    }
-    match v :: parse_int("-7") {
-        is i32        -> assert_eq(v, -7)
-        is ParseError -> assert(false, "expected ok i32")
+@test test_parse_int_reads_either_sign :: fn() -> void {
+    assert_eq(parse_int("42") else 0, 42)
+    assert_eq(parse_int("-7") else 0, -7)
+    assert_eq(parse_int("-0") else 1, 0)
+}
+
+@test test_parse_int_refuses_what_is_no_integer :: fn() -> void {
+    for text in ["", "-", "abc", "1a", "+1", " 1", "1_000", "--1"] {
+        assert(parse_int(text) is ParseError, "`${text}` is refused")
     }
 }
 
-@test test_parse_int_err :: fn() -> void {
-    match parse_int("abc") {
-        is i32        -> assert(false, "expected err on abc")
-        is ParseError -> {}
-    }
-}
-
-@test test_parse_int_bounds :: fn() -> void {
-    match v :: parse_int("2147483647") {
-        is i32        -> assert_eq(v, 2147483647)
-        is ParseError -> assert(false, "max i32 should parse")
-    }
-    match v :: parse_int("-2147483647") {
-        is i32        -> assert_eq(v, -2147483647)
-        is ParseError -> assert(false, "negative should parse")
-    }
-    // i32::MIN parses (value not compared: the literal would overflow i32).
-    match parse_int("-2147483648") {
-        is i32        -> {}
-        is ParseError -> assert(false, "min i32 should parse")
-    }
-    match parse_int("9999999999") {
-        is i32        -> assert(false, "overflow should error")
-        is ParseError -> {}
+@test test_parse_int_holds_every_i64 :: fn() -> void {
+    assert_eq(parse_int("9223372036854775807") else 0, @max(i64))
+    assert_eq(parse_int("-9223372036854775808") else 0, @min(i64))
+    for text in ["9223372036854775808", "-9223372036854775809", "99999999999999999999"] {
+        assert(parse_int(text) is ParseError, "`${text}` overflows")
     }
 }
 

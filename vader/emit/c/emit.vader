@@ -285,10 +285,7 @@ atom_table_of :: fn(strings: string[], universe: string[*]) -> string[*] {
 /// @param universe  the shared atom universe.
 /// @return          the uncovered literals, empty when the universe is complete.
 export atom_universe_gaps :: fn(strings: string[], universe: string[]) -> string[*] {
-    have :: Set<string> {}
-    for u in universe {
-        have.add(u)
-    }
+    have :: universe.to_set()
     out: string[*]: []
     for s in strings {
         if s != "" && !have.contains(s) {

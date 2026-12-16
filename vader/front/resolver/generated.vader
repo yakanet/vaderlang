@@ -141,13 +141,8 @@ export with_called_interfaces :: fn(
 ///
 /// @param origins  the files and modules of a load (`GeneratedCode.origins`).
 /// @param root     the folder of the project, or of the entry file on its own.
-export expanded_origin_names :: fn(origins: string[], root: string) -> Set<string> {
-    out :: Set<string> {}
-    for origin in origins {
-        out.add(origin_name(origin, root))
-    }
-    return out
-}
+export expanded_origin_names :: fn(origins: string[], root: string) -> Set<string> =
+    origins.map((origin) -> origin_name(origin, root)).to_set()
 
 /// Where a build writes the code parsed under `file`, under the folder of the
 /// generated code: `<kind>/<the file it was written for>`, named from `root`, or

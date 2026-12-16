@@ -162,7 +162,7 @@ run_all :: fn(
     command: string[],
     update: bool,
     only_failures: bool,
-    k: i32,
+    k: i64,
 ) -> Tally | null {
     // The workers inherit this environment, and a `VADER_HOME` moves the modules
     // of the toolchain in the dumps: the snapshots are taken without one.
@@ -234,4 +234,4 @@ worker_command :: fn(update: bool) -> string[*] {
     return command
 }
 
-worker_count :: fn(asked: i32) -> i32 = if asked > 0 { asked } else { processor_count() }
+worker_count :: fn(asked: i64) -> i64 = if asked > 0 { asked } else { processor_count() }

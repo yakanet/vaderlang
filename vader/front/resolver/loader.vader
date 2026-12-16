@@ -291,13 +291,8 @@ export load_project :: fn(
 /// The paths of the files of `module`.
 ///
 /// @param module  a module of a loaded project.
-export file_paths_of :: fn(module: LoadedModule) -> Set<string> {
-    paths :: Set<string> {}
-    for f in module.module.files {
-        paths.add(f.path)
-    }
-    return paths
-}
+export file_paths_of :: fn(module: LoadedModule) -> Set<string> =
+    module.module.files.map((f) -> f.path).to_set()
 
 // The target whose constants (`VADER_OS`, `VADER_ARCH`) a load under `view`
 // bakes: a concrete one in every view, the host's in the union view.
@@ -894,10 +889,7 @@ collect_deferred :: fn(ctx: LoadState, from: i64 = 0) -> void {
     if ctx.deferred.len() <= from {
         return
     }
-    bodies :: Set<string> {}
-    for stage in ctx.body_stages {
-        bodies.add(stage.describe().name)
-    }
+    bodies :: ctx.body_stages.map((stage) -> stage.describe().name).to_set()
     // A module a stage's file imports joins the load, and the stages run on it in
     // turn, until no file a stage writes imports a module the load lacks.
     first: i64 = from

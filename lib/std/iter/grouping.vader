@@ -1,5 +1,5 @@
-// std/iter/grouping.vader: terminals that sort the elements of an iterator
-// into several collections.
+// std/iter/grouping.vader: terminals that gather the elements of an iterator
+// into sets, maps, or several collections.
 
 module "std/iter"
 
@@ -43,6 +43,60 @@ export group_by :: fn<T, K: Hash & Equals>(self: Iterator<T>, key: fn(T) -> K) -
     return groups
 }
 
+/// The distinct elements of `self`, as a set.
+///
+/// @param self  source iterator (a raw array auto-coerces at the call site).
+/// @example
+///   ["fig", "pear", "fig"].to_set().len()   // 2
+export to_set :: fn<T: Hash & Equals>(self: Iterator<T>) -> Set<T> {
+    out :: Set<T> {}
+    out.add_all(self)
+    return out
+}
+
+/// The map of a stream of pairs, each a key then its value. A key that comes
+/// again takes its last value, and keeps the place of its first.
+///
+/// @param self  source iterator over pairs.
+/// @example
+///   [["one", 1], ["two", 2]].to_map()                    // {"one": 1, "two": 2}
+///   ["fig", "pear"].map(s -> [s, s.byte_len()]).to_map()   // {"fig": 3, "pear": 4}
+export to_map :: fn<K: Hash & Equals, V>(self: Iterator<[K, V]>) -> Map<K, V> {
+    out :: Map<K, V> {}
+    for [key, value] in self {
+        out[key] = value
+    }
+    return out
+}
+
+/// The map of a stream of pairs whose key and value have one type: written
+/// `[a, b]`, such a pair is a `T[2]`.
+///
+/// @param self  source iterator over pairs.
+/// @example
+///   [["fr", "Paris"], ["it", "Rome"]].to_map()   // {"fr": "Paris", "it": "Rome"}
+export to_map :: fn<T: Hash & Equals>(self: Iterator<T[2]>) -> Map<T, T> {
+    out :: Map<T, T> {}
+    for pair in self {
+        out[pair[0]] = pair[1]
+    }
+    return out
+}
+
+/// How many times each distinct element of `self` occurs, in the order they
+/// first do.
+///
+/// @param self  source iterator (a raw array auto-coerces at the call site).
+/// @example
+///   ["a", "b", "a"].count_occurrences()   // {"a": 2, "b": 1}
+export count_occurrences :: fn<T: Hash & Equals>(self: Iterator<T>) -> Map<T, i64> {
+    out :: Map<T, i64> {}
+    for x in self {
+        out[x] = (out[x] else 0) + 1
+    }
+    return out
+}
+
 /// Split a stream of pairs into the array of their first elements and the
 /// array of their second ones: the inverse of `zip`.
 ///
@@ -84,4 +138,43 @@ test_unzip_inverts_zip :: fn() -> void {
     [numbers, letters] :: [1, 2, 3].zip(["a", "b", "c"]).unzip()
     assert(numbers.content_equals([1, 2, 3]), "the first elements")
     assert(letters.content_equals(["a", "b", "c"]), "the second elements")
+}
+
+@test
+test_to_set_keeps_each_element_once :: fn() -> void {
+    words :: ["fig", "pear", "fig"].to_set()
+    assert_eq(words.len(), 2)
+    assert("fig" in words && "pear" in words, "every element is a member")
+}
+
+@test
+test_to_map_keeps_the_last_value_of_a_key :: fn() -> void {
+    numbers :: [["one", 0], ["two", 2], ["one", 1]].to_map()
+    assert_eq(numbers["one"] else -1, 1)
+    assert(numbers.keys().collect().content_equals(["one", "two"]), "a key keeps its first place")
+}
+
+@test
+test_to_map_takes_pairs_of_one_type :: fn() -> void {
+    capitals :: [["fr", "Paris"], ["it", "Rome"]].to_map()
+    assert_eq(capitals["it"] else "", "Rome")
+    mirrored :: ["ab", "cd"].map((s: string) -> [s, s + s]).to_map()
+    assert_eq(mirrored["cd"] else "", "cdcd")
+    pairs: [string, string][]: [["a", "b"]]
+    assert_eq(pairs.to_map()["a"] else "", "b")
+}
+
+LENGTHS :: @comptime ["fig", "pear"].map((s: string) -> [s, s.byte_len()]).to_map()
+
+@test
+test_to_map_fills_a_constant :: fn() -> void {
+    assert_eq(LENGTHS["pear"] else 0, 4)
+}
+
+@test
+test_count_occurrences_follows_the_first_occurrence :: fn() -> void {
+    counts :: ["b", "a", "b"].count_occurrences()
+    assert_eq(counts["b"] else 0, 2)
+    assert_eq(counts["a"] else 0, 1)
+    assert(counts.keys().collect().content_equals(["b", "a"]), "in order of first occurrence")
 }

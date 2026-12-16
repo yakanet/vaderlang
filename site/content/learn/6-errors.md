@@ -47,14 +47,14 @@ The rules: §10 *Error unions* and §10 *`Error` trait*.
 # module "main"
 # import "std/console"
 # import "std/string"
-total :: fn(a: string, b: string) -> i32 | ParseError {
+total :: fn(a: string, b: string) -> i64 | ParseError {
     x :: parse_int(a) else return x
     y :: parse_int(b) else return y
     return x + y
 }
 # main :: fn() -> i32 {
 #     sum :: total("20", "22")
-#     if sum is i32 {
+#     if sum is i64 {
 #         println("${sum}")
 #     }
 #     failed :: total("20", "twenty-two")
@@ -81,7 +81,7 @@ A `match` handles the result and each kind of error in place. `Error` in a union
 # import "std/console"
 # import "std/string"
 describe :: fn(text: string) -> string = match result :: parse_int(text) {
-    is i32   -> "the number ${result}"
+    is i64   -> "the number ${result}"
     is Error -> "an error: ${result.message()}"
 }
 # main :: fn() -> i32 {

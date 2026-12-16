@@ -14,6 +14,7 @@ module "vader/build_server"
 
 import "std/collections" { remove as _ }
 import "std/fs"
+import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/protocol"
 import "toolchain/stage"
@@ -181,10 +182,7 @@ export record_plan :: fn(project_root: string, plan: StagePlan) -> void {
         return
     }
     write_record(stage_plan_path(project_root), encode_stage_plan(plan))
-    planned :: Set<string> {}
-    for spec in plan.sources {
-        planned.add(spec.name)
-    }
+    planned :: plan.sources.map((spec) -> spec.name).to_set()
     for name in plan.bodies {
         planned.add(name)
     }

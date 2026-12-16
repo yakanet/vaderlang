@@ -878,10 +878,7 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
     self.loop_depth -= 1
     self.scope.pop()
     if self.rebind_log.len() > first_rebind {
-        rebinds :: Set<i32> {}
-        for i in first_rebind..<self.rebind_log.len() {
-            rebinds.add(self.rebind_log[i])
-        }
+        rebinds :: self.rebind_log[first_rebind..<self.rebind_log.len()].to_set()
         self.loop_rebinds[s.span.hash()] = rebinds
     }
     if self.loop_depth == 0 {

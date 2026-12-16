@@ -29,6 +29,7 @@
 module "vader/lower"
 
 import "std/collections"
+import "std/iter"
 import "std/string_builder"
 import "toolchain/span"
 
@@ -69,10 +70,7 @@ render_opt_report :: fn(ctx: LowerProjectCtx) -> string {
     if ctx.opt_misses.len() == 0 {
         return ""
     }
-    counts :: Map<string, i32> {}
-    for m in ctx.opt_misses {
-        counts[m.pass] = (counts[m.pass] else 0) + 1
-    }
+    counts :: ctx.opt_misses.map((m) -> m.pass).count_occurrences()
     out :: StringBuilder {}
     out.append("\n[VADER_OPT_REPORT] optimisations that handed over to the general path\n")
     for [pass, n] in counts {

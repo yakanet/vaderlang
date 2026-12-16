@@ -214,7 +214,7 @@ long_running_line :: fn(running: Map<string, CaseRun>) -> string | null {
 
 // Print the tally of a run of `cases` cases on `k` workers, which took `took`:
 // the failed cases again, the snapshots written, and the counts.
-print_tally :: fn(total: Tally, cases: i64, k: i32, took: Duration) -> void {
+print_tally :: fn(total: Tally, cases: i64, k: i64, took: Duration) -> void {
     if total.failed.len() > 0 {
         println("")
         println("${total.failed.len()} failed:")

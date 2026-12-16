@@ -517,13 +517,7 @@ same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
     return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
 }
 
-imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
-    paths :: Set<string> {}
-    for edge in edges {
-        paths.add(edge.path)
-    }
-    return paths
-}
+imported_paths :: fn(edges: ImportPath[]) -> Set<string> = edges.map((edge) -> edge.path).to_set()
 
 // The roots `paths` of a load as one key, the namespace of its entry left out
 // (`include_paths` puts it first).

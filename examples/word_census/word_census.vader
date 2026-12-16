@@ -36,10 +36,7 @@ longest :: fn(words: string[]) -> string = words.max_by((word) -> word.byte_len(
 // The word `words` holds most often, the first in alphabetical order of those as
 // frequent, words of three letters or fewer left out.
 commonest :: fn(words: string[]) -> string {
-    counts :: Map<string, i64> {}
-    for word in words.filter((word) -> word.byte_len() > 3) {
-        counts[word] = (counts[word] else 0) + 1
-    }
+    counts :: words.filter((word) -> word.byte_len() > 3).count_occurrences()
     ordered :: sort_by(counts.keys(), (word) -> word)
     return ordered.max_by((word) -> counts[word] else 0) else ""
 }

@@ -100,10 +100,7 @@ body_length :: fn(header: string) -> i64 | null {
     for line in header.split("\r\n") {
         if line.to_lower().starts_with(LENGTH_FIELD) {
             value :: line.byte_slice(LENGTH_FIELD.byte_len(), line.byte_len()).trim()
-            parsed :: value.parse_int()
-            if parsed is i32 {
-                return i64(parsed)
-            }
+            return value.parse_int() else null
         }
     }
     return null

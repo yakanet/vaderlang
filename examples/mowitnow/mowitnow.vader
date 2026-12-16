@@ -65,17 +65,17 @@ Command :: enum { Advance, Left, Right }
 
 // Lawn upper-right corner: the lower-left corner is fixed at (0, 0).
 Lawn :: struct {
-    width:  i32
-    height: i32
+    width:  i64
+    height: i64
 }
 
-contains :: fn(self: Lawn, x: i32, y: i32) -> bool {
+contains :: fn(self: Lawn, x: i64, y: i64) -> bool {
     return x >= 0 && y >= 0 && x <= self.width && y <= self.height
 }
 
 Mower :: struct {
-    x:   i32
-    y:   i32
+    x:   i64
+    y:   i64
     dir: Direction
 }
 
@@ -84,7 +84,7 @@ Mower implements Display -> "${self.x} ${self.y} ${self.dir}"
 // --- Movement -------------------------------------------------------------
 
 // Hypothetical next position one cell ahead of `m` (no bounds checking).
-step :: fn(m: Mower) -> [i32, i32] = match m.dir {
+step :: fn(m: Mower) -> [i64, i64] = match m.dir {
     .North -> [m.x,     m.y + 1]
     .East  -> [m.x + 1, m.y]
     .South -> [m.x,     m.y - 1]

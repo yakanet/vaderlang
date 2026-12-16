@@ -77,7 +77,7 @@ export wasm_tool_release :: fn(tool: WasmTool) -> string | WasmToolProblem {
 
 // The major number of the first word of `printed` that opens with one:
 // `wasmtime 51.0.0 (...)` and `wasm-opt version 133` alike; null when none does.
-release_major :: fn(printed: string) -> i32 | null {
+release_major :: fn(printed: string) -> i64 | null {
     for word in printed.split(" ") {
         major :: parse_int(word.split(".")[0]) else continue
         return major

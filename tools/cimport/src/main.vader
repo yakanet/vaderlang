@@ -122,10 +122,7 @@ probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[*
 // `v` with what `probed` evaluated: its macros, and the size of each record its
 // functions lend as bytes.
 with_probe :: fn(v: View, values: CMacro[]) -> View {
-    buffer_of :: Map<string, string> {}
-    for key in buffers_of(v) {
-        buffer_of[size_expression(v.translator, key)] = key
-    }
+    buffer_of :: buffers_of(v).map((key) -> [size_expression(v.translator, key), key]).to_map()
     macros: CMacro[*]: []
     sizes :: Map<string, i64> {}
     for m in values {
@@ -406,7 +403,7 @@ update :: fn(o: Options, views: View[], module: string, current: string) -> i32 
     symbols :: Set<string> {}
     typedefs :: Map<string, string> {}
     for v in views {
-        symbols.add_all(v.translator.header.functions.map(f -> f.name).collect())
+        symbols.add_all(v.translator.header.functions.map(f -> f.name))
         for [name, d] in v.translator.header.typedefs {
             typedefs[name] = d.type
         }

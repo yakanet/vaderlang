@@ -773,14 +773,10 @@ read_field :: fn(r: FieldReader) -> string | ProtocolError {
 
 read_integer :: fn(r: FieldReader) -> i64 | ProtocolError {
     field :: r.read_field() else return field
-    digits :: field.trim_prefix("-")
-    magnitude :: parse_int_in_base(digits, 10) else return ProtocolError {
+    value :: parse_int(field) else return ProtocolError {
         .msg = "`${field}` is no integer",
     }
-    if digits.byte_len() < field.byte_len() {
-        return -magnitude
-    }
-    return magnitude
+    return value
 }
 
 // An integer an `i64` may not hold: the magnitude of an integer literal, the

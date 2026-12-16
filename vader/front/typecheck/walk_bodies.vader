@@ -144,13 +144,8 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
 }
 
 // The symbol ids of `decl`'s type parameters.
-impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> {
-    out :: Set<i32> {}
-    for tp in impl_type_params_of(decl, typed.resolved) {
-        out.add(tp.symbol.id)
-    }
-    return out
-}
+impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> =
+    impl_type_params_of(decl, typed.resolved).map((tp) -> tp.symbol.id).to_set()
 
 // Every array type shares the impls `T[] implements<T> ...` writes, and a concrete
 // array (`i32[]`, `MonType[]`) adds its own, which win for it. An element built

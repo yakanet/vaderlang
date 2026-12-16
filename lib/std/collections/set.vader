@@ -67,8 +67,9 @@ Set<T> implements<T> Into<Iterator<T>> {
 
 /// Insert every value of `values`, as `add` does each.
 /// @param self    the set receiver.
-/// @param values  the elements to add; one already present stays once.
-export add_all :: fn<T: Hash & Equals>(self: Set<T>, values: T[]) -> void {
+/// @param values  the elements to add, an array or an iterator; one already
+///                present stays once.
+export add_all :: fn<T: Hash & Equals>(self: Set<T>, values: Iterator<T>) -> void {
     for value in values {
         self.add(value)
     }
@@ -105,6 +106,10 @@ test_set_add_all_keeps_each_value_once :: fn() -> void {
     s.add_all(["a", "b", "a"])
     assert_eq(s.len(), 2)
     assert(s.contains("b"), "every value is added")
+    ranks :: Map<string, i32> {}
+    ranks["c"] = 3
+    s.add_all(ranks.keys())
+    assert(s.contains("c"), "an iterator is walked")
 }
 
 @test

@@ -54,9 +54,9 @@
           } else if __scrut_0 is ParseError {
               {
                   return Version {
-                      .major = 0,
-                      .minor = 0,
-                      .patch = 0,
+                      .major = i64(0),
+                      .minor = i64(0),
+                      .patch = i64(0),
                       .prerelease = "",
                       .build = "",
                   }

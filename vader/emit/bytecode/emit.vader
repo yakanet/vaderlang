@@ -578,10 +578,9 @@ inherit_representation_entries :: fn(ctx: EmitterCtx, rows: VtableRow[]) -> void
         return
     }
     for row in rows {
-        by_receiver :: Map<i32, i32> {}
-        for entry in row.entries {
-            by_receiver[entry.receiver_type_index] = entry.fn_index
-        }
+        by_receiver :: row.entries
+            .map((entry) -> [entry.receiver_type_index, entry.fn_index])
+            .to_map()
         for [nominal, chain] in chains {
             if nominal in by_receiver {
                 continue

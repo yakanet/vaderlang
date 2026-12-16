@@ -77,12 +77,7 @@ BOXED_CLASSES: Bc.ValType[]: [
 export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
     out :: GcTypes {}
     keys :: m.types.map((t) -> layout_key(m, t)).collect()
-    siblings :: Map<string, i32> {}
-    for key in keys {
-        if key != null {
-            siblings[key] = (siblings[key] else 0) + 1
-        }
-    }
+    siblings :: keys.filter_not_null().count_occurrences()
     layouts :: Map<string, i32> {}
     for i in 0..<m.types.len() {
         t :: m.types[i]

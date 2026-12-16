@@ -39,9 +39,9 @@ import "std/string_builder"
 /// the canonical way to build a no-pre-release / no-build version.
 /// Use `parse` for the full grammar.
 export Version :: struct {
-    major:      i32
-    minor:      i32
-    patch:      i32
+    major:      i64
+    minor:      i64
+    patch:      i64
     prerelease: string = ""
     build:      string = ""
 }
@@ -178,7 +178,7 @@ parse_core :: fn(core: string) -> Version | ParseError {
     if pieces.len() != 3 {
         return ParseError { .msg = "version core must be M.N.P" }
     }
-    triple: i32[*]: []
+    triple: i64[*]: []
     for piece in pieces {
         value :: parse_numeric_id(piece)
             else return ParseError { .msg = "version core: ${value.message()}" }
@@ -214,7 +214,7 @@ is_bare_operator :: fn(s: string) -> bool {
 // Parse a strict numeric identifier (digits only, no leading zero
 // unless the value is the single digit "0"). Used by the core (major
 // /minor/patch) parser.
-parse_numeric_id :: fn(s: string) -> i32 | ParseError {
+parse_numeric_id :: fn(s: string) -> i64 | ParseError {
     if s.is_empty()      { return ParseError { .msg = "empty numeric identifier" } }
     if !s.is_all_digits() { return ParseError { .msg = "non-digit in numeric identifier" } }
     if s.byte_len() > 1 && s.byte_at(0) == '0' {
@@ -292,9 +292,9 @@ compare_id :: fn(a: string, b: string) -> i32 {
     if b_num && !a_num { return  1 }
     if a_num && b_num {
         match va :: a.parse_int() {
-            is i32        -> {
+            is i64        -> {
                 match vb :: b.parse_int() {
-                    is i32        -> {
+                    is i64        -> {
                         if va < vb { return -1 }
                         if va > vb { return  1 }
                         return 0
@@ -359,9 +359,9 @@ compare_prerelease :: fn(a: string, b: string) -> i32 {
 // surface as `-1`. The pre-release / build slots only carry data when
 // the full triple is set.
 PartialVersion :: struct {
-    major:      i32     = -1
-    minor:      i32     = -1
-    patch:      i32     = -1
+    major:      i64     = -1
+    minor:      i64     = -1
+    patch:      i64     = -1
     prerelease: string  = ""
     build:      string  = ""
 }
@@ -415,7 +415,7 @@ partial_to_lower :: fn(p: PartialVersion) -> Version {
 
 // Upper bound carrying the `-0` pre-release marker so no pre-release
 // of the bumped version can satisfy `<upper`. Per node-semver.
-zero_pre :: fn(major: i32, minor: i32, patch: i32) -> Version {
+zero_pre :: fn(major: i64, minor: i64, patch: i64) -> Version {
     return Version {
         .major, .minor, .patch,
         .prerelease = "0",
@@ -423,17 +423,20 @@ zero_pre :: fn(major: i32, minor: i32, patch: i32) -> Version {
     }
 }
 
-// Largest i32: a version component that already sits here can't be bumped for
-// an exclusive upper bound without wrapping negative.
-I32_MAX :: 0x7FFF_FFFF
+// A version component that already sits here can't be bumped for an exclusive
+// upper bound: the range then has none.
+GREATEST_COMPONENT: i64: @max(i64)
 
 // Exclusive upper-bound version (bump one component by 1, zero the rest, carry
-// the `-0` pre-release marker), or `null` when the component is already i32.MAX,
+// the `-0` pre-release marker), or `null` when the component is already the greatest,
 // then the range has NO upper bound (matches everything >= its lower bound)
 // rather than wrapping to a negative version that nothing satisfies.
-bump_major :: fn(major: i32) -> Version | null = if major == I32_MAX { null } else { zero_pre(major + 1, 0, 0) }
-bump_minor :: fn(major: i32, minor: i32) -> Version | null = if minor == I32_MAX { null } else { zero_pre(major, minor + 1, 0) }
-bump_patch :: fn(patch: i32) -> Version | null = if patch == I32_MAX { null } else { zero_pre(0, 0, patch + 1) }
+bump_major :: fn(major: i64) -> Version | null =
+    if major == GREATEST_COMPONENT { null } else { zero_pre(major + 1, 0, 0) }
+bump_minor :: fn(major: i64, minor: i64) -> Version | null =
+    if minor == GREATEST_COMPONENT { null } else { zero_pre(major, minor + 1, 0) }
+bump_patch :: fn(patch: i64) -> Version | null =
+    if patch == GREATEST_COMPONENT { null } else { zero_pre(0, 0, patch + 1) }
 
 // `>=lo` plus an optional exclusive `<upper` term ; a null upper (bump overflow)
 // leaves the range unbounded above.
@@ -1165,12 +1168,12 @@ parse_range_ok :: fn(s: string) -> VersionRange = parse_range(s) else VersionRan
     assert(!(parse_ok("2.0.0") in c),  "2.0.0 NOT in `^ 1.2.3`")
 }
 
-@test test_caret_at_i32_max_no_upper :: fn() -> void {
-    // `^2147483647.0.0` : the exclusive upper bound would be `major + 1`, an
-    // i32 overflow. The range must stay unbounded above (a lone `>=` term)
-    // rather than wrapping to a negative bound that nothing satisfies.
-    r :: parse_range_ok("^2147483647.0.0")
+@test test_caret_at_the_greatest_component_has_no_upper_bound :: fn() -> void {
+    // The exclusive upper bound would be `major + 1`, an `i64` overflow. The
+    // range must stay unbounded above (a lone `>=` term) rather than wrapping to
+    // a negative bound that nothing satisfies.
+    r :: parse_range_ok("^9223372036854775807.0.0")
     assert_eq(r.clauses.len(), 1)
     assert_eq(r.clauses[0].terms.len(), 1)
-    assert(parse_ok("2147483647.5.9") in r, "a higher version is in ^i32.MAX.0.0")
+    assert(parse_ok("9223372036854775807.5.9") in r, "a higher version is in the range")
 }

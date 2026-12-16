@@ -65,7 +65,7 @@ export read_frame :: fn() -> string | TransportError {
                                     parsed :: trimmed.parse_int()
                                     match parsed {
                                         is ParseError -> { return TransportError { .msg = "malformed Content-Length: ${trimmed}" } }
-                                        is i32 -> content_length = i64(parsed)
+                                        is i64 -> content_length = parsed
                                     }
                                 }
                                 // Other headers (`Content-Type`, etc.) are

@@ -126,10 +126,7 @@ export summarise_over :: fn(
         .widenings,
     }
     solved_unsettled :: solve_nodes(base, dirty)
-    resolved :: Set<i32> {}
-    for node in dirty {
-        resolved.add(node)
-    }
+    resolved :: dirty.to_set()
     base.unsettled.push_all(layer.unsettled.filter((n) -> n !in resolved).collect())
     base.unsettled.push_all(solved_unsettled)
     return settled(base)
@@ -277,13 +274,8 @@ dispatching_nodes :: fn(skeletons: Skeleton[]) -> Map<string, i32[*]> {
 }
 
 // The keys of the traits the impls of `index` from the position `from` implement.
-traits_implemented_after :: fn(index: CalleeIndex, from: i64) -> Set<string> {
-    keys :: Set<string> {}
-    for i in from..<index.impls.all.len() {
-        keys.add(index.impls.all[i].trait_key)
-    }
-    return keys
-}
+traits_implemented_after :: fn(index: CalleeIndex, from: i64) -> Set<string> =
+    index.impls.all[from..<index.impls.all.len()].map((e) -> e.trait_key).to_set()
 
 // The nodes of `layer` whose calls may run a member of an impl of a trait of
 // `implemented`, in node order.

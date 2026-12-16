@@ -326,15 +326,11 @@ drop_records_touching :: fn(built: Map<i32, LocalId[*]>, local: LocalId) -> void
 }
 
 // `_0` -> 0. Negative when the name is not a tuple position.
-tuple_field_index :: fn(field: string) -> i32 {
+tuple_field_index :: fn(field: string) -> i64 {
     if !field.starts_with("_") {
         return -1
     }
-    parsed :: parse_int(field[1..<field.len()])
-    if parsed !is i32 {
-        return -1
-    }
-    return parsed
+    return parse_int(field[1..<field.len()]) else -1
 }
 
 add_local :: fn(locals: CFGLocal[*], hint: string, type: Type) -> LocalId {

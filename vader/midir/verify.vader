@@ -512,13 +512,7 @@ reachable_blocks :: fn(function: CFGFunction) -> Set<BlockId> {
 
 // Every block, for the degraded path where a broken id makes the RPO walk
 // unsound. Checking a read in a block that may be dead beats skipping it.
-all_blocks :: fn(function: CFGFunction) -> Set<BlockId> {
-    out :: Set<BlockId> {}
-    for b in function.blocks {
-        out.add(b.id)
-    }
-    return out
-}
+all_blocks :: fn(function: CFGFunction) -> Set<BlockId> = function.blocks.map((b) -> b.id).to_set()
 
 // Names the three fn-as-value instructions apart in the detail line: an
 // unresolved fn-addr points at a callback, a closure at a capture, and the

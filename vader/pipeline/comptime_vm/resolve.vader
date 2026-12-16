@@ -151,10 +151,7 @@ evaluate_layer :: fn(
         ready = waiting
         waiting = []
     }
-    by_callee :: Map<string, Ct.VmRequiredDecl> {}
-    for s in staged {
-        by_callee[s.callee] = s.decl
-    }
+    by_callee :: staged.map((s) -> [s.callee, s.decl]).to_map()
     failed: string[*]: []
     for s in ready {
         // A const of a cycle already reported is not run again.

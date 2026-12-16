@@ -228,10 +228,7 @@ check_module_fn_redefinitions :: fn(
     // AND signature as one of them would otherwise silently shadow it
     // (resolver-modules-3, CASE C).
     imported :: imported_fn_sigs(loaded, tp, visible)
-    imported_names :: Set<string> {}
-    for sig in imported {
-        imported_names.add(sig.local)
-    }
+    imported_names :: imported.map((sig) -> sig.local).to_set()
     // Signature keys of the module's fns, by name, where there is something to
     // check : >=2 decls (a possible in-module redefinition) or a same-named import.
     // Each key maps to the name of the first fn that has it.

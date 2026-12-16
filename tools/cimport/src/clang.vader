@@ -338,8 +338,7 @@ export constant_value :: fn(node: JsonValue) -> i64 | null {
 /// @param text  a value as clang writes it (`-1`, `18446744073709551615`).
 export integer_of :: fn(text: string) -> i64 | null {
     if text.starts_with("-") {
-        magnitude :: parse_int_in_base(text.trim_prefix("-"), 10) else return null
-        return -magnitude
+        return parse_int(text) else null
     }
     unsigned :: parse_uint_in_base(text, 10) else return null
     return i64(unsigned)

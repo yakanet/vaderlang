@@ -50,10 +50,7 @@ find_module_tests :: fn(found: Discovery) -> void {
 // the files of the folders the loader walks; or why `root` cannot be read.
 unwalked_tests :: fn(root: string, walked: Path[]) -> string[*] | IOError {
     walker :: walk(root) else return walker
-    known :: Set<string> {}
-    for path in walked {
-        known.add(string(path))
-    }
+    known :: walked.map((path) -> string(path)).to_set()
     out: string[*]: []
     for entry in walker {
         if entry.name.ends_with(".vader") && entry.path !in known

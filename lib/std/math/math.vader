@@ -365,6 +365,40 @@ export gcd :: fn(a: i64, b: i64) -> i64 {
     return abs(x)
 }
 
+/// `value` modulo `modulus`, never negative, where `value % modulus` takes the
+/// sign of `value`: what an index that goes round wants.
+/// @param value    the integer to reduce, of either sign.
+/// @param modulus  how many values there are, from `0` up ; not `0`. Its sign
+///                 does not matter.
+/// @example
+///   mod(-1, 7)       // 6
+///   mod(8, 7)        // 1
+export mod :: fn(value: i32, modulus: i32) -> i32 {
+    rest :: value % modulus
+    if rest >= 0 {
+        return rest
+    }
+    if modulus < 0 {
+        return rest - modulus
+    }
+    return rest + modulus
+}
+/// `value` modulo `modulus`, never negative, where `value % modulus` takes the
+/// sign of `value`: what an index that goes round wants.
+/// @param value    the integer to reduce, of either sign.
+/// @param modulus  how many values there are, from `0` up ; not `0`. Its sign
+///                 does not matter.
+export mod :: fn(value: i64, modulus: i64) -> i64 {
+    rest :: value % modulus
+    if rest >= 0 {
+        return rest
+    }
+    if modulus < 0 {
+        return rest - modulus
+    }
+    return rest + modulus
+}
+
 /// Least common multiple of `a` and `b`, never negative: `0` when either is.
 /// @param a  one integer, of either sign.
 /// @param b  the other.
@@ -587,6 +621,17 @@ import "std/testing"
     assert_eq(sign(wide), 1)
     assert_close(sign(-2.5), -1.0, 0.000001)
     assert(is_nan(sign(0.0 / 0.0)), "the sign of a NaN is a NaN")
+}
+
+@test test_mod_is_never_negative :: fn() -> void {
+    assert_eq(mod(8, 7), 1)
+    assert_eq(mod(-1, 7), 6)
+    assert_eq(mod(-7, 7), 0)
+    assert_eq(mod(-1, -7), 6)
+    assert_eq(mod(@min(i32), @min(i32)), 0)
+    wide: i64: -6_000_000_001
+    assert_eq(mod(wide, 6_000_000_000), 5_999_999_999)
+    assert_eq(mod(wide, @min(i64)), @max(i64) - 6_000_000_000)
 }
 
 @test test_gcd_and_lcm :: fn() -> void {

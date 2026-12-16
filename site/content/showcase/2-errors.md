@@ -8,10 +8,10 @@ module "main"
 import "std/console"
 import "std/string"
 
-// A failure is a value: `parse_int` returns `i32 | ParseError`,
+// A failure is a value: `parse_int` returns `i64 | ParseError`,
 // and the sum can be used only once the error is ruled out.
-sum_of :: fn(text: string) -> i32 | ParseError {
-    total := 0
+sum_of :: fn(text: string) -> i64 | ParseError {
+    total: i64 = 0
     for field in text.split(",") {
         n :: parse_int(field.trim()) else return n
         total += n

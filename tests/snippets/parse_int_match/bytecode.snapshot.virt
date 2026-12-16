@@ -18,7 +18,7 @@ type 15 scalar i64
 type 16 struct __Tuple_Array_u32_u32_c13d5104 { _0:12,_1:14 }
 type 17 struct std_core$Buffer {  }
 type 18 array 10
-type 19 union any 2,20
+type 19 union any 15,20
 type 20 struct std_string$ParseError { msg:3 }
 type 21 union any 5,20
 type 22 array 8
@@ -52,7 +52,7 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "42"
   call 28   ; std_string$parse_int
   local.tee 0   ; __scrut_0
-  type_check 2   ; i32
+  type_check 15   ; i64
   if $L0 void
     string.const 1   ; "int ok"
     call 27   ; std_console$println__string
@@ -69,7 +69,7 @@ fn 0 snippet$main () -> i32
   string.const 3   ; "nope"
   call 28   ; std_string$parse_int
   local.tee 0   ; __scrut_0
-  type_check 2   ; i32
+  type_check 15   ; i64
   if $L2 void
     string.const 1   ; "int ok"
     call 27   ; std_console$println__string
@@ -2531,14 +2531,13 @@ end
 
 fn 28 std_string$parse_int (string) -> any
   local n i64
+  local negative bool
   local i i64
-  local neg bool
-  local acc i64
+  local below i64
   local b u8
   local or_res bool
-  local $mul_checked_34 i64
-  local $cast_37 i64
-  local $add_checked_41 i64
+  local digit i64
+  local $div_38 i64
   local.get 0   ; arg 0
   string.byte_len
   local.tee 1   ; n
@@ -2549,22 +2548,20 @@ fn 28 std_string$parse_int (string) -> any
     struct.new 20   ; std_string$ParseError
     return
   end $L0
-  i64.const 0
-  local.set 2   ; i
-  bool.const false
-  local.set 3   ; neg
   local.get 0   ; arg 0
   i64.const 0
   string.byte_at
   i32.const 45
   i32.eq
+  local.set 2   ; negative
+  i64.const 0
+  local.set 3   ; i
+  local.get 2   ; negative
   if $L1 void
-    bool.const true
-    local.set 3   ; neg
     i64.const 1
-    local.set 2   ; i
+    local.set 3   ; i
   end $L1
-  local.get 2   ; i
+  local.get 3   ; i
   local.get 1   ; n
   i64.ge
   if $L2 void
@@ -2573,14 +2570,14 @@ fn 28 std_string$parse_int (string) -> any
     return
   end $L2
   i64.const 0
-  local.set 4   ; acc
+  local.set 4   ; below
   loop $L3 void
-    local.get 2   ; i
+    local.get 3   ; i
     local.get 1   ; n
     i64.lt
     if $L4 void
       local.get 0   ; arg 0
-      local.get 2   ; i
+      local.get 3   ; i
       string.byte_at
       local.tee 5   ; b
       i32.const 48
@@ -2600,60 +2597,56 @@ fn 28 std_string$parse_int (string) -> any
         struct.new 20   ; std_string$ParseError
         return
       end $L6
-      local.get 4   ; acc
-      i64.const 10
-      i64.checked_mul
-      local.set 7   ; $mul_checked_34
       local.get 5   ; b
       i32.const 48
       u8.checked_sub
       u8.to_i64
-      local.set 8   ; $cast_37
-      local.get 7   ; $mul_checked_34
-      local.get 8   ; $cast_37
+      local.set 7   ; digit
+      i64.const -9223372036854775808
+      local.get 7   ; digit
       i64.checked_add
-      local.set 4   ; acc
-      local.get 3   ; neg
+      i64.const 10
+      i64.div
+      local.set 8   ; $div_38
+      local.get 4   ; below
+      local.get 8   ; $div_38
+      i64.lt
       if $L7 void
-        i64.const 2147483648
-        local.set 9   ; $add_checked_41
-        local.get 4   ; acc
-        local.get 9   ; $add_checked_41
-        i64.gt
-        if $L8 void
-          string.const 11   ; "parse_int: overflow"
-          struct.new 20   ; std_string$ParseError
-          return
-        end $L8
-      else
-        local.get 4   ; acc
-        i64.const 2147483647
-        i64.gt
-        if $L9 void
-          string.const 11   ; "parse_int: overflow"
-          struct.new 20   ; std_string$ParseError
-          return
-        end $L9
+        string.const 11   ; "parse_int: overflow"
+        struct.new 20   ; std_string$ParseError
+        return
       end $L7
-      local.get 2   ; i
+      local.get 4   ; below
+      i64.const 10
+      i64.checked_mul
+      local.get 7   ; digit
+      i64.checked_sub
+      local.set 4   ; below
+      local.get 3   ; i
       i64.const 1
       i64.checked_add
-      local.set 2   ; i
+      local.set 3   ; i
       br $L3
     end $L4
   end $L3
-  local.get 3   ; neg
-  if $L10 void
-  else
-    local.get 4   ; acc
-    i64.to_i32
-    retag 2   ; i32
+  local.get 2   ; negative
+  if $L8 void
+    local.get 4   ; below
+    retag 15   ; i64
     return
-  end $L10
-  local.get 4   ; acc
-  i64.checked_neg
-  i64.to_i32
-  retag 2   ; i32
+  end $L8
+  local.get 4   ; below
+  i64.const -9223372036854775808
+  i64.eq
+  if $L9 void
+  else
+    local.get 4   ; below
+    i64.checked_neg
+    retag 15   ; i64
+    return
+  end $L9
+  string.const 11   ; "parse_int: overflow"
+  struct.new 20   ; std_string$ParseError
   return
 end
 

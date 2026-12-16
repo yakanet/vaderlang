@@ -16,9 +16,10 @@
 //     consume it with one `for` (a raw array auto-coerces at the call site) ; over
 //     a chain, the call inlines into the fused loop.
 //   - `count` on a `T[]` is its length, in O(1).
-//   - `partition` / `group_by` / `unzip` sort the elements into several
-//     collections (grouping.vader) ; `peekable` wraps an iterator so its next
-//     element can be looked at first (peekable.vader).
+//   - `to_set` / `to_map` / `count_occurrences` / `group_by` / `partition` /
+//     `unzip` gather the elements into collections (grouping.vader) ; `peekable`
+//     wraps an iterator so its next element can be looked at first
+//     (peekable.vader).
 
 module "std/iter"
 

@@ -122,11 +122,7 @@ names_written :: fn(decls: AST.Decl[]) -> Set<string> {
             collect_names(d, written)
         }
     }
-    names :: Set<string> {}
-    for name in written {
-        names.add(name)
-    }
-    return names
+    return written.to_set()
 }
 
 // Add to `names` those the declaration `d` writes.

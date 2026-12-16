@@ -17,6 +17,7 @@ import "cli"
 import "std/collections"
 import "std/console"
 import "std/fs"
+import "std/iter"
 import "std/path"
 import "std/string"
 import "toolchain/diagnostics"
@@ -95,7 +96,7 @@ listed_codes :: fn(text: string) -> Set<string> {
 // error codes of the program before it, counted.
 FixRound :: struct {
     originals: Map<string, string>
-    errors:    Map<string, i32>
+    errors:    Map<string, i64>
 }
 
 // Check `entries` and apply their fixes to the files under `scope`, round after
@@ -155,18 +156,11 @@ checked_diagnostics :: fn(
 }
 
 // How many errors of each code `diags` holds.
-error_counts :: fn(diags: Diagnostic[]) -> Map<string, i32> {
-    counts :: Map<string, i32> {}
-    for d in diags {
-        if d.severity == .Error {
-            counts[d.code.id] = (counts[d.code.id] else 0) + 1
-        }
-    }
-    return counts
-}
+error_counts :: fn(diags: Diagnostic[]) -> Map<string, i64> =
+    diags.filter((d) -> d.severity == .Error).map((d) -> d.code.id).count_occurrences()
 
 // A code with more errors in `after` than in `before`, or null.
-new_error :: fn(before: Map<string, i32>, after: Map<string, i32>) -> string | null {
+new_error :: fn(before: Map<string, i64>, after: Map<string, i64>) -> string | null {
     for [code, count] in after {
         if count > (before[code] else 0) {
             return code

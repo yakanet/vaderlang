@@ -163,7 +163,7 @@ forward_block_with :: fn(
             fields :: built[i32(ins.target)]
             if fields != null {
                 index :: tuple_field_index(ins.field)
-                if index >= 0 && i64(index) < fields.len() {
+                if index >= 0 && index < fields.len() {
                     out.push(InstrMove {
                         .span = ins.span,
                         .dst = ins.dst,

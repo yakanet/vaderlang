@@ -19,6 +19,7 @@ module "vader/front/effects"
 
 import "std/abort"
 import "std/collections"
+import "std/iter"
 import "std/sort"
 import "std/string_builder"
 
@@ -455,13 +456,8 @@ insert :: fn(effects: ParamEffects, a: Access, how: i64 = FIXED, then: i64 = NO_
 }
 
 // The keys of the accesses of `effects`.
-key_set :: fn(effects: ParamEffects) -> Set<i64> {
-    keys :: Set<i64> {}
-    for x in effects.accesses {
-        keys.add(access_key(effects, x))
-    }
-    return keys
-}
+key_set :: fn(effects: ParamEffects) -> Set<i64> =
+    effects.accesses.map((x) -> access_key(effects, x)).to_set()
 
 // Add to `effects` the access at `path` doing `effect`, put there by `how` carrying
 // `then` ; false when it held it already, or the same effect at a path that stands

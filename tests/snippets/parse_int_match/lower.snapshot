@@ -3,8 +3,8 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __scrut_0: i32 | ParseError = std.string.parse_int("42")
-          if __scrut_0 is i32 {
+          __scrut_0: i64 | ParseError = std.string.parse_int("42")
+          if __scrut_0 is i64 {
               std.console.println<string>("int ok")
           } else if __scrut_0 is ParseError {
               std.console.println<string>("int err")
@@ -13,8 +13,8 @@
           }
       }
       {
-          __scrut_1: i32 | ParseError = std.string.parse_int("nope")
-          if __scrut_1 is i32 {
+          __scrut_1: i64 | ParseError = std.string.parse_int("nope")
+          if __scrut_1 is i64 {
               std.console.println<string>("int ok")
           } else if __scrut_1 is ParseError {
               std.console.println<string>("int err")

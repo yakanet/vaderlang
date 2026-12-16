@@ -68,10 +68,7 @@ evaluate_call_expr :: fn(
     if fn_decl.params.len() != expr.args.len() {
         return vm_required(expr.span, "CallExpr (arity mismatch)")
     }
-    bindings :: Map<i32, ComptimeValue> {}
-    for [k, bound] in context.bindings {
-        bindings[k] = bound
-    }
+    bindings :: context.bindings.clone()
     arguments: ComptimeValue[*]: []
     for arg in expr.args {
         arg_result :: evaluate_expr(arg.value, context)

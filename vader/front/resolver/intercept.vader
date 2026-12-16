@@ -171,10 +171,7 @@ wrap_file :: fn(
     parsed :: parse_compiler_written(content, path)
     diags.push_all(parsed.errors)
     assign_program_ids(parsed.program, ids)
-    wrappers :: Map<string, FnDecl> {}
-    for d in parsed.program.decls.filter_is<FnDecl>() {
-        wrappers[d.name] = d
-    }
+    wrappers :: parsed.program.decls.filter_is<FnDecl>().map((d) -> [d.name, d]).to_map()
     for f in wrapped {
         wrapper :: wrappers[f.name]
         if wrapper != null {

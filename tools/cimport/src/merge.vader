@@ -128,13 +128,8 @@ declarations :: fn(t: Translator) -> TypeDeclaration[*] {
 }
 
 // The text of each type a view declares, by its agreed name.
-texts_of :: fn(v: View) -> Map<string, string> {
-    out :: Map<string, string> {}
-    for d in declarations(v.translator) {
-        out[d.name] = d.text
-    }
-    return out
-}
+texts_of :: fn(v: View) -> Map<string, string> =
+    declarations(v.translator).map((d) -> [d.name, d.text]).to_map()
 
 // Give every type the views declare apart a name per OS, until no type that
 // holds one of them is left declared alike. A handle on one target and a
@@ -278,13 +273,8 @@ named_count :: fn(shape: FnShape) -> i64 {
     return count
 }
 
-functions_by_name :: fn(v: View) -> Map<string, CFunction> {
-    out :: Map<string, CFunction> {}
-    for f in v.functions {
-        out[f.name] = f
-    }
-    return out
-}
+functions_by_name :: fn(v: View) -> Map<string, CFunction> =
+    v.functions.map((f) -> [f.name, f]).to_map()
 
 // The functions of `v` that map, by name, as no type is renamed yet. Mapping
 // them notes the types they cross.
@@ -541,13 +531,7 @@ sizes_text :: fn(views: View[]) -> string {
     return sb.to_string()
 }
 
-macros_by_name :: fn(v: View) -> Map<string, CMacro> {
-    out :: Map<string, CMacro> {}
-    for m in v.macros {
-        out[m.name] = m
-    }
-    return out
-}
+macros_by_name :: fn(v: View) -> Map<string, CMacro> = v.macros.map((m) -> [m.name, m]).to_map()
 
 // The Vader integer of the C type `c_type`, "" for none: a macro of an enum's
 // type is an `int`.

@@ -399,14 +399,8 @@ roots_at :: fn(body: TaskBody, slot: i64) -> Root[*] = body.slots.roots[slot] el
 // stores, and what its calls do to what they are lent. A value a literal holds is
 // followed into the literal, not kept.
 note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
-    stored :: Set<Span> {}
-    for at in body.s.stored_at {
-        stored.add(at)
-    }
-    held :: Set<i64> {}
-    for k in body.s.held_marks {
-        held.add(k)
-    }
+    stored :: body.s.stored_at.to_set()
+    held :: body.s.held_marks.to_set()
     for u in body.s.uses {
         for r in body.roots_at(u.slot) {
             touch :: Touch {

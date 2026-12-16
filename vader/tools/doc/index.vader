@@ -257,10 +257,7 @@ impl_decl :: fn(ctx: FileContext, d: ImplDecl) -> DocDecl {
 // Give each entry of `module` its id, and each member its own: an overloaded
 // name numbers its declarations in source order.
 assign_ids :: fn(module: string, decls: DocDecl[]) -> void {
-    counts :: Map<string, i64> {}
-    for d in decls {
-        counts[d.name] = (counts[d.name] else 0) + 1
-    }
+    counts :: decls.map((d) -> d.name).count_occurrences()
     seen :: Map<string, i64> {}
     for d in decls {
         n :: seen[d.name] else 0

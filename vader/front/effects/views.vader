@@ -317,10 +317,7 @@ walked_again :: fn(index: CalleeIndex, successors: i32[*][], found: FoundViews) 
     nodes.push_all(found.returning)
     nodes.push_all(found.handing)
     out :: callers_of(successors, nodes)
-    taken :: Set<i32> {}
-    for node in out {
-        taken.add(node)
-    }
+    taken :: out.to_set()
     for node in found.returning {
         builders :: index.built_by[node] else continue
         for builder in builders {
@@ -334,10 +331,7 @@ walked_again :: fn(index: CalleeIndex, successors: i32[*][], found: FoundViews) 
 
 // The nodes some call of which may run one of `nodes`.
 callers_of :: fn(successors: i32[*][], nodes: i32[]) -> i32[*] {
-    wanted :: Set<i32> {}
-    for node in nodes {
-        wanted.add(node)
-    }
+    wanted :: nodes.to_set()
     out: i32[*]: []
     for caller in 0..<successors.len() {
         if successors[caller].any_match((node) -> node in wanted) {

@@ -120,15 +120,17 @@ After the description and a blank line, a doc block may use these tags, one per 
 | `@example` | A usage example: the indented lines that follow, in runnable Vader.        |
 
 ```vader
-/// Parse `s` as a base-10 `i32`. No prefix, no underscores, no leading
-/// `+` sign; a leading `-` is accepted.
+/// Parse `s` as a base-10 `i64`: ASCII digits, after a `-` for a negative
+/// number. No prefix, no underscores, no leading `+`.
 ///
-/// @param s  the digits-only input.
+/// @param s  the text of the integer, and nothing else.
 /// @return   the parsed integer.
-/// @error    `ParseError` on empty input, malformed digit, or overflow.
+/// @error    `ParseError` on empty input, a character that is no digit, or a
+///           value `i64` does not hold.
 /// @example
-///   n :: parse_int("42")   // 42
-export parse_int :: fn(s: string) -> i32 | ParseError
+///   "-12".parse_int() else 0         // -12
+///   "twelve".parse_int() else 0      // 0
+export parse_int :: fn(s: string) -> i64 | ParseError
 ```
 
 Every exported function of the standard library has a doc block in this form.
@@ -1854,7 +1856,7 @@ z: u8: u8(x)               // narrowing cast, keeps the low bits (300 -> 44)
 A conversion that can fail, such as parsing, is a function returning a union:
 
 ```vader
-n: i32 | ParseError: parse_int("42")
+n: i64 | ParseError: parse_int("42")
 ```
 
 #### `char` and integers
@@ -3163,7 +3165,7 @@ read_file :: fn(path: string) -> string | IOError {
 
 ### Error unions
 
-A function that can fail returns its success type in a union with one or more error types, written out (`parse_int :: fn(s: string) -> i32 | ParseError`): there is no shorthand such as a postfix `!`.
+A function that can fail returns its success type in a union with one or more error types, written out (`parse_int :: fn(s: string) -> i64 | ParseError`): there is no shorthand such as a postfix `!`.
 
 ### `Error` trait
 

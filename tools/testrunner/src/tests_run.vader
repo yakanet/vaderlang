@@ -72,10 +72,7 @@ check_tests :: fn(case: Case) -> StageReport | CaseFailure {
 
 // The tests `facts` name that are not among `tests`, those the compile found.
 not_found :: fn(facts: FileFacts[], tests: DiscoveredTest[]) -> string[*] {
-    found :: Set<string> {}
-    for t in tests {
-        found.add(t.display)
-    }
+    found :: tests.map((t) -> t.display).to_set()
     out: string[*]: []
     for f in facts {
         for name in f.test_names {
