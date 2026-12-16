@@ -117,18 +117,12 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 53u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[75] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[82] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[92] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[105] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[107] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[114] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[116] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 4u), VADER_STATIC_ATOM(&vader_atom_blob[13], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[21], 53u), VADER_STATIC_ATOM(&vader_atom_blob[75], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 9u), VADER_STATIC_ATOM(&vader_atom_blob[92], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[105], 1u), VADER_STATIC_ATOM(&vader_atom_blob[107], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[114], 1u), VADER_STATIC_ATOM(&vader_atom_blob[116], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 12u
@@ -140,12 +134,9 @@ static const struct vader_struct_std_core$Cancelled_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(18u),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(18u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{
-			18u, 0u,
-			{ .obj = (void*) (struct vader_struct_std_core$Cancelled_t*) &vader_data_0_e0 },
-		},
+		VADER_STATIC_BOX(18u, obj, (void*) (struct vader_struct_std_core$Cancelled_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(44u, 1u, &vader_data_0_buf);
@@ -153,14 +144,9 @@ static const struct vader_struct___defer_env_std_runtime_scheduler_1_t vader_dat
 	VADER_STATIC_HEADER(37u),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(37u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(37u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{
-			37u, 0u,
-			{
-				.obj = (void*) (struct vader_struct___defer_env_std_runtime_scheduler_1_t*) &vader_data_1_e0,
-			},
-		},
+		VADER_STATIC_BOX(37u, obj, (void*) (struct vader_struct___defer_env_std_runtime_scheduler_1_t*) &vader_data_1_e0),
 	},
 };
 static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(45u, 1u, &vader_data_1_buf);
@@ -223,9 +209,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env) {
 	return vader_ref_box(__lambda_snippet_0());
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(20u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(20u, &vader_fn_tramp___lambda_snippet_0);
 
 static vader_box_t vader_fn_tramp_std_task$started$keep(void* env) {
 	(void) env;
@@ -233,9 +217,7 @@ static vader_box_t vader_fn_tramp_std_task$started$keep(void* env) {
 	return vader_box_obj(1u, NULL);
 }
 
-static vader_fn_t vader_fn_static_std_task$started$keep = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp_std_task$started$keep, NULL,
-};
+static vader_fn_t vader_fn_static_std_task$started$keep = VADER_STATIC_FN(15u, &vader_fn_tramp_std_task$started$keep);
 
 static vader_box_t vader_fn_lift___lambda_std_task_4(void* env) {
 	__lambda_std_task_4(env);
@@ -541,7 +523,7 @@ static void* snippet$make(void) {
 	void* gc_roots[5] = { &t0, &l0, &l2, &l5, &l6 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(3u, (int64_t) INT64_C(20000), 0u, 4u);
+	vader_array_t* _a0_arr = vader_array_reserve(3u, (int64_t) INT64_C(20000), VADER_ARRAY_KIND_BOXED, 4u);
 	l0 = (void*) _a0_arr;
 	l1 = INT32_C(0);
 	while ((l1 < INT32_C(20000))) {
@@ -589,7 +571,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[10] = { &t1, &l0, &l2, &l3, &l4, &l14, &t0, &l8, &l9, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(41u, (int64_t) INT64_C(8), 13u, 22u);
+	vader_array_t* _a0_arr = vader_array_reserve(41u, (int64_t) INT64_C(8), VADER_ARRAY_KIND_REF, 22u);
 	l0 = (void*) _a0_arr;
 	l1 = INT32_C(0);
 	while ((l1 < INT32_C(8))) {
@@ -607,7 +589,7 @@ static int32_t snippet$main(void) {
 		l1 = (l1 + INT32_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a2_arr = vader_array_new(29u, 0u, 13u, 3u);
+	vader_array_t* _a2_arr = vader_array_new(29u, 0u, VADER_ARRAY_KIND_REF, 3u);
 	l2 = (void*) _a2_arr;
 	l5 = vader_array_length(((vader_array_t*) l0));
 	l6 = INT64_C(0);
@@ -1051,9 +1033,9 @@ static void* std_task$start__string__(void* l0, vader_string_t l1) {
 	vader_obj_header_init(_a0_obj, 16u);
 	_a0_obj->f_word = (uint32_t) 0;
 	l3 = (void*) _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(29u, 0u, 13u, 3u);
+	vader_array_t* _a1_arr = vader_array_new(29u, 0u, VADER_ARRAY_KIND_REF, 3u);
 	l4 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(31u, 0u, 13u, 32u);
+	vader_array_t* _a2_arr = vader_array_new(31u, 0u, VADER_ARRAY_KIND_REF, 32u);
 	l5 = (void*) _a2_arr;
 	vader_struct_std_task$Task__string___t* _a3_obj = (vader_struct_std_task$Task__string___t*) vader_gc_alloc(sizeof(vader_struct_std_task$Task__string___t));
 	vader_obj_header_init(_a3_obj, 22u);
@@ -1148,7 +1130,7 @@ static void std_task$end__string__(void* l0) {
 	vader_host_std_core$Runtime$task_ended();
 	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Task__string___t*) l0)->f_mutex);
 	((vader_struct_std_task$Task__string___t*) l0)->f_ended = true;
-	vader_array_t* _a0_arr = vader_array_new(31u, 0u, 13u, 32u);
+	vader_array_t* _a0_arr = vader_array_new(31u, 0u, VADER_ARRAY_KIND_REF, 32u);
 	l1 = (void*) _a0_arr;
 	l2 = ((vader_struct_std_task$Task__string___t*) l0)->f_waiters;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -1334,7 +1316,7 @@ static void* std_runtime_scheduler$gate_or_new(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	if (l1 == NULL) {
-		vader_array_t* _a0_arr = vader_array_new(9u, 0u, 8u, 7u);
+		vader_array_t* _a0_arr = vader_array_new(9u, 0u, VADER_ARRAY_KIND_I64, 7u);
 		l2 = (void*) _a0_arr;
 		vader_struct_std_runtime_scheduler$InitGate_t* _a1_obj = (vader_struct_std_runtime_scheduler$InitGate_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$InitGate_t));
 		vader_obj_header_init(_a1_obj, 36u);

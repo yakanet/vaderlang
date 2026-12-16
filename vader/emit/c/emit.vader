@@ -438,7 +438,7 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         // No comptime atoms (no literals, or every literal is ""). A
         // 1-entry placeholder keeps `&vader_atom_comptime_table[0]`
         // well-defined ; the count of 0 tells the runtime to ignore it.
-        empty :: initializer_list([ZERO, ZERO, ZERO, ZERO, ZERO, verbatim("\"\"")])
+        empty :: call("VADER_STATIC_ATOM", [verbatim("\"\""), unsigned(0)])
         placeholder :: CGlobal {
             .storage = global_storage(ctx.split),
             .constant = true,
@@ -468,10 +468,7 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         byte_len :: s.byte_len()
         literals.push("${c_string_lit(s)} \"\\0\"")
         blob_byte :: CIndex { .base = verbatim("vader_atom_blob"), .index = number(offset) }
-        entries.push(initializer_list([
-            ZERO, ZERO, unsigned(byte_len), verbatim("VADER_ATOM_FLAG_PERM"), ZERO,
-            address_of(blob_byte),
-        ]))
+        entries.push(call("VADER_STATIC_ATOM", [address_of(blob_byte), unsigned(byte_len)]))
         offset += byte_len + 1
     }
     blob :: CGlobal {
@@ -633,7 +630,7 @@ push_pool_array :: fn(
             .value = initializer_list([
                 call("VADER_STATIC_BUF_HEADER", [
                     unsigned(i64(array.element_tag)),
-                    unsigned(i64(array_kind_index(kind))),
+                    array_kind_constant(kind),
                     unsigned(n),
                 ]),
                 designated(".slots", initializer_list(slots)),
@@ -660,6 +657,12 @@ push_pool_array :: fn(
 ///
 /// @param tag  its type index.
 object_header :: fn(tag: CExpression) -> CExpression = call("VADER_STATIC_HEADER", [tag])
+
+/// The runtime's name for the storage kind `kind` (`vader_array_kind_t`).
+///
+/// @param kind  how an array stores its elements.
+array_kind_constant :: fn(kind: ArrayKind) -> CExpression =
+    verbatim("VADER_ARRAY_KIND_${array_kind_name(kind).to_upper()}")
 
 // A PERMANENT GC frame rooting the global slots, installed as the base of the
 // frame chain by `main`. A global belongs to no other root set (the frame chain and
@@ -1052,34 +1055,35 @@ scalar_tag :: fn(types: BcType[], kind: ArrayKind) -> i32 {
     return 0
 }
 
-// `{ tag, 0u, { .i = value } }`: a box holding a number, its payload widened as
-// `box_expr` widens it at run time (a 32-bit-or-narrower integer through `int32_t`).
+// A static box of type index `tag`, whose payload `member` holds `value`.
+static_box :: fn(tag: i32, member: string, value: CExpression) -> CExpression =
+    call("VADER_STATIC_BOX", [unsigned(i64(tag)), verbatim(member), value])
+
+// A box holding a number, its payload widened as `box_expr` widens it at run time (a
+// 32-bit-or-narrower integer through `int32_t`).
 boxed_scalar :: fn(tag: i32, kind: ArrayKind, bits: u64) -> CExpression {
     value :: data_slot(kind, bits)
-    payload :: match kind {
-        .F32 | .F64               -> designated(".f", cast("double", value))
-        .Bool                     -> designated(".b", value)
-        .U8 | .U16 | .U32         -> integer_payload(["int64_t", "int32_t", "uint32_t"], value)
-        .I8 | .I16 | .I32 | .Char -> integer_payload(["int64_t", "int32_t"], value)
-        .I64 | .U64               -> integer_payload(["int64_t"], value)
+    return match kind {
+        .F32 | .F64               -> static_box(tag, "f", cast("double", value))
+        .Bool                     -> static_box(tag, "b", value)
+        .U8 | .U16 | .U32         -> integer_box(tag, ["int64_t", "int32_t", "uint32_t"], value)
+        .I8 | .I16 | .I32 | .Char -> integer_box(tag, ["int64_t", "int32_t"], value)
+        .I64 | .U64               -> integer_box(tag, ["int64_t"], value)
         .Ref | .Boxed             -> panic("c_emit: a baked number of kind `${array_kind_name(kind)}`")
     }
-    return initializer_list([unsigned(i64(tag)), ZERO, initializer_list([payload])])
 }
 
-// `.i = (<casts>) value`, the casts applied right to left.
-integer_payload :: fn(casts: string[*], value: CExpression) -> CExpression =
-    designated(".i", CCast { .types = casts, .value })
+// A box holding an integer, `casts` applied to `value` right to left.
+integer_box :: fn(tag: i32, casts: string[*], value: CExpression) -> CExpression =
+    static_box(tag, "i", CCast { .types = casts, .value })
 
-// `{ tag, 0u, { .obj = (void*) pointer } }`: a box holding a static object.
-boxed_object :: fn(tag: i32, pointer: CExpression) -> CExpression = initializer_list([
-    unsigned(i64(tag)), ZERO, initializer_list([designated(".obj", cast("void*", pointer))]),
-])
+// A box holding a static object.
+boxed_object :: fn(tag: i32, pointer: CExpression) -> CExpression =
+    static_box(tag, "obj", cast("void*", pointer))
 
-// `{ tag, 0u, { .s = atom } }`: a box holding a string.
-boxed_string :: fn(tag: i32, atom: i32) -> CExpression = initializer_list([
-    unsigned(i64(tag)), ZERO, initializer_list([designated(".s", unsigned(i64(atom)))]),
-])
+// A box holding a string.
+boxed_string :: fn(tag: i32, atom: i32) -> CExpression =
+    static_box(tag, "s", unsigned(i64(atom)))
 
 // One primitive-element `.rodata` buffer + array header. Concrete-typed slots so
 // the initialiser is a plain C aggregate.

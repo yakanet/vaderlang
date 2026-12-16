@@ -36,9 +36,8 @@ struct vader_struct_std_iter$__gen_state_std_iter_0_t {
 static const char vader_atom_blob[] = "true" "\0" "false" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[11], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -77,72 +76,56 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env, vader_box_t a0) 
 	return vader_box_i32(4u, __lambda_snippet_0(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(15u, &vader_fn_tramp___lambda_snippet_0);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_1(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_bool(5u, __lambda_snippet_1(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_1 = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp___lambda_snippet_1, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_1 = VADER_STATIC_FN(3u, &vader_fn_tramp___lambda_snippet_1);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_2(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(4u, __lambda_snippet_2(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_2 = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp___lambda_snippet_2, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_2 = VADER_STATIC_FN(15u, &vader_fn_tramp___lambda_snippet_2);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_3(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_bool(5u, __lambda_snippet_3(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_3 = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp___lambda_snippet_3, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_3 = VADER_STATIC_FN(3u, &vader_fn_tramp___lambda_snippet_3);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_4(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(4u, __lambda_snippet_4(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_4 = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp___lambda_snippet_4, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_4 = VADER_STATIC_FN(15u, &vader_fn_tramp___lambda_snippet_4);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_5(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_bool(5u, __lambda_snippet_5(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_5 = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp___lambda_snippet_5, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_5 = VADER_STATIC_FN(3u, &vader_fn_tramp___lambda_snippet_5);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_6(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(4u, __lambda_snippet_6(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_6 = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp___lambda_snippet_6, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_6 = VADER_STATIC_FN(15u, &vader_fn_tramp___lambda_snippet_6);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_7(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(4u, __lambda_snippet_7(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_7 = {
-	VADER_STATIC_HEADER(15u), (void*) &vader_fn_tramp___lambda_snippet_7, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_7 = VADER_STATIC_FN(15u, &vader_fn_tramp___lambda_snippet_7);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -261,7 +244,7 @@ static void* snippet$collect(vader_box_t l0) {
 	void* gc_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(7u, 1u, 7u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_I32, 4u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -287,7 +270,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[8] = { &l3, &t0, &l0, &l1, &l4, &l5, &t3, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(7u, 4u, 7u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(7u, 4u, VADER_ARRAY_KIND_I32, 4u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 3u] = (int32_t) INT32_C(4);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(3);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);

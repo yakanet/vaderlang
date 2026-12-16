@@ -14,10 +14,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "even: " "\0" "again: " "\0" "\n" "\0" "helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 1u), VADER_STATIC_ATOM(&vader_atom_blob[17], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u
@@ -26,7 +24,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(int32_t, 6) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(4u, 7u, 6u),
+	VADER_STATIC_BUF_HEADER(4u, VADER_ARRAY_KIND_I32, 6u),
 	.slots = {
 		(int32_t) UINT64_C(1), (int32_t) UINT64_C(2), (int32_t) UINT64_C(3), (int32_t) UINT64_C(4),
 		(int32_t) UINT64_C(5), (int32_t) UINT64_C(6),

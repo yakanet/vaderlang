@@ -19,8 +19,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "text" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 2u
@@ -154,7 +153,7 @@ static void* snippet$Bag$Make$make__f64(int32_t l0) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(11u, 0u, 10u, 9u);
+	vader_array_t* _a0_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_F64, 9u);
 	t0 = (void*) _a0_arr;
 	vader_struct_snippet$Bag__f64_t* _a1_obj = (vader_struct_snippet$Bag__f64_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Bag__f64_t));
 	vader_obj_header_init(_a1_obj, 3u);
@@ -169,7 +168,7 @@ static void* snippet$empty__i32(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(5u, 0u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -180,7 +179,7 @@ static void* snippet$empty__string(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(7u, 0u, 0u, 8u);
+	vader_array_t* _a0_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_BOXED, 8u);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

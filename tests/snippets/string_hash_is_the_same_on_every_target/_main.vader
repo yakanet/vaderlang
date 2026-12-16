@@ -1,0 +1,26 @@
+module "snippet"
+
+import "std/console"
+
+// A string's hash is one value whatever computes it: the runtime of a native
+// program or of the VM, that of a component, the compiler for a constant. The
+// lengths reach each branch of the hash: none, under 4 bytes, up to 16, one block
+// of 16 and more, blocks of 48.
+
+SEED :: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+LENGTHS: i64[*]: [0, 1, 3, 4, 8, 15, 16, 17, 32, 33, 48, 49, 64]
+
+KNOWN: u64: @comptime "content".hash()
+
+main :: fn() -> i32 {
+    for n in LENGTHS {
+        println("${n}: ${SEED[0..<n].hash()}")
+    }
+    doubled :: SEED + SEED
+    println("${doubled.byte_len()}: ${doubled.hash()}")
+    other :: "${SEED}${SEED}"
+    println("${other.byte_len()}: ${other.hash() == doubled.hash()}")
+    println("${KNOWN == "content".hash()}")
+    return 0
+}

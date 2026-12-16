@@ -22,14 +22,10 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[22] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[30] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[37] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[44] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 6u), VADER_STATIC_ATOM(&vader_atom_blob[22], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[30], 6u), VADER_STATIC_ATOM(&vader_atom_blob[37], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[44], 1u), VADER_STATIC_ATOM(&vader_atom_blob[46], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 8u
@@ -169,13 +165,13 @@ static int32_t snippet$main(void) {
 	void* gc_roots[5] = { &l0, &l1, &l2, &t2, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 3u, 7u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(2u, 3u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(3);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);
 	l0 = (void*) _a0_arr;
 	snippet$grow(l0, INT32_C(4));
-	vader_array_t* _a1_arr = vader_array_new(2u, 3u, 7u, 3u);
+	vader_array_t* _a1_arr = vader_array_new(2u, 3u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 2u] = (int32_t) INT32_C(30);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int32_t) INT32_C(20);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(10);
@@ -223,15 +219,15 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_int(l1, l3, l4);
 	t1 = std_core$finish_buffer(l1, l3);
 	std_console$println__string(t1);
-	vader_array_t* _a5_arr = vader_array_new(2u, 2u, 7u, 3u);
+	vader_array_t* _a5_arr = vader_array_new(2u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a5_arr->buf->slots)[vader_array_offset(_a5_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a5_arr->buf->slots)[vader_array_offset(_a5_arr) + 0u] = (int32_t) INT32_C(1);
 	l0 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(2u, 2u, 7u, 3u);
+	vader_array_t* _a6_arr = vader_array_new(2u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 1u] = (int32_t) INT32_C(4);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 0u] = (int32_t) INT32_C(3);
 	l1 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(13u, 2u, 13u, 2u);
+	vader_array_t* _a7_arr = vader_array_new(13u, 2u, VADER_ARRAY_KIND_REF, 2u);
 	((void**) _a7_arr->buf->slots)[vader_array_offset(_a7_arr) + 1u] = l1;
 	((void**) _a7_arr->buf->slots)[vader_array_offset(_a7_arr) + 0u] = l0;
 	l0 = (void*) _a7_arr;

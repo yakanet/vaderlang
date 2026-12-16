@@ -12,7 +12,7 @@ struct vader_struct_snippet$Point_t {
 };
 
 /* Compile-time atom table. */
-static const vader_atom_entry_t vader_atom_comptime_table[1] = { { 0u, 0u, 0u, 0u, 0u, "" } };
+static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
 static int32_t snippet$main(void);
@@ -64,7 +64,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[4] = { &l1, &l2, &t0, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(5u, 3u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 3u, VADER_ARRAY_KIND_I32, 2u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(30);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(20);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(10);
@@ -78,7 +78,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 6u);
 	_a2_obj->f_x = INT32_C(2);
 	l2 = (void*) _a2_obj;
-	vader_array_t* _a3_arr = vader_array_new(8u, 2u, 13u, 6u);
+	vader_array_t* _a3_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_REF, 6u);
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = l2;
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l1;
 	t0 = (void*) _a3_arr;

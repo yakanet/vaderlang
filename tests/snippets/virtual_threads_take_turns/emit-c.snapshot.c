@@ -63,15 +63,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[28] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[30] },
-	{ 0u, 0u, 31u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[32] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[64] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[69] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[75] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[13], 14u), VADER_STATIC_ATOM(&vader_atom_blob[28], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[30], 1u), VADER_STATIC_ATOM(&vader_atom_blob[32], 31u),
+	VADER_STATIC_ATOM(&vader_atom_blob[64], 4u), VADER_STATIC_ATOM(&vader_atom_blob[69], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[75], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 9u
@@ -83,14 +79,9 @@ static const struct vader_struct___defer_env_std_runtime_scheduler_1_t vader_dat
 	VADER_STATIC_HEADER(18u),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(18u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(18u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{
-			18u, 0u,
-			{
-				.obj = (void*) (struct vader_struct___defer_env_std_runtime_scheduler_1_t*) &vader_data_0_e0,
-			},
-		},
+		VADER_STATIC_BOX(18u, obj, (void*) (struct vader_struct___defer_env_std_runtime_scheduler_1_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(22u, 1u, &vader_data_0_buf);
@@ -146,9 +137,7 @@ static vader_box_t vader_fn_tramp_snippet$joiner$keep(void* env) {
 	return vader_box_obj(1u, NULL);
 }
 
-static vader_fn_t vader_fn_static_snippet$joiner$keep = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp_snippet$joiner$keep, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$joiner$keep = VADER_STATIC_FN(3u, &vader_fn_tramp_snippet$joiner$keep);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_2(void* env) {
 	(void) env;
@@ -156,9 +145,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_2(void* env) {
 	return vader_box_obj(1u, NULL);
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_2 = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp___lambda_snippet_2, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_2 = VADER_STATIC_FN(3u, &vader_fn_tramp___lambda_snippet_2);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_3(void* env) {
 	(void) env;
@@ -166,9 +153,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_3(void* env) {
 	return vader_box_obj(1u, NULL);
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_3 = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp___lambda_snippet_3, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_3 = VADER_STATIC_FN(3u, &vader_fn_tramp___lambda_snippet_3);
 
 static vader_box_t vader_fn_lift___lambda_snippet_0(void* env) {
 	__lambda_snippet_0(env);
@@ -809,7 +794,7 @@ static void* std_runtime_scheduler$gate_or_new(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	if (l1 == NULL) {
-		vader_array_t* _a0_arr = vader_array_new(12u, 0u, 8u, 5u);
+		vader_array_t* _a0_arr = vader_array_new(12u, 0u, VADER_ARRAY_KIND_I64, 5u);
 		l2 = (void*) _a0_arr;
 		vader_struct_std_runtime_scheduler$InitGate_t* _a1_obj = (vader_struct_std_runtime_scheduler$InitGate_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$InitGate_t));
 		vader_obj_header_init(_a1_obj, 17u);

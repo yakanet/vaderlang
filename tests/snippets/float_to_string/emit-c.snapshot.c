@@ -23,15 +23,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[26] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[30] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[35] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[39] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 1u), VADER_STATIC_ATOM(&vader_atom_blob[17], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[21], 4u), VADER_STATIC_ATOM(&vader_atom_blob[26], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[30], 4u), VADER_STATIC_ATOM(&vader_atom_blob[35], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[39], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 9u
@@ -40,7 +36,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(6u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(6u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -841,7 +837,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[7] = { &l0, &l3, &l4, &l6, &l7, &l8, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(13u, 21u, 10u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(13u, 21u, VADER_ARRAY_KIND_F64, 5u);
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 20u] = (double) -2.5;
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 19u] = (double) -0.0;
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 18u] = (double) 1.7976931348623157e+308;

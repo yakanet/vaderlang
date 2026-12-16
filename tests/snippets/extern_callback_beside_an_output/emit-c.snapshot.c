@@ -14,10 +14,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "visited " "\0" ", total " "\0" "\n" "\0" "helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 1u), VADER_STATIC_ATOM(&vader_atom_blob[20], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u
@@ -138,7 +136,7 @@ static void snippet$visit_squares(int32_t l0, void* l1, int32_t* __o0, int32_t* 
 	void* gc_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(5u, 1u, 8u, 6u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 1u, VADER_ARRAY_KIND_I64, 6u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l2 = (void*) _a0_arr;
 	l3 = vader_host_snippet$visit_squares$extern_import(l0, l1, l2);

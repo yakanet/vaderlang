@@ -36,8 +36,7 @@ struct vader_struct_std_core$Stop_t {
 static const char vader_atom_blob[] = "n=" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[3] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 2u
@@ -55,19 +54,19 @@ static const struct vader_struct_snippet$Mon_t vader_data_0_e2 = {
 	VADER_STATIC_HEADER(7u), (int32_t) UINT64_C(6),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 3) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(7u, 0u, 3u),
+	VADER_STATIC_BUF_HEADER(7u, VADER_ARRAY_KIND_BOXED, 3u),
 	.slots = {
-		{ 7u, 0u, { .obj = (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e0 } },
-		{ 7u, 0u, { .obj = (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e1 } },
-		{ 7u, 0u, { .obj = (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e2 } },
+		VADER_STATIC_BOX(7u, obj, (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e0),
+		VADER_STATIC_BOX(7u, obj, (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e1),
+		VADER_STATIC_BOX(7u, obj, (void*) (struct vader_struct_snippet$Mon_t*) &vader_data_0_e2),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(6u, 3u, &vader_data_0_buf);
 static const struct vader_struct_std_core$Stop_t vader_data_1_e0 = { VADER_STATIC_HEADER(12u) };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(12u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(12u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 12u, 0u, { .obj = (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_1_e0 } },
+		VADER_STATIC_BOX(12u, obj, (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_1_e0),
 	},
 };
 static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(18u, 1u, &vader_data_1_buf);

@@ -168,10 +168,11 @@ export is_narrow_valtype :: fn(v: ValType) -> bool = v == .U8 || v == .I8 || v =
 
 // ---- Native-runtime element-storage discriminator -------------------------
 
-/// Mirrors the `vader_array_kind_t` enum in `runtime/c/vader.h`. The
-/// bytecode emitter computes one of these per array type and threads it
-/// to the runtime so primitive arrays store raw values instead of boxed
-/// slots. `Boxed` is the catch-all for non-primitive elements (string,
+/// How an array stores its elements. Each variant has its constant in the runtime's
+/// `vader_array_kind_t` (`runtime/c/vader.h`), which the C emitter writes by name
+/// (`array_kind_constant`). The bytecode emitter computes one of these per array
+/// type and threads it to the runtime, so primitive arrays store raw values instead
+/// of boxed slots. `Boxed` is the catch-all for non-primitive elements (string,
 /// struct, array, ref, fn, union, ...) which live in `vader_box_t` slots.
 export ArrayKind :: enum(u8) {
     Boxed,
@@ -182,29 +183,8 @@ export ArrayKind :: enum(u8) {
     // Raw 8-byte `void*` slots for arrays whose element is a concrete
     // heap ref (struct/array/fn): the tag is recovered from each referent's
     // object header on read (`vader_ref_box`), the GC traces the slots via
-    // `vader_gc_scan_raw`. Index 13, matching `vader_array_kind_t` in vader.h.
+    // `vader_gc_scan_raw`.
     Ref,
-}
-
-/// Numeric index of an `ArrayKind`, matching the runtime enum ordering.
-/// Used in C-emit data-pool initialisers (`element_kind = Nu`).
-/// @param k  the storage discriminator.
-/// @return   the numeric index (`0..12`) matching `vader_array_kind_t`.
-export array_kind_index :: fn(k: ArrayKind) -> i32 = match k {
-    .Boxed -> 0
-    .U8 -> 1
-    .U16 -> 2
-    .U32 -> 3
-    .U64 -> 4
-    .I8 -> 5
-    .I16 -> 6
-    .I32 -> 7
-    .I64 -> 8
-    .F32 -> 9
-    .F64 -> 10
-    .Char -> 11
-    .Bool -> 12
-    .Ref -> 13
 }
 
 /// Byte width per slot of a primitive array kind. `Boxed` is the size

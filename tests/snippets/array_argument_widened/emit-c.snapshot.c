@@ -24,7 +24,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 1u
@@ -258,7 +258,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a1_obj, 2u);
 	_a1_obj->f_r = INT32_C(2);
 	l1 = (void*) _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(17u, 2u, 13u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(17u, 2u, VADER_ARRAY_KIND_REF, 2u);
 	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = l1;
 	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = l0;
 	l0 = (void*) _a2_arr;
@@ -285,7 +285,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l2 = INT64_C(0);
-	vader_array_t* _a3_arr = vader_array_new(19u, 2u, 13u, 17u);
+	vader_array_t* _a3_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_REF, 17u);
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = l0;
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l0;
 	t2 = (void*) _a3_arr;
@@ -302,7 +302,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 4u);
 	_a5_obj->f_s = INT32_C(4);
 	l1 = (void*) _a5_obj;
-	vader_array_t* _a6_arr = vader_array_new(5u, 2u, 0u, 6u);
+	vader_array_t* _a6_arr = vader_array_new(5u, 2u, VADER_ARRAY_KIND_BOXED, 6u);
 	vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 1u] = vader_ref_box(l1);
 	vader_array_box_slots(_a6_arr->buf)[vader_array_offset(_a6_arr) + 0u] = vader_ref_box(l0);
 	l0 = (void*) _a6_arr;
@@ -319,7 +319,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a7_obj, 4u);
 	_a7_obj->f_s = INT32_C(3);
 	t2 = (void*) _a7_obj;
-	vader_array_t* _a8_arr = vader_array_new(5u, 1u, 0u, 6u);
+	vader_array_t* _a8_arr = vader_array_new(5u, 1u, VADER_ARRAY_KIND_BOXED, 6u);
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 0u] = vader_ref_box(t2);
 	t2 = (void*) _a8_arr;
 	t0 = snippet$total(t2);

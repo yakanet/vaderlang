@@ -20,9 +20,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "len = " "\0" "pop = " "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[14] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[14], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -128,7 +127,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[4] = { &l0, &l1, &t0, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(6u, 0u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(6u, 0u, VADER_ARRAY_KIND_I32, 2u);
 	t0 = (void*) _a0_arr;
 	vader_struct_snippet$Stack__i32_t* _a1_obj = (vader_struct_snippet$Stack__i32_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Stack__i32_t));
 	vader_obj_header_init(_a1_obj, 3u);

@@ -24,11 +24,9 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "a" "\0" " " "\0" "i64 string" "\0" "u8 bool" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[23] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[4], 10u), VADER_STATIC_ATOM(&vader_atom_blob[15], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[23], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -187,7 +185,7 @@ static void* snippet$Bag$Make$make__f64__i64(int64_t l0) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(10u, 0u, 10u, 11u);
+	vader_array_t* _a0_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_F64, 11u);
 	t0 = (void*) _a0_arr;
 	vader_struct_snippet$Bag__f64_t* _a1_obj = (vader_struct_snippet$Bag__f64_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Bag__f64_t));
 	vader_obj_header_init(_a1_obj, 5u);

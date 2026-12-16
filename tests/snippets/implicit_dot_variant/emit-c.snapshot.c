@@ -29,12 +29,9 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[12] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[25] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 3u), VADER_STATIC_ATOM(&vader_atom_blob[4], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 3u), VADER_STATIC_ATOM(&vader_atom_blob[12], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[17], 7u), VADER_STATIC_ATOM(&vader_atom_blob[25], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
@@ -44,9 +41,9 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const struct vader_struct_snippet$None_t vader_data_0_e0 = { VADER_STATIC_HEADER(6u) };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(6u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(6u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 6u, 0u, { .obj = (void*) (struct vader_struct_snippet$None_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(6u, obj, (void*) (struct vader_struct_snippet$None_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(13u, 1u, &vader_data_0_buf);
@@ -173,7 +170,7 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	t0 = snippet$show_day((uint8_t) 0);
 	std_console$println__string(t0);
-	vader_array_t* _a0_arr = vader_array_new(9u, 2u, 1u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(9u, 2u, VADER_ARRAY_KIND_U8, 2u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) INT32_C(2);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
 	l0 = (void*) _a0_arr;

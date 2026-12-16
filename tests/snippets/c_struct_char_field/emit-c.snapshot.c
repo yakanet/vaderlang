@@ -27,13 +27,10 @@ static const char vader_atom_blob[] =
 	"<stdlib.h>" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[19] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[42] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[44] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 12u), VADER_STATIC_ATOM(&vader_atom_blob[13], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[19], 11u), VADER_STATIC_ATOM(&vader_atom_blob[31], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[36], 5u), VADER_STATIC_ATOM(&vader_atom_blob[42], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[44], 10u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u
@@ -321,12 +318,12 @@ static void* std_core$utf8_encode(uint32_t l0) {
 	t0 = ((int32_t) (uint32_t) l0);
 	l1 = (uint32_t) (int32_t) t0;
 	if ((l1 < INT32_C(128))) {
-		vader_array_t* _a0_arr = vader_array_new(11u, 1u, 1u, 12u);
+		vader_array_t* _a0_arr = vader_array_new(11u, 1u, VADER_ARRAY_KIND_U8, 12u);
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) (((int32_t) (uint32_t) l1) & INT32_C(255));
 		t1 = (void*) _a0_arr;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(11u, 0u, 1u, 12u);
+	vader_array_t* _a1_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_U8, 12u);
 	l2 = (void*) _a1_arr;
 	if ((l1 < INT32_C(2048))) {
 		l3 = (l1 >> INT32_C(6));

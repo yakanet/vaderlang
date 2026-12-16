@@ -5,7 +5,7 @@
 #include <string.h>
 
 /* Compile-time atom table. */
-static const vader_atom_entry_t vader_atom_comptime_table[1] = { { 0u, 0u, 0u, 0u, 0u, "" } };
+static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
 static int32_t snippet$main(void);
@@ -70,7 +70,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 2u, 8u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(2u, 2u, VADER_ARRAY_KIND_I64, 3u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int64_t) INT64_C(20);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(10);
 	l0 = (void*) _a0_arr;

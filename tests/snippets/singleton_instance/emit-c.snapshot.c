@@ -28,15 +28,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 13u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[22] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[45] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[55] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[66] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 13u), VADER_STATIC_ATOM(&vader_atom_blob[22], 15u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 6u), VADER_STATIC_ATOM(&vader_atom_blob[45], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[55], 4u), VADER_STATIC_ATOM(&vader_atom_blob[60], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[66], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 9u
@@ -48,9 +44,9 @@ static const struct vader_struct_snippet$Counter_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(10),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(2u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(2u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(13u, 1u, &vader_data_0_buf);
@@ -492,7 +488,7 @@ static void* snippet$log$singleton(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(4u, 0u, 0u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(4u, 0u, VADER_ARRAY_KIND_BOXED, 5u);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

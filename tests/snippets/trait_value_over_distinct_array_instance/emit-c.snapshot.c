@@ -48,20 +48,13 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[3] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[12] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[35] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[42] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[51] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[55] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[64] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[5], 4u), VADER_STATIC_ATOM(&vader_atom_blob[10], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[12], 7u), VADER_STATIC_ATOM(&vader_atom_blob[20], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[27], 7u), VADER_STATIC_ATOM(&vader_atom_blob[35], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[42], 3u), VADER_STATIC_ATOM(&vader_atom_blob[46], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[51], 3u), VADER_STATIC_ATOM(&vader_atom_blob[55], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[60], 3u), VADER_STATIC_ATOM(&vader_atom_blob[64], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 14u
@@ -70,7 +63,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(14u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(14u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -925,21 +918,21 @@ static int32_t snippet$main(void) {
 	void* gc_roots[11] = { &t2, &l0, &l1, &l2, &l3, &t0, &l4, &l5, &l6, &l7, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(9u, 1u, 10u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_F64, 2u);
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (double) 2.5;
 	t0 = (void*) _a0_arr;
 	vader_struct_snippet$Box__snippet_Meters___t* _a1_obj = (vader_struct_snippet$Box__snippet_Meters___t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Meters___t));
 	vader_obj_header_init(_a1_obj, 5u);
 	_a1_obj->f_value = t0;
 	l0 = (void*) _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(9u, 1u, 10u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_F64, 2u);
 	((double*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (double) 2.5;
 	t0 = (void*) _a2_arr;
 	vader_struct_snippet$Box__f64___t* _a3_obj = (vader_struct_snippet$Box__f64___t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__f64___t));
 	vader_obj_header_init(_a3_obj, 6u);
 	_a3_obj->f_value = t0;
 	l1 = (void*) _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(10u, 2u, 1u, 11u);
+	vader_array_t* _a4_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U8, 11u);
 	((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 1u] = (uint8_t) INT32_C(1);
 	((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (uint8_t) INT32_C(0);
 	t0 = (void*) _a4_arr;
@@ -947,7 +940,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 7u);
 	_a5_obj->f_value = t0;
 	l2 = (void*) _a5_obj;
-	vader_array_t* _a6_arr = vader_array_new(10u, 1u, 1u, 11u);
+	vader_array_t* _a6_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 11u);
 	((uint8_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 0u] = (uint8_t) INT32_C(7);
 	t0 = (void*) _a6_arr;
 	vader_struct_snippet$Box__u8___t* _a7_obj = (vader_struct_snippet$Box__u8___t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__u8___t));
@@ -960,7 +953,7 @@ static int32_t snippet$main(void) {
 	l7 = snippet$Box$Shown$show__u8__(l3);
 	t1 = concat_7(l4, 2u, l5, 2u, l6, 2u, l7);
 	std_console$println__string(t1);
-	vader_array_t* _a8_arr = vader_array_new(16u, 4u, 0u, 17u);
+	vader_array_t* _a8_arr = vader_array_new(16u, 4u, VADER_ARRAY_KIND_BOXED, 17u);
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 3u] = vader_ref_box(l3);
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 2u] = vader_ref_box(l2);
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 1u] = vader_ref_box(l1);

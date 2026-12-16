@@ -74,32 +74,19 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[22] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[34] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[50] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[66] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[75] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[87] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[91] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[95] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[97] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[109] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[113] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[125] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[140] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[145] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[148] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[151] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[153] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[165] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[172] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[178] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[191] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[196] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 3u), VADER_STATIC_ATOM(&vader_atom_blob[22], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[34], 11u), VADER_STATIC_ATOM(&vader_atom_blob[46], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[50], 15u), VADER_STATIC_ATOM(&vader_atom_blob[66], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[75], 11u), VADER_STATIC_ATOM(&vader_atom_blob[87], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[91], 3u), VADER_STATIC_ATOM(&vader_atom_blob[95], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[97], 11u), VADER_STATIC_ATOM(&vader_atom_blob[109], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[113], 11u), VADER_STATIC_ATOM(&vader_atom_blob[125], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[140], 4u), VADER_STATIC_ATOM(&vader_atom_blob[145], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[148], 2u), VADER_STATIC_ATOM(&vader_atom_blob[151], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[153], 11u), VADER_STATIC_ATOM(&vader_atom_blob[165], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[172], 5u), VADER_STATIC_ATOM(&vader_atom_blob[178], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[191], 4u), VADER_STATIC_ATOM(&vader_atom_blob[196], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 26u
@@ -312,7 +299,7 @@ static int32_t snippet$main(void) {
 	_a1_obj->f_x = INT32_C(1);
 	_a1_obj->f_y = INT32_C(2);
 	l2 = (void*) _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(19u, 2u, 7u, 3u);
+	vader_array_t* _a2_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = (int32_t) INT32_C(0);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(0);
 	l8 = (void*) _a2_arr;
@@ -357,11 +344,11 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_int(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);
-	vader_array_t* _a5_arr = vader_array_new(17u, 0u, 0u, 4u);
+	vader_array_t* _a5_arr = vader_array_new(17u, 0u, VADER_ARRAY_KIND_BOXED, 4u);
 	l2 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a6_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l8 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a7_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l9 = (void*) _a7_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a8_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
 	vader_obj_header_init(_a8_obj, 13u);
@@ -415,7 +402,7 @@ static int32_t snippet$main(void) {
 	l6 = ((vader_struct___Tuple_i32_string_d0b3dcb6_t*) t2)->f__1;
 	t0 = concat_2(15u, l6);
 	std_console$println__string(t0);
-	vader_array_t* _a12_arr = vader_array_new(19u, 4u, 7u, 3u);
+	vader_array_t* _a12_arr = vader_array_new(19u, 4u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a12_arr->buf->slots)[vader_array_offset(_a12_arr) + 3u] = (int32_t) INT32_C(4);
 	((int32_t*) _a12_arr->buf->slots)[vader_array_offset(_a12_arr) + 2u] = (int32_t) INT32_C(3);
 	((int32_t*) _a12_arr->buf->slots)[vader_array_offset(_a12_arr) + 1u] = (int32_t) INT32_C(2);
@@ -427,7 +414,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a13_slotarr, INT64_C(0))
 	l10 = ((int32_t*) _a13_slotarr->buf->slots)[vader_array_offset(_a13_slotarr) + (size_t) INT64_C(0)];
-	vader_array_t* _a14_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a14_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l9 = (void*) _a14_arr;
 	l3 = INT64_C(2);
 	vader_array_t* _pc368_hdr = (vader_array_t*) l9;
@@ -491,10 +478,10 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_string_at(l8, l3, 20u);
 	t0 = std_core$finish_buffer(l8, l3);
 	std_console$println__string(t0);
-	vader_array_t* _a18_arr = vader_array_new(19u, 1u, 7u, 3u);
+	vader_array_t* _a18_arr = vader_array_new(19u, 1u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a18_arr->buf->slots)[vader_array_offset(_a18_arr) + 0u] = (int32_t) INT32_C(9);
 	l2 = (void*) _a18_arr;
-	vader_array_t* _a19_arr = vader_array_new(19u, 2u, 7u, 3u);
+	vader_array_t* _a19_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a19_arr->buf->slots)[vader_array_offset(_a19_arr) + 1u] = (int32_t) INT32_C(8);
 	((int32_t*) _a19_arr->buf->slots)[vader_array_offset(_a19_arr) + 0u] = (int32_t) INT32_C(7);
 	l8 = (void*) _a19_arr;
@@ -504,7 +491,7 @@ static int32_t snippet$main(void) {
 	l5 = ((int32_t*) _a20_slotarr->buf->slots)[vader_array_offset(_a20_slotarr) + (size_t) INT64_C(0)];
 	VADER_ARRAY_CHECK_INDEX(_a20_slotarr, INT64_C(1))
 	l10 = ((int32_t*) _a20_slotarr->buf->slots)[vader_array_offset(_a20_slotarr) + (size_t) INT64_C(1)];
-	vader_array_t* _a21_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a21_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l9 = (void*) _a21_arr;
 	l3 = INT64_C(2);
 	vader_array_t* _pc482_hdr = (vader_array_t*) l9;
@@ -544,13 +531,13 @@ static int32_t snippet$main(void) {
 	l0 = l5;
 	l1 = l10;
 	l2 = l9;
-	vader_array_t* _a23_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a23_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l8 = (void*) _a23_arr;
-	vader_array_t* _a24_arr = vader_array_new(19u, 2u, 7u, 3u);
+	vader_array_t* _a24_arr = vader_array_new(19u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a24_arr->buf->slots)[vader_array_offset(_a24_arr) + 1u] = (int32_t) INT32_C(6);
 	((int32_t*) _a24_arr->buf->slots)[vader_array_offset(_a24_arr) + 0u] = (int32_t) INT32_C(5);
 	l9 = (void*) _a24_arr;
-	vader_array_t* _a25_arr = vader_array_new(19u, 0u, 7u, 3u);
+	vader_array_t* _a25_arr = vader_array_new(19u, 0u, VADER_ARRAY_KIND_I32, 3u);
 	l14 = (void*) _a25_arr;
 	l3 = INT64_C(0);
 	vader_array_t* _pc520_hdr = (vader_array_t*) l14;
@@ -752,7 +739,7 @@ static void std_collections$rehash__string__i32(void* l0, int64_t l1) {
 	} else {
 		l2 = INT64_C(0);
 	}
-	vader_array_t* _a0_arr = vader_array_reserve(19u, (int64_t) l2, 7u, 3u);
+	vader_array_t* _a0_arr = vader_array_reserve(19u, (int64_t) l2, VADER_ARRAY_KIND_I32, 3u);
 	l3 = (void*) _a0_arr;
 	l2 = INT64_C(0);
 	vader_array_t* _pc15_hdr = (vader_array_t*) l3;

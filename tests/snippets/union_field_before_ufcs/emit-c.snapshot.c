@@ -45,13 +45,10 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[23] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[32] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[44] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[55] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[11], 11u), VADER_STATIC_ATOM(&vader_atom_blob[23], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[32], 11u), VADER_STATIC_ATOM(&vader_atom_blob[44], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[55], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u
@@ -73,9 +70,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env) {
 	return vader_box_string(5u, __lambda_snippet_0());
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(8u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(8u, &vader_fn_tramp___lambda_snippet_0);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };

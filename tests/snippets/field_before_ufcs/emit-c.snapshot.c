@@ -33,10 +33,8 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[12] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[33] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 11u), VADER_STATIC_ATOM(&vader_atom_blob[12], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 8u), VADER_STATIC_ATOM(&vader_atom_blob[33], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u
@@ -62,9 +60,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env, vader_box_t a0) 
 	return vader_box_i32(3u, __lambda_snippet_0(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(6u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(6u, &vader_fn_tramp___lambda_snippet_0);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };

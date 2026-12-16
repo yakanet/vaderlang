@@ -283,7 +283,7 @@ emit_array_reserve :: fn(s: FnState, op: Bc.ArrayReserve) -> void {
 declare_array :: fn(s: FnState, ctor: string, type_id: i32, size: CExpression) -> string {
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, type_id)
-    kind_idx :: array_kind_index(array_kind_of(types[elem_tag]))
+    kind :: array_kind_of(types[elem_tag])
     arr_buf :: aux(s, "arr")
     declare(
         s,
@@ -294,7 +294,7 @@ declare_array :: fn(s: FnState, ctor: string, type_id: i32, size: CExpression) -
             [
                 verbatim("${type_id}u"),
                 size,
-                verbatim("${kind_idx}u"),
+                array_kind_constant(kind),
                 verbatim("${elem_tag}u"),
             ],
         ),

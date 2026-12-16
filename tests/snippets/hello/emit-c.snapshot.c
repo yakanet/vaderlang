@@ -14,8 +14,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "Hello, World!" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 13u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[14] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 13u), VADER_STATIC_ATOM(&vader_atom_blob[14], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 2u

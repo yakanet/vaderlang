@@ -33,13 +33,10 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[6], 4u), VADER_STATIC_ATOM(&vader_atom_blob[11], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 4u), VADER_STATIC_ATOM(&vader_atom_blob[20], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u
@@ -48,7 +45,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(12u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(12u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -865,7 +862,7 @@ static int32_t snippet$main(void) {
 	_a1_obj->f_x = 1.5;
 	_a1_obj->f_y = -2.0;
 	l0 = (void*) _a1_obj;
-	vader_array_t* _a2_arr = vader_array_new(8u, 3u, 7u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(8u, 3u, VADER_ARRAY_KIND_I32, 2u);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 2u] = (int32_t) INT32_C(3);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(1);

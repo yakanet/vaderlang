@@ -20,7 +20,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 1u
@@ -163,7 +163,7 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l1 = INT64_C(0);
-	vader_array_t* _a0_arr = vader_array_new(2u, 2u, 7u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(2u, 2u, VADER_ARRAY_KIND_I32, 3u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);
 	t0 = (void*) _a0_arr;

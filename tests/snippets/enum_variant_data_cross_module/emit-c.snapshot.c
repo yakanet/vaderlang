@@ -28,14 +28,10 @@ static const char vader_atom_blob[] =
 	"second" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[3] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[5], 1u), VADER_STATIC_ATOM(&vader_atom_blob[7], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[9], 5u), VADER_STATIC_ATOM(&vader_atom_blob[15], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[21], 5u), VADER_STATIC_ATOM(&vader_atom_blob[27], 6u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 8u
@@ -50,10 +46,10 @@ static const struct vader_struct_snippet_codes$Info_t vader_data_0_e1 = {
 	VADER_STATIC_HEADER(8u), 7u, 8u,
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(8u, 0u, 2u),
+	VADER_STATIC_BUF_HEADER(8u, VADER_ARRAY_KIND_BOXED, 2u),
 	.slots = {
-		{ 8u, 0u, { .obj = (void*) (struct vader_struct_snippet_codes$Info_t*) &vader_data_0_e0 } },
-		{ 8u, 0u, { .obj = (void*) (struct vader_struct_snippet_codes$Info_t*) &vader_data_0_e1 } },
+		VADER_STATIC_BOX(8u, obj, (void*) (struct vader_struct_snippet_codes$Info_t*) &vader_data_0_e0),
+		VADER_STATIC_BOX(8u, obj, (void*) (struct vader_struct_snippet_codes$Info_t*) &vader_data_0_e1),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(11u, 2u, &vader_data_0_buf);

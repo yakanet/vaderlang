@@ -13,7 +13,7 @@ struct vader_struct_std_core$Field_t {
 };
 
 /* Compile-time atom table. */
-static const vader_atom_entry_t vader_atom_comptime_table[1] = { { 0u, 0u, 0u, 0u, 0u, "" } };
+static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
 static int32_t snippet$count_fields(void* l0);
@@ -55,7 +55,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 0u, 13u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(2u, 0u, VADER_ARRAY_KIND_REF, 3u);
 	t0 = (void*) _a0_arr;
 	t1 = snippet$count_fields(t0);
 	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }

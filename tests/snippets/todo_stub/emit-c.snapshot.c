@@ -20,12 +20,9 @@ static const char vader_atom_blob[] =
 	"not yet implemented: " "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[44] },
-	{ 0u, 0u, 21u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 15u),
+	VADER_STATIC_ATOM(&vader_atom_blob[21], 14u), VADER_STATIC_ATOM(&vader_atom_blob[36], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[44], 1u), VADER_STATIC_ATOM(&vader_atom_blob[46], 21u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u

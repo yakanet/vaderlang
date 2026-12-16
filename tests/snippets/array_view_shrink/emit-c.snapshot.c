@@ -25,12 +25,9 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[34] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[52] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[69] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 18u), VADER_STATIC_ATOM(&vader_atom_blob[34], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[52], 16u), VADER_STATIC_ATOM(&vader_atom_blob[69], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
@@ -143,7 +140,7 @@ static void* snippet$make_nodes(int32_t l0) {
 	} else {
 		l1 = INT64_C(0);
 	}
-	vader_array_t* _a0_arr = vader_array_reserve(4u, (int64_t) l1, 13u, 5u);
+	vader_array_t* _a0_arr = vader_array_reserve(4u, (int64_t) l1, VADER_ARRAY_KIND_REF, 5u);
 	l2 = (void*) _a0_arr;
 	l3 = INT32_C(0);
 	while ((l3 < l0)) {
@@ -167,7 +164,7 @@ static void snippet$collect_and_churn(void) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_host_std_core$Runtime$collect();
-	vader_array_t* _a0_arr = vader_array_reserve(4u, (int64_t) INT64_C(100000), 13u, 5u);
+	vader_array_t* _a0_arr = vader_array_reserve(4u, (int64_t) INT64_C(100000), VADER_ARRAY_KIND_REF, 5u);
 	l0 = (void*) _a0_arr;
 	l1 = INT32_C(0);
 	while ((l1 < INT32_C(100000))) {

@@ -18,9 +18,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "true" "\0" "false" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[11], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -49,9 +48,7 @@ static vader_box_t vader_fn_tramp_snippet$kept__void(void* env, vader_box_t a0) 
 	return snippet$kept__void();
 }
 
-static vader_fn_t vader_fn_static_snippet$kept__void = {
-	VADER_STATIC_HEADER(4u), (void*) &vader_fn_tramp_snippet$kept__void, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$kept__void = VADER_STATIC_FN(4u, &vader_fn_tramp_snippet$kept__void);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -148,7 +145,7 @@ static int32_t snippet$main(void) {
 	l0 = vader_box_obj(1u, NULL);
 	snippet$nothing();
 	l1 = vader_box_obj(1u, NULL);
-	vader_array_t* _a0_arr = vader_array_new(13u, 2u, 0u, 1u);
+	vader_array_t* _a0_arr = vader_array_new(13u, 2u, VADER_ARRAY_KIND_BOXED, 1u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = l1;
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = l0;
 	l2 = (void*) _a0_arr;

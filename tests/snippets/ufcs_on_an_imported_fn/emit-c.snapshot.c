@@ -186,57 +186,32 @@ static const char vader_atom_blob[] =
 	"file is closed" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 24u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[25] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[51] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[63] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[70] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[82] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[94] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[111] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[113] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[120] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[125] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[140] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[159] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[172] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[184] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[202] },
-	{ 0u, 0u, 22u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[204] },
-	{ 0u, 0u, 20u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[227] },
-	{ 0u, 0u, 22u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[248] },
-	{ 0u, 0u, 20u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[271] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[292] },
-	{ 0u, 0u, 23u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[309] },
-	{ 0u, 0u, 22u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[333] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[356] },
-	{ 0u, 0u, 21u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[371] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[393] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[395] },
-	{ 0u, 0u, 29u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[398] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[428] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[441] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[456] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[474] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[486] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[501] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[517] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[529] },
-	{ 0u, 0u, 23u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[541] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[565] },
-	{ 0u, 0u, 19u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[582] },
-	{ 0u, 0u, 19u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[602] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[622] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[635] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[654] },
-	{ 0u, 0u, 22u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[671] },
-	{ 0u, 0u, 21u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[694] },
-	{ 0u, 0u, 13u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[716] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[730] },
-	{ 0u, 0u, 19u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[740] },
-	{ 0u, 0u, 24u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[760] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[785] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 24u), VADER_STATIC_ATOM(&vader_atom_blob[25], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[36], 14u), VADER_STATIC_ATOM(&vader_atom_blob[51], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[63], 6u), VADER_STATIC_ATOM(&vader_atom_blob[70], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 11u), VADER_STATIC_ATOM(&vader_atom_blob[94], 16u),
+	VADER_STATIC_ATOM(&vader_atom_blob[111], 1u), VADER_STATIC_ATOM(&vader_atom_blob[113], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[120], 4u), VADER_STATIC_ATOM(&vader_atom_blob[125], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[140], 18u), VADER_STATIC_ATOM(&vader_atom_blob[159], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[172], 11u), VADER_STATIC_ATOM(&vader_atom_blob[184], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[202], 1u), VADER_STATIC_ATOM(&vader_atom_blob[204], 22u),
+	VADER_STATIC_ATOM(&vader_atom_blob[227], 20u), VADER_STATIC_ATOM(&vader_atom_blob[248], 22u),
+	VADER_STATIC_ATOM(&vader_atom_blob[271], 20u), VADER_STATIC_ATOM(&vader_atom_blob[292], 16u),
+	VADER_STATIC_ATOM(&vader_atom_blob[309], 23u), VADER_STATIC_ATOM(&vader_atom_blob[333], 22u),
+	VADER_STATIC_ATOM(&vader_atom_blob[356], 14u), VADER_STATIC_ATOM(&vader_atom_blob[371], 21u),
+	VADER_STATIC_ATOM(&vader_atom_blob[393], 1u), VADER_STATIC_ATOM(&vader_atom_blob[395], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[398], 29u), VADER_STATIC_ATOM(&vader_atom_blob[428], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[441], 14u), VADER_STATIC_ATOM(&vader_atom_blob[456], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[474], 11u), VADER_STATIC_ATOM(&vader_atom_blob[486], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[501], 15u), VADER_STATIC_ATOM(&vader_atom_blob[517], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[529], 11u), VADER_STATIC_ATOM(&vader_atom_blob[541], 23u),
+	VADER_STATIC_ATOM(&vader_atom_blob[565], 16u), VADER_STATIC_ATOM(&vader_atom_blob[582], 19u),
+	VADER_STATIC_ATOM(&vader_atom_blob[602], 19u), VADER_STATIC_ATOM(&vader_atom_blob[622], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[635], 18u), VADER_STATIC_ATOM(&vader_atom_blob[654], 16u),
+	VADER_STATIC_ATOM(&vader_atom_blob[671], 22u), VADER_STATIC_ATOM(&vader_atom_blob[694], 21u),
+	VADER_STATIC_ATOM(&vader_atom_blob[716], 13u), VADER_STATIC_ATOM(&vader_atom_blob[730], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[740], 19u), VADER_STATIC_ATOM(&vader_atom_blob[760], 24u),
+	VADER_STATIC_ATOM(&vader_atom_blob[785], 14u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 51u
@@ -248,9 +223,9 @@ static const struct vader_struct_std_io$IOError_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(20u), 50u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(20u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(20u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 20u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(20u, obj, (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(51u, 1u, &vader_data_0_buf);
@@ -258,9 +233,9 @@ static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
 	VADER_STATIC_HEADER(20u), 51u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(20u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(20u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 20u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_1_e0 } },
+		VADER_STATIC_BOX(20u, obj, (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_1_e0),
 	},
 };
 static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(51u, 1u, &vader_data_1_buf);
@@ -610,7 +585,7 @@ static void* vader_host___c_struct_at_system_posix_LinuxDirent(int64_t a0) {
 	obj0->f_d_off = (__typeof__(obj0->f_d_off)) r.d_off;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;
 	obj0->f_d_type = (__typeof__(obj0->f_d_type)) r.d_type;
-	obj0->f_d_name = (void*) vader_c_elements(10u, (int64_t) (intptr_t) r.d_name, 256, 1u, 7u);
+	obj0->f_d_name = (void*) vader_c_elements(10u, (int64_t) (intptr_t) r.d_name, 256, VADER_ARRAY_KIND_U8, 7u);
 	return obj0;
 }
 
@@ -1535,12 +1510,12 @@ static void* std_fs$read_file_bytes(vader_string_t l0, int64_t l1) {
 	_a2_closure->env = t0;
 	t0 = (void*) _a2_closure;
 	vader_defer_push(vader_ref_box(t0));
-	vader_array_t* _a3_arr = vader_array_new(10u, 0u, 1u, 7u);
+	vader_array_t* _a3_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_U8, 7u);
 	l3 = (void*) _a3_arr;
 	l5 = std_fs$system_size(((vader_struct_std_fs$File_t*) l2)->f_handle);
 	t1 = std_fs$reads_whole(l5, l1);
 	if (t1) {
-		vader_array_t* _a4_arr = vader_array_new(10u, 1u, 1u, 7u);
+		vader_array_t* _a4_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 7u);
 		((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (uint8_t) INT32_C(0);
 		l4 = (void*) _a4_arr;
 		l6 = vader_chk_add(i64, l5, INT64_C(1));
@@ -1562,7 +1537,7 @@ static void* std_fs$read_file_bytes(vader_string_t l0, int64_t l1) {
 		}
 		l3 = l4;
 	}
-	vader_array_t* _a7_arr = vader_array_new(10u, 1u, 1u, 7u);
+	vader_array_t* _a7_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 7u);
 	((uint8_t*) _a7_arr->buf->slots)[vader_array_offset(_a7_arr) + 0u] = (uint8_t) INT32_C(0);
 	t0 = (void*) _a7_arr;
 	vader_array_t* _a8_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(65536));
@@ -2089,7 +2064,7 @@ static void* std_fs$read_dir(vader_string_t l0) {
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t3 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a1_arr = vader_array_reserve(37u, (int64_t) t3, 0u, 3u);
+	vader_array_t* _a1_arr = vader_array_reserve(37u, (int64_t) t3, VADER_ARRAY_KIND_BOXED, 3u);
 	l2 = (void*) _a1_arr;
 	l3 = vader_array_length(((vader_array_t*) l1));
 	l4 = INT64_C(0);
@@ -2269,7 +2244,7 @@ static void* std_fs$list_dir(vader_string_t l0) {
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	vader_array_t* _a2_arr = vader_array_new(39u, 0u, 13u, 40u);
+	vader_array_t* _a2_arr = vader_array_new(39u, 0u, VADER_ARRAY_KIND_REF, 40u);
 	l2 = (void*) _a2_arr;
 	for (;;) {
 		l4 = system_posix$readdir(l1);

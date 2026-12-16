@@ -24,11 +24,9 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "/abc" "\0" " " "\0" "/x" "\0" "tick" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[7], 2u), VADER_STATIC_ATOM(&vader_atom_blob[10], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -59,18 +57,14 @@ static vader_box_t vader_fn_tramp___lambda_snippet_2(void* env, vader_box_t a0) 
 	return vader_box_i64(4u, __lambda_snippet_2(a0.payload.obj));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_2 = {
-	VADER_STATIC_HEADER(2u), (void*) &vader_fn_tramp___lambda_snippet_2, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_2 = VADER_STATIC_FN(2u, &vader_fn_tramp___lambda_snippet_2);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_4(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(6u, __lambda_snippet_4(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_4 = {
-	VADER_STATIC_HEADER(5u), (void*) &vader_fn_tramp___lambda_snippet_4, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_4 = VADER_STATIC_FN(5u, &vader_fn_tramp___lambda_snippet_4);
 
 static vader_box_t vader_fn_lift___lambda_snippet_0(void* env, vader_box_t a0) {
 	return vader_box_i64(4u, __lambda_snippet_0(env, a0.payload.obj));

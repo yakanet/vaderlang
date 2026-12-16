@@ -25,11 +25,9 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "a" "\0" "b" "\0" "c" "\0" "=" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[4], 1u), VADER_STATIC_ATOM(&vader_atom_blob[6], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -167,7 +165,7 @@ static int32_t snippet$main(void) {
 	_a3_obj->f_name = 2u;
 	_a3_obj->f_id = INT32_C(2);
 	l1 = (void*) _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(7u, 2u, 13u, 4u);
+	vader_array_t* _a4_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_REF, 4u);
 	((void**) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 1u] = l1;
 	((void**) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = l0;
 	t0 = (void*) _a4_arr;
@@ -175,7 +173,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a6_obj, 5u);
 	_a6_obj->f_decls = t0;
 	l0 = (void*) _a6_obj;
-	vader_array_t* _a7_arr = vader_array_new(7u, 0u, 13u, 4u);
+	vader_array_t* _a7_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_REF, 4u);
 	t0 = (void*) _a7_arr;
 	vader_struct_snippet$FileMod_t* _a9_obj = &_a8_storage;
 	vader_obj_header_init(_a9_obj, 5u);
@@ -186,14 +184,14 @@ static int32_t snippet$main(void) {
 	_a11_obj->f_name = 3u;
 	_a11_obj->f_id = INT32_C(3);
 	t0 = (void*) _a11_obj;
-	vader_array_t* _a12_arr = vader_array_new(7u, 1u, 13u, 4u);
+	vader_array_t* _a12_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_REF, 4u);
 	((void**) _a12_arr->buf->slots)[vader_array_offset(_a12_arr) + 0u] = t0;
 	t0 = (void*) _a12_arr;
 	vader_struct_snippet$FileMod_t* _a14_obj = &_a13_storage;
 	vader_obj_header_init(_a14_obj, 5u);
 	_a14_obj->f_decls = t0;
 	l2 = (void*) _a14_obj;
-	vader_array_t* _a15_arr = vader_array_new(8u, 3u, 13u, 5u);
+	vader_array_t* _a15_arr = vader_array_new(8u, 3u, VADER_ARRAY_KIND_REF, 5u);
 	((void**) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 2u] = l2;
 	((void**) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 1u] = l1;
 	((void**) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 0u] = l0;

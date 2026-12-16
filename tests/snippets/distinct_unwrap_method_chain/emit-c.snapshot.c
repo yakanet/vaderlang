@@ -36,23 +36,15 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[45] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[53] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[70] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[77] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[82] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[88] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[93] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[99] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[101] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[10], 6u), VADER_STATIC_ATOM(&vader_atom_blob[17], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 6u), VADER_STATIC_ATOM(&vader_atom_blob[31], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 6u), VADER_STATIC_ATOM(&vader_atom_blob[45], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[53], 6u), VADER_STATIC_ATOM(&vader_atom_blob[60], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[70], 6u), VADER_STATIC_ATOM(&vader_atom_blob[77], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 5u), VADER_STATIC_ATOM(&vader_atom_blob[88], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[93], 5u), VADER_STATIC_ATOM(&vader_atom_blob[99], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[101], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 17u
@@ -94,9 +86,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env, vader_box_t a0) 
 	return vader_box_bool(4u, __lambda_snippet_0(((uint32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(12u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(12u, &vader_fn_tramp___lambda_snippet_0);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -422,12 +412,12 @@ static void* std_core$utf8_encode(uint32_t l0) {
 	t0 = ((int32_t) (uint32_t) l0);
 	l1 = (uint32_t) (int32_t) t0;
 	if ((l1 < INT32_C(128))) {
-		vader_array_t* _a0_arr = vader_array_new(10u, 1u, 1u, 7u);
+		vader_array_t* _a0_arr = vader_array_new(10u, 1u, VADER_ARRAY_KIND_U8, 7u);
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) (((int32_t) (uint32_t) l1) & INT32_C(255));
 		t1 = (void*) _a0_arr;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a1_arr = vader_array_new(10u, 0u, 1u, 7u);
+	vader_array_t* _a1_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_U8, 7u);
 	l2 = (void*) _a1_arr;
 	if ((l1 < INT32_C(2048))) {
 		l3 = (l1 >> INT32_C(6));
@@ -666,7 +656,7 @@ static vader_string_t std_string$replace_chars_where(vader_string_t l0, void* l1
 	void* gc_roots[8] = { &t1, &l1, &l3, &t0, &l0, &l2, &l4, &t5 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(16u, 0u, 0u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(16u, 0u, VADER_ARRAY_KIND_BOXED, 2u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
 	vader_obj_header_init(_a1_obj, 14u);

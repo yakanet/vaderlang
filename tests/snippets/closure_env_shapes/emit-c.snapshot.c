@@ -48,10 +48,8 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[19] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[57] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 18u), VADER_STATIC_ATOM(&vader_atom_blob[19], 18u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 18u), VADER_STATIC_ATOM(&vader_atom_blob[57], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u

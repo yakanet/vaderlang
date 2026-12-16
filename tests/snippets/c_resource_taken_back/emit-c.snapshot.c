@@ -37,16 +37,11 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[49] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[54] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[62] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[11], 8u), VADER_STATIC_ATOM(&vader_atom_blob[20], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 6u), VADER_STATIC_ATOM(&vader_atom_blob[31], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[49], 4u), VADER_STATIC_ATOM(&vader_atom_blob[54], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[60], 1u), VADER_STATIC_ATOM(&vader_atom_blob[62], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 10u
@@ -221,7 +216,7 @@ static void* snippet$counter_open(int32_t l0) {
 	void* gc_roots[3] = { &l3, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(9u, 1u, 0u, 7u);
+	vader_array_t* _a0_arr = vader_array_new(9u, 1u, VADER_ARRAY_KIND_BOXED, 7u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_obj(0u, NULL);
 	l1 = (void*) _a0_arr;
 	l2 = vader_host_snippet$counter_open$extern_import(l0, l1);

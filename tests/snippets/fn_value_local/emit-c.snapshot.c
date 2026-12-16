@@ -24,11 +24,9 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[19] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[35] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 10u),
+	VADER_STATIC_ATOM(&vader_atom_blob[19], 7u), VADER_STATIC_ATOM(&vader_atom_blob[27], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[35], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -58,27 +56,21 @@ static vader_box_t vader_fn_tramp_snippet$mul(void* env, vader_box_t a0, vader_b
 	return vader_box_i32(2u, snippet$mul(((int32_t) a0.payload.i), ((int32_t) a1.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$mul = {
-	VADER_STATIC_HEADER(6u), (void*) &vader_fn_tramp_snippet$mul, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$mul = VADER_STATIC_FN(6u, &vader_fn_tramp_snippet$mul);
 
 static vader_box_t vader_fn_tramp_snippet$inc(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(2u, snippet$inc(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$inc = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp_snippet$inc, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$inc = VADER_STATIC_FN(3u, &vader_fn_tramp_snippet$inc);
 
 static vader_box_t vader_fn_tramp_snippet$double(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_i32(2u, snippet$double(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$double = {
-	VADER_STATIC_HEADER(3u), (void*) &vader_fn_tramp_snippet$double, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$double = VADER_STATIC_FN(3u, &vader_fn_tramp_snippet$double);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -232,7 +224,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l0 = (void*) &vader_fn_static_snippet$inc;
 	l3 = (void*) &vader_fn_static_snippet$double;
-	vader_array_t* _a0_arr = vader_array_new(13u, 2u, 13u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(13u, 2u, VADER_ARRAY_KIND_REF, 3u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = l3;
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l0;
 	l0 = (void*) _a0_arr;

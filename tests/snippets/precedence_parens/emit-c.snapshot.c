@@ -5,7 +5,7 @@
 #include <string.h>
 
 /* Compile-time atom table. */
-static const vader_atom_entry_t vader_atom_comptime_table[1] = { { 0u, 0u, 0u, 0u, 0u, "" } };
+static const vader_atom_entry_t vader_atom_comptime_table[1] = { VADER_STATIC_ATOM("", 0u) };
 #define VADER_COMPTIME_ATOM_COUNT 0u
 
 static int32_t snippet$main(void);
@@ -40,7 +40,7 @@ static int32_t snippet$main(void) {
 	} else {
 		l1 = INT32_C(0);
 	}
-	vader_array_t* _a0_arr = vader_array_new(4u, 3u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(4u, 3u, VADER_ARRAY_KIND_I32, 2u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (int32_t) INT32_C(3);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) INT32_C(2);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(1);

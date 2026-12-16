@@ -19,7 +19,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 1u
@@ -145,7 +145,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[4] = { &l4, &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(11u, 0u, 0u, 12u);
+	vader_array_t* _a0_arr = vader_array_new(11u, 0u, VADER_ARRAY_KIND_BOXED, 12u);
 	l0 = (void*) _a0_arr;
 	vader_array_push((vader_array_t*) l0, vader_box_i32(13u, INT32_C(2)));
 	vader_struct_snippet$Circle_t* _a1_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));

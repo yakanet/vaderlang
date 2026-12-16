@@ -14,9 +14,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = " " "\0" "\n" "\0" "<string.h>" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[4], 10u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -134,7 +133,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[4] = { &l0, &l1, &t0, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 6u, 1u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(2u, 6u, VADER_ARRAY_KIND_U8, 3u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 5u] = (uint8_t) INT32_C(101);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 4u] = (uint8_t) INT32_C(100);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 3u] = (uint8_t) INT32_C(0);
@@ -152,7 +151,7 @@ static int32_t snippet$main(void) {
 	l3 = snippet$measure(t0);
 	l2 = std_core$write_unsigned(l1, l2, l3);
 	l2 = std_core$write_string_at(l1, l2, 1u);
-	vader_array_t* _a2_arr = vader_array_new(2u, 0u, 1u, 3u);
+	vader_array_t* _a2_arr = vader_array_new(2u, 0u, VADER_ARRAY_KIND_U8, 3u);
 	t0 = (void*) _a2_arr;
 	l3 = snippet$measure(t0);
 	l2 = std_core$write_unsigned(l1, l2, l3);

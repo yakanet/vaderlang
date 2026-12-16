@@ -349,11 +349,8 @@ emit_fn_ref_tramp :: fn(ctx: EmitCtx, items: CTopLevel[*], fn_index: i32, type_i
     }
     body.body.push_all(forward_boxed(ctx, cname, tramp_unbox_args(sig.params), sig))
     items.push(CFunction { .signature = trampoline_signature(ctx, cname, sig), .body })
-    value :: initializer_list([
-        object_header(unsigned(i64(type_id))),
-        cast("void*", address_of(verbatim("vader_fn_tramp_${cname}"))),
-        NULL_POINTER,
-    ])
+    trampoline :: address_of(verbatim("vader_fn_tramp_${cname}"))
+    value :: call("VADER_STATIC_FN", [unsigned(i64(type_id)), trampoline])
     items.push(CGlobal {
         .storage = global_storage(ctx.split),
         .type = "vader_fn_t",

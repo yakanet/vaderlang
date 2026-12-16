@@ -22,14 +22,10 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[25] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[44] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[47] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[49] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 3u), VADER_STATIC_ATOM(&vader_atom_blob[4], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[13], 4u), VADER_STATIC_ATOM(&vader_atom_blob[18], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[25], 18u), VADER_STATIC_ATOM(&vader_atom_blob[44], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[47], 1u), VADER_STATIC_ATOM(&vader_atom_blob[49], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 8u
@@ -251,13 +247,13 @@ static int64_t snippet$doubled(int64_t l0, uint8_t l1) {
 		l2 = (uint8_t) (int32_t) t0;
 		t0 = (((int32_t) (int64_t) l0) & INT32_C(255));
 		l3 = (uint8_t) (int32_t) t0;
-		vader_array_t* _a0_arr = vader_array_new(8u, 2u, 1u, 2u);
+		vader_array_t* _a0_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_U8, 2u);
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) (int32_t) (uint8_t) l3;
 		((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) (int32_t) (uint8_t) l2;
 		t1 = (void*) _a0_arr;
 		t2 = snippet$head__Int_in_0___23(t1);
 		l4 = vader_chk_mul(i64, ((int64_t) (uint8_t) t2), INT64_C(100));
-		vader_array_t* _a1_arr = vader_array_new(8u, 2u, 1u, 2u);
+		vader_array_t* _a1_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_U8, 2u);
 		((uint8_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (uint8_t) (int32_t) (uint8_t) l1;
 		((uint8_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (uint8_t) (int32_t) (uint8_t) l1;
 		t1 = (void*) _a1_arr;

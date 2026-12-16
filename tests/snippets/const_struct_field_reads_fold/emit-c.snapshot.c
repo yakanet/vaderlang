@@ -49,20 +49,13 @@ static const char vader_atom_blob[] =
 	"text" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[28] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[33] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[37] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[42] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[48] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[50] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[52] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 5u), VADER_STATIC_ATOM(&vader_atom_blob[6], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 4u), VADER_STATIC_ATOM(&vader_atom_blob[13], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 5u), VADER_STATIC_ATOM(&vader_atom_blob[24], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[28], 4u), VADER_STATIC_ATOM(&vader_atom_blob[33], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[37], 4u), VADER_STATIC_ATOM(&vader_atom_blob[42], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[46], 1u), VADER_STATIC_ATOM(&vader_atom_blob[48], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[50], 1u), VADER_STATIC_ATOM(&vader_atom_blob[52], 4u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 14u
@@ -74,35 +67,35 @@ static const struct vader_struct_snippet$Point_t vader_data_0_e0_f3 = {
 	VADER_STATIC_HEADER(4u), (int32_t) UINT64_C(1), (int32_t) UINT64_C(2),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_0_e0_f5_buf = {
-	VADER_STATIC_BUF_HEADER(3u, 0u, 2u),
-	.slots = { { 3u, 0u, { .s = 12u } }, { 3u, 0u, { .s = 13u } } },
+	VADER_STATIC_BUF_HEADER(3u, VADER_ARRAY_KIND_BOXED, 2u),
+	.slots = { VADER_STATIC_BOX(3u, s, 12u), VADER_STATIC_BOX(3u, s, 13u) },
 };
 static const vader_array_t vader_data_0_e0_f5 = VADER_STATIC_ARRAY(10u, 2u, &vader_data_0_e0_f5_buf);
 static const struct vader_struct_snippet$Style_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(5u), 1u, (double) 1.5, (uint8_t) UINT64_C(1),
 	(void*) (struct vader_struct_snippet$Point_t*) &vader_data_0_e0_f3,
-	{ 2u, 0u, { .i = (int64_t)(int32_t) (int32_t) UINT64_C(7) } },
+	VADER_STATIC_BOX(2u, i, (int64_t)(int32_t) (int32_t) UINT64_C(7)),
 	(void*) (vader_array_t*) &vader_data_0_e0_f5,
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(5u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(5u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 5u, 0u, { .obj = (void*) (struct vader_struct_snippet$Style_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(5u, obj, (void*) (struct vader_struct_snippet$Style_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(18u, 1u, &vader_data_0_buf);
 static const struct vader_struct_snippet$Either_t vader_data_1_e0 = {
-	VADER_STATIC_HEADER(12u), { 3u, 0u, { .s = 14u } },
+	VADER_STATIC_HEADER(12u), VADER_STATIC_BOX(3u, s, 14u),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(12u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(12u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 12u, 0u, { .obj = (void*) (struct vader_struct_snippet$Either_t*) &vader_data_1_e0 } },
+		VADER_STATIC_BOX(12u, obj, (void*) (struct vader_struct_snippet$Either_t*) &vader_data_1_e0),
 	},
 };
 static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(19u, 1u, &vader_data_1_buf);
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_2_buf = {
-	VADER_STATIC_BUF_HEADER(16u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(16u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),

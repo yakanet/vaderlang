@@ -20,12 +20,9 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[30] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[43] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[50] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[17], 12u), VADER_STATIC_ATOM(&vader_atom_blob[30], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[43], 6u), VADER_STATIC_ATOM(&vader_atom_blob[50], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
@@ -140,7 +137,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_unsigned(l1, l2, l3);
 	t2 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t2);
-	vader_array_t* _a0_arr = vader_array_new(5u, 3u, 1u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 3u, VADER_ARRAY_KIND_U8, 3u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 2u] = (uint8_t) INT32_C(4);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) INT32_C(3);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(2);

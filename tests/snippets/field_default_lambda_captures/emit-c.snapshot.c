@@ -24,7 +24,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 1u
@@ -50,9 +50,7 @@ static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env) {
 	return vader_box_i32(3u, __lambda_snippet_0());
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(7u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(7u, &vader_fn_tramp___lambda_snippet_0);
 
 static vader_box_t vader_fn_lift___lambda_snippet_1(void* env, vader_box_t a0) {
 	return vader_box_i32(3u, __lambda_snippet_1(env, ((int32_t) a0.payload.i)));

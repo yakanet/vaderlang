@@ -29,11 +29,9 @@ static const char vader_atom_blob[] =
 	"gone" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[22] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[24] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[15], 6u), VADER_STATIC_ATOM(&vader_atom_blob[22], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[24], 4u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u

@@ -45,15 +45,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 53u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[64] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[82] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[94] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[103] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[118] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[133] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 7u), VADER_STATIC_ATOM(&vader_atom_blob[8], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[10], 53u), VADER_STATIC_ATOM(&vader_atom_blob[64], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 11u), VADER_STATIC_ATOM(&vader_atom_blob[94], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[103], 14u), VADER_STATIC_ATOM(&vader_atom_blob[118], 14u),
+	VADER_STATIC_ATOM(&vader_atom_blob[133], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 9u

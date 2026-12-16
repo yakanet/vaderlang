@@ -14,9 +14,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "lambda mismatches=" "\0" "named  mismatches=" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[19] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 18u), VADER_STATIC_ATOM(&vader_atom_blob[19], 18u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -44,18 +43,14 @@ static vader_box_t vader_fn_tramp_snippet$new_row(void* env) {
 	return vader_ref_box(snippet$new_row());
 }
 
-static vader_fn_t vader_fn_static_snippet$new_row = {
-	VADER_STATIC_HEADER(8u), (void*) &vader_fn_tramp_snippet$new_row, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$new_row = VADER_STATIC_FN(8u, &vader_fn_tramp_snippet$new_row);
 
 static vader_box_t vader_fn_tramp___lambda_snippet_0(void* env) {
 	(void) env;
 	return vader_ref_box(__lambda_snippet_0());
 }
 
-static vader_fn_t vader_fn_static___lambda_snippet_0 = {
-	VADER_STATIC_HEADER(8u), (void*) &vader_fn_tramp___lambda_snippet_0, NULL,
-};
+static vader_fn_t vader_fn_static___lambda_snippet_0 = VADER_STATIC_FN(8u, &vader_fn_tramp___lambda_snippet_0);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -148,7 +143,7 @@ static void* snippet$new_row(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(3u, 0u, 7u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_I32, 4u);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -261,7 +256,7 @@ static void* __lambda_snippet_0(void) {
 	void* gc_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(3u, 0u, 7u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_I32, 4u);
 	t0 = (void*) _a0_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -275,7 +270,7 @@ static void* snippet$build__i32__(int64_t l0, void* l1) {
 	void* gc_roots[4] = { &t0, &l1, &l2, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(6u, (int64_t) l0, 13u, 3u);
+	vader_array_t* _a0_arr = vader_array_reserve(6u, (int64_t) l0, VADER_ARRAY_KIND_REF, 3u);
 	l2 = (void*) _a0_arr;
 	l3 = INT64_C(0);
 	while ((l3 < l0)) {

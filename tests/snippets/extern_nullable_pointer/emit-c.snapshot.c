@@ -35,21 +35,14 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[12] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 14u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[62] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[64] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[74] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[92] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[99] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[112] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[117] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[123] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[125] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[12], 5u), VADER_STATIC_ATOM(&vader_atom_blob[18], 12u),
+	VADER_STATIC_ATOM(&vader_atom_blob[31], 14u), VADER_STATIC_ATOM(&vader_atom_blob[46], 15u),
+	VADER_STATIC_ATOM(&vader_atom_blob[62], 1u), VADER_STATIC_ATOM(&vader_atom_blob[64], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[74], 17u), VADER_STATIC_ATOM(&vader_atom_blob[92], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[99], 12u), VADER_STATIC_ATOM(&vader_atom_blob[112], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[117], 5u), VADER_STATIC_ATOM(&vader_atom_blob[123], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[125], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 15u
@@ -295,7 +288,7 @@ static int32_t snippet$main(void) {
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(32));
 	l2 = INT64_C(0);
 	l2 = std_core$write_string_at(l1, l2, 4u);
-	vader_array_t* _a0_arr = vader_array_new(8u, 3u, 0u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(8u, 3u, VADER_ARRAY_KIND_BOXED, 2u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_obj(0u, NULL);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_i64(3u, (int64_t) (intptr_t) l0);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_obj(0u, NULL);
@@ -310,7 +303,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_string_at(l1, l2, 5u);
 	l4 = l0;
 	l5 = l0;
-	vader_array_t* _a1_arr = vader_array_new(10u, 2u, 4u, 3u);
+	vader_array_t* _a1_arr = vader_array_new(10u, 2u, VADER_ARRAY_KIND_U64, 3u);
 	((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int64_t) (int64_t) (void*) l5;
 	((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int64_t) (int64_t) (void*) l4;
 	t0 = (void*) _a1_arr;
@@ -330,7 +323,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_bool(l1, l2, l7);
 	t2 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t2);
-	vader_array_t* _a2_arr = vader_array_new(8u, 2u, 0u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(8u, 2u, VADER_ARRAY_KIND_BOXED, 2u);
 	vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 1u] = vader_box_i64(3u, (int64_t) (intptr_t) l0);
 	vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 0u] = vader_box_obj(0u, NULL);
 	l1 = (void*) _a2_arr;
@@ -347,7 +340,7 @@ static int32_t snippet$main(void) {
 	l9 = snippet$describe(t3, l0);
 	t2 = concat_4(8u, l8, 7u, l9);
 	std_console$println__string(t2);
-	vader_array_t* _a5_arr = vader_array_new(12u, 2u, 0u, 5u);
+	vader_array_t* _a5_arr = vader_array_new(12u, 2u, VADER_ARRAY_KIND_BOXED, 5u);
 	vader_array_box_slots(_a5_arr->buf)[vader_array_offset(_a5_arr) + 1u] = vader_box_obj(0u, NULL);
 	vader_array_box_slots(_a5_arr->buf)[vader_array_offset(_a5_arr) + 0u] = vader_box_i64(6u, (int64_t) (intptr_t) l0);
 	l1 = (void*) _a5_arr;

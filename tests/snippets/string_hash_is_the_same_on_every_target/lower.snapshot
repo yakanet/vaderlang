@@ -1,0 +1,112 @@
+# Lower
+
+## snippet
+  storage
+    const KNOWN: u64  inline
+    const LENGTHS: i64[*]  data pool #0
+    const SEED: string  inline
+  snippet.SEED: string: "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"  // snippet$SEED
+  snippet.__comptime_KNOWN :: fn() -> u64 {  // snippet$__comptime_KNOWN
+      std_core$Intrinsic$string_hash("content")
+  }
+  snippet.KNOWN: u64: 14353300979366558788  // snippet$KNOWN
+  snippet.main :: fn() -> i32 {  // snippet$main
+      {
+          __for_arr_0: i64[*] = snippet.LENGTHS
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              n: i64 = __for_arr_0[__for_i_2]
+              std.console.println<string>({
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_int(__buf_3, __off_4, n)
+                  __off_4 = std.core.write_string_at(__buf_3, __off_4, ": ")
+                  __off_4 = std.core.write_unsigned(__buf_3, __off_4, std_core$Intrinsic$string_hash(std.core.string.at("abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ", Range<i64> {
+                      .start = i64(0),
+                      .end = n,
+                      .inclusive = false,
+                      .done = false,
+                      .cursor = i64(0),
+                  })))
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      doubled: string = "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, std_core$Intrinsic$byte_len(doubled))
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, ": ")
+          __off_6 = std.core.write_unsigned(__buf_5, __off_6, std_core$Intrinsic$string_hash(doubled))
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_bool(__buf_7, __off_8, u64(14353300979366558788) == std_core$Intrinsic$string_hash("content"))
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.Range<i64>.contains  // std_core$Range$Contains$contains__i64
+    fn std.core.Range<i64>.next  // std_core$Range$Iterator$next__i64
+    fn std.core.codepoint_count  // std_core$codepoint_count
+    fn std.core.codepoint_offset  // std_core$codepoint_offset
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.i64.step  // std_core$i64$Step$step
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.string.at  // std_core$string$Index$at$1
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Range<i64>  // std_core$Range__i64
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

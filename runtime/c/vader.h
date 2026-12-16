@@ -156,11 +156,11 @@ void vader_cstr_free_for(vader_string_t s, const char* p);
  * once at insert (it is a pure function of the immutable content: a slot
  * reused after collection is overwritten by the next insert). `string
  * implements Hash` reads it O(1) via `vader_string_hash`, so `Map`
- * bucketing pays no per-lookup hash. It is LAST in the layout so codegen's
- * positional comptime-table literals (which omit it) zero-fill it ;
- * `vader_atom_init_with_comptime` recomputes it. Content-based (not id-based)
- * keeps the hash (and thus map iteration order) stable
- * across GC, which an id-based hash would not (collected atom ids get reused). */
+ * bucketing pays no per-lookup hash. A comptime-table entry leaves it zero
+ * (`VADER_STATIC_ATOM`) ; `vader_atom_init_with_comptime` computes it.
+ * Content-based (not id-based) keeps the hash (and thus map iteration order)
+ * stable across GC, which an id-based hash would not (collected atom ids get
+ * reused). */
 typedef struct {
     vader_u32_t parent;          /* 0 if owner, else parent atom id */
     vader_u32_t parent_offset;   /* byte offset within parent.data (slice only) */
@@ -395,11 +395,23 @@ static inline void vader_obj_header_init(void* obj, uint32_t type_index) {
  * names these and writes no member by position, so a layout changes here alone.
  * `VADER_STATIC_BUF_HEADER` opens the initialiser of a `VADER_ARRAY_STATIC_BUF`,
  * whose `.slots` follow it: it has no braces of its own. */
-#define VADER_STATIC_HEADER(tag) { (tag), 0u, 0u, 0u }
-#define VADER_STATIC_BUF_HEADER(element_tag, element_kind, count) \
-    VADER_STATIC_HEADER(VADER_TYPE_INDEX_ARRAY_BUF), (count), (count), (element_tag), (element_kind)
-#define VADER_STATIC_ARRAY(type_index, count, buffer) \
-    { VADER_STATIC_HEADER(type_index), VADER_ARRAY_EXTENT(count, count), 0u, (vader_array_buf_t*) (buffer) }
+#define VADER_STATIC_HEADER(tag) { .type_index = (tag) }
+#define VADER_STATIC_BUF_HEADER(tag, kind, count) \
+    .header = VADER_STATIC_HEADER(VADER_TYPE_INDEX_ARRAY_BUF), .capacity = (count), .length = (count), \
+    .element_tag = (tag), .element_kind = (kind)
+#define VADER_STATIC_ARRAY(tag, count, buffer) \
+    { .header = VADER_STATIC_HEADER(tag), .length_capacity = VADER_ARRAY_EXTENT(count, count), \
+      .offset = 0u, .buf = (vader_array_buf_t*) (buffer) }
+/* `member` is the one of `vader_box_t.payload` the box holds. */
+#define VADER_STATIC_BOX(type, member, value) \
+    { .tag = (type), .payload = { .member = (value) } }
+/* A function that captures nothing. `code` takes the `env` it ignores first. */
+#define VADER_STATIC_FN(tag, function) \
+    { .header = VADER_STATIC_HEADER(tag), .code = (void*) (function), .env = NULL }
+/* An entry of the compile-time atom table: an owner of `length` bytes at `bytes`.
+ * `vader_atom_init_with_comptime` computes its hash. */
+#define VADER_STATIC_ATOM(bytes, length) \
+    { .len = (length), .flags = VADER_ATOM_FLAG_PERM, .data = (bytes) }
 
 /* Raw `void*` -> box, for a `VADER_ARRAY_KIND_REF` slot read onto the
  * still-boxed expression stack: the tag comes from the referent's object
@@ -1854,9 +1866,7 @@ int     vader_scheduler_exit(int code);
 /* ----------------------------------------------------------------- target
  *
  * `vader_current_os` reports the OS the process is RUNNING on, as the ordinal of
- * `std/target::Os`: Windows 0, Linux 1, Darwin 2, Wasi 3, Browser 4. The
- * coupling is stated on both sides; reorder the Vader enum and this must move
- * with it.
+ * `std/target::Os`: reorder the Vader enum and `rt/host.c` must move with it.
  *
  * This is NOT the compilation target. `VADER_OS` answers that, is baked at build
  * time, and is what `@target` selects on. This one is resolved at runtime, which
@@ -1865,7 +1875,7 @@ int     vader_scheduler_exit(int code);
  * compiled on another would otherwise carry the wrong answer.
  */
 int32_t        vader_current_os(void);
-/* Ordinal of `std/target::Arch`: X86_64 0, Arm64 1, Wasm32 2. Same coupling,
+/* Ordinal of `std/target::Arch`. Same coupling,
  * same reason, as `vader_current_os` above. */
 int32_t        vader_current_arch(void);
 

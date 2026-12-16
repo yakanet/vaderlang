@@ -121,7 +121,7 @@ void vader_atom_init_with_comptime(const vader_atom_entry_t* comptime_table,
          * code names each one by its position in the table. */
         for (vader_u32_t i = 1; i < g_atoms.count; ++i) {
             vader_atom_entry_t* e = &vader_atom_entries[i];
-            /* Codegen's positional comptime-table literals omit `hash` (it
+            /* A comptime-table entry (`VADER_STATIC_ATOM`) omits `hash` (it
              * zero-fills) and the ASCII flag: derive both here so comptime
              * atoms read like any interned string. */
             e->hash   = vader_atom_hash64(e->data, e->len);

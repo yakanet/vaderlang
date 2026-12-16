@@ -384,7 +384,7 @@ array_member_copy :: fn(
             unsigned(i64(held_type(types, type_index))),
             address_as_integer(c_member),
             number(length),
-            unsigned(i64(array_kind_index(array_kind_of(types[element])))),
+            array_kind_constant(array_kind_of(types[element])),
             unsigned(i64(element)),
         ],
     )
@@ -1195,7 +1195,7 @@ elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
             unsigned(i64(held_type(types, array))),
             argument(0),
             argument(1),
-            unsigned(i64(array_kind_index(kind))),
+            array_kind_constant(kind),
             unsigned(i64(element)),
         ],
     )

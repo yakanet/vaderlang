@@ -31,13 +31,10 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
-	{ 0u, 0u, 18u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[52] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[71] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[76] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[82] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 17u), VADER_STATIC_ATOM(&vader_atom_blob[18], 17u),
+	VADER_STATIC_ATOM(&vader_atom_blob[36], 15u), VADER_STATIC_ATOM(&vader_atom_blob[52], 18u),
+	VADER_STATIC_ATOM(&vader_atom_blob[71], 4u), VADER_STATIC_ATOM(&vader_atom_blob[76], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[82], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u
@@ -49,9 +46,9 @@ static const struct vader_struct_snippet$Circle_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(4u), (int32_t) UINT64_C(1),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(4u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(4u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 4u, 0u, { .obj = (void*) (struct vader_struct_snippet$Circle_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(4u, obj, (void*) (struct vader_struct_snippet$Circle_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(13u, 1u, &vader_data_0_buf);

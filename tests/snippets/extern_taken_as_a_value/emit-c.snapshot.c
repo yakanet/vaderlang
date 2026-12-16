@@ -20,12 +20,9 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[39] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[41] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 8u), VADER_STATIC_ATOM(&vader_atom_blob[9], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 8u), VADER_STATIC_ATOM(&vader_atom_blob[27], 11u),
+	VADER_STATIC_ATOM(&vader_atom_blob[39], 1u), VADER_STATIC_ATOM(&vader_atom_blob[41], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 6u
@@ -51,9 +48,7 @@ static vader_box_t vader_fn_tramp_snippet$negate$extern_value(void* env, vader_b
 	return vader_box_i32(3u, snippet$negate$extern_value(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$negate$extern_value = {
-	VADER_STATIC_HEADER(2u), (void*) &vader_fn_tramp_snippet$negate$extern_value, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$negate$extern_value = VADER_STATIC_FN(2u, &vader_fn_tramp_snippet$negate$extern_value);
 
 static int32_t vader_fn_callback_snippet$negate$extern_value(int32_t l0) {
 	vader_callback_check_thread("extern_value");
@@ -196,7 +191,7 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
 	t2 = (void*) &vader_fn_static_snippet$negate$extern_value;
-	vader_array_t* _a0_arr = vader_array_new(12u, 1u, 13u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(12u, 1u, VADER_ARRAY_KIND_REF, 2u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = t2;
 	l0 = (void*) _a0_arr;
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(28));

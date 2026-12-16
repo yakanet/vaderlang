@@ -1,0 +1,46 @@
+# Typecheck
+
+## tests/snippets/string_hash_is_the_same_on_every_target
+  FnDecl         __comptime_KNOWN     :: fn() -> u64
+  ConstDecl      KNOWN                :: u64
+  ConstDecl      LENGTHS              :: i64[*]
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      SEED                 :: string
+  expr 10:9     StringLitExpr  :: string
+  expr 12:18    SeqLitExpr     :: i64[*]
+  expr 14:1     IdentExpr      :: fn() -> u64
+  expr 14:13    CallExpr       :: u64
+  expr 14:23    CallExpr       :: u64
+  expr 14:23    FieldExpr      :: fn() -> u64
+  expr 14:23    StringLitExpr  :: string
+  expr 17:14    IdentExpr      :: i64[*]
+  expr 18:17    StringLitExpr  :: string
+  expr 18:20    IdentExpr      :: i64
+  expr 18:26    CallExpr       :: u64
+  expr 18:26    FieldExpr      :: fn() -> u64
+  expr 18:26    IdentExpr      :: string
+  expr 18:26    IndexExpr      :: string
+  expr 18:31    RangeExpr      :: Range<i64>
+  expr 18:35    IdentExpr      :: i64
+  expr 18:9     CallExpr       :: void
+  expr 18:9     IdentExpr      :: fn(T) -> void
+  expr 20:16    BinaryExpr     :: string
+  expr 20:16    IdentExpr      :: string
+  expr 20:23    IdentExpr      :: string
+  expr 21:13    StringLitExpr  :: string
+  expr 21:16    CallExpr       :: i64
+  expr 21:16    FieldExpr      :: fn() -> i64
+  expr 21:16    IdentExpr      :: string
+  expr 21:39    CallExpr       :: u64
+  expr 21:39    FieldExpr      :: fn() -> u64
+  expr 21:39    IdentExpr      :: string
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 22:13    StringLitExpr  :: string
+  expr 22:16    BinaryExpr     :: bool
+  expr 22:16    IdentExpr      :: u64
+  expr 22:25    CallExpr       :: u64
+  expr 22:25    FieldExpr      :: fn() -> u64
+  expr 22:25    StringLitExpr  :: string
+  expr 22:5     CallExpr       :: void
+  expr 22:5     IdentExpr      :: fn(T) -> void

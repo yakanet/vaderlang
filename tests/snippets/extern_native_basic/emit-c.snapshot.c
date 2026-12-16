@@ -21,13 +21,10 @@ static const char vader_atom_blob[] =
 	"<string.h>" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[13] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[37] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[39] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[48] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 12u), VADER_STATIC_ATOM(&vader_atom_blob[13], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 8u), VADER_STATIC_ATOM(&vader_atom_blob[27], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[37], 1u), VADER_STATIC_ATOM(&vader_atom_blob[39], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[48], 10u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u

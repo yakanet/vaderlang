@@ -37,29 +37,18 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[40] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[46] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[54] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
-	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[67] },
-	{ 0u, 0u, 24u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[75] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[100] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[102] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[105] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[107] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[112] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[118] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[120] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[124] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[129] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[133] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[138] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[142] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[144] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 9u), VADER_STATIC_ATOM(&vader_atom_blob[10], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[20], 10u), VADER_STATIC_ATOM(&vader_atom_blob[31], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[40], 5u), VADER_STATIC_ATOM(&vader_atom_blob[46], 7u),
+	VADER_STATIC_ATOM(&vader_atom_blob[54], 5u), VADER_STATIC_ATOM(&vader_atom_blob[60], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[67], 7u), VADER_STATIC_ATOM(&vader_atom_blob[75], 24u),
+	VADER_STATIC_ATOM(&vader_atom_blob[100], 1u), VADER_STATIC_ATOM(&vader_atom_blob[102], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[105], 1u), VADER_STATIC_ATOM(&vader_atom_blob[107], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[112], 5u), VADER_STATIC_ATOM(&vader_atom_blob[118], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[120], 3u), VADER_STATIC_ATOM(&vader_atom_blob[124], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[129], 3u), VADER_STATIC_ATOM(&vader_atom_blob[133], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[138], 3u), VADER_STATIC_ATOM(&vader_atom_blob[142], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[144], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 23u
@@ -68,7 +57,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(21u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(21u, VADER_ARRAY_KIND_U64, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -968,23 +957,23 @@ static vader_box_t vader_host_snippet$broken_list$extern_import(void* a0) {
 }
 
 static void* vader_host___c_elements_at_f64__(int64_t a0, int64_t a1) {
-	return (void*) vader_c_elements(3u, a0, a1, 10u, 4u);
+	return (void*) vader_c_elements(3u, a0, a1, VADER_ARRAY_KIND_F64, 4u);
 }
 
 static void* vader_host___c_elements_at_snippet_Celsius__(int64_t a0, int64_t a1) {
-	return (void*) vader_c_elements(3u, a0, a1, 10u, 4u);
+	return (void*) vader_c_elements(3u, a0, a1, VADER_ARRAY_KIND_F64, 4u);
 }
 
 static void* vader_host___c_elements_at_i32__(int64_t a0, int64_t a1) {
-	return (void*) vader_c_elements(7u, a0, a1, 7u, 8u);
+	return (void*) vader_c_elements(7u, a0, a1, VADER_ARRAY_KIND_I32, 8u);
 }
 
 static void* vader_host___c_elements_at_u8__(int64_t a0, int64_t a1) {
-	return (void*) vader_c_elements(10u, a0, a1, 1u, 11u);
+	return (void*) vader_c_elements(10u, a0, a1, VADER_ARRAY_KIND_U8, 11u);
 }
 
 static void* vader_host___c_elements_at_bool__(int64_t a0, int64_t a1) {
-	return (void*) vader_c_elements(13u, a0, a1, 12u, 14u);
+	return (void*) vader_c_elements(13u, a0, a1, VADER_ARRAY_KIND_BOOL, 14u);
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
@@ -1025,7 +1014,7 @@ static void* snippet$samples(void) {
 	void* gc_roots[2] = { &l1, &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l0 = (void*) _a0_arr;
 	l1 = vader_host_snippet$samples$extern_import(l0);
@@ -1038,7 +1027,7 @@ static void* snippet$samples(void) {
 		if (l2 != INT64_C(0)) {
 			vader_unreachable("`samples` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a2_arr = vader_array_new(3u, 0u, 10u, 4u);
+			vader_array_t* _a2_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_F64, 4u);
 			l0 = (void*) _a2_arr;
 			{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1065,7 +1054,7 @@ static void* snippet$temperatures(void) {
 	void* gc_roots[2] = { &l1, &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l0 = (void*) _a0_arr;
 	l1 = vader_host_snippet$temperatures$extern_import(l0);
@@ -1078,7 +1067,7 @@ static void* snippet$temperatures(void) {
 		if (l2 != INT64_C(0)) {
 			vader_unreachable("`samples` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a2_arr = vader_array_new(3u, 0u, 10u, 4u);
+			vader_array_t* _a2_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_F64, 4u);
 			l0 = (void*) _a2_arr;
 			{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1111,7 +1100,7 @@ static void* snippet$first_primes(int64_t l0) {
 		if (l2 != INT64_C(0)) {
 			vader_unreachable("`first_primes` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a0_arr = vader_array_new(7u, 0u, 7u, 8u);
+			vader_array_t* _a0_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_I32, 8u);
 			t0 = (void*) _a0_arr;
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1142,7 +1131,7 @@ static void* snippet$rgb(void) {
 		if (l1 != INT64_C(0)) {
 			vader_unreachable("`rgb` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a0_arr = vader_array_new(10u, 0u, 1u, 11u);
+			vader_array_t* _a0_arr = vader_array_new(10u, 0u, VADER_ARRAY_KIND_U8, 11u);
 			t0 = (void*) _a0_arr;
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1166,7 +1155,7 @@ static void* snippet$flags(void) {
 	void* gc_roots[3] = { &l1, &l0, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l0 = (void*) _a0_arr;
 	l1 = vader_host_snippet$flags$extern_import(l0);
@@ -1179,7 +1168,7 @@ static void* snippet$flags(void) {
 		if (l2 != INT64_C(0)) {
 			vader_unreachable("`flags` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a2_arr = vader_array_new(13u, 0u, 12u, 14u);
+			vader_array_t* _a2_arr = vader_array_new(13u, 0u, VADER_ARRAY_KIND_BOOL, 14u);
 			t1 = (void*) _a2_arr;
 			{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1204,7 +1193,7 @@ static void* snippet$maybe_list(int32_t l0) {
 	void* gc_roots[2] = { &l2, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l1 = (void*) _a0_arr;
 	l2 = vader_host_snippet$maybe_list$extern_import(l0, l1);
@@ -1240,7 +1229,7 @@ static void* snippet$list_of(int32_t l0) {
 	void* gc_roots[2] = { &l2, &l1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l1 = (void*) _a0_arr;
 	l2 = vader_host_snippet$list_of$extern_import(l0, l1);
@@ -1253,7 +1242,7 @@ static void* snippet$list_of(int32_t l0) {
 		if (l3 != INT64_C(0)) {
 			vader_unreachable("`list_of` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a2_arr = vader_array_new(7u, 0u, 7u, 8u);
+			vader_array_t* _a2_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_I32, 8u);
 			l1 = (void*) _a2_arr;
 			{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1280,7 +1269,7 @@ static void* snippet$broken_list(void) {
 	void* gc_roots[2] = { &l1, &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(18u, 1u, 8u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(18u, 1u, VADER_ARRAY_KIND_I64, 5u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l0 = (void*) _a0_arr;
 	l1 = vader_host_snippet$broken_list$extern_import(l0);
@@ -1293,7 +1282,7 @@ static void* snippet$broken_list(void) {
 		if (l2 != INT64_C(0)) {
 			vader_unreachable("`broken_list` returned NULL, which its declaration does not allow");
 		} else {
-			vader_array_t* _a2_arr = vader_array_new(7u, 0u, 7u, 8u);
+			vader_array_t* _a2_arr = vader_array_new(7u, 0u, VADER_ARRAY_KIND_I32, 8u);
 			l0 = (void*) _a2_arr;
 			{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1366,7 +1355,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l2 = snippet$maybe_list(INT32_C(2));
 	if (l2 == NULL) {
-		vader_array_t* _a1_arr = vader_array_new(7u, 1u, 7u, 8u);
+		vader_array_t* _a1_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_I32, 8u);
 		((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(-1);
 		l6 = (void*) _a1_arr;
 	} else {
@@ -1377,7 +1366,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l2 = snippet$maybe_list(INT32_C(0));
 	if (l2 == NULL) {
-		vader_array_t* _a2_arr = vader_array_new(7u, 1u, 7u, 8u);
+		vader_array_t* _a2_arr = vader_array_new(7u, 1u, VADER_ARRAY_KIND_I32, 8u);
 		((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(-1);
 		l6 = (void*) _a2_arr;
 	} else {
@@ -1536,7 +1525,7 @@ static vader_string_t std_core$$array$Display$to_string__f64(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, 0u, 16u);
+	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 16u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(2);
 	l3 = l0;
@@ -1596,7 +1585,7 @@ static vader_string_t std_core$$array$Display$to_string__i32(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, 0u, 16u);
+	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 16u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(2);
 	l3 = l0;
@@ -1656,7 +1645,7 @@ static vader_string_t std_core$$array$Display$to_string__u8(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, 0u, 16u);
+	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 16u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(2);
 	l3 = l0;
@@ -1717,7 +1706,7 @@ static vader_string_t std_core$$array$Display$to_string__bool(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, 0u, 16u);
+	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 16u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(2);
 	l3 = l0;

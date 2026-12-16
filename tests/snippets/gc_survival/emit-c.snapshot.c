@@ -32,18 +32,12 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 34u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 25u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[35] },
-	{ 0u, 0u, 11u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[61] },
-	{ 0u, 0u, 34u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[73] },
-	{ 0u, 0u, 35u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[108] },
-	{ 0u, 0u, 41u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[144] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[186] },
-	{ 0u, 0u, 44u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[191] },
-	{ 0u, 0u, 34u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[236] },
-	{ 0u, 0u, 25u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[271] },
-	{ 0u, 0u, 43u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[297] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[341] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 34u), VADER_STATIC_ATOM(&vader_atom_blob[35], 25u),
+	VADER_STATIC_ATOM(&vader_atom_blob[61], 11u), VADER_STATIC_ATOM(&vader_atom_blob[73], 34u),
+	VADER_STATIC_ATOM(&vader_atom_blob[108], 35u), VADER_STATIC_ATOM(&vader_atom_blob[144], 41u),
+	VADER_STATIC_ATOM(&vader_atom_blob[186], 4u), VADER_STATIC_ATOM(&vader_atom_blob[191], 44u),
+	VADER_STATIC_ATOM(&vader_atom_blob[236], 34u), VADER_STATIC_ATOM(&vader_atom_blob[271], 25u),
+	VADER_STATIC_ATOM(&vader_atom_blob[297], 43u), VADER_STATIC_ATOM(&vader_atom_blob[341], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 12u
@@ -303,7 +297,7 @@ static int32_t snippet$array_survives(void) {
 	void* gc_roots[3] = { &l0, &l3, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(12u, (int64_t) INT64_C(200), 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_reserve(12u, (int64_t) INT64_C(200), VADER_ARRAY_KIND_I32, 2u);
 	l0 = (void*) _a0_arr;
 	l1 = INT32_C(0);
 	vader_array_t* _pc5_hdr = (vader_array_t*) l0;

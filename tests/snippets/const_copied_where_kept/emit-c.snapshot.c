@@ -19,7 +19,7 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 1u
@@ -31,14 +31,14 @@ static const struct vader_struct_snippet$Counter_t vader_data_0_e0 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(1),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(2u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(2u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_0_e0 } },
+		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_0_e0),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(7u, 1u, &vader_data_0_buf);
 static const VADER_ARRAY_STATIC_BUF(int32_t, 3) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(3u, 7u, 3u),
+	VADER_STATIC_BUF_HEADER(3u, VADER_ARRAY_KIND_I32, 3u),
 	.slots = { (int32_t) UINT64_C(2), (int32_t) UINT64_C(3), (int32_t) UINT64_C(5) },
 };
 static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(5u, 3u, &vader_data_1_buf);
@@ -49,10 +49,10 @@ static const struct vader_struct_snippet$Counter_t vader_data_2_e1 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(1),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_2_buf = {
-	VADER_STATIC_BUF_HEADER(2u, 0u, 2u),
+	VADER_STATIC_BUF_HEADER(2u, VADER_ARRAY_KIND_BOXED, 2u),
 	.slots = {
-		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_2_e0 } },
-		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_2_e1 } },
+		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_2_e0),
+		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_2_e1),
 	},
 };
 static const vader_array_t vader_data_2 = VADER_STATIC_ARRAY(7u, 2u, &vader_data_2_buf);
@@ -60,9 +60,9 @@ static const struct vader_struct_snippet$Counter_t vader_data_3_e0 = {
 	VADER_STATIC_HEADER(2u), (int32_t) UINT64_C(1),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_3_buf = {
-	VADER_STATIC_BUF_HEADER(2u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(2u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_3_e0 } },
+		VADER_STATIC_BOX(2u, obj, (void*) (struct vader_struct_snippet$Counter_t*) &vader_data_3_e0),
 	},
 };
 static const vader_array_t vader_data_3 = VADER_STATIC_ARRAY(7u, 1u, &vader_data_3_buf);

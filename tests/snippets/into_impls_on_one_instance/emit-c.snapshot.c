@@ -34,9 +34,8 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "w=" "\0" "n=" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[3] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[6] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 2u), VADER_STATIC_ATOM(&vader_atom_blob[3], 2u),
+	VADER_STATIC_ATOM(&vader_atom_blob[6], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 3u
@@ -197,7 +196,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a3_obj, 8u);
 	_a3_obj->f_v = INT32_C(5);
 	l4 = (void*) _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(7u, 2u, 13u, 8u);
+	vader_array_t* _a4_arr = vader_array_new(7u, 2u, VADER_ARRAY_KIND_REF, 8u);
 	((void**) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 1u] = l4;
 	((void**) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = l1;
 	l1 = (void*) _a4_arr;

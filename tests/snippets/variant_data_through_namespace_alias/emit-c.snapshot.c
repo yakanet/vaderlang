@@ -20,10 +20,8 @@ struct vader_struct_snippet_palette$Shade_t {
 static const char vader_atom_blob[] = " " "\0" "\n" "\0" "red" "\0" "blue" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[4], 3u), VADER_STATIC_ATOM(&vader_atom_blob[8], 4u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 4u
@@ -38,16 +36,10 @@ static const struct vader_struct_snippet_palette$Shade_t vader_data_0_e1 = {
 	VADER_STATIC_HEADER(9u), 4u, (int32_t) UINT64_C(7),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(9u, 0u, 2u),
+	VADER_STATIC_BUF_HEADER(9u, VADER_ARRAY_KIND_BOXED, 2u),
 	.slots = {
-		{
-			9u, 0u,
-			{ .obj = (void*) (struct vader_struct_snippet_palette$Shade_t*) &vader_data_0_e0 },
-		},
-		{
-			9u, 0u,
-			{ .obj = (void*) (struct vader_struct_snippet_palette$Shade_t*) &vader_data_0_e1 },
-		},
+		VADER_STATIC_BOX(9u, obj, (void*) (struct vader_struct_snippet_palette$Shade_t*) &vader_data_0_e0),
+		VADER_STATIC_BOX(9u, obj, (void*) (struct vader_struct_snippet_palette$Shade_t*) &vader_data_0_e1),
 	},
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(11u, 2u, &vader_data_0_buf);

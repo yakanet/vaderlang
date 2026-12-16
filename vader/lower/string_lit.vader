@@ -441,6 +441,15 @@ has_interpolation_part :: fn(expr: StringLitExpr) -> bool {
 
 import "std/testing"
 
+@test
+test_written_bound_holds_the_longest_text :: fn() -> void {
+    lowest: i64: -9223372036854775808
+    highest: u64: 18446744073709551615
+    assert_eq("${lowest}".byte_len(), written_bound(.Signed))
+    assert_eq("${highest}".byte_len(), written_bound(.Unsigned))
+    assert_eq("${lowest > 0}".byte_len(), written_bound(.Bool))
+}
+
 // A literal leaf. Its span line matters only to the merge test, which builds its
 // leaves with `fold_test_lit_at` instead.
 fold_test_lit :: fn(value: string) -> LoweredExpr = fold_test_lit_at(value, 1)

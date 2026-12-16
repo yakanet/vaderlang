@@ -24,16 +24,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[8] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[12] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[16] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[27] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[29] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[34] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[40] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 3u), VADER_STATIC_ATOM(&vader_atom_blob[4], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[8], 3u), VADER_STATIC_ATOM(&vader_atom_blob[12], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[16], 4u), VADER_STATIC_ATOM(&vader_atom_blob[21], 5u),
+	VADER_STATIC_ATOM(&vader_atom_blob[27], 1u), VADER_STATIC_ATOM(&vader_atom_blob[29], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[34], 5u), VADER_STATIC_ATOM(&vader_atom_blob[40], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 10u
@@ -221,11 +216,11 @@ static int32_t snippet$main(void) {
 	l4 = snippet$five(vader_box_i32(12u, INT32_C(5)));
 	t1 = concat_3(l3, 7u, l4);
 	std_console$println__string(t1);
-	vader_array_t* _a0_arr = vader_array_new(15u, 2u, 1u, 5u);
+	vader_array_t* _a0_arr = vader_array_new(15u, 2u, VADER_ARRAY_KIND_U8, 5u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) INT32_C(2);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(1);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(17u, 1u, 9u, 9u);
+	vader_array_t* _a1_arr = vader_array_new(17u, 1u, VADER_ARRAY_KIND_F32, 9u);
 	((float*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (float) (float) (double) 0.5;
 	l5 = (void*) _a1_arr;
 	l6 = (void*) vader_buffer_new((size_t) INT64_C(11));

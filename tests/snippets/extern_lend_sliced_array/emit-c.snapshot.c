@@ -14,11 +14,9 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "early=" "\0" " " "\0" "view=" "\0" "\n" "\0" "helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[9] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 6u), VADER_STATIC_ATOM(&vader_atom_blob[7], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[9], 5u), VADER_STATIC_ATOM(&vader_atom_blob[15], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[17], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -150,7 +148,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[3] = { &l0, &l1, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(5u, 8u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 8u, VADER_ARRAY_KIND_I32, 2u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 7u] = (int32_t) INT32_C(4);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 6u] = (int32_t) INT32_C(8);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 5u] = (int32_t) INT32_C(2);
@@ -198,7 +196,7 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l0, l2, l3);
 	t2 = std_core$finish_buffer(l0, l2);
 	std_console$println__string(t2);
-	vader_array_t* _a6_arr = vader_array_new(5u, 8u, 7u, 2u);
+	vader_array_t* _a6_arr = vader_array_new(5u, 8u, VADER_ARRAY_KIND_I32, 2u);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 7u] = (int32_t) INT32_C(4);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 6u] = (int32_t) INT32_C(8);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 5u] = (int32_t) INT32_C(2);

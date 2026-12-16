@@ -21,13 +21,10 @@ static const char vader_atom_blob[] =
 	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[11] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[31] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[40] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 10u), VADER_STATIC_ATOM(&vader_atom_blob[11], 6u),
+	VADER_STATIC_ATOM(&vader_atom_blob[18], 2u), VADER_STATIC_ATOM(&vader_atom_blob[21], 9u),
+	VADER_STATIC_ATOM(&vader_atom_blob[31], 6u), VADER_STATIC_ATOM(&vader_atom_blob[38], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[40], 8u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 7u
@@ -36,7 +33,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint8_t, 4) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(3u, 1u, 4u),
+	VADER_STATIC_BUF_HEADER(3u, VADER_ARRAY_KIND_U8, 4u),
 	.slots = {
 		(uint8_t) UINT64_C(1), (uint8_t) UINT64_C(2), (uint8_t) UINT64_C(3), (uint8_t) UINT64_C(4),
 	},

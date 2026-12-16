@@ -24,16 +24,11 @@ static const char vader_atom_blob[] =
 	"\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 16u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[21] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[25] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[29] },
-	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[49] },
-	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[54] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[60] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 1u), VADER_STATIC_ATOM(&vader_atom_blob[2], 1u),
+	VADER_STATIC_ATOM(&vader_atom_blob[4], 16u), VADER_STATIC_ATOM(&vader_atom_blob[21], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[25], 3u), VADER_STATIC_ATOM(&vader_atom_blob[29], 8u),
+	VADER_STATIC_ATOM(&vader_atom_blob[38], 10u), VADER_STATIC_ATOM(&vader_atom_blob[49], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[54], 5u), VADER_STATIC_ATOM(&vader_atom_blob[60], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 10u
@@ -70,18 +65,14 @@ static vader_box_t vader_fn_tramp_snippet$id__i32(void* env, vader_box_t a0) {
 	return vader_box_i32(3u, snippet$id__i32(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$id__i32 = {
-	VADER_STATIC_HEADER(14u), (void*) &vader_fn_tramp_snippet$id__i32, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$id__i32 = VADER_STATIC_FN(14u, &vader_fn_tramp_snippet$id__i32);
 
 static vader_box_t vader_fn_tramp_snippet$name_of__i32(void* env, vader_box_t a0) {
 	(void) env;
 	return vader_box_string(4u, snippet$name_of__i32(((int32_t) a0.payload.i)));
 }
 
-static vader_fn_t vader_fn_static_snippet$name_of__i32 = {
-	VADER_STATIC_HEADER(2u), (void*) &vader_fn_tramp_snippet$name_of__i32, NULL,
-};
+static vader_fn_t vader_fn_static_snippet$name_of__i32 = VADER_STATIC_FN(2u, &vader_fn_tramp_snippet$name_of__i32);
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
@@ -192,7 +183,7 @@ static int32_t snippet$main(void) {
 	t0 = (void*) &vader_fn_static_snippet$name_of__i32;
 	t1 = snippet$apply(t0, INT32_C(5));
 	std_console$println__string(t1);
-	vader_array_t* _a0_arr = vader_array_new(13u, 2u, 10u, 6u);
+	vader_array_t* _a0_arr = vader_array_new(13u, 2u, VADER_ARRAY_KIND_F64, 6u);
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (double) 2.5;
 	((double*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (double) 1.5;
 	l0 = (void*) _a0_arr;

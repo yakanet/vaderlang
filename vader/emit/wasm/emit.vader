@@ -21,6 +21,7 @@ import "std/abort"
 import "std/collections"
 import "std/iter"
 import "std/string_builder"
+import "std/target"
 import "vader/emit/virt"
 
 /// Why a program could not be emitted for WASM: it uses what the emitter does
@@ -814,11 +815,6 @@ panic_function :: fn(ctx: ModuleCtx) -> i32 {
     return index
 }
 
-// The ordinals of `std/target`'s `Os.Wasi` and `Arch.Wasm32`: a component runs
-// under a WASI host, as the C runtime's `vader_current_os` answers on one.
-OS_WASI: i32: 3
-ARCH_WASM32: i32: 2
-
 // `() -> i32`: `value`, under `key`.
 constant_function :: fn(ctx: ModuleCtx, key: string, value: i32) -> i32 =
     ctx.helpers[key] else ctx.define_tree_helper(
@@ -915,8 +911,8 @@ service_function :: fn(
         .BytesToString         -> ctx.bytes_to_string()
         .Bytes                 -> ctx.string_bytes(imp.signature.result_types[0])
         .AbortPanic            -> ctx.panic_function()
-        .TargetCurrentOs       -> ctx.constant_function("os", OS_WASI)
-        .TargetCurrentArch     -> ctx.constant_function("arch", ARCH_WASM32)
+        .TargetCurrentOs       -> ctx.constant_function("os", i32(Os.Wasi))
+        .TargetCurrentArch     -> ctx.constant_function("arch", i32(Arch.Wasm32))
         .WasmStreamRead        -> ctx.stream_read_function(imp, function)
         .WasmFutureWait        -> ctx.future_wait_function(imp, function)
         .WasmStreamDrop        -> ctx.handle_drop_function(imp, function)

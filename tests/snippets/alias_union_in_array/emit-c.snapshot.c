@@ -24,11 +24,9 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] = "cat " "\0" "dog " "\0" "Whiskers" "\0" "Rex" "\0" "\n" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
-	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[5] },
-	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[10] },
-	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[19] },
-	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[23] },
+	VADER_STATIC_ATOM(&vader_atom_blob[0], 4u), VADER_STATIC_ATOM(&vader_atom_blob[5], 4u),
+	VADER_STATIC_ATOM(&vader_atom_blob[10], 8u), VADER_STATIC_ATOM(&vader_atom_blob[19], 3u),
+	VADER_STATIC_ATOM(&vader_atom_blob[23], 1u),
 };
 
 #define VADER_COMPTIME_ATOM_COUNT 5u
@@ -161,7 +159,7 @@ static int32_t snippet$main(void) {
 	void* gc_roots[4] = { &l0, &l1, &t0, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(3u, 0u, 13u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(3u, 0u, VADER_ARRAY_KIND_REF, 4u);
 	l0 = (void*) _a0_arr;
 	vader_struct_snippet_types$Cat_t* _a1_obj = (vader_struct_snippet_types$Cat_t*) vader_gc_alloc(sizeof(vader_struct_snippet_types$Cat_t));
 	vader_obj_header_init(_a1_obj, 5u);
