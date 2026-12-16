@@ -222,7 +222,7 @@
       },
       {
         "kind": "FnDecl",
-        "name": "__comptime___decorator_argument__main_0",
+        "name": "__comptime___decorator_argument___main_0",
         "visibility": "private",
         "typeParams": [],
         "params": [],
@@ -258,14 +258,14 @@
       },
       {
         "kind": "ConstDecl",
-        "name": "__decorator_argument__main_0",
+        "name": "__decorator_argument___main_0",
         "visibility": "private",
         "type": null,
         "value": {
           "kind": "CallExpr",
           "callee": {
             "kind": "IdentExpr",
-            "name": "__comptime___decorator_argument__main_0"
+            "name": "__comptime___decorator_argument___main_0"
           },
           "args": []
         },
@@ -302,7 +302,7 @@
                 "name": null,
                 "value": {
                   "kind": "IdentExpr",
-                  "name": "__decorator_argument__main_0"
+                  "name": "__decorator_argument___main_0"
                 },
                 "spread": false
               },

@@ -3693,10 +3693,20 @@ comptime_argument :: fn(p: Parser, start: Token, name: string | null) -> CallArg
 
 // The name of the hidden constant of the `index`-th `@comptime` argument of
 // `file`: the same from one build to the next, and where the formatter moves the
-// argument, and unique in a module of several files.
+// argument, and unique in a module of several files: `my-mod` and `my_mod` give
+// two names.
 decorator_argument_name :: fn(file: string, index: i32) -> string {
-    stem :: Paths.name(Paths.to_path(file)).replace_chars_where((c) -> !c.is_alphanumeric(), "_")
-    return "__decorator_argument_${stem}_${index}"
+    stem :: StringBuilder {}
+    for c in Paths.name(Paths.to_path(file)) {
+        if c.is_alphanumeric() {
+            stem.append_char(c)
+        } else if c == '_' {
+            stem.append("__")
+        } else {
+            stem.append("_${u32(c)}_")
+        }
+    }
+    return "__decorator_argument_${stem.to_string()}_${index}"
 }
 
 parse_ident_or_struct_lit :: fn(p: Parser) -> Expr {
@@ -4509,6 +4519,15 @@ import "std/testing"
 // Parse+lex diagnostic count for a source: a syntax-only regression probe
 // (no resolver / typecheck), so unresolved names in the fixture don't count.
 parse_error_count :: fn(src: string) -> i32 = i32(parse_source(src, "test.vader").errors.len())
+
+@test
+test_decorator_argument_name_tells_the_files_of_a_module_apart :: fn() -> void {
+    dashed :: decorator_argument_name("app/my-mod.vader", 0)
+    underscored :: decorator_argument_name("app/my_mod.vader", 0)
+    assert(dashed != underscored, "${dashed} names the arguments of one file")
+    assert_eq(dashed, "__decorator_argument_my_45_mod_0")
+    assert_eq(underscored, "__decorator_argument_my__mod_0")
+}
 
 @test
 test_parsed_tokens_keep_a_shift_that_closes_two_generics :: fn() -> void {

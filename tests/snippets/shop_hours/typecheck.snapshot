@@ -8,11 +8,12 @@
   EnumDecl       Weekday              :: Weekday
   expr 10:17    StringLitExpr  :: string
   expr 11:17    StringLitExpr  :: string
-  expr 15:39    MatchExpr      :: string
-  expr 15:45    IdentExpr      :: Discount
-  expr 16:18    StringLitExpr  :: string
+  expr 12:17    StringLitExpr  :: string
+  expr 16:39    MatchExpr      :: string
+  expr 16:45    IdentExpr      :: Discount
   expr 17:18    StringLitExpr  :: string
   expr 18:18    StringLitExpr  :: string
+  expr 19:18    StringLitExpr  :: string
   expr 21:14    IdentExpr      :: Weekday
   expr 21:5     IfExpr         :: void
   expr 21:8     BinaryExpr     :: bool
@@ -79,9 +80,8 @@
   expr 49:25    IdentExpr      :: i32
   expr 49:5     CallExpr       :: void
   expr 49:5     IdentExpr      :: fn(T) -> void
-  expr 4:39     MatchExpr      :: string
-  expr 4:45     IdentExpr      :: Weekday
-  expr 5:17     StringLitExpr  :: string
+  expr 5:39     MatchExpr      :: string
+  expr 5:45     IdentExpr      :: Weekday
   expr 6:17     StringLitExpr  :: string
   expr 7:17     StringLitExpr  :: string
   expr 8:17     StringLitExpr  :: string

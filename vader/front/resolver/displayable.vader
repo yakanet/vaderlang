@@ -5,7 +5,8 @@
 // meets an ordinary `E implements Display` and the generated code goes through
 // the checks a written one does. Each impl reports at the decorator that asked
 // for it, since its own spans name no file on disk: a conflict with a written
-// impl points there, and so does an "implementations" lookup.
+// impl points there, and so does an "implementations" lookup. It names the trait
+// through an alias of the prelude: the module may declare a `Display` of its own.
 
 module "vader/front/resolver"
 
@@ -13,10 +14,14 @@ import "std/iter"
 import "std/string_builder"
 import "toolchain/span"
 import "toolchain/stage"
+import "vader/core/symbol"
 AST :: import "toolchain/ast"
 
 // The name `DisplayableStage` describes itself under, and generates under.
 DISPLAYABLE_STAGE :: "displayable"
+
+// What the generated file calls the prelude: no enum a module is likely to declare.
+PRELUDE_ALIAS :: "VaderCore"
 
 // The `Display` of each `@displayable` enum of a module.
 DisplayableStage :: struct {}
@@ -29,11 +34,12 @@ DisplayableStage implements SourceStage {
 
     run :: fn(self, input: Sources) -> Generated {
         text :: StringBuilder {}
+        text.append("${PRELUDE_ALIAS} :: import \"${CORE_MODULE}\"\n")
         anchors: Span[*]: []
         for program in input.files {
             for e in program.decls.filter_is<AST.EnumDecl>() {
                 marker :: AST.find_compiler_decorator(e.decorators, .Displayable) else continue
-                text.append("${e.name} implements Display {\n")
+                text.append("${e.name} implements ${PRELUDE_ALIAS}.Display {\n")
                 text.append("    to_string :: fn(self) -> string = match self {\n")
                 for v in e.variants {
                     text.append("        .${v.name} -> \"${v.name}\"\n")

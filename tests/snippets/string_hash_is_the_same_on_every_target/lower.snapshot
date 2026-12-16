@@ -44,11 +44,20 @@
           __off_6 = std.core.write_unsigned(__buf_5, __off_6, std_core$Intrinsic$string_hash(doubled))
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
+      other: string = "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
       std.console.println<string>({
-          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
           __off_8: i64 = 0
-          __off_8 = std.core.write_bool(__buf_7, __off_8, u64(14353300979366558788) == std_core$Intrinsic$string_hash("content"))
+          __off_8 = std.core.write_int(__buf_7, __off_8, std_core$Intrinsic$byte_len(other))
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, ": ")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, std_core$Intrinsic$string_hash(other) == std_core$Intrinsic$string_hash(doubled))
           std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      std.console.println<string>({
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(5))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_bool(__buf_9, __off_10, u64(14353300979366558788) == std_core$Intrinsic$string_hash("content"))
+          std.core.finish_buffer(__buf_9, __off_10)
       } :string)
       return 0
   }

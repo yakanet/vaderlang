@@ -29,8 +29,6 @@
   expr 47:57    IdentExpr      :: Reply
   expr 47:75    FieldExpr      :: bool
   expr 47:75    IdentExpr      :: Reply
-  expr 4:39     MatchExpr      :: string
-  expr 4:45     IdentExpr      :: HttpStatus
   expr 50:17    SeqLitExpr     :: HttpStatus[3]
   expr 50:18    FieldExpr      :: HttpStatus
   expr 50:18    IdentExpr      :: HttpStatus
@@ -81,7 +79,8 @@
   expr 58:78    IntrinsicCallExpr :: i64
   expr 58:87    IdentExpr      :: HttpStatus
   expr 58:9     StringLitExpr  :: string
-  expr 5:16     StringLitExpr  :: string
+  expr 5:39     MatchExpr      :: string
+  expr 5:45     IdentExpr      :: HttpStatus
   expr 60:14    SeqLitExpr     :: Reply[3]
   expr 60:15    FieldExpr      :: Reply
   expr 60:15    IdentExpr      :: Reply
@@ -118,5 +117,6 @@
   expr 65:5     CallExpr       :: void
   expr 65:5     IdentExpr      :: fn(T) -> void
   expr 65:51    IdentExpr      :: Level
-  expr 6:22     StringLitExpr  :: string
-  expr 7:25     StringLitExpr  :: string
+  expr 6:16     StringLitExpr  :: string
+  expr 7:22     StringLitExpr  :: string
+  expr 8:25     StringLitExpr  :: string

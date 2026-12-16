@@ -40,6 +40,7 @@ AST :: import "toolchain/ast"
 Parse :: import "toolchain/parser"
 import "toolchain/project"
 import "toolchain/protocol"
+import "vader/core/types"
 import "vader/front/resolver"
 import "toolchain/span"
 import "vader/pipeline"
@@ -292,7 +293,7 @@ export validate_driver :: fn(path: string) -> Diagnostic | null {
     // Anchor on the file's first character: there is no declaration to point at,
     // and `empty_span()` would render as `<synthetic>`, naming no file at all.
     return hook_error(.MissingBuildEntry, file_head_span(path),
-        "add `${DRIVER_ENTRY} :: fn(args: string[]) -> void`")
+        "add `${DRIVER_ENTRY} :: fn(args: string[]) -> i32`")
 }
 
 // The generated entry hands `build` to `run_driver`, which calls it, so two
@@ -305,21 +306,21 @@ signature_problem :: fn(f: AST.FnDecl) -> Diagnostic | null {
         return hook_error(.InvalidBuildEntrySignature, f.name_span,
             "`${DRIVER_ENTRY}` takes one parameter, `args: string[]`, and got ${f.params.len()}")
     }
-    if !returns_i32(f) {
+    if !may_return_i32(f) {
         return hook_error(.InvalidBuildEntrySignature, f.name_span,
             "`${DRIVER_ENTRY}` must return `i32`, the build's exit status")
     }
     return null
 }
 
-// True when the declared return type is spelled `i32`. Textual on purpose: this
-// runs on a parsed, un-resolved AST, where there is no type to compare against.
-returns_i32 :: fn(f: AST.FnDecl) -> bool {
+// Whether the declared return type is `i32`, or a name that may stand for it: this
+// runs on a parsed, unresolved tree, and the typecheck reads what an alias names.
+may_return_i32 :: fn(f: AST.FnDecl) -> bool {
     rt :: f.return_type else return false
     if rt is AST.IdentExpr {
-        return rt.name == "i32"
+        return rt.name == "i32" || !is_scalar_type_name(rt.name)
     }
-    return false
+    return rt is AST.FieldExpr
 }
 
 // ---- running the driver ---------------------------------------------------
@@ -546,6 +547,15 @@ import "std/testing"
     if problem is Diagnostic {
         assert_eq(problem.code.id, "H6002")
     }
+}
+
+@test test_validate_driver_accepts_a_named_result :: fn() -> void {
+    path :: join_path(temp_dir(), "vader_driver_probe_alias.vader")
+    assert_succeeds(write_file(
+        path,
+        "module \"build\"\n\n@alias Status :: i32\n\nbuild :: fn(args: string[]) -> Status = 0\n",
+    ))
+    assert(validate_driver(path) == null, "an alias of `i32` is left to the typecheck")
 }
 
 @test test_validate_driver_stays_quiet_on_parse_errors :: fn() -> void {

@@ -39,7 +39,9 @@ fn 0 snippet$main () -> i32
   local $struct_22 ref
   local $call_24 u64
   local doubled string
-  local $eq_51 bool
+  local other string
+  local $call_55 u64
+  local $eq_56 bool
   data.const 0 12   ; pool[0] i64[]
   local.tee 0   ; __for_arr_0
   array.len
@@ -130,6 +132,45 @@ fn 0 snippet$main () -> i32
   local.get 1   ; __for_len_1
   call 2   ; std_core$finish_buffer
   call 15   ; std_console$println__string
+  string.const 2   ; "abcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  local.set 9   ; other
+  i64.const 27
+  buffer.new
+  local.set 0   ; __for_arr_0
+  i64.const 0
+  local.set 1   ; __for_len_1
+  local.get 9   ; other
+  string.byte_len
+  local.set 2   ; __for_i_2
+  local.get 0   ; __for_arr_0
+  local.get 1   ; __for_len_1
+  local.get 2   ; __for_i_2
+  call 4   ; std_core$write_int
+  local.set 1   ; __for_len_1
+  local.get 0   ; __for_arr_0
+  local.get 1   ; __for_len_1
+  string.const 0   ; ": "
+  call 3   ; std_core$write_string_at
+  local.set 1   ; __for_len_1
+  local.get 9   ; other
+  string.hash
+  local.set 7   ; $call_24
+  local.get 8   ; doubled
+  string.hash
+  local.set 10   ; $call_55
+  local.get 7   ; $call_24
+  local.get 10   ; $call_55
+  i64.eq
+  local.set 11   ; $eq_56
+  local.get 0   ; __for_arr_0
+  local.get 1   ; __for_len_1
+  local.get 11   ; $eq_56
+  call 6   ; std_core$write_bool
+  local.set 1   ; __for_len_1
+  local.get 0   ; __for_arr_0
+  local.get 1   ; __for_len_1
+  call 2   ; std_core$finish_buffer
+  call 15   ; std_console$println__string
   i64.const 5
   buffer.new
   local.set 0   ; __for_arr_0
@@ -141,10 +182,10 @@ fn 0 snippet$main () -> i32
   i64.const -4093443094342992828
   local.get 7   ; $call_24
   i64.eq
-  local.set 9   ; $eq_51
+  local.set 11   ; $eq_56
   local.get 0   ; __for_arr_0
   local.get 1   ; __for_len_1
-  local.get 9   ; $eq_51
+  local.get 11   ; $eq_56
   call 6   ; std_core$write_bool
   local.set 1   ; __for_len_1
   local.get 0   ; __for_arr_0

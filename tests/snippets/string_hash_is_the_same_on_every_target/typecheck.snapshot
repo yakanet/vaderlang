@@ -36,11 +36,27 @@
   expr 21:39    IdentExpr      :: string
   expr 21:5     CallExpr       :: void
   expr 21:5     IdentExpr      :: fn(T) -> void
-  expr 22:13    StringLitExpr  :: string
-  expr 22:16    BinaryExpr     :: bool
-  expr 22:16    IdentExpr      :: u64
-  expr 22:25    CallExpr       :: u64
-  expr 22:25    FieldExpr      :: fn() -> u64
-  expr 22:25    StringLitExpr  :: string
-  expr 22:5     CallExpr       :: void
-  expr 22:5     IdentExpr      :: fn(T) -> void
+  expr 22:14    StringLitExpr  :: string
+  expr 22:17    IdentExpr      :: string
+  expr 22:24    IdentExpr      :: string
+  expr 23:13    StringLitExpr  :: string
+  expr 23:16    CallExpr       :: i64
+  expr 23:16    FieldExpr      :: fn() -> i64
+  expr 23:16    IdentExpr      :: string
+  expr 23:37    BinaryExpr     :: bool
+  expr 23:37    CallExpr       :: u64
+  expr 23:37    FieldExpr      :: fn() -> u64
+  expr 23:37    IdentExpr      :: string
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(T) -> void
+  expr 23:53    CallExpr       :: u64
+  expr 23:53    FieldExpr      :: fn() -> u64
+  expr 23:53    IdentExpr      :: string
+  expr 24:13    StringLitExpr  :: string
+  expr 24:16    BinaryExpr     :: bool
+  expr 24:16    IdentExpr      :: u64
+  expr 24:25    CallExpr       :: u64
+  expr 24:25    FieldExpr      :: fn() -> u64
+  expr 24:25    StringLitExpr  :: string
+  expr 24:5     CallExpr       :: void
+  expr 24:5     IdentExpr      :: fn(T) -> void

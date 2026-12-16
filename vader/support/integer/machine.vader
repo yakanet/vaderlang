@@ -28,7 +28,7 @@ export MachineInteger :: struct {
 /// its kind that holds the values. Every row is written out in literals: a row
 /// naming another constant (`U64_VALUES`) keeps the table out of static data, so
 /// that each read rebuilds it.
-export MACHINE_INTEGERS: MachineInteger[*]: [
+export MACHINE_INTEGERS: MachineInteger[]: [
     MachineInteger {
         .name = "i8",
         .bits = 8,

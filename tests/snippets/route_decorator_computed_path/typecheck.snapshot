@@ -1,12 +1,12 @@
 # Typecheck
 
 ## tests/snippets/route_decorator_computed_path
-  FnDecl         __comptime___decorator_argument__main_0 :: fn() -> string
-  FnDecl         __comptime___decorator_argument__main_1 :: fn() -> i32
-  FnDecl         __comptime___decorator_argument__main_2 :: fn() -> string
-  ConstDecl      __decorator_argument__main_0 :: string
-  ConstDecl      __decorator_argument__main_1 :: i32
-  ConstDecl      __decorator_argument__main_2 :: string
+  FnDecl         __comptime___decorator_argument___main_0 :: fn() -> string
+  FnDecl         __comptime___decorator_argument___main_1 :: fn() -> i32
+  FnDecl         __comptime___decorator_argument___main_2 :: fn() -> string
+  ConstDecl      __decorator_argument___main_0 :: string
+  ConstDecl      __decorator_argument___main_1 :: i32
+  ConstDecl      __decorator_argument___main_2 :: string
   FnDecl         main                 :: fn() -> i32
   FnDecl         other                :: fn() -> string
   FnDecl         prefix               :: fn(string) -> string

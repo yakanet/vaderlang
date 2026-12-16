@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const __decorator_argument__main_0: string  inline
+    const __decorator_argument___main_0: string  inline
   snippet.Route :: struct { path: string, method: string, tags: string[*] }  // snippet$Route
   snippet.versioned :: fn(path: string) -> string {  // snippet$versioned
       out: string = ""
@@ -22,10 +22,10 @@
   snippet.list_users :: fn() -> string {  // snippet$list_users
       "users"
   }
-  snippet.__comptime___decorator_argument__main_0 :: fn() -> string {  // snippet$__comptime___decorator_argument__main_0
+  snippet.__comptime___decorator_argument___main_0 :: fn() -> string {  // snippet$__comptime___decorator_argument___main_0
       snippet.versioned("/orders")
   }
-  snippet.__decorator_argument__main_0: string: "/v2/orders"  // snippet$__decorator_argument__main_0
+  snippet.__decorator_argument___main_0: string: "/v2/orders"  // snippet$__decorator_argument___main_0
   snippet.create_order :: fn() -> string {  // snippet$create_order
       "created"
   }

@@ -15,10 +15,10 @@
   FnDecl         render               :: fn(Display) -> string
   FnDecl         same                 :: fn(Equals, Equals) -> bool
   ConstDecl      Shown                :: type
-  expr 11:39    MatchExpr      :: string
-  expr 11:45    IdentExpr      :: Fruit
-  expr 12:19    StringLitExpr  :: string
-  expr 13:18    StringLitExpr  :: string
+  expr 12:39    MatchExpr      :: string
+  expr 12:45    IdentExpr      :: Fruit
+  expr 13:19    StringLitExpr  :: string
+  expr 14:18    StringLitExpr  :: string
   expr 26:31    SeqLitExpr     :: (Color | string)[*]
   expr 26:32    DotVariantExpr :: Color
   expr 26:39    StringLitExpr  :: string
@@ -91,8 +91,6 @@
   expr 49:20    IdentExpr      :: Color
   expr 49:31    FieldExpr      :: Fruit
   expr 49:31    IdentExpr      :: Fruit
-  expr 4:39     MatchExpr      :: string
-  expr 4:45     IdentExpr      :: Color
   expr 50:13    StringLitExpr  :: string
   expr 50:16    CallExpr       :: bool
   expr 50:16    IdentExpr      :: fn(Equals, Equals) -> bool
@@ -145,7 +143,8 @@
   expr 59:19    CallExpr       :: string
   expr 59:19    IdentExpr      :: fn(Display) -> string
   expr 59:26    IdentExpr      :: Color
-  expr 5:17     StringLitExpr  :: string
+  expr 5:39     MatchExpr      :: string
+  expr 5:45     IdentExpr      :: Color
   expr 60:13    CallExpr       :: string
   expr 60:13    IdentExpr      :: fn() -> string
   expr 60:5     CallExpr       :: void
@@ -170,5 +169,6 @@
   expr 66:21    IndexExpr      :: Color | string
   expr 66:5     CallExpr       :: void
   expr 66:5     IdentExpr      :: fn(T) -> void
-  expr 6:19     StringLitExpr  :: string
-  expr 7:18     StringLitExpr  :: string
+  expr 6:17     StringLitExpr  :: string
+  expr 7:19     StringLitExpr  :: string
+  expr 8:18     StringLitExpr  :: string

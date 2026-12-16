@@ -1,8 +1,8 @@
 # Typecheck
 
 ## tests/snippets/decorator_value_in_body
-  FnDecl         __comptime___decorator_argument__main_0 :: fn() -> string
-  ConstDecl      __decorator_argument__main_0 :: string
+  FnDecl         __comptime___decorator_argument___main_0 :: fn() -> string
+  ConstDecl      __decorator_argument___main_0 :: string
   FnDecl         create_order         :: fn() -> string
   FnDecl         describe             :: fn(Route) -> string
   FnDecl         list_users           :: fn() -> string

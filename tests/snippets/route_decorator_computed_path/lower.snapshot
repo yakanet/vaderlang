@@ -2,9 +2,9 @@
 
 ## snippet
   storage
-    const __decorator_argument__main_0: string  inline
-    const __decorator_argument__main_1: i32  inline
-    const __decorator_argument__main_2: string  inline
+    const __decorator_argument___main_0: string  inline
+    const __decorator_argument___main_1: i32  inline
+    const __decorator_argument___main_2: string  inline
   snippet.Route :: struct { path: string, weight: i32 }  // snippet$Route
   snippet.prefix :: fn(s: string) -> string {  // snippet$prefix
       concat_2("/api/", s)
@@ -21,23 +21,23 @@
       }
       return total
   }
-  snippet.__comptime___decorator_argument__main_0 :: fn() -> string {  // snippet$__comptime___decorator_argument__main_0
+  snippet.__comptime___decorator_argument___main_0 :: fn() -> string {  // snippet$__comptime___decorator_argument___main_0
       snippet.prefix("users")
   }
-  snippet.__decorator_argument__main_0: string: "/api/users"  // snippet$__decorator_argument__main_0
-  snippet.__comptime___decorator_argument__main_1 :: fn() -> i32 {  // snippet$__comptime___decorator_argument__main_1
+  snippet.__decorator_argument___main_0: string: "/api/users"  // snippet$__decorator_argument___main_0
+  snippet.__comptime___decorator_argument___main_1 :: fn() -> i32 {  // snippet$__comptime___decorator_argument___main_1
       snippet.squares()
   }
-  snippet.__decorator_argument__main_1: i32: 14  // snippet$__decorator_argument__main_1
+  snippet.__decorator_argument___main_1: i32: 14  // snippet$__decorator_argument___main_1
   snippet.show :: fn() -> string {  // snippet$show
       "show"
   }
-  snippet.__comptime___decorator_argument__main_2 :: fn() -> string {  // snippet$__comptime___decorator_argument__main_2
+  snippet.__comptime___decorator_argument___main_2 :: fn() -> string {  // snippet$__comptime___decorator_argument___main_2
       p: string = "/a"
       p = concat_2(p, "/b")
       p
   }
-  snippet.__decorator_argument__main_2: string: "/a/b"  // snippet$__decorator_argument__main_2
+  snippet.__decorator_argument___main_2: string: "/a/b"  // snippet$__decorator_argument___main_2
   snippet.other :: fn() -> string {  // snippet$other
       "other"
   }

@@ -387,7 +387,11 @@ diagnose_import_path :: fn(
         diags.push(resolver_error(.SelfImport, span, "`${raw_path}`"))
         return null
     }
-    if raw_path == CORE_MODULE && from_module_name != CORE_MODULE {
+    // Generated code, of the compiler or of a driver, may name the prelude: the module
+    // it joins may hide a name it needs.
+    if raw_path == CORE_MODULE
+        && from_module_name != CORE_MODULE
+        && !is_generated_file(span.start.file) {
         diags.push(resolver_error(.ExplicitCorePreludeImport, span, ""))
         return null
     }

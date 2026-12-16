@@ -4,9 +4,10 @@
 // "is the toolchain present" but "is what the RUNTIME will read what the user
 // meant". The two share the `Check` shape and nothing else.
 //
-// The GC settings are read by `runtime/c/rt/gc_heap.c`, which stops every
-// program at start on a value it cannot read whole, this one included: a
-// setting seen here is one the runtime took as written.
+// The settings are read by the runtime (`runtime/c/rt/gc_heap.c`, `scheduler.c`),
+// which stops every program at start on a value it cannot read whole, this one
+// included: a setting seen here is one the runtime took as written. A repository
+// check holds the two tables to the variables the runtime reads.
 //
 // Same module as `cmd_doctor.vader`: imports are file-scoped, declarations are not.
 
@@ -15,13 +16,13 @@ module "vader/tools/cli"
 import "std/env"
 import "std/string"
 
-// One GC setting the runtime reads as a number, and what it sets.
+// One setting the runtime reads as a number, and what it sets.
 EnvSetting :: struct {
     name: string
     effect: string
 }
 
-GC_SETTINGS: EnvSetting[*]: [
+RUNTIME_SETTINGS: EnvSetting[]: [
     EnvSetting { .name = "VADER_GC_YOUNG_BYTES", .effect = "size of a young semi-space" },
     EnvSetting { .name = "VADER_GC_YOUNG_MAX", .effect = "hard limit of a young semi-space" },
     EnvSetting {
@@ -31,6 +32,11 @@ GC_SETTINGS: EnvSetting[*]: [
     EnvSetting {
         .name = "VADER_GC_RAM_PERCENT",
         .effect = "share of physical RAM the old reservation is computed from",
+    },
+    EnvSetting { .name = "VADER_THREADS", .effect = "workers running the program's threads" },
+    EnvSetting {
+        .name = "VADER_WARN_BLOCKING_MS",
+        .effect = "how long a C call may hold its worker before a warning, 0 for never",
     },
 ]
 
@@ -74,6 +80,14 @@ ENV_TOGGLES: EnvToggle[*]: [
         .effect = "the collector skips its conservative stack scan and can free live objects",
     },
     EnvToggle {
+        .name = "VADER_GC_VERIFY", .status = .Warn,
+        .effect = "every minor checks that nothing points into the memory it left",
+    },
+    EnvToggle {
+        .name = "VADER_SCHEDULER_SLOW_END", .status = .Warn,
+        .effect = "every thread waits a millisecond before it ends",
+    },
+    EnvToggle {
         .name = "VADER_VIRTUAL_CLOCK",
         .status = .Warn,
         .effect = "tasks run on a virtual clock: sleeps do not wait",
@@ -88,7 +102,7 @@ ENV_TOGGLES: EnvToggle[*]: [
 // nothing: a report listing what is NOT set would bury what is.
 check_environment :: fn() -> Check[*] {
     out: Check[*]: []
-    for setting in GC_SETTINGS {
+    for setting in RUNTIME_SETTINGS {
         raw :: get_env(setting.name) else continue
         if raw == "" {
             continue

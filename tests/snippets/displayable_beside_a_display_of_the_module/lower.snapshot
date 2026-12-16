@@ -1,0 +1,93 @@
+# Lower
+
+## snippet
+  snippet.Side.draw :: fn(self: Side) -> string {  // snippet$Side$Display$draw
+      if self == Side(0) { "<-" } else { "->" } :string
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      {
+          __for_arr_0: Side[2] = [Side(0), Side(1)] :Side[2]
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              side: Side = __for_arr_0[__for_i_2]
+              std.console.println<string>(concat_3(snippet.Side.to_string(side), " ", snippet.Side.draw(side)))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return 0
+  }
+  snippet.Side.to_string :: fn(self: Side) -> string {  // snippet$Side$std_core$Display$to_string
+      {
+          if self == Side(0) {
+              "Left"
+          } else if self == Side(1) {
+              "Right"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Side$Equals$equals :: fn(self: Side, other: Side) -> bool {
+      self == other
+  }
+  snippet$Side$Equals$equals$guard :: fn(self: Side, other: Any) -> bool {
+      (other is Side) && snippet$Side$Equals$equals(self, Side(other))
+  }
+  vtable snippet.Display.draw for Side  snippet.Side.draw  // snippet$Side$Display$draw
+  vtable std.core.Display.to_string for Side  snippet.Side.to_string  // snippet$Side$std_core$Display$to_string
+  vtable std.core.Equals.equals for Side  snippet$Side$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

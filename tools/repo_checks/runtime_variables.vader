@@ -1,0 +1,72 @@
+// tools/repo_checks/runtime_variables: `vader doctor` lists the variables the
+// runtime reads, and no other.
+//
+// The runtime names an environment variable where it reads it, in C ; `vader doctor`
+// lists them with what each changes (`vader/tools/cli/doctor_env.vader`). A variable
+// added on one side alone would go unreported to whoever set it, one removed there
+// alone would be reported as having an effect. The compiler reads a few of its own,
+// in `vader/support`.
+
+module "tools/repo_checks"
+
+import "std/abort"
+import "std/fs"
+import "std/iter"
+import "std/string"
+
+DOCTOR_TABLES :: "vader/tools/cli/doctor_env.vader"
+
+// The variables `text` names in quotes, as both sides write them: `"VADER_..."`.
+quoted_variables :: fn(text: string) -> string[*] {
+    found: string[*]: []
+    for piece in text.split("\"") {
+        if piece.starts_with("VADER_") && piece.chars().all_match((c) -> c in 'A'..='Z' || c == '_') {
+            found.push(piece)
+        }
+    }
+    return found
+}
+
+doctor_variables :: fn() -> string[] {
+    tables :: read_file_string(DOCTOR_TABLES) else panic(tables.message())
+    return quoted_variables(tables)
+}
+
+// The variables the sources under `roots` name in quotes.
+variables_of :: fn(roots: string[]) -> string[] {
+    sources :: ScanScope {
+        .roots = roots,
+        .files = [],
+        .skipped = [],
+        .extensions = [".c", ".h", ".vader"],
+    }
+    return findings_in(sources, (_, text, found) -> {
+        for name in quoted_variables(text) {
+            found.push(name)
+        }
+    })
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_the_doctor_knows_each_variable_the_runtime_reads :: fn() -> void {
+    known :: doctor_variables()
+    unknown :: variables_of(["runtime/c"]).filter((name) -> name !in known).collect()
+    assert_none(unknown, "variables of the runtime `vader doctor` does not list")
+}
+
+@test
+test_the_doctor_lists_no_variable_nothing_reads :: fn() -> void {
+    read :: variables_of(["runtime/c", "vader/support"])
+    stale :: doctor_variables().filter((name) -> name !in read).collect()
+    assert_none(stale, "variables `vader doctor` lists and nothing reads")
+}
+
+@test
+test_quoted_variables_reads_names_alone :: fn() -> void {
+    text :: "getenv(\"VADER_THREADS\") /* VADER_GC_STRESS */ puts(\"VADER_ x\")"
+    assert_eq(quoted_variables(text).join(" "), "VADER_THREADS")
+}

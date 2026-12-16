@@ -25,7 +25,7 @@ BUILD_LIBRARY :: "lib/toolchain/build"
 /// Where a scan of the repository's text looks.
 ScanScope :: struct {
     /// The folders walked, those of them that exist.
-    roots: string[*]
+    roots: string[]
     /// The files of the root read beside them, those of them that exist.
     files: string[*]
     /// The files and folders left out, by their path from the root.
@@ -114,7 +114,7 @@ import "std/testing"
 
 // Fail the running test with `found`, the lines that break the rule `rule`,
 // unless there are none.
-assert_none :: fn(found: string[*], rule: string) -> void {
+assert_none :: fn(found: string[], rule: string) -> void {
     if found.len() > 0 {
         fail("${rule}:\n${found.join("\n")}")
     }
