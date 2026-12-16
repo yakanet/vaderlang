@@ -114,6 +114,23 @@ export unzip :: fn<T, U>(self: Iterator<[T, U]>) -> [T[*], U[*]] {
     return [firsts, seconds]
 }
 
+/// `unzip` for pairs whose two elements have one type: written `[a, b]`, such a
+/// pair is a `T[2]`.
+///
+/// @param self  source iterator over pairs.
+/// @return      `[firsts, seconds]`, both as long as `self`.
+/// @example
+///   [1, 2].map(x -> [x, x * 10]).unzip()   // [[1, 2], [10, 20]]
+export unzip :: fn<T>(self: Iterator<T[2]>) -> [T[*], T[*]] {
+    firsts: T[*]: []
+    seconds: T[*]: []
+    for [first, second] in self {
+        firsts.push(first)
+        seconds.push(second)
+    }
+    return [firsts, seconds]
+}
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -138,6 +155,16 @@ test_unzip_inverts_zip :: fn() -> void {
     [numbers, letters] :: [1, 2, 3].zip(["a", "b", "c"]).unzip()
     assert(numbers.content_equals([1, 2, 3]), "the first elements")
     assert(letters.content_equals(["a", "b", "c"]), "the second elements")
+}
+
+@test
+test_unzip_takes_pairs_of_one_type :: fn() -> void {
+    [numbers, tens] :: [1, 2, 3].map((x) -> [x, x * 10]).unzip()
+    assert(numbers.content_equals([1, 2, 3]), "the first elements")
+    assert(tens.content_equals([10, 20, 30]), "the second elements")
+    pairs: [i32, i32][]: [[1, 2], [3, 4]]
+    [_, seconds] :: pairs.unzip()
+    assert(seconds.content_equals([2, 4]), "the second elements of tuples")
 }
 
 @test

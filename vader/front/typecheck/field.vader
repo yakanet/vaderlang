@@ -1039,8 +1039,39 @@ takes_it_growing :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram) -
     if target_ty !is ArrayType || target_ty.kind == .Dynamic {
         return false
     }
-    overloads :: collect_overload_candidates(e.field, e.span.start.file, typed)
-    return takes_receiver(overloads, mk_dynamic_array(target_ty.element), typed)
+    return takes_as(mk_dynamic_array(target_ty.element), e, typed)
+}
+
+// Whether a function `e` names takes a receiver of type `receiver`.
+takes_as :: fn(receiver: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool =
+    takes_receiver(collect_overload_candidates(e.field, e.span.start.file, typed), receiver, typed)
+
+// T3009 when `target_ty` holds `T[N]` and the function `e` names takes tuples of
+// `N` `T` instead: `[a, b]` with two values of one type is a `T[2]`, not a pair.
+report_arrays_for_tuples :: fn(
+    target_ty: Type,
+    e: AST.FieldExpr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> bool {
+    iterator :: typed.iterator_symbol else return false
+    element :: for_in_element(target_ty, typed)
+    if element !is ArrayType || element.kind != .Fixed || element.length < 2 {
+        return false
+    }
+    tuple :: mk_tuple([element.element] * element.length)
+    tuples :: mk_trait(iterator, [tuple])
+    if !takes_as(tuples, e, typed) {
+        return false
+    }
+    diags.push(
+        typecheck_error(
+            .MemberDoesNotExist,
+            e.span,
+            "`${e.field}` takes elements of type `${display_type(tuple)}`, and these are `${display_type(element)}` ; annotate what builds them as `${display_type(tuples)}`",
+        ),
+    )
+    return true
 }
 
 // Whether `e` reads the struct field of its name: `target_ty` declares one this
@@ -1141,6 +1172,9 @@ resolve_struct_field :: fn(
             )
             return TY_UNRESOLVED
         }
+        if report_arrays_for_tuples(target_ty, e, typed, diags) {
+            return TY_UNRESOLVED
+        }
         if target_ty is TypeParamType {
             diags.push(
                 typecheck_error(.MemberDoesNotExist, e.field_span, type_param_member_detail(target_ty, e.field, typed)),
@@ -1194,6 +1228,9 @@ report_gen_state_member :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
+    if report_arrays_for_tuples(st, e, typed, diags) {
+        return
+    }
     receiver :: display_type(st)
     if ufcs_name_has_candidates(e.field, e.span.start.file, typed) {
         diags.push(

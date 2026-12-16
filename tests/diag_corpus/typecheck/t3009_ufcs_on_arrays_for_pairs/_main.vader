@@ -1,0 +1,23 @@
+// `[a, b]` with two values of one type is a `T[2]`, not a pair: a function over
+// pairs takes no chain and no array of them, and the error says what to write.
+module "snippet"
+
+import "std/iter"
+
+firsts :: fn<A, B>(pairs: Iterator<[A, B]>) -> A[*] {
+    out: A[*]: []
+    for [first, _] in pairs {
+        out.push(first)
+    }
+    return out
+}
+
+main :: fn() -> i32 {
+    numbers :: [1, 2]
+    numbers.map(x -> [x, x * 10]).firsts()
+    [[1, 2], [3, 4]].firsts()
+    annotated: Iterator<[i32, i32]>: numbers.map(x -> [x, x * 10])
+    annotated.firsts()
+    numbers.map(x -> [x, "${x}"]).firsts()
+    return 0
+}
