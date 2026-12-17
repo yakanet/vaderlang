@@ -52,10 +52,18 @@ __attribute__((constructor)) static void vader_worker_bind_first(void) {
 }
 
 #if defined(__APPLE__)
+#  include <os/os_sync_wait_on_address.h>
 #  include <sys/event.h>
+#  if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 140400
+#    error "the runtime needs macOS 14.4 or later: its locks wait on an address"
+#  endif
 #elif defined(__linux__)
 #  include <sys/epoll.h>
 #  include <sys/syscall.h>
+/* From <linux/futex.h>, which a libc without the kernel's headers lacks; the
+ * same on every architecture. */
+#  define VADER_OS_FUTEX_WAIT_PRIVATE 128
+#  define VADER_OS_FUTEX_WAKE_PRIVATE 129
 #  if !defined(SYS_pidfd_open)
 #    define SYS_pidfd_open 434   /* the same on every architecture */
 #  endif
@@ -368,74 +376,169 @@ static void vader_os_wait_events(int64_t timeout_ns) {
 
 /* ---- threads ------------------------------------------------------------- */
 
+/* Locks and conditions on a word the system waits on: a lock that is free, or
+ * held without a waiter, costs no system call, and a waiter spins a while
+ * before it sleeps, since a lock of the runtime is held for a few instructions. */
+
+/* Sleep while `*word` holds `expected`, at most `timeout_ns` when not negative.
+ * It may return early: the caller looks again. */
+static void vader_os_address_wait(_Atomic uint32_t* word, uint32_t expected, int64_t timeout_ns) {
+    if (timeout_ns == 0) return;
+#  if defined(__APPLE__)
+    if (timeout_ns < 0) {
+        os_sync_wait_on_address(word, expected, sizeof(uint32_t), OS_SYNC_WAIT_ON_ADDRESS_NONE);
+    } else {
+        os_sync_wait_on_address_with_timeout(word, expected, sizeof(uint32_t),
+                                             OS_SYNC_WAIT_ON_ADDRESS_NONE,
+                                             OS_CLOCK_MACH_ABSOLUTE_TIME, (uint64_t) timeout_ns);
+    }
+#  else
+    struct timespec wait;
+    struct timespec* bound = NULL;
+    if (timeout_ns > 0) {
+        wait = vader_os_timespec_of(timeout_ns);
+        bound = &wait;
+    }
+    syscall(SYS_futex, word, VADER_OS_FUTEX_WAIT_PRIVATE, expected, bound, NULL, 0);
+#  endif
+}
+
+/* Wake one thread sleeping on `word`, or all of them. */
+static void vader_os_address_wake(_Atomic uint32_t* word, bool all) {
+#  if defined(__APPLE__)
+    if (all) {
+        os_sync_wake_by_address_all(word, sizeof(uint32_t), OS_SYNC_WAKE_BY_ADDRESS_NONE);
+    } else {
+        os_sync_wake_by_address_any(word, sizeof(uint32_t), OS_SYNC_WAKE_BY_ADDRESS_NONE);
+    }
+#  else
+    int count = 1;
+    if (all) count = INT32_MAX;
+    syscall(SYS_futex, word, VADER_OS_FUTEX_WAKE_PRIVATE, count, NULL, NULL, 0);
+#  endif
+}
+
+/* The states of a lock's word: free, held, held with a thread that sleeps or
+ * is about to. */
+typedef enum {
+    VADER_OS_LOCK_FREE,
+    VADER_OS_LOCK_HELD,
+    VADER_OS_LOCK_CONTENDED,
+} vader_os_lock_state_t;
+
+/* How many times a thread looks at a held lock before it sleeps on it: about
+ * as long as a sleep and a wake take. A `pause` of x86_64 lasts far longer than
+ * a `yield` of arm64. */
+#  if defined(__x86_64__)
+#    define VADER_OS_LOCK_SPINS 64
+#  else
+#    define VADER_OS_LOCK_SPINS 4000
+#  endif
+
+/* A lock or a condition fills a cache line of its own: the words of two
+ * workers on one line would make each wait on the other's traffic. */
+#  define VADER_OS_LINE_BYTES 128u
+
+/* GCC works out which statics a function reads and writes, and lets a caller
+ * keep such a static in a register across a call to a function that touches
+ * none of them, whatever order the atomics of that function impose: a static
+ * the lock guards would be read before the lock is taken. A caller sees these
+ * three as calls it cannot look into, as a lock of the C library is. */
+#  if defined(__GNUC__) && !defined(__clang__)
+#    define VADER_OS_LOCK_UNSEEN __attribute__((noipa))
+#  else
+#    define VADER_OS_LOCK_UNSEEN
+#  endif
+
 struct vader_os_lock {
-    pthread_mutex_t mutex;
+    _Alignas(VADER_OS_LINE_BYTES) _Atomic uint32_t word;
 };
 
+/* A sequence that each signal moves: a waiter sleeps while it holds the value
+ * it read before letting the lock go, so no signal after that read is lost. A
+ * signal enters the system only when a thread waits: the waiter counts itself
+ * before it reads the sequence, the signal reads the count after it moves it. */
 struct vader_os_cond {
-    pthread_cond_t cond;
+    _Alignas(VADER_OS_LINE_BYTES) _Atomic uint32_t sequence;
+    _Atomic uint32_t waiters;
 };
 
 static vader_os_lock_t* vader_os_lock_new(void) {
-    vader_os_lock_t* lock = (vader_os_lock_t*) malloc(sizeof(vader_os_lock_t));
-    if (lock == NULL || pthread_mutex_init(&lock->mutex, NULL) != 0) {
-        vader_trap("threads: no lock could be made");
-    }
+    vader_os_lock_t* lock = (vader_os_lock_t*) aligned_alloc(_Alignof(vader_os_lock_t),
+                                                             sizeof(vader_os_lock_t));
+    if (lock == NULL) vader_trap("threads: no lock could be made");
+    atomic_init(&lock->word, VADER_OS_LOCK_FREE);
     return lock;
 }
 
-static void vader_os_lock(vader_os_lock_t* lock) {
-    pthread_mutex_lock(&lock->mutex);
+/* Take the lock if it is free; inside the lock, where a call would cost. */
+static inline bool vader_os_lock_claim(vader_os_lock_t* lock) {
+    uint32_t free_word = VADER_OS_LOCK_FREE;
+    return atomic_compare_exchange_strong_explicit(&lock->word, &free_word, VADER_OS_LOCK_HELD,
+                                                   memory_order_acquire, memory_order_relaxed);
 }
 
-static void vader_os_unlock(vader_os_lock_t* lock) {
-    pthread_mutex_unlock(&lock->mutex);
+VADER_OS_LOCK_UNSEEN static bool vader_os_try_lock(vader_os_lock_t* lock) {
+    return vader_os_lock_claim(lock);
 }
 
-static bool vader_os_try_lock(vader_os_lock_t* lock) {
-    return pthread_mutex_trylock(&lock->mutex) == 0;
+VADER_OS_LOCK_UNSEEN static void vader_os_lock(vader_os_lock_t* lock) {
+    if (vader_os_lock_claim(lock)) return;
+    for (int i = 0; i < VADER_OS_LOCK_SPINS; i++) {
+        vader_spin_pause();
+        if (atomic_load_explicit(&lock->word, memory_order_relaxed) == VADER_OS_LOCK_FREE
+            && vader_os_lock_claim(lock)) {
+            return;
+        }
+    }
+    /* From here the word says a thread waits, so the holder wakes one when it
+     * lets the lock go. */
+    while (atomic_exchange_explicit(&lock->word, VADER_OS_LOCK_CONTENDED, memory_order_acquire)
+           != VADER_OS_LOCK_FREE) {
+        vader_os_address_wait(&lock->word, VADER_OS_LOCK_CONTENDED, -1);
+    }
+}
+
+VADER_OS_LOCK_UNSEEN static void vader_os_unlock(vader_os_lock_t* lock) {
+    if (atomic_exchange_explicit(&lock->word, VADER_OS_LOCK_FREE, memory_order_release)
+        == VADER_OS_LOCK_CONTENDED) {
+        vader_os_address_wake(&lock->word, false);
+    }
 }
 
 static void vader_os_yield(void) {
     sched_yield();
 }
 
-/* A timed wait counts on a clock the wall clock does not move: Linux binds the
- * condition to the monotonic one, Darwin waits for a relative time. */
 static vader_os_cond_t* vader_os_cond_new(void) {
-    vader_os_cond_t* cond = (vader_os_cond_t*) malloc(sizeof(vader_os_cond_t));
+    vader_os_cond_t* cond = (vader_os_cond_t*) aligned_alloc(_Alignof(vader_os_cond_t),
+                                                             sizeof(vader_os_cond_t));
     if (cond == NULL) vader_trap("threads: no condition could be made");
-    pthread_condattr_t attr;
-    pthread_condattr_init(&attr);
-#if !defined(__APPLE__)
-    pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
-#endif
-    int failed = pthread_cond_init(&cond->cond, &attr);
-    pthread_condattr_destroy(&attr);
-    if (failed != 0) vader_trap("threads: no condition could be made");
+    atomic_init(&cond->sequence, 0u);
+    atomic_init(&cond->waiters, 0u);
     return cond;
 }
 
 static void vader_os_cond_wait(vader_os_cond_t* cond, vader_os_lock_t* lock, int64_t timeout_ns) {
-    if (timeout_ns < 0) {
-        pthread_cond_wait(&cond->cond, &lock->mutex);
-        return;
-    }
-#if defined(__APPLE__)
-    struct timespec wait = vader_os_timespec_of(timeout_ns);
-    pthread_cond_timedwait_relative_np(&cond->cond, &lock->mutex, &wait);
-#else
-    struct timespec until = vader_os_timespec_of(vader_os_monotonic_ns() + timeout_ns);
-    pthread_cond_timedwait(&cond->cond, &lock->mutex, &until);
-#endif
+    atomic_fetch_add(&cond->waiters, 1u);
+    uint32_t seen = atomic_load(&cond->sequence);
+    vader_os_unlock(lock);
+    vader_os_address_wait(&cond->sequence, seen, timeout_ns);
+    atomic_fetch_sub(&cond->waiters, 1u);
+    vader_os_lock(lock);
+}
+
+static void vader_os_cond_wake(vader_os_cond_t* cond, bool all) {
+    atomic_fetch_add(&cond->sequence, 1u);
+    if (atomic_load(&cond->waiters) > 0u) vader_os_address_wake(&cond->sequence, all);
 }
 
 static void vader_os_cond_signal(vader_os_cond_t* cond) {
-    pthread_cond_signal(&cond->cond);
+    vader_os_cond_wake(cond, false);
 }
 
 static void vader_os_cond_broadcast(vader_os_cond_t* cond) {
-    pthread_cond_broadcast(&cond->cond);
+    vader_os_cond_wake(cond, true);
 }
 
 static void* vader_os_thread_main(void* raw) {

@@ -505,7 +505,13 @@ worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps
 free thread records of its own, so a launch rarely takes a shared lock
-([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A
+([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). On
+macOS and Linux, such a lock and the condition a worker rests on are each a word
+on a cache line of its own: a lock taken or let go with no waiter makes no system
+call, and a thread that finds it held spins about two microseconds before it
+sleeps on the word's address, by a futex on Linux and `os_sync_wait_on_address` on
+macOS, which needs macOS 14.4
+([ADR 0242](adr/0242-the-locks-of-the-runtime-are-words-the-system-waits-on.md)). A
 worker takes the locks of two workers to move a thread, and all of them to walk
 every thread, always in the order of the workers. Code
 reads the state of its worker from the thread register at each access, on macOS

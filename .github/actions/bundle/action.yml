@@ -30,7 +30,7 @@ runs:
       if: runner.os == 'macOS'
       shell: bash
       env:
-        MACOSX_DEPLOYMENT_TARGET: '13.0'
+        MACOSX_DEPLOYMENT_TARGET: '14.4'
       run: bash bootstrap/build.sh --dist
     # The image's LLVM, aimed at the image's MinGW sysroot, in place of MinGW's
     # own gcc (ADR 0021). Exports `CC` to the steps below.

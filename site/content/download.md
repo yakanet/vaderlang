@@ -1,6 +1,6 @@
 ## macOS
 
-For Apple Silicon, macOS 13 or later.
+For Apple Silicon, macOS 14.4 or later.
 
 ```sh
 tar -xzf vader-darwin-arm64.tar.gz
