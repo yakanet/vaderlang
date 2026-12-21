@@ -376,15 +376,34 @@ static bool vader_lock_try(_Atomic uint32_t* word) {
                                                    memory_order_acquire, memory_order_relaxed);
 }
 
+/* Take `word` within `spins` looks. The spin reads the word before it tries
+ * it: a held lock's cache line stays shared among the threads that wait for
+ * it, where a try at each look takes the line from its holder. */
+static bool vader_lock_take_spinning(_Atomic uint32_t* word, int spins) {
+    if (vader_lock_try(word)) return true;
+    for (int i = 0; i < spins; i++) {
+        vader_spin_pause();
+        bool free_now = atomic_load_explicit(word, memory_order_relaxed) == VADER_LOCK_FREE;
+        if (free_now && vader_lock_try(word)) return true;
+    }
+    return false;
+}
+
+/* How many times a worker looks at a held mutex before it sleeps: some 8 us,
+ * long enough to see a short body end, which a sleep and a wake cost more than.
+ * A `pause` of x86_64 lasts far longer than a `yield` of arm64. */
+#if defined(__x86_64__)
+#  define VADER_MUTEX_SPINS 256
+#else
+#  define VADER_MUTEX_SPINS 16000
+#endif
+
 /* Take the word of `mutex`: a bounded spin, then a sleep marked
  * `VADER_LOCK_WAITED`, which the unlocker sees, on a mutex the collector no
  * longer moves. A worker that sleeps counts as stopped for a collection. */
 static void vader_mutex_take(void* mutex) {
     _Atomic uint32_t* word = vader_lock_word(mutex);
-    for (int i = 0; i < VADER_MONITOR_SPINS; i++) {
-        if (vader_lock_try(word)) return;
-        vader_spin_pause();
-    }
+    if (vader_lock_take_spinning(word, VADER_MUTEX_SPINS)) return;
     if (g_scheduler_stopped_for_trap) vader_scheduler_abort_after_trap();
     word = vader_lock_word(vader_lock_still(mutex));
     while (atomic_exchange_explicit(word, VADER_LOCK_WAITED, memory_order_acquire)
@@ -2189,18 +2208,6 @@ static bool vader_parking_has_waiter(_Atomic uint32_t* word) {
     return false;
 }
 
-/* The spin reads the word before it tries it: a held lock's cache line stays
- * shared among the threads that wait for it. */
-static bool vader_parking_take_spinning(_Atomic uint32_t* word) {
-    if (vader_lock_try(word)) return true;
-    for (int i = 0; i < VADER_PARKING_SPINS; i++) {
-        vader_spin_pause();
-        bool free_now = atomic_load_explicit(word, memory_order_relaxed) == VADER_LOCK_FREE;
-        if (free_now && vader_lock_try(word)) return true;
-    }
-    return false;
-}
-
 /* Park until `lock` comes free, then take it, marking its word
  * `VADER_LOCK_WAITED` for the unlocker to wake the next waiter: where it lies
  * after. The lock sits in a root, which `parking_wait` names to the unwinding
@@ -2273,7 +2280,7 @@ void vader_scheduler_parking_lock(void* lock) {
         } else {
             lock = vader_parking_wait(lock);
         }
-    } else if (!vader_parking_take_spinning(vader_lock_word(lock))) {
+    } else if (!vader_lock_take_spinning(vader_lock_word(lock), VADER_PARKING_SPINS)) {
         lock = vader_parking_wait(lock);
     }
     vader_worker.running.parking_locks++;
