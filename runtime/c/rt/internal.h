@@ -27,6 +27,11 @@
 #include <stdatomic.h>
 #include <setjmp.h>   /* setjmp: flush callee-saved registers for the conservative old-gen stack scan */
 
+/* The span that keeps apart what two workers write: the cache line of an Apple
+ * core, and the pair of lines an x86_64 core fetches together. Two words closer
+ * than this, written by two cores, make each core wait on the other's traffic. */
+#define VADER_LINE_BYTES 128u
+
 /* A lock of the OS, and a condition a thread waits on under it
  * (rt/os_posix.c, rt/os_windows.c). */
 typedef struct vader_os_lock vader_os_lock_t;
@@ -282,14 +287,14 @@ typedef struct vader_atom_index {
 /* What the writers of the index share, away from what readers read. */
 typedef struct {
     /* The lock of a growth, one at a time. */
-    _Alignas(64) _Atomic vader_u32_t busy;
+    _Alignas(VADER_LINE_BYTES) _Atomic vader_u32_t busy;
     /* The slots of the index taken or reserved, the workers' batches included:
      * kept under 3/4 of its capacity, so a probe always meets an empty slot. */
     _Atomic vader_u32_t used;
     /* 1 while a growth copies the index: no writer enters it then. Read by
      * every writer, written by a growth alone: on a line of its own, apart from
      * `used`, which each new batch writes. */
-    _Alignas(64) _Atomic vader_u32_t growing;
+    _Alignas(VADER_LINE_BYTES) _Atomic vader_u32_t growing;
     /* Moves on at each growth and each sweep, which count `used` again from the
      * slots: a batch reserved before is void. */
     _Atomic vader_u32_t epoch;
@@ -299,7 +304,7 @@ typedef struct {
 typedef struct {
     /* Raised while it publishes in the index: a growth waits for every flag to
      * fall. */
-    _Alignas(64) _Atomic vader_u32_t inserting;
+    _Alignas(VADER_LINE_BYTES) _Atomic vader_u32_t inserting;
     /* The slots it reserved and has not taken yet, in the epoch `batch_epoch`
      * of the writers: void in a later one. Read and written by this worker
      * alone. */
@@ -318,7 +323,7 @@ typedef struct {
      * leaves free. A reader loads it apart from the hash it probes with, so the
      * two loads overlap. On a line of its own, away from `count`, which each
      * batch of ids writes. */
-    _Alignas(64) _Atomic uintptr_t index;
+    _Alignas(VADER_LINE_BYTES) _Atomic uintptr_t index;
     vader_atom_writer_t   writer;
     /* By `vader_worker.index`, with several workers. */
     vader_atom_inserter_t inserters[VADER_WORKERS_MAX];

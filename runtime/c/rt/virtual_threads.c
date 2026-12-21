@@ -134,7 +134,7 @@ static size_t g_virtual_thread_stackless_cap = 0;
  * writes its own, on a line of its own, so that a launch writes no line another
  * core writes. */
 typedef struct {
-    _Alignas(128) _Atomic uint64_t created;
+    _Alignas(VADER_LINE_BYTES) _Atomic uint64_t created;
     _Atomic uint64_t ended;
 } vader_virtual_thread_counts_t;
 static vader_virtual_thread_counts_t g_virtual_thread_counts[VADER_WORKERS_MAX];

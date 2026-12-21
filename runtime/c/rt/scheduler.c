@@ -103,7 +103,7 @@ typedef struct vader_scheduler_worker {
     /* Its ready threads, oldest first. A thread that ended while queued leaves
      * its handle behind, skipped. With several workers, another may take any of
      * them: those that stay on this one wait in `staying`. */
-    _Alignas(64) vader_scheduler_ring_t ready;
+    _Alignas(VADER_LINE_BYTES) vader_scheduler_ring_t ready;
     vader_scheduler_ring_t staying;
     /* The last thread it picked to run came from `staying`. */
     bool     staying_ran;

@@ -450,10 +450,6 @@ typedef enum {
 #    define VADER_OS_LOCK_SPINS 4000
 #  endif
 
-/* A lock or a condition fills a cache line of its own: the words of two
- * workers on one line would make each wait on the other's traffic. */
-#  define VADER_OS_LINE_BYTES 128u
-
 /* GCC works out which statics a function reads and writes, and lets a caller
  * keep such a static in a register across a call to a function that touches
  * none of them, whatever order the atomics of that function impose: a static
@@ -465,8 +461,9 @@ typedef enum {
 #    define VADER_OS_LOCK_UNSEEN
 #  endif
 
+/* A lock or a condition fills a line of its own. */
 struct vader_os_lock {
-    _Alignas(VADER_OS_LINE_BYTES) _Atomic uint32_t word;
+    _Alignas(VADER_LINE_BYTES) _Atomic uint32_t word;
 };
 
 /* A sequence that each signal moves: a waiter sleeps while it holds the value
@@ -474,7 +471,7 @@ struct vader_os_lock {
  * signal enters the system only when a thread waits: the waiter counts itself
  * before it reads the sequence, the signal reads the count after it moves it. */
 struct vader_os_cond {
-    _Alignas(VADER_OS_LINE_BYTES) _Atomic uint32_t sequence;
+    _Alignas(VADER_LINE_BYTES) _Atomic uint32_t sequence;
     _Atomic uint32_t waiters;
 };
 
