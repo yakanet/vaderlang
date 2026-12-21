@@ -458,6 +458,13 @@ SMALL_YOUNG_ON_EIGHT: [string, string | null][]: [
     ["VADER_GC_YOUNG_BYTES", "1m"],
 ]
 
+// The environment of a run on eight workers whose young budget is one piece:
+// after a minor, each takes it from the others.
+ONE_PIECE_ON_EIGHT: [string, string | null][]: [
+    ["VADER_THREADS", "8"],
+    ["VADER_GC_YOUNG_BYTES", "16k"],
+]
+
 // The cases where a thread holds young values under the monitor, and what each
 // prints.
 UNDER_THE_MONITOR: [string, string][]: [
@@ -534,5 +541,19 @@ test_an_object_born_under_the_monitor_keeps_the_young_values_it_holds :: fn() ->
                 assert_eq(ran.stdout, case.1)
             }
         }
+    }
+}
+
+// A worker that finds the young budget taken by the others after a minor
+// allocates past its piece, on committed pages: Windows stops a program that
+// writes to a page it reserved and did not commit. Only a native build runs
+// several workers.
+@test
+test_a_worker_left_without_young_budget_writes_to_committed_pages :: fn() -> void {
+    for engine in [Engine.Debug, Engine.Release] {
+        ran :: run_case(engine, "race_young_array", ONE_PIECE_ON_EIGHT) else continue
+        said :: "`race_young_array` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
+        assert(ran.exit == 0 && ran.stderr == "", said)
+        assert_eq(ran.stdout, "160 races over young arrays\n")
     }
 }

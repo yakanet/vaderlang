@@ -994,6 +994,9 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
          * non-moving slab never compacts, so nothing else frees it). */
         vader_old_maybe_major();
     }
+    /* Past its piece when the other workers took what a minor refilled before
+     * this one could take its own: committed all the same. */
+    vader_young_commit(from, from->cur + aligned);
     return vader_gc_alloc_young_unchecked(w, aligned);
 }
 
