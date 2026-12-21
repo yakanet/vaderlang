@@ -570,6 +570,14 @@ do. Of two sleeps that end together, the one that began first wakes first.
 `VADER_SCHEDULER_SLOW_END` makes a thread whose entry returned wait a
 millisecond before it leaves the runtime, for the tests of what `main` returning
 sees of the thread of a task that has ended.
+A runtime compiled with `VADER_SCHEDULER_PROFILE` defined counts what the
+scheduler does and prints the counts on stderr at exit: switches, parks, wakes
+by where they land, rests and rousings of workers, steals, the locks it takes,
+how each mutex was taken (at once, after a spin, after a sleep) and how long it
+was held, and the time wakes take. The counting sits on the paths of every
+switch and every lock, so a runtime built without it holds none of it. A build
+defines it through a compiler that adds the flag (`--cc` naming a script that
+runs `cc -DVADER_SCHEDULER_PROFILE "$@"`).
 A read of stdin through `std/console` parks only while another thread exists,
 and so does `poll_stdin`, whose deadline is a timer armed for the park its
 watch ends. On Windows, the reader's read of a stdin pipe outlives a wait given up,

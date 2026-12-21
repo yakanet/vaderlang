@@ -210,6 +210,117 @@ static size_t g_scheduler_watch_cell_cap = 0;
 /* When the OS last answered, on the system clock. */
 static _Atomic int64_t g_scheduler_asked_at = 0;
 
+/* ---- tallies --------------------------------------------------------------- */
+
+/* Built with `VADER_SCHEDULER_PROFILE` defined, the runtime counts what its
+ * scheduler does, each event on the worker it happens on, and prints the counts
+ * to stderr at exit. Without it, nothing of this is compiled. */
+#if defined(VADER_SCHEDULER_PROFILE)
+
+/* Each tally: its name in the report, and what it counts. */
+#define VADER_TALLIES(X)                                                                       \
+    X(RUN,             "run")             /* a thread switched to */                           \
+    X(PARK,            "park")            /* a thread left for the scheduler */                \
+    X(WAKE_HERE,       "wake_here")       /* a wake on the waker's worker */                   \
+    X(WAKE_MOVED,      "wake_moved")      /* ... the thread moved there, its worker resting */ \
+    X(WAKE_THERE,      "wake_there")      /* a wake on another worker */                       \
+    X(QUEUED_ALREADY,  "queued_already")  /* a thread made ready that was already */           \
+    X(ROUSE,           "rouse")           /* a resting worker signalled */                     \
+    X(REST,            "rest")            /* a worker with nothing to run waits for work */    \
+    X(OS_WAIT,         "os_wait")         /* a worker waits on its condition */                \
+    X(STEAL_READY,     "steal_ready")     /* ready threads taken from another worker */        \
+    X(STEAL_UNSTARTED, "steal_unstarted") /* an unstarted thread of another worker */          \
+    X(LOCK_OWN,        "lock_own")        /* a worker's own lock taken */                      \
+    X(LOCK_GLOBAL,     "lock_global")     /* the global lock taken */                          \
+    X(LOCK_OTHER,      "lock_other")      /* a worker's lock, by `lock_other` */               \
+    X(MUTEX_FREE,      "mutex_free")      /* a mutex taken at once */                          \
+    X(MUTEX_SPUN,      "mutex_spun")      /* ... after a spin */                               \
+    X(MUTEX_LOOKS,     "mutex_looks")     /* the looks at a held mutex, all spins summed */    \
+    X(MUTEX_SLEPT,     "mutex_slept")     /* a worker slept on a mutex */                      \
+    X(MUTEX_SIGNAL,    "mutex_signal")    /* the sleepers of a mutex let go signalled */       \
+    X(MUTEX_WAIT,      "mutex_wait")      /* a thread left a mutex to park */                  \
+    X(MUTEX_HELD_NS,   "mutex_held_ns")   /* the time mutexes were held */                     \
+    X(WAKE_NS,         "wake_ns")         /* the time wakes took */                            \
+    X(PARKING_WAIT,    "parking_wait")    /* a parking lock found held after its spin */
+
+#define VADER_TALLY_KIND(kind, name) VADER_TALLY_##kind,
+#define VADER_TALLY_NAME(kind, name) name,
+
+typedef enum { VADER_TALLIES(VADER_TALLY_KIND) VADER_TALLY_KINDS } vader_scheduler_tally_t;
+
+static const char* const g_scheduler_tally_names[VADER_TALLY_KINDS] = {
+    VADER_TALLIES(VADER_TALLY_NAME)
+};
+
+/* A worker writes its own row, other system threads (the watch on long calls,
+ * the relay) the first one: hence atomic adds. */
+typedef struct {
+    _Alignas(VADER_LINE_BYTES) _Atomic uint64_t counts[VADER_TALLY_KINDS];
+    /* When the mutex its running thread holds was taken: one slot is enough,
+     * since a thread holds one mutex at most and does not park holding it. */
+    int64_t taken_at;
+} vader_scheduler_tally_row_t;
+
+static vader_scheduler_tally_row_t g_scheduler_tallies[VADER_WORKERS_MAX];
+
+static void vader_scheduler_tally_by(vader_scheduler_tally_t kind, uint64_t n) {
+    atomic_fetch_add_explicit(&g_scheduler_tallies[vader_worker.index].counts[kind], n,
+                              memory_order_relaxed);
+}
+
+static void vader_scheduler_tally(vader_scheduler_tally_t kind) {
+    vader_scheduler_tally_by(kind, 1u);
+}
+
+/* A tick of the clock may outlast what is timed (a microsecond on macOS):
+ * summed over many events, the durations still hold. */
+static int64_t vader_scheduler_tally_now(void) {
+    return vader_os_monotonic_ns();
+}
+
+static void vader_scheduler_tally_since(vader_scheduler_tally_t kind, int64_t began) {
+    vader_scheduler_tally_by(kind, (uint64_t) (vader_scheduler_tally_now() - began));
+}
+
+static void vader_scheduler_tally_mutex_taken(void) {
+    g_scheduler_tallies[vader_worker.index].taken_at = vader_scheduler_tally_now();
+}
+
+static void vader_scheduler_tally_mutex_let_go(void) {
+    vader_scheduler_tally_since(VADER_TALLY_MUTEX_HELD_NS,
+                                g_scheduler_tallies[vader_worker.index].taken_at);
+}
+
+static void vader_scheduler_tally_print(void) {
+    uint64_t total[VADER_TALLY_KINDS] = { 0 };
+    for (uint32_t w = 0; w < g_scheduler_threads; w++) {
+        for (int k = 0; k < VADER_TALLY_KINDS; k++) {
+            _Atomic uint64_t* count = &g_scheduler_tallies[w].counts[k];
+            total[k] += atomic_load_explicit(count, memory_order_relaxed);
+        }
+    }
+    fprintf(stderr, "[scheduler] workers=%u collections=%zu majors=%zu\n", g_scheduler_threads,
+            g_gc_collections, g_gc_majors);
+    for (int k = 0; k < VADER_TALLY_KINDS; k++) {
+        fprintf(stderr, "[scheduler] %-16s %12llu\n", g_scheduler_tally_names[k],
+                (unsigned long long) total[k]);
+    }
+}
+
+#  define vader_scheduler_tally_start() atexit(vader_scheduler_tally_print)
+
+#else
+
+#  define vader_scheduler_tally(kind)              ((void) 0)
+#  define vader_scheduler_tally_by(kind, n)        ((void) (n))
+#  define vader_scheduler_tally_now()              ((int64_t) 0)
+#  define vader_scheduler_tally_since(kind, began) ((void) (began))
+#  define vader_scheduler_tally_mutex_taken()      ((void) 0)
+#  define vader_scheduler_tally_mutex_let_go()     ((void) 0)
+#  define vader_scheduler_tally_start()            ((void) 0)
+
+#endif
+
 /* ---- the monitor ----------------------------------------------------------- */
 
 /* NULL with one worker, where the monitor is nothing. */
@@ -376,17 +487,18 @@ static bool vader_lock_try(_Atomic uint32_t* word) {
                                                    memory_order_acquire, memory_order_relaxed);
 }
 
-/* Take `word` within `spins` looks. The spin reads the word before it tries
+/* Take `word` within `spins` looks: the looks it took, 0 when it took it at
+ * once, -1 when it did not take it. The spin reads the word before it tries
  * it: a held lock's cache line stays shared among the threads that wait for
  * it, where a try at each look takes the line from its holder. */
-static bool vader_lock_take_spinning(_Atomic uint32_t* word, int spins) {
-    if (vader_lock_try(word)) return true;
+static int vader_lock_take_spinning(_Atomic uint32_t* word, int spins) {
+    if (vader_lock_try(word)) return 0;
     for (int i = 0; i < spins; i++) {
         vader_spin_pause();
         bool free_now = atomic_load_explicit(word, memory_order_relaxed) == VADER_LOCK_FREE;
-        if (free_now && vader_lock_try(word)) return true;
+        if (free_now && vader_lock_try(word)) return i + 1;
     }
-    return false;
+    return -1;
 }
 
 /* How many times a worker looks at a held mutex before it sleeps: some 8 us,
@@ -403,11 +515,18 @@ static bool vader_lock_take_spinning(_Atomic uint32_t* word, int spins) {
  * longer moves. A worker that sleeps counts as stopped for a collection. */
 static void vader_mutex_take(void* mutex) {
     _Atomic uint32_t* word = vader_lock_word(mutex);
-    if (vader_lock_take_spinning(word, VADER_MUTEX_SPINS)) return;
+    int looked = vader_lock_take_spinning(word, VADER_MUTEX_SPINS);
+    int spun = looked < 0 ? VADER_MUTEX_SPINS : looked;
+    vader_scheduler_tally_by(VADER_TALLY_MUTEX_LOOKS, (uint64_t) spun);
+    if (looked >= 0) {
+        vader_scheduler_tally(looked == 0 ? VADER_TALLY_MUTEX_FREE : VADER_TALLY_MUTEX_SPUN);
+        return;
+    }
     if (g_scheduler_stopped_for_trap) vader_scheduler_abort_after_trap();
     word = vader_lock_word(vader_lock_still(mutex));
     while (atomic_exchange_explicit(word, VADER_LOCK_WAITED, memory_order_acquire)
            != VADER_LOCK_FREE) {
+        vader_scheduler_tally(VADER_TALLY_MUTEX_SLEPT);
         vader_gc_blocking(vader_mutex_sleep, (void*) word, NULL);
     }
 }
@@ -429,6 +548,7 @@ void vader_scheduler_mutex_lock_pooled(void* mutex) {
         vader_trap("virtual threads: a mutex taken by a thread that holds one");
     }
     vader_mutex_take(mutex);
+    vader_scheduler_tally_mutex_taken();
     vader_lock_bit_take(w, VADER_HOLDS_MUTEX);
 }
 
@@ -438,9 +558,11 @@ void vader_scheduler_mutex_unlock_pooled(void* mutex) {
         vader_trap("virtual threads: a mutex let go by a thread that does not hold it");
     }
     vader_lock_bit_let_go(w, VADER_HOLDS_MUTEX);
+    vader_scheduler_tally_mutex_let_go();
     _Atomic uint32_t* word = vader_lock_word(mutex);
     uint32_t was = atomic_exchange_explicit(word, VADER_LOCK_FREE, memory_order_release);
     if (was != VADER_LOCK_WAITED) return;
+    vader_scheduler_tally(VADER_TALLY_MUTEX_SIGNAL);
     vader_mutex_bucket_t* bucket = vader_mutex_bucket_of(word);
     vader_os_lock(bucket->lock);
     vader_os_cond_broadcast(bucket->cond);
@@ -453,6 +575,7 @@ void vader_scheduler_mutex_unlock_pooled(void* mutex) {
 void vader_scheduler_mutex_wait(void* mutex) {
     void* raw[1] = { &mutex };
     VADER_GC_PUSH_RAW(frame, raw, 1);
+    vader_scheduler_tally(VADER_TALLY_MUTEX_WAIT);
     vader_scheduler_mutex_unlock(mutex);
     vader_worker.running.mutex_away = &mutex;
     vader_scheduler_park();
@@ -485,6 +608,7 @@ static vader_scheduler_worker_t* vader_scheduler_me(void) {
  * short. */
 static void vader_scheduler_lock_other(vader_scheduler_worker_t* w) {
     if (g_scheduler_guard == NULL) return;
+    vader_scheduler_tally(VADER_TALLY_LOCK_OTHER);
     vader_os_lock(w->lock);
     vader_scheduler_me()->holds_other = w;
 }
@@ -499,6 +623,7 @@ static void vader_scheduler_lock(void) {
     if (g_scheduler_guard == NULL) return;
     vader_scheduler_worker_t* me = vader_scheduler_me();
     if (me->holds_own) vader_trap("virtual threads: a worker's lock taken twice");
+    vader_scheduler_tally(VADER_TALLY_LOCK_OWN);
     vader_os_lock(me->lock);
     me->holds_own = true;
 }
@@ -533,6 +658,7 @@ static void vader_scheduler_lock_global(void) {
     if (me->holds_own || me->holds_global) {
         vader_trap("virtual threads: the scheduler's global lock taken out of order");
     }
+    vader_scheduler_tally(VADER_TALLY_LOCK_GLOBAL);
     vader_os_lock(g_scheduler_guard);
     me->holds_global = true;
 }
@@ -587,6 +713,7 @@ static void vader_scheduler_wait_cond(void* raw) {
  * waiting counts as stopped for a major. */
 static void vader_scheduler_wait_on(vader_scheduler_worker_t* w, int64_t timeout_ns) {
     vader_scheduler_wait_t wait = { w->wake, w->lock, timeout_ns };
+    vader_scheduler_tally(VADER_TALLY_OS_WAIT);
     w->holds_own = false;
     vader_gc_blocking(vader_scheduler_wait_cond, &wait, w->lock);
     w->holds_own = true;
@@ -700,6 +827,7 @@ static void vader_scheduler_rouse(vader_scheduler_worker_t* w) {
     if (!w->arriving) g_scheduler_arriving++;
     w->arriving = true;
     g_scheduler_resting--;
+    vader_scheduler_tally(VADER_TALLY_ROUSE);
     if (w->wake != NULL) vader_os_cond_signal(w->wake);
 }
 
@@ -715,7 +843,10 @@ static void vader_scheduler_enqueue(int64_t thread) {
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
     /* Queued already, or among the threads no worker started, which runs once
      * one takes it. */
-    if (s->queued) return;
+    if (s->queued) {
+        vader_scheduler_tally(VADER_TALLY_QUEUED_ALREADY);
+        return;
+    }
     if (!vader_virtual_thread_is_live(thread)) {
         vader_trap("virtual threads: a thread that has ended was made ready");
     }
@@ -795,6 +926,7 @@ static bool vader_scheduler_take_unstarted(vader_scheduler_worker_t* me, int64_t
         vader_scheduler_unlock_other(victim);
         vader_scheduler_lock();
         if (!taken) return false;
+        vader_scheduler_tally(VADER_TALLY_STEAL_UNSTARTED);
     }
     vader_virtual_thread_adopt_unstarted(*thread);
     return true;
@@ -837,6 +969,7 @@ static bool vader_scheduler_take_ready(vader_scheduler_worker_t* me, int64_t* th
     vader_scheduler_lock_two(victim);
     bool taken = vader_scheduler_move_oldest(victim, thread);
     if (taken) {
+        vader_scheduler_tally(VADER_TALLY_STEAL_READY);
         if (victim->ready.len == 0u) victim->taken = true;
         int64_t more = 0;
         for (size_t left = victim->ready.len / 2u; left > 0u; left--) {
@@ -1262,6 +1395,7 @@ static void vader_scheduler_idle(int sleeping, int64_t deadline) {
  * wait nothing else bounds. It hands the polling over when it leaves for work,
  * by rousing another resting worker, which polls once it rests again. */
 static void vader_scheduler_wait_for_work(vader_scheduler_worker_t* w) {
+    vader_scheduler_tally(VADER_TALLY_REST);
     vader_scheduler_own_to_global();
     bool polls = g_scheduler_poller == VADER_SCHEDULER_NO_POLLER;
     int watching = 0;
@@ -1453,6 +1587,7 @@ static bool vader_scheduler_wake_main_at_exit(void) {
  * ready a second time, for another worker to run. */
 static void vader_scheduler_run(vader_scheduler_worker_t* me, int64_t thread) {
     vader_scheduler_arrived(me, true);
+    vader_scheduler_tally(VADER_TALLY_RUN);
     vader_scheduler_slot_of(thread)->queued = 0;
     vader_virtual_thread_switch(thread);
 }
@@ -1653,6 +1788,7 @@ static void vader_scheduler_start(void) {
     if (!g_gc_initialized) vader_gc_init();
     vader_scheduler_read_clock();
     g_scheduler_slow_end = vader_env_bool("VADER_SCHEDULER_SLOW_END");
+    vader_scheduler_tally_start();
     vader_virtual_thread_start_scheduler();
     vader_scheduler_fresh_slot(vader_virtual_thread_main(), 0u, NULL, 0u);
     vader_scheduler_slot_of(vader_virtual_thread_main())->stays = true;
@@ -1751,6 +1887,7 @@ static void vader_scheduler_block(vader_scheduler_slot_t* s) {
         vader_scheduler_abort_after_trap();
     }
     if (vader_scheduler_must_unwind(s)) vader_scheduler_unwind();
+    vader_scheduler_tally(VADER_TALLY_PARK);
     s->parks++;
     vader_scheduler_note_behind(s);
     vader_scheduler_worker_t* counted = NULL;
@@ -2024,7 +2161,10 @@ static vader_scheduler_worker_t* vader_scheduler_lock_to_wake(int64_t thread) {
     bool moved = vader_virtual_thread_is_live(thread) && !s->queued
               && s->home == (uint32_t) (w - g_scheduler_workers) && vader_scheduler_move_here(thread);
     vader_scheduler_unlock_other(w);
-    if (moved) return me;
+    if (moved) {
+        vader_scheduler_tally(VADER_TALLY_WAKE_MOVED);
+        return me;
+    }
     vader_scheduler_unlock();
     return vader_scheduler_lock_home(thread);
 }
@@ -2043,13 +2183,17 @@ static void vader_scheduler_unlock_home(vader_scheduler_worker_t* w) {
  * there, a resting worker is roused to take one, unless one roused already has
  * not looked yet. The caller holds no worker's lock. */
 static void vader_scheduler_wake_thread(int64_t thread) {
+    int64_t began = vader_scheduler_tally_now();
     vader_scheduler_worker_t* w = vader_scheduler_lock_to_wake(thread);
     if (w == NULL) return;
+    vader_scheduler_tally(w == vader_scheduler_me() ? VADER_TALLY_WAKE_HERE
+                                                    : VADER_TALLY_WAKE_THERE);
     vader_scheduler_enqueue(thread);
     bool rouse = g_scheduler_resting > 0u && g_scheduler_arriving == 0u
               && vader_virtual_thread_may_move() && vader_scheduler_waits_long(w);
     vader_scheduler_unlock_home(w);
     if (rouse) vader_scheduler_rouse_one_but(w);
+    vader_scheduler_tally_since(VADER_TALLY_WAKE_NS, began);
 }
 
 void vader_scheduler_wake(int64_t thread) {
@@ -2280,7 +2424,8 @@ void vader_scheduler_parking_lock(void* lock) {
         } else {
             lock = vader_parking_wait(lock);
         }
-    } else if (!vader_lock_take_spinning(vader_lock_word(lock), VADER_PARKING_SPINS)) {
+    } else if (vader_lock_take_spinning(vader_lock_word(lock), VADER_PARKING_SPINS) < 0) {
+        vader_scheduler_tally(VADER_TALLY_PARKING_WAIT);
         lock = vader_parking_wait(lock);
     }
     vader_worker.running.parking_locks++;
