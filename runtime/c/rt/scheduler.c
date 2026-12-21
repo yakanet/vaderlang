@@ -1964,11 +1964,6 @@ int64_t vader_scheduler_spawn_thread(vader_fn_t* entry, int64_t number, vader_at
     return thread;
 }
 
-/* What the bootstrap seed calls: stealable when launched under a lock. */
-int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site) {
-    return vader_scheduler_spawn_thread(entry, number, site, vader_worker.in_monitor != 0u);
-}
-
 /* Under the worker's lock, which a thief takes to pop the oldest end of the
  * ring. The launcher is the running thread, which no child's end wakes. */
 bool vader_scheduler_take_back(int64_t thread) {

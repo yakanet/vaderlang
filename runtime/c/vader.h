@@ -1764,9 +1764,6 @@ void vader_defer_pop_exec(uint32_t count);
  * other stays on its launcher's worker. */
 int64_t vader_scheduler_spawn_thread(vader_fn_t* entry, int64_t number, vader_atom_t site,
                                      bool stealable);
-/* `vader_scheduler_spawn_thread`, stealable when launched under a lock: what the
- * bootstrap seed calls. */
-int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site);
 /* Take back `thread`, which the running thread launched stealable: true when
  * it still waited unstarted at the top of the worker's ring, and nothing will
  * run it. */
