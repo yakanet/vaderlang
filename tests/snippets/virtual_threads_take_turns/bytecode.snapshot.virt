@@ -37,7 +37,7 @@ global 0 6 snippet joiner.state
 global 1 2 snippet joiner.instance
 global 2 16 snippet joiner.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=5 param_types=3,5,4 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=5 param_types=3,5,4,10 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
 import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=5 param_c_out= param_by_address= (i64) -> void
 import 4 current_thread std_core$Runtime$current_thread service=current_thread result_type=5 () -> i64
@@ -121,6 +121,7 @@ fn 1 snippet$spawn (ref) -> void
   local.get 3   ; $closure_14
   local.get 2   ; $add_checked_9
   string.const 0   ; ""
+  bool.const false
   call.import 1   ; std_core$Runtime$spawn_thread
   drop
   return

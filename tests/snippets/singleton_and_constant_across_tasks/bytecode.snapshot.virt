@@ -112,7 +112,7 @@ global 16 51 snippet ANSWER.gate
 global 17 4 snippet LOOP.value
 global 18 51 snippet LOOP.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=22 param_types=2 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=8 param_types=26,8,2 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=8 param_types=26,8,2,16 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
 import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=8 param_c_out= param_by_address= (i64) -> void
 import 4 sleep_for std_core$Runtime$sleep_for service=sleep_for result_type=1 param_types=8 param_c_out= param_by_address= (i64) -> void
@@ -3609,9 +3609,6 @@ fn 98 std_task$start__i32 (ref,string) -> ref
   local.get 5   ; $arr_8
   struct.new 5   ; std_task$Task__i32
   local.tee 3   ; $struct_5
-  struct.get 5 2   ; std_task$Task__i32.mutex
-  call.import 11   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 3   ; $struct_5
   local.get 0   ; arg 0
   struct.new 34   ; __lambda_env_std_task_9
   make_closure 99 26   ; __lambda_std_task_8 fn
@@ -3623,14 +3620,12 @@ fn 98 std_task$start__i32 (ref,string) -> ref
   local.get 4   ; $arr_7
   local.get 2   ; $call_2
   local.get 1   ; arg 1
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
   struct.set 5 1   ; std_task$Task__i32.thread
-  local.get 3   ; $struct_5
-  struct.get 5 2   ; std_task$Task__i32.mutex
-  call.import 12   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 3   ; $struct_5
   return
 end
@@ -3672,9 +3667,6 @@ fn 100 std_task$start__string (ref,string) -> ref
   local.get 5   ; $arr_8
   struct.new 29   ; std_task$Task__string
   local.tee 3   ; $struct_5
-  struct.get 29 2   ; std_task$Task__string.mutex
-  call.import 11   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 3   ; $struct_5
   local.get 0   ; arg 0
   struct.new 35   ; __lambda_env_std_task_11
   make_closure 101 26   ; __lambda_std_task_10 fn
@@ -3686,14 +3678,12 @@ fn 100 std_task$start__string (ref,string) -> ref
   local.get 4   ; $arr_7
   local.get 2   ; $call_2
   local.get 1   ; arg 1
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
   struct.set 29 1   ; std_task$Task__string.thread
-  local.get 3   ; $struct_5
-  struct.get 29 2   ; std_task$Task__string.mutex
-  call.import 12   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 3   ; $struct_5
   return
 end

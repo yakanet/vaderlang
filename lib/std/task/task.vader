@@ -85,8 +85,7 @@ next_number :: fn() -> i64 = started().fetch_add(1) + 1
 ///   t.join()   // 42, after 10 ms
 @task_primitive(runs = "entry")
 export launch :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
-    // Written here, where a release build reads `site` as `null` and drops it;
-    // before the mutex, which the formatting would hold.
+    // Written here, where a release build reads `site` as `null` and drops it.
     text :: if site != null { "${site}" } else { "" }
     return start(entry, text)
 }
@@ -94,10 +93,8 @@ export launch :: fn<T>(entry: fn() -> T, site = @call_site()) -> Task<T> {
 // Start a task that runs `entry`, named `text` in what the runtime reports.
 start :: fn<T>(entry: fn() -> T, text: string) -> Task<T> {
     task :: Task<T> { .number = next_number() }
-    // Launched under a mutex, the thread may start on another worker.
-    task.mutex.lock()
-    task.thread = spawn_thread(() -> run(task, entry), task.number, text)
-    task.mutex.unlock()
+    // The handle is written before any other thread can see the task: no lock.
+    task.thread = spawn_thread(() -> run(task, entry), task.number, text, stealable = true)
     return task
 }
 
@@ -489,6 +486,7 @@ export timeout :: fn<T>(task: Task<T>, d: Duration) -> T | Cancelled | TimeoutEr
             wake(me)
         },
         number,
+        stealable = true,
     )
     defer cancel_thread(timer)
     task.waiters.push(Waiter { .thread = me })

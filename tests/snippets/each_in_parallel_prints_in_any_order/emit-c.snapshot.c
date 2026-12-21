@@ -1033,8 +1033,8 @@ static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes(a0, 8u);
 }
 
-static int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {
-	return vader_scheduler_spawn(a0, a1, a2);
+static int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
+	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
 }
 
 static bool vader_host_std_core$Runtime$take_back(int64_t a0) {
@@ -1439,7 +1439,6 @@ static void* std_task$start_fork__AnyObject(void* l0) {
 	_a2_obj->f_result = l2;
 	_a2_obj->f_waiter = INT64_C(-1);
 	l1 = (void*) _a2_obj;
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l1)->f_mutex);
 	vader_struct___lambda_env_std_task_47_t* _a3_obj = (vader_struct___lambda_env_std_task_47_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_std_task_47_t));
 	vader_obj_header_init(_a3_obj, 18u);
 	_a3_obj->f_cap_0 = l1;
@@ -1449,9 +1448,8 @@ static void* std_task$start_fork__AnyObject(void* l0) {
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_46;
 	_a4_closure->env = t0;
 	t0 = (void*) _a4_closure;
-	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u);
+	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u, true);
 	((vader_struct_std_task$Fork__AnyObject_t*) l1)->f_thread = l3;
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l1)->f_mutex);
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1484,7 +1482,6 @@ static void* std_task$start_fork__bool(void* l0) {
 	_a2_obj->f_result = l2;
 	_a2_obj->f_waiter = INT64_C(-1);
 	l1 = (void*) _a2_obj;
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l1)->f_mutex);
 	vader_struct___lambda_env_std_task_39_t* _a3_obj = (vader_struct___lambda_env_std_task_39_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_std_task_39_t));
 	vader_obj_header_init(_a3_obj, 21u);
 	_a3_obj->f_cap_0 = l1;
@@ -1494,9 +1491,8 @@ static void* std_task$start_fork__bool(void* l0) {
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_38;
 	_a4_closure->env = t0;
 	t0 = (void*) _a4_closure;
-	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u);
+	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u, true);
 	((vader_struct_std_task$Fork__bool_t*) l1)->f_thread = l3;
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l1)->f_mutex);
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 

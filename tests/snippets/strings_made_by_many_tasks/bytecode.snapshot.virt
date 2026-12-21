@@ -64,7 +64,7 @@ global 0 5 std/task started.state
 global 1 17 std/task started.instance
 global 2 35 std/task started.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=14 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=7 param_types=15,7,4 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=7 param_types=15,7,4,12 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
 import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=7 param_c_out= param_by_address= (i64) -> void
 import 4 current_thread std_core$Runtime$current_thread service=current_thread result_type=7 () -> i64
@@ -1011,9 +1011,6 @@ fn 21 std_task$start__string__ (ref,string) -> ref
   local.get 5   ; $arr_8
   struct.new 22   ; std_task$Task__string__
   local.tee 3   ; $struct_5
-  struct.get 22 2   ; std_task$Task__string__.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 3   ; $struct_5
   local.get 0   ; arg 0
   struct.new 23   ; __lambda_env_std_task_5
   make_closure 22 15   ; __lambda_std_task_4 fn
@@ -1025,14 +1022,12 @@ fn 21 std_task$start__string__ (ref,string) -> ref
   local.get 4   ; $arr_7
   local.get 2   ; $call_2
   local.get 1   ; arg 1
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
   struct.set 22 1   ; std_task$Task__string__.thread
-  local.get 3   ; $struct_5
-  struct.get 22 2   ; std_task$Task__string__.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 3   ; $struct_5
   return
 end

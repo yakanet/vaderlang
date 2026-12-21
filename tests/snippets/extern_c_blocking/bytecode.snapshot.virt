@@ -93,7 +93,7 @@ global 2 53 std/task started.gate
 import 0 extern :strlen snippet$relayed_length result_type=6 param_types=7 param_c_out= param_by_address= blocking library_headers=<string.h> (string) -> i64
 import 1 extern :memset snippet$relayed_fill result_type=1 param_types=8,2,6 param_c_out=1,0,0 param_by_address= blocking library_headers=<string.h> (ref,i32,i64) -> void
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 3 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=6 param_types=18,6,7 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 3 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=6 param_types=18,6,7,17 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 4 park std_core$Runtime$park service=park result_type=1 () -> void
 import 5 wake std_core$Runtime$wake service=wake result_type=1 param_types=6 param_c_out= param_by_address= (i64) -> void
 import 6 current_thread std_core$Runtime$current_thread service=current_thread result_type=6 () -> i64
@@ -1448,9 +1448,6 @@ fn 35 std_task$start__Any (ref,string) -> ref
   local.get 5   ; $arr_8
   struct.new 33   ; std_task$Task__Any
   local.tee 3   ; $struct_5
-  struct.get 33 2   ; std_task$Task__Any.mutex
-  call.import 11   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 3   ; $struct_5
   local.get 0   ; arg 0
   struct.new 34   ; __lambda_env_std_task_5
   make_closure 36 18   ; __lambda_std_task_4 fn
@@ -1462,14 +1459,12 @@ fn 35 std_task$start__Any (ref,string) -> ref
   local.get 4   ; $arr_7
   local.get 2   ; $call_2
   local.get 1   ; arg 1
+  bool.const true
   call.import 3   ; std_core$Runtime$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
   struct.set 33 1   ; std_task$Task__Any.thread
-  local.get 3   ; $struct_5
-  struct.get 33 2   ; std_task$Task__Any.mutex
-  call.import 12   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 3   ; $struct_5
   return
 end

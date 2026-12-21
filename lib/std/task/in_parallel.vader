@@ -1,9 +1,9 @@
 // std/task/in_parallel: a few computations at the same time, the caller waiting
 // for every one of them.
 //
-// Each function but the first runs as a fork: a thread launched under the fork's
-// mutex, which waits unstarted on the caller's worker until a worker with nothing
-// to run takes it (docs/adr/0218). The caller runs the first function meanwhile,
+// Each function but the first runs as a fork: a thread launched stealable, which
+// waits unstarted on the caller's worker until a worker with nothing to run takes
+// it (docs/adr/0218, docs/adr/0245). The caller runs the first function meanwhile,
 // then finishes each fork, the newest first: one no worker took is taken back and
 // called right there, so a fork nobody needed costs a call. A fork is no `Task`:
 // nothing else names it, and it is cancelled with the caller, whose child it is.
@@ -75,11 +75,9 @@ finish :: fn<T>(forked: Fork<T>) -> T = finish_fork(forked)
 // its forks run by a primitive of its own (`parallel.vader`).
 start_fork :: fn<T>(entry: fn() -> T) -> Fork<T> {
     forked :: Fork<T> { .entry }
-    // Launched under the mutex, the thread waits unstarted on this worker. A fork
-    // takes no number: a report names it after the task that forked it.
-    forked.mutex.lock()
-    forked.thread = spawn_thread(() -> run_fork(forked), -1)
-    forked.mutex.unlock()
+    // Stealable, so that `finish` may take it back. A fork takes no number: a
+    // report names it after the task that forked it.
+    forked.thread = spawn_thread(() -> run_fork(forked), -1, stealable = true)
     return forked
 }
 

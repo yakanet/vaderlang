@@ -1760,9 +1760,14 @@ void vader_defer_pop_exec(uint32_t count);
 /* Start `entry` as a thread a report names `task #number`, then where it was
  * launched unless `site` is empty; a negative `number` starts a fork, which a
  * report names after the task that launched it. The runtime keeps a copy of
- * `site`. */
+ * `site`. A `stealable` thread waits unstarted for any worker to take it; any
+ * other stays on its launcher's worker. */
+int64_t vader_scheduler_spawn_thread(vader_fn_t* entry, int64_t number, vader_atom_t site,
+                                     bool stealable);
+/* `vader_scheduler_spawn_thread`, stealable when launched under a lock: what the
+ * bootstrap seed calls. */
 int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site);
-/* Take back `thread`, which the running thread launched under a lock: true when
+/* Take back `thread`, which the running thread launched stealable: true when
  * it still waited unstarted at the top of the worker's ring, and nothing will
  * run it. */
 bool    vader_scheduler_take_back(int64_t thread);

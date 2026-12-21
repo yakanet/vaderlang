@@ -18,7 +18,7 @@
   expr 21:5     IdentExpr      :: Joiner
   expr 22:18    LambdaExpr     :: fn() -> void
   expr 22:5     CallExpr       :: i64
-  expr 22:5     IdentExpr      :: fn(fn() -> void, i64, string) -> i64
+  expr 22:5     IdentExpr      :: fn(fn() -> void, i64, string, bool) -> i64
   expr 23:9     CallExpr       :: void
   expr 23:9     IdentExpr      :: fn() -> void
   expr 24:9     BinaryExpr     :: i64
@@ -81,7 +81,6 @@
   expr 49:59    CallExpr       :: i64
   expr 49:59    IdentExpr      :: fn() -> i64
   expr 49:79    IdentExpr      :: i64
-  expr 50:76    StringLitExpr  :: string
   expr 50:9     BinaryExpr     :: bool
   expr 50:9     CallExpr       :: Joiner
   expr 50:9     FieldExpr      :: i64
@@ -95,3 +94,4 @@
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(T) -> void
   expr 53:50    IdentExpr      :: i64
+  expr 55:20    StringLitExpr  :: string

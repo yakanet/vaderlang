@@ -493,13 +493,14 @@ no worker has started. Windows switches through
 fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
-runs the ready threads of a worker in the order they became ready. A thread launched under
-a lock, as `launch` launches one under its mutex, waits unstarted and with no
-stack yet on the worker of the thread that launched it, on one worker too,
-which runs the newest of those once its own threads wait; a worker with nothing
-to run takes the oldest from the worker that has the most waiting
-([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md),
-[ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md)). The
+runs the ready threads of a worker in the order they became ready. A thread its
+launch says is stealable, as `launch` and the forks of `in_parallel` say, waits
+unstarted and with no stack yet on the worker of the thread that launched it, on
+one worker too, which runs the newest of those once its own threads wait; a
+worker with nothing to run takes the oldest from the worker that has the most
+waiting ([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md),
+[ADR 0230](adr/0230-a-launch-touches-nothing-another-worker-writes.md),
+[ADR 0245](adr/0245-a-launch-says-whether-its-thread-may-be-stolen.md)). The
 launcher of such a thread may take it back while it is still the newest on its
 worker, and nothing runs it then: a fork of `in_parallel` that no worker took is
 called in place ([ADR 0231](adr/0231-a-split-nobody-took-runs-in-place.md)). A

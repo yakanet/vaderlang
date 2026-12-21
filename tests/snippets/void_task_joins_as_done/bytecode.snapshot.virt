@@ -68,7 +68,7 @@ global 0 6 std/task started.state
 global 1 19 std/task started.instance
 global 2 43 std/task started.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=5 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=8 param_types=16,8,5 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=8 param_types=16,8,5,13 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
 import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=8 param_c_out= param_by_address= (i64) -> void
 import 4 sleep_for std_core$Runtime$sleep_for service=sleep_for result_type=1 param_types=8 param_c_out= param_by_address= (i64) -> void
@@ -841,9 +841,6 @@ fn 24 std_task$start__void (ref,string) -> ref
   local.get 5   ; $arr_8
   struct.new 22   ; std_task$Task__void
   local.tee 3   ; $struct_5
-  struct.get 22 2   ; std_task$Task__void.mutex
-  call.import 11   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 3   ; $struct_5
   local.get 0   ; arg 0
   struct.new 23   ; __lambda_env_std_task_15
   make_closure 25 16   ; __lambda_std_task_14 fn
@@ -855,14 +852,12 @@ fn 24 std_task$start__void (ref,string) -> ref
   local.get 4   ; $arr_7
   local.get 2   ; $call_2
   local.get 1   ; arg 1
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
   struct.set 22 1   ; std_task$Task__void.thread
-  local.get 3   ; $struct_5
-  struct.get 22 2   ; std_task$Task__void.mutex
-  call.import 12   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 3   ; $struct_5
   return
 end
@@ -1332,8 +1327,8 @@ fn 38 std_task$timeout__void (ref,i64) -> any
   local me i64
   local number i64
   local rang ref
-  local $field_23 ref
-  local $struct_26 ref
+  local $field_24 ref
+  local $struct_27 ref
   local __result_5 any
   local.get 0   ; arg 0
   call 33   ; std_task$is_ready__void
@@ -1367,20 +1362,21 @@ fn 38 std_task$timeout__void (ref,i64) -> any
   make_closure 41 16   ; __lambda_std_task_8 fn
   local.get 3   ; number
   string.const 11   ; ""
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   struct.new 34   ; __defer_env_std_task_11
   make_closure 42 16   ; __defer_std_task_10 fn
   defer.push
   local.get 0   ; arg 0
   struct.get 22 5   ; std_task$Task__void.waiters
-  local.set 5   ; $field_23
+  local.set 5   ; $field_24
   local.get 2   ; me
   null.const
   i64.const 0
   struct.new 40   ; std_task$Waiter
-  local.set 6   ; $struct_26
-  local.get 5   ; $field_23
-  local.get 6   ; $struct_26
+  local.set 6   ; $struct_27
+  local.get 5   ; $field_24
+  local.get 6   ; $struct_27
   array.push 40   ; std_task$Waiter
   local.get 0   ; arg 0
   local.get 2   ; me

@@ -103,7 +103,7 @@ string 10 "square "
 string 11 "\n"
 string 12 ""
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=4 param_types=9,4,3 param_c_out= param_by_address= (ref,i64,string) -> i64
+import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=4 param_types=9,4,3,5 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
 import 2 take_back std_core$Runtime$take_back service=take_back result_type=5 param_types=4 param_c_out= param_by_address= (i64) -> bool
 import 3 worker_count std_core$Runtime$worker_count service=worker_count result_type=4 () -> i64
 import 4 park_count std_core$Runtime$park_count service=park_count result_type=4 () -> i64
@@ -631,21 +631,16 @@ fn 17 std_task$start_fork__AnyObject (ref) -> ref
   i64.const -1
   struct.new 17   ; std_task$Fork__AnyObject
   local.tee 1   ; $struct_3
-  struct.get 17 2   ; std_task$Fork__AnyObject.mutex
-  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 1   ; $struct_3
   struct.new 18   ; __lambda_env_std_task_47
   make_closure 18 9   ; __lambda_std_task_46 fn
   i64.const -1
   string.const 12   ; ""
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
   struct.set 17 1   ; std_task$Fork__AnyObject.thread
-  local.get 1   ; $struct_3
-  struct.get 17 2   ; std_task$Fork__AnyObject.mutex
-  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 1   ; $struct_3
   return
 end
@@ -674,21 +669,16 @@ fn 19 std_task$start_fork__bool (ref) -> ref
   i64.const -1
   struct.new 20   ; std_task$Fork__bool
   local.tee 1   ; $struct_3
-  struct.get 20 2   ; std_task$Fork__bool.mutex
-  call.import 10   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
-  local.get 1   ; $struct_3
   struct.new 21   ; __lambda_env_std_task_39
   make_closure 20 9   ; __lambda_std_task_38 fn
   i64.const -1
   string.const 12   ; ""
+  bool.const true
   call.import 1   ; std_core$Runtime$spawn_thread
   local.set 3   ; $call_14
   local.get 1   ; $struct_3
   local.get 3   ; $call_14
   struct.set 20 1   ; std_task$Fork__bool.thread
-  local.get 1   ; $struct_3
-  struct.get 20 2   ; std_task$Fork__bool.mutex
-  call.import 11   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 1   ; $struct_3
   return
 end

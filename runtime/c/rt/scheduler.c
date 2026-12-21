@@ -1936,14 +1936,11 @@ static char* vader_scheduler_copy_site(vader_atom_t site) {
     return copy;
 }
 
-int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site) {
+int64_t vader_scheduler_spawn_thread(vader_fn_t* entry, int64_t number, vader_atom_t site,
+                                     bool stealable) {
     char* copied_site = vader_scheduler_copy_site(site);
     vader_scheduler_enter();
     int64_t launcher = vader_virtual_thread_current();
-    /* Launched under a lock, it waits unstarted, for its launcher's worker or a
-     * free one to take; on one worker too, where the lock is only a bit.
-     * Otherwise its launcher's worker takes it at once, and keeps it. */
-    int stealable = vader_worker.in_monitor;
     int64_t thread = vader_virtual_thread_create_unstarted(entry);
     if (!stealable) vader_virtual_thread_adopt_unstarted(thread);
     /* A fork takes the number of the task it forks. */
@@ -1965,6 +1962,11 @@ int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t si
     vader_scheduler_unlock();
     if (rouse) vader_scheduler_rouse_one_but(NULL);
     return thread;
+}
+
+/* What the bootstrap seed calls: stealable when launched under a lock. */
+int64_t vader_scheduler_spawn(vader_fn_t* entry, int64_t number, vader_atom_t site) {
+    return vader_scheduler_spawn_thread(entry, number, site, vader_worker.in_monitor != 0u);
 }
 
 /* Under the worker's lock, which a thief takes to pop the oldest end of the

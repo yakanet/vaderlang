@@ -83,8 +83,8 @@ serve_thread_primitive :: fn(
     .SchedulerParkingLock -> take_parking_lock(args[0], origin)
     .SchedulerParkingUnlock -> let_go_parking_lock(args[0], origin)
     .SchedulerWake -> on_i64(args[0], origin, "wake", (n) -> wake(n))
-    // A guest's mutex holds no lock of the host: its threads start as they are
-    // launched, and none is taken back.
+    // A guest's thread is never stealable: it starts as it is launched, and none
+    // is taken back.
     .SchedulerTakeBack -> HostOk { .value = BoolVal(false) }
     // One system thread runs every guest thread, each on a thread of the host's
     // own, which counts its parks.

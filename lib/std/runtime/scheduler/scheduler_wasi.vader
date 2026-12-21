@@ -84,8 +84,15 @@ wasi_scheduler :: fn() -> WasiScheduler {
     return WasiScheduler { .threads = [main] }
 }
 
+// One host thread runs every thread, which starts as it is launched: `stealable`
+// changes nothing.
 @target(.Wasi)
-spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 {
+spawn_thread :: fn(
+    entry: fn() -> void,
+    number: i64,
+    site: string = "",
+    stealable: bool = false,
+) -> i64 {
     s :: wasi_scheduler()
     launcher :: running(s)
     fork :: number < 0
