@@ -122,6 +122,12 @@ static size_t g_worker_count;
 
 static void vader_alloc_limit_refresh(vader_worker_t* w);
 static void vader_alloc_limit_refresh_all(void);
+/* Give the young budget of the program back whole: every young generation is
+ * empty, or holds only what the old generation had no room for. */
+static void vader_young_refill(void);
+/* Commit the to-space of `w` for what every from-space holds, which a minor
+ * may copy there whole. */
+static void vader_young_commit_to_space(vader_worker_t* w);
 /* Give `w` a heap of its own and list it among the workers. */
 static void vader_gc_worker_init(vader_worker_t* w);
 /* Read the whole number in `env_name`, from `min` to `max`; `fallback` when

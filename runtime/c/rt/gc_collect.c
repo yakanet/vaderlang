@@ -762,6 +762,7 @@ static void vader_gc_minor_trace(vader_worker_t* w, bool collector) {
     if (w->cycle == VADER_CYCLE_NONE) w->cycle = VADER_CYCLE_MINOR;
 
     young->to.cur = young->to.base;
+    vader_young_commit_to_space(w);
     char* young_scan = young->to.base;
     w->gray_len = 0;                                     /* promotions queue here */
 
@@ -804,6 +805,7 @@ static void vader_gc_minor_finish(vader_worker_t* w) {
     } else {
         young->from.cur = young->from.base;
     }
+    w->young_granted = young->from.cur;
     vader_alloc_limit_refresh(w);
     if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_minor(w, abandoned.base, abandoned.cur);
     if (VADER_UNLIKELY(g_gc_poison)) {
@@ -828,6 +830,7 @@ static void vader_gc_minor_finish(vader_worker_t* w) {
  * the old generation had no room for: the lists of the threads that ran are
  * forgotten only when every young generation is empty. */
 static bool vader_gc_minor_finish_all(void) {
+    vader_young_refill();
     bool empty = true;
     for (size_t i = 0; i < g_worker_count; i++) {
         vader_gc_minor_finish(g_workers[i]);

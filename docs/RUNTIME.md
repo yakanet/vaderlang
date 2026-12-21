@@ -411,8 +411,15 @@ rarely
 ([ADR 0007](adr/0007-generational-gc-copying-young-non-moving-old.md)). The sizes
 below are the defaults of `runtime/c/rt/internal.h`.
 
-- **Young** is a pair of semi-spaces, 64 MB each, where allocation
-  bumps a pointer. A **minor** collection copies every live young object into the
+- **Young** is a budget of 64 MB for the whole program, what the workers
+  allocate together between two minors, which runs when it is used up. Each
+  worker reserves a pair of semi-spaces of that size, where allocation bumps a
+  pointer, and fills its from-space a piece of the budget at a time: a
+  sixty-fourth of it, between 16 KB and 1 MB. A piece is
+  committed as it is taken, so a worker that allocates little holds little, on
+  Windows too
+  ([ADR 0244](adr/0244-the-young-generation-is-a-budget-of-the-program.md)).
+  A **minor** collection copies every live young object into the
   old generation at its first collection
   ([ADR 0104](adr/0104-a-young-survivor-is-promoted-at-its-first-collection.md)),
   and leaves it young only when the old generation is full. Young grows only to fit
@@ -630,7 +637,7 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 |---|---|
 | `VADER_GC_RAM_PERCENT` | the share of physical memory the old reservation is computed from |
 | `VADER_GC_OLD_MAX` | the old reservation's size, in place of the share |
-| `VADER_GC_YOUNG_BYTES`, `VADER_GC_YOUNG_MAX` | a semi-space's size, and its hard limit |
+| `VADER_GC_YOUNG_BYTES`, `VADER_GC_YOUNG_MAX` | the young budget of the program and a semi-space's size, and its hard limit |
 | `VADER_GC_STRESS` | a minor at every allocation |
 | `VADER_GC_STRESS_MAJOR` | a major at every allocation |
 | `VADER_GC_STRESS_SWITCH` | a major at every switch between virtual threads |

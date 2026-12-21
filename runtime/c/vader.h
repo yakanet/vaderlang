@@ -1302,18 +1302,20 @@ typedef struct {
     void**            parking_wait;
 } vader_thread_state_t;
 
-/* A bump region: objects from `base` up to `cur`, room up to `end`. */
+/* A bump region: objects from `base` up to `cur`, room up to `end`. The system
+ * backs it from `base` up to `committed`: a page above takes no write. */
 typedef struct {
     char* base;
     char* cur;
     char* end;
+    char* committed;
 } vader_arena_t;
 
 /* A young generation: a pair of semi-spaces that swap roles at each minor. */
 typedef struct {
     vader_arena_t from;
     vader_arena_t to;
-    char*         block;        /* malloc'd contiguous backing: span both semi-spaces */
+    char*         block;        /* reserved contiguous backing: span both semi-spaces */
     size_t        half_bytes;   /* size of one semi-space */
 } vader_gen_t;
 
@@ -1384,10 +1386,13 @@ typedef struct vader_worker {
     /* Its young generation: it allocates there, and every minor collects it
      * with the others, since any worker may hold a pointer into it. */
     vader_gen_t                  young;
-    /* The bound the inline bump of `vader_gc_alloc` tests against: the end of
-     * `young.from`, or NULL to send every allocation to the slow path. A major
-     * of another worker sets it to NULL to stop this one there. */
+    /* The bound the inline bump of `vader_gc_alloc` tests against:
+     * `young_granted`, or NULL to send every allocation to the slow path. A
+     * major of another worker sets it to NULL to stop this one there. */
     _Atomic(char*)               alloc_limit;
+    /* The end of the part of `young.from` taken from the young budget of the
+     * program since the last minor: the worker fills `young.from` that far. */
+    char*                        young_granted;
     /* Its card table, one byte per `VADER_CARD_BYTES` of the old reservation: a
      * card is dirty where an old object may point into its young generation.
      * `card_shadow` is the copy a minor scans while it cleans the table. */

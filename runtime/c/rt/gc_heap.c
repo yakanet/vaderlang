@@ -113,9 +113,20 @@ static bool          g_gc_initialized = false;
 static vader_worker_t* g_workers[VADER_WORKERS_MAX];
 static size_t          g_worker_count = 0;
 
-/* The size of a young semi-space (`VADER_GC_YOUNG_BYTES`). Set once in
- * `vader_gc_init`. */
+/* The young budget of the program, what all workers allocate between two
+ * minors, and the size of each worker's semi-space (`VADER_GC_YOUNG_BYTES`), a
+ * whole number of steps. Set once in `vader_gc_init`. */
 static size_t        g_young_bytes = 0;
+
+/* Young is committed a whole step at a time from the base of a semi-space, so
+ * that a commit starts on a page. */
+#define VADER_YOUNG_STEP (16u * 1024u)
+/* A worker takes the budget a piece at a time: a sixty-fourth of it, so that
+ * the workers share it, this much at most. Set with `g_young_bytes`. */
+#define VADER_YOUNG_PIECE_MAX (1024u * 1024u)
+static size_t         g_young_piece = 0;
+/* What is left of the budget until the next minor refills it. */
+static _Atomic size_t g_young_left = 0;
 
 /* Hard caps: the size of the old reservation and of one young semi-space.
  * Env-tunable (VADER_GC_OLD_MAX / VADER_GC_YOUNG_MAX) so a too-large live set
@@ -130,10 +141,10 @@ static bool g_count_allocations = false;
 /* Set `w->alloc_limit`: NULL before init, under the stress modes, once
  * allocations are counted, which act on or count every allocation, and while a
  * collection waits for the workers to stop at the slow path. Refreshed
- * whenever `w->young.from` moves and when counting turns on; the stress flags
+ * whenever `w->young_granted` moves and when counting turns on; the stress flags
  * are set before the first carve. */
 static void vader_alloc_limit_refresh(vader_worker_t* w) {
-    char* limit = w->young.from.end;
+    char* limit = w->young_granted;
     if (g_gc_stress || g_gc_stress_major || g_count_allocations) limit = NULL;
     atomic_store(&w->alloc_limit, limit);
     /* After the store: a major that asked before it sets the limit to NULL
@@ -158,6 +169,66 @@ void vader_gc_count_allocations(void) {
 
 static size_t vader_gc_align(size_t n) {
     return (n + (VADER_GC_ALIGN - 1u)) & ~(size_t)(VADER_GC_ALIGN - 1u);
+}
+
+static size_t vader_young_steps(size_t n) {
+    return (n + (VADER_YOUNG_STEP - 1u)) & ~(size_t)(VADER_YOUNG_STEP - 1u);
+}
+
+/* Have the system back the space from `base` up to `needed` at least, a whole
+ * `step` at a time, `limit` at most: `*committed` is where it backs it so far.
+ * `refused` is the trap when the system refuses. */
+static void vader_commit_up_to(char** committed, char* base, char* limit, char* needed, size_t step,
+                               const char* refused) {
+    if (needed <= *committed) return;
+    size_t steps = ((size_t)(needed - base) + step - 1u) / step;
+    char* end = base + steps * step;
+    if (end > limit) end = limit;
+    if (!vader_os_commit(*committed, (size_t)(end - *committed))) vader_trap(refused);
+    *committed = end;
+}
+
+static void vader_young_commit(vader_arena_t* arena, char* needed) {
+    vader_commit_up_to(&arena->committed, arena->base, arena->end, needed, VADER_YOUNG_STEP,
+                       "vader_gc: the system refused to commit young space");
+}
+
+static void vader_young_commit_to_space(vader_worker_t* w) {
+    /* A worker may copy there what another one allocated: whichever reaches a
+     * young object first copies it (docs/adr/0228). */
+    size_t held = 0;
+    for (size_t i = 0; i < g_worker_count; i++) {
+        held += (size_t)(g_workers[i]->young.from.cur - g_workers[i]->young.from.base);
+    }
+    vader_gen_t* young = &w->young;
+    size_t room = (size_t)(young->to.end - young->to.base);
+    if (held > room) held = room;
+    vader_young_commit(&young->to, young->to.base + held);
+}
+
+static void vader_young_refill(void) {
+    atomic_store(&g_young_left, g_young_bytes);
+}
+
+/* Take for `w` a piece of the young budget that holds `aligned` bytes, the
+ * whole budget at most: false when too little is left, which a minor refills. */
+static bool vader_young_take(vader_worker_t* w, size_t aligned) {
+    size_t need = aligned;
+    if (need < g_young_piece) need = g_young_piece;
+    if (need > g_young_bytes) need = g_young_bytes;
+    size_t left = atomic_load(&g_young_left);
+    do {
+        if (left < need) return false;
+    } while (!atomic_compare_exchange_weak(&g_young_left, &left, left - need));
+    vader_arena_t* from = &w->young.from;
+    char* start = w->young_granted;
+    if (start < from->cur) start = from->cur;
+    char* end = start + need;
+    if (end > from->end) end = from->end;
+    vader_young_commit(from, end);
+    w->young_granted = end;
+    vader_alloc_limit_refresh(w);
+    return true;
 }
 
 static bool vader_in_young_from(const vader_worker_t* w, const void* p) {
@@ -284,14 +355,8 @@ static bool vader_env_bool(const char* env_name) {
  * object takes a region of its own, and one system call per region is thousands
  * of them in a compile. */
 static void vader_old_commit_to(char* needed) {
-    if (needed <= g_old_committed) return;
-    size_t steps = ((size_t)(needed - g_old_block) + VADER_OLD_COMMIT_STEP - 1u) / VADER_OLD_COMMIT_STEP;
-    char* end = g_old_block + steps * VADER_OLD_COMMIT_STEP;
-    if (end > g_old_block_end) end = g_old_block_end;
-    if (!vader_os_commit(g_old_committed, (size_t)(end - g_old_committed))) {
-        vader_trap("vader_old_commit_to: could not commit the old generation (out of commit charge)");
-    }
-    g_old_committed = end;
+    vader_commit_up_to(&g_old_committed, g_old_block, g_old_block_end, needed, VADER_OLD_COMMIT_STEP,
+                       "vader_old_commit_to: could not commit the old generation (out of commit charge)");
 }
 
 /* Commit the region table up to `entries` at least, a whole step at a time. */
@@ -556,18 +621,23 @@ static size_t vader_clamp_size(size_t x, size_t lo, size_t hi) {
     return x < lo ? lo : (x > hi ? hi : x);
 }
 
-/* Lay both halves of `w`'s young generation out over `block`: from-space first,
- * allocation resuming at `from_cur`, then an empty to-space. */
-static void vader_young_carve(vader_worker_t* w, char* block, size_t half, char* from_cur) {
+/* Lay both halves of `w`'s young generation out over `block`, committed whole
+ * or not at all: from-space first, allocation resuming at `from_cur`, then an
+ * empty to-space. */
+static void vader_young_carve(vader_worker_t* w, char* block, size_t half, char* from_cur,
+                              bool committed) {
     vader_gen_t* young = &w->young;
-    young->block      = block;
-    young->half_bytes = half;
-    young->from.base  = block;
-    young->from.cur   = from_cur;
-    young->from.end   = block + half;
-    young->to.base    = block + half;
-    young->to.cur     = young->to.base;
-    young->to.end     = young->to.base + half;
+    young->block          = block;
+    young->half_bytes     = half;
+    young->from.base      = block;
+    young->from.cur       = from_cur;
+    young->from.end       = block + half;
+    young->to.base        = block + half;
+    young->to.cur         = young->to.base;
+    young->to.end         = young->to.base + half;
+    young->from.committed = committed ? young->from.end : young->from.base;
+    young->to.committed   = committed ? young->to.end : young->to.base;
+    w->young_granted      = from_cur;
     vader_alloc_limit_refresh(w);
 }
 
@@ -575,9 +645,10 @@ static void vader_young_carve(vader_worker_t* w, char* block, size_t half, char*
  * reservation, which it dirties alone. Untouched, the table costs no memory. */
 static void vader_gc_worker_init(vader_worker_t* w) {
     if (g_worker_count == VADER_WORKERS_MAX) vader_trap("vader_gc: too many workers");
-    char* young_block = (char*) malloc(g_young_bytes * 2u);
-    if (young_block == NULL) vader_trap("vader_gc_init: young arena malloc failed");
-    vader_young_carve(w, young_block, g_young_bytes, young_block);
+    /* Reserved, not committed: a worker that allocates little holds little. */
+    char* young_block = vader_os_reserve(g_young_bytes * 2u);
+    if (young_block == NULL) vader_trap("vader_gc_init: young reservation failed (out of address space)");
+    vader_young_carve(w, young_block, g_young_bytes, young_block, false);
     /* The card tables end on a whole group, which a minor copies at once. */
     size_t groups = vader_card_groups_of(g_card_count);
     w->cards = (uint8_t*) calloc(groups * VADER_CARD_GROUP, 1u);
@@ -641,7 +712,10 @@ void vader_gc_init(void) {
      * VADER_GC_OLD_MAX env var below still overrides). Derive the old reservation
      * cap from physical RAM; fall back to the fixed #defines when RAM can't be
      * read. Young is not scaled: it keeps its size unless an object needs more. */
-    g_young_bytes = vader_gc_env_bytes("VADER_GC_YOUNG_BYTES", (size_t) VADER_GC_YOUNG_BYTES);
+    g_young_bytes = vader_young_steps(vader_gc_env_bytes("VADER_GC_YOUNG_BYTES", (size_t) VADER_GC_YOUNG_BYTES));
+    g_young_piece = vader_clamp_size(vader_young_steps(g_young_bytes / 64u), VADER_YOUNG_STEP,
+                                     VADER_YOUNG_PIECE_MAX);
+    vader_young_refill();
     size_t ram = vader_os_physical_ram();
     size_t old_max_default  = (size_t) VADER_GC_OLD_MAX;
     double pct = vader_gc_env_percent("VADER_GC_RAM_PERCENT", (double) VADER_GC_RAM_PERCENT);
@@ -697,7 +771,7 @@ void vader_gc_shutdown(void) {
     if (!g_gc_initialized) return;
     for (size_t i = 0; i < g_worker_count; i++) {
         vader_worker_t* w = g_workers[i];
-        free(w->young.block);
+        vader_os_release(w->young.block, w->young.half_bytes * 2u);
         memset(&w->young, 0, sizeof w->young);
         vader_alloc_limit_refresh(w);
         free(w->cards);
@@ -752,30 +826,36 @@ static void* vader_gc_alloc_young_unchecked(vader_worker_t* w, size_t aligned) {
  * table or write-barrier bounds. NULL malloc is the real RAM ceiling. */
 static void vader_young_grow_to(vader_worker_t* w, size_t new_half) {
     vader_gen_t* young = &w->young;
-    char* new_block = (char*) malloc(new_half * 2u);
+    char* new_block = vader_os_reserve(new_half * 2u);
+    if (new_block != NULL && !vader_os_commit(new_block, new_half * 2u)) {
+        vader_os_release(new_block, new_half * 2u);
+        new_block = NULL;
+    }
     if (new_block == NULL) {
         fprintf(stderr,
-            "vader_young_grow: malloc failed growing young arena to %zu MB x 2 "
+            "vader_young_grow: no memory to grow the young arena to %zu MB x 2 "
             "(cap VADER_GC_YOUNG_MAX = %zu MB), out of RAM\n",
             new_half / (1024u * 1024u),
             g_young_max_bytes / (1024u * 1024u));
         vader_trap("vader_young_grow: out of memory (RAM ceiling)");
     }
     char* old_block = young->block;
+    size_t old_bytes = young->half_bytes * 2u;
     /* Stopped before the to-space changes: a minor of another worker would
      * otherwise copy into it and swap. */
     while (!vader_gc_stop_world(false)) continue;
-    young->to.base = new_block;
-    young->to.cur  = new_block;
-    young->to.end  = new_block + new_half;
+    young->to.base      = new_block;
+    young->to.cur       = new_block;
+    young->to.end       = new_block + new_half;
+    young->to.committed = young->to.end;
     (void) vader_gc_minor_stopped(w);
     /* With survivors, the minor swapped and `from` is the new block's first
      * half; without, that half is empty and `from` still names the old block,
      * freed below. */
     char* survivors_end = new_block;
     if (young->from.base == new_block) survivors_end = young->from.cur;
-    free(old_block);
-    vader_young_carve(w, new_block, new_half, survivors_end);
+    vader_os_release(old_block, old_bytes);
+    vader_young_carve(w, new_block, new_half, survivors_end, true);
     vader_gc_resume_world(false);
 }
 
@@ -869,8 +949,14 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     /* Major-stress forces a full mark+sweep at every safepoint (debug-only). */
     if (VADER_UNLIKELY(g_gc_stress_major)) vader_major_collect();
     bool young_full = from->cur + aligned > from->end;
+    /* Past its piece, a worker takes another; none left, every young
+     * generation is collected. */
+    if (!young_full && !g_gc_stress && from->cur + aligned >= w->young_granted) {
+        young_full = !vader_young_take(w, aligned);
+    }
     if (VADER_UNLIKELY(young_full || g_gc_stress)) {
         vader_gc_minor(w);
+        (void) vader_young_take(w, aligned);
         if (VADER_UNLIKELY(from->cur + aligned > from->end)) {
             /* Minor didn't free enough: young still holds survivors that did
              * not promote, because the old slab was full or they have not
