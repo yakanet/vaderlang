@@ -15,22 +15,18 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env) {
 	(void) env;
 	std_console$stderr_is_console$keep();
-	return vader_box_obj(1103u, NULL);
+	return vader_box_obj(1116u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = {
-	VADER_STATIC_HEADER(961u), (void*) &vader_fn_tramp_std_console$stderr_is_console$keep, NULL,
-};
+vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_console$stderr_is_console$keep);
 
 vader_box_t vader_fn_tramp_std_console$stdout_is_console$keep(void* env) {
 	(void) env;
 	std_console$stdout_is_console$keep();
-	return vader_box_obj(1103u, NULL);
+	return vader_box_obj(1116u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = {
-	VADER_STATIC_HEADER(961u), (void*) &vader_fn_tramp_std_console$stdout_is_console$keep, NULL,
-};
+vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_console$stdout_is_console$keep);
 
 static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 	return l0 == l1;
@@ -39,7 +35,7 @@ static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 1066u) {
+	if (l1.tag == 1079u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_console$Stream$Equals$equals(l0, l2);
 		return t0;
@@ -303,7 +299,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 	t0 = std_console$is_console(l0);
 	if (t0) {
 		l2 = (int64_t) vader_string_byte_len(l1);
-		vader_array_t* _a0_arr = vader_array_new(421u, 1u, 2u, 1108u);
+		vader_array_t* _a0_arr = vader_array_new(421u, 1u, VADER_ARRAY_KIND_U16, 1121u);
 		((uint16_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint16_t) INT32_C(0);
 		t1 = (void*) _a0_arr;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);

@@ -90,8 +90,8 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 	vader_gc_count_allocations();
 }
 
-static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {
-	return vader_scheduler_spawn(a0, a1, a2);
+static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
+	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
 }
 
 static inline int64_t vader_host_std_core$Runtime$park_count(void) {
@@ -224,10 +224,6 @@ static inline void* vader_host___copy___vader_core_types_AnyType___vader_core_ty
 }
 
 static inline void* vader_host___copy__vader_front_typecheck_ImplMethod__(void* a0) {
-	return vader_deep_copy_ref(a0);
-}
-
-static inline void* vader_host___copy___vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType___(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
 

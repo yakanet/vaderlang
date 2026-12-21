@@ -56,7 +56,7 @@ bool vader_support_text$module_in_scope(vader_string_t l0, void* l1) {
 		if (l0 == l5) {
 			{ vader_gc_top = gc_frame.prev; return true; }
 		}
-		l6 = concat_2(l5, 557u);
+		l6 = concat_2(l5, 552u);
 		t1 = std_string$starts_with(l0, l6);
 		if (t1) {
 			{ vader_gc_top = gc_frame.prev; return true; }
@@ -79,10 +79,10 @@ vader_string_t vader_support_text$sanitise_ident(vader_string_t l0) {
 	void* gc_roots[4] = { &l1, &t0, &l0, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(417u, 0u, 0u, 1102u);
+	vader_array_t* _a0_arr = vader_array_new(417u, 0u, VADER_ARRAY_KIND_BOXED, 1115u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a1_obj, 1667u);
+	vader_obj_header_init(_a1_obj, 1694u);
 	_a1_obj->f_parts = t0;
 	l1 = (void*) _a1_obj;
 	l2 = (int64_t) vader_string_byte_len(l0);

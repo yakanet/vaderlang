@@ -6,17 +6,17 @@ static vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t
 
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_0(void* env) {
 	__defer_std_runtime_scheduler_0(env);
-	return vader_box_obj(1103u, NULL);
+	return vader_box_obj(1116u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_2(void* env) {
 	__defer_std_runtime_scheduler_2(env);
-	return vader_box_obj(1103u, NULL);
+	return vader_box_obj(1116u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_runtime_scheduler_4(void* env) {
 	__defer_std_runtime_scheduler_4(env);
-	return vader_box_obj(1103u, NULL);
+	return vader_box_obj(1116u, NULL);
 }
 
 void __defer_std_runtime_scheduler_0(void* l0) {
@@ -47,12 +47,12 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 	vader_gc_top = &gc_frame;
 	vader_array_push_i64((vader_array_t*) ((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_waiters, l1);
 	vader_struct___defer_env_std_runtime_scheduler_5_t* _a0_obj = (vader_struct___defer_env_std_runtime_scheduler_5_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_runtime_scheduler_5_t));
-	vader_obj_header_init(_a0_obj, 1139u);
+	vader_obj_header_init(_a0_obj, 1154u);
 	_a0_obj->f_cap_0 = l0;
 	_a0_obj->f_cap_1 = l1;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 961u);
+	vader_obj_header_init(_a1_closure, 965u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_4;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -80,10 +80,10 @@ void* std_runtime_scheduler$gate_or_new(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = l0;
 	if (l1 == NULL) {
-		vader_array_t* _a0_arr = vader_array_new(419u, 0u, 8u, 1106u);
+		vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I64, 1119u);
 		l2 = (void*) _a0_arr;
 		vader_struct_std_runtime_scheduler$InitGate_t* _a1_obj = (vader_struct_std_runtime_scheduler$InitGate_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$InitGate_t));
-		vader_obj_header_init(_a1_obj, 1663u);
+		vader_obj_header_init(_a1_obj, 1690u);
 		_a1_obj->f_held = false;
 		_a1_obj->f_owner = INT64_C(0);
 		_a1_obj->f_waiters = l2;
@@ -129,12 +129,12 @@ bool std_runtime_scheduler$run_gated(void* l0, void* l1) {
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_221;
+	t0 = (void*) &vader_data_220;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 961u);
+	vader_obj_header_init(_a1_closure, 965u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_0;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -155,11 +155,11 @@ bool std_runtime_scheduler$run_gated(void* l0, void* l1) {
 	((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_held = true;
 	((vader_struct_std_runtime_scheduler$InitGate_t*) l0)->f_owner = l2;
 	vader_struct___defer_env_std_runtime_scheduler_3_t* _a2_obj = (vader_struct___defer_env_std_runtime_scheduler_3_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_runtime_scheduler_3_t));
-	vader_obj_header_init(_a2_obj, 1138u);
+	vader_obj_header_init(_a2_obj, 1153u);
 	_a2_obj->f_cap_0 = l0;
 	t0 = (void*) _a2_obj;
 	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 961u);
+	vader_obj_header_init(_a3_closure, 965u);
 	_a3_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_2;
 	_a3_closure->env = t0;
 	t0 = (void*) _a3_closure;
@@ -184,7 +184,7 @@ static vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t
 	if (t0) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 3536u);
+		l3 = std_core$write_string_at(l2, l3, 3544u);
 		l3 = std_core$write_int(l2, l3, l0);
 		t1 = std_core$finish_buffer(l2, l3);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -193,7 +193,7 @@ static vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t
 	l3 = (int64_t) vader_string_byte_len(l4);
 	l2 = (void*) vader_buffer_new((size_t) (INT64_C(41) + l3));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 3536u);
+	l3 = std_core$write_string_at(l2, l3, 3544u);
 	l3 = std_core$write_int(l2, l3, l0);
 	l3 = std_core$write_string_at(l2, l3, 62u);
 	l3 = std_core$write_string_at(l2, l3, l4);
@@ -217,10 +217,10 @@ vader_string_t std_runtime_scheduler$thread_name(int64_t l0, vader_string_t l1, 
 	if (!(l0 == INT64_C(0))) {
 		l3 = (void*) vader_buffer_new((size_t) INT64_C(36));
 		l4 = INT64_C(0);
-		l4 = std_core$write_string_at(l3, l4, 1991u);
+		l4 = std_core$write_string_at(l3, l4, 1997u);
 		l4 = std_core$write_int(l3, l4, l0);
 		t0 = std_core$finish_buffer(l3, l4);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 1990u; }
+	{ vader_gc_top = gc_frame.prev; return 1996u; }
 }
