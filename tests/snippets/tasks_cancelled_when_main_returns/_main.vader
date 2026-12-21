@@ -1,32 +1,44 @@
 // When `main` returns, the tasks still running are cancelled: stderr names
 // each one, the run fails, and their defers run, a task's after those of the
-// tasks it launched. Under WASI a sleeping task leaves once its sleep ends,
-// so the sleeps stay short.
+// tasks it launched.
+//
+// Each task says on `waiting` that it got there, then waits for a message nobody
+// sends: `main` returns once all three said so. Two tasks with no link unwind at
+// the same time: the first writes its defer to stderr, after the names, where no
+// other line races with it.
 module "snippet"
 
 import "std/console"
 import "std/task"
-import "std/time"
 
 main :: fn() -> i32 {
+    waiting :: Channel<i32> { .capacity = 3 }
+    never :: Channel<i32> { .capacity = 1 }
     _ :: launch(
         fn() {
-            defer println("first defers")
-            sleep(5.millis())
+            defer eprintln("first defers")
+            waiting.send(1)
+            _ :: never.receive()
             println("never")
         },
     )
     _ :: launch(
         fn() {
-            inner :: launch(fn() {
-                defer println("inner defers")
-                sleep(20.millis())
-            })
+            inner :: launch(
+                fn() {
+                    defer println("inner defers")
+                    waiting.send(3)
+                    _ :: never.receive()
+                },
+            )
             defer println("second defers")
+            waiting.send(2)
             inner.join()
         },
     )
-    sleep(1.millis())
+    for _ in 0..<3 {
+        _ :: waiting.receive()
+    }
     println("main returns")
     return 0
 }

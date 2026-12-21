@@ -2,59 +2,124 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      _: Task<void> = std.task.launch<void>(__lambda_snippet_0, SourceLocation {
+      waiting: Channel<i32> = Channel<i32> {
+          .capacity = i64(3),
+          .mutex = Mutex { .word = u32(0) },
+          .messages = Queue<i32> {
+              .items = [] :i32[*],
+              .head = i64(0),
+              .size = i64(0),
+          },
+          .closed = false,
+          .senders = Waiters {
+              .parked = Queue<AnyObject> {
+                  .items = [] :AnyObject[*],
+                  .head = i64(0),
+                  .size = i64(0),
+              },
+              .woken = false,
+          },
+          .receivers = Waiters {
+              .parked = Queue<AnyObject> {
+                  .items = [] :AnyObject[*],
+                  .head = i64(0),
+                  .size = i64(0),
+              },
+              .woken = false,
+          },
+      }
+      never: Channel<i32> = Channel<i32> {
+          .capacity = i64(1),
+          .mutex = Mutex { .word = u32(0) },
+          .messages = Queue<i32> {
+              .items = [] :i32[*],
+              .head = i64(0),
+              .size = i64(0),
+          },
+          .closed = false,
+          .senders = Waiters {
+              .parked = Queue<AnyObject> {
+                  .items = [] :AnyObject[*],
+                  .head = i64(0),
+                  .size = i64(0),
+              },
+              .woken = false,
+          },
+          .receivers = Waiters {
+              .parked = Queue<AnyObject> {
+                  .items = [] :AnyObject[*],
+                  .head = i64(0),
+                  .size = i64(0),
+              },
+              .woken = false,
+          },
+      }
+      _: Task<void> = std.task.launch<void>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = waiting, .cap_1 = never }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_cancelled_when_main_returns/_main.vader",
-          .line = 12,
+          .line = 17,
           .column = 10,
       })
-      _: Task<Cancelled | void> = std.task.launch<Cancelled | void>(__lambda_snippet_3, SourceLocation {
+      _: Task<Cancelled | void> = std.task.launch<Cancelled | void>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = waiting, .cap_1 = never }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_cancelled_when_main_returns/_main.vader",
-          .line = 19,
+          .line = 25,
           .column = 10,
       })
-      std.task.sleep(std.time.millis(i64(1)))
+      {
+          _: i32 = 0
+          for _ < 3 {
+              _: Closed | i32 = std.task.receive<i32>(waiting)
+          } @step {
+              _ = _ +% 1
+          }
+      }
       std.console.println<string>("main returns")
       return 0
   }
-  __defer_env_snippet_2 :: struct {}
-  __defer_snippet_1 :: fn(__env_0: __defer_env_snippet_2) -> void {
-      std.console.println<string>("first defers")
+  __defer_env_snippet_3 :: struct {}
+  __defer_snippet_2 :: fn(__env_0: __defer_env_snippet_3) -> void {
+      std.console.eprintln<string>("first defers")
   }
-  __lambda_snippet_0 :: fn() -> void {
-      @defer_push(@closure(__defer_snippet_1, __defer_env_snippet_2 {}))
-      std.task.sleep(std.time.millis(i64(5)))
+  __lambda_env_snippet_1 :: struct { cap_0: Channel<i32>, cap_1: Channel<i32> }
+  __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1) -> void {
+      @defer_push(@closure(__defer_snippet_2, __defer_env_snippet_3 {}))
+      std.task.send<i32>(__env_0.cap_0, 1)
+      _: Closed | i32 = std.task.receive<i32>(__env_0.cap_1)
       std.console.println<string>("never")
       @defer_run(1)
   }
-  __defer_env_snippet_6 :: struct {}
-  __defer_snippet_5 :: fn(__env_0: __defer_env_snippet_6) -> void {
+  __defer_env_snippet_9 :: struct {}
+  __defer_snippet_8 :: fn(__env_0: __defer_env_snippet_9) -> void {
       std.console.println<string>("inner defers")
   }
-  __lambda_snippet_4 :: fn() -> void {
-      @defer_push(@closure(__defer_snippet_5, __defer_env_snippet_6 {}))
-      std.task.sleep(std.time.millis(i64(20)))
+  __lambda_env_snippet_7 :: struct { cap_0: Channel<i32>, cap_1: Channel<i32> }
+  __lambda_snippet_6 :: fn(__env_0: __lambda_env_snippet_7) -> void {
+      @defer_push(@closure(__defer_snippet_8, __defer_env_snippet_9 {}))
+      std.task.send<i32>(__env_0.cap_0, 3)
+      _: Closed | i32 = std.task.receive<i32>(__env_0.cap_1)
       @defer_run(1)
   }
-  __defer_env_snippet_8 :: struct {}
-  __defer_snippet_7 :: fn(__env_0: __defer_env_snippet_8) -> void {
+  __defer_env_snippet_11 :: struct {}
+  __defer_snippet_10 :: fn(__env_1: __defer_env_snippet_11) -> void {
       std.console.println<string>("second defers")
   }
-  __lambda_snippet_3 :: fn() -> Cancelled | void {
-      inner: Task<void> = std.task.launch<void>(__lambda_snippet_4, SourceLocation {
+  __lambda_env_snippet_5 :: struct { cap_0: Channel<i32>, cap_1: Channel<i32> }
+  __lambda_snippet_4 :: fn(__env_1: __lambda_env_snippet_5) -> Cancelled | void {
+      inner: Task<void> = std.task.launch<void>(@closure(__lambda_snippet_6, __lambda_env_snippet_7 { .cap_0 = __env_1.cap_0, .cap_1 = __env_1.cap_1 }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_cancelled_when_main_returns/_main.vader",
-          .line = 21,
+          .line = 27,
           .column = 22,
       })
-      @defer_push(@closure(__defer_snippet_7, __defer_env_snippet_8 {}))
-      __block_1: Cancelled | void = std.task.join<void>(inner)
+      @defer_push(@closure(__defer_snippet_10, __defer_env_snippet_11 {}))
+      std.task.send<i32>(__env_1.cap_0, 2)
+      __block_2: Cancelled | void = std.task.join<void>(inner)
       @defer_run(1)
-      __block_1
+      __block_2
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
@@ -66,7 +131,21 @@
   }
 
 ## lowered in dependencies
+  std/collections
+    fn std.collections.Queue<AnyObject>.peek  // std_collections$Queue$std_core$Peek$peek__AnyObject
+    fn std.collections.Queue<i32>.peek  // std_collections$Queue$std_core$Peek$peek__i32
+    fn std.collections.is_empty<i32>  // std_collections$is_empty__i32
+    fn std.collections.len<i32>  // std_collections$len__i32
+    fn std.collections.push<Parked>  // std_collections$push__std_task_Parked
+    fn std.collections.push<i32>  // std_collections$push__i32
+    fn std.collections.remove_first<Parked>  // std_collections$remove_first__std_task_Parked
+    fn std.collections.remove_first<i32>  // std_collections$remove_first__i32
+    fn std.collections.ring_index  // std_collections$ring_index
+    struct std.collections.Queue<AnyObject>  // std_collections$Queue__AnyObject
+    struct std.collections.Queue<Parked>  // std_collections$Queue__std_task_Parked
+    struct std.collections.Queue<i32>  // std_collections$Queue__i32
   std/console
+    fn std.console.eprintln<string>  // std_console$eprintln__string
     fn std.console.println<string>  // std_console$println__string
     fn std.console.write  // std_console$write
     fn std.console.write_bytes  // std_console$write_bytes
@@ -94,6 +173,7 @@
     struct std.core.Buffer  // std_core$Buffer
     struct std.core.Cancelled  // std_core$Cancelled
     struct std.core.SourceLocation  // std_core$SourceLocation
+    struct std.core.Stop  // std_core$Stop
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
@@ -121,56 +201,75 @@
     global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_0
-    fn __defer_std_task_10
+    fn __defer_std_task_12
+    fn __defer_std_task_14
     fn __defer_std_task_2
+    fn __defer_std_task_6
     fn __defer_std_task_8
+    fn __lambda_std_task_10
     fn __lambda_std_task_4
-    fn __lambda_std_task_6
+    fn std.task.Channel<i32>.next  // std_task$Channel$std_core$Iterator$next__i32
     fn std.task.Task<Any>.equals  // std_task$Task$std_core$Equals$equals__Any
     fn std.task.Task<Any>.to_string  // std_task$Task$std_core$Display$to_string__Any
     fn std.task.Task<void>.equals  // std_task$Task$std_core$Equals$equals__void
     fn std.task.Task<void>.to_string  // std_task$Task$std_core$Display$to_string__void
+    fn std.task.await_message<i32>  // std_task$await_message__i32
+    fn std.task.await_room<i32>  // std_task$await_room__i32
     fn std.task.end<Any>  // std_task$end__Any
     fn std.task.end<void>  // std_task$end__void
+    fn std.task.first_waiting  // std_task$first_waiting
+    fn std.task.gave_up_receiving<i32>  // std_task$gave_up_receiving__i32
+    fn std.task.gave_up_sending<i32>  // std_task$gave_up_sending__i32
     fn std.task.join<void>  // std_task$join__void
     fn std.task.launch<Cancelled | void>  // std_task$launch__std_core_Cancelled___void
     fn std.task.launch<void>  // std_task$launch__void
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<void>  // std_task$outcome__void
+    fn std.task.put<i32>  // std_task$put__i32
+    fn std.task.receive<i32>  // std_task$receive__i32
     fn std.task.run<Any>  // std_task$run__Any
     fn std.task.run<void>  // std_task$run__void
-    fn std.task.sleep  // std_task$sleep
+    fn std.task.send<i32>  // std_task$send__i32
     fn std.task.start<Any>  // std_task$start__Any
     fn std.task.start<void>  // std_task$start__void
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<void>  // std_task$stop_waiting__void
+    fn std.task.taken<i32>  // std_task$taken__i32
+    fn std.task.wake_first  // std_task$wake_first
     fn std_task$Task$std_core$Equals$equals__void$guard
     fn std_task$started$keep
     fn std_task$started$singleton
     struct __defer_env_std_task_1
-    struct __defer_env_std_task_11
+    struct __defer_env_std_task_13
+    struct __defer_env_std_task_15
     struct __defer_env_std_task_3
+    struct __defer_env_std_task_7
     struct __defer_env_std_task_9
+    struct __lambda_env_std_task_11
     struct __lambda_env_std_task_5
-    struct __lambda_env_std_task_7
     struct std.task.AtomicInt  // std_task$AtomicInt
+    struct std.task.Channel<i32>  // std_task$Channel__i32
+    struct std.task.Closed  // std_task$Closed
     struct std.task.Group  // std_task$Group
+    struct std.task.Parked  // std_task$Parked
     struct std.task.Task<Any>  // std_task$Task__Any
     struct std.task.Task<Cancelled | void>  // std_task$Task__std_core_Cancelled___void
     struct std.task.Task<void>  // std_task$Task__void
     struct std.task.Waiter  // std_task$Waiter
+    struct std.task.Waiters  // std_task$Waiters
   std/time
-    fn std.time.millis  // std_time$millis
     fn std_time$Duration$Equals$equals
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
+    fn system.posix.read  // system_posix$read
     fn system.posix.write  // system_posix$write
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
     struct system.posix.Timespec  // system_posix$Timespec
   system/windows
+    fn system.windows.send  // system_windows$send
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

@@ -23,14 +23,6 @@
         "decorators": []
       },
       {
-        "kind": "ImportDecl",
-        "path": "std/time",
-        "binding": {
-          "kind": "wildcard"
-        },
-        "decorators": []
-      },
-      {
         "kind": "FnDecl",
         "name": "main",
         "visibility": "private",
@@ -43,6 +35,76 @@
         "body": {
           "kind": "BlockExpr",
           "stmts": [
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "waiting"
+              },
+              "type": null,
+              "value": {
+                "kind": "StructLitExpr",
+                "typeName": {
+                  "kind": "GenericInstExpr",
+                  "callee": {
+                    "kind": "IdentExpr",
+                    "name": "Channel"
+                  },
+                  "typeArgs": [
+                    {
+                      "kind": "IdentExpr",
+                      "name": "i32"
+                    }
+                  ]
+                },
+                "items": [
+                  {
+                    "kind": "field",
+                    "name": "capacity",
+                    "value": {
+                      "kind": "IntLitExpr",
+                      "value": "3n"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "never"
+              },
+              "type": null,
+              "value": {
+                "kind": "StructLitExpr",
+                "typeName": {
+                  "kind": "GenericInstExpr",
+                  "callee": {
+                    "kind": "IdentExpr",
+                    "name": "Channel"
+                  },
+                  "typeArgs": [
+                    {
+                      "kind": "IdentExpr",
+                      "name": "i32"
+                    }
+                  ]
+                },
+                "items": [
+                  {
+                    "kind": "field",
+                    "name": "capacity",
+                    "value": {
+                      "kind": "IntLitExpr",
+                      "value": "1n"
+                    }
+                  }
+                ]
+              }
+            },
             {
               "kind": "LetStmt",
               "mutable": false,
@@ -75,7 +137,7 @@
                                 "kind": "CallExpr",
                                 "callee": {
                                   "kind": "IdentExpr",
-                                  "name": "println"
+                                  "name": "eprintln"
                                 },
                                 "args": [
                                   {
@@ -100,27 +162,44 @@
                             "expr": {
                               "kind": "CallExpr",
                               "callee": {
-                                "kind": "IdentExpr",
-                                "name": "sleep"
+                                "kind": "FieldExpr",
+                                "target": {
+                                  "kind": "IdentExpr",
+                                  "name": "waiting"
+                                },
+                                "field": "send"
                               },
                               "args": [
                                 {
                                   "name": null,
                                   "value": {
-                                    "kind": "CallExpr",
-                                    "callee": {
-                                      "kind": "FieldExpr",
-                                      "target": {
-                                        "kind": "IntLitExpr",
-                                        "value": "5n"
-                                      },
-                                      "field": "millis"
-                                    },
-                                    "args": []
+                                    "kind": "IntLitExpr",
+                                    "value": "1n"
                                   },
                                   "spread": false
                                 }
                               ]
+                            }
+                          },
+                          {
+                            "kind": "LetStmt",
+                            "mutable": false,
+                            "binding": {
+                              "kind": "SimpleBinding",
+                              "name": "_"
+                            },
+                            "type": null,
+                            "value": {
+                              "kind": "CallExpr",
+                              "callee": {
+                                "kind": "FieldExpr",
+                                "target": {
+                                  "kind": "IdentExpr",
+                                  "name": "never"
+                                },
+                                "field": "receive"
+                              },
+                              "args": []
                             }
                           }
                         ],
@@ -228,33 +307,54 @@
                                               ]
                                             }
                                           }
+                                        },
+                                        {
+                                          "kind": "ExprStmt",
+                                          "expr": {
+                                            "kind": "CallExpr",
+                                            "callee": {
+                                              "kind": "FieldExpr",
+                                              "target": {
+                                                "kind": "IdentExpr",
+                                                "name": "waiting"
+                                              },
+                                              "field": "send"
+                                            },
+                                            "args": [
+                                              {
+                                                "name": null,
+                                                "value": {
+                                                  "kind": "IntLitExpr",
+                                                  "value": "3n"
+                                                },
+                                                "spread": false
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        {
+                                          "kind": "LetStmt",
+                                          "mutable": false,
+                                          "binding": {
+                                            "kind": "SimpleBinding",
+                                            "name": "_"
+                                          },
+                                          "type": null,
+                                          "value": {
+                                            "kind": "CallExpr",
+                                            "callee": {
+                                              "kind": "FieldExpr",
+                                              "target": {
+                                                "kind": "IdentExpr",
+                                                "name": "never"
+                                              },
+                                              "field": "receive"
+                                            },
+                                            "args": []
+                                          }
                                         }
                                       ],
-                                      "trailing": {
-                                        "kind": "CallExpr",
-                                        "callee": {
-                                          "kind": "IdentExpr",
-                                          "name": "sleep"
-                                        },
-                                        "args": [
-                                          {
-                                            "name": null,
-                                            "value": {
-                                              "kind": "CallExpr",
-                                              "callee": {
-                                                "kind": "FieldExpr",
-                                                "target": {
-                                                  "kind": "IntLitExpr",
-                                                  "value": "20n"
-                                                },
-                                                "field": "millis"
-                                              },
-                                              "args": []
-                                            },
-                                            "spread": false
-                                          }
-                                        ]
-                                      }
+                                      "trailing": null
                                     }
                                   },
                                   "spread": false
@@ -289,6 +389,30 @@
                                 ]
                               }
                             }
+                          },
+                          {
+                            "kind": "ExprStmt",
+                            "expr": {
+                              "kind": "CallExpr",
+                              "callee": {
+                                "kind": "FieldExpr",
+                                "target": {
+                                  "kind": "IdentExpr",
+                                  "name": "waiting"
+                                },
+                                "field": "send"
+                              },
+                              "args": [
+                                {
+                                  "name": null,
+                                  "value": {
+                                    "kind": "IntLitExpr",
+                                    "value": "2n"
+                                  },
+                                  "spread": false
+                                }
+                              ]
+                            }
                           }
                         ],
                         "trailing": {
@@ -311,32 +435,52 @@
               }
             },
             {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "IdentExpr",
-                  "name": "sleep"
-                },
-                "args": [
+              "kind": "ForStmt",
+              "label": null,
+              "form": {
+                "kind": "in",
+                "binding": "_",
+                "iter": {
+                  "kind": "RangeExpr",
+                  "inclusive": false,
+                  "lower": {
+                    "kind": "IntLitExpr",
+                    "value": "0n"
+                  },
+                  "upper": {
+                    "kind": "IntLitExpr",
+                    "value": "3n"
+                  }
+                }
+              },
+              "body": {
+                "kind": "BlockExpr",
+                "stmts": [
                   {
-                    "name": null,
+                    "kind": "LetStmt",
+                    "mutable": false,
+                    "binding": {
+                      "kind": "SimpleBinding",
+                      "name": "_"
+                    },
+                    "type": null,
                     "value": {
                       "kind": "CallExpr",
                       "callee": {
                         "kind": "FieldExpr",
                         "target": {
-                          "kind": "IntLitExpr",
-                          "value": "1n"
+                          "kind": "IdentExpr",
+                          "name": "waiting"
                         },
-                        "field": "millis"
+                        "field": "receive"
                       },
                       "args": []
-                    },
-                    "spread": false
+                    }
                   }
-                ]
-              }
+                ],
+                "trailing": null
+              },
+              "isComptime": false
             },
             {
               "kind": "ExprStmt",
