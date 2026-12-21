@@ -1503,11 +1503,14 @@ static void vader_scheduler_worker_main(void* arg) {
     vader_scheduler_loop();
 }
 
-/* The workers `VADER_THREADS` asks for, read once. */
+/* The workers `VADER_THREADS` asks for, one per processor without it; read
+ * once. */
 static size_t vader_scheduler_pool_size(void) {
     static size_t threads = 0;
     if (threads == 0u) {
-        threads = vader_gc_env_count("VADER_THREADS", 1u, 1u, VADER_WORKERS_MAX,
+        size_t processors = vader_os_processor_count();
+        if (processors > VADER_WORKERS_MAX) processors = VADER_WORKERS_MAX;
+        threads = vader_gc_env_count("VADER_THREADS", processors, 1u, VADER_WORKERS_MAX,
                                      "a whole number of workers, from 1 to 256");
     }
     return threads;

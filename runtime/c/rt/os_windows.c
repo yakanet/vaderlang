@@ -103,6 +103,11 @@ static size_t vader_os_physical_ram(void) {
     return 0;
 }
 
+static size_t vader_os_processor_count(void) {
+    DWORD active = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+    return active > 0 ? (size_t) active : 1u;
+}
+
 /* ---- what the OS reports ------------------------------------------------- */
 
 /* The most events one wait takes; the rest wait for the next. */

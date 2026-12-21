@@ -1768,7 +1768,8 @@ int64_t vader_scheduler_spawn_thread(vader_fn_t* entry, int64_t number, vader_at
  * it still waited unstarted at the top of the worker's ring, and nothing will
  * run it. */
 bool    vader_scheduler_take_back(int64_t thread);
-/* How many workers run the program's threads, `VADER_THREADS`. */
+/* How many workers run the program's threads: `VADER_THREADS`, one per processor
+ * without it. */
 int64_t vader_scheduler_worker_count(void);
 /* How many times the running thread has parked: none before the scheduler starts. */
 int64_t vader_scheduler_park_count(void);

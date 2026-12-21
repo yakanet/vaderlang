@@ -516,6 +516,8 @@ static void vader_os_discard(char* base, char* end);
 static void vader_os_release(char* base, size_t bytes);
 /* Physical RAM in bytes, 0 when the OS does not say. */
 static size_t vader_os_physical_ram(void);
+/* The processors the process may run on, at least 1. */
+static size_t vader_os_processor_count(void);
 /* Nanoseconds on a clock that never goes back, from an origin of its own. */
 static int64_t vader_os_monotonic_ns(void);
 /* Block the process's thread for at least `ns` nanoseconds. */

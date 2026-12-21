@@ -396,9 +396,10 @@ export sleep :: fn(d: Duration) -> void = sleep_for(i64(d))
 
 /// Let the other tasks run, once every so many calls.
 ///
-/// The tasks share one thread and give way to one another only where they
-/// park: a task whose reads and writes never have to wait, a socket that
-/// always has bytes to give, would keep the thread for as long as that lasts.
+/// The tasks of a worker share its thread and give way to one another only
+/// where they park: a task whose reads and writes never have to wait, a socket
+/// that always has bytes to give, would keep the thread for as long as that
+/// lasts.
 /// What reads or writes on behalf of a task calls this at each call, and so
 /// does a loop that computes without parking.
 ///

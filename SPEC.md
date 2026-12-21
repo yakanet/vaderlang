@@ -4796,7 +4796,7 @@ There is no `yield from` or `yield*`: a nested `for` flattens, as in the example
 
 A program runs in tasks. A task runs a function on a stack of its own, beside the code that launched it, and parks where it waits (a `join`, a `sleep`, a full channel, a child process), however deep in its calls: another task runs meanwhile. Nothing marks a function as one that may park. `main` is the first task.
 
-Tasks share one system thread: two of them never run at the same instant. The rules below are those of tasks spread over several cores, so a program keeps its meaning the day they are.
+Tasks run on as many system threads as the processors the program may use, or as many as `VADER_THREADS` says: two of them may run at the same instant, and the rules below keep a program's meaning whatever their number.
 
 ### Tasks
 
@@ -5130,7 +5130,6 @@ The backend translates part of the language so far, and a build stops, naming wh
 
 - An explicit allocator API (arenas, buffers) for performance-critical code.
 - Automatic string marshalling between WebAssembly and JavaScript.
-- Tasks spread over several cores.
 - Networking.
 - External packages.
 - WebAssembly without WASI.

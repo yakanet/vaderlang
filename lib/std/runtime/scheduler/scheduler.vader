@@ -66,8 +66,8 @@ export spawn_thread :: fn(
 @target
 export take_back :: fn(thread: i64) -> bool = Runtime.take_back(thread)
 
-/// How many workers run the program's threads at once: `VADER_THREADS`, 1 by
-/// default.
+/// How many workers run the program's threads at once: `VADER_THREADS`, by
+/// default one per processor the program may use.
 @target
 export worker_count :: fn() -> i64 = Runtime.worker_count()
 

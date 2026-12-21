@@ -143,6 +143,21 @@ static size_t vader_os_physical_ram(void) {
     return 0;
 }
 
+/* On Linux, those of its affinity, which a container or `taskset` narrows: read
+ * by the system call, since `sched_getaffinity` and `CPU_COUNT` are GNU. The
+ * kernel writes as many bytes of the mask as it has processors. */
+static size_t vader_os_processor_count(void) {
+#if defined(__linux__)
+    uint64_t mask[16] = {0};
+    long written = syscall(SYS_sched_getaffinity, 0, sizeof(mask), mask);
+    size_t count = 0;
+    for (long i = 0; i * 8 < written; i++) count += (size_t) __builtin_popcountll(mask[i]);
+    if (count > 0u) return count;
+#endif
+    long online = sysconf(_SC_NPROCESSORS_ONLN);
+    return online > 0 ? (size_t) online : 1u;
+}
+
 /* ---- what the OS reports ------------------------------------------------- */
 
 /* The most events one wait takes; the rest wait for the next. */

@@ -492,7 +492,10 @@ thread's shadow stack and which any thread writes, and the entries of the thread
 no worker has started. Windows switches through
 fibers, whose stacks the system guards.
 
-The scheduler is C and runs on a thread of its own, which runs no Vader code. It
+The scheduler is C and runs on a thread of its own, which runs no Vader code.
+Its workers are system threads, one per processor the process may use unless
+`VADER_THREADS` gives their number
+([ADR 0246](adr/0246-a-program-runs-on-every-processor-it-may-use.md)). It
 runs the ready threads of a worker in the order they became ready. A thread its
 launch says is stealable, as `launch` and the forks of `in_parallel` say, waits
 unstarted and with no stack yet on the worker of the thread that launched it, on
