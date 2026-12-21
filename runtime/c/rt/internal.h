@@ -433,6 +433,8 @@ static bool vader_virtual_thread_may_move(void);
 static bool vader_virtual_thread_move_here(int64_t handle);
 /* Leave the running thread for the live thread `to`. */
 static void vader_virtual_thread_switch(int64_t to);
+/* Fetch into the caches the top of the stack of `thread`, which runs next. */
+static void vader_virtual_thread_prefetch(int64_t thread);
 /* Leave the running thread for the scheduler's. */
 static void vader_virtual_thread_switch_to_scheduler(void);
 /* End the running thread, from as deep in its stack as it is: never returns. */

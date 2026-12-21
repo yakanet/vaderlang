@@ -806,6 +806,24 @@ static void vader_virtual_thread_switch(int64_t to) {
     vader_virtual_thread_switch_to(next);
 }
 
+/* How much of a parked thread's stack, above where it stopped, a switch to it
+ * reads and writes first: the frames of its park and its saved registers. The
+ * size and the step are measured (ADR 0247). */
+#define VADER_VIRTUAL_THREAD_PREFETCH_BYTES 1024
+#define VADER_VIRTUAL_THREAD_PREFETCH_STEP  64
+
+/* A prefetch faults on no address, so a `sp` gone stale costs nothing; a thread
+ * that has ended, or has no stack yet, is skipped. */
+static void vader_virtual_thread_prefetch(int64_t thread) {
+    const vader_virtual_thread_t* t = vader_virtual_thread_of(thread);
+    if (t == NULL || t->sp == NULL) return;
+    const char* top = t->sp;
+    const char* end = top + VADER_VIRTUAL_THREAD_PREFETCH_BYTES;
+    for (const char* at = top; at < end; at += VADER_VIRTUAL_THREAD_PREFETCH_STEP) {
+        __builtin_prefetch(at, 1, 3);
+    }
+}
+
 static void vader_virtual_thread_switch_to_scheduler(void) {
     vader_virtual_thread_switch_to(vader_worker.scheduler);
 }

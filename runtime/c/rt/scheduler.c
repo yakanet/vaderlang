@@ -1040,6 +1040,17 @@ static bool vader_scheduler_pop_ready(vader_scheduler_worker_t* w, int64_t* thre
     return w->staying_ran;
 }
 
+/* The thread `vader_scheduler_pop_ready` takes next from `w`, into `*thread`,
+ * left in its ring; it may have ended. False when no thread is ready. */
+static bool vader_scheduler_peek_ready(const vader_scheduler_worker_t* w, int64_t* thread) {
+    const vader_scheduler_ring_t* r = &w->staying;
+    if (w->staying_ran || r->len == 0u) r = &w->ready;
+    if (r->len == 0u) r = &w->staying;
+    if (r->len == 0u) return false;
+    *thread = r->items[r->head];
+    return true;
+}
+
 /* ---- the clock and the sleeps ---------------------------------------------- */
 
 static int64_t vader_scheduler_now(void) {
@@ -1606,6 +1617,8 @@ static void vader_scheduler_loop(void) {
         if (me->turn_left == 0u && vader_scheduler_ready_len(me) > 0u) vader_scheduler_end_turn(me);
         int64_t next = 0;
         if (vader_scheduler_pop_ready(me, &next)) {
+            int64_t after = 0;
+            if (vader_scheduler_peek_ready(me, &after)) vader_virtual_thread_prefetch(after);
             if (me->turn_left > 0u) me->turn_left--;
             vader_scheduler_run(me, next);
             continue;

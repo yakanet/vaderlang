@@ -480,9 +480,12 @@ On Darwin and Linux a thread takes its stack when it first runs, from a free
 record when one has it: a thread launched and not started holds none
 ([ADR 0225](adr/0225-a-virtual-thread-takes-its-stack-when-it-first-runs.md)).
 A switch stores the registers the C calling convention preserves on the stack it
-leaves. Each thread
-has its own shadow stack and defer stack. A major walks those of every thread,
-and scans each parked stack conservatively, its saved registers included. A minor
+leaves. As a worker starts a ready thread, it fetches into the caches the top of
+the stack of the next one, which the switch to it reads first
+([ADR 0247](adr/0247-a-worker-fetches-the-stack-of-the-thread-it-runs-next.md)).
+Each thread has its own shadow stack and defer stack. A major walks those of
+every thread, and scans each parked stack conservatively, its saved registers
+included. A minor
 walks those of the thread its worker runs, and of the parked threads that ran
 there since the last minor that emptied every young generation: the others hold
 nothing young
