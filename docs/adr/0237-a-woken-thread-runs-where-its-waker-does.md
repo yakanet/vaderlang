@@ -2,6 +2,9 @@
 
 ## Status
 
+Amended by [0248](0248-a-thread-a-worker-wakes-for-itself-runs-there-next.md): a
+thread a worker wakes for itself runs there next, kept from thieves for a while.
+
 Accepted (2026-12-15). Amends
 [0229](0229-a-started-thread-goes-where-a-worker-is-free.md) and replaces the
 rule of [0235](0235-a-lock-let-go-rouses-a-worker-for-its-next-holder.md).

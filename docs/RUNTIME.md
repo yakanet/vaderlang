@@ -533,7 +533,12 @@ and Linux, so that a thread can come back from a park on another system thread
 ([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). There, a thread
 whose worker rests is made ready on the worker of the thread that wakes it, and a
 worker with nothing to run takes half of the ready threads of the worker that has
-the most, then rouses another if some are left. A thread made ready behind another
+the most, then rouses another if some are left. A thread a worker wakes for itself
+runs there next. A worker with nothing else to take waits ten microseconds,
+spinning, before it takes that one. A worker runs at most sixteen such threads
+in a row
+([ADR 0248](adr/0248-a-thread-a-worker-wakes-for-itself-runs-there-next.md)).
+A thread made ready behind another
 rouses a resting worker to take one, as does one left alone behind a waker that
 ran on the last time, until another worker had to take what waited behind it; a resting worker also looks every millisecond, while
 another runs, for a thread left behind. The main thread stays on the main system

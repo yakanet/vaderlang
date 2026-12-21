@@ -137,7 +137,28 @@ typedef struct vader_scheduler_worker {
     bool     holds_all;
     /* The other worker whose lock it holds, NULL when none. */
     struct vader_scheduler_worker* holds_other;
+    /* A wake of its own put `first_thread` first in `ready`: another worker
+     * takes it only once it saw it there for VADER_SCHEDULER_KEEP_FIRST_NS.
+     * `first_stamp` tells one such wake from the next. */
+    bool     keeps_first;
+    int64_t  first_thread;
+    uint64_t first_stamp;
+    /* How many threads it kept first it ran in a row. */
+    uint32_t kept_runs;
+    /* As a thief: the first thread it last saw kept, by worker and stamp, and
+     * when; whether its last look found nothing else to take. */
+    uint32_t seen_worker;
+    uint64_t seen_stamp;
+    int64_t  seen_at;
+    bool     left_kept;
 } vader_scheduler_worker_t;
+
+/* How long a thread a worker woke for itself is kept for it: it runs there
+ * next, near what its waker wrote, unless the worker stays busy that long. */
+#define VADER_SCHEDULER_KEEP_FIRST_NS 10000
+/* How many threads it kept first a worker runs in a row: two that wake each
+ * other would otherwise keep the rest of its ring waiting. */
+#define VADER_SCHEDULER_KEPT_RUNS 16u
 
 static vader_scheduler_worker_t g_scheduler_workers[VADER_WORKERS_MAX];
 /* The workers of the pool, the main thread's first, and how many rest. */
@@ -791,7 +812,8 @@ static vader_scheduler_worker_t* vader_scheduler_lock_home(int64_t thread) {
 
 /* ---- the ready queue ------------------------------------------------------- */
 
-static void vader_scheduler_ring_push(vader_scheduler_ring_t* r, int64_t thread) {
+/* Grow `r` when it is full. */
+static void vader_scheduler_ring_make_room(vader_scheduler_ring_t* r) {
     if (r->len == r->cap) {
         size_t cap = 64u;
         if (r->cap != 0u) cap = r->cap * 2u;
@@ -803,6 +825,10 @@ static void vader_scheduler_ring_push(vader_scheduler_ring_t* r, int64_t thread)
         r->head = 0;
         r->cap = cap;
     }
+}
+
+static void vader_scheduler_ring_push(vader_scheduler_ring_t* r, int64_t thread) {
+    vader_scheduler_ring_make_room(r);
     r->items[(r->head + r->len) & (r->cap - 1u)] = thread;
     r->len++;
 }
@@ -813,6 +839,14 @@ static int64_t vader_scheduler_ring_pop_oldest(vader_scheduler_ring_t* r) {
     r->head = (r->head + 1u) & (r->cap - 1u);
     r->len--;
     return thread;
+}
+
+/* Put `thread` before the oldest handle of `r`. */
+static void vader_scheduler_ring_push_first(vader_scheduler_ring_t* r, int64_t thread) {
+    vader_scheduler_ring_make_room(r);
+    r->head = (r->head + r->cap - 1u) & (r->cap - 1u);
+    r->items[r->head] = thread;
+    r->len++;
 }
 
 /* The newest handle of `r`, which holds one. */
@@ -837,20 +871,26 @@ static size_t vader_scheduler_ready_len(const vader_scheduler_worker_t* w) {
          + __atomic_load_n(&w->staying.len, __ATOMIC_RELAXED);
 }
 
-/* Make the live thread `thread` ready, once, on its worker, which stops
- * resting. */
-static void vader_scheduler_enqueue(int64_t thread) {
+/* Mark the live thread `thread` queued: false when it is already, or among
+ * the threads no worker started, which runs once one takes it. */
+static bool vader_scheduler_mark_queued(int64_t thread) {
     vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
-    /* Queued already, or among the threads no worker started, which runs once
-     * one takes it. */
     if (s->queued) {
         vader_scheduler_tally(VADER_TALLY_QUEUED_ALREADY);
-        return;
+        return false;
     }
     if (!vader_virtual_thread_is_live(thread)) {
         vader_trap("virtual threads: a thread that has ended was made ready");
     }
     s->queued = 1;
+    return true;
+}
+
+/* Make the live thread `thread` ready, once, on its worker, which stops
+ * resting. */
+static void vader_scheduler_enqueue(int64_t thread) {
+    if (!vader_scheduler_mark_queued(thread)) return;
+    vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
     /* Written under the lock of the worker it names, which the caller holds. */
     uint32_t home = atomic_load_explicit(&s->home, memory_order_relaxed);
     vader_scheduler_worker_t* w = &g_scheduler_workers[home];
@@ -858,6 +898,20 @@ static void vader_scheduler_enqueue(int64_t thread) {
     if (g_scheduler_threads > 1u && s->stays) r = &w->staying;
     vader_scheduler_ring_push(r, thread);
     if (w->resting) vader_scheduler_rouse(w);
+}
+
+/* Make the live thread `thread` of `w`, the calling worker, whose lock is held,
+ * ready first, kept for it: the one kept before goes behind the others. */
+static void vader_scheduler_enqueue_first(vader_scheduler_worker_t* w, int64_t thread) {
+    if (!vader_scheduler_mark_queued(thread)) return;
+    vader_scheduler_ring_t* r = &w->ready;
+    if (w->keeps_first && r->len > 0u && r->items[r->head] == w->first_thread) {
+        vader_scheduler_ring_push(r, vader_scheduler_ring_pop_oldest(r));
+    }
+    vader_scheduler_ring_push_first(r, thread);
+    w->keeps_first = true;
+    w->first_thread = thread;
+    w->first_stamp++;
 }
 
 /* The first resting worker other than `skip` stops resting, if one rests. The
@@ -940,6 +994,25 @@ static bool vader_scheduler_move_here(int64_t thread) {
     return true;
 }
 
+/* Whether the thread first in `w`'s ring is still kept for `w` from `me`, which
+ * saw it kept for less than VADER_SCHEDULER_KEEP_FIRST_NS: `me` notes when it
+ * first saw it, and `w` keeps it no longer once `me` has seen it that long. */
+static bool vader_scheduler_still_kept(vader_scheduler_worker_t* me, vader_scheduler_worker_t* w) {
+    if (!w->keeps_first || w->ready.len == 0u || w->ready.items[w->ready.head] != w->first_thread) {
+        return false;
+    }
+    uint32_t index = (uint32_t) (w - g_scheduler_workers);
+    int64_t now = vader_os_monotonic_ns();
+    if (me->seen_worker != index || me->seen_stamp != w->first_stamp) {
+        me->seen_worker = index;
+        me->seen_stamp = w->first_stamp;
+        me->seen_at = now;
+    }
+    if (now - me->seen_at < VADER_SCHEDULER_KEEP_FIRST_NS) return true;
+    w->keeps_first = false;
+    return false;
+}
+
 /* The oldest ready thread of `w` that may change worker, out of its ring and
  * made one of the calling worker's, into `*thread`: one that has not ended and
  * does not run. False when none is. */
@@ -967,16 +1040,22 @@ static bool vader_scheduler_take_ready(vader_scheduler_worker_t* me, int64_t* th
     if (victim == NULL) return false;
     vader_scheduler_unlock();
     vader_scheduler_lock_two(victim);
+    /* A thread `victim` keeps stays out of its ring while the others move. */
+    bool kept = vader_scheduler_still_kept(me, victim);
+    int64_t first = 0;
+    if (kept) first = vader_scheduler_ring_pop_oldest(&victim->ready);
     bool taken = vader_scheduler_move_oldest(victim, thread);
     if (taken) {
         vader_scheduler_tally(VADER_TALLY_STEAL_READY);
-        if (victim->ready.len == 0u) victim->taken = true;
         int64_t more = 0;
         for (size_t left = victim->ready.len / 2u; left > 0u; left--) {
             if (!vader_scheduler_move_oldest(victim, &more)) break;
             vader_scheduler_ring_push(&me->ready, more);
         }
     }
+    if (kept) vader_scheduler_ring_push_first(&victim->ready, first);
+    if (taken && victim->ready.len == 0u) victim->taken = true;
+    if (kept && !taken) me->left_kept = true;
     vader_scheduler_unlock_other(victim);
     return taken;
 }
@@ -1617,14 +1696,32 @@ static void vader_scheduler_loop(void) {
         if (me->turn_left == 0u && vader_scheduler_ready_len(me) > 0u) vader_scheduler_end_turn(me);
         int64_t next = 0;
         if (vader_scheduler_pop_ready(me, &next)) {
+            if (me->keeps_first && next == me->first_thread) {
+                me->keeps_first = false;
+                me->kept_runs++;
+            } else {
+                me->kept_runs = 0u;
+            }
             int64_t after = 0;
             if (vader_scheduler_peek_ready(me, &after)) vader_virtual_thread_prefetch(after);
             if (me->turn_left > 0u) me->turn_left--;
             vader_scheduler_run(me, next);
             continue;
         }
+        me->left_kept = false;
         if (vader_scheduler_take_unstarted(me, &next) || vader_scheduler_take_ready(me, &next)) {
             vader_scheduler_run(me, next);
+            continue;
+        }
+        /* Another worker keeps the one thread it could take: look again once it
+         * kept it long enough, rather than rest while it waits there. */
+        if (me->left_kept) {
+            vader_scheduler_unlock();
+            int64_t until = vader_os_monotonic_ns() + VADER_SCHEDULER_KEEP_FIRST_NS;
+            while (vader_scheduler_ready_len(me) == 0u && vader_os_monotonic_ns() < until) {
+                vader_spin_pause();
+            }
+            vader_scheduler_lock();
             continue;
         }
         vader_scheduler_arrived(me, false);
@@ -2191,6 +2288,16 @@ static void vader_scheduler_unlock_home(vader_scheduler_worker_t* w) {
     }
 }
 
+/* Whether `thread`, of `w`, which the calling worker wakes, runs there next:
+ * when `w` is that worker, another may take it from there, and `w` has not run
+ * VADER_SCHEDULER_KEPT_RUNS threads it kept first in a row. */
+static bool vader_scheduler_puts_first(const vader_scheduler_worker_t* w, int64_t thread) {
+    if (w != vader_scheduler_me() || w->kept_runs >= VADER_SCHEDULER_KEPT_RUNS || g_scheduler_threads == 1u) {
+        return false;
+    }
+    return !vader_scheduler_slot_of(thread)->stays && vader_virtual_thread_may_move();
+}
+
 /* Make `thread` ready, unless it has ended: on the calling worker when its own
  * rests, which saves waking a system thread for it. When it is to wait long
  * there, a resting worker is roused to take one, unless one roused already has
@@ -2201,7 +2308,11 @@ static void vader_scheduler_wake_thread(int64_t thread) {
     if (w == NULL) return;
     vader_scheduler_tally(w == vader_scheduler_me() ? VADER_TALLY_WAKE_HERE
                                                     : VADER_TALLY_WAKE_THERE);
-    vader_scheduler_enqueue(thread);
+    if (vader_scheduler_puts_first(w, thread)) {
+        vader_scheduler_enqueue_first(w, thread);
+    } else {
+        vader_scheduler_enqueue(thread);
+    }
     bool rouse = g_scheduler_resting > 0u && g_scheduler_arriving == 0u
               && vader_virtual_thread_may_move() && vader_scheduler_waits_long(w);
     vader_scheduler_unlock_home(w);
