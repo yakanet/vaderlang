@@ -394,6 +394,7 @@ static vader_u16_t vader_atom_ascii_flag(const char* data, size_t len);
 static void vader_atom_pool_start(vader_u32_t workers);
 static vader_atom_index_t* vader_atom_index_current(void);
 static void vader_atom_index_put(vader_atom_index_t* index, vader_atom_t a, uint64_t hash);
+static void vader_atom_index_put_shared(vader_atom_index_t* index, vader_atom_t a, uint64_t hash);
 static void vader_atom_index_free(vader_atom_index_t* index);
 static size_t vader_atom_held_bytes(vader_atom_t parent, size_t len);
 

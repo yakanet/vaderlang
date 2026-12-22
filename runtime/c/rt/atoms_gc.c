@@ -194,11 +194,31 @@ static void vader_atom_reserve(void** items, size_t* cap, size_t need, size_t si
     *cap = grown_cap;
 }
 
+/* The index is rebuilt over the survivors as the sweep finds them: clearing
+ * single slots would break the probe chains that run through them. The
+ * workers clear it first, a range of slots each. */
+#define VADER_ATOM_CLEAR_CHUNK 65536u
+static _Atomic size_t g_atom_clear_next = 0;
+static _Atomic vader_u32_t g_atom_sweep_indexed = 0;
+
+static void vader_atom_index_clear_some(vader_worker_t* w) {
+    (void) w;
+    vader_atom_index_t* index = vader_atom_index_current();
+    size_t capacity = index->capacity;
+    for (;;) {
+        size_t from = atomic_fetch_add(&g_atom_clear_next, VADER_ATOM_CLEAR_CHUNK);
+        if (from >= capacity) return;
+        size_t n = capacity - from < VADER_ATOM_CLEAR_CHUNK ? capacity - from : VADER_ATOM_CLEAR_CHUNK;
+        memset((void*) &index->slots[from], 0, n * sizeof(uint64_t));
+    }
+}
+
 static void vader_atom_sweep_some(vader_worker_t* w) {
     (void) w;
     void* retired[VADER_ATOM_SWEEP_CHUNK];
     vader_u32_t ids[VADER_ATOM_SWEEP_CHUNK];
     vader_u32_t count = g_atoms.count;
+    vader_atom_index_t* index = vader_atom_index_current();
     for (;;) {
         vader_u32_t from = atomic_fetch_add(&g_atom_sweep_next, VADER_ATOM_SWEEP_CHUNK);
         if (from >= count) return;
@@ -206,15 +226,24 @@ static void vader_atom_sweep_some(vader_worker_t* w) {
         size_t nretired = 0;
         size_t nids = 0;
         size_t live = 0;
+        vader_u32_t indexed = 0;
         for (vader_u32_t i = from; i < to; i++) {
             vader_atom_entry_t* e = &vader_atom_entries[i];
-            if (e->flags & VADER_ATOM_FLAG_PERM) continue;
+            if (e->flags & VADER_ATOM_FLAG_PERM) {
+                if (e->data != NULL) {
+                    vader_atom_index_put_shared(index, i, e->hash);
+                    indexed++;
+                }
+                continue;
+            }
             /* Skip tombstones: reclaimed by a previous sweep (in the free list,
              * or among the ids a thread holds for its next atoms), or never used. */
             if (e->data == NULL && e->len == 0 && e->parent == 0) continue;
             if (e->flags & VADER_ATOM_FLAG_MARK) {
                 e->flags &= ~VADER_ATOM_FLAG_MARK;
                 live += vader_atom_held_bytes(e->parent, e->len);
+                vader_atom_index_put_shared(index, i, e->hash);
+                indexed++;
                 continue;
             }
             if (e->parent == 0 && e->data != NULL && e->len > 0) retired[nretired++] = (void*) e->data;
@@ -234,6 +263,7 @@ static void vader_atom_sweep_some(vader_worker_t* w) {
             memcpy(g_atoms.free_list + at, ids, nids * sizeof(vader_u32_t));
         }
         atomic_fetch_add(&g_atom_sweep_live, live);
+        atomic_fetch_add(&g_atom_sweep_indexed, indexed);
     }
 }
 
@@ -249,28 +279,20 @@ static void vader_atom_sweep(vader_worker_t* w) {
     vader_atom_reserve((void**) &g_atoms.free_list, &free_cap, (size_t) g_atoms.free_count + count,
                        sizeof(vader_u32_t));
     g_atoms.free_capacity = (vader_u32_t) free_cap;
+    /* No reader runs: the indexes this one replaced go. */
+    vader_atom_index_t* index = vader_atom_index_current();
+    vader_atom_index_free(index->retired);
+    index->retired = NULL;
+    atomic_store(&g_atom_clear_next, 0u);
+    vader_gc_run_phase(w, vader_atom_index_clear_some, vader_atom_index_clear_some);
     atomic_store(&g_atom_sweep_next, 1u);
     atomic_store(&g_atom_sweep_live, 0u);
+    atomic_store(&g_atom_sweep_indexed, 0u);
     vader_gc_run_phase(w, vader_atom_sweep_some, vader_atom_sweep_some);
     size_t live = atomic_load(&g_atom_sweep_live);
     g_atom_live_bytes = live;
     for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->atom_bytes = 0u;
-
-    /* Rebuild the hash index over the surviving atoms: clearing single slots
-     * would break the probe chains that run through them. No reader runs, so
-     * the indexes this one replaced go too. */
-    vader_atom_index_t* index = vader_atom_index_current();
-    vader_atom_index_free(index->retired);
-    index->retired = NULL;
-    memset((void*) index->slots, 0, (size_t) index->capacity * sizeof(uint64_t));
-    vader_u32_t used = 0;
-    for (vader_u32_t i = 1; i < g_atoms.count; i++) {
-        const vader_atom_entry_t* e = &vader_atom_entries[i];
-        if (e->data == NULL) continue;
-        vader_atom_index_put(index, i, e->hash);
-        used++;
-    }
-    atomic_store_explicit(&g_atoms.writer.used, used, memory_order_relaxed);
+    atomic_store_explicit(&g_atoms.writer.used, atomic_load(&g_atom_sweep_indexed), memory_order_relaxed);
     atomic_fetch_add_explicit(&g_atoms.writer.epoch, 1u, memory_order_relaxed);
 }
 

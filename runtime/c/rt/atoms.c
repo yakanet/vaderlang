@@ -347,6 +347,22 @@ static void vader_atom_index_put(vader_atom_index_t* index, vader_atom_t a, uint
     atomic_store_explicit(&index->slots[i], vader_atom_slot_value(a, hash), memory_order_relaxed);
 }
 
+/* Install atom `a` in `index`, which no reader sees, beside other workers that
+ * install theirs: a slot is taken by a CAS. */
+static void vader_atom_index_put_shared(vader_atom_index_t* index, vader_atom_t a, uint64_t hash) {
+    const vader_u32_t mask = index->capacity - 1u;
+    const uint64_t value = vader_atom_slot_value(a, hash);
+    vader_u32_t i = (vader_u32_t) hash & mask;
+    for (;;) {
+        uint64_t empty = 0u;
+        if (atomic_compare_exchange_strong_explicit(&index->slots[i], &empty, value, memory_order_relaxed,
+                                                    memory_order_relaxed)) {
+            return;
+        }
+        i = (i + 1u) & mask;
+    }
+}
+
 /* How many slots of `index` may be taken: past it the index grows, so a probe
  * always meets an empty slot. */
 static vader_u32_t vader_atom_index_limit(const vader_atom_index_t* index) {
