@@ -24,8 +24,8 @@ mk :: fn() -> Budget = Budget { .retries = H.MAX_RETRIES, .label = H.GREETING }
 green_code :: fn() -> i32 = i32(H.Color.Green)
 
 name_of :: fn(c: H.Color) -> string {
-    if c == H.Color.Red   { return "red" }
-    if c == H.Color.Green { return "green" }
+    if c == .Red   { return "red" }
+    if c == .Green { return "green" }
     return "blue"
 }
 
@@ -33,7 +33,7 @@ main :: fn() -> i32 {
     b :: mk()
     println("const in literal: retries=${b.retries} label=${b.label}")
     println("variant cast:     ${green_code()}")
-    println("variant argument: ${name_of(H.Color.Blue)}")
+    println("variant argument: ${name_of(.Blue)}")
 
     m :: H.Meters(5)
     back :: i32(m)
