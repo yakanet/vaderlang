@@ -3,56 +3,32 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       waiting: Channel<i32> = Channel<i32> {
+          .word = u32(0),
           .capacity = i64(3),
-          .mutex = Mutex { .word = u32(0) },
-          .messages = Queue<i32> {
-              .items = [] :i32[*],
-              .head = i64(0),
-              .size = i64(0),
-          },
           .closed = false,
-          .senders = Waiters {
-              .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
-              .woken = false,
-          },
-          .receivers = Waiters {
-              .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
-              .woken = false,
-          },
+          .senders_woken = false,
+          .receivers_woken = false,
+          .head = i64(0),
+          .count = i64(0),
+          .senders = i64(0),
+          .senders_last = i64(0),
+          .receivers = i64(0),
+          .receivers_last = i64(0),
+          .items = [] :i32[*],
       }
       never: Channel<i32> = Channel<i32> {
+          .word = u32(0),
           .capacity = i64(1),
-          .mutex = Mutex { .word = u32(0) },
-          .messages = Queue<i32> {
-              .items = [] :i32[*],
-              .head = i64(0),
-              .size = i64(0),
-          },
           .closed = false,
-          .senders = Waiters {
-              .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
-              .woken = false,
-          },
-          .receivers = Waiters {
-              .parked = Queue<AnyObject> {
-                  .items = [] :AnyObject[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
-              .woken = false,
-          },
+          .senders_woken = false,
+          .receivers_woken = false,
+          .head = i64(0),
+          .count = i64(0),
+          .senders = i64(0),
+          .senders_last = i64(0),
+          .receivers = i64(0),
+          .receivers_last = i64(0),
+          .items = [] :i32[*],
       }
       _: Task<void> = std.task.launch<void>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = waiting, .cap_1 = never }), SourceLocation {
           .function = "main",
@@ -131,19 +107,6 @@
   }
 
 ## lowered in dependencies
-  std/collections
-    fn std.collections.Queue<AnyObject>.peek  // std_collections$Queue$std_core$Peek$peek__AnyObject
-    fn std.collections.Queue<i32>.peek  // std_collections$Queue$std_core$Peek$peek__i32
-    fn std.collections.is_empty<i32>  // std_collections$is_empty__i32
-    fn std.collections.len<i32>  // std_collections$len__i32
-    fn std.collections.push<Parked>  // std_collections$push__std_task_Parked
-    fn std.collections.push<i32>  // std_collections$push__i32
-    fn std.collections.remove_first<Parked>  // std_collections$remove_first__std_task_Parked
-    fn std.collections.remove_first<i32>  // std_collections$remove_first__i32
-    fn std.collections.ring_index  // std_collections$ring_index
-    struct std.collections.Queue<AnyObject>  // std_collections$Queue__AnyObject
-    struct std.collections.Queue<Parked>  // std_collections$Queue__std_task_Parked
-    struct std.collections.Queue<i32>  // std_collections$Queue__i32
   std/console
     fn std.console.eprintln<string>  // std_console$eprintln__string
     fn std.console.println<string>  // std_console$println__string
@@ -177,6 +140,9 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
+  std/math
+    fn std.math.max<i64>  // std_math$max__i64
+    fn std.math.min<i64>  // std_math$min__i64
   std/runtime/scheduler
     fn __defer_std_runtime_scheduler_0
     fn __defer_std_runtime_scheduler_2
@@ -201,25 +167,19 @@
     global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_0
-    fn __defer_std_task_12
-    fn __defer_std_task_14
+    fn __defer_std_task_10
     fn __defer_std_task_2
-    fn __defer_std_task_6
     fn __defer_std_task_8
-    fn __lambda_std_task_10
     fn __lambda_std_task_4
+    fn __lambda_std_task_6
     fn std.task.Channel<i32>.next  // std_task$Channel$std_core$Iterator$next__i32
     fn std.task.Task<Any>.equals  // std_task$Task$std_core$Equals$equals__Any
     fn std.task.Task<Any>.to_string  // std_task$Task$std_core$Display$to_string__Any
     fn std.task.Task<void>.equals  // std_task$Task$std_core$Equals$equals__void
     fn std.task.Task<void>.to_string  // std_task$Task$std_core$Display$to_string__void
-    fn std.task.await_message<i32>  // std_task$await_message__i32
-    fn std.task.await_room<i32>  // std_task$await_room__i32
     fn std.task.end<Any>  // std_task$end__Any
     fn std.task.end<void>  // std_task$end__void
-    fn std.task.first_waiting  // std_task$first_waiting
-    fn std.task.gave_up_receiving<i32>  // std_task$gave_up_receiving__i32
-    fn std.task.gave_up_sending<i32>  // std_task$gave_up_sending__i32
+    fn std.task.grow<i32>  // std_task$grow__i32
     fn std.task.join<void>  // std_task$join__void
     fn std.task.launch<Cancelled | void>  // std_task$launch__std_core_Cancelled___void
     fn std.task.launch<void>  // std_task$launch__void
@@ -235,36 +195,31 @@
     fn std.task.start<void>  // std_task$start__void
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<void>  // std_task$stop_waiting__void
-    fn std.task.taken<i32>  // std_task$taken__i32
-    fn std.task.wake_first  // std_task$wake_first
+    fn std.task.taken_at<i32>  // std_task$taken_at__i32
+    fn std.task.wrapped  // std_task$wrapped
     fn std_task$Task$std_core$Equals$equals__void$guard
     fn std_task$started$keep
     fn std_task$started$singleton
     struct __defer_env_std_task_1
-    struct __defer_env_std_task_13
-    struct __defer_env_std_task_15
+    struct __defer_env_std_task_11
     struct __defer_env_std_task_3
-    struct __defer_env_std_task_7
     struct __defer_env_std_task_9
-    struct __lambda_env_std_task_11
     struct __lambda_env_std_task_5
+    struct __lambda_env_std_task_7
     struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Channel<i32>  // std_task$Channel__i32
     struct std.task.Closed  // std_task$Closed
     struct std.task.Group  // std_task$Group
-    struct std.task.Parked  // std_task$Parked
     struct std.task.Task<Any>  // std_task$Task__Any
     struct std.task.Task<Cancelled | void>  // std_task$Task__std_core_Cancelled___void
     struct std.task.Task<void>  // std_task$Task__void
     struct std.task.Waiter  // std_task$Waiter
-    struct std.task.Waiters  // std_task$Waiters
   std/time
     fn std_time$Duration$Equals$equals
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
-    fn system.posix.read  // system_posix$read
     fn system.posix.write  // system_posix$write
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard

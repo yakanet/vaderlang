@@ -109,6 +109,29 @@ export Runtime :: trait {
     parking_lock :: fn<T>(lock: T) -> void
     /// Let go of `lock`.
     parking_unlock :: fn<T>(lock: T) -> void
+    /// Take the lock of `channel`, a `Channel` of `std/task`, which `std/core`
+    /// cannot name, and park until it has room or is closed: the place of the
+    /// next message, the lock held ; -1 once closed, the lock let go ; -2 when
+    /// its ring is full but may grow, the lock held.
+    channel_await_room :: fn<T>(channel: T) -> i64
+    /// As `channel_await_room`, without parking: -3 when it is full, the lock
+    /// let go.
+    channel_try_room :: fn<T>(channel: T) -> i64
+    /// Count the message written at the place `channel_await_room` gave, wake
+    /// whom it concerns, and let go of the lock.
+    channel_sent :: fn<T>(channel: T) -> void
+    /// Take the lock of `channel` and park until it holds a message or is
+    /// closed: the place of the oldest message, the lock held ; -1 once closed
+    /// and empty, the lock let go.
+    channel_await_message :: fn<T>(channel: T) -> i64
+    /// As `channel_await_message`, without parking: -3 when it is empty and
+    /// open, the lock let go.
+    channel_try_message :: fn<T>(channel: T) -> i64
+    /// Drop the message read at the place `channel_await_message` gave, wake
+    /// whom it concerns, and let go of the lock.
+    channel_taken :: fn<T>(channel: T) -> void
+    /// Close `channel` and wake every thread parked on it.
+    channel_close :: fn<T>(channel: T) -> void
     /// What the first field of `cell` holds, an `i64` every system thread
     /// reads and writes atomically: the value of an `AtomicInt` or an
     /// `AtomicBool` of `std/task`, which `std/core` cannot name.

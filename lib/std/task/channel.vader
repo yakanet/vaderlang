@@ -3,15 +3,25 @@
 // A channel holds at most `capacity` messages: a `send` to a full channel parks
 // until a `receive` takes one, so a producer runs at the pace of its consumers.
 //
-// The threads parked on a channel wait in the order they came. A `send` wakes the
-// first receiver, a `receive` the first sender, and neither wakes again while the
-// one it woke has not run. A thread woken for what it no longer takes (it was
+// The runtime keeps the lock of a channel, its waits and its wakes; a message
+// never leaves Vader code. A call to the runtime takes the lock, parks while
+// there is no room or no message, and gives the place in the ring `items` to
+// write or to read; the wrapper moves the message there, and a second call
+// counts it, wakes whom it concerns and lets the lock go. The threads parked on
+// a channel wait in the order they came. A `send` wakes the first receiver, a
+// `receive` the first sender, and neither wakes one side again while the thread
+// it woke there has not run. A thread woken for what it no longer takes (it was
 // cancelled before it ran) wakes the next one in its place.
+//
+// The native runtime serves these calls (`runtime/c/rt/channel.c`), the VM its
+// own (`vader/vm/guest_threads.vader`); a WASI build, which has no runtime to
+// serve them, keeps them here (`@target(.Wasi)`).
 
 module "std/task"
 
 import "std/abort"
 import "std/collections"
+import "std/math"
 import "std/runtime/scheduler"
 
 /// A queue of messages between tasks. A message sent belongs to its receiver: the
@@ -22,36 +32,40 @@ import "std/runtime/scheduler"
 /// messages it receives until it is closed and drained: `for job in jobs { ... }`.
 @task_shared
 export Channel :: struct<T> {
+    // The fields keep this order, which `runtime/c/rt/channel.c` mirrors and
+    // `vader/vm/guest_threads.vader` numbers: change the three together.
+    /// The lock, a mutex's word: the first field, where the runtime reads one.
+    @internal
+    word: u32 = 0
     /// How many messages the channel holds before a `send` parks: at least 1.
     capacity: i64
-    /// Held over the state below, by `send`, `receive` and `close`.
-    @internal
-    mutex: Mutex = Mutex {}
-    @internal
-    messages: Queue<T> = Queue<T> {}
     @internal
     closed: bool = false
-    /// The threads parked on a full channel.
+    /// A thread parked on a side was woken and has not run since: no other wake
+    /// is due there.
     @internal
-    senders: Waiters = Waiters {}
-    /// The threads parked on an empty channel.
+    senders_woken: bool = false
     @internal
-    receivers: Waiters = Waiters {}
-}
-
-// The threads parked on one side of a channel, in the order they came.
-Waiters :: struct {
-    /// A thread that left stays here until the next wake finds it at the front.
-    parked: Queue<Parked> = Queue<Parked> {}
-    /// A thread was woken and has not run since: no other wake is due.
-    woken: bool = false
-}
-
-Parked :: struct {
-    thread: i64
-    /// The thread stopped waiting: it took what it waited for, saw the channel
-    /// closed, or was cancelled.
-    left: bool = false
+    receivers_woken: bool = false
+    /// The place of the oldest message in `items`, and how many it holds.
+    @internal
+    head: i64 = 0
+    @internal
+    count: i64 = 0
+    /// The threads parked on a full channel, then on an empty one: what the
+    /// runtime serving the channel keeps of each list.
+    @internal
+    senders: i64 = 0
+    @internal
+    senders_last: i64 = 0
+    @internal
+    receivers: i64 = 0
+    @internal
+    receivers_last: i64 = 0
+    /// The ring of messages. The places past them hold messages taken, or the
+    /// one that made the ring grow.
+    @internal
+    items: T[*] = []
 }
 
 /// The capacity of a channel that never makes a sender wait.
@@ -82,6 +96,16 @@ Channel<T> implements<T> Iterator<T> {
     }
 }
 
+// What a call to the runtime answers in place of a place in the ring: the
+// channel is closed, its ring is full but may grow (the lock held), or it has
+// no room or no message for a call that does not park.
+PLACE_CLOSED: i64: -1
+PLACE_GROWS: i64: -2
+PLACE_NONE: i64: -3
+
+// The length of the first ring of a channel.
+FIRST_RING: i64: 8
+
 /// Send `message` to the receivers of `channel`, parking while it is full.
 ///
 /// @param channel  the channel to send on.
@@ -92,21 +116,16 @@ Channel<T> implements<T> Iterator<T> {
 ///   jobs :: Channel<i32> { .capacity = 2 }
 ///   jobs.send(1)
 ///   jobs.receive()   // 1
-@task_primitive(gives = "message", parks = true, grows = "messages")
+@task_primitive(gives = "message", parks = true, grows = "items")
 export send :: fn<T>(channel: Channel<T>, message: T) -> void {
-    // No defer lets the mutex go: a cancelled sender leaves from `await_room`,
-    // whose `gave_up_sending` lets it go.
-    channel.mutex.lock()
     if channel.capacity < 1 {
         panic("send: a channel holds at least one message, its capacity is ${channel.capacity}")
     }
-    if channel.messages.len() >= channel.capacity && !channel.closed {
-        await_room(channel)
-    }
-    if channel.closed {
+    place :: await_room(channel)
+    if place == PLACE_CLOSED {
         panic("send: the channel is closed")
     }
-    put(channel, message)
+    put(channel, place, message)
 }
 
 /// Take the oldest message of `channel`, parking while it is empty.
@@ -120,18 +139,13 @@ export send :: fn<T>(channel: Channel<T>, message: T) -> void {
 ///   jobs.close()
 ///   jobs.receive()   // 1
 ///   jobs.receive()   // closed
-@task_primitive(parks = true, writes = "messages", takes = true)
+@task_primitive(parks = true, writes = "items", takes = true)
 export receive :: fn<T>(channel: Channel<T>) -> T | Closed {
-    // No defer, as in `send`: `gave_up_receiving` lets a cancelled receiver's go.
-    channel.mutex.lock()
-    if channel.messages.is_empty() && !channel.closed {
-        await_message(channel)
-    }
-    if channel.messages.is_empty() {
-        channel.mutex.unlock()
+    place :: await_message(channel)
+    if place == PLACE_CLOSED {
         return Closed {}
     }
-    return taken(channel)
+    return taken_at(channel, place)
 }
 
 /// Take the oldest message of `channel` when it holds one, without parking.
@@ -144,18 +158,16 @@ export receive :: fn<T>(channel: Channel<T>) -> T | Closed {
 ///   jobs.poll()   // empty
 ///   jobs.send(1)
 ///   jobs.poll()   // 1
-@task_primitive(writes = "messages", takes = true)
+@task_primitive(writes = "items", takes = true)
 export poll :: fn<T>(channel: Channel<T>) -> T | Empty | Closed {
-    channel.mutex.lock()
-    if channel.messages.is_empty() {
-        closed :: channel.closed
-        channel.mutex.unlock()
-        if closed {
-            return Closed {}
-        }
+    place :: try_message(channel)
+    if place == PLACE_NONE {
         return Empty {}
     }
-    return taken(channel)
+    if place == PLACE_CLOSED {
+        return Closed {}
+    }
+    return taken_at(channel, place)
 }
 
 /// Send `message` to `channel` when it has room, without parking.
@@ -168,40 +180,14 @@ export poll :: fn<T>(channel: Channel<T>) -> T | Empty | Closed {
 ///   jobs :: Channel<i32> { .capacity = 1 }
 ///   jobs.offer(1)   // sent
 ///   jobs.offer(2)   // 2
-@task_primitive(gives = "message", grows = "messages", takes = true)
+@task_primitive(gives = "message", grows = "items", takes = true)
 export offer :: fn<T>(channel: Channel<T>, message: T) -> T | Sent {
-    channel.mutex.lock()
-    if channel.closed || channel.messages.len() >= channel.capacity {
-        channel.mutex.unlock()
+    place :: try_room(channel)
+    if place == PLACE_NONE || place == PLACE_CLOSED {
         return message
     }
-    put(channel, message)
+    put(channel, place, message)
     return Sent {}
-}
-
-// Take the oldest message of `channel`, which holds one, under its mutex, and
-// let the mutex go: a sender waiting for room may go on, and so may the next
-// receiver while messages are left.
-taken :: fn<T>(channel: Channel<T>) -> T {
-    message :: channel.messages.remove_first()
-    wake_first(channel.senders)
-    if !channel.messages.is_empty() {
-        wake_first(channel.receivers)
-    }
-    channel.mutex.unlock()
-    return message
-}
-
-// Add `message` to `channel`, which has room for it, under its mutex, and let
-// the mutex go: a receiver may go on, and so may the next sender while room
-// is left.
-put :: fn<T>(channel: Channel<T>, message: T) -> void {
-    channel.messages.push(message)
-    wake_first(channel.receivers)
-    if channel.messages.len() < channel.capacity {
-        wake_first(channel.senders)
-    }
-    channel.mutex.unlock()
 }
 
 /// Close `channel`: its receivers take the messages it holds, then get `Closed`.
@@ -209,98 +195,281 @@ put :: fn<T>(channel: Channel<T>, message: T) -> void {
 ///
 /// @param channel  the channel to close.
 @task_primitive(writes = "closed")
-export close :: fn<T>(channel: Channel<T>) -> void {
-    channel.mutex.lock()
+export close :: fn<T>(channel: Channel<T>) -> void = close_channel(channel)
+
+// Write `message` at `place`, which a call that took the lock of `channel` gave,
+// and let the lock go.
+put :: fn<T>(channel: Channel<T>, place: i64, message: T) -> void {
+    if place == PLACE_GROWS {
+        grow(channel, message)
+        channel.items[channel.count] = message
+    } else {
+        channel.items[place] = message
+    }
+    sent(channel)
+}
+
+// The message at `place`, which a call that took the lock of `channel` gave, once
+// the lock is let go.
+taken_at :: fn<T>(channel: Channel<T>, place: i64) -> T {
+    message :: channel.items[place]
+    taken(channel)
+    return message
+}
+
+// Lay the full ring of `channel` out again from place 0, oldest first, in a ring
+// twice as long, or as long as the capacity allows, under the lock. The places
+// past the messages hold `filler`.
+grow :: fn<T>(channel: Channel<T>, filler: T) -> void {
+    length :: channel.items.len()
+    longer :: min(channel.capacity, max(length * 2, FIRST_RING))
+    grown: T[*]: [] * longer
+    for i in 0..<channel.count {
+        grown.push(channel.items[wrapped(channel.head + i, length)])
+    }
+    for _ in channel.count..<longer {
+        grown.push(filler)
+    }
+    channel.items = grown
+    channel.head = 0
+}
+
+// `index` wrapped into a ring of `length`, for an `index` below twice it.
+wrapped :: fn(index: i64, length: i64) -> i64 = if index >= length {
+    index - length
+} else {
+    index
+}
+
+// ---- the runtime's calls ----------------------------------------------------
+
+@target
+await_room :: fn<T>(channel: Channel<T>) -> i64 = Runtime.channel_await_room(channel)
+
+@target
+try_room :: fn<T>(channel: Channel<T>) -> i64 = Runtime.channel_try_room(channel)
+
+@target
+sent :: fn<T>(channel: Channel<T>) -> void = Runtime.channel_sent(channel)
+
+@target
+await_message :: fn<T>(channel: Channel<T>) -> i64 = Runtime.channel_await_message(channel)
+
+@target
+try_message :: fn<T>(channel: Channel<T>) -> i64 = Runtime.channel_try_message(channel)
+
+@target
+taken :: fn<T>(channel: Channel<T>) -> void = Runtime.channel_taken(channel)
+
+@target
+close_channel :: fn<T>(channel: Channel<T>) -> void = Runtime.channel_close(channel)
+
+// ---- a WASI build -----------------------------------------------------------
+
+// One thread of the host runs every thread of a WASI build, so the lock of a
+// channel is never taken, and the field of a side holds the number of its list
+// in `wasi_channels`, 0 for none.
+
+WasiChannels :: struct {
+    /// The threads parked on a side of a channel, in the order they came.
+    waiters: Map<i64, i64[*]> = Map<i64, i64[*]> {}
+    /// The numbers given to the sides of channels so far.
+    sides: i64 = 0
+}
+
+@singleton
+wasi_channels :: fn() -> WasiChannels = WasiChannels {}
+
+// A thread parked on a channel, which finished its wait unless cancelled.
+WasiWaiter :: struct {
+    thread: i64
+    done: bool = false
+}
+
+// Which list of a channel a WASI thread parks on.
+WasiSide :: enum {
+    Senders,
+    Receivers,
+}
+
+@target(.Wasi)
+await_room :: fn<T>(channel: Channel<T>) -> i64 = wasi_room(channel, true)
+
+@target(.Wasi)
+try_room :: fn<T>(channel: Channel<T>) -> i64 = wasi_room(channel, false)
+
+@target(.Wasi)
+sent :: fn<T>(channel: Channel<T>) -> void {
+    channel.count += 1
+    wasi_wake_first(channel, .Receivers)
+    if channel.count < channel.capacity {
+        wasi_wake_first(channel, .Senders)
+    }
+}
+
+@target(.Wasi)
+await_message :: fn<T>(channel: Channel<T>) -> i64 = wasi_message(channel, true)
+
+@target(.Wasi)
+try_message :: fn<T>(channel: Channel<T>) -> i64 = wasi_message(channel, false)
+
+@target(.Wasi)
+taken :: fn<T>(channel: Channel<T>) -> void {
+    channel.count -= 1
+    // An emptied ring starts again at 0: one drained between bursts never wraps.
+    channel.head = if channel.count == 0 { 0 } else { wrapped(channel.head + 1, channel.items.len()) }
+    wasi_wake_first(channel, .Senders)
+    if channel.count > 0 {
+        wasi_wake_first(channel, .Receivers)
+    }
+}
+
+@target(.Wasi)
+close_channel :: fn<T>(channel: Channel<T>) -> void {
     channel.closed = true
-    wake_all(channel.receivers)
-    wake_all(channel.senders)
-    channel.mutex.unlock()
+    wasi_wake_every(channel, .Receivers)
+    wasi_wake_every(channel, .Senders)
 }
 
-// Park until `channel` has room or is closed.
-await_room :: fn<T>(channel: Channel<T>) -> void {
-    me :: Parked { .thread = current_thread() }
-    channel.senders.parked.push(me)
-    defer gave_up_sending(channel, me)
-    for channel.messages.len() >= channel.capacity && !channel.closed {
-        channel.mutex.wait()
-        channel.senders.woken = false
+wasi_room :: fn<T>(channel: Channel<T>, waits: bool) -> i64 {
+    if is_full(channel) && !waits {
+        return PLACE_NONE
     }
-    me.left = true
-}
-
-// Park until `channel` holds a message or is closed.
-await_message :: fn<T>(channel: Channel<T>) -> void {
-    me :: Parked { .thread = current_thread() }
-    channel.receivers.parked.push(me)
-    defer gave_up_receiving(channel, me)
-    for channel.messages.is_empty() && !channel.closed {
-        channel.mutex.wait()
-        channel.receivers.woken = false
+    if is_full(channel) {
+        wasi_await(channel, .Senders)
     }
-    me.left = true
+    if channel.closed {
+        return PLACE_CLOSED
+    }
+    if channel.count >= channel.items.len() {
+        return PLACE_GROWS
+    }
+    return wrapped(channel.head + channel.count, channel.items.len())
 }
 
-// `me` stopped waiting for room without taking it, cancelled: room a `receive`
-// woke it for goes to the next sender. The cancelled sender never returns to
-// `send`, so the mutex its wait took back is let go here.
-gave_up_sending :: fn<T>(channel: Channel<T>, me: Parked) -> void {
-    if me.left {
+wasi_message :: fn<T>(channel: Channel<T>, waits: bool) -> i64 {
+    if is_empty(channel) && !waits {
+        return PLACE_NONE
+    }
+    if is_empty(channel) {
+        wasi_await(channel, .Receivers)
+    }
+    if channel.count == 0 {
+        return PLACE_CLOSED
+    }
+    return channel.head
+}
+
+is_full :: fn<T>(channel: Channel<T>) -> bool =
+    channel.count >= channel.capacity && !channel.closed
+
+is_empty :: fn<T>(channel: Channel<T>) -> bool = channel.count == 0 && !channel.closed
+
+// Park among the threads of `side` of `channel` while there is no room, or no
+// message. A thread cancelled meanwhile hands a wake it may have been given to
+// the next one of its side, as long as there is room or a message for it.
+wasi_await :: fn<T>(channel: Channel<T>, side: WasiSide) -> void {
+    me :: WasiWaiter { .thread = current_thread() }
+    wasi_waiting(channel, side).push(me.thread)
+    defer wasi_leave(channel, side, me)
+    for wasi_waits(channel, side) {
+        park()
+        wasi_set_woken(channel, side, false)
+    }
+    me.done = true
+}
+
+wasi_waits :: fn<T>(channel: Channel<T>, side: WasiSide) -> bool = match side {
+    .Senders   -> is_full(channel)
+    .Receivers -> is_empty(channel)
+}
+
+wasi_leave :: fn<T>(channel: Channel<T>, side: WasiSide, me: WasiWaiter) -> void {
+    waiting :: wasi_waiting(channel, side)
+    waiting.remove_value(me.thread)
+    if waiting.is_empty() {
+        wasi_drop_list(channel, side)
+    }
+    if me.done {
         return
     }
-    me.left = true
-    channel.senders.woken = false
-    if channel.messages.len() < channel.capacity {
-        wake_first(channel.senders)
+    wasi_set_woken(channel, side, false)
+    hands_on :: match side {
+        .Senders   -> channel.count < channel.capacity
+        .Receivers -> channel.count > 0
     }
-    channel.mutex.unlock()
+    if hands_on {
+        wasi_wake_first(channel, side)
+    }
 }
 
-// `me` stopped waiting for a message without taking it, cancelled: a message a
-// `send` woke it for goes to the next receiver. The mutex goes as in
-// `gave_up_sending`.
-gave_up_receiving :: fn<T>(channel: Channel<T>, me: Parked) -> void {
-    if me.left {
+wasi_wake_first :: fn<T>(channel: Channel<T>, side: WasiSide) -> void {
+    woken :: match side {
+        .Senders   -> channel.senders_woken
+        .Receivers -> channel.receivers_woken
+    }
+    if woken {
         return
     }
-    me.left = true
-    channel.receivers.woken = false
-    if !channel.messages.is_empty() {
-        wake_first(channel.receivers)
-    }
-    channel.mutex.unlock()
-}
-
-// Wake the first thread of `waiters` still waiting, unless one woken before has
-// not run yet.
-wake_first :: fn(waiters: Waiters) -> void {
-    if waiters.woken {
+    waiting :: wasi_channels().waiters[wasi_list_number(channel, side)] else return
+    if waiting.is_empty() {
         return
     }
-    first :: first_waiting(waiters) else return
-    waiters.woken = true
-    wake(first.thread)
+    wasi_set_woken(channel, side, true)
+    wake(waiting[0])
 }
 
-// Wake every thread of `waiters` still waiting: the channel is closed, so none
-// parks on it again.
-wake_all :: fn(waiters: Waiters) -> void {
-    for {
-        next :: first_waiting(waiters) else return
-        waiters.parked.remove_first()
-        wake(next.thread)
+// Wake every thread of `side` of `channel`: it is closed, so none parks on it
+// again.
+wasi_wake_every :: fn<T>(channel: Channel<T>, side: WasiSide) -> void {
+    waiting :: wasi_waiting(channel, side)
+    for thread in waiting {
+        wake(thread)
+    }
+    waiting.clear()
+}
+
+wasi_set_woken :: fn<T>(channel: Channel<T>, side: WasiSide, woken: bool) -> void {
+    match side {
+        .Senders   -> channel.senders_woken = woken
+        .Receivers -> channel.receivers_woken = woken
     }
 }
 
-// The first thread of `waiters` still waiting, dropping those that left before it.
-first_waiting :: fn(waiters: Waiters) -> Parked | null {
-    for {
-        first :: waiters.parked.peek() else return null
-        if !first.left {
-            return first
-        }
-        waiters.parked.remove_first()
+// The number of the list of `side` of `channel`, 0 for none.
+wasi_list_number :: fn<T>(channel: Channel<T>, side: WasiSide) -> i64 = match side {
+    .Senders   -> channel.senders
+    .Receivers -> channel.receivers
+}
+
+wasi_set_list_number :: fn<T>(channel: Channel<T>, side: WasiSide, number: i64) -> void {
+    match side {
+        .Senders   -> channel.senders = number
+        .Receivers -> channel.receivers = number
     }
+}
+
+// Drop the list of `side` of `channel`, which no thread waits on: the lists
+// of a channel live as long as its waits, not as long as the program.
+wasi_drop_list :: fn<T>(channel: Channel<T>, side: WasiSide) -> void {
+    wasi_channels().waiters.remove(wasi_list_number(channel, side))
+    wasi_set_list_number(channel, side, 0)
+}
+
+// The threads parked on `side` of `channel`, the list made on first use.
+wasi_waiting :: fn<T>(channel: Channel<T>, side: WasiSide) -> i64[*] {
+    channels :: wasi_channels()
+    number := wasi_list_number(channel, side)
+    if number == 0 {
+        channels.sides += 1
+        number = channels.sides
+        wasi_set_list_number(channel, side, number)
+    }
+    if channels.waiters[number] == null {
+        fresh: i64[*]: []
+        channels.waiters[number] = fresh
+    }
+    return channels.waiters[number] else []
 }
 
 // ---- tests ----------------------------------------------------------------

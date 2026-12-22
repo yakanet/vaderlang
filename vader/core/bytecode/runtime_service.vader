@@ -82,6 +82,15 @@ export RuntimeService :: enum(ServiceFacts) {
     // A thread that waits for a parking lock parks, and the others run.
     SchedulerParkingLock   { .member = "parking_lock", .during_call = .Suspends },
     SchedulerParkingUnlock { .member = "parking_unlock", .during_call = .NothingMoves },
+    // std/task: a channel. Its lock is taken as a mutex's is, and a wait parks;
+    // letting the lock go wakes threads, which never collects.
+    ChannelAwaitRoom    { .member = "channel_await_room", .during_call = .Suspends },
+    ChannelTryRoom      { .member = "channel_try_room", .during_call = .MayCollect },
+    ChannelSent         { .member = "channel_sent", .during_call = .NothingMoves },
+    ChannelAwaitMessage { .member = "channel_await_message", .during_call = .Suspends },
+    ChannelTryMessage   { .member = "channel_try_message", .during_call = .MayCollect },
+    ChannelTaken        { .member = "channel_taken", .during_call = .NothingMoves },
+    ChannelClose        { .member = "channel_close", .during_call = .MayCollect },
     // std/task: the atomic operations on the first field of an `AtomicInt` or an
     // `AtomicBool`, which the native targets alone reach.
     AtomicLoad          { .member = "atomic_load", .during_call = .NothingMoves },

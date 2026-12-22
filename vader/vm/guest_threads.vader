@@ -60,6 +60,11 @@ GuestThreads :: struct {
     /// The threads waiting for a parking lock, whichever: each tries its own
     /// again when one is let go.
     lock_waiters: i64[*] = []
+    /// The threads parked on a side of a channel, in the order they came, by the
+    /// number the side's field holds.
+    channel_waiters: Map<i64, i64[*]> = Map<i64, i64[*]> {}
+    /// The numbers given to the sides of channels so far.
+    channel_sides: i64 = 0
     /// The forks started so far, which number their ids.
     forks: i32 = 0
 }
@@ -99,6 +104,13 @@ serve_thread_primitive :: fn(
     .SchedulerCurrent -> HostOk { .value = I64Val(current_thread()) }
     .SchedulerIsCancelled -> HostOk { .value = BoolVal(is_cancelled()) }
     .SchedulerIsLeaving -> serve_is_leaving(args[0], origin)
+    .ChannelAwaitRoom -> serve_channel(args[0], origin, (c) -> channel_room(c, true))
+    .ChannelTryRoom -> serve_channel(args[0], origin, (c) -> channel_room(c, false))
+    .ChannelSent -> serve_channel(args[0], origin, channel_sent)
+    .ChannelAwaitMessage -> serve_channel(args[0], origin, (c) -> channel_message(c, true))
+    .ChannelTryMessage -> serve_channel(args[0], origin, (c) -> channel_message(c, false))
+    .ChannelTaken -> serve_channel(args[0], origin, channel_taken)
+    .ChannelClose -> serve_channel(args[0], origin, channel_close)
     // `dispatch_import` serves these.
     .Bytes | .BytesToString | .DeepCopy | .CStringAt | .CElementsAt | .CStructAt | .RuntimeCollect
         | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerMonitorEnter
@@ -432,3 +444,217 @@ after_entry :: fn(outcome: VmResult | StackOverflow, what: string) -> VmResult |
     names :: cancelled.join(", ")
     return Trap { .message = "${names} still running when ${what} returns: cancelled" }
 }
+
+// ---- channels -------------------------------------------------------------
+
+// The fields of a `Channel` of `std/task`, in the order it declares them. One
+// thread of the OS runs every guest thread, so its lock is never taken, and the
+// field of a side holds the number of its list in `channel_waiters`, 0 for none.
+CHANNEL_CAPACITY: i64: 1
+CHANNEL_CLOSED: i64: 2
+CHANNEL_SENDERS_WOKEN: i64: 3
+CHANNEL_RECEIVERS_WOKEN: i64: 4
+CHANNEL_HEAD: i64: 5
+CHANNEL_COUNT: i64: 6
+CHANNEL_SENDERS: i64: 7
+CHANNEL_RECEIVERS: i64: 9
+CHANNEL_ITEMS: i64: 11
+
+// What a call answers in place of a place in the ring, as
+// `runtime/c/rt/channel.c` does.
+PLACE_CLOSED: i64: -1
+PLACE_GROWS: i64: -2
+PLACE_NONE: i64: -3
+
+// A guest thread parked on a channel, which finished its wait unless cancelled.
+ChannelWaiter :: struct {
+    thread: i64
+    done: bool = false
+}
+
+// Run `primitive` on the guest's channel `guest`.
+serve_channel :: fn(
+    guest: Value,
+    origin: i32,
+    primitive: fn(StructVal) -> HostCallResult,
+) -> HostCallResult {
+    channel :: read_struct(guest, origin, "channel") else return channel
+    return primitive(channel)
+}
+
+channel_room :: fn(c: StructVal, waits: bool) -> HostCallResult {
+    if is_channel_full(c) && !waits {
+        return place(PLACE_NONE)
+    }
+    if is_channel_full(c) {
+        await_channel(c, CHANNEL_SENDERS, CHANNEL_SENDERS_WOKEN, is_channel_full)
+    }
+    if channel_bool(c, CHANNEL_CLOSED) {
+        return place(PLACE_CLOSED)
+    }
+    count :: channel_i64(c, CHANNEL_COUNT)
+    length :: ring_length(c)
+    if count >= length {
+        return place(PLACE_GROWS)
+    }
+    return place(wrapped(channel_i64(c, CHANNEL_HEAD) + count, length))
+}
+
+channel_sent :: fn(c: StructVal) -> HostCallResult {
+    count :: channel_i64(c, CHANNEL_COUNT) + 1
+    c.fields[CHANNEL_COUNT] = I64Val(count)
+    wake_first_waiting(c, CHANNEL_RECEIVERS, CHANNEL_RECEIVERS_WOKEN)
+    if count < channel_i64(c, CHANNEL_CAPACITY) {
+        wake_first_waiting(c, CHANNEL_SENDERS, CHANNEL_SENDERS_WOKEN)
+    }
+    return void_result()
+}
+
+channel_message :: fn(c: StructVal, waits: bool) -> HostCallResult {
+    if is_channel_empty(c) && !waits {
+        return place(PLACE_NONE)
+    }
+    if is_channel_empty(c) {
+        await_channel(c, CHANNEL_RECEIVERS, CHANNEL_RECEIVERS_WOKEN, is_channel_empty)
+    }
+    if channel_i64(c, CHANNEL_COUNT) == 0 {
+        return place(PLACE_CLOSED)
+    }
+    return place(channel_i64(c, CHANNEL_HEAD))
+}
+
+channel_taken :: fn(c: StructVal) -> HostCallResult {
+    count :: channel_i64(c, CHANNEL_COUNT) - 1
+    c.fields[CHANNEL_COUNT] = I64Val(count)
+    // An emptied ring starts again at 0, as the native channel's does.
+    head :: if count == 0 { 0 } else { wrapped(channel_i64(c, CHANNEL_HEAD) + 1, ring_length(c)) }
+    c.fields[CHANNEL_HEAD] = I64Val(head)
+    wake_first_waiting(c, CHANNEL_SENDERS, CHANNEL_SENDERS_WOKEN)
+    if count > 0 {
+        wake_first_waiting(c, CHANNEL_RECEIVERS, CHANNEL_RECEIVERS_WOKEN)
+    }
+    return void_result()
+}
+
+channel_close :: fn(c: StructVal) -> HostCallResult {
+    c.fields[CHANNEL_CLOSED] = BoolVal(true)
+    wake_every_waiting(c, CHANNEL_RECEIVERS)
+    wake_every_waiting(c, CHANNEL_SENDERS)
+    return void_result()
+}
+
+// Park among the threads of the side `side` of `c` while `waits_for` says so. A
+// thread cancelled meanwhile hands a wake it may have been given to the next one
+// of its side, as long as there is room or a message for it.
+await_channel :: fn(
+    c: StructVal,
+    side: i64,
+    woken: i64,
+    waits_for: fn(StructVal) -> bool,
+) -> void {
+    me :: ChannelWaiter { .thread = current_thread() }
+    waiting_on(c, side).push(me.thread)
+    defer leave_channel(c, side, woken, me)
+    for waits_for(c) {
+        park()
+        c.fields[woken] = BoolVal(false)
+    }
+    me.done = true
+}
+
+leave_channel :: fn(c: StructVal, side: i64, woken: i64, me: ChannelWaiter) -> void {
+    waiting :: waiting_on(c, side)
+    waiting.remove_value(me.thread)
+    // The lists of a channel live as long as its waits.
+    if waiting.is_empty() {
+        guest_threads().channel_waiters.remove(channel_i64(c, side))
+        c.fields[side] = I64Val(0)
+    }
+    if me.done {
+        return
+    }
+    c.fields[woken] = BoolVal(false)
+    count :: channel_i64(c, CHANNEL_COUNT)
+    if side == CHANNEL_SENDERS && count < channel_i64(c, CHANNEL_CAPACITY) {
+        wake_first_waiting(c, side, woken)
+    } else if side == CHANNEL_RECEIVERS && count > 0 {
+        wake_first_waiting(c, side, woken)
+    }
+}
+
+// The threads parked on the side `side` of `c`, the list made on first use.
+waiting_on :: fn(c: StructVal, side: i64) -> i64[*] {
+    threads :: guest_threads()
+    number := channel_i64(c, side)
+    if number == 0 {
+        threads.channel_sides += 1
+        number = threads.channel_sides
+        c.fields[side] = I64Val(number)
+    }
+    if threads.channel_waiters[number] == null {
+        fresh: i64[*]: []
+        threads.channel_waiters[number] = fresh
+    }
+    return threads.channel_waiters[number] else []
+}
+
+wake_first_waiting :: fn(c: StructVal, side: i64, woken: i64) -> void {
+    if channel_bool(c, woken) {
+        return
+    }
+    waiting :: guest_threads().channel_waiters[channel_i64(c, side)] else return
+    if waiting.is_empty() {
+        return
+    }
+    c.fields[woken] = BoolVal(true)
+    wake(waiting[0])
+}
+
+// Wake every thread of the side `side` of `c`: it is closed, so none parks on it
+// again.
+wake_every_waiting :: fn(c: StructVal, side: i64) -> void {
+    waiting :: guest_threads().channel_waiters[channel_i64(c, side)] else return
+    for thread in waiting {
+        wake(thread)
+    }
+    waiting.clear()
+}
+
+is_channel_full :: fn(c: StructVal) -> bool =
+    channel_i64(c, CHANNEL_COUNT) >= channel_i64(c, CHANNEL_CAPACITY) && !channel_bool(c, CHANNEL_CLOSED)
+
+is_channel_empty :: fn(c: StructVal) -> bool =
+    channel_i64(c, CHANNEL_COUNT) == 0 && !channel_bool(c, CHANNEL_CLOSED)
+
+channel_i64 :: fn(c: StructVal, field: i64) -> i64 {
+    value :: c.fields[field]
+    if value is I64Val {
+        return i64(value)
+    }
+    return 0
+}
+
+channel_bool :: fn(c: StructVal, field: i64) -> bool {
+    value :: c.fields[field]
+    if value is BoolVal {
+        return bool(value)
+    }
+    return false
+}
+
+ring_length :: fn(c: StructVal) -> i64 {
+    items :: c.fields[CHANNEL_ITEMS]
+    if items is AnyArray {
+        return element_count(items)
+    }
+    return 0
+}
+
+// `index` wrapped into a ring of `length`, for an `index` below twice it.
+wrapped :: fn(index: i64, length: i64) -> i64 = if index >= length {
+    index - length
+} else {
+    index
+}
+
+place :: fn(n: i64) -> HostCallResult = HostOk { .value = I64Val(n) }

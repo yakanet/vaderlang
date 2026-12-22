@@ -1295,6 +1295,10 @@ typedef struct {
      * `vader_scheduler_mutex_wait`, which takes it back as the thread returns
      * there or before the defers of its cancellation run: NULL otherwise. */
     void**            mutex_away;
+    /* Its place among the threads parked on a channel, while it parks there
+     * (`mutex_away` then holds the channel), which the unwinding of a
+     * cancellation takes out (`vader_channel_give_up`): NULL otherwise. */
+    void*             channel_away;
     /* How many parking locks it holds, and the root that holds the one it
      * parks to wait for, which the unwinding of a cancellation reads
      * (`vader_parking_give_up`): NULL otherwise. */
@@ -1814,6 +1818,15 @@ static inline void vader_scheduler_mutex_unlock(void* mutex) {
 /* Let go of `mutex`, park, then take it back; a thread cancelled meanwhile
  * takes it back before its defers run. */
 void    vader_scheduler_mutex_wait(void* mutex);
+/* A `Channel` of `std/task` (`rt/channel.c`): its lock is a mutex's, and the
+ * messages move by the code of `std/task` between two of these. */
+int64_t vader_channel_await_room(void* channel);
+int64_t vader_channel_try_room(void* channel);
+void    vader_channel_sent(void* channel);
+int64_t vader_channel_await_message(void* channel);
+int64_t vader_channel_try_message(void* channel);
+void    vader_channel_taken(void* channel);
+void    vader_channel_close(void* channel);
 /* The value of an `AtomicInt` or an `AtomicBool` of `std/task`: the first
  * field of its struct, an `i64`, which every system thread reads and writes
  * through these, sequentially consistent. */

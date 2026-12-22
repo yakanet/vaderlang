@@ -231,6 +231,8 @@ export dispatch_import :: fn(
     .SchedulerSpawn | .SchedulerTakeBack | .SchedulerWorkerCount | .SchedulerParkCount
         | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock
+        | .ChannelAwaitRoom | .ChannelTryRoom | .ChannelSent | .ChannelAwaitMessage
+        | .ChannelTryMessage | .ChannelTaken | .ChannelClose
         | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
         | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
@@ -1406,6 +1408,8 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerTaskEnded -> null
     .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
     .SchedulerParkingLock | .SchedulerParkingUnlock -> null
+    .ChannelAwaitRoom | .ChannelTryRoom | .ChannelSent | .ChannelAwaitMessage
+        | .ChannelTryMessage | .ChannelTaken | .ChannelClose -> null
     .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet -> null
     .WaitStop | .WaitFor -> null
     // Traps, which the evaluation reports.

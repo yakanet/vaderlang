@@ -646,6 +646,12 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock -> MemberSummary {
         .params = [none()],
     }
+    // The state of a channel its lock guards, a value tasks share by design: the
+    // messages move by the wrappers of `std/task`, which say so.
+    .ChannelAwaitRoom | .ChannelTryRoom | .ChannelSent | .ChannelAwaitMessage
+        | .ChannelTryMessage | .ChannelTaken | .ChannelClose -> MemberSummary {
+        .params = [none()],
+    }
     // Read or write the value of the cell, a scalar field.
     .AtomicLoad -> MemberSummary { .params = [none()] }
     .AtomicStore | .AtomicAdd -> MemberSummary { .params = [effects_of(.Assigned, EVERYWHERE), none()] }

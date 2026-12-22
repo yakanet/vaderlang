@@ -25,56 +25,32 @@
       lines: string[*] = [] :string[*]
       pipes: Pipes = Pipes {
           .jobs = Channel<i64> {
+              .word = u32(0),
               .capacity = i64(2),
-              .mutex = Mutex { .word = u32(0) },
-              .messages = Queue<i64> {
-                  .items = [] :i64[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
               .closed = false,
-              .senders = Waiters {
-                  .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[*],
-                      .head = i64(0),
-                      .size = i64(0),
-                  },
-                  .woken = false,
-              },
-              .receivers = Waiters {
-                  .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[*],
-                      .head = i64(0),
-                      .size = i64(0),
-                  },
-                  .woken = false,
-              },
+              .senders_woken = false,
+              .receivers_woken = false,
+              .head = i64(0),
+              .count = i64(0),
+              .senders = i64(0),
+              .senders_last = i64(0),
+              .receivers = i64(0),
+              .receivers_last = i64(0),
+              .items = [] :i64[*],
           },
           .results = Channel<i64> {
+              .word = u32(0),
               .capacity = i64(9223372036854775807),
-              .mutex = Mutex { .word = u32(0) },
-              .messages = Queue<i64> {
-                  .items = [] :i64[*],
-                  .head = i64(0),
-                  .size = i64(0),
-              },
               .closed = false,
-              .senders = Waiters {
-                  .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[*],
-                      .head = i64(0),
-                      .size = i64(0),
-                  },
-                  .woken = false,
-              },
-              .receivers = Waiters {
-                  .parked = Queue<AnyObject> {
-                      .items = [] :AnyObject[*],
-                      .head = i64(0),
-                      .size = i64(0),
-                  },
-                  .woken = false,
-              },
+              .senders_woken = false,
+              .receivers_woken = false,
+              .head = i64(0),
+              .count = i64(0),
+              .senders = i64(0),
+              .senders_last = i64(0),
+              .receivers = i64(0),
+              .receivers_last = i64(0),
+              .items = [] :i64[*],
           },
           .done = AtomicInt { .value = i64(0) },
           .log = std.task.shared<string[*]>(lines),
@@ -280,19 +256,6 @@
   }
 
 ## lowered in dependencies
-  std/collections
-    fn std.collections.Queue<AnyObject>.peek  // std_collections$Queue$std_core$Peek$peek__AnyObject
-    fn std.collections.Queue<i64>.peek  // std_collections$Queue$std_core$Peek$peek__i64
-    fn std.collections.is_empty<i64>  // std_collections$is_empty__i64
-    fn std.collections.len<i64>  // std_collections$len__i64
-    fn std.collections.push<Parked>  // std_collections$push__std_task_Parked
-    fn std.collections.push<i64>  // std_collections$push__i64
-    fn std.collections.remove_first<Parked>  // std_collections$remove_first__std_task_Parked
-    fn std.collections.remove_first<i64>  // std_collections$remove_first__i64
-    fn std.collections.ring_index  // std_collections$ring_index
-    struct std.collections.Queue<AnyObject>  // std_collections$Queue__AnyObject
-    struct std.collections.Queue<Parked>  // std_collections$Queue__std_task_Parked
-    struct std.collections.Queue<i64>  // std_collections$Queue__i64
   std/console
     fn std.console.println<string>  // std_console$println__string
     fn std.console.write  // std_console$write
@@ -381,6 +344,9 @@
     fn std_io$IOErrorKind$Equals$equals$guard
   std/iter
     fn std.iter.collect<string>  // std_iter$collect__string
+  std/math
+    fn std.math.max<i64>  // std_math$max__i64
+    fn std.math.min<i64>  // std_math$min__i64
   std/runtime/scheduler
     fn __defer_std_runtime_scheduler_0
     fn __defer_std_runtime_scheduler_2
@@ -420,23 +386,17 @@
     global #2 InitGate | null  started.gate
     fn __defer_std_task_0
     fn __defer_std_task_10
-    fn __defer_std_task_12
-    fn __defer_std_task_14
     fn __defer_std_task_2
-    fn __defer_std_task_4
+    fn __defer_std_task_6
     fn __defer_std_task_8
-    fn __lambda_std_task_6
+    fn __lambda_std_task_4
     fn std.task.Channel<i64>.next  // std_task$Channel$std_core$Iterator$next__i64
     fn std.task.Closed.to_string  // std_task$Closed$std_core$Display$to_string
     fn std.task.Task<i64>.equals  // std_task$Task$std_core$Equals$equals__i64
     fn std.task.Task<i64>.to_string  // std_task$Task$std_core$Display$to_string__i64
-    fn std.task.await_message<i64>  // std_task$await_message__i64
-    fn std.task.await_room<i64>  // std_task$await_room__i64
     fn std.task.close<i64>  // std_task$close__i64
     fn std.task.end<i64>  // std_task$end__i64
-    fn std.task.first_waiting  // std_task$first_waiting
-    fn std.task.gave_up_receiving<i64>  // std_task$gave_up_receiving__i64
-    fn std.task.gave_up_sending<i64>  // std_task$gave_up_sending__i64
+    fn std.task.grow<i64>  // std_task$grow__i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
     fn std.task.launch<i64>  // std_task$launch__i64
@@ -453,29 +413,24 @@
     fn std.task.start<i64>  // std_task$start__i64
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
-    fn std.task.taken<i64>  // std_task$taken__i64
-    fn std.task.wake_all  // std_task$wake_all
-    fn std.task.wake_first  // std_task$wake_first
+    fn std.task.taken_at<i64>  // std_task$taken_at__i64
+    fn std.task.wrapped  // std_task$wrapped
     fn std_task$Task$std_core$Equals$equals__i64$guard
     fn std_task$started$keep
     fn std_task$started$singleton
     struct __defer_env_std_task_1
     struct __defer_env_std_task_11
-    struct __defer_env_std_task_13
-    struct __defer_env_std_task_15
     struct __defer_env_std_task_3
-    struct __defer_env_std_task_5
+    struct __defer_env_std_task_7
     struct __defer_env_std_task_9
-    struct __lambda_env_std_task_7
+    struct __lambda_env_std_task_5
     struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Channel<i64>  // std_task$Channel__i64
     struct std.task.Closed  // std_task$Closed
     struct std.task.Group  // std_task$Group
-    struct std.task.Parked  // std_task$Parked
     struct std.task.Shared<string[]>  // std_task$Shared__string__
     struct std.task.Task<i64>  // std_task$Task__i64
     struct std.task.Waiter  // std_task$Waiter
-    struct std.task.Waiters  // std_task$Waiters
   std/time
     fn std_time$Duration$Equals$equals
     fn std_time$Duration$Equals$equals$guard

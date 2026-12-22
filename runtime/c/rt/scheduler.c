@@ -1927,6 +1927,7 @@ static void vader_scheduler_enter(void) {
 static void vader_scheduler_park_locked(void);
 static void vader_scheduler_cancel_locked(int64_t thread);
 static void vader_parking_give_up(void);
+static void vader_channel_give_up(void);
 static void vader_scheduler_count_timed(vader_scheduler_worker_t* w, int delta);
 
 /* The thread whose children `vader_scheduler_cancel_child` cancels, under the
@@ -1970,6 +1971,9 @@ static void vader_scheduler_unwind(void) {
     vader_scheduler_cancel_children(thread);
     vader_scheduler_unlock();
     vader_parking_give_up();
+    /* Before `vader_mutex_take_back`: it takes the channel's lock by the
+     * `mutex_away` it reads and clears. */
+    vader_channel_give_up();
     vader_mutex_take_back();
     vader_run_pending_defers();
     vader_scheduler_ending();

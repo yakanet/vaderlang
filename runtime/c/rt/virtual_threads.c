@@ -628,6 +628,7 @@ static vader_virtual_thread_t* vader_virtual_thread_take(vader_fn_t* entry) {
     t->saved.monitor_depth = 0u;
     t->saved.monitor_away = 0u;
     t->saved.mutex_away = NULL;
+    t->saved.channel_away = NULL;
     t->saved.parking_locks = 0u;
     t->saved.parking_wait = NULL;
     t->state = VADER_VIRTUAL_THREAD_LIVE;
