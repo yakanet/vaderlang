@@ -15,18 +15,18 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env) {
 	(void) env;
 	std_console$stderr_is_console$keep();
-	return vader_box_obj(1118u, NULL);
+	return vader_box_obj(1117u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_console$stderr_is_console$keep);
+vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = VADER_STATIC_FN(964u, &vader_fn_tramp_std_console$stderr_is_console$keep);
 
 vader_box_t vader_fn_tramp_std_console$stdout_is_console$keep(void* env) {
 	(void) env;
 	std_console$stdout_is_console$keep();
-	return vader_box_obj(1118u, NULL);
+	return vader_box_obj(1117u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_console$stdout_is_console$keep);
+vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = VADER_STATIC_FN(964u, &vader_fn_tramp_std_console$stdout_is_console$keep);
 
 static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 	return l0 == l1;
@@ -35,7 +35,7 @@ static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 1081u) {
+	if (l1.tag == 1080u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_console$Stream$Equals$equals(l0, l2);
 		return t0;
@@ -75,7 +75,7 @@ static bool std_console$is_console(uint8_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
-		t0 = vader_global$std_console$stdout_is_console$state;
+		t0 = __atomic_load_n(&vader_global$std_console$stdout_is_console$state, __ATOMIC_ACQUIRE);
 		if (t0 == INT32_C(2)) {
 			l1 = vader_global$std_console$stdout_is_console$instance;
 		} else {
@@ -86,7 +86,7 @@ static bool std_console$is_console(uint8_t l0) {
 	if (!(l0 == INT32_C(1))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t0 = vader_global$std_console$stderr_is_console$state;
+	t0 = __atomic_load_n(&vader_global$std_console$stderr_is_console$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l1 = vader_global$std_console$stderr_is_console$instance;
 	} else {
@@ -118,24 +118,32 @@ static bool std_console$stderr_is_console(void) {
 	int32_t t0;
 	bool t1;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &t2 };
+	void* t3 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_console$stderr_is_console$state;
+	t0 = __atomic_load_n(&vader_global$std_console$stderr_is_console$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_console$stderr_is_console$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter();
-	t2 = vader_global$std_console$stderr_is_console$gate;
+	t2 = __atomic_load_n(&vader_global$std_console$stderr_is_console$gate, __ATOMIC_ACQUIRE);
+	if (t2 == NULL) {
+		std_runtime_scheduler$lock_gates();
+		t2 = __atomic_load_n(&vader_global$std_console$stderr_is_console$gate, __ATOMIC_ACQUIRE);
+		t3 = std_runtime_scheduler$gate_or_new(t2);
+		__atomic_store_n(&vader_global$std_console$stderr_is_console$gate, t3, __ATOMIC_RELEASE);
+		std_runtime_scheduler$unlock_gates();
+	}
+	t2 = __atomic_load_n(&vader_global$std_console$stderr_is_console$gate, __ATOMIC_ACQUIRE);
 	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$std_console$stderr_is_console$gate = l0;
 	l1 = (void*) &vader_fn_static_std_console$stderr_is_console$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
 		vader_unreachable("singleton `stderr_is_console` called while it initialises");
 	}
+	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_console$stderr_is_console$instance;
 	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -146,11 +154,11 @@ void std_console$stderr_is_console$keep(void) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_console$stderr_is_console$state;
+	t0 = __atomic_load_n(&vader_global$std_console$stderr_is_console$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_console$stderr_is_console$singleton();
 		vader_global$std_console$stderr_is_console$instance = t1;
-		vader_global$std_console$stderr_is_console$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_console$stderr_is_console$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -174,24 +182,32 @@ static bool std_console$stdout_is_console(void) {
 	int32_t t0;
 	bool t1;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &t2 };
+	void* t3 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_console$stdout_is_console$state;
+	t0 = __atomic_load_n(&vader_global$std_console$stdout_is_console$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_console$stdout_is_console$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter();
-	t2 = vader_global$std_console$stdout_is_console$gate;
+	t2 = __atomic_load_n(&vader_global$std_console$stdout_is_console$gate, __ATOMIC_ACQUIRE);
+	if (t2 == NULL) {
+		std_runtime_scheduler$lock_gates();
+		t2 = __atomic_load_n(&vader_global$std_console$stdout_is_console$gate, __ATOMIC_ACQUIRE);
+		t3 = std_runtime_scheduler$gate_or_new(t2);
+		__atomic_store_n(&vader_global$std_console$stdout_is_console$gate, t3, __ATOMIC_RELEASE);
+		std_runtime_scheduler$unlock_gates();
+	}
+	t2 = __atomic_load_n(&vader_global$std_console$stdout_is_console$gate, __ATOMIC_ACQUIRE);
 	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$std_console$stdout_is_console$gate = l0;
 	l1 = (void*) &vader_fn_static_std_console$stdout_is_console$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
 		vader_unreachable("singleton `stdout_is_console` called while it initialises");
 	}
+	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_console$stdout_is_console$instance;
 	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -202,11 +218,11 @@ void std_console$stdout_is_console$keep(void) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_console$stdout_is_console$state;
+	t0 = __atomic_load_n(&vader_global$std_console$stdout_is_console$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_console$stdout_is_console$singleton();
 		vader_global$std_console$stdout_is_console$instance = t1;
-		vader_global$std_console$stdout_is_console$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_console$stdout_is_console$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -299,7 +315,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 	t0 = std_console$is_console(l0);
 	if (t0) {
 		l2 = (int64_t) vader_string_byte_len(l1);
-		vader_array_t* _a0_arr = vader_array_new(421u, 1u, VADER_ARRAY_KIND_U16, 1123u);
+		vader_array_t* _a0_arr = vader_array_new(421u, 1u, VADER_ARRAY_KIND_U16, 1122u);
 		((uint16_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint16_t) INT32_C(0);
 		t1 = (void*) _a0_arr;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);

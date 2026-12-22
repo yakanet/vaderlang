@@ -93,7 +93,7 @@ vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0) 
 	VADER_FOREIGN_ENTER("GetStdHandle");
 	const void* r = GetStdHandle((DWORD) a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1119u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1118u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name_w$extern_import(vader_box_t a0, void* a1, uint32_t a2) {
@@ -150,7 +150,7 @@ vader_box_t vader_host_system_windows$create_file_w$extern_import(void* a0, uint
 	VADER_FOREIGN_ENTER("CreateFileW");
 	const void* r = CreateFileW((const WCHAR*) s0.ptr, (DWORD) a1, (DWORD) a2, p3, (DWORD) a4, (DWORD) a5, p6);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1119u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1118u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$close_handle$extern_import(vader_box_t a0) {
@@ -214,7 +214,7 @@ vader_box_t vader_host_system_windows$find_first_file_w$extern_import(void* a0, 
 	VADER_FOREIGN_ENTER("FindFirstFileW");
 	const void* r = FindFirstFileW((const WCHAR*) s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1119u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1118u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$find_next_file_w$extern_import(vader_box_t a0, void* a1) {

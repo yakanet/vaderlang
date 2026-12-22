@@ -15,26 +15,26 @@ static bool std_tty$stdout_is_tty$singleton(void);
 vader_box_t vader_fn_tramp_std_tty$no_color_set$keep(void* env) {
 	(void) env;
 	std_tty$no_color_set$keep();
-	return vader_box_obj(1118u, NULL);
+	return vader_box_obj(1117u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_tty$no_color_set$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_tty$no_color_set$keep);
+vader_fn_t vader_fn_static_std_tty$no_color_set$keep = VADER_STATIC_FN(964u, &vader_fn_tramp_std_tty$no_color_set$keep);
 
 vader_box_t vader_fn_tramp_std_tty$stderr_is_tty$keep(void* env) {
 	(void) env;
 	std_tty$stderr_is_tty$keep();
-	return vader_box_obj(1118u, NULL);
+	return vader_box_obj(1117u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_tty$stderr_is_tty$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_tty$stderr_is_tty$keep);
+vader_fn_t vader_fn_static_std_tty$stderr_is_tty$keep = VADER_STATIC_FN(964u, &vader_fn_tramp_std_tty$stderr_is_tty$keep);
 
 vader_box_t vader_fn_tramp_std_tty$stdout_is_tty$keep(void* env) {
 	(void) env;
 	std_tty$stdout_is_tty$keep();
-	return vader_box_obj(1118u, NULL);
+	return vader_box_obj(1117u, NULL);
 }
 
-vader_fn_t vader_fn_static_std_tty$stdout_is_tty$keep = VADER_STATIC_FN(965u, &vader_fn_tramp_std_tty$stdout_is_tty$keep);
+vader_fn_t vader_fn_static_std_tty$stdout_is_tty$keep = VADER_STATIC_FN(964u, &vader_fn_tramp_std_tty$stdout_is_tty$keep);
 
 vader_string_t std_tty$bold(vader_string_t l0) {
 	vader_string_t t0;
@@ -61,7 +61,7 @@ static vader_string_t std_tty$escape(bool l0, vader_string_t l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	if (l0) {
-		t0 = concat_3(18u, l1, 3102u);
+		t0 = concat_3(18u, l1, 3111u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 0u; }
@@ -74,7 +74,7 @@ static bool std_tty$is_tty(uint8_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
-		t0 = vader_global$std_tty$stdout_is_tty$state;
+		t0 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$state, __ATOMIC_ACQUIRE);
 		if (t0 == INT32_C(2)) {
 			l1 = vader_global$std_tty$stdout_is_tty$instance;
 		} else {
@@ -85,7 +85,7 @@ static bool std_tty$is_tty(uint8_t l0) {
 	if (!(l0 == INT32_C(1))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t0 = vader_global$std_tty$stderr_is_tty$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l1 = vader_global$std_tty$stderr_is_tty$instance;
 	} else {
@@ -106,24 +106,32 @@ static bool std_tty$no_color_set(void) {
 	int32_t t0;
 	bool t1;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &t2 };
+	void* t3 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$no_color_set$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$no_color_set$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_tty$no_color_set$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter();
-	t2 = vader_global$std_tty$no_color_set$gate;
+	t2 = __atomic_load_n(&vader_global$std_tty$no_color_set$gate, __ATOMIC_ACQUIRE);
+	if (t2 == NULL) {
+		std_runtime_scheduler$lock_gates();
+		t2 = __atomic_load_n(&vader_global$std_tty$no_color_set$gate, __ATOMIC_ACQUIRE);
+		t3 = std_runtime_scheduler$gate_or_new(t2);
+		__atomic_store_n(&vader_global$std_tty$no_color_set$gate, t3, __ATOMIC_RELEASE);
+		std_runtime_scheduler$unlock_gates();
+	}
+	t2 = __atomic_load_n(&vader_global$std_tty$no_color_set$gate, __ATOMIC_ACQUIRE);
 	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$std_tty$no_color_set$gate = l0;
 	l1 = (void*) &vader_fn_static_std_tty$no_color_set$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
 		vader_unreachable("singleton `no_color_set` called while it initialises");
 	}
+	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_tty$no_color_set$instance;
 	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -134,11 +142,11 @@ void std_tty$no_color_set$keep(void) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$no_color_set$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$no_color_set$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_tty$no_color_set$singleton();
 		vader_global$std_tty$no_color_set$instance = t1;
-		vader_global$std_tty$no_color_set$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_tty$no_color_set$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -215,7 +223,7 @@ static bool std_tty$should_colorize(void) {
 		l0 = std_tty$is_tty((uint8_t) 1);
 	}
 	if (l0) {
-		t1 = vader_global$std_tty$no_color_set$state;
+		t1 = __atomic_load_n(&vader_global$std_tty$no_color_set$state, __ATOMIC_ACQUIRE);
 		if (t1 == INT32_C(2)) {
 			l0 = vader_global$std_tty$no_color_set$instance;
 		} else {
@@ -232,24 +240,32 @@ static bool std_tty$stderr_is_tty(void) {
 	int32_t t0;
 	bool t1;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &t2 };
+	void* t3 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$stderr_is_tty$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_tty$stderr_is_tty$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter();
-	t2 = vader_global$std_tty$stderr_is_tty$gate;
+	t2 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$gate, __ATOMIC_ACQUIRE);
+	if (t2 == NULL) {
+		std_runtime_scheduler$lock_gates();
+		t2 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$gate, __ATOMIC_ACQUIRE);
+		t3 = std_runtime_scheduler$gate_or_new(t2);
+		__atomic_store_n(&vader_global$std_tty$stderr_is_tty$gate, t3, __ATOMIC_RELEASE);
+		std_runtime_scheduler$unlock_gates();
+	}
+	t2 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$gate, __ATOMIC_ACQUIRE);
 	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$std_tty$stderr_is_tty$gate = l0;
 	l1 = (void*) &vader_fn_static_std_tty$stderr_is_tty$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
 		vader_unreachable("singleton `stderr_is_tty` called while it initialises");
 	}
+	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_tty$stderr_is_tty$instance;
 	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -260,11 +276,11 @@ void std_tty$stderr_is_tty$keep(void) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$stderr_is_tty$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$stderr_is_tty$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_tty$stderr_is_tty$singleton();
 		vader_global$std_tty$stderr_is_tty$instance = t1;
-		vader_global$std_tty$stderr_is_tty$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_tty$stderr_is_tty$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -282,24 +298,32 @@ static bool std_tty$stdout_is_tty(void) {
 	int32_t t0;
 	bool t1;
 	void* t2 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 3u };
-	void* gc_roots[3] = { &l0, &l1, &t2 };
+	void* t3 = NULL;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u };
+	void* gc_roots[4] = { &l0, &l1, &t2, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$stdout_is_tty$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_tty$stdout_is_tty$instance;
 		{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	std_runtime_scheduler$monitor_enter();
-	t2 = vader_global$std_tty$stdout_is_tty$gate;
+	t2 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$gate, __ATOMIC_ACQUIRE);
+	if (t2 == NULL) {
+		std_runtime_scheduler$lock_gates();
+		t2 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$gate, __ATOMIC_ACQUIRE);
+		t3 = std_runtime_scheduler$gate_or_new(t2);
+		__atomic_store_n(&vader_global$std_tty$stdout_is_tty$gate, t3, __ATOMIC_RELEASE);
+		std_runtime_scheduler$unlock_gates();
+	}
+	t2 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$gate, __ATOMIC_ACQUIRE);
 	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$std_tty$stdout_is_tty$gate = l0;
 	l1 = (void*) &vader_fn_static_std_tty$stdout_is_tty$keep;
 	t1 = std_runtime_scheduler$run_gated(l0, l1);
 	if (!(t1)) {
 		vader_unreachable("singleton `stdout_is_tty` called while it initialises");
 	}
+	std_runtime_scheduler$leave_gate(l0);
 	t1 = vader_global$std_tty$stdout_is_tty$instance;
 	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -310,11 +334,11 @@ void std_tty$stdout_is_tty$keep(void) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_tty$stdout_is_tty$state;
+	t0 = __atomic_load_n(&vader_global$std_tty$stdout_is_tty$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_tty$stdout_is_tty$singleton();
 		vader_global$std_tty$stdout_is_tty$instance = t1;
-		vader_global$std_tty$stdout_is_tty$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_tty$stdout_is_tty$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }

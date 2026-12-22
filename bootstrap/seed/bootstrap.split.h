@@ -1717,6 +1717,7 @@ struct vader_struct___defer_env_std_fs_3_t {
 };
 struct vader_struct___defer_env_std_runtime_scheduler_1_t {
 	vader_obj_header_t header;
+	void* f_cap_0;
 };
 struct vader_struct___defer_env_std_runtime_scheduler_3_t {
 	vader_obj_header_t header;
@@ -5407,8 +5408,10 @@ struct vader_struct_std_numbers$DecimalFormat_t {
 };
 struct vader_struct_std_runtime_scheduler$InitGate_t {
 	vader_obj_header_t header;
+	void* f_mutex;
 	bool f_held;
 	int64_t f_owner;
+	bool f_built;
 	void* f_waiters;
 };
 struct vader_struct_std_runtime_scheduler$Mutex_t {
@@ -6661,6 +6664,7 @@ struct vader_struct_vader_core_bytecode$BcGlobal_t {
 	vader_string_t f_name;
 	vader_string_t f_module;
 	int32_t f_type_id;
+	bool f_publishes;
 };
 struct vader_struct_vader_core_bytecode$BcImport_t {
 	vader_obj_header_t header;
@@ -7871,6 +7875,7 @@ struct vader_struct_vader_emit_c$CGlobalSlot_t {
 	vader_obj_header_t header;
 	vader_string_t f_name;
 	uint8_t f_val;
+	bool f_publishes;
 };
 struct vader_struct_vader_emit_c$CProgram_t {
 	vader_obj_header_t header;
@@ -9612,7 +9617,9 @@ struct vader_struct_vader_front_typecheck$GateRuntime_t {
 	vader_obj_header_t header;
 	void* f_gate_or_new;
 	void* f_run_gated;
-	void* f_monitor;
+	void* f_lock_gates;
+	void* f_unlock_gates;
+	void* f_leave_gate;
 };
 struct vader_struct_vader_front_typecheck$GeneratorState_t {
 	vader_obj_header_t header;
@@ -10590,6 +10597,7 @@ struct vader_struct_vader_lower_ir$GlobalSlot_t {
 	void* f_type;
 	vader_string_t f_module;
 	vader_string_t f_module_name;
+	bool f_publishes;
 };
 struct vader_struct_vader_lower_ir$InlineConst_t {
 	vader_obj_header_t header;
@@ -12862,9 +12870,11 @@ int64_t std_runtime$bytes_copied(void);
 int64_t std_runtime$collections(void);
 vader_box_t std_runtime$peak_resident_bytes(void);
 void* std_runtime_scheduler$gate_or_new(void* l0);
-void std_runtime_scheduler$monitor_enter(void);
+void std_runtime_scheduler$leave_gate(void* l0);
+void std_runtime_scheduler$lock_gates(void);
 bool std_runtime_scheduler$run_gated(void* l0, void* l1);
 vader_string_t std_runtime_scheduler$thread_name(int64_t l0, vader_string_t l1, bool l2);
+void std_runtime_scheduler$unlock_gates(void);
 void* std_sort$sort___string__vader_midir_ranges_RangeTally_(vader_box_t l0, void* l1);
 void* std_sort$sort__i32(vader_box_t l0, void* l1);
 void* std_sort$sort__i64(vader_box_t l0, void* l1);
@@ -14213,7 +14223,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4090u
+#define VADER_COMPTIME_ATOM_COUNT 4099u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
@@ -14437,7 +14447,6 @@ extern const vader_array_t vader_data_218;
 extern const vader_array_t vader_data_219;
 extern const vader_array_t vader_data_220;
 extern const vader_array_t vader_data_221;
-extern const vader_array_t vader_data_222;
 extern void* vader_global$std_console$stderr_is_console$gate;
 extern bool vader_global$std_console$stderr_is_console$instance;
 extern int32_t vader_global$std_console$stderr_is_console$state;
