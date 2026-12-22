@@ -1207,10 +1207,12 @@ static vader_box_t snippet$$genstate_upto_1$Iterator$next(void* l0) {
 					if (t0 == INT32_C(4)) {
 						((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_state = INT32_C(3);
 						l4 = ((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s0;
+						VADER_SATB_ATOM((vader_struct_snippet$$genstate_upto_1_t*) l0, ((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s3);
 						((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s3 = l4;
 						t2 = ((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s3;
 						l5 = (int64_t) vader_string_byte_len(t2);
 						l6 = (void*) vader_buffer_new((size_t) (INT64_C(20) + l5));
+						VADER_SATB_REF((vader_struct_snippet$$genstate_upto_1_t*) l0, ((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s4);
 						((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s4 = l6;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_upto_1_t*) l0);
 						((vader_struct_snippet$$genstate_upto_1_t*) l0)->f_s5 = INT64_C(0);
@@ -2117,6 +2119,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

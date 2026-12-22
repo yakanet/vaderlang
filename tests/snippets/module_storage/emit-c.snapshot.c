@@ -683,6 +683,7 @@ static int32_t snippet$main(void) {
 		vader_array_t* _a15_slotarr = ((vader_array_t*) l2);
 		VADER_ARRAY_RESOLVE_BUF(_a15_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a15_slotarr, l3)
+		VADER_SATB_BOX(_a15_slotarr->buf, vader_array_box_slots(_a15_slotarr->buf)[vader_array_offset(_a15_slotarr) + (size_t) l3]);
 		vader_array_box_slots(_a15_slotarr->buf)[vader_array_offset(_a15_slotarr) + (size_t) l3] = vader_box_string(7u, l0);
 		l3 = (l3 + INT32_C(1));
 		VADER_POLL()
@@ -1247,6 +1248,7 @@ int main(int argc, char** argv) {
 	vader_gc_top = &vader_global_frame;
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

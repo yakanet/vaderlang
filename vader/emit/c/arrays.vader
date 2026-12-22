@@ -176,6 +176,7 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
         return
     }
     if fill == null {
+        satb_barrier(s, verbatim("${a}->buf"), box_slot(a, slot_index(a, idx)), .Any)
         assign(s, box_slot(a, slot_index(a, idx)), coerced_as(s, value, .Any))
         write_barrier_for(s, verbatim("${a}->buf"), value)
     } else {

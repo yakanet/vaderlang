@@ -29,6 +29,8 @@ static uint8_t g_minor_promote_shared = 0u;
  * Exposed (non-static) because the inline `VADER_WRITE_BARRIER` macro reads
  * the bounds from emitted C code. */
 uintptr_t  vader_old_base   = 0;
+int        vader_gc_marking = 0;
+int        vader_gc_concurrent = 0;
 uintptr_t  vader_old_end    = 0;
 static size_t g_card_count = 0;
 
@@ -40,14 +42,12 @@ static inline size_t vader_old_used_cards(void) {
     return ((size_t)(bump - g_old_block) + VADER_CARD_BYTES - 1u) / VADER_CARD_BYTES;
 }
 
-/* The index, among the first `count` regions of the table, of the one that
- * holds `p`, searched from `from`, whose base is at most `p`: the last one
- * whose base is at most `p`. */
-static inline size_t vader_old_region_at(size_t count, size_t from, const char* p) {
+/* The index of the region that holds `p`, among the regions `from` to `to`:
+ * the last whose base is at most `p`. */
+static inline size_t vader_old_region_between(size_t from, size_t to, const char* p) {
     const vader_old_region_t* regions = g_old_region_table;
-    if (regions[from].end > p) return from;
     size_t lo = from;
-    size_t hi = count - 1u;
+    size_t hi = to;
     while (lo < hi) {
         size_t mid = lo + (hi - lo + 1u) / 2u;
         if (regions[mid].base <= p) {
@@ -58,6 +58,19 @@ static inline size_t vader_old_region_at(size_t count, size_t from, const char* 
     }
     return lo;
 }
+
+/* The index, among the first `count` regions of the table, of the one that
+ * holds `p`, searched from `from`, whose base is at most `p`: the last one
+ * whose base is at most `p`. */
+static inline size_t vader_old_region_at(size_t count, size_t from, const char* p) {
+    const vader_old_region_t* regions = g_old_region_table;
+    if (regions[from].end > p) return from;
+    return vader_old_region_between(from, count - 1u, p);
+}
+
+/* Set while a mark reads only the precise roots: `VADER_GC_VERIFY` after a
+ * concurrent mark. */
+static bool g_mark_precise_only = false;
 
 /* Set while several workers mark at once: two of them may reach one object. */
 static bool g_mark_parallel = false;
@@ -117,10 +130,39 @@ static char* vader_old_slot_of(void* p) {
     char* a = (char*) p;
     size_t count = __atomic_load_n(&g_old_region_count, __ATOMIC_ACQUIRE);
     if (count == 0u || a < g_old_block) return NULL;
-    const vader_old_region_t* r = &g_old_region_table[vader_old_region_at(count, 0u, a)];
+    size_t c = (size_t) (a - g_old_block) / VADER_OLD_CHUNK_BYTES;
+    if (c + 1u >= g_old_chunk_count) return NULL;
+    /* A chunk's entry may name a region carved after `count` was read, or be
+     * 0 for want of one: either bound then falls back to the whole table. */
+    size_t from = __atomic_load_n(&g_old_chunk_region[c], __ATOMIC_RELAXED);
+    size_t to = __atomic_load_n(&g_old_chunk_region[c + 1u], __ATOMIC_RELAXED);
+    if (from >= count) from = 0u;
+    if (to == 0u || to >= count) to = count - 1u;
+    const vader_old_region_t* r = &g_old_region_table[vader_old_region_between(from, to, a)];
     if (a >= r->cur) return NULL;
     size_t off = (size_t)(a - r->base);
     return r->base + (off / r->slot_size) * r->slot_size;
+}
+
+/* Whether `p` starts a slot of old that holds an object written whole: what a
+ * concurrent mark reads may be stale, and name a slot another worker fills. */
+static bool vader_gc_is_old_object(void* p) {
+    if (!vader_in_old(p)) return false;
+    if (vader_old_slot_of(p) != (char*) p) return false;
+    const vader_obj_header_t* h = (const vader_obj_header_t*) p;
+    return vader_obj_is_published(h) && h->type_index != VADER_TYPE_INDEX_FREE;
+}
+
+/* Whether a major marks `p`: an object of old, and a whole one when the mark
+ * runs with the workers, which may hand it a torn box. */
+static inline bool vader_gc_markable(void* p) {
+    if (VADER_UNLIKELY(vader_gc_marking)) return vader_gc_is_old_object(p);
+    return vader_in_old(p);
+}
+
+/* Mark `p`, an object of old, and gray it when it was not marked. */
+static inline void vader_gc_mark_old(vader_worker_t* w, void* p) {
+    if (vader_gc_try_mark((vader_obj_header_t*) p)) vader_gray_push(w, (char*) p);
 }
 
 /* Conservative C-stack root scan for the OLD generation's major mark.
@@ -423,9 +465,7 @@ static inline void* vader_gc_forward(vader_worker_t* w, void* obj, uint32_t type
         /* Mark phase: only old objects are sweepable. Young survivors and
          * immortals are dead-ends here (young is kept whole during the old
          * pass; immortals are read-only, never write a mark to them). */
-        if (!vader_in_old(obj)) return obj;
-        vader_obj_header_t* hdr = (vader_obj_header_t*) obj;
-        if (vader_gc_try_mark(hdr)) vader_gray_push(w, (char*) obj);
+        if (vader_gc_markable(obj)) vader_gc_mark_old(w, obj);
         return obj;
     }
 
@@ -489,12 +529,13 @@ static void vader_gc_scan_raw(vader_worker_t* w, void** slot) {
     void* obj = *slot;
     if (VADER_UNLIKELY(w->cycle == VADER_CYCLE_VERIFY)) {
         vader_gc_verify_reach(w, obj);
+    } else if (w->cycle == VADER_CYCLE_MAJOR) {
+        /* A mark writes no slot back: a concurrent one would undo a store. */
+        if (vader_gc_markable(obj)) vader_gc_mark_old(w, obj);
     } else if (vader_in_collected_young(w, obj)) {
         void* moved = vader_gc_forward(w, obj, ((vader_obj_header_t*) obj)->type_index);
         *slot = moved;
         if (vader_in_some_young(w, moved)) vader_gc_dirty_card(w, slot);
-    } else if (w->cycle == VADER_CYCLE_MAJOR && vader_in_old(obj)) {
-        (void) vader_gc_forward(w, obj, ((vader_obj_header_t*) obj)->type_index);
     }
 }
 
@@ -924,31 +965,47 @@ static void vader_gc_mark_share(vader_worker_t* w, size_t i) {
     }
     vader_worker_t* x = g_workers[i];
     vader_gc_scan_roots(w, x);
-    (void) vader_gc_drain(w, x->young.from.base, &x->young.from);
+    if (!g_mark_precise_only) (void) vader_gc_drain(w, x->young.from.base, &x->young.from);
     /* Conservatively mark old objects reachable only from C locals / registers
      * (the shadow stack doesn't precisely root old refs, see the function).
      * `VADER_GC_NO_CSTACK_SCAN=1` skips it so the gaps in the PRECISE rooting
      * surface as failures instead of being papered over, see the flag. */
-    if (!g_gc_no_cstack_scan) vader_gc_each_stack_of(x, vader_gc_mark_range, w);
+    if (!g_gc_no_cstack_scan && !g_mark_precise_only) vader_gc_each_stack_of(x, vader_gc_mark_range, w);
     vader_atom_mark_roots_of(x);
+}
+
+/* Add `items[0..n)` to the pool. */
+/* Move up to `most` objects of the pool to the gray stack of `w`, under
+ * `g_mark_lock`. */
+static size_t vader_gc_pool_take(vader_worker_t* w, size_t most) {
+    size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
+    size_t take = len < most ? len : most;
+    for (size_t k = 0; k < take; k++) vader_gray_push(w, g_mark_pool[len - take + k]);
+    atomic_store_explicit(&g_mark_pool_len, len - take, memory_order_relaxed);
+    return take;
+}
+
+static void vader_gc_pool_put(char** items, size_t n) {
+    if (n == 0u) return;
+    vader_os_lock(g_mark_lock);
+    size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
+    if (len + n > g_mark_pool_cap) {
+        size_t cap = g_mark_pool_cap == 0u ? 4096u : g_mark_pool_cap;
+        while (cap < len + n) cap *= 2u;
+        char** grown = (char**) realloc(g_mark_pool, cap * sizeof(char*));
+        if (grown == NULL) vader_trap("vader_gc_pool_put: realloc failed");
+        g_mark_pool = grown;
+        g_mark_pool_cap = cap;
+    }
+    memcpy(g_mark_pool + len, items, n * sizeof(char*));
+    atomic_store_explicit(&g_mark_pool_len, len + n, memory_order_relaxed);
+    vader_os_unlock(g_mark_lock);
 }
 
 /* Pour the older half of `w`'s gray stack into the pool. */
 static VADER_NOINLINE void vader_gc_mark_spill(vader_worker_t* w) {
     size_t half = w->gray_len / 2u;
-    vader_os_lock(g_mark_lock);
-    size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
-    if (len + half > g_mark_pool_cap) {
-        size_t cap = g_mark_pool_cap == 0u ? 4096u : g_mark_pool_cap;
-        while (cap < len + half) cap *= 2u;
-        char** grown = (char**) realloc(g_mark_pool, cap * sizeof(char*));
-        if (grown == NULL) vader_trap("vader_gc_mark_spill: realloc failed");
-        g_mark_pool = grown;
-        g_mark_pool_cap = cap;
-    }
-    memcpy(g_mark_pool + len, w->gray_stack, half * sizeof(char*));
-    atomic_store_explicit(&g_mark_pool_len, len + half, memory_order_relaxed);
-    vader_os_unlock(g_mark_lock);
+    vader_gc_pool_put(w->gray_stack, half);
     memmove(w->gray_stack, w->gray_stack + half, (w->gray_len - half) * sizeof(char*));
     w->gray_len -= half;
 }
@@ -981,11 +1038,7 @@ static void vader_gc_mark_work(vader_worker_t* w) {
         bool idle = false;
         vader_os_lock(g_mark_lock);
         for (;;) {
-            size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
-            if (len != 0u) {
-                size_t take = len < VADER_MARK_CHUNK ? len : VADER_MARK_CHUNK;
-                for (size_t k = 0; k < take; k++) vader_gray_push(w, g_mark_pool[len - take + k]);
-                atomic_store_explicit(&g_mark_pool_len, len - take, memory_order_relaxed);
+            if (vader_gc_pool_take(w, VADER_MARK_CHUNK) != 0u) {
                 if (idle) {
                     __atomic_store_n(&g_mark_busy, g_mark_busy + 1u, __ATOMIC_RELAXED);
                     atomic_fetch_sub(&g_mark_idle, 1u);
@@ -1062,14 +1115,15 @@ static void vader_gc_mark_join(vader_worker_t* w) {
     w->cycle = VADER_CYCLE_NONE;
 }
 
-/* The mark of a major, from `w`, the world stopped. */
-static void vader_gc_mark_all(vader_worker_t* w) {
+/* The mark of a major, from `w`, the world stopped: from the roots, or with
+ * `from_pool` from the gray objects a concurrent mark left in the pool. */
+static void vader_gc_mark_all(vader_worker_t* w, bool from_pool) {
     w->cycle = VADER_CYCLE_MAJOR;
     w->gray_len = 0;
     if (g_mark_lock == NULL) g_mark_lock = vader_os_lock_new();
     g_mark_parallel = vader_gc_helped();
-    atomic_store(&g_mark_next_share, 0u);
-    atomic_store(&g_mark_pool_len, 0u);
+    atomic_store(&g_mark_next_share, from_pool ? g_worker_count + 1u : 0u);
+    if (!from_pool) atomic_store(&g_mark_pool_len, 0u);
     atomic_store(&g_mark_idle, 0u);
     g_mark_busy = 1u;
     vader_gc_run_phase(w, vader_gc_mark_work, vader_gc_mark_join);
@@ -1312,16 +1366,122 @@ static void vader_gc_verify_whole(char* s, size_t slot_size) {
     vader_trap("VADER_GC_VERIFY: a published buffer is not whole");
 }
 
-/* ---- the major ----------------------------------------------------------- */
+/* ---- the concurrent mark ------------------------------------------------- */
 
-void vader_major_collect(void) {
-    if (!g_gc_initialized) return;
+/* A concurrent mark begins with the world stopped, right after every young
+ * generation emptied: it marks the roots then and lets the workers go. They
+ * mark what the roots reach a quantum at a time, when they allocate past their
+ * piece or have nothing to run, while every store into an old object grays the
+ * value it overwrites first (`vader_gc_satb_*`): what the heap held at the
+ * start is marked whatever the mutators move. What is born meanwhile is born
+ * marked: the epoch the start toggled is the one a promotion or an allocation
+ * in old stamps, and an atom is marked as it is interned. The mark ends with
+ * the world stopped again, which drains what is left and sweeps. */
+
+/* Objects a quantum marks at most. */
+#define VADER_MARK_QUANTUM 16384u
+/* Grays a store keeps before it hands them to the pool. */
+#define VADER_SATB_CHUNK 256u
+/* The most a quantum takes from the pool. */
+#define VADER_QUANTUM_TAKE 256u
+
+/* Set when a marker found the pool empty and no quantum under way: the next
+ * allocation past a piece ends the mark. */
+static _Atomic int g_gc_mark_drained = 0;
+/* Quanta under way, under `g_mark_lock`: their gray objects are out of the
+ * pool, so an empty pool does not mean the mark is done. */
+static size_t g_gc_quanta_active = 0;
+
+static void vader_gc_satb_flush(vader_worker_t* w) {
+    vader_gc_pool_put(w->satb_stack, w->satb_len);
+    w->satb_len = 0u;
+}
+
+/* Gray `p` for the markers, when it is an object of old not marked yet. */
+static void vader_gc_satb_shade(void* p) {
+    if (!vader_gc_is_old_object(p)) return;
+    if (!vader_gc_try_mark((vader_obj_header_t*) p)) return;
     vader_worker_t* w = &vader_worker;
-    if (!vader_gc_stop_world(false)) return;
+    if (w->satb_stack == NULL) {
+        w->satb_stack = (char**) malloc(VADER_SATB_CHUNK * sizeof(char*));
+        if (w->satb_stack == NULL) vader_trap("vader_gc_satb: malloc failed");
+    }
+    w->satb_stack[w->satb_len++] = (char*) p;
+    if (w->satb_len == VADER_SATB_CHUNK) vader_gc_satb_flush(w);
+}
 
-    /* 1. Drain every young generation (a minor each, with its own roots).
-     * Survivors that earned tenure promote into the slab via vader_old_alloc;
-     * the rest, and any the slab cannot take, stay in young.from. */
+void vader_gc_satb_ref(const void* obj, void* old) {
+    if (old != NULL && vader_in_old(obj)) vader_gc_satb_shade(old);
+}
+
+void vader_gc_satb_box(const void* obj, vader_box_t old) {
+    if (!vader_in_old(obj)) return;
+    vader_atom_mark_box(&old);
+    if (vader_box_holds_object(old) && old.payload.obj != NULL) vader_gc_satb_shade(old.payload.obj);
+}
+
+void vader_gc_satb_atom(const void* obj, uint32_t old) {
+    if (vader_in_old(obj)) vader_atom_mark((vader_atom_t) old);
+}
+
+static bool vader_gc_mark_pending(void) {
+    return vader_gc_marking && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) != 0u;
+}
+
+static bool vader_gc_mark_some(vader_worker_t* w) {
+    if (!vader_gc_marking) return false;
+    /* Nothing to take, and the end already seen: spare the lock. */
+    if (atomic_load(&g_gc_mark_drained)
+        && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) == 0u) {
+        return false;
+    }
+    vader_os_lock(g_mark_lock);
+    /* Ended meanwhile, by a stop or by the exit of the program. */
+    if (!vader_gc_marking) {
+        vader_os_unlock(g_mark_lock);
+        return false;
+    }
+    size_t take = vader_gc_pool_take(w, VADER_QUANTUM_TAKE);
+    if (take != 0u) {
+        g_gc_quanta_active++;
+    } else if (g_gc_quanta_active == 0u) {
+        atomic_store(&g_gc_mark_drained, 1);
+    }
+    vader_os_unlock(g_mark_lock);
+    if (take == 0u) return false;
+    w->cycle = VADER_CYCLE_MAJOR;
+    char* obj = NULL;
+    for (size_t budget = VADER_MARK_QUANTUM; budget > 0u && vader_gray_pop(w, &obj); budget--) {
+        (void) vader_gc_scan_object(w, obj);
+    }
+    w->cycle = VADER_CYCLE_NONE;
+    /* A minor empties the gray stack: none is kept past the quantum. */
+    vader_gc_pool_put(w->gray_stack, w->gray_len);
+    w->gray_len = 0u;
+    vader_os_lock(g_mark_lock);
+    g_gc_quanta_active--;
+    vader_os_unlock(g_mark_lock);
+    return true;
+}
+
+/* The root share of the start of a concurrent mark: its gray objects go to
+ * the pool, for the workers to mark once they resume. */
+static void vader_gc_mark_roots_work(vader_worker_t* w) {
+    w->cycle = VADER_CYCLE_MAJOR;
+    w->gray_len = 0u;
+    size_t i;
+    while ((i = atomic_fetch_add(&g_mark_next_share, 1u)) <= g_worker_count) {
+        vader_gc_mark_share(w, i);
+    }
+    vader_gc_pool_put(w->gray_stack, w->gray_len);
+    w->gray_len = 0u;
+    w->cycle = VADER_CYCLE_NONE;
+}
+
+/* Drain every young generation, from `w`, the world stopped: a minor each,
+ * with its own roots. Survivors that earned tenure promote into the slab; the
+ * rest, and any the slab cannot take, stay in young.from. */
+static void vader_gc_drain_young_all(vader_worker_t* w) {
     vader_young_span_note();
     for (size_t i = 0; i < g_worker_count; i++) {
         g_workers[i]->cycle = VADER_CYCLE_MAJOR_DRAIN;
@@ -1330,6 +1490,115 @@ void vader_major_collect(void) {
     vader_young_span_clear();
     (void) vader_gc_minor_finish_all();
     for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->cycle = VADER_CYCLE_NONE;
+}
+
+/* Begin a concurrent mark, unless one runs. */
+static void vader_gc_cycle_start(void) {
+    if (!g_gc_initialized || vader_gc_marking) return;
+    vader_worker_t* w = &vader_worker;
+    if (!vader_gc_stop_world(false)) return;
+    if (vader_gc_marking) {
+        vader_gc_resume_world(false);
+        return;
+    }
+    vader_gc_drain_young_all(w);
+    g_mark_value = (g_mark_value == 1u) ? 2u : 1u;
+    if (g_mark_lock == NULL) g_mark_lock = vader_os_lock_new();
+    g_mark_parallel = true;
+    atomic_store(&g_mark_pool_len, 0u);
+    atomic_store(&g_mark_next_share, 0u);
+    jmp_buf regs;
+    VADER_SPILL_REGISTERS(regs);
+    w->stop_sp = (char*) &regs;
+    vader_gc_run_phase(w, vader_gc_mark_roots_work, vader_gc_mark_roots_work);
+    w->stop_sp = NULL;
+    atomic_store(&g_gc_mark_drained, 0);
+    vader_gc_marking = 1;
+    vader_gc_resume_world(false);
+}
+
+static void vader_gc_sweep_all(vader_worker_t* w);
+
+/* The objects of old the current epoch marks. */
+static size_t vader_gc_count_marked(void) {
+    size_t count = 0;
+    for (size_t i = 0; i < g_old_region_count; i++) {
+        const vader_old_region_t* r = &g_old_region_table[i];
+        for (char* slot = r->base; slot < r->cur; slot += r->slot_size) {
+            if (((vader_obj_header_t*) slot)->mark == g_mark_value) count++;
+        }
+    }
+    return count;
+}
+
+/* With `VADER_GC_VERIFY`: trap if a mark from the precise roots finds an
+ * object of old the concurrent mark left unmarked, which a store without its
+ * barrier lets happen. Not from the C stacks, where a word may still name what
+ * died before the mark began, nor from young, which holds objects half
+ * written; not the atoms, which a box marks by any value its low word holds.
+ * The world is stopped. */
+static void vader_gc_verify_concurrent(vader_worker_t* w) {
+    size_t objects = vader_gc_count_marked();
+    g_mark_precise_only = true;
+    vader_gc_mark_all(w, false);
+    g_mark_precise_only = false;
+    if (vader_gc_count_marked() != objects) {
+        vader_trap("VADER_GC_VERIFY: the concurrent mark missed an object of old");
+    }
+}
+
+/* End the concurrent mark, the world stopped: mark what is left gray, the
+ * stores' grays included, then sweep. */
+static void vader_gc_cycle_end(vader_worker_t* w) {
+    for (size_t i = 0; i < g_worker_count; i++) vader_gc_satb_flush(g_workers[i]);
+    vader_gc_marking = 0;
+    vader_gc_mark_all(w, true);
+    if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_concurrent(w);
+    vader_gc_sweep_all(w);
+}
+
+/* Drop the concurrent mark as the program exits: a worker that rests may run
+ * a quantum still, over a heap the exit is about to free. */
+static void vader_gc_mark_abandon(void) {
+    if (g_mark_lock == NULL) return;
+    vader_os_lock(g_mark_lock);
+    vader_gc_marking = 0;
+    while (g_gc_quanta_active != 0u) {
+        vader_os_unlock(g_mark_lock);
+        vader_os_yield();
+        vader_os_lock(g_mark_lock);
+    }
+    vader_os_unlock(g_mark_lock);
+}
+
+/* End the concurrent mark from `w`, at a safepoint. */
+static void vader_gc_cycle_finish(void) {
+    if (!vader_gc_marking) return;
+    vader_worker_t* w = &vader_worker;
+    if (!vader_gc_stop_world(false)) return;
+    if (!vader_gc_marking) {
+        vader_gc_resume_world(false);
+        return;
+    }
+    vader_gc_cycle_end(w);
+    vader_gc_resume_world(true);
+}
+
+/* ---- the major ----------------------------------------------------------- */
+
+void vader_major_collect(void) {
+    if (!g_gc_initialized) return;
+    vader_worker_t* w = &vader_worker;
+    if (!vader_gc_stop_world(false)) return;
+    /* A concurrent mark that runs ends here instead. */
+    if (vader_gc_marking) {
+        vader_gc_cycle_end(w);
+        vader_gc_resume_world(true);
+        return;
+    }
+
+    /* 1. Drain every young generation. */
+    vader_gc_drain_young_all(w);
 
     /* 2. Toggle the epoch mark value. Last epoch's live objects carry the old
      * value, so they now read as "unmarked" with no clear pass; the mark phase
@@ -1347,9 +1616,14 @@ void vader_major_collect(void) {
     jmp_buf regs;
     VADER_SPILL_REGISTERS(regs);
     w->stop_sp = (char*) &regs;
-    vader_gc_mark_all(w);
+    vader_gc_mark_all(w, false);
     w->stop_sp = NULL;
+    vader_gc_sweep_all(w);
+    vader_gc_resume_world(true);
+}
 
+/* Sweep after a mark, from `w`, the world stopped. */
+static void vader_gc_sweep_all(vader_worker_t* w) {
     /* 4. Sweep: rebuild every free list from the unmarked slots, and take every
      * region back from the workers. What a worker allocated under the monitor is
      * marked now, or freed. */
@@ -1362,8 +1636,8 @@ void vader_major_collect(void) {
     w->cycle = VADER_CYCLE_NONE;
     w->counts.collections++;
     vader_atom_gc_collect();
+    g_mark_parallel = false;
     g_live_after_major = g_old_live_bytes + g_atom_live_bytes;   /* reclamation-trigger baseline */
-    vader_gc_resume_world(true);
 }
 
 /* Public alias. `runtime.collect()` in Vader maps here; tests rely on it

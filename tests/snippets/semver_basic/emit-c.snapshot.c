@@ -1871,14 +1871,17 @@ static void* semver$parse_partial(vader_string_t l0) {
 	} else {
 		l7 = l5.payload.s;
 	}
+	VADER_SATB_ATOM((vader_struct_semver$PartialVersion_t*) l3, ((vader_struct_semver$PartialVersion_t*) l3)->f_prerelease);
 	((vader_struct_semver$PartialVersion_t*) l3)->f_prerelease = l7;
 	l5 = ((vader_struct_semver$VersionSections_t*) l1)->f_build;
 	if (l5.tag == 0u) {
 		l7 = 0u;
+		VADER_SATB_ATOM((vader_struct_semver$PartialVersion_t*) l3, ((vader_struct_semver$PartialVersion_t*) l3)->f_build);
 		((vader_struct_semver$PartialVersion_t*) l3)->f_build = l7;
 		{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l7 = l5.payload.s;
+	VADER_SATB_ATOM((vader_struct_semver$PartialVersion_t*) l3, ((vader_struct_semver$PartialVersion_t*) l3)->f_build);
 	((vader_struct_semver$PartialVersion_t*) l3)->f_build = l7;
 	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3347,6 +3350,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

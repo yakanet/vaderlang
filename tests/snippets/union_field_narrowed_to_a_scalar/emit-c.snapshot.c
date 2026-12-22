@@ -895,16 +895,19 @@ static void snippet$bump(void* l0) {
 	if (((vader_struct_snippet$Boxed_t*) l0)->f_count.tag == 4u) {
 		t0 = ((int32_t) ((vader_struct_snippet$Boxed_t*) l0)->f_count.payload.i);
 		l1 = vader_chk_add(i32, t0, INT32_C(1));
+		VADER_SATB_BOX((vader_struct_snippet$Boxed_t*) l0, ((vader_struct_snippet$Boxed_t*) l0)->f_count);
 		((vader_struct_snippet$Boxed_t*) l0)->f_count = vader_box_i32(4u, l1);
 		VADER_WRITE_BARRIER((vader_struct_snippet$Boxed_t*) l0);
 		t0 = ((int32_t) ((vader_struct_snippet$Boxed_t*) l0)->f_count.payload.i);
 		l1 = vader_chk_mul(i32, t0, INT32_C(2));
+		VADER_SATB_BOX((vader_struct_snippet$Boxed_t*) l0, ((vader_struct_snippet$Boxed_t*) l0)->f_count);
 		((vader_struct_snippet$Boxed_t*) l0)->f_count = vader_box_i32(4u, l1);
 		VADER_WRITE_BARRIER((vader_struct_snippet$Boxed_t*) l0);
 	}
 	if (((vader_struct_snippet$Boxed_t*) l0)->f_inner.tag == 7u) {
 		t1 = ((uint8_t) ((vader_struct_snippet$Boxed_t*) l0)->f_inner.payload.i);
 		if (t1 == INT32_C(0)) {
+			VADER_SATB_BOX((vader_struct_snippet$Boxed_t*) l0, ((vader_struct_snippet$Boxed_t*) l0)->f_inner);
 			((vader_struct_snippet$Boxed_t*) l0)->f_inner = vader_box_i32(7u, INT32_C(1));
 			VADER_WRITE_BARRIER((vader_struct_snippet$Boxed_t*) l0);
 			return;
@@ -2142,6 +2145,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

@@ -97,7 +97,7 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
  * stopped them. */
 static void vader_atom_mark_roots_of(const vader_worker_t* x) {
     vader_gc_each_root_thread(x, vader_atom_mark_thread, NULL);
-    vader_gc_each_stack_of(x, vader_atom_mark_stack_range, NULL);
+    if (!g_mark_precise_only) vader_gc_each_stack_of(x, vader_atom_mark_stack_range, NULL);
 }
 
 /* Mark every atom referenced by one object's slots (string fields, borrowed

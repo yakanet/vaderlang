@@ -341,6 +341,7 @@ static int32_t snippet$main(void) {
 	_a10_obj->f_label = 7u;
 	_a10_obj->f_next = l0;
 	l1 = (void*) _a10_obj;
+	VADER_SATB_REF((vader_struct_snippet$Node_t*) l0, ((vader_struct_snippet$Node_t*) l0)->f_next);
 	((vader_struct_snippet$Node_t*) l0)->f_next = l1;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Node_t*) l0);
 	l2 = vader_host_std_core$Runtime$deep_copy__snippet_Node(l0);
@@ -705,6 +706,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

@@ -654,8 +654,11 @@ vader_atom_t vader_atom_intern(const char* data, size_t len) {
 
     uint64_t hash = vader_atom_hash64(data, len);
     vader_atom_t found = vader_atom_lookup(data, len, hash);
-    if (found != VADER_ATOM_EMPTY) return found;
-    return vader_atom_intern_missed(data, len, hash);
+    if (found == VADER_ATOM_EMPTY) found = vader_atom_intern_missed(data, len, hash);
+    /* Found or born while a concurrent mark runs: marked, as an object born
+     * then is. */
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_atom_mark(found);
+    return found;
 }
 
 /* Install the slice `[root_offset, root_offset + len)` of owner `root`, taken
@@ -712,8 +715,9 @@ vader_atom_t vader_atom_slice(vader_atom_t parent, size_t offset, size_t len) {
     const char* candidate = vader_atom_entries[root].data + root_offset;
     uint64_t hash         = vader_atom_hash64(candidate, len);
     vader_atom_t found    = vader_atom_lookup(candidate, len, hash);
-    if (found != VADER_ATOM_EMPTY) return found;
-    return vader_atom_slice_missed(parent, root, root_offset, len, hash);
+    if (found == VADER_ATOM_EMPTY) found = vader_atom_slice_missed(parent, root, root_offset, len, hash);
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_atom_mark(found);
+    return found;
 }
 
 const char* vader_atom_to_cstr(vader_atom_t a) {

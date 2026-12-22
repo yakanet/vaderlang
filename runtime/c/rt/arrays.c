@@ -3,6 +3,16 @@
 
 #include "internal.h"
 
+/* Gray, while a concurrent mark runs, the values slots `[from, from + n)` of
+ * `buf` hold before they are overwritten or dropped. */
+static void vader_array_satb_range(vader_array_buf_t* buf, size_t from, size_t n) {
+    if (!vader_gc_marking) return;
+    uint8_t kind = buf->element_kind;
+    if (kind != VADER_ARRAY_KIND_BOXED && kind != VADER_ARRAY_KIND_REF) return;
+    if (!vader_in_old(buf)) return;
+    for (size_t i = 0; i < n; i++) vader_array_satb_slot(buf, from + i);
+}
+
 /* `sizeof(vader_array_buf_t) + capacity * element_size(kind)`, and the one
  * place that refuses a capacity an array header cannot say: every buffer an
  * array is created with or grows into is sized here. Under that bound the
@@ -359,6 +369,7 @@ static vader_array_t* vader_array_detach(vader_array_t* a, size_t need, vader_bo
         memcpy(fresh->slots, old->slots + a->offset * elem_size, vader_array_length(a) * elem_size);
     }
     fresh->length = vader_array_length(a);
+    VADER_SATB_REF(a, a->buf);
     a->buf      = fresh;
     vader_array_set_capacity(a, cap);
     a->offset   = 0;
@@ -630,6 +641,7 @@ void vader_array_copy(vader_array_t* src, int64_t src_from, vader_array_t* dst, 
     size_t   esz  = vader_array_element_size(kind);
     uint8_t  skind; uint32_t stag; size_t sesz;
     const uint8_t* src_data = vader_array_src_region(src, src_start, &skind, &stag, &sesz);
+    vader_array_satb_range(dst->buf, dst->offset + dst_start, len);
     if (skind == kind) {
         /* One layout on both sides, so the raw move is exact, and it is a
          * `memmove` because this is the one array op whose ranges may overlap
@@ -684,6 +696,7 @@ vader_box_t vader_array_remove_last(vader_array_t* a) {
     vader_array_buf_t* buf = a->buf;
     size_t last = vader_array_length(a) - 1;
     vader_box_t out = vader_array_load_slot(buf, a->offset + last);
+    vader_array_satb_range(buf, a->offset + last, 1u);
     vader_array_set_length(a, last);
     vader_array_after_shrink(a);
     return out;
@@ -697,6 +710,7 @@ void vader_array_clear(vader_array_t* a) {
     }
     a = vader_array_resolve(a);
     vader_array_resolve_buf(a);
+    vader_array_satb_range(a->buf, a->offset, vader_array_length(a));
     vader_array_set_length(a, 0);
     vader_array_after_shrink(a);
 }

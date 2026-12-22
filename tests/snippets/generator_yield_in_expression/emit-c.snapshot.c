@@ -683,6 +683,7 @@ static vader_box_t snippet$$genstate_evens_marked$Iterator$next(void* l0) {
 										if (t0 == INT32_C(11)) {
 											t0 = ((vader_struct_snippet$$genstate_evens_marked_t*) l0)->f_s1;
 											l7 = snippet$even(t0);
+											VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_marked_t*) l0, ((vader_struct_snippet$$genstate_evens_marked_t*) l0)->f_s2);
 											((vader_struct_snippet$$genstate_evens_marked_t*) l0)->f_s2 = l7;
 											VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_marked_t*) l0);
 											((vader_struct_snippet$$genstate_evens_marked_t*) l0)->f_state = INT32_C(10);
@@ -783,6 +784,7 @@ static vader_box_t snippet$$genstate_evens_filled$Iterator$next(void* l0) {
 									if (t0 == INT32_C(10)) {
 										t0 = ((vader_struct_snippet$$genstate_evens_filled_t*) l0)->f_s1;
 										l6 = snippet$even(t0);
+										VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_filled_t*) l0, ((vader_struct_snippet$$genstate_evens_filled_t*) l0)->f_s2);
 										((vader_struct_snippet$$genstate_evens_filled_t*) l0)->f_s2 = l6;
 										VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_filled_t*) l0);
 										((vader_struct_snippet$$genstate_evens_filled_t*) l0)->f_state = INT32_C(9);
@@ -912,6 +914,7 @@ static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0) {
 												if (t0 == INT32_C(14)) {
 													t0 = ((vader_struct_snippet$$genstate_classified_t*) l0)->f_s1;
 													l7 = snippet$checked(t0);
+													VADER_SATB_BOX((vader_struct_snippet$$genstate_classified_t*) l0, ((vader_struct_snippet$$genstate_classified_t*) l0)->f_s2);
 													((vader_struct_snippet$$genstate_classified_t*) l0)->f_s2 = l7;
 													VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_classified_t*) l0);
 													((vader_struct_snippet$$genstate_classified_t*) l0)->f_state = INT32_C(13);
@@ -1405,10 +1408,12 @@ static vader_box_t snippet$$genstate_written$Iterator$next(void* l0) {
 			((int32_t*) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = (int32_t) INT32_C(0);
 			((int32_t*) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = (int32_t) INT32_C(0);
 			l5 = (void*) _a3_arr;
+			VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) l0, ((vader_struct_snippet$$genstate_written_t*) l0)->f_s0);
 			((vader_struct_snippet$$genstate_written_t*) l0)->f_s0 = l5;
 			VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) l0);
 			((vader_struct_snippet$$genstate_written_t*) l0)->f_s1 = INT32_C(0);
 			l6 = ((vader_struct_snippet$$genstate_written_t*) l0)->f_s0;
+			VADER_SATB_REF((vader_struct_snippet$$genstate_written_t*) l0, ((vader_struct_snippet$$genstate_written_t*) l0)->f_s2);
 			((vader_struct_snippet$$genstate_written_t*) l0)->f_s2 = l6;
 			VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_written_t*) l0);
 			l7 = ((vader_struct_snippet$$genstate_written_t*) l0)->f_s1;
@@ -1636,6 +1641,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

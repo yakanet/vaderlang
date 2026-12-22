@@ -483,6 +483,7 @@ static void* snippet$$genstate_scaled$Iterator$next(void* l0) {
 						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 						VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l5)
 						l6 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
+						VADER_SATB_REF((vader_struct_snippet$$genstate_scaled_t*) l0, ((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s4);
 						((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s4 = l6;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_scaled_t*) l0);
 						((vader_struct_snippet$$genstate_scaled_t*) l0)->f_state = INT32_C(4);
@@ -496,6 +497,7 @@ static void* snippet$$genstate_scaled$Iterator$next(void* l0) {
 							{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 						}
 						l7 = ((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s0;
+						VADER_SATB_REF((vader_struct_snippet$$genstate_scaled_t*) l0, ((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s1);
 						((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s1 = l7;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_scaled_t*) l0);
 						l8 = vader_array_length(((vader_array_t*) ((vader_struct_snippet$$genstate_scaled_t*) l0)->f_s1));
@@ -577,6 +579,7 @@ static void* snippet$$genstate_labels$Iterator$next(void* l0) {
 						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 						VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l8)
 						l9 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l8);
+						VADER_SATB_REF((vader_struct_snippet$$genstate_labels_t*) l0, ((vader_struct_snippet$$genstate_labels_t*) l0)->f_s4);
 						((vader_struct_snippet$$genstate_labels_t*) l0)->f_s4 = l9;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_labels_t*) l0);
 						((vader_struct_snippet$$genstate_labels_t*) l0)->f_state = INT32_C(4);
@@ -590,6 +593,7 @@ static void* snippet$$genstate_labels$Iterator$next(void* l0) {
 							{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 						}
 						l10 = ((vader_struct_snippet$$genstate_labels_t*) l0)->f_s0;
+						VADER_SATB_REF((vader_struct_snippet$$genstate_labels_t*) l0, ((vader_struct_snippet$$genstate_labels_t*) l0)->f_s1);
 						((vader_struct_snippet$$genstate_labels_t*) l0)->f_s1 = l10;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_labels_t*) l0);
 						l11 = vader_array_length(((vader_array_t*) ((vader_struct_snippet$$genstate_labels_t*) l0)->f_s1));
@@ -664,6 +668,7 @@ static void* snippet$$genstate_shifted$Iterator$next(void* l0) {
 						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 						VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l5)
 						l6 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
+						VADER_SATB_REF((vader_struct_snippet$$genstate_shifted_t*) l0, ((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s4);
 						((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s4 = l6;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_shifted_t*) l0);
 						((vader_struct_snippet$$genstate_shifted_t*) l0)->f_state = INT32_C(4);
@@ -677,6 +682,7 @@ static void* snippet$$genstate_shifted$Iterator$next(void* l0) {
 							{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 						}
 						l7 = ((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s0;
+						VADER_SATB_REF((vader_struct_snippet$$genstate_shifted_t*) l0, ((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s1);
 						((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s1 = l7;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_shifted_t*) l0);
 						l8 = vader_array_length(((vader_array_t*) ((vader_struct_snippet$$genstate_shifted_t*) l0)->f_s1));
@@ -926,6 +932,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

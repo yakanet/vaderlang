@@ -868,6 +868,7 @@ static void std_collections$rehash__i32__bool(void* l0, int64_t l1) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
+	VADER_SATB_REF((vader_struct_std_collections$Map__i32__bool_t*) l0, ((vader_struct_std_collections$Map__i32__bool_t*) l0)->f_index);
 	((vader_struct_std_collections$Map__i32__bool_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i32__bool_t*) l0);
 	((vader_struct_std_collections$Map__i32__bool_t*) l0)->f_mask = l2;
@@ -957,6 +958,7 @@ static void std_collections$rehash__i32__i32(void* l0, int64_t l1) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
+	VADER_SATB_REF((vader_struct_std_collections$Map__i32__i32_t*) l0, ((vader_struct_std_collections$Map__i32__i32_t*) l0)->f_index);
 	((vader_struct_std_collections$Map__i32__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i32__i32_t*) l0);
 	((vader_struct_std_collections$Map__i32__i32_t*) l0)->f_mask = l2;
@@ -1049,6 +1051,7 @@ static void std_collections$rehash__string__i32(void* l0, int64_t l1) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
+	VADER_SATB_REF((vader_struct_std_collections$Map__string__i32_t*) l0, ((vader_struct_std_collections$Map__string__i32_t*) l0)->f_index);
 	((vader_struct_std_collections$Map__string__i32_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string__i32_t*) l0);
 	((vader_struct_std_collections$Map__string__i32_t*) l0)->f_mask = l2;
@@ -1380,6 +1383,7 @@ static bool std_collections$put__string__i32(void* l0, vader_string_t l1, int32_
 		vader_array_t* _a3_slotarr = ((vader_array_t*) ((vader_struct_std_collections$Map__string__i32_t*) l0)->f_ekeys);
 		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
+		VADER_SATB_BOX(_a3_slotarr->buf, vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6]);
 		vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6] = vader_box_string(2u, l1);
 		vader_array_t* _a4_slotarr = ((vader_array_t*) ((vader_struct_std_collections$Map__string__i32_t*) l0)->f_evals);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
@@ -1747,6 +1751,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

@@ -445,7 +445,14 @@ least 64 MB; when a minor cannot make
 room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor. Its mark visits every live object once and marks the atoms each one names
 on the way, then it sweeps the atoms
-([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)). Any
+([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)).
+In a program whose code the compiler emitted with the barrier, the threshold
+starts a cycle instead: a stop marks the roots, the workers mark between their
+threads and at the slow path of their allocations while they run, and a second
+stop, once nothing is left to mark or the old generation reaches twice the
+threshold, finishes the mark and sweeps. While a mark runs, a store into an old
+object first shades the value it overwrites
+([ADR 0254](adr/0254-the-major-marks-while-the-workers-run.md)). Any
 object may point into the young generation of any worker, so with several
 workers a minor empties every young generation at once: each worker traces its
 own, and two that reach one object settle which copies it on its header
@@ -661,9 +668,10 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_STRESS` | a minor at every allocation |
 | `VADER_GC_STRESS_MAJOR` | a major at every allocation |
 | `VADER_GC_STRESS_SWITCH` | a major at every switch between virtual threads |
+| `VADER_GC_STRESS_CONC` | a concurrent mark started or advanced at every allocation slow path |
 | `VADER_GC_CHECK_BOX` | traps on a box whose tag is out of range |
 | `VADER_GC_POISON` | fills the abandoned semi-space after each minor |
-| `VADER_GC_VERIFY` | after each minor, traps when an old object or a thread points into the young memory it left; at each card scan, on an old buffer larger than its slot |
+| `VADER_GC_VERIFY` | after each minor, traps when an old object or a thread points into the young memory it left; at each card scan, on an old buffer larger than its slot; at the end of a concurrent mark, on an object a mark from the roots finds and it missed |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_PROFILE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), the atom table |
 

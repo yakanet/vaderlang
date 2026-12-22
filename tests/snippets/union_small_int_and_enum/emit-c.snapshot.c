@@ -396,6 +396,7 @@ static int32_t snippet$main(void* l0) {
 	l1 = (void*) _a0_obj;
 	t0 = snippet$show_byte(((vader_struct_snippet$Holder_t*) l1)->f_b);
 	std_console$println__string(t0);
+	VADER_SATB_BOX((vader_struct_snippet$Holder_t*) l1, ((vader_struct_snippet$Holder_t*) l1)->f_b);
 	((vader_struct_snippet$Holder_t*) l1)->f_b = vader_box_i32(4u, INT32_C(10));
 	VADER_WRITE_BARRIER((vader_struct_snippet$Holder_t*) l1);
 	t0 = snippet$show_byte(((vader_struct_snippet$Holder_t*) l1)->f_b);
@@ -485,6 +486,7 @@ static int32_t snippet$main(void* l0) {
 	vader_array_t* _a10_slotarr = ((vader_array_t*) l1);
 	VADER_ARRAY_RESOLVE_BUF(_a10_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a10_slotarr, INT32_C(1))
+	VADER_SATB_BOX(_a10_slotarr->buf, vader_array_box_slots(_a10_slotarr->buf)[vader_array_offset(_a10_slotarr) + (size_t) INT32_C(1)]);
 	vader_array_box_slots(_a10_slotarr->buf)[vader_array_offset(_a10_slotarr) + (size_t) INT32_C(1)] = vader_box_i32(8u, INT32_C(2));
 	VADER_WRITE_BARRIER(_a10_slotarr->buf);
 	l5 = vader_array_length(((vader_array_t*) l1));
@@ -503,6 +505,7 @@ static int32_t snippet$main(void* l0) {
 }
 
 static void __lambda_snippet_0(void* l0) {
+	VADER_SATB_BOX((vader_struct_$Cell_Union_string_u8__d0f53381_t*) ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0.payload.obj, ((vader_struct_$Cell_Union_string_u8__d0f53381_t*) ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0.payload.obj)->f_value);
 	((vader_struct_$Cell_Union_string_u8__d0f53381_t*) ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0.payload.obj)->f_value = vader_box_i32(4u, INT32_C(15));
 	VADER_WRITE_BARRIER((vader_struct_$Cell_Union_string_u8__d0f53381_t*) ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0.payload.obj);
 	return;
@@ -888,6 +891,7 @@ static void std_collections$rehash__string___u8__bool(void* l0, int64_t l1) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
+	VADER_SATB_REF((vader_struct_std_collections$Map__string___u8__bool_t*) l0, ((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_index);
 	((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__string___u8__bool_t*) l0);
 	((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_mask = l2;
@@ -980,6 +984,7 @@ static bool std_collections$put__string___u8__bool(void* l0, vader_box_t l1, boo
 		vader_array_t* _a3_slotarr = ((vader_array_t*) ((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_ekeys);
 		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
+		VADER_SATB_BOX(_a3_slotarr->buf, vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6]);
 		vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6] = l1;
 		VADER_WRITE_BARRIER(_a3_slotarr->buf);
 		vader_array_t* _a4_slotarr = ((vader_array_t*) ((vader_struct_std_collections$Map__string___u8__bool_t*) l0)->f_evals);
@@ -1201,6 +1206,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	void* __args = (void*) vader_runtime_argv(argc, argv, 11u, 3u);
 	return vader_scheduler_exit((int) snippet$main(__args));

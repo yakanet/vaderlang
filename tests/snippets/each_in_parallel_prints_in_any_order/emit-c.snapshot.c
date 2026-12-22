@@ -2099,6 +2099,7 @@ static void* std_task$through__i64__i64(void* l0, void* l1) {
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_22;
 	_a4_closure->env = t0;
 	l5 = (void*) _a4_closure;
+	VADER_SATB_REF((vader_struct_std_task$Parallel__i64_t*) l3, ((vader_struct_std_task$Parallel__i64_t*) l3)->f_pull);
 	((vader_struct_std_task$Parallel__i64_t*) l3)->f_pull = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Parallel__i64_t*) l3);
 	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -3447,6 +3448,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

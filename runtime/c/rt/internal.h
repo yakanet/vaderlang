@@ -121,6 +121,12 @@ static size_t g_live_after_major;
 static size_t g_atom_live_bytes;
 static vader_old_region_t* g_old_region_table;
 static size_t g_old_region_count;
+/* By chunk of `VADER_OLD_CHUNK_BYTES` of the reservation, the index of the
+ * region that holds its first byte, 0 until a region does: what bounds the
+ * search for the region of an address to the regions of its chunk. */
+#define VADER_OLD_CHUNK_BYTES (256u * 1024u)
+static vader_u32_t* g_old_chunk_region;
+static size_t g_old_chunk_count;
 static bool g_gc_initialized;
 static vader_worker_t* g_workers[VADER_WORKERS_MAX];
 static size_t g_worker_count;
@@ -180,11 +186,12 @@ static inline void vader_obj_publish_mark(vader_obj_header_t* h) {
     __atomic_store_n(&h->mark, g_mark_value, __ATOMIC_RELEASE);
 }
 
-/* Whether `h` is marked in the current epoch, with the writes its publication
- * covers when it is. An acquire load and not a fence: ThreadSanitizer models
- * the one and not the other. */
+/* Whether `h` was published, in this epoch or an earlier one, with the writes
+ * its publication covers when it was: a concurrent mark turns the epoch while
+ * the objects of the last stay live. An acquire load and not a fence:
+ * ThreadSanitizer models the one and not the other. */
 static inline bool vader_obj_is_published(const vader_obj_header_t* h) {
-    return __atomic_load_n(&h->mark, __ATOMIC_ACQUIRE) == g_mark_value;
+    return __atomic_load_n(&h->mark, __ATOMIC_ACQUIRE) != 0u;
 }
 
 /* What the `VADER_GC_VERIFY` walk does with each slot it reads. */
@@ -237,6 +244,24 @@ static void vader_gc_each_stack_of(const vader_worker_t* x, void (*fn)(char* lo,
                                    void* ctx);
 /* Set while several workers mark at once. */
 static bool g_mark_parallel;
+/* Set while a mark reads only the precise roots. */
+static bool g_mark_precise_only;
+/* Mark some of the gray objects of a concurrent mark, from `w`, which holds no
+ * lock of the collector: false when there was nothing to mark. */
+static bool vader_gc_mark_some(vader_worker_t* w);
+/* Whether a concurrent mark has gray objects left. */
+static bool vader_gc_mark_pending(void);
+/* Begin a concurrent mark, unless one runs. */
+static void vader_gc_cycle_start(void);
+/* End the concurrent mark that runs, at a safepoint. */
+static void vader_gc_cycle_finish(void);
+/* Drop the concurrent mark that runs, as the program exits. */
+static void vader_gc_mark_abandon(void);
+/* Set when a marker found nothing left to mark. */
+static _Atomic int g_gc_mark_drained;
+/* Mark `a`, live, and the owner of its bytes. */
+static void vader_atom_mark(vader_atom_t a);
+static void vader_atom_mark_box(const vader_box_t* bp);
 /* Work a phase of a major runs on each worker that takes part. */
 typedef void (*vader_gc_help_fn)(vader_worker_t* w);
 /* Run a phase of a major from `w`, the world stopped: `own` on `w`, `help` on
@@ -262,6 +287,7 @@ static void* vader_gc_force_tenure(void* obj);
 
 static bool g_gc_stress;
 static bool g_gc_stress_major;
+static bool g_gc_stress_conc;
 static bool g_gc_stress_switch;
 static bool g_gc_check_box;
 static bool g_gc_no_cstack_scan;

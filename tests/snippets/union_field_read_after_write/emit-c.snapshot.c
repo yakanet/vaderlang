@@ -136,6 +136,7 @@ static vader_string_t snippet$name_around_write(void* l0, void* l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1);
+	VADER_SATB_ATOM((vader_struct_snippet$Dog_t*) l0, ((vader_struct_snippet$Dog_t*) l0)->f_name);
 	((vader_struct_snippet$Dog_t*) l0)->f_name = 1u;
 	l3 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1);
 	t0 = concat_3(l2, 2u, l3);
@@ -158,6 +159,7 @@ static void snippet$birthday(void* l0) {
 	t0 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0);
 	l1 = vader_chk_add(i32, t0, INT32_C(1));
 	VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0) = l1;
+	VADER_SATB_ATOM(l0, VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0));
 	VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0) = 3u;
 	return;
 }
@@ -418,6 +420,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

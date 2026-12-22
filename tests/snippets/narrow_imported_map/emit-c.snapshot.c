@@ -511,6 +511,7 @@ static void std_collections$rehash__i32__Any(void* l0, int64_t l1) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
+	VADER_SATB_REF((vader_struct_std_collections$Map__i32__Any_t*) l0, ((vader_struct_std_collections$Map__i32__Any_t*) l0)->f_index);
 	((vader_struct_std_collections$Map__i32__Any_t*) l0)->f_index = l3;
 	VADER_WRITE_BARRIER((vader_struct_std_collections$Map__i32__Any_t*) l0);
 	((vader_struct_std_collections$Map__i32__Any_t*) l0)->f_mask = l2;
@@ -724,6 +725,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

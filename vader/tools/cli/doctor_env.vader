@@ -68,6 +68,11 @@ ENV_TOGGLES: EnvToggle[]: [
         .effect = "every switch between virtual threads forces a full major collect",
     },
     EnvToggle {
+        .name = "VADER_GC_STRESS_CONC",
+        .status = .Warn,
+        .effect = "every allocation slow path starts or advances a concurrent mark",
+    },
+    EnvToggle {
         .name = "VADER_GC_CHECK_BOX", .status = .Warn,
         .effect = "box tags are validated on every access",
     },
@@ -81,7 +86,7 @@ ENV_TOGGLES: EnvToggle[]: [
     },
     EnvToggle {
         .name = "VADER_GC_VERIFY", .status = .Warn,
-        .effect = "every minor checks that nothing points into the memory it left",
+        .effect = "every minor and concurrent mark checks it left no reachable object behind",
     },
     EnvToggle {
         .name = "VADER_SCHEDULER_SLOW_END", .status = .Warn,

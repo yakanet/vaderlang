@@ -544,6 +544,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 									_a0_obj->f__0 = t4;
 									_a0_obj->f__1 = l17;
 									l8 = (void*) _a0_obj;
+									VADER_SATB_REF((vader_struct_std_core$__gen_state_std_core_0_t*) l0, ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s3);
 									((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s3 = l8;
 									VADER_WRITE_BARRIER((vader_struct_std_core$__gen_state_std_core_0_t*) l0);
 									l9 = ((vader_struct___Tuple_u32_i64_8946832a_t*) ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s3)->f__0;
@@ -852,6 +853,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

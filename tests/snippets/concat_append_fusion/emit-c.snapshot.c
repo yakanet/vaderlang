@@ -226,9 +226,11 @@ static vader_string_t snippet$captured_local(vader_string_t l0) {
 	_a1_obj->f_cap_0 = l1;
 	l2 = (void*) _a1_obj;
 	l3 = concat_2(((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value, 9u);
+	VADER_SATB_ATOM((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj, ((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value);
 	((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value = l3;
 	l3 = __lambda_snippet_0(l2);
 	l4 = concat_2(((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value, 10u);
+	VADER_SATB_ATOM((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj, ((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value);
 	((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value = l4;
 	t1 = concat_3(((vader_struct_$Cell_string_704be0d8_t*) l1.payload.obj)->f_value, 11u, l3);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -416,6 +418,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

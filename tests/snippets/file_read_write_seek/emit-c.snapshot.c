@@ -1014,6 +1014,7 @@ static int32_t snippet$main(void) {
 			l6 = l7;
 			if (l6.tag == 5u) {
 				l8 = l6.payload.obj;
+				VADER_SATB_REF((vader_struct_std_io$BufferedReader_t*) l5, ((vader_struct_std_io$BufferedReader_t*) l5)->f_error);
 				((vader_struct_std_io$BufferedReader_t*) l5)->f_error = l8;
 				VADER_WRITE_BARRIER((vader_struct_std_io$BufferedReader_t*) l5);
 				break;
@@ -2597,6 +2598,7 @@ static void std_io$reserve(void* l0) {
 		l2 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_capacity;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) l1, (int64_t) l2);
 		l1 = (void*) _a1_arr;
+		VADER_SATB_REF((vader_struct_std_io$BufferedReader_t*) l0, ((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer);
 		((vader_struct_std_io$BufferedReader_t*) l0)->f_buffer = l1;
 		VADER_WRITE_BARRIER((vader_struct_std_io$BufferedReader_t*) l0);
 		{ vader_gc_top = gc_frame.prev; return; }
@@ -3259,6 +3261,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

@@ -9,6 +9,7 @@
  * `VADER_GC_STRESS_MAJOR` runs at every allocation instead. */
 static bool g_gc_stress = false;
 static bool g_gc_stress_major = false;
+static bool g_gc_stress_conc = false;
 
 /* `VADER_GC_STRESS_SWITCH`: a major before every switch between virtual
  * threads, which walks each parked thread while it is parked. */

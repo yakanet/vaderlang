@@ -311,6 +311,7 @@ static vader_box_t snippet$$genstate_countdown$Iterator$next(void* l0) {
 													t0 = ((vader_struct_snippet$$genstate_countdown_t*) l0)->f_state;
 													if (t0 == INT32_C(13)) {
 														l3 = std_core$Iterator$next$$dispatch(((vader_struct_snippet$$genstate_countdown_t*) l0)->f_s3);
+														VADER_SATB_BOX((vader_struct_snippet$$genstate_countdown_t*) l0, ((vader_struct_snippet$$genstate_countdown_t*) l0)->f_s4);
 														((vader_struct_snippet$$genstate_countdown_t*) l0)->f_s4 = l3;
 														VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_countdown_t*) l0);
 														((vader_struct_snippet$$genstate_countdown_t*) l0)->f_state = INT32_C(12);
@@ -321,6 +322,7 @@ static vader_box_t snippet$$genstate_countdown$Iterator$next(void* l0) {
 															t1 = vader_chk_sub(i32, t0, INT32_C(1));
 															t2 = snippet$countdown(t1);
 															l4 = t2.payload.obj;
+															VADER_SATB_BOX((vader_struct_snippet$$genstate_countdown_t*) l0, ((vader_struct_snippet$$genstate_countdown_t*) l0)->f_s3);
 															((vader_struct_snippet$$genstate_countdown_t*) l0)->f_s3 = vader_ref_box(l4);
 															VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_countdown_t*) l0);
 															((vader_struct_snippet$$genstate_countdown_t*) l0)->f_state = INT32_C(5);
@@ -606,6 +608,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

@@ -1504,6 +1504,7 @@ static void std_task$grow__i32(void* l0, int32_t l1) {
 		}
 		break;
 	}
+	VADER_SATB_REF((vader_struct_std_task$Channel__i32_t*) l0, ((vader_struct_std_task$Channel__i32_t*) l0)->f_items);
 	((vader_struct_std_task$Channel__i32_t*) l0)->f_items = l5;
 	VADER_WRITE_BARRIER((vader_struct_std_task$Channel__i32_t*) l0);
 	((vader_struct_std_task$Channel__i32_t*) l0)->f_head = INT64_C(0);
@@ -2150,6 +2151,7 @@ int main(int argc, char** argv) {
 	vader_gc_top = &vader_global_frame;
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

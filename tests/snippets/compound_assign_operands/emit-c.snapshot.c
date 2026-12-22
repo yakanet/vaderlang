@@ -547,6 +547,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a29_slotarr = ((vader_array_t*) l3);
 	VADER_ARRAY_RESOLVE_BUF(_a29_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, l1)
+	VADER_SATB_BOX(_a29_slotarr->buf, vader_array_box_slots(_a29_slotarr->buf)[vader_array_offset(_a29_slotarr) + (size_t) l1]);
 	vader_array_box_slots(_a29_slotarr->buf)[vader_array_offset(_a29_slotarr) + (size_t) l1] = vader_box_string(11u, l7);
 	VADER_ARRAY_CHECK_INDEX(_a29_slotarr, INT32_C(0))
 	t3 = vader_array_box_slots(_a29_slotarr->buf)[vader_array_offset(_a29_slotarr) + (size_t) INT32_C(0)];
@@ -888,6 +889,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

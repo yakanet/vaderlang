@@ -784,7 +784,37 @@ static inline vader_box_t vader_array_ref_load_box(vader_array_buf_t* buf, size_
         ? vader_ref_box(((void**) buf->slots)[slot])
         : vader_array_box_slots(buf)[slot];
 }
+/* Set while a concurrent mark runs: a store into a heap object then grays the
+ * value it overwrites first (`VADER_SATB_*`), so that the mark still finds
+ * every object the heap held when it began. */
+extern int vader_gc_marking;
+/* Set by the `main` of a program whose stores carry the barrier: a program
+ * whose code carries none marks with the world stopped. */
+extern int vader_gc_concurrent;
+void vader_gc_satb_ref(const void* obj, void* old);
+void vader_gc_satb_box(const void* obj, vader_box_t old);
+void vader_gc_satb_atom(const void* obj, uint32_t old);
+#define VADER_SATB_REF(obj, old) do {                                         \
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_gc_satb_ref((obj), (void*) (old)); \
+} while (0)
+#define VADER_SATB_BOX(obj, old) do {                                         \
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_gc_satb_box((obj), (old));    \
+} while (0)
+#define VADER_SATB_ATOM(obj, old) do {                                        \
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_gc_satb_atom((obj), (uint32_t) (old)); \
+} while (0)
+
+/* The SATB barrier of a store into slot `slot` of `buf`: the old value is read
+ * raw, since a push writes past `length`, where a slot holds what a pop left. */
+static inline void vader_array_satb_slot(vader_array_buf_t* buf, size_t slot) {
+    if (buf->element_kind == VADER_ARRAY_KIND_REF) {
+        vader_gc_satb_ref(buf, ((void**) buf->slots)[slot]);
+    } else {
+        vader_gc_satb_box(buf, vader_array_box_slots(buf)[slot]);
+    }
+}
 static inline void vader_array_ref_store(vader_array_buf_t* buf, size_t slot, void* obj) {
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_array_satb_slot(buf, slot);
     if (buf->element_kind == VADER_ARRAY_KIND_REF) { ((void**) buf->slots)[slot] = obj; }
     else { vader_array_box_slots(buf)[slot] = vader_ref_box(obj); }
 }
@@ -796,6 +826,7 @@ static inline void vader_array_ref_store(vader_array_buf_t* buf, size_t slot, vo
  * concrete-ref case. A BOXED buf keeps the box verbatim (preserving a boxed
  * primitive, which `vader_ref_box` would corrupt). */
 static inline void vader_array_ref_store_box(vader_array_buf_t* buf, size_t slot, vader_box_t box) {
+    if (VADER_UNLIKELY(vader_gc_marking)) vader_array_satb_slot(buf, slot);
     if (buf->element_kind == VADER_ARRAY_KIND_REF) { ((void**) buf->slots)[slot] = box.payload.obj; }
     else { vader_array_box_slots(buf)[slot] = box; }
 }
@@ -1411,6 +1442,10 @@ typedef struct vader_worker {
     char**                       gray_stack;
     size_t                       gray_len;
     size_t                       gray_cap;
+    /* What its stores overwrote while a concurrent mark runs, grayed and kept
+     * for the markers (`vader_gc_satb_*`). */
+    char**                       satb_stack;
+    size_t                       satb_len;
     /* What the thread it runs holds over shared state: the monitor, a mutex,
      * as the bits `VADER_HOLDS_*`. */
     uint8_t                      in_monitor;

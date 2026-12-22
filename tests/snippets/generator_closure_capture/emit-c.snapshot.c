@@ -290,6 +290,7 @@ static vader_box_t snippet$$genstate_gen$Iterator$next(void* l0) {
 						_a3_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
 						_a3_closure->env = t2;
 						l4 = (void*) _a3_closure;
+						VADER_SATB_REF((vader_struct_snippet$$genstate_gen_t*) l0, ((vader_struct_snippet$$genstate_gen_t*) l0)->f_s2);
 						((vader_struct_snippet$$genstate_gen_t*) l0)->f_s2 = l4;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_gen_t*) l0);
 						((vader_struct_snippet$$genstate_gen_t*) l0)->f_state = INT32_C(5);
@@ -481,6 +482,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

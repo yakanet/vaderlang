@@ -1611,6 +1611,9 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[*] {
     }
     body.push(perform("atexit", [verbatim("vader_atom_shutdown")]))
     body.push(perform("atexit", [verbatim("vader_gc_shutdown")]))
+    // Every store this emitter writes carries the barrier a concurrent mark
+    // needs (`satb_barrier`).
+    body.push(CAssign { .target = verbatim("vader_gc_concurrent"), .value = number(1) })
     // The heap before any Vader code: a thread without one is not the program's,
     // and C may call a callback on this one before it first allocates. After the
     // shutdown's `atexit`, so that what the init registers runs before it.

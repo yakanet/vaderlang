@@ -75,6 +75,8 @@ static vader_old_region_t* g_old_region_table     = NULL;
 static size_t              g_old_region_count     = 0;
 static size_t              g_old_region_limit     = 0;   /* entries reserved */
 static size_t              g_old_region_committed = 0;   /* entries committed */
+static vader_u32_t*        g_old_chunk_region     = NULL;
+static size_t              g_old_chunk_count      = 0;
 /* Freed large regions by size bin: every region of a bin is at least as large as
  * every region of a lower one. Rebuilt by each sweep (`vader_old_sweep`), which
  * also records the highest bin it filled: no bin above it holds a region. */
@@ -145,7 +147,7 @@ static bool g_count_allocations = false;
  * are set before the first carve. */
 static void vader_alloc_limit_refresh(vader_worker_t* w) {
     char* limit = w->young_granted;
-    if (g_gc_stress || g_gc_stress_major || g_count_allocations) limit = NULL;
+    if (g_gc_stress || g_gc_stress_major || g_gc_stress_conc || g_count_allocations) limit = NULL;
     atomic_store(&w->alloc_limit, limit);
     /* After the store: a major that asked before it sets the limit to NULL
      * after it, or is seen here. */
@@ -391,6 +393,11 @@ static vader_old_region_t* vader_old_carve_region(size_t region_bytes, size_t sl
     r->free_next = NULL;
     /* A large region holds its one object from the start. */
     if (class_idx < 0) r->cur = r->end;
+    size_t first = ((size_t) (r->base - g_old_block) + VADER_OLD_CHUNK_BYTES - 1u) / VADER_OLD_CHUNK_BYTES;
+    size_t last = (size_t) (r->end - 1 - g_old_block) / VADER_OLD_CHUNK_BYTES;
+    for (size_t c = first; c <= last; c++) {
+        __atomic_store_n(&g_old_chunk_region[c], (vader_u32_t) n, __ATOMIC_RELAXED);
+    }
     /* The bump first, then the count, released: a minor of another worker
      * reads the table without the lock (`vader_gc_scan_old_dirty_cards`), and
      * finds every region it counts whole and under the bump. */
@@ -693,6 +700,7 @@ void vader_gc_init(void) {
 
     g_gc_stress       = vader_env_bool("VADER_GC_STRESS");
     g_gc_stress_major = vader_env_bool("VADER_GC_STRESS_MAJOR");
+    g_gc_stress_conc  = vader_env_bool("VADER_GC_STRESS_CONC");
     g_gc_stress_switch = vader_env_bool("VADER_GC_STRESS_SWITCH");
     g_gc_check_box    = vader_env_bool("VADER_GC_CHECK_BOX");
     g_gc_poison       = vader_env_bool("VADER_GC_POISON");
@@ -751,6 +759,9 @@ void vader_gc_init(void) {
     if (g_old_region_table == NULL) vader_trap("vader_gc_init: region table reservation failed (out of address space)");
     g_old_region_count = 0;
     g_old_region_committed = 0;
+    g_old_chunk_count = g_old_capacity / VADER_OLD_CHUNK_BYTES + 2u;
+    g_old_chunk_region = (vader_u32_t*) calloc(g_old_chunk_count, sizeof(vader_u32_t));
+    if (g_old_chunk_region == NULL) vader_trap("vader_gc_init: chunk map allocation failed");
     memset(g_old_large_bins, 0, sizeof g_old_large_bins);
     g_old_large_top_bin = 0;
     g_old_live_bytes = 0;
@@ -769,6 +780,7 @@ void vader_gc_init(void) {
 
 void vader_gc_shutdown(void) {
     if (!g_gc_initialized) return;
+    vader_gc_mark_abandon();
     for (size_t i = 0; i < g_worker_count; i++) {
         vader_worker_t* w = g_workers[i];
         vader_os_release(w->young.block, w->young.half_bytes * 2u);
@@ -799,6 +811,9 @@ void vader_gc_shutdown(void) {
     }
     g_old_region_table = NULL;
     g_old_region_count = g_old_region_limit = g_old_region_committed = 0;
+    free(g_old_chunk_region);
+    g_old_chunk_region = NULL;
+    g_old_chunk_count = 0;
     g_old_block = g_old_bump = g_old_committed = g_old_block_end = NULL;
     g_old_capacity = g_old_live_bytes = g_live_after_major = 0;
     memset(g_old_large_bins, 0, sizeof g_old_large_bins);
@@ -896,9 +911,17 @@ static void vader_old_maybe_major(void) {
     size_t threshold = g_live_after_major
         * (size_t) VADER_GC_OLD_HEADROOM_NUM / (size_t) VADER_GC_OLD_HEADROOM_DEN;
     if (threshold < (size_t) VADER_GC_OLD_MAJOR_FLOOR) threshold = (size_t) VADER_GC_OLD_MAJOR_FLOOR;
-    if (vader_old_live() + atoms > threshold) {
+    if (vader_old_live() + atoms <= threshold) return;
+    if (!vader_gc_concurrent) {
         vader_major_collect();
+        return;
     }
+    /* Past twice the threshold while a mark runs, the mark ends now. */
+    if (vader_gc_marking) {
+        if (vader_old_live() + atoms > 2u * threshold) vader_gc_cycle_finish();
+        return;
+    }
+    vader_gc_cycle_start();
 }
 
 /* Run a major to free room in the old generation, and forget that a carve hit
@@ -935,6 +958,11 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     if (VADER_UNLIKELY(!g_gc_initialized)) vader_gc_init();
     vader_gc_safepoint(NULL);
     (void) vader_atom_free_some();
+    if (VADER_UNLIKELY(vader_gc_marking)) {
+        if (!vader_gc_mark_some(w) && atomic_load(&g_gc_mark_drained)) vader_gc_cycle_finish();
+    } else if (VADER_UNLIKELY(g_gc_stress_conc && vader_gc_concurrent)) {
+        vader_gc_cycle_start();
+    }
     vader_arena_t* from = &w->young.from;
     /* Count raw requested bytes (same basis as `copied`) so the profiler can
      * report an alloc'd-vs-survived ratio. One increment per call. */

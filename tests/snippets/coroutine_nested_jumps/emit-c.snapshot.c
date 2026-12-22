@@ -471,6 +471,7 @@ static vader_box_t snippet$$genstate_evens$Iterator$next(void* l0) {
 					if (t0 == INT32_C(5)) {
 						t0 = ((vader_struct_snippet$$genstate_evens_t*) l0)->f_s1;
 						l4 = snippet$even(t0);
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_t*) l0, ((vader_struct_snippet$$genstate_evens_t*) l0)->f_s3);
 						((vader_struct_snippet$$genstate_evens_t*) l0)->f_s3 = l4;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_t*) l0);
 						if (((vader_struct_snippet$$genstate_evens_t*) l0)->f_s3.tag == 0u) {
@@ -555,6 +556,7 @@ static vader_box_t snippet$$genstate_evens_with_tail$Iterator$next(void* l0) {
 						((vader_struct_snippet$$genstate_evens_with_tail_t*) l0)->f_state = INT32_C(3);
 						t0 = ((vader_struct_snippet$$genstate_evens_with_tail_t*) l0)->f_s1;
 						l7 = snippet$even(t0);
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_evens_with_tail_t*) l0, ((vader_struct_snippet$$genstate_evens_with_tail_t*) l0)->f_s2);
 						((vader_struct_snippet$$genstate_evens_with_tail_t*) l0)->f_s2 = l7;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_evens_with_tail_t*) l0);
 						if (((vader_struct_snippet$$genstate_evens_with_tail_t*) l0)->f_s2.tag == 0u) {
@@ -634,6 +636,7 @@ static vader_box_t snippet$$genstate_until_three$Iterator$next(void* l0) {
 					if (t0 == INT32_C(6)) {
 						t0 = ((vader_struct_snippet$$genstate_until_three_t*) l0)->f_s1;
 						l4 = snippet$below(t0, INT32_C(3));
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_until_three_t*) l0, ((vader_struct_snippet$$genstate_until_three_t*) l0)->f_s3);
 						((vader_struct_snippet$$genstate_until_three_t*) l0)->f_s3 = l4;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_until_three_t*) l0);
 						if (((vader_struct_snippet$$genstate_until_three_t*) l0)->f_s3.tag == 0u) {
@@ -709,6 +712,7 @@ static vader_box_t snippet$$genstate_stop_at_three$Iterator$next(void* l0) {
 					if (t0 == INT32_C(6)) {
 						t0 = ((vader_struct_snippet$$genstate_stop_at_three_t*) l0)->f_s1;
 						l4 = snippet$below(t0, INT32_C(3));
+						VADER_SATB_BOX((vader_struct_snippet$$genstate_stop_at_three_t*) l0, ((vader_struct_snippet$$genstate_stop_at_three_t*) l0)->f_s3);
 						((vader_struct_snippet$$genstate_stop_at_three_t*) l0)->f_s3 = l4;
 						VADER_WRITE_BARRIER((vader_struct_snippet$$genstate_stop_at_three_t*) l0);
 						if (((vader_struct_snippet$$genstate_stop_at_three_t*) l0)->f_s3.tag == 0u) {
@@ -1030,6 +1034,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

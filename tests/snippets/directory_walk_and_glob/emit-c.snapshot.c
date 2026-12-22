@@ -4197,6 +4197,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 		vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l6)
+		VADER_SATB_BOX(_a1_slotarr->buf, vader_array_box_slots(_a1_slotarr->buf)[vader_array_offset(_a1_slotarr) + (size_t) l6]);
 		vader_array_box_slots(_a1_slotarr->buf)[vader_array_offset(_a1_slotarr) + (size_t) l6] = vader_box_string(5u, l7);
 		l6 = (l6 + INT64_C(1));
 	}
@@ -4213,6 +4214,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 			vader_array_t* _a3_slotarr = ((vader_array_t*) l0);
 			VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l9)
+			VADER_SATB_BOX(_a3_slotarr->buf, vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l9]);
 			vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l9] = vader_box_string(5u, l7);
 			l8 = vader_chk_add(i64, l8, INT64_C(1));
 		} else if ((l8 >= l3)) {
@@ -4224,6 +4226,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 			vader_array_t* _a5_slotarr = ((vader_array_t*) l0);
 			VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l9)
+			VADER_SATB_BOX(_a5_slotarr->buf, vader_array_box_slots(_a5_slotarr->buf)[vader_array_offset(_a5_slotarr) + (size_t) l9]);
 			vader_array_box_slots(_a5_slotarr->buf)[vader_array_offset(_a5_slotarr) + (size_t) l9] = vader_box_string(5u, l10);
 			l6 = vader_chk_add(i64, l6, INT64_C(1));
 		} else {
@@ -4247,6 +4250,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 				vader_array_t* _a9_slotarr = ((vader_array_t*) l0);
 				VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l9)
+				VADER_SATB_BOX(_a9_slotarr->buf, vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l9]);
 				vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l9] = vader_box_string(5u, l13);
 				l8 = vader_chk_add(i64, l8, INT64_C(1));
 			} else {
@@ -4258,6 +4262,7 @@ static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, in
 				vader_array_t* _a11_slotarr = ((vader_array_t*) l0);
 				VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a11_slotarr, l9)
+				VADER_SATB_BOX(_a11_slotarr->buf, vader_array_box_slots(_a11_slotarr->buf)[vader_array_offset(_a11_slotarr) + (size_t) l9]);
 				vader_array_box_slots(_a11_slotarr->buf)[vader_array_offset(_a11_slotarr) + (size_t) l9] = vader_box_string(5u, l14);
 				l6 = vader_chk_add(i64, l6, INT64_C(1));
 			}
@@ -4359,6 +4364,7 @@ static void std_sort$insertion_sort_range__string(void* l0, int64_t l1, int64_t 
 			t0 = vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l9];
 			l10 = t0.payload.s;
 			VADER_ARRAY_CHECK_INDEX(_a3_slotarr, l6)
+			VADER_SATB_BOX(_a3_slotarr->buf, vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6]);
 			vader_array_box_slots(_a3_slotarr->buf)[vader_array_offset(_a3_slotarr) + (size_t) l6] = vader_box_string(5u, l10);
 			l6 = vader_chk_sub(i64, l6, INT64_C(1));
 			VADER_POLL()
@@ -4366,6 +4372,7 @@ static void std_sort$insertion_sort_range__string(void* l0, int64_t l1, int64_t 
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l6)
+		VADER_SATB_BOX(_a4_slotarr->buf, vader_array_box_slots(_a4_slotarr->buf)[vader_array_offset(_a4_slotarr) + (size_t) l6]);
 		vader_array_box_slots(_a4_slotarr->buf)[vader_array_offset(_a4_slotarr) + (size_t) l6] = vader_box_string(5u, l5);
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
@@ -5834,6 +5841,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

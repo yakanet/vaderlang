@@ -329,6 +329,9 @@ store_field :: fn(
     barrier_object: CExpression | null,
 ) -> void {
     field_val :: val_type_of_field(s.ctx.module.types, field_type)
+    if barrier_object != null {
+        satb_barrier(s, barrier_object, place, field_val)
+    }
     assign(s, place, coerced_as(s, value, field_val))
     if barrier_object != null && is_ref_val(field_val) {
         write_barrier_for(s, barrier_object, value)

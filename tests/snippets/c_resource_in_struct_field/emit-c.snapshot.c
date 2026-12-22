@@ -339,6 +339,7 @@ static int32_t snippet$order_fill(void* l0) {
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
 	l3 = (void*) _a0_obj;
+	VADER_SATB_REF((vader_struct_snippet$Order_t*) l0, ((vader_struct_snippet$Order_t*) l0)->f_given);
 	((vader_struct_snippet$Order_t*) l0)->f_given = l3;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) l0);
 	l3 = ((vader_struct_snippet$Order_t*) l0)->f_made;
@@ -358,6 +359,7 @@ static int32_t snippet$order_fill(void* l0) {
 	_a1_obj->f_freed = false;
 	_a1_obj->f_lent = false;
 	l5 = (void*) _a1_obj;
+	VADER_SATB_REF((vader_struct_snippet$Order_t*) l0, ((vader_struct_snippet$Order_t*) l0)->f_made);
 	((vader_struct_snippet$Order_t*) l0)->f_made = l5;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) l0);
 	l6 = vader_host_snippet$order_fill$extern_import(l0);
@@ -387,6 +389,7 @@ static int32_t snippet$order_fill(void* l0) {
 			l1 = (void*) _a2_obj;
 		}
 	}
+	VADER_SATB_REF((vader_struct_snippet$Order_t*) l0, ((vader_struct_snippet$Order_t*) l0)->f_given);
 	((vader_struct_snippet$Order_t*) l0)->f_given = l1;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) l0);
 	l2 = ((vader_struct_std_core$CResource_t*) ((vader_struct_snippet$Order_t*) l0)->f_made)->f_address;
@@ -404,6 +407,7 @@ static int32_t snippet$order_fill(void* l0) {
 	}
 	if (l8 == l9) {
 		l1 = l3;
+		VADER_SATB_REF((vader_struct_snippet$Order_t*) l0, ((vader_struct_snippet$Order_t*) l0)->f_made);
 		((vader_struct_snippet$Order_t*) l0)->f_made = l1;
 		VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) l0);
 		{ int32_t __vret = l6; vader_gc_top = gc_frame.prev; return __vret; }
@@ -418,6 +422,7 @@ static int32_t snippet$order_fill(void* l0) {
 		_a3_obj->f_lent = false;
 		l1 = (void*) _a3_obj;
 	}
+	VADER_SATB_REF((vader_struct_snippet$Order_t*) l0, ((vader_struct_snippet$Order_t*) l0)->f_made);
 	((vader_struct_snippet$Order_t*) l0)->f_made = l1;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Order_t*) l0);
 	{ int32_t __vret = l6; vader_gc_top = gc_frame.prev; return __vret; }
@@ -797,6 +802,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;

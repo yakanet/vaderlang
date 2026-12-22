@@ -209,6 +209,7 @@ static void snippet$unpin(void* l0) {
 	if (VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, l0) == NULL) {
 		return;
 	}
+	VADER_SATB_REF(l0, VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, l0));
 	VADER_UNION_FIELD(void*, vader_struct_snippet$Flag_t, f_at, l0) = vader_box_obj(0u, NULL).payload.obj;
 	VADER_WRITE_BARRIER(l0);
 	return;
@@ -515,6 +516,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_concurrent = 1;
 	vader_gc_init();
 	(void) argc;
 	(void) argv;
