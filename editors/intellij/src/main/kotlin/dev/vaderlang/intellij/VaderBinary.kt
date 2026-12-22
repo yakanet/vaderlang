@@ -1,8 +1,8 @@
 package dev.vaderlang.intellij
 
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.intellij.execution.ExecutionException
+import com.intellij.execution.configuration.EnvironmentVariablesData
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.configurations.PathEnvironmentVariableUtil
 import com.intellij.execution.process.CapturingProcessHandler
@@ -40,7 +40,7 @@ private fun vaderHome(binary: String): String? {
 // This command line, `VADER_HOME` set to the toolchain of `binary`, which it runs. The
 // binary reads the variable before looking beside itself, so a `VADER_HOME` the
 // IDE inherited from a shell would hand it another library than its own.
-internal fun GeneralCommandLine.withVaderHome(binary: String = vaderBinary()): GeneralCommandLine {
+private fun GeneralCommandLine.withVaderHome(binary: String): GeneralCommandLine {
     val home = vaderHome(binary) ?: return this
     return withEnvironment("VADER_HOME", home)
 }
@@ -52,11 +52,13 @@ internal fun vaderCommand(
     arguments: List<String>,
     workDirectory: String?,
     binary: String = vaderBinary(),
+    variables: EnvironmentVariablesData = EnvironmentVariablesData.DEFAULT,
 ): GeneralCommandLine =
     GeneralCommandLine(listOf(binary) + arguments)
         .withVaderHome(binary)
         .withCharset(Charsets.UTF_8)
         .withWorkDirectory(workDirectory)
+        .also { variables.configureCommandLine(it, true) }
 
 // One state of a binary on disk: a rebuild writes another one at the same path.
 internal data class BinaryStamp(val path: String, val modified: Long, val size: Long)
@@ -70,8 +72,9 @@ internal sealed interface VaderProbe {
     data class Failed(val reason: String) : VaderProbe
 }
 
-// The part of `vader doctor --json` the plugin shows.
-internal data class DoctorReport(val version: String, val library: String?)
+// The part of `vader doctor --json` the plugin shows. No version comes from a binary
+// whose report has no `value` yet.
+internal data class DoctorReport(val version: String?, val library: String?)
 
 private const val PROBE_TIMEOUT_MS = 10_000
 
@@ -107,9 +110,10 @@ internal fun probeVader(binary: String, workDirectory: String?): VaderProbe {
     if (output.isTimeout) return VaderProbe.Failed("${stamp.path} does not answer")
     // The exit code tells whether a C compiler and the rest are there, which the
     // language server does without.
-    val report = readDoctorReport(output.stdout, workDirectory)
+    val report = readDoctorReport(output.stdout)
         ?: return VaderProbe.Failed("${stamp.path} is not a vader binary")
-    return VaderProbe.Found(report.version, stamp, report.library)
+    if (report.version == null) return VaderProbe.Failed("${stamp.path} is older than this plugin supports")
+    return VaderProbe.Found("vader ${report.version}", stamp, report.library)
 }
 
 internal fun missingMessage(binary: String): String {
@@ -118,21 +122,11 @@ internal fun missingMessage(binary: String): String {
 }
 
 // The report `vader doctor --json` wrote as `text`, null when it is not one.
-internal fun readDoctorReport(text: String, workDirectory: String?): DoctorReport? {
+internal fun readDoctorReport(text: String): DoctorReport? {
     val checks = runCatching {
         JsonParser.parseString(text).asJsonObject.getAsJsonArray("checks").map { it.asJsonObject }
     }.getOrNull() ?: return null
-    val compiler = checks.named("compiler") ?: return null
-    return DoctorReport(compiler.text("summary"), checks.named("library-root")?.let { libraryOf(it, workDirectory) })
+    fun valueOf(name: String): String? =
+        checks.find { it.text("name") == name }?.text("value")?.ifEmpty { null }
+    return DoctorReport(valueOf("compiler"), valueOf("library-root"))
 }
-
-// The folder of a `library-root` check. One found under the working directory is
-// relative to it, and a remark follows the path.
-private fun libraryOf(check: JsonObject, workDirectory: String?): String? {
-    if (check.text("status") == "fail") return null
-    val path = check.text("detail").substringBefore(": ")
-    if (File(path).isAbsolute || workDirectory == null) return path
-    return File(workDirectory, path).normalize().path
-}
-
-private fun List<JsonObject>.named(name: String): JsonObject? = find { it.text("name") == name }

@@ -5,33 +5,28 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DoctorReportTest {
-    private fun report(libraryStatus: String, libraryDetail: String): String = """
-        { "ok": true, "checks": [
-            { "name": "compiler", "status": "ok", "summary": "vader 0.1.0", "detail": "/v/build/vader" },
-            { "name": "library-root", "status": "$libraryStatus", "summary": "s", "detail": "$libraryDetail" }
-        ] }
-    """
-
     @Test
-    fun `the version and an absolute library are read as written`() {
-        assertEquals(DoctorReport("vader 0.1.0", "/v/lib"), readDoctorReport(report("ok", "/v/lib"), "/project"))
+    fun `the values of the two checks are read`() {
+        val text = """
+            { "ok": true, "checks": [
+                { "name": "compiler", "status": "ok", "value": "0.1.0", "summary": "s", "detail": "d" },
+                { "name": "library-root", "status": "ok", "value": "/v/lib", "summary": "s", "detail": "d" }
+            ] }
+        """
+        assertEquals(DoctorReport("0.1.0", "/v/lib"), readDoctorReport(text))
     }
 
     @Test
-    fun `a library under the working directory is named in full`() {
-        val text = report("ok", "./lib: every import resolves only while the working directory holds it")
-        assertEquals("/project/lib", readDoctorReport(text, "/project")?.library)
-    }
-
-    @Test
-    fun `no library is null`() {
-        assertNull(readDoctorReport(report("fail", "looked for the marker under ./lib"), "/project")?.library)
+    fun `a check with no value reads as null`() {
+        val text = """{ "checks": [{ "name": "compiler", "value": "0.1.0" }, { "name": "library-root", "value": "" }] }"""
+        assertEquals(DoctorReport("0.1.0", null), readDoctorReport(text))
+        assertEquals(DoctorReport(null, null), readDoctorReport("""{ "checks": [{ "name": "compiler" }] }"""))
     }
 
     @Test
     fun `another program's output is no report`() {
-        assertNull(readDoctorReport("usage: other [options]", null))
-        assertNull(readDoctorReport("{}", null))
-        assertNull(readDoctorReport("", null))
+        assertNull(readDoctorReport("usage: other [options]"))
+        assertNull(readDoctorReport("{}"))
+        assertNull(readDoctorReport(""))
     }
 }

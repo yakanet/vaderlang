@@ -9,6 +9,8 @@ IntelliJ Platform plugin providing syntax highlighting **plus full LSP integrati
 - Grammar shared with the [VS Code extension](../vscode/) through [`editors/common/`](../common/): single source of truth, no duplication
 - Above an interceptor written on a function, a code lens to the declaration of its decorator and one to its `around` function.
 - A *Run test* code lens above each `@test`, and a *Run module tests* lens on the `module` line: they run `vader test` as a *Vader Test* run configuration, in the test console (tree of tests, durations, each test's output, navigation to the test, *Rerun Failed Tests*)
+- *New* -> *Vader File*, in a folder that belongs to a Vader project: an empty file or a program with its `main`, the `module` line already filled in (the module of the files beside it, or else the one its path gives)
+- *Run* and *Debug* on a `main`, with the arguments of the program, its working directory and its environment variables
 - Validation and completion of `vader.json`, against the schema shared with the VS Code extension ([`editors/common/vader.schema.json`](../common/vader.schema.json))
 - **LSP-driven semantic features** : goto-definition (with the Ctrl/Cmd-hover preview link), hover with VaderDoc, semantic tokens, diagnostics, delivered by the Vader Language Server (`vader lsp`) and wired through LSP4IJ
 
@@ -61,6 +63,8 @@ Leave empty to run the `vader` of the `$PATH`.
 Below the path, the page shows what it designates, as you type it: the version and the date of the binary, its file, the library it reads, and whether the language server of the project runs it, with a button to restart the server. *Apply* restarts the server of every open project.
 
 When the binary changes on disk, a notification offers to restart the server, which goes on with the previous one until you accept. When there is no binary to run, a notification leads to this page.
+
+A run configuration has four fields: the program, its arguments (quotes keep the spaces of one), its working directory and its environment variables. Without a working directory, the program runs in the folder open in the IDE. *Run* and *Debug* read the same four.
 
 A binary configured by its absolute path reads its own library: the plugin sets `VADER_HOME` to the first folder above it whose `lib/` holds the standard library (the bundle beside a `dist/` binary, the checkout above `build/vader`), so a `VADER_HOME` the IDE inherited from your shell does not hand it another one. The language server, the run and test configurations and the debugger all get it.
 

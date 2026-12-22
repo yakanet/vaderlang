@@ -1,6 +1,5 @@
 package dev.vaderlang.intellij
 
-import com.intellij.execution.ExecutionException
 import com.intellij.execution.configurations.RunConfigurationOptions
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.runners.ExecutionEnvironment
@@ -8,9 +7,8 @@ import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.redhat.devtools.lsp4ij.dap.DebugMode
-import com.redhat.devtools.lsp4ij.dap.client.LaunchUtils
+import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfiguration
 import com.redhat.devtools.lsp4ij.dap.configurations.options.FileOptionConfigurable
-import com.redhat.devtools.lsp4ij.dap.configurations.options.WorkingDirectoryConfigurable
 import com.redhat.devtools.lsp4ij.dap.definitions.DebugAdapterServerDefinition
 import com.redhat.devtools.lsp4ij.dap.descriptors.DebugAdapterDescriptor
 import com.redhat.devtools.lsp4ij.dap.descriptors.DebugAdapterDescriptorFactory
@@ -20,11 +18,6 @@ import com.redhat.devtools.lsp4ij.dap.descriptors.ServerReadyConfig
 // `VaderLanguageServerFactory` (the LSP side). LSP4IJ owns the DAP client
 // plumbing, breakpoints, stepping UI, variables view: we only tell it how to
 // spawn the adapter process, and hand it the `launch` request payload.
-//
-// UX note (differs from VSCode): LSP4IJ exposes DAP through its generic
-// "Debug Adapter Protocol" run/debug configuration. The user creates one,
-// picks "Vader" as the server, and points it at a `.vader` file: there's no
-// automatic F5 gutter action like the VSCode extension.
 internal class VaderDebugAdapterServerFactory : DebugAdapterDescriptorFactory() {
     override fun createDebugAdapterDescriptor(
         options: RunConfigurationOptions,
@@ -44,39 +37,27 @@ internal class VaderDebugAdapterServerFactory : DebugAdapterDescriptorFactory() 
 
 private class VaderDebugAdapterDescriptor(
     options: RunConfigurationOptions,
-    environment: ExecutionEnvironment,
+    private val environment: ExecutionEnvironment,
     serverDefinition: DebugAdapterServerDefinition?,
 ) : DebugAdapterDescriptor(options, environment, serverDefinition) {
 
-    // Spawn `vader dap` over stdio. Binary path comes from the shared plugin
-    // settings (Settings → Tools → Vader), falling back to `vader` on $PATH:
-    // same source the LSP factory uses. The working directory is the debuggee
-    // file's dir so the compiler's stdlib probe resolves `std/*` imports (the
-    // native binary resolves stdlib relative to itself, but cwd is the safe
-    // default that mirrors `vader run`).
+    // Spawn `vader dap` over stdio, in the folder and the environment of the program:
+    // the adapter runs it in its own process.
     override fun startServer(): ProcessHandler {
-        val commandLine = createStartServerCommandLine("${vaderBinary()} dap").withVaderHome()
-        return startServer(commandLine)
+        val configuration = environment.runProfile as DAPRunConfiguration
+        return startServer(
+            vaderCommand(listOf("dap"), configuration.runDirectory(), variables = configuration.envData),
+        )
     }
 
-    // The DAP `launch` request arguments. `program` is the file selected in the
-    // run configuration ; `vader dap`'s `cmd_dap` compiles + runs it in the VM.
-    override fun getDapParameters(): Map<String, Any> {
-        // language=JSON
-        val launchJson = """
-            {
-              "type": "vader",
-              "name": "Launch Vader file",
-              "request": "launch",
-              "program": "${'$'}{file}",
-              "cwd": "${'$'}{workspaceFolder}"
-            }
-        """.trimIndent()
-        val file = (options as FileOptionConfigurable).file
-        val workspaceFolder = (options as WorkingDirectoryConfigurable).workingDirectory
-        val context = LaunchUtils.LaunchContext(file, workspaceFolder)
-        return LaunchUtils.getDapParameters(launchJson, context)
-    }
+    // The arguments of the DAP `launch` request. LSP4IJ's generic configuration, which can
+    // pick this adapter too, has none for the program.
+    override fun getDapParameters(): Map<String, Any> = mapOf(
+        "type" to "vader",
+        "request" to "launch",
+        "program" to (options as FileOptionConfigurable).file.orEmpty(),
+        "args" to (environment.runProfile as? VaderRunConfiguration)?.argumentList().orEmpty(),
+    )
 
     // `vader dap` talks DAP directly over the process stdin/stdout. LSP4IJ's
     // `DAPDebugProcess.getTransportStreams` picks the socket transport only when

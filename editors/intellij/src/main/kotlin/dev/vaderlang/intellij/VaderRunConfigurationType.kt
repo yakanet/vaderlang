@@ -1,6 +1,7 @@
 package dev.vaderlang.intellij
 
 import com.intellij.execution.Executor
+import com.intellij.execution.configuration.EnvironmentVariablesData
 import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationType
@@ -8,18 +9,22 @@ import com.intellij.execution.configurations.ConfigurationTypeBase
 import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.execution.configurations.RunConfigurationOptions
 import com.intellij.execution.configurations.RunProfileState
+import com.intellij.execution.configurations.RuntimeConfigurationError
 import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessHandlerFactory
 import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NotNullLazyValue
+import com.intellij.util.execution.ParametersListUtil
 import com.redhat.devtools.lsp4ij.dap.DebugMode
 import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfiguration
 import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationOptions
 import com.redhat.devtools.lsp4ij.templates.ServerMappingSettings
+import java.io.File
 
 // A native "Vader" run/debug configuration : pick a `.vader` file, then Run OR
 // Debug it (breakpoints, stepping): one config, both buttons. It's a thin
@@ -57,9 +62,13 @@ internal class VaderConfigurationFactory(type: ConfigurationType) : Configuratio
         return config
     }
 
-    // Options are DAP's: VaderRunConfiguration is just a preset DAP config.
-    override fun getOptionsClass(): Class<out RunConfigurationOptions> =
-        DAPRunConfigurationOptions::class.java
+    override fun getOptionsClass(): Class<out RunConfigurationOptions> = VaderRunOptions::class.java
+}
+
+// The options of a DAP configuration, and the arguments of the program.
+internal class VaderRunOptions : DAPRunConfigurationOptions() {
+    // As typed: one line, quoted as a shell line is.
+    var programArguments by string("")
 }
 
 // A DAP run configuration pinned to the Vader debug adapter, split by executor:
@@ -81,14 +90,32 @@ internal class VaderRunConfiguration(
     name: String,
 ) : DAPRunConfiguration(project, factory, name) {
 
+    var programArguments: String
+        get() = (options as VaderRunOptions).programArguments.orEmpty()
+        set(value) { (options as VaderRunOptions).programArguments = value }
+
+    // The arguments of the program, one item each.
+    fun argumentList(): List<String> = ParametersListUtil.parse(programArguments)
+
+    override fun getConfigurationEditor(): SettingsEditor<out RunConfiguration> = VaderRunSettingsEditor(project)
+
+    override fun checkConfiguration() {
+        val program = file.orEmpty()
+        if (program.isBlank()) throw RuntimeConfigurationError("No program to run")
+        if (!File(program).isFile) throw RuntimeConfigurationError("$program does not exist")
+        val folder = runDirectory() ?: return
+        if (!File(folder).isDirectory) throw RuntimeConfigurationError("$folder is not a folder")
+    }
+
     // Run → plain `vader run`; every other executor (Debug) → the DAP path.
     override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState? {
         if (executor.id != DefaultRunExecutor.EXECUTOR_ID) return super.getState(executor, environment)
         return object : CommandLineState(environment) {
             override fun startProcess(): ProcessHandler {
-                // Run from the project root so `std/*` imports resolve. `vader run
-                // <file>` compiles the file within the Vader project above it.
-                return startVaderProcess(listOfNotNull("run", file), environment.project.basePath)
+                // `vader run <file>` compiles the file within the Vader project above
+                // it, whatever the folder. What follows the file is the program's.
+                val arguments = listOfNotNull("run", file) + argumentList()
+                return startVaderProcess(arguments, runDirectory(), envData)
             }
         }
     }
@@ -99,40 +126,21 @@ internal class VaderRunConfiguration(
         executorId != DefaultRunExecutor.EXECUTOR_ID && super.canRun(executorId)
 }
 
-// Start `vader` with `arguments` in `workDirectory`, its output in a colored
-// console.
-internal fun startVaderProcess(arguments: List<String>, workDirectory: String?): ProcessHandler {
-    val handler = ProcessHandlerFactory.getInstance()
-        .createColoredProcessHandler(vaderCommand(arguments, workDirectory))
+// Where the program of a configuration runs: the folder set, else the one open in the IDE.
+internal fun DAPRunConfiguration.runDirectory(): String? = workingDirectory?.ifBlank { null } ?: project.basePath
+
+// Start `vader` with `arguments` in `workDirectory`, `variables` added to its
+// environment, its output in a colored console.
+internal fun startVaderProcess(
+    arguments: List<String>,
+    workDirectory: String?,
+    variables: EnvironmentVariablesData = EnvironmentVariablesData.DEFAULT,
+): ProcessHandler {
+    val command = vaderCommand(arguments, workDirectory, variables = variables)
+    val handler = ProcessHandlerFactory.getInstance().createColoredProcessHandler(command)
     ProcessTerminatedListener.attach(handler)
     return handler
 }
-
-// The nearest folder at or above `file` holding a `vader.json` or a build
-// driver: the Vader project the file belongs to, as the language server's
-// `find_project_root` (`vader/front/resolver/module.vader`) finds it. Null for a file
-// on its own.
-internal fun vaderProjectOf(file: String?): String? {
-    var dir = file?.let { java.io.File(it).absoluteFile.parentFile }
-    while (dir != null) {
-        if (java.io.File(dir, "vader.json").isFile || holdsBuildDriver(dir)) {
-            return dir.path
-        }
-        dir = dir.parentFile
-    }
-    return null
-}
-
-// Whether `dir` holds a build driver: a `build.vader` declaring `module "build"`.
-// A file of that name in another module (the compiler's `vader/midir/build.vader`)
-// is an ordinary source of its folder.
-private fun holdsBuildDriver(dir: java.io.File): Boolean {
-    val driver = java.io.File(dir, "build.vader")
-    if (!driver.isFile) return false
-    return MODULE_HEADER.find(driver.readText())?.groupValues?.get(1) == "build"
-}
-
-private val MODULE_HEADER = Regex("""^\s*module\s+"([^"]*)"""", RegexOption.MULTILINE)
 
 internal const val SERVER_ID = "dev.vaderlang.vader-dap"
 internal const val SERVER_NAME = "Vader Debug Adapter"

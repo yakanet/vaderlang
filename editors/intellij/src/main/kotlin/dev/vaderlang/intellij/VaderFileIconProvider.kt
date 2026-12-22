@@ -15,7 +15,7 @@ class VaderFileIconProvider : FileIconProvider {
         }
 
     companion object {
-        private val VADER: Icon = IconLoader.getIcon("/icons/vader.svg", VaderFileIconProvider::class.java)
+        val VADER: Icon = IconLoader.getIcon("/icons/vader.svg", VaderFileIconProvider::class.java)
         private val VIR: Icon = IconLoader.getIcon("/icons/vir.svg", VaderFileIconProvider::class.java)
     }
 }

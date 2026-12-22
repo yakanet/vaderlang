@@ -116,5 +116,9 @@
         <action id="vader.runTest"
                 class="dev.vaderlang.intellij.VaderRunTestAction"
                 text="Run Vader Test"/>
+        <action id="vader.newFile"
+                class="dev.vaderlang.intellij.VaderNewFileAction">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFile"/>
+        </action>
     </actions>
 </idea-plugin>
