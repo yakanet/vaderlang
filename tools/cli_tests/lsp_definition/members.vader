@@ -255,6 +255,61 @@ test_definition_reaches_a_struct_field :: fn() -> void {
     assert_eq(start_line(results[0]), 4)
 }
 
+// Each `implements` block comes before its struct, whose field shares the name of
+// the method.
+SHARED_NAME_SOURCE :: r"""
+    module "lsptest"
+
+    Refusal implements Error {
+        message :: fn(self) -> string = "refused: ${self.message}"
+    }
+
+    Refusal :: struct {
+        message: string
+    }
+
+    Callback implements Error {
+        message :: fn(self) -> string = "never called"
+    }
+
+    Callback :: struct {
+        message: fn() -> string
+    }
+
+    main :: fn() -> i32 {
+        refusal :: Refusal { .message = "full" }
+        callback :: Callback { .message = () -> "called" }
+        read :: refusal.message
+        called :: refusal.message()
+        ran :: callback.message()
+        return 0
+    }
+    """
+
+// Reading `refusal.message` is the field and calling it the method ; a field that
+// holds a function is what the call runs.
+@test
+test_definition_and_hover_tell_a_field_from_the_method_of_its_name :: fn() -> void {
+    read :: position_of(SHARED_NAME_SOURCE, "refusal.message\n", 8)
+    called :: position_of(SHARED_NAME_SOURCE, "refusal.message()", 8)
+    ran :: position_of(SHARED_NAME_SOURCE, "callback.message()", 9)
+    results :: drive(
+        "definition_shared_name",
+        SHARED_NAME_SOURCE,
+        [
+            ask_at("textDocument/definition", read),
+            ask_at("textDocument/hover", read),
+            ask_at("textDocument/definition", called),
+            ask_at("textDocument/definition", ran),
+        ],
+    )
+    assert_eq(start_line(results[0]), 7)
+    field_hover :: string_at(results[1], ["contents", "value"]) else ""
+    assert("```\nmessage: string\n```" in field_hover, field_hover)
+    assert_eq(start_line(results[2]), 3)
+    assert_eq(start_line(results[3]), 15)
+}
+
 // `Derived` receives `width` from `...Base`, so the field is declared in `Base`.
 // `Decoy` declares a `width` too and comes first: a lookup by name alone lands
 // there.

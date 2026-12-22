@@ -838,20 +838,28 @@ export is_binding_kind :: fn(k: DeclKind) -> bool = k == .Param || k == .Local |
 /// "this type's member", which is the question the user asked by clicking
 /// `form.cond`.
 ///
+/// A method may share the name of a field. The field is the answer, wherever the
+/// `implements` block sits: the caller asks the typecheck first, which names the
+/// method when one is called.
+///
 /// @param idx    the document index to search.
 /// @param owner  the declaring type's name, from the receiver's type.
 /// @param name   the member name.
-/// @return       the matching member, or null.
+/// @return       the matching field or variant, else the first method, or null.
 export find_member_of :: fn(idx: DocIndex, owner: string, name: string) -> DeclEntry | null {
+    method: DeclEntry | null = null
     for d in idx.decls {
-        if d.owner != owner {
+        if d.owner != owner || d.name != name {
             continue
         }
-        if d.name == name {
+        if is_member_kind(d.kind) {
             return d
         }
+        if method == null {
+            method = d
+        }
     }
-    return null
+    return method
 }
 
 /// Find a METHOD by name: a fn declared inside a `trait` or an `implements`
