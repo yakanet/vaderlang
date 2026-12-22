@@ -85,7 +85,7 @@ struct vader_struct_system_posix$Timespec_t {
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 420u);
+	return (void*) vader_string_bytes(a0, 421u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {

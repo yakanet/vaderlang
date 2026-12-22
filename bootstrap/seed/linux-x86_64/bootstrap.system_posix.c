@@ -9,7 +9,7 @@ static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1) {
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1) {
 	int32_t l2;
 	bool t0;
-	if (l1.tag == 1082u) {
+	if (l1.tag == 1087u) {
 		l2 = ((int32_t) l1.payload.i);
 		t0 = system_posix$Fd$Equals$equals(l0, l2);
 		return t0;
@@ -82,7 +82,7 @@ void* system_posix$opendir(vader_string_t l0) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
-	vader_obj_header_init(_a0_obj, 1647u);
+	vader_obj_header_init(_a0_obj, 1657u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
 	_a0_obj->f_lent = false;
