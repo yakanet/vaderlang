@@ -9,6 +9,9 @@ Amended by [0230](0230-a-launch-touches-nothing-another-worker-writes.md): on
 one worker too, a mutex is a lock for this rule, so a task waits unstarted
 there as well.
 
+Amended by [0245](0245-a-launch-says-whether-its-thread-may-be-stolen.md): a launch says
+whether its thread waits unstarted.
+
 ## Context
 
 A task launched under a lock, as `launch` does since 0217, went to one pool of

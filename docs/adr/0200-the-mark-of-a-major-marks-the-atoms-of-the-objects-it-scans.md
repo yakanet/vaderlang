@@ -4,6 +4,11 @@
 
 Accepted (2026-12-05).
 
+Amended by [0252](0252-the-workers-free-the-bytes-of-dead-atoms.md): the workers free the
+bytes of dead atoms.
+Amended by [0253](0253-the-stopped-workers-mark-and-sweep-with-the-major.md): the stopped
+workers mark and sweep the atoms with the major.
+
 ## Context
 
 A string is an atom id, plain data to the collector, so the atoms a heap object

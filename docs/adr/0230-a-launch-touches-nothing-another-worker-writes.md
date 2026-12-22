@@ -6,6 +6,9 @@ Accepted (2026-12-14). Amends
 [0218](0218-a-launched-task-waits-on-its-launchers-worker.md): a task launched
 on one worker waits unstarted too.
 
+Amended by [0245](0245-a-launch-says-whether-its-thread-may-be-stolen.md): a launch says
+whether its thread waits unstarted.
+
 ## Context
 
 A prototype of a fork that runs its second half in place when no worker took

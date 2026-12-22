@@ -9,6 +9,9 @@ Accepted (2026-12-15). Amends
 [0229](0229-a-started-thread-goes-where-a-worker-is-free.md) and replaces the
 rule of [0235](0235-a-lock-let-go-rouses-a-worker-for-its-next-holder.md).
 
+Amended by [0251](0251-a-thread-woken-by-a-short-runner-moves-to-its-worker.md): a waker
+that does not run on for long takes the woken thread too.
+
 ## Context
 
 Under 0229, a thread woken by a thread of another worker goes back to its own

@@ -4,6 +4,9 @@
 
 Accepted (2026-12-12). Amended the same day: the global roots.
 
+Amended by [0228](0228-a-value-passes-to-another-worker-as-it-is.md): a minor also reads
+the threads not started yet.
+
 ## Context
 
 A minor walked the shadow stack and the defers of every thread parked on its

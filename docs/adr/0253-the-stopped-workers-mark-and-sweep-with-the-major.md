@@ -6,6 +6,11 @@ Accepted (2026-12-22). Amends
 [0200](0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)
 and [0252](0252-the-workers-free-the-bytes-of-dead-atoms.md).
 
+Amended by [0254](0254-the-major-marks-while-the-workers-run.md): the major marks while
+the workers run.
+Amended by [0256](0256-the-atom-sweep-rebuilds-the-index-as-it-goes.md): the atom sweep
+rebuilds the index as it goes.
+
 ## Context
 
 A major stops every worker, and one of them marks and sweeps while the others

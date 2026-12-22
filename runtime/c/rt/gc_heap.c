@@ -46,8 +46,6 @@ _Static_assert(VADER_OLD_CLASS_GRAN >= VADER_OBJ_MIN_BYTES,
 _Static_assert(VADER_OLD_CLASS_GRAN % VADER_ARRAY_SLOT_ALIGN == 0,
                "a promoted array buffer keeps its slots on the slot alignment");
 
-
-
 static char*  g_old_block     = NULL;   /* reservation base */
 static char*  g_old_bump      = NULL;   /* global region-carve cursor (never retreats) */
 static char*  g_old_committed = NULL;   /* end of the committed prefix, >= g_old_bump */
@@ -78,8 +76,8 @@ static size_t              g_old_region_committed = 0;   /* entries committed */
 static vader_u32_t*        g_old_chunk_region     = NULL;
 static size_t              g_old_chunk_count      = 0;
 /* Freed large regions by size bin: every region of a bin is at least as large as
- * every region of a lower one. Rebuilt by each sweep (`vader_old_sweep`), which
- * also records the highest bin it filled: no bin above it holds a region. */
+ * every region of a lower one. Rebuilt by each sweep (`vader_old_sweep_region`),
+ * which also records the highest bin it filled: no bin above it holds a region. */
 static vader_old_region_t* g_old_large_bins[VADER_OLD_LARGE_BINS];
 static size_t              g_old_large_top_bin = 0;
 
@@ -146,7 +144,9 @@ static bool g_count_allocations = false;
  * whenever `w->young_granted` moves and when counting turns on; the stress flags
  * are set before the first carve. */
 static void vader_alloc_limit_refresh(vader_worker_t* w) {
-    char* limit = w->young_granted;
+    /* `w` may be another worker, which takes a piece meanwhile: a bound left
+     * short costs it one more pass of the slow path. */
+    char* limit = __atomic_load_n(&w->young_granted, __ATOMIC_RELAXED);
     if (g_gc_stress || g_gc_stress_major || g_gc_stress_conc || g_count_allocations) limit = NULL;
     atomic_store(&w->alloc_limit, limit);
     /* After the store: a major that asked before it sets the limit to NULL
@@ -228,7 +228,7 @@ static bool vader_young_take(vader_worker_t* w, size_t aligned) {
     char* end = start + need;
     if (end > from->end) end = from->end;
     vader_young_commit(from, end);
-    w->young_granted = end;
+    __atomic_store_n(&w->young_granted, end, __ATOMIC_RELAXED);
     vader_alloc_limit_refresh(w);
     return true;
 }
@@ -545,10 +545,9 @@ static void* vader_old_alloc(vader_worker_t* w, size_t bytes) {
 }
 
 /* Walk every LIVE old object (published: mark == g_mark_value) and invoke `fn`.
- * Used by the histogram, the profiler and the `VADER_GC_VERIFY` walk after a
- * minor: every consumer that needs to enumerate the old live set, which spans
- * several regions. Other workers may carve and fill regions meanwhile, each
- * published whole under the bump and each object by its mark. */
+ * Used by the profiler and the `VADER_GC_VERIFY` walk after a minor. Other
+ * workers may carve and fill regions meanwhile, each published whole under the
+ * bump and each object by its mark. */
 static void vader_old_foreach_live(void (*fn)(char* obj, uint32_t type_index, void* ctx), void* ctx) {
     for (size_t i = __atomic_load_n(&g_old_region_count, __ATOMIC_ACQUIRE); i-- > 0;) {
         const vader_old_region_t* r = &g_old_region_table[i];
@@ -886,7 +885,8 @@ void vader_gc_shutdown(void) {
         w->gray_stack = NULL;
         w->gray_len = w->gray_cap = 0;
     }
-    g_worker_count = 0;
+    /* The watch on long calls still reads it. */
+    __atomic_store_n(&g_worker_count, 0u, __ATOMIC_RELAXED);
     /* Release the old-gen reservation and its region metadata. */
     if (g_old_block != NULL) {
         vader_os_release(g_old_block, g_old_capacity);

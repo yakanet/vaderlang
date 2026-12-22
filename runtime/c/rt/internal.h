@@ -255,6 +255,11 @@ static bool g_mark_precise_only;
 /* Mark some of the gray objects of a concurrent mark, from `w`, which holds no
  * lock of the collector: false when there was nothing to mark. */
 static bool vader_gc_mark_some(vader_worker_t* w);
+/* Whether a concurrent mark runs, for a worker the world may not wait for: the
+ * exit of the program ends the mark while the others rest. */
+static inline bool vader_gc_is_marking(void) {
+    return __atomic_load_n(&vader_gc_marking, __ATOMIC_RELAXED) != 0;
+}
 /* Whether a concurrent mark has gray objects left. */
 static bool vader_gc_mark_pending(void);
 /* Begin a concurrent mark, unless one runs. */

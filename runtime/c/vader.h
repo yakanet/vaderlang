@@ -228,7 +228,7 @@ void vader_atom_init_with_comptime(const vader_atom_entry_t* comptime_table, vad
 void vader_atom_shutdown(void);
 
 /* GC hook: invoked by the major collection cycle. Marks atoms reachable from
- * the four channels `vader_atom_mark_roots` walks (frame boxes, the frame's
+ * the four channels `vader_atom_mark_roots_of` walks (frame boxes, the frame's
  * PRECISE `atoms[]` list, the defer stack and a conservative C-stack pass), adds
  * them to the atoms the mark of the major found in the objects it scanned
  * (`vader_atom_mark_object`), then sweeps

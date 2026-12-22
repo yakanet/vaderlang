@@ -5,6 +5,9 @@
 Accepted (2026-12-22). Amends
 [0253](0253-the-stopped-workers-mark-and-sweep-with-the-major.md).
 
+Amended by [0255](0255-the-workers-sweep-the-regions-the-major-leaves.md): the workers
+sweep the regions after the major.
+
 ## Context
 
 A major stops every worker for the whole of its mark: with eight workers the

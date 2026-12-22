@@ -4,6 +4,9 @@
 
 Accepted (2026-12-12).
 
+Amended by [0228](0228-a-value-passes-to-another-worker-as-it-is.md): nothing is allocated
+in old under a lock.
+
 ## Context
 
 Until now one monitor guarded every `Shared` of a program, with the atomics and

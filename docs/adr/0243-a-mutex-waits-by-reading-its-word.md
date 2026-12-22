@@ -4,6 +4,9 @@
 
 Accepted (2026-12-17).
 
+Amended by [0249](0249-a-mutex-waiter-looks-less-often-as-it-waits.md): a waiter looks
+less often as it waits.
+
 ## Context
 
 A `Mutex` of `std/runtime/scheduler` (a channel's, the one of `in_parallel`)

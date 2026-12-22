@@ -260,8 +260,6 @@ static _Atomic int64_t g_scheduler_asked_at = 0;
     X(MUTEX_SLEPT,     "mutex_slept")     /* a worker slept on a mutex */                      \
     X(MUTEX_SIGNAL,    "mutex_signal")    /* the sleepers of a mutex let go signalled */       \
     X(MUTEX_WAIT,      "mutex_wait")      /* a thread left a mutex to park */                  \
-    X(MUTEX_HELD_NS,   "mutex_held_ns")   /* the time mutexes were held */                     \
-    X(WAKE_NS,         "wake_ns")         /* the time wakes took */                            \
     X(PARKING_WAIT,    "parking_wait")    /* a parking lock found held after its spin */
 
 #define VADER_TALLY_KIND(kind, name) VADER_TALLY_##kind,
@@ -277,9 +275,6 @@ static const char* const g_scheduler_tally_names[VADER_TALLY_KINDS] = {
  * the relay) the first one: hence atomic adds. */
 typedef struct {
     _Alignas(VADER_LINE_BYTES) _Atomic uint64_t counts[VADER_TALLY_KINDS];
-    /* When the mutex its running thread holds was taken: one slot is enough,
-     * since a thread holds one mutex at most and does not park holding it. */
-    int64_t taken_at;
 } vader_scheduler_tally_row_t;
 
 static vader_scheduler_tally_row_t g_scheduler_tallies[VADER_WORKERS_MAX];
@@ -291,25 +286,6 @@ static void vader_scheduler_tally_by(vader_scheduler_tally_t kind, uint64_t n) {
 
 static void vader_scheduler_tally(vader_scheduler_tally_t kind) {
     vader_scheduler_tally_by(kind, 1u);
-}
-
-/* A tick of the clock may outlast what is timed (a microsecond on macOS):
- * summed over many events, the durations still hold. */
-static int64_t vader_scheduler_tally_now(void) {
-    return vader_os_monotonic_ns();
-}
-
-static void vader_scheduler_tally_since(vader_scheduler_tally_t kind, int64_t began) {
-    vader_scheduler_tally_by(kind, (uint64_t) (vader_scheduler_tally_now() - began));
-}
-
-static void vader_scheduler_tally_mutex_taken(void) {
-    g_scheduler_tallies[vader_worker.index].taken_at = vader_scheduler_tally_now();
-}
-
-static void vader_scheduler_tally_mutex_let_go(void) {
-    vader_scheduler_tally_since(VADER_TALLY_MUTEX_HELD_NS,
-                                g_scheduler_tallies[vader_worker.index].taken_at);
 }
 
 static void vader_scheduler_tally_print(void) {
@@ -332,13 +308,9 @@ static void vader_scheduler_tally_print(void) {
 
 #else
 
-#  define vader_scheduler_tally(kind)              ((void) 0)
-#  define vader_scheduler_tally_by(kind, n)        ((void) (n))
-#  define vader_scheduler_tally_now()              ((int64_t) 0)
-#  define vader_scheduler_tally_since(kind, began) ((void) (began))
-#  define vader_scheduler_tally_mutex_taken()      ((void) 0)
-#  define vader_scheduler_tally_mutex_let_go()     ((void) 0)
-#  define vader_scheduler_tally_start()            ((void) 0)
+#  define vader_scheduler_tally(kind)       ((void) 0)
+#  define vader_scheduler_tally_by(kind, n) ((void) (n))
+#  define vader_scheduler_tally_start()     ((void) 0)
 
 #endif
 
@@ -577,7 +549,6 @@ void vader_scheduler_mutex_lock_pooled(void* mutex) {
         vader_trap("virtual threads: a mutex taken by a thread that holds one");
     }
     vader_mutex_take(mutex);
-    vader_scheduler_tally_mutex_taken();
     vader_lock_bit_take(w, VADER_HOLDS_MUTEX);
 }
 
@@ -587,7 +558,6 @@ void vader_scheduler_mutex_unlock_pooled(void* mutex) {
         vader_trap("virtual threads: a mutex let go by a thread that does not hold it");
     }
     vader_lock_bit_let_go(w, VADER_HOLDS_MUTEX);
-    vader_scheduler_tally_mutex_let_go();
     _Atomic uint32_t* word = vader_lock_word(mutex);
     uint32_t was = atomic_exchange_explicit(word, VADER_LOCK_FREE, memory_order_release);
     if (was != VADER_LOCK_WAITED) return;
@@ -830,6 +800,17 @@ static vader_scheduler_worker_t* vader_scheduler_lock_home(int64_t thread) {
 
 /* ---- the ready queue ------------------------------------------------------- */
 
+/* How many handles `r` holds, read without the lock that guards it: it may
+ * lag. */
+static size_t vader_scheduler_ring_len(const vader_scheduler_ring_t* r) {
+    return __atomic_load_n(&r->len, __ATOMIC_RELAXED);
+}
+
+/* Under the lock that guards `r`; `vader_scheduler_ring_len` reads it without. */
+static void vader_scheduler_ring_set_len(vader_scheduler_ring_t* r, size_t len) {
+    __atomic_store_n(&r->len, len, __ATOMIC_RELAXED);
+}
+
 /* Grow `r` when it is full. */
 static void vader_scheduler_ring_make_room(vader_scheduler_ring_t* r) {
     if (r->len == r->cap) {
@@ -848,14 +829,14 @@ static void vader_scheduler_ring_make_room(vader_scheduler_ring_t* r) {
 static void vader_scheduler_ring_push(vader_scheduler_ring_t* r, int64_t thread) {
     vader_scheduler_ring_make_room(r);
     r->items[(r->head + r->len) & (r->cap - 1u)] = thread;
-    r->len++;
+    vader_scheduler_ring_set_len(r, r->len + 1u);
 }
 
 /* The oldest handle of `r`, which holds one. */
 static int64_t vader_scheduler_ring_pop_oldest(vader_scheduler_ring_t* r) {
     int64_t thread = r->items[r->head];
     r->head = (r->head + 1u) & (r->cap - 1u);
-    r->len--;
+    vader_scheduler_ring_set_len(r, r->len - 1u);
     return thread;
 }
 
@@ -864,12 +845,12 @@ static void vader_scheduler_ring_push_first(vader_scheduler_ring_t* r, int64_t t
     vader_scheduler_ring_make_room(r);
     r->head = (r->head + r->cap - 1u) & (r->cap - 1u);
     r->items[r->head] = thread;
-    r->len++;
+    vader_scheduler_ring_set_len(r, r->len + 1u);
 }
 
 /* The newest handle of `r`, which holds one. */
 static int64_t vader_scheduler_ring_pop_newest(vader_scheduler_ring_t* r) {
-    r->len--;
+    vader_scheduler_ring_set_len(r, r->len - 1u);
     return r->items[(r->head + r->len) & (r->cap - 1u)];
 }
 
@@ -885,8 +866,7 @@ static void vader_scheduler_rouse(vader_scheduler_worker_t* w) {
 
 /* How many threads are ready on `w`; read without its lock, it may lag. */
 static size_t vader_scheduler_ready_len(const vader_scheduler_worker_t* w) {
-    return __atomic_load_n(&w->ready.len, __ATOMIC_RELAXED)
-         + __atomic_load_n(&w->staying.len, __ATOMIC_RELAXED);
+    return vader_scheduler_ring_len(&w->ready) + vader_scheduler_ring_len(&w->staying);
 }
 
 /* Mark the live thread `thread` queued: false when it is already, or among
@@ -969,7 +949,7 @@ static vader_scheduler_worker_t* vader_scheduler_victim(const vader_scheduler_wo
         vader_scheduler_worker_t* w = &g_scheduler_workers[i];
         const vader_scheduler_ring_t* r = &w->unstarted;
         if (ready) r = &w->ready;
-        size_t len = __atomic_load_n(&r->len, __ATOMIC_RELAXED);
+        size_t len = vader_scheduler_ring_len(r);
         if (w == me || len <= most) continue;
         victim = w;
         most = len;
@@ -1093,7 +1073,7 @@ static bool vader_scheduler_waits_anywhere(bool ready) {
     for (uint32_t i = 0; i < g_scheduler_threads; i++) {
         const vader_scheduler_ring_t* r = &g_scheduler_workers[i].unstarted;
         if (ready) r = &g_scheduler_workers[i].ready;
-        if (__atomic_load_n(&r->len, __ATOMIC_RELAXED) > 0u) return true;
+        if (vader_scheduler_ring_len(r) > 0u) return true;
     }
     return false;
 }
@@ -1354,6 +1334,12 @@ static vader_scheduler_watch_t* vader_scheduler_watch_of(vader_watch_kind_t kind
     return &g_scheduler_watches[held - 1u];
 }
 
+/* Under the global lock; a worker reads the count without it to know whether to
+ * ask the OS (`vader_scheduler_end_turn`). */
+static void vader_scheduler_set_watch_len(size_t len) {
+    __atomic_store_n(&g_scheduler_watch_len, len, __ATOMIC_RELAXED);
+}
+
 /* Free `cell`, and move back the watches a probe would no longer reach past it. */
 static void vader_scheduler_free_watch_cell(size_t cell) {
     size_t mask = g_scheduler_watch_cell_cap - 1u;
@@ -1377,7 +1363,8 @@ static void vader_scheduler_free_watch_cell(size_t cell) {
 
 static void vader_scheduler_drop_watch(vader_scheduler_watch_t* w) {
     vader_scheduler_free_watch_cell(vader_scheduler_watch_cell(w->kind, w->id));
-    vader_scheduler_watch_t* last = &g_scheduler_watches[--g_scheduler_watch_len];
+    vader_scheduler_set_watch_len(g_scheduler_watch_len - 1u);
+    vader_scheduler_watch_t* last = &g_scheduler_watches[g_scheduler_watch_len];
     if (w == last) return;
     size_t cell = vader_scheduler_watch_cell(last->kind, last->id);
     *w = *last;
@@ -2151,8 +2138,9 @@ static void vader_scheduler_watch(vader_watch_kind_t kind, int64_t id, uint32_t 
     }
     vader_scheduler_grow_watches();
     size_t cell = vader_scheduler_watch_cell(kind, id);
-    g_scheduler_watches[g_scheduler_watch_len++] =
+    g_scheduler_watches[g_scheduler_watch_len] =
         (vader_scheduler_watch_t) { id, thread, sleep, (uint8_t) kind };
+    vader_scheduler_set_watch_len(g_scheduler_watch_len + 1u);
     g_scheduler_watch_cells[cell] = (uint32_t) g_scheduler_watch_len;
 }
 
@@ -2351,7 +2339,6 @@ static bool vader_scheduler_puts_first(const vader_scheduler_worker_t* w, int64_
  * there, a resting worker is roused to take one, unless one roused already has
  * not looked yet. The caller holds no worker's lock. */
 static void vader_scheduler_wake_thread(int64_t thread) {
-    int64_t began = vader_scheduler_tally_now();
     vader_scheduler_worker_t* w = vader_scheduler_lock_to_wake(thread);
     if (w == NULL) return;
     vader_scheduler_tally(w == vader_scheduler_me() ? VADER_TALLY_WAKE_HERE
@@ -2365,7 +2352,6 @@ static void vader_scheduler_wake_thread(int64_t thread) {
               && vader_virtual_thread_may_move() && vader_scheduler_waits_long(w);
     vader_scheduler_unlock_home(w);
     if (rouse) vader_scheduler_rouse_one_but(w);
-    vader_scheduler_tally_since(VADER_TALLY_WAKE_NS, began);
 }
 
 void vader_scheduler_wake(int64_t thread) {

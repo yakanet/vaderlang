@@ -156,7 +156,7 @@ static bool vader_gc_is_old_object(void* p) {
 /* Whether a major marks `p`: an object of old, and a whole one when the mark
  * runs with the workers, which may hand it a torn box. */
 static inline bool vader_gc_markable(void* p) {
-    if (VADER_UNLIKELY(vader_gc_marking)) return vader_gc_is_old_object(p);
+    if (VADER_UNLIKELY(vader_gc_is_marking())) return vader_gc_is_old_object(p);
     return vader_in_old(p);
 }
 
@@ -171,7 +171,7 @@ static inline void vader_gc_mark_old(vader_worker_t* w, void* p) {
  * safepoint: a live old ref can sit only in a C local / register. The old gen
  * reuses freed slots eagerly, so the major must find those refs. We do it
  * conservatively: flush callee-saved registers (setjmp), then walk the C stacks
- * of every worker and of every thread that waits (`vader_gc_each_stack`)
+ * of every worker and of every thread that waits (`vader_gc_each_stack_of`)
  * word-by-word and MARK every old object any word points at (interior pointers
  * map to their slot). Old objects never move, so a false positive merely
  * retains a dead object: no pinning, no correctness risk. Found objects are
@@ -196,7 +196,7 @@ static void vader_gc_mark_stack_range(vader_worker_t* w, char* lo, char* base) {
     }
 }
 
-/* What `vader_gc_each_stack` calls back, with the range of one stack. */
+/* What `vader_gc_each_stack_of` calls back, with the range of one stack. */
 typedef struct {
     void (*fn)(char* lo, char* hi, void* ctx);
     void* ctx;
@@ -974,7 +974,6 @@ static void vader_gc_mark_share(vader_worker_t* w, size_t i) {
     vader_atom_mark_roots_of(x);
 }
 
-/* Add `items[0..n)` to the pool. */
 /* Move up to `most` objects of the pool to the gray stack of `w`, under
  * `g_mark_lock`. */
 static size_t vader_gc_pool_take(vader_worker_t* w, size_t most) {
@@ -985,6 +984,7 @@ static size_t vader_gc_pool_take(vader_worker_t* w, size_t most) {
     return take;
 }
 
+/* Add `items[0..n)` to the pool. */
 static void vader_gc_pool_put(char** items, size_t n) {
     if (n == 0u) return;
     vader_os_lock(g_mark_lock);
@@ -1429,11 +1429,11 @@ void vader_gc_satb_atom(const void* obj, uint32_t old) {
 }
 
 static bool vader_gc_mark_pending(void) {
-    return vader_gc_marking && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) != 0u;
+    return vader_gc_is_marking() && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) != 0u;
 }
 
 static bool vader_gc_mark_some(vader_worker_t* w) {
-    if (!vader_gc_marking) return false;
+    if (!vader_gc_is_marking()) return false;
     /* Nothing to take, and the end already seen: spare the lock. */
     if (atomic_load(&g_gc_mark_drained)
         && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) == 0u) {
@@ -1441,7 +1441,7 @@ static bool vader_gc_mark_some(vader_worker_t* w) {
     }
     vader_os_lock(g_mark_lock);
     /* Ended meanwhile, by a stop or by the exit of the program. */
-    if (!vader_gc_marking) {
+    if (!vader_gc_is_marking()) {
         vader_os_unlock(g_mark_lock);
         return false;
     }
@@ -1532,7 +1532,6 @@ static void vader_gc_cycle_start(void) {
     vader_gc_resume_world(false);
 }
 
-
 /* The objects of old the current epoch marks. */
 static size_t vader_gc_count_marked(void) {
     size_t count = 0;
@@ -1578,7 +1577,8 @@ static void vader_gc_background_abandon(void) {
     vader_old_sweep_abandon();
     if (g_mark_lock == NULL) return;
     vader_os_lock(g_mark_lock);
-    vader_gc_marking = 0;
+    /* A resting worker reads it without the lock (`vader_gc_is_marking`). */
+    __atomic_store_n(&vader_gc_marking, 0, __ATOMIC_RELAXED);
     while (g_gc_quanta_active != 0u) {
         vader_os_unlock(g_mark_lock);
         vader_os_yield();

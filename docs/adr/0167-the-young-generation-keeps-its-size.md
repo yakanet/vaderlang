@@ -5,6 +5,9 @@
 Accepted (2026-11-21). Supersedes the adaptive young sizing of 2026-06-20
 (`docs/HISTORY.md`).
 
+Amended by [0244](0244-the-young-generation-is-a-budget-of-the-program.md): what
+`VADER_GC_YOUNG_BYTES` sizes is the budget of the program.
+
 ## Context
 
 A young semi-space started at 32 MB and grew toward half the live old set, up

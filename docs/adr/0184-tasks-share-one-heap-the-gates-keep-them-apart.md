@@ -7,6 +7,12 @@ of its own (0213), the atomics are the processor's (0214), and a task keeps its
 state under a lock of its own (0217). The gates of the singletons stay under
 the global monitor.
 
+Amended by
+[0227](0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md): a
+minor stops every worker.
+Amended by [0228](0228-a-value-passes-to-another-worker-as-it-is.md): a value passes to
+another worker as it is, with no gate of the collector.
+
 ## Context
 
 The task model of 0127 was designed for one system thread. Spreading tasks over

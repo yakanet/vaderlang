@@ -5,6 +5,9 @@
 Accepted (2026-12-22). Amends
 [0200](0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md).
 
+Amended by [0253](0253-the-stopped-workers-mark-and-sweep-with-the-major.md): the atom
+sweep is shared by the stopped workers.
+
 ## Context
 
 A major runs with every worker stopped. In `tasks_alloc` (a thousand tasks

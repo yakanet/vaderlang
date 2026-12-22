@@ -5,6 +5,9 @@
 Accepted (2026-12-14). Amends 0184 on the collector: the minor that stops every
 worker, which 0184 set aside, is the one that runs.
 
+Amended by [0244](0244-the-young-generation-is-a-budget-of-the-program.md): a minor starts
+when the budget of the program is spent.
+
 ## Context
 
 Each worker has a young generation of its own (0163), and a value leaves it
