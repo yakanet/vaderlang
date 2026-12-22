@@ -1,0 +1,108 @@
+// toolchain/diagnostics/near_name: the name a misspelled one stood for.
+//
+// A diagnostic about a name nothing declares offers the nearest name in reach as a
+// fix a person chooses: the command line prints it, the editor applies it. Each
+// rule gives the names in reach where it reports; what is near enough to offer is
+// decided here, alike for all.
+
+module "toolchain/diagnostics"
+
+import "std/diff"
+import "std/math"
+import "std/string"
+import "toolchain/span"
+
+// The shortest name a nearest one is looked for: under it, any name is near.
+SHORTEST_MISSPELLED: i64: 3
+
+/// Whether `written` may be a slip for `name`: whatever the case, one edit per three
+/// characters parts them, and one at least.
+///
+/// @param written  the name the source holds.
+/// @param name     a name in reach.
+/// @example
+///   is_near_name("nmae", "name")     // true
+///   is_near_name("total", "count")   // false
+export is_near_name :: fn(written: string, name: string) -> bool =
+    written != name && near_distance(written.to_lower(), name) != null
+
+// The edits between `lowered`, a written name in lower case, and `name` ; null when
+// they are too many for one to be a slip for the other.
+near_distance :: fn(lowered: string, name: string) -> i64 | null {
+    length :: lowered.byte_len()
+    allowed :: max(length / 3, 1)
+    // The lengths tell most names apart without comparing them.
+    if length < SHORTEST_MISSPELLED || abs(name.byte_len() - length) > allowed {
+        return null
+    }
+    distance :: edit_distance(lowered, name.to_lower())
+    return if distance <= allowed { distance } else { null }
+}
+
+/// `d`, about the name `written` that nothing declares, offering the nearest of
+/// `names` in its place ; `d` itself when none is near.
+///
+/// @param d        the diagnostic.
+/// @param written  the name the source holds, as `span` covers it.
+/// @param span     where `written` stands.
+/// @param names    the names that would do there, in any order.
+export with_near_name :: fn(
+    d: Diagnostic, written: string, span: Span, names: string[],
+) -> Diagnostic {
+    name :: nearest_name(written, names) else return d
+    return d.with_fix(Fix {
+        .title = "write `${name}`",
+        .applicability = .Suggested,
+        .edits = [Edit { .span, .new_text = name, .expected = written }],
+    })
+}
+
+// The nearest of `names` that `written` may be a slip for ; null when none is. Among
+// equals, the longest, which keeps the letters written, then the first in
+// alphabetical order.
+nearest_name :: fn(written: string, names: string[]) -> string | null {
+    lowered :: written.to_lower()
+    nearest: string | null = null
+    least: i64 = 0
+    for name in names {
+        distance :: near_distance(lowered, name) else continue
+        if name == written {
+            continue
+        }
+        if nearest == null || distance < least || distance == least && comes_first(name, nearest) {
+            nearest = name
+            least = distance
+        }
+    }
+    return nearest
+}
+
+// Whether `name` is offered before `other`, as near as it is.
+comes_first :: fn(name: string, other: string) -> bool {
+    if name.byte_len() != other.byte_len() {
+        return name.byte_len() > other.byte_len()
+    }
+    return name < other
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_the_nearest_name_is_chosen :: fn() -> void {
+    assert_eq(nearest_name("nmae", ["age", "named", "name"]) else "", "name")
+    assert_eq(nearest_name("printn", ["print", "eprintln", "println"]) else "", "println")
+}
+
+@test
+test_a_name_of_another_case_is_near :: fn() -> void {
+    assert(is_near_name("MAXVALUE", "maxValue"), "only the case differs")
+    assert(is_near_name("Strng", "string"), "the case and a letter")
+}
+
+@test
+test_a_short_or_distant_name_is_near_none :: fn() -> void {
+    assert(!is_near_name("x", "y"), "one letter")
+    assert(!is_near_name("total", "count"), "another word")
+}

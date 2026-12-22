@@ -403,7 +403,7 @@ Every compiler phase reports its problems as diagnostics (*Output*). A diagnosti
 
 A diagnostic may also lead to **related places**: a duplicate declaration (`R2004`, `R2011`, `R2026`, `T3053`) to the first one, a diagnostic in code the compiler wrote to the code that asked for it (the function an interceptor wraps, the declaration a decorator such as `@displayable` writes for).
 
-A diagnostic may carry **fixes**, each the edits that make it go away: `vader fix` applies them, the language server offers them as quick-fixes. They exist for an unused import (`W0006`), an empty import modifier list (`W0011`), a `:=` nothing reassigns (`W0015`) and a needless enum prefix (`W0016`). Some details say how to fix the problem instead:
+A diagnostic may carry **fixes**, each the edits that make it go away: `vader fix` applies them, the language server offers them as quick-fixes. They exist for an unused import (`W0006`), an empty import modifier list (`W0011`), a `:=` nothing reassigns (`W0015`) and a needless enum prefix (`W0016`). An unknown name (`R2006`, `R2007`), member (`T3009`) or enum variant (`T3027`) offers the nearest one in reach, a method only when it takes the receiver: `vader fix` leaves it to you, since a near name is a guess. Some details say how to fix the problem instead:
 
 - Modifying a frozen value (`T3070`), or lending one to a function that modifies it (`T3072`), names the value, what modifies it down the calls, and the copy to modify instead (a name bound to it, or a `bytes()` view's `.clone()`).
 - `x.f()`, whose `f` is in scope only through a namespace alias and accepts `x`, reports `T3078` instead of the generic member error, with the qualified call in its detail.

@@ -1,0 +1,10 @@
+[11:5] error[R2006] unresolved identifier: `printn`
+    help: write `println`
+[12:12] error[R2006] unresolved identifier: `totl`
+    help: write `total`
+[12:19] error[R2006] unresolved identifier: `mni`
+    help: write `min`
+[12:31] error[R2006] unresolved identifier: `ab`
+[12:36] error[R2006] unresolved identifier: `distance`
+[7:1] warning[W0006] import is never used in its file: `std/math`
+    fix: remove the import

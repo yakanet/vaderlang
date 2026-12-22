@@ -208,8 +208,9 @@ check_field :: fn(
     }
     got :: check_expr(f.value, expected, typed, diags)
     if expected is null {
-        diags.push(typecheck_error(.MemberDoesNotExist, f.name_span,
-            "`${f.name}` on ${display_type(st)}"))
+        missing :: typecheck_error(.MemberDoesNotExist, f.name_span,
+            "`${f.name}` on ${display_type(st)}")
+        diags.push(missing.with_near_name(f.name, f.name_span, visible_fields(st, typed)))
         return
     }
     // Duplicate-field check runs against the list ; the offending field

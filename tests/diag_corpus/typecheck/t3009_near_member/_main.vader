@@ -1,0 +1,29 @@
+// An unknown member offers the nearest one its receiver has: a field, a function that
+// takes it, or a member of a trait it implements or is bound by. `trmi` is near
+// `trim`, which takes no array.
+
+module "snippet"
+
+import "std/string"
+
+Shape :: trait {
+    area :: fn(self) -> i32
+}
+
+Square :: struct {
+    width: i32
+}
+
+Square implements Shape {
+    area :: fn(self) -> i32 = self.width * self.width
+}
+
+area_of :: fn<T: Shape>(shape: T) -> i32 = shape.aera()
+
+main :: fn() -> i32 {
+    square :: Square { .widht = 1 }
+    text :: "ab".trmi()
+    none :: [1, 2].trmi()
+    held: Shape = square
+    return square.widht + square.aera() + held.arae() + Shape.aera(square) + area_of(square)
+}

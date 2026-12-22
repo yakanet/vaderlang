@@ -1,0 +1,116 @@
+// vader/front/typecheck/near_members: the members a misspelled one stood for, which
+// a diagnostic about a member nothing declares offers (`with_near_name`).
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/symbol"
+import "vader/core/types"
+AST :: import "toolchain/ast"
+
+/// `d`, which reports that a receiver has no member `e` names, offering the nearest
+/// it has: a field this module may read, a function that takes the receiver, or a
+/// member of a trait its type implements or stands for.
+///
+/// @param d         the diagnostic.
+/// @param e         the access.
+/// @param receiver  the type of its target.
+/// @param typed     the module's typed program.
+with_near_member :: fn(
+    d: Diagnostic, e: AST.FieldExpr, receiver: Type, typed: TypedProgram,
+) -> Diagnostic {
+    names :: visible_fields(receiver, typed)
+    file :: e.span.start.file
+    for name in callable_names(file, typed) {
+        // Only the near ones are tried on the receiver, which costs far more.
+        if is_near_name(e.field, name)
+            && takes_receiver(collect_overload_candidates(name, file, typed), receiver, typed) {
+            names.push(name)
+        }
+    }
+    for [_, declared] in typed.trait_decls {
+        for member in declared.members {
+            if !is_near_name(e.field, member.name) {
+                continue
+            }
+            offered :: impl_candidates(typed, receiver, member.name)
+            if !members_in_scope(offered, file, typed).is_empty() {
+                names.push(member.name)
+            }
+        }
+    }
+    if receiver is TraitType {
+        push_trait_member_names(receiver, typed, names)
+    } else if receiver is TypeParamType {
+        names.push_all(typeparam_bound_method_names(receiver, typed))
+    }
+    return d.with_near_name(e.field, e.field_span, names)
+}
+
+/// `d`, which reports that the trait `trait_sym` has no member `e` names, offering the
+/// nearest it declares.
+///
+/// @param d          the diagnostic.
+/// @param e          the access, on the trait's name.
+/// @param trait_sym  the trait.
+/// @param typed      the module's typed program.
+with_near_trait_member :: fn(
+    d: Diagnostic, e: AST.FieldExpr, trait_sym: Symbol, typed: TypedProgram,
+) -> Diagnostic {
+    names: string[*]: []
+    push_trait_member_names(TraitType { .symbol = trait_sym, .args = [] }, typed, names)
+    return d.with_near_name(e.field, e.field_span, names)
+}
+
+/// The fields a value of type `t` has that this module may read: those of the struct
+/// it is or stands on, or of the variant data of an enum ; none for any other type.
+///
+/// @param t      the type.
+/// @param typed  the module's typed program.
+visible_fields :: fn(t: Type, typed: TypedProgram) -> string[*] {
+    data :: if t is EnumType { t.data } else { struct_backing(t) }
+    st :: data else return []
+    fields :: typed.struct_fields[st.symbol.id] else return []
+    return fields.values()
+        .filter((f) -> !field_hidden_here(f, typed))
+        .map((f) -> f.decl.name)
+        .collect()
+}
+
+// The names of the functions a call of `file` reaches: those of its module, and
+// those the file imports.
+callable_names :: fn(file: string, typed: TypedProgram) -> string[*] {
+    names :: typed.resolved.fn_overloads.keys().collect()
+    imported :: imported_overloads_table_in(typed, file) else return names
+    for name in imported.keys() {
+        names.push(name)
+    }
+    return names
+}
+
+/// The diagnostic of a variant `written` that `enumeration` does not declare,
+/// offering the nearest it does.
+///
+/// @param written      the variant's name.
+/// @param span         where the name is written, without its dot.
+/// @param enumeration  the enum.
+unknown_variant :: fn(written: string, span: Span, enumeration: EnumType) -> Diagnostic {
+    unknown :: typecheck_error(.UnknownEnumVariant, span,
+        "`${written}` is not a variant of ${display_type(enumeration)}")
+    return unknown.with_near_name(written, span, enumeration.indices.keys().collect())
+}
+
+/// The name of a variant pattern, `Red` in `.Red`.
+///
+/// @param pattern  the span of the pattern, which starts at the dot.
+past_dot :: fn(pattern: Span) -> Span = Span {
+    ...pattern,
+    .start = Position {
+        ...pattern.start,
+        .offset = pattern.start.offset + 1,
+        .column = pattern.start.column + 1,
+    },
+}

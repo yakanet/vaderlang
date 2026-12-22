@@ -176,3 +176,25 @@ test_fix_folds_a_guard_into_the_else_of_its_binding :: fn() -> void {
     assert_eq(fixed.exit, 0)
     assert_eq(main_text(dir), FOLDED)
 }
+
+// Two misspelled names of the library, which nothing else in the program writes.
+MISSPELLED :: r"""
+    module "main"
+
+    import "std/string"
+
+    main :: fn() -> i32 {
+        name: string: " ab "
+        return i32(name.trmi().len()) + i32(name.is_emtpy())
+    }
+    """
+
+@test
+test_fix_leaves_the_near_name_a_check_offers :: fn() -> void {
+    dir :: project("near_name", MISSPELLED)
+    checked :: vader_in(dir, ["check", "main.vader"])
+    assert("help: write `trim`" in checked.stderr, checked.stderr)
+    assert("help: write `is_empty`" in checked.stderr, checked.stderr)
+    _ :: vader_in(dir, ["fix", "main.vader"])
+    assert_eq(main_text(dir), MISSPELLED)
+}

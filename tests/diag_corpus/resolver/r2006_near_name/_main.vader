@@ -1,0 +1,13 @@
+// An unknown name offers the nearest one in reach, a function of the library the
+// program writes nowhere included ; a short name, or a distant one, offers none.
+
+module "snippet"
+
+import "std/console"
+import "std/math"
+
+main :: fn() -> i32 {
+    total :: 3
+    printn("a")
+    return totl + mni(1, 2) + ab + distance
+}

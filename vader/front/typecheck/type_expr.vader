@@ -188,7 +188,13 @@ report_namespace_miss :: fn(
         diags.push(resolver_error(.SymbolNotExported, span, "`${field}`"))
         return
     }
-    diags.push(resolver_error(absent, span, "`${field}`"))
+    unknown :: resolver_error(absent, span, "`${field}`")
+    members :: resolved.namespace_member_symbols[binding_id] else {
+        diags.push(unknown)
+        return
+    }
+    exported :: members.keys().filter((name) -> private == null || private[name] == null).collect()
+    diags.push(unknown.with_near_name(field, span, exported))
 }
 
 lower_ident :: fn(e: AST.IdentExpr, resolved: ResolvedModule) -> Type {

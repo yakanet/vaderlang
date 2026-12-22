@@ -1,5 +1,6 @@
 [10:1] warning[W0007] declaration is never used in its module: `Quoted` is never used
 [12:23] error[R2006] unresolved identifier: `missing`
+    help: write `Missing`
 [12:23] error[R2044] an interceptor names no `around` function it can call: `missing` is no function of this module
 [13:1] warning[W0007] declaration is never used in its module: `Missing` is never used
 [16:1] warning[W0007] declaration is never used in its module: `Three` is never used

@@ -46,6 +46,17 @@ export materialize_impl_members :: fn(
     }
 }
 
+// The names a file's root scope binds to a trait.
+trait_names :: fn(scope: Map<string, Symbol>) -> string[*] {
+    names: string[*]: []
+    for [name, sym] in scope {
+        if sym.kind == .Trait {
+            names.push(name)
+        }
+    }
+    return names
+}
+
 // The impls of one file : their trait names resolve in that file's scope, with the
 // imports the file wrote.
 materialize_file_impl_members :: fn(
@@ -83,7 +94,9 @@ materialize_file_impl_members :: fn(
             } else if found.other_kind != "" {
                 resolver_error(.TraitNameNotATrait, head.span, "${written} is ${found.other_kind}")
             } else {
+                at :: AST.impl_trait_name_span(decl)
                 resolver_error(.UnresolvedTypeName, head.span, written)
+                    .with_near_name(AST.impl_trait_name(decl), at, trait_names(scope))
             }
             project.diags.push(diag)
             continue

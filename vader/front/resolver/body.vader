@@ -1052,7 +1052,8 @@ walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
     // `Display`, `Iterator`, ... would over-fire here.
     v :: self.scope.lookup(e.name) else {
         owner :: self.private_owner(e.name) else {
-            self.diags.push(resolver_error(.UnresolvedIdent, e.span, "`${e.name}`"))
+            unknown :: resolver_error(.UnresolvedIdent, e.span, "`${e.name}`")
+            self.diags.push(unknown.with_near_name(e.name, e.span, self.scope.names_in_scope()))
             return
         }
         detail :: "`${e.name}`, declared in `${owner}` without `export`"

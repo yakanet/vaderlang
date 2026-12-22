@@ -6,7 +6,7 @@
 // edit graph crosses the middle of its edits, and solves each half the same way,
 // so the memory it takes stays proportional to the lines compared, however far
 // apart they are. `unified_diff` renders the script as the hunks of a unified
-// diff.
+// diff. `edit_distance` counts the edits between two short texts, by character.
 
 module "std/diff"
 
@@ -342,6 +342,46 @@ line_marker :: fn(op: DiffOp) -> string = match op {
     .Added   -> "+"
 }
 
+// ---- edit distance ----------------------------------------------------------
+
+/// Count the fewest edits that turn `before` into `after`, an edit adding a
+/// character, removing one, replacing one or swapping two neighbours: how far a
+/// misspelled word is from a word.
+///
+/// The time grows with the product of the two lengths: it is for words, not for
+/// long texts.
+///
+/// @param before  the first text.
+/// @param after   the second.
+/// @example
+///   edit_distance("nmae", "name")        // 1
+///   edit_distance("kitten", "sitting")   // 3
+export edit_distance :: fn(before: string, after: string) -> i64 {
+    from :: before.chars().collect()
+    to :: after.chars().collect()
+    // The distances of a prefix of `from` to each prefix of `to`: `last` those of the
+    // prefix the turn extends, `earlier` those of the prefix before it.
+    earlier: i64[] = []
+    last: i64[] = (0..=to.len()).collect()
+    for i in 0..<from.len() {
+        row: i64[*]: [i + 1]
+        for j in 0..<to.len() {
+            replaced := last[j]
+            if from[i] != to[j] {
+                replaced += 1
+            }
+            cost := min(min(last[j + 1], row[j]) + 1, replaced)
+            if i > 0 && j > 0 && from[i] == to[j - 1] && from[i - 1] == to[j] {
+                cost = min(cost, earlier[j - 1] + 1)
+            }
+            row.push(cost)
+        }
+        earlier = last
+        last = row
+    }
+    return last[to.len()]
+}
+
 // ---- tests ------------------------------------------------------------------
 
 import "std/testing"
@@ -425,4 +465,19 @@ test_unified_diff_counts_an_empty_side_from_the_line_before :: fn() -> void {
 test_unified_diff_marks_a_missing_final_newline :: fn() -> void {
     expected :: "@@ -1 +1 @@\n-a\n+a\n\\ No newline at end of file\n"
     assert_eq(unified_diff("a\n", "a"), expected)
+}
+
+@test
+test_edit_distance_counts_each_kind_of_edit :: fn() -> void {
+    assert_eq(edit_distance("name", "name"), 0)
+    assert_eq(edit_distance("printn", "println"), 1)
+    assert_eq(edit_distance("lenn", "len"), 1)
+    assert_eq(edit_distance("nane", "name"), 1)
+    assert_eq(edit_distance("nmae", "name"), 1)
+}
+
+@test
+test_edit_distance_from_an_empty_text_is_the_length_in_characters :: fn() -> void {
+    assert_eq(edit_distance("", "\u{e9}t\u{e9}"), 3)
+    assert_eq(edit_distance("abc", ""), 3)
 }

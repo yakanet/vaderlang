@@ -213,8 +213,8 @@ infer_match :: fn(
                 // silent rather than risk a false positive.
                 if scrut_ty is EnumType {
                     if scrut_ty.indices[pattern.variant] is null {
-                        diags.push(typecheck_error(.UnknownEnumVariant, pattern.span,
-                            "`${pattern.variant}` is not a variant of ${display_type(scrut_ty)}"))
+                        at :: past_dot(pattern.span)
+                        diags.push(unknown_variant(pattern.variant, at, scrut_ty))
                     }
                 }
                 if !guarded {
@@ -732,9 +732,11 @@ bind_struct_pattern :: fn(
     declared :: typed.struct_fields[st.symbol.id] else return
     for field in sp.fields {
         found :: declared[field.name] else {
-            diags.push(typecheck_error(
+            missing :: typecheck_error(
                 .MemberDoesNotExist, field.name_span,
-                "`${field.name}` on ${display_type(scrut)}"))
+                "`${field.name}` on ${display_type(scrut)}")
+            names :: visible_fields(scrut, typed)
+            diags.push(missing.with_near_name(field.name, field.name_span, names))
             continue
         }
         // T3054 : reject binding an `@internal` field in a struct

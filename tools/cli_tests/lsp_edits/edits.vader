@@ -981,3 +981,24 @@ test_a_warning_offers_its_fix_as_a_quick_fix :: fn() -> void {
     assert_eq(text_at(QUICK_FIX_SOURCE, member(edits[0], "range") else JsonNull {}), " := ")
     assert_eq(string_member(edits[0], "newText") else "", " :: ")
 }
+
+MISSPELLED_SOURCE :: r"""
+    module "lsp_test"
+
+    Color :: enum { Red, Green }
+
+    code_of :: fn(c: Color) -> i32 = match c {
+        .Rde -> 1
+        _    -> 2
+    }
+    """
+
+@test
+test_a_near_name_is_a_quick_fix_that_is_not_preferred :: fn() -> void {
+    results :: drive("near_name", MISSPELLED_SOURCE, [ask("textDocument/codeAction", 5, 6)])
+    fix :: action_titled(results[0], "write `Red`")
+    assert_eq(stringify(member(fix, "isPreferred") else JsonNull {}), "false")
+    edits :: sole_file_edits(member(fix, "edit") else JsonNull {})
+    assert_eq(text_at(MISSPELLED_SOURCE, member(edits[0], "range") else JsonNull {}), "Rde")
+    assert_eq(string_member(edits[0], "newText") else "", "Red")
+}

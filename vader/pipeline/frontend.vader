@@ -12,6 +12,7 @@
 module "vader/pipeline"
 
 import "std/collections"
+import "std/iter"
 import "std/path"
 import "std/target"
 import "toolchain/diagnostics"
@@ -73,24 +74,44 @@ export prepare_evaluated_project_with :: fn(
     // self-compile profile (`bun run bench:profile`) stays one flag away ; they
     // never read the clock when off and never touch the emitted output. See
     // vader/support/profile.
-    Prof.prof_begin(.Load)
-    loaded :: load_project(
-        file,
-        include_path_flags,
-        project_root,
-        view,
-        under_test = under_test,
-        only_reached = only_reached,
-        keep_docs = keep_docs,
-        build = build,
-        overlay = overlay,
-    )
-    Prof.prof_end(.Load)
-    typecheck_diags: Diagnostic[*]: []
-    Prof.prof_begin(.Typecheck)
-    checked :: check_project(loaded, typecheck_diags)
-    resolver_diags :: collect_body_diags(checked.result)
-    Prof.prof_end(.Typecheck)
+    checked_over :: fn(trimmed: bool) -> CheckedFrontEnd {
+        Prof.prof_begin(.Load)
+        loaded :: load_project(
+            file,
+            include_path_flags,
+            project_root,
+            view,
+            under_test = under_test,
+            only_reached = trimmed,
+            keep_docs = keep_docs,
+            build = build,
+            overlay = overlay,
+        )
+        Prof.prof_end(.Load)
+        typecheck_diags: Diagnostic[*]: []
+        Prof.prof_begin(.Typecheck)
+        checked :: check_project(loaded, typecheck_diags)
+        resolver_diags :: collect_body_diags(checked.result)
+        Prof.prof_end(.Typecheck)
+        return CheckedFrontEnd {
+            .loaded,
+            .checked,
+            .resolver_diags,
+            .typecheck_diags,
+        }
+    }
+    front := checked_over(only_reached)
+    // The load dropped the declarations of a dependency no name leads to, and the one
+    // a misspelled name stood for is among them: read whole, the dependencies give
+    // the diagnostic the name it offers. The errors of the host's bodies are shown to
+    // no one (`bake_on_the_vm`).
+    if only_reached && view !is HostBodies && front.reports_an_unknown_name() {
+        front = checked_over(false)
+    }
+    loaded :: front.loaded
+    checked :: front.checked
+    resolver_diags :: front.resolver_diags
+    typecheck_diags :: front.typecheck_diags
     comptime_diags: Diagnostic[*]: []
     Prof.prof_begin(.Comptime)
     // The tree-walk `evaluate_project` always runs : it finds the `@comptime`
@@ -130,6 +151,27 @@ export prepare_evaluated_project_with :: fn(
         .overlay,
     }
 }
+
+// What the load and the typecheck give the rest of the front end.
+CheckedFrontEnd :: struct {
+    loaded:          LoadedProject
+    checked:         CheckedProject
+    resolver_diags:  Diagnostic[*]
+    typecheck_diags: Diagnostic[*]
+}
+
+// Whether `front` reports a name nothing declares, whose diagnostic offers the
+// nearest one in reach (`with_near_name`).
+reports_an_unknown_name :: fn(front: CheckedFrontEnd) -> bool =
+    chain(front.resolver_diags, front.typecheck_diags)
+        .any_match((d) -> d.code.id in UNKNOWN_NAME_IDS)
+
+// The codes of a value, a type and a member nothing declares.
+UNKNOWN_NAME_IDS: string[]: [
+    CodeInfo(ResolverCode.UnresolvedIdent).id,
+    CodeInfo(ResolverCode.UnresolvedTypeName).id,
+    CodeInfo(TypecheckCode.MemberDoesNotExist).id,
+]
 
 // Whether the values the project's own modules defer are baked, `error_free`
 // saying whether the front end and the comptime reported no error. Baking stages

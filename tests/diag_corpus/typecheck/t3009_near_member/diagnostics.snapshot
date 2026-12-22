@@ -1,0 +1,18 @@
+[21:50] error[T3009] member does not exist on this type: no bound of `T` declares `aera`
+    help: write `area`
+[24:15] error[T3037] missing required field in struct literal: missing required field on Square: `width`
+[24:25] error[T3009] member does not exist on this type: `widht` on Square
+    help: write `width`
+[25:13] error[T3009] member does not exist on this type: `.trmi` on non-struct type string
+    help: write `trim`
+[26:13] error[T3009] member does not exist on this type: `.trmi` on non-struct type i32[2]
+[27:5] warning[W0015] local is declared mutable but never reassigned (declare it with `::`): `held`
+    fix: declare it with `name: T: value`
+[28:19] error[T3009] member does not exist on this type: `widht` on Square
+    help: write `width`
+[28:34] error[T3009] member does not exist on this type: `aera` on Square
+    help: write `area`
+[28:43] error[T3009] member does not exist on this type: `.arae` on non-struct type Shape
+    help: write `area`
+[28:63] error[T3009] member does not exist on this type: `Shape` offers no `aera` on Square
+    help: write `area`
