@@ -508,37 +508,45 @@ static bool vader_lock_try(_Atomic uint32_t* word) {
                                                    memory_order_acquire, memory_order_relaxed);
 }
 
-/* Take `word` within `spins` looks: the looks it took, 0 when it took it at
+/* Take `word` within `pauses` pauses: the looks it took, 0 when it took it at
  * once, -1 when it did not take it. The spin reads the word before it tries
  * it: a held lock's cache line stays shared among the threads that wait for
- * it, where a try at each look takes the line from its holder. */
-static int vader_lock_take_spinning(_Atomic uint32_t* word, int spins) {
+ * it, where a try at each look takes the line from its holder. The pauses
+ * between two looks double up to `gap_max`: each look shares the line with the
+ * holder, whose next take or let-go then waits for it, and the holder of a
+ * channel's mutex takes it again and again. */
+static int vader_lock_take_spinning(_Atomic uint32_t* word, int pauses, int gap_max) {
     if (vader_lock_try(word)) return 0;
-    for (int i = 0; i < spins; i++) {
-        vader_spin_pause();
+    int gap = 1;
+    int looks = 0;
+    for (int paused = 0; paused < pauses; paused += gap) {
+        for (int i = 0; i < gap; i++) vader_spin_pause();
+        looks++;
         bool free_now = atomic_load_explicit(word, memory_order_relaxed) == VADER_LOCK_FREE;
-        if (free_now && vader_lock_try(word)) return i + 1;
+        if (free_now && vader_lock_try(word)) return looks;
+        if (gap < gap_max) gap *= 2;
     }
     return -1;
 }
 
-/* How many times a worker looks at a held mutex before it sleeps: some 8 us,
- * long enough to see a short body end, which a sleep and a wake cost more than.
- * A `pause` of x86_64 lasts far longer than a `yield` of arm64. */
+/* How long a worker waits on a held mutex before it sleeps, in pauses: some
+ * 8 us, long enough to see a short body end, which a sleep and a wake cost
+ * more than. A `pause` of x86_64 lasts far longer than a `yield` of arm64. */
 #if defined(__x86_64__)
-#  define VADER_MUTEX_SPINS 256
+#  define VADER_MUTEX_PAUSES 256
 #else
-#  define VADER_MUTEX_SPINS 16000
+#  define VADER_MUTEX_PAUSES 16000
 #endif
+/* The most pauses between two looks at a held mutex: half a microsecond or so. */
+#define VADER_MUTEX_GAP_MAX (VADER_MUTEX_PAUSES / 16)
 
 /* Take the word of `mutex`: a bounded spin, then a sleep marked
  * `VADER_LOCK_WAITED`, which the unlocker sees, on a mutex the collector no
  * longer moves. A worker that sleeps counts as stopped for a collection. */
 static void vader_mutex_take(void* mutex) {
     _Atomic uint32_t* word = vader_lock_word(mutex);
-    int looked = vader_lock_take_spinning(word, VADER_MUTEX_SPINS);
-    int spun = looked < 0 ? VADER_MUTEX_SPINS : looked;
-    vader_scheduler_tally_by(VADER_TALLY_MUTEX_LOOKS, (uint64_t) spun);
+    int looked = vader_lock_take_spinning(word, VADER_MUTEX_PAUSES, VADER_MUTEX_GAP_MAX);
+    if (looked > 0) vader_scheduler_tally_by(VADER_TALLY_MUTEX_LOOKS, (uint64_t) looked);
     if (looked >= 0) {
         vader_scheduler_tally(looked == 0 ? VADER_TALLY_MUTEX_FREE : VADER_TALLY_MUTEX_SPUN);
         return;
@@ -2548,7 +2556,7 @@ void vader_scheduler_parking_lock(void* lock) {
         } else {
             lock = vader_parking_wait(lock);
         }
-    } else if (vader_lock_take_spinning(vader_lock_word(lock), VADER_PARKING_SPINS) < 0) {
+    } else if (vader_lock_take_spinning(vader_lock_word(lock), VADER_PARKING_SPINS, 1) < 0) {
         vader_scheduler_tally(VADER_TALLY_PARKING_WAIT);
         lock = vader_parking_wait(lock);
     }
