@@ -28,7 +28,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	l1 = std_path$to_path(t2);
 	vader_array_t* _a1_arr = vader_array_new(417u, 0u, VADER_ARRAY_KIND_BOXED, 1116u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(857u, 0u, VADER_ARRAY_KIND_REF, 2723u);
+	vader_array_t* _a2_arr = vader_array_new(857u, 0u, VADER_ARRAY_KIND_REF, 2724u);
 	l3 = (void*) _a2_arr;
 	vader_array_t* _a3_arr = vader_array_new(417u, 0u, VADER_ARRAY_KIND_BOXED, 1116u);
 	l4 = (void*) _a3_arr;
@@ -47,7 +47,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	_a6_obj->f_tombs = INT64_C(0);
 	l4 = (void*) _a6_obj;
 	vader_struct_vader_pipeline$BuildRequest_t* _a7_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
-	vader_obj_header_init(_a7_obj, 2689u);
+	vader_obj_header_init(_a7_obj, 2690u);
 	_a7_obj->f_emit = 2342u;
 	_a7_obj->f_out = 0u;
 	_a7_obj->f_release = true;

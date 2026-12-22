@@ -7653,1200 +7653,1200 @@ const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 };
 const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(423u, 1334u, &vader_data_0_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e0 = {
-	VADER_STATIC_HEADER(1807u), 834u, 2087u,
+	VADER_STATIC_HEADER(1808u), 834u, 2087u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e1 = {
-	VADER_STATIC_HEADER(1807u), 835u, 2798u,
+	VADER_STATIC_HEADER(1808u), 835u, 2798u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e2 = {
-	VADER_STATIC_HEADER(1807u), 836u, 2732u,
+	VADER_STATIC_HEADER(1808u), 836u, 2732u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e3 = {
-	VADER_STATIC_HEADER(1807u), 837u, 3566u,
+	VADER_STATIC_HEADER(1808u), 837u, 3566u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e4 = {
-	VADER_STATIC_HEADER(1807u), 838u, 2956u,
+	VADER_STATIC_HEADER(1808u), 838u, 2956u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e5 = {
-	VADER_STATIC_HEADER(1807u), 839u, 3082u,
+	VADER_STATIC_HEADER(1808u), 839u, 3082u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e6 = {
-	VADER_STATIC_HEADER(1807u), 840u, 2607u,
+	VADER_STATIC_HEADER(1808u), 840u, 2607u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e7 = {
-	VADER_STATIC_HEADER(1807u), 841u, 3325u,
+	VADER_STATIC_HEADER(1808u), 841u, 3325u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e8 = {
-	VADER_STATIC_HEADER(1807u), 842u, 2066u,
+	VADER_STATIC_HEADER(1808u), 842u, 2066u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e9 = {
-	VADER_STATIC_HEADER(1807u), 843u, 2065u,
+	VADER_STATIC_HEADER(1808u), 843u, 2065u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e10 = {
-	VADER_STATIC_HEADER(1807u), 844u, 2010u,
+	VADER_STATIC_HEADER(1808u), 844u, 2010u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_1_e11 = {
-	VADER_STATIC_HEADER(1807u), 845u, 2100u,
+	VADER_STATIC_HEADER(1808u), 845u, 2100u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 12) vader_data_1_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 12u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 12u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_1_e11),
 	},
 };
 const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(484u, 12u, &vader_data_1_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e0 = {
-	VADER_STATIC_HEADER(1807u), 982u, 3170u,
+	VADER_STATIC_HEADER(1808u), 982u, 3170u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e1 = {
-	VADER_STATIC_HEADER(1807u), 983u, 2928u,
+	VADER_STATIC_HEADER(1808u), 983u, 2928u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e2 = {
-	VADER_STATIC_HEADER(1807u), 984u, 2932u,
+	VADER_STATIC_HEADER(1808u), 984u, 2932u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e3 = {
-	VADER_STATIC_HEADER(1807u), 985u, 2564u,
+	VADER_STATIC_HEADER(1808u), 985u, 2564u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e4 = {
-	VADER_STATIC_HEADER(1807u), 986u, 2925u,
+	VADER_STATIC_HEADER(1808u), 986u, 2925u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e5 = {
-	VADER_STATIC_HEADER(1807u), 987u, 3768u,
+	VADER_STATIC_HEADER(1808u), 987u, 3768u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e6 = {
-	VADER_STATIC_HEADER(1807u), 988u, 3769u,
+	VADER_STATIC_HEADER(1808u), 988u, 3769u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e7 = {
-	VADER_STATIC_HEADER(1807u), 989u, 3545u,
+	VADER_STATIC_HEADER(1808u), 989u, 3545u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e8 = {
-	VADER_STATIC_HEADER(1807u), 990u, 3658u,
+	VADER_STATIC_HEADER(1808u), 990u, 3658u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e9 = {
-	VADER_STATIC_HEADER(1807u), 991u, 3213u,
+	VADER_STATIC_HEADER(1808u), 991u, 3213u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e10 = {
-	VADER_STATIC_HEADER(1807u), 992u, 2562u,
+	VADER_STATIC_HEADER(1808u), 992u, 2562u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e11 = {
-	VADER_STATIC_HEADER(1807u), 993u, 3793u,
+	VADER_STATIC_HEADER(1808u), 993u, 3793u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e12 = {
-	VADER_STATIC_HEADER(1807u), 994u, 3430u,
+	VADER_STATIC_HEADER(1808u), 994u, 3430u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e13 = {
-	VADER_STATIC_HEADER(1807u), 995u, 3286u,
+	VADER_STATIC_HEADER(1808u), 995u, 3286u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e14 = {
-	VADER_STATIC_HEADER(1807u), 996u, 1924u,
+	VADER_STATIC_HEADER(1808u), 996u, 1924u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e15 = {
-	VADER_STATIC_HEADER(1807u), 997u, 3168u,
+	VADER_STATIC_HEADER(1808u), 997u, 3168u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e16 = {
-	VADER_STATIC_HEADER(1807u), 998u, 2753u,
+	VADER_STATIC_HEADER(1808u), 998u, 2753u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e17 = {
-	VADER_STATIC_HEADER(1807u), 999u, 3417u,
+	VADER_STATIC_HEADER(1808u), 999u, 3417u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e18 = {
-	VADER_STATIC_HEADER(1807u), 1000u, 3366u,
+	VADER_STATIC_HEADER(1808u), 1000u, 3366u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e19 = {
-	VADER_STATIC_HEADER(1807u), 1001u, 2563u,
+	VADER_STATIC_HEADER(1808u), 1001u, 2563u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e20 = {
-	VADER_STATIC_HEADER(1807u), 1002u, 2669u,
+	VADER_STATIC_HEADER(1808u), 1002u, 2669u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e21 = {
-	VADER_STATIC_HEADER(1807u), 1003u, 2476u,
+	VADER_STATIC_HEADER(1808u), 1003u, 2476u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e22 = {
-	VADER_STATIC_HEADER(1807u), 1004u, 3182u,
+	VADER_STATIC_HEADER(1808u), 1004u, 3182u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e23 = {
-	VADER_STATIC_HEADER(1807u), 1005u, 3614u,
+	VADER_STATIC_HEADER(1808u), 1005u, 3614u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e24 = {
-	VADER_STATIC_HEADER(1807u), 1006u, 2056u,
+	VADER_STATIC_HEADER(1808u), 1006u, 2056u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e25 = {
-	VADER_STATIC_HEADER(1807u), 1007u, 2067u,
+	VADER_STATIC_HEADER(1808u), 1007u, 2067u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e26 = {
-	VADER_STATIC_HEADER(1807u), 1008u, 3759u,
+	VADER_STATIC_HEADER(1808u), 1008u, 3759u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e27 = {
-	VADER_STATIC_HEADER(1807u), 1009u, 1871u,
+	VADER_STATIC_HEADER(1808u), 1009u, 1871u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e28 = {
-	VADER_STATIC_HEADER(1807u), 1010u, 1869u,
+	VADER_STATIC_HEADER(1808u), 1010u, 1869u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e29 = {
-	VADER_STATIC_HEADER(1807u), 1011u, 3668u,
+	VADER_STATIC_HEADER(1808u), 1011u, 3668u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e30 = {
-	VADER_STATIC_HEADER(1807u), 1012u, 2560u,
+	VADER_STATIC_HEADER(1808u), 1012u, 2560u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e31 = {
-	VADER_STATIC_HEADER(1807u), 1013u, 1870u,
+	VADER_STATIC_HEADER(1808u), 1013u, 1870u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e32 = {
-	VADER_STATIC_HEADER(1807u), 1014u, 3205u,
+	VADER_STATIC_HEADER(1808u), 1014u, 3205u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e33 = {
-	VADER_STATIC_HEADER(1807u), 1015u, 1966u,
+	VADER_STATIC_HEADER(1808u), 1015u, 1966u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e34 = {
-	VADER_STATIC_HEADER(1807u), 1016u, 3640u,
+	VADER_STATIC_HEADER(1808u), 1016u, 3640u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e35 = {
-	VADER_STATIC_HEADER(1807u), 1017u, 2165u,
+	VADER_STATIC_HEADER(1808u), 1017u, 2165u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e36 = {
-	VADER_STATIC_HEADER(1807u), 1018u, 3634u,
+	VADER_STATIC_HEADER(1808u), 1018u, 3634u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e37 = {
-	VADER_STATIC_HEADER(1807u), 1019u, 1944u,
+	VADER_STATIC_HEADER(1808u), 1019u, 1944u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e38 = {
-	VADER_STATIC_HEADER(1807u), 1020u, 3576u,
+	VADER_STATIC_HEADER(1808u), 1020u, 3576u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e39 = {
-	VADER_STATIC_HEADER(1807u), 1021u, 1992u,
+	VADER_STATIC_HEADER(1808u), 1021u, 1992u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_2_e40 = {
-	VADER_STATIC_HEADER(1807u), 1022u, 3641u,
+	VADER_STATIC_HEADER(1808u), 1022u, 3641u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 41) vader_data_2_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 41u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 41u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e12),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e13),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e14),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e15),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e16),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e17),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e18),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e19),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e20),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e21),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e22),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e23),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e24),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e25),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e26),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e27),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e28),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e29),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e30),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e31),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e32),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e33),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e34),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e35),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e36),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e37),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e38),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e39),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e40),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e13),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e14),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e15),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e16),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e17),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e18),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e19),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e20),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e21),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e22),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e23),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e24),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e25),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e26),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e27),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e28),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e29),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e30),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e31),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e32),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e33),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e34),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e35),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e36),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e37),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e38),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e39),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_2_e40),
 	},
 };
 const vader_array_t vader_data_2 = VADER_STATIC_ARRAY(484u, 41u, &vader_data_2_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e0 = {
-	VADER_STATIC_HEADER(1807u), 815u, 1888u,
+	VADER_STATIC_HEADER(1808u), 815u, 1888u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e1 = {
-	VADER_STATIC_HEADER(1807u), 816u, 2989u,
+	VADER_STATIC_HEADER(1808u), 816u, 2989u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e2 = {
-	VADER_STATIC_HEADER(1807u), 817u, 3582u,
+	VADER_STATIC_HEADER(1808u), 817u, 3582u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e3 = {
-	VADER_STATIC_HEADER(1807u), 818u, 2312u,
+	VADER_STATIC_HEADER(1808u), 818u, 2312u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e4 = {
-	VADER_STATIC_HEADER(1807u), 819u, 3670u,
+	VADER_STATIC_HEADER(1808u), 819u, 3670u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e5 = {
-	VADER_STATIC_HEADER(1807u), 820u, 2439u,
+	VADER_STATIC_HEADER(1808u), 820u, 2439u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e6 = {
-	VADER_STATIC_HEADER(1807u), 821u, 2997u,
+	VADER_STATIC_HEADER(1808u), 821u, 2997u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e7 = {
-	VADER_STATIC_HEADER(1807u), 822u, 2400u,
+	VADER_STATIC_HEADER(1808u), 822u, 2400u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e8 = {
-	VADER_STATIC_HEADER(1807u), 823u, 3584u,
+	VADER_STATIC_HEADER(1808u), 823u, 3584u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e9 = {
-	VADER_STATIC_HEADER(1807u), 824u, 2233u,
+	VADER_STATIC_HEADER(1808u), 824u, 2233u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e10 = {
-	VADER_STATIC_HEADER(1807u), 825u, 3261u,
+	VADER_STATIC_HEADER(1808u), 825u, 3261u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e11 = {
-	VADER_STATIC_HEADER(1807u), 826u, 2995u,
+	VADER_STATIC_HEADER(1808u), 826u, 2995u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e12 = {
-	VADER_STATIC_HEADER(1807u), 827u, 2057u,
+	VADER_STATIC_HEADER(1808u), 827u, 2057u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e13 = {
-	VADER_STATIC_HEADER(1807u), 828u, 2021u,
+	VADER_STATIC_HEADER(1808u), 828u, 2021u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e14 = {
-	VADER_STATIC_HEADER(1807u), 829u, 3618u,
+	VADER_STATIC_HEADER(1808u), 829u, 3618u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e15 = {
-	VADER_STATIC_HEADER(1807u), 830u, 3590u,
+	VADER_STATIC_HEADER(1808u), 830u, 3590u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_3_e16 = {
-	VADER_STATIC_HEADER(1807u), 831u, 2007u,
+	VADER_STATIC_HEADER(1808u), 831u, 2007u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 17) vader_data_3_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 17u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 17u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e12),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e13),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e14),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e15),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e16),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e13),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e14),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e15),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_3_e16),
 	},
 };
 const vader_array_t vader_data_3 = VADER_STATIC_ARRAY(484u, 17u, &vader_data_3_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e0 = {
-	VADER_STATIC_HEADER(1807u), 728u, 2683u,
+	VADER_STATIC_HEADER(1808u), 728u, 2683u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e1 = {
-	VADER_STATIC_HEADER(1807u), 729u, 2462u,
+	VADER_STATIC_HEADER(1808u), 729u, 2462u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e2 = {
-	VADER_STATIC_HEADER(1807u), 730u, 2459u,
+	VADER_STATIC_HEADER(1808u), 730u, 2459u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e3 = {
-	VADER_STATIC_HEADER(1807u), 731u, 2465u,
+	VADER_STATIC_HEADER(1808u), 731u, 2465u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e4 = {
-	VADER_STATIC_HEADER(1807u), 732u, 2460u,
+	VADER_STATIC_HEADER(1808u), 732u, 2460u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e5 = {
-	VADER_STATIC_HEADER(1807u), 733u, 2463u,
+	VADER_STATIC_HEADER(1808u), 733u, 2463u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e6 = {
-	VADER_STATIC_HEADER(1807u), 734u, 2453u,
+	VADER_STATIC_HEADER(1808u), 734u, 2453u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e7 = {
-	VADER_STATIC_HEADER(1807u), 735u, 1978u,
+	VADER_STATIC_HEADER(1808u), 735u, 1978u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e8 = {
-	VADER_STATIC_HEADER(1807u), 736u, 2966u,
+	VADER_STATIC_HEADER(1808u), 736u, 2966u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e9 = {
-	VADER_STATIC_HEADER(1807u), 737u, 1951u,
+	VADER_STATIC_HEADER(1808u), 737u, 1951u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e10 = {
-	VADER_STATIC_HEADER(1807u), 738u, 3669u,
+	VADER_STATIC_HEADER(1808u), 738u, 3669u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e11 = {
-	VADER_STATIC_HEADER(1807u), 739u, 3608u,
+	VADER_STATIC_HEADER(1808u), 739u, 3608u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_4_e12 = {
-	VADER_STATIC_HEADER(1807u), 740u, 1977u,
+	VADER_STATIC_HEADER(1808u), 740u, 1977u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 13) vader_data_4_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 13u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 13u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_4_e12),
 	},
 };
 const vader_array_t vader_data_4 = VADER_STATIC_ARRAY(484u, 13u, &vader_data_4_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e0 = {
-	VADER_STATIC_HEADER(1807u), 1254u, 3787u,
+	VADER_STATIC_HEADER(1808u), 1254u, 3787u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e1 = {
-	VADER_STATIC_HEADER(1807u), 1255u, 3765u,
+	VADER_STATIC_HEADER(1808u), 1255u, 3765u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e2 = {
-	VADER_STATIC_HEADER(1807u), 1256u, 4037u,
+	VADER_STATIC_HEADER(1808u), 1256u, 4037u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e3 = {
-	VADER_STATIC_HEADER(1807u), 1257u, 2926u,
+	VADER_STATIC_HEADER(1808u), 1257u, 2926u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e4 = {
-	VADER_STATIC_HEADER(1807u), 1258u, 2517u,
+	VADER_STATIC_HEADER(1808u), 1258u, 2517u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e5 = {
-	VADER_STATIC_HEADER(1807u), 1259u, 3080u,
+	VADER_STATIC_HEADER(1808u), 1259u, 3080u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e6 = {
-	VADER_STATIC_HEADER(1807u), 1260u, 3356u,
+	VADER_STATIC_HEADER(1808u), 1260u, 3356u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e7 = {
-	VADER_STATIC_HEADER(1807u), 1261u, 3045u,
+	VADER_STATIC_HEADER(1808u), 1261u, 3045u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e8 = {
-	VADER_STATIC_HEADER(1807u), 1262u, 2596u,
+	VADER_STATIC_HEADER(1808u), 1262u, 2596u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e9 = {
-	VADER_STATIC_HEADER(1807u), 1263u, 2679u,
+	VADER_STATIC_HEADER(1808u), 1263u, 2679u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e10 = {
-	VADER_STATIC_HEADER(1807u), 1264u, 1877u,
+	VADER_STATIC_HEADER(1808u), 1264u, 1877u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e11 = {
-	VADER_STATIC_HEADER(1807u), 1265u, 3124u,
+	VADER_STATIC_HEADER(1808u), 1265u, 3124u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e12 = {
-	VADER_STATIC_HEADER(1807u), 1266u, 3081u,
+	VADER_STATIC_HEADER(1808u), 1266u, 3081u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e13 = {
-	VADER_STATIC_HEADER(1807u), 1267u, 3599u,
+	VADER_STATIC_HEADER(1808u), 1267u, 3599u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e14 = {
-	VADER_STATIC_HEADER(1807u), 1268u, 2108u,
+	VADER_STATIC_HEADER(1808u), 1268u, 2108u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e15 = {
-	VADER_STATIC_HEADER(1807u), 1269u, 2908u,
+	VADER_STATIC_HEADER(1808u), 1269u, 2908u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e16 = {
-	VADER_STATIC_HEADER(1807u), 1270u, 1964u,
+	VADER_STATIC_HEADER(1808u), 1270u, 1964u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e17 = {
-	VADER_STATIC_HEADER(1807u), 1271u, 2025u,
+	VADER_STATIC_HEADER(1808u), 1271u, 2025u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e18 = {
-	VADER_STATIC_HEADER(1807u), 1272u, 2148u,
+	VADER_STATIC_HEADER(1808u), 1272u, 2148u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e19 = {
-	VADER_STATIC_HEADER(1807u), 1273u, 1981u,
+	VADER_STATIC_HEADER(1808u), 1273u, 1981u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e20 = {
-	VADER_STATIC_HEADER(1807u), 1274u, 2079u,
+	VADER_STATIC_HEADER(1808u), 1274u, 2079u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_5_e21 = {
-	VADER_STATIC_HEADER(1807u), 1275u, 2139u,
+	VADER_STATIC_HEADER(1808u), 1275u, 2139u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 22) vader_data_5_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 22u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 22u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e12),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e13),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e14),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e15),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e16),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e17),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e18),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e19),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e20),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e21),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e13),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e14),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e15),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e16),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e17),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e18),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e19),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e20),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_5_e21),
 	},
 };
 const vader_array_t vader_data_5 = VADER_STATIC_ARRAY(484u, 22u, &vader_data_5_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e0 = {
-	VADER_STATIC_HEADER(1807u), 1062u, 3678u,
+	VADER_STATIC_HEADER(1808u), 1062u, 3678u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e1 = {
-	VADER_STATIC_HEADER(1807u), 1063u, 2660u,
+	VADER_STATIC_HEADER(1808u), 1063u, 2660u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e2 = {
-	VADER_STATIC_HEADER(1807u), 1064u, 4072u,
+	VADER_STATIC_HEADER(1808u), 1064u, 4072u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e3 = {
-	VADER_STATIC_HEADER(1807u), 1065u, 3758u,
+	VADER_STATIC_HEADER(1808u), 1065u, 3758u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e4 = {
-	VADER_STATIC_HEADER(1807u), 1066u, 3161u,
+	VADER_STATIC_HEADER(1808u), 1066u, 3161u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e5 = {
-	VADER_STATIC_HEADER(1807u), 1067u, 3659u,
+	VADER_STATIC_HEADER(1808u), 1067u, 3659u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e6 = {
-	VADER_STATIC_HEADER(1807u), 1068u, 2684u,
+	VADER_STATIC_HEADER(1808u), 1068u, 2684u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e7 = {
-	VADER_STATIC_HEADER(1807u), 1069u, 2685u,
+	VADER_STATIC_HEADER(1808u), 1069u, 2685u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e8 = {
-	VADER_STATIC_HEADER(1807u), 1070u, 3141u,
+	VADER_STATIC_HEADER(1808u), 1070u, 3141u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e9 = {
-	VADER_STATIC_HEADER(1807u), 1071u, 2992u,
+	VADER_STATIC_HEADER(1808u), 1071u, 2992u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e10 = {
-	VADER_STATIC_HEADER(1807u), 1072u, 3232u,
+	VADER_STATIC_HEADER(1808u), 1072u, 3232u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e11 = {
-	VADER_STATIC_HEADER(1807u), 1073u, 1886u,
+	VADER_STATIC_HEADER(1808u), 1073u, 1886u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e12 = {
-	VADER_STATIC_HEADER(1807u), 1074u, 3279u,
+	VADER_STATIC_HEADER(1808u), 1074u, 3279u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e13 = {
-	VADER_STATIC_HEADER(1807u), 1075u, 3504u,
+	VADER_STATIC_HEADER(1808u), 1075u, 3504u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e14 = {
-	VADER_STATIC_HEADER(1807u), 1076u, 2473u,
+	VADER_STATIC_HEADER(1808u), 1076u, 2473u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e15 = {
-	VADER_STATIC_HEADER(1807u), 1077u, 2796u,
+	VADER_STATIC_HEADER(1808u), 1077u, 2796u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e16 = {
-	VADER_STATIC_HEADER(1807u), 1078u, 3786u,
+	VADER_STATIC_HEADER(1808u), 1078u, 3786u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e17 = {
-	VADER_STATIC_HEADER(1807u), 1079u, 2799u,
+	VADER_STATIC_HEADER(1808u), 1079u, 2799u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e18 = {
-	VADER_STATIC_HEADER(1807u), 1080u, 2136u,
+	VADER_STATIC_HEADER(1808u), 1080u, 2136u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e19 = {
-	VADER_STATIC_HEADER(1807u), 1081u, 3751u,
+	VADER_STATIC_HEADER(1808u), 1081u, 3751u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e20 = {
-	VADER_STATIC_HEADER(1807u), 1082u, 2388u,
+	VADER_STATIC_HEADER(1808u), 1082u, 2388u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e21 = {
-	VADER_STATIC_HEADER(1807u), 1083u, 2613u,
+	VADER_STATIC_HEADER(1808u), 1083u, 2613u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e22 = {
-	VADER_STATIC_HEADER(1807u), 1084u, 2617u,
+	VADER_STATIC_HEADER(1808u), 1084u, 2617u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e23 = {
-	VADER_STATIC_HEADER(1807u), 1085u, 2561u,
+	VADER_STATIC_HEADER(1808u), 1085u, 2561u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e24 = {
-	VADER_STATIC_HEADER(1807u), 1086u, 2128u,
+	VADER_STATIC_HEADER(1808u), 1086u, 2128u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e25 = {
-	VADER_STATIC_HEADER(1807u), 1087u, 2990u,
+	VADER_STATIC_HEADER(1808u), 1087u, 2990u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e26 = {
-	VADER_STATIC_HEADER(1807u), 1088u, 3354u,
+	VADER_STATIC_HEADER(1808u), 1088u, 3354u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e27 = {
-	VADER_STATIC_HEADER(1807u), 1089u, 3683u,
+	VADER_STATIC_HEADER(1808u), 1089u, 3683u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e28 = {
-	VADER_STATIC_HEADER(1807u), 1090u, 2918u,
+	VADER_STATIC_HEADER(1808u), 1090u, 2918u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e29 = {
-	VADER_STATIC_HEADER(1807u), 1091u, 3162u,
+	VADER_STATIC_HEADER(1808u), 1091u, 3162u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e30 = {
-	VADER_STATIC_HEADER(1807u), 1092u, 2733u,
+	VADER_STATIC_HEADER(1808u), 1092u, 2733u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e31 = {
-	VADER_STATIC_HEADER(1807u), 1093u, 1874u,
+	VADER_STATIC_HEADER(1808u), 1093u, 1874u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e32 = {
-	VADER_STATIC_HEADER(1807u), 1094u, 3569u,
+	VADER_STATIC_HEADER(1808u), 1094u, 3569u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e33 = {
-	VADER_STATIC_HEADER(1807u), 1095u, 2399u,
+	VADER_STATIC_HEADER(1808u), 1095u, 2399u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e34 = {
-	VADER_STATIC_HEADER(1807u), 1097u, 2988u,
+	VADER_STATIC_HEADER(1808u), 1097u, 2988u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e35 = {
-	VADER_STATIC_HEADER(1807u), 1098u, 1865u,
+	VADER_STATIC_HEADER(1808u), 1098u, 1865u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e36 = {
-	VADER_STATIC_HEADER(1807u), 1099u, 2678u,
+	VADER_STATIC_HEADER(1808u), 1099u, 2678u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e37 = {
-	VADER_STATIC_HEADER(1807u), 1100u, 2797u,
+	VADER_STATIC_HEADER(1808u), 1100u, 2797u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e38 = {
-	VADER_STATIC_HEADER(1807u), 1101u, 2113u,
+	VADER_STATIC_HEADER(1808u), 1101u, 2113u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e39 = {
-	VADER_STATIC_HEADER(1807u), 1102u, 2432u,
+	VADER_STATIC_HEADER(1808u), 1102u, 2432u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e40 = {
-	VADER_STATIC_HEADER(1807u), 1096u, 3271u,
+	VADER_STATIC_HEADER(1808u), 1096u, 3271u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e41 = {
-	VADER_STATIC_HEADER(1807u), 1103u, 2016u,
+	VADER_STATIC_HEADER(1808u), 1103u, 2016u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e42 = {
-	VADER_STATIC_HEADER(1807u), 1110u, 2964u,
+	VADER_STATIC_HEADER(1808u), 1110u, 2964u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e43 = {
-	VADER_STATIC_HEADER(1807u), 1104u, 2022u,
+	VADER_STATIC_HEADER(1808u), 1104u, 2022u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e44 = {
-	VADER_STATIC_HEADER(1807u), 1105u, 1925u,
+	VADER_STATIC_HEADER(1808u), 1105u, 1925u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e45 = {
-	VADER_STATIC_HEADER(1807u), 1106u, 1890u,
+	VADER_STATIC_HEADER(1808u), 1106u, 1890u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e46 = {
-	VADER_STATIC_HEADER(1807u), 1107u, 4081u,
+	VADER_STATIC_HEADER(1808u), 1107u, 4081u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e47 = {
-	VADER_STATIC_HEADER(1807u), 1108u, 1965u,
+	VADER_STATIC_HEADER(1808u), 1108u, 1965u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e48 = {
-	VADER_STATIC_HEADER(1807u), 1109u, 2236u,
+	VADER_STATIC_HEADER(1808u), 1109u, 2236u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e49 = {
-	VADER_STATIC_HEADER(1807u), 1111u, 1887u,
+	VADER_STATIC_HEADER(1808u), 1111u, 1887u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e50 = {
-	VADER_STATIC_HEADER(1807u), 1112u, 2389u,
+	VADER_STATIC_HEADER(1808u), 1112u, 2389u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e51 = {
-	VADER_STATIC_HEADER(1807u), 1113u, 2006u,
+	VADER_STATIC_HEADER(1808u), 1113u, 2006u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e52 = {
-	VADER_STATIC_HEADER(1807u), 1114u, 2105u,
+	VADER_STATIC_HEADER(1808u), 1114u, 2105u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e53 = {
-	VADER_STATIC_HEADER(1807u), 1115u, 2005u,
+	VADER_STATIC_HEADER(1808u), 1115u, 2005u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e54 = {
-	VADER_STATIC_HEADER(1807u), 1116u, 3635u,
+	VADER_STATIC_HEADER(1808u), 1116u, 3635u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e55 = {
-	VADER_STATIC_HEADER(1807u), 1117u, 2526u,
+	VADER_STATIC_HEADER(1808u), 1117u, 2526u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e56 = {
-	VADER_STATIC_HEADER(1807u), 1118u, 2379u,
+	VADER_STATIC_HEADER(1808u), 1118u, 2379u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e57 = {
-	VADER_STATIC_HEADER(1807u), 1119u, 3962u,
+	VADER_STATIC_HEADER(1808u), 1119u, 3962u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e58 = {
-	VADER_STATIC_HEADER(1807u), 1120u, 3236u,
+	VADER_STATIC_HEADER(1808u), 1120u, 3236u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e59 = {
-	VADER_STATIC_HEADER(1807u), 1121u, 3238u,
+	VADER_STATIC_HEADER(1808u), 1121u, 3238u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e60 = {
-	VADER_STATIC_HEADER(1807u), 1122u, 2615u,
+	VADER_STATIC_HEADER(1808u), 1122u, 2615u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e61 = {
-	VADER_STATIC_HEADER(1807u), 1123u, 3978u,
+	VADER_STATIC_HEADER(1808u), 1123u, 3978u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e62 = {
-	VADER_STATIC_HEADER(1807u), 1124u, 2096u,
+	VADER_STATIC_HEADER(1808u), 1124u, 2096u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e63 = {
-	VADER_STATIC_HEADER(1807u), 1125u, 3605u,
+	VADER_STATIC_HEADER(1808u), 1125u, 3605u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e64 = {
-	VADER_STATIC_HEADER(1807u), 1126u, 3239u,
+	VADER_STATIC_HEADER(1808u), 1126u, 3239u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e65 = {
-	VADER_STATIC_HEADER(1807u), 1127u, 3071u,
+	VADER_STATIC_HEADER(1808u), 1127u, 3071u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e66 = {
-	VADER_STATIC_HEADER(1807u), 1128u, 2155u,
+	VADER_STATIC_HEADER(1808u), 1128u, 2155u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e67 = {
-	VADER_STATIC_HEADER(1807u), 1129u, 2069u,
+	VADER_STATIC_HEADER(1808u), 1129u, 2069u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e68 = {
-	VADER_STATIC_HEADER(1807u), 1130u, 2162u,
+	VADER_STATIC_HEADER(1808u), 1130u, 2162u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e69 = {
-	VADER_STATIC_HEADER(1807u), 1131u, 2070u,
+	VADER_STATIC_HEADER(1808u), 1131u, 2070u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e70 = {
-	VADER_STATIC_HEADER(1807u), 1132u, 2152u,
+	VADER_STATIC_HEADER(1808u), 1132u, 2152u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e71 = {
-	VADER_STATIC_HEADER(1807u), 1133u, 2153u,
+	VADER_STATIC_HEADER(1808u), 1133u, 2153u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e72 = {
-	VADER_STATIC_HEADER(1807u), 1134u, 3977u,
+	VADER_STATIC_HEADER(1808u), 1134u, 3977u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e73 = {
-	VADER_STATIC_HEADER(1807u), 1135u, 2092u,
+	VADER_STATIC_HEADER(1808u), 1135u, 2092u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e74 = {
-	VADER_STATIC_HEADER(1807u), 1136u, 2041u,
+	VADER_STATIC_HEADER(1808u), 1136u, 2041u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e75 = {
-	VADER_STATIC_HEADER(1807u), 1137u, 1980u,
+	VADER_STATIC_HEADER(1808u), 1137u, 1980u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e76 = {
-	VADER_STATIC_HEADER(1807u), 1138u, 2734u,
+	VADER_STATIC_HEADER(1808u), 1138u, 2734u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e77 = {
-	VADER_STATIC_HEADER(1807u), 1139u, 2088u,
+	VADER_STATIC_HEADER(1808u), 1139u, 2088u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e78 = {
-	VADER_STATIC_HEADER(1807u), 1140u, 2188u,
+	VADER_STATIC_HEADER(1808u), 1140u, 2188u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e79 = {
-	VADER_STATIC_HEADER(1807u), 1141u, 3604u,
+	VADER_STATIC_HEADER(1808u), 1141u, 3604u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e80 = {
-	VADER_STATIC_HEADER(1807u), 1142u, 2024u,
+	VADER_STATIC_HEADER(1808u), 1142u, 2024u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e81 = {
-	VADER_STATIC_HEADER(1807u), 1143u, 4074u,
+	VADER_STATIC_HEADER(1808u), 1143u, 4074u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e82 = {
-	VADER_STATIC_HEADER(1807u), 1144u, 1916u,
+	VADER_STATIC_HEADER(1808u), 1144u, 1916u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e83 = {
-	VADER_STATIC_HEADER(1807u), 1145u, 2023u,
+	VADER_STATIC_HEADER(1808u), 1145u, 2023u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e84 = {
-	VADER_STATIC_HEADER(1807u), 1146u, 1873u,
+	VADER_STATIC_HEADER(1808u), 1146u, 1873u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e85 = {
-	VADER_STATIC_HEADER(1807u), 1147u, 2064u,
+	VADER_STATIC_HEADER(1808u), 1147u, 2064u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e86 = {
-	VADER_STATIC_HEADER(1807u), 1148u, 3266u,
+	VADER_STATIC_HEADER(1808u), 1148u, 3266u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e87 = {
-	VADER_STATIC_HEADER(1807u), 1149u, 2009u,
+	VADER_STATIC_HEADER(1808u), 1149u, 2009u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e88 = {
-	VADER_STATIC_HEADER(1807u), 1150u, 1982u,
+	VADER_STATIC_HEADER(1808u), 1150u, 1982u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e89 = {
-	VADER_STATIC_HEADER(1807u), 1151u, 2008u,
+	VADER_STATIC_HEADER(1808u), 1151u, 2008u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e90 = {
-	VADER_STATIC_HEADER(1807u), 1152u, 2015u,
+	VADER_STATIC_HEADER(1808u), 1152u, 2015u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e91 = {
-	VADER_STATIC_HEADER(1807u), 1153u, 1963u,
+	VADER_STATIC_HEADER(1808u), 1153u, 1963u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e92 = {
-	VADER_STATIC_HEADER(1807u), 1154u, 2047u,
+	VADER_STATIC_HEADER(1808u), 1154u, 2047u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e93 = {
-	VADER_STATIC_HEADER(1807u), 1155u, 2157u,
+	VADER_STATIC_HEADER(1808u), 1155u, 2157u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e94 = {
-	VADER_STATIC_HEADER(1807u), 1156u, 1995u,
+	VADER_STATIC_HEADER(1808u), 1156u, 1995u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e95 = {
-	VADER_STATIC_HEADER(1807u), 1157u, 2044u,
+	VADER_STATIC_HEADER(1808u), 1157u, 2044u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e96 = {
-	VADER_STATIC_HEADER(1807u), 1158u, 1997u,
+	VADER_STATIC_HEADER(1808u), 1158u, 1997u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e97 = {
-	VADER_STATIC_HEADER(1807u), 1159u, 2166u,
+	VADER_STATIC_HEADER(1808u), 1159u, 2166u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e98 = {
-	VADER_STATIC_HEADER(1807u), 1160u, 2074u,
+	VADER_STATIC_HEADER(1808u), 1160u, 2074u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e99 = {
-	VADER_STATIC_HEADER(1807u), 1161u, 3265u,
+	VADER_STATIC_HEADER(1808u), 1161u, 3265u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e100 = {
-	VADER_STATIC_HEADER(1807u), 1162u, 2075u,
+	VADER_STATIC_HEADER(1808u), 1162u, 2075u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e101 = {
-	VADER_STATIC_HEADER(1807u), 1163u, 3671u,
+	VADER_STATIC_HEADER(1808u), 1163u, 3671u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e102 = {
-	VADER_STATIC_HEADER(1807u), 1164u, 1998u,
+	VADER_STATIC_HEADER(1808u), 1164u, 1998u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e103 = {
-	VADER_STATIC_HEADER(1807u), 1165u, 2077u,
+	VADER_STATIC_HEADER(1808u), 1165u, 2077u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e104 = {
-	VADER_STATIC_HEADER(1807u), 1166u, 3969u,
+	VADER_STATIC_HEADER(1808u), 1166u, 3969u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e105 = {
-	VADER_STATIC_HEADER(1807u), 1167u, 3968u,
+	VADER_STATIC_HEADER(1808u), 1167u, 3968u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e106 = {
-	VADER_STATIC_HEADER(1807u), 1168u, 2403u,
+	VADER_STATIC_HEADER(1808u), 1168u, 2403u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e107 = {
-	VADER_STATIC_HEADER(1807u), 1169u, 3964u,
+	VADER_STATIC_HEADER(1808u), 1169u, 3964u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e108 = {
-	VADER_STATIC_HEADER(1807u), 1170u, 3426u,
+	VADER_STATIC_HEADER(1808u), 1170u, 3426u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e109 = {
-	VADER_STATIC_HEADER(1807u), 1171u, 3116u,
+	VADER_STATIC_HEADER(1808u), 1171u, 3116u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e110 = {
-	VADER_STATIC_HEADER(1807u), 1172u, 3560u,
+	VADER_STATIC_HEADER(1808u), 1172u, 3560u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e111 = {
-	VADER_STATIC_HEADER(1807u), 1173u, 2019u,
+	VADER_STATIC_HEADER(1808u), 1173u, 2019u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e112 = {
-	VADER_STATIC_HEADER(1807u), 1174u, 3629u,
+	VADER_STATIC_HEADER(1808u), 1174u, 3629u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e113 = {
-	VADER_STATIC_HEADER(1807u), 1175u, 2635u,
+	VADER_STATIC_HEADER(1808u), 1175u, 2635u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e114 = {
-	VADER_STATIC_HEADER(1807u), 1176u, 1837u,
+	VADER_STATIC_HEADER(1808u), 1176u, 1837u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e115 = {
-	VADER_STATIC_HEADER(1807u), 1177u, 3644u,
+	VADER_STATIC_HEADER(1808u), 1177u, 3644u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e116 = {
-	VADER_STATIC_HEADER(1807u), 1178u, 1988u,
+	VADER_STATIC_HEADER(1808u), 1178u, 1988u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e117 = {
-	VADER_STATIC_HEADER(1807u), 1179u, 3642u,
+	VADER_STATIC_HEADER(1808u), 1179u, 3642u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e118 = {
-	VADER_STATIC_HEADER(1807u), 1180u, 3633u,
+	VADER_STATIC_HEADER(1808u), 1180u, 3633u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e119 = {
-	VADER_STATIC_HEADER(1807u), 1181u, 1989u,
+	VADER_STATIC_HEADER(1808u), 1181u, 1989u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e120 = {
-	VADER_STATIC_HEADER(1807u), 1182u, 1987u,
+	VADER_STATIC_HEADER(1808u), 1182u, 1987u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e121 = {
-	VADER_STATIC_HEADER(1807u), 1183u, 1990u,
+	VADER_STATIC_HEADER(1808u), 1183u, 1990u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e122 = {
-	VADER_STATIC_HEADER(1807u), 1184u, 3622u,
+	VADER_STATIC_HEADER(1808u), 1184u, 3622u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e123 = {
-	VADER_STATIC_HEADER(1807u), 1185u, 1862u,
+	VADER_STATIC_HEADER(1808u), 1185u, 1862u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e124 = {
-	VADER_STATIC_HEADER(1807u), 1186u, 2150u,
+	VADER_STATIC_HEADER(1808u), 1186u, 2150u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e125 = {
-	VADER_STATIC_HEADER(1807u), 1187u, 2149u,
+	VADER_STATIC_HEADER(1808u), 1187u, 2149u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e126 = {
-	VADER_STATIC_HEADER(1807u), 1188u, 2093u,
+	VADER_STATIC_HEADER(1808u), 1188u, 2093u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e127 = {
-	VADER_STATIC_HEADER(1807u), 1189u, 3673u,
+	VADER_STATIC_HEADER(1808u), 1189u, 3673u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e128 = {
-	VADER_STATIC_HEADER(1807u), 1190u, 2090u,
+	VADER_STATIC_HEADER(1808u), 1190u, 2090u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e129 = {
-	VADER_STATIC_HEADER(1807u), 1191u, 2002u,
+	VADER_STATIC_HEADER(1808u), 1191u, 2002u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e130 = {
-	VADER_STATIC_HEADER(1807u), 1192u, 2987u,
+	VADER_STATIC_HEADER(1808u), 1192u, 2987u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e131 = {
-	VADER_STATIC_HEADER(1807u), 1193u, 2156u,
+	VADER_STATIC_HEADER(1808u), 1193u, 2156u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_6_e132 = {
-	VADER_STATIC_HEADER(1807u), 1194u, 2043u,
+	VADER_STATIC_HEADER(1808u), 1194u, 2043u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 133) vader_data_6_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 133u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 133u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e12),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e13),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e14),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e15),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e16),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e17),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e18),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e19),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e20),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e21),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e22),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e23),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e24),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e25),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e26),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e27),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e28),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e29),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e30),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e31),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e32),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e33),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e34),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e35),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e36),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e37),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e38),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e39),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e40),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e41),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e42),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e43),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e44),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e45),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e46),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e47),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e48),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e49),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e50),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e51),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e52),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e53),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e54),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e55),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e56),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e57),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e58),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e59),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e60),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e61),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e62),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e63),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e64),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e65),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e66),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e67),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e68),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e69),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e70),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e71),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e72),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e73),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e74),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e75),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e76),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e77),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e78),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e79),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e80),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e81),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e82),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e83),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e84),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e85),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e86),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e87),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e88),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e89),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e90),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e91),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e92),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e93),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e94),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e95),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e96),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e97),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e98),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e99),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e100),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e101),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e102),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e103),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e104),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e105),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e106),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e107),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e108),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e109),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e110),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e111),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e112),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e113),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e114),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e115),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e116),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e117),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e118),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e119),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e120),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e121),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e122),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e123),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e124),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e125),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e126),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e127),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e128),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e129),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e130),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e131),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e132),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e13),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e14),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e15),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e16),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e17),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e18),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e19),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e20),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e21),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e22),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e23),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e24),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e25),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e26),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e27),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e28),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e29),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e30),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e31),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e32),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e33),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e34),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e35),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e36),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e37),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e38),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e39),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e40),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e41),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e42),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e43),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e44),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e45),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e46),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e47),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e48),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e49),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e50),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e51),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e52),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e53),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e54),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e55),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e56),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e57),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e58),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e59),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e60),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e61),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e62),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e63),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e64),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e65),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e66),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e67),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e68),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e69),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e70),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e71),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e72),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e73),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e74),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e75),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e76),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e77),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e78),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e79),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e80),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e81),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e82),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e83),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e84),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e85),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e86),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e87),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e88),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e89),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e90),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e91),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e92),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e93),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e94),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e95),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e96),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e97),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e98),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e99),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e100),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e101),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e102),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e103),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e104),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e105),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e106),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e107),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e108),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e109),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e110),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e111),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e112),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e113),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e114),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e115),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e116),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e117),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e118),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e119),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e120),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e121),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e122),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e123),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e124),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e125),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e126),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e127),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e128),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e129),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e130),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e131),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_6_e132),
 	},
 };
 const vader_array_t vader_data_6 = VADER_STATIC_ARRAY(484u, 133u, &vader_data_6_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_7_e0 = {
-	VADER_STATIC_HEADER(1807u), 915u, 2776u,
+	VADER_STATIC_HEADER(1808u), 915u, 2776u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_7_e1 = {
-	VADER_STATIC_HEADER(1807u), 916u, 1875u,
+	VADER_STATIC_HEADER(1808u), 916u, 1875u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_7_e2 = {
-	VADER_STATIC_HEADER(1807u), 917u, 2980u,
+	VADER_STATIC_HEADER(1808u), 917u, 2980u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_7_e3 = {
-	VADER_STATIC_HEADER(1807u), 918u, 2907u,
+	VADER_STATIC_HEADER(1808u), 918u, 2907u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_7_e4 = {
-	VADER_STATIC_HEADER(1807u), 919u, 1858u,
+	VADER_STATIC_HEADER(1808u), 919u, 1858u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 5) vader_data_7_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 5u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 5u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_7_e4),
 	},
 };
 const vader_array_t vader_data_7 = VADER_STATIC_ARRAY(484u, 5u, &vader_data_7_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e0 = {
-	VADER_STATIC_HEADER(1807u), 894u, 3742u,
+	VADER_STATIC_HEADER(1808u), 894u, 3742u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e1 = {
-	VADER_STATIC_HEADER(1807u), 895u, 3780u,
+	VADER_STATIC_HEADER(1808u), 895u, 3780u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e2 = {
-	VADER_STATIC_HEADER(1807u), 896u, 3775u,
+	VADER_STATIC_HEADER(1808u), 896u, 3775u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e3 = {
-	VADER_STATIC_HEADER(1807u), 897u, 2996u,
+	VADER_STATIC_HEADER(1808u), 897u, 2996u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e4 = {
-	VADER_STATIC_HEADER(1807u), 898u, 2993u,
+	VADER_STATIC_HEADER(1808u), 898u, 2993u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e5 = {
-	VADER_STATIC_HEADER(1807u), 899u, 3120u,
+	VADER_STATIC_HEADER(1808u), 899u, 3120u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e6 = {
-	VADER_STATIC_HEADER(1807u), 900u, 3499u,
+	VADER_STATIC_HEADER(1808u), 900u, 3499u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e7 = {
-	VADER_STATIC_HEADER(1807u), 901u, 3427u,
+	VADER_STATIC_HEADER(1808u), 901u, 3427u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e8 = {
-	VADER_STATIC_HEADER(1807u), 902u, 2985u,
+	VADER_STATIC_HEADER(1808u), 902u, 2985u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e9 = {
-	VADER_STATIC_HEADER(1807u), 903u, 2965u,
+	VADER_STATIC_HEADER(1808u), 903u, 2965u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_8_e10 = {
-	VADER_STATIC_HEADER(1807u), 904u, 3119u,
+	VADER_STATIC_HEADER(1808u), 904u, 3119u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 11) vader_data_8_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 11u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 11u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_8_e10),
 	},
 };
 const vader_array_t vader_data_8 = VADER_STATIC_ARRAY(484u, 11u, &vader_data_8_buf);
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e0 = {
-	VADER_STATIC_HEADER(1807u), 941u, 3744u,
+	VADER_STATIC_HEADER(1808u), 941u, 3744u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e1 = {
-	VADER_STATIC_HEADER(1807u), 942u, 2668u,
+	VADER_STATIC_HEADER(1808u), 942u, 2668u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e2 = {
-	VADER_STATIC_HEADER(1807u), 943u, 2659u,
+	VADER_STATIC_HEADER(1808u), 943u, 2659u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e3 = {
-	VADER_STATIC_HEADER(1807u), 944u, 2657u,
+	VADER_STATIC_HEADER(1808u), 944u, 2657u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e4 = {
-	VADER_STATIC_HEADER(1807u), 945u, 2653u,
+	VADER_STATIC_HEADER(1808u), 945u, 2653u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e5 = {
-	VADER_STATIC_HEADER(1807u), 946u, 2655u,
+	VADER_STATIC_HEADER(1808u), 946u, 2655u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e6 = {
-	VADER_STATIC_HEADER(1807u), 947u, 3231u,
+	VADER_STATIC_HEADER(1808u), 947u, 3231u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e7 = {
-	VADER_STATIC_HEADER(1807u), 948u, 3522u,
+	VADER_STATIC_HEADER(1808u), 948u, 3522u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e8 = {
-	VADER_STATIC_HEADER(1807u), 949u, 3750u,
+	VADER_STATIC_HEADER(1808u), 949u, 3750u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e9 = {
-	VADER_STATIC_HEADER(1807u), 950u, 3159u,
+	VADER_STATIC_HEADER(1808u), 950u, 3159u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e10 = {
-	VADER_STATIC_HEADER(1807u), 951u, 578u,
+	VADER_STATIC_HEADER(1808u), 951u, 578u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e11 = {
-	VADER_STATIC_HEADER(1807u), 952u, 2035u,
+	VADER_STATIC_HEADER(1808u), 952u, 2035u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e12 = {
-	VADER_STATIC_HEADER(1807u), 953u, 3650u,
+	VADER_STATIC_HEADER(1808u), 953u, 3650u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e13 = {
-	VADER_STATIC_HEADER(1807u), 954u, 1889u,
+	VADER_STATIC_HEADER(1808u), 954u, 1889u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e14 = {
-	VADER_STATIC_HEADER(1807u), 955u, 2999u,
+	VADER_STATIC_HEADER(1808u), 955u, 2999u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e15 = {
-	VADER_STATIC_HEADER(1807u), 956u, 2686u,
+	VADER_STATIC_HEADER(1808u), 956u, 2686u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e16 = {
-	VADER_STATIC_HEADER(1807u), 957u, 4073u,
+	VADER_STATIC_HEADER(1808u), 957u, 4073u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e17 = {
-	VADER_STATIC_HEADER(1807u), 958u, 2524u,
+	VADER_STATIC_HEADER(1808u), 958u, 2524u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e18 = {
-	VADER_STATIC_HEADER(1807u), 959u, 2456u,
+	VADER_STATIC_HEADER(1808u), 959u, 2456u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e19 = {
-	VADER_STATIC_HEADER(1807u), 960u, 2131u,
+	VADER_STATIC_HEADER(1808u), 960u, 2131u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e20 = {
-	VADER_STATIC_HEADER(1807u), 961u, 2037u,
+	VADER_STATIC_HEADER(1808u), 961u, 2037u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e21 = {
-	VADER_STATIC_HEADER(1807u), 962u, 1810u,
+	VADER_STATIC_HEADER(1808u), 962u, 1810u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e22 = {
-	VADER_STATIC_HEADER(1807u), 963u, 1959u,
+	VADER_STATIC_HEADER(1808u), 963u, 1959u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e23 = {
-	VADER_STATIC_HEADER(1807u), 964u, 2141u,
+	VADER_STATIC_HEADER(1808u), 964u, 2141u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e24 = {
-	VADER_STATIC_HEADER(1807u), 965u, 1991u,
+	VADER_STATIC_HEADER(1808u), 965u, 1991u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e25 = {
-	VADER_STATIC_HEADER(1807u), 966u, 2104u,
+	VADER_STATIC_HEADER(1808u), 966u, 2104u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e26 = {
-	VADER_STATIC_HEADER(1807u), 967u, 2154u,
+	VADER_STATIC_HEADER(1808u), 967u, 2154u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e27 = {
-	VADER_STATIC_HEADER(1807u), 968u, 3637u,
+	VADER_STATIC_HEADER(1808u), 968u, 3637u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e28 = {
-	VADER_STATIC_HEADER(1807u), 969u, 2052u,
+	VADER_STATIC_HEADER(1808u), 969u, 2052u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e29 = {
-	VADER_STATIC_HEADER(1807u), 970u, 2039u,
+	VADER_STATIC_HEADER(1808u), 970u, 2039u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e30 = {
-	VADER_STATIC_HEADER(1807u), 971u, 2053u,
+	VADER_STATIC_HEADER(1808u), 971u, 2053u,
 };
 const struct vader_struct_toolchain_diagnostics$CodeInfo_t vader_data_9_e31 = {
-	VADER_STATIC_HEADER(1807u), 972u, 2036u,
+	VADER_STATIC_HEADER(1808u), 972u, 2036u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 32) vader_data_9_buf = {
-	VADER_STATIC_BUF_HEADER(1807u, VADER_ARRAY_KIND_BOXED, 32u),
+	VADER_STATIC_BUF_HEADER(1808u, VADER_ARRAY_KIND_BOXED, 32u),
 	.slots = {
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e0),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e1),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e2),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e3),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e4),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e5),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e6),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e7),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e8),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e9),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e10),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e11),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e12),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e13),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e14),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e15),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e16),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e17),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e18),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e19),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e20),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e21),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e22),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e23),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e24),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e25),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e26),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e27),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e28),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e29),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e30),
-		VADER_STATIC_BOX(1807u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e31),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e0),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e1),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e2),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e3),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e4),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e5),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e6),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e7),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e8),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e9),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e10),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e11),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e12),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e13),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e14),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e15),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e16),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e17),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e18),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e19),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e20),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e21),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e22),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e23),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e24),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e25),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e26),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e27),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e28),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e29),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e30),
+		VADER_STATIC_BOX(1808u, obj, (void*) (struct vader_struct_toolchain_diagnostics$CodeInfo_t*) &vader_data_9_e31),
 	},
 };
 const vader_array_t vader_data_9 = VADER_STATIC_ARRAY(484u, 32u, &vader_data_9_buf);
@@ -8858,72 +8858,72 @@ const VADER_ARRAY_STATIC_BUF(uint8_t, 4) vader_data_10_buf = {
 };
 const vader_array_t vader_data_10 = VADER_STATIC_ARRAY(420u, 4u, &vader_data_10_buf);
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e0 = {
-	VADER_STATIC_HEADER(2055u), 2761u,
+	VADER_STATIC_HEADER(2056u), 2761u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e1 = {
-	VADER_STATIC_HEADER(2055u), 3518u,
+	VADER_STATIC_HEADER(2056u), 3518u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e2 = {
-	VADER_STATIC_HEADER(2055u), 2609u,
+	VADER_STATIC_HEADER(2056u), 2609u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e3 = {
-	VADER_STATIC_HEADER(2055u), 3655u,
+	VADER_STATIC_HEADER(2056u), 3655u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e4 = {
-	VADER_STATIC_HEADER(2055u), 2917u,
+	VADER_STATIC_HEADER(2056u), 2917u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e5 = {
-	VADER_STATIC_HEADER(2055u), 3680u,
+	VADER_STATIC_HEADER(2056u), 3680u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e6 = {
-	VADER_STATIC_HEADER(2055u), 2479u,
+	VADER_STATIC_HEADER(2056u), 2479u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e7 = {
-	VADER_STATIC_HEADER(2055u), 2930u,
+	VADER_STATIC_HEADER(2056u), 2930u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e8 = {
-	VADER_STATIC_HEADER(2055u), 3299u,
+	VADER_STATIC_HEADER(2056u), 3299u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e9 = {
-	VADER_STATIC_HEADER(2055u), 3681u,
+	VADER_STATIC_HEADER(2056u), 3681u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e10 = {
-	VADER_STATIC_HEADER(2055u), 3079u,
+	VADER_STATIC_HEADER(2056u), 3079u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e11 = {
-	VADER_STATIC_HEADER(2055u), 2261u,
+	VADER_STATIC_HEADER(2056u), 2261u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e12 = {
-	VADER_STATIC_HEADER(2055u), 2323u,
+	VADER_STATIC_HEADER(2056u), 2323u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e13 = {
-	VADER_STATIC_HEADER(2055u), 2322u,
+	VADER_STATIC_HEADER(2056u), 2322u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e14 = {
-	VADER_STATIC_HEADER(2055u), 3546u,
+	VADER_STATIC_HEADER(2056u), 3546u,
 };
 const struct vader_struct_vader_core_symbol$SymbolKindInfo_t vader_data_11_e15 = {
-	VADER_STATIC_HEADER(2055u), 2827u,
+	VADER_STATIC_HEADER(2056u), 2827u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 16) vader_data_11_buf = {
-	VADER_STATIC_BUF_HEADER(2055u, VADER_ARRAY_KIND_BOXED, 16u),
+	VADER_STATIC_BUF_HEADER(2056u, VADER_ARRAY_KIND_BOXED, 16u),
 	.slots = {
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e0),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e1),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e2),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e3),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e4),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e5),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e6),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e7),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e8),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e9),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e10),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e11),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e12),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e13),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e14),
-		VADER_STATIC_BOX(2055u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e15),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e0),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e1),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e2),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e3),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e4),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e5),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e6),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e7),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e8),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e9),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e10),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e11),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e12),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e13),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e14),
+		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_symbol$SymbolKindInfo_t*) &vader_data_11_e15),
 	},
 };
 const vader_array_t vader_data_11 = VADER_STATIC_ARRAY(622u, 16u, &vader_data_11_buf);
@@ -8954,62 +8954,62 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 3) vader_data_14_buf = {
 };
 const vader_array_t vader_data_14 = VADER_STATIC_ARRAY(417u, 3u, &vader_data_14_buf);
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 0) vader_data_15_buf = {
-	VADER_STATIC_BUF_HEADER(2419u, VADER_ARRAY_KIND_BOXED, 0u), .slots = { },
+	VADER_STATIC_BUF_HEADER(2420u, VADER_ARRAY_KIND_BOXED, 0u), .slots = { },
 };
 const vader_array_t vader_data_15 = VADER_STATIC_ARRAY(766u, 0u, &vader_data_15_buf);
 const struct vader_struct_vader_front_typecheck$UnsettledCallee_t vader_data_16_e0 = {
-	VADER_STATIC_HEADER(2458u),
+	VADER_STATIC_HEADER(2459u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_16_buf = {
-	VADER_STATIC_BUF_HEADER(2458u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2459u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2458u, obj, (void*) (struct vader_struct_vader_front_typecheck$UnsettledCallee_t*) &vader_data_16_e0),
+		VADER_STATIC_BOX(2459u, obj, (void*) (struct vader_struct_vader_front_typecheck$UnsettledCallee_t*) &vader_data_16_e0),
 	},
 };
 const vader_array_t vader_data_16 = VADER_STATIC_ARRAY(781u, 1u, &vader_data_16_buf);
 const struct vader_struct_vader_front_typecheck$ErroneousCallee_t vader_data_17_e0 = {
-	VADER_STATIC_HEADER(2401u),
+	VADER_STATIC_HEADER(2402u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_17_buf = {
-	VADER_STATIC_BUF_HEADER(2401u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2402u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2401u, obj, (void*) (struct vader_struct_vader_front_typecheck$ErroneousCallee_t*) &vader_data_17_e0),
+		VADER_STATIC_BOX(2402u, obj, (void*) (struct vader_struct_vader_front_typecheck$ErroneousCallee_t*) &vader_data_17_e0),
 	},
 };
 const vader_array_t vader_data_17 = VADER_STATIC_ARRAY(757u, 1u, &vader_data_17_buf);
 const struct vader_struct_vader_front_typecheck$Builtin_t vader_data_18_e0 = {
-	VADER_STATIC_HEADER(2385u),
+	VADER_STATIC_HEADER(2386u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_18_buf = {
-	VADER_STATIC_BUF_HEADER(2385u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2386u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2385u, obj, (void*) (struct vader_struct_vader_front_typecheck$Builtin_t*) &vader_data_18_e0),
+		VADER_STATIC_BOX(2386u, obj, (void*) (struct vader_struct_vader_front_typecheck$Builtin_t*) &vader_data_18_e0),
 	},
 };
 const vader_array_t vader_data_18 = VADER_STATIC_ARRAY(749u, 1u, &vader_data_18_buf);
 const struct vader_struct_vader_front_typecheck$FnValue_t vader_data_19_e0 = {
-	VADER_STATIC_HEADER(2407u),
+	VADER_STATIC_HEADER(2408u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_19_buf = {
-	VADER_STATIC_BUF_HEADER(2407u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2408u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2407u, obj, (void*) (struct vader_struct_vader_front_typecheck$FnValue_t*) &vader_data_19_e0),
+		VADER_STATIC_BOX(2408u, obj, (void*) (struct vader_struct_vader_front_typecheck$FnValue_t*) &vader_data_19_e0),
 	},
 };
 const vader_array_t vader_data_19 = VADER_STATIC_ARRAY(760u, 1u, &vader_data_19_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_20_e0_f0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(9223372036854775808),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(9223372036854775808),
 	(int64_t) UINT64_C(9223372036854775807), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$RangeType_t vader_data_20_e0 = {
-	VADER_STATIC_HEADER(2069u),
+	VADER_STATIC_HEADER(2070u),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_20_e0_f0, 2882u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_20_buf = {
-	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2070u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_20_e0),
+		VADER_STATIC_BOX(2070u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_20_e0),
 	},
 };
 const vader_array_t vader_data_20 = VADER_STATIC_ARRAY(632u, 1u, &vader_data_20_buf);
@@ -9018,66 +9018,66 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 0) vader_data_21_buf = {
 };
 const vader_array_t vader_data_21 = VADER_STATIC_ARRAY(413u, 0u, &vader_data_21_buf);
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 0) vader_data_22_buf = {
-	VADER_STATIC_BUF_HEADER(2420u, VADER_ARRAY_KIND_BOXED, 0u), .slots = { },
+	VADER_STATIC_BUF_HEADER(2421u, VADER_ARRAY_KIND_BOXED, 0u), .slots = { },
 };
 const vader_array_t vader_data_22 = VADER_STATIC_ARRAY(767u, 0u, &vader_data_22_buf);
 const struct vader_struct_vader_lower_ir$MentionKinds_t vader_data_23_e0 = {
-	VADER_STATIC_HEADER(2592u), (uint8_t) UINT64_C(1), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2593u), (uint8_t) UINT64_C(1), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_23_buf = {
-	VADER_STATIC_BUF_HEADER(2592u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2593u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2592u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_23_e0),
+		VADER_STATIC_BOX(2593u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_23_e0),
 	},
 };
 const vader_array_t vader_data_23 = VADER_STATIC_ARRAY(819u, 1u, &vader_data_23_buf);
 const struct vader_struct_vader_lower$EqualsTarget_t vader_data_24_e0 = {
-	VADER_STATIC_HEADER(2485u),
+	VADER_STATIC_HEADER(2486u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_24_buf = {
-	VADER_STATIC_BUF_HEADER(2485u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2486u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2485u, obj, (void*) (struct vader_struct_vader_lower$EqualsTarget_t*) &vader_data_24_e0),
+		VADER_STATIC_BOX(2486u, obj, (void*) (struct vader_struct_vader_lower$EqualsTarget_t*) &vader_data_24_e0),
 	},
 };
 const vader_array_t vader_data_24 = VADER_STATIC_ARRAY(790u, 1u, &vader_data_24_buf);
 const struct vader_struct_vader_lower$SplicedLanding_t vader_data_25_e0 = {
-	VADER_STATIC_HEADER(2524u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2525u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_25_buf = {
-	VADER_STATIC_BUF_HEADER(2524u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2525u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2524u, obj, (void*) (struct vader_struct_vader_lower$SplicedLanding_t*) &vader_data_25_e0),
+		VADER_STATIC_BOX(2525u, obj, (void*) (struct vader_struct_vader_lower$SplicedLanding_t*) &vader_data_25_e0),
 	},
 };
 const vader_array_t vader_data_25 = VADER_STATIC_ARRAY(805u, 1u, &vader_data_25_buf);
 const struct vader_struct_vader_lower$SplicedLanding_t vader_data_26_e0 = {
-	VADER_STATIC_HEADER(2524u), (uint8_t) UINT64_C(1), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2525u), (uint8_t) UINT64_C(1), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_26_buf = {
-	VADER_STATIC_BUF_HEADER(2524u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2525u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2524u, obj, (void*) (struct vader_struct_vader_lower$SplicedLanding_t*) &vader_data_26_e0),
+		VADER_STATIC_BOX(2525u, obj, (void*) (struct vader_struct_vader_lower$SplicedLanding_t*) &vader_data_26_e0),
 	},
 };
 const vader_array_t vader_data_26 = VADER_STATIC_ARRAY(805u, 1u, &vader_data_26_buf);
 const struct vader_struct_vader_core_bytecode$BcRef_t vader_data_27_e0 = {
-	VADER_STATIC_HEADER(1891u), 0u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(1892u), 0u, (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_27_buf = {
-	VADER_STATIC_BUF_HEADER(1891u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1892u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1891u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcRef_t*) &vader_data_27_e0),
+		VADER_STATIC_BOX(1892u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcRef_t*) &vader_data_27_e0),
 	},
 };
 const vader_array_t vader_data_27 = VADER_STATIC_ARRAY(513u, 1u, &vader_data_27_buf);
 const struct vader_struct_vader_core_bytecode$BcRef_t vader_data_28_e0 = {
-	VADER_STATIC_HEADER(1891u), 0u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(1892u), 0u, (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_28_buf = {
-	VADER_STATIC_BUF_HEADER(1891u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1892u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1891u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcRef_t*) &vader_data_28_e0),
+		VADER_STATIC_BOX(1892u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcRef_t*) &vader_data_28_e0),
 	},
 };
 const vader_array_t vader_data_28 = VADER_STATIC_ARRAY(513u, 1u, &vader_data_28_buf);
@@ -9261,260 +9261,260 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_30_buf = {
 };
 const vader_array_t vader_data_30 = VADER_STATIC_ARRAY(437u, 1u, &vader_data_30_buf);
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e0 = {
-	VADER_STATIC_HEADER(2011u), 2335u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2335u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e1 = {
-	VADER_STATIC_HEADER(2011u), 2339u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2339u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e2 = {
-	VADER_STATIC_HEADER(2011u), 2528u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2528u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e3 = {
-	VADER_STATIC_HEADER(2011u), 2444u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2444u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e4 = {
-	VADER_STATIC_HEADER(2011u), 2504u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2504u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e5 = {
-	VADER_STATIC_HEADER(2011u), 2445u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2445u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e6 = {
-	VADER_STATIC_HEADER(2011u), 3452u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3452u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e7 = {
-	VADER_STATIC_HEADER(2011u), 3551u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3551u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e8 = {
-	VADER_STATIC_HEADER(2011u), 4043u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4043u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e9 = {
-	VADER_STATIC_HEADER(2011u), 3304u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3304u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e10 = {
-	VADER_STATIC_HEADER(2011u), 3303u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 3303u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e11 = {
-	VADER_STATIC_HEADER(2011u), 4003u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4003u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e12 = {
-	VADER_STATIC_HEADER(2011u), 3443u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 3443u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e13 = {
-	VADER_STATIC_HEADER(2011u), 2382u, (uint8_t) UINT64_C(2),
+	VADER_STATIC_HEADER(2012u), 2382u, (uint8_t) UINT64_C(2),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e14 = {
-	VADER_STATIC_HEADER(2011u), 2509u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2509u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e15 = {
-	VADER_STATIC_HEADER(2011u), 3011u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3011u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e16 = {
-	VADER_STATIC_HEADER(2011u), 3012u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3012u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e17 = {
-	VADER_STATIC_HEADER(2011u), 3561u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3561u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e18 = {
-	VADER_STATIC_HEADER(2011u), 4019u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4019u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e19 = {
-	VADER_STATIC_HEADER(2011u), 4018u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4018u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e20 = {
-	VADER_STATIC_HEADER(2011u), 3086u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 3086u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e21 = {
-	VADER_STATIC_HEADER(2011u), 3761u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3761u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e22 = {
-	VADER_STATIC_HEADER(2011u), 3176u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 3176u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e23 = {
-	VADER_STATIC_HEADER(2011u), 3177u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3177u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e24 = {
-	VADER_STATIC_HEADER(2011u), 3178u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 3178u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e25 = {
-	VADER_STATIC_HEADER(2011u), 3305u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 3305u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e26 = {
-	VADER_STATIC_HEADER(2011u), 3306u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3306u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e27 = {
-	VADER_STATIC_HEADER(2011u), 2419u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 2419u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e28 = {
-	VADER_STATIC_HEADER(2011u), 2424u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2424u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e29 = {
-	VADER_STATIC_HEADER(2011u), 2421u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2421u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e30 = {
-	VADER_STATIC_HEADER(2011u), 2418u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 2418u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e31 = {
-	VADER_STATIC_HEADER(2011u), 2423u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2423u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e32 = {
-	VADER_STATIC_HEADER(2011u), 2422u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2422u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e33 = {
-	VADER_STATIC_HEADER(2011u), 2420u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2420u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e34 = {
-	VADER_STATIC_HEADER(2011u), 2247u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2247u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e35 = {
-	VADER_STATIC_HEADER(2011u), 2248u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2248u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e36 = {
-	VADER_STATIC_HEADER(2011u), 2243u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2243u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e37 = {
-	VADER_STATIC_HEADER(2011u), 2245u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2245u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e38 = {
-	VADER_STATIC_HEADER(2011u), 3491u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3491u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e39 = {
-	VADER_STATIC_HEADER(2011u), 4002u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 4002u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e40 = {
-	VADER_STATIC_HEADER(2011u), 4011u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 4011u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e41 = {
-	VADER_STATIC_HEADER(2011u), 4009u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 4009u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e42 = {
-	VADER_STATIC_HEADER(2011u), 4010u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4010u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e43 = {
-	VADER_STATIC_HEADER(2011u), 4008u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4008u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e44 = {
-	VADER_STATIC_HEADER(2011u), 4014u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4014u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e45 = {
-	VADER_STATIC_HEADER(2011u), 4016u, (uint8_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2012u), 4016u, (uint8_t) UINT64_C(3),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e46 = {
-	VADER_STATIC_HEADER(2011u), 4015u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4015u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e47 = {
-	VADER_STATIC_HEADER(2011u), 4017u, (uint8_t) UINT64_C(2),
+	VADER_STATIC_HEADER(2012u), 4017u, (uint8_t) UINT64_C(2),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e48 = {
-	VADER_STATIC_HEADER(2011u), 4013u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 4013u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e49 = {
-	VADER_STATIC_HEADER(2011u), 4012u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 4012u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e50 = {
-	VADER_STATIC_HEADER(2011u), 3296u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 3296u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e51 = {
-	VADER_STATIC_HEADER(2011u), 2508u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2508u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e52 = {
-	VADER_STATIC_HEADER(2011u), 2507u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 2507u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e53 = {
-	VADER_STATIC_HEADER(2011u), 2362u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2362u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e54 = {
-	VADER_STATIC_HEADER(2011u), 2348u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2348u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e55 = {
-	VADER_STATIC_HEADER(2011u), 2364u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2364u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e56 = {
-	VADER_STATIC_HEADER(2011u), 2467u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2467u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e57 = {
-	VADER_STATIC_HEADER(2011u), 3420u, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2012u), 3420u, (uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e58 = {
-	VADER_STATIC_HEADER(2011u), 2722u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2722u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e59 = {
-	VADER_STATIC_HEADER(2011u), 2724u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2724u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e60 = {
-	VADER_STATIC_HEADER(2011u), 2726u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2726u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e61 = {
-	VADER_STATIC_HEADER(2011u), 2719u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2719u, (uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_bytecode$ServiceFacts_t vader_data_31_e62 = {
-	VADER_STATIC_HEADER(2011u), 2721u, (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2012u), 2721u, (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 63) vader_data_31_buf = {
-	VADER_STATIC_BUF_HEADER(2011u, VADER_ARRAY_KIND_BOXED, 63u),
+	VADER_STATIC_BUF_HEADER(2012u, VADER_ARRAY_KIND_BOXED, 63u),
 	.slots = {
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e0),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e1),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e2),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e3),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e4),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e5),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e6),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e7),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e8),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e9),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e10),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e11),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e12),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e13),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e14),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e15),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e16),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e17),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e18),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e19),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e20),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e21),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e22),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e23),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e24),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e25),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e26),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e27),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e28),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e29),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e30),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e31),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e32),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e33),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e34),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e35),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e36),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e37),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e38),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e39),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e40),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e41),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e42),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e43),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e44),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e45),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e46),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e47),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e48),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e49),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e50),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e51),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e52),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e53),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e54),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e55),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e56),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e57),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e58),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e59),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e60),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e61),
-		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e62),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e0),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e1),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e2),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e3),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e4),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e5),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e6),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e7),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e8),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e9),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e10),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e11),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e12),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e13),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e14),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e15),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e16),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e17),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e18),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e19),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e20),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e21),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e22),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e23),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e24),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e25),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e26),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e27),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e28),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e29),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e30),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e31),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e32),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e33),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e34),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e35),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e36),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e37),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e38),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e39),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e40),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e41),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e42),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e43),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e44),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e45),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e46),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e47),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e48),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e49),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e50),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e51),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e52),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e53),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e54),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e55),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e56),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e57),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e58),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e59),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e60),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e61),
+		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$ServiceFacts_t*) &vader_data_31_e62),
 	},
 };
 const vader_array_t vader_data_31 = VADER_STATIC_ARRAY(594u, 63u, &vader_data_31_buf);
@@ -9585,263 +9585,263 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 7) vader_data_36_buf = {
 	},
 };
 const vader_array_t vader_data_36 = VADER_STATIC_ARRAY(417u, 7u, &vader_data_36_buf);
-const struct vader_struct_vader_vm$NullVal_t vader_data_37_e0 = { VADER_STATIC_HEADER(2743u) };
+const struct vader_struct_vader_vm$NullVal_t vader_data_37_e0 = { VADER_STATIC_HEADER(2744u) };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_37_buf = {
-	VADER_STATIC_BUF_HEADER(2743u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2744u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2743u, obj, (void*) (struct vader_struct_vader_vm$NullVal_t*) &vader_data_37_e0),
+		VADER_STATIC_BOX(2744u, obj, (void*) (struct vader_struct_vader_vm$NullVal_t*) &vader_data_37_e0),
 	},
 };
 const vader_array_t vader_data_37 = VADER_STATIC_ARRAY(864u, 1u, &vader_data_37_buf);
 const struct vader_struct_vader_front_comptime$EvalResult_t vader_data_38_e0 = {
-	VADER_STATIC_HEADER(2235u), (void*) NULL, (void*) NULL, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2236u), (void*) NULL, (void*) NULL, (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_38_buf = {
-	VADER_STATIC_BUF_HEADER(2235u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2236u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2235u, obj, (void*) (struct vader_struct_vader_front_comptime$EvalResult_t*) &vader_data_38_e0),
+		VADER_STATIC_BOX(2236u, obj, (void*) (struct vader_struct_vader_front_comptime$EvalResult_t*) &vader_data_38_e0),
 	},
 };
 const vader_array_t vader_data_38 = VADER_STATIC_ARRAY(676u, 1u, &vader_data_38_buf);
 const struct vader_struct_vader_front_comptime$NullValue_t vader_data_39_e0 = {
-	VADER_STATIC_HEADER(2241u),
+	VADER_STATIC_HEADER(2242u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_39_buf = {
-	VADER_STATIC_BUF_HEADER(2241u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2242u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2241u, obj, (void*) (struct vader_struct_vader_front_comptime$NullValue_t*) &vader_data_39_e0),
+		VADER_STATIC_BOX(2242u, obj, (void*) (struct vader_struct_vader_front_comptime$NullValue_t*) &vader_data_39_e0),
 	},
 };
 const vader_array_t vader_data_39 = VADER_STATIC_ARRAY(678u, 1u, &vader_data_39_buf);
 const struct vader_struct_vader_front_comptime$BoolValue_t vader_data_40_e0 = {
-	VADER_STATIC_HEADER(2229u), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2230u), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_40_buf = {
-	VADER_STATIC_BUF_HEADER(2229u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2230u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2229u, obj, (void*) (struct vader_struct_vader_front_comptime$BoolValue_t*) &vader_data_40_e0),
+		VADER_STATIC_BOX(2230u, obj, (void*) (struct vader_struct_vader_front_comptime$BoolValue_t*) &vader_data_40_e0),
 	},
 };
 const vader_array_t vader_data_40 = VADER_STATIC_ARRAY(675u, 1u, &vader_data_40_buf);
 const struct vader_struct_vader_front_comptime$BoolValue_t vader_data_41_e0 = {
-	VADER_STATIC_HEADER(2229u), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2230u), (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_41_buf = {
-	VADER_STATIC_BUF_HEADER(2229u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2230u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2229u, obj, (void*) (struct vader_struct_vader_front_comptime$BoolValue_t*) &vader_data_41_e0),
+		VADER_STATIC_BOX(2230u, obj, (void*) (struct vader_struct_vader_front_comptime$BoolValue_t*) &vader_data_41_e0),
 	},
 };
 const vader_array_t vader_data_41 = VADER_STATIC_ARRAY(675u, 1u, &vader_data_41_buf);
 const struct vader_struct_vader_front_comptime$EvalResult_t vader_data_42_e0 = {
-	VADER_STATIC_HEADER(2235u), (void*) NULL, (void*) NULL, (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2236u), (void*) NULL, (void*) NULL, (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_42_buf = {
-	VADER_STATIC_BUF_HEADER(2235u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2236u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2235u, obj, (void*) (struct vader_struct_vader_front_comptime$EvalResult_t*) &vader_data_42_e0),
+		VADER_STATIC_BOX(2236u, obj, (void*) (struct vader_struct_vader_front_comptime$EvalResult_t*) &vader_data_42_e0),
 	},
 };
 const vader_array_t vader_data_42 = VADER_STATIC_ARRAY(676u, 1u, &vader_data_42_buf);
 const struct vader_struct_vader_pipeline_check$StageKey_t vader_data_43_e0 = {
-	VADER_STATIC_HEADER(2703u), 0u,
+	VADER_STATIC_HEADER(2704u), 0u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_43_buf = {
-	VADER_STATIC_BUF_HEADER(2703u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2704u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2703u, obj, (void*) (struct vader_struct_vader_pipeline_check$StageKey_t*) &vader_data_43_e0),
+		VADER_STATIC_BOX(2704u, obj, (void*) (struct vader_struct_vader_pipeline_check$StageKey_t*) &vader_data_43_e0),
 	},
 };
 const vader_array_t vader_data_43 = VADER_STATIC_ARRAY(845u, 1u, &vader_data_43_buf);
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e0 = {
-	VADER_STATIC_HEADER(1761u), 3437u, 2882u, 687u, 1282u, 0u,
+	VADER_STATIC_HEADER(1762u), 3437u, 2882u, 687u, 1282u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e1 = {
-	VADER_STATIC_HEADER(1761u), 2124u, 2882u, 667u, 699u, 0u,
+	VADER_STATIC_HEADER(1762u), 2124u, 2882u, 667u, 699u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e2 = {
-	VADER_STATIC_HEADER(1761u), 3694u, 3502u, 690u, 981u, 0u,
+	VADER_STATIC_HEADER(1762u), 3694u, 3502u, 690u, 981u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e3 = {
-	VADER_STATIC_HEADER(1761u), 3692u, 3502u, 689u, 1202u, 0u,
+	VADER_STATIC_HEADER(1762u), 3692u, 3502u, 689u, 1202u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e4 = {
-	VADER_STATIC_HEADER(1761u), 2742u, 2882u, 677u, 934u, 0u,
+	VADER_STATIC_HEADER(1762u), 2742u, 2882u, 677u, 934u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e5 = {
-	VADER_STATIC_HEADER(1761u), 3984u, 2882u, 693u, 935u, 0u,
+	VADER_STATIC_HEADER(1762u), 3984u, 2882u, 693u, 935u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e6 = {
-	VADER_STATIC_HEADER(1761u), 2744u, 2882u, 678u, 573u, 0u,
+	VADER_STATIC_HEADER(1762u), 2744u, 2882u, 678u, 573u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e7 = {
-	VADER_STATIC_HEADER(1761u), 3410u, 2276u, 685u, 1210u, 0u,
+	VADER_STATIC_HEADER(1762u), 3410u, 2276u, 685u, 1210u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e8 = {
-	VADER_STATIC_HEADER(1761u), 3158u, 3416u, 684u, 1199u, 0u,
+	VADER_STATIC_HEADER(1762u), 3158u, 3416u, 684u, 1199u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e9 = {
-	VADER_STATIC_HEADER(1761u), 3132u, 3416u, 683u, 1198u, 0u,
+	VADER_STATIC_HEADER(1762u), 3132u, 3416u, 683u, 1198u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e10 = {
-	VADER_STATIC_HEADER(1761u), 3696u, 3674u, 691u, 1203u, 0u,
+	VADER_STATIC_HEADER(1762u), 3696u, 3674u, 691u, 1203u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e11 = {
-	VADER_STATIC_HEADER(1761u), 2748u, 2741u, 682u, 1197u, 0u,
+	VADER_STATIC_HEADER(1762u), 2748u, 2741u, 682u, 1197u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e12 = {
-	VADER_STATIC_HEADER(1761u), 3687u, 3688u, 688u, 1204u, 0u,
+	VADER_STATIC_HEADER(1762u), 3687u, 3688u, 688u, 1204u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e13 = {
-	VADER_STATIC_HEADER(1761u), 2729u, 2729u, 676u, 1196u, 0u,
+	VADER_STATIC_HEADER(1762u), 2729u, 2729u, 676u, 1196u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e14 = {
-	VADER_STATIC_HEADER(1761u), 2523u, 2523u, 674u, 1205u, 0u,
+	VADER_STATIC_HEADER(1762u), 2523u, 2523u, 674u, 1205u, 0u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e15 = {
-	VADER_STATIC_HEADER(1761u), 2377u, 2377u, 671u, 1201u, 3436u,
+	VADER_STATIC_HEADER(1762u), 2377u, 2377u, 671u, 1201u, 3436u,
 };
 const struct vader_struct_toolchain_ast$IntrinsicInfo_t vader_data_44_e16 = {
-	VADER_STATIC_HEADER(1761u), 2359u, 2359u, 670u, 1200u, 2503u,
+	VADER_STATIC_HEADER(1762u), 2359u, 2359u, 670u, 1200u, 2503u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 17) vader_data_44_buf = {
-	VADER_STATIC_BUF_HEADER(1761u, VADER_ARRAY_KIND_BOXED, 17u),
+	VADER_STATIC_BUF_HEADER(1762u, VADER_ARRAY_KIND_BOXED, 17u),
 	.slots = {
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e0),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e1),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e2),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e3),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e4),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e5),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e6),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e7),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e8),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e9),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e10),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e11),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e12),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e13),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e14),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e15),
-		VADER_STATIC_BOX(1761u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e16),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e0),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e1),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e2),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e3),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e4),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e5),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e6),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e7),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e8),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e9),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e10),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e11),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e12),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e13),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e14),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e15),
+		VADER_STATIC_BOX(1762u, obj, (void*) (struct vader_struct_toolchain_ast$IntrinsicInfo_t*) &vader_data_44_e16),
 	},
 };
 const vader_array_t vader_data_44 = VADER_STATIC_ARRAY(470u, 17u, &vader_data_44_buf);
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e0 = {
-	VADER_STATIC_HEADER(1722u), 2122u,
+	VADER_STATIC_HEADER(1723u), 2122u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e1 = {
-	VADER_STATIC_HEADER(1722u), 2126u,
+	VADER_STATIC_HEADER(1723u), 2126u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e2 = {
-	VADER_STATIC_HEADER(1722u), 2231u,
+	VADER_STATIC_HEADER(1723u), 2231u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e3 = {
-	VADER_STATIC_HEADER(1722u), 2342u,
+	VADER_STATIC_HEADER(1723u), 2342u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e4 = {
-	VADER_STATIC_HEADER(1722u), 2347u,
+	VADER_STATIC_HEADER(1723u), 2347u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e5 = {
-	VADER_STATIC_HEADER(1722u), 2360u,
+	VADER_STATIC_HEADER(1723u), 2360u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e6 = {
-	VADER_STATIC_HEADER(1722u), 2361u,
+	VADER_STATIC_HEADER(1723u), 2361u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e7 = {
-	VADER_STATIC_HEADER(1722u), 2363u,
+	VADER_STATIC_HEADER(1723u), 2363u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e8 = {
-	VADER_STATIC_HEADER(1722u), 2457u,
+	VADER_STATIC_HEADER(1723u), 2457u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e9 = {
-	VADER_STATIC_HEADER(1722u), 2538u,
+	VADER_STATIC_HEADER(1723u), 2538u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e10 = {
-	VADER_STATIC_HEADER(1722u), 2550u,
+	VADER_STATIC_HEADER(1723u), 2550u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e11 = {
-	VADER_STATIC_HEADER(1722u), 2602u,
+	VADER_STATIC_HEADER(1723u), 2602u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e12 = {
-	VADER_STATIC_HEADER(1722u), 2687u,
+	VADER_STATIC_HEADER(1723u), 2687u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e13 = {
-	VADER_STATIC_HEADER(1722u), 2969u,
+	VADER_STATIC_HEADER(1723u), 2969u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e14 = {
-	VADER_STATIC_HEADER(1722u), 2973u,
+	VADER_STATIC_HEADER(1723u), 2973u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e15 = {
-	VADER_STATIC_HEADER(1722u), 3117u,
+	VADER_STATIC_HEADER(1723u), 3117u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e16 = {
-	VADER_STATIC_HEADER(1722u), 3229u,
+	VADER_STATIC_HEADER(1723u), 3229u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e17 = {
-	VADER_STATIC_HEADER(1722u), 3313u,
+	VADER_STATIC_HEADER(1723u), 3313u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e18 = {
-	VADER_STATIC_HEADER(1722u), 3396u,
+	VADER_STATIC_HEADER(1723u), 3396u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e19 = {
-	VADER_STATIC_HEADER(1722u), 3434u,
+	VADER_STATIC_HEADER(1723u), 3434u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e20 = {
-	VADER_STATIC_HEADER(1722u), 3556u,
+	VADER_STATIC_HEADER(1723u), 3556u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e21 = {
-	VADER_STATIC_HEADER(1722u), 3567u,
+	VADER_STATIC_HEADER(1723u), 3567u,
 };
 const struct vader_struct_toolchain_ast$DecoratorName_t vader_data_45_e22 = {
-	VADER_STATIC_HEADER(1722u), 3764u,
+	VADER_STATIC_HEADER(1723u), 3764u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 23) vader_data_45_buf = {
-	VADER_STATIC_BUF_HEADER(1722u, VADER_ARRAY_KIND_BOXED, 23u),
+	VADER_STATIC_BUF_HEADER(1723u, VADER_ARRAY_KIND_BOXED, 23u),
 	.slots = {
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e0),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e1),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e2),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e3),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e4),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e5),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e6),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e7),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e8),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e9),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e10),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e11),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e12),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e13),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e14),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e15),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e16),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e17),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e18),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e19),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e20),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e21),
-		VADER_STATIC_BOX(1722u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e22),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e0),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e1),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e2),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e3),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e4),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e5),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e6),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e7),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e8),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e9),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e10),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e11),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e12),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e13),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e14),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e15),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e16),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e17),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e18),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e19),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e20),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e21),
+		VADER_STATIC_BOX(1723u, obj, (void*) (struct vader_struct_toolchain_ast$DecoratorName_t*) &vader_data_45_e22),
 	},
 };
 const vader_array_t vader_data_45 = VADER_STATIC_ARRAY(458u, 23u, &vader_data_45_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_46_e0 = {
-	VADER_STATIC_HEADER(2068u), 3245u,
+	VADER_STATIC_HEADER(2069u), 3245u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_46_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_46_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_46_e0),
 	},
 };
 const vader_array_t vader_data_46 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_46_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_47_e0 = {
-	VADER_STATIC_HEADER(2068u), 3993u,
+	VADER_STATIC_HEADER(2069u), 3993u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_47_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_47_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_47_e0),
 	},
 };
 const vader_array_t vader_data_47 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_47_buf);
@@ -9851,236 +9851,236 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_48_buf = {
 };
 const vader_array_t vader_data_48 = VADER_STATIC_ARRAY(417u, 2u, &vader_data_48_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_49_e0 = {
-	VADER_STATIC_HEADER(2068u), 2276u,
+	VADER_STATIC_HEADER(2069u), 2276u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_49_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_49_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_49_e0),
 	},
 };
 const vader_array_t vader_data_49 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_49_buf);
 const struct vader_struct_vader_core_types$AnyType_t vader_data_50_e0 = {
-	VADER_STATIC_HEADER(2056u), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2057u), (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_50_buf = {
-	VADER_STATIC_BUF_HEADER(2056u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2057u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_types$AnyType_t*) &vader_data_50_e0),
+		VADER_STATIC_BOX(2057u, obj, (void*) (struct vader_struct_vader_core_types$AnyType_t*) &vader_data_50_e0),
 	},
 };
 const vader_array_t vader_data_50 = VADER_STATIC_ARRAY(623u, 1u, &vader_data_50_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_51_e0 = {
-	VADER_STATIC_HEADER(2068u), 746u,
+	VADER_STATIC_HEADER(2069u), 746u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_51_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_51_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_51_e0),
 	},
 };
 const vader_array_t vader_data_51 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_51_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_52_e0_f0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(9223372036854775808),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(9223372036854775808),
 	(int64_t) UINT64_C(9223372036854775807), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$RangeType_t vader_data_52_e0 = {
-	VADER_STATIC_HEADER(2069u),
+	VADER_STATIC_HEADER(2070u),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_52_e0_f0, 2882u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_52_buf = {
-	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2070u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_52_e0),
+		VADER_STATIC_BOX(2070u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_52_e0),
 	},
 };
 const vader_array_t vader_data_52 = VADER_STATIC_ARRAY(632u, 1u, &vader_data_52_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_53_e0_f0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(18446744071562067968),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(18446744071562067968),
 	(int64_t) UINT64_C(2147483647), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$RangeType_t vader_data_53_e0 = {
-	VADER_STATIC_HEADER(2069u),
+	VADER_STATIC_HEADER(2070u),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_53_e0_f0, 2860u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_53_buf = {
-	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2070u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_53_e0),
+		VADER_STATIC_BOX(2070u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_53_e0),
 	},
 };
 const vader_array_t vader_data_53 = VADER_STATIC_ARRAY(632u, 1u, &vader_data_53_buf);
 const struct vader_struct_vader_core_types$UnresolvedType_t vader_data_54_e0 = {
-	VADER_STATIC_HEADER(2082u),
+	VADER_STATIC_HEADER(2083u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_54_buf = {
-	VADER_STATIC_BUF_HEADER(2082u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2083u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2082u, obj, (void*) (struct vader_struct_vader_core_types$UnresolvedType_t*) &vader_data_54_e0),
+		VADER_STATIC_BOX(2083u, obj, (void*) (struct vader_struct_vader_core_types$UnresolvedType_t*) &vader_data_54_e0),
 	},
 };
 const vader_array_t vader_data_54 = VADER_STATIC_ARRAY(639u, 1u, &vader_data_54_buf);
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e0 = {
-	VADER_STATIC_HEADER(2067u), 2694u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2068u), 2694u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(1),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e1 = {
-	VADER_STATIC_HEADER(2067u), 2700u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2068u), 2700u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(1),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e2 = {
-	VADER_STATIC_HEADER(2067u), 2276u, (int64_t) UINT64_C(1), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 2276u, (int64_t) UINT64_C(1), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e3 = {
-	VADER_STATIC_HEADER(2067u), 2425u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 2425u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e4 = {
-	VADER_STATIC_HEADER(2067u), 3502u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 3502u, (int64_t) UINT64_C(4), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(1),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e5 = {
-	VADER_STATIC_HEADER(2067u), 3993u, (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 3993u, (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e6 = {
-	VADER_STATIC_HEADER(2067u), 3245u, (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 3245u, (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$PrimitiveMeta_t vader_data_55_e7 = {
-	VADER_STATIC_HEADER(2067u), 746u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2068u), 746u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 8) vader_data_55_buf = {
-	VADER_STATIC_BUF_HEADER(2067u, VADER_ARRAY_KIND_BOXED, 8u),
+	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 8u),
 	.slots = {
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e0),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e1),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e2),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e3),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e4),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e5),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e6),
-		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e7),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e0),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e1),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e2),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e3),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e4),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e5),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e6),
+		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveMeta_t*) &vader_data_55_e7),
 	},
 };
 const vader_array_t vader_data_55 = VADER_STATIC_ARRAY(630u, 8u, &vader_data_55_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_56_e0 = {
-	VADER_STATIC_HEADER(2068u), 2425u,
+	VADER_STATIC_HEADER(2069u), 2425u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_56_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_56_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_56_e0),
 	},
 };
 const vader_array_t vader_data_56 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_56_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_57_e0 = {
-	VADER_STATIC_HEADER(2068u), 2700u,
+	VADER_STATIC_HEADER(2069u), 2700u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_57_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_57_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_57_e0),
 	},
 };
 const vader_array_t vader_data_57 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_57_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_58_e0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(55295),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(55295),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_58_e1 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(57344), (int64_t) UINT64_C(1114111),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(57344), (int64_t) UINT64_C(1114111),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 2) vader_data_58_buf = {
-	VADER_STATIC_BUF_HEADER(2713u, VADER_ARRAY_KIND_BOXED, 2u),
+	VADER_STATIC_BUF_HEADER(2714u, VADER_ARRAY_KIND_BOXED, 2u),
 	.slots = {
-		VADER_STATIC_BOX(2713u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_58_e0),
-		VADER_STATIC_BOX(2713u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_58_e1),
+		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_58_e0),
+		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_58_e1),
 	},
 };
 const vader_array_t vader_data_58 = VADER_STATIC_ARRAY(852u, 2u, &vader_data_58_buf);
 const struct vader_struct_vader_core_types$NeverType_t vader_data_59_e0 = {
-	VADER_STATIC_HEADER(2066u),
+	VADER_STATIC_HEADER(2067u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_59_buf = {
-	VADER_STATIC_BUF_HEADER(2066u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2067u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2066u, obj, (void*) (struct vader_struct_vader_core_types$NeverType_t*) &vader_data_59_e0),
+		VADER_STATIC_BOX(2067u, obj, (void*) (struct vader_struct_vader_core_types$NeverType_t*) &vader_data_59_e0),
 	},
 };
 const vader_array_t vader_data_59 = VADER_STATIC_ARRAY(629u, 1u, &vader_data_59_buf);
 const struct vader_struct_vader_core_types$PrimitiveType_t vader_data_60_e0 = {
-	VADER_STATIC_HEADER(2068u), 3502u,
+	VADER_STATIC_HEADER(2069u), 3502u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_60_buf = {
-	VADER_STATIC_BUF_HEADER(2068u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2068u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_60_e0),
+		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$PrimitiveType_t*) &vader_data_60_e0),
 	},
 };
 const vader_array_t vader_data_60 = VADER_STATIC_ARRAY(631u, 1u, &vader_data_60_buf);
 const struct vader_struct_vader_core_types$FreeFloatType_t vader_data_61_e0 = {
-	VADER_STATIC_HEADER(2062u),
+	VADER_STATIC_HEADER(2063u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_61_buf = {
-	VADER_STATIC_BUF_HEADER(2062u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2063u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2062u, obj, (void*) (struct vader_struct_vader_core_types$FreeFloatType_t*) &vader_data_61_e0),
+		VADER_STATIC_BOX(2063u, obj, (void*) (struct vader_struct_vader_core_types$FreeFloatType_t*) &vader_data_61_e0),
 	},
 };
 const vader_array_t vader_data_61 = VADER_STATIC_ARRAY(625u, 1u, &vader_data_61_buf);
 const struct vader_struct_vader_core_types$FreeIntType_t vader_data_62_e0 = {
-	VADER_STATIC_HEADER(2063u),
+	VADER_STATIC_HEADER(2064u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_62_buf = {
-	VADER_STATIC_BUF_HEADER(2063u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2064u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2063u, obj, (void*) (struct vader_struct_vader_core_types$FreeIntType_t*) &vader_data_62_e0),
+		VADER_STATIC_BOX(2064u, obj, (void*) (struct vader_struct_vader_core_types$FreeIntType_t*) &vader_data_62_e0),
 	},
 };
 const vader_array_t vader_data_62 = VADER_STATIC_ARRAY(626u, 1u, &vader_data_62_buf);
 const struct vader_struct_vader_core_types$TypeMetaType_t vader_data_63_e0 = {
-	VADER_STATIC_HEADER(2077u),
+	VADER_STATIC_HEADER(2078u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_63_buf = {
-	VADER_STATIC_BUF_HEADER(2077u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2078u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2077u, obj, (void*) (struct vader_struct_vader_core_types$TypeMetaType_t*) &vader_data_63_e0),
+		VADER_STATIC_BOX(2078u, obj, (void*) (struct vader_struct_vader_core_types$TypeMetaType_t*) &vader_data_63_e0),
 	},
 };
 const vader_array_t vader_data_63 = VADER_STATIC_ARRAY(636u, 1u, &vader_data_63_buf);
 const struct vader_struct_vader_core_types$SelfType_t vader_data_64_e0 = {
-	VADER_STATIC_HEADER(2071u),
+	VADER_STATIC_HEADER(2072u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_64_buf = {
-	VADER_STATIC_BUF_HEADER(2071u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2072u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2071u, obj, (void*) (struct vader_struct_vader_core_types$SelfType_t*) &vader_data_64_e0),
+		VADER_STATIC_BOX(2072u, obj, (void*) (struct vader_struct_vader_core_types$SelfType_t*) &vader_data_64_e0),
 	},
 };
 const vader_array_t vader_data_64 = VADER_STATIC_ARRAY(633u, 1u, &vader_data_64_buf);
 const struct vader_struct_vader_core_types$AnyType_t vader_data_65_e0 = {
-	VADER_STATIC_HEADER(2056u), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2057u), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_65_buf = {
-	VADER_STATIC_BUF_HEADER(2056u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2057u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2056u, obj, (void*) (struct vader_struct_vader_core_types$AnyType_t*) &vader_data_65_e0),
+		VADER_STATIC_BOX(2057u, obj, (void*) (struct vader_struct_vader_core_types$AnyType_t*) &vader_data_65_e0),
 	},
 };
 const vader_array_t vader_data_65 = VADER_STATIC_ARRAY(623u, 1u, &vader_data_65_buf);
 const struct vader_struct_vader_core_types$FreeCharType_t vader_data_66_e0 = {
-	VADER_STATIC_HEADER(2061u),
+	VADER_STATIC_HEADER(2062u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_66_buf = {
-	VADER_STATIC_BUF_HEADER(2061u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2062u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2061u, obj, (void*) (struct vader_struct_vader_core_types$FreeCharType_t*) &vader_data_66_e0),
+		VADER_STATIC_BOX(2062u, obj, (void*) (struct vader_struct_vader_core_types$FreeCharType_t*) &vader_data_66_e0),
 	},
 };
 const vader_array_t vader_data_66 = VADER_STATIC_ARRAY(624u, 1u, &vader_data_66_buf);
@@ -10100,356 +10100,356 @@ const VADER_ARRAY_STATIC_BUF(uint8_t, 25) vader_data_67_buf = {
 };
 const vader_array_t vader_data_67 = VADER_STATIC_ARRAY(420u, 25u, &vader_data_67_buf);
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e0 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e1 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e2 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e3 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e4 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e5 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e6 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e7 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e8 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e9 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e10 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e11 = {
-	VADER_STATIC_HEADER(1819u), 2761u,
+	VADER_STATIC_HEADER(1820u), 2761u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e12 = {
-	VADER_STATIC_HEADER(1819u), 3518u,
+	VADER_STATIC_HEADER(1820u), 3518u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e13 = {
-	VADER_STATIC_HEADER(1819u), 3655u,
+	VADER_STATIC_HEADER(1820u), 3655u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e14 = {
-	VADER_STATIC_HEADER(1819u), 2920u,
+	VADER_STATIC_HEADER(1820u), 2920u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e15 = {
-	VADER_STATIC_HEADER(1819u), 2609u,
+	VADER_STATIC_HEADER(1820u), 2609u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e16 = {
-	VADER_STATIC_HEADER(1819u), 2523u,
+	VADER_STATIC_HEADER(1820u), 2523u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e17 = {
-	VADER_STATIC_HEADER(1819u), 2910u,
+	VADER_STATIC_HEADER(1820u), 2910u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e18 = {
-	VADER_STATIC_HEADER(1819u), 2576u,
+	VADER_STATIC_HEADER(1820u), 2576u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e19 = {
-	VADER_STATIC_HEADER(1819u), 3123u,
+	VADER_STATIC_HEADER(1820u), 3123u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e20 = {
-	VADER_STATIC_HEADER(1819u), 3002u,
+	VADER_STATIC_HEADER(1820u), 3002u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e21 = {
-	VADER_STATIC_HEADER(1819u), 2772u,
+	VADER_STATIC_HEADER(1820u), 2772u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e22 = {
-	VADER_STATIC_HEADER(1819u), 2933u,
+	VADER_STATIC_HEADER(1820u), 2933u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e23 = {
-	VADER_STATIC_HEADER(1819u), 3389u,
+	VADER_STATIC_HEADER(1820u), 3389u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e24 = {
-	VADER_STATIC_HEADER(1819u), 4078u,
+	VADER_STATIC_HEADER(1820u), 4078u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e25 = {
-	VADER_STATIC_HEADER(1819u), 2532u,
+	VADER_STATIC_HEADER(1820u), 2532u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e26 = {
-	VADER_STATIC_HEADER(1819u), 2288u,
+	VADER_STATIC_HEADER(1820u), 2288u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e27 = {
-	VADER_STATIC_HEADER(1819u), 2492u,
+	VADER_STATIC_HEADER(1820u), 2492u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e28 = {
-	VADER_STATIC_HEADER(1819u), 2922u,
+	VADER_STATIC_HEADER(1820u), 2922u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e29 = {
-	VADER_STATIC_HEADER(1819u), 2230u,
+	VADER_STATIC_HEADER(1820u), 2230u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e30 = {
-	VADER_STATIC_HEADER(1819u), 2671u,
+	VADER_STATIC_HEADER(1820u), 2671u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e31 = {
-	VADER_STATIC_HEADER(1819u), 3661u,
+	VADER_STATIC_HEADER(1820u), 3661u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e32 = {
-	VADER_STATIC_HEADER(1819u), 2717u,
+	VADER_STATIC_HEADER(1820u), 2717u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e33 = {
-	VADER_STATIC_HEADER(1819u), 3245u,
+	VADER_STATIC_HEADER(1820u), 3245u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e34 = {
-	VADER_STATIC_HEADER(1819u), 3416u,
+	VADER_STATIC_HEADER(1820u), 3416u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e35 = {
-	VADER_STATIC_HEADER(1819u), 2479u,
+	VADER_STATIC_HEADER(1820u), 2479u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e36 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e37 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e38 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e39 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e40 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e41 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e42 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e43 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e44 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e45 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e46 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e47 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e48 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e49 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e50 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e51 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e52 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e53 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e54 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e55 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e56 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e57 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e58 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e59 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e60 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e61 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e62 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e63 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e64 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e65 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e66 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e67 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e68 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e69 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e70 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e71 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e72 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e73 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e74 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e75 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e76 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e77 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e78 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e79 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e80 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e81 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e82 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e83 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e84 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e85 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const struct vader_struct_toolchain_lexer$TokenInfo_t vader_data_68_e86 = {
-	VADER_STATIC_HEADER(1819u), 0u,
+	VADER_STATIC_HEADER(1820u), 0u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 87) vader_data_68_buf = {
-	VADER_STATIC_BUF_HEADER(1819u, VADER_ARRAY_KIND_BOXED, 87u),
+	VADER_STATIC_BUF_HEADER(1820u, VADER_ARRAY_KIND_BOXED, 87u),
 	.slots = {
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e0),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e1),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e2),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e3),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e4),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e5),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e6),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e7),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e8),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e9),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e10),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e11),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e12),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e13),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e14),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e15),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e16),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e17),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e18),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e19),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e20),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e21),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e22),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e23),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e24),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e25),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e26),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e27),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e28),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e29),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e30),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e31),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e32),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e33),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e34),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e35),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e36),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e37),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e38),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e39),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e40),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e41),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e42),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e43),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e44),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e45),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e46),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e47),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e48),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e49),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e50),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e51),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e52),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e53),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e54),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e55),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e56),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e57),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e58),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e59),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e60),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e61),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e62),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e63),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e64),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e65),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e66),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e67),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e68),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e69),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e70),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e71),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e72),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e73),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e74),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e75),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e76),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e77),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e78),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e79),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e80),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e81),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e82),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e83),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e84),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e85),
-		VADER_STATIC_BOX(1819u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e86),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e0),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e1),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e2),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e3),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e4),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e5),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e6),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e7),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e8),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e9),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e10),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e11),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e12),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e13),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e14),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e15),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e16),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e17),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e18),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e19),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e20),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e21),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e22),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e23),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e24),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e25),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e26),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e27),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e28),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e29),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e30),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e31),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e32),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e33),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e34),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e35),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e36),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e37),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e38),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e39),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e40),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e41),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e42),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e43),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e44),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e45),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e46),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e47),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e48),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e49),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e50),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e51),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e52),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e53),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e54),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e55),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e56),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e57),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e58),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e59),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e60),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e61),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e62),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e63),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e64),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e65),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e66),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e67),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e68),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e69),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e70),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e71),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e72),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e73),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e74),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e75),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e76),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e77),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e78),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e79),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e80),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e81),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e82),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e83),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e84),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e85),
+		VADER_STATIC_BOX(1820u, obj, (void*) (struct vader_struct_toolchain_lexer$TokenInfo_t*) &vader_data_68_e86),
 	},
 };
 const vader_array_t vader_data_68 = VADER_STATIC_ARRAY(493u, 87u, &vader_data_68_buf);
@@ -10483,268 +10483,268 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_70_buf = {
 };
 const vader_array_t vader_data_70 = VADER_STATIC_ARRAY(449u, 1u, &vader_data_70_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e0_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(18446744073709551488), (int64_t) UINT64_C(127),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(18446744073709551488), (int64_t) UINT64_C(127),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e0 = {
-	VADER_STATIC_HEADER(2714u), 2904u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2715u), 2904u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(1),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e0_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e1_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(18446744073709518848), (int64_t) UINT64_C(32767),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(18446744073709518848), (int64_t) UINT64_C(32767),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e1 = {
-	VADER_STATIC_HEADER(2714u), 2859u, (int64_t) UINT64_C(16), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2715u), 2859u, (int64_t) UINT64_C(16), (uint8_t) UINT64_C(1),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e1_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e2_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(18446744071562067968),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(18446744071562067968),
 	(int64_t) UINT64_C(2147483647), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e2 = {
-	VADER_STATIC_HEADER(2714u), 2860u, (int64_t) UINT64_C(32), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2715u), 2860u, (int64_t) UINT64_C(32), (uint8_t) UINT64_C(1),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e2_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e3_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(9223372036854775808),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(9223372036854775808),
 	(int64_t) UINT64_C(9223372036854775807), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e3 = {
-	VADER_STATIC_HEADER(2714u), 2882u, (int64_t) UINT64_C(64), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2715u), 2882u, (int64_t) UINT64_C(64), (uint8_t) UINT64_C(1),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e3_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e4_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(255),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(255),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e4 = {
-	VADER_STATIC_HEADER(2714u), 3729u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2715u), 3729u, (int64_t) UINT64_C(8), (uint8_t) UINT64_C(0),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e4_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e5_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(65535),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(65535),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e5 = {
-	VADER_STATIC_HEADER(2714u), 3708u, (int64_t) UINT64_C(16), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2715u), 3708u, (int64_t) UINT64_C(16), (uint8_t) UINT64_C(0),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e5_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e6_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(4294967295),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(4294967295),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e6 = {
-	VADER_STATIC_HEADER(2714u), 3709u, (int64_t) UINT64_C(32), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2715u), 3709u, (int64_t) UINT64_C(32), (uint8_t) UINT64_C(0),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e6_f3,
 };
 const struct vader_struct_vader_support_integer$Interval_t vader_data_71_e7_f3 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(9223372036854775807),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(9223372036854775807),
 	(uint8_t) UINT64_C(0), (uint8_t) UINT64_C(1), (uint64_t) UINT64_C(9223372036854775808),
 };
 const struct vader_struct_vader_support_integer$MachineInteger_t vader_data_71_e7 = {
-	VADER_STATIC_HEADER(2714u), 3719u, (int64_t) UINT64_C(64), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2715u), 3719u, (int64_t) UINT64_C(64), (uint8_t) UINT64_C(0),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_71_e7_f3,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 8) vader_data_71_buf = {
-	VADER_STATIC_BUF_HEADER(2714u, VADER_ARRAY_KIND_BOXED, 8u),
+	VADER_STATIC_BUF_HEADER(2715u, VADER_ARRAY_KIND_BOXED, 8u),
 	.slots = {
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e0),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e1),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e2),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e3),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e4),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e5),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e6),
-		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e7),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e0),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e1),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e2),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e3),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e4),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e5),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e6),
+		VADER_STATIC_BOX(2715u, obj, (void*) (struct vader_struct_vader_support_integer$MachineInteger_t*) &vader_data_71_e7),
 	},
 };
 const vader_array_t vader_data_71 = VADER_STATIC_ARRAY(853u, 8u, &vader_data_71_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_72_e0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(0), (int64_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint8_t) UINT64_C(0), (uint64_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_72_buf = {
-	VADER_STATIC_BUF_HEADER(2713u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2714u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2713u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_72_e0),
+		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_72_e0),
 	},
 };
 const vader_array_t vader_data_72 = VADER_STATIC_ARRAY(852u, 1u, &vader_data_72_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_73_e0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(9223372036854775808),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(9223372036854775808),
 	(int64_t) UINT64_C(9223372036854775807), (uint8_t) UINT64_C(1), (uint8_t) UINT64_C(1),
 	(uint64_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_73_buf = {
-	VADER_STATIC_BUF_HEADER(2713u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2714u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2713u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_73_e0),
+		VADER_STATIC_BOX(2714u, obj, (void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_73_e0),
 	},
 };
 const vader_array_t vader_data_73 = VADER_STATIC_ARRAY(852u, 1u, &vader_data_73_buf);
 const struct vader_struct_vader_lower_ir$MentionKinds_t vader_data_74_e0 = {
-	VADER_STATIC_HEADER(2592u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
+	VADER_STATIC_HEADER(2593u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_74_buf = {
-	VADER_STATIC_BUF_HEADER(2592u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2593u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2592u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_74_e0),
+		VADER_STATIC_BOX(2593u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_74_e0),
 	},
 };
 const vader_array_t vader_data_74 = VADER_STATIC_ARRAY(819u, 1u, &vader_data_74_buf);
 const struct vader_struct_vader_lower_ir$MentionKinds_t vader_data_75_e0 = {
-	VADER_STATIC_HEADER(2592u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2593u), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_75_buf = {
-	VADER_STATIC_BUF_HEADER(2592u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2593u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2592u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_75_e0),
+		VADER_STATIC_BOX(2593u, obj, (void*) (struct vader_struct_vader_lower_ir$MentionKinds_t*) &vader_data_75_e0),
 	},
 };
 const vader_array_t vader_data_75 = VADER_STATIC_ARRAY(819u, 1u, &vader_data_75_buf);
 const struct vader_struct_vader_support_integer$Interval_t vader_data_76_e0_f0 = {
-	VADER_STATIC_HEADER(2713u), (int64_t) UINT64_C(18446744071562067968),
+	VADER_STATIC_HEADER(2714u), (int64_t) UINT64_C(18446744071562067968),
 	(int64_t) UINT64_C(2147483647), (uint8_t) UINT64_C(0), (uint8_t) UINT64_C(0),
 	(uint64_t) UINT64_C(0),
 };
 const struct vader_struct_vader_core_types$RangeType_t vader_data_76_e0 = {
-	VADER_STATIC_HEADER(2069u),
+	VADER_STATIC_HEADER(2070u),
 	(void*) (struct vader_struct_vader_support_integer$Interval_t*) &vader_data_76_e0_f0, 2860u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_76_buf = {
-	VADER_STATIC_BUF_HEADER(2069u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2070u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2069u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_76_e0),
+		VADER_STATIC_BOX(2070u, obj, (void*) (struct vader_struct_vader_core_types$RangeType_t*) &vader_data_76_e0),
 	},
 };
 const vader_array_t vader_data_76 = VADER_STATIC_ARRAY(632u, 1u, &vader_data_76_buf);
 const struct vader_struct_vader_emit_c_ast$CUnsized_t vader_data_77_e0 = {
-	VADER_STATIC_HEADER(2222u),
+	VADER_STATIC_HEADER(2223u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_77_buf = {
-	VADER_STATIC_BUF_HEADER(2222u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2223u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2222u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CUnsized_t*) &vader_data_77_e0),
+		VADER_STATIC_BOX(2223u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CUnsized_t*) &vader_data_77_e0),
 	},
 };
 const vader_array_t vader_data_77 = VADER_STATIC_ARRAY(671u, 1u, &vader_data_77_buf);
 const struct vader_struct_vader_emit_c_ast$CVerbatim_t vader_data_78_e0_f0 = {
-	VADER_STATIC_HEADER(2223u), 3902u,
+	VADER_STATIC_HEADER(2224u), 3902u,
 };
 const struct vader_struct_vader_emit_c_ast$CVerbatim_t vader_data_78_e0_f1 = {
-	VADER_STATIC_HEADER(2223u), 2815u,
+	VADER_STATIC_HEADER(2224u), 2815u,
 };
 const struct vader_struct_vader_emit_c_ast$CAssign_t vader_data_78_e0 = {
-	VADER_STATIC_HEADER(2171u),
+	VADER_STATIC_HEADER(2172u),
 	(void*) (struct vader_struct_vader_emit_c_ast$CVerbatim_t*) &vader_data_78_e0_f0,
 	(void*) (struct vader_struct_vader_emit_c_ast$CVerbatim_t*) &vader_data_78_e0_f1,
 	VADER_STATIC_BOX(0u, obj, (void*) NULL),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_78_buf = {
-	VADER_STATIC_BUF_HEADER(2171u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2172u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2171u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CAssign_t*) &vader_data_78_e0),
+		VADER_STATIC_BOX(2172u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CAssign_t*) &vader_data_78_e0),
 	},
 };
 const vader_array_t vader_data_78 = VADER_STATIC_ARRAY(663u, 1u, &vader_data_78_buf);
 const struct vader_struct_vader_emit_c_ast$CVerbatim_t vader_data_79_e0 = {
-	VADER_STATIC_HEADER(2223u), 929u,
+	VADER_STATIC_HEADER(2224u), 929u,
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_79_buf = {
-	VADER_STATIC_BUF_HEADER(2223u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2224u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2223u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CVerbatim_t*) &vader_data_79_e0),
+		VADER_STATIC_BOX(2224u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CVerbatim_t*) &vader_data_79_e0),
 	},
 };
 const vader_array_t vader_data_79 = VADER_STATIC_ARRAY(672u, 1u, &vader_data_79_buf);
 const struct vader_struct_vader_emit_c_ast$CNumber_t vader_data_80_e0 = {
-	VADER_STATIC_HEADER(2202u), (int64_t) UINT64_C(0), (uint8_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2203u), (int64_t) UINT64_C(0), (uint8_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_80_buf = {
-	VADER_STATIC_BUF_HEADER(2202u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2203u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2202u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CNumber_t*) &vader_data_80_e0),
+		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$CNumber_t*) &vader_data_80_e0),
 	},
 };
 const vader_array_t vader_data_80 = VADER_STATIC_ARRAY(667u, 1u, &vader_data_80_buf);
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e0 = {
-	VADER_STATIC_HEADER(2203u), 439u, (int32_t) UINT64_C(10),
+	VADER_STATIC_HEADER(2204u), 439u, (int32_t) UINT64_C(10),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e1 = {
-	VADER_STATIC_HEADER(2203u), 552u, (int32_t) UINT64_C(10),
+	VADER_STATIC_HEADER(2204u), 552u, (int32_t) UINT64_C(10),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e2 = {
-	VADER_STATIC_HEADER(2203u), 363u, (int32_t) UINT64_C(10),
+	VADER_STATIC_HEADER(2204u), 363u, (int32_t) UINT64_C(10),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e3 = {
-	VADER_STATIC_HEADER(2203u), 444u, (int32_t) UINT64_C(9),
+	VADER_STATIC_HEADER(2204u), 444u, (int32_t) UINT64_C(9),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e4 = {
-	VADER_STATIC_HEADER(2203u), 491u, (int32_t) UINT64_C(9),
+	VADER_STATIC_HEADER(2204u), 491u, (int32_t) UINT64_C(9),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e5 = {
-	VADER_STATIC_HEADER(2203u), 635u, (int32_t) UINT64_C(8),
+	VADER_STATIC_HEADER(2204u), 635u, (int32_t) UINT64_C(8),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e6 = {
-	VADER_STATIC_HEADER(2203u), 661u, (int32_t) UINT64_C(8),
+	VADER_STATIC_HEADER(2204u), 661u, (int32_t) UINT64_C(8),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e7 = {
-	VADER_STATIC_HEADER(2203u), 634u, (int32_t) UINT64_C(7),
+	VADER_STATIC_HEADER(2204u), 634u, (int32_t) UINT64_C(7),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e8 = {
-	VADER_STATIC_HEADER(2203u), 636u, (int32_t) UINT64_C(7),
+	VADER_STATIC_HEADER(2204u), 636u, (int32_t) UINT64_C(7),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e9 = {
-	VADER_STATIC_HEADER(2203u), 656u, (int32_t) UINT64_C(7),
+	VADER_STATIC_HEADER(2204u), 656u, (int32_t) UINT64_C(7),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e10 = {
-	VADER_STATIC_HEADER(2203u), 660u, (int32_t) UINT64_C(7),
+	VADER_STATIC_HEADER(2204u), 660u, (int32_t) UINT64_C(7),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e11 = {
-	VADER_STATIC_HEADER(2203u), 653u, (int32_t) UINT64_C(6),
+	VADER_STATIC_HEADER(2204u), 653u, (int32_t) UINT64_C(6),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e12 = {
-	VADER_STATIC_HEADER(2203u), 317u, (int32_t) UINT64_C(6),
+	VADER_STATIC_HEADER(2204u), 317u, (int32_t) UINT64_C(6),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e13 = {
-	VADER_STATIC_HEADER(2203u), 365u, (int32_t) UINT64_C(5),
+	VADER_STATIC_HEADER(2204u), 365u, (int32_t) UINT64_C(5),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e14 = {
-	VADER_STATIC_HEADER(2203u), 1312u, (int32_t) UINT64_C(4),
+	VADER_STATIC_HEADER(2204u), 1312u, (int32_t) UINT64_C(4),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e15 = {
-	VADER_STATIC_HEADER(2203u), 4091u, (int32_t) UINT64_C(3),
+	VADER_STATIC_HEADER(2204u), 4091u, (int32_t) UINT64_C(3),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e16 = {
-	VADER_STATIC_HEADER(2203u), 366u, (int32_t) UINT64_C(2),
+	VADER_STATIC_HEADER(2204u), 366u, (int32_t) UINT64_C(2),
 };
 const struct vader_struct_vader_emit_c_ast$COperatorInfo_t vader_data_81_e17 = {
-	VADER_STATIC_HEADER(2203u), 4092u, (int32_t) UINT64_C(1),
+	VADER_STATIC_HEADER(2204u), 4092u, (int32_t) UINT64_C(1),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 18) vader_data_81_buf = {
-	VADER_STATIC_BUF_HEADER(2203u, VADER_ARRAY_KIND_BOXED, 18u),
+	VADER_STATIC_BUF_HEADER(2204u, VADER_ARRAY_KIND_BOXED, 18u),
 	.slots = {
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e0),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e1),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e2),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e3),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e4),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e5),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e6),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e7),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e8),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e9),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e10),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e11),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e12),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e13),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e14),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e15),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e16),
-		VADER_STATIC_BOX(2203u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e17),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e0),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e1),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e2),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e3),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e4),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e5),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e6),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e7),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e8),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e9),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e10),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e11),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e12),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e13),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e14),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e15),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e16),
+		VADER_STATIC_BOX(2204u, obj, (void*) (struct vader_struct_vader_emit_c_ast$COperatorInfo_t*) &vader_data_81_e17),
 	},
 };
 const vader_array_t vader_data_81 = VADER_STATIC_ARRAY(668u, 18u, &vader_data_81_buf);
@@ -10769,328 +10769,328 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_83_buf = {
 };
 const vader_array_t vader_data_83 = VADER_STATIC_ARRAY(446u, 1u, &vader_data_83_buf);
 const struct vader_struct_vader_front_resolver$DisplayableStage_t vader_data_84_e0 = {
-	VADER_STATIC_HEADER(2335u),
+	VADER_STATIC_HEADER(2336u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_84_buf = {
-	VADER_STATIC_BUF_HEADER(2335u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2336u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2335u, obj, (void*) (struct vader_struct_vader_front_resolver$DisplayableStage_t*) &vader_data_84_e0),
+		VADER_STATIC_BOX(2336u, obj, (void*) (struct vader_struct_vader_front_resolver$DisplayableStage_t*) &vader_data_84_e0),
 	},
 };
 const vader_array_t vader_data_84 = VADER_STATIC_ARRAY(727u, 1u, &vader_data_84_buf);
 const struct vader_struct_vader_front_resolver$TestsStage_t vader_data_85_e0 = {
-	VADER_STATIC_HEADER(2375u),
+	VADER_STATIC_HEADER(2376u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_85_buf = {
-	VADER_STATIC_BUF_HEADER(2375u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2376u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2375u, obj, (void*) (struct vader_struct_vader_front_resolver$TestsStage_t*) &vader_data_85_e0),
+		VADER_STATIC_BOX(2376u, obj, (void*) (struct vader_struct_vader_front_resolver$TestsStage_t*) &vader_data_85_e0),
 	},
 };
 const vader_array_t vader_data_85 = VADER_STATIC_ARRAY(745u, 1u, &vader_data_85_buf);
 const struct vader_struct_vader_front_typecheck$Diverged_t vader_data_86_e0 = {
-	VADER_STATIC_HEADER(2397u),
+	VADER_STATIC_HEADER(2398u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_86_buf = {
-	VADER_STATIC_BUF_HEADER(2397u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2398u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2397u, obj, (void*) (struct vader_struct_vader_front_typecheck$Diverged_t*) &vader_data_86_e0),
+		VADER_STATIC_BOX(2398u, obj, (void*) (struct vader_struct_vader_front_typecheck$Diverged_t*) &vader_data_86_e0),
 	},
 };
 const vader_array_t vader_data_86 = VADER_STATIC_ARRAY(755u, 1u, &vader_data_86_buf);
 const struct vader_struct_vader_lower_ir$InlineConst_t vader_data_87_e0 = {
-	VADER_STATIC_HEADER(2537u),
+	VADER_STATIC_HEADER(2538u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_87_buf = {
-	VADER_STATIC_BUF_HEADER(2537u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2538u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2537u, obj, (void*) (struct vader_struct_vader_lower_ir$InlineConst_t*) &vader_data_87_e0),
+		VADER_STATIC_BOX(2538u, obj, (void*) (struct vader_struct_vader_lower_ir$InlineConst_t*) &vader_data_87_e0),
 	},
 };
 const vader_array_t vader_data_87 = VADER_STATIC_ARRAY(809u, 1u, &vader_data_87_buf);
 const struct vader_struct_toolchain_ast$DiscardVar_t vader_data_88_e0 = {
-	VADER_STATIC_HEADER(1730u),
+	VADER_STATIC_HEADER(1731u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_88_buf = {
-	VADER_STATIC_BUF_HEADER(1730u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1731u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1730u, obj, (void*) (struct vader_struct_toolchain_ast$DiscardVar_t*) &vader_data_88_e0),
+		VADER_STATIC_BOX(1731u, obj, (void*) (struct vader_struct_toolchain_ast$DiscardVar_t*) &vader_data_88_e0),
 	},
 };
 const vader_array_t vader_data_88 = VADER_STATIC_ARRAY(459u, 1u, &vader_data_88_buf);
 const struct vader_struct_vader_lower$ObservedIndirect_t vader_data_89_e0 = {
-	VADER_STATIC_HEADER(2512u),
+	VADER_STATIC_HEADER(2513u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_89_buf = {
-	VADER_STATIC_BUF_HEADER(2512u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2513u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2512u, obj, (void*) (struct vader_struct_vader_lower$ObservedIndirect_t*) &vader_data_89_e0),
+		VADER_STATIC_BOX(2513u, obj, (void*) (struct vader_struct_vader_lower$ObservedIndirect_t*) &vader_data_89_e0),
 	},
 };
 const vader_array_t vader_data_89 = VADER_STATIC_ARRAY(800u, 1u, &vader_data_89_buf);
 const struct vader_struct_vader_core_bytecode$BcValNull_t vader_data_90_e0 = {
-	VADER_STATIC_HEADER(1898u),
+	VADER_STATIC_HEADER(1899u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_90_buf = {
-	VADER_STATIC_BUF_HEADER(1898u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1899u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1898u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcValNull_t*) &vader_data_90_e0),
+		VADER_STATIC_BOX(1899u, obj, (void*) (struct vader_struct_vader_core_bytecode$BcValNull_t*) &vader_data_90_e0),
 	},
 };
 const vader_array_t vader_data_90 = VADER_STATIC_ARRAY(514u, 1u, &vader_data_90_buf);
 const struct vader_struct_vader_core_bytecode$Drop_t vader_data_91_e0 = {
-	VADER_STATIC_HEADER(1928u),
+	VADER_STATIC_HEADER(1929u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_91_buf = {
-	VADER_STATIC_BUF_HEADER(1928u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1929u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1928u, obj, (void*) (struct vader_struct_vader_core_bytecode$Drop_t*) &vader_data_91_e0),
+		VADER_STATIC_BOX(1929u, obj, (void*) (struct vader_struct_vader_core_bytecode$Drop_t*) &vader_data_91_e0),
 	},
 };
 const vader_array_t vader_data_91 = VADER_STATIC_ARRAY(527u, 1u, &vader_data_91_buf);
 const struct vader_struct_vader_core_bytecode$Loop_t vader_data_92_e0 = {
-	VADER_STATIC_HEADER(2002u),
+	VADER_STATIC_HEADER(2003u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_92_buf = {
-	VADER_STATIC_BUF_HEADER(2002u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2003u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2002u, obj, (void*) (struct vader_struct_vader_core_bytecode$Loop_t*) &vader_data_92_e0),
+		VADER_STATIC_BOX(2003u, obj, (void*) (struct vader_struct_vader_core_bytecode$Loop_t*) &vader_data_92_e0),
 	},
 };
 const vader_array_t vader_data_92 = VADER_STATIC_ARRAY(588u, 1u, &vader_data_92_buf);
 const struct vader_struct_vader_core_bytecode$End_t vader_data_93_e0 = {
-	VADER_STATIC_HEADER(1930u),
+	VADER_STATIC_HEADER(1931u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_93_buf = {
-	VADER_STATIC_BUF_HEADER(1930u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1931u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1930u, obj, (void*) (struct vader_struct_vader_core_bytecode$End_t*) &vader_data_93_e0),
+		VADER_STATIC_BOX(1931u, obj, (void*) (struct vader_struct_vader_core_bytecode$End_t*) &vader_data_93_e0),
 	},
 };
 const vader_array_t vader_data_93 = VADER_STATIC_ARRAY(529u, 1u, &vader_data_93_buf);
 const struct vader_struct_vader_core_bytecode$Block_t vader_data_94_e0 = {
-	VADER_STATIC_HEADER(1904u),
+	VADER_STATIC_HEADER(1905u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_94_buf = {
-	VADER_STATIC_BUF_HEADER(1904u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1905u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1904u, obj, (void*) (struct vader_struct_vader_core_bytecode$Block_t*) &vader_data_94_e0),
+		VADER_STATIC_BOX(1905u, obj, (void*) (struct vader_struct_vader_core_bytecode$Block_t*) &vader_data_94_e0),
 	},
 };
 const vader_array_t vader_data_94 = VADER_STATIC_ARRAY(517u, 1u, &vader_data_94_buf);
 const struct vader_struct_vader_core_bytecode$Branch_t vader_data_95_e0 = {
-	VADER_STATIC_HEADER(1909u),
+	VADER_STATIC_HEADER(1910u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_95_buf = {
-	VADER_STATIC_BUF_HEADER(1909u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1910u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1909u, obj, (void*) (struct vader_struct_vader_core_bytecode$Branch_t*) &vader_data_95_e0),
+		VADER_STATIC_BOX(1910u, obj, (void*) (struct vader_struct_vader_core_bytecode$Branch_t*) &vader_data_95_e0),
 	},
 };
 const vader_array_t vader_data_95 = VADER_STATIC_ARRAY(521u, 1u, &vader_data_95_buf);
 const struct vader_struct_vader_core_bytecode$ArrayLen_t vader_data_96_e0 = {
-	VADER_STATIC_HEADER(1871u),
+	VADER_STATIC_HEADER(1872u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_96_buf = {
-	VADER_STATIC_BUF_HEADER(1871u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1872u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1871u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayLen_t*) &vader_data_96_e0),
+		VADER_STATIC_BOX(1872u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayLen_t*) &vader_data_96_e0),
 	},
 };
 const vader_array_t vader_data_96 = VADER_STATIC_ARRAY(503u, 1u, &vader_data_96_buf);
 const struct vader_struct_vader_core_bytecode$DeferPush_t vader_data_97_e0 = {
-	VADER_STATIC_HEADER(1927u),
+	VADER_STATIC_HEADER(1928u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_97_buf = {
-	VADER_STATIC_BUF_HEADER(1927u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1928u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1927u, obj, (void*) (struct vader_struct_vader_core_bytecode$DeferPush_t*) &vader_data_97_e0),
+		VADER_STATIC_BOX(1928u, obj, (void*) (struct vader_struct_vader_core_bytecode$DeferPush_t*) &vader_data_97_e0),
 	},
 };
 const vader_array_t vader_data_97 = VADER_STATIC_ARRAY(526u, 1u, &vader_data_97_buf);
 const struct vader_struct_vader_core_bytecode$Return_t vader_data_98_e0 = {
-	VADER_STATIC_HEADER(2010u),
+	VADER_STATIC_HEADER(2011u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_98_buf = {
-	VADER_STATIC_BUF_HEADER(2010u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2011u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2010u, obj, (void*) (struct vader_struct_vader_core_bytecode$Return_t*) &vader_data_98_e0),
+		VADER_STATIC_BOX(2011u, obj, (void*) (struct vader_struct_vader_core_bytecode$Return_t*) &vader_data_98_e0),
 	},
 };
 const vader_array_t vader_data_98 = VADER_STATIC_ARRAY(593u, 1u, &vader_data_98_buf);
 const struct vader_struct_vader_core_bytecode$NullConst_t vader_data_99_e0 = {
-	VADER_STATIC_HEADER(2005u),
+	VADER_STATIC_HEADER(2006u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_99_buf = {
-	VADER_STATIC_BUF_HEADER(2005u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2006u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2005u, obj, (void*) (struct vader_struct_vader_core_bytecode$NullConst_t*) &vader_data_99_e0),
+		VADER_STATIC_BOX(2006u, obj, (void*) (struct vader_struct_vader_core_bytecode$NullConst_t*) &vader_data_99_e0),
 	},
 };
 const vader_array_t vader_data_99 = VADER_STATIC_ARRAY(590u, 1u, &vader_data_99_buf);
 const struct vader_struct_vader_core_bytecode$VoidConst_t vader_data_100_e0 = {
-	VADER_STATIC_HEADER(2048u),
+	VADER_STATIC_HEADER(2049u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_100_buf = {
-	VADER_STATIC_BUF_HEADER(2048u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2049u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2048u, obj, (void*) (struct vader_struct_vader_core_bytecode$VoidConst_t*) &vader_data_100_e0),
+		VADER_STATIC_BOX(2049u, obj, (void*) (struct vader_struct_vader_core_bytecode$VoidConst_t*) &vader_data_100_e0),
 	},
 };
 const vader_array_t vader_data_100 = VADER_STATIC_ARRAY(618u, 1u, &vader_data_100_buf);
 const struct vader_struct_vader_core_bytecode$I32BitAnd_t vader_data_101_e0 = {
-	VADER_STATIC_HEADER(1954u),
+	VADER_STATIC_HEADER(1955u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_101_buf = {
-	VADER_STATIC_BUF_HEADER(1954u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1955u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1954u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitAnd_t*) &vader_data_101_e0),
+		VADER_STATIC_BOX(1955u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitAnd_t*) &vader_data_101_e0),
 	},
 };
 const vader_array_t vader_data_101 = VADER_STATIC_ARRAY(548u, 1u, &vader_data_101_buf);
 const struct vader_struct_vader_core_bytecode$I32BitXor_t vader_data_102_e0 = {
-	VADER_STATIC_HEADER(1957u),
+	VADER_STATIC_HEADER(1958u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_102_buf = {
-	VADER_STATIC_BUF_HEADER(1957u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1958u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1957u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitXor_t*) &vader_data_102_e0),
+		VADER_STATIC_BOX(1958u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitXor_t*) &vader_data_102_e0),
 	},
 };
 const vader_array_t vader_data_102 = VADER_STATIC_ARRAY(551u, 1u, &vader_data_102_buf);
 const struct vader_struct_vader_core_bytecode$I32Sub_t vader_data_103_e0 = {
-	VADER_STATIC_HEADER(1972u),
+	VADER_STATIC_HEADER(1973u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_103_buf = {
-	VADER_STATIC_BUF_HEADER(1972u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1973u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1972u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Sub_t*) &vader_data_103_e0),
+		VADER_STATIC_BOX(1973u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Sub_t*) &vader_data_103_e0),
 	},
 };
 const vader_array_t vader_data_103 = VADER_STATIC_ARRAY(565u, 1u, &vader_data_103_buf);
 const struct vader_struct_vader_core_bytecode$BranchIf_t vader_data_104_e0 = {
-	VADER_STATIC_HEADER(1910u),
+	VADER_STATIC_HEADER(1911u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_104_buf = {
-	VADER_STATIC_BUF_HEADER(1910u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1911u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1910u, obj, (void*) (struct vader_struct_vader_core_bytecode$BranchIf_t*) &vader_data_104_e0),
+		VADER_STATIC_BOX(1911u, obj, (void*) (struct vader_struct_vader_core_bytecode$BranchIf_t*) &vader_data_104_e0),
 	},
 };
 const vader_array_t vader_data_104 = VADER_STATIC_ARRAY(522u, 1u, &vader_data_104_buf);
 const struct vader_struct_vader_core_bytecode$If_t vader_data_105_e0 = {
-	VADER_STATIC_HEADER(1993u),
+	VADER_STATIC_HEADER(1994u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_105_buf = {
-	VADER_STATIC_BUF_HEADER(1993u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1994u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1993u, obj, (void*) (struct vader_struct_vader_core_bytecode$If_t*) &vader_data_105_e0),
+		VADER_STATIC_BOX(1994u, obj, (void*) (struct vader_struct_vader_core_bytecode$If_t*) &vader_data_105_e0),
 	},
 };
 const vader_array_t vader_data_105 = VADER_STATIC_ARRAY(585u, 1u, &vader_data_105_buf);
 const struct vader_struct_vader_core_bytecode$Else_t vader_data_106_e0 = {
-	VADER_STATIC_HEADER(1929u),
+	VADER_STATIC_HEADER(1930u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_106_buf = {
-	VADER_STATIC_BUF_HEADER(1929u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1930u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1929u, obj, (void*) (struct vader_struct_vader_core_bytecode$Else_t*) &vader_data_106_e0),
+		VADER_STATIC_BOX(1930u, obj, (void*) (struct vader_struct_vader_core_bytecode$Else_t*) &vader_data_106_e0),
 	},
 };
 const vader_array_t vader_data_106 = VADER_STATIC_ARRAY(528u, 1u, &vader_data_106_buf);
-const struct vader_struct_vader_vm$NullVal_t vader_data_107_e0 = { VADER_STATIC_HEADER(2743u) };
+const struct vader_struct_vader_vm$NullVal_t vader_data_107_e0 = { VADER_STATIC_HEADER(2744u) };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_107_buf = {
-	VADER_STATIC_BUF_HEADER(2743u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2744u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2743u, obj, (void*) (struct vader_struct_vader_vm$NullVal_t*) &vader_data_107_e0),
+		VADER_STATIC_BOX(2744u, obj, (void*) (struct vader_struct_vader_vm$NullVal_t*) &vader_data_107_e0),
 	},
 };
 const vader_array_t vader_data_107 = VADER_STATIC_ARRAY(864u, 1u, &vader_data_107_buf);
-const struct vader_struct_vader_vm$VoidVal_t vader_data_108_e0 = { VADER_STATIC_HEADER(2768u) };
+const struct vader_struct_vader_vm$VoidVal_t vader_data_108_e0 = { VADER_STATIC_HEADER(2769u) };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_108_buf = {
-	VADER_STATIC_BUF_HEADER(2768u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2769u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2768u, obj, (void*) (struct vader_struct_vader_vm$VoidVal_t*) &vader_data_108_e0),
+		VADER_STATIC_BOX(2769u, obj, (void*) (struct vader_struct_vader_vm$VoidVal_t*) &vader_data_108_e0),
 	},
 };
 const vader_array_t vader_data_108 = VADER_STATIC_ARRAY(871u, 1u, &vader_data_108_buf);
 const struct vader_struct_vader_pipeline_check$UncoveredUses_t vader_data_109_e0 = {
-	VADER_STATIC_HEADER(2705u),
+	VADER_STATIC_HEADER(2706u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_109_buf = {
-	VADER_STATIC_BUF_HEADER(2705u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2706u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2705u, obj, (void*) (struct vader_struct_vader_pipeline_check$UncoveredUses_t*) &vader_data_109_e0),
+		VADER_STATIC_BOX(2706u, obj, (void*) (struct vader_struct_vader_pipeline_check$UncoveredUses_t*) &vader_data_109_e0),
 	},
 };
 const vader_array_t vader_data_109 = VADER_STATIC_ARRAY(847u, 1u, &vader_data_109_buf);
 const struct vader_struct_vader_pipeline_check$DeadCode_t vader_data_110_e0 = {
-	VADER_STATIC_HEADER(2698u),
+	VADER_STATIC_HEADER(2699u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_110_buf = {
-	VADER_STATIC_BUF_HEADER(2698u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2699u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2698u, obj, (void*) (struct vader_struct_vader_pipeline_check$DeadCode_t*) &vader_data_110_e0),
+		VADER_STATIC_BOX(2699u, obj, (void*) (struct vader_struct_vader_pipeline_check$DeadCode_t*) &vader_data_110_e0),
 	},
 };
 const vader_array_t vader_data_110 = VADER_STATIC_ARRAY(841u, 1u, &vader_data_110_buf);
 const struct vader_struct_vader_pipeline_check$UnusedImports_t vader_data_111_e0 = {
-	VADER_STATIC_HEADER(2707u),
+	VADER_STATIC_HEADER(2708u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_111_buf = {
-	VADER_STATIC_BUF_HEADER(2707u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2708u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2707u, obj, (void*) (struct vader_struct_vader_pipeline_check$UnusedImports_t*) &vader_data_111_e0),
+		VADER_STATIC_BOX(2708u, obj, (void*) (struct vader_struct_vader_pipeline_check$UnusedImports_t*) &vader_data_111_e0),
 	},
 };
 const vader_array_t vader_data_111 = VADER_STATIC_ARRAY(849u, 1u, &vader_data_111_buf);
 const struct vader_struct_vader_pipeline_check$Widening_t vader_data_112_e0 = {
-	VADER_STATIC_HEADER(2708u),
+	VADER_STATIC_HEADER(2709u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_112_buf = {
-	VADER_STATIC_BUF_HEADER(2708u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2709u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2708u, obj, (void*) (struct vader_struct_vader_pipeline_check$Widening_t*) &vader_data_112_e0),
+		VADER_STATIC_BOX(2709u, obj, (void*) (struct vader_struct_vader_pipeline_check$Widening_t*) &vader_data_112_e0),
 	},
 };
 const vader_array_t vader_data_112 = VADER_STATIC_ARRAY(850u, 1u, &vader_data_112_buf);
 const struct vader_struct_vader_pipeline_check$Frozen_t vader_data_113_e0 = {
-	VADER_STATIC_HEADER(2700u),
+	VADER_STATIC_HEADER(2701u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_113_buf = {
-	VADER_STATIC_BUF_HEADER(2700u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2701u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2700u, obj, (void*) (struct vader_struct_vader_pipeline_check$Frozen_t*) &vader_data_113_e0),
+		VADER_STATIC_BOX(2701u, obj, (void*) (struct vader_struct_vader_pipeline_check$Frozen_t*) &vader_data_113_e0),
 	},
 };
 const vader_array_t vader_data_113 = VADER_STATIC_ARRAY(843u, 1u, &vader_data_113_buf);
 const struct vader_struct_vader_pipeline_check$TaskFaults_t vader_data_114_e0 = {
-	VADER_STATIC_HEADER(2704u),
+	VADER_STATIC_HEADER(2705u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_114_buf = {
-	VADER_STATIC_BUF_HEADER(2704u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2705u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2704u, obj, (void*) (struct vader_struct_vader_pipeline_check$TaskFaults_t*) &vader_data_114_e0),
+		VADER_STATIC_BOX(2705u, obj, (void*) (struct vader_struct_vader_pipeline_check$TaskFaults_t*) &vader_data_114_e0),
 	},
 };
 const vader_array_t vader_data_114 = VADER_STATIC_ARRAY(846u, 1u, &vader_data_114_buf);
 const struct vader_struct_vader_pipeline_check$DeepCopies_t vader_data_115_e0 = {
-	VADER_STATIC_HEADER(2699u),
+	VADER_STATIC_HEADER(2700u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_115_buf = {
-	VADER_STATIC_BUF_HEADER(2699u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2700u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2699u, obj, (void*) (struct vader_struct_vader_pipeline_check$DeepCopies_t*) &vader_data_115_e0),
+		VADER_STATIC_BOX(2700u, obj, (void*) (struct vader_struct_vader_pipeline_check$DeepCopies_t*) &vader_data_115_e0),
 	},
 };
 const vader_array_t vader_data_115 = VADER_STATIC_ARRAY(842u, 1u, &vader_data_115_buf);
 const struct vader_struct_vader_pipeline_check$UnusedExports_t vader_data_116_e0 = {
-	VADER_STATIC_HEADER(2706u),
+	VADER_STATIC_HEADER(2707u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_116_buf = {
-	VADER_STATIC_BUF_HEADER(2706u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2707u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2706u, obj, (void*) (struct vader_struct_vader_pipeline_check$UnusedExports_t*) &vader_data_116_e0),
+		VADER_STATIC_BOX(2707u, obj, (void*) (struct vader_struct_vader_pipeline_check$UnusedExports_t*) &vader_data_116_e0),
 	},
 };
 const vader_array_t vader_data_116 = VADER_STATIC_ARRAY(848u, 1u, &vader_data_116_buf);
@@ -11103,22 +11103,22 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_117_buf = {
 };
 const vader_array_t vader_data_117 = VADER_STATIC_ARRAY(445u, 1u, &vader_data_117_buf);
 const struct vader_struct_toolchain_ast$WildcardImport_t vader_data_118_e0 = {
-	VADER_STATIC_HEADER(1802u),
+	VADER_STATIC_HEADER(1803u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_118_buf = {
-	VADER_STATIC_BUF_HEADER(1802u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1803u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1802u, obj, (void*) (struct vader_struct_toolchain_ast$WildcardImport_t*) &vader_data_118_e0),
+		VADER_STATIC_BOX(1803u, obj, (void*) (struct vader_struct_toolchain_ast$WildcardImport_t*) &vader_data_118_e0),
 	},
 };
 const vader_array_t vader_data_118 = VADER_STATIC_ARRAY(483u, 1u, &vader_data_118_buf);
 const struct vader_struct_toolchain_ast$InfiniteFor_t vader_data_119_e0 = {
-	VADER_STATIC_HEADER(1758u),
+	VADER_STATIC_HEADER(1759u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_119_buf = {
-	VADER_STATIC_BUF_HEADER(1758u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1759u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1758u, obj, (void*) (struct vader_struct_toolchain_ast$InfiniteFor_t*) &vader_data_119_e0),
+		VADER_STATIC_BOX(1759u, obj, (void*) (struct vader_struct_toolchain_ast$InfiniteFor_t*) &vader_data_119_e0),
 	},
 };
 const vader_array_t vader_data_119 = VADER_STATIC_ARRAY(468u, 1u, &vader_data_119_buf);
@@ -11131,1012 +11131,1012 @@ const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_120_buf = {
 };
 const vader_array_t vader_data_120 = VADER_STATIC_ARRAY(429u, 1u, &vader_data_120_buf);
 const struct vader_struct_toolchain_protocol$NextFrame_t vader_data_121_e0 = {
-	VADER_STATIC_HEADER(1845u),
+	VADER_STATIC_HEADER(1846u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_121_buf = {
-	VADER_STATIC_BUF_HEADER(1845u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1846u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1845u, obj, (void*) (struct vader_struct_toolchain_protocol$NextFrame_t*) &vader_data_121_e0),
+		VADER_STATIC_BOX(1846u, obj, (void*) (struct vader_struct_toolchain_protocol$NextFrame_t*) &vader_data_121_e0),
 	},
 };
 const vader_array_t vader_data_121 = VADER_STATIC_ARRAY(495u, 1u, &vader_data_121_buf);
 const struct vader_struct_toolchain_protocol$StopFrame_t vader_data_122_e0 = {
-	VADER_STATIC_HEADER(1851u),
+	VADER_STATIC_HEADER(1852u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_122_buf = {
-	VADER_STATIC_BUF_HEADER(1851u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1852u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1851u, obj, (void*) (struct vader_struct_toolchain_protocol$StopFrame_t*) &vader_data_122_e0),
+		VADER_STATIC_BOX(1852u, obj, (void*) (struct vader_struct_toolchain_protocol$StopFrame_t*) &vader_data_122_e0),
 	},
 };
 const vader_array_t vader_data_122 = VADER_STATIC_ARRAY(497u, 1u, &vader_data_122_buf);
 const struct vader_struct_vader_midir$IndirectCalls_t vader_data_123_e0 = {
-	VADER_STATIC_HEADER(2624u),
+	VADER_STATIC_HEADER(2625u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_123_buf = {
-	VADER_STATIC_BUF_HEADER(2624u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2625u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2624u, obj, (void*) (struct vader_struct_vader_midir$IndirectCalls_t*) &vader_data_123_e0),
+		VADER_STATIC_BOX(2625u, obj, (void*) (struct vader_struct_vader_midir$IndirectCalls_t*) &vader_data_123_e0),
 	},
 };
 const vader_array_t vader_data_123 = VADER_STATIC_ARRAY(831u, 1u, &vader_data_123_buf);
 const struct vader_struct_vader_midir$ForeignCallbacks_t vader_data_124_e0 = {
-	VADER_STATIC_HEADER(2623u),
+	VADER_STATIC_HEADER(2624u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_124_buf = {
-	VADER_STATIC_BUF_HEADER(2623u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2624u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2623u, obj, (void*) (struct vader_struct_vader_midir$ForeignCallbacks_t*) &vader_data_124_e0),
+		VADER_STATIC_BOX(2624u, obj, (void*) (struct vader_struct_vader_midir$ForeignCallbacks_t*) &vader_data_124_e0),
 	},
 };
 const vader_array_t vader_data_124 = VADER_STATIC_ARRAY(830u, 1u, &vader_data_124_buf);
 const struct vader_struct_vader_midir$UnknownCallee_t vader_data_125_e0 = {
-	VADER_STATIC_HEADER(2671u),
+	VADER_STATIC_HEADER(2672u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_125_buf = {
-	VADER_STATIC_BUF_HEADER(2671u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2672u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2671u, obj, (void*) (struct vader_struct_vader_midir$UnknownCallee_t*) &vader_data_125_e0),
+		VADER_STATIC_BOX(2672u, obj, (void*) (struct vader_struct_vader_midir$UnknownCallee_t*) &vader_data_125_e0),
 	},
 };
 const vader_array_t vader_data_125 = VADER_STATIC_ARRAY(834u, 1u, &vader_data_125_buf);
 const struct vader_struct_vader_midir$ConstVoid_t vader_data_126_e0 = {
-	VADER_STATIC_HEADER(2620u),
+	VADER_STATIC_HEADER(2621u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_126_buf = {
-	VADER_STATIC_BUF_HEADER(2620u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2621u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2620u, obj, (void*) (struct vader_struct_vader_midir$ConstVoid_t*) &vader_data_126_e0),
+		VADER_STATIC_BOX(2621u, obj, (void*) (struct vader_struct_vader_midir$ConstVoid_t*) &vader_data_126_e0),
 	},
 };
 const vader_array_t vader_data_126 = VADER_STATIC_ARRAY(829u, 1u, &vader_data_126_buf);
 const struct vader_struct_vader_midir$ConstNull_t vader_data_127_e0 = {
-	VADER_STATIC_HEADER(2618u),
+	VADER_STATIC_HEADER(2619u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_127_buf = {
-	VADER_STATIC_BUF_HEADER(2618u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2619u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2618u, obj, (void*) (struct vader_struct_vader_midir$ConstNull_t*) &vader_data_127_e0),
+		VADER_STATIC_BOX(2619u, obj, (void*) (struct vader_struct_vader_midir$ConstNull_t*) &vader_data_127_e0),
 	},
 };
 const vader_array_t vader_data_127 = VADER_STATIC_ARRAY(828u, 1u, &vader_data_127_buf);
 const struct vader_struct_vader_core_bytecode$SizeOfType_t vader_data_128_e0 = {
-	VADER_STATIC_HEADER(2012u),
+	VADER_STATIC_HEADER(2013u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_128_buf = {
-	VADER_STATIC_BUF_HEADER(2012u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2013u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2012u, obj, (void*) (struct vader_struct_vader_core_bytecode$SizeOfType_t*) &vader_data_128_e0),
+		VADER_STATIC_BOX(2013u, obj, (void*) (struct vader_struct_vader_core_bytecode$SizeOfType_t*) &vader_data_128_e0),
 	},
 };
 const vader_array_t vader_data_128 = VADER_STATIC_ARRAY(595u, 1u, &vader_data_128_buf);
 const struct vader_struct_vader_core_bytecode$ArrayRepeat_t vader_data_129_e0 = {
-	VADER_STATIC_HEADER(1876u),
+	VADER_STATIC_HEADER(1877u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_129_buf = {
-	VADER_STATIC_BUF_HEADER(1876u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1877u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1876u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayRepeat_t*) &vader_data_129_e0),
+		VADER_STATIC_BOX(1877u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayRepeat_t*) &vader_data_129_e0),
 	},
 };
 const vader_array_t vader_data_129 = VADER_STATIC_ARRAY(506u, 1u, &vader_data_129_buf);
 const struct vader_struct_vader_core_bytecode$ArrayPushAll_t vader_data_130_e0 = {
-	VADER_STATIC_HEADER(1874u),
+	VADER_STATIC_HEADER(1875u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_130_buf = {
-	VADER_STATIC_BUF_HEADER(1874u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1875u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1874u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayPushAll_t*) &vader_data_130_e0),
+		VADER_STATIC_BOX(1875u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayPushAll_t*) &vader_data_130_e0),
 	},
 };
 const vader_array_t vader_data_130 = VADER_STATIC_ARRAY(504u, 1u, &vader_data_130_buf);
 const struct vader_struct_vader_core_bytecode$ArrayCopy_t vader_data_131_e0 = {
-	VADER_STATIC_HEADER(1869u),
+	VADER_STATIC_HEADER(1870u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_131_buf = {
-	VADER_STATIC_BUF_HEADER(1869u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1870u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1869u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayCopy_t*) &vader_data_131_e0),
+		VADER_STATIC_BOX(1870u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayCopy_t*) &vader_data_131_e0),
 	},
 };
 const vader_array_t vader_data_131 = VADER_STATIC_ARRAY(502u, 1u, &vader_data_131_buf);
 const struct vader_struct_vader_core_bytecode$ArrayRemoveLast_t vader_data_132_e0 = {
-	VADER_STATIC_HEADER(1875u),
+	VADER_STATIC_HEADER(1876u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_132_buf = {
-	VADER_STATIC_BUF_HEADER(1875u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1876u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1875u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayRemoveLast_t*) &vader_data_132_e0),
+		VADER_STATIC_BOX(1876u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayRemoveLast_t*) &vader_data_132_e0),
 	},
 };
 const vader_array_t vader_data_132 = VADER_STATIC_ARRAY(505u, 1u, &vader_data_132_buf);
 const struct vader_struct_vader_core_bytecode$ArrayClear_t vader_data_133_e0 = {
-	VADER_STATIC_HEADER(1868u),
+	VADER_STATIC_HEADER(1869u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_133_buf = {
-	VADER_STATIC_BUF_HEADER(1868u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1869u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1868u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayClear_t*) &vader_data_133_e0),
+		VADER_STATIC_BOX(1869u, obj, (void*) (struct vader_struct_vader_core_bytecode$ArrayClear_t*) &vader_data_133_e0),
 	},
 };
 const vader_array_t vader_data_133 = VADER_STATIC_ARRAY(501u, 1u, &vader_data_133_buf);
 const struct vader_struct_vader_core_bytecode$BufferNew_t vader_data_134_e0 = {
-	VADER_STATIC_HEADER(1911u),
+	VADER_STATIC_HEADER(1912u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_134_buf = {
-	VADER_STATIC_BUF_HEADER(1911u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1912u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1911u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferNew_t*) &vader_data_134_e0),
+		VADER_STATIC_BOX(1912u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferNew_t*) &vader_data_134_e0),
 	},
 };
 const vader_array_t vader_data_134 = VADER_STATIC_ARRAY(523u, 1u, &vader_data_134_buf);
 const struct vader_struct_vader_core_bytecode$LoadU8_t vader_data_135_e0 = {
-	VADER_STATIC_HEADER(1998u),
+	VADER_STATIC_HEADER(1999u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_135_buf = {
-	VADER_STATIC_BUF_HEADER(1998u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1999u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1998u, obj, (void*) (struct vader_struct_vader_core_bytecode$LoadU8_t*) &vader_data_135_e0),
+		VADER_STATIC_BOX(1999u, obj, (void*) (struct vader_struct_vader_core_bytecode$LoadU8_t*) &vader_data_135_e0),
 	},
 };
 const vader_array_t vader_data_135 = VADER_STATIC_ARRAY(587u, 1u, &vader_data_135_buf);
 const struct vader_struct_vader_core_bytecode$StoreU8_t vader_data_136_e0 = {
-	VADER_STATIC_HEADER(2017u),
+	VADER_STATIC_HEADER(2018u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_136_buf = {
-	VADER_STATIC_BUF_HEADER(2017u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2018u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2017u, obj, (void*) (struct vader_struct_vader_core_bytecode$StoreU8_t*) &vader_data_136_e0),
+		VADER_STATIC_BOX(2018u, obj, (void*) (struct vader_struct_vader_core_bytecode$StoreU8_t*) &vader_data_136_e0),
 	},
 };
 const vader_array_t vader_data_136 = VADER_STATIC_ARRAY(596u, 1u, &vader_data_136_buf);
 const struct vader_struct_vader_core_bytecode$MemoryCopy_t vader_data_137_e0 = {
-	VADER_STATIC_HEADER(2004u),
+	VADER_STATIC_HEADER(2005u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_137_buf = {
-	VADER_STATIC_BUF_HEADER(2004u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2005u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2004u, obj, (void*) (struct vader_struct_vader_core_bytecode$MemoryCopy_t*) &vader_data_137_e0),
+		VADER_STATIC_BOX(2005u, obj, (void*) (struct vader_struct_vader_core_bytecode$MemoryCopy_t*) &vader_data_137_e0),
 	},
 };
 const vader_array_t vader_data_137 = VADER_STATIC_ARRAY(589u, 1u, &vader_data_137_buf);
 const struct vader_struct_vader_core_bytecode$BufferToString_t vader_data_138_e0 = {
-	VADER_STATIC_HEADER(1912u),
+	VADER_STATIC_HEADER(1913u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_138_buf = {
-	VADER_STATIC_BUF_HEADER(1912u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1913u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1912u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferToString_t*) &vader_data_138_e0),
+		VADER_STATIC_BOX(1913u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferToString_t*) &vader_data_138_e0),
 	},
 };
 const vader_array_t vader_data_138 = VADER_STATIC_ARRAY(524u, 1u, &vader_data_138_buf);
 const struct vader_struct_vader_core_bytecode$BufferWriteString_t vader_data_139_e0 = {
-	VADER_STATIC_HEADER(1913u),
+	VADER_STATIC_HEADER(1914u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_139_buf = {
-	VADER_STATIC_BUF_HEADER(1913u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1914u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1913u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferWriteString_t*) &vader_data_139_e0),
+		VADER_STATIC_BOX(1914u, obj, (void*) (struct vader_struct_vader_core_bytecode$BufferWriteString_t*) &vader_data_139_e0),
 	},
 };
 const vader_array_t vader_data_139 = VADER_STATIC_ARRAY(525u, 1u, &vader_data_139_buf);
 const struct vader_struct_vader_core_bytecode$StringCompare_t vader_data_140_e0 = {
-	VADER_STATIC_HEADER(2021u),
+	VADER_STATIC_HEADER(2022u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_140_buf = {
-	VADER_STATIC_BUF_HEADER(2021u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2022u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2021u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringCompare_t*) &vader_data_140_e0),
+		VADER_STATIC_BOX(2022u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringCompare_t*) &vader_data_140_e0),
 	},
 };
 const vader_array_t vader_data_140 = VADER_STATIC_ARRAY(600u, 1u, &vader_data_140_buf);
 const struct vader_struct_vader_core_bytecode$StringByteLen_t vader_data_141_e0 = {
-	VADER_STATIC_HEADER(2019u),
+	VADER_STATIC_HEADER(2020u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_141_buf = {
-	VADER_STATIC_BUF_HEADER(2019u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2020u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2019u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteLen_t*) &vader_data_141_e0),
+		VADER_STATIC_BOX(2020u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteLen_t*) &vader_data_141_e0),
 	},
 };
 const vader_array_t vader_data_141 = VADER_STATIC_ARRAY(598u, 1u, &vader_data_141_buf);
 const struct vader_struct_vader_core_bytecode$StringByteAt_t vader_data_142_e0 = {
-	VADER_STATIC_HEADER(2018u),
+	VADER_STATIC_HEADER(2019u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_142_buf = {
-	VADER_STATIC_BUF_HEADER(2018u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2019u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2018u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteAt_t*) &vader_data_142_e0),
+		VADER_STATIC_BOX(2019u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteAt_t*) &vader_data_142_e0),
 	},
 };
 const vader_array_t vader_data_142 = VADER_STATIC_ARRAY(597u, 1u, &vader_data_142_buf);
 const struct vader_struct_vader_core_bytecode$StringByteSlice_t vader_data_143_e0 = {
-	VADER_STATIC_HEADER(2020u),
+	VADER_STATIC_HEADER(2021u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_143_buf = {
-	VADER_STATIC_BUF_HEADER(2020u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2021u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2020u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteSlice_t*) &vader_data_143_e0),
+		VADER_STATIC_BOX(2021u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringByteSlice_t*) &vader_data_143_e0),
 	},
 };
 const vader_array_t vader_data_143 = VADER_STATIC_ARRAY(599u, 1u, &vader_data_143_buf);
 const struct vader_struct_vader_core_bytecode$StringIsAscii_t vader_data_144_e0 = {
-	VADER_STATIC_HEADER(2025u),
+	VADER_STATIC_HEADER(2026u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_144_buf = {
-	VADER_STATIC_BUF_HEADER(2025u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2026u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2025u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringIsAscii_t*) &vader_data_144_e0),
+		VADER_STATIC_BOX(2026u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringIsAscii_t*) &vader_data_144_e0),
 	},
 };
 const vader_array_t vader_data_144 = VADER_STATIC_ARRAY(603u, 1u, &vader_data_144_buf);
 const struct vader_struct_vader_core_bytecode$StringHash_t vader_data_145_e0 = {
-	VADER_STATIC_HEADER(2024u),
+	VADER_STATIC_HEADER(2025u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_145_buf = {
-	VADER_STATIC_BUF_HEADER(2024u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2025u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2024u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringHash_t*) &vader_data_145_e0),
+		VADER_STATIC_BOX(2025u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringHash_t*) &vader_data_145_e0),
 	},
 };
 const vader_array_t vader_data_145 = VADER_STATIC_ARRAY(602u, 1u, &vader_data_145_buf);
 const struct vader_struct_vader_core_bytecode$F64ToBits_t vader_data_146_e0 = {
-	VADER_STATIC_HEADER(1948u),
+	VADER_STATIC_HEADER(1949u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_146_buf = {
-	VADER_STATIC_BUF_HEADER(1948u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1949u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1948u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64ToBits_t*) &vader_data_146_e0),
+		VADER_STATIC_BOX(1949u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64ToBits_t*) &vader_data_146_e0),
 	},
 };
 const vader_array_t vader_data_146 = VADER_STATIC_ARRAY(546u, 1u, &vader_data_146_buf);
 const struct vader_struct_vader_core_bytecode$BitsToF64_t vader_data_147_e0 = {
-	VADER_STATIC_HEADER(1903u),
+	VADER_STATIC_HEADER(1904u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_147_buf = {
-	VADER_STATIC_BUF_HEADER(1903u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1904u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1903u, obj, (void*) (struct vader_struct_vader_core_bytecode$BitsToF64_t*) &vader_data_147_e0),
+		VADER_STATIC_BOX(1904u, obj, (void*) (struct vader_struct_vader_core_bytecode$BitsToF64_t*) &vader_data_147_e0),
 	},
 };
 const vader_array_t vader_data_147 = VADER_STATIC_ARRAY(516u, 1u, &vader_data_147_buf);
 const struct vader_struct_vader_core_bytecode$F32ToBits_t vader_data_148_e0 = {
-	VADER_STATIC_HEADER(1935u),
+	VADER_STATIC_HEADER(1936u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_148_buf = {
-	VADER_STATIC_BUF_HEADER(1935u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1936u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1935u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32ToBits_t*) &vader_data_148_e0),
+		VADER_STATIC_BOX(1936u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32ToBits_t*) &vader_data_148_e0),
 	},
 };
 const vader_array_t vader_data_148 = VADER_STATIC_ARRAY(534u, 1u, &vader_data_148_buf);
 const struct vader_struct_vader_core_bytecode$BitsToF32_t vader_data_149_e0 = {
-	VADER_STATIC_HEADER(1902u),
+	VADER_STATIC_HEADER(1903u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_149_buf = {
-	VADER_STATIC_BUF_HEADER(1902u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1903u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1902u, obj, (void*) (struct vader_struct_vader_core_bytecode$BitsToF32_t*) &vader_data_149_e0),
+		VADER_STATIC_BOX(1903u, obj, (void*) (struct vader_struct_vader_core_bytecode$BitsToF32_t*) &vader_data_149_e0),
 	},
 };
 const vader_array_t vader_data_149 = VADER_STATIC_ARRAY(515u, 1u, &vader_data_149_buf);
 const struct vader_struct_vader_core_bytecode$BoolNot_t vader_data_150_e0 = {
-	VADER_STATIC_HEADER(1908u),
+	VADER_STATIC_HEADER(1909u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_150_buf = {
-	VADER_STATIC_BUF_HEADER(1908u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1909u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1908u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolNot_t*) &vader_data_150_e0),
+		VADER_STATIC_BOX(1909u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolNot_t*) &vader_data_150_e0),
 	},
 };
 const vader_array_t vader_data_150 = VADER_STATIC_ARRAY(520u, 1u, &vader_data_150_buf);
 const struct vader_struct_vader_core_bytecode$F64Ge_t vader_data_151_e0 = {
-	VADER_STATIC_HEADER(1940u),
+	VADER_STATIC_HEADER(1941u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_151_buf = {
-	VADER_STATIC_BUF_HEADER(1940u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1941u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1940u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Ge_t*) &vader_data_151_e0),
+		VADER_STATIC_BOX(1941u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Ge_t*) &vader_data_151_e0),
 	},
 };
 const vader_array_t vader_data_151 = VADER_STATIC_ARRAY(538u, 1u, &vader_data_151_buf);
 const struct vader_struct_vader_core_bytecode$U64Ge_t vader_data_152_e0 = {
-	VADER_STATIC_HEADER(2039u),
+	VADER_STATIC_HEADER(2040u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_152_buf = {
-	VADER_STATIC_BUF_HEADER(2039u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2040u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2039u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Ge_t*) &vader_data_152_e0),
+		VADER_STATIC_BOX(2040u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Ge_t*) &vader_data_152_e0),
 	},
 };
 const vader_array_t vader_data_152 = VADER_STATIC_ARRAY(612u, 1u, &vader_data_152_buf);
 const struct vader_struct_vader_core_bytecode$U32Ge_t vader_data_153_e0 = {
-	VADER_STATIC_HEADER(2033u),
+	VADER_STATIC_HEADER(2034u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_153_buf = {
-	VADER_STATIC_BUF_HEADER(2033u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2034u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2033u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Ge_t*) &vader_data_153_e0),
+		VADER_STATIC_BOX(2034u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Ge_t*) &vader_data_153_e0),
 	},
 };
 const vader_array_t vader_data_153 = VADER_STATIC_ARRAY(606u, 1u, &vader_data_153_buf);
 const struct vader_struct_vader_core_bytecode$I64Ge_t vader_data_154_e0 = {
-	VADER_STATIC_HEADER(1981u),
+	VADER_STATIC_HEADER(1982u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_154_buf = {
-	VADER_STATIC_BUF_HEADER(1981u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1982u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1981u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Ge_t*) &vader_data_154_e0),
+		VADER_STATIC_BOX(1982u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Ge_t*) &vader_data_154_e0),
 	},
 };
 const vader_array_t vader_data_154 = VADER_STATIC_ARRAY(573u, 1u, &vader_data_154_buf);
 const struct vader_struct_vader_core_bytecode$I32Ge_t vader_data_155_e0 = {
-	VADER_STATIC_HEADER(1961u),
+	VADER_STATIC_HEADER(1962u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_155_buf = {
-	VADER_STATIC_BUF_HEADER(1961u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1962u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1961u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Ge_t*) &vader_data_155_e0),
+		VADER_STATIC_BOX(1962u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Ge_t*) &vader_data_155_e0),
 	},
 };
 const vader_array_t vader_data_155 = VADER_STATIC_ARRAY(554u, 1u, &vader_data_155_buf);
 const struct vader_struct_vader_core_bytecode$F64Gt_t vader_data_156_e0 = {
-	VADER_STATIC_HEADER(1941u),
+	VADER_STATIC_HEADER(1942u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_156_buf = {
-	VADER_STATIC_BUF_HEADER(1941u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1942u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1941u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Gt_t*) &vader_data_156_e0),
+		VADER_STATIC_BOX(1942u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Gt_t*) &vader_data_156_e0),
 	},
 };
 const vader_array_t vader_data_156 = VADER_STATIC_ARRAY(539u, 1u, &vader_data_156_buf);
 const struct vader_struct_vader_core_bytecode$U64Gt_t vader_data_157_e0 = {
-	VADER_STATIC_HEADER(2040u),
+	VADER_STATIC_HEADER(2041u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_157_buf = {
-	VADER_STATIC_BUF_HEADER(2040u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2041u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2040u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Gt_t*) &vader_data_157_e0),
+		VADER_STATIC_BOX(2041u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Gt_t*) &vader_data_157_e0),
 	},
 };
 const vader_array_t vader_data_157 = VADER_STATIC_ARRAY(613u, 1u, &vader_data_157_buf);
 const struct vader_struct_vader_core_bytecode$U32Gt_t vader_data_158_e0 = {
-	VADER_STATIC_HEADER(2034u),
+	VADER_STATIC_HEADER(2035u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_158_buf = {
-	VADER_STATIC_BUF_HEADER(2034u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2035u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2034u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Gt_t*) &vader_data_158_e0),
+		VADER_STATIC_BOX(2035u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Gt_t*) &vader_data_158_e0),
 	},
 };
 const vader_array_t vader_data_158 = VADER_STATIC_ARRAY(607u, 1u, &vader_data_158_buf);
 const struct vader_struct_vader_core_bytecode$I64Gt_t vader_data_159_e0 = {
-	VADER_STATIC_HEADER(1982u),
+	VADER_STATIC_HEADER(1983u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_159_buf = {
-	VADER_STATIC_BUF_HEADER(1982u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1983u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1982u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Gt_t*) &vader_data_159_e0),
+		VADER_STATIC_BOX(1983u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Gt_t*) &vader_data_159_e0),
 	},
 };
 const vader_array_t vader_data_159 = VADER_STATIC_ARRAY(574u, 1u, &vader_data_159_buf);
 const struct vader_struct_vader_core_bytecode$I32Gt_t vader_data_160_e0 = {
-	VADER_STATIC_HEADER(1962u),
+	VADER_STATIC_HEADER(1963u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_160_buf = {
-	VADER_STATIC_BUF_HEADER(1962u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1963u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1962u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Gt_t*) &vader_data_160_e0),
+		VADER_STATIC_BOX(1963u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Gt_t*) &vader_data_160_e0),
 	},
 };
 const vader_array_t vader_data_160 = VADER_STATIC_ARRAY(555u, 1u, &vader_data_160_buf);
 const struct vader_struct_vader_core_bytecode$F64Le_t vader_data_161_e0 = {
-	VADER_STATIC_HEADER(1942u),
+	VADER_STATIC_HEADER(1943u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_161_buf = {
-	VADER_STATIC_BUF_HEADER(1942u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1943u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1942u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Le_t*) &vader_data_161_e0),
+		VADER_STATIC_BOX(1943u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Le_t*) &vader_data_161_e0),
 	},
 };
 const vader_array_t vader_data_161 = VADER_STATIC_ARRAY(540u, 1u, &vader_data_161_buf);
 const struct vader_struct_vader_core_bytecode$U64Le_t vader_data_162_e0 = {
-	VADER_STATIC_HEADER(2041u),
+	VADER_STATIC_HEADER(2042u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_162_buf = {
-	VADER_STATIC_BUF_HEADER(2041u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2042u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2041u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Le_t*) &vader_data_162_e0),
+		VADER_STATIC_BOX(2042u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Le_t*) &vader_data_162_e0),
 	},
 };
 const vader_array_t vader_data_162 = VADER_STATIC_ARRAY(614u, 1u, &vader_data_162_buf);
 const struct vader_struct_vader_core_bytecode$U32Le_t vader_data_163_e0 = {
-	VADER_STATIC_HEADER(2035u),
+	VADER_STATIC_HEADER(2036u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_163_buf = {
-	VADER_STATIC_BUF_HEADER(2035u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2036u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2035u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Le_t*) &vader_data_163_e0),
+		VADER_STATIC_BOX(2036u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Le_t*) &vader_data_163_e0),
 	},
 };
 const vader_array_t vader_data_163 = VADER_STATIC_ARRAY(608u, 1u, &vader_data_163_buf);
 const struct vader_struct_vader_core_bytecode$I64Le_t vader_data_164_e0 = {
-	VADER_STATIC_HEADER(1983u),
+	VADER_STATIC_HEADER(1984u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_164_buf = {
-	VADER_STATIC_BUF_HEADER(1983u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1984u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1983u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Le_t*) &vader_data_164_e0),
+		VADER_STATIC_BOX(1984u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Le_t*) &vader_data_164_e0),
 	},
 };
 const vader_array_t vader_data_164 = VADER_STATIC_ARRAY(575u, 1u, &vader_data_164_buf);
 const struct vader_struct_vader_core_bytecode$I32Le_t vader_data_165_e0 = {
-	VADER_STATIC_HEADER(1963u),
+	VADER_STATIC_HEADER(1964u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_165_buf = {
-	VADER_STATIC_BUF_HEADER(1963u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1964u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1963u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Le_t*) &vader_data_165_e0),
+		VADER_STATIC_BOX(1964u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Le_t*) &vader_data_165_e0),
 	},
 };
 const vader_array_t vader_data_165 = VADER_STATIC_ARRAY(556u, 1u, &vader_data_165_buf);
 const struct vader_struct_vader_core_bytecode$F64Lt_t vader_data_166_e0 = {
-	VADER_STATIC_HEADER(1943u),
+	VADER_STATIC_HEADER(1944u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_166_buf = {
-	VADER_STATIC_BUF_HEADER(1943u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1944u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1943u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Lt_t*) &vader_data_166_e0),
+		VADER_STATIC_BOX(1944u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Lt_t*) &vader_data_166_e0),
 	},
 };
 const vader_array_t vader_data_166 = VADER_STATIC_ARRAY(541u, 1u, &vader_data_166_buf);
 const struct vader_struct_vader_core_bytecode$U64Lt_t vader_data_167_e0 = {
-	VADER_STATIC_HEADER(2042u),
+	VADER_STATIC_HEADER(2043u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_167_buf = {
-	VADER_STATIC_BUF_HEADER(2042u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2043u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2042u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Lt_t*) &vader_data_167_e0),
+		VADER_STATIC_BOX(2043u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Lt_t*) &vader_data_167_e0),
 	},
 };
 const vader_array_t vader_data_167 = VADER_STATIC_ARRAY(615u, 1u, &vader_data_167_buf);
 const struct vader_struct_vader_core_bytecode$U32Lt_t vader_data_168_e0 = {
-	VADER_STATIC_HEADER(2036u),
+	VADER_STATIC_HEADER(2037u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_168_buf = {
-	VADER_STATIC_BUF_HEADER(2036u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2037u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2036u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Lt_t*) &vader_data_168_e0),
+		VADER_STATIC_BOX(2037u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Lt_t*) &vader_data_168_e0),
 	},
 };
 const vader_array_t vader_data_168 = VADER_STATIC_ARRAY(609u, 1u, &vader_data_168_buf);
 const struct vader_struct_vader_core_bytecode$I64Lt_t vader_data_169_e0 = {
-	VADER_STATIC_HEADER(1984u),
+	VADER_STATIC_HEADER(1985u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_169_buf = {
-	VADER_STATIC_BUF_HEADER(1984u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1985u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1984u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Lt_t*) &vader_data_169_e0),
+		VADER_STATIC_BOX(1985u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Lt_t*) &vader_data_169_e0),
 	},
 };
 const vader_array_t vader_data_169 = VADER_STATIC_ARRAY(576u, 1u, &vader_data_169_buf);
 const struct vader_struct_vader_core_bytecode$I32Lt_t vader_data_170_e0 = {
-	VADER_STATIC_HEADER(1964u),
+	VADER_STATIC_HEADER(1965u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_170_buf = {
-	VADER_STATIC_BUF_HEADER(1964u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1965u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1964u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Lt_t*) &vader_data_170_e0),
+		VADER_STATIC_BOX(1965u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Lt_t*) &vader_data_170_e0),
 	},
 };
 const vader_array_t vader_data_170 = VADER_STATIC_ARRAY(557u, 1u, &vader_data_170_buf);
 const struct vader_struct_vader_core_bytecode$BoolNe_t vader_data_171_e0 = {
-	VADER_STATIC_HEADER(1907u),
+	VADER_STATIC_HEADER(1908u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_171_buf = {
-	VADER_STATIC_BUF_HEADER(1907u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1908u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1907u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolNe_t*) &vader_data_171_e0),
+		VADER_STATIC_BOX(1908u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolNe_t*) &vader_data_171_e0),
 	},
 };
 const vader_array_t vader_data_171 = VADER_STATIC_ARRAY(519u, 1u, &vader_data_171_buf);
 const struct vader_struct_vader_core_bytecode$StringNe_t vader_data_172_e0 = {
-	VADER_STATIC_HEADER(2026u),
+	VADER_STATIC_HEADER(2027u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_172_buf = {
-	VADER_STATIC_BUF_HEADER(2026u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2027u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2026u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringNe_t*) &vader_data_172_e0),
+		VADER_STATIC_BOX(2027u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringNe_t*) &vader_data_172_e0),
 	},
 };
 const vader_array_t vader_data_172 = VADER_STATIC_ARRAY(604u, 1u, &vader_data_172_buf);
 const struct vader_struct_vader_core_bytecode$F64Ne_t vader_data_173_e0 = {
-	VADER_STATIC_HEADER(1945u),
+	VADER_STATIC_HEADER(1946u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_173_buf = {
-	VADER_STATIC_BUF_HEADER(1945u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1946u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1945u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Ne_t*) &vader_data_173_e0),
+		VADER_STATIC_BOX(1946u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Ne_t*) &vader_data_173_e0),
 	},
 };
 const vader_array_t vader_data_173 = VADER_STATIC_ARRAY(543u, 1u, &vader_data_173_buf);
 const struct vader_struct_vader_core_bytecode$I64Ne_t vader_data_174_e0 = {
-	VADER_STATIC_HEADER(1987u),
+	VADER_STATIC_HEADER(1988u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_174_buf = {
-	VADER_STATIC_BUF_HEADER(1987u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1988u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1987u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Ne_t*) &vader_data_174_e0),
+		VADER_STATIC_BOX(1988u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Ne_t*) &vader_data_174_e0),
 	},
 };
 const vader_array_t vader_data_174 = VADER_STATIC_ARRAY(579u, 1u, &vader_data_174_buf);
 const struct vader_struct_vader_core_bytecode$RefNe_t vader_data_175_e0 = {
-	VADER_STATIC_HEADER(2008u),
+	VADER_STATIC_HEADER(2009u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_175_buf = {
-	VADER_STATIC_BUF_HEADER(2008u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2009u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2008u, obj, (void*) (struct vader_struct_vader_core_bytecode$RefNe_t*) &vader_data_175_e0),
+		VADER_STATIC_BOX(2009u, obj, (void*) (struct vader_struct_vader_core_bytecode$RefNe_t*) &vader_data_175_e0),
 	},
 };
 const vader_array_t vader_data_175 = VADER_STATIC_ARRAY(592u, 1u, &vader_data_175_buf);
 const struct vader_struct_vader_core_bytecode$I32Ne_t vader_data_176_e0 = {
-	VADER_STATIC_HEADER(1967u),
+	VADER_STATIC_HEADER(1968u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_176_buf = {
-	VADER_STATIC_BUF_HEADER(1967u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1968u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1967u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Ne_t*) &vader_data_176_e0),
+		VADER_STATIC_BOX(1968u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Ne_t*) &vader_data_176_e0),
 	},
 };
 const vader_array_t vader_data_176 = VADER_STATIC_ARRAY(560u, 1u, &vader_data_176_buf);
 const struct vader_struct_vader_core_bytecode$BoolEq_t vader_data_177_e0 = {
-	VADER_STATIC_HEADER(1906u),
+	VADER_STATIC_HEADER(1907u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_177_buf = {
-	VADER_STATIC_BUF_HEADER(1906u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1907u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1906u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolEq_t*) &vader_data_177_e0),
+		VADER_STATIC_BOX(1907u, obj, (void*) (struct vader_struct_vader_core_bytecode$BoolEq_t*) &vader_data_177_e0),
 	},
 };
 const vader_array_t vader_data_177 = VADER_STATIC_ARRAY(518u, 1u, &vader_data_177_buf);
 const struct vader_struct_vader_core_bytecode$StringEq_t vader_data_178_e0 = {
-	VADER_STATIC_HEADER(2023u),
+	VADER_STATIC_HEADER(2024u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_178_buf = {
-	VADER_STATIC_BUF_HEADER(2023u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2024u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2023u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringEq_t*) &vader_data_178_e0),
+		VADER_STATIC_BOX(2024u, obj, (void*) (struct vader_struct_vader_core_bytecode$StringEq_t*) &vader_data_178_e0),
 	},
 };
 const vader_array_t vader_data_178 = VADER_STATIC_ARRAY(601u, 1u, &vader_data_178_buf);
 const struct vader_struct_vader_core_bytecode$F64Eq_t vader_data_179_e0 = {
-	VADER_STATIC_HEADER(1939u),
+	VADER_STATIC_HEADER(1940u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_179_buf = {
-	VADER_STATIC_BUF_HEADER(1939u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1940u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1939u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Eq_t*) &vader_data_179_e0),
+		VADER_STATIC_BOX(1940u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Eq_t*) &vader_data_179_e0),
 	},
 };
 const vader_array_t vader_data_179 = VADER_STATIC_ARRAY(537u, 1u, &vader_data_179_buf);
 const struct vader_struct_vader_core_bytecode$I64Eq_t vader_data_180_e0 = {
-	VADER_STATIC_HEADER(1980u),
+	VADER_STATIC_HEADER(1981u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_180_buf = {
-	VADER_STATIC_BUF_HEADER(1980u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1981u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1980u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Eq_t*) &vader_data_180_e0),
+		VADER_STATIC_BOX(1981u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Eq_t*) &vader_data_180_e0),
 	},
 };
 const vader_array_t vader_data_180 = VADER_STATIC_ARRAY(572u, 1u, &vader_data_180_buf);
 const struct vader_struct_vader_core_bytecode$RefEq_t vader_data_181_e0 = {
-	VADER_STATIC_HEADER(2007u),
+	VADER_STATIC_HEADER(2008u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_181_buf = {
-	VADER_STATIC_BUF_HEADER(2007u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2008u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2007u, obj, (void*) (struct vader_struct_vader_core_bytecode$RefEq_t*) &vader_data_181_e0),
+		VADER_STATIC_BOX(2008u, obj, (void*) (struct vader_struct_vader_core_bytecode$RefEq_t*) &vader_data_181_e0),
 	},
 };
 const vader_array_t vader_data_181 = VADER_STATIC_ARRAY(591u, 1u, &vader_data_181_buf);
 const struct vader_struct_vader_core_bytecode$I32Eq_t vader_data_182_e0 = {
-	VADER_STATIC_HEADER(1960u),
+	VADER_STATIC_HEADER(1961u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_182_buf = {
-	VADER_STATIC_BUF_HEADER(1960u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1961u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1960u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Eq_t*) &vader_data_182_e0),
+		VADER_STATIC_BOX(1961u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Eq_t*) &vader_data_182_e0),
 	},
 };
 const vader_array_t vader_data_182 = VADER_STATIC_ARRAY(553u, 1u, &vader_data_182_buf);
 const struct vader_struct_vader_core_bytecode$I64BitAnd_t vader_data_183_e0 = {
-	VADER_STATIC_HEADER(1974u),
+	VADER_STATIC_HEADER(1975u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_183_buf = {
-	VADER_STATIC_BUF_HEADER(1974u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1975u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1974u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitAnd_t*) &vader_data_183_e0),
+		VADER_STATIC_BOX(1975u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitAnd_t*) &vader_data_183_e0),
 	},
 };
 const vader_array_t vader_data_183 = VADER_STATIC_ARRAY(567u, 1u, &vader_data_183_buf);
 const struct vader_struct_vader_core_bytecode$I64BitOr_t vader_data_184_e0 = {
-	VADER_STATIC_HEADER(1976u),
+	VADER_STATIC_HEADER(1977u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_184_buf = {
-	VADER_STATIC_BUF_HEADER(1976u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1977u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1976u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitOr_t*) &vader_data_184_e0),
+		VADER_STATIC_BOX(1977u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitOr_t*) &vader_data_184_e0),
 	},
 };
 const vader_array_t vader_data_184 = VADER_STATIC_ARRAY(569u, 1u, &vader_data_184_buf);
 const struct vader_struct_vader_core_bytecode$I64BitXor_t vader_data_185_e0 = {
-	VADER_STATIC_HEADER(1977u),
+	VADER_STATIC_HEADER(1978u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_185_buf = {
-	VADER_STATIC_BUF_HEADER(1977u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1978u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1977u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitXor_t*) &vader_data_185_e0),
+		VADER_STATIC_BOX(1978u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitXor_t*) &vader_data_185_e0),
 	},
 };
 const vader_array_t vader_data_185 = VADER_STATIC_ARRAY(570u, 1u, &vader_data_185_buf);
 const struct vader_struct_vader_core_bytecode$I32BitOr_t vader_data_186_e0 = {
-	VADER_STATIC_HEADER(1956u),
+	VADER_STATIC_HEADER(1957u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_186_buf = {
-	VADER_STATIC_BUF_HEADER(1956u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1957u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1956u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitOr_t*) &vader_data_186_e0),
+		VADER_STATIC_BOX(1957u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitOr_t*) &vader_data_186_e0),
 	},
 };
 const vader_array_t vader_data_186 = VADER_STATIC_ARRAY(550u, 1u, &vader_data_186_buf);
 const struct vader_struct_vader_core_bytecode$I64ShrU_t vader_data_187_e0 = {
-	VADER_STATIC_HEADER(1991u),
+	VADER_STATIC_HEADER(1992u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_187_buf = {
-	VADER_STATIC_BUF_HEADER(1991u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1992u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1991u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64ShrU_t*) &vader_data_187_e0),
+		VADER_STATIC_BOX(1992u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64ShrU_t*) &vader_data_187_e0),
 	},
 };
 const vader_array_t vader_data_187 = VADER_STATIC_ARRAY(583u, 1u, &vader_data_187_buf);
 const struct vader_struct_vader_core_bytecode$I64Shr_t vader_data_188_e0 = {
-	VADER_STATIC_HEADER(1990u),
+	VADER_STATIC_HEADER(1991u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_188_buf = {
-	VADER_STATIC_BUF_HEADER(1990u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1991u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1990u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Shr_t*) &vader_data_188_e0),
+		VADER_STATIC_BOX(1991u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Shr_t*) &vader_data_188_e0),
 	},
 };
 const vader_array_t vader_data_188 = VADER_STATIC_ARRAY(582u, 1u, &vader_data_188_buf);
 const struct vader_struct_vader_core_bytecode$I32ShrU_t vader_data_189_e0 = {
-	VADER_STATIC_HEADER(1971u),
+	VADER_STATIC_HEADER(1972u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_189_buf = {
-	VADER_STATIC_BUF_HEADER(1971u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1972u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1971u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32ShrU_t*) &vader_data_189_e0),
+		VADER_STATIC_BOX(1972u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32ShrU_t*) &vader_data_189_e0),
 	},
 };
 const vader_array_t vader_data_189 = VADER_STATIC_ARRAY(564u, 1u, &vader_data_189_buf);
 const struct vader_struct_vader_core_bytecode$I32Shr_t vader_data_190_e0 = {
-	VADER_STATIC_HEADER(1970u),
+	VADER_STATIC_HEADER(1971u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_190_buf = {
-	VADER_STATIC_BUF_HEADER(1970u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1971u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1970u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Shr_t*) &vader_data_190_e0),
+		VADER_STATIC_BOX(1971u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Shr_t*) &vader_data_190_e0),
 	},
 };
 const vader_array_t vader_data_190 = VADER_STATIC_ARRAY(563u, 1u, &vader_data_190_buf);
 const struct vader_struct_vader_core_bytecode$I64Shl_t vader_data_191_e0 = {
-	VADER_STATIC_HEADER(1989u),
+	VADER_STATIC_HEADER(1990u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_191_buf = {
-	VADER_STATIC_BUF_HEADER(1989u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1990u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1989u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Shl_t*) &vader_data_191_e0),
+		VADER_STATIC_BOX(1990u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Shl_t*) &vader_data_191_e0),
 	},
 };
 const vader_array_t vader_data_191 = VADER_STATIC_ARRAY(581u, 1u, &vader_data_191_buf);
 const struct vader_struct_vader_core_bytecode$I32Shl_t vader_data_192_e0 = {
-	VADER_STATIC_HEADER(1969u),
+	VADER_STATIC_HEADER(1970u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_192_buf = {
-	VADER_STATIC_BUF_HEADER(1969u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1970u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1969u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Shl_t*) &vader_data_192_e0),
+		VADER_STATIC_BOX(1970u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Shl_t*) &vader_data_192_e0),
 	},
 };
 const vader_array_t vader_data_192 = VADER_STATIC_ARRAY(562u, 1u, &vader_data_192_buf);
 const struct vader_struct_vader_core_bytecode$U64Mod_t vader_data_193_e0 = {
-	VADER_STATIC_HEADER(2043u),
+	VADER_STATIC_HEADER(2044u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_193_buf = {
-	VADER_STATIC_BUF_HEADER(2043u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2044u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2043u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Mod_t*) &vader_data_193_e0),
+		VADER_STATIC_BOX(2044u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Mod_t*) &vader_data_193_e0),
 	},
 };
 const vader_array_t vader_data_193 = VADER_STATIC_ARRAY(616u, 1u, &vader_data_193_buf);
 const struct vader_struct_vader_core_bytecode$U32Mod_t vader_data_194_e0 = {
-	VADER_STATIC_HEADER(2037u),
+	VADER_STATIC_HEADER(2038u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_194_buf = {
-	VADER_STATIC_BUF_HEADER(2037u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2038u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2037u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Mod_t*) &vader_data_194_e0),
+		VADER_STATIC_BOX(2038u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Mod_t*) &vader_data_194_e0),
 	},
 };
 const vader_array_t vader_data_194 = VADER_STATIC_ARRAY(610u, 1u, &vader_data_194_buf);
 const struct vader_struct_vader_core_bytecode$I64Mod_t vader_data_195_e0 = {
-	VADER_STATIC_HEADER(1985u),
+	VADER_STATIC_HEADER(1986u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_195_buf = {
-	VADER_STATIC_BUF_HEADER(1985u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1986u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1985u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Mod_t*) &vader_data_195_e0),
+		VADER_STATIC_BOX(1986u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Mod_t*) &vader_data_195_e0),
 	},
 };
 const vader_array_t vader_data_195 = VADER_STATIC_ARRAY(577u, 1u, &vader_data_195_buf);
 const struct vader_struct_vader_core_bytecode$I32Mod_t vader_data_196_e0 = {
-	VADER_STATIC_HEADER(1965u),
+	VADER_STATIC_HEADER(1966u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_196_buf = {
-	VADER_STATIC_BUF_HEADER(1965u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1966u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1965u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Mod_t*) &vader_data_196_e0),
+		VADER_STATIC_BOX(1966u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Mod_t*) &vader_data_196_e0),
 	},
 };
 const vader_array_t vader_data_196 = VADER_STATIC_ARRAY(558u, 1u, &vader_data_196_buf);
 const struct vader_struct_vader_core_bytecode$U64Div_t vader_data_197_e0 = {
-	VADER_STATIC_HEADER(2038u),
+	VADER_STATIC_HEADER(2039u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_197_buf = {
-	VADER_STATIC_BUF_HEADER(2038u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2039u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2038u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Div_t*) &vader_data_197_e0),
+		VADER_STATIC_BOX(2039u, obj, (void*) (struct vader_struct_vader_core_bytecode$U64Div_t*) &vader_data_197_e0),
 	},
 };
 const vader_array_t vader_data_197 = VADER_STATIC_ARRAY(611u, 1u, &vader_data_197_buf);
 const struct vader_struct_vader_core_bytecode$U32Div_t vader_data_198_e0 = {
-	VADER_STATIC_HEADER(2032u),
+	VADER_STATIC_HEADER(2033u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_198_buf = {
-	VADER_STATIC_BUF_HEADER(2032u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2033u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2032u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Div_t*) &vader_data_198_e0),
+		VADER_STATIC_BOX(2033u, obj, (void*) (struct vader_struct_vader_core_bytecode$U32Div_t*) &vader_data_198_e0),
 	},
 };
 const vader_array_t vader_data_198 = VADER_STATIC_ARRAY(605u, 1u, &vader_data_198_buf);
 const struct vader_struct_vader_core_bytecode$F32Add_t vader_data_199_e0 = {
-	VADER_STATIC_HEADER(1931u),
+	VADER_STATIC_HEADER(1932u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_199_buf = {
-	VADER_STATIC_BUF_HEADER(1931u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1932u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1931u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Add_t*) &vader_data_199_e0),
+		VADER_STATIC_BOX(1932u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Add_t*) &vader_data_199_e0),
 	},
 };
 const vader_array_t vader_data_199 = VADER_STATIC_ARRAY(530u, 1u, &vader_data_199_buf);
 const struct vader_struct_vader_core_bytecode$F32Sub_t vader_data_200_e0 = {
-	VADER_STATIC_HEADER(1934u),
+	VADER_STATIC_HEADER(1935u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_200_buf = {
-	VADER_STATIC_BUF_HEADER(1934u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1935u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1934u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Sub_t*) &vader_data_200_e0),
+		VADER_STATIC_BOX(1935u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Sub_t*) &vader_data_200_e0),
 	},
 };
 const vader_array_t vader_data_200 = VADER_STATIC_ARRAY(533u, 1u, &vader_data_200_buf);
 const struct vader_struct_vader_core_bytecode$F32Mul_t vader_data_201_e0 = {
-	VADER_STATIC_HEADER(1933u),
+	VADER_STATIC_HEADER(1934u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_201_buf = {
-	VADER_STATIC_BUF_HEADER(1933u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1934u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1933u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Mul_t*) &vader_data_201_e0),
+		VADER_STATIC_BOX(1934u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Mul_t*) &vader_data_201_e0),
 	},
 };
 const vader_array_t vader_data_201 = VADER_STATIC_ARRAY(532u, 1u, &vader_data_201_buf);
 const struct vader_struct_vader_core_bytecode$F32Div_t vader_data_202_e0 = {
-	VADER_STATIC_HEADER(1932u),
+	VADER_STATIC_HEADER(1933u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_202_buf = {
-	VADER_STATIC_BUF_HEADER(1932u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1933u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1932u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Div_t*) &vader_data_202_e0),
+		VADER_STATIC_BOX(1933u, obj, (void*) (struct vader_struct_vader_core_bytecode$F32Div_t*) &vader_data_202_e0),
 	},
 };
 const vader_array_t vader_data_202 = VADER_STATIC_ARRAY(531u, 1u, &vader_data_202_buf);
 const struct vader_struct_vader_core_bytecode$F64Add_t vader_data_203_e0 = {
-	VADER_STATIC_HEADER(1936u),
+	VADER_STATIC_HEADER(1937u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_203_buf = {
-	VADER_STATIC_BUF_HEADER(1936u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1937u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1936u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Add_t*) &vader_data_203_e0),
+		VADER_STATIC_BOX(1937u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Add_t*) &vader_data_203_e0),
 	},
 };
 const vader_array_t vader_data_203 = VADER_STATIC_ARRAY(535u, 1u, &vader_data_203_buf);
 const struct vader_struct_vader_core_bytecode$F64Sub_t vader_data_204_e0 = {
-	VADER_STATIC_HEADER(1947u),
+	VADER_STATIC_HEADER(1948u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_204_buf = {
-	VADER_STATIC_BUF_HEADER(1947u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1948u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1947u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Sub_t*) &vader_data_204_e0),
+		VADER_STATIC_BOX(1948u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Sub_t*) &vader_data_204_e0),
 	},
 };
 const vader_array_t vader_data_204 = VADER_STATIC_ARRAY(545u, 1u, &vader_data_204_buf);
 const struct vader_struct_vader_core_bytecode$F64Mul_t vader_data_205_e0 = {
-	VADER_STATIC_HEADER(1944u),
+	VADER_STATIC_HEADER(1945u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_205_buf = {
-	VADER_STATIC_BUF_HEADER(1944u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1945u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1944u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Mul_t*) &vader_data_205_e0),
+		VADER_STATIC_BOX(1945u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Mul_t*) &vader_data_205_e0),
 	},
 };
 const vader_array_t vader_data_205 = VADER_STATIC_ARRAY(542u, 1u, &vader_data_205_buf);
 const struct vader_struct_vader_core_bytecode$F64Div_t vader_data_206_e0 = {
-	VADER_STATIC_HEADER(1938u),
+	VADER_STATIC_HEADER(1939u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_206_buf = {
-	VADER_STATIC_BUF_HEADER(1938u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1939u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1938u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Div_t*) &vader_data_206_e0),
+		VADER_STATIC_BOX(1939u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Div_t*) &vader_data_206_e0),
 	},
 };
 const vader_array_t vader_data_206 = VADER_STATIC_ARRAY(536u, 1u, &vader_data_206_buf);
 const struct vader_struct_vader_core_bytecode$I64Add_t vader_data_207_e0 = {
-	VADER_STATIC_HEADER(1973u),
+	VADER_STATIC_HEADER(1974u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_207_buf = {
-	VADER_STATIC_BUF_HEADER(1973u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1974u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1973u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Add_t*) &vader_data_207_e0),
+		VADER_STATIC_BOX(1974u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Add_t*) &vader_data_207_e0),
 	},
 };
 const vader_array_t vader_data_207 = VADER_STATIC_ARRAY(566u, 1u, &vader_data_207_buf);
 const struct vader_struct_vader_core_bytecode$I64Sub_t vader_data_208_e0 = {
-	VADER_STATIC_HEADER(1992u),
+	VADER_STATIC_HEADER(1993u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_208_buf = {
-	VADER_STATIC_BUF_HEADER(1992u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1993u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1992u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Sub_t*) &vader_data_208_e0),
+		VADER_STATIC_BOX(1993u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Sub_t*) &vader_data_208_e0),
 	},
 };
 const vader_array_t vader_data_208 = VADER_STATIC_ARRAY(584u, 1u, &vader_data_208_buf);
 const struct vader_struct_vader_core_bytecode$I64Mul_t vader_data_209_e0 = {
-	VADER_STATIC_HEADER(1986u),
+	VADER_STATIC_HEADER(1987u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_209_buf = {
-	VADER_STATIC_BUF_HEADER(1986u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1987u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1986u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Mul_t*) &vader_data_209_e0),
+		VADER_STATIC_BOX(1987u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Mul_t*) &vader_data_209_e0),
 	},
 };
 const vader_array_t vader_data_209 = VADER_STATIC_ARRAY(578u, 1u, &vader_data_209_buf);
 const struct vader_struct_vader_core_bytecode$I64Div_t vader_data_210_e0 = {
-	VADER_STATIC_HEADER(1979u),
+	VADER_STATIC_HEADER(1980u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_210_buf = {
-	VADER_STATIC_BUF_HEADER(1979u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1980u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1979u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Div_t*) &vader_data_210_e0),
+		VADER_STATIC_BOX(1980u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Div_t*) &vader_data_210_e0),
 	},
 };
 const vader_array_t vader_data_210 = VADER_STATIC_ARRAY(571u, 1u, &vader_data_210_buf);
 const struct vader_struct_vader_core_bytecode$I32Add_t vader_data_211_e0 = {
-	VADER_STATIC_HEADER(1953u),
+	VADER_STATIC_HEADER(1954u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_211_buf = {
-	VADER_STATIC_BUF_HEADER(1953u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1954u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1953u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Add_t*) &vader_data_211_e0),
+		VADER_STATIC_BOX(1954u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Add_t*) &vader_data_211_e0),
 	},
 };
 const vader_array_t vader_data_211 = VADER_STATIC_ARRAY(547u, 1u, &vader_data_211_buf);
 const struct vader_struct_vader_core_bytecode$I32Mul_t vader_data_212_e0 = {
-	VADER_STATIC_HEADER(1966u),
+	VADER_STATIC_HEADER(1967u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_212_buf = {
-	VADER_STATIC_BUF_HEADER(1966u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1967u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1966u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Mul_t*) &vader_data_212_e0),
+		VADER_STATIC_BOX(1967u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Mul_t*) &vader_data_212_e0),
 	},
 };
 const vader_array_t vader_data_212 = VADER_STATIC_ARRAY(559u, 1u, &vader_data_212_buf);
 const struct vader_struct_vader_core_bytecode$I32Div_t vader_data_213_e0 = {
-	VADER_STATIC_HEADER(1959u),
+	VADER_STATIC_HEADER(1960u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_213_buf = {
-	VADER_STATIC_BUF_HEADER(1959u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1960u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1959u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Div_t*) &vader_data_213_e0),
+		VADER_STATIC_BOX(1960u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Div_t*) &vader_data_213_e0),
 	},
 };
 const vader_array_t vader_data_213 = VADER_STATIC_ARRAY(552u, 1u, &vader_data_213_buf);
 const struct vader_struct_vader_core_bytecode$I64BitNot_t vader_data_214_e0 = {
-	VADER_STATIC_HEADER(1975u),
+	VADER_STATIC_HEADER(1976u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_214_buf = {
-	VADER_STATIC_BUF_HEADER(1975u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1976u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1975u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitNot_t*) &vader_data_214_e0),
+		VADER_STATIC_BOX(1976u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64BitNot_t*) &vader_data_214_e0),
 	},
 };
 const vader_array_t vader_data_214 = VADER_STATIC_ARRAY(568u, 1u, &vader_data_214_buf);
 const struct vader_struct_vader_core_bytecode$I32BitNot_t vader_data_215_e0 = {
-	VADER_STATIC_HEADER(1955u),
+	VADER_STATIC_HEADER(1956u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_215_buf = {
-	VADER_STATIC_BUF_HEADER(1955u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1956u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1955u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitNot_t*) &vader_data_215_e0),
+		VADER_STATIC_BOX(1956u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32BitNot_t*) &vader_data_215_e0),
 	},
 };
 const vader_array_t vader_data_215 = VADER_STATIC_ARRAY(549u, 1u, &vader_data_215_buf);
 const struct vader_struct_vader_core_bytecode$F64Neg_t vader_data_216_e0 = {
-	VADER_STATIC_HEADER(1946u),
+	VADER_STATIC_HEADER(1947u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_216_buf = {
-	VADER_STATIC_BUF_HEADER(1946u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1947u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1946u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Neg_t*) &vader_data_216_e0),
+		VADER_STATIC_BOX(1947u, obj, (void*) (struct vader_struct_vader_core_bytecode$F64Neg_t*) &vader_data_216_e0),
 	},
 };
 const vader_array_t vader_data_216 = VADER_STATIC_ARRAY(544u, 1u, &vader_data_216_buf);
 const struct vader_struct_vader_core_bytecode$I64Neg_t vader_data_217_e0 = {
-	VADER_STATIC_HEADER(1988u),
+	VADER_STATIC_HEADER(1989u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_217_buf = {
-	VADER_STATIC_BUF_HEADER(1988u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1989u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1988u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Neg_t*) &vader_data_217_e0),
+		VADER_STATIC_BOX(1989u, obj, (void*) (struct vader_struct_vader_core_bytecode$I64Neg_t*) &vader_data_217_e0),
 	},
 };
 const vader_array_t vader_data_217 = VADER_STATIC_ARRAY(580u, 1u, &vader_data_217_buf);
 const struct vader_struct_vader_core_bytecode$I32Neg_t vader_data_218_e0 = {
-	VADER_STATIC_HEADER(1968u),
+	VADER_STATIC_HEADER(1969u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_218_buf = {
-	VADER_STATIC_BUF_HEADER(1968u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(1969u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(1968u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Neg_t*) &vader_data_218_e0),
+		VADER_STATIC_BOX(1969u, obj, (void*) (struct vader_struct_vader_core_bytecode$I32Neg_t*) &vader_data_218_e0),
 	},
 };
 const vader_array_t vader_data_218 = VADER_STATIC_ARRAY(561u, 1u, &vader_data_218_buf);
 const struct vader_struct_vader_midir_value__return$ReturnsNull_t vader_data_219_e0 = {
-	VADER_STATIC_HEADER(2687u),
+	VADER_STATIC_HEADER(2688u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_219_buf = {
-	VADER_STATIC_BUF_HEADER(2687u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2688u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2687u, obj, (void*) (struct vader_struct_vader_midir_value__return$ReturnsNull_t*) &vader_data_219_e0),
+		VADER_STATIC_BOX(2688u, obj, (void*) (struct vader_struct_vader_midir_value__return$ReturnsNull_t*) &vader_data_219_e0),
 	},
 };
 const vader_array_t vader_data_219 = VADER_STATIC_ARRAY(839u, 1u, &vader_data_219_buf);
 const struct vader_struct_vader_front_effects$AnyCallee_t vader_data_220_e0 = {
-	VADER_STATIC_HEADER(2255u),
+	VADER_STATIC_HEADER(2256u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_220_buf = {
-	VADER_STATIC_BUF_HEADER(2255u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2256u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2255u, obj, (void*) (struct vader_struct_vader_front_effects$AnyCallee_t*) &vader_data_220_e0),
+		VADER_STATIC_BOX(2256u, obj, (void*) (struct vader_struct_vader_front_effects$AnyCallee_t*) &vader_data_220_e0),
 	},
 };
 const vader_array_t vader_data_220 = VADER_STATIC_ARRAY(684u, 1u, &vader_data_220_buf);
 const struct vader_struct_vader_front_typecheck$UnsettledCallee_t vader_data_221_e0 = {
-	VADER_STATIC_HEADER(2458u),
+	VADER_STATIC_HEADER(2459u),
 };
 const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_221_buf = {
-	VADER_STATIC_BUF_HEADER(2458u, VADER_ARRAY_KIND_BOXED, 1u),
+	VADER_STATIC_BUF_HEADER(2459u, VADER_ARRAY_KIND_BOXED, 1u),
 	.slots = {
-		VADER_STATIC_BOX(2458u, obj, (void*) (struct vader_struct_vader_front_typecheck$UnsettledCallee_t*) &vader_data_221_e0),
+		VADER_STATIC_BOX(2459u, obj, (void*) (struct vader_struct_vader_front_typecheck$UnsettledCallee_t*) &vader_data_221_e0),
 	},
 };
 const vader_array_t vader_data_221 = VADER_STATIC_ARRAY(781u, 1u, &vader_data_221_buf);
@@ -12209,7 +12209,7 @@ vader_gc_frame_t vader_global_frame = {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[3802] = {
+const vader_type_info_t vader_type_info_table[3803] = {
 	[1] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
@@ -12484,1207 +12484,1207 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	},
 	[69] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1712u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1713u,
 	},
 	[70] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1715u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1716u,
 	},
 	[71] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1716u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1717u,
 	},
 	[72] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1719u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1720u,
 	},
 	[73] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1721u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1722u,
 	},
 	[74] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1732u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1733u,
 	},
 	[75] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1735u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1736u,
 	},
 	[76] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1736u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1737u,
 	},
 	[77] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1740u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1741u,
 	},
 	[78] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1744u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1745u,
 	},
 	[79] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1745u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1746u,
 	},
 	[80] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1747u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1748u,
 	},
 	[81] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1755u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1756u,
 	},
 	[82] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1759u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1760u,
 	},
 	[83] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1763u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1764u,
 	},
 	[84] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1764u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1765u,
 	},
 	[85] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1766u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1767u,
 	},
 	[86] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1776u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1777u,
 	},
 	[87] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1787u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1788u,
 	},
 	[88] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1788u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1789u,
 	},
 	[89] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1789u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1790u,
 	},
 	[90] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1793u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1794u,
 	},
 	[91] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1794u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1795u,
 	},
 	[92] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1795u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1796u,
 	},
 	[93] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1796u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1797u,
 	},
 	[94] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1798u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1799u,
 	},
 	[95] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1808u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1809u,
 	},
 	[96] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1809u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1810u,
 	},
 	[97] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1810u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
 	},
 	[98] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1812u,
 	},
 	[99] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1812u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1813u,
 	},
 	[100] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1813u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1814u,
 	},
 	[101] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1817u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1818u,
 	},
 	[102] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1818u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1819u,
 	},
 	[103] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1834u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1835u,
 	},
 	[104] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1848u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1849u,
 	},
 	[105] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1854u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1855u,
 	},
 	[106] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1862u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1863u,
 	},
 	[107] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1866u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1867u,
 	},
 	[108] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1882u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1883u,
 	},
 	[109] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1883u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1884u,
 	},
 	[110] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1885u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1886u,
 	},
 	[111] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1886u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1887u,
 	},
 	[112] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1887u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1888u,
 	},
 	[113] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1888u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1889u,
 	},
 	[114] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1994u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1995u,
 	},
 	[115] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2047u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2048u,
 	},
 	[116] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2049u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2050u,
 	},
 	[117] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2050u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2051u,
 	},
 	[118] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2053u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2054u,
 	},
 	[119] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2064u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2065u,
 	},
 	[120] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2072u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2073u,
 	},
 	[121] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2075u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2076u,
 	},
 	[122] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2078u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2079u,
 	},
 	[123] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2080u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2081u,
 	},
 	[124] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2084u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2085u,
 	},
 	[125] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2092u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2093u,
 	},
 	[126] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2093u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2094u,
 	},
 	[127] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2100u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2101u,
 	},
 	[128] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2105u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2106u,
 	},
 	[129] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2106u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2107u,
 	},
 	[130] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2109u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2110u,
 	},
 	[131] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2111u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2112u,
 	},
 	[132] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2115u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2116u,
 	},
 	[133] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2117u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2118u,
 	},
 	[134] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2118u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2119u,
 	},
 	[135] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2126u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2127u,
 	},
 	[136] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2132u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2133u,
 	},
 	[137] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2134u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2135u,
 	},
 	[138] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2135u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2136u,
 	},
 	[139] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2143u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2144u,
 	},
 	[140] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2145u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2146u,
 	},
 	[141] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2146u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2147u,
 	},
 	[142] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2148u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2149u,
 	},
 	[143] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2151u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2152u,
 	},
 	[144] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2159u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2160u,
 	},
 	[145] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2161u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2162u,
 	},
 	[146] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2166u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2167u,
 	},
 	[147] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2171u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2172u,
 	},
 	[148] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2176u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2177u,
 	},
 	[149] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2183u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2184u,
 	},
 	[150] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2188u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2189u,
 	},
 	[151] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2204u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2205u,
 	},
 	[152] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2220u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2221u,
 	},
 	[153] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2226u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2227u,
 	},
 	[154] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2228u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2229u,
 	},
 	[155] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2236u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2237u,
 	},
 	[156] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2246u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2247u,
 	},
 	[157] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2248u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2249u,
 	},
 	[158] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2249u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2250u,
 	},
 	[159] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2250u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2251u,
 	},
 	[160] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2254u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2255u,
 	},
 	[161] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2262u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2263u,
 	},
 	[162] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2263u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2264u,
 	},
 	[163] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2266u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2267u,
 	},
 	[164] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2267u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2268u,
 	},
 	[165] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2272u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2273u,
 	},
 	[166] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2274u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2275u,
 	},
 	[167] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2275u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2276u,
 	},
 	[168] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2276u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2277u,
 	},
 	[169] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2278u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2279u,
 	},
 	[170] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2279u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2280u,
 	},
 	[171] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2280u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2281u,
 	},
 	[172] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2282u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2283u,
 	},
 	[173] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2284u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2285u,
 	},
 	[174] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2285u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2286u,
 	},
 	[175] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2286u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2287u,
 	},
 	[176] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2289u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2290u,
 	},
 	[177] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2290u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2291u,
 	},
 	[178] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2292u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2293u,
 	},
 	[179] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2294u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2295u,
 	},
 	[180] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2297u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2298u,
 	},
 	[181] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2298u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2299u,
 	},
 	[182] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2300u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2301u,
 	},
 	[183] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2302u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2303u,
 	},
 	[184] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2304u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2305u,
 	},
 	[185] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2305u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2306u,
 	},
 	[186] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2307u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2308u,
 	},
 	[187] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2308u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2309u,
 	},
 	[188] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2310u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2311u,
 	},
 	[189] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2311u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2312u,
 	},
 	[190] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2312u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2313u,
 	},
 	[191] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2313u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2314u,
 	},
 	[192] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2317u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2318u,
 	},
 	[193] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2319u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2320u,
 	},
 	[194] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2321u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2322u,
 	},
 	[195] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2322u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2323u,
 	},
 	[196] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2323u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2324u,
 	},
 	[197] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2325u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2326u,
 	},
 	[198] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2327u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2328u,
 	},
 	[199] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2329u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2330u,
 	},
 	[200] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2331u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2332u,
 	},
 	[201] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2333u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2334u,
 	},
 	[202] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2334u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2335u,
 	},
 	[203] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2338u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2339u,
 	},
 	[204] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2342u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2343u,
 	},
 	[205] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2343u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2344u,
 	},
 	[206] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2344u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2345u,
 	},
 	[207] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2346u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2347u,
 	},
 	[208] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2347u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2348u,
 	},
 	[209] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2348u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2349u,
 	},
 	[210] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2350u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2351u,
 	},
 	[211] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2353u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2354u,
 	},
 	[212] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2358u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2359u,
 	},
 	[213] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2359u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2360u,
 	},
 	[214] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2360u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2361u,
 	},
 	[215] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2361u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2362u,
 	},
 	[216] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2362u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2363u,
 	},
 	[217] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2368u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2369u,
 	},
 	[218] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2371u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2372u,
 	},
 	[219] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2373u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2374u,
 	},
 	[220] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2377u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2378u,
 	},
 	[221] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2380u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2381u,
 	},
 	[222] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2384u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2385u,
 	},
 	[223] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2389u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2390u,
 	},
 	[224] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2392u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2393u,
 	},
 	[225] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2394u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2395u,
 	},
 	[226] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2395u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2396u,
 	},
 	[227] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2396u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2397u,
 	},
 	[228] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2399u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2400u,
 	},
 	[229] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2403u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2404u,
 	},
 	[230] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2405u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2406u,
 	},
 	[231] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2412u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2413u,
 	},
 	[232] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2413u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2414u,
 	},
 	[233] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2414u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2415u,
 	},
 	[234] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2415u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2416u,
 	},
 	[235] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2416u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2417u,
 	},
 	[236] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2419u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2420u,
 	},
 	[237] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2420u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2421u,
 	},
 	[238] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2422u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2423u,
 	},
 	[239] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2424u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2425u,
 	},
 	[240] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2426u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2427u,
 	},
 	[241] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2431u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2432u,
 	},
 	[242] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2438u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2439u,
 	},
 	[243] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2439u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2440u,
 	},
 	[244] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2441u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2442u,
 	},
 	[245] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2444u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2445u,
 	},
 	[246] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2446u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2447u,
 	},
 	[247] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2447u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2448u,
 	},
 	[248] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2452u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2453u,
 	},
 	[249] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2453u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2454u,
 	},
 	[250] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2454u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2455u,
 	},
 	[251] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2462u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2463u,
 	},
 	[252] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2463u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2464u,
 	},
 	[253] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2464u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2465u,
 	},
 	[254] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2465u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2466u,
 	},
 	[255] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2469u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2470u,
 	},
 	[256] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2471u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2472u,
 	},
 	[257] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2483u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2484u,
 	},
 	[258] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2484u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2485u,
 	},
 	[259] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2492u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2493u,
 	},
 	[260] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2494u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2495u,
 	},
 	[261] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2495u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2496u,
 	},
 	[262] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2500u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2501u,
 	},
 	[263] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2502u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2503u,
 	},
 	[264] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2504u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2505u,
 	},
 	[265] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2507u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2508u,
 	},
 	[266] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2509u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2510u,
 	},
 	[267] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2511u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2512u,
 	},
 	[268] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2516u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2517u,
 	},
 	[269] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2518u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2519u,
 	},
 	[270] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2520u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2521u,
 	},
 	[271] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2522u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2523u,
 	},
 	[272] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2534u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2535u,
 	},
 	[273] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2535u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2536u,
 	},
 	[274] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2536u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2537u,
 	},
 	[275] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2541u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2542u,
 	},
 	[276] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2545u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2546u,
 	},
 	[277] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2562u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2563u,
 	},
 	[278] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2571u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2572u,
 	},
 	[279] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2574u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2575u,
 	},
 	[280] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2576u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2577u,
 	},
 	[281] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2581u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2582u,
 	},
 	[282] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2583u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2584u,
 	},
 	[283] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2590u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2591u,
 	},
 	[284] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2600u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2601u,
 	},
 	[285] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2601u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2602u,
 	},
 	[286] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2602u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2603u,
 	},
 	[287] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2603u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2604u,
 	},
 	[288] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2604u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2605u,
 	},
 	[289] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2605u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2606u,
 	},
 	[290] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2607u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2608u,
 	},
 	[291] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2608u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2609u,
 	},
 	[292] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2659u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2660u,
 	},
 	[293] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2660u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2661u,
 	},
 	[294] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2674u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2675u,
 	},
 	[295] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2676u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2677u,
 	},
 	[296] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2681u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2682u,
 	},
 	[297] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2686u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2687u,
 	},
 	[298] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2695u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2696u,
 	},
 	[299] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2701u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2702u,
 	},
 	[300] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2703u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2704u,
 	},
 	[301] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2710u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2711u,
 	},
 	[302] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2713u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2714u,
 	},
 	[303] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2717u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2718u,
 	},
 	[304] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2718u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2719u,
 	},
 	[305] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2720u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2721u,
 	},
 	[306] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2723u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2724u,
 	},
 	[307] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2724u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2725u,
 	},
 	[308] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2732u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2733u,
 	},
 	[309] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2735u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2736u,
 	},
 	[310] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2737u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2738u,
 	},
 	[311] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2740u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2741u,
 	},
 	[312] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2741u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2742u,
 	},
 	[313] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2747u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2748u,
 	},
 	[314] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2748u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2749u,
 	},
 	[315] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2749u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2750u,
 	},
 	[316] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2750u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2751u,
 	},
 	[317] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2752u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2753u,
 	},
 	[318] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2757u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2758u,
 	},
 	[319] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2847u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2848u,
 	},
 	[320] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2851u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2852u,
 	},
 	[321] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2894u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2895u,
 	},
 	[322] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2948u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2949u,
 	},
 	[323] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2965u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2966u,
 	},
 	[324] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2991u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2992u,
 	},
 	[325] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3013u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3014u,
 	},
 	[326] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3040u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3041u,
 	},
 	[327] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3041u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3042u,
 	},
 	[328] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3074u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3075u,
 	},
 	[329] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3086u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3087u,
 	},
 	[330] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3121u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3122u,
 	},
 	[331] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3148u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3149u,
 	},
 	[332] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3151u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3152u,
 	},
 	[333] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3153u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3154u,
 	},
 	[334] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3154u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3155u,
 	},
 	[335] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3155u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3156u,
 	},
 	[336] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3179u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3180u,
 	},
 	[337] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3185u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3186u,
 	},
 	[338] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3209u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3210u,
 	},
 	[339] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3210u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3211u,
 	},
 	[340] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3221u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3222u,
 	},
 	[341] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3249u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3250u,
 	},
 	[342] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3289u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3290u,
 	},
 	[343] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3292u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3293u,
 	},
 	[344] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3462u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3463u,
 	},
 	[345] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3466u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3467u,
 	},
 	[346] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3468u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3469u,
 	},
 	[347] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3488u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3489u,
 	},
 	[348] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3489u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3490u,
 	},
 	[349] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3494u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3495u,
 	},
 	[350] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3498u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3499u,
 	},
 	[351] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3500u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3501u,
 	},
 	[352] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3504u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3505u,
 	},
 	[353] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3512u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3513u,
 	},
 	[354] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3531u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3532u,
 	},
 	[355] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3546u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3547u,
 	},
 	[356] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3564u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3565u,
 	},
 	[357] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3628u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3629u,
 	},
 	[358] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3635u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3636u,
 	},
 	[359] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3638u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3639u,
 	},
 	[360] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3639u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3640u,
 	},
 	[361] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3658u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3659u,
 	},
 	[362] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3680u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3681u,
 	},
 	[363] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3705u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3706u,
 	},
 	[364] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3710u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3711u,
 	},
 	[365] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3744u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3745u,
 	},
 	[366] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3754u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3755u,
 	},
 	[367] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3774u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3775u,
 	},
 	[368] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3777u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3778u,
 	},
 	[369] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3781u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3782u,
 	},
 	[370] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -14020,1887 +14020,1887 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	},
 	[453] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1712u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1713u,
 	},
 	[454] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1715u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1716u,
 	},
 	[455] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1716u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1717u,
 	},
 	[456] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1719u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1720u,
 	},
 	[457] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1721u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1722u,
 	},
 	[458] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1722u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1723u,
 	},
 	[459] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1730u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1731u,
 	},
 	[460] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1732u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1733u,
 	},
 	[461] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1735u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1736u,
 	},
 	[462] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1736u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1737u,
 	},
 	[463] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1740u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1741u,
 	},
 	[464] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1744u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1745u,
 	},
 	[465] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1745u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1746u,
 	},
 	[466] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1747u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1748u,
 	},
 	[467] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1755u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1756u,
 	},
 	[468] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1758u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1759u,
 	},
 	[469] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1759u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1760u,
 	},
 	[470] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1761u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1762u,
 	},
 	[471] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1763u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1764u,
 	},
 	[472] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1764u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1765u,
 	},
 	[473] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1766u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1767u,
 	},
 	[474] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1776u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1777u,
 	},
 	[475] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1787u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1788u,
 	},
 	[476] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1788u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1789u,
 	},
 	[477] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1789u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1790u,
 	},
 	[478] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1793u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1794u,
 	},
 	[479] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1794u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1795u,
 	},
 	[480] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1795u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1796u,
 	},
 	[481] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1796u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1797u,
 	},
 	[482] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1798u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1799u,
 	},
 	[483] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1802u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1803u,
 	},
 	[484] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1807u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1808u,
 	},
 	[485] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1808u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1809u,
 	},
 	[486] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1809u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1810u,
 	},
 	[487] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1810u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
 	},
 	[488] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1812u,
 	},
 	[489] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1812u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1813u,
 	},
 	[490] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1813u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1814u,
 	},
 	[491] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1817u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1818u,
 	},
 	[492] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1818u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1819u,
 	},
 	[493] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1819u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1820u,
 	},
 	[494] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1834u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1835u,
 	},
 	[495] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1845u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1846u,
 	},
 	[496] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1848u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1849u,
 	},
 	[497] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1851u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1852u,
 	},
 	[498] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1854u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1855u,
 	},
 	[499] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1862u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1863u,
 	},
 	[500] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1866u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1867u,
 	},
 	[501] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1868u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1869u,
 	},
 	[502] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1869u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1870u,
 	},
 	[503] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1871u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1872u,
 	},
 	[504] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1874u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1875u,
 	},
 	[505] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1875u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1876u,
 	},
 	[506] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1876u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1877u,
 	},
 	[507] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1882u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1883u,
 	},
 	[508] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1883u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1884u,
 	},
 	[509] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1885u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1886u,
 	},
 	[510] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1886u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1887u,
 	},
 	[511] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1887u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1888u,
 	},
 	[512] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1888u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1889u,
 	},
 	[513] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1891u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1892u,
 	},
 	[514] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1898u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1899u,
 	},
 	[515] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1902u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1903u,
 	},
 	[516] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1903u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1904u,
 	},
 	[517] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1904u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1905u,
 	},
 	[518] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1906u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1907u,
 	},
 	[519] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1907u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1908u,
 	},
 	[520] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1908u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1909u,
 	},
 	[521] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1909u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1910u,
 	},
 	[522] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1910u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1911u,
 	},
 	[523] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1911u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1912u,
 	},
 	[524] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1912u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1913u,
 	},
 	[525] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1913u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1914u,
 	},
 	[526] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1927u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1928u,
 	},
 	[527] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1928u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1929u,
 	},
 	[528] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1929u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1930u,
 	},
 	[529] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1930u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1931u,
 	},
 	[530] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1931u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1932u,
 	},
 	[531] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1932u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1933u,
 	},
 	[532] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1933u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1934u,
 	},
 	[533] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1934u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1935u,
 	},
 	[534] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1935u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1936u,
 	},
 	[535] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1936u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1937u,
 	},
 	[536] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1938u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1939u,
 	},
 	[537] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1939u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1940u,
 	},
 	[538] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1940u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1941u,
 	},
 	[539] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1941u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1942u,
 	},
 	[540] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1942u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1943u,
 	},
 	[541] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1943u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1944u,
 	},
 	[542] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1944u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1945u,
 	},
 	[543] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1945u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1946u,
 	},
 	[544] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1946u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1947u,
 	},
 	[545] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1947u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1948u,
 	},
 	[546] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1948u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1949u,
 	},
 	[547] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1953u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1954u,
 	},
 	[548] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1954u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1955u,
 	},
 	[549] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1955u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1956u,
 	},
 	[550] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1956u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1957u,
 	},
 	[551] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1957u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1958u,
 	},
 	[552] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1959u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1960u,
 	},
 	[553] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1960u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1961u,
 	},
 	[554] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1961u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1962u,
 	},
 	[555] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1962u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1963u,
 	},
 	[556] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1963u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1964u,
 	},
 	[557] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1964u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1965u,
 	},
 	[558] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1965u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1966u,
 	},
 	[559] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1966u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1967u,
 	},
 	[560] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1967u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1968u,
 	},
 	[561] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1968u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1969u,
 	},
 	[562] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1969u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1970u,
 	},
 	[563] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1970u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1971u,
 	},
 	[564] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1971u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1972u,
 	},
 	[565] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1972u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1973u,
 	},
 	[566] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1973u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1974u,
 	},
 	[567] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1974u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1975u,
 	},
 	[568] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1975u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1976u,
 	},
 	[569] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1976u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1977u,
 	},
 	[570] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1977u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1978u,
 	},
 	[571] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1979u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1980u,
 	},
 	[572] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1980u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1981u,
 	},
 	[573] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1981u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1982u,
 	},
 	[574] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1982u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1983u,
 	},
 	[575] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1983u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1984u,
 	},
 	[576] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1984u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1985u,
 	},
 	[577] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1985u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1986u,
 	},
 	[578] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1986u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1987u,
 	},
 	[579] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1987u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1988u,
 	},
 	[580] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1988u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1989u,
 	},
 	[581] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1989u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1990u,
 	},
 	[582] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1990u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1991u,
 	},
 	[583] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1991u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1992u,
 	},
 	[584] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1992u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1993u,
 	},
 	[585] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1993u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1994u,
 	},
 	[586] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1994u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1995u,
 	},
 	[587] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1998u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1999u,
 	},
 	[588] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2002u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2003u,
 	},
 	[589] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2004u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2005u,
 	},
 	[590] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2005u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2006u,
 	},
 	[591] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2007u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2008u,
 	},
 	[592] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2008u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2009u,
 	},
 	[593] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2010u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2011u,
 	},
 	[594] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2011u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2012u,
 	},
 	[595] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2012u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2013u,
 	},
 	[596] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2017u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2018u,
 	},
 	[597] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2018u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2019u,
 	},
 	[598] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2019u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2020u,
 	},
 	[599] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2020u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2021u,
 	},
 	[600] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2021u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2022u,
 	},
 	[601] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2023u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2024u,
 	},
 	[602] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2024u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2025u,
 	},
 	[603] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2025u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2026u,
 	},
 	[604] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2026u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2027u,
 	},
 	[605] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2032u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2033u,
 	},
 	[606] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2033u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2034u,
 	},
 	[607] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2034u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2035u,
 	},
 	[608] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2035u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2036u,
 	},
 	[609] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2036u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2037u,
 	},
 	[610] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2037u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2038u,
 	},
 	[611] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2038u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2039u,
 	},
 	[612] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2039u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2040u,
 	},
 	[613] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2040u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2041u,
 	},
 	[614] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2041u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2042u,
 	},
 	[615] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2042u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2043u,
 	},
 	[616] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2043u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2044u,
 	},
 	[617] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2047u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2048u,
 	},
 	[618] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2048u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2049u,
 	},
 	[619] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2049u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2050u,
 	},
 	[620] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2050u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2051u,
 	},
 	[621] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2053u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2054u,
 	},
 	[622] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2055u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2056u,
 	},
 	[623] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2056u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2057u,
 	},
 	[624] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2061u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2062u,
 	},
 	[625] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2062u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2063u,
 	},
 	[626] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2063u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2064u,
 	},
 	[627] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2064u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2065u,
 	},
 	[628] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2065u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2066u,
 	},
 	[629] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2066u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2067u,
 	},
 	[630] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2067u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2068u,
 	},
 	[631] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2068u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2069u,
 	},
 	[632] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2069u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2070u,
 	},
 	[633] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2071u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2072u,
 	},
 	[634] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2072u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2073u,
 	},
 	[635] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2075u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2076u,
 	},
 	[636] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2077u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2078u,
 	},
 	[637] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2078u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2079u,
 	},
 	[638] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2080u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2081u,
 	},
 	[639] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2082u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2083u,
 	},
 	[640] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2084u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2085u,
 	},
 	[641] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2092u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2093u,
 	},
 	[642] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2093u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2094u,
 	},
 	[643] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2100u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2101u,
 	},
 	[644] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2105u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2106u,
 	},
 	[645] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2106u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2107u,
 	},
 	[646] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2109u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2110u,
 	},
 	[647] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2111u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2112u,
 	},
 	[648] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2115u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2116u,
 	},
 	[649] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2117u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2118u,
 	},
 	[650] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2118u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2119u,
 	},
 	[651] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2126u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2127u,
 	},
 	[652] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2132u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2133u,
 	},
 	[653] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2134u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2135u,
 	},
 	[654] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2135u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2136u,
 	},
 	[655] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2143u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2144u,
 	},
 	[656] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2145u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2146u,
 	},
 	[657] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2146u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2147u,
 	},
 	[658] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2148u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2149u,
 	},
 	[659] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2151u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2152u,
 	},
 	[660] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2159u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2160u,
 	},
 	[661] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2161u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2162u,
 	},
 	[662] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2166u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2167u,
 	},
 	[663] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2171u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2172u,
 	},
 	[664] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2176u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2177u,
 	},
 	[665] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2183u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2184u,
 	},
 	[666] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2188u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2189u,
 	},
 	[667] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2202u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2203u,
 	},
 	[668] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2203u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2204u,
 	},
 	[669] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2204u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2205u,
 	},
 	[670] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2220u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2221u,
 	},
 	[671] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2222u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2223u,
 	},
 	[672] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2223u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2224u,
 	},
 	[673] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2226u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2227u,
 	},
 	[674] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2228u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2229u,
 	},
 	[675] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2229u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2230u,
 	},
 	[676] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2235u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2236u,
 	},
 	[677] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2236u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2237u,
 	},
 	[678] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2241u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2242u,
 	},
 	[679] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2246u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2247u,
 	},
 	[680] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2248u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2249u,
 	},
 	[681] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2249u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2250u,
 	},
 	[682] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2250u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2251u,
 	},
 	[683] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2254u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2255u,
 	},
 	[684] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2255u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2256u,
 	},
 	[685] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2262u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2263u,
 	},
 	[686] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2263u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2264u,
 	},
 	[687] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2266u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2267u,
 	},
 	[688] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2267u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2268u,
 	},
 	[689] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2272u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2273u,
 	},
 	[690] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2274u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2275u,
 	},
 	[691] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2275u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2276u,
 	},
 	[692] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2276u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2277u,
 	},
 	[693] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2278u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2279u,
 	},
 	[694] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2279u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2280u,
 	},
 	[695] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2280u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2281u,
 	},
 	[696] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2282u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2283u,
 	},
 	[697] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2284u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2285u,
 	},
 	[698] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2285u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2286u,
 	},
 	[699] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2286u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2287u,
 	},
 	[700] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2289u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2290u,
 	},
 	[701] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2290u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2291u,
 	},
 	[702] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2292u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2293u,
 	},
 	[703] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2294u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2295u,
 	},
 	[704] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2297u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2298u,
 	},
 	[705] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2298u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2299u,
 	},
 	[706] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2300u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2301u,
 	},
 	[707] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2302u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2303u,
 	},
 	[708] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2304u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2305u,
 	},
 	[709] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2305u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2306u,
 	},
 	[710] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2307u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2308u,
 	},
 	[711] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2308u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2309u,
 	},
 	[712] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2310u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2311u,
 	},
 	[713] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2311u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2312u,
 	},
 	[714] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2312u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2313u,
 	},
 	[715] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2313u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2314u,
 	},
 	[716] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2317u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2318u,
 	},
 	[717] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2319u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2320u,
 	},
 	[718] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2321u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2322u,
 	},
 	[719] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2322u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2323u,
 	},
 	[720] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2323u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2324u,
 	},
 	[721] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2325u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2326u,
 	},
 	[722] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2327u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2328u,
 	},
 	[723] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2329u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2330u,
 	},
 	[724] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2331u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2332u,
 	},
 	[725] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2333u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2334u,
 	},
 	[726] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2334u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2335u,
 	},
 	[727] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2335u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2336u,
 	},
 	[728] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2338u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2339u,
 	},
 	[729] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2342u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2343u,
 	},
 	[730] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2343u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2344u,
 	},
 	[731] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2344u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2345u,
 	},
 	[732] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2346u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2347u,
 	},
 	[733] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2347u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2348u,
 	},
 	[734] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2348u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2349u,
 	},
 	[735] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2350u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2351u,
 	},
 	[736] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2353u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2354u,
 	},
 	[737] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2358u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2359u,
 	},
 	[738] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2359u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2360u,
 	},
 	[739] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2360u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2361u,
 	},
 	[740] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2361u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2362u,
 	},
 	[741] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2362u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2363u,
 	},
 	[742] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2368u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2369u,
 	},
 	[743] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2371u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2372u,
 	},
 	[744] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2373u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2374u,
 	},
 	[745] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2375u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2376u,
 	},
 	[746] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2377u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2378u,
 	},
 	[747] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2380u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2381u,
 	},
 	[748] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2384u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2385u,
 	},
 	[749] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2385u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2386u,
 	},
 	[750] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2389u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2390u,
 	},
 	[751] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2392u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2393u,
 	},
 	[752] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2394u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2395u,
 	},
 	[753] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2395u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2396u,
 	},
 	[754] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2396u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2397u,
 	},
 	[755] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2397u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2398u,
 	},
 	[756] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2399u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2400u,
 	},
 	[757] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2401u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2402u,
 	},
 	[758] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2403u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2404u,
 	},
 	[759] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2405u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2406u,
 	},
 	[760] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2407u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2408u,
 	},
 	[761] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2412u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2413u,
 	},
 	[762] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2413u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2414u,
 	},
 	[763] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2414u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2415u,
 	},
 	[764] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2415u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2416u,
 	},
 	[765] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2416u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2417u,
 	},
 	[766] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2419u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2420u,
 	},
 	[767] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2420u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2421u,
 	},
 	[768] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2422u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2423u,
 	},
 	[769] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2424u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2425u,
 	},
 	[770] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2426u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2427u,
 	},
 	[771] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2431u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2432u,
 	},
 	[772] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2438u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2439u,
 	},
 	[773] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2439u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2440u,
 	},
 	[774] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2441u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2442u,
 	},
 	[775] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2444u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2445u,
 	},
 	[776] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2446u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2447u,
 	},
 	[777] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2447u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2448u,
 	},
 	[778] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2452u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2453u,
 	},
 	[779] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2453u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2454u,
 	},
 	[780] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2454u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2455u,
 	},
 	[781] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2458u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2459u,
 	},
 	[782] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2462u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2463u,
 	},
 	[783] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2463u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2464u,
 	},
 	[784] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2464u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2465u,
 	},
 	[785] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2465u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2466u,
 	},
 	[786] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2469u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2470u,
 	},
 	[787] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2471u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2472u,
 	},
 	[788] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2483u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2484u,
 	},
 	[789] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2484u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2485u,
 	},
 	[790] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2485u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2486u,
 	},
 	[791] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2492u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2493u,
 	},
 	[792] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2494u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2495u,
 	},
 	[793] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2495u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2496u,
 	},
 	[794] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2500u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2501u,
 	},
 	[795] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2502u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2503u,
 	},
 	[796] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2504u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2505u,
 	},
 	[797] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2507u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2508u,
 	},
 	[798] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2509u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2510u,
 	},
 	[799] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2511u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2512u,
 	},
 	[800] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2512u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2513u,
 	},
 	[801] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2516u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2517u,
 	},
 	[802] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2518u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2519u,
 	},
 	[803] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2520u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2521u,
 	},
 	[804] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2522u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2523u,
 	},
 	[805] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2524u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2525u,
 	},
 	[806] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2534u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2535u,
 	},
 	[807] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2535u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2536u,
 	},
 	[808] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2536u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2537u,
 	},
 	[809] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2537u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2538u,
 	},
 	[810] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2541u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2542u,
 	},
 	[811] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2545u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2546u,
 	},
 	[812] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2562u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2563u,
 	},
 	[813] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2571u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2572u,
 	},
 	[814] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2574u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2575u,
 	},
 	[815] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2576u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2577u,
 	},
 	[816] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2581u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2582u,
 	},
 	[817] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2583u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2584u,
 	},
 	[818] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2590u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2591u,
 	},
 	[819] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2592u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2593u,
 	},
 	[820] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2600u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2601u,
 	},
 	[821] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2601u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2602u,
 	},
 	[822] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2602u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2603u,
 	},
 	[823] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2603u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2604u,
 	},
 	[824] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2604u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2605u,
 	},
 	[825] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2605u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2606u,
 	},
 	[826] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2607u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2608u,
 	},
 	[827] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2608u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2609u,
 	},
 	[828] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2618u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2619u,
 	},
 	[829] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2620u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2621u,
 	},
 	[830] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2623u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2624u,
 	},
 	[831] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2624u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2625u,
 	},
 	[832] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2659u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2660u,
 	},
 	[833] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2660u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2661u,
 	},
 	[834] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2671u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2672u,
 	},
 	[835] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2674u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2675u,
 	},
 	[836] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2676u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2677u,
 	},
 	[837] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2681u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2682u,
 	},
 	[838] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2686u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2687u,
 	},
 	[839] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2687u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2688u,
 	},
 	[840] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2695u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2696u,
 	},
 	[841] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2698u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2699u,
 	},
 	[842] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2699u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2700u,
 	},
 	[843] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2700u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2701u,
 	},
 	[844] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2701u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2702u,
 	},
 	[845] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2703u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2704u,
 	},
 	[846] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2704u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2705u,
 	},
 	[847] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2705u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2706u,
 	},
 	[848] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2706u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2707u,
 	},
 	[849] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2707u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2708u,
 	},
 	[850] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2708u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2709u,
 	},
 	[851] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2710u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2711u,
 	},
 	[852] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2713u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2714u,
 	},
 	[853] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2714u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2715u,
 	},
 	[854] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2717u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2718u,
 	},
 	[855] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2718u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2719u,
 	},
 	[856] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2720u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2721u,
 	},
 	[857] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2723u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2724u,
 	},
 	[858] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2724u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2725u,
 	},
 	[859] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2732u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2733u,
 	},
 	[860] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2735u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2736u,
 	},
 	[861] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2737u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2738u,
 	},
 	[862] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2740u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2741u,
 	},
 	[863] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2741u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2742u,
 	},
 	[864] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2743u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2744u,
 	},
 	[865] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2747u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2748u,
 	},
 	[866] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2748u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2749u,
 	},
 	[867] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2749u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2750u,
 	},
 	[868] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2750u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2751u,
 	},
 	[869] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2752u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2753u,
 	},
 	[870] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2757u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2758u,
 	},
 	[871] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2768u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2769u,
 	},
 	[872] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2847u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2848u,
 	},
 	[873] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2851u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2852u,
 	},
 	[874] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2894u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2895u,
 	},
 	[875] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2948u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2949u,
 	},
 	[876] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2965u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2966u,
 	},
 	[877] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2991u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2992u,
 	},
 	[878] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3013u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3014u,
 	},
 	[879] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3040u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3041u,
 	},
 	[880] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3041u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3042u,
 	},
 	[881] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3074u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3075u,
 	},
 	[882] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3086u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3087u,
 	},
 	[883] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3100u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3101u,
 	},
 	[884] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3121u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3122u,
 	},
 	[885] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3148u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3149u,
 	},
 	[886] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3151u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3152u,
 	},
 	[887] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3153u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3154u,
 	},
 	[888] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3154u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3155u,
 	},
 	[889] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3155u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3156u,
 	},
 	[890] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3179u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3180u,
 	},
 	[891] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3185u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3186u,
 	},
 	[892] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3209u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3210u,
 	},
 	[893] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3210u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3211u,
 	},
 	[894] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3221u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3222u,
 	},
 	[895] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3249u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3250u,
 	},
 	[896] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3289u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3290u,
 	},
 	[897] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3292u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3293u,
 	},
 	[898] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3462u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3463u,
 	},
 	[899] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3466u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3467u,
 	},
 	[900] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3468u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3469u,
 	},
 	[901] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3488u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3489u,
 	},
 	[902] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3489u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3490u,
 	},
 	[903] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3494u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3495u,
 	},
 	[904] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3498u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3499u,
 	},
 	[905] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3500u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3501u,
 	},
 	[906] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3504u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3505u,
 	},
 	[907] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3512u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3513u,
 	},
 	[908] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3531u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3532u,
 	},
 	[909] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3546u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3547u,
 	},
 	[910] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3564u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3565u,
 	},
 	[911] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3628u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3629u,
 	},
 	[912] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3635u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3636u,
 	},
 	[913] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3638u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3639u,
 	},
 	[914] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3639u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3640u,
 	},
 	[915] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3658u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3659u,
 	},
 	[916] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3680u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3681u,
 	},
 	[917] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3705u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3706u,
 	},
 	[918] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3710u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3711u,
 	},
 	[919] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3744u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3745u,
 	},
 	[920] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3754u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3755u,
 	},
 	[921] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3774u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3775u,
 	},
 	[922] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3777u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3778u,
 	},
 	[923] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3781u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3782u,
 	},
 	[924] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -15920,11 +15920,11 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	},
 	[928] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1810u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
 	},
 	[929] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1811u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1812u,
 	},
 	[930] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -15956,15 +15956,15 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	},
 	[937] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1763u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 1764u,
 	},
 	[938] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2583u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2584u,
 	},
 	[939] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3292u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3293u,
 	},
 	[940] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -15972,7 +15972,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	},
 	[941] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2583u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2584u,
 	},
 	[942] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -20164,22 +20164,28 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_count = 4,
 	},
 	[1704] = {
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$LinuxArm64Stat_t),
+		.slot_size = 8,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_system_posix$LinuxArm64Stat_t, f_st_atim), offsetof(vader_struct_system_posix$LinuxArm64Stat_t, f_st_mtim) },
+		.ref_count = 2,
+	},
+	[1705] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$LinuxDirent_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_system_posix$LinuxDirent_t, f_d_name) },
 		.ref_count = 1,
 	},
-	[1705] = {
+	[1706] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$LinuxX86Stat_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_system_posix$LinuxX86Stat_t, f_st_atim), offsetof(vader_struct_system_posix$LinuxX86Stat_t, f_st_mtim) },
 		.ref_count = 2,
 	},
-	[1706] = {
+	[1707] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$Timespec_t),
 		.slot_size = 8,
 	},
-	[1707] = {
+	[1708] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$$genstate_decorator_sites_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s1) },
@@ -20187,13 +20193,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s0), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s2), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s5), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s6), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s9), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s10), offsetof(vader_struct_toolchain_ast$$genstate_decorator_sites_t, f_s13) },
 		.ref_count = 7,
 	},
-	[1708] = {
+	[1709] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ArrayTypeExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ArrayTypeExpr_t, f_span), offsetof(vader_struct_toolchain_ast$ArrayTypeExpr_t, f_element) },
 		.ref_count = 2,
 	},
-	[1709] = {
+	[1710] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$AssertDecl_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$AssertDecl_t, f_message) },
@@ -20201,31 +20207,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$AssertDecl_t, f_span), offsetof(vader_struct_toolchain_ast$AssertDecl_t, f_condition), offsetof(vader_struct_toolchain_ast$AssertDecl_t, f_message_span), offsetof(vader_struct_toolchain_ast$AssertDecl_t, f_decorators) },
 		.ref_count = 4,
 	},
-	[1710] = {
+	[1711] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$AssignStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$AssignStmt_t, f_span), offsetof(vader_struct_toolchain_ast$AssignStmt_t, f_target), offsetof(vader_struct_toolchain_ast$AssignStmt_t, f_value) },
 		.ref_count = 3,
 	},
-	[1711] = {
+	[1712] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$BinaryExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$BinaryExpr_t, f_span), offsetof(vader_struct_toolchain_ast$BinaryExpr_t, f_op_span), offsetof(vader_struct_toolchain_ast$BinaryExpr_t, f_left), offsetof(vader_struct_toolchain_ast$BinaryExpr_t, f_right) },
 		.ref_count = 4,
 	},
-	[1712] = {
+	[1713] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$BlockExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$BlockExpr_t, f_span), offsetof(vader_struct_toolchain_ast$BlockExpr_t, f_stmts), offsetof(vader_struct_toolchain_ast$BlockExpr_t, f_trailing) },
 		.ref_count = 3,
 	},
-	[1713] = {
+	[1714] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$BoolLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$BoolLitExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1714] = {
+	[1715] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$BreakStmt_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$BreakStmt_t, f_label) },
@@ -20233,7 +20239,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$BreakStmt_t, f_span) },
 		.ref_count = 1,
 	},
-	[1715] = {
+	[1716] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$CallArg_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$CallArg_t, f_name) },
@@ -20241,25 +20247,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$CallArg_t, f_span), offsetof(vader_struct_toolchain_ast$CallArg_t, f_value), offsetof(vader_struct_toolchain_ast$CallArg_t, f_comptime_body) },
 		.ref_count = 3,
 	},
-	[1716] = {
+	[1717] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$CallExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$CallExpr_t, f_span), offsetof(vader_struct_toolchain_ast$CallExpr_t, f_callee), offsetof(vader_struct_toolchain_ast$CallExpr_t, f_type_args), offsetof(vader_struct_toolchain_ast$CallExpr_t, f_args), offsetof(vader_struct_toolchain_ast$CallExpr_t, f_written_args) },
 		.ref_count = 5,
 	},
-	[1717] = {
+	[1718] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$CastExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$CastExpr_t, f_span), offsetof(vader_struct_toolchain_ast$CastExpr_t, f_target), offsetof(vader_struct_toolchain_ast$CastExpr_t, f_value) },
 		.ref_count = 3,
 	},
-	[1718] = {
+	[1719] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$CharLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$CharLitExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1719] = {
+	[1720] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ConstDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_name) },
@@ -20267,7 +20273,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_span), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_ty), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_value), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_comptime_body), offsetof(vader_struct_toolchain_ast$ConstDecl_t, f_doc) },
 		.ref_count = 7,
 	},
-	[1720] = {
+	[1721] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ContinueStmt_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ContinueStmt_t, f_label) },
@@ -20275,7 +20281,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ContinueStmt_t, f_span) },
 		.ref_count = 1,
 	},
-	[1721] = {
+	[1722] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$Decorator_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$Decorator_t, f_name), offsetof(vader_struct_toolchain_ast$Decorator_t, f_module_name) },
@@ -20283,13 +20289,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$Decorator_t, f_span), offsetof(vader_struct_toolchain_ast$Decorator_t, f_qualifier), offsetof(vader_struct_toolchain_ast$Decorator_t, f_name_span), offsetof(vader_struct_toolchain_ast$Decorator_t, f_args) },
 		.ref_count = 4,
 	},
-	[1722] = {
+	[1723] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DecoratorName_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DecoratorName_t, f_text) },
 		.string_count = 1,
 	},
-	[1723] = {
+	[1724] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DecoratorSite_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DecoratorSite_t, f_place) },
@@ -20297,53 +20303,53 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DecoratorSite_t, f_decorators) },
 		.ref_count = 1,
 	},
-	[1724] = {
+	[1725] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DeferBlockBody_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DeferBlockBody_t, f_block) },
 		.ref_count = 1,
 	},
-	[1725] = {
+	[1726] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DeferStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DeferStmt_t, f_span), offsetof(vader_struct_toolchain_ast$DeferStmt_t, f_body) },
 		.ref_count = 2,
 	},
-	[1726] = {
+	[1727] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DeferStmtBody_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DeferStmtBody_t, f_stmt) },
 		.ref_count = 1,
 	},
-	[1727] = {
+	[1728] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$DestructureAssignStmt_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DestructureAssignStmt_t, f_span), offsetof(vader_struct_toolchain_ast$DestructureAssignStmt_t, f_targets), offsetof(vader_struct_toolchain_ast$DestructureAssignStmt_t, f_value) },
 		.ref_count = 3,
 	},
-	[1728] = {
+	[1729] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$DestructureImport_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DestructureImport_t, f_names) },
 		.ref_count = 1,
 	},
-	[1729] = {
+	[1730] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DestructureVar_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DestructureVar_t, f_pattern) },
 		.ref_count = 1,
 	},
-	[1730] = {
+	[1731] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DiscardVar_t),
 		.slot_size = 8,
 	},
-	[1731] = {
+	[1732] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DocComment_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DocComment_t, f_lines) },
 		.ref_count = 1,
 	},
-	[1732] = {
+	[1733] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DocCommentLine_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DocCommentLine_t, f_text) },
@@ -20351,7 +20357,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DocCommentLine_t, f_span) },
 		.ref_count = 1,
 	},
-	[1733] = {
+	[1734] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$DotVariantExpr_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DotVariantExpr_t, f_variant) },
@@ -20359,13 +20365,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$DotVariantExpr_t, f_span), offsetof(vader_struct_toolchain_ast$DotVariantExpr_t, f_variant_span) },
 		.ref_count = 2,
 	},
-	[1734] = {
+	[1735] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$Ellipsis_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$Ellipsis_t, f_span) },
 		.ref_count = 1,
 	},
-	[1735] = {
+	[1736] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$EnumDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_name) },
@@ -20373,7 +20379,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_span), offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_header), offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_variants), offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$EnumDecl_t, f_doc) },
 		.ref_count = 6,
 	},
-	[1736] = {
+	[1737] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$EnumVariant_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_value) },
@@ -20383,7 +20389,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_span), offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_value_span), offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_data), offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_doc), offsetof(vader_struct_toolchain_ast$EnumVariant_t, f_decorators) },
 		.ref_count = 5,
 	},
-	[1737] = {
+	[1738] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$EnumVariantPattern_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumVariantPattern_t, f_variant) },
@@ -20391,31 +20397,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$EnumVariantPattern_t, f_span) },
 		.ref_count = 1,
 	},
-	[1738] = {
+	[1739] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ExprStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ExprStmt_t, f_span), offsetof(vader_struct_toolchain_ast$ExprStmt_t, f_expr) },
 		.ref_count = 2,
 	},
-	[1739] = {
+	[1740] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$ExternArguments_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ExternArguments_t, f_from), offsetof(vader_struct_toolchain_ast$ExternArguments_t, f_symbol) },
 		.ref_count = 2,
 	},
-	[1740] = {
+	[1741] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FallbackClause_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FallbackClause_t, f_span), offsetof(vader_struct_toolchain_ast$FallbackClause_t, f_op_span), offsetof(vader_struct_toolchain_ast$FallbackClause_t, f_test), offsetof(vader_struct_toolchain_ast$FallbackClause_t, f_body) },
 		.ref_count = 4,
 	},
-	[1741] = {
+	[1742] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FallbackExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FallbackExpr_t, f_span), offsetof(vader_struct_toolchain_ast$FallbackExpr_t, f_left), offsetof(vader_struct_toolchain_ast$FallbackExpr_t, f_clauses), offsetof(vader_struct_toolchain_ast$FallbackExpr_t, f_binding) },
 		.ref_count = 4,
 	},
-	[1742] = {
+	[1743] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FieldExpr_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FieldExpr_t, f_field) },
@@ -20423,13 +20429,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FieldExpr_t, f_span), offsetof(vader_struct_toolchain_ast$FieldExpr_t, f_target), offsetof(vader_struct_toolchain_ast$FieldExpr_t, f_field_span) },
 		.ref_count = 3,
 	},
-	[1743] = {
+	[1744] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FloatLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FloatLitExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1744] = {
+	[1745] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FnDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FnDecl_t, f_name) },
@@ -20437,7 +20443,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FnDecl_t, f_span), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_type_params), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_params), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_params_span), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_return_type), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_result_decorators), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_body), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_ellipsis), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_doc), offsetof(vader_struct_toolchain_ast$FnDecl_t, f_inherits) },
 		.ref_count = 12,
 	},
-	[1745] = {
+	[1746] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FnParam_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FnParam_t, f_name) },
@@ -20445,13 +20451,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FnParam_t, f_span), offsetof(vader_struct_toolchain_ast$FnParam_t, f_name_span), offsetof(vader_struct_toolchain_ast$FnParam_t, f_ty), offsetof(vader_struct_toolchain_ast$FnParam_t, f_default_value), offsetof(vader_struct_toolchain_ast$FnParam_t, f_decorators), offsetof(vader_struct_toolchain_ast$FnParam_t, f_pattern) },
 		.ref_count = 6,
 	},
-	[1746] = {
+	[1747] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$FnTypeExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$FnTypeExpr_t, f_span), offsetof(vader_struct_toolchain_ast$FnTypeExpr_t, f_params), offsetof(vader_struct_toolchain_ast$FnTypeExpr_t, f_return_type) },
 		.ref_count = 3,
 	},
-	[1747] = {
+	[1748] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ForStmt_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ForStmt_t, f_label) },
@@ -20459,13 +20465,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ForStmt_t, f_span), offsetof(vader_struct_toolchain_ast$ForStmt_t, f_form), offsetof(vader_struct_toolchain_ast$ForStmt_t, f_body) },
 		.ref_count = 3,
 	},
-	[1748] = {
+	[1749] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$GenericInstExpr_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$GenericInstExpr_t, f_span), offsetof(vader_struct_toolchain_ast$GenericInstExpr_t, f_callee), offsetof(vader_struct_toolchain_ast$GenericInstExpr_t, f_type_args) },
 		.ref_count = 3,
 	},
-	[1749] = {
+	[1750] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IdentExpr_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IdentExpr_t, f_name) },
@@ -20473,31 +20479,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IdentExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1750] = {
+	[1751] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IfElseBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IfElseBlock_t, f_block) },
 		.ref_count = 1,
 	},
-	[1751] = {
+	[1752] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IfElseIf_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IfElseIf_t, f_branch) },
 		.ref_count = 1,
 	},
-	[1752] = {
+	[1753] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IfExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IfExpr_t, f_span), offsetof(vader_struct_toolchain_ast$IfExpr_t, f_cond), offsetof(vader_struct_toolchain_ast$IfExpr_t, f_then_block), offsetof(vader_struct_toolchain_ast$IfExpr_t, f_else_branch) },
 		.ref_count = 4,
 	},
-	[1753] = {
+	[1754] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ImplDecl_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_span), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_type_params), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_for_type), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_implemented), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_members), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$ImplDecl_t, f_doc) },
 		.ref_count = 7,
 	},
-	[1754] = {
+	[1755] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ImportDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ImportDecl_t, f_path) },
@@ -20505,7 +20511,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ImportDecl_t, f_span), offsetof(vader_struct_toolchain_ast$ImportDecl_t, f_binding), offsetof(vader_struct_toolchain_ast$ImportDecl_t, f_decorators) },
 		.ref_count = 3,
 	},
-	[1755] = {
+	[1756] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ImportName_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ImportName_t, f_alias) },
@@ -20515,77 +20521,77 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ImportName_t, f_span) },
 		.ref_count = 1,
 	},
-	[1756] = {
+	[1757] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$InFor_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$InFor_t, f_loop_var), offsetof(vader_struct_toolchain_ast$InFor_t, f_iter) },
 		.ref_count = 2,
 	},
-	[1757] = {
+	[1758] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IndexExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IndexExpr_t, f_span), offsetof(vader_struct_toolchain_ast$IndexExpr_t, f_target), offsetof(vader_struct_toolchain_ast$IndexExpr_t, f_index) },
 		.ref_count = 3,
 	},
-	[1758] = {
+	[1759] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$InfiniteFor_t),
 		.slot_size = 8,
 	},
-	[1759] = {
+	[1760] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IntLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IntLitExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1760] = {
+	[1761] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$IntrinsicCallExpr_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IntrinsicCallExpr_t, f_span), offsetof(vader_struct_toolchain_ast$IntrinsicCallExpr_t, f_name_span), offsetof(vader_struct_toolchain_ast$IntrinsicCallExpr_t, f_args) },
 		.ref_count = 3,
 	},
-	[1761] = {
+	[1762] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IntrinsicInfo_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IntrinsicInfo_t, f_name), offsetof(vader_struct_toolchain_ast$IntrinsicInfo_t, f_result), offsetof(vader_struct_toolchain_ast$IntrinsicInfo_t, f_signature), offsetof(vader_struct_toolchain_ast$IntrinsicInfo_t, f_doc), offsetof(vader_struct_toolchain_ast$IntrinsicInfo_t, f_default_form) },
 		.string_count = 5,
 	},
-	[1762] = {
+	[1763] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$IsPattern_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$IsPattern_t, f_span), offsetof(vader_struct_toolchain_ast$IsPattern_t, f_ty), offsetof(vader_struct_toolchain_ast$IsPattern_t, f_inner) },
 		.ref_count = 3,
 	},
-	[1763] = {
+	[1764] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$LambdaExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$LambdaExpr_t, f_span), offsetof(vader_struct_toolchain_ast$LambdaExpr_t, f_params), offsetof(vader_struct_toolchain_ast$LambdaExpr_t, f_params_span), offsetof(vader_struct_toolchain_ast$LambdaExpr_t, f_return_type), offsetof(vader_struct_toolchain_ast$LambdaExpr_t, f_body) },
 		.ref_count = 5,
 	},
-	[1764] = {
+	[1765] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$LetStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$LetStmt_t, f_span), offsetof(vader_struct_toolchain_ast$LetStmt_t, f_binding), offsetof(vader_struct_toolchain_ast$LetStmt_t, f_ty), offsetof(vader_struct_toolchain_ast$LetStmt_t, f_value) },
 		.ref_count = 4,
 	},
-	[1765] = {
+	[1766] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$LiteralPattern_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$LiteralPattern_t, f_span), offsetof(vader_struct_toolchain_ast$LiteralPattern_t, f_value) },
 		.ref_count = 2,
 	},
-	[1766] = {
+	[1767] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$MatchArm_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$MatchArm_t, f_span), offsetof(vader_struct_toolchain_ast$MatchArm_t, f_pattern), offsetof(vader_struct_toolchain_ast$MatchArm_t, f_guard), offsetof(vader_struct_toolchain_ast$MatchArm_t, f_body) },
 		.ref_count = 4,
 	},
-	[1767] = {
+	[1768] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$MatchExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$MatchExpr_t, f_span), offsetof(vader_struct_toolchain_ast$MatchExpr_t, f_scrutinee), offsetof(vader_struct_toolchain_ast$MatchExpr_t, f_arms), offsetof(vader_struct_toolchain_ast$MatchExpr_t, f_binding) },
 		.ref_count = 4,
 	},
-	[1768] = {
+	[1769] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ModuleDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ModuleDecl_t, f_name) },
@@ -20593,13 +20599,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ModuleDecl_t, f_span), offsetof(vader_struct_toolchain_ast$ModuleDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$ModuleDecl_t, f_decorators) },
 		.ref_count = 3,
 	},
-	[1769] = {
+	[1770] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$NamedNamespaceImport_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$NamedNamespaceImport_t, f_name) },
 		.string_count = 1,
 	},
-	[1770] = {
+	[1771] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$NamedVar_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$NamedVar_t, f_name) },
@@ -20607,19 +20613,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$NamedVar_t, f_span) },
 		.ref_count = 1,
 	},
-	[1771] = {
+	[1772] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$NullLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$NullLitExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[1772] = {
+	[1773] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$OrPattern_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$OrPattern_t, f_span), offsetof(vader_struct_toolchain_ast$OrPattern_t, f_patterns) },
 		.ref_count = 2,
 	},
-	[1773] = {
+	[1774] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$PatternBinding_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$PatternBinding_t, f_name) },
@@ -20627,19 +20633,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$PatternBinding_t, f_span) },
 		.ref_count = 1,
 	},
-	[1774] = {
+	[1775] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$PatternLiteral_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$PatternLiteral_t, f_value) },
 		.ref_count = 1,
 	},
-	[1775] = {
+	[1776] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$PlaceTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$PlaceTarget_t, f_span), offsetof(vader_struct_toolchain_ast$PlaceTarget_t, f_place) },
 		.ref_count = 2,
 	},
-	[1776] = {
+	[1777] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$Program_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$Program_t, f_file) },
@@ -20647,19 +20653,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$Program_t, f_span), offsetof(vader_struct_toolchain_ast$Program_t, f_module), offsetof(vader_struct_toolchain_ast$Program_t, f_decls) },
 		.ref_count = 3,
 	},
-	[1777] = {
+	[1778] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$RangeExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$RangeExpr_t, f_span), offsetof(vader_struct_toolchain_ast$RangeExpr_t, f_lower), offsetof(vader_struct_toolchain_ast$RangeExpr_t, f_upper) },
 		.ref_count = 3,
 	},
-	[1778] = {
+	[1779] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$RangePattern_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$RangePattern_t, f_span), offsetof(vader_struct_toolchain_ast$RangePattern_t, f_lower), offsetof(vader_struct_toolchain_ast$RangePattern_t, f_upper) },
 		.ref_count = 3,
 	},
-	[1779] = {
+	[1780] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$RestBinding_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$RestBinding_t, f_name) },
@@ -20667,25 +20673,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$RestBinding_t, f_span), offsetof(vader_struct_toolchain_ast$RestBinding_t, f_name_span) },
 		.ref_count = 2,
 	},
-	[1780] = {
+	[1781] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$RestTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$RestTarget_t, f_span), offsetof(vader_struct_toolchain_ast$RestTarget_t, f_place) },
 		.ref_count = 2,
 	},
-	[1781] = {
+	[1782] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$ReturnStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$ReturnStmt_t, f_span), offsetof(vader_struct_toolchain_ast$ReturnStmt_t, f_value) },
 		.ref_count = 2,
 	},
-	[1782] = {
+	[1783] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$SeqLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$SeqLitExpr_t, f_span), offsetof(vader_struct_toolchain_ast$SeqLitExpr_t, f_elements) },
 		.ref_count = 2,
 	},
-	[1783] = {
+	[1784] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$SimpleBinding_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$SimpleBinding_t, f_name) },
@@ -20693,19 +20699,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$SimpleBinding_t, f_span), offsetof(vader_struct_toolchain_ast$SimpleBinding_t, f_name_span) },
 		.ref_count = 2,
 	},
-	[1784] = {
+	[1785] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StringLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StringLitExpr_t, f_span), offsetof(vader_struct_toolchain_ast$StringLitExpr_t, f_parts) },
 		.ref_count = 2,
 	},
-	[1785] = {
+	[1786] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$StringLitInterpolation_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StringLitInterpolation_t, f_expr), offsetof(vader_struct_toolchain_ast$StringLitInterpolation_t, f_span) },
 		.ref_count = 2,
 	},
-	[1786] = {
+	[1787] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StringLitText_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StringLitText_t, f_value) },
@@ -20713,7 +20719,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StringLitText_t, f_span) },
 		.ref_count = 1,
 	},
-	[1787] = {
+	[1788] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructDecl_t, f_name) },
@@ -20721,7 +20727,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructDecl_t, f_span), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_type_params), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_fields), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_spreads), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_doc), offsetof(vader_struct_toolchain_ast$StructDecl_t, f_decorator_args) },
 		.ref_count = 8,
 	},
-	[1788] = {
+	[1789] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructField_t, f_name) },
@@ -20729,13 +20735,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructField_t, f_span), offsetof(vader_struct_toolchain_ast$StructField_t, f_name_span), offsetof(vader_struct_toolchain_ast$StructField_t, f_ty), offsetof(vader_struct_toolchain_ast$StructField_t, f_default), offsetof(vader_struct_toolchain_ast$StructField_t, f_doc), offsetof(vader_struct_toolchain_ast$StructField_t, f_decorators) },
 		.ref_count = 6,
 	},
-	[1789] = {
+	[1790] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructLitExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructLitExpr_t, f_span), offsetof(vader_struct_toolchain_ast$StructLitExpr_t, f_type_name), offsetof(vader_struct_toolchain_ast$StructLitExpr_t, f_items) },
 		.ref_count = 3,
 	},
-	[1790] = {
+	[1791] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructLitField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructLitField_t, f_name) },
@@ -20743,19 +20749,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructLitField_t, f_span), offsetof(vader_struct_toolchain_ast$StructLitField_t, f_name_span), offsetof(vader_struct_toolchain_ast$StructLitField_t, f_value) },
 		.ref_count = 3,
 	},
-	[1791] = {
+	[1792] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$StructLitSpread_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructLitSpread_t, f_span), offsetof(vader_struct_toolchain_ast$StructLitSpread_t, f_expr) },
 		.ref_count = 2,
 	},
-	[1792] = {
+	[1793] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructPattern_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructPattern_t, f_span), offsetof(vader_struct_toolchain_ast$StructPattern_t, f_fields) },
 		.ref_count = 2,
 	},
-	[1793] = {
+	[1794] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$StructPatternField_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructPatternField_t, f_name) },
@@ -20763,13 +20769,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructPatternField_t, f_span), offsetof(vader_struct_toolchain_ast$StructPatternField_t, f_name_span), offsetof(vader_struct_toolchain_ast$StructPatternField_t, f_value) },
 		.ref_count = 3,
 	},
-	[1794] = {
+	[1795] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$StructSpread_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$StructSpread_t, f_span), offsetof(vader_struct_toolchain_ast$StructSpread_t, f_base) },
 		.ref_count = 2,
 	},
-	[1795] = {
+	[1796] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$TraitDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_name) },
@@ -20777,13 +20783,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_span), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_type_params), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_requires), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_members), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$TraitDecl_t, f_doc) },
 		.ref_count = 7,
 	},
-	[1796] = {
+	[1797] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$TupleBinding_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TupleBinding_t, f_span), offsetof(vader_struct_toolchain_ast$TupleBinding_t, f_elements) },
 		.ref_count = 2,
 	},
-	[1797] = {
+	[1798] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$TypeAliasDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_name) },
@@ -20791,7 +20797,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_span), offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_name_span), offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_type_params), offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_aliased), offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_decorators), offsetof(vader_struct_toolchain_ast$TypeAliasDecl_t, f_doc) },
 		.ref_count = 6,
 	},
-	[1798] = {
+	[1799] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$TypeParam_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TypeParam_t, f_name) },
@@ -20799,59 +20805,59 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$TypeParam_t, f_span), offsetof(vader_struct_toolchain_ast$TypeParam_t, f_bound), offsetof(vader_struct_toolchain_ast$TypeParam_t, f_default) },
 		.ref_count = 3,
 	},
-	[1799] = {
+	[1800] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$UnaryExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$UnaryExpr_t, f_span), offsetof(vader_struct_toolchain_ast$UnaryExpr_t, f_operand) },
 		.ref_count = 2,
 	},
-	[1800] = {
+	[1801] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$WhileFor_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$WhileFor_t, f_cond) },
 		.ref_count = 1,
 	},
-	[1801] = {
+	[1802] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$WildcardBinding_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$WildcardBinding_t, f_span) },
 		.ref_count = 1,
 	},
-	[1802] = {
+	[1803] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$WildcardImport_t),
 		.slot_size = 8,
 	},
-	[1803] = {
+	[1804] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_ast$WildcardPattern_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$WildcardPattern_t, f_span) },
 		.ref_count = 1,
 	},
-	[1804] = {
+	[1805] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$WildcardTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$WildcardTarget_t, f_span) },
 		.ref_count = 1,
 	},
-	[1805] = {
+	[1806] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_ast$YieldStmt_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_ast$YieldStmt_t, f_span), offsetof(vader_struct_toolchain_ast$YieldStmt_t, f_value) },
 		.ref_count = 2,
 	},
-	[1806] = {
+	[1807] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_diagnostics$Channel_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Channel_t, f_base) },
 		.string_count = 1,
 	},
-	[1807] = {
+	[1808] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_diagnostics$CodeInfo_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$CodeInfo_t, f_id), offsetof(vader_struct_toolchain_diagnostics$CodeInfo_t, f_message) },
 		.string_count = 2,
 	},
-	[1808] = {
+	[1809] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_diagnostics$Diagnostic_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Diagnostic_t, f_detail) },
@@ -20859,7 +20865,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Diagnostic_t, f_code), offsetof(vader_struct_toolchain_diagnostics$Diagnostic_t, f_primary), offsetof(vader_struct_toolchain_diagnostics$Diagnostic_t, f_related), offsetof(vader_struct_toolchain_diagnostics$Diagnostic_t, f_fixes) },
 		.ref_count = 4,
 	},
-	[1809] = {
+	[1810] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_diagnostics$Edit_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Edit_t, f_new_text), offsetof(vader_struct_toolchain_diagnostics$Edit_t, f_expected) },
@@ -20867,7 +20873,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Edit_t, f_span) },
 		.ref_count = 1,
 	},
-	[1810] = {
+	[1811] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_diagnostics$Fix_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Fix_t, f_title) },
@@ -20875,7 +20881,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Fix_t, f_edits) },
 		.ref_count = 1,
 	},
-	[1811] = {
+	[1812] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_diagnostics$Related_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Related_t, f_message) },
@@ -20883,19 +20889,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_diagnostics$Related_t, f_span) },
 		.ref_count = 1,
 	},
-	[1812] = {
+	[1813] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$DocRun_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$DocRun_t, f_doc) },
 		.ref_count = 1,
 	},
-	[1813] = {
+	[1814] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_lexer$InterpolationFrame_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$InterpolationFrame_t, f_block) },
 		.ref_count = 1,
 	},
-	[1814] = {
+	[1815] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$LexedSource_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$LexedSource_t, f_file) },
@@ -20903,7 +20909,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$LexedSource_t, f_tokens), offsetof(vader_struct_toolchain_lexer$LexedSource_t, f_errors), offsetof(vader_struct_toolchain_lexer$LexedSource_t, f_doc_runs), offsetof(vader_struct_toolchain_lexer$LexedSource_t, f_comments) },
 		.ref_count = 4,
 	},
-	[1815] = {
+	[1816] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$Lexer_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$Lexer_t, f_src), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_file) },
@@ -20911,17 +20917,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$Lexer_t, f_enclosing_paren_depths), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_pending_newline), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_tokens), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_errors), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_interpolation_stack), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_doc_runs), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_open_doc), offsetof(vader_struct_toolchain_lexer$Lexer_t, f_comments) },
 		.ref_count = 8,
 	},
-	[1816] = {
+	[1817] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$TextBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$TextBlock_t, f_lines), offsetof(vader_struct_toolchain_lexer$TextBlock_t, f_part_lines) },
 		.ref_count = 2,
 	},
-	[1817] = {
+	[1818] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_lexer$TextBlockLine_t), .slot_size = 8,
 	},
-	[1818] = {
+	[1819] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$Token_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$Token_t, f_value) },
@@ -20931,60 +20937,60 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$Token_t, f_span) },
 		.ref_count = 1,
 	},
-	[1819] = {
+	[1820] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_lexer$TokenInfo_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_lexer$TokenInfo_t, f_keyword) },
 		.string_count = 1,
 	},
-	[1820] = {
+	[1821] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$CommaList__AnyObject_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$CommaList__AnyObject_t, f_items) },
 		.ref_count = 1,
 	},
-	[1821] = {
+	[1822] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$CommaList__toolchain_ast_CallArg_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$CommaList__toolchain_ast_CallArg_t, f_items) },
 		.ref_count = 1,
 	},
-	[1822] = {
+	[1823] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$CommaList__toolchain_ast_ImportName_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$CommaList__toolchain_ast_ImportName_t, f_items) },
 		.ref_count = 1,
 	},
-	[1823] = {
+	[1824] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$CommaList__toolchain_ast_StructLitField___toolchain_ast_StructLitSpread_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$CommaList__toolchain_ast_StructLitField___toolchain_ast_StructLitSpread_t, f_items) },
 		.ref_count = 1,
 	},
-	[1824] = {
+	[1825] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$CompoundOpResult_t), .slot_size = 8,
 	},
-	[1825] = {
+	[1826] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_parser$FnBodyTail_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$FnBodyTail_t, f_body) },
 		.ref_count = 1,
 	},
-	[1826] = {
+	[1827] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_parser$FnSignature_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$FnSignature_t, f_params), offsetof(vader_struct_toolchain_parser$FnSignature_t, f_span), offsetof(vader_struct_toolchain_parser$FnSignature_t, f_ellipsis) },
 		.ref_count = 3,
 	},
-	[1827] = {
+	[1828] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$InfixOpDescr_t), .slot_size = 8,
 	},
-	[1828] = {
+	[1829] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$ModuleHeader_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$ModuleHeader_t, f_name) },
@@ -20992,17 +20998,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$ModuleHeader_t, f_name_span) },
 		.ref_count = 1,
 	},
-	[1829] = {
+	[1830] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$NodeIdFactory_t), .slot_size = 8,
 	},
-	[1830] = {
+	[1831] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$ParsedSource_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$ParsedSource_t, f_program), offsetof(vader_struct_toolchain_parser$ParsedSource_t, f_tokens), offsetof(vader_struct_toolchain_parser$ParsedSource_t, f_errors), offsetof(vader_struct_toolchain_parser$ParsedSource_t, f_comments) },
 		.ref_count = 4,
 	},
-	[1831] = {
+	[1832] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_parser$Parser_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$Parser_t, f_file) },
@@ -21010,13 +21016,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$Parser_t, f_tokens), offsetof(vader_struct_toolchain_parser$Parser_t, f_errors), offsetof(vader_struct_toolchain_parser$Parser_t, f_shr_pending_half), offsetof(vader_struct_toolchain_parser$Parser_t, f_split_half), offsetof(vader_struct_toolchain_parser$Parser_t, f_pending_decls), offsetof(vader_struct_toolchain_parser$Parser_t, f_doc_runs) },
 		.ref_count = 6,
 	},
-	[1832] = {
+	[1833] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_parser$ParserMark_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$ParserMark_t, f_shr_pending_half), offsetof(vader_struct_toolchain_parser$ParserMark_t, f_split_half) },
 		.ref_count = 2,
 	},
-	[1833] = {
+	[1834] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_parser$StringLitInfo_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$StringLitInfo_t, f_text) },
@@ -21024,13 +21030,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_parser$StringLitInfo_t, f_span) },
 		.ref_count = 1,
 	},
-	[1834] = {
+	[1835] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_project$ManifestEntry_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_project$ManifestEntry_t, f_name), offsetof(vader_struct_toolchain_project$ManifestEntry_t, f_path) },
 		.string_count = 2,
 	},
-	[1835] = {
+	[1836] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_protocol$BodyFrame_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$BodyFrame_t, f_text) },
@@ -21038,7 +21044,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$BodyFrame_t, f_reports) },
 		.ref_count = 1,
 	},
-	[1836] = {
+	[1837] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$BodyStageFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$BodyStageFrame_t, f_stage) },
@@ -21046,13 +21052,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$BodyStageFrame_t, f_request), offsetof(vader_struct_toolchain_protocol$BodyStageFrame_t, f_names) },
 		.ref_count = 2,
 	},
-	[1837] = {
+	[1838] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$CompleteFrame_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$CompleteFrame_t, f_generated) },
 		.ref_count = 1,
 	},
-	[1838] = {
+	[1839] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$ConfigureFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_fingerprint), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_cc), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_ldflags) },
@@ -21060,37 +21066,37 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_entries), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_include_paths), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_assets), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_stages), offsetof(vader_struct_toolchain_protocol$ConfigureFrame_t, f_bodies) },
 		.ref_count = 5,
 	},
-	[1839] = {
+	[1840] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$DeclWriter_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$DeclWriter_t, f_out), offsetof(vader_struct_toolchain_protocol$DeclWriter_t, f_files) },
 		.ref_count = 2,
 	},
-	[1840] = {
+	[1841] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$DocAnswerFrame_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$DocAnswerFrame_t, f_doc) },
 		.ref_count = 1,
 	},
-	[1841] = {
+	[1842] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$DocQueryFrame_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$DocQueryFrame_t, f_span) },
 		.ref_count = 1,
 	},
-	[1842] = {
+	[1843] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$EmitModuleFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$EmitModuleFrame_t, f_name), offsetof(vader_struct_toolchain_protocol$EmitModuleFrame_t, f_source) },
 		.string_count = 2,
 	},
-	[1843] = {
+	[1844] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$FieldReader_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$FieldReader_t, f_payload) },
 		.string_count = 1,
 	},
-	[1844] = {
+	[1845] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$GeneratedFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$GeneratedFrame_t, f_text) },
@@ -21098,21 +21104,21 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$GeneratedFrame_t, f_anchors), offsetof(vader_struct_toolchain_protocol$GeneratedFrame_t, f_reports) },
 		.ref_count = 2,
 	},
-	[1845] = {
+	[1846] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_protocol$NextFrame_t),
 		.slot_size = 8,
 	},
-	[1846] = {
+	[1847] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$PhaseFrame_t), .slot_size = 8,
 	},
-	[1847] = {
+	[1848] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$ProtocolError_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$ProtocolError_t, f_msg) },
 		.string_count = 1,
 	},
-	[1848] = {
+	[1849] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$ReportFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$ReportFrame_t, f_code), offsetof(vader_struct_toolchain_protocol$ReportFrame_t, f_detail) },
@@ -21120,7 +21126,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$ReportFrame_t, f_span) },
 		.ref_count = 1,
 	},
-	[1849] = {
+	[1850] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$SourceStageFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$SourceStageFrame_t, f_stage) },
@@ -21128,17 +21134,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$SourceStageFrame_t, f_sources), offsetof(vader_struct_toolchain_protocol$SourceStageFrame_t, f_names) },
 		.ref_count = 2,
 	},
-	[1850] = {
+	[1851] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_protocol$StagePlan_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$StagePlan_t, f_sources), offsetof(vader_struct_toolchain_protocol$StagePlan_t, f_bodies) },
 		.ref_count = 2,
 	},
-	[1851] = {
+	[1852] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_protocol$StopFrame_t),
 		.slot_size = 8,
 	},
-	[1852] = {
+	[1853] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_protocol$TypecheckedFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$TypecheckedFrame_t, f_module_name) },
@@ -21146,19 +21152,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_protocol$TypecheckedFrame_t, f_declarations), offsetof(vader_struct_toolchain_protocol$TypecheckedFrame_t, f_decorators) },
 		.ref_count = 2,
 	},
-	[1853] = {
+	[1854] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_span$Position_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_span$Position_t, f_file) },
 		.string_count = 1,
 	},
-	[1854] = {
+	[1855] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_span$Span_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_span$Span_t, f_start), offsetof(vader_struct_toolchain_span$Span_t, f_end) },
 		.ref_count = 2,
 	},
-	[1855] = {
+	[1856] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$Body_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Body_t, f_text) },
@@ -21166,7 +21172,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Body_t, f_diagnostics) },
 		.ref_count = 1,
 	},
-	[1856] = {
+	[1857] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$BodyRequest_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$BodyRequest_t, f_module_name) },
@@ -21174,23 +21180,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$BodyRequest_t, f_decl), offsetof(vader_struct_toolchain_stage$BodyRequest_t, f_owner), offsetof(vader_struct_toolchain_stage$BodyRequest_t, f_declarations) },
 		.ref_count = 3,
 	},
-	[1857] = {
+	[1858] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$BodySpec_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$BodySpec_t, f_name) },
 		.string_count = 1,
 	},
-	[1858] = {
+	[1859] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_stage$DecoratedWith_t), .slot_size = 8,
 	},
-	[1859] = {
+	[1860] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_stage$DecoratorOrigin_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$DecoratorOrigin_t, f_module), offsetof(vader_struct_toolchain_stage$DecoratorOrigin_t, f_name) },
 		.string_count = 2,
 	},
-	[1860] = {
+	[1861] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$Generated_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Generated_t, f_text) },
@@ -21198,7 +21204,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Generated_t, f_anchors), offsetof(vader_struct_toolchain_stage$Generated_t, f_diagnostics) },
 		.ref_count = 2,
 	},
-	[1861] = {
+	[1862] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_toolchain_stage$ModuleRequest_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleRequest_t, f_files) },
@@ -21208,13 +21214,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleRequest_t, f_roots) },
 		.ref_count = 1,
 	},
-	[1862] = {
+	[1863] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$ModuleRoot_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleRoot_t, f_path) },
 		.string_count = 1,
 	},
-	[1863] = {
+	[1864] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$ModuleSource_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleSource_t, f_text) },
@@ -21222,19 +21228,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleSource_t, f_diagnostics) },
 		.ref_count = 1,
 	},
-	[1864] = {
+	[1865] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$ModuleSpec_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$ModuleSpec_t, f_name) },
 		.string_count = 1,
 	},
-	[1865] = {
+	[1866] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$PlanError_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$PlanError_t, f_message) },
 		.string_count = 1,
 	},
-	[1866] = {
+	[1867] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$SourceSpec_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$SourceSpec_t, f_name) },
@@ -21242,7 +21248,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$SourceSpec_t, f_given), offsetof(vader_struct_toolchain_stage$SourceSpec_t, f_generates) },
 		.ref_count = 2,
 	},
-	[1867] = {
+	[1868] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_toolchain_stage$Sources_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Sources_t, f_module_name) },
@@ -21250,83 +21256,83 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_toolchain_stage$Sources_t, f_files) },
 		.ref_count = 1,
 	},
-	[1868] = {
+	[1869] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayClear_t), .slot_size = 8,
 	},
-	[1869] = {
+	[1870] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayCopy_t), .slot_size = 8,
 	},
-	[1870] = {
+	[1871] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$ArrayGet_t),
 		.slot_size = 8,
 	},
-	[1871] = {
+	[1872] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$ArrayLen_t),
 		.slot_size = 8,
 	},
-	[1872] = {
+	[1873] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$ArrayNew_t),
 		.slot_size = 8,
 	},
-	[1873] = {
+	[1874] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayPush_t), .slot_size = 8,
 	},
-	[1874] = {
+	[1875] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayPushAll_t), .slot_size = 8,
 	},
-	[1875] = {
+	[1876] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayRemoveLast_t), .slot_size = 8,
 	},
-	[1876] = {
+	[1877] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayRepeat_t), .slot_size = 8,
 	},
-	[1877] = {
+	[1878] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArrayReserve_t), .slot_size = 8,
 	},
-	[1878] = {
+	[1879] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$ArraySet_t),
 		.slot_size = 8,
 	},
-	[1879] = {
+	[1880] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ArraySlice_t), .slot_size = 8,
 	},
-	[1880] = {
+	[1881] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcAggregateData_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcAggregateData_t, f_elements) },
 		.ref_count = 1,
 	},
-	[1881] = {
+	[1882] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcArray_t),
 		.slot_size = 8,
 	},
-	[1882] = {
+	[1883] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcExport_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcExport_t, f_extern_name) },
 		.string_count = 1,
 	},
-	[1883] = {
+	[1884] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcField_t, f_name) },
 		.string_count = 1,
 	},
-	[1884] = {
+	[1885] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcFn_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcFn_t, f_params) },
 		.ref_count = 1,
 	},
-	[1885] = {
+	[1886] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcFunction_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_name) },
@@ -21334,13 +21340,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_signature), offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_locals), offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_body), offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_debug), offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_jump_table), offsetof(vader_struct_vader_core_bytecode$BcFunction_t, f_source_pc) },
 		.ref_count = 6,
 	},
-	[1886] = {
+	[1887] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcGlobal_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcGlobal_t, f_name), offsetof(vader_struct_vader_core_bytecode$BcGlobal_t, f_module) },
 		.string_count = 2,
 	},
-	[1887] = {
+	[1888] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcImport_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_intrinsic), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_service) },
@@ -21350,47 +21356,47 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_signature), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_library), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_wasm_interface), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_wit), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_wit_types), offsetof(vader_struct_vader_core_bytecode$BcImport_t, f_param_c_types) },
 		.ref_count = 6,
 	},
-	[1888] = {
+	[1889] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcLocal_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcLocal_t, f_name) },
 		.string_count = 1,
 	},
-	[1889] = {
+	[1890] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcNominal_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcNominal_t, f_name) },
 		.string_count = 1,
 	},
-	[1890] = {
+	[1891] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcPrimData_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcPrimData_t, f_items) },
 		.ref_count = 1,
 	},
-	[1891] = {
+	[1892] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcRef_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcRef_t, f_trait_name) },
 		.string_count = 1,
 	},
-	[1892] = {
+	[1893] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcScalar_t),
 		.slot_size = 8,
 	},
-	[1893] = {
+	[1894] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcSignature_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_params), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_results), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_param_types), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_result_types), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_param_names), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_param_c_out), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_param_by_address), offsetof(vader_struct_vader_core_bytecode$BcSignature_t, f_param_reads_without_const) },
 		.ref_count = 8,
 	},
-	[1894] = {
+	[1895] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcStrData_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcStrData_t, f_values) },
 		.ref_count = 1,
 	},
-	[1895] = {
+	[1896] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcStruct_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcStruct_t, f_name), offsetof(vader_struct_vader_core_bytecode$BcStruct_t, f_c_name) },
@@ -21398,87 +21404,87 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcStruct_t, f_fields), offsetof(vader_struct_vader_core_bytecode$BcStruct_t, f_c_headers) },
 		.ref_count = 2,
 	},
-	[1896] = {
+	[1897] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcUnion_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcUnion_t, f_variants) },
 		.ref_count = 1,
 	},
-	[1897] = {
+	[1898] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcValArray_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcValArray_t, f_elements) },
 		.ref_count = 1,
 	},
-	[1898] = {
+	[1899] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcValNull_t), .slot_size = 8,
 	},
-	[1899] = {
+	[1900] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcValPrim_t), .slot_size = 8,
 	},
-	[1900] = {
+	[1901] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BcValStr_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcValStr_t, f_value) },
 		.string_count = 1,
 	},
-	[1901] = {
+	[1902] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BcValStruct_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BcValStruct_t, f_fields) },
 		.ref_count = 1,
 	},
-	[1902] = {
+	[1903] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BitsToF32_t), .slot_size = 8,
 	},
-	[1903] = {
+	[1904] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BitsToF64_t), .slot_size = 8,
 	},
-	[1904] = {
+	[1905] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Block_t),
 		.slot_size = 8,
 	},
-	[1905] = {
+	[1906] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BoolConst_t), .slot_size = 8,
 	},
-	[1906] = {
+	[1907] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BoolEq_t),
 		.slot_size = 8,
 	},
-	[1907] = {
+	[1908] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BoolNe_t),
 		.slot_size = 8,
 	},
-	[1908] = {
+	[1909] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BoolNot_t),
 		.slot_size = 8,
 	},
-	[1909] = {
+	[1910] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Branch_t),
 		.slot_size = 8,
 	},
-	[1910] = {
+	[1911] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$BranchIf_t),
 		.slot_size = 8,
 	},
-	[1911] = {
+	[1912] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BufferNew_t), .slot_size = 8,
 	},
-	[1912] = {
+	[1913] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BufferToString_t), .slot_size = 8,
 	},
-	[1913] = {
+	[1914] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BufferWriteString_t), .slot_size = 8,
 	},
-	[1914] = {
+	[1915] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$BytecodeModule_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_name) },
@@ -21486,11 +21492,11 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_types), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_strings), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_data_pool), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_functions), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_imports), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_exports), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_impl_table), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_vtables), offsetof(vader_struct_vader_core_bytecode$BytecodeModule_t, f_globals) },
 		.ref_count = 9,
 	},
-	[1915] = {
+	[1916] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CArrayMember_t), .slot_size = 8,
 	},
-	[1916] = {
+	[1917] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$CLayout_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$CLayout_t, f_unknown_field) },
@@ -21498,537 +21504,537 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$CLayout_t, f_offsets) },
 		.ref_count = 1,
 	},
-	[1917] = {
+	[1918] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Call_t),
 		.slot_size = 8,
 	},
-	[1918] = {
+	[1919] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CallImport_t), .slot_size = 8,
 	},
-	[1919] = {
+	[1920] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CallIndirect_t), .slot_size = 8,
 	},
-	[1920] = {
+	[1921] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CharConst_t), .slot_size = 8,
 	},
-	[1921] = {
+	[1922] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CheckedArith_t), .slot_size = 8,
 	},
-	[1922] = {
+	[1923] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$CheckedNeg_t), .slot_size = 8,
 	},
-	[1923] = {
+	[1924] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Convert_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$Convert_t, f_from_name) },
 		.string_count = 1,
 	},
-	[1924] = {
+	[1925] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$DataConst_t), .slot_size = 8,
 	},
-	[1925] = {
+	[1926] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$DebugPos_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$DebugPos_t, f_file) },
 		.string_count = 1,
 	},
-	[1926] = {
+	[1927] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$DeferPopExec_t), .slot_size = 8,
 	},
-	[1927] = {
+	[1928] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$DeferPush_t), .slot_size = 8,
 	},
-	[1928] = {
+	[1929] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Drop_t),
 		.slot_size = 8,
 	},
-	[1929] = {
+	[1930] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Else_t),
 		.slot_size = 8,
 	},
-	[1930] = {
+	[1931] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$End_t),
 		.slot_size = 8,
 	},
-	[1931] = {
+	[1932] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F32Add_t),
 		.slot_size = 8,
 	},
-	[1932] = {
+	[1933] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F32Div_t),
 		.slot_size = 8,
 	},
-	[1933] = {
+	[1934] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F32Mul_t),
 		.slot_size = 8,
 	},
-	[1934] = {
+	[1935] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F32Sub_t),
 		.slot_size = 8,
 	},
-	[1935] = {
+	[1936] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$F32ToBits_t), .slot_size = 8,
 	},
-	[1936] = {
+	[1937] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Add_t),
 		.slot_size = 8,
 	},
-	[1937] = {
+	[1938] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Const_t),
 		.slot_size = 8,
 	},
-	[1938] = {
+	[1939] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Div_t),
 		.slot_size = 8,
 	},
-	[1939] = {
+	[1940] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Eq_t),
 		.slot_size = 8,
 	},
-	[1940] = {
+	[1941] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Ge_t),
 		.slot_size = 8,
 	},
-	[1941] = {
+	[1942] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Gt_t),
 		.slot_size = 8,
 	},
-	[1942] = {
+	[1943] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Le_t),
 		.slot_size = 8,
 	},
-	[1943] = {
+	[1944] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Lt_t),
 		.slot_size = 8,
 	},
-	[1944] = {
+	[1945] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Mul_t),
 		.slot_size = 8,
 	},
-	[1945] = {
+	[1946] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Ne_t),
 		.slot_size = 8,
 	},
-	[1946] = {
+	[1947] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Neg_t),
 		.slot_size = 8,
 	},
-	[1947] = {
+	[1948] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$F64Sub_t),
 		.slot_size = 8,
 	},
-	[1948] = {
+	[1949] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$F64ToBits_t), .slot_size = 8,
 	},
-	[1949] = {
+	[1950] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$FnAddr_t),
 		.slot_size = 8,
 	},
-	[1950] = {
+	[1951] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$FnRef_t),
 		.slot_size = 8,
 	},
-	[1951] = {
+	[1952] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$GlobalGet_t), .slot_size = 8,
 	},
-	[1952] = {
+	[1953] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$GlobalSet_t), .slot_size = 8,
 	},
-	[1953] = {
+	[1954] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Add_t),
 		.slot_size = 8,
 	},
-	[1954] = {
+	[1955] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I32BitAnd_t), .slot_size = 8,
 	},
-	[1955] = {
+	[1956] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I32BitNot_t), .slot_size = 8,
 	},
-	[1956] = {
+	[1957] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32BitOr_t),
 		.slot_size = 8,
 	},
-	[1957] = {
+	[1958] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I32BitXor_t), .slot_size = 8,
 	},
-	[1958] = {
+	[1959] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Const_t),
 		.slot_size = 8,
 	},
-	[1959] = {
+	[1960] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Div_t),
 		.slot_size = 8,
 	},
-	[1960] = {
+	[1961] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Eq_t),
 		.slot_size = 8,
 	},
-	[1961] = {
+	[1962] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Ge_t),
 		.slot_size = 8,
 	},
-	[1962] = {
+	[1963] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Gt_t),
 		.slot_size = 8,
 	},
-	[1963] = {
+	[1964] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Le_t),
 		.slot_size = 8,
 	},
-	[1964] = {
+	[1965] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Lt_t),
 		.slot_size = 8,
 	},
-	[1965] = {
+	[1966] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Mod_t),
 		.slot_size = 8,
 	},
-	[1966] = {
+	[1967] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Mul_t),
 		.slot_size = 8,
 	},
-	[1967] = {
+	[1968] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Ne_t),
 		.slot_size = 8,
 	},
-	[1968] = {
+	[1969] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Neg_t),
 		.slot_size = 8,
 	},
-	[1969] = {
+	[1970] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Shl_t),
 		.slot_size = 8,
 	},
-	[1970] = {
+	[1971] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Shr_t),
 		.slot_size = 8,
 	},
-	[1971] = {
+	[1972] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32ShrU_t),
 		.slot_size = 8,
 	},
-	[1972] = {
+	[1973] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I32Sub_t),
 		.slot_size = 8,
 	},
-	[1973] = {
+	[1974] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Add_t),
 		.slot_size = 8,
 	},
-	[1974] = {
+	[1975] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I64BitAnd_t), .slot_size = 8,
 	},
-	[1975] = {
+	[1976] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I64BitNot_t), .slot_size = 8,
 	},
-	[1976] = {
+	[1977] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64BitOr_t),
 		.slot_size = 8,
 	},
-	[1977] = {
+	[1978] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$I64BitXor_t), .slot_size = 8,
 	},
-	[1978] = {
+	[1979] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Const_t),
 		.slot_size = 8,
 	},
-	[1979] = {
+	[1980] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Div_t),
 		.slot_size = 8,
 	},
-	[1980] = {
+	[1981] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Eq_t),
 		.slot_size = 8,
 	},
-	[1981] = {
+	[1982] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Ge_t),
 		.slot_size = 8,
 	},
-	[1982] = {
+	[1983] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Gt_t),
 		.slot_size = 8,
 	},
-	[1983] = {
+	[1984] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Le_t),
 		.slot_size = 8,
 	},
-	[1984] = {
+	[1985] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Lt_t),
 		.slot_size = 8,
 	},
-	[1985] = {
+	[1986] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Mod_t),
 		.slot_size = 8,
 	},
-	[1986] = {
+	[1987] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Mul_t),
 		.slot_size = 8,
 	},
-	[1987] = {
+	[1988] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Ne_t),
 		.slot_size = 8,
 	},
-	[1988] = {
+	[1989] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Neg_t),
 		.slot_size = 8,
 	},
-	[1989] = {
+	[1990] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Shl_t),
 		.slot_size = 8,
 	},
-	[1990] = {
+	[1991] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Shr_t),
 		.slot_size = 8,
 	},
-	[1991] = {
+	[1992] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64ShrU_t),
 		.slot_size = 8,
 	},
-	[1992] = {
+	[1993] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$I64Sub_t),
 		.slot_size = 8,
 	},
-	[1993] = {
+	[1994] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$If_t),
 		.slot_size = 8,
 	},
-	[1994] = {
+	[1995] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ImplEntry_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$ImplEntry_t, f_trait_name) },
 		.string_count = 1,
 	},
-	[1995] = {
+	[1996] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$LoadSlotF64_t), .slot_size = 8,
 	},
-	[1996] = {
+	[1997] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$LoadSlotI32_t), .slot_size = 8,
 	},
-	[1997] = {
+	[1998] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$LoadSlotI64_t), .slot_size = 8,
 	},
-	[1998] = {
+	[1999] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$LoadU8_t),
 		.slot_size = 8,
 	},
-	[1999] = {
+	[2000] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$LocalGet_t),
 		.slot_size = 8,
 	},
-	[2000] = {
+	[2001] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$LocalSet_t),
 		.slot_size = 8,
 	},
-	[2001] = {
+	[2002] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$LocalTee_t),
 		.slot_size = 8,
 	},
-	[2002] = {
+	[2003] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Loop_t),
 		.slot_size = 8,
 	},
-	[2003] = {
+	[2004] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$MakeClosure_t), .slot_size = 8,
 	},
-	[2004] = {
+	[2005] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$MemoryCopy_t), .slot_size = 8,
 	},
-	[2005] = {
+	[2006] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$NullConst_t), .slot_size = 8,
 	},
-	[2006] = {
+	[2007] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$RefCast_t),
 		.slot_size = 8,
 	},
-	[2007] = {
+	[2008] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$RefEq_t),
 		.slot_size = 8,
 	},
-	[2008] = {
+	[2009] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$RefNe_t),
 		.slot_size = 8,
 	},
-	[2009] = {
+	[2010] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Retag_t),
 		.slot_size = 8,
 	},
-	[2010] = {
+	[2011] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$Return_t),
 		.slot_size = 8,
 	},
-	[2011] = {
+	[2012] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$ServiceFacts_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$ServiceFacts_t, f_member) },
 		.string_count = 1,
 	},
-	[2012] = {
+	[2013] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$SizeOfType_t), .slot_size = 8,
 	},
-	[2013] = {
+	[2014] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StackEffect_t), .slot_size = 8,
 	},
-	[2014] = {
+	[2015] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StoreSlotF64_t), .slot_size = 8,
 	},
-	[2015] = {
+	[2016] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StoreSlotI32_t), .slot_size = 8,
 	},
-	[2016] = {
+	[2017] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StoreSlotI64_t), .slot_size = 8,
 	},
-	[2017] = {
+	[2018] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$StoreU8_t),
 		.slot_size = 8,
 	},
-	[2018] = {
+	[2019] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringByteAt_t), .slot_size = 8,
 	},
-	[2019] = {
+	[2020] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringByteLen_t), .slot_size = 8,
 	},
-	[2020] = {
+	[2021] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringByteSlice_t), .slot_size = 8,
 	},
-	[2021] = {
+	[2022] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringCompare_t), .slot_size = 8,
 	},
-	[2022] = {
+	[2023] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringConst_t), .slot_size = 8,
 	},
-	[2023] = {
+	[2024] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$StringEq_t),
 		.slot_size = 8,
 	},
-	[2024] = {
+	[2025] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringHash_t), .slot_size = 8,
 	},
-	[2025] = {
+	[2026] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StringIsAscii_t), .slot_size = 8,
 	},
-	[2026] = {
+	[2027] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$StringNe_t),
 		.slot_size = 8,
 	},
-	[2027] = {
+	[2028] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StructGet_t), .slot_size = 8,
 	},
-	[2028] = {
+	[2029] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StructNew_t), .slot_size = 8,
 	},
-	[2029] = {
+	[2030] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$StructSet_t), .slot_size = 8,
 	},
-	[2030] = {
+	[2031] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$TypeCheck_t), .slot_size = 8,
 	},
-	[2031] = {
+	[2032] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$TypeConst_t), .slot_size = 8,
 	},
-	[2032] = {
+	[2033] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Div_t),
 		.slot_size = 8,
 	},
-	[2033] = {
+	[2034] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Ge_t),
 		.slot_size = 8,
 	},
-	[2034] = {
+	[2035] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Gt_t),
 		.slot_size = 8,
 	},
-	[2035] = {
+	[2036] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Le_t),
 		.slot_size = 8,
 	},
-	[2036] = {
+	[2037] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Lt_t),
 		.slot_size = 8,
 	},
-	[2037] = {
+	[2038] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U32Mod_t),
 		.slot_size = 8,
 	},
-	[2038] = {
+	[2039] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Div_t),
 		.slot_size = 8,
 	},
-	[2039] = {
+	[2040] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Ge_t),
 		.slot_size = 8,
 	},
-	[2040] = {
+	[2041] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Gt_t),
 		.slot_size = 8,
 	},
-	[2041] = {
+	[2042] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Le_t),
 		.slot_size = 8,
 	},
-	[2042] = {
+	[2043] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Lt_t),
 		.slot_size = 8,
 	},
-	[2043] = {
+	[2044] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_bytecode$U64Mod_t),
 		.slot_size = 8,
 	},
-	[2044] = {
+	[2045] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$UnionFieldGet_t), .slot_size = 8,
 	},
-	[2045] = {
+	[2046] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$UnionFieldSet_t), .slot_size = 8,
 	},
-	[2046] = {
+	[2047] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$Unreachable_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$Unreachable_t, f_reason) },
 		.string_count = 1,
 	},
-	[2047] = {
+	[2048] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$VirtualCall_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$VirtualCall_t, f_vtable_key) },
@@ -22036,15 +22042,15 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$VirtualCall_t, f_results) },
 		.ref_count = 1,
 	},
-	[2048] = {
+	[2049] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$VoidConst_t), .slot_size = 8,
 	},
-	[2049] = {
+	[2050] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$VtableEntry_t), .slot_size = 8,
 	},
-	[2050] = {
+	[2051] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_bytecode$VtableRow_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$VtableRow_t, f_key) },
@@ -22052,7 +22058,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_bytecode$VtableRow_t, f_entries) },
 		.ref_count = 1,
 	},
-	[2051] = {
+	[2052] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_mono$MonoEntry_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_mangled), offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_module) },
@@ -22060,7 +22066,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_decl), offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_symbol), offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_subst), offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_type_arguments), offsetof(vader_struct_vader_core_mono$MonoEntry_t, f_vtable_slot) },
 		.ref_count = 5,
 	},
-	[2052] = {
+	[2053] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_mono$VtableSlot_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_mono$VtableSlot_t, f_instance_key) },
@@ -22068,7 +22074,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_mono$VtableSlot_t, f_trait_key), offsetof(vader_struct_vader_core_mono$VtableSlot_t, f_method) },
 		.string_count = 2,
 	},
-	[2053] = {
+	[2054] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_symbol$Symbol_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_symbol$Symbol_t, f_name), offsetof(vader_struct_vader_core_symbol$Symbol_t, f_module), offsetof(vader_struct_vader_core_symbol$Symbol_t, f_module_name) },
@@ -22076,85 +22082,85 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_symbol$Symbol_t, f_defined_at) },
 		.ref_count = 1,
 	},
-	[2054] = {
+	[2055] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_symbol$SymbolFactory_t), .slot_size = 8,
 	},
-	[2055] = {
+	[2056] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_symbol$SymbolKindInfo_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_symbol$SymbolKindInfo_t, f_label) },
 		.string_count = 1,
 	},
-	[2056] = {
+	[2057] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$AnyType_t),
 		.slot_size = 8,
 	},
-	[2057] = {
+	[2058] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$ArrayType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$ArrayType_t, f_element) },
 		.ref_count = 1,
 	},
-	[2058] = {
+	[2059] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$DistinctType_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$DistinctType_t, f_symbol), offsetof(vader_struct_vader_core_types$DistinctType_t, f_backing) },
 		.ref_count = 2,
 	},
-	[2059] = {
+	[2060] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$EnumType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$EnumType_t, f_symbol), offsetof(vader_struct_vader_core_types$EnumType_t, f_repr), offsetof(vader_struct_vader_core_types$EnumType_t, f_indices), offsetof(vader_struct_vader_core_types$EnumType_t, f_data), offsetof(vader_struct_vader_core_types$EnumType_t, f_values), offsetof(vader_struct_vader_core_types$EnumType_t, f_written_width) },
 		.ref_count = 6,
 	},
-	[2060] = {
+	[2061] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$FnType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$FnType_t, f_params), offsetof(vader_struct_vader_core_types$FnType_t, f_return_type), offsetof(vader_struct_vader_core_types$FnType_t, f_type_params) },
 		.ref_count = 3,
 	},
-	[2061] = {
+	[2062] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$FreeCharType_t), .slot_size = 8,
 	},
-	[2062] = {
+	[2063] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$FreeFloatType_t), .slot_size = 8,
 	},
-	[2063] = {
+	[2064] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$FreeIntType_t),
 		.slot_size = 8,
 	},
-	[2064] = {
+	[2065] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$InferVar_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$InferVar_t, f_origin) },
 		.ref_count = 1,
 	},
-	[2065] = {
+	[2066] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$NamedRange_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$NamedRange_t, f_symbol) },
 		.ref_count = 1,
 	},
-	[2066] = {
+	[2067] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$NeverType_t),
 		.slot_size = 8,
 	},
-	[2067] = {
+	[2068] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$PrimitiveMeta_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$PrimitiveMeta_t, f_name) },
 		.string_count = 1,
 	},
-	[2068] = {
+	[2069] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$PrimitiveType_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$PrimitiveType_t, f_name) },
 		.string_count = 1,
 	},
-	[2069] = {
+	[2070] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$RangeType_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$RangeType_t, f_name) },
@@ -22162,29 +22168,29 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$RangeType_t, f_bounds) },
 		.ref_count = 1,
 	},
-	[2070] = {
+	[2071] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$Representation_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$Representation_t, f_scalar) },
 		.string_count = 1,
 	},
-	[2071] = {
+	[2072] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$SelfType_t),
 		.slot_size = 8,
 	},
-	[2072] = {
+	[2073] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$StructType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$StructType_t, f_symbol), offsetof(vader_struct_vader_core_types$StructType_t, f_args) },
 		.ref_count = 2,
 	},
-	[2073] = {
+	[2074] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$Substitution_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$Substitution_t, f_type_params), offsetof(vader_struct_vader_core_types$Substitution_t, f_self_type) },
 		.ref_count = 2,
 	},
-	[2074] = {
+	[2075] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$TaskPrimitive_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_runs), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_at_once), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_carries), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_gives), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_joins), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_exclusive) },
@@ -22192,63 +22198,63 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_writes), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_grows), offsetof(vader_struct_vader_core_types$TaskPrimitive_t, f_guards) },
 		.string_count = 3,
 	},
-	[2075] = {
+	[2076] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$TraitType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TraitType_t, f_symbol), offsetof(vader_struct_vader_core_types$TraitType_t, f_args) },
 		.ref_count = 2,
 	},
-	[2076] = {
+	[2077] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$TupleType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TupleType_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2077] = {
+	[2078] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$TypeMetaType_t), .slot_size = 8,
 	},
-	[2078] = {
+	[2079] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$TypeParamType_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TypeParamType_t, f_symbol) },
 		.ref_count = 1,
 	},
-	[2079] = {
+	[2080] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$TypeWriter_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$TypeWriter_t, f_sb), offsetof(vader_struct_vader_core_types$TypeWriter_t, f_names) },
 		.ref_count = 2,
 	},
-	[2080] = {
+	[2081] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$UnionLeftover_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$UnionLeftover_t, f_pattern), offsetof(vader_struct_vader_core_types$UnionLeftover_t, f_actual) },
 		.ref_count = 2,
 	},
-	[2081] = {
+	[2082] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_types$UnionType_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_types$UnionType_t, f_variants) },
 		.ref_count = 1,
 	},
-	[2082] = {
+	[2083] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_types$UnresolvedType_t), .slot_size = 8,
 	},
-	[2083] = {
+	[2084] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$Generation_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$Generation_t, f_owner), offsetof(vader_struct_vader_core_wit$Generation_t, f_imports), offsetof(vader_struct_vader_core_wit$Generation_t, f_errors) },
 		.ref_count = 3,
 	},
-	[2084] = {
+	[2085] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$InterfaceScope_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_decl), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_owner), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_declared), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_used), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_names), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_resolved), offsetof(vader_struct_vader_core_wit$InterfaceScope_t, f_pending) },
 		.ref_count = 7,
 	},
-	[2085] = {
+	[2086] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$NoForm_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$NoForm_t, f_type) },
@@ -22256,7 +22262,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$NoForm_t, f_what) },
 		.string_count = 1,
 	},
-	[2086] = {
+	[2087] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$Resolution_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$Resolution_t, f_package_text) },
@@ -22264,13 +22270,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$Resolution_t, f_package), offsetof(vader_struct_vader_core_wit$Resolution_t, f_dependency), offsetof(vader_struct_vader_core_wit$Resolution_t, f_interfaces), offsetof(vader_struct_vader_core_wit$Resolution_t, f_order), offsetof(vader_struct_vader_core_wit$Resolution_t, f_dependencies) },
 		.ref_count = 5,
 	},
-	[2087] = {
+	[2088] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$Returned_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$Returned_t, f_text), offsetof(vader_struct_vader_core_wit$Returned_t, f_wrapper) },
 		.string_count = 2,
 	},
-	[2088] = {
+	[2089] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$UsedName_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$UsedName_t, f_name) },
@@ -22278,7 +22284,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$UsedName_t, f_path), offsetof(vader_struct_vader_core_wit$UsedName_t, f_span) },
 		.ref_count = 2,
 	},
-	[2089] = {
+	[2090] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitAlias_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitAlias_t, f_target) },
@@ -22288,19 +22294,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitAlias_t, f_owner) },
 		.ref_count = 1,
 	},
-	[2090] = {
+	[2091] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitAliasDef_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitAliasDef_t, f_target) },
 		.ptr_count = 1,
 	},
-	[2091] = {
+	[2092] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitBorrowExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitBorrowExpr_t, f_resource) },
 		.ref_count = 1,
 	},
-	[2092] = {
+	[2093] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitCase_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitCase_t, f_type) },
@@ -22308,7 +22314,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitCase_t, f_name) },
 		.string_count = 1,
 	},
-	[2093] = {
+	[2094] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitDocument_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitDocument_t, f_file) },
@@ -22316,7 +22322,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitDocument_t, f_package), offsetof(vader_struct_vader_core_wit$WitDocument_t, f_interfaces) },
 		.ref_count = 2,
 	},
-	[2094] = {
+	[2095] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitEnum_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitEnum_t, f_name) },
@@ -22324,13 +22330,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitEnum_t, f_cases), offsetof(vader_struct_vader_core_wit$WitEnum_t, f_owner) },
 		.ref_count = 2,
 	},
-	[2095] = {
+	[2096] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitEnumDef_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitEnumDef_t, f_cases) },
 		.ref_count = 1,
 	},
-	[2096] = {
+	[2097] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitError_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitError_t, f_message) },
@@ -22338,7 +22344,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitError_t, f_span) },
 		.ref_count = 1,
 	},
-	[2097] = {
+	[2098] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitFlags_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFlags_t, f_name) },
@@ -22346,13 +22352,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFlags_t, f_owner), offsetof(vader_struct_vader_core_wit$WitFlags_t, f_flags) },
 		.ref_count = 2,
 	},
-	[2098] = {
+	[2099] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitFlagsDef_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFlagsDef_t, f_flags) },
 		.ref_count = 1,
 	},
-	[2099] = {
+	[2100] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitFunction_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFunction_t, f_result) },
@@ -22360,7 +22366,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFunction_t, f_params) },
 		.ref_count = 1,
 	},
-	[2100] = {
+	[2101] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitFunctionDecl_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFunctionDecl_t, f_result) },
@@ -22370,37 +22376,37 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFunctionDecl_t, f_params), offsetof(vader_struct_vader_core_wit$WitFunctionDecl_t, f_gate), offsetof(vader_struct_vader_core_wit$WitFunctionDecl_t, f_span) },
 		.ref_count = 3,
 	},
-	[2101] = {
+	[2102] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitFuture_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFuture_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2102] = {
+	[2103] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitFutureExpr_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitFutureExpr_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2103] = {
+	[2104] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitGate_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitGate_t, f_since), offsetof(vader_struct_vader_core_wit$WitGate_t, f_unstable), offsetof(vader_struct_vader_core_wit$WitGate_t, f_deprecated) },
 		.string_count = 3,
 	},
-	[2104] = {
+	[2105] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitHandle_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitHandle_t, f_resource) },
 		.ptr_count = 1,
 	},
-	[2105] = {
+	[2106] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitInterface_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitInterface_t, f_owner), offsetof(vader_struct_vader_core_wit$WitInterface_t, f_types), offsetof(vader_struct_vader_core_wit$WitInterface_t, f_functions) },
 		.ref_count = 3,
 	},
-	[2106] = {
+	[2107] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitInterfaceDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_name), offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_doc) },
@@ -22408,19 +22414,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_gate), offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_span), offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_uses), offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_types), offsetof(vader_struct_vader_core_wit$WitInterfaceDecl_t, f_functions) },
 		.ref_count = 5,
 	},
-	[2107] = {
+	[2108] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitList_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitList_t, f_element) },
 		.ptr_count = 1,
 	},
-	[2108] = {
+	[2109] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitListExpr_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitListExpr_t, f_element) },
 		.ptr_count = 1,
 	},
-	[2109] = {
+	[2110] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitMemberDecl_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitMemberDecl_t, f_type) },
@@ -22430,7 +22436,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitMemberDecl_t, f_span) },
 		.ref_count = 1,
 	},
-	[2110] = {
+	[2111] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitNameExpr_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitNameExpr_t, f_name) },
@@ -22438,7 +22444,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitNameExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[2111] = {
+	[2112] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitNamedFunction_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitNamedFunction_t, f_name), offsetof(vader_struct_vader_core_wit$WitNamedFunction_t, f_member) },
@@ -22446,19 +22452,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitNamedFunction_t, f_resource), offsetof(vader_struct_vader_core_wit$WitNamedFunction_t, f_type) },
 		.ref_count = 2,
 	},
-	[2112] = {
+	[2113] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitOption_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitOption_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2113] = {
+	[2114] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitOptionExpr_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitOptionExpr_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2114] = {
+	[2115] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitOwner_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitOwner_t, f_interface) },
@@ -22466,19 +22472,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitOwner_t, f_package) },
 		.ref_count = 1,
 	},
-	[2115] = {
+	[2116] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitPackage_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitPackage_t, f_name), offsetof(vader_struct_vader_core_wit$WitPackage_t, f_interfaces) },
 		.ref_count = 2,
 	},
-	[2116] = {
+	[2117] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitPackageName_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitPackageName_t, f_namespace), offsetof(vader_struct_vader_core_wit$WitPackageName_t, f_name), offsetof(vader_struct_vader_core_wit$WitPackageName_t, f_version) },
 		.string_count = 3,
 	},
-	[2117] = {
+	[2118] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitParam_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParam_t, f_type) },
@@ -22486,7 +22492,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParam_t, f_name) },
 		.string_count = 1,
 	},
-	[2118] = {
+	[2119] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitParamDecl_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParamDecl_t, f_type) },
@@ -22494,7 +22500,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParamDecl_t, f_name) },
 		.string_count = 1,
 	},
-	[2119] = {
+	[2120] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitParser_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParser_t, f_text), offsetof(vader_struct_vader_core_wit$WitParser_t, f_file) },
@@ -22502,7 +22508,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitParser_t, f_doc) },
 		.ref_count = 1,
 	},
-	[2120] = {
+	[2121] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitRecord_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitRecord_t, f_name) },
@@ -22510,13 +22516,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitRecord_t, f_owner), offsetof(vader_struct_vader_core_wit$WitRecord_t, f_fields) },
 		.ref_count = 2,
 	},
-	[2121] = {
+	[2122] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitRecordDef_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitRecordDef_t, f_fields) },
 		.ref_count = 1,
 	},
-	[2122] = {
+	[2123] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitResource_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitResource_t, f_name) },
@@ -22524,43 +22530,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitResource_t, f_owner) },
 		.ref_count = 1,
 	},
-	[2123] = {
+	[2124] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitResourceDef_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitResourceDef_t, f_methods) },
 		.ref_count = 1,
 	},
-	[2124] = {
+	[2125] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitResult_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitResult_t, f_ok), offsetof(vader_struct_vader_core_wit$WitResult_t, f_error) },
 		.ptr_count = 2,
 	},
-	[2125] = {
+	[2126] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitResultExpr_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitResultExpr_t, f_ok), offsetof(vader_struct_vader_core_wit$WitResultExpr_t, f_error) },
 		.ptr_count = 2,
 	},
-	[2126] = {
+	[2127] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitSource_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitSource_t, f_path), offsetof(vader_struct_vader_core_wit$WitSource_t, f_text) },
 		.string_count = 2,
 	},
-	[2127] = {
+	[2128] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitSpan_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitSpan_t, f_file) },
 		.string_count = 1,
 	},
-	[2128] = {
+	[2129] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitStream_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitStream_t, f_element) },
 		.ptr_count = 1,
 	},
-	[2129] = {
+	[2130] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitStreamExpr_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitStreamExpr_t, f_element) },
@@ -22568,19 +22574,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitStreamExpr_t, f_span) },
 		.ref_count = 1,
 	},
-	[2130] = {
+	[2131] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitTuple_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitTuple_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2131] = {
+	[2132] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitTupleExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitTupleExpr_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2132] = {
+	[2133] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitTypeDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitTypeDecl_t, f_name), offsetof(vader_struct_vader_core_wit$WitTypeDecl_t, f_doc) },
@@ -22588,19 +22594,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitTypeDecl_t, f_gate), offsetof(vader_struct_vader_core_wit$WitTypeDecl_t, f_span), offsetof(vader_struct_vader_core_wit$WitTypeDecl_t, f_definition) },
 		.ref_count = 3,
 	},
-	[2133] = {
+	[2134] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_core_wit$WitUnsupported_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUnsupported_t, f_reason) },
 		.string_count = 1,
 	},
-	[2134] = {
+	[2135] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitUseDecl_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUseDecl_t, f_path), offsetof(vader_struct_vader_core_wit$WitUseDecl_t, f_names), offsetof(vader_struct_vader_core_wit$WitUseDecl_t, f_gate), offsetof(vader_struct_vader_core_wit$WitUseDecl_t, f_span) },
 		.ref_count = 4,
 	},
-	[2135] = {
+	[2136] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitUseName_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUseName_t, f_name), offsetof(vader_struct_vader_core_wit$WitUseName_t, f_local) },
@@ -22608,7 +22614,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUseName_t, f_span) },
 		.ref_count = 1,
 	},
-	[2136] = {
+	[2137] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitUsePath_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUsePath_t, f_interface) },
@@ -22616,7 +22622,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitUsePath_t, f_package) },
 		.ref_count = 1,
 	},
-	[2137] = {
+	[2138] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitVariant_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitVariant_t, f_name) },
@@ -22624,63 +22630,63 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitVariant_t, f_owner), offsetof(vader_struct_vader_core_wit$WitVariant_t, f_cases) },
 		.ref_count = 2,
 	},
-	[2138] = {
+	[2139] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_core_wit$WitVariantDef_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_core_wit$WitVariantDef_t, f_cases) },
 		.ref_count = 1,
 	},
-	[2139] = {
+	[2140] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$DirectCallTarget_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$DirectCallTarget_t, f_op), offsetof(vader_struct_vader_emit_bytecode$DirectCallTarget_t, f_signature) },
 		.ref_count = 2,
 	},
-	[2140] = {
+	[2141] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$EmitOptions_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$EmitOptions_t, f_keep_mangles) },
 		.ref_count = 1,
 	},
-	[2141] = {
+	[2142] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$EmitterCtx_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_globals), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_dispatched_instances), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_types), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_type_key), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_type_hash), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_type_by_slot), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_strings), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_string_key), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_functions), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_function_index_by_symbol_id), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_function_index_by_mangle), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_imports), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_import_index_by_symbol_id), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_import_index_by_mangle), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_exports), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_pinned_types), offsetof(vader_struct_vader_emit_bytecode$EmitterCtx_t, f_pinned_types_by_fn) },
 		.ref_count = 17,
 	},
-	[2142] = {
+	[2143] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$FnEmitCfg_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_fn_), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_pinned_types_bucket), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_slot), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_project), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_string_index_map), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_local_to_slot), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_scopes), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_pending), offsetof(vader_struct_vader_emit_bytecode$FnEmitCfg_t, f_hints) },
 		.ref_count = 9,
 	},
-	[2143] = {
+	[2144] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$PendingBranch_t), .slot_size = 8,
 	},
-	[2144] = {
+	[2145] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$ScheduleHints_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$ScheduleHints_t, f_skip_set), offsetof(vader_struct_vader_emit_bytecode$ScheduleHints_t, f_skip_first_get), offsetof(vader_struct_vader_emit_bytecode$ScheduleHints_t, f_skip_terminator_get) },
 		.ref_count = 3,
 	},
-	[2145] = {
+	[2146] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$ScopeFrame_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$ScopeFrame_t, f_kind) },
 		.string_count = 1,
 	},
-	[2146] = {
+	[2147] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$SlotRange_t), .slot_size = 8,
 	},
-	[2147] = {
+	[2148] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_bytecode$StructureShape_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_rpo_index), offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_loop_header), offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_merge), offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_merges), offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_exits), offsetof(vader_struct_vader_emit_bytecode$StructureShape_t, f_copied) },
 		.ref_count = 6,
 	},
-	[2148] = {
+	[2149] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$BoundArray_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$BoundArray_t, f_name) },
@@ -22688,13 +22694,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$BoundArray_t, f_pointer) },
 		.ref_count = 1,
 	},
-	[2149] = {
+	[2150] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$BranchTargets_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$BranchTargets_t, f_continue_targets), offsetof(vader_struct_vader_emit_c$BranchTargets_t, f_break_targets) },
 		.ref_count = 2,
 	},
-	[2150] = {
+	[2151] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$CEmitOptions_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$CEmitOptions_t, f_entry_mangled) },
@@ -22702,13 +22708,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$CEmitOptions_t, f_atom_universe), offsetof(vader_struct_vader_emit_c$CEmitOptions_t, f_global_universe), offsetof(vader_struct_vader_emit_c$CEmitOptions_t, f_target_only_functions) },
 		.ref_count = 3,
 	},
-	[2151] = {
+	[2152] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$CGlobalSlot_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$CGlobalSlot_t, f_name) },
 		.string_count = 1,
 	},
-	[2152] = {
+	[2153] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$CProgram_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$CProgram_t, f_header), offsetof(vader_struct_vader_emit_c$CProgram_t, f_imports), offsetof(vader_struct_vader_emit_c$CProgram_t, f_globals) },
@@ -22716,109 +22722,109 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$CProgram_t, f_units), offsetof(vader_struct_vader_emit_c$CProgram_t, f_unit_names) },
 		.ref_count = 2,
 	},
-	[2153] = {
+	[2154] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$EmitCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_module), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_struct_c_names), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_atom_ids), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_atom_table), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_slot_globals), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_globals), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_header_fns), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_imports_fns), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_may_alloc), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_import_may_collect), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_internal_fns), offsetof(vader_struct_vader_emit_c$EmitCtx_t, f_layout_siblings) },
 		.ref_count = 12,
 	},
-	[2154] = {
+	[2155] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$FnState_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$FnState_t, f_ctx), offsetof(vader_struct_vader_emit_c$FnState_t, f_function), offsetof(vader_struct_vader_emit_c$FnState_t, f_root), offsetof(vader_struct_vader_emit_c$FnState_t, f_stack), offsetof(vader_struct_vader_emit_c$FnState_t, f_temporaries), offsetof(vader_struct_vader_emit_c$FnState_t, f_scopes), offsetof(vader_struct_vader_emit_c$FnState_t, f_continue_targets), offsetof(vader_struct_vader_emit_c$FnState_t, f_break_targets), offsetof(vader_struct_vader_emit_c$FnState_t, f_polled_loops), offsetof(vader_struct_vader_emit_c$FnState_t, f_push_caches), offsetof(vader_struct_vader_emit_c$FnState_t, f_bound_arrays), offsetof(vader_struct_vader_emit_c$FnState_t, f_stack_storages), offsetof(vader_struct_vader_emit_c$FnState_t, f_open_nodes) },
 		.ref_count = 13,
 	},
-	[2155] = {
+	[2156] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$FnValueUsage_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$FnValueUsage_t, f_fn_ref_type), offsetof(vader_struct_vader_emit_c$FnValueUsage_t, f_is_closure), offsetof(vader_struct_vader_emit_c$FnValueUsage_t, f_is_addressed) },
 		.ref_count = 3,
 	},
-	[2156] = {
+	[2157] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$ForwardedResult_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$ForwardedResult_t, f_capture), offsetof(vader_struct_vader_emit_c$ForwardedResult_t, f_settle), offsetof(vader_struct_vader_emit_c$ForwardedResult_t, f_returned) },
 		.ref_count = 3,
 	},
-	[2157] = {
+	[2158] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$MirrorCrossings_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$MirrorCrossings_t, f_lent), offsetof(vader_struct_vader_emit_c$MirrorCrossings_t, f_copied) },
 		.ref_count = 2,
 	},
-	[2158] = {
+	[2159] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$PoolArray_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$PoolArray_t, f_name) },
 		.string_count = 1,
 	},
-	[2159] = {
+	[2160] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$PushCache_t),
 		.slot_size = 8,
 	},
-	[2160] = {
+	[2161] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$RootSet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$RootSet_t, f_boxes), offsetof(vader_struct_vader_emit_c$RootSet_t, f_raws), offsetof(vader_struct_vader_emit_c$RootSet_t, f_stack_objects), offsetof(vader_struct_vader_emit_c$RootSet_t, f_atoms) },
 		.ref_count = 4,
 	},
-	[2161] = {
+	[2162] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$ScopeInfo_t),
 		.slot_size = 8,
 	},
-	[2162] = {
+	[2163] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$SlotFill_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$SlotFill_t, f_cty) },
 		.string_count = 1,
 	},
-	[2163] = {
+	[2164] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StackExpr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$StackExpr_t, f_expression) },
 		.ref_count = 1,
 	},
-	[2164] = {
+	[2165] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StackLit_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$StackLit_t, f_expression) },
 		.ref_count = 1,
 	},
-	[2165] = {
+	[2166] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StackLocalRef_t),
 		.slot_size = 8,
 	},
-	[2166] = {
+	[2167] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StackStorage_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$StackStorage_t, f_cname), offsetof(vader_struct_vader_emit_c$StackStorage_t, f_storage) },
 		.string_count = 2,
 	},
-	[2167] = {
+	[2168] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StackTemporary_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$StackTemporary_t, f_temporary) },
 		.ref_count = 1,
 	},
-	[2168] = {
+	[2169] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$StructOffsets_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$StructOffsets_t, f_ptr_offsets), offsetof(vader_struct_vader_emit_c$StructOffsets_t, f_str_offsets), offsetof(vader_struct_vader_emit_c$StructOffsets_t, f_ref_offsets) },
 		.ref_count = 3,
 	},
-	[2169] = {
+	[2170] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c$UnionFieldPlace_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c$UnionFieldPlace_t, f_place) },
 		.ref_count = 1,
 	},
-	[2170] = {
+	[2171] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CAddressOf_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CAddressOf_t, f_operand) },
 		.ref_count = 1,
 	},
-	[2171] = {
+	[2172] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CAssign_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CAssign_t, f_operator) },
@@ -22826,25 +22832,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CAssign_t, f_target), offsetof(vader_struct_vader_emit_c_ast$CAssign_t, f_value) },
 		.ref_count = 2,
 	},
-	[2172] = {
+	[2173] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CBinary_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CBinary_t, f_left), offsetof(vader_struct_vader_emit_c_ast$CBinary_t, f_right) },
 		.ref_count = 2,
 	},
-	[2173] = {
+	[2174] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CBlock_t, f_body) },
 		.ref_count = 1,
 	},
-	[2174] = {
+	[2175] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CBreak_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CBreak_t, f_condition) },
 		.ref_count = 1,
 	},
-	[2175] = {
+	[2176] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CCall_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCall_t, f_callee) },
@@ -22852,25 +22858,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCall_t, f_arguments) },
 		.ref_count = 1,
 	},
-	[2176] = {
+	[2177] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CCase_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCase_t, f_value), offsetof(vader_struct_vader_emit_c_ast$CCase_t, f_body) },
 		.ref_count = 2,
 	},
-	[2177] = {
+	[2178] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CCast_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCast_t, f_types), offsetof(vader_struct_vader_emit_c_ast$CCast_t, f_value) },
 		.ref_count = 2,
 	},
-	[2178] = {
+	[2179] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CCastToTypeOf_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCastToTypeOf_t, f_model), offsetof(vader_struct_vader_emit_c_ast$CCastToTypeOf_t, f_value) },
 		.ref_count = 2,
 	},
-	[2179] = {
+	[2180] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CCompoundLiteral_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCompoundLiteral_t, f_type) },
@@ -22878,19 +22884,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CCompoundLiteral_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2180] = {
+	[2181] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CConditional_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CConditional_t, f_condition), offsetof(vader_struct_vader_emit_c_ast$CConditional_t, f_then_value), offsetof(vader_struct_vader_emit_c_ast$CConditional_t, f_else_value) },
 		.ref_count = 3,
 	},
-	[2181] = {
+	[2182] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CContinue_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CContinue_t, f_condition) },
 		.ref_count = 1,
 	},
-	[2182] = {
+	[2183] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CDeclaration_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDeclaration_t, f_type) },
@@ -22898,7 +22904,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDeclaration_t, f_declarators) },
 		.ref_count = 1,
 	},
-	[2183] = {
+	[2184] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CDeclarator_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDeclarator_t, f_length) },
@@ -22908,7 +22914,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDeclarator_t, f_value) },
 		.ref_count = 1,
 	},
-	[2184] = {
+	[2185] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CDefine_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDefine_t, f_name) },
@@ -22916,7 +22922,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDefine_t, f_value) },
 		.ref_count = 1,
 	},
-	[2185] = {
+	[2186] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CDesignated_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDesignated_t, f_designator) },
@@ -22924,25 +22930,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDesignated_t, f_value) },
 		.ref_count = 1,
 	},
-	[2186] = {
+	[2187] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CDirective_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CDirective_t, f_text) },
 		.string_count = 1,
 	},
-	[2187] = {
+	[2188] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CExpressionStatement_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CExpressionStatement_t, f_expression) },
 		.ref_count = 1,
 	},
-	[2188] = {
+	[2189] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CField_t, f_type), offsetof(vader_struct_vader_emit_c_ast$CField_t, f_name) },
 		.string_count = 2,
 	},
-	[2189] = {
+	[2190] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CFor_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CFor_t, f_label), offsetof(vader_struct_vader_emit_c_ast$CFor_t, f_end_label) },
@@ -22950,13 +22956,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CFor_t, f_body) },
 		.ref_count = 1,
 	},
-	[2190] = {
+	[2191] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CFunction_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CFunction_t, f_signature), offsetof(vader_struct_vader_emit_c_ast$CFunction_t, f_prologue), offsetof(vader_struct_vader_emit_c_ast$CFunction_t, f_body) },
 		.ref_count = 3,
 	},
-	[2191] = {
+	[2192] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CFunctionPointerTypedef_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CFunctionPointerTypedef_t, f_result), offsetof(vader_struct_vader_emit_c_ast$CFunctionPointerTypedef_t, f_name) },
@@ -22964,7 +22970,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CFunctionPointerTypedef_t, f_parameters) },
 		.ref_count = 1,
 	},
-	[2192] = {
+	[2193] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CGlobal_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CGlobal_t, f_type) },
@@ -22972,7 +22978,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CGlobal_t, f_declarator) },
 		.ref_count = 1,
 	},
-	[2193] = {
+	[2194] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CGoto_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CGoto_t, f_label) },
@@ -22980,7 +22986,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CGoto_t, f_condition) },
 		.ref_count = 1,
 	},
-	[2194] = {
+	[2195] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CIf_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CIf_t, f_end_label) },
@@ -22988,39 +22994,39 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CIf_t, f_condition), offsetof(vader_struct_vader_emit_c_ast$CIf_t, f_then_block), offsetof(vader_struct_vader_emit_c_ast$CIf_t, f_else_block) },
 		.ref_count = 3,
 	},
-	[2195] = {
+	[2196] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CInclude_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CInclude_t, f_path) },
 		.string_count = 1,
 	},
-	[2196] = {
+	[2197] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CIndex_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CIndex_t, f_base), offsetof(vader_struct_vader_emit_c_ast$CIndex_t, f_index) },
 		.ref_count = 2,
 	},
-	[2197] = {
+	[2198] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CInitializerList_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CInitializerList_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2198] = {
+	[2199] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CIntegerLiteral_t), .slot_size = 8,
 	},
-	[2199] = {
+	[2200] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CLocal_t),
 		.slot_size = 8,
 	},
-	[2200] = {
+	[2201] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CMacroStatement_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CMacroStatement_t, f_call) },
 		.ref_count = 1,
 	},
-	[2201] = {
+	[2202] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CMember_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CMember_t, f_member) },
@@ -23028,53 +23034,53 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CMember_t, f_base) },
 		.ref_count = 1,
 	},
-	[2202] = {
+	[2203] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CNumber_t),
 		.slot_size = 8,
 	},
-	[2203] = {
+	[2204] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$COperatorInfo_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$COperatorInfo_t, f_spelling) },
 		.string_count = 1,
 	},
-	[2204] = {
+	[2205] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CParameter_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CParameter_t, f_type), offsetof(vader_struct_vader_emit_c_ast$CParameter_t, f_name) },
 		.string_count = 2,
 	},
-	[2205] = {
+	[2206] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CParenthesized_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CParenthesized_t, f_inner) },
 		.ref_count = 1,
 	},
-	[2206] = {
+	[2207] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CPragma_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CPragma_t, f_text) },
 		.string_count = 1,
 	},
-	[2207] = {
+	[2208] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CPrintLayout_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CPrintLayout_t, f_indent), offsetof(vader_struct_vader_emit_c_ast$CPrintLayout_t, f_newline) },
 		.string_count = 2,
 	},
-	[2208] = {
+	[2209] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CPrinter_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CPrinter_t, f_layout), offsetof(vader_struct_vader_emit_c_ast$CPrinter_t, f_buffer), offsetof(vader_struct_vader_emit_c_ast$CPrinter_t, f_indents) },
 		.ref_count = 3,
 	},
-	[2209] = {
+	[2210] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CPrototype_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CPrototype_t, f_signature) },
 		.ref_count = 1,
 	},
-	[2210] = {
+	[2211] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CReturn_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CReturn_t, f_snapshot_type) },
@@ -23082,7 +23088,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CReturn_t, f_stores), offsetof(vader_struct_vader_emit_c_ast$CReturn_t, f_value) },
 		.ref_count = 2,
 	},
-	[2211] = {
+	[2212] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CScope_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CScope_t, f_label), offsetof(vader_struct_vader_emit_c_ast$CScope_t, f_end_label) },
@@ -23090,19 +23096,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CScope_t, f_body) },
 		.ref_count = 1,
 	},
-	[2212] = {
+	[2213] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CSection_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CSection_t, f_comment), offsetof(vader_struct_vader_emit_c_ast$CSection_t, f_items) },
 		.ref_count = 2,
 	},
-	[2213] = {
+	[2214] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CSequence_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CSequence_t, f_parts) },
 		.ref_count = 1,
 	},
-	[2214] = {
+	[2215] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CSignature_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CSignature_t, f_result), offsetof(vader_struct_vader_emit_c_ast$CSignature_t, f_name) },
@@ -23110,19 +23116,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CSignature_t, f_parameters) },
 		.ref_count = 1,
 	},
-	[2215] = {
+	[2216] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CStaticAssert_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CStaticAssert_t, f_condition), offsetof(vader_struct_vader_emit_c_ast$CStaticAssert_t, f_message) },
 		.ref_count = 2,
 	},
-	[2216] = {
+	[2217] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CStringLiterals_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CStringLiterals_t, f_literals) },
 		.ref_count = 1,
 	},
-	[2217] = {
+	[2218] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CStructDefinition_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CStructDefinition_t, f_name) },
@@ -23130,23 +23136,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CStructDefinition_t, f_fields) },
 		.ref_count = 1,
 	},
-	[2218] = {
+	[2219] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$CStructForward_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CStructForward_t, f_name) },
 		.string_count = 1,
 	},
-	[2219] = {
+	[2220] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CSwitch_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CSwitch_t, f_subject), offsetof(vader_struct_vader_emit_c_ast$CSwitch_t, f_cases), offsetof(vader_struct_vader_emit_c_ast$CSwitch_t, f_default_body) },
 		.ref_count = 3,
 	},
-	[2220] = {
+	[2221] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CTemporary_t),
 		.slot_size = 8,
 	},
-	[2221] = {
+	[2222] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CUnary_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CUnary_t, f_operator) },
@@ -23154,17 +23160,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CUnary_t, f_operand) },
 		.ref_count = 1,
 	},
-	[2222] = {
+	[2223] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CUnsized_t),
 		.slot_size = 8,
 	},
-	[2223] = {
+	[2224] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CVerbatim_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CVerbatim_t, f_text) },
 		.string_count = 1,
 	},
-	[2224] = {
+	[2225] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_c_ast$CWhile_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CWhile_t, f_label), offsetof(vader_struct_vader_emit_c_ast$CWhile_t, f_end_label) },
@@ -23172,33 +23178,33 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$CWhile_t, f_body), offsetof(vader_struct_vader_emit_c_ast$CWhile_t, f_condition) },
 		.ref_count = 2,
 	},
-	[2225] = {
+	[2226] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_emit_c_ast$TemporaryUsage_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_emit_c_ast$TemporaryUsage_t, f_uses), offsetof(vader_struct_vader_emit_c_ast$TemporaryUsage_t, f_first), offsetof(vader_struct_vader_emit_c_ast$TemporaryUsage_t, f_last) },
 		.ref_count = 3,
 	},
-	[2226] = {
+	[2227] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_emit_virt$OperandRef_t),
 		.slot_size = 8,
 	},
-	[2227] = {
+	[2228] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$ArrayValue_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$ArrayValue_t, f_elements), offsetof(vader_struct_vader_front_comptime$ArrayValue_t, f_type) },
 		.ref_count = 2,
 	},
-	[2228] = {
+	[2229] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$AssertCheck_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$AssertCheck_t, f_span) },
 		.ref_count = 1,
 	},
-	[2229] = {
+	[2230] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$BoolValue_t), .slot_size = 8,
 	},
-	[2230] = {
+	[2231] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$CDeclaration_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$CDeclaration_t, f_name), offsetof(vader_struct_vader_front_comptime$CDeclaration_t, f_c_name) },
@@ -23206,23 +23212,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$CDeclaration_t, f_name_span) },
 		.ref_count = 1,
 	},
-	[2231] = {
+	[2232] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$CharValue_t), .slot_size = 8,
 	},
-	[2232] = {
+	[2233] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$ComptimeContext_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$ComptimeContext_t, f_typed), offsetof(vader_struct_vader_front_comptime$ComptimeContext_t, f_bindings), offsetof(vader_struct_vader_front_comptime$ComptimeContext_t, f_project) },
 		.ref_count = 3,
 	},
-	[2233] = {
+	[2234] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$DecoratorValue_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$DecoratorValue_t, f_use), offsetof(vader_struct_vader_front_comptime$DecoratorValue_t, f_value) },
 		.ref_count = 2,
 	},
-	[2234] = {
+	[2235] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$EnumValue_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$EnumValue_t, f_variant) },
@@ -23230,71 +23236,71 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$EnumValue_t, f_enum_type) },
 		.ref_count = 1,
 	},
-	[2235] = {
+	[2236] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$EvalResult_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$EvalResult_t, f_value), offsetof(vader_struct_vader_front_comptime$EvalResult_t, f_diag) },
 		.ref_count = 2,
 	},
-	[2236] = {
+	[2237] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$EvaluatedProgram_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_typed), offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_comptime_decls), offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_routes), offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_asserts), offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_decorator_values), offsetof(vader_struct_vader_front_comptime$EvaluatedProgram_t, f_awaiting_decorators) },
 		.ref_count = 6,
 	},
-	[2237] = {
+	[2238] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$EvaluatedProject_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$EvaluatedProject_t, f_typed), offsetof(vader_struct_vader_front_comptime$EvaluatedProject_t, f_modules), offsetof(vader_struct_vader_front_comptime$EvaluatedProject_t, f_vm_required), offsetof(vader_struct_vader_front_comptime$EvaluatedProject_t, f_libraries), offsetof(vader_struct_vader_front_comptime$EvaluatedProject_t, f_interfaces) },
 		.ref_count = 5,
 	},
-	[2238] = {
+	[2239] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$FloatValue_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$FloatValue_t, f_type_name) },
 		.string_count = 1,
 	},
-	[2239] = {
+	[2240] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$IntValue_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$IntValue_t, f_type_name) },
 		.string_count = 1,
 	},
-	[2240] = {
+	[2241] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$NamedLibrary_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$NamedLibrary_t, f_symbol), offsetof(vader_struct_vader_front_comptime$NamedLibrary_t, f_library) },
 		.ref_count = 2,
 	},
-	[2241] = {
+	[2242] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$NullValue_t), .slot_size = 8,
 	},
-	[2242] = {
+	[2243] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$ProjectConstants_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$ProjectConstants_t, f_typed), offsetof(vader_struct_vader_front_comptime$ProjectConstants_t, f_values), offsetof(vader_struct_vader_front_comptime$ProjectConstants_t, f_evaluating), offsetof(vader_struct_vader_front_comptime$ProjectConstants_t, f_faulted), offsetof(vader_struct_vader_front_comptime$ProjectConstants_t, f_cycles) },
 		.ref_count = 5,
 	},
-	[2243] = {
+	[2244] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$StringValue_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$StringValue_t, f_value) },
 		.string_count = 1,
 	},
-	[2244] = {
+	[2245] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$StructValue_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$StructValue_t, f_type), offsetof(vader_struct_vader_front_comptime$StructValue_t, f_fields) },
 		.ref_count = 2,
 	},
-	[2245] = {
+	[2246] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$TypeValue_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$TypeValue_t, f_value) },
 		.ref_count = 1,
 	},
-	[2246] = {
+	[2247] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$VmRequiredDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$VmRequiredDecl_t, f_name), offsetof(vader_struct_vader_front_comptime$VmRequiredDecl_t, f_module_id) },
@@ -23302,17 +23308,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$VmRequiredDecl_t, f_decl_type), offsetof(vader_struct_vader_front_comptime$VmRequiredDecl_t, f_span) },
 		.ref_count = 2,
 	},
-	[2247] = {
+	[2248] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$VoidValue_t), .slot_size = 8,
 	},
-	[2248] = {
+	[2249] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_comptime$WrittenArguments_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_comptime$WrittenArguments_t, f_written), offsetof(vader_struct_vader_front_comptime$WrittenArguments_t, f_args) },
 		.ref_count = 2,
 	},
-	[2249] = {
+	[2250] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_dead__code$DeadDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$DeadDecl_t, f_name) },
@@ -23320,7 +23326,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$DeadDecl_t, f_name_span) },
 		.ref_count = 1,
 	},
-	[2250] = {
+	[2251] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_dead__code$DeadExport_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$DeadExport_t, f_name) },
@@ -23328,19 +23334,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$DeadExport_t, f_name_span) },
 		.ref_count = 1,
 	},
-	[2251] = {
+	[2252] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_dead__code$ExportRefs_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$ExportRefs_t, f_refs_by_name), offsetof(vader_struct_vader_front_dead__code$ExportRefs_t, f_root_names), offsetof(vader_struct_vader_front_dead__code$ExportRefs_t, f_seed_refs), offsetof(vader_struct_vader_front_dead__code$ExportRefs_t, f_flaggable) },
 		.ref_count = 4,
 	},
-	[2252] = {
+	[2253] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_dead__code$ImplsRun_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$ImplsRun_t, f_modules), offsetof(vader_struct_vader_front_dead__code$ImplsRun_t, f_trait_keys) },
 		.ref_count = 2,
 	},
-	[2253] = {
+	[2254] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_dead__code$NamedDeclRefs_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$NamedDeclRefs_t, f_name) },
@@ -23348,51 +23354,51 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_dead__code$NamedDeclRefs_t, f_name_span), offsetof(vader_struct_vader_front_dead__code$NamedDeclRefs_t, f_decorators), offsetof(vader_struct_vader_front_dead__code$NamedDeclRefs_t, f_refs) },
 		.ref_count = 3,
 	},
-	[2254] = {
+	[2255] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Access_t),
 		.slot_size = 8,
 	},
-	[2255] = {
+	[2256] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$AnyCallee_t), .slot_size = 8,
 	},
-	[2256] = {
+	[2257] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Bindings_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Bindings_t, f_typed), offsetof(vader_struct_vader_front_effects$Bindings_t, f_lets) },
 		.ref_count = 2,
 	},
-	[2257] = {
+	[2258] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$BodyShape_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$BodyShape_t, f_repeats), offsetof(vader_struct_vader_front_effects$BodyShape_t, f_blocks), offsetof(vader_struct_vader_front_effects$BodyShape_t, f_lets), offsetof(vader_struct_vader_front_effects$BodyShape_t, f_loops), offsetof(vader_struct_vader_front_effects$BodyShape_t, f_lambdas), offsetof(vader_struct_vader_front_effects$BodyShape_t, f_calls) },
 		.ref_count = 6,
 	},
-	[2258] = {
+	[2259] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$CalledParam_t), .slot_size = 8,
 	},
-	[2259] = {
+	[2260] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$CalleeAccess_t), .slot_size = 8,
 	},
-	[2260] = {
+	[2261] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$CalleeIndex_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_functions), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_nodes), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_default_nodes), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_summarised), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_frozen_views), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_view), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_view_nodes), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_handing_nodes), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_built_by), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_variant_data), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_doors), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_deep_copies), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_constants), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_defaults), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_impls), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_paths), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_any), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_project), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_members), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_unknown), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_intrinsics), offsetof(vader_struct_vader_front_effects$CalleeIndex_t, f_holes) },
 		.ref_count = 22,
 	},
-	[2261] = {
+	[2262] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$CalleeNode_t), .slot_size = 8,
 	},
-	[2262] = {
+	[2263] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$CalleeStore_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$CalleeStore_t, f_flow), offsetof(vader_struct_vader_front_effects$CalleeStore_t, f_at) },
 		.ref_count = 2,
 	},
-	[2263] = {
+	[2264] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$Candidate_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Candidate_t, f_group) },
@@ -23400,23 +23406,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Candidate_t, f_fault), offsetof(vader_struct_vader_front_effects$Candidate_t, f_at), offsetof(vader_struct_vader_front_effects$Candidate_t, f_t), offsetof(vader_struct_vader_front_effects$Candidate_t, f_s), offsetof(vader_struct_vader_front_effects$Candidate_t, f_join) },
 		.ref_count = 5,
 	},
-	[2264] = {
+	[2265] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Carried_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Carried_t, f_loop_body), offsetof(vader_struct_vader_front_effects$Carried_t, f_rebinds) },
 		.ref_count = 2,
 	},
-	[2265] = {
+	[2266] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Clock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Clock_t, f_grew_at), offsetof(vader_struct_vader_front_effects$Clock_t, f_evaluated_at) },
 		.ref_count = 2,
 	},
-	[2266] = {
+	[2267] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$ConstantUse_t), .slot_size = 8,
 	},
-	[2267] = {
+	[2268] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Door_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Door_t, f_param), offsetof(vader_struct_vader_front_effects$Door_t, f_forwards), offsetof(vader_struct_vader_front_effects$Door_t, f_arg) },
@@ -23424,31 +23430,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Door_t, f_site), offsetof(vader_struct_vader_front_effects$Door_t, f_sending), offsetof(vader_struct_vader_front_effects$Door_t, f_entry), offsetof(vader_struct_vader_front_effects$Door_t, f_left) },
 		.ref_count = 4,
 	},
-	[2268] = {
+	[2269] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$EffectBase_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$EffectBase_t, f_index), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_skeletons), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_facts), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_successors), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_components), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_unsettled), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_frozen), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_widenings), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_callers), offsetof(vader_struct_vader_front_effects$EffectBase_t, f_dispatching) },
 		.ref_count = 10,
 	},
-	[2269] = {
+	[2270] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$EffectSummary_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_index), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_facts), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_unsettled), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_frozen), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_fresh), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_widenings), offsetof(vader_struct_vader_front_effects$EffectSummary_t, f_tasks) },
 		.ref_count = 7,
 	},
-	[2270] = {
+	[2271] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$EvalCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$EvalCtx_t, f_facts), offsetof(vader_struct_vader_front_effects$EvalCtx_t, f_components), offsetof(vader_struct_vader_front_effects$EvalCtx_t, f_any) },
 		.ref_count = 3,
 	},
-	[2271] = {
+	[2272] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FaultChain_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FaultChain_t, f_via), offsetof(vader_struct_vader_front_effects$FaultChain_t, f_write) },
 		.ref_count = 2,
 	},
-	[2272] = {
+	[2273] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$FaultHop_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FaultHop_t, f_callee), offsetof(vader_struct_vader_front_effects$FaultHop_t, f_param), offsetof(vader_struct_vader_front_effects$FaultHop_t, f_module) },
@@ -23456,7 +23462,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FaultHop_t, f_span) },
 		.ref_count = 1,
 	},
-	[2273] = {
+	[2274] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FaultWrite_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FaultWrite_t, f_by) },
@@ -23466,7 +23472,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FaultWrite_t, f_span) },
 		.ref_count = 1,
 	},
-	[2274] = {
+	[2275] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$FirstUse_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FirstUse_t, f_user) },
@@ -23474,25 +23480,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FirstUse_t, f_at) },
 		.ref_count = 1,
 	},
-	[2275] = {
+	[2276] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Flow_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Flow_t, f_copy) },
 		.ptr_count = 1,
 	},
-	[2276] = {
+	[2277] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Folded_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Folded_t, f_first), offsetof(vader_struct_vader_front_effects$Folded_t, f_lines) },
 		.ref_count = 2,
 	},
-	[2277] = {
+	[2278] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FoundViews_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FoundViews_t, f_returning), offsetof(vader_struct_vader_front_effects$FoundViews_t, f_handing) },
 		.ref_count = 2,
 	},
-	[2278] = {
+	[2279] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FrozenBody_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenBody_t, f_initialises) },
@@ -23500,7 +23506,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenBody_t, f_skeleton), offsetof(vader_struct_vader_front_effects$FrozenBody_t, f_roots), offsetof(vader_struct_vader_front_effects$FrozenBody_t, f_typed), offsetof(vader_struct_vader_front_effects$FrozenBody_t, f_seen_names) },
 		.ref_count = 4,
 	},
-	[2279] = {
+	[2280] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FrozenRoot_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenRoot_t, f_binding) },
@@ -23510,7 +23516,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenRoot_t, f_span), offsetof(vader_struct_vader_front_effects$FrozenRoot_t, f_constant), offsetof(vader_struct_vader_front_effects$FrozenRoot_t, f_type) },
 		.ref_count = 3,
 	},
-	[2280] = {
+	[2281] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FrozenSite_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenSite_t, f_module), offsetof(vader_struct_vader_front_effects$FrozenSite_t, f_root) },
@@ -23518,25 +23524,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenSite_t, f_span), offsetof(vader_struct_vader_front_effects$FrozenSite_t, f_chain) },
 		.ref_count = 2,
 	},
-	[2281] = {
+	[2282] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FrozenSites_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FrozenSites_t, f_sites), offsetof(vader_struct_vader_front_effects$FrozenSites_t, f_bodies), offsetof(vader_struct_vader_front_effects$FrozenSites_t, f_written), offsetof(vader_struct_vader_front_effects$FrozenSites_t, f_fresh), offsetof(vader_struct_vader_front_effects$FrozenSites_t, f_kept_by_constants) },
 		.ref_count = 5,
 	},
-	[2282] = {
+	[2283] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Function_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Function_t, f_decl), offsetof(vader_struct_vader_front_effects$Function_t, f_typed) },
 		.ref_count = 2,
 	},
-	[2283] = {
+	[2284] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$FunctionSearch_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$FunctionSearch_t, f_typed), offsetof(vader_struct_vader_front_effects$FunctionSearch_t, f_seen) },
 		.ref_count = 2,
 	},
-	[2284] = {
+	[2285] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$Initialiser_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Initialiser_t, f_initialises) },
@@ -23544,29 +23550,29 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Initialiser_t, f_value), offsetof(vader_struct_vader_front_effects$Initialiser_t, f_typed) },
 		.ref_count = 2,
 	},
-	[2285] = {
+	[2286] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$JoinPoint_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$JoinPoint_t, f_block), offsetof(vader_struct_vader_front_effects$JoinPoint_t, f_at) },
 		.ref_count = 2,
 	},
-	[2286] = {
+	[2287] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$KeptInto_t),
 		.slot_size = 8,
 	},
-	[2287] = {
+	[2288] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$KnownEffects_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$KnownEffects_t, f_params), offsetof(vader_struct_vader_front_effects$KnownEffects_t, f_runs) },
 		.ref_count = 2,
 	},
-	[2288] = {
+	[2289] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$LambdaArg_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$LambdaArg_t, f_params) },
 		.ref_count = 1,
 	},
-	[2289] = {
+	[2290] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$LambdaCalls_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$LambdaCalls_t, f_label) },
@@ -23574,13 +23580,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$LambdaCalls_t, f_lambda), offsetof(vader_struct_vader_front_effects$LambdaCalls_t, f_runs) },
 		.ref_count = 2,
 	},
-	[2290] = {
+	[2291] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$LambdaRun_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$LambdaRun_t, f_at), offsetof(vader_struct_vader_front_effects$LambdaRun_t, f_read) },
 		.ref_count = 2,
 	},
-	[2291] = {
+	[2292] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Link_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Link_t, f_module), offsetof(vader_struct_vader_front_effects$Link_t, f_name) },
@@ -23588,7 +23594,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Link_t, f_s), offsetof(vader_struct_vader_front_effects$Link_t, f_effects) },
 		.ref_count = 2,
 	},
-	[2292] = {
+	[2293] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Local_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Local_t, f_name) },
@@ -23596,51 +23602,51 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Local_t, f_at) },
 		.ref_count = 1,
 	},
-	[2293] = {
+	[2294] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$MalformedPrimitive_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$MalformedPrimitive_t, f_detail) },
 		.string_count = 1,
 	},
-	[2294] = {
+	[2295] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Mark_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Mark_t, f_at), offsetof(vader_struct_vader_front_effects$Mark_t, f_access) },
 		.ref_count = 2,
 	},
-	[2295] = {
+	[2296] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$MemberSummary_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$MemberSummary_t, f_params) },
 		.ref_count = 1,
 	},
-	[2296] = {
+	[2297] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$ParamArg_t),
 		.slot_size = 8,
 	},
-	[2297] = {
+	[2298] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$ParamEffects_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$ParamEffects_t, f_accesses), offsetof(vader_struct_vader_front_effects$ParamEffects_t, f_origins), offsetof(vader_struct_vader_front_effects$ParamEffects_t, f_keys), offsetof(vader_struct_vader_front_effects$ParamEffects_t, f_unders) },
 		.ref_count = 4,
 	},
-	[2298] = {
+	[2299] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$ParamTouch_t), .slot_size = 8,
 	},
-	[2299] = {
+	[2300] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$PathTable_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$PathTable_t, f_step_names), offsetof(vader_struct_vader_front_effects$PathTable_t, f_step_ids) },
 		.ref_count = 2,
 	},
-	[2300] = {
+	[2301] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$PendingWidening_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$PendingWidening_t, f_site), offsetof(vader_struct_vader_front_effects$PendingWidening_t, f_targets) },
 		.ref_count = 2,
 	},
-	[2301] = {
+	[2302] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$PrimitiveReading_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_fault) },
@@ -23648,41 +23654,41 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_use), offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_fields), offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_decl), offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_params), offsetof(vader_struct_vader_front_effects$PrimitiveReading_t, f_typed) },
 		.ref_count = 5,
 	},
-	[2302] = {
+	[2303] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Reach_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Reach_t, f_main_thread), offsetof(vader_struct_vader_front_effects$Reach_t, f_parks), offsetof(vader_struct_vader_front_effects$Reach_t, f_singletons), offsetof(vader_struct_vader_front_effects$Reach_t, f_unknown) },
 		.ref_count = 4,
 	},
-	[2303] = {
+	[2304] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Region_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Region_t, f_repeats), offsetof(vader_struct_vader_front_effects$Region_t, f_wraps), offsetof(vader_struct_vader_front_effects$Region_t, f_joins) },
 		.ref_count = 3,
 	},
-	[2304] = {
+	[2305] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Root_t),
 		.slot_size = 8,
 	},
-	[2305] = {
+	[2306] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$RootCase_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$RootCase_t, f_body), offsetof(vader_struct_vader_front_effects$RootCase_t, f_paths), offsetof(vader_struct_vader_front_effects$RootCase_t, f_held), offsetof(vader_struct_vader_front_effects$RootCase_t, f_marked), offsetof(vader_struct_vader_front_effects$RootCase_t, f_lent) },
 		.ref_count = 5,
 	},
-	[2306] = {
+	[2307] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$RootEffects_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$RootEffects_t, f_marked), offsetof(vader_struct_vader_front_effects$RootEffects_t, f_lent), offsetof(vader_struct_vader_front_effects$RootEffects_t, f_took), offsetof(vader_struct_vader_front_effects$RootEffects_t, f_mixed) },
 		.ref_count = 4,
 	},
-	[2307] = {
+	[2308] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$RunAtOnce_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$RunAtOnce_t, f_implemented), offsetof(vader_struct_vader_front_effects$RunAtOnce_t, f_door) },
 		.ref_count = 2,
 	},
-	[2308] = {
+	[2309] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Sending_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Sending_t, f_launcher) },
@@ -23690,53 +23696,53 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Sending_t, f_given), offsetof(vader_struct_vader_front_effects$Sending_t, f_written), offsetof(vader_struct_vader_front_effects$Sending_t, f_beside), offsetof(vader_struct_vader_front_effects$Sending_t, f_touched_beside) },
 		.ref_count = 4,
 	},
-	[2309] = {
+	[2310] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$SharedWalk_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$SharedWalk_t, f_assumed) },
 		.ref_count = 1,
 	},
-	[2310] = {
+	[2311] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$SharedWrites_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$SharedWrites_t, f_writes), offsetof(vader_struct_vader_front_effects$SharedWrites_t, f_lines) },
 		.ref_count = 2,
 	},
-	[2311] = {
+	[2312] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$SingletonTouch_t), .slot_size = 8,
 	},
-	[2312] = {
+	[2313] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Site_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Site_t, f_targets), offsetof(vader_struct_vader_front_effects$Site_t, f_args), offsetof(vader_struct_vader_front_effects$Site_t, f_callee), offsetof(vader_struct_vader_front_effects$Site_t, f_at), offsetof(vader_struct_vader_front_effects$Site_t, f_sources), offsetof(vader_struct_vader_front_effects$Site_t, f_fn_args) },
 		.ref_count = 6,
 	},
-	[2313] = {
+	[2314] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Skeleton_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Skeleton_t, f_flows), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_sites), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_marks), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_seeds), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_uses), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_rebinds), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_locals), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_stores), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_stored_at), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_held), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_held_marks), offsetof(vader_struct_vader_front_effects$Skeleton_t, f_dispatches) },
 		.ref_count = 12,
 	},
-	[2314] = {
+	[2315] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$SlotRoots_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$SlotRoots_t, f_roots), offsetof(vader_struct_vader_front_effects$SlotRoots_t, f_seen), offsetof(vader_struct_vader_front_effects$SlotRoots_t, f_numbered), offsetof(vader_struct_vader_front_effects$SlotRoots_t, f_placed) },
 		.ref_count = 4,
 	},
-	[2315] = {
+	[2316] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$TaskBody_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$TaskBody_t, f_index), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_decl), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_typed), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_s), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_slots), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_callee_stores), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_called), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_touches), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_doors), offsetof(vader_struct_vader_front_effects$TaskBody_t, f_shape) },
 		.ref_count = 10,
 	},
-	[2316] = {
+	[2317] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$TaskCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_index), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_skeletons), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_facts), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_components), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_sending), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_left_running), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_singleton_nodes), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_reach), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_trait_impls), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_run_at_once), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_run_at_once_keys), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_kept_into), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_runs), offsetof(vader_struct_vader_front_effects$TaskCtx_t, f_fn_nodes) },
 		.ref_count = 14,
 	},
-	[2317] = {
+	[2318] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$TaskFault_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$TaskFault_t, f_detail) },
@@ -23744,7 +23750,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$TaskFault_t, f_span) },
 		.ref_count = 1,
 	},
-	[2318] = {
+	[2319] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$ToolchainMember_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$ToolchainMember_t, f_trait_key) },
@@ -23752,7 +23758,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$ToolchainMember_t, f_signature) },
 		.ref_count = 1,
 	},
-	[2319] = {
+	[2320] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Touch_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Touch_t, f_slot) },
@@ -23762,13 +23768,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Touch_t, f_at), offsetof(vader_struct_vader_front_effects$Touch_t, f_access), offsetof(vader_struct_vader_front_effects$Touch_t, f_made), offsetof(vader_struct_vader_front_effects$Touch_t, f_through) },
 		.ref_count = 4,
 	},
-	[2320] = {
+	[2321] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$TraceCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$TraceCtx_t, f_index), offsetof(vader_struct_vader_front_effects$TraceCtx_t, f_skeletons), offsetof(vader_struct_vader_front_effects$TraceCtx_t, f_facts) },
 		.ref_count = 3,
 	},
-	[2321] = {
+	[2322] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Unseen_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Unseen_t, f_label) },
@@ -23776,7 +23782,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Unseen_t, f_at) },
 		.ref_count = 1,
 	},
-	[2322] = {
+	[2323] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$Use_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Use_t, f_from) },
@@ -23786,7 +23792,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$Use_t, f_at) },
 		.ref_count = 1,
 	},
-	[2323] = {
+	[2324] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$UseStep_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$UseStep_t, f_user), offsetof(vader_struct_vader_front_effects$UseStep_t, f_used) },
@@ -23794,13 +23800,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$UseStep_t, f_at) },
 		.ref_count = 1,
 	},
-	[2324] = {
+	[2325] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$UseWalk_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$UseWalk_t, f_index), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_decls), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_constants), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_roles), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_reached), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_work), offsetof(vader_struct_vader_front_effects$UseWalk_t, f_settled) },
 		.ref_count = 7,
 	},
-	[2325] = {
+	[2326] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$UsedDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$UsedDecl_t, f_name) },
@@ -23808,13 +23814,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$UsedDecl_t, f_decl), offsetof(vader_struct_vader_front_effects$UsedDecl_t, f_typed) },
 		.ref_count = 2,
 	},
-	[2326] = {
+	[2327] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_effects$WalkCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_s), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_typed), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_index), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_slots), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_frozen), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_widenings), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_roots), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_place_bases), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_pure), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_seen_names), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_lambda_params), offsetof(vader_struct_vader_front_effects$WalkCtx_t, f_param_positions) },
 		.ref_count = 12,
 	},
-	[2327] = {
+	[2328] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_effects$WideningSite_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$WideningSite_t, f_module) },
@@ -23822,7 +23828,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_effects$WideningSite_t, f_span), offsetof(vader_struct_vader_front_effects$WideningSite_t, f_callee), offsetof(vader_struct_vader_front_effects$WideningSite_t, f_breaking) },
 		.ref_count = 3,
 	},
-	[2328] = {
+	[2329] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$AroundFunction_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$AroundFunction_t, f_state) },
@@ -23830,25 +23836,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$AroundFunction_t, f_function) },
 		.ref_count = 1,
 	},
-	[2329] = {
+	[2330] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$CodeOrigin_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$CodeOrigin_t, f_origin) },
 		.ref_count = 1,
 	},
-	[2330] = {
+	[2331] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$CollectedModule_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$CollectedModule_t, f_symbols), offsetof(vader_struct_vader_front_resolver$CollectedModule_t, f_fn_overloads), offsetof(vader_struct_vader_front_resolver$CollectedModule_t, f_imports), offsetof(vader_struct_vader_front_resolver$CollectedModule_t, f_import_paths), offsetof(vader_struct_vader_front_resolver$CollectedModule_t, f_files) },
 		.ref_count = 5,
 	},
-	[2331] = {
+	[2332] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DeclaredTest_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DeclaredTest_t, f_name), offsetof(vader_struct_vader_front_resolver$DeclaredTest_t, f_file) },
 		.string_count = 2,
 	},
-	[2332] = {
+	[2333] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DeclaredTrait_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DeclaredTrait_t, f_file) },
@@ -23856,13 +23862,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DeclaredTrait_t, f_decl) },
 		.ref_count = 1,
 	},
-	[2333] = {
+	[2334] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DeferredModule_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_found), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_sources), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_discarded_bodies), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_target_decls), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_files_without_tests), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_lost_impl_traits), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_late), offsetof(vader_struct_vader_front_resolver$DeferredModule_t, f_uncovered) },
 		.ref_count = 8,
 	},
-	[2334] = {
+	[2335] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DiscoveredModule_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DiscoveredModule_t, f_name), offsetof(vader_struct_vader_front_resolver$DiscoveredModule_t, f_folder) },
@@ -23870,23 +23876,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DiscoveredModule_t, f_files), offsetof(vader_struct_vader_front_resolver$DiscoveredModule_t, f_texts) },
 		.ref_count = 2,
 	},
-	[2335] = {
+	[2336] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DisplayableStage_t), .slot_size = 8,
 	},
-	[2336] = {
+	[2337] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DriverNames_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DriverNames_t, f_sent), offsetof(vader_struct_vader_front_resolver$DriverNames_t, f_read) },
 		.ref_count = 2,
 	},
-	[2337] = {
+	[2338] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$DriverStages_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$DriverStages_t, f_sources), offsetof(vader_struct_vader_front_resolver$DriverStages_t, f_bodies) },
 		.ref_count = 2,
 	},
-	[2338] = {
+	[2339] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$FileImports_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$FileImports_t, f_file) },
@@ -23894,13 +23900,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$FileImports_t, f_paths), offsetof(vader_struct_vader_front_resolver$FileImports_t, f_excludes), offsetof(vader_struct_vader_front_resolver$FileImports_t, f_bindings) },
 		.ref_count = 3,
 	},
-	[2339] = {
+	[2340] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$FileScope_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$FileScope_t, f_root), offsetof(vader_struct_vader_front_resolver$FileScope_t, f_ambiguous), offsetof(vader_struct_vader_front_resolver$FileScope_t, f_overloaded), offsetof(vader_struct_vader_front_resolver$FileScope_t, f_wildcards) },
 		.ref_count = 4,
 	},
-	[2340] = {
+	[2341] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$FolderBucket_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$FolderBucket_t, f_name) },
@@ -23908,19 +23914,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$FolderBucket_t, f_files) },
 		.ref_count = 1,
 	},
-	[2341] = {
+	[2342] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$GeneratedCode_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$GeneratedCode_t, f_sources), offsetof(vader_struct_vader_front_resolver$GeneratedCode_t, f_origins), offsetof(vader_struct_vader_front_resolver$GeneratedCode_t, f_shipped_interfaces) },
 		.ref_count = 3,
 	},
-	[2342] = {
+	[2343] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$GeneratedSource_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$GeneratedSource_t, f_file), offsetof(vader_struct_vader_front_resolver$GeneratedSource_t, f_content) },
 		.string_count = 2,
 	},
-	[2343] = {
+	[2344] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ImportInfo_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ImportInfo_t, f_imported_name) },
@@ -23930,7 +23936,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ImportInfo_t, f_binding_span) },
 		.ref_count = 1,
 	},
-	[2344] = {
+	[2345] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ImportPath_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ImportPath_t, f_path) },
@@ -23938,19 +23944,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ImportPath_t, f_span) },
 		.ref_count = 1,
 	},
-	[2345] = {
+	[2346] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ImportTargetTable_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ImportTargetTable_t, f_symbol_targets), offsetof(vader_struct_vader_front_resolver$ImportTargetTable_t, f_namespace_targets) },
 		.ref_count = 2,
 	},
-	[2346] = {
+	[2347] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$IncludePath_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$IncludePath_t, f_dir), offsetof(vader_struct_vader_front_resolver$IncludePath_t, f_prefix) },
 		.string_count = 2,
 	},
-	[2347] = {
+	[2348] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$Interception_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Interception_t, f_qualifier), offsetof(vader_struct_vader_front_resolver$Interception_t, f_name) },
@@ -23958,7 +23964,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Interception_t, f_interceptor) },
 		.ref_count = 1,
 	},
-	[2348] = {
+	[2349] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$Interceptor_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Interceptor_t, f_around), offsetof(vader_struct_vader_front_resolver$Interceptor_t, f_state) },
@@ -23966,7 +23972,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Interceptor_t, f_origin) },
 		.ref_count = 1,
 	},
-	[2349] = {
+	[2350] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$InterfaceName_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$InterfaceName_t, f_interface) },
@@ -23974,7 +23980,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$InterfaceName_t, f_package) },
 		.ref_count = 1,
 	},
-	[2350] = {
+	[2351] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_resolver$LateFn_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LateFn_t, f_module), offsetof(vader_struct_vader_front_resolver$LateFn_t, f_stage) },
@@ -23982,13 +23988,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LateFn_t, f_decl), offsetof(vader_struct_vader_front_resolver$LateFn_t, f_owner) },
 		.ref_count = 2,
 	},
-	[2351] = {
+	[2352] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$LoadFiles_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadFiles_t, f_overlay) },
 		.ref_count = 1,
 	},
-	[2352] = {
+	[2353] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$LoadState_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadState_t, f_project_root), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_prelude) },
@@ -23996,13 +24002,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadState_t, f_bases), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_modules), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_factory), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_index), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_diags), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_overlay), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_node_factory), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_selected_target), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_tested), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_deferred), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_source_stages), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_body_stages), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_module_server), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_late_fns), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_uncovered), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_implicit), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_cycles), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_unplaced), offsetof(vader_struct_vader_front_resolver$LoadState_t, f_tested_reads) },
 		.ref_count = 19,
 	},
-	[2353] = {
+	[2354] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$LoadedModule_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_module), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_collected), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_node_id_factory), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_discarded_bodies), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_target_decls), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_files_without_tests), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_lost_impl_traits), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_diags), offsetof(vader_struct_vader_front_resolver$LoadedModule_t, f_uncovered) },
 		.ref_count = 9,
 	},
-	[2354] = {
+	[2355] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$LoadedProject_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_project_root) },
@@ -24012,7 +24018,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_modules), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_factory), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_diags), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_chosen_target), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_late_fns), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_body_stages), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_given_bodies), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_wit_interfaces), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_uncovered), offsetof(vader_struct_vader_front_resolver$LoadedProject_t, f_state) },
 		.ref_count = 10,
 	},
-	[2355] = {
+	[2356] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$Manifest_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Manifest_t, f_name), offsetof(vader_struct_vader_front_resolver$Manifest_t, f_version) },
@@ -24020,7 +24026,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Manifest_t, f_include_paths), offsetof(vader_struct_vader_front_resolver$Manifest_t, f_entries), offsetof(vader_struct_vader_front_resolver$Manifest_t, f_assets), offsetof(vader_struct_vader_front_resolver$Manifest_t, f_problems) },
 		.ref_count = 4,
 	},
-	[2356] = {
+	[2357] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_resolver$Module_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Module_t, f_id), offsetof(vader_struct_vader_front_resolver$Module_t, f_display_path), offsetof(vader_struct_vader_front_resolver$Module_t, f_module_name) },
@@ -24028,25 +24034,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Module_t, f_files) },
 		.ref_count = 1,
 	},
-	[2357] = {
+	[2358] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ModuleServer_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ModuleServer_t, f_stages), offsetof(vader_struct_vader_front_resolver$ModuleServer_t, f_roots) },
 		.ref_count = 2,
 	},
-	[2358] = {
+	[2359] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$MutableDecl_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$MutableDecl_t, f_syms), offsetof(vader_struct_vader_front_resolver$MutableDecl_t, f_span), offsetof(vader_struct_vader_front_resolver$MutableDecl_t, f_operator) },
 		.ref_count = 3,
 	},
-	[2359] = {
+	[2360] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$PackageFolder_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$PackageFolder_t, f_path) },
 		.string_count = 1,
 	},
-	[2360] = {
+	[2361] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ParsedFile_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ParsedFile_t, f_path), offsetof(vader_struct_vader_front_resolver$ParsedFile_t, f_content) },
@@ -24054,19 +24060,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ParsedFile_t, f_program), offsetof(vader_struct_vader_front_resolver$ParsedFile_t, f_errors) },
 		.ref_count = 2,
 	},
-	[2361] = {
+	[2362] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ReachUnit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ReachUnit_t, f_files), offsetof(vader_struct_vader_front_resolver$ReachUnit_t, f_discarded) },
 		.ref_count = 2,
 	},
-	[2362] = {
+	[2363] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_resolver$Reached_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Reached_t, f_files), offsetof(vader_struct_vader_front_resolver$Reached_t, f_lost_impl_traits) },
 		.ref_count = 2,
 	},
-	[2363] = {
+	[2364] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$Recorded_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Recorded_t, f_key) },
@@ -24074,13 +24080,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Recorded_t, f_answer) },
 		.ref_count = 1,
 	},
-	[2364] = {
+	[2365] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ReplayedBodyStage_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ReplayedBodyStage_t, f_name), offsetof(vader_struct_vader_front_resolver$ReplayedBodyStage_t, f_project_root) },
 		.string_count = 2,
 	},
-	[2365] = {
+	[2366] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ReplayedStage_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ReplayedStage_t, f_project_root) },
@@ -24088,7 +24094,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ReplayedStage_t, f_spec) },
 		.ref_count = 1,
 	},
-	[2366] = {
+	[2367] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ResolveState_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_lambda_frame) },
@@ -24098,13 +24104,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_idents), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_immutable_locals), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_fallback_names), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_type_param_bounds), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_mutable_decls), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_reassigned), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_declared_locals), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_rebind_log), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_loop_rebinds), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_closure_rebound), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_trait_self_params), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_trait_self), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_default_parameters), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_diags), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_scope), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_factory), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_ambiguous), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_overloaded), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_wildcards), offsetof(vader_struct_vader_front_resolver$ResolveState_t, f_file_scopes) },
 		.ref_count = 20,
 	},
-	[2367] = {
+	[2368] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ResolvedFile_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_idents), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_immutable_locals), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_fallback_names), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_rebind_free), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_loop_rebinds), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_closure_rebound), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_type_param_bounds), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_trait_self_params), offsetof(vader_struct_vader_front_resolver$ResolvedFile_t, f_diags) },
 		.ref_count = 9,
 	},
-	[2368] = {
+	[2369] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$ResolvedModule_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_path), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_display_path) },
@@ -24112,19 +24118,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_symbols), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_import_bindings), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_idents), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_immutable_locals), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_fallback_names), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_rebind_free), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_loop_rebinds), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_closure_rebound), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_fn_overloads), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_declarations), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_imports_to), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_alias_types), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_alias_params), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_chosen_target), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_type_param_bounds), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_trait_self_params), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_module_decorators), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_diags), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_deprecated_messages), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_namespace_member_types), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_namespace_private_members), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_namespace_member_symbols), offsetof(vader_struct_vader_front_resolver$ResolvedModule_t, f_late_bodies) },
 		.ref_count = 23,
 	},
-	[2369] = {
+	[2370] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_resolver$Scope_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Scope_t, f_frames) },
 		.ref_count = 1,
 	},
-	[2370] = {
+	[2371] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$SearchRoots_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$SearchRoots_t, f_entry), offsetof(vader_struct_vader_front_resolver$SearchRoots_t, f_paths) },
 		.ref_count = 2,
 	},
-	[2371] = {
+	[2372] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$SourceFile_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$SourceFile_t, f_path), offsetof(vader_struct_vader_front_resolver$SourceFile_t, f_content) },
@@ -24132,13 +24138,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$SourceFile_t, f_program), offsetof(vader_struct_vader_front_resolver$SourceFile_t, f_origins) },
 		.ref_count = 2,
 	},
-	[2372] = {
+	[2373] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_resolver$Subst_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Subst_t, f_entries) },
 		.ref_count = 1,
 	},
-	[2373] = {
+	[2374] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$SymbolTarget_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$SymbolTarget_t, f_module_id) },
@@ -24146,17 +24152,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$SymbolTarget_t, f_symbol) },
 		.ref_count = 1,
 	},
-	[2374] = {
+	[2375] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$TargetSelectors_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$TargetSelectors_t, f_os) },
 		.ref_count = 1,
 	},
-	[2375] = {
+	[2376] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$TestsStage_t), .slot_size = 8,
 	},
-	[2376] = {
+	[2377] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$TraitLookup_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$TraitLookup_t, f_other_kind) },
@@ -24164,7 +24170,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$TraitLookup_t, f_trait_decl), offsetof(vader_struct_vader_front_resolver$TraitLookup_t, f_args) },
 		.ref_count = 2,
 	},
-	[2377] = {
+	[2378] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$UncoveredDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$UncoveredDecl_t, f_target), offsetof(vader_struct_vader_front_resolver$UncoveredDecl_t, f_covered) },
@@ -24172,19 +24178,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$UncoveredDecl_t, f_decl) },
 		.ref_count = 1,
 	},
-	[2378] = {
+	[2379] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$Untested_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$Untested_t, f_files), offsetof(vader_struct_vader_front_resolver$Untested_t, f_cut) },
 		.ref_count = 2,
 	},
-	[2379] = {
+	[2380] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_resolver$WitStage_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_resolver$WitStage_t, f_packages) },
 		.ref_count = 1,
 	},
-	[2380] = {
+	[2381] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ArgBound_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ArgBound_t, f_name) },
@@ -24192,19 +24198,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ArgBound_t, f_traits) },
 		.ref_count = 1,
 	},
-	[2381] = {
+	[2382] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ArgPick_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ArgPick_t, f_best), offsetof(vader_struct_vader_front_typecheck$ArgPick_t, f_rival) },
 		.ptr_count = 2,
 	},
-	[2382] = {
+	[2383] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$BodyProbe_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$BodyProbe_t, f_label) },
 		.ptr_count = 1,
 	},
-	[2383] = {
+	[2384] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$BoundMember_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$BoundMember_t, f_trait_key), offsetof(vader_struct_vader_front_typecheck$BoundMember_t, f_member) },
@@ -24212,7 +24218,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$BoundMember_t, f_trait_args), offsetof(vader_struct_vader_front_typecheck$BoundMember_t, f_own_args) },
 		.ref_count = 2,
 	},
-	[2384] = {
+	[2385] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$BoundedImpl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$BoundedImpl_t, f_trait_key) },
@@ -24220,103 +24226,103 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$BoundedImpl_t, f_bounds) },
 		.ref_count = 1,
 	},
-	[2385] = {
+	[2386] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$Builtin_t), .slot_size = 8,
 	},
-	[2386] = {
+	[2387] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$CallInference_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_call), offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_inst), offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_own), offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_solutions), offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_held), offsetof(vader_struct_vader_front_typecheck$CallInference_t, f_typed) },
 		.ref_count = 6,
 	},
-	[2387] = {
+	[2388] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$CallSites_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_calls_in_fn), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_calls), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_instantiation_spans), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_instantiation_callers), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_operators), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_index_reads), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_index_writes), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_conversions), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_iterator_conversions), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_iterator_steps), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_displays), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_references), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_method_values), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_params_beside_null), offsetof(vader_struct_vader_front_typecheck$CallSites_t, f_receiver_instances) },
 		.ref_count = 15,
 	},
-	[2388] = {
+	[2389] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$CheckResult_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$CheckResult_t, f_typed), offsetof(vader_struct_vader_front_typecheck$CheckResult_t, f_all_modules), offsetof(vader_struct_vader_front_typecheck$CheckResult_t, f_stage) },
 		.ref_count = 3,
 	},
-	[2389] = {
+	[2390] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ConstTyping_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ConstTyping_t, f_decl) },
 		.ref_count = 1,
 	},
-	[2390] = {
+	[2391] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ConstWalk_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ConstWalk_t, f_decls), offsetof(vader_struct_vader_front_typecheck$ConstWalk_t, f_states), offsetof(vader_struct_vader_front_typecheck$ConstWalk_t, f_typing), offsetof(vader_struct_vader_front_typecheck$ConstWalk_t, f_diags) },
 		.ref_count = 4,
 	},
-	[2391] = {
+	[2392] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ContractTable_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ContractTable_t, f_contracts), offsetof(vader_struct_vader_front_typecheck$ContractTable_t, f_reading) },
 		.ref_count = 2,
 	},
-	[2392] = {
+	[2393] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$DecoratorUse_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$DecoratorUse_t, f_written), offsetof(vader_struct_vader_front_typecheck$DecoratorUse_t, f_symbol), offsetof(vader_struct_vader_front_typecheck$DecoratorUse_t, f_arguments), offsetof(vader_struct_vader_front_typecheck$DecoratorUse_t, f_variadic) },
 		.ref_count = 4,
 	},
-	[2393] = {
+	[2394] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$DefaultFill_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$DefaultFill_t, f_filling), offsetof(vader_struct_vader_front_typecheck$DefaultFill_t, f_filled), offsetof(vader_struct_vader_front_typecheck$DefaultFill_t, f_consts) },
 		.ref_count = 3,
 	},
-	[2394] = {
+	[2395] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$DeferredWrite_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$DeferredWrite_t, f_target), offsetof(vader_struct_vader_front_typecheck$DeferredWrite_t, f_value) },
 		.ref_count = 2,
 	},
-	[2395] = {
+	[2396] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$DependencyFrame_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$DependencyFrame_t, f_decl), offsetof(vader_struct_vader_front_typecheck$DependencyFrame_t, f_reads) },
 		.ref_count = 2,
 	},
-	[2396] = {
+	[2397] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$DirectFn_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$DirectFn_t, f_decl), offsetof(vader_struct_vader_front_typecheck$DirectFn_t, f_bindings) },
 		.ref_count = 2,
 	},
-	[2397] = {
+	[2398] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$Diverged_t), .slot_size = 8,
 	},
-	[2398] = {
+	[2399] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_front_typecheck$EachOf_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$EachOf_t, f_callees) },
 		.ref_count = 1,
 	},
-	[2399] = {
+	[2400] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$EnclosingLoop_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$EnclosingLoop_t, f_binding), offsetof(vader_struct_vader_front_typecheck$EnclosingLoop_t, f_label) },
 		.ptr_count = 2,
 	},
-	[2400] = {
+	[2401] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$EnumHeader_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$EnumHeader_t, f_width), offsetof(vader_struct_vader_front_typecheck$EnumHeader_t, f_data) },
 		.ref_count = 2,
 	},
-	[2401] = {
+	[2402] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ErroneousCallee_t), .slot_size = 8,
 	},
-	[2402] = {
+	[2403] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FieldChainStatic_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FieldChainStatic_t, f_field_key) },
@@ -24324,7 +24330,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FieldChainStatic_t, f_static_ty) },
 		.ref_count = 1,
 	},
-	[2403] = {
+	[2404] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FillingDefault_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FillingDefault_t, f_field) },
@@ -24332,57 +24338,57 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FillingDefault_t, f_owner), offsetof(vader_struct_vader_front_typecheck$FillingDefault_t, f_span) },
 		.ref_count = 2,
 	},
-	[2404] = {
+	[2405] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FixedLength_t), .slot_size = 8,
 	},
-	[2405] = {
+	[2406] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FnCandidate_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FnCandidate_t, f_ty), offsetof(vader_struct_vader_front_typecheck$FnCandidate_t, f_symbol), offsetof(vader_struct_vader_front_typecheck$FnCandidate_t, f_decl) },
 		.ref_count = 3,
 	},
-	[2406] = {
+	[2407] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FnContext_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FnContext_t, f_return_type), offsetof(vader_struct_vader_front_typecheck$FnContext_t, f_yield_type), offsetof(vader_struct_vader_front_typecheck$FnContext_t, f_inferred_return), offsetof(vader_struct_vader_front_typecheck$FnContext_t, f_guard), offsetof(vader_struct_vader_front_typecheck$FnContext_t, f_ensures) },
 		.ref_count = 5,
 	},
-	[2407] = {
+	[2408] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FnValue_t), .slot_size = 8,
 	},
-	[2408] = {
+	[2409] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ForwardedOperator_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ForwardedOperator_t, f_signature) },
 		.ref_count = 1,
 	},
-	[2409] = {
+	[2410] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ForwardingGraph_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_nodes), offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_ids), offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_observing), offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_successors), offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_calls), offsetof(vader_struct_vader_front_typecheck$ForwardingGraph_t, f_holders) },
 		.ref_count = 6,
 	},
-	[2410] = {
+	[2411] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$FreshReads_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$FreshReads_t, f_uses), offsetof(vader_struct_vader_front_typecheck$FreshReads_t, f_constants) },
 		.ref_count = 2,
 	},
-	[2411] = {
+	[2412] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GateRuntime_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GateRuntime_t, f_gate_or_new), offsetof(vader_struct_vader_front_typecheck$GateRuntime_t, f_run_gated), offsetof(vader_struct_vader_front_typecheck$GateRuntime_t, f_lock_gates), offsetof(vader_struct_vader_front_typecheck$GateRuntime_t, f_unlock_gates), offsetof(vader_struct_vader_front_typecheck$GateRuntime_t, f_leave_gate) },
 		.ref_count = 5,
 	},
-	[2412] = {
+	[2413] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GeneratorState_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GeneratorState_t, f_decl), offsetof(vader_struct_vader_front_typecheck$GeneratorState_t, f_symbol), offsetof(vader_struct_vader_front_typecheck$GeneratorState_t, f_element) },
 		.ref_count = 3,
 	},
-	[2413] = {
+	[2414] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GrowingCall_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GrowingCall_t, f_callee) },
@@ -24390,7 +24396,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GrowingCall_t, f_from), offsetof(vader_struct_vader_front_typecheck$GrowingCall_t, f_edge), offsetof(vader_struct_vader_front_typecheck$GrowingCall_t, f_bound), offsetof(vader_struct_vader_front_typecheck$GrowingCall_t, f_span) },
 		.ref_count = 4,
 	},
-	[2414] = {
+	[2415] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GrowingName_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GrowingName_t, f_name) },
@@ -24398,31 +24404,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GrowingName_t, f_span), offsetof(vader_struct_vader_front_typecheck$GrowingName_t, f_written), offsetof(vader_struct_vader_front_typecheck$GrowingName_t, f_element) },
 		.ref_count = 3,
 	},
-	[2415] = {
+	[2416] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GuardContract_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GuardContract_t, f_decl), offsetof(vader_struct_vader_front_typecheck$GuardContract_t, f_facts), offsetof(vader_struct_vader_front_typecheck$GuardContract_t, f_params) },
 		.ref_count = 3,
 	},
-	[2416] = {
+	[2417] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GuardFact_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GuardFact_t, f_declared), offsetof(vader_struct_vader_front_typecheck$GuardFact_t, f_then_ty), offsetof(vader_struct_vader_front_typecheck$GuardFact_t, f_else_ty) },
 		.ref_count = 3,
 	},
-	[2417] = {
+	[2418] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GuardFold_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GuardFold_t, f_tested), offsetof(vader_struct_vader_front_typecheck$GuardFold_t, f_kept) },
 		.ref_count = 2,
 	},
-	[2418] = {
+	[2419] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$GuardState_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$GuardState_t, f_candidates), offsetof(vader_struct_vader_front_typecheck$GuardState_t, f_facts), offsetof(vader_struct_vader_front_typecheck$GuardState_t, f_verifying) },
 		.ref_count = 3,
 	},
-	[2419] = {
+	[2420] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImplEntry_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_module), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_trait_key), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_target), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_overload_suffix) },
@@ -24430,7 +24436,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_decl), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_trait_symbol), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_for_type), offsetof(vader_struct_vader_front_typecheck$ImplEntry_t, f_trait_args) },
 		.ref_count = 4,
 	},
-	[2420] = {
+	[2421] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImplMethod_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_trait_key) },
@@ -24438,25 +24444,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_ty), offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_decl), offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_trait_args), offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_trait_symbol), offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_for_type), offsetof(vader_struct_vader_front_typecheck$ImplMethod_t, f_return_of) },
 		.ref_count = 6,
 	},
-	[2421] = {
+	[2422] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImplRegistry_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_by_target), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_by_decl), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_by_member), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_all), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_by_base), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_specialized_args), offsetof(vader_struct_vader_front_typecheck$ImplRegistry_t, f_overloaded_bases) },
 		.ref_count = 7,
 	},
-	[2422] = {
+	[2423] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImplShape_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplShape_t, f_for_ty), offsetof(vader_struct_vader_front_typecheck$ImplShape_t, f_args), offsetof(vader_struct_vader_front_typecheck$ImplShape_t, f_span) },
 		.ref_count = 3,
 	},
-	[2423] = {
+	[2424] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImplTables_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_impl_methods), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_impl_method_traits), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_struct_implemented_traits), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_struct_traits_by_sym), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_struct_trait_args), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_impl_bounds), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_instances_apart), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_instance_impl_bases), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_iter_element_types), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_index_target_types), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_index_key_types), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_index_set_key_types), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_index_set_value_types), offsetof(vader_struct_vader_front_typecheck$ImplTables_t, f_default_returns) },
 		.ref_count = 14,
 	},
-	[2424] = {
+	[2425] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ImportedFnSig_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImportedFnSig_t, f_local), offsetof(vader_struct_vader_front_typecheck$ImportedFnSig_t, f_key) },
@@ -24464,13 +24470,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ImportedFnSig_t, f_span) },
 		.ref_count = 1,
 	},
-	[2425] = {
+	[2426] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$InstantiationGraph_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$InstantiationGraph_t, f_nodes), offsetof(vader_struct_vader_front_typecheck$InstantiationGraph_t, f_successors) },
 		.ref_count = 2,
 	},
-	[2426] = {
+	[2427] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$IsNarrow_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$IsNarrow_t, f_field_key) },
@@ -24478,41 +24484,41 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$IsNarrow_t, f_static_ty), offsetof(vader_struct_vader_front_typecheck$IsNarrow_t, f_then_ty), offsetof(vader_struct_vader_front_typecheck$IsNarrow_t, f_else_ty) },
 		.ref_count = 3,
 	},
-	[2427] = {
+	[2428] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$LaterBody_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$LaterBody_t, f_loops), offsetof(vader_struct_vader_front_typecheck$LaterBody_t, f_fn_ctx), offsetof(vader_struct_vader_front_typecheck$LaterBody_t, f_aside) },
 		.ref_count = 3,
 	},
-	[2428] = {
+	[2429] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$LayoutClash_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$LayoutClash_t, f_detail) },
 		.string_count = 1,
 	},
-	[2429] = {
+	[2430] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$LengthOfParameter_t), .slot_size = 8,
 	},
-	[2430] = {
+	[2431] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ModuleGroups_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ModuleGroups_t, f_ids), offsetof(vader_struct_vader_front_typecheck$ModuleGroups_t, f_groups), offsetof(vader_struct_vader_front_typecheck$ModuleGroups_t, f_successors), offsetof(vader_struct_vader_front_typecheck$ModuleGroups_t, f_group_of) },
 		.ref_count = 4,
 	},
-	[2431] = {
+	[2432] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$NarrowSlot_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$NarrowSlot_t, f_ty) },
 		.ref_count = 1,
 	},
-	[2432] = {
+	[2433] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$NarrowState_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_bindings), offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_fields), offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_kill_gens), offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_field_kill_gens), offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_calling_right_operands), offsetof(vader_struct_vader_front_typecheck$NarrowState_t, f_deferred_writes) },
 		.ref_count = 6,
 	},
-	[2433] = {
+	[2434] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$NarrowedSlot_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$NarrowedSlot_t, f_field_key) },
@@ -24520,31 +24526,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$NarrowedSlot_t, f_current) },
 		.ref_count = 1,
 	},
-	[2434] = {
+	[2435] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$NarrowingsAside_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$NarrowingsAside_t, f_bindings), offsetof(vader_struct_vader_front_typecheck$NarrowingsAside_t, f_fields), offsetof(vader_struct_vader_front_typecheck$NarrowingsAside_t, f_writes) },
 		.ref_count = 3,
 	},
-	[2435] = {
+	[2436] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$OverloadPick_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$OverloadPick_t, f_best), offsetof(vader_struct_vader_front_typecheck$OverloadPick_t, f_rival) },
 		.ref_count = 2,
 	},
-	[2436] = {
+	[2437] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ParamSlots_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ParamSlots_t, f_symbols), offsetof(vader_struct_vader_front_typecheck$ParamSlots_t, f_declared) },
 		.ref_count = 2,
 	},
-	[2437] = {
+	[2438] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ProjectSeed_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ProjectSeed_t, f_core_seed), offsetof(vader_struct_vader_front_typecheck$ProjectSeed_t, f_mod_index) },
 		.ref_count = 2,
 	},
-	[2438] = {
+	[2439] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$PushedNarrow_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$PushedNarrow_t, f_field_key) },
@@ -24552,19 +24558,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$PushedNarrow_t, f_prev) },
 		.ref_count = 1,
 	},
-	[2439] = {
+	[2440] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$RecordedImpl_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$RecordedImpl_t, f_decl), offsetof(vader_struct_vader_front_typecheck$RecordedImpl_t, f_for_ty), offsetof(vader_struct_vader_front_typecheck$RecordedImpl_t, f_trait_sym) },
 		.ref_count = 3,
 	},
-	[2440] = {
+	[2441] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ReturnWalk_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ReturnWalk_t, f_walked), offsetof(vader_struct_vader_front_typecheck$ReturnWalk_t, f_diags) },
 		.ref_count = 2,
 	},
-	[2441] = {
+	[2442] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$SettledAlias_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$SettledAlias_t, f_name) },
@@ -24572,43 +24578,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$SettledAlias_t, f_name_span), offsetof(vader_struct_vader_front_typecheck$SettledAlias_t, f_aliased), offsetof(vader_struct_vader_front_typecheck$SettledAlias_t, f_resolved) },
 		.ref_count = 3,
 	},
-	[2442] = {
+	[2443] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$SharedGuards_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$SharedGuards_t, f_owners), offsetof(vader_struct_vader_front_typecheck$SharedGuards_t, f_returns), offsetof(vader_struct_vader_front_typecheck$SharedGuards_t, f_ensures) },
 		.ref_count = 3,
 	},
-	[2443] = {
+	[2444] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$SpreadExpansion_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$SpreadExpansion_t, f_typed), offsetof(vader_struct_vader_front_typecheck$SpreadExpansion_t, f_diags), offsetof(vader_struct_vader_front_typecheck$SpreadExpansion_t, f_done), offsetof(vader_struct_vader_front_typecheck$SpreadExpansion_t, f_settled), offsetof(vader_struct_vader_front_typecheck$SpreadExpansion_t, f_expanding) },
 		.ref_count = 5,
 	},
-	[2444] = {
+	[2445] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$StageBase_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_modules), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_impl_tables), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_alias_types), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_alias_params), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_import_targets), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_struct_decls), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_struct_fields), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_struct_spreads), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_type_param_symbols), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_guards), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_trait_decls), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_trait_decl_owners), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_fn_decls), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_type_param_bound_traits), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_struct_bounds), offsetof(vader_struct_vader_front_typecheck$StageBase_t, f_generator_states) },
 		.ref_count = 16,
 	},
-	[2445] = {
+	[2446] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$StaticMember_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$StaticMember_t, f_owner) },
 		.ref_count = 1,
 	},
-	[2446] = {
+	[2447] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$StructFieldInfo_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$StructFieldInfo_t, f_decl), offsetof(vader_struct_vader_front_typecheck$StructFieldInfo_t, f_ty), offsetof(vader_struct_vader_front_typecheck$StructFieldInfo_t, f_owner) },
 		.ref_count = 3,
 	},
-	[2447] = {
+	[2448] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$StructSpreads_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$StructSpreads_t, f_symbol), offsetof(vader_struct_vader_front_typecheck$StructSpreads_t, f_bases) },
 		.ref_count = 2,
 	},
-	[2448] = {
+	[2449] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TagMember_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TagMember_t, f_self_hazard) },
@@ -24616,19 +24622,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TagMember_t, f_member) },
 		.ref_count = 1,
 	},
-	[2449] = {
+	[2450] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TraitMember_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TraitMember_t, f_trait_key), offsetof(vader_struct_vader_front_typecheck$TraitMember_t, f_member) },
 		.string_count = 2,
 	},
-	[2450] = {
+	[2451] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TraitScope_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TraitScope_t, f_modules), offsetof(vader_struct_vader_front_typecheck$TraitScope_t, f_excludes), offsetof(vader_struct_vader_front_typecheck$TraitScope_t, f_renamed), offsetof(vader_struct_vader_front_typecheck$TraitScope_t, f_used) },
 		.ref_count = 4,
 	},
-	[2451] = {
+	[2452] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TypeMember_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeMember_t, f_trait_key) },
@@ -24636,7 +24642,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeMember_t, f_ty), offsetof(vader_struct_vader_front_typecheck$TypeMember_t, f_decl), offsetof(vader_struct_vader_front_typecheck$TypeMember_t, f_trait_args) },
 		.ref_count = 3,
 	},
-	[2452] = {
+	[2453] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TypeParamBound_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeParamBound_t, f_name) },
@@ -24644,7 +24650,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeParamBound_t, f_traits) },
 		.ref_count = 1,
 	},
-	[2453] = {
+	[2454] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TypeParamTest_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeParamTest_t, f_described) },
@@ -24652,25 +24658,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypeParamTest_t, f_scrutinee), offsetof(vader_struct_vader_front_typecheck$TypeParamTest_t, f_tested), offsetof(vader_struct_vader_front_typecheck$TypeParamTest_t, f_origin) },
 		.ref_count = 3,
 	},
-	[2454] = {
+	[2455] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TypedProgram_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_resolved), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_expr_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_into_coercions), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_local_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_unwritten_locals), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_empty_array_inits), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_decl_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_extern_c_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_impl_method_decl_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_param_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_call_site_params), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_type_expr_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_struct_decls), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_identity_compared), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_trait_decls), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_fn_decls), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_trait_decl_owners), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_impl_tables), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_narrow), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_import_targets), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_external_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_namespace_exports), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_namespace_fn_overloads), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_range_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_field_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_source_location_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_equals_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_iterator_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_decorator_target_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_intrinsic_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_runtime_symbol), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_compiler_decorator_symbols), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_gate_runtime), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_guards), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_shared_guards), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_imported_fn_overloads), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_trait_scopes), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_ufcs_receiver_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_chosen_fns), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_chosen_impl_methods), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_overloaded_members), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_literals_past_default), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_static_members), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_type_param_bound_traits), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_struct_bounds), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_fn_aliases), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_infer_solutions), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_enclosing_impl_params), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_default_body_params), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_impl_param_forwards), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_struct_fields), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_struct_spreads), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_type_param_symbols), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_current_fn_ctx), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_generator_states), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_generator_bodies), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_let_type_aliases), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_const_decls), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_extern_libraries), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_extern_interfaces), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_decorator_uses), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_decorator_reads), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_enum_decls), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_fn_needs_concrete_instances), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_fn_observes_type_params), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_type_param_tests), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_fn_display_dispatches), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_enum_data_reads), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_widened_arguments), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_walked_types), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_dot_variant_slots), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_loop_stack), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_loop_target_labels), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_jump_labels), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_jump_targets), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_const_walk), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_return_walk), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_callees), offsetof(vader_struct_vader_front_typecheck$TypedProgram_t, f_call_sites) },
 		.ref_count = 79,
 	},
-	[2455] = {
+	[2456] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$TypedProject_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$TypedProject_t, f_modules), offsetof(vader_struct_vader_front_typecheck$TypedProject_t, f_fresh) },
 		.ref_count = 2,
 	},
-	[2456] = {
+	[2457] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$UfcsResult_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$UfcsResult_t, f_curried), offsetof(vader_struct_vader_front_typecheck$UfcsResult_t, f_winner), offsetof(vader_struct_vader_front_typecheck$UfcsResult_t, f_rival), offsetof(vader_struct_vader_front_typecheck$UfcsResult_t, f_converted) },
 		.ref_count = 4,
 	},
-	[2457] = {
+	[2458] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$UnmetBound_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$UnmetBound_t, f_reason) },
@@ -24678,17 +24684,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$UnmetBound_t, f_bound), offsetof(vader_struct_vader_front_typecheck$UnmetBound_t, f_required), offsetof(vader_struct_vader_front_typecheck$UnmetBound_t, f_arg) },
 		.ref_count = 3,
 	},
-	[2458] = {
+	[2459] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$UnsettledCallee_t), .slot_size = 8,
 	},
-	[2459] = {
+	[2460] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$ValueReads_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$ValueReads_t, f_consts), offsetof(vader_struct_vader_front_typecheck$ValueReads_t, f_literals) },
 		.ref_count = 2,
 	},
-	[2460] = {
+	[2461] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$VariadicArguments_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$VariadicArguments_t, f_field) },
@@ -24696,31 +24702,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$VariadicArguments_t, f_type), offsetof(vader_struct_vader_front_typecheck$VariadicArguments_t, f_elements) },
 		.ref_count = 2,
 	},
-	[2461] = {
+	[2462] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$WalkPosition_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$WalkPosition_t, f_fn_ctx), offsetof(vader_struct_vader_front_typecheck$WalkPosition_t, f_enclosing_impl_params), offsetof(vader_struct_vader_front_typecheck$WalkPosition_t, f_loop_stack), offsetof(vader_struct_vader_front_typecheck$WalkPosition_t, f_narrow), offsetof(vader_struct_vader_front_typecheck$WalkPosition_t, f_default_body_params) },
 		.ref_count = 5,
 	},
-	[2462] = {
+	[2463] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$WalkedDecl_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$WalkedDecl_t, f_decl), offsetof(vader_struct_vader_front_typecheck$WalkedDecl_t, f_typed), offsetof(vader_struct_vader_front_typecheck$WalkedDecl_t, f_diags), offsetof(vader_struct_vader_front_typecheck$WalkedDecl_t, f_locals) },
 		.ref_count = 4,
 	},
-	[2463] = {
+	[2464] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_front_typecheck$WidenedArgument_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_front_typecheck$WidenedArgument_t, f_span) },
 		.ref_count = 1,
 	},
-	[2464] = {
+	[2465] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ArrayMemberUse_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ArrayMemberUse_t, f_element) },
 		.ref_count = 1,
 	},
-	[2465] = {
+	[2466] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$BlockCtx_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$BlockCtx_t, f_loop_id) },
@@ -24728,7 +24734,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$BlockCtx_t, f_defers) },
 		.ref_count = 1,
 	},
-	[2466] = {
+	[2467] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$BodyTemplate_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$BodyTemplate_t, f_binding_name) },
@@ -24736,73 +24742,73 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$BodyTemplate_t, f_binding_symbol), offsetof(vader_struct_vader_lower$BodyTemplate_t, f_element_type), offsetof(vader_struct_vader_lower$BodyTemplate_t, f_user_body), offsetof(vader_struct_vader_lower$BodyTemplate_t, f_pattern) },
 		.ref_count = 4,
 	},
-	[2467] = {
+	[2468] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$BodyWalk_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$BodyWalk_t, f_captures), offsetof(vader_struct_vader_lower$BodyWalk_t, f_ctx) },
 		.ref_count = 2,
 	},
-	[2468] = {
+	[2469] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CallTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CallTarget_t, f_callee), offsetof(vader_struct_vader_lower$CallTarget_t, f_owner), offsetof(vader_struct_vader_lower$CallTarget_t, f_decl), offsetof(vader_struct_vader_lower$CallTarget_t, f_args) },
 		.ref_count = 4,
 	},
-	[2469] = {
+	[2470] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CalleeMismatch_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CalleeMismatch_t, f_span), offsetof(vader_struct_vader_lower$CalleeMismatch_t, f_recorded), offsetof(vader_struct_vader_lower$CalleeMismatch_t, f_observed) },
 		.ref_count = 3,
 	},
-	[2470] = {
+	[2471] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CalleeVerifier_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CalleeVerifier_t, f_mismatches), offsetof(vader_struct_vader_lower$CalleeVerifier_t, f_seen), offsetof(vader_struct_vader_lower$CalleeVerifier_t, f_members) },
 		.ref_count = 3,
 	},
-	[2471] = {
+	[2472] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$Capture_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$Capture_t, f_symbol), offsetof(vader_struct_vader_lower$Capture_t, f_type) },
 		.ref_count = 2,
 	},
-	[2472] = {
+	[2473] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CaptureSet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CaptureSet_t, f_scope), offsetof(vader_struct_vader_lower$CaptureSet_t, f_list), offsetof(vader_struct_vader_lower$CaptureSet_t, f_seen) },
 		.ref_count = 3,
 	},
-	[2473] = {
+	[2474] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CellInit_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CellInit_t, f_value), offsetof(vader_struct_vader_lower$CellInit_t, f_slot_type) },
 		.ref_count = 2,
 	},
-	[2474] = {
+	[2475] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CfAppend_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CfAppend_t, f_span), offsetof(vader_struct_vader_lower$CfAppend_t, f_target), offsetof(vader_struct_vader_lower$CfAppend_t, f_args) },
 		.ref_count = 3,
 	},
-	[2475] = {
+	[2476] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ClosureAnalysis_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ClosureAnalysis_t, f_cell_symbols), offsetof(vader_struct_vader_lower$ClosureAnalysis_t, f_lambda_captures), offsetof(vader_struct_vader_lower$ClosureAnalysis_t, f_defer_captures) },
 		.ref_count = 3,
 	},
-	[2476] = {
+	[2477] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ConsumerCall_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ConsumerCall_t, f_target), offsetof(vader_struct_vader_lower$ConsumerCall_t, f_signature), offsetof(vader_struct_vader_lower$ConsumerCall_t, f_shape), offsetof(vader_struct_vader_lower$ConsumerCall_t, f_subst), offsetof(vader_struct_vader_lower$ConsumerCall_t, f_chain), offsetof(vader_struct_vader_lower$ConsumerCall_t, f_instance) },
 		.ref_count = 6,
 	},
-	[2477] = {
+	[2478] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ConsumerShape_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ConsumerShape_t, f_symbol), offsetof(vader_struct_vader_lower$ConsumerShape_t, f_type_params) },
 		.ref_count = 2,
 	},
-	[2478] = {
+	[2479] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$CopiedResult_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CopiedResult_t, f_negative) },
@@ -24812,37 +24818,37 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$CopiedResult_t, f_reader), offsetof(vader_struct_vader_lower$CopiedResult_t, f_freeing), offsetof(vader_struct_vader_lower$CopiedResult_t, f_result), offsetof(vader_struct_vader_lower$CopiedResult_t, f_copy), offsetof(vader_struct_vader_lower$CopiedResult_t, f_count) },
 		.ref_count = 5,
 	},
-	[2479] = {
+	[2480] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$Crossing_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$Crossing_t, f_import_param), offsetof(vader_struct_vader_lower$Crossing_t, f_argument) },
 		.ref_count = 2,
 	},
-	[2480] = {
+	[2481] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$DefaultSite_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$DefaultSite_t, f_ctx), offsetof(vader_struct_vader_lower$DefaultSite_t, f_owner) },
 		.ref_count = 2,
 	},
-	[2481] = {
+	[2482] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$DefaultThunk_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$DefaultThunk_t, f_symbol), offsetof(vader_struct_vader_lower$DefaultThunk_t, f_type) },
 		.ref_count = 2,
 	},
-	[2482] = {
+	[2483] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$EntryTypes_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$EntryTypes_t, f_typed), offsetof(vader_struct_vader_lower$EntryTypes_t, f_subst) },
 		.ref_count = 2,
 	},
-	[2483] = {
+	[2484] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$EnumTable_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$EnumTable_t, f_enum_type), offsetof(vader_struct_vader_lower$EnumTable_t, f_symbol) },
 		.ref_count = 2,
 	},
-	[2484] = {
+	[2485] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$EnvSlot_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$EnvSlot_t, f_field) },
@@ -24850,17 +24856,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$EnvSlot_t, f_value_type) },
 		.ref_count = 1,
 	},
-	[2485] = {
+	[2486] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$EqualsTarget_t),
 		.slot_size = 8,
 	},
-	[2486] = {
+	[2487] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$FluentCombinator_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$FluentCombinator_t, f_receiver), offsetof(vader_struct_vader_lower$FluentCombinator_t, f_fn_arg) },
 		.ref_count = 2,
 	},
-	[2487] = {
+	[2488] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$FnLowerCtx_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_function_name) },
@@ -24868,25 +24874,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_project), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_entry), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_typed), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_subst), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_types), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_return_type), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_blocks), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_lifted_context), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_comptime_bindings), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_bound_operands), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_gen_inline_sink), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_instance), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_inline_consumer), offsetof(vader_struct_vader_lower$FnLowerCtx_t, f_jump_frames) },
 		.ref_count = 14,
 	},
-	[2488] = {
+	[2489] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$FreeFnTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$FreeFnTarget_t, f_symbol), offsetof(vader_struct_vader_lower$FreeFnTarget_t, f_params) },
 		.ref_count = 2,
 	},
-	[2489] = {
+	[2490] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenBuild_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenBuild_t, f_self_sym), offsetof(vader_struct_vader_lower$GenBuild_t, f_state_ty), offsetof(vader_struct_vader_lower$GenBuild_t, f_step), offsetof(vader_struct_vader_lower$GenBuild_t, f_span), offsetof(vader_struct_vader_lower$GenBuild_t, f_states), offsetof(vader_struct_vader_lower$GenBuild_t, f_field_map), offsetof(vader_struct_vader_lower$GenBuild_t, f_fields), offsetof(vader_struct_vader_lower$GenBuild_t, f_loop_stack), offsetof(vader_struct_vader_lower$GenBuild_t, f_fn_ctx) },
 		.ref_count = 9,
 	},
-	[2490] = {
+	[2491] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenComboLayer_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenComboLayer_t, f_decl), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_subst), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_owner), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_loopvar), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_inner), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_arg_sym), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_arg_expr), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_arg_slot), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_output_elem), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_instance), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_prelude), offsetof(vader_struct_vader_lower$GenComboLayer_t, f_extra_sources) },
 		.ref_count = 12,
 	},
-	[2491] = {
+	[2492] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenInlineSink_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenInlineSink_t, f_binding_name) },
@@ -24894,25 +24900,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenInlineSink_t, f_binding_symbol), offsetof(vader_struct_vader_lower$GenInlineSink_t, f_element_type), offsetof(vader_struct_vader_lower$GenInlineSink_t, f_body) },
 		.ref_count = 3,
 	},
-	[2492] = {
+	[2493] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenSourceBinding_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenSourceBinding_t, f_source), offsetof(vader_struct_vader_lower$GenSourceBinding_t, f_loopvar), offsetof(vader_struct_vader_lower$GenSourceBinding_t, f_inner), offsetof(vader_struct_vader_lower$GenSourceBinding_t, f_prelude) },
 		.ref_count = 4,
 	},
-	[2493] = {
+	[2494] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenSourceCall_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenSourceCall_t, f_decl), offsetof(vader_struct_vader_lower$GenSourceCall_t, f_owner), offsetof(vader_struct_vader_lower$GenSourceCall_t, f_signature), offsetof(vader_struct_vader_lower$GenSourceCall_t, f_subst), offsetof(vader_struct_vader_lower$GenSourceCall_t, f_args), offsetof(vader_struct_vader_lower$GenSourceCall_t, f_instance) },
 		.ref_count = 6,
 	},
-	[2494] = {
+	[2495] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$GenSourceLoop_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenSourceLoop_t, f_loopvar_span), offsetof(vader_struct_vader_lower$GenSourceLoop_t, f_inner), offsetof(vader_struct_vader_lower$GenSourceLoop_t, f_prelude) },
 		.ref_count = 3,
 	},
-	[2495] = {
+	[2496] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower$GenericFnInstance_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenericFnInstance_t, f_mangled), offsetof(vader_struct_vader_lower$GenericFnInstance_t, f_owner_module), offsetof(vader_struct_vader_lower$GenericFnInstance_t, f_key) },
@@ -24920,13 +24926,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$GenericFnInstance_t, f_fn_symbol), offsetof(vader_struct_vader_lower$GenericFnInstance_t, f_type_args) },
 		.ref_count = 2,
 	},
-	[2496] = {
+	[2497] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$InlineConsumer_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$InlineConsumer_t, f_param), offsetof(vader_struct_vader_lower$InlineConsumer_t, f_chain), offsetof(vader_struct_vader_lower$InlineConsumer_t, f_result), offsetof(vader_struct_vader_lower$InlineConsumer_t, f_result_type) },
 		.ref_count = 4,
 	},
-	[2497] = {
+	[2498] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$InlineInstance_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$InlineInstance_t, f_label_suffix) },
@@ -24934,37 +24940,37 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$InlineInstance_t, f_clones) },
 		.ref_count = 1,
 	},
-	[2498] = {
+	[2499] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$IntrinsicTarget_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$IntrinsicTarget_t, f_forwarder), offsetof(vader_struct_vader_lower$IntrinsicTarget_t, f_forwarding), offsetof(vader_struct_vader_lower$IntrinsicTarget_t, f_signature) },
 		.ref_count = 3,
 	},
-	[2499] = {
+	[2500] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$IterChain_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$IterChain_t, f_range_lower), offsetof(vader_struct_vader_lower$IterChain_t, f_range_upper), offsetof(vader_struct_vader_lower$IterChain_t, f_element_type), offsetof(vader_struct_vader_lower$IterChain_t, f_array_expr), offsetof(vader_struct_vader_lower$IterChain_t, f_source), offsetof(vader_struct_vader_lower$IterChain_t, f_gen_layer), offsetof(vader_struct_vader_lower$IterChain_t, f_gen_source), offsetof(vader_struct_vader_lower$IterChain_t, f_iter_expr), offsetof(vader_struct_vader_lower$IterChain_t, f_span), offsetof(vader_struct_vader_lower$IterChain_t, f_bound_lower), offsetof(vader_struct_vader_lower$IterChain_t, f_bound_upper), offsetof(vader_struct_vader_lower$IterChain_t, f_bound_source) },
 		.ref_count = 12,
 	},
-	[2500] = {
+	[2501] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$JumpFrame_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$JumpFrame_t, f_exit), offsetof(vader_struct_vader_lower$JumpFrame_t, f_resume) },
 		.ptr_count = 2,
 	},
-	[2501] = {
+	[2502] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$LiftedFnContext_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LiftedFnContext_t, f_env_symbol), offsetof(vader_struct_vader_lower$LiftedFnContext_t, f_env_type), offsetof(vader_struct_vader_lower$LiftedFnContext_t, f_captures) },
 		.ref_count = 3,
 	},
-	[2502] = {
+	[2503] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$LiteralSpread_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LiteralSpread_t, f_symbol), offsetof(vader_struct_vader_lower$LiteralSpread_t, f_type), offsetof(vader_struct_vader_lower$LiteralSpread_t, f_fields) },
 		.ref_count = 3,
 	},
-	[2503] = {
+	[2504] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$LoopBinding_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LoopBinding_t, f_name) },
@@ -24972,7 +24978,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LoopBinding_t, f_symbol), offsetof(vader_struct_vader_lower$LoopBinding_t, f_pattern) },
 		.ref_count = 2,
 	},
-	[2504] = {
+	[2505] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$LoopFrame_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LoopFrame_t, f_label) },
@@ -24980,19 +24986,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LoopFrame_t, f_step) },
 		.ref_count = 1,
 	},
-	[2505] = {
+	[2506] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$LowerProjectCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_evaluated), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_loaded), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_typed), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_impls), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_fn_symbols), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_singleton_slots), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_opt_misses), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_callee_verifier), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_instance_bindings), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_inlining_callees), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_impl_member_ids), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_clone_origins), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_consumers), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_non_consumers), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_core_symbols), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_comptime_value_by_symbol_id), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_local_symbol_indices), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_closures), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_closure_modules), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_synth_decls), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_globals), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_concat_fn_syms), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_entry_decls), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_default_thunks), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_c_readers), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_extern_values), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_expanding_defaults), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_enum_data_consts), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_enum_value_consts), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_enum_table_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_lambda_seq), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_fn_instances), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_fn_instance_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_seen_mangled), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_nongeneric_imported_fns), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_nongeneric_imported_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_nongeneric_imported_consts), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_nongeneric_imported_const_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_awaiting_value), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_awaited_consts), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_materialized_impl_keys), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_materialized_struct_mangles), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_typed_by_display), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_referenced_impl_mangles), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_referenced_intrinsics), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_forwarders), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_virtually_dispatched_traits), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_constructed_struct_symbols), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_array_member_uses), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_generic_impl_recv_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_seen_generic_impl_recv), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_generic_collected), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_member_instance_queue), offsetof(vader_struct_vader_lower$LowerProjectCtx_t, f_diags) },
 		.ref_count = 54,
 	},
-	[2506] = {
+	[2507] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$Lowering_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$Lowering_t, f_awaited), offsetof(vader_struct_vader_lower$Lowering_t, f_ctx), offsetof(vader_struct_vader_lower$Lowering_t, f_project) },
 		.ref_count = 3,
 	},
-	[2507] = {
+	[2508] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$MemberInstance_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$MemberInstance_t, f_mangled) },
@@ -25000,25 +25006,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$MemberInstance_t, f_entry), offsetof(vader_struct_vader_lower$MemberInstance_t, f_member), offsetof(vader_struct_vader_lower$MemberInstance_t, f_target), offsetof(vader_struct_vader_lower$MemberInstance_t, f_type_args), offsetof(vader_struct_vader_lower$MemberInstance_t, f_bindings), offsetof(vader_struct_vader_lower$MemberInstance_t, f_owner) },
 		.ref_count = 6,
 	},
-	[2508] = {
+	[2509] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$MemberSource_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$MemberSource_t, f_decl), offsetof(vader_struct_vader_lower$MemberSource_t, f_typed), offsetof(vader_struct_vader_lower$MemberSource_t, f_subst) },
 		.ref_count = 3,
 	},
-	[2509] = {
+	[2510] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$MismatchPair_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$MismatchPair_t, f_first) },
 		.ref_count = 1,
 	},
-	[2510] = {
+	[2511] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ObservedEach_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ObservedEach_t, f_parts) },
 		.ref_count = 1,
 	},
-	[2511] = {
+	[2512] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ObservedFn_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ObservedFn_t, f_trait_key), offsetof(vader_struct_vader_lower$ObservedFn_t, f_name) },
@@ -25026,29 +25032,29 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ObservedFn_t, f_decl) },
 		.ref_count = 1,
 	},
-	[2512] = {
+	[2513] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ObservedIndirect_t),
 		.slot_size = 8,
 	},
-	[2513] = {
+	[2514] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ObservedNoCall_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ObservedNoCall_t, f_what) },
 		.string_count = 1,
 	},
-	[2514] = {
+	[2515] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ObservedVirtual_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ObservedVirtual_t, f_trait_key), offsetof(vader_struct_vader_lower$ObservedVirtual_t, f_member) },
 		.string_count = 2,
 	},
-	[2515] = {
+	[2516] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$OpTraitInfo_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$OpTraitInfo_t, f_trait_key), offsetof(vader_struct_vader_lower$OpTraitInfo_t, f_method_name) },
 		.string_count = 2,
 	},
-	[2516] = {
+	[2517] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$OptMiss_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$OptMiss_t, f_pass), offsetof(vader_struct_vader_lower$OptMiss_t, f_note) },
@@ -25056,13 +25062,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$OptMiss_t, f_span) },
 		.ref_count = 1,
 	},
-	[2517] = {
+	[2518] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$OutputCell_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$OutputCell_t, f_declaration), offsetof(vader_struct_vader_lower$OutputCell_t, f_reference) },
 		.ref_count = 2,
 	},
-	[2518] = {
+	[2519] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower$PendingFnInstance_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$PendingFnInstance_t, f_module_id), offsetof(vader_struct_vader_lower$PendingFnInstance_t, f_key) },
@@ -25070,13 +25076,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$PendingFnInstance_t, f_decl) },
 		.ref_count = 1,
 	},
-	[2519] = {
+	[2520] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$RangeLoopControl_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$RangeLoopControl_t, f_cond), offsetof(vader_struct_vader_lower$RangeLoopControl_t, f_step) },
 		.ref_count = 2,
 	},
-	[2520] = {
+	[2521] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ReachedIntrinsic_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ReachedIntrinsic_t, f_member) },
@@ -25084,13 +25090,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ReachedIntrinsic_t, f_signature) },
 		.ref_count = 1,
 	},
-	[2521] = {
+	[2522] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$RecordedVirtual_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$RecordedVirtual_t, f_trait_key) },
 		.string_count = 1,
 	},
-	[2522] = {
+	[2523] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$ResourceField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ResourceField_t, f_name) },
@@ -25098,29 +25104,29 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$ResourceField_t, f_type), offsetof(vader_struct_vader_lower$ResourceField_t, f_kind) },
 		.ref_count = 2,
 	},
-	[2523] = {
+	[2524] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$SingletonSlots_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$SingletonSlots_t, f_state), offsetof(vader_struct_vader_lower$SingletonSlots_t, f_instance) },
 		.ref_count = 2,
 	},
-	[2524] = {
+	[2525] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$SplicedLanding_t),
 		.slot_size = 8,
 	},
-	[2525] = {
+	[2526] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$StepShape_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$StepShape_t, f_type), offsetof(vader_struct_vader_lower$StepShape_t, f_element), offsetof(vader_struct_vader_lower$StepShape_t, f_stop) },
 		.ref_count = 3,
 	},
-	[2526] = {
+	[2527] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$UfcsMember_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$UfcsMember_t, f_symbol), offsetof(vader_struct_vader_lower$UfcsMember_t, f_arg_types), offsetof(vader_struct_vader_lower$UfcsMember_t, f_forwarding) },
 		.ref_count = 3,
 	},
-	[2527] = {
+	[2528] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$VirtualTarget_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$VirtualTarget_t, f_trait_key) },
@@ -25128,25 +25134,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$VirtualTarget_t, f_params) },
 		.ref_count = 1,
 	},
-	[2528] = {
+	[2529] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$WalkCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$WalkCtx_t, f_typed), offsetof(vader_struct_vader_lower$WalkCtx_t, f_symbol_index), offsetof(vader_struct_vader_lower$WalkCtx_t, f_analysis) },
 		.ref_count = 3,
 	},
-	[2529] = {
+	[2530] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$WitModules_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$WitModules_t, f_typed), offsetof(vader_struct_vader_lower$WitModules_t, f_declarations) },
 		.ref_count = 2,
 	},
-	[2530] = {
+	[2531] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$WitWalk_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$WitWalk_t, f_modules), offsetof(vader_struct_vader_lower$WitWalk_t, f_entries) },
 		.ref_count = 2,
 	},
-	[2531] = {
+	[2532] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower$Written_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$Written_t, f_module) },
@@ -25154,31 +25160,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower$Written_t, f_expr) },
 		.ref_count = 1,
 	},
-	[2532] = {
+	[2533] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$AccessorConst_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$AccessorConst_t, f_accessor) },
 		.string_count = 1,
 	},
-	[2533] = {
+	[2534] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$AggregateDataPoolEntry_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$AggregateDataPoolEntry_t, f_literal) },
 		.ref_count = 1,
 	},
-	[2534] = {
+	[2535] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$ConstFnWrap_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$ConstFnWrap_t, f_fn_symbol), offsetof(vader_struct_vader_lower_ir$ConstFnWrap_t, f_call_type) },
 		.ref_count = 2,
 	},
-	[2535] = {
+	[2536] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$ConstRoute_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$ConstRoute_t, f_symbol), offsetof(vader_struct_vader_lower_ir$ConstRoute_t, f_type), offsetof(vader_struct_vader_lower_ir$ConstRoute_t, f_storage) },
 		.ref_count = 3,
 	},
-	[2536] = {
+	[2537] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$GlobalSlot_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$GlobalSlot_t, f_name), offsetof(vader_struct_vader_lower_ir$GlobalSlot_t, f_module), offsetof(vader_struct_vader_lower_ir$GlobalSlot_t, f_module_name) },
@@ -25186,65 +25192,65 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$GlobalSlot_t, f_type) },
 		.ref_count = 1,
 	},
-	[2537] = {
+	[2538] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$InlineConst_t),
 		.slot_size = 8,
 	},
-	[2538] = {
+	[2539] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoopTurns_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoopTurns_t, f_counter), offsetof(vader_struct_vader_lower_ir$LoopTurns_t, f_start), offsetof(vader_struct_vader_lower_ir$LoopTurns_t, f_bound) },
 		.ref_count = 3,
 	},
-	[2539] = {
+	[2540] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredArrayLen_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredArrayLen_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredArrayLen_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredArrayLen_t, f_target) },
 		.ref_count = 3,
 	},
-	[2540] = {
+	[2541] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredArrayLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredArrayLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredArrayLit_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredArrayLit_t, f_elements) },
 		.ref_count = 3,
 	},
-	[2541] = {
+	[2542] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredArrayPush_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredArrayPush_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredArrayPush_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredArrayPush_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredArrayPush_t, f_value) },
 		.ref_count = 4,
 	},
-	[2542] = {
+	[2543] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredArraySlice_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredArraySlice_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredArraySlice_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredArraySlice_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredArraySlice_t, f_lo), offsetof(vader_struct_vader_lower_ir$LoweredArraySlice_t, f_hi) },
 		.ref_count = 5,
 	},
-	[2543] = {
+	[2544] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredAssign_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredAssign_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredAssign_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredAssign_t, f_value) },
 		.ref_count = 3,
 	},
-	[2544] = {
+	[2545] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredBinary_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredBinary_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredBinary_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredBinary_t, f_left), offsetof(vader_struct_vader_lower_ir$LoweredBinary_t, f_right) },
 		.ref_count = 4,
 	},
-	[2545] = {
+	[2546] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredBlock_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredBlock_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredBlock_t, f_stmts), offsetof(vader_struct_vader_lower_ir$LoweredBlock_t, f_trailing) },
 		.ref_count = 4,
 	},
-	[2546] = {
+	[2547] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredBoolLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredBoolLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredBoolLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2547] = {
+	[2548] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredBreak_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredBreak_t, f_label) },
@@ -25252,43 +25258,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredBreak_t, f_span) },
 		.ref_count = 1,
 	},
-	[2548] = {
+	[2549] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredCall_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCall_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCall_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredCall_t, f_callee), offsetof(vader_struct_vader_lower_ir$LoweredCall_t, f_args) },
 		.ref_count = 4,
 	},
-	[2549] = {
+	[2550] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredCast_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCast_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCast_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredCast_t, f_value) },
 		.ref_count = 3,
 	},
-	[2550] = {
+	[2551] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredCellGet_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCellGet_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCellGet_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredCellGet_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredCellGet_t, f_value_type) },
 		.ref_count = 4,
 	},
-	[2551] = {
+	[2552] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredCellNew_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCellNew_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCellNew_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredCellNew_t, f_value), offsetof(vader_struct_vader_lower_ir$LoweredCellNew_t, f_value_type) },
 		.ref_count = 4,
 	},
-	[2552] = {
+	[2553] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredCellSet_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCellSet_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCellSet_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredCellSet_t, f_value), offsetof(vader_struct_vader_lower_ir$LoweredCellSet_t, f_value_type) },
 		.ref_count = 4,
 	},
-	[2553] = {
+	[2554] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredCharLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredCharLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredCharLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2554] = {
+	[2555] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredConstDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredConstDecl_t, f_mangled) },
@@ -25296,7 +25302,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredConstDecl_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredConstDecl_t, f_value), offsetof(vader_struct_vader_lower_ir$LoweredConstDecl_t, f_origin) },
 		.ref_count = 3,
 	},
-	[2555] = {
+	[2556] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredContinue_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredContinue_t, f_label) },
@@ -25304,31 +25310,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredContinue_t, f_span) },
 		.ref_count = 1,
 	},
-	[2556] = {
+	[2557] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredDataConst_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredDataConst_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredDataConst_t, f_type) },
 		.ref_count = 2,
 	},
-	[2557] = {
+	[2558] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredDeferPopExec_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredDeferPopExec_t, f_span) },
 		.ref_count = 1,
 	},
-	[2558] = {
+	[2559] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredDeferPush_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredDeferPush_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredDeferPush_t, f_thunk) },
 		.ref_count = 2,
 	},
-	[2559] = {
+	[2560] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredExprStmt_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredExprStmt_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredExprStmt_t, f_expr) },
 		.ref_count = 2,
 	},
-	[2560] = {
+	[2561] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredFieldAccess_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredFieldAccess_t, f_field) },
@@ -25336,13 +25342,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredFieldAccess_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredFieldAccess_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredFieldAccess_t, f_target) },
 		.ref_count = 3,
 	},
-	[2561] = {
+	[2562] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredFloatLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredFloatLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredFloatLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2562] = {
+	[2563] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredFnDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_mangled), offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_intrinsic) },
@@ -25350,43 +25356,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_params), offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_return_type), offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_body), offsetof(vader_struct_vader_lower_ir$LoweredFnDecl_t, f_origin) },
 		.ref_count = 4,
 	},
-	[2563] = {
+	[2564] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredGlobalGet_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredGlobalGet_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredGlobalGet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2564] = {
+	[2565] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredGlobalSet_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredGlobalSet_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredGlobalSet_t, f_value) },
 		.ref_count = 2,
 	},
-	[2565] = {
+	[2566] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredIdent_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIdent_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredIdent_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredIdent_t, f_symbol) },
 		.ref_count = 3,
 	},
-	[2566] = {
+	[2567] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredIf_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIf_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredIf_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredIf_t, f_cond), offsetof(vader_struct_vader_lower_ir$LoweredIf_t, f_then_block), offsetof(vader_struct_vader_lower_ir$LoweredIf_t, f_else_block) },
 		.ref_count = 5,
 	},
-	[2567] = {
+	[2568] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredIndex_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIndex_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredIndex_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredIndex_t, f_target), offsetof(vader_struct_vader_lower_ir$LoweredIndex_t, f_index) },
 		.ref_count = 4,
 	},
-	[2568] = {
+	[2569] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredIntLit_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIntLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredIntLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2569] = {
+	[2570] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t, f_name) },
@@ -25394,7 +25400,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t, f_args), offsetof(vader_struct_vader_lower_ir$LoweredIntrinsicCall_t, f_param_types) },
 		.ref_count = 4,
 	},
-	[2570] = {
+	[2571] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredLabelledBlock_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLabelledBlock_t, f_label) },
@@ -25402,7 +25408,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLabelledBlock_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredLabelledBlock_t, f_body) },
 		.ref_count = 2,
 	},
-	[2571] = {
+	[2572] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredLet_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLet_t, f_name) },
@@ -25410,7 +25416,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLet_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredLet_t, f_symbol), offsetof(vader_struct_vader_lower_ir$LoweredLet_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredLet_t, f_value) },
 		.ref_count = 4,
 	},
-	[2572] = {
+	[2573] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredLoop_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_label) },
@@ -25418,13 +25424,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_cond), offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_body), offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_step), offsetof(vader_struct_vader_lower_ir$LoweredLoop_t, f_turns) },
 		.ref_count = 5,
 	},
-	[2573] = {
+	[2574] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredMakeClosure_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredMakeClosure_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredMakeClosure_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredMakeClosure_t, f_fn_symbol), offsetof(vader_struct_vader_lower_ir$LoweredMakeClosure_t, f_env) },
 		.ref_count = 4,
 	},
-	[2574] = {
+	[2575] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredModule_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredModule_t, f_module_id), offsetof(vader_struct_vader_lower_ir$LoweredModule_t, f_display_path) },
@@ -25432,13 +25438,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredModule_t, f_decls) },
 		.ref_count = 1,
 	},
-	[2575] = {
+	[2576] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredNullLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredNullLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredNullLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2576] = {
+	[2577] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredParam_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredParam_t, f_name) },
@@ -25446,7 +25452,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredParam_t, f_symbol), offsetof(vader_struct_vader_lower_ir$LoweredParam_t, f_type) },
 		.ref_count = 2,
 	},
-	[2577] = {
+	[2578] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredProject_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_entry) },
@@ -25454,13 +25460,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_modules), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_vtable_entries), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_data_pool), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_globals), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_libraries), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_interfaces), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_wit_functions), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_wit_types), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_const_fn_wrap), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_const_inline), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_const_fresh_copy), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_const_routes), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_identity_compared), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_trait_membership), offsetof(vader_struct_vader_lower_ir$LoweredProject_t, f_dispatched_instances) },
 		.ref_count = 15,
 	},
-	[2578] = {
+	[2579] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredReturn_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredReturn_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredReturn_t, f_value) },
 		.ref_count = 2,
 	},
-	[2579] = {
+	[2580] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredStringLit_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStringLit_t, f_value) },
@@ -25468,7 +25474,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStringLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredStringLit_t, f_type) },
 		.ref_count = 2,
 	},
-	[2580] = {
+	[2581] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredStructDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructDecl_t, f_mangled) },
@@ -25476,7 +25482,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructDecl_t, f_fields), offsetof(vader_struct_vader_lower_ir$LoweredStructDecl_t, f_origin) },
 		.ref_count = 2,
 	},
-	[2581] = {
+	[2582] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredStructField_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructField_t, f_name) },
@@ -25484,13 +25490,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructField_t, f_type) },
 		.ref_count = 1,
 	},
-	[2582] = {
+	[2583] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredStructLit_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructLit_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredStructLit_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredStructLit_t, f_fields) },
 		.ref_count = 3,
 	},
-	[2583] = {
+	[2584] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredStructLitField_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructLitField_t, f_name) },
@@ -25498,25 +25504,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredStructLitField_t, f_value) },
 		.ref_count = 1,
 	},
-	[2584] = {
+	[2585] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredTypeCheck_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredTypeCheck_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredTypeCheck_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredTypeCheck_t, f_value), offsetof(vader_struct_vader_lower_ir$LoweredTypeCheck_t, f_check_type) },
 		.ref_count = 4,
 	},
-	[2585] = {
+	[2586] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredTypeConst_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredTypeConst_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredTypeConst_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredTypeConst_t, f_value) },
 		.ref_count = 3,
 	},
-	[2586] = {
+	[2587] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredUnary_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredUnary_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredUnary_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredUnary_t, f_operand) },
 		.ref_count = 3,
 	},
-	[2587] = {
+	[2588] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredUnionField_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredUnionField_t, f_field) },
@@ -25524,7 +25530,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredUnionField_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredUnionField_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredUnionField_t, f_target) },
 		.ref_count = 3,
 	},
-	[2588] = {
+	[2589] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredUnreachable_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredUnreachable_t, f_reason) },
@@ -25532,7 +25538,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredUnreachable_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredUnreachable_t, f_type) },
 		.ref_count = 2,
 	},
-	[2589] = {
+	[2590] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredVirtualCall_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_trait_name), offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_method) },
@@ -25540,7 +25546,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_type), offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_receiver), offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_args), offsetof(vader_struct_vader_lower_ir$LoweredVirtualCall_t, f_param_types) },
 		.ref_count = 5,
 	},
-	[2590] = {
+	[2591] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$LoweredVtableEntry_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredVtableEntry_t, f_instance_key) },
@@ -25550,23 +25556,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredVtableEntry_t, f_struct_type), offsetof(vader_struct_vader_lower_ir$LoweredVtableEntry_t, f_fn_symbol), offsetof(vader_struct_vader_lower_ir$LoweredVtableEntry_t, f_row_traits) },
 		.ref_count = 3,
 	},
-	[2591] = {
+	[2592] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$LoweredYield_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$LoweredYield_t, f_span), offsetof(vader_struct_vader_lower_ir$LoweredYield_t, f_value) },
 		.ref_count = 2,
 	},
-	[2592] = {
+	[2593] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$MentionKinds_t),
 		.slot_size = 8,
 	},
-	[2593] = {
+	[2594] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_lower_ir$PooledConst_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$PooledConst_t, f_copied_by) },
 		.ptr_count = 1,
 	},
-	[2594] = {
+	[2595] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$PrimDataPoolEntry_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$PrimDataPoolEntry_t, f_element_type_name) },
@@ -25574,43 +25580,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$PrimDataPoolEntry_t, f_items) },
 		.ref_count = 1,
 	},
-	[2595] = {
+	[2596] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_ir$StrDataPoolEntry_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_ir$StrDataPoolEntry_t, f_values) },
 		.ref_count = 1,
 	},
-	[2596] = {
+	[2597] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_optimise$AnalyzeCtx_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_optimise$AnalyzeCtx_t, f_aliases), offsetof(vader_struct_vader_lower_optimise$AnalyzeCtx_t, f_closures), offsetof(vader_struct_vader_lower_optimise$AnalyzeCtx_t, f_escaped), offsetof(vader_struct_vader_lower_optimise$AnalyzeCtx_t, f_bound) },
 		.ref_count = 4,
 	},
-	[2597] = {
+	[2598] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_optimise$ClosureAlias_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_optimise$ClosureAlias_t, f_fn_sym), offsetof(vader_struct_vader_lower_optimise$ClosureAlias_t, f_env_type) },
 		.ref_count = 2,
 	},
-	[2598] = {
+	[2599] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_optimise$CountedLoop_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_optimise$CountedLoop_t, f_body), offsetof(vader_struct_vader_lower_optimise$CountedLoop_t, f_turns) },
 		.ref_count = 2,
 	},
-	[2599] = {
+	[2600] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_lower_optimise$PurityCtx_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_lower_optimise$PurityCtx_t, f_by_mangle), offsetof(vader_struct_vader_lower_optimise$PurityCtx_t, f_by_sym_id), offsetof(vader_struct_vader_lower_optimise$PurityCtx_t, f_memo) },
 		.ref_count = 3,
 	},
-	[2600] = {
+	[2601] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$BasicBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$BasicBlock_t, f_instructions), offsetof(vader_struct_vader_midir$BasicBlock_t, f_terminator), offsetof(vader_struct_vader_midir$BasicBlock_t, f_span) },
 		.ref_count = 3,
 	},
-	[2601] = {
+	[2602] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGExternDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_mangled), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_extern_name), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_intrinsic) },
@@ -25618,7 +25624,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_params), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_return_type), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_origin), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_library), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_wasm_interface), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_wit), offsetof(vader_struct_vader_midir$CFGExternDecl_t, f_wit_types) },
 		.ref_count = 7,
 	},
-	[2602] = {
+	[2603] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGFunction_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGFunction_t, f_mangled) },
@@ -25626,7 +25632,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGFunction_t, f_params), offsetof(vader_struct_vader_midir$CFGFunction_t, f_return_type), offsetof(vader_struct_vader_midir$CFGFunction_t, f_locals), offsetof(vader_struct_vader_midir$CFGFunction_t, f_blocks), offsetof(vader_struct_vader_midir$CFGFunction_t, f_origin), offsetof(vader_struct_vader_midir$CFGFunction_t, f_scalarised_results) },
 		.ref_count = 6,
 	},
-	[2603] = {
+	[2604] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGLocal_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGLocal_t, f_name) },
@@ -25634,7 +25640,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGLocal_t, f_type), offsetof(vader_struct_vader_midir$CFGLocal_t, f_symbol) },
 		.ref_count = 2,
 	},
-	[2604] = {
+	[2605] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGModule_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGModule_t, f_module_id), offsetof(vader_struct_vader_midir$CFGModule_t, f_display_path) },
@@ -25642,7 +25648,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGModule_t, f_functions), offsetof(vader_struct_vader_midir$CFGModule_t, f_externs), offsetof(vader_struct_vader_midir$CFGModule_t, f_struct_decls) },
 		.ref_count = 3,
 	},
-	[2605] = {
+	[2606] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGParam_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGParam_t, f_name) },
@@ -25650,13 +25656,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGParam_t, f_symbol), offsetof(vader_struct_vader_midir$CFGParam_t, f_type) },
 		.ref_count = 2,
 	},
-	[2606] = {
+	[2607] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGProject_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGProject_t, f_modules), offsetof(vader_struct_vader_midir$CFGProject_t, f_vtable_entries), offsetof(vader_struct_vader_midir$CFGProject_t, f_strings), offsetof(vader_struct_vader_midir$CFGProject_t, f_data_pool), offsetof(vader_struct_vader_midir$CFGProject_t, f_globals), offsetof(vader_struct_vader_midir$CFGProject_t, f_trait_membership), offsetof(vader_struct_vader_midir$CFGProject_t, f_dispatched_instances) },
 		.ref_count = 7,
 	},
-	[2607] = {
+	[2608] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGStructDecl_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGStructDecl_t, f_mangled) },
@@ -25664,7 +25670,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGStructDecl_t, f_fields), offsetof(vader_struct_vader_midir$CFGStructDecl_t, f_origin), offsetof(vader_struct_vader_midir$CFGStructDecl_t, f_c_headers) },
 		.ref_count = 3,
 	},
-	[2608] = {
+	[2609] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CFGStructField_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGStructField_t, f_name) },
@@ -25672,63 +25678,63 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CFGStructField_t, f_type) },
 		.ref_count = 1,
 	},
-	[2609] = {
+	[2610] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CallGraph_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CallGraph_t, f_graph), offsetof(vader_struct_vader_midir$CallGraph_t, f_nodes), offsetof(vader_struct_vader_midir$CallGraph_t, f_index) },
 		.ref_count = 3,
 	},
-	[2610] = {
+	[2611] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CalleeIndex_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CalleeIndex_t, f_resolution), offsetof(vader_struct_vader_midir$CalleeIndex_t, f_virtual_targets) },
 		.ref_count = 2,
 	},
-	[2611] = {
+	[2612] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CalleeLookup_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CalleeLookup_t, f_fn_by_mangle), offsetof(vader_struct_vader_midir$CalleeLookup_t, f_fn_by_symbol), offsetof(vader_struct_vader_midir$CalleeLookup_t, f_import_by_mangle), offsetof(vader_struct_vader_midir$CalleeLookup_t, f_import_by_symbol) },
 		.ref_count = 4,
 	},
-	[2612] = {
+	[2613] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CfgResolution_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$CfgResolution_t, f_functions), offsetof(vader_struct_vader_midir$CfgResolution_t, f_externs), offsetof(vader_struct_vader_midir$CfgResolution_t, f_slots) },
 		.ref_count = 3,
 	},
-	[2613] = {
+	[2614] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$CondReach_t),
 		.slot_size = 8,
 	},
-	[2614] = {
+	[2615] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstBool_t),
 		.slot_size = 8,
 	},
-	[2615] = {
+	[2616] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstChar_t),
 		.slot_size = 8,
 	},
-	[2616] = {
+	[2617] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstFloat_t),
 		.slot_size = 8,
 	},
-	[2617] = {
+	[2618] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstInt_t),
 		.slot_size = 8,
 	},
-	[2618] = {
+	[2619] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstNull_t),
 		.slot_size = 8,
 	},
-	[2619] = {
+	[2620] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstString_t),
 		.slot_size = 8,
 	},
-	[2620] = {
+	[2621] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ConstVoid_t),
 		.slot_size = 8,
 	},
-	[2621] = {
+	[2622] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$FnCtx_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$FnCtx_t, f_current) },
@@ -25738,69 +25744,69 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$FnCtx_t, f_project), offsetof(vader_struct_vader_midir$FnCtx_t, f_origin), offsetof(vader_struct_vader_midir$FnCtx_t, f_return_type), offsetof(vader_struct_vader_midir$FnCtx_t, f_params), offsetof(vader_struct_vader_midir$FnCtx_t, f_locals), offsetof(vader_struct_vader_midir$FnCtx_t, f_local_by_sym_id), offsetof(vader_struct_vader_midir$FnCtx_t, f_blocks), offsetof(vader_struct_vader_midir$FnCtx_t, f_loop_stack) },
 		.ref_count = 8,
 	},
-	[2622] = {
+	[2623] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$FnMetadata_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$FnMetadata_t, f_extern_name) },
 		.string_count = 1,
 	},
-	[2623] = {
+	[2624] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ForeignCallbacks_t),
 		.slot_size = 8,
 	},
-	[2624] = {
+	[2625] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$IndirectCalls_t),
 		.slot_size = 8,
 	},
-	[2625] = {
+	[2626] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArrayGet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArrayGet_t, f_span), offsetof(vader_struct_vader_midir$InstrArrayGet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2626] = {
+	[2627] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArrayLen_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArrayLen_t, f_span) },
 		.ref_count = 1,
 	},
-	[2627] = {
+	[2628] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArrayNew_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArrayNew_t, f_span), offsetof(vader_struct_vader_midir$InstrArrayNew_t, f_type), offsetof(vader_struct_vader_midir$InstrArrayNew_t, f_elements) },
 		.ref_count = 3,
 	},
-	[2628] = {
+	[2629] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArrayPush_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArrayPush_t, f_span) },
 		.ref_count = 1,
 	},
-	[2629] = {
+	[2630] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArraySet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArraySet_t, f_span) },
 		.ref_count = 1,
 	},
-	[2630] = {
+	[2631] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrArraySlice_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrArraySlice_t, f_span), offsetof(vader_struct_vader_midir$InstrArraySlice_t, f_type) },
 		.ref_count = 2,
 	},
-	[2631] = {
+	[2632] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrBinOp_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrBinOp_t, f_span), offsetof(vader_struct_vader_midir$InstrBinOp_t, f_type) },
 		.ref_count = 2,
 	},
-	[2632] = {
+	[2633] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrCall_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCall_t, f_span), offsetof(vader_struct_vader_midir$InstrCall_t, f_dsts), offsetof(vader_struct_vader_midir$InstrCall_t, f_callee), offsetof(vader_struct_vader_midir$InstrCall_t, f_args), offsetof(vader_struct_vader_midir$InstrCall_t, f_type) },
 		.ref_count = 5,
 	},
-	[2633] = {
+	[2634] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir$InstrCallIndirect_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCallIndirect_t, f_dst) },
@@ -25808,55 +25814,55 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCallIndirect_t, f_span), offsetof(vader_struct_vader_midir$InstrCallIndirect_t, f_args), offsetof(vader_struct_vader_midir$InstrCallIndirect_t, f_fn_type), offsetof(vader_struct_vader_midir$InstrCallIndirect_t, f_type) },
 		.ref_count = 4,
 	},
-	[2634] = {
+	[2635] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrCast_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCast_t, f_span), offsetof(vader_struct_vader_midir$InstrCast_t, f_type) },
 		.ref_count = 2,
 	},
-	[2635] = {
+	[2636] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrCellGet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCellGet_t, f_span), offsetof(vader_struct_vader_midir$InstrCellGet_t, f_value_type) },
 		.ref_count = 2,
 	},
-	[2636] = {
+	[2637] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrCellNew_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCellNew_t, f_span), offsetof(vader_struct_vader_midir$InstrCellNew_t, f_value_type) },
 		.ref_count = 2,
 	},
-	[2637] = {
+	[2638] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrCellSet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrCellSet_t, f_span), offsetof(vader_struct_vader_midir$InstrCellSet_t, f_value_type) },
 		.ref_count = 2,
 	},
-	[2638] = {
+	[2639] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrConst_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrConst_t, f_span), offsetof(vader_struct_vader_midir$InstrConst_t, f_value), offsetof(vader_struct_vader_midir$InstrConst_t, f_type) },
 		.ref_count = 3,
 	},
-	[2639] = {
+	[2640] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrDataConst_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrDataConst_t, f_span), offsetof(vader_struct_vader_midir$InstrDataConst_t, f_type) },
 		.ref_count = 2,
 	},
-	[2640] = {
+	[2641] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir$InstrDeferPopExec_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrDeferPopExec_t, f_span) },
 		.ref_count = 1,
 	},
-	[2641] = {
+	[2642] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrDeferPush_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrDeferPush_t, f_span) },
 		.ref_count = 1,
 	},
-	[2642] = {
+	[2643] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrFieldGet_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFieldGet_t, f_field) },
@@ -25864,7 +25870,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFieldGet_t, f_span), offsetof(vader_struct_vader_midir$InstrFieldGet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2643] = {
+	[2644] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrFieldSet_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFieldSet_t, f_field) },
@@ -25872,31 +25878,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFieldSet_t, f_span) },
 		.ref_count = 1,
 	},
-	[2644] = {
+	[2645] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrFnAddr_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFnAddr_t, f_span), offsetof(vader_struct_vader_midir$InstrFnAddr_t, f_fn_symbol), offsetof(vader_struct_vader_midir$InstrFnAddr_t, f_type) },
 		.ref_count = 3,
 	},
-	[2645] = {
+	[2646] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrFnRef_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrFnRef_t, f_span), offsetof(vader_struct_vader_midir$InstrFnRef_t, f_fn_symbol), offsetof(vader_struct_vader_midir$InstrFnRef_t, f_type) },
 		.ref_count = 3,
 	},
-	[2646] = {
+	[2647] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrGlobalGet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrGlobalGet_t, f_span), offsetof(vader_struct_vader_midir$InstrGlobalGet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2647] = {
+	[2648] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrGlobalSet_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrGlobalSet_t, f_span), offsetof(vader_struct_vader_midir$InstrGlobalSet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2648] = {
+	[2649] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrIntrinsic_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrIntrinsic_t, f_dst) },
@@ -25906,43 +25912,43 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrIntrinsic_t, f_span), offsetof(vader_struct_vader_midir$InstrIntrinsic_t, f_args), offsetof(vader_struct_vader_midir$InstrIntrinsic_t, f_param_types) },
 		.ref_count = 3,
 	},
-	[2649] = {
+	[2650] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrMakeClosure_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrMakeClosure_t, f_span), offsetof(vader_struct_vader_midir$InstrMakeClosure_t, f_fn_symbol), offsetof(vader_struct_vader_midir$InstrMakeClosure_t, f_type) },
 		.ref_count = 3,
 	},
-	[2650] = {
+	[2651] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrMove_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrMove_t, f_span) },
 		.ref_count = 1,
 	},
-	[2651] = {
+	[2652] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrStructNew_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrStructNew_t, f_span), offsetof(vader_struct_vader_midir$InstrStructNew_t, f_type), offsetof(vader_struct_vader_midir$InstrStructNew_t, f_fields) },
 		.ref_count = 3,
 	},
-	[2652] = {
+	[2653] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrTypeCheck_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrTypeCheck_t, f_span), offsetof(vader_struct_vader_midir$InstrTypeCheck_t, f_check_type) },
 		.ref_count = 2,
 	},
-	[2653] = {
+	[2654] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrTypeConst_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrTypeConst_t, f_span), offsetof(vader_struct_vader_midir$InstrTypeConst_t, f_type), offsetof(vader_struct_vader_midir$InstrTypeConst_t, f_value_type) },
 		.ref_count = 3,
 	},
-	[2654] = {
+	[2655] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrUnOp_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrUnOp_t, f_span), offsetof(vader_struct_vader_midir$InstrUnOp_t, f_type) },
 		.ref_count = 2,
 	},
-	[2655] = {
+	[2656] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir$InstrUnionFieldGet_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrUnionFieldGet_t, f_field) },
@@ -25950,7 +25956,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrUnionFieldGet_t, f_span), offsetof(vader_struct_vader_midir$InstrUnionFieldGet_t, f_type) },
 		.ref_count = 2,
 	},
-	[2656] = {
+	[2657] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir$InstrUnionFieldSet_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrUnionFieldSet_t, f_field) },
@@ -25958,7 +25964,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrUnionFieldSet_t, f_span) },
 		.ref_count = 1,
 	},
-	[2657] = {
+	[2658] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$InstrVirtualCall_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrVirtualCall_t, f_dst) },
@@ -25968,13 +25974,13 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$InstrVirtualCall_t, f_span), offsetof(vader_struct_vader_midir$InstrVirtualCall_t, f_args), offsetof(vader_struct_vader_midir$InstrVirtualCall_t, f_type), offsetof(vader_struct_vader_midir$InstrVirtualCall_t, f_param_types) },
 		.ref_count = 4,
 	},
-	[2658] = {
+	[2659] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$Liveness_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$Liveness_t, f_live_in) },
 		.ref_count = 1,
 	},
-	[2659] = {
+	[2660] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$LoopFrame_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$LoopFrame_t, f_label) },
@@ -25982,35 +25988,35 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$LoopFrame_t, f_step) },
 		.ref_count = 1,
 	},
-	[2660] = {
+	[2661] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$MutableBlock_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$MutableBlock_t, f_instructions), offsetof(vader_struct_vader_midir$MutableBlock_t, f_terminator), offsetof(vader_struct_vader_midir$MutableBlock_t, f_span) },
 		.ref_count = 3,
 	},
-	[2661] = {
+	[2662] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$OperandEdges_t),
 		.slot_size = 8,
 	},
-	[2662] = {
+	[2663] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ProjectCtx_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$ProjectCtx_t, f_strings), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_string_index), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_const_fn_wrap), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_const_inline), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_const_fresh_copy), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_extern_callbacks), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_diags), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_globals), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_slots), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_data_pool), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_identity_compared), offsetof(vader_struct_vader_midir$ProjectCtx_t, f_shared_structs) },
 		.ref_count = 12,
 	},
-	[2663] = {
+	[2664] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$ShrinkSummary_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$ShrinkSummary_t, f_calls), offsetof(vader_struct_vader_midir$ShrinkSummary_t, f_may_shrink) },
 		.ref_count = 2,
 	},
-	[2664] = {
+	[2665] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$SlotTypes_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$SlotTypes_t, f_fields), offsetof(vader_struct_vader_midir$SlotTypes_t, f_plain_fields), offsetof(vader_struct_vader_midir$SlotTypes_t, f_callees), offsetof(vader_struct_vader_midir$SlotTypes_t, f_function_params), offsetof(vader_struct_vader_midir$SlotTypes_t, f_import_params) },
 		.ref_count = 5,
 	},
-	[2665] = {
+	[2666] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$StorageCheck_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$StorageCheck_t, f_where) },
@@ -26018,31 +26024,31 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$StorageCheck_t, f_function), offsetof(vader_struct_vader_midir$StorageCheck_t, f_slots), offsetof(vader_struct_vader_midir$StorageCheck_t, f_diags) },
 		.ref_count = 3,
 	},
-	[2666] = {
+	[2667] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$TakenFunctions_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TakenFunctions_t, f_as_values), offsetof(vader_struct_vader_midir$TakenFunctions_t, f_as_addresses) },
 		.ref_count = 2,
 	},
-	[2667] = {
+	[2668] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$TermBranch_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TermBranch_t, f_span) },
 		.ref_count = 1,
 	},
-	[2668] = {
+	[2669] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$TermCondBranch_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TermCondBranch_t, f_span) },
 		.ref_count = 1,
 	},
-	[2669] = {
+	[2670] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$TermReturn_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TermReturn_t, f_span), offsetof(vader_struct_vader_midir$TermReturn_t, f_values) },
 		.ref_count = 2,
 	},
-	[2670] = {
+	[2671] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$TermUnreachable_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TermUnreachable_t, f_reason) },
@@ -26050,23 +26056,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir$TermUnreachable_t, f_span) },
 		.ref_count = 1,
 	},
-	[2671] = {
+	[2672] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir$UnknownCallee_t),
 		.slot_size = 8,
 	},
-	[2672] = {
+	[2673] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_optimise$AnnotatedProject_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_optimise$AnnotatedProject_t, f_project), offsetof(vader_struct_vader_midir_optimise$AnnotatedProject_t, f_stats) },
 		.ref_count = 2,
 	},
-	[2673] = {
+	[2674] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_optimise$EscapeResult_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_optimise$EscapeResult_t, f_escaping), offsetof(vader_struct_vader_midir_optimise$EscapeResult_t, f_alias_of), offsetof(vader_struct_vader_midir_optimise$EscapeResult_t, f_alias_from) },
 		.ref_count = 3,
 	},
-	[2674] = {
+	[2675] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_optimise$EscapeSite_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_optimise$EscapeSite_t, f_type_name) },
@@ -26074,21 +26080,21 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_optimise$EscapeSite_t, f_span) },
 		.ref_count = 1,
 	},
-	[2675] = {
+	[2676] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_optimise$EscapeStats_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_optimise$EscapeStats_t, f_heap_sites) },
 		.ref_count = 1,
 	},
-	[2676] = {
+	[2677] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir_optimise$SlotVal_t),
 		.slot_size = 8,
 	},
-	[2677] = {
+	[2678] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_pipeline$CfgPassOptions_t), .slot_size = 8,
 	},
-	[2678] = {
+	[2679] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_ranges$FunctionRanges_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$FunctionRanges_t, f_mangled) },
@@ -26096,19 +26102,19 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$FunctionRanges_t, f_sites) },
 		.ref_count = 1,
 	},
-	[2679] = {
+	[2680] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_ranges$RangeContext_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeContext_t, f_locals), offsetof(vader_struct_vader_midir_ranges$RangeContext_t, f_types), offsetof(vader_struct_vader_midir_ranges$RangeContext_t, f_shrinks) },
 		.ref_count = 3,
 	},
-	[2680] = {
+	[2681] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir_ranges$RangeFlow_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeFlow_t, f_states), offsetof(vader_struct_vader_midir_ranges$RangeFlow_t, f_headers), offsetof(vader_struct_vader_midir_ranges$RangeFlow_t, f_widenings), offsetof(vader_struct_vader_midir_ranges$RangeFlow_t, f_dirty), offsetof(vader_struct_vader_midir_ranges$RangeFlow_t, f_thresholds) },
 		.ref_count = 5,
 	},
-	[2681] = {
+	[2682] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_midir_ranges$RangeSite_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeSite_t, f_what) },
@@ -26116,29 +26122,29 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeSite_t, f_span) },
 		.ref_count = 1,
 	},
-	[2682] = {
+	[2683] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_ranges$RangeState_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeState_t, f_intervals), offsetof(vader_struct_vader_midir_ranges$RangeState_t, f_differences), offsetof(vader_struct_vader_midir_ranges$RangeState_t, f_lengths) },
 		.ref_count = 3,
 	},
-	[2683] = {
+	[2684] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_ranges$RangeTally_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_ranges$RangeTally_t, f_accesses), offsetof(vader_struct_vader_midir_ranges$RangeTally_t, f_checked) },
 		.ref_count = 2,
 	},
-	[2684] = {
+	[2685] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_ranges$VerdictCounts_t), .slot_size = 8,
 	},
-	[2685] = {
+	[2686] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_value__return$NullableReturn_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_value__return$NullableReturn_t, f_fields), offsetof(vader_struct_vader_midir_value__return$NullableReturn_t, f_struct_type) },
 		.ref_count = 2,
 	},
-	[2686] = {
+	[2687] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_value__return$ReturnShape_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_value__return$ReturnShape_t, f_forward_to) },
@@ -26146,17 +26152,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_value__return$ReturnShape_t, f_elements), offsetof(vader_struct_vader_midir_value__return$ReturnShape_t, f_rebuilt) },
 		.ref_count = 2,
 	},
-	[2687] = {
+	[2688] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_value__return$ReturnsNull_t), .slot_size = 8,
 	},
-	[2688] = {
+	[2689] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_midir_value__return$ReturnsStruct_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_midir_value__return$ReturnsStruct_t, f_fields), offsetof(vader_struct_vader_midir_value__return$ReturnsStruct_t, f_type) },
 		.ref_count = 2,
 	},
-	[2689] = {
+	[2690] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_pipeline$BuildRequest_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$BuildRequest_t, f_project_root) },
@@ -26166,7 +26172,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$BuildRequest_t, f_include_paths), offsetof(vader_struct_vader_pipeline$BuildRequest_t, f_target), offsetof(vader_struct_vader_pipeline$BuildRequest_t, f_seed_targets), offsetof(vader_struct_vader_pipeline$BuildRequest_t, f_overlay) },
 		.ref_count = 4,
 	},
-	[2690] = {
+	[2691] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_pipeline$CfgBytecode_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_entry), offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_exit_threads) },
@@ -26174,7 +26180,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_pre_diags), offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_lower_diags), offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_in_scope_files), offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_generated), offsetof(vader_struct_vader_pipeline$CfgBytecode_t, f_module) },
 		.ref_count = 5,
 	},
-	[2691] = {
+	[2692] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline$EvaluatedPipeline_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_file) },
@@ -26182,7 +26188,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_loaded), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_typed), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_evaluated), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_resolver_diags), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_typecheck_diags), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_comptime_diags), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_include_path_flags), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_view), offsetof(vader_struct_vader_pipeline$EvaluatedPipeline_t, f_overlay) },
 		.ref_count = 9,
 	},
-	[2692] = {
+	[2693] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_pipeline$LoweredEntry_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_entry) },
@@ -26190,47 +26196,47 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_lowered), offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_pre_diags), offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_lower_diags), offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_in_scope_files), offsetof(vader_struct_vader_pipeline$LoweredEntry_t, f_generated) },
 		.ref_count = 5,
 	},
-	[2693] = {
+	[2694] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$CheckInput_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$CheckInput_t, f_project), offsetof(vader_struct_vader_pipeline_check$CheckInput_t, f_result), offsetof(vader_struct_vader_pipeline_check$CheckInput_t, f_effects), offsetof(vader_struct_vader_pipeline_check$CheckInput_t, f_shown) },
 		.ref_count = 4,
 	},
-	[2694] = {
+	[2695] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$CheckScope_t), .slot_size = 8,
 	},
-	[2695] = {
+	[2696] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$CheckSpec_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$CheckSpec_t, f_name) },
 		.string_count = 1,
 	},
-	[2696] = {
+	[2697] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_pipeline_check$Checked_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$Checked_t, f_program), offsetof(vader_struct_vader_pipeline_check$Checked_t, f_key) },
 		.ref_count = 2,
 	},
-	[2697] = {
+	[2698] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$CheckedProject_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$CheckedProject_t, f_result), offsetof(vader_struct_vader_pipeline_check$CheckedProject_t, f_effects) },
 		.ref_count = 2,
 	},
-	[2698] = {
+	[2699] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$DeadCode_t), .slot_size = 8,
 	},
-	[2699] = {
+	[2700] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$DeepCopies_t), .slot_size = 8,
 	},
-	[2700] = {
+	[2701] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_pipeline_check$Frozen_t),
 		.slot_size = 8,
 	},
-	[2701] = {
+	[2702] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$Invocation_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$Invocation_t, f_stage) },
@@ -26238,7 +26244,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$Invocation_t, f_key) },
 		.ref_count = 1,
 	},
-	[2702] = {
+	[2703] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$ModuleBodies_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$ModuleBodies_t, f_module_id) },
@@ -26246,39 +26252,39 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$ModuleBodies_t, f_loaded), offsetof(vader_struct_vader_pipeline_check$ModuleBodies_t, f_core_seed), offsetof(vader_struct_vader_pipeline_check$ModuleBodies_t, f_name_index) },
 		.ref_count = 3,
 	},
-	[2703] = {
+	[2704] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$StageKey_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_check$StageKey_t, f_module) },
 		.string_count = 1,
 	},
-	[2704] = {
+	[2705] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$TaskFaults_t), .slot_size = 8,
 	},
-	[2705] = {
+	[2706] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$UncoveredUses_t), .slot_size = 8,
 	},
-	[2706] = {
+	[2707] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$UnusedExports_t), .slot_size = 8,
 	},
-	[2707] = {
+	[2708] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$UnusedImports_t), .slot_size = 8,
 	},
-	[2708] = {
+	[2709] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_check$Widening_t), .slot_size = 8,
 	},
-	[2709] = {
+	[2710] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_comptime__vm$BakeScope_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_comptime__vm$BakeScope_t, f_layouts), offsetof(vader_struct_vader_pipeline_comptime__vm$BakeScope_t, f_program) },
 		.ref_count = 2,
 	},
-	[2710] = {
+	[2711] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_pipeline_comptime__vm$StagedDecl_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_comptime__vm$StagedDecl_t, f_callee) },
@@ -26286,23 +26292,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_pipeline_comptime__vm$StagedDecl_t, f_decl), offsetof(vader_struct_vader_pipeline_comptime__vm$StagedDecl_t, f_reached) },
 		.ref_count = 2,
 	},
-	[2711] = {
+	[2712] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_support_fixpoint$Graph_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_fixpoint$Graph_t, f_successors) },
 		.ref_count = 1,
 	},
-	[2712] = {
+	[2713] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_fixpoint$TarjanWalk_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_order), offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_low), offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_on_stack), offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_stack), offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_frame_nodes), offsetof(vader_struct_vader_support_fixpoint$TarjanWalk_t, f_frame_tried) },
 		.ref_count = 6,
 	},
-	[2713] = {
+	[2714] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_integer$Interval_t), .slot_size = 8,
 	},
-	[2714] = {
+	[2715] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_integer$MachineInteger_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_integer$MachineInteger_t, f_name) },
@@ -26310,7 +26316,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_integer$MachineInteger_t, f_values) },
 		.ref_count = 1,
 	},
-	[2715] = {
+	[2716] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$BuildLog_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$BuildLog_t, f_note) },
@@ -26318,23 +26324,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$BuildLog_t, f_passes), offsetof(vader_struct_vader_support_profile$BuildLog_t, f_stages), offsetof(vader_struct_vader_support_profile$BuildLog_t, f_built) },
 		.ref_count = 3,
 	},
-	[2716] = {
+	[2717] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$Counters_t), .slot_size = 8,
 	},
-	[2717] = {
+	[2718] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$PassTime_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$PassTime_t, f_name) },
 		.string_count = 1,
 	},
-	[2718] = {
+	[2719] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$PassTotals_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$PassTotals_t, f_change) },
 		.ref_count = 1,
 	},
-	[2719] = {
+	[2720] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$Profiler_t), .slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$Profiler_t, f_open) },
@@ -26342,79 +26348,79 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$Profiler_t, f_totals), offsetof(vader_struct_vader_support_profile$Profiler_t, f_start) },
 		.ref_count = 2,
 	},
-	[2720] = {
+	[2721] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_profile$StageTime_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_profile$StageTime_t, f_name) },
 		.string_count = 1,
 	},
-	[2721] = {
+	[2722] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_target$AllTargets_t), .slot_size = 8,
 	},
-	[2722] = {
+	[2723] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_vader_support_target$HostBodies_t), .slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_support_target$HostBodies_t, f_target) },
 		.ref_count = 1,
 	},
-	[2723] = {
+	[2724] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_support_target$Target_t),
 		.slot_size = 8,
 	},
-	[2724] = {
+	[2725] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ArrayVal_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ArrayVal_t, f_elements), offsetof(vader_struct_vader_vm$ArrayVal_t, f_raw) },
 		.ref_count = 2,
 	},
-	[2725] = {
+	[2726] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ArrayView_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ArrayView_t, f_elements) },
 		.ref_count = 1,
 	},
-	[2726] = {
+	[2727] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Binding_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$Binding_t, f_state) },
 		.ref_count = 1,
 	},
-	[2727] = {
+	[2728] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Blocks_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$Blocks_t, f_leaders), offsetof(vader_struct_vader_vm$Blocks_t, f_block_at), offsetof(vader_struct_vader_vm$Blocks_t, f_entry_depth), offsetof(vader_struct_vader_vm$Blocks_t, f_entry), offsetof(vader_struct_vader_vm$Blocks_t, f_work), offsetof(vader_struct_vader_vm$Blocks_t, f_queued) },
 		.ref_count = 6,
 	},
-	[2728] = {
+	[2729] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ChannelWaiter_t),
 		.slot_size = 8,
 	},
-	[2729] = {
+	[2730] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$CopyWalk_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$CopyWalk_t, f_types), offsetof(vader_struct_vader_vm$CopyWalk_t, f_sources), offsetof(vader_struct_vader_vm$CopyWalk_t, f_kept_ids), offsetof(vader_struct_vader_vm$CopyWalk_t, f_copies) },
 		.ref_count = 4,
 	},
-	[2730] = {
+	[2731] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$DebugController_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$DebugController_t, f_breakpoints), offsetof(vader_struct_vader_vm$DebugController_t, f_on_pause), offsetof(vader_struct_vader_vm$DebugController_t, f_on_fatal_trap) },
 		.ref_count = 3,
 	},
-	[2731] = {
+	[2732] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$DebugSession_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$DebugSession_t, f_controller) },
 		.ref_count = 1,
 	},
-	[2732] = {
+	[2733] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$FnVal_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$FnVal_t, f_env) },
 		.ptr_count = 1,
 	},
-	[2733] = {
+	[2734] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ForeignCall_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ForeignCall_t, f_nominal_result) },
@@ -26422,23 +26428,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ForeignCall_t, f_result_mirror) },
 		.ref_count = 1,
 	},
-	[2734] = {
+	[2735] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Frame_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$Frame_t, f_stack), offsetof(vader_struct_vader_vm$Frame_t, f_payload), offsetof(vader_struct_vader_vm$Frame_t, f_tag) },
 		.ref_count = 3,
 	},
-	[2735] = {
+	[2736] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$FunctionTags_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$FunctionTags_t, f_depth), offsetof(vader_struct_vader_vm$FunctionTags_t, f_stack) },
 		.ref_count = 2,
 	},
-	[2736] = {
+	[2737] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$FusedBranch_t),
 		.slot_size = 8,
 	},
-	[2737] = {
+	[2738] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$GuestThread_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$GuestThread_t, f_site) },
@@ -26446,50 +26452,50 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$GuestThread_t, f_machine) },
 		.ref_count = 1,
 	},
-	[2738] = {
+	[2739] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$GuestThreads_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$GuestThreads_t, f_live), offsetof(vader_struct_vader_vm$GuestThreads_t, f_entry_machine), offsetof(vader_struct_vader_vm$GuestThreads_t, f_lock_waiters), offsetof(vader_struct_vader_vm$GuestThreads_t, f_channel_waiters) },
 		.ref_count = 4,
 	},
-	[2739] = {
+	[2740] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$HostOk_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$HostOk_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2740] = {
+	[2741] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$LentArray_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$LentArray_t, f_target) },
 		.ref_count = 1,
 	},
-	[2741] = {
+	[2742] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$LentStruct_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$LentStruct_t, f_target), offsetof(vader_struct_vader_vm$LentStruct_t, f_fields) },
 		.ref_count = 2,
 	},
-	[2742] = {
+	[2743] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$NominalVal_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$NominalVal_t, f_inner) },
 		.ptr_count = 1,
 	},
-	[2743] = {
+	[2744] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$NullVal_t),
 		.slot_size = 8,
 	},
-	[2744] = {
+	[2745] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ObjVal_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ObjVal_t, f_bytes), offsetof(vader_struct_vader_vm$ObjVal_t, f_slots) },
 		.ref_count = 2,
 	},
-	[2745] = {
+	[2746] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Ok_t), .slot_size = 8,
 	},
-	[2746] = {
+	[2747] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$PauseCtx_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseCtx_t, f_reason), offsetof(vader_struct_vader_vm$PauseCtx_t, f_text) },
@@ -26497,7 +26503,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseCtx_t, f_frames), offsetof(vader_struct_vader_vm$PauseCtx_t, f_threads) },
 		.ref_count = 2,
 	},
-	[2747] = {
+	[2748] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$PauseFrame_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseFrame_t, f_function_name), offsetof(vader_struct_vader_vm$PauseFrame_t, f_file) },
@@ -26505,7 +26511,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseFrame_t, f_locals) },
 		.ref_count = 1,
 	},
-	[2748] = {
+	[2749] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$PauseThread_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseThread_t, f_name) },
@@ -26513,7 +26519,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseThread_t, f_stack) },
 		.ref_count = 1,
 	},
-	[2749] = {
+	[2750] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$PauseVar_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseVar_t, f_name), offsetof(vader_struct_vader_vm$PauseVar_t, f_value) },
@@ -26521,17 +26527,17 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$PauseVar_t, f_children) },
 		.ref_count = 1,
 	},
-	[2750] = {
+	[2751] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Pending_t),
 		.slot_size = 8,
 	},
-	[2751] = {
+	[2752] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ProgramIo_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ProgramIo_t, f_write) },
 		.ref_count = 1,
 	},
-	[2752] = {
+	[2753] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$RegFunction_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RegFunction_t, f_name) },
@@ -26539,7 +26545,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RegFunction_t, f_ops), offsetof(vader_struct_vader_vm$RegFunction_t, f_words), offsetof(vader_struct_vader_vm$RegFunction_t, f_origin), offsetof(vader_struct_vader_vm$RegFunction_t, f_kinds), offsetof(vader_struct_vader_vm$RegFunction_t, f_consts), offsetof(vader_struct_vader_vm$RegFunction_t, f_const_tags), offsetof(vader_struct_vader_vm$RegFunction_t, f_values), offsetof(vader_struct_vader_vm$RegFunction_t, f_boxed), offsetof(vader_struct_vader_vm$RegFunction_t, f_virtuals), offsetof(vader_struct_vader_vm$RegFunction_t, f_virtual_rows), offsetof(vader_struct_vader_vm$RegFunction_t, f_texts) },
 		.ref_count = 11,
 	},
-	[2753] = {
+	[2754] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$RegMachine_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RegMachine_t, f_null_value) },
@@ -26547,81 +26553,81 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RegMachine_t, f_bits), offsetof(vader_struct_vader_vm$RegMachine_t, f_tags), offsetof(vader_struct_vader_vm$RegMachine_t, f_refs), offsetof(vader_struct_vader_vm$RegMachine_t, f_run), offsetof(vader_struct_vader_vm$RegMachine_t, f_scratch), offsetof(vader_struct_vader_vm$RegMachine_t, f_frame_code), offsetof(vader_struct_vader_vm$RegMachine_t, f_frame_base), offsetof(vader_struct_vader_vm$RegMachine_t, f_frame_return), offsetof(vader_struct_vader_vm$RegMachine_t, f_defers), offsetof(vader_struct_vader_vm$RegMachine_t, f_debug) },
 		.ref_count = 10,
 	},
-	[2754] = {
+	[2755] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$RegModule_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RegModule_t, f_functions) },
 		.ref_count = 1,
 	},
-	[2755] = {
+	[2756] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ResultMirror_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ResultMirror_t, f_mirror) },
 		.ref_count = 1,
 	},
-	[2756] = {
+	[2757] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$RunHost_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$RunHost_t, f_gc_state), offsetof(vader_struct_vader_vm$RunHost_t, f_obj_handles) },
 		.ref_count = 2,
 	},
-	[2757] = {
+	[2758] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Scalar_t),
 		.slot_size = 8,
 	},
-	[2758] = {
+	[2759] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$StackOverflow_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$StackOverflow_t, f_trap), offsetof(vader_struct_vader_vm$StackOverflow_t, f_frames) },
 		.ref_count = 2,
 	},
-	[2759] = {
+	[2760] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$StringWindow_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$StringWindow_t, f_text) },
 		.string_count = 1,
 	},
-	[2760] = {
+	[2761] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$StructVal_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$StructVal_t, f_fields) },
 		.ref_count = 1,
 	},
-	[2761] = {
+	[2762] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$TagContext_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$TagContext_t, f_module), offsetof(vader_struct_vader_vm$TagContext_t, f_type_tags) },
 		.ref_count = 2,
 	},
-	[2762] = {
+	[2763] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Translation_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$Translation_t, f_code), offsetof(vader_struct_vader_vm$Translation_t, f_operands), offsetof(vader_struct_vader_vm$Translation_t, f_stack), offsetof(vader_struct_vader_vm$Translation_t, f_jumps), offsetof(vader_struct_vader_vm$Translation_t, f_source_pc), offsetof(vader_struct_vader_vm$Translation_t, f_constants) },
 		.ref_count = 6,
 	},
-	[2763] = {
+	[2764] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$Trap_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$Trap_t, f_message) },
 		.string_count = 1,
 	},
-	[2764] = {
+	[2765] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$TypeVal_t),
 		.slot_size = 8,
 	},
-	[2765] = {
+	[2766] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$ValueOk_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$ValueOk_t, f_value) },
 		.ptr_count = 1,
 	},
-	[2766] = {
+	[2767] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$VerifyError_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$VerifyError_t, f_function), offsetof(vader_struct_vader_vm$VerifyError_t, f_message) },
 		.string_count = 2,
 	},
-	[2767] = {
+	[2768] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$VmState_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$VmState_t, f_comptime_working_directory) },
@@ -26629,15 +26635,14 @@ const vader_type_info_t vader_type_info_table[3802] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_vader_vm$VmState_t, f_bc), offsetof(vader_struct_vader_vm$VmState_t, f_data_pool), offsetof(vader_struct_vader_vm$VmState_t, f_globals), offsetof(vader_struct_vader_vm$VmState_t, f_fn_index_by_name), offsetof(vader_struct_vader_vm$VmState_t, f_import_services), offsetof(vader_struct_vader_vm$VmState_t, f_adapters), offsetof(vader_struct_vader_vm$VmState_t, f_foreign_calls), offsetof(vader_struct_vader_vm$VmState_t, f_reg), offsetof(vader_struct_vader_vm$VmState_t, f_io), offsetof(vader_struct_vader_vm$VmState_t, f_wit_handles) },
 		.ref_count = 10,
 	},
-	[2768] = {
+	[2769] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_vader_vm$VoidVal_t),
 		.slot_size = 8,
 	},
-	[2769] = {
+	[2770] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_wasi_0filesystem_types_10_23_20$Descriptor_t), .slot_size = 8,
 	},
-	[2770] = { .slot_size = 8 },
 	[2771] = { .slot_size = 8 },
 	[2772] = { .slot_size = 8 },
 	[2773] = { .slot_size = 8 },
@@ -26674,7 +26679,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2804] = { .slot_size = 8 },
 	[2805] = { .slot_size = 8 },
 	[2806] = { .slot_size = 8 },
-	[2807] = { .slot_size = 16 },
+	[2807] = { .slot_size = 8 },
 	[2808] = { .slot_size = 16 },
 	[2809] = { .slot_size = 16 },
 	[2810] = { .slot_size = 16 },
@@ -26708,7 +26713,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2838] = { .slot_size = 16 },
 	[2839] = { .slot_size = 16 },
 	[2840] = { .slot_size = 16 },
-	[2841] = { .slot_size = 8 },
+	[2841] = { .slot_size = 16 },
 	[2842] = { .slot_size = 8 },
 	[2843] = { .slot_size = 8 },
 	[2844] = { .slot_size = 8 },
@@ -26716,7 +26721,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2846] = { .slot_size = 8 },
 	[2847] = { .slot_size = 8 },
 	[2848] = { .slot_size = 8 },
-	[2849] = { .slot_size = 16 },
+	[2849] = { .slot_size = 8 },
 	[2850] = { .slot_size = 16 },
 	[2851] = { .slot_size = 16 },
 	[2852] = { .slot_size = 16 },
@@ -26730,7 +26735,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2860] = { .slot_size = 16 },
 	[2861] = { .slot_size = 16 },
 	[2862] = { .slot_size = 16 },
-	[2863] = { .slot_size = 8 },
+	[2863] = { .slot_size = 16 },
 	[2864] = { .slot_size = 8 },
 	[2865] = { .slot_size = 8 },
 	[2866] = { .slot_size = 8 },
@@ -26760,12 +26765,12 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2890] = { .slot_size = 8 },
 	[2891] = { .slot_size = 8 },
 	[2892] = { .slot_size = 8 },
-	[2893] = { .slot_size = 16 },
+	[2893] = { .slot_size = 8 },
 	[2894] = { .slot_size = 16 },
-	[2895] = { .slot_size = 8 },
-	[2896] = { .slot_size = 16 },
+	[2895] = { .slot_size = 16 },
+	[2896] = { .slot_size = 8 },
 	[2897] = { .slot_size = 16 },
-	[2898] = { .slot_size = 8 },
+	[2898] = { .slot_size = 16 },
 	[2899] = { .slot_size = 8 },
 	[2900] = { .slot_size = 8 },
 	[2901] = { .slot_size = 8 },
@@ -26826,7 +26831,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2956] = { .slot_size = 8 },
 	[2957] = { .slot_size = 8 },
 	[2958] = { .slot_size = 8 },
-	[2959] = { .slot_size = 16 },
+	[2959] = { .slot_size = 8 },
 	[2960] = { .slot_size = 16 },
 	[2961] = { .slot_size = 16 },
 	[2962] = { .slot_size = 16 },
@@ -26844,27 +26849,27 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[2974] = { .slot_size = 16 },
 	[2975] = { .slot_size = 16 },
 	[2976] = { .slot_size = 16 },
-	[2977] = { .slot_size = 8 },
+	[2977] = { .slot_size = 16 },
 	[2978] = { .slot_size = 8 },
 	[2979] = { .slot_size = 8 },
-	[2980] = { .slot_size = 16 },
+	[2980] = { .slot_size = 8 },
 	[2981] = { .slot_size = 16 },
 	[2982] = { .slot_size = 16 },
-	[2983] = { .slot_size = 8 },
+	[2983] = { .slot_size = 16 },
 	[2984] = { .slot_size = 8 },
 	[2985] = { .slot_size = 8 },
 	[2986] = { .slot_size = 8 },
 	[2987] = { .slot_size = 8 },
 	[2988] = { .slot_size = 8 },
 	[2989] = { .slot_size = 8 },
-	[2990] = { .slot_size = 16 },
+	[2990] = { .slot_size = 8 },
 	[2991] = { .slot_size = 16 },
 	[2992] = { .slot_size = 16 },
-	[2993] = { .slot_size = 8 },
-	[2994] = { .slot_size = 16 },
+	[2993] = { .slot_size = 16 },
+	[2994] = { .slot_size = 8 },
 	[2995] = { .slot_size = 16 },
 	[2996] = { .slot_size = 16 },
-	[2997] = { .slot_size = 8 },
+	[2997] = { .slot_size = 16 },
 	[2998] = { .slot_size = 8 },
 	[2999] = { .slot_size = 8 },
 	[3000] = { .slot_size = 8 },
@@ -26880,25 +26885,25 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3010] = { .slot_size = 8 },
 	[3011] = { .slot_size = 8 },
 	[3012] = { .slot_size = 8 },
-	[3013] = { .slot_size = 16 },
-	[3014] = { .slot_size = 8 },
+	[3013] = { .slot_size = 8 },
+	[3014] = { .slot_size = 16 },
 	[3015] = { .slot_size = 8 },
 	[3016] = { .slot_size = 8 },
 	[3017] = { .slot_size = 8 },
 	[3018] = { .slot_size = 8 },
-	[3019] = { .slot_size = 16 },
-	[3020] = { .slot_size = 8 },
+	[3019] = { .slot_size = 8 },
+	[3020] = { .slot_size = 16 },
 	[3021] = { .slot_size = 8 },
 	[3022] = { .slot_size = 8 },
 	[3023] = { .slot_size = 8 },
 	[3024] = { .slot_size = 8 },
 	[3025] = { .slot_size = 8 },
-	[3026] = { .slot_size = 16 },
+	[3026] = { .slot_size = 8 },
 	[3027] = { .slot_size = 16 },
-	[3028] = { .slot_size = 8 },
+	[3028] = { .slot_size = 16 },
 	[3029] = { .slot_size = 8 },
-	[3030] = { .slot_size = 16 },
-	[3031] = { .slot_size = 8 },
+	[3030] = { .slot_size = 8 },
+	[3031] = { .slot_size = 16 },
 	[3032] = { .slot_size = 8 },
 	[3033] = { .slot_size = 8 },
 	[3034] = { .slot_size = 8 },
@@ -27040,8 +27045,8 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3170] = { .slot_size = 8 },
 	[3171] = { .slot_size = 8 },
 	[3172] = { .slot_size = 8 },
-	[3173] = { .slot_size = 16 },
-	[3174] = { .slot_size = 8 },
+	[3173] = { .slot_size = 8 },
+	[3174] = { .slot_size = 16 },
 	[3175] = { .slot_size = 8 },
 	[3176] = { .slot_size = 8 },
 	[3177] = { .slot_size = 8 },
@@ -27323,23 +27328,23 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3453] = { .slot_size = 8 },
 	[3454] = { .slot_size = 8 },
 	[3455] = { .slot_size = 8 },
-	[3456] = { .slot_size = 16 },
-	[3457] = { .slot_size = 8 },
+	[3456] = { .slot_size = 8 },
+	[3457] = { .slot_size = 16 },
 	[3458] = { .slot_size = 8 },
 	[3459] = { .slot_size = 8 },
-	[3460] = { .slot_size = 16 },
-	[3461] = { .slot_size = 8 },
-	[3462] = { .slot_size = 16 },
+	[3460] = { .slot_size = 8 },
+	[3461] = { .slot_size = 16 },
+	[3462] = { .slot_size = 8 },
 	[3463] = { .slot_size = 16 },
 	[3464] = { .slot_size = 16 },
 	[3465] = { .slot_size = 16 },
-	[3466] = { .slot_size = 8 },
-	[3467] = { .slot_size = 16 },
+	[3466] = { .slot_size = 16 },
+	[3467] = { .slot_size = 8 },
 	[3468] = { .slot_size = 16 },
-	[3469] = { .slot_size = 8 },
-	[3470] = { .slot_size = 16 },
+	[3469] = { .slot_size = 16 },
+	[3470] = { .slot_size = 8 },
 	[3471] = { .slot_size = 16 },
-	[3472] = { .slot_size = 8 },
+	[3472] = { .slot_size = 16 },
 	[3473] = { .slot_size = 8 },
 	[3474] = { .slot_size = 8 },
 	[3475] = { .slot_size = 8 },
@@ -27353,8 +27358,8 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3483] = { .slot_size = 8 },
 	[3484] = { .slot_size = 8 },
 	[3485] = { .slot_size = 8 },
-	[3486] = { .slot_size = 16 },
-	[3487] = { .slot_size = 8 },
+	[3486] = { .slot_size = 8 },
+	[3487] = { .slot_size = 16 },
 	[3488] = { .slot_size = 8 },
 	[3489] = { .slot_size = 8 },
 	[3490] = { .slot_size = 8 },
@@ -27376,8 +27381,8 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3506] = { .slot_size = 8 },
 	[3507] = { .slot_size = 8 },
 	[3508] = { .slot_size = 8 },
-	[3509] = { .slot_size = 16 },
-	[3510] = { .slot_size = 8 },
+	[3509] = { .slot_size = 8 },
+	[3510] = { .slot_size = 16 },
 	[3511] = { .slot_size = 8 },
 	[3512] = { .slot_size = 8 },
 	[3513] = { .slot_size = 8 },
@@ -27616,7 +27621,7 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3746] = { .slot_size = 8 },
 	[3747] = { .slot_size = 8 },
 	[3748] = { .slot_size = 8 },
-	[3749] = { .slot_size = 16 },
+	[3749] = { .slot_size = 8 },
 	[3750] = { .slot_size = 16 },
 	[3751] = { .slot_size = 16 },
 	[3752] = { .slot_size = 16 },
@@ -27637,10 +27642,10 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3767] = { .slot_size = 16 },
 	[3768] = { .slot_size = 16 },
 	[3769] = { .slot_size = 16 },
-	[3770] = { .slot_size = 8 },
-	[3771] = { .slot_size = 16 },
+	[3770] = { .slot_size = 16 },
+	[3771] = { .slot_size = 8 },
 	[3772] = { .slot_size = 16 },
-	[3773] = { .slot_size = 8 },
+	[3773] = { .slot_size = 16 },
 	[3774] = { .slot_size = 8 },
 	[3775] = { .slot_size = 8 },
 	[3776] = { .slot_size = 8 },
@@ -27665,9 +27670,10 @@ const vader_type_info_t vader_type_info_table[3802] = {
 	[3795] = { .slot_size = 8 },
 	[3796] = { .slot_size = 8 },
 	[3797] = { .slot_size = 8 },
-	[3798] = { .slot_size = 16 },
+	[3798] = { .slot_size = 8 },
 	[3799] = { .slot_size = 16 },
 	[3800] = { .slot_size = 16 },
-	[3801] = { .slot_size = 8 },
+	[3801] = { .slot_size = 16 },
+	[3802] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 3802;
+const size_t vader_type_info_count = 3803;

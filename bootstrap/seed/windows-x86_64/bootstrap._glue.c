@@ -31,7 +31,7 @@ vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv) {
 		case 1685u: return vader_ref_box(std_iter$__gen_state_std_iter_2$Iterator$next(recv.payload.obj));
 		case 1686u: return std_iter$__gen_state_std_iter_3$Iterator$next(recv.payload.obj);
 		case 1684u: return std_iter$__gen_state_std_iter_1$Iterator$next(recv.payload.obj);
-		case 1707u: return vader_ref_box(toolchain_ast$$genstate_decorator_sites$Iterator$next(recv.payload.obj));
+		case 1708u: return vader_ref_box(toolchain_ast$$genstate_decorator_sites$Iterator$next(recv.payload.obj));
 		default: vader_unreachable("vtable miss in std_core$Iterator.next");
 	}
 	vader_unreachable("vtable miss in std_core$Iterator.next");
@@ -49,8 +49,8 @@ uint64_t std_core$Hash$hash$$dispatch(vader_box_t recv) {
 		case 1124u: return std_core$u64$Hash$hash(((uint64_t) recv.payload.i));
 		case 1115u: return std_core$char$Hash$hash(((uint32_t) recv.payload.i));
 		case 1116u: return std_core$string$Hash$hash(recv.payload.s);
-		case 2757u: return vader_vm$Scalar$std_core$Hash$hash(recv.payload.obj);
-		case 1854u: return toolchain_span$Span$std_core$Hash$hash(recv.payload.obj);
+		case 2758u: return vader_vm$Scalar$std_core$Hash$hash(recv.payload.obj);
+		case 1855u: return toolchain_span$Span$std_core$Hash$hash(recv.payload.obj);
 		case 1100u: return vader_midir$BlockId$std_core$Hash$hash(((int32_t) recv.payload.i));
 		case 1101u: return vader_midir$LocalId$std_core$Hash$hash(((int32_t) recv.payload.i));
 		case 1106u: return std_core$char$Hash$hash(((uint32_t) recv.payload.i));
@@ -105,7 +105,7 @@ bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 1080u: return std_console$Stream$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1081u: return std_target$Os$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1096u: return vader_front_resolver$ConstLocal$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
-		case 2723u: return vader_support_target$Target$std_core$Equals$equals$guard(recv.payload.obj, a0);
+		case 2724u: return vader_support_target$Target$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 1097u: return vader_front_typecheck$ConstState$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1098u: return vader_lower$ArrayOp$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1099u: return vader_lower$CellScalar$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
@@ -114,7 +114,7 @@ bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 1089u: return vader_core_bytecode$RuntimeService$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1090u: return vader_core_bytecode$ValType$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1104u: return vader_support_profile$ProfPhase$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
-		case 2757u: return vader_vm$Scalar$std_core$Equals$equals$guard(recv.payload.obj, a0);
+		case 2758u: return vader_vm$Scalar$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 1108u: return vader_vm$I32Val$Equals$equals$guard(((int32_t) recv.payload.i), a0);
 		case 1109u: return vader_vm$I64Val$Equals$equals$guard(((int64_t) recv.payload.i), a0);
 		case 1107u: return vader_vm$F64Val$Equals$equals$guard(((double) recv.payload.f), a0);
@@ -122,7 +122,7 @@ bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 		case 1105u: return vader_vm$BoolVal$Equals$equals$guard(recv.payload.b, a0);
 		case 1106u: return vader_vm$CharVal$Equals$equals$guard(((uint32_t) recv.payload.i), a0);
 		case 1110u: return vader_vm$RegOp$Equals$equals$guard(((int32_t) recv.payload.i), a0);
-		case 1854u: return toolchain_span$Span$std_core$Equals$equals$guard(recv.payload.obj, a0);
+		case 1855u: return toolchain_span$Span$std_core$Equals$equals$guard(recv.payload.obj, a0);
 		case 1699u: return std_task$Task$std_core$Equals$equals__AnyObject(recv.payload.obj, a0.payload.obj);
 		case 1084u: return toolchain_ast$BinaryOp$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
 		case 1085u: return toolchain_ast$CompilerDecorator$Equals$equals$guard(((uint8_t) recv.payload.i), a0);
@@ -147,19 +147,19 @@ bool std_core$Equals$equals$$dispatch(vader_box_t recv, vader_box_t a0) {
 
 vader_box_t toolchain_stage$Stage$describe$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
-		case 2335u: return vader_ref_box(vader_front_resolver$DisplayableStage$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2364u: return vader_ref_box(vader_front_resolver$ReplayedBodyStage$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2365u: return vader_ref_box(vader_front_resolver$ReplayedStage$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2375u: return vader_ref_box(vader_front_resolver$TestsStage$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2379u: return vader_ref_box(vader_front_resolver$WitStage$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2698u: return vader_ref_box(vader_pipeline_check$DeadCode$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2699u: return vader_ref_box(vader_pipeline_check$DeepCopies$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2700u: return vader_ref_box(vader_pipeline_check$Frozen$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2704u: return vader_ref_box(vader_pipeline_check$TaskFaults$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2705u: return vader_ref_box(vader_pipeline_check$UncoveredUses$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2706u: return vader_ref_box(vader_pipeline_check$UnusedExports$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2707u: return vader_ref_box(vader_pipeline_check$UnusedImports$toolchain_stage$Stage$describe(recv.payload.obj));
-		case 2708u: return vader_ref_box(vader_pipeline_check$Widening$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2336u: return vader_ref_box(vader_front_resolver$DisplayableStage$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2365u: return vader_ref_box(vader_front_resolver$ReplayedBodyStage$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2366u: return vader_ref_box(vader_front_resolver$ReplayedStage$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2376u: return vader_ref_box(vader_front_resolver$TestsStage$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2380u: return vader_ref_box(vader_front_resolver$WitStage$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2699u: return vader_ref_box(vader_pipeline_check$DeadCode$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2700u: return vader_ref_box(vader_pipeline_check$DeepCopies$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2701u: return vader_ref_box(vader_pipeline_check$Frozen$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2705u: return vader_ref_box(vader_pipeline_check$TaskFaults$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2706u: return vader_ref_box(vader_pipeline_check$UncoveredUses$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2707u: return vader_ref_box(vader_pipeline_check$UnusedExports$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2708u: return vader_ref_box(vader_pipeline_check$UnusedImports$toolchain_stage$Stage$describe(recv.payload.obj));
+		case 2709u: return vader_ref_box(vader_pipeline_check$Widening$toolchain_stage$Stage$describe(recv.payload.obj));
 		default: vader_unreachable("vtable miss in toolchain_stage$Stage.describe");
 	}
 	vader_unreachable("vtable miss in toolchain_stage$Stage.describe");
@@ -167,19 +167,19 @@ vader_box_t toolchain_stage$Stage$describe$$dispatch(vader_box_t recv) {
 
 vader_box_t toolchain_stage$Stage$run$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 2335u: return vader_ref_box(vader_front_resolver$DisplayableStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2364u: return vader_ref_box(vader_front_resolver$ReplayedBodyStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2365u: return vader_ref_box(vader_front_resolver$ReplayedStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2375u: return vader_ref_box(vader_front_resolver$TestsStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2379u: return vader_ref_box(vader_front_resolver$WitStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2698u: return vader_ref_box(vader_pipeline_check$DeadCode$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2699u: return vader_ref_box(vader_pipeline_check$DeepCopies$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2700u: return vader_ref_box(vader_pipeline_check$Frozen$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2704u: return vader_ref_box(vader_pipeline_check$TaskFaults$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2705u: return vader_ref_box(vader_pipeline_check$UncoveredUses$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2706u: return vader_ref_box(vader_pipeline_check$UnusedExports$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2707u: return vader_ref_box(vader_pipeline_check$UnusedImports$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
-		case 2708u: return vader_ref_box(vader_pipeline_check$Widening$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2336u: return vader_ref_box(vader_front_resolver$DisplayableStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2365u: return vader_ref_box(vader_front_resolver$ReplayedBodyStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2366u: return vader_ref_box(vader_front_resolver$ReplayedStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2376u: return vader_ref_box(vader_front_resolver$TestsStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2380u: return vader_ref_box(vader_front_resolver$WitStage$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2699u: return vader_ref_box(vader_pipeline_check$DeadCode$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2700u: return vader_ref_box(vader_pipeline_check$DeepCopies$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2701u: return vader_ref_box(vader_pipeline_check$Frozen$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2705u: return vader_ref_box(vader_pipeline_check$TaskFaults$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2706u: return vader_ref_box(vader_pipeline_check$UncoveredUses$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2707u: return vader_ref_box(vader_pipeline_check$UnusedExports$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2708u: return vader_ref_box(vader_pipeline_check$UnusedImports$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
+		case 2709u: return vader_ref_box(vader_pipeline_check$Widening$toolchain_stage$Stage$run(recv.payload.obj, a0.payload.obj));
 		default: vader_unreachable("vtable miss in toolchain_stage$Stage.run");
 	}
 	vader_unreachable("vtable miss in toolchain_stage$Stage.run");
@@ -187,7 +187,7 @@ vader_box_t toolchain_stage$Stage$run$$dispatch(vader_box_t recv, vader_box_t a0
 
 vader_box_t toolchain_stage$BuildFiles$read_text$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 2351u: return vader_front_resolver$LoadFiles$toolchain_stage$BuildFiles$read_text(recv.payload.obj, a0.payload.s);
+		case 2352u: return vader_front_resolver$LoadFiles$toolchain_stage$BuildFiles$read_text(recv.payload.obj, a0.payload.s);
 		default: vader_unreachable("vtable miss in toolchain_stage$BuildFiles.read_text");
 	}
 	vader_unreachable("vtable miss in toolchain_stage$BuildFiles.read_text");
@@ -195,7 +195,7 @@ vader_box_t toolchain_stage$BuildFiles$read_text$$dispatch(vader_box_t recv, vad
 
 void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 2351u: return vader_front_resolver$LoadFiles$toolchain_stage$BuildFiles$list_folder(recv.payload.obj, a0.payload.s);
+		case 2352u: return vader_front_resolver$LoadFiles$toolchain_stage$BuildFiles$list_folder(recv.payload.obj, a0.payload.s);
 		default: vader_unreachable("vtable miss in toolchain_stage$BuildFiles.list_folder");
 	}
 	vader_unreachable("vtable miss in toolchain_stage$BuildFiles.list_folder");

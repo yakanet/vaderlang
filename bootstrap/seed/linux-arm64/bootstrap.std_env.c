@@ -1,0 +1,103 @@
+#include "bootstrap.split.h"
+
+static bool std_env$is_flag_value_on(vader_string_t l0);
+static vader_string_t std_env$system_current_working_directory(void);
+
+vader_string_t std_env$current_executable_location(void) {
+	void* l0 = NULL;
+	int64_t l1;
+	void* t0 = NULL;
+	vader_string_t t1 = 0;
+	vader_string_t t2 = 0;
+	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 2u };
+	void* gc_roots[4] = { &l0, &t0, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	vader_array_t* _a0_arr = vader_array_new(420u, 1u, VADER_ARRAY_KIND_U8, 1121u);
+	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
+	t0 = (void*) _a0_arr;
+	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
+	l0 = (void*) _a1_arr;
+	l1 = system_posix$readlink(570u, l0);
+	if (!((l1 <= INT64_C(0)))) {
+		vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) l1);
+		t0 = (void*) _a2_arr;
+		t1 = vader_host_std_core$Runtime$bytes_to_string(t0);
+		t2 = std_path$to_path(t1);
+		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	{ vader_gc_top = gc_frame.prev; return 504u; }
+}
+
+vader_string_t std_env$current_working_directory(void) {
+	vader_box_t l0 = vader_box_null();
+	vader_string_t t0 = 0;
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l0 = vader_host_std_core$Runtime$comptime_working_directory();
+	if (!(l0.tag == 0u)) {
+		t0 = l0.payload.s;
+		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	t0 = std_env$system_current_working_directory();
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+vader_box_t std_env$get_env(vader_string_t l0) {
+	vader_box_t t0 = vader_box_null();
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .natoms = 1u };
+	void* gc_roots[2] = { &t0, &l0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	t0 = vader_host_system_libc$getenv(l0);
+	{ vader_box_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+bool std_env$is_env_flag_on(vader_string_t l0) {
+	vader_box_t l1 = vader_box_null();
+	vader_string_t t0 = 0;
+	bool t1;
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .natoms = 2u };
+	void* gc_roots[3] = { &l1, &l0, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l1 = std_env$get_env(l0);
+	if (l1.tag == 0u) {
+		{ vader_gc_top = gc_frame.prev; return false; }
+	}
+	t0 = l1.payload.s;
+	t1 = std_env$is_flag_value_on(t0);
+	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static bool std_env$is_flag_value_on(vader_string_t l0) {
+	if (l0 != 0u) {
+		return vader_string_byte_at(l0, (size_t) INT64_C(0)) != INT32_C(48);
+	}
+	return false;
+}
+
+static vader_string_t std_env$system_current_working_directory(void) {
+	vader_box_t l0 = vader_box_null();
+	void* t0 = NULL;
+	vader_string_t t1 = 0;
+	vader_string_t t2 = 0;
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 1u, .natoms = 2u };
+	void* gc_roots[4] = { &l0, &t0, &t1, &t2 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	vader_array_t* _a0_arr = vader_array_new(420u, 1u, VADER_ARRAY_KIND_U8, 1121u);
+	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
+	t0 = (void*) _a0_arr;
+	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
+	t0 = (void*) _a1_arr;
+	l0 = system_posix$getcwd(t0);
+	if (l0.tag == 0u) {
+		{ vader_gc_top = gc_frame.prev; return 504u; }
+	}
+	t1 = l0.payload.s;
+	t2 = std_path$to_path(t1);
+	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+}

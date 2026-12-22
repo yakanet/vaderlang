@@ -91,7 +91,7 @@ static void* toolchain_diagnostics$dedup_diagnostics(void* l0) {
 	vader_obj_header_init(_a4_obj, 1638u);
 	_a4_obj->f_inner = t0;
 	l1 = (void*) _a4_obj;
-	vader_array_t* _a5_arr = vader_array_new(485u, 0u, VADER_ARRAY_KIND_REF, 1808u);
+	vader_array_t* _a5_arr = vader_array_new(485u, 0u, VADER_ARRAY_KIND_REF, 1809u);
 	l2 = (void*) _a5_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -196,7 +196,7 @@ vader_string_t toolchain_diagnostics$dump_diagnostics_with_file(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = std_env$current_working_directory();
 	vader_struct_toolchain_diagnostics$Channel_t* _a0_obj = (vader_struct_toolchain_diagnostics$Channel_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Channel_t));
-	vader_obj_header_init(_a0_obj, 1806u);
+	vader_obj_header_init(_a0_obj, 1807u);
 	_a0_obj->f_files = true;
 	_a0_obj->f_base = l1;
 	_a0_obj->f_user = true;
@@ -443,12 +443,12 @@ void* toolchain_diagnostics$new_diagnostic(uint8_t l0, void* l1, void* l2, vader
 	void* gc_roots[6] = { &l1, &l2, &l4, &l5, &t0, &l3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(488u, 0u, VADER_ARRAY_KIND_REF, 1811u);
+	vader_array_t* _a0_arr = vader_array_new(488u, 0u, VADER_ARRAY_KIND_REF, 1812u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(487u, 0u, VADER_ARRAY_KIND_REF, 1810u);
+	vader_array_t* _a1_arr = vader_array_new(487u, 0u, VADER_ARRAY_KIND_REF, 1811u);
 	l5 = (void*) _a1_arr;
 	vader_struct_toolchain_diagnostics$Diagnostic_t* _a2_obj = (vader_struct_toolchain_diagnostics$Diagnostic_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Diagnostic_t));
-	vader_obj_header_init(_a2_obj, 1808u);
+	vader_obj_header_init(_a2_obj, 1809u);
 	_a2_obj->f_severity = l0;
 	_a2_obj->f_code = l1;
 	_a2_obj->f_detail = l3;
@@ -702,12 +702,12 @@ void* toolchain_diagnostics$with_fix(void* l0, void* l1) {
 	l6 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l2)->f_primary;
 	l2 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l2)->f_related;
 	l7 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l0)->f_fixes;
-	vader_array_t* _a0_arr = vader_array_new(487u, 1u, VADER_ARRAY_KIND_REF, 1810u);
+	vader_array_t* _a0_arr = vader_array_new(487u, 1u, VADER_ARRAY_KIND_REF, 1811u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l1;
 	l8 = (void*) _a0_arr;
 	l7 = std_core$$array$Add$add__toolchain_diagnostics_Fix(l7, l8);
 	vader_struct_toolchain_diagnostics$Diagnostic_t* _a1_obj = (vader_struct_toolchain_diagnostics$Diagnostic_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Diagnostic_t));
-	vader_obj_header_init(_a1_obj, 1808u);
+	vader_obj_header_init(_a1_obj, 1809u);
 	_a1_obj->f_severity = l3;
 	_a1_obj->f_code = l4;
 	_a1_obj->f_detail = l5;

@@ -265,7 +265,7 @@ void* vader_support_integer$interval(int64_t l0, int64_t l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2713u);
+	vader_obj_header_init(_a0_obj, 2714u);
 	_a0_obj->f_lo = l0;
 	_a0_obj->f_hi = l1;
 	_a0_obj->f_lo_open = false;
@@ -378,7 +378,7 @@ void* vader_support_integer$interval_from_ends(vader_box_t l0, vader_box_t l1) {
 	l5 = l0.tag == 0u;
 	l6 = l1.tag == 0u;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2713u);
+	vader_obj_header_init(_a0_obj, 2714u);
 	_a0_obj->f_lo = l3;
 	_a0_obj->f_hi = l4;
 	_a0_obj->f_lo_open = l5;
@@ -413,7 +413,7 @@ void* vader_support_integer$interval_join(void* l0, void* l1) {
 	l6 = ((vader_struct_vader_support_integer$Interval_t*) l2)->f_hi_open;
 	l7 = ((vader_struct_vader_support_integer$Interval_t*) l2)->f_hi_past;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2713u);
+	vader_obj_header_init(_a0_obj, 2714u);
 	_a0_obj->f_lo = l3;
 	_a0_obj->f_hi = l4;
 	_a0_obj->f_lo_open = l5;
@@ -452,7 +452,7 @@ void* vader_support_integer$interval_meet(void* l0, void* l1) {
 	l6 = ((vader_struct_vader_support_integer$Interval_t*) l4)->f_hi_open;
 	l7 = ((vader_struct_vader_support_integer$Interval_t*) l4)->f_hi_past;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2713u);
+	vader_obj_header_init(_a0_obj, 2714u);
 	_a0_obj->f_lo = l2;
 	_a0_obj->f_hi = l3;
 	_a0_obj->f_lo_open = l5;
@@ -618,7 +618,7 @@ void* vader_support_integer$interval_remove(void* l0, void* l1) {
 	void* gc_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l13, &l18 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(852u, 0u, VADER_ARRAY_KIND_REF, 2713u);
+	vader_array_t* _a0_arr = vader_array_new(852u, 0u, VADER_ARRAY_KIND_REF, 2714u);
 	l2 = (void*) _a0_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -699,7 +699,7 @@ void* vader_support_integer$interval_up_to(int64_t l0, uint64_t l1) {
 		t0 = vader_chk_sub(u64, l1, l2);
 		l2 = (uint64_t) (int64_t) t0;
 		vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-		vader_obj_header_init(_a0_obj, 2713u);
+		vader_obj_header_init(_a0_obj, 2714u);
 		_a0_obj->f_lo = l0;
 		_a0_obj->f_hi = INT64_C(9223372036854775807);
 		_a0_obj->f_lo_open = false;

@@ -7,6 +7,7 @@
 typedef struct vader_struct_std_core$CResource_t vader_struct_std_core$CResource_t;
 typedef struct vader_struct_system_posix$DarwinDirent_t vader_struct_system_posix$DarwinDirent_t;
 typedef struct vader_struct_system_posix$DarwinStat_t vader_struct_system_posix$DarwinStat_t;
+typedef struct vader_struct_system_posix$LinuxArm64Stat_t vader_struct_system_posix$LinuxArm64Stat_t;
 typedef struct vader_struct_system_posix$LinuxDirent_t vader_struct_system_posix$LinuxDirent_t;
 typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
@@ -40,6 +41,23 @@ struct vader_struct_system_posix$DarwinStat_t {
 	void* f_st_ctimespec;
 	void* f_st_birthtimespec;
 	int64_t f_st_size;
+};
+struct vader_struct_system_posix$LinuxArm64Stat_t {
+	vader_obj_header_t header;
+	uint64_t f_st_dev;
+	uint64_t f_st_ino;
+	uint32_t f_st_mode;
+	uint32_t f_st_nlink;
+	uint32_t f_st_uid;
+	uint32_t f_st_gid;
+	uint64_t f_st_rdev;
+	uint64_t f_pad_after_rdev;
+	int64_t f_st_size;
+	int32_t f_st_blksize;
+	int32_t f_pad_after_blksize;
+	int64_t f_st_blocks;
+	void* f_st_atim;
+	void* f_st_mtim;
 };
 struct vader_struct_system_posix$LinuxDirent_t {
 	vader_obj_header_t header;

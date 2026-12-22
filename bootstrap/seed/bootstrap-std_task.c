@@ -643,7 +643,7 @@ vader_box_t std_task$try_join_all__vader_front_resolver_ParsedFile____(void* l0)
 		t0 = vader_array_ref_load_obj(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l4);
 		l5 = std_task$outcome__vader_front_resolver_ParsedFile____(t0);
 		l6 = l5;
-		if ((l5 != NULL && ((((vader_obj_header_t*) l5)->type_index == 1132u) || (((vader_obj_header_t*) l5)->type_index == 1682u) || (((vader_obj_header_t*) l5)->type_index == 2085u) || (((vader_obj_header_t*) l5)->type_index == 1415u) || (((vader_obj_header_t*) l5)->type_index == 1648u) || (((vader_obj_header_t*) l5)->type_index == 1694u) || (((vader_obj_header_t*) l5)->type_index == 2096u) || (((vader_obj_header_t*) l5)->type_index == 1847u) || (((vader_obj_header_t*) l5)->type_index == 2766u) || (((vader_obj_header_t*) l5)->type_index == 2763u) || (((vader_obj_header_t*) l5)->type_index == 1865u) || (((vader_obj_header_t*) l5)->type_index == 2293u)))) {
+		if ((l5 != NULL && ((((vader_obj_header_t*) l5)->type_index == 1132u) || (((vader_obj_header_t*) l5)->type_index == 1682u) || (((vader_obj_header_t*) l5)->type_index == 2086u) || (((vader_obj_header_t*) l5)->type_index == 1415u) || (((vader_obj_header_t*) l5)->type_index == 1648u) || (((vader_obj_header_t*) l5)->type_index == 1694u) || (((vader_obj_header_t*) l5)->type_index == 2097u) || (((vader_obj_header_t*) l5)->type_index == 1848u) || (((vader_obj_header_t*) l5)->type_index == 2767u) || (((vader_obj_header_t*) l5)->type_index == 2764u) || (((vader_obj_header_t*) l5)->type_index == 1866u) || (((vader_obj_header_t*) l5)->type_index == 2294u)))) {
 			l7 = vader_ref_box(l6);
 			vader_defer_pop_exec(2u);
 			{ vader_box_t __vret = l7; vader_gc_top = gc_frame.prev; return __vret; }

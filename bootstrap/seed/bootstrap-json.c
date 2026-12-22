@@ -270,7 +270,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 		t0 = l3.payload.obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(877u, 0u, VADER_ARRAY_KIND_BOXED, 2991u);
+	vader_array_t* _a0_arr = vader_array_new(877u, 0u, VADER_ARRAY_KIND_BOXED, 2992u);
 	l4 = (void*) _a0_arr;
 	json$skip_ws(l0);
 	t1 = json$at_end(l0);
@@ -548,7 +548,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 	}
 	vader_array_t* _a0_arr = vader_array_new(417u, 0u, VADER_ARRAY_KIND_BOXED, 1116u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(877u, 0u, VADER_ARRAY_KIND_BOXED, 2991u);
+	vader_array_t* _a1_arr = vader_array_new(877u, 0u, VADER_ARRAY_KIND_BOXED, 2992u);
 	l5 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_I32, 1119u);
 	l6 = (void*) _a2_arr;

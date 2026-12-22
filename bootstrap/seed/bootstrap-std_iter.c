@@ -859,7 +859,7 @@ void* std_iter$collect__toolchain_diagnostics_Diagnostic(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(485u, 0u, VADER_ARRAY_KIND_REF, 1808u);
+	vader_array_t* _a0_arr = vader_array_new(485u, 0u, VADER_ARRAY_KIND_REF, 1809u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -886,7 +886,7 @@ void* std_iter$collect__vader_core_symbol_Symbol(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(621u, 0u, VADER_ARRAY_KIND_REF, 2053u);
+	vader_array_t* _a0_arr = vader_array_new(621u, 0u, VADER_ARRAY_KIND_REF, 2054u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -913,7 +913,7 @@ void* std_iter$collect__vader_front_effects_LambdaCalls(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(700u, 0u, VADER_ARRAY_KIND_REF, 2289u);
+	vader_array_t* _a0_arr = vader_array_new(700u, 0u, VADER_ARRAY_KIND_REF, 2290u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -940,7 +940,7 @@ void* std_iter$collect__vader_front_resolver_GeneratedSource(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(729u, 0u, VADER_ARRAY_KIND_REF, 2342u);
+	vader_array_t* _a0_arr = vader_array_new(729u, 0u, VADER_ARRAY_KIND_REF, 2343u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -967,7 +967,7 @@ void* std_iter$collect__vader_lower_PendingFnInstance(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(802u, 0u, VADER_ARRAY_KIND_REF, 2518u);
+	vader_array_t* _a0_arr = vader_array_new(802u, 0u, VADER_ARRAY_KIND_REF, 2519u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -994,7 +994,7 @@ void* std_iter$collect__vader_midir_ranges_RangeSite(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(837u, 0u, VADER_ARRAY_KIND_REF, 2681u);
+	vader_array_t* _a0_arr = vader_array_new(837u, 0u, VADER_ARRAY_KIND_REF, 2682u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -1021,7 +1021,7 @@ void* std_iter$collect__vader_vm_GuestThread(vader_box_t l0) {
 	void* gc_roots[6] = { &l0, &l2, &t0, &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(861u, 0u, VADER_ARRAY_KIND_REF, 2737u);
+	vader_array_t* _a0_arr = vader_array_new(861u, 0u, VADER_ARRAY_KIND_REF, 2738u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
