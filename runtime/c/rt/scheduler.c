@@ -2268,13 +2268,18 @@ static bool vader_scheduler_waits_long(const vader_scheduler_worker_t* w) {
 }
 
 /* Take the lock that guards the live thread `thread`, made one of the calling
- * worker's when its own rests, unless it stays there: the worker, NULL when the
- * thread has ended. The caller holds no worker's lock, and lets this one go by
+ * worker's when its own rests, or when the thread that wakes it does not run on
+ * for long, unless it stays there: the worker, NULL when the thread has ended.
+ * Two threads that trade values through a lock then share a worker, which keeps
+ * the lock there; a waker that runs on would hold the thread behind it. The
+ * caller holds no worker's lock, and lets this one go by
  * `vader_scheduler_unlock_home`. */
 static vader_scheduler_worker_t* vader_scheduler_lock_to_wake(int64_t thread) {
     vader_scheduler_worker_t* w = vader_scheduler_lock_home(thread);
     vader_scheduler_worker_t* me = vader_scheduler_me();
-    if (w == NULL || w == me || !w->resting) return w;
+    if (w == NULL || w == me) return w;
+    bool waker_runs_on = vader_scheduler_slot_of(vader_virtual_thread_current())->runs_on;
+    if (!w->resting && waker_runs_on) return w;
     if (vader_scheduler_slot_of(thread)->stays || !vader_virtual_thread_may_move()) return w;
     if (g_scheduler_stopped_for_trap) return w;
     vader_scheduler_unlock_other(w);
