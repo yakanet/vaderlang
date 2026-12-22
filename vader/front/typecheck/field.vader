@@ -1083,11 +1083,22 @@ takes_struct_field :: fn(target_ty: Type, e: AST.FieldExpr, typed: TypedProgram)
     if field_hidden_here(field, typed) {
         return false
     }
-    if typed.callee_field_id != e.id {
+    if typed.callee_field_id != e.id || field_takes_call(field, st, typed) {
         return true
     }
     return narrow_field_if_active(e, substitute_struct_args(field.ty, st, typed), typed) is FnType
 }
+
+/// Whether a call through the name of `field` runs the function it holds, before any
+/// function of that name: this module may read it, and its type on `st` is a function.
+/// A field that holds one or null takes the call only where a test narrows it, which
+/// this does not know.
+///
+/// @param field  a field of `st`.
+/// @param st     the struct type of the receiver, whose arguments type the field.
+/// @param typed  the module the call is written in.
+export field_takes_call :: fn(field: StructFieldInfo, st: StructType, typed: TypedProgram) -> bool =
+    !field_hidden_here(field, typed) && substitute_struct_args(field.ty, st, typed) is FnType
 
 // What `e` reads from the common field of its name of the union `target_ty`, when it
 // comes before a method : every variant holds it at the same place for this module

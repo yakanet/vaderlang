@@ -78,7 +78,8 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
                 skey :: dot_after_brace_or_comma(li.source, dot)
                 typed :: li.source.byte_slice(dot + 1, offset)
                 column :: span_column(li, line0, dot)
-                return member_completion(state, uri, idx, line0, column, typed, lead, skey)
+                called :: precedes_call(li.source, offset)
+                return member_completion(state, uri, idx, line0, column, typed, lead, skey, called)
             }
 
             // Tier 1 : in-scope identifiers + keywords. LSP positions are
@@ -336,7 +337,8 @@ ident_start :: fn(source: string, offset: i64) -> i64 {
 // the methods of every entry-module impl on its type. The receiver is the
 // smallest typed expression ending at `dot_col - 1` (the char before the `.`):
 // the parser error-recovers a trailing `.` into a `FieldExpr` whose target is
-// still typed, so the typed cache resolves the receiver even mid-edit.
+// still typed, so the typed cache resolves the receiver even mid-edit. `called`
+// says that a `(` follows the member already.
 member_completion :: fn(
     state: ServerState,
     uri: string,
@@ -346,6 +348,7 @@ member_completion :: fn(
     typed: string,
     leading: bool,
     struct_key: bool,
+    called: bool,
 ) -> JsonValue {
     file_path :: path_of_uri(uri) else return completion_list([])
     cached :: typed_project_for(state, file_path)
@@ -396,16 +399,15 @@ member_completion :: fn(
     // `struct_fields` table (keyed by the struct symbol's id), so a receiver
     // whose type is declared in an IMPORTED module (e.g. `lambda : AST.LambdaExpr`
     // from `toolchain/parser`) resolves its fields too, not just entry-module structs.
-    if recv_type is StructType {
-        fields :: cached.result.typed.struct_fields[recv_type.symbol.id]
-        if fields != null {
-            for [name, field] in fields {
-                if seen[name] != null { continue }
-                seen[name] = true
-                // The field's resolved type is the completion detail (`body: BlockExpr`).
-                items.push(ranked(completion_item(name, .Field, display_type(field.ty)), .Field))
-            }
+    fields :: fields_by_name(recv_type, cached.result.typed)
+    for [name, field] in fields {
+        // Any other field leaves its name to a function: `x.message` reads the
+        // field, `x.message()` calls the method.
+        if recv_type is StructType && field_takes_call(field, recv_type, cached.result.typed) {
+            seen[name] = true
         }
+        // The field's resolved type is the completion detail (`body: BlockExpr`).
+        items.push(ranked(completion_item(name, .Field, display_type(field.ty)), .Field))
     }
 
     // Impl methods on the receiver's type (UFCS), whatever the type : a struct,
@@ -416,7 +418,8 @@ member_completion :: fn(
             continue
         }
         seen[name] = true
-        items.push(ranked(completion_item(name, .Method, display_type(method.ty)), .Member))
+        item :: method_item(name, method.ty, name in fields && !called)
+        items.push(ranked(item, .Member))
     }
 
     // Free-fn UFCS methods: a free `fn(self: T, ...)` called as `recv.f(...)`, e.g.
@@ -432,7 +435,8 @@ member_completion :: fn(
         for um in ufcs_methods_for(recv_type, sf.program.file, cached.result.typed) {
             if seen[um.name] != null { continue }
             seen[um.name] = true
-            items.push(ranked(completion_item(um.name, .Method, display_type(um.curried)), .FreeFn))
+            item :: method_item(um.name, um.curried, um.name in fields && !called)
+            items.push(ranked(item, .FreeFn))
         }
     }
 
@@ -447,11 +451,48 @@ member_completion :: fn(
     }
 
     // The fns a library exports that take the receiver, in a module the document
-    // does not import.
+    // does not import: none named as a field.
+    for [name, _] in fields {
+        seen[name] = true
+    }
     receiver :: subtract_type(recv_type, TY_NULL)
     scope :: () -> scope_names(cached, idx, line0 + 1, dot_col)
     to_import :: import_method_items(state, file_path, idx, receiver, typed, seen, scope)
     return completion_list(items + to_import, to_import.len() > 0)
+}
+
+// The fields of the struct `t` by name, none for any other type.
+fields_by_name :: fn(t: Type, typed: TypedProgram) -> Map<string, StructFieldInfo> {
+    if t !is StructType {
+        return Map<string, StructFieldInfo> {}
+    }
+    return typed.struct_fields[t.symbol.id] else Map<string, StructFieldInfo> {}
+}
+
+// The item of the function `name`, of type `ty` past its receiver. With `as_call`
+// it writes the call, the cursor between the parentheses when it takes arguments:
+// the name alone would read the field that shares it.
+method_item :: fn(name: string, ty: Type, as_call: bool) -> JsonObject {
+    item :: completion_item(name, .Method, display_type(ty))
+    if !as_call {
+        return item
+    }
+    if ty is FnType && ty.params.len() == 0 {
+        item.entries["insertText"] = JsonString("${name}()")
+        return item
+    }
+    item.entries["insertText"] = JsonString("${name}(\$0)")
+    item.entries["insertTextFormat"] = JsonNumber(2.0)
+    return item
+}
+
+// Whether a `(` follows the identifier at the byte `offset`.
+precedes_call :: fn(source: string, offset: i64) -> bool {
+    i := offset
+    for i < source.byte_len() && is_ident_byte(source.byte_at(i)) {
+        i += 1
+    }
+    return i < source.byte_len() && source.byte_at(i) == '('
 }
 
 // The names in scope at `(line, col)`, 1-based: the declarations visible there,

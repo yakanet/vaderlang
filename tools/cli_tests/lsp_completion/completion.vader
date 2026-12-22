@@ -575,6 +575,104 @@ test_member_completion_lists_the_methods_of_a_built_in_receiver :: fn() -> void 
     }
 }
 
+// Members that share a name: a field with a method, with a free fn taking an
+// argument, a field holding a function with a method, and a field whose type
+// argument is a function with a free fn.
+SHARED_NAME_SOURCE :: r"""
+    module "lsptest"
+
+    Refusal :: struct {
+        message: string
+        retry:   i32
+    }
+
+    Refusal implements Error {
+        message :: fn(self) -> string = "refused: ${self.message}"
+    }
+
+    retry :: fn(r: Refusal, times: i32) -> i32 = r.retry * times
+
+    Callback :: struct {
+        message: fn() -> string
+    }
+
+    Callback implements Error {
+        message :: fn(self) -> string = "never called"
+    }
+
+    Holder :: struct<T> {
+        value: T
+    }
+
+    value :: fn<T>(h: Holder<T>) -> string = "never called"
+
+    main :: fn() -> i32 {
+        refusal :: Refusal { .message = "full", .retry = 2 }
+        callback :: Callback { .message = () -> "called" }
+        read :: refusal.message
+        called :: refusal.message()
+        held :: callback.message
+        holder :: Holder<fn() -> i32> { .value = () -> 7 }
+        kept :: holder.value
+        return refusal.retry
+    }
+    """
+
+// The items of the completion list `result` labelled `label`, each as its detail
+// then the text it writes.
+written_as :: fn(result: JsonValue, label: string) -> string {
+    named :: array_at(result, ["items"]).filter((item) -> string_member(item, "label") == label)
+    return named
+        .map((item) -> {
+            detail :: string_member(item, "detail") else ""
+            written :: string_member(item, "insertText") else label
+            return "${detail} => ${written}"
+        })
+        .collect()
+        .join(", ")
+}
+
+@test
+test_member_completion_offers_a_function_named_as_a_data_field :: fn() -> void {
+    results :: drive(
+        "shared_name",
+        SHARED_NAME_SOURCE,
+        [complete_at(position_of(SHARED_NAME_SOURCE, "refusal.message\n", 8))],
+    )
+    assert_eq(written_as(results[0], "message"), "string => message, fn() -> string => message()")
+    assert_eq(written_as(results[0], "retry"), "i32 => retry, fn(i32) -> i32 => retry(\$0)")
+}
+
+@test
+test_member_completion_before_a_parenthesis_writes_the_name_alone :: fn() -> void {
+    results :: drive(
+        "shared_name_called",
+        SHARED_NAME_SOURCE,
+        [complete_at(position_of(SHARED_NAME_SOURCE, "refusal.message()", 8))],
+    )
+    assert_eq(written_as(results[0], "message"), "string => message, fn() -> string => message")
+}
+
+@test
+test_member_completion_a_field_holding_a_function_hides_the_method :: fn() -> void {
+    results :: drive(
+        "shared_name_callback",
+        SHARED_NAME_SOURCE,
+        [complete_at(position_of(SHARED_NAME_SOURCE, "callback.message\n", 9))],
+    )
+    assert_eq(written_as(results[0], "message"), "fn() -> string => message")
+}
+
+@test
+test_member_completion_a_type_argument_makes_a_field_hold_a_function :: fn() -> void {
+    results :: drive(
+        "shared_name_holder",
+        SHARED_NAME_SOURCE,
+        [complete_at(position_of(SHARED_NAME_SOURCE, "holder.value\n", 7))],
+    )
+    assert_eq(labels_of(results[0]).filter((label) -> label == "value").count(), 1)
+}
+
 AT_SIGN_SOURCE :: r"""
     module "lsptest"
 
