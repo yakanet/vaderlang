@@ -713,6 +713,8 @@ emit_global_roots :: fn(ctx: EmitCtx, items: CTopLevel[*]) -> void {
 export CGlobalSlot :: struct {
     name: string
     val: ValType
+    /// As `BcGlobal.publishes`.
+    publishes: bool
 }
 
 /// The C name of the global `g`, `vader_global$<module>$<name>`, the `.` of its
@@ -735,6 +737,7 @@ export global_slots_of :: fn(module: BytecodeModule) -> CGlobalSlot[*] =
         (g) -> CGlobalSlot {
             .name = global_c_name(g),
             .val = val_type_of_field(module.types, g.type_id),
+            .publishes = g.publishes,
         },
     ).collect()
 

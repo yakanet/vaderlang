@@ -432,10 +432,18 @@ emit_data_const_op :: fn(s: FnState, op: Bc.DataConst) -> void {
 }
 
 // `global.get N`: the value of the C global of slot N, read into a temporary: a
-// later `global.set` must not change what was read.
+// later `global.set` must not change what was read. A slot that publishes is read
+// with acquire and written with release, so that what was stored before the write
+// is seen after the read.
 emit_global_get :: fn(s: FnState, op: Bc.GlobalGet) -> void {
     g :: s.ctx.slot_globals[op.index]
-    push_into_temporary(s, verbatim(g.name), g.val)
+    slot :: verbatim(g.name)
+    value :: if g.publishes {
+        call("__atomic_load_n", [address_of(slot), verbatim("__ATOMIC_ACQUIRE")])
+    } else {
+        slot
+    }
+    push_into_temporary(s, value, g.val)
 }
 
 // `global.set N`: the popped value into the C global of slot N. The global is a
@@ -443,7 +451,13 @@ emit_global_get :: fn(s: FnState, op: Bc.GlobalGet) -> void {
 emit_global_set :: fn(s: FnState, op: Bc.GlobalSet) -> void {
     v :: pop(s)
     g :: s.ctx.slot_globals[op.index]
-    assign(s, verbatim(g.name), coerced_as(s, v, g.val))
+    value :: coerced_as(s, v, g.val)
+    slot :: verbatim(g.name)
+    if g.publishes {
+        evaluate(s, call("__atomic_store_n", [address_of(slot), value, verbatim("__ATOMIC_RELEASE")]))
+        return
+    }
+    assign(s, slot, value)
 }
 
 // ---- strings --------------------------------------------------------------

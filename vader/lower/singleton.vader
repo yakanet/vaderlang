@@ -25,6 +25,9 @@
 //
 //     keep: if state == READY { return } ; instance = init() ; state = READY
 //
+// The first read of the state takes no lock, so the state publishes the instance
+// (`GlobalSlot.publishes`).
+//
 // A call of a singleton that keeps an instance reads it in place once it is built,
 // `if state == READY { instance } else { f() }` (`read_in_place`): the accessor
 // roots what its init returns, so it opens a GC frame, which a call past the first
@@ -153,7 +156,8 @@ slots_of :: fn(
         return known
     }
     name :: fn_decl.name
-    state :: new_global(project_ctx, module, "${name}.state", TY_I32, span)
+    shared :: gate_runtime_of(project_ctx, module) != null
+    state :: new_global(project_ctx, module, "${name}.state", TY_I32, span, publishes = shared)
     instance :: if is_void(type) || type is NeverType {
         null
     } else {

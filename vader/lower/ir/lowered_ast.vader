@@ -44,6 +44,10 @@ export GlobalSlot :: struct {
     /// Its declared name (`module "..."`): unlike `module`, a folder, it is the
     /// same on every machine.
     module_name: string
+    /// Whether a thread that reads the slot then reads, with no lock, what
+    /// another one stored before writing it: the state of a singleton, read
+    /// ahead of its instance.
+    publishes: bool = false
 }
 
 /// Where `inline_consts` stores a module constant.

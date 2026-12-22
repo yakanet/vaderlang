@@ -363,11 +363,14 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
 
 // ---- module-level directive parsers ---------------------------------------
 
-// Parse `global N <type> <module> <name>` into `globals`, in slot order.
+// Parse `global N <type> <module> <name> [publishes]` into `globals`, in slot order.
 parse_global_decl_bc :: fn(cleaned: string, globals: BcGlobal[*]) -> void | DirectiveError {
     words :: cleaned.split(" ")
-    if words.len() != 5 {
-        return DirectiveError { .reason = "expected `global <index> <type> <module> <name>`" }
+    publishes :: words.len() == 6 && words[5] == "publishes"
+    if words.len() != 5 && !publishes {
+        return DirectiveError {
+            .reason = "expected `global <index> <type> <module> <name> [publishes]`",
+        }
     }
     type_id :: parse_int_in_base(words[2], 10)
         else return DirectiveError { .reason = "global type index \"${words[2]}\" is not a number" }
@@ -375,6 +378,7 @@ parse_global_decl_bc :: fn(cleaned: string, globals: BcGlobal[*]) -> void | Dire
         .name = words[4],
         .module = words[3],
         .type_id = i32(type_id),
+        .publishes,
     })
 }
 

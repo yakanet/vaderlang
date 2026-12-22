@@ -460,6 +460,10 @@ export BcGlobal :: struct {
     /// The module whose singleton, or guarded constant, owns the slot.
     module: string
     type_id: i32
+    /// Whether a thread that reads the slot then reads, with no lock, what
+    /// another one stored before writing it: the state of a singleton, read
+    /// ahead of its instance.
+    publishes: bool = false
 }
 
 /// Each pool entry's array type_id, taken from the `data.const` ops that name it:

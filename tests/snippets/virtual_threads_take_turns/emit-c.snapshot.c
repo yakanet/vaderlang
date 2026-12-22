@@ -329,7 +329,7 @@ static void* snippet$joiner(void) {
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$joiner$state;
+	t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$joiner$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -358,7 +358,7 @@ static void snippet$spawn(void* l0) {
 	void* gc_roots[4] = { &l0, &l1, &l3, &t2 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$joiner$state;
+	t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l1 = vader_global$snippet$joiner$instance;
 	} else {
@@ -439,7 +439,7 @@ static int32_t snippet$main(void) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l0 = vader_host_std_core$Runtime$current_thread();
-	t0 = vader_global$snippet$joiner$state;
+	t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l1 = vader_global$snippet$joiner$instance;
 	} else {
@@ -461,7 +461,7 @@ static int32_t snippet$main(void) {
 	t1 = (void*) _a1_closure;
 	snippet$spawn(t1);
 	for (;;) {
-		t0 = vader_global$snippet$joiner$state;
+		t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
 		if (t0 == INT32_C(2)) {
 			l1 = vader_global$snippet$joiner$instance;
 		} else {
@@ -508,11 +508,11 @@ static void snippet$joiner$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$joiner$state;
+	t0 = __atomic_load_n(&vader_global$snippet$joiner$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = snippet$joiner$singleton();
 		vader_global$snippet$joiner$instance = t1;
-		vader_global$snippet$joiner$state = INT32_C(2);
+		__atomic_store_n(&vader_global$snippet$joiner$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }

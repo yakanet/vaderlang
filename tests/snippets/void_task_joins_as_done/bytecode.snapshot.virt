@@ -64,7 +64,7 @@ string 10 "\n"
 string 11 ""
 data 0 structs 3 0 1
 data 1 structs 45 0 1
-global 0 6 std/task started.state
+global 0 6 std/task started.state publishes
 global 1 19 std/task started.instance
 global 2 43 std/task started.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=5 param_c_out= param_by_address= (string) -> ref

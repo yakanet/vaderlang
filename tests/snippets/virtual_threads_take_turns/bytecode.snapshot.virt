@@ -33,7 +33,7 @@ string 7 "true"
 string 8 "false"
 string 9 "\n"
 data 0 structs 18 0 1
-global 0 6 snippet joiner.state
+global 0 6 snippet joiner.state publishes
 global 1 2 snippet joiner.instance
 global 2 16 snippet joiner.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=4 param_c_out= param_by_address= (string) -> ref

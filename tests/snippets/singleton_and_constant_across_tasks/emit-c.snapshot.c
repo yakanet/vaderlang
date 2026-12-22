@@ -1547,7 +1547,7 @@ static vader_string_t snippet$config(void) {
 	void* gc_roots[4] = { &l0, &l1, &t2, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$config$state;
+	t0 = __atomic_load_n(&vader_global$snippet$config$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$config$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1575,7 +1575,7 @@ static void* snippet$pool_entered(void) {
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool_entered$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool_entered$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$pool_entered$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1604,7 +1604,7 @@ static vader_string_t snippet$pool(void) {
 	void* gc_roots[4] = { &l0, &l1, &t2, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$pool$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1682,7 +1682,7 @@ static void* snippet$warmup(void) {
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$warmup$state;
+	t0 = __atomic_load_n(&vader_global$snippet$warmup$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$warmup$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -1808,7 +1808,7 @@ static int32_t snippet$main(void* l0) {
 	l4 = std_core$Display$to_string$$dispatch(t0);
 	t0 = std_task$join__string(l2);
 	l5 = std_core$Display$to_string$$dispatch(t0);
-	t1 = vader_global$snippet$config$state;
+	t1 = __atomic_load_n(&vader_global$snippet$config$state, __ATOMIC_ACQUIRE);
 	if (t1 == INT32_C(2)) {
 		l6 = vader_global$snippet$config$instance;
 	} else {
@@ -1827,7 +1827,7 @@ static int32_t snippet$main(void* l0) {
 	l2 = (void*) _a2_obj;
 	l1 = std_task$launch__string(l1, l2);
 	for (;;) {
-		t1 = vader_global$snippet$pool_entered$state;
+		t1 = __atomic_load_n(&vader_global$snippet$pool_entered$state, __ATOMIC_ACQUIRE);
 		if (t1 == INT32_C(2)) {
 			l2 = vader_global$snippet$pool_entered$instance;
 		} else {
@@ -1892,7 +1892,7 @@ static int32_t snippet$main(void* l0) {
 			t5 = std_task$launch__i32(l16, l17);
 			t0 = std_task$join__i32(t5);
 			l18 = std_core$Display$to_string$$dispatch(t0);
-			t1 = vader_global$snippet$warmup$state;
+			t1 = __atomic_load_n(&vader_global$snippet$warmup$state, __ATOMIC_ACQUIRE);
 			if (t1 == INT32_C(2)) {
 				l19 = vader_global$snippet$warmup$instance;
 			} else {
@@ -1950,11 +1950,11 @@ static void snippet$config$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$config$state;
+	t0 = __atomic_load_n(&vader_global$snippet$config$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = snippet$config$singleton();
 		vader_global$snippet$config$instance = t1;
-		vader_global$snippet$config$state = INT32_C(2);
+		__atomic_store_n(&vader_global$snippet$config$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -1980,11 +1980,11 @@ static void snippet$pool_entered$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool_entered$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool_entered$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = snippet$pool_entered$singleton();
 		vader_global$snippet$pool_entered$instance = t1;
-		vader_global$snippet$pool_entered$state = INT32_C(2);
+		__atomic_store_n(&vader_global$snippet$pool_entered$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -1999,7 +1999,7 @@ static vader_string_t snippet$pool$singleton(void) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	std_console$println__string(11u);
-	t0 = vader_global$snippet$pool_entered$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool_entered$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l0 = vader_global$snippet$pool_entered$instance;
 	} else {
@@ -2019,11 +2019,11 @@ static void snippet$pool$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = snippet$pool$singleton();
 		vader_global$snippet$pool$instance = t1;
-		vader_global$snippet$pool$state = INT32_C(2);
+		__atomic_store_n(&vader_global$snippet$pool$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -2057,11 +2057,11 @@ static void snippet$warmup$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$warmup$state;
+	t0 = __atomic_load_n(&vader_global$snippet$warmup$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = snippet$warmup$singleton();
 		vader_global$snippet$warmup$instance = t1;
-		vader_global$snippet$warmup$state = INT32_C(2);
+		__atomic_store_n(&vader_global$snippet$warmup$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -2074,7 +2074,7 @@ static vader_string_t __lambda_snippet_0(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$config$state;
+	t0 = __atomic_load_n(&vader_global$snippet$config$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$config$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2090,7 +2090,7 @@ static vader_string_t __lambda_snippet_1(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$config$state;
+	t0 = __atomic_load_n(&vader_global$snippet$config$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$config$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2106,7 +2106,7 @@ static vader_string_t __lambda_snippet_2(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$pool$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2122,7 +2122,7 @@ static vader_string_t __lambda_snippet_3(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$pool$state;
+	t0 = __atomic_load_n(&vader_global$snippet$pool$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$snippet$pool$instance;
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2139,7 +2139,7 @@ static int32_t __lambda_snippet_4(void) {
 	void* gc_roots[2] = { &l1, &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$snippet$warmup$state;
+	t0 = __atomic_load_n(&vader_global$snippet$warmup$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l0 = vader_global$snippet$warmup$instance;
 	} else {
@@ -3524,7 +3524,7 @@ static int64_t std_task$next_number(void) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_task$started$state;
+	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		l0 = vader_global$std_task$started$instance;
 	} else {
@@ -3563,7 +3563,7 @@ static void* std_task$started(void) {
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_task$started$state;
+	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
 	if (t0 == INT32_C(2)) {
 		t1 = vader_global$std_task$started$instance;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -3601,11 +3601,11 @@ static void std_task$started$keep(void) {
 	void* gc_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_global$std_task$started$state;
+	t0 = __atomic_load_n(&vader_global$std_task$started$state, __ATOMIC_ACQUIRE);
 	if (!(t0 == INT32_C(2))) {
 		t1 = std_task$started$singleton();
 		vader_global$std_task$started$instance = t1;
-		vader_global$std_task$started$state = INT32_C(2);
+		__atomic_store_n(&vader_global$std_task$started$state, INT32_C(2), __ATOMIC_RELEASE);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	{ vader_gc_top = gc_frame.prev; return; }

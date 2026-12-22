@@ -86,7 +86,7 @@ data 1 structs 6 0 1
 data 2 structs 7 0 1
 data 3 structs 11 0 1
 data 4 structs 47 0 1
-global 0 3 std/task started.state
+global 0 3 std/task started.state publishes
 global 1 29 std/task started.instance
 global 2 45 std/task started.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=23 param_types=2 param_c_out= param_by_address= (string) -> ref

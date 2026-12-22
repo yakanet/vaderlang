@@ -387,6 +387,7 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
             .name = slot.name,
             .module = slot.module_name,
             .type_id = intern_type(slot.type, ctx),
+            .publishes = slot.publishes,
         })
     }
     // Pass 2: emit fn bodies from the CFG.

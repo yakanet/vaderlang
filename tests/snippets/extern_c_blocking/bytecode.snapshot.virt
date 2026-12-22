@@ -72,7 +72,7 @@ string 17 "<string.h>"
 data 0 structs 5 0 1
 data 1 structs 23 0 1
 data 2 structs 44 0 1
-global 0 2 std/task started.state
+global 0 2 std/task started.state publishes
 global 1 20 std/task started.instance
 global 2 42 std/task started.gate
 import 0 extern :strlen snippet$relayed_length result_type=6 param_types=7 param_c_out= param_by_address= blocking library_headers=<string.h> (string) -> i64

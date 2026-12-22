@@ -20,9 +20,14 @@ IDLE: i64: 0
 STARTED: i64: 1
 
 // Add a global slot of the program, owned by the module `module`, named `name`, of
-// type `type`, and read it.
+// type `type`, and read it. `publishes` as `GlobalSlot.publishes`.
 new_global :: fn(
-    project_ctx: LowerProjectCtx, module: string, name: string, type: Type, span: Span,
+    project_ctx: LowerProjectCtx,
+    module: string,
+    name: string,
+    type: Type,
+    span: Span,
+    publishes: bool = false,
 ) -> LoweredGlobalGet {
     program :: project_ctx.evaluated.modules[module]
         else panic("lower: no module `${module}` for the global `${name}`")
@@ -33,6 +38,7 @@ new_global :: fn(
         .type,
         .module,
         .module_name,
+        .publishes,
     })
     return LoweredGlobalGet {
         .span,
