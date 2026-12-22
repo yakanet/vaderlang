@@ -211,6 +211,8 @@ render_driver :: fn(manifest: Manifest) -> string {
     out.append("// `ctx.use`, or walk the messages yourself; a `ctx.report(span, msg)` fails\n")
     out.append("// the build.\n")
     out.append("//\n")
+    out.append("// It has no `module` line: with one, it would be an ordinary source file.\n")
+    out.append("//\n")
     out.append("// `vader check`, `run` and `info` run this file without building: a step after\n")
     out.append("// the build (install, package) checks `ctx.mode() == .Build` first.\n")
     out.append("//\n")

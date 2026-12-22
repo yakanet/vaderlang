@@ -16,6 +16,7 @@ import "std/console"
 import "std/fs"
 import "std/iter"
 import "std/path"
+import "std/sort"
 import "std/string"
 Time :: import "std/time"
 import "toolchain/project"
@@ -114,6 +115,30 @@ project_description :: fn(command: string, dir: string, otherwise: string) -> st
     eprintln("vader ${command}: `${dir.to_native()}` holds neither a `${DRIVER_FILENAME}` nor a "
         + "`${MANIFEST_FILENAME}`${otherwise}")
     return null
+}
+
+// Why the folder `dir` cannot take a `build.vader`, which holds its folder alone:
+// the sources there, and what to do of them. Null when it holds none.
+no_room_for_driver :: fn(dir: string) -> string | null {
+    sources :: sources_at_root(dir)
+    if sources.is_empty() {
+        return null
+    }
+    listed :: sources.join("`, `")
+    return "no source sits beside a `${DRIVER_FILENAME}`: in `${dir.to_native()}`, move `${listed}` "
+        + "into a folder such as `src/` first"
+}
+
+// The `.vader` files directly inside `dir`, by name.
+sources_at_root :: fn(dir: string) -> string[*] {
+    names :: read_dir(dir) else return []
+    sources: string[*]: []
+    for name in names {
+        if name.ends_with(".vader") && !is_dir(join_path(dir, name)) {
+            sources.push(name)
+        }
+    }
+    return sort(sources, compare_ascending)
 }
 
 // The one file `command` works on: the file `path` names, within the project

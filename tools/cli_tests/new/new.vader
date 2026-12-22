@@ -88,9 +88,36 @@ test_new_refuses_a_folder_it_is_named_that_holds_something_but_not_its_own :: fn
     assert_succeeds(write_file("${workspace}/started.vader", ""))
     assert_eq(vader(["new"], workspace).exit, 0)
     assert(exists("${workspace}/vader.json"), "the manifest written in place")
-    // Only a manifest there stops it, and the message says why.
+    // Only a project there stops it, and the message says why.
     again :: vader(["new"], workspace)
     assert(again.exit == 1 && "already a project" in again.stderr, again.stderr)
+}
+
+@test
+test_new_in_place_keeps_the_files_it_finds :: fn() -> void {
+    workspace :: scratch_dir("new_keeps")
+    program :: "module \"src\"\n\nmain :: fn() -> i32 = 0\n"
+    write_files(workspace, [["src/main.vader", program], [".gitignore", "notes/\n"]])
+    made :: vader(["new"], workspace)
+    assert_eq(made.exit, 0)
+    assert_eq(read_file_string("${workspace}/src/main.vader") else "", program)
+    assert_eq(read_file_string("${workspace}/.gitignore") else "", "notes/\n")
+    assert_eq(made.stdout.split("kept as it was").len(), 3)
+    assert(exists("${workspace}/vader.json"), "the manifest added to them")
+}
+
+@test
+test_new_leaves_a_driven_project_and_a_file_named_as_a_driver_alone :: fn() -> void {
+    workspace :: scratch_dir("new_driven")
+    assert_eq(vader(["new", "--build=driver"], workspace).exit, 0)
+    again :: vader(["new", "--build=driver"], workspace)
+    assert(again.exit == 1 && "holds a `build.vader`" in again.stderr, again.stderr)
+    // An ordinary source, which a driver would replace.
+    source :: "module \"build\"\n"
+    write_files(workspace, [["build.vader", source]])
+    driven :: vader(["new", "--build=driver"], workspace)
+    assert(driven.exit == 1 && "move `build.vader`" in driven.stderr, driven.stderr)
+    assert_eq(read_file_string("${workspace}/build.vader") else "", source)
 }
 
 @test

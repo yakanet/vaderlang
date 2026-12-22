@@ -265,8 +265,7 @@ test_eject_asks_to_move_the_sources_out_of_the_root_first :: fn() -> void {
     dir :: stage("eject_root", TWO_ENTRIES)
     ejected :: vader(["eject", dir])
     assert_eq(ejected.exit, 1)
-    assert("move the sources at the root" in ejected.stderr, ejected.stderr)
-    assert("(`tool.vader`)" in ejected.stderr, ejected.stderr)
+    assert("move `tool.vader` into a folder" in ejected.stderr, ejected.stderr)
     assert(!exists("${dir}/build.vader"), "no driver written")
     assert(exists("${dir}/vader.json"), "the manifest kept")
 }

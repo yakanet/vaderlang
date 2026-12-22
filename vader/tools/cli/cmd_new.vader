@@ -55,6 +55,8 @@ BuildSetup :: enum(u8) {
 /// Folder the entry module lives in, and therefore the module it declares.
 SOURCE_DIR :: "src"
 
+GITIGNORE :: ".gitignore"
+
 /// Entry file written inside `SOURCE_DIR`.
 ENTRY_FILENAME :: "main.vader"
 
@@ -68,9 +70,9 @@ ENTRY_PATH :: "${SOURCE_DIR}/${ENTRY_FILENAME}"
 /// With a name, it creates that directory; without one, it initialises the
 /// working directory in place. The two differ in what counts as "already taken":
 /// creating refuses ANY existing content, since writing into a directory the user
-/// did not mean to name is the mistake that cannot be undone; in place, only an
-/// existing `vader.json` refuses, because a directory with files in it is the
-/// normal case: you are adding a manifest to work already started.
+/// did not mean to name is the mistake that cannot be undone; in place, only a
+/// project refuses, because a directory with files in it is the normal case: you
+/// are adding a manifest to work already started. Its files are kept as they are.
 ///
 /// @param args  the action's zone; the optional name is the one positional, and
 ///              `--git` the only flag read.
@@ -97,8 +99,12 @@ cmd_new :: fn(args: string[]) -> i32 {
     // cannot take the project should not wait for two more answers to be refused.
     target :: resolve_target(chosen) else is ScaffoldError { return refuse(asking, target.msg) }
     setup :: choose_build(parsed) else return refuse(asking, unanswered(setup))
+    crowded :: no_room_for_driver(target.dir)
+    if setup == .Driver && crowded != null {
+        return refuse(asking, crowded)
+    }
     wants_git :: choose_git(parsed) else return refuse(asking, unanswered(wants_git))
-    written :: scaffold(target, setup) else return refuse(asking, written.msg)
+    kept :: scaffold(target, setup) else is ScaffoldError { return refuse(asking, kept.msg) }
     complaint := ""
     if wants_git {
         initialised :: init_git(target.dir)
@@ -108,10 +114,10 @@ cmd_new :: fn(args: string[]) -> i32 {
     }
     git_initialised :: wants_git && complaint == ""
     if asking {
-        note(report_heading(target), report_files(setup, git_initialised))
+        note(report_heading(target), report_files(setup, git_initialised, kept))
         outro("next: ${next_commands(target, setup).join(", then ")}")
     } else {
-        println(report(target, setup, git_initialised))
+        println(report(target, setup, git_initialised, kept))
     }
     // After the report, so the warning is the last thing read rather than buried
     // above the list of files.
@@ -257,9 +263,10 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
     }
     if raw == IN_PLACE {
         if exists(join_path(IN_PLACE, MANIFEST_FILENAME)) {
-            return ScaffoldError {
-                .msg = "already a project: this directory holds a `${MANIFEST_FILENAME}`",
-            }
+            return already_a_project(MANIFEST_FILENAME)
+        }
+        if holds_build_driver(IN_PLACE) {
+            return already_a_project(DRIVER_FILENAME)
         }
         return NewProject {
             .dir = IN_PLACE,
@@ -288,6 +295,11 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
     }
 }
 
+// The refusal of the working directory, a project `file` describes.
+already_a_project :: fn(file: string) = ScaffoldError {
+    .msg = "already a project: this directory holds a `${file}`",
+}
+
 // The name a project takes: its folder's, the working directory's in place.
 project_name :: fn(raw: string) -> string {
     if raw == IN_PLACE {
@@ -311,9 +323,10 @@ directory_name :: fn(path: string) -> string {
 
 // ---- writing --------------------------------------------------------------
 
-// Write the three files. Creating `<dir>/src` creates `<dir>` on the way: the
-// intrinsic is `mkdir -p`, and an existing directory is success.
-scaffold :: fn(project: NewProject, setup: BuildSetup) -> void | ScaffoldError {
+// Write the three files, and return those that were there already, left as they
+// are. Creating `<dir>/src` creates `<dir>` on the way: the intrinsic is `mkdir -p`,
+// and an existing directory is success.
+scaffold :: fn(project: NewProject, setup: BuildSetup) -> string[*] | ScaffoldError {
     source_dir :: join_path(project.dir, SOURCE_DIR)
     made :: create_dir(source_dir) else {
         return ScaffoldError {
@@ -332,14 +345,24 @@ scaffold :: fn(project: NewProject, setup: BuildSetup) -> void | ScaffoldError {
             render_driver(scaffolded_manifest(project.name)),
         ) else is ScaffoldError { return driver }
     }
-    entry :: write_one(
-        join_path(source_dir, ENTRY_FILENAME),
-        render_entry(project.name),
-    ) else is ScaffoldError { return entry }
-    return write_one(join_path(project.dir, ".gitignore"), render_gitignore())
+    kept: string[*]: []
+    files :: [[ENTRY_PATH, render_entry(project.name)], [GITIGNORE, render_gitignore()]]
+    for [file, content] in files {
+        path :: join_path(project.dir, file)
+        if exists(path) {
+            kept.push(file)
+            continue
+        }
+        written :: write_one(path, content) else is ScaffoldError { return written }
+    }
+    return kept
 }
 
+// Write a file of the project, never over one that exists.
 write_one :: fn(path: string, content: string) -> void | ScaffoldError {
+    if exists(path) {
+        return ScaffoldError { .msg = "`${path.to_native()}` exists already" }
+    }
     res :: write_file(path, content)
         else return ScaffoldError { .msg = "cannot write `${path.to_native()}`: ${res.message()}" }
 }
@@ -400,10 +423,12 @@ init_git :: fn(dir: string) -> void | ScaffoldError {
 
 // What was written and what each file is for: the part that makes this a
 // teaching command rather than three `write_file` calls.
-report :: fn(project: NewProject, setup: BuildSetup, git_initialised: bool) -> string {
+report :: fn(
+    project: NewProject, setup: BuildSetup, git_initialised: bool, kept: string[],
+) -> string {
     out :: StringBuilder {}
     out.append("vader new: ${report_heading(project)}\n")
-    for line in report_files(setup, git_initialised) {
+    for line in report_files(setup, git_initialised, kept) {
         out.append("  ${line}\n")
     }
     out.append("\n")
@@ -422,8 +447,8 @@ report_heading :: fn(project: NewProject) -> string {
     return "wrote ${folder.to_native()}"
 }
 
-// One line per file written, with what it is for.
-report_files :: fn(setup: BuildSetup, git_initialised: bool) -> string[*] {
+// One line per file written, with what it is for, or per file `kept`.
+report_files :: fn(setup: BuildSetup, git_initialised: bool, kept: string[]) -> string[*] {
     lines: string[*]: []
     if setup == .Manifest {
         purpose :: "declares the program; `vader build` writes it to build/"
@@ -432,8 +457,11 @@ report_files :: fn(setup: BuildSetup, git_initialised: bool) -> string[*] {
     if setup == .Driver {
         lines.push(file_line(DRIVER_FILENAME, "drives the build; run it with a bare `vader build`"))
     }
-    lines.push(file_line(ENTRY_PATH.to_native(), "module \"${SOURCE_DIR}\", holding `main`"))
-    lines.push(file_line(".gitignore", "build/ (every artefact lands there)"))
+    holding :: "module \"${SOURCE_DIR}\", holding `main`"
+    entry :: if ENTRY_PATH in kept { "kept as it was" } else { holding }
+    lines.push(file_line(ENTRY_PATH.to_native(), entry))
+    ignored :: if GITIGNORE in kept { "kept as it was; it should cover " } else { "" }
+    lines.push(file_line(GITIGNORE, "${ignored}build/ (every artefact lands there)"))
     if git_initialised {
         lines.push(file_line(".git", "a git repository was initialised here"))
     }
@@ -514,6 +542,7 @@ import "std/testing"
         NewProject { .dir = "demo", .name = "demo", .in_place = false },
         .Manifest,
         false,
+        [],
     )
     assert("cd demo" in text, "a created project says how to enter it")
     assert("vader run ." in text, "and what to run once inside")
@@ -524,6 +553,7 @@ import "std/testing"
         NewProject { .dir = ".", .name = "demo", .in_place = true },
         .Manifest,
         false,
+        [],
     )
     assert(!("cd " in text), "there is nowhere to cd to")
     assert("vader run ." in text, "the run line still applies")
@@ -533,11 +563,11 @@ import "std/testing"
     // The three shapes are exclusive, so the report must not mention a file the
     // scaffold did not write.
     demo :: NewProject { .dir = "demo", .name = "demo", .in_place = false }
-    bare :: report(demo, .None, false)
+    bare :: report(demo, .None, false, [])
     assert(!(MANIFEST_FILENAME in bare), "`none` writes no manifest, so names none")
     assert(!(DRIVER_FILENAME in bare), "and no driver either")
 
-    driven :: report(demo, .Driver, false)
+    driven :: report(demo, .Driver, false, [])
     assert(DRIVER_FILENAME in driven, "`driver` names the driver")
     assert(!(MANIFEST_FILENAME in driven), "and supersedes the manifest rather than adding to it")
     // A driven project is built by a bare `vader build`, not by naming the entry.

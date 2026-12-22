@@ -17,8 +17,6 @@ import "std/console"
 import "std/fs"
 import "std/io"
 import "std/path"
-import "std/sort"
-import "std/string"
 import "toolchain/project"
 import "vader/front/resolver"
 
@@ -75,25 +73,10 @@ ejectable_manifest :: fn(dir: string) -> Manifest | null {
         return null
     }
     manifest :: checked_manifest("eject", dir) else return null
-    // A driver holds its folder alone: it cannot sit beside the project's own sources.
-    at_root :: sources_at_root(dir)
-    if at_root.len() > 0 {
-        eprintln("vader eject: move the sources at the root of `${dir.to_native()}` (`${at_root.join("`, `")}`) "
-            + "into a folder such as `src/` first, then update the `entries` of its "
-            + "`${MANIFEST_FILENAME}`: no source sits beside a `${DRIVER_FILENAME}`")
+    crowded :: no_room_for_driver(dir)
+    if crowded != null {
+        eprintln("vader eject: ${crowded}, then update the `entries` of its `${MANIFEST_FILENAME}`")
         return null
     }
     return manifest
-}
-
-// The `.vader` files directly inside `dir`, by name.
-sources_at_root :: fn(dir: string) -> string[*] {
-    names :: read_dir(dir) else return []
-    sources: string[*]: []
-    for name in names {
-        if name.ends_with(".vader") && !is_dir(join_path(dir, name)) {
-            sources.push(name)
-        }
-    }
-    return sort(sources, compare_ascending)
 }
