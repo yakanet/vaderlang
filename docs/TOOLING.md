@@ -33,6 +33,17 @@ Each action has a section below, except `test` (*Tests*), `dap` (*Debugging*) an
 
 First, the default C compiler (*`vader build`*) compiles the adapters its `@extern` calls need (SPEC §13 *VM behaviour*) into a shared library, kept under `build/ffi/<fingerprint>/` of the project folder, or else the entry's, until one of its inputs changes. When they do not build, the program stops before it starts, naming an `@extern` that needs one. `vader test` and the debugger do the same.
 
+A program a run-time check or a `panic` stops says why, with the values the check refused, then its calls, the innermost first:
+
+```
+vader: trap: array index 5 out of bounds (length 2)
+  at pick (src/main.vader:4)
+  at middle (src/main.vader:8)
+  at main (src/main.vader:14)
+```
+
+A native build does the same, unless it is made with `--release`: the message is then alone, without the values. `vader test` shows the calls under each test that fails. Of more than 40 calls, only the 10 at each end are shown. A `.virt` file holds no line: the calls give the op they stand at (`pc=2`), as `vader dump --stage=bytecode` numbers them.
+
 ### `vader build`
 
 `vader build [path]` compiles a file or a project folder (*Projects*) to a native binary for this machine. A named file is built within the project above it (*The project of a command*). A build ends with the programs it wrote, its profile and how long it took (`vader build: built `app` (debug) in 805 ms`). `--verbose` (`-v`) also prints each step of each program as it ends, with how long it took: the front end and its passes, the stages of the driver (what each took for its sources and its bodies), the lowering, the C and its units, `cc` and its objects, the link.
@@ -46,7 +57,7 @@ First, the default C compiler (*`vader build`*) compiles the adapters its `@exte
 Other common options:
 
 - `--out=<path>` (`-o`): the output path; `-` writes the C to standard output.
-- `--release` (`-r`): optimises, and an integer overflow wraps instead of stopping the program (SPEC §4 *Integer overflow*); otherwise a build carries debug information.
+- `--release` (`-r`): optimises, and an integer overflow wraps instead of stopping the program (SPEC §4 *Integer overflow*); otherwise a build carries debug info and shows its calls when it stops (*`vader run`*).
 - `--cc=<path>`: the C compiler, `$CC` by default, else `cc` (`gcc` on Windows).
 - `--ldflags=<flags>`: linker flags, split on spaces.
 - `--no-split`: one C translation unit instead of one per module.
@@ -334,7 +345,7 @@ The module is the name its `module "..."` line declares, the file is its name wi
 
 - `module` opens the tests of a module, compiled from `path`.
 - `start` and, with `--list`, `test` say where a test is declared, and how to run it again: `file` is absolute, `line` is that of its name, `filter` is the `--filter` that keeps it alone.
-- `pass` and `fail` give how long the test ran; `fail` adds the trap's `message`.
+- `pass` and `fail` give how long the test ran; `fail` adds the trap's `message`, and its calls in `trace`, one per line.
 - `error` reports a module that did not run: it does not compile, or the VM refuses it. Its diagnostics stay on stderr.
 - `summary` closes a run, not a list.
 - Each event about a test names its `module` and its `test`: two modules may hold a test of one name.

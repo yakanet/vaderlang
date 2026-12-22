@@ -193,7 +193,7 @@ run_program :: fn(
 // Pause on a crash so VSCode shows "Paused on exception" with the trap message,
 // letting the user read it before the session ends.
 stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
-    emit_output(seq_cell, "stderr", "${stop_line(ctx.text)}\n")
+    emit_output(seq_cell, "stderr", "${stop_report(Trap { .message = ctx.text })}\n")
     run_pause_loop(ctx, seq_cell, bps)
 }
 
@@ -442,7 +442,7 @@ stacktrace_body :: fn(view: PauseView, thread_id: i32) -> JsonValue {
         src["path"] = JsonString(f.file)
         fr :: Map<string, JsonValue> {}
         fr["id"]     = JsonNumber(f64(entry.id))
-        fr["name"]   = JsonString(mangle_last_segment(f.function_name))
+        fr["name"]   = JsonString(function_label(f.function_name))
         fr["line"]   = JsonNumber(f64(f.line))
         fr["column"] = JsonNumber(1.0)
         fr["source"] = JsonObject { .entries = src }
@@ -510,14 +510,5 @@ evaluate_result :: fn(value: string) -> JsonValue {
     body["result"]             = JsonString(value)
     body["variablesReference"] = JsonNumber(0.0)
     return JsonObject { .entries = body }
-}
-
-// The line a stopped run ends on, worded as the native runtime words it: a VM
-// panic's message already starts with `panic: `, any other trap takes `trap: `.
-stop_line :: fn(message: string) -> string {
-    if message.starts_with("panic: ") {
-        return "vader: ${message}"
-    }
-    return "vader: trap: ${message}"
 }
 

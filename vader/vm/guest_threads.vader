@@ -307,7 +307,7 @@ run_guest_thread :: fn(
                 exception_stop(outcome.message, session.thread_id, debugged_threads(state)),
             )
         }
-        panic("a guest thread trapped: ${outcome.message}")
+        panic("a guest thread trapped: ${outcome.message}${outcome.trace}")
     }
 }
 

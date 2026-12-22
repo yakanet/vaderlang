@@ -22,7 +22,12 @@ bc :: import "vader/core/bytecode"
 /// can surface it instead of a generic runtime abort.
 export VmResult :: Ok | Trap
 export Ok   :: struct { value: i32 }
-export Trap :: struct { message: string }
+export Trap :: struct {
+    message: string
+    /// The call stack where it stopped, innermost call first, one line per call,
+    /// each opened by its newline (`trace.vader`); empty for a run that never started.
+    trace: string = ""
+}
 
 Trap implements Error -> self.message
 

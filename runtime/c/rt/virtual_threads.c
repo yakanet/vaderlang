@@ -629,6 +629,9 @@ static vader_virtual_thread_t* vader_virtual_thread_take(vader_fn_t* entry) {
     t->saved.channel_away = NULL;
     t->saved.parking_locks = 0u;
     t->saved.parking_wait = NULL;
+#ifndef NDEBUG
+    t->saved.trace_top = NULL;
+#endif
     t->state = VADER_VIRTUAL_THREAD_LIVE;
     t->reusable = true;
     vader_virtual_thread_prepare(t);

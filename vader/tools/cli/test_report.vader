@@ -19,6 +19,7 @@ import "json"
 import "std/collections"
 import "std/console"
 import "std/path"
+import "std/string"
 import "std/time"
 import "vader/front/resolver"
 import "vader/tools/testing"
@@ -98,14 +99,22 @@ passed :: fn(r: TestReporter, t: DiscoveredTest, took: Duration) -> void {
 /// Report that the test `t` trapped after `took`.
 ///
 /// @param message  the trap's message: a failed assertion, a panic.
-failed :: fn(r: TestReporter, t: DiscoveredTest, took: Duration, message: string) -> void {
+/// @param trace    the call stack it stopped at (`Trap.trace`).
+failed :: fn(
+    r: TestReporter,
+    t: DiscoveredTest,
+    took: Duration,
+    message: string,
+    trace: string,
+) -> void {
     if r.format == .Json {
         event :: result_event("fail", t, took)
         event["message"] = JsonString(message)
+        event["trace"] = JsonString(trace.trim_prefix("\n"))
         emit(event)
     } else {
         println("  ${TTY.red("FAIL")} ${t.display} ${duration_text(took)}")
-        println("    ${message}")
+        println("    ${message}${trace.replace_all("\n", "\n    ")}")
     }
 }
 

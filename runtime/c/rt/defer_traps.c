@@ -49,6 +49,32 @@ void vader_defer_pop_exec(uint32_t count) {
 
 /* ---- traps --------------------------------------------------------------- */
 
+/* The longest stack shown whole, and how many calls each end of a deeper one
+ * shows: the VM's (`vader/vm/trace.vader`). */
+#define VADER_TRACE_WHOLE 40u
+#define VADER_TRACE_END   10u
+
+/* Write the calls of the running thread on stderr, the innermost first, as the VM
+ * does: nothing in a `--release` build, whose functions do not record them. */
+static void vader_report_trace(void) {
+#ifndef NDEBUG
+    size_t depth = 0;
+    for (const vader_trace_t* t = vader_worker.running.trace_top; t != NULL; t = t->prev) depth++;
+    size_t shown = 0;
+    char line[1024];
+    for (const vader_trace_t* t = vader_worker.running.trace_top; t != NULL; t = t->prev, shown++) {
+        if (depth > VADER_TRACE_WHOLE && shown >= VADER_TRACE_END && shown < depth - VADER_TRACE_END) {
+            if (shown != VADER_TRACE_END) continue;
+            snprintf(line, sizeof(line), "  ... %zu more calls\n", depth - 2u * VADER_TRACE_END);
+        } else {
+            snprintf(line, sizeof(line), "  at %s (%s:%u)\n", t->names[0],
+                     t->names[1u + (size_t) (t->at >> 32)], (unsigned) (uint32_t) t->at);
+        }
+        vader_os_report_text(line, strlen(line));
+    }
+#endif
+}
+
 /* What every trap does: leave the program to the trapping thread alone, report,
  * run the pending defers, then abort. A defer that traps reports and aborts at
  * once. A thread trapping after another one, elsewhere, stops in the first
@@ -58,11 +84,13 @@ static VADER_NORETURN void vader_report_and_abort(const char* what, const char* 
     vader_thread_state_t* running = &vader_worker.running;
     if (running->unwinding) {
         vader_os_report_fatal(what, detail, detail_len);
+        vader_report_trace();
         abort();
     }
     running->unwinding = 1;
     vader_scheduler_stop_for_trap();
     vader_os_report_fatal(what, detail, detail_len);
+    vader_report_trace();
     vader_run_pending_defers();
     abort();
 }
@@ -85,3 +113,44 @@ void vader_trap(const char* msg) {
 void vader_panic(vader_string_t msg) {
     vader_report_and_abort("panic: ", vader_atom_data(msg), (size_t) vader_atom_len(msg));
 }
+
+#ifndef NDEBUG
+
+/* Room for the text of an integer, its sign and its NUL. */
+#define VADER_INTEGER_TEXT 24u
+
+static void vader_integer_text(char* out, vader_checked_integer_t integer) {
+    if (integer.is_unsigned) {
+        snprintf(out, VADER_INTEGER_TEXT, "%llu", (unsigned long long) integer.value);
+    } else {
+        snprintf(out, VADER_INTEGER_TEXT, "%lld", (long long) integer.value);
+    }
+}
+
+void vader_trap_index(const char* what, int64_t index, size_t length) {
+    char message[128];
+    snprintf(message, sizeof(message), "%s index %lld out of bounds (length %zu)", what,
+             (long long) index, length);
+    vader_trap(message);
+}
+
+void vader_trap_operation(const char* what, vader_checked_integer_t left, const char* sign,
+                          vader_checked_integer_t right) {
+    char message[128];
+    char left_text[VADER_INTEGER_TEXT];
+    char right_text[VADER_INTEGER_TEXT];
+    vader_integer_text(left_text, left);
+    vader_integer_text(right_text, right);
+    snprintf(message, sizeof(message), "%s: %s %s %s", what, left_text, sign, right_text);
+    vader_trap(message);
+}
+
+void vader_trap_negation(const char* what, vader_checked_integer_t operand) {
+    char message[128];
+    char text[VADER_INTEGER_TEXT];
+    vader_integer_text(text, operand);
+    snprintf(message, sizeof(message), "%s: -(%s)", what, text);
+    vader_trap(message);
+}
+
+#endif

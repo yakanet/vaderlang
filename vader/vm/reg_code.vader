@@ -216,6 +216,9 @@ RegFunction :: struct {
     words:     i64[*]
     /// Original pc of each op, for trap messages.
     origin:    i32[*]
+    /// The op of `BcFunction.body` each op translates: `origin`, but in a body the
+    /// VM rewrote (`BcFunction.source_pc`).
+    body_pc:   i32[*]
     /// The integer type of each checked op, `.Void` for the other ops.
     kinds:     bc.ValType[*]
     /// The function's scalar constants, loaded into the registers from `slots`

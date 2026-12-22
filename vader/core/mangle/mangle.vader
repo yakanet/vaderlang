@@ -15,6 +15,7 @@ module "vader/core/mangle"
 
 import "std/abort"
 import "std/collections"
+import "std/iter"
 import "std/string"
 import "std/string_builder"
 import "vader/support/text"
@@ -389,6 +390,68 @@ export mangle_last_segment :: fn(mangled: string) -> string {
     return mangled.byte_slice(at + 1, mangled.byte_len())
 }
 
+/// The name of a function as a call stack shows it: the one the source gives it,
+/// without its module nor the types of its instance, behind its type for a method.
+/// `snippet$main` gives `main`, `std_sort$sort__i32` gives `sort`,
+/// `snippet$Square$Shape$area` gives `Square.area`. A function the source leaves
+/// unnamed says what it is: `lambda`, `defer`. One the compiler derives from
+/// another goes by the name of its base.
+///
+/// @param mangled  the mangled name of a function.
+export function_label :: fn(mangled: string) -> string {
+    at :: mangled.index_of('$') else return lifted_label(mangled)
+    declared :: mangled.byte_slice(at + 1, mangled.byte_len())
+    if is_generator_state(declared) {
+        return "generator"
+    }
+    segments :: without_instance(declared).split("\$").filter((segment) -> segment != "").collect()
+    if segments.len() < 3 {
+        return segments[0]
+    }
+    // An impl member (`impl_member_mangle`): its type, its trait, behind the module
+    // of the trait when that is another, its method, then the role of a function
+    // derived from it or the rank of its impl.
+    last := segments.len() - 1
+    if last > 2 && is_member_suffix(segments[last]) {
+        last -= 1
+    }
+    return "${segments[0]}.${segments[last]}"
+}
+
+// Whether `segment` follows the name of an impl member.
+is_member_suffix :: fn(segment: string) -> bool =
+    segment.byte_at(0) >= '0' && segment.byte_at(0) <= '9'
+        || "\$${segment}" == derived_mangle("", .Guard)
+        || "\$${segment}" == derived_mangle("", .ScalarisedCopy)
+
+// Whether `declared` is a member of the state struct of a generator.
+is_generator_state :: fn(declared: string) -> bool =
+    declared.starts_with(lifted_prefix(.Generator, true))
+        || declared.starts_with(generator_state_name("", ""))
+
+// `declared` up to the suffix of its instance (`instance_suffix`), whose arguments
+// may be mangled names with segments of their own. The `__` a name of the source
+// opens with is no such suffix.
+without_instance :: fn(declared: string) -> string {
+    for i in 1..<declared.byte_len() - 1 {
+        before :: declared.byte_at(i - 1)
+        opens :: declared.byte_at(i) == '_' && declared.byte_at(i + 1) == '_'
+        if opens && before != '$' && before != '_' {
+            return declared.byte_slice(0, i)
+        }
+    }
+    return declared
+}
+
+// What a call stack calls a function `lifted_mangle` names ; any other name as is.
+lifted_label :: fn(mangled: string) -> string {
+    if mangled.starts_with(lifted_prefix(.Lambda, false))    { return "lambda" }
+    if mangled.starts_with(lifted_prefix(.Defer, false))     { return "defer" }
+    if mangled.starts_with(lifted_prefix(.Generator, false)) { return "generator" }
+    if mangled.starts_with(lifted_prefix(.Method, false))    { return "method" }
+    return mangled
+}
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -538,4 +601,38 @@ test_mangle_last_segment_keeps_a_generated_base :: fn() -> void {
     assert_eq(mangle_last_segment("snippet\$main"), "main")
     assert_eq(mangle_last_segment("test\$\$genstate_count"), "genstate_count")
     assert_eq(mangle_last_segment("std_core\$Display\$to_string\$\$dispatch"), "to_string\$\$dispatch")
+}
+
+@test
+test_function_label_of_a_declared_function :: fn() -> void {
+    assert_eq(function_label("snippet\$main"), "main")
+    assert_eq(function_label("std_sort\$sort__i32"), "sort")
+    assert_eq(function_label("snippet\$pair__snippet\$A__snippet\$B"), "pair")
+    assert_eq(function_label("main"), "main")
+}
+
+@test
+test_function_label_of_a_method_names_its_type :: fn() -> void {
+    assert_eq(function_label("snippet\$Square\$Shape\$area"), "Square.area")
+    assert_eq(function_label("std_core\$\$array\$Into\$into__i32"), "array.into")
+    assert_eq(function_label("snippet\$Count\$std_core\$Iterator\$next"), "Count.next")
+    assert_eq(function_label("snippet\$Point\$std_core\$Equals\$equals\$guard"), "Point.equals")
+    assert_eq(function_label("snippet\$Metre\$std_core\$Into\$into\$1"), "Metre.into")
+}
+
+@test
+test_function_label_of_a_function_the_compiler_writes :: fn() -> void {
+    assert_eq(function_label("__lambda_snippet_0"), "lambda")
+    assert_eq(function_label("__defer_snippet_0"), "defer")
+    assert_eq(function_label("snippet\$fib\$\$intercepted"), "fib")
+    assert_eq(function_label("snippet\$fib\$v"), "fib")
+    assert_eq(function_label("std_core\$__gen_state_std_core_0\$Iterator\$next"), "generator")
+    assert_eq(function_label("snippet\$\$genstate_count\$Iterator\$next"), "generator")
+}
+
+@test
+test_function_label_of_a_name_opening_with_underscores :: fn() -> void {
+    assert_eq(function_label("snippet\$__reset"), "__reset")
+    assert_eq(function_label("snippet\$__swap__i32"), "__swap")
+    assert_eq(function_label("snippet\$__State\$std_core\$Iterator\$next"), "__State.next")
 }

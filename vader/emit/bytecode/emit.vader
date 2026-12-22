@@ -755,10 +755,12 @@ FnEmitCfg :: struct {
     /// next consumer.
     hints: ScheduleHints
     /// When false, the two push helpers store `null` in `slot.debug` instead
-    /// of building a `DebugPos` per op, see `EmitOptions.want_debug`. Only
-    /// the non-release c-emit consumes the table, so the VM / comptime /
-    /// self-compile-release path leaves it off and skips the per-op alloc.
+    /// of building a `DebugPos`, see `EmitOptions.want_debug`: a release build and
+    /// a comptime evaluation read no position.
     want_debug: bool
+    /// The position of the last op pushed, which the next one shares when it stands
+    /// at the same place.
+    position: DebugPos | null = null
 }
 
 emit_cfg_function_body :: fn(cfg_fn: CFGFunction, fn_idx: i32, ctx: EmitterCtx, string_index_map: i32[*], want_debug: bool) -> void {
@@ -976,15 +978,27 @@ drain_pending :: fn(ctx: FnEmitCfg, target_blk: BlockId, is_loop: bool, opener_p
 ///
 /// @param span  the lowered node's source span.
 /// @return      a 1-based `DebugPos`, or `null` for non-source spans.
-debug_pos_of_span :: fn(span: Span) -> DebugPos | null {
-    if !has_source_position(span) { return null }
-    return DebugPos { .file = span.start.file, .line = span.start.line, .column = span.start.column }
+position_of :: fn(ctx: FnEmitCfg, span: Span) -> DebugPos | null {
+    if !ctx.want_debug || !has_source_position(span) {
+        return null
+    }
+    start :: span.start
+    last :: ctx.position
+    if last != null && last.line == start.line && last.column == start.column && last.file == start.file {
+        return last
+    }
+    ctx.position = DebugPos {
+        .file = start.file,
+        .line = start.line,
+        .column = start.column,
+    }
+    return ctx.position
 }
 
 push_op_with_span :: fn(ctx: FnEmitCfg, op: Op, span: Span) -> i32 {
     pc :: i32(ctx.slot.body.len())
     ctx.slot.body.push(op)
-    ctx.slot.debug.push(if ctx.want_debug { debug_pos_of_span(span) } else { null })
+    ctx.slot.debug.push(position_of(ctx, span))
     ctx.slot.jump_table.push(-1)
     return pc
 }
@@ -1772,7 +1786,7 @@ emit_set :: fn(ctx: FnEmitCfg, local_id: LocalId, span: Span) -> void {
 
 push_emit :: fn(ctx: FnEmitCfg, op: Op, span: Span) -> void {
     ctx.slot.body.push(op)
-    ctx.slot.debug.push(if ctx.want_debug { debug_pos_of_span(span) } else { null })
+    ctx.slot.debug.push(position_of(ctx, span))
     // jump_table[pc] = -1 for non-branch ops (consumed only by the
     // br/br_if/block/loop/if/else/end paths via cf_*). Keep the array
     // parallel to body so per-pc lookups stay bounds-safe.

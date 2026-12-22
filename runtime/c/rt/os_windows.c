@@ -824,6 +824,15 @@ static void vader_os_report_fatal(const char* what, const char* detail, size_t d
     fprintf(stderr, "vader: %s%.*s\n", what, (int) detail_len, detail);
 }
 
+#ifndef NDEBUG
+static void vader_os_report_text(const char* text, size_t len) {
+    DWORD mode;
+    HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
+    if (GetConsoleMode(h, &mode) && vader_write_console(h, text, len)) return;
+    fwrite(text, 1u, len, stderr);
+}
+#endif
+
 /* ---- accessors ----------------------------------------------------------- */
 
 /* Reached only by a POSIX body the interpreter runs here for a pinned target:

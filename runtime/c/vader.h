@@ -61,6 +61,8 @@
 #define VADER_LIKELY(x)   __builtin_expect(!!(x), 1)
 #define VADER_UNLIKELY(x) __builtin_expect(!!(x), 0)
 #define VADER_NOINLINE    __attribute__((noinline))
+/* For what every function runs: a debug build, compiled at -O0, inlines nothing else. */
+#define VADER_ALWAYS_INLINE inline __attribute__((always_inline))
 /* A runtime function the INTERPRETER resolves by name at run time, not the
  * linker. Two things have to hold and neither is automatic: link-time
  * optimisation must not inline a small body and drop the symbol, and on Windows
@@ -124,6 +126,33 @@ typedef vader_atom_t vader_string_t;
 VADER_NORETURN void vader_unreachable(const char* where);
 VADER_NORETURN void vader_trap(const char* msg);
 VADER_NORETURN void vader_panic(vader_string_t msg);
+
+/* The traps of a run-time check, which a debug build words with the values it
+ * refused, as the VM does. A `--release` build (NDEBUG) names the check alone. */
+#ifndef NDEBUG
+/* An integer the program computes on, `is_unsigned` for a `u64` past the signed
+ * range. */
+typedef struct {
+    int64_t value;
+    bool    is_unsigned;
+} vader_checked_integer_t;
+
+#define VADER_CHECKED_INTEGER(ctype, v) \
+    ((vader_checked_integer_t) { (int64_t)(ctype)(v), (ctype)-1 > (ctype)0 })
+
+VADER_NORETURN void vader_trap_index(const char* what, int64_t index, size_t length);
+VADER_NORETURN void vader_trap_operation(const char* what, vader_checked_integer_t left,
+                                         const char* sign, vader_checked_integer_t right);
+VADER_NORETURN void vader_trap_negation(const char* what, vader_checked_integer_t operand);
+#  define VADER_TRAP_INDEX(what, index, length) \
+    vader_trap_index(what, (int64_t) (index), length)
+#  define VADER_TRAP_DIVISION(what, ctype, left, sign)                              \
+    vader_trap_operation(what " by zero", VADER_CHECKED_INTEGER(ctype, left), sign, \
+                         VADER_CHECKED_INTEGER(ctype, 0))
+#else
+#  define VADER_TRAP_INDEX(what, index, length)        vader_trap(what " index out of bounds")
+#  define VADER_TRAP_DIVISION(what, ctype, left, sign) vader_trap(what " by zero")
+#endif
 
 /* Free `p`, what `vader_atom_to_cstr` returned for `s`: nothing to do for an
  * owner atom, which lent its own bytes, the copy for a slice. */
@@ -889,39 +918,39 @@ void* vader_gc_alloc(size_t bytes);
  * fold it to the two's-complement result via modular unsigned negation. Float
  * divide keeps IEEE `inf` / `nan` semantics and is NOT routed here. */
 static inline int32_t vader_div_i32(int32_t a, int32_t b) {
-    if (b == 0) vader_trap("i32.div by zero");
+    if (b == 0) VADER_TRAP_DIVISION("i32.div", int32_t, a, "/");
     if (b == -1) return (int32_t)(-(uint32_t)a);
     return a / b;
 }
 static inline int32_t vader_mod_i32(int32_t a, int32_t b) {
-    if (b == 0) vader_trap("i32.mod by zero");
+    if (b == 0) VADER_TRAP_DIVISION("i32.mod", int32_t, a, "%");
     if (b == -1) return 0;
     return a % b;
 }
 static inline int64_t vader_div_i64(int64_t a, int64_t b) {
-    if (b == 0) vader_trap("i64.div by zero");
+    if (b == 0) VADER_TRAP_DIVISION("i64.div", int64_t, a, "/");
     if (b == -1) return (int64_t)(-(uint64_t)a);
     return a / b;
 }
 static inline int64_t vader_mod_i64(int64_t a, int64_t b) {
-    if (b == 0) vader_trap("i64.rem by zero");
+    if (b == 0) VADER_TRAP_DIVISION("i64.rem", int64_t, a, "%");
     if (b == -1) return 0;
     return a % b;
 }
 static inline uint32_t vader_div_u32(uint32_t a, uint32_t b) {
-    if (b == 0u) vader_trap("u32.div by zero");
+    if (b == 0u) VADER_TRAP_DIVISION("u32.div", uint32_t, a, "/");
     return a / b;
 }
 static inline uint32_t vader_mod_u32(uint32_t a, uint32_t b) {
-    if (b == 0u) vader_trap("u32.rem by zero");
+    if (b == 0u) VADER_TRAP_DIVISION("u32.rem", uint32_t, a, "%");
     return a % b;
 }
 static inline uint64_t vader_div_u64(uint64_t a, uint64_t b) {
-    if (b == 0u) vader_trap("u64.div by zero");
+    if (b == 0u) VADER_TRAP_DIVISION("u64.div", uint64_t, a, "/");
     return a / b;
 }
 static inline uint64_t vader_mod_u64(uint64_t a, uint64_t b) {
-    if (b == 0u) vader_trap("u64.rem by zero");
+    if (b == 0u) VADER_TRAP_DIVISION("u64.rem", uint64_t, a, "%");
     return a % b;
 }
 
@@ -934,19 +963,22 @@ static inline uint64_t vader_mod_u64(uint64_t a, uint64_t b) {
  * to 32 bits (a `u32` as its bits), `int64_t` beyond. The release forms must stay
  * macros (docs/adr/0054). */
 #ifndef NDEBUG
-#define VADER_CHK(kind, ctype, carrier, verb, builtin)                              \
+#define VADER_CHK(kind, ctype, carrier, verb, sign, builtin)                        \
     static inline carrier vader_chk_##verb##_##kind(carrier a, carrier b) {         \
         ctype r;                                                                    \
-        if (builtin((ctype)a, (ctype)b, &r)) vader_trap(#kind "." #verb " overflow"); \
+        if (builtin((ctype)a, (ctype)b, &r))                                        \
+            vader_trap_operation(#kind "." #verb " overflow", VADER_CHECKED_INTEGER(ctype, a), \
+                                 sign, VADER_CHECKED_INTEGER(ctype, b));            \
         return (carrier)r;                                                          \
     }
 #define VADER_CHK_ALL(kind, ctype, carrier)                                         \
-    VADER_CHK(kind, ctype, carrier, add, __builtin_add_overflow)                    \
-    VADER_CHK(kind, ctype, carrier, sub, __builtin_sub_overflow)                    \
-    VADER_CHK(kind, ctype, carrier, mul, __builtin_mul_overflow)                    \
+    VADER_CHK(kind, ctype, carrier, add, "+", __builtin_add_overflow)               \
+    VADER_CHK(kind, ctype, carrier, sub, "-", __builtin_sub_overflow)               \
+    VADER_CHK(kind, ctype, carrier, mul, "*", __builtin_mul_overflow)               \
     static inline carrier vader_chk_neg_##kind(carrier a) {                         \
         ctype r;                                                                    \
-        if (__builtin_sub_overflow((ctype)0, (ctype)a, &r)) vader_trap(#kind ".neg overflow"); \
+        if (__builtin_sub_overflow((ctype)0, (ctype)a, &r))                         \
+            vader_trap_negation(#kind ".neg overflow", VADER_CHECKED_INTEGER(ctype, a)); \
         return (carrier)r;                                                          \
     }
 VADER_CHK_ALL(i8, int8_t, int32_t)
@@ -1069,15 +1101,15 @@ VADER_PURE VADER_NOINLINE struct vader_array_buf* vader_array_buf_forward(struct
 #else
 #define VADER_ARRAY_RESOLVE_BUF(a)
 #endif
-#define VADER_ARRAY_CHECK_INDEX_OR_TRAP(a, i, message) \
-    if ((size_t) (i) >= vader_array_length(a)) { vader_trap(message); }
 #define VADER_ARRAY_CHECK_INDEX(a, i) \
-    VADER_ARRAY_CHECK_INDEX_OR_TRAP(a, i, "array index out of bounds")
+    if ((size_t) (i) >= vader_array_length(a)) { VADER_TRAP_INDEX("array", i, vader_array_length(a)); }
 
 /* The check of an index the compiler proved in range, kept only under
  * `$VADER_VERIFY_BOUNDS`: failing it means the proof was wrong. */
 #define VADER_ARRAY_CHECK_PROVEN(a, i) \
-    VADER_ARRAY_CHECK_INDEX_OR_TRAP(a, i, "array index out of bounds where the compiler proved it in bounds")
+    if ((size_t) (i) >= vader_array_length(a)) { \
+        vader_trap("array index out of bounds where the compiler proved it in bounds"); \
+    }
 
 /* The resolving form, for the runtime's own sites that read `a->buf->slots`,
  * called before they can collect. */
@@ -1303,6 +1335,19 @@ typedef struct vader_gc_frame {
     void**                  roots;
 } vader_gc_frame_t;
 
+/* A call of a Vader function, as a trap shows it. The GC frame cannot serve: a
+ * function that allocates nothing pushes none. */
+#ifndef NDEBUG
+typedef struct vader_trace {
+    struct vader_trace* prev;
+    /* The function, then the files its code comes from. */
+    const char* const*  names;
+    /* The file, an index past the function, and the line it stands at
+     * (`VADER_AT`): one store, so that the two always agree. */
+    uint64_t            at;
+} vader_trace_t;
+#endif
+
 /* What a virtual thread carries from one run to the next. The worker that runs
  * it holds it while it runs; a switch stores it in the thread it leaves and
  * loads the one of the next. */
@@ -1331,6 +1376,10 @@ typedef struct {
      * (`vader_parking_give_up`): NULL otherwise. */
     uint32_t          parking_locks;
     void**            parking_wait;
+#ifndef NDEBUG
+    /* The innermost call running, for the stack a trap shows (`VADER_TRACE`). */
+    vader_trace_t*    trace_top;
+#endif
 } vader_thread_state_t;
 
 /* A bump region: objects from `base` up to `cur`, room up to `end`. The system
@@ -1478,7 +1527,7 @@ extern _Thread_local vader_worker_t vader_worker_storage;
 #if defined(__APPLE__) && defined(__aarch64__)
 #  define VADER_WORKER_REREAD 1
 extern long vader_worker_slot;
-static inline vader_worker_t* vader_current_worker(void) {
+static VADER_ALWAYS_INLINE vader_worker_t* vader_current_worker(void) {
     uintptr_t base;
     __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
     return ((vader_worker_t* const*) (base & ~(uintptr_t) 7))[vader_worker_slot];
@@ -1486,7 +1535,7 @@ static inline vader_worker_t* vader_current_worker(void) {
 #elif defined(__APPLE__) && defined(__x86_64__)
 #  define VADER_WORKER_REREAD 1
 extern long vader_worker_slot;
-static inline vader_worker_t* vader_current_worker(void) {
+static VADER_ALWAYS_INLINE vader_worker_t* vader_current_worker(void) {
     vader_worker_t* w;
     __asm__ volatile("movq %%gs:(,%1,8), %0" : "=r"(w) : "r"(vader_worker_slot));
     return w;
@@ -1496,7 +1545,7 @@ static inline vader_worker_t* vader_current_worker(void) {
 /* The thread register. A thread-local of the executable lies at the same
  * distance from it on every system thread: the runtime is linked into the
  * program, never loaded as a shared object. */
-static inline uintptr_t vader_thread_base(void) {
+static VADER_ALWAYS_INLINE uintptr_t vader_thread_base(void) {
     uintptr_t base;
 #  if defined(__x86_64__)
     __asm__ volatile("movq %%fs:0, %0" : "=r"(base));
@@ -1506,12 +1555,12 @@ static inline uintptr_t vader_thread_base(void) {
     return base;
 }
 extern intptr_t vader_worker_offset;
-static inline vader_worker_t* vader_current_worker(void) {
+static VADER_ALWAYS_INLINE vader_worker_t* vader_current_worker(void) {
     return (vader_worker_t*) (vader_thread_base() + (uintptr_t) vader_worker_offset);
 }
 #else
 #  define VADER_WORKER_REREAD 0
-static inline vader_worker_t* vader_current_worker(void) {
+static VADER_ALWAYS_INLINE vader_worker_t* vader_current_worker(void) {
     return &vader_worker_storage;
 }
 #endif
@@ -1520,6 +1569,30 @@ static inline vader_worker_t* vader_current_worker(void) {
 
 /* The names the emitted C writes. */
 #define vader_gc_top        (vader_worker.running.gc_top)
+
+/* `VADER_TRACE(function, files...)` opens a function of a debug build: the call
+ * joins the stack a trap shows, which it leaves however the function returns.
+ * `VADER_AT(file, line)` says where it stands. */
+#ifndef NDEBUG
+static VADER_ALWAYS_INLINE void vader_trace_enter(vader_trace_t* trace) {
+    vader_worker_t* worker = vader_current_worker();
+    trace->prev = worker->running.trace_top;
+    worker->running.trace_top = trace;
+}
+static VADER_ALWAYS_INLINE void vader_trace_leave(vader_trace_t* trace) {
+    vader_worker.running.trace_top = trace->prev;
+}
+#  define VADER_TRACE(...)                                                          \
+    static const char* const vader_trace_names[] = { __VA_ARGS__ };                 \
+    vader_trace_t vader_trace __attribute__((cleanup(vader_trace_leave)));          \
+    vader_trace.names = vader_trace_names;                                          \
+    vader_trace.at = 0;                                                             \
+    vader_trace_enter(&vader_trace);
+#  define VADER_AT(file, line) vader_trace.at = ((uint64_t) (file) << 32) | (uint32_t) (line);
+#else
+#  define VADER_TRACE(...)
+#  define VADER_AT(file, line)
+#endif
 
 /* What the shim of an `@extern` writes around its call to the C function
  * `name`, a string literal. The stores are relaxed atomics: the watch on long
@@ -1972,7 +2045,7 @@ static inline bool vader_string_is_ascii(vader_string_t s) {
  * compiler then sees one load, and drops the check under a `i < s.byte_len()`
  * loop condition even when the loop's step is not a constant. */
 static inline uint8_t vader_string_byte_at(vader_string_t s, size_t i) {
-    if (i >= vader_atom_len(s)) vader_trap("byte index out of bounds");
+    if (i >= vader_atom_len(s)) VADER_TRAP_INDEX("byte", i, vader_atom_len(s));
     return ((const uint8_t*) vader_atom_data(s))[i];
 }
 /* The bytes `lo..<hi` of `s` as a string, the bounds clamped as `vader_array_slice`

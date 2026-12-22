@@ -97,6 +97,7 @@ translate_function :: fn(
             .ops          = [],
             .words        = [],
             .origin       = [],
+            .body_pc      = [],
             .kinds        = [],
             .consts,
             .const_tags,
@@ -689,6 +690,7 @@ emit :: fn(t: Translation, pc: i64, op: RegOp, a: i32, b: i32, c: i32) -> void {
     t.operands.push(b)
     t.operands.push(c)
     t.code.origin.push(if pc < t.source_pc.len() { t.source_pc[pc] } else { i32(pc) })
+    t.code.body_pc.push(i32(pc))
     t.code.kinds.push(.Void)
 }
 

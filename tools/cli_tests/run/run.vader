@@ -3,8 +3,7 @@
 // What the command does with the program it is given: which `main` it starts,
 // what it refuses, what it says of a lowering error, and how a program it runs
 // stops. A panic that runs the pending `defer`s is pinned on both backends by
-// the snippet `panic_runs_defers`; a failed run-time check is not, since the VM
-// and a native binary word its stop apart, so it is checked here.
+// the snippet `panic_runs_defers`; a failed run-time check is checked here.
 
 module "tools/cli_tests/run"
 

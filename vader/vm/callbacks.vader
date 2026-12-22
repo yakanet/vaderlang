@@ -165,7 +165,7 @@ enter_callback :: fn(
     }
     outcome :: reg_call(state, state.reg, m, binding.function, 0, 0, 0, false) else {
         unwind(state, state.reg, m, false)
-        panic("in a callback C called: ${outcome.message}")
+        panic("in a callback C called: ${outcome.message}${outcome.trace}")
     }
     result :: bc.bc_single_result(signature)
     if result == .Void {

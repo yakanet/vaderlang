@@ -19,6 +19,7 @@ module "vader/vm"
 bc :: import "vader/core/bytecode"
 Fs :: import "std/fs"
 import "std/path"
+import "std/string_builder"
 
 // The register file and frame stack of one run.
 RegMachine :: struct {
@@ -184,7 +185,7 @@ reg_call :: fn(
 ) -> void | Trap {
     f := code.functions[entry]
     if depth0 >= i64(MAX_FRAME_DEPTH) {
-        return overflow_trap(f.name)
+        return stopped_at(state, m, resume - 1, depth0, overflow_trap(f.name))
     }
     enter_frame(m, f, window)
     if depth0 < m.frame_code.len() {
@@ -227,14 +228,14 @@ reg_call :: fn(
             .DivI32 -> {
                 d :: i32_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "i32.div by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .I32, "i32.div", "/"))
                 }
                 set_i32(bits, tags, base, operand_a(w), i32_of(bits, base, operand_b(w)) / d)
             }
             .ModI32 -> {
                 d :: i32_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "i32.mod by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .I32, "i32.mod", "%"))
                 }
                 set_i32(bits, tags, base, operand_a(w), i32_of(bits, base, operand_b(w)) % d)
             }
@@ -252,14 +253,14 @@ reg_call :: fn(
             .DivU32 -> {
                 d :: i32_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "u32.div by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .U32, "u32.div", "/"))
                 }
                 set_i32(bits, tags, base, operand_a(w), i32(u32(i32_of(bits, base, operand_b(w))) / u32(d)))
             }
             .ModU32 -> {
                 d :: i32_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "u32.rem by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .U32, "u32.rem", "%"))
                 }
                 set_i32(bits, tags, base, operand_a(w), i32(u32(i32_of(bits, base, operand_b(w))) % u32(d)))
             }
@@ -279,14 +280,14 @@ reg_call :: fn(
             .DivI64 -> {
                 d :: bits_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "i64.div by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .I64, "i64.div", "/"))
                 }
                 set_i64(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) / d)
             }
             .ModI64 -> {
                 d :: bits_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "i64.rem by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .I64, "i64.rem", "%"))
                 }
                 set_i64(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) % d)
             }
@@ -303,14 +304,14 @@ reg_call :: fn(
             .DivU64 -> {
                 d :: bits_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "u64.div by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .U64, "u64.div", "/"))
                 }
                 set_i64(bits, tags, base, operand_a(w), i64(u64(bits_of(bits, base, operand_b(w))) / u64(d)))
             }
             .ModU64 -> {
                 d :: bits_of(bits, base, operand_c(w))
                 if d == 0 {
-                    return Trap { .message = "u64.rem by zero at pc=${f.origin[pc]}" }
+                    return stopped_at(state, m, pc, depth, division_trap(m, base, w, .U64, "u64.rem", "%"))
                 }
                 set_i64(bits, tags, base, operand_a(w), i64(u64(bits_of(bits, base, operand_b(w))) % u64(d)))
             }
@@ -343,67 +344,67 @@ reg_call :: fn(
             .NeBool  -> { set_bool(bits, tags, base, operand_a(w), (bits_of(bits, base, operand_b(w)) != 0) != (bits_of(bits, base, operand_c(w)) != 0)) }
             .NotBool -> { set_bool(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) == 0) }
             .AddCheckedI32 -> {
-                sum :: checked_registers(.Add, .I32, bits, base, w) else return checked_trap(f.kinds[pc], .Add, f, pc)
+                sum :: checked_registers(.Add, .I32, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Add))
                 set_i32(bits, tags, base, operand_a(w), i32(sum))
             }
             .SubCheckedI32 -> {
-                difference :: checked_registers(.Sub, .I32, bits, base, w) else return checked_trap(f.kinds[pc], .Sub, f, pc)
+                difference :: checked_registers(.Sub, .I32, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Sub))
                 set_i32(bits, tags, base, operand_a(w), i32(difference))
             }
             .MulCheckedI32 -> {
-                product :: checked_registers(.Mul, .I32, bits, base, w) else return checked_trap(f.kinds[pc], .Mul, f, pc)
+                product :: checked_registers(.Mul, .I32, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Mul))
                 set_i32(bits, tags, base, operand_a(w), i32(product))
             }
             .NegCheckedI32 -> {
-                negated :: bc.checked_neg(.I32, bits_of(bits, base, operand_b(w))) else return checked_neg_trap(f.kinds[pc], f, pc)
+                negated :: bc.checked_neg(.I32, bits_of(bits, base, operand_b(w))) else return stopped_at(state, m, pc, depth, checked_neg_trap(m, base, w, f.kinds[pc]))
                 set_i32(bits, tags, base, operand_a(w), i32(negated))
             }
             .AddCheckedI64 -> {
-                sum :: checked_registers(.Add, .I64, bits, base, w) else return checked_trap(f.kinds[pc], .Add, f, pc)
+                sum :: checked_registers(.Add, .I64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Add))
                 set_i64(bits, tags, base, operand_a(w), sum)
             }
             .SubCheckedI64 -> {
-                difference :: checked_registers(.Sub, .I64, bits, base, w) else return checked_trap(f.kinds[pc], .Sub, f, pc)
+                difference :: checked_registers(.Sub, .I64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Sub))
                 set_i64(bits, tags, base, operand_a(w), difference)
             }
             .MulCheckedI64 -> {
-                product :: checked_registers(.Mul, .I64, bits, base, w) else return checked_trap(f.kinds[pc], .Mul, f, pc)
+                product :: checked_registers(.Mul, .I64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Mul))
                 set_i64(bits, tags, base, operand_a(w), product)
             }
             .NegCheckedI64 -> {
-                negated :: bc.checked_neg(.I64, bits_of(bits, base, operand_b(w))) else return checked_neg_trap(f.kinds[pc], f, pc)
+                negated :: bc.checked_neg(.I64, bits_of(bits, base, operand_b(w))) else return stopped_at(state, m, pc, depth, checked_neg_trap(m, base, w, f.kinds[pc]))
                 set_i64(bits, tags, base, operand_a(w), negated)
             }
             .AddCheckedU64 -> {
-                sum :: checked_registers(.Add, .U64, bits, base, w) else return checked_trap(f.kinds[pc], .Add, f, pc)
+                sum :: checked_registers(.Add, .U64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Add))
                 set_i64(bits, tags, base, operand_a(w), sum)
             }
             .SubCheckedU64 -> {
-                difference :: checked_registers(.Sub, .U64, bits, base, w) else return checked_trap(f.kinds[pc], .Sub, f, pc)
+                difference :: checked_registers(.Sub, .U64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Sub))
                 set_i64(bits, tags, base, operand_a(w), difference)
             }
             .MulCheckedU64 -> {
-                product :: checked_registers(.Mul, .U64, bits, base, w) else return checked_trap(f.kinds[pc], .Mul, f, pc)
+                product :: checked_registers(.Mul, .U64, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, f.kinds[pc], .Mul))
                 set_i64(bits, tags, base, operand_a(w), product)
             }
             .AddChecked -> {
                 kind :: f.kinds[pc]
-                sum :: checked_registers(.Add, kind, bits, base, w) else return checked_trap(kind, .Add, f, pc)
+                sum :: checked_registers(.Add, kind, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, kind, .Add))
                 set_integer(bits, tags, base, operand_a(w), kind, sum)
             }
             .SubChecked -> {
                 kind :: f.kinds[pc]
-                difference :: checked_registers(.Sub, kind, bits, base, w) else return checked_trap(kind, .Sub, f, pc)
+                difference :: checked_registers(.Sub, kind, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, kind, .Sub))
                 set_integer(bits, tags, base, operand_a(w), kind, difference)
             }
             .MulChecked -> {
                 kind :: f.kinds[pc]
-                product :: checked_registers(.Mul, kind, bits, base, w) else return checked_trap(kind, .Mul, f, pc)
+                product :: checked_registers(.Mul, kind, bits, base, w) else return stopped_at(state, m, pc, depth, checked_trap(m, base, w, kind, .Mul))
                 set_integer(bits, tags, base, operand_a(w), kind, product)
             }
             .NegChecked -> {
                 kind :: f.kinds[pc]
-                negated :: bc.checked_neg(kind, bits_of(bits, base, operand_b(w))) else return checked_neg_trap(kind, f, pc)
+                negated :: bc.checked_neg(kind, bits_of(bits, base, operand_b(w))) else return stopped_at(state, m, pc, depth, checked_neg_trap(m, base, w, kind))
                 set_integer(bits, tags, base, operand_a(w), kind, negated)
             }
             .ToI32 -> { set_i32(bits, tags, base, operand_a(w), i32_of(bits, base, operand_b(w))) }
@@ -422,7 +423,7 @@ reg_call :: fn(
             .JumpBack -> {
                 steps += i64(operand_b(w))
                 if steps > step_budget {
-                    return budget_trap(step_budget)
+                    return stopped_at(state, m, pc, depth, budget_trap(step_budget))
                 }
                 pc = i64(operand_a(w))
                 continue
@@ -514,53 +515,53 @@ reg_call :: fn(
             .Budget -> {
                 steps += i64(operand_b(w))
                 if steps > step_budget {
-                    return budget_trap(step_budget)
+                    return stopped_at(state, m, pc, depth, budget_trap(step_budget))
                 }
             }
             .Boxed -> {
-                failed :: run_boxed(state, m, f, pc, base, is_comptime) else return failed
+                failed :: run_boxed(state, m, f, pc, base, is_comptime) else return stopped_at(state, m, pc, depth, failed)
             }
             .CallImport -> {
                 note_host_call(m, pc, depth)
                 failed :: call_import(state, m, operand_a(w), base + i64(operand_b(w)), f.origin[pc], is_comptime)
-                    else return failed
+                    else return stopped_at(state, m, pc, depth, failed)
             }
             .StringByteLen -> {
                 at :: base + i64(operand_b(w))
-                s :: string_at(m, at) else return receiver_trap(m, at, f, pc, "byte_len", "string")
+                s :: string_at(m, at) else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "byte_len", "string"))
                 set_i32(bits, tags, base, operand_a(w), i32(s.byte_len()))
             }
             .StringByteAt -> {
                 at :: base + i64(operand_b(w))
-                s :: string_at(m, at) else return receiver_trap(m, at, f, pc, "byte_at", "string")
+                s :: string_at(m, at) else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "byte_at", "string"))
                 index :: i32_of(bits, base, operand_c(w))
                 if index < 0 || i64(index) >= s.byte_len() {
-                    return Trap { .message = "byte index out of bounds" }
+                    return stopped_at(state, m, pc, depth, byte_index_trap(index, s))
                 }
                 set_i32(bits, tags, base, operand_a(w), i32(s.byte_at(i64(index))))
             }
             .StringIsAscii -> {
                 at :: base + i64(operand_b(w))
-                s :: string_at(m, at) else return receiver_trap(m, at, f, pc, "is_ascii", "string")
+                s :: string_at(m, at) else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "is_ascii", "string"))
                 set_bool(bits, tags, base, operand_a(w), s.is_ascii())
             }
             .StringHash -> {
                 // In the VM's own build `hash` is the runtime's `vader_string_hash`:
                 // a program hashes a string alike under the VM and natively.
                 at :: base + i64(operand_b(w))
-                s :: string_at(m, at) else return receiver_trap(m, at, f, pc, "hash", "string")
+                s :: string_at(m, at) else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "hash", "string"))
                 set_i64(bits, tags, base, operand_a(w), i64(s.hash()))
             }
             .StringByteSlice -> {
                 at :: base + i64(operand_a(w))
                 s :: string_at(m, at)
-                    else return receiver_trap(m, at, f, pc, "byte_slice", "string")
+                    else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "byte_slice", "string"))
                 start :: bits_of(bits, base, operand_b(w))
                 end :: bits_of(bits, base, operand_c(w))
                 m.refs[at] = StringVal(s.byte_slice(start, end))
                 tags[at] = .Ref
             }
-            .Trap -> return Trap { .message = f.texts[operand_a(w)] }
+            .Trap -> return stopped_at(state, m, pc, depth, Trap { .message = f.texts[operand_a(w)] })
             .DeferPush -> {
                 closure :: register_value(m, base + i64(operand_a(w)))
                 if m.defer_count < m.defers.len() {
@@ -572,7 +573,7 @@ reg_call :: fn(
             }
             .DeferRun -> {
                 failed :: run_defers(state, code, m, f, pc, base + f.registers, depth, is_comptime)
-                    else return failed
+                    else return stopped_at(state, m, pc, depth, failed)
             }
             .Line -> {
                 session :: m.debug
@@ -594,13 +595,13 @@ reg_call :: fn(
                     // Not a struct, or no such field: the same test, trapping.
                     failed :: read_struct_field(target, field, f.origin[pc], "struct.get")
                     if failed is Trap {
-                        return failed
+                        return stopped_at(state, m, pc, depth, failed)
                     }
                 }
             }
             .SetField -> {
                 failed :: set_field(m, base, operand_a(w), operand_b(w), operand_c(w), f, pc)
-                    else return failed
+                    else return stopped_at(state, m, pc, depth, failed)
             }
             .IsStruct -> {
                 held :: struct_at(m, base + i64(operand_b(w)))
@@ -624,28 +625,28 @@ reg_call :: fn(
             }
             .GetElement | .LoadSlot -> {
                 if !try_get_element(m, base, operand_a(w), operand_b(w), operand_c(w)) {
-                    return element_trap(m, base, operand_b(w), operand_c(w), f, pc, op)
+                    return stopped_at(state, m, pc, depth, element_trap(m, base, operand_b(w), operand_c(w), f, pc, op))
                 }
             }
             .SetElement | .StoreSlot -> {
                 if !try_set_element(m, base, operand_a(w), operand_b(w), operand_c(w)) {
                     failed :: set_element(
                         m, base, operand_a(w), operand_b(w), operand_c(w), f, pc, op,
-                    ) else return failed
+                    ) else return stopped_at(state, m, pc, depth, failed)
                 }
             }
             .Length -> {
                 at :: base + i64(operand_b(w))
                 array :: array_at(m, at)
-                    else return receiver_trap(m, at, f, pc, "array.len", "array")
+                    else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "array.len", "array"))
                 set_i64(bits, tags, base, operand_a(w), element_count(array))
             }
             .Append -> {
                 at :: base + i64(operand_a(w))
                 array :: array_at(m, at)
-                    else return receiver_trap(m, at, f, pc, "array.push", "array")
+                    else return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "array.push", "array"))
                 if array is ArrayView {
-                    return receiver_trap(m, at, f, pc, "array.push", "array that grows")
+                    return stopped_at(state, m, pc, depth, receiver_trap(m, at, f, pc, "array.push", "array that grows"))
                 }
                 // Tested here: `own_bytes` sets up its GC frame before its own test,
                 // and almost no array pushed to reads a string's bytes.
@@ -685,10 +686,10 @@ reg_call :: fn(
                             unwrap_arguments(state, code, m, at, target)
                             index = target
                         } else {
-                            return indirect_call_trap(code, m, at, arity, f.origin[pc])
+                            return stopped_at(state, m, pc, depth, indirect_call_trap(code, m, at, arity, f.origin[pc]))
                         }
                     } else {
-                        return indirect_call_trap(code, m, at, arity, f.origin[pc])
+                        return stopped_at(state, m, pc, depth, indirect_call_trap(code, m, at, arity, f.origin[pc]))
                     }
                 } else if op == .VirtualCall {
                     // A struct or array receiver whose impl its vtable row lists is
@@ -730,14 +731,14 @@ reg_call :: fn(
                         unwrap_arguments(state, code, m, at, target)
                         index = target
                     } else {
-                        resolved :: resolve_virtual(state, code, m, f, pc, at) else return resolved
+                        resolved :: resolve_virtual(state, code, m, f, pc, at) else return stopped_at(state, m, pc, depth, resolved)
                         index = resolved
                     }
                 }
                 callee :: code.functions[index]
                 steps += 1
                 if depth >= i64(MAX_FRAME_DEPTH) {
-                    return overflow_trap(callee.name)
+                    return stopped_at(state, m, pc, depth, overflow_trap(callee.name))
                 }
                 // `enter_frame` spelled out: a call grows nothing once the run
                 // is warm, and the helpers (which may) do not inline.
@@ -780,7 +781,7 @@ reg_call :: fn(
                 depth -= 1
                 if depth == depth0 {
                     if many && depth0 == 0 {
-                        return Trap { .message = "return: a multi-value return reached the outermost frame" }
+                        return stopped_at(state, m, pc, depth, Trap { .message = "return: a multi-value return reached the outermost frame" })
                     }
                     return
                 }
@@ -909,12 +910,11 @@ element_trap :: fn(
     pc: i64,
     op: RegOp,
 ) -> Trap {
-    label :: element_label(op)
     at :: base + i64(array_reg)
-    array :: array_at(m, at) else return receiver_trap(m, at, f, pc, label, "array")
+    array :: array_at(m, at)
+        else return receiver_trap(m, at, f, pc, element_label(op), "array")
     index :: i32(m.bits[base + i64(index_reg)])
-    origin :: f.origin[pc]
-    return Trap { .message = "${label} index ${index} out of bounds (len=${element_count(array)}) at pc=${origin}" }
+    return Trap { .message = "array index ${index} out of bounds (length ${element_count(array)})" }
 }
 
 // An element write `try_set_element` refused: the trap, or a write into an array that
@@ -1305,15 +1305,14 @@ parked_stack :: fn(state: VmState, m: RegMachine | null) -> PauseFrame[*] {
     return call_stack(state, m, session.host_pc, session.host_depth)
 }
 
-// The call stack of `m` at `pc` and `depth`, innermost frame first. A caller's pc
-// is the op after its call, so its line is the call site's.
+// The call stack of `m` at `pc` and `depth`, innermost frame first.
 call_stack :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64) -> PauseFrame[*] {
     frames: PauseFrame[*]: []
     k := depth
     for k > 0 {
         k -= 1
         code :: m.frame_code[k]
-        at :: if k == depth - 1 { pc } else { m.frame_return[k + 1] }
+        at :: standing_at(m, k, pc, depth)
         slots: Value[*]: []
         for s in 0..<code.slots {
             slots.push(register_value(m, m.frame_base[k] + s))
@@ -1321,6 +1320,31 @@ call_stack :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64) -> PauseFra
         frames.push(pause_frame(state.bc, state.bc.functions[code.index], slots, code.origin[at]))
     }
     return frames
+}
+
+// The op frame `k` stands at when the frame on top, `depth` deep, stands at `pc`:
+// a caller stands at its call, the op before the one it continues at.
+standing_at :: fn(m: RegMachine, k: i64, pc: i64, depth: i64) -> i64 =
+    if k == depth - 1 { pc } else { m.frame_return[k + 1] - 1 }
+
+// `trap`, met at `pc` with `depth` frames, with the call stack it stops at. A trap
+// a nested run already stopped at keeps its own, which is deeper.
+stopped_at :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64, trap: Trap) -> Trap {
+    if trap.trace != "" {
+        return trap
+    }
+    sb :: StringBuilder {}
+    write_stack(
+        sb,
+        depth,
+        (k) -> {
+            code :: m.frame_code[k]
+            op :: standing_at(m, k, pc, depth)
+            function :: state.bc.functions[code.index]
+            write_trace_call(sb, function, i64(code.body_pc[op]), i64(code.origin[op]))
+        },
+    )
+    return Trap { ...trap, .trace = sb.to_string() }
 }
 
 // Record a frame one deeper than any so far ; the record arrays are grow-only,
@@ -1352,14 +1376,35 @@ bits_of :: fn(bits: i64[], base: i64, register: i32) = bits[base + i64(register)
 checked_registers :: fn(op: bc.CheckedOp, kind: bc.ValType, bits: i64[], base: i64, w: i64) -> i64 | null =
     bc.checked_arith(op, kind, bits_of(bits, base, operand_b(w)), bits_of(bits, base, operand_c(w)))
 
-// The trap of a checked `op` on a `kind` at `pc`.
-checked_trap :: fn(kind: bc.ValType, op: bc.CheckedOp, f: RegFunction, pc: i64) = Trap {
-    .message = "${bc.checked_overflow_message(kind, op)} at pc=${f.origin[pc]}",
+// The trap of the checked `op` on a `kind` whose operands `w` packs.
+checked_trap :: fn(m: RegMachine, base: i64, w: i64, kind: bc.ValType, op: bc.CheckedOp) -> Trap {
+    left :: integer_text(m, base + i64(operand_b(w)), kind)
+    right :: integer_text(m, base + i64(operand_c(w)), kind)
+    overflow :: bc.checked_overflow_message(kind, op)
+    return Trap { .message = "${overflow}: ${left} ${bc.checked_op_sign(op)} ${right}" }
 }
 
-// The trap of a checked negation on a `kind` at `pc`.
-checked_neg_trap :: fn(kind: bc.ValType, f: RegFunction, pc: i64) = Trap {
-    .message = "${bc.checked_neg_message(kind)} at pc=${f.origin[pc]}",
+// The trap of the checked negation on a `kind` whose operand `w` packs.
+checked_neg_trap :: fn(m: RegMachine, base: i64, w: i64, kind: bc.ValType) = Trap {
+    .message = "${bc.checked_neg_message(kind)}: -(${integer_text(m, base + i64(operand_b(w)), kind)})",
+}
+
+// The trap of the division or the remainder `label`, which `sign` writes, by zero.
+division_trap :: fn(
+    m: RegMachine, base: i64, w: i64, kind: bc.ValType, label: string, sign: string,
+) = Trap {
+    .message = "${label} by zero: ${integer_text(m, base + i64(operand_b(w)), kind)} ${sign} 0",
+}
+
+// The integer of type `kind` register `at` holds.
+integer_text :: fn(m: RegMachine, at: i64, kind: bc.ValType) -> string {
+    value :: bc.cell_value(kind, m.bits[at])
+    return if kind == .U64 { "${u64(value)}" } else { "${value}" }
+}
+
+// The trap of a read of byte `index` of `s`.
+byte_index_trap :: fn(index: i32, s: string) = Trap {
+    .message = "byte index ${index} out of bounds (length ${s.byte_len()})",
 }
 
 i32_of :: fn(bits: i64[], base: i64, register: i32) = i32(bits[base + i64(register)])
@@ -1478,7 +1523,7 @@ test_array_element_write_reads_back :: fn() -> void {
 @test
 test_array_element_read_out_of_bounds_traps :: fn() -> void {
     module :: array_module(["local.get 0", "i32.const 5", "load_slot_i32", "return"]) else return
-    expected :: "load_slot index 5 out of bounds (len=3)"
+    expected :: "array index 5 out of bounds (length 3)"
     assert(expected in trap_message(module), "a[5] traps")
 }
 
@@ -1487,7 +1532,7 @@ test_array_element_write_out_of_bounds_traps :: fn() -> void {
     module :: array_module([
         "local.get 0", "i32.const 5", "i32.const 9", "store_slot_i32", "i32.const 0", "return",
     ]) else return
-    expected :: "store_slot index 5 out of bounds (len=3)"
+    expected :: "array index 5 out of bounds (length 3)"
     assert(expected in trap_message(module), "a[5] = 9 traps")
 }
 
@@ -1526,7 +1571,7 @@ test_string_bytes_read_in_place :: fn() -> void {
 @test
 test_string_byte_out_of_bounds_traps :: fn() -> void {
     module :: string_byte_module(6) else return
-    assert_eq(trap_message(module), "byte index out of bounds")
+    assert_eq(trap_message(module), "byte index 6 out of bounds (length 6)")
 }
 
 // A module whose `main` converts the `u32` 0xE9 to a `char` and back to an `i32`.

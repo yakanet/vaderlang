@@ -229,19 +229,15 @@ peek_owned_array :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> Arr
 /// @param slots    its parameters then locals, in slot order.
 /// @param at_pc    the op it stands at, in `fn_body.body`'s pc space.
 pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Value[], at_pc: i32) -> PauseFrame {
-    file := ""
-    line := 0
-    if at_pc >= 0 && i64(at_pc) < fn_body.debug.len() {
-        dbg :: fn_body.debug[at_pc]
-        if dbg != null {
-            file = dbg.file
-            line = dbg.line
-        }
+    position :: position_at(fn_body, i64(at_pc)) else bc.DebugPos {
+        .file = "",
+        .line = 0,
+        .column = 0,
     }
     return PauseFrame {
         .function_name = fn_body.name,
-        .file,
-        .line,
+        .file          = position.file,
+        .line          = position.line,
         .locals        = project_locals(slots, at_pc, fn_body, bc_mod),
     }
 }

@@ -83,7 +83,7 @@ run_source :: fn(
     // the lowered IR carries its own `Type`s, so emit never revisits the
     // typed-AST tables.
     le :: lower_to_entry_with(file, include_path_flags, project_root)
-    prepared :: prepare_cfg_bytecode_from(le, file, false)
+    prepared :: prepare_cfg_bytecode_from(le, file, true)
     module :: prepared.module
     // Report errors and bail before executing, as `build` does : `lower_to_entry_with`
     // returns an empty lowered project on a front-end error (it won't lower a
@@ -115,7 +115,7 @@ run_source :: fn(
     return match o :: exec_entry(state, entry_index, host_argv, null, false, null) {
         is Ok   -> o.value
         is Trap -> {
-            eprintln("vader vm: ${o.message}")
+            eprintln(stop_report(o))
             1
         }
     }

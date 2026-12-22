@@ -531,9 +531,8 @@ Decided in ADR 0175 (an emitter of its own, on Wasm GC) and ADR 0176 (the compon
 
 ### 3.11 Developer experience
 
-Found 2026-12-22 by running small wrong programs; none started. They come before §3.12: a newcomer meets these first.
+Found 2026-12-22 by running small wrong programs. They come before §3.12: a newcomer meets these first.
 
-- [ ] **A run-time error says where, with the values, and shows the stack in debug.** `xs[5]` prints `trap: array index out of bounds` natively and `load_slot index 5 out of bounds (len=2) at pc=2` on the VM. The VM already holds the stack and the lines, which the debugger reads. A release build stays minimal.
 - [ ] **A compile error shows the source, underlined, and suggests a near name.** `printn(n)` is R2006 with no suggestion, and `n: i32 = "a"` points at the declaration instead of `"a"`. One renderer writes them all (`lib/toolchain/diagnostics/render.vader`), and what the user sees can change without the snapshots: they have a channel of their own.
 - [ ] **`assert_eq` takes any value and shows a diff.** It refuses a struct and an array, which have no `Display` nor `Equals` through a type parameter (T3006). `std/diff` has the diff. Related: `@derive(Eq, Display)` (§3.8).
 - [ ] **`vader test --watch`**: run again the modules whose imports reach the changed file. No cache of results needed: the 639 tests of `lib/std` take under 4 s. Nothing in `lib/` watches files yet.

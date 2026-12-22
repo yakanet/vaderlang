@@ -608,6 +608,12 @@ static void vader_os_report_fatal(const char* what, const char* detail, size_t d
     fprintf(stderr, "vader: %s%.*s\n", what, (int) detail_len, detail);
 }
 
+#ifndef NDEBUG
+static void vader_os_report_text(const char* text, size_t len) {
+    fwrite(text, 1u, len, stderr);
+}
+#endif
+
 /* ---- accessors ----------------------------------------------------------- */
 
 /* End the program as the default action of SIGPIPE would, which the runtime

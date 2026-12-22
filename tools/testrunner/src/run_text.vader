@@ -2,14 +2,13 @@
 // `vm.snapshot`.
 //
 // The program's stdout and stderr, each under its header when it is not empty,
-// then its exit code. The stop line a run on the VM ends on reads as a native
-// run words it, and a run stopped that way records the exit of SIGABRT. The
+// then its exit code. A run stopped by a trap records the exit of SIGABRT, and its
+// stop line without the call stack under it. The
 // worker forms it for a run that ends, and the runner for one whose worker died
 // with the program.
 
 module "tools/testrunner/src"
 
-import "std/char"
 import "std/console"
 import "std/iter"
 import "std/sort"
@@ -41,10 +40,10 @@ keep :: fn(streams: Streams, stream: Stream, text: string) -> void {
 // The text a run records.
 //
 // @param stdout  what the program wrote on stdout.
-// @param stderr  what it wrote on stderr, the VM's stop line included.
+// @param stderr  what it wrote on stderr, its stop line included.
 // @param exit    its exit code, as its process reports it.
 run_text :: fn(stdout: string, stderr: string, exit: i32) -> string {
-    shared :: native_stop(stderr)
+    shared :: without_stack(stderr)
     out :: StringBuilder {}
     if stdout != "" {
         out.append("${STDOUT_HEADER}\n${stdout}")
@@ -95,36 +94,23 @@ has_stop_line :: fn(stderr: string) -> bool = stderr.lines().any_match(is_stop_l
 is_stop_line :: fn(line: string) -> bool =
     line.starts_with("vader: trap: ") || line.starts_with("vader: panic: ")
 
-// `stderr` with the VM's stop lines in native's words: `vader vm: panic: m` is
-// `vader: panic: m`, and any other `vader vm: m`, its ` at pc=N` dropped, is
-// `vader: trap: m`.
-native_stop :: fn(stderr: string) -> string {
-    lines: string[*]: []
+// `stderr` without the call stack under a stop line: it names lines of the library,
+// which move with it, and only the runs that know their positions write it.
+without_stack :: fn(stderr: string) -> string {
+    kept: string[*]: []
+    stopped := false
     for line in stderr.split("\n") {
-        lines.push(native_line(line))
+        if stopped && is_stack_line(line) {
+            continue
+        }
+        stopped = is_stop_line(line)
+        kept.push(line)
     }
-    return lines.join("\n")
+    return kept.join("\n")
 }
 
-native_line :: fn(line: string) -> string {
-    if !line.starts_with("vader vm: ") {
-        return line
-    }
-    message :: without_pc(line.trim_prefix("vader vm: "))
-    if message.starts_with("panic: ") {
-        return "vader: ${message}"
-    }
-    return "vader: trap: ${message}"
-}
-
-// `message` without the ` at pc=N` it may end on.
-without_pc :: fn(message: string) -> string {
-    halves :: message.split_last(" at pc=") else return message
-    if halves.1 == "" || !halves.1.chars().all_match(is_digit) {
-        return message
-    }
-    return halves.0
-}
+is_stack_line :: fn(line: string) -> bool =
+    line.starts_with("  at ") || line.starts_with("  ... ")
 
 // The exit code a snapshot records for a run that exited with `value`: its low
 // byte, what a POSIX process reports. A Windows process reports all 32 bits, and
@@ -147,19 +133,16 @@ test_a_run_records_the_low_byte_of_its_exit :: fn() -> void {
 }
 
 @test
-test_a_vm_trap_reads_as_a_native_stop :: fn() -> void {
-    text :: run_text("", "vader vm: reached unreachable at pc=12\n", 1)
-    assert_eq(text, "# stderr\nvader: trap: reached unreachable\n# exit\n134\n")
+test_a_stopped_run_records_its_stop_line_and_the_exit_of_sigabrt :: fn() -> void {
+    text :: run_text("", "vader: trap: boom\n  at pick (a.vader:4)\n  at main (a.vader:9)\n", 1)
+    assert_eq(text, "# stderr\nvader: trap: boom\n# exit\n134\n")
 }
 
 @test
-test_a_vm_panic_keeps_its_word :: fn() -> void {
-    assert_eq(native_stop("vader vm: panic: boom\n"), "vader: panic: boom\n")
-}
-
-@test
-test_a_message_keeps_a_pc_it_does_not_end_on :: fn() -> void {
-    assert_eq(native_line("vader vm: at pc=x"), "vader: trap: at pc=x")
+test_without_stack_keeps_what_the_program_writes :: fn() -> void {
+    assert_eq(without_stack("  at home\n"), "  at home\n")
+    stopped :: "vader: panic: boom\n  at f (a.vader:1)\n  ... 12 more calls\nclosed\n"
+    assert_eq(without_stack(stopped), "vader: panic: boom\nclosed\n")
 }
 
 @test

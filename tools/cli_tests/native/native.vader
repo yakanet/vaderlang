@@ -39,6 +39,81 @@ STRING_FOR :: r"""
     }
     """
 
+// A program each of whose cases fails a run-time check two calls below `main`, the
+// last from a lambda the library calls, and `deep` past what a stack shows whole.
+FAILED_CHECKS :: """
+    module "main"
+
+    import "std/abort"
+    import "std/iter"
+    import "std/string"
+
+    Meter :: struct {
+        limit: u8
+    }
+
+    raise :: fn(meter: Meter, by: u8) -> u8 = meter.limit + by
+
+    pick :: fn(xs: i32[], at: i32) -> i32 = xs[at]
+
+    share :: fn(total: i32, among: i32) -> i32 {
+        rest :: total % 7
+        return (total - rest) / among
+    }
+
+    // Fails its check `depth` calls below its caller.
+    sink :: fn(xs: i32[], depth: i32) -> i32 {
+        if depth == 0 {
+            return pick(xs, 9)
+        }
+        return sink(xs, depth - 1) + 1
+    }
+
+    main :: fn(argv: string[]) -> i32 {
+        xs :: [1, 2]
+        if argv[1] == "deep" {
+            return sink(xs, 60)
+        }
+        if argv[1] == "negate" {
+            lowest :: -2147483647 - xs[0]
+            return -lowest
+        }
+        if argv[1] == "byte" {
+            return i32("abc".byte_at(xs[1] + 1))
+        }
+        if argv[1] == "index" {
+            return pick(xs, 5)
+        }
+        if argv[1] == "before" {
+            return pick(xs, -1)
+        }
+        if argv[1] == "divide" {
+            return share(16, 0)
+        }
+        if argv[1] == "add" {
+            return i32(Meter { .limit = 250 }.raise(9))
+        }
+        if argv[1] == "panic" {
+            panic("no case left")
+        }
+        ys :: xs.map((x) -> pick(xs, x)).collect()
+        return ys[0]
+    }
+    """
+
+// Each case, and the message it stops on.
+FAILED_CHECK_STOPS: [string, string][]: [
+    ["index", "vader: trap: array index 5 out of bounds (length 2)"],
+    ["before", "vader: trap: array index -1 out of bounds (length 2)"],
+    ["divide", "vader: trap: i32.div by zero: 14 / 0"],
+    ["add", "vader: trap: u8.add overflow: 250 + 9"],
+    ["panic", "vader: panic: no case left"],
+    ["negate", "vader: trap: i32.neg overflow: -(-2147483648)"],
+    ["byte", "vader: trap: byte index 3 out of bounds (length 3)"],
+    ["deep", "vader: trap: array index 9 out of bounds (length 2)"],
+    ["lambda", "vader: trap: array index 2 out of bounds (length 2)"],
+]
+
 // ---- a check nothing reads ------------------------------------------------
 
 // A program whose run-time checks guard values nothing reads: the case named on
@@ -291,6 +366,41 @@ test_a_release_build_wraps_an_unread_overflow_and_stops_on_the_other_checks :: f
     binary :: build_binary("unread_release", ["--release"], UNREAD_CHECKS_PROGRAM)
         else panic(binary.message())
     assert_each_check((name) -> ran_of(run_command([binary, name])), ["add", "negate"])
+}
+
+@test
+test_a_debug_build_stops_with_the_values_and_the_stack_of_the_vm :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    source :: scratch_source("native_failed_checks_source", FAILED_CHECKS)
+    binary :: build_binary("failed_checks_debug", [], source) else panic(binary.message())
+    for check in FAILED_CHECK_STOPS {
+        native :: ran_of(run_command([binary, check.0]))
+        assert(native.stderr.starts_with("${check.1}\n  at "), native.stderr)
+        assert_eq(native.stderr, vm_run(source, [check.0]).stderr)
+    }
+}
+
+@test
+test_a_stack_names_each_call_and_its_line :: fn() -> void {
+    source :: scratch_source("native_failed_checks_source", FAILED_CHECKS)
+    stack :: vm_run(source, ["index"]).stderr.trim().split("\n")
+    assert_eq(stack.len(), 3)
+    assert(stack[1].starts_with("  at pick (") && stack[1].ends_with("main.vader:13)"), stack[1])
+    assert(stack[2].starts_with("  at main (") && stack[2].ends_with("main.vader:41)"), stack[2])
+}
+
+@test
+test_a_release_build_stops_with_its_message_alone :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    source :: scratch_source("native_failed_checks_source", FAILED_CHECKS)
+    binary :: build_binary("failed_checks_release", ["--release"], source)
+        else panic(binary.message())
+    ran :: ran_of(run_command([binary, "index"]))
+    assert_eq(ran.stderr, "vader: trap: array index out of bounds\n")
 }
 
 // Check that `ran` printed `stdout`, then stopped saying `message`. The VM's run

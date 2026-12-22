@@ -10,7 +10,9 @@
 
 module "vader/emit/c"
 
+import "std/iter"
 import "vader/core/bytecode"
+import "vader/core/mangle"
 import "vader/emit/c/ast"
 // The opcode union pulls in ~120 names ; the namespace form keeps the
 // import to one line and tags every op site as `Bc.<Op>` at the match.
@@ -43,6 +45,13 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
     s.break_targets = bt.break_targets
     last_line: i32 = -1
     last_file: string = ""
+    // The files its code comes from, in the order the walk meets them: none for a
+    // function whose calls the stack of a trap leaves out.
+    traced_files: string[*]: []
+    // Where the call stack says the function stands, `-1` when the op may be reached
+    // from more than one place.
+    traced: i32 = -1
+    traced_file := ""
     for i in 0..<function.body.len() {
         op :: function.body[i]
         // A `call` / `call.import` whose non-void result is dropped immediately
@@ -62,6 +71,15 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
                 last_line = dbg.line
                 last_file = dbg.file
             }
+            if may_stop(op) && (dbg.line != traced || dbg.file != traced_file) {
+                file :: rank_in(traced_files, dbg.file)
+                statement_macro(s, "VADER_AT", [verbatim("${file}"), verbatim("${dbg.line}")])
+                traced = dbg.line
+                traced_file = dbg.file
+            }
+        }
+        if op is Bc.Block | Bc.Loop | Bc.If | Bc.Else | Bc.End {
+            traced = -1
         }
         // Look ahead : a value-returning direct call consumed by the next op's
         // `drop` needs no result temp: flag `emit_call_result` to emit it bare.
@@ -117,6 +135,11 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         }
     }
     prologue: CStatement[*]: []
+    if traced_files.len() > 0 {
+        names :: [function_label(function.name), ...traced_files]
+        arguments :: names.map((name) -> verbatim(c_string_lit(name))).collect()
+        prologue.push(CMacroStatement { .call = CCall { .callee = "VADER_TRACE", .arguments } })
+    }
     emit_local_decls(function, prologue, root_addrs, raw_root_addrs, atom_root_addrs, s.needs_frame)
     emit_temporary_declarations(
         slot_types,
@@ -166,6 +189,26 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
     }
     signature :: signature_for(ctx, fn_index)
     return CFunction { .signature, .prologue, .body = s.root }
+}
+
+// Whether the C of `op` may stop the program or call a function, and so needs its
+// position in the call stack. A function made of other ops only keeps none.
+may_stop :: fn(op: Op) -> bool = @partial match op {
+    // @partial: the ops that branch, or reach a field or a length ; every other one
+    // may stop, unless it only computes.
+    is Bc.Block | Bc.Loop | Bc.If | Bc.Else | Bc.End -> false
+    is Bc.Branch | Bc.BranchIf | Bc.Return -> false
+    is Bc.StructGet | Bc.StructSet | Bc.ArrayLen | Bc.StringByteLen | Bc.TypeCheck -> false
+    _ -> !only_computes(op)
+}
+
+// The rank of `file` in `files`, which it joins when new.
+rank_in :: fn(files: string[*], file: string) -> i64 {
+    known :: files.index_of(file) else {
+        files.push(file)
+        return files.len() - 1
+    }
+    return known
 }
 
 /// Declare every non-param local slot, bucketed by ValType in

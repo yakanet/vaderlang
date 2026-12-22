@@ -66,6 +66,15 @@ export checked_op_name :: fn(op: CheckedOp) -> string = match op {
     .Mul -> "mul"
 }
 
+/// The operation's sign, as the source writes it: `+`.
+///
+/// @param op  the operation.
+export checked_op_sign :: fn(op: CheckedOp) -> string = match op {
+    .Add -> "+"
+    .Sub -> "-"
+    .Mul -> "*"
+}
+
 integer_op :: fn(op: CheckedOp, bits: i64, unsigned: bool, x: i64, y: i64) -> i64 | null =
     match op {
         .Add -> checked_add(bits, unsigned, x, y)
@@ -78,8 +87,11 @@ integer_op :: fn(op: CheckedOp, bits: i64, unsigned: bool, x: i64, y: i64) -> i6
 /// @param kind  an integer class (`is_integer_val`).
 export integer_bits :: fn(kind: ValType) -> i64 = i64(size_of_val_type(kind)) * 8
 
-// The value a cell of the integer class `kind` holds.
-cell_value :: fn(kind: ValType, cell: i64) -> i64 {
+/// The value a cell of the integer class `kind` holds, a `u64` as its bits.
+///
+/// @param kind  an integer class (`is_integer_val`).
+/// @param cell  the cell.
+export cell_value :: fn(kind: ValType, cell: i64) -> i64 {
     if is_64_bit_int_val(kind) {
         return cell
     }

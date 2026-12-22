@@ -48,6 +48,20 @@ export BcFunction :: struct {
     /// before running it (`vader/vm/inline_leaf.vader`) ; empty when `body` is as
     /// emitted. Trap messages name that pc, the one `vader dump` shows.
     source_pc: i32[*] = []
+    /// The leaf each op of `body` comes from when the VM inlined a call there,
+    /// `null` for an op of the function itself ; empty when `body` is as emitted.
+    inlined: (InlinedCall | null)[*] = []
+}
+
+/// A call the VM replaced by the body of its callee: what a call stack shows in
+/// place of the frame the call no longer makes.
+export InlinedCall :: struct {
+    /// The mangled name of the callee.
+    callee: string
+    /// The position of the call.
+    call:   DebugPos | null
+    /// Where the callee's body starts in the caller's.
+    start:  i64
 }
 
 /// Static signature of a fn-shaped slot. The VM only consults `params`

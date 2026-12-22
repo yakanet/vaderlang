@@ -695,10 +695,20 @@ handles). Before it prints, the trap stops every other
 worker for good, as a major does, and its own worker runs no other thread: a
 park of the thread with no timer and no watch, a mutex it cannot
 take, abort at once (ADR 0164). On the VM a trap is a value the interpreter
-returns: the pending defers run, and `vader run` prints the message and exits with status 1. The
-arithmetic traps print the same message on both. The VM also stops a call chain
-deeper than 1024 frames and, at compile time, an evaluation that runs out of
-steps.
+returns: the pending defers run, and `vader run` prints the message and exits
+with status 1. A failed check prints the same message and the same call stack on
+both.
+
+A native debug build records its calls for that stack: each Vader function that
+may stop or call links a `vader_trace_t` to the one of its caller, and stores its
+position before each such op (`VADER_TRACE`, `VADER_AT`,
+[ADR 0260](adr/0260-a-debug-build-records-its-calls-for-the-stack-of-a-trap.md)).
+The chain is apart from the GC frames, which many functions do without. A
+`--release` build has none of it, nor the values of the message. The VM reads its
+own frames.
+
+The VM also stops a call chain deeper than 1024 frames and, at compile time, an
+evaluation that runs out of steps.
 
 An `unreachable` instruction, which the compiler also emits for a few failures at
 run time, aborts natively without running the defers (`TODO.md`).

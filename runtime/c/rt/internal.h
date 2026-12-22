@@ -656,5 +656,9 @@ typedef struct {
 static void vader_os_start_process(void);
 /* Write `vader: <what><detail>` on its own line, on stderr. */
 static void vader_os_report_fatal(const char* what, const char* detail, size_t detail_len);
+#ifndef NDEBUG
+/* Write `text`, whole lines of ASCII or UTF-8, on stderr. */
+static void vader_os_report_text(const char* text, size_t len);
+#endif
 
 #endif

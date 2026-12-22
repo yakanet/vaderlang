@@ -51,6 +51,8 @@ export TestRun :: struct {
     took:    Duration
     /// The message of the trap that failed it, null when it passed.
     failure: string | null = null
+    /// The call stack that trap stopped at (`Trap.trace`), empty when it passed.
+    trace:   string = ""
 }
 
 /// Lower the module of `entry` and find its tests.
@@ -164,14 +166,13 @@ export compile_tests :: fn(
     project_root: string | null,
     diagnostics: Diagnostic[*],
 ) -> VmState | ModuleRefused | null {
-    // No `debug` table: the VM never reads it.
     module :: cfg_to_bytecode(
         lowered.project,
         module_name_from_file(lowered.entry.path),
         EmitOptions {
             .optimize = true,
             .keep_mangles = [lowered.runner],
-            .want_debug = false,
+            .want_debug = true,
         },
         diagnostics,
     )
@@ -197,7 +198,11 @@ export run_test :: fn(lowered: LoweredTests, state: VmState, test: DiscoveredTes
     outcome :: exec_fn(state, lowered.runner, [I64Val(test.rank)])
     took :: began.since()
     if outcome is Trap {
-        return TestRun { .took, .failure = outcome.message }
+        return TestRun {
+            .took,
+            .failure = outcome.message,
+            .trace   = outcome.trace,
+        }
     }
     return TestRun { .took }
 }

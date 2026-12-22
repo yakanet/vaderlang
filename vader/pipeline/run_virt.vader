@@ -46,7 +46,7 @@ export run_virt_text :: fn(
     }
     state.io = io
     outcome :: VM.exec(state, forward) else {
-        write_run_failure(io, "vader vm: ${outcome.message}")
+        write_run_failure(io, VM.stop_report(outcome))
         return 1
     }
     return outcome.value

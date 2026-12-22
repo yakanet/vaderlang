@@ -72,29 +72,7 @@ is_inline_leaf :: fn(f: bc.BcFunction) -> bool {
 
 // An op an inlined body may hold: it neither branches, calls nor traps, checked
 // arithmetic aside.
-inlinable_op :: fn(op: bc.Op) -> bool {
-    // @partial: an allowlist ; every other op keeps the call.
-    return @partial match op {
-        is bc.LocalGet | bc.LocalSet | bc.LocalTee | bc.Drop -> true
-        is bc.CheckedArith | bc.CheckedNeg -> true
-        is bc.I32Const | bc.I64Const | bc.F64Const | bc.BoolConst | bc.CharConst | bc.NullConst -> true
-        is bc.StringConst -> true
-        is bc.Convert | bc.Retag -> true
-        is bc.I32Add | bc.I32Sub | bc.I32Mul | bc.I32Neg | bc.I32BitNot | bc.I32BitAnd -> true
-        is bc.I32BitOr | bc.I32BitXor | bc.I32Shl | bc.I32Shr | bc.I32ShrU -> true
-        is bc.I32Eq | bc.I32Ne | bc.I32Lt | bc.I32Le | bc.I32Gt | bc.I32Ge -> true
-        is bc.U32Lt | bc.U32Le | bc.U32Gt | bc.U32Ge -> true
-        is bc.I64Add | bc.I64Sub | bc.I64Mul | bc.I64Neg | bc.I64BitNot | bc.I64BitAnd -> true
-        is bc.I64BitOr | bc.I64BitXor | bc.I64Shl | bc.I64Shr | bc.I64ShrU -> true
-        is bc.I64Eq | bc.I64Ne | bc.I64Lt | bc.I64Le | bc.I64Gt | bc.I64Ge -> true
-        is bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge -> true
-        is bc.F64Add | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg -> true
-        is bc.F32Add | bc.F32Sub | bc.F32Mul | bc.F32Div -> true
-        is bc.F64Eq | bc.F64Ne | bc.F64Lt | bc.F64Le | bc.F64Gt | bc.F64Ge -> true
-        is bc.BoolEq | bc.BoolNe | bc.BoolNot -> true
-        _ -> false
-    }
-}
+inlinable_op :: fn(op: bc.Op) -> bool = op is bc.CheckedArith | bc.CheckedNeg || bc.only_computes(op)
 
 // `op` with the local slot it names, if any, moved up by `base`.
 relocated :: fn(op: bc.Op, base: i32) -> bc.Op {
@@ -112,6 +90,7 @@ inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.Bc
     out: bc.Op[*]: []
     debug: (bc.DebugPos | null)[*]: []
     source_pc: i32[*]: []
+    inlined: (bc.InlinedCall | null)[*]: []
     old_to_new: i32[*]: []
     locals: bc.BcLocal[*]: []
     locals.push_all(caller.locals)
@@ -140,18 +119,26 @@ inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.Bc
                 out.push(bc.LocalSet { .slot = base + i32(k - 1 - j) })
                 debug.push(here)
                 source_pc.push(i32(pc))
+                inlined.push(null)
             }
             m :: callee.body.len()
+            from :: bc.InlinedCall {
+                .callee = callee.name,
+                .call   = here,
+                .start  = out.len(),
+            }
             for c in 0..<m - 1 {
                 out.push(relocated(callee.body[c], base))
                 debug.push(callee.debug[c])
                 source_pc.push(i32(pc))
+                inlined.push(from)
             }
             continue
         }
         out.push(op)
         debug.push(here)
         source_pc.push(i32(pc))
+        inlined.push(null)
     }
     return bc.BcFunction {
         ...caller,
@@ -160,6 +147,7 @@ inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.Bc
         .debug,
         .jump_table = bc.remap_jump_table(caller.jump_table, old_to_new, out.len()),
         .source_pc,
+        .inlined,
     }
 }
 
@@ -200,6 +188,16 @@ test_inline_leaf_keeps_the_overflow_trap_of_a_checked_op :: fn() -> void {
     module :: inline_leaf_calls(parsed)
     assert(!has_call(module.functions[3]), "a checked multiply does not keep the call")
     assert("i32.mul overflow" in trap_message(module), "the inlined multiply stops")
+}
+
+@test
+test_inline_leaf_keeps_its_call_in_the_stack_of_a_trap :: fn() -> void {
+    parsed :: leaf_module("  i32.const 65536\n  call 0\n  return\n") else return
+    state :: prepare(parsed) else is VerifyError { return assert(false, state.message) }
+    ran :: exec(state, [])
+    trace :: if ran is Trap { ran.trace } else { "" }
+    // The multiply is op 2 of `square`, and the call op 1 of `main`.
+    assert_eq(trace, "\n  at square (pc=2)\n  at main (pc=1)")
 }
 
 @test

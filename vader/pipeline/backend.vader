@@ -333,8 +333,8 @@ holds_a_function :: fn(project: LoweredProject, id: string) -> bool {
 ///
 /// @param le          the lowered entry ; the prune pass rewrites it.
 /// @param file        entry path: names the bytecode module.
-/// @param want_debug  populate the per-op debug table (kept only when the C
-///                    emit will keep `#line`).
+/// @param want_debug  fill the per-op debug table: a debug build and a run on the
+///                    VM read it.
 /// @param verify        run the IR verifiers between passes (`--verify`).
 /// @param prove_bounds  mark the accesses the range analysis proves in bounds.
 /// @param verify_bounds keep the check of each access `prove_bounds` marks
@@ -359,9 +359,8 @@ export prepare_cfg_bytecode_from :: fn(
     // decl something still references is what `I7002` / `I7010` look for.
     back_end_diags: Diagnostic[*]: []
     if verify { verify_lowered(pruned, "prune_unreachable_fns", back_end_diags) }
-    // `want_debug` populates the per-op `debug` table only when the emitted C
-    // will keep `#line` (non-release c-emit / `dump --stage=c --line-directives`) ; the VM /
-    // bytecode-dump callers pass false to skip the per-op DebugPos alloc.
+    // `want_debug` fills the per-op `debug` table for what reads it: the `#line` and
+    // the call stack of a debug build, the call stack of a run on the VM.
     opts :: EmitOptions {
         .optimize = true,
         .keep_mangles = kept,

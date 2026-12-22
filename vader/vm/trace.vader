@@ -1,0 +1,119 @@
+// vader/vm/trace: the call stack a trap shows, one line per call.
+//
+// The engine leaves its loop to report a trap, so it writes the stack down as it
+// leaves (`stopped_at`, `reg_exec.vader`), before a deferred block runs over the
+// frames. Each line opens with its newline, so that a stack follows a message as is.
+// A native debug build writes the same lines (`runtime/c/rt/defer_traps.c`).
+
+module "vader/vm"
+
+import "std/string"
+import "std/string_builder"
+import "vader/core/mangle"
+bc :: import "vader/core/bytecode"
+
+// The longest stack shown whole. A deeper one, which a runaway recursion gives,
+// shows its two ends.
+TRACE_WHOLE: i64: 40
+
+// How many calls each end of a deep stack shows.
+TRACE_END: i64: 10
+
+// The stack `depth` calls deep, innermost first, `write_call` writing the call at
+// a depth, 0 for the outermost.
+write_stack :: fn(sb: StringBuilder, depth: i64, write_call: fn(i64) -> void) -> void {
+    deep :: depth > TRACE_WHOLE
+    k := depth
+    for k > 0 {
+        if deep && k == depth - TRACE_END {
+            sb.append("\n  ... ${depth - 2 * TRACE_END} more calls")
+            k = TRACE_END
+        }
+        k -= 1
+        write_call(k)
+    }
+}
+
+// Append the lines of a call of `function` standing at op `at` of its body, which
+// `vader dump` numbers `origin`: one, or two when the op comes from a leaf the VM
+// inlined there.
+write_trace_call :: fn(sb: StringBuilder, function: bc.BcFunction, at: i64, origin: i64) -> void {
+    position :: position_at(function, at)
+    leaf :: inlined_at(function, at) else {
+        write_trace_line(sb, function.name, position, origin)
+        return
+    }
+    write_trace_line(sb, leaf.callee, position, at - leaf.start)
+    write_trace_line(sb, function.name, leaf.call, origin)
+}
+
+// `  at pick (main.vader:4)`, or `  at pick (pc=2)` for an op with no position.
+write_trace_line :: fn(
+    sb: StringBuilder,
+    mangled: string,
+    position: bc.DebugPos | null,
+    pc: i64,
+) -> void {
+    sb.append("\n  at ${function_label(mangled)} (")
+    if position == null {
+        sb.append("pc=${pc}")
+    } else {
+        sb.append("${position.file}:${position.line}")
+    }
+    sb.append(")")
+}
+
+// The source position of op `at` of `function`, null when it has none.
+position_at :: fn(function: bc.BcFunction, at: i64) -> bc.DebugPos | null {
+    if at < 0 || at >= function.debug.len() {
+        return null
+    }
+    return function.debug[at]
+}
+
+inlined_at :: fn(function: bc.BcFunction, at: i64) -> bc.InlinedCall | null {
+    if at < 0 || at >= function.inlined.len() {
+        return null
+    }
+    return function.inlined[at]
+}
+
+/// The lines a program stopped by `trap` ends on, worded as the native runtime
+/// words them: what stopped it, then its call stack.
+///
+/// @param trap  what stopped the run. A panic's message says so by itself.
+export stop_report :: fn(trap: Trap) -> string {
+    kind :: if trap.message.starts_with("panic: ") { "" } else { "trap: " }
+    return "vader: ${kind}${trap.message}${trap.trace}"
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+stack_text :: fn(depth: i64) -> string {
+    sb :: StringBuilder {}
+    write_stack(sb, depth, (k) -> { sb.append("\n${k}") })
+    return sb.to_string()
+}
+
+@test
+test_write_stack_shows_a_short_stack_whole :: fn() -> void {
+    assert_eq(stack_text(3), "\n2\n1\n0")
+}
+
+@test
+test_write_stack_cuts_the_middle_of_a_deep_one :: fn() -> void {
+    lines :: stack_text(1000).trim().split("\n")
+    assert_eq(lines.len(), 21)
+    assert_eq(lines[9], "990")
+    assert_eq(lines[10], "  ... 980 more calls")
+    assert_eq(lines[11], "9")
+}
+
+@test
+test_stop_report_names_a_trap_and_not_a_panic :: fn() -> void {
+    stopped :: Trap { .message = "boom", .trace = "\n  at f (pc=1)" }
+    assert_eq(stop_report(stopped), "vader: trap: boom\n  at f (pc=1)")
+    assert_eq(stop_report(Trap { .message = "panic: boom" }), "vader: panic: boom")
+}

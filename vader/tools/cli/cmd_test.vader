@@ -125,7 +125,7 @@ cmd_test :: fn(args: string[]) -> i32 {
                 reporter.passed(t, run.took)
                 total_pass += 1
             } else {
-                reporter.failed(t, run.took, failure)
+                reporter.failed(t, run.took, failure, run.trace)
                 total_fail += 1
             }
         }
