@@ -17,6 +17,8 @@
 # (binary + lib/ + runtime/c). See docs/BOOTSTRAP.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The library and the runtime are this checkout's, never those of another toolchain.
+unset VADER_HOME
 
 dist=0
 for arg in "$@"; do

@@ -8,6 +8,8 @@
 # also assembles the bundle, from the stages it then checks.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The library and the runtime are this checkout's, never those of another toolchain.
+unset VADER_HOME
 
 ./bootstrap/build.sh "$@"
 

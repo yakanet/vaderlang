@@ -32,6 +32,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+# The library and the runtime are this checkout's, never those of another toolchain.
+unset VADER_HOME
 
 # ---- what the seed depends on ---------------------------------------------
 
@@ -118,8 +120,7 @@ cmd_check() {
 
     # HEAD, not the working tree: the hook vets what is being pushed, and an
     # uncommitted edit must neither fail nor pass it. The export also keeps the
-    # run away from the checkout's build/vader, and from the library another
-    # tree's `VADER_HOME` names.
+    # run away from the checkout's build/vader.
     local root=build/seed.viability
     rm -rf "$root"
     mkdir -p "$root"
@@ -131,7 +132,7 @@ cmd_check() {
     note "checking that the seed bootstraps HEAD (bootstrap/verify.sh, ~1 min)…"
     local log="$PWD/build/seed.viability.log" verdict
     set +e
-    ( cd "$root" && env -u VADER_HOME bash bootstrap/verify.sh ) >"$log" 2>&1
+    ( cd "$root" && bash bootstrap/verify.sh ) >"$log" 2>&1
     verdict=$?
     set -e
 

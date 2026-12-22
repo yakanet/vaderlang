@@ -48,7 +48,8 @@ can compile their output yet.
 
 The C runtime is not part of the seed. `build.sh` links stage0 and stage1 with
 the checkout's `runtime/c/`; stage1 finds the runtime and `lib/` for stage2 as any
-compiler does, under `$VADER_HOME` first when it is set.
+compiler does, except that the bootstrap scripts ignore `$VADER_HOME`: both are
+always the checkout's.
 
 The seed is committed uncompressed, so that git can store each new seed as a
 delta of the previous one ([ADR 0110](adr/0110-the-seed-is-committed-uncompressed.md)).
