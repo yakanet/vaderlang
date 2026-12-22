@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# tools/linux-docker/bin/vlinux: a Linux shell on this checkout, with `vader`.
+#
+#   vlinux                  open a shell in /vader
+#   vlinux <command...>     run one command there, and return its exit code
+#   vlinux --reset          drop the Linux build/, compiler included
+#
+# The container has the architecture of this machine. `--amd64` or `--arm64`,
+# written first, forces one: `vlinux --amd64 vader version`. Each architecture
+# has its own build/.
+#
+# /vader is the checkout itself. Only its build/ is apart, in a Docker volume, or
+# the Linux compiler would replace the host's build/vader. See ../README.md.
+
+set -euo pipefail
+
+TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$(git -C "$TOOL_DIR" rev-parse --show-toplevel)"
+# Docker advertises its own tools after a command that fails.
+export DOCKER_CLI_HINTS=false
+
+arch=""
+case "${1:-}" in
+    --amd64|--arm64)
+        arch="${1#--}"
+        shift ;;
+esac
+
+case "${1:-}" in
+    -h|--help)
+        awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
+        exit 0 ;;
+    --reset|[!-]*|"") ;;
+    *)
+        echo "vlinux: unknown option $1, try --help" >&2
+        exit 2 ;;
+esac
+
+if [ -z "$arch" ]; then
+    arch="$(docker version --format '{{.Server.Arch}}')"
+fi
+NAME="vader-linux-$arch"
+# One volume per checkout: two worktrees do not share a compiler.
+VOLUME="$NAME-build-$(printf '%s' "$REPO" | cksum | cut -d ' ' -f 1)"
+
+if [ "${1:-}" = --reset ]; then
+    docker volume rm --force "$VOLUME" >/dev/null
+    exit
+fi
+
+# The Dockerfile copies nothing: its checksum says when the image is out of date.
+IMAGE="$NAME:$(cksum < "$TOOL_DIR/Dockerfile" | cut -d ' ' -f 1)"
+if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+    docker build --platform "linux/$arch" --tag "$IMAGE" - < "$TOOL_DIR/Dockerfile" >&2
+fi
+
+terminal=-i
+if [ -t 0 ] && [ -t 1 ]; then
+    terminal=-it
+fi
+
+# gdb needs ptrace, and a seccomp profile that lets it turn address
+# randomisation off. No core file: the reserved heap makes one of several GB.
+exec docker run --rm --init "$terminal" --platform "linux/$arch" \
+    --cap-add SYS_PTRACE --security-opt seccomp=unconfined --ulimit core=0 \
+    --volume "$REPO:/vader" --volume "$VOLUME:/vader/build" \
+    "$IMAGE" "$@"

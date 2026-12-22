@@ -253,6 +253,10 @@ tools/testrunner/build/release-<host>/testrunner --failed   # run again only the
 bun run bench                              # measure + compare to bench/baseline.json (exits non-zero on >15% regression)
 ```
 
+### A Linux shell
+
+[`tools/linux-docker/bin/vlinux`](./tools/linux-docker/) opens a shell in a Linux container on the checkout, with a `vader` bootstrapped there, for trying things by hand.
+
 ### Running the suite on Windows
 
 [`tools/windows-vm/`](./tools/windows-vm/) holds a Vagrant definition for a headless **Windows 11 ARM64** guest, so the `_WIN32` paths can be built and tested from a macOS or Linux terminal without waiting on CI. It runs a real NT kernel, which is what makes it an oracle for the Windows-only surface: drive roots, path separators, CRLF stdio, pipes, process spawn.
