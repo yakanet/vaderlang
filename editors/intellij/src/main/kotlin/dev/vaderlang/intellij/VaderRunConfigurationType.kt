@@ -5,7 +5,6 @@ import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationType
 import com.intellij.execution.configurations.ConfigurationTypeBase
-import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.execution.configurations.RunConfigurationOptions
 import com.intellij.execution.configurations.RunProfileState
@@ -101,13 +100,10 @@ internal class VaderRunConfiguration(
 }
 
 // Start `vader` with `arguments` in `workDirectory`, its output in a colored
-// console. The CLI writes UTF-8 whatever the system's charset.
+// console.
 internal fun startVaderProcess(arguments: List<String>, workDirectory: String?): ProcessHandler {
-    val commandLine = GeneralCommandLine(listOf(vaderBinary()) + arguments)
-        .withVaderHome()
-        .withCharset(Charsets.UTF_8)
-        .withWorkDirectory(workDirectory)
-    val handler = ProcessHandlerFactory.getInstance().createColoredProcessHandler(commandLine)
+    val handler = ProcessHandlerFactory.getInstance()
+        .createColoredProcessHandler(vaderCommand(arguments, workDirectory))
     ProcessTerminatedListener.attach(handler)
     return handler
 }

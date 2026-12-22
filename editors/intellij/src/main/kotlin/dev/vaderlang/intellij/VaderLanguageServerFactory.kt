@@ -1,7 +1,7 @@
 package dev.vaderlang.intellij
 
-import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.redhat.devtools.lsp4ij.LanguageServerFactory
 import com.redhat.devtools.lsp4ij.client.features.LSPClientFeatures
@@ -16,19 +16,25 @@ import com.redhat.devtools.lsp4ij.server.StreamConnectionProvider
 // it how to spawn the server process.
 //
 // The binary path is read from `VaderSettings` (Settings → Tools →
-// Vader) and falls back to `vader` from `$PATH` when not set: same
-// default as the VSCode extension.
+// Vader) and falls back to `vader` from `$PATH` when not set.
 internal class VaderLanguageServerFactory : LanguageServerFactory {
     override fun createConnectionProvider(project: Project): StreamConnectionProvider =
         VaderConnectionProvider(project)
 
     override fun createClientFeatures(): LSPClientFeatures =
-        LSPClientFeatures()
+        VaderClientFeatures()
             .setFormattingFeature(VaderFormattingFeature())
             // Without this, semantic tokens have no colour key in IntelliJ and
             // land on the default foreground, see `VaderSemanticTokensFeature`.
             .setSemanticTokensFeature(VaderSemanticTokensFeature())
             .setWorkspaceSymbolFeature(VaderWorkspaceSymbolFeature())
+}
+
+// Without a binary there is no server to start: the plugin says so itself, with the
+// way to the settings (`VaderServerService`).
+private class VaderClientFeatures : LSPClientFeatures() {
+    override fun isEnabled(file: VirtualFile): Boolean =
+        VaderServerService.getInstance(project).hasBinary() && super.isEnabled(file)
 }
 
 // LSP4IJ asks a server for the "Classes" tab of Search Everywhere only when the
@@ -50,14 +56,27 @@ private class VaderFormattingFeature : LSPFormattingFeature() {
 }
 
 private class VaderConnectionProvider(project: Project) : OSProcessStreamConnectionProvider() {
+    private val service = VaderServerService.getInstance(project)
+    private var process: VaderServerService.Running? = null
+
     init {
-        val cmd = GeneralCommandLine(vaderBinary(), "lsp").withVaderHome()
         // Spawn from the project root so the server's library probe (its
-        // `<cwd>/lib` fallback) resolves the workspace library, mirroring how the
-        // VSCode client launches it.
+        // `<cwd>/lib` fallback) resolves the workspace library.
         // Without this the process inherits the IDE's cwd and every `std/*`
         // import fails to resolve.
-        project.basePath?.let { cmd.withWorkDirectory(it) }
-        commandLine = cmd
+        commandLine = vaderCommand(listOf("lsp"), project.basePath)
+    }
+
+    override fun start() {
+        // Read before the process starts: a binary written meanwhile is a newer one.
+        val stamp = stampOf(vaderBinary())
+        super.start()
+        if (stamp == null) return
+        process = VaderServerService.Running(stamp, System.currentTimeMillis()).also(service::started)
+    }
+
+    override fun stop() {
+        super.stop()
+        process?.let(service::stopped)
     }
 }

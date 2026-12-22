@@ -32,6 +32,8 @@ You need a JDK 17+ on `PATH`. The Gradle wrapper is already committed, so no glo
 
 The packaged plugin lands in `build/distributions/vader-intellij-<version>.zip`.
 
+`./gradlew test` runs the unit tests.
+
 To run the JetBrains Plugin Verifier against several IDE versions (same checks as the Marketplace) :
 
 ```bash
@@ -52,9 +54,13 @@ To run the JetBrains Plugin Verifier against several IDE versions (same checks a
 
 The plugin spawns the language server via `vader lsp`. If the `vader` binary isn't on your `$PATH`, point the plugin at it explicitly :
 
-*Settings* → *Tools* → *Vader* → *Path to `vader` executable*.
+*Settings* → *Tools* → *Vader* → *Path to vader*.
 
-Leave empty to spawn `vader lsp` from `$PATH` (matches the VSCode extension's default).
+Leave empty to run the `vader` of the `$PATH`.
+
+Below the path, the page shows what it designates, as you type it: the version and the date of the binary, its file, the library it reads, and whether the language server of the project runs it, with a button to restart the server. *Apply* restarts the server of every open project.
+
+When the binary changes on disk, a notification offers to restart the server, which goes on with the previous one until you accept. When there is no binary to run, a notification leads to this page.
 
 A binary configured by its absolute path reads its own library: the plugin sets `VADER_HOME` to the first folder above it whose `lib/` holds the standard library (the bundle beside a `dist/` binary, the checkout above `build/vader`), so a `VADER_HOME` the IDE inherited from your shell does not hand it another one. The language server, the run and test configurations and the debugger all get it.
 

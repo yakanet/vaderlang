@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
@@ -6,7 +7,7 @@ plugins {
 }
 
 group = "dev.vaderlang"
-version = "0.2.0"
+version = "0.3.0"
 
 dependencies {
     intellijPlatform {
@@ -16,7 +17,9 @@ dependencies {
         bundledPlugin("org.jetbrains.plugins.textmate")
         bundledPlugin("com.intellij.modules.json")
         plugin("com.redhat.devtools.lsp4ij:0.30.1")
+        testFramework(TestFrameworkType.Platform)
     }
+    testImplementation("junit:junit:4.13.2")
 }
 
 kotlin {

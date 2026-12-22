@@ -144,5 +144,5 @@ private fun ServiceMessageBuilder.withFilter(filter: String): ServiceMessageBuil
     return addAttribute("metainfo", filter)
 }
 
-private fun JsonObject.text(name: String): String =
+internal fun JsonObject.text(name: String): String =
     get(name)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
