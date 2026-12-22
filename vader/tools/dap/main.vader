@@ -70,6 +70,7 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
     bps :: Map<string, Set<i32>> {}
     // Set by `launch`, consumed by `configurationDone`.
     prog: DapProgram | null = null
+    argv: string[] = []
     running := true
     for running {
         frame :: read_frame() else return 1
@@ -84,12 +85,14 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
             // Tell the client we're ready for breakpoints / configurationDone.
             emit_event(seq_cell, "initialized", empty_body())
         } else if command == "launch" {
-            program :: get_string(get_field(msg, "arguments"), "program")
+            args :: get_field(msg, "arguments")
+            program :: get_string(args, "program")
             prog = compile(program)
+            argv = [program, ...strings_member(args, "args")]
             respond(seq_cell, request_seq, command, true, empty_body())
         } else if command == "configurationDone" {
             respond(seq_cell, request_seq, command, true, empty_body())
-            run_program(prog, seq_cell, bps)
+            run_program(prog, argv, seq_cell, bps)
         } else if command == "setBreakpoints" {
             // Record the breakpoints for the VM, then echo them back. VSCode
             // gates `configurationDone` (the run trigger) on a well-formed
@@ -132,11 +135,13 @@ store_breakpoints :: fn(bps: Map<string, Set<i32>>, args: JsonValue) -> void {
 
 // ---- run --------------------------------------------------------------------
 
-// Execute the compiled program, routing its output to DAP `output` events and
-// its breakpoint stops to a nested DAP conversation, then emit `exited` +
-// `terminated` when it finishes. A `null` / failed program reports the compile
-// error and terminates without running.
-run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
+// Execute the compiled program on `argv`, its path first, as `vader run` hands it,
+// routing its output to DAP `output` events and its breakpoint stops to a nested DAP
+// conversation, then emit `exited` + `terminated` when it finishes. A `null` / failed
+// program reports the compile error and terminates without running.
+run_program :: fn(
+    prog: DapProgram | null, argv: string[], seq_cell: i32[], bps: Map<string, Set<i32>>,
+) -> void {
     if prog == null {
         emit_event(seq_cell, "terminated", empty_body())
         return
@@ -172,8 +177,7 @@ run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set
         .on_pause      = pause,
         .on_fatal_trap = fatal_trap,
     }
-    no_args: string[]: []
-    result :: exec_entry(state, prog.entry_index, no_args, null, false, controller)
+    result :: exec_entry(state, prog.entry_index, argv, null, false, controller)
     exit_code := 0
     if result is Trap {
         // `exec_entry` has already unwound and cancelled the tasks: the entry's

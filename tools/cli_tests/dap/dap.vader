@@ -36,20 +36,23 @@ hover :: fn(expression: string, frame: i64) -> string =
 // What the adapter sent over a session on `source`, the program of a fresh
 // folder `name` tells apart, stopping at `lines`, with `during` sent once the
 // program runs: the command of each request, then the JSON of its arguments.
-// `aborts` when a signal ends the adapter once it has closed the session.
+// `aborts` when a signal ends the adapter once it has closed the session ; `args`
+// are the arguments of the program.
 debug :: fn(
     name: string,
     source: string,
     lines: i64[],
     during: [string, string][],
     aborts: bool = false,
+    args: string[] = [],
 ) -> JsonValue[*] {
     program :: scratch_source("dap_${name}", source)
     breakpoints :: lines.map((line) -> """{"line":${line}}""").collect().join(",")
     placed :: """{"source":{"path":${quoted(program)}},"breakpoints":[${breakpoints}]}"""
+    given :: args.map(quoted).collect().join(",")
     sent: string[*]: [
         request(1, "initialize", r"""{"adapterID":"vader"}"""),
-        request(2, "launch", """{"program":${quoted(program)}}"""),
+        request(2, "launch", """{"program":${quoted(program)},"args":[${given}]}"""),
         request(3, "setBreakpoints", placed),
         request(4, "configurationDone"),
     ]
@@ -185,6 +188,28 @@ test_a_session_runs_the_program_to_its_end_its_output_on_events :: fn() -> void 
     }
     assert_eq(written(frames, "stdout"), "hello\n42\n")
     assert_eq(exit_code(frames), 0)
+}
+
+// A program that prints its arguments, one per line.
+ARGUMENTS :: r"""
+    module "main"
+
+    import "std/console"
+
+    main :: fn(argv: string[]) -> i32 {
+        for argument in argv[1..<argv.len()] {
+            println("[${argument}]")
+        }
+        return i32(argv.len())
+    }
+    """
+
+@test
+test_the_program_debugged_receives_the_arguments_of_the_launch :: fn() -> void {
+    frames :: debug("arguments", ARGUMENTS, [], [], args = ["--port=80", "two words", ""])
+    assert_eq(written(frames, "stdout"), "[--port=80]\n[two words]\n[]\n")
+    // The path of the program comes first, as under `vader run`.
+    assert_eq(exit_code(frames), 4)
 }
 
 @test

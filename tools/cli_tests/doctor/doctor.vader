@@ -10,6 +10,7 @@ module "tools/cli_tests/doctor"
 
 import "json"
 import "std/abort"
+import "std/fs"
 import "std/process"
 import "std/string"
 import "tools/cli_tests/cli"
@@ -110,7 +111,18 @@ test_doctor_reports_a_working_toolchain_and_its_json_has_the_documented_shape ::
         assert(STATUSES.contains(string_member(check, "status") else ""), "the status of `${name}`")
         assert(string_member(check, "summary") != null, "the summary of `${name}`")
         assert(string_member(check, "detail") != null, "the detail of `${name}`")
+        assert(string_member(check, "value") != null, "the value of `${name}`")
     }
+}
+
+// An editor shows these two, wherever it runs the binary from.
+@test
+test_doctor_gives_a_tool_the_version_and_the_absolute_library :: fn() -> void {
+    version :: run_vader(["--version"]) else panic(version.message())
+    report :: doctor_json().report
+    assert_eq(said(report, "compiler", "value"), version.stdout.trim())
+    library :: said(report, "library-root", "value")
+    assert(exists("${library}/std/io/io.vader"), library)
 }
 
 @test

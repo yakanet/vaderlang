@@ -155,6 +155,12 @@
                 "type": "string",
                 "description": "Absolute path to the .vader file to run.",
                 "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Arguments of the program.",
+                "default": []
               }
             }
           }

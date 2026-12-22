@@ -8,8 +8,9 @@
 // to guess where it looked.
 //
 // Two output modes: a human report by default, `--json` for CI and agents. The
-// JSON shape is `{ "ok": bool, "checks": [{ name, status, summary, detail }] }`
-// and `name` is the stable key: the summaries are prose and will drift.
+// JSON shape is `{ "ok": bool, "checks": [{ name, status, value, summary, detail }] }`
+// and `name` is the stable key, `value` what a tool reads: the summaries and the
+// details are prose and will drift.
 //
 // Exit code: 1 when any check FAILS, 0 otherwise. A warning is worth knowing,
 // not a broken toolchain, so it never moves the exit code; a gate that wants
@@ -50,10 +51,17 @@ Check :: struct {
     /// What the check actually found: a resolved path, a value, the branch that
     /// answered. Empty when the summary already says everything.
     detail:  string
+    /// The fact alone, for a tool: the version of `compiler`, the absolute path of
+    /// the `library-root`. Empty for the checks that have none, and on a failure.
+    value:   string = ""
 }
 
-check_ok :: fn(name: string, summary: string, detail: string) = Check {
-    .name, .status = .Ok, .summary, .detail,
+check_ok :: fn(name: string, summary: string, detail: string, value: string = "") = Check {
+    .name,
+    .status = .Ok,
+    .summary,
+    .detail,
+    .value,
 }
 
 check_warn :: fn(name: string, summary: string, detail: string) = Check {
@@ -147,7 +155,7 @@ check_compiler :: fn() -> Check {
                 + "probes beside the binary is really probing the working directory",
         )
     }
-    return check_ok("compiler", "vader ${VADER_VERSION}", location.to_native())
+    return check_ok("compiler", "vader ${VADER_VERSION}", location.to_native(), VADER_VERSION)
 }
 
 // The one dependency the user must supply. Resolving the path is half the check
@@ -238,23 +246,19 @@ check_library_root :: fn(exe_dir: string, from_home: string | null) -> Check {
     // the branch rather than reporting a home-provided root as "beside the
     // binary", which is the one thing this check exists to distinguish.
     if from_home != null {
-        return check_ok(
-            "library-root",
-            "found through ${TOOLCHAIN_HOME_VAR}",
-            from_home.to_native(),
-        )
+        return library_found("found through ${TOOLCHAIN_HOME_VAR}", from_home.to_native(), from_home)
     }
     bundled :: sidecar_root(LIBRARY_ROOT_DIR, LIBRARY_ROOT_MARKER)
     if bundled != null {
-        return check_ok("library-root", "found beside the binary: a bundle", bundled.to_native())
+        return library_found("found beside the binary: a bundle", bundled.to_native(), bundled)
     }
     under_cwd :: "./${LIBRARY_ROOT_DIR}".to_native()
     if exists(join_path(LIBRARY_ROOT_DIR, LIBRARY_ROOT_MARKER)) {
-        return check_ok(
-            "library-root",
+        return library_found(
             "found under the working directory: a bare binary",
             "${under_cwd}: every `std/...` import resolves only while the "
                 + "working directory holds it",
+            LIBRARY_ROOT_DIR,
         )
     }
     return check_fail(
@@ -264,6 +268,10 @@ check_library_root :: fn(exe_dir: string, from_home: string | null) -> Check {
             + "${join_path(exe_dir, LIBRARY_ROOT_DIR).to_native()} and ${under_cwd}",
     )
 }
+
+// The library root found at `root`, whose absolute path is the value a tool reads.
+library_found :: fn(summary: string, detail: string, root: string) -> Check =
+    check_ok("library-root", summary, detail, absolute_path(root).to_native())
 
 // The C runtime the native target links against.
 check_runtime_headers :: fn() -> Check {
@@ -422,6 +430,7 @@ render_json :: fn(checks: Check[]) -> string {
         entry :: Map<string, Json.JsonValue> {}
         entry["name"]    = Json.JsonString(c.name)
         entry["status"]  = Json.JsonString(status_key(c.status))
+        entry["value"]   = Json.JsonString(c.value)
         entry["summary"] = Json.JsonString(c.summary)
         entry["detail"]  = Json.JsonString(c.detail)
         items.push(Json.JsonObject { .entries = entry })
