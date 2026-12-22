@@ -540,6 +540,13 @@ test_two_values_are_built_at_once :: fn() -> void {
 
 // Only a native build runs threads on several workers.
 @test
+test_the_environment_is_read_whole_by_several_tasks_at_once :: fn() -> void {
+    printed :: "0 reads of the environment differ\n"
+    expect_clean("environment_read_at_once", printed, ON_EIGHT, engines = NATIVE)
+}
+
+// Only a native build runs threads on several workers.
+@test
 test_an_object_born_under_a_lock_keeps_the_young_values_it_holds :: fn() -> void {
     for engine in [Engine.Debug, Engine.Release] {
         for case in YOUNG_ACROSS_A_WAIT {

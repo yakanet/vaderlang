@@ -788,11 +788,12 @@ void vader_end_on_broken_pipe(void) {
  * holding tens of entries. The `=C:` entries naming each drive's directory
  * come back like the others.
  *
- * The result lives in a static buffer, valid until the next call: the shim
- * interns it before then. An entry holds at most 32767 UTF-16 units. */
+ * The result lives in a buffer of the calling system thread, valid until its
+ * next call: the shim interns it before then, whatever the other threads read
+ * meanwhile. */
 VADER_HOST_EXPORT
 const char* vader_environ_entry(int64_t index) {
-    static char utf8[32768 * 3];
+    static _Thread_local char* utf8 = NULL;
     wchar_t* block = GetEnvironmentStringsW();
     if (block == NULL) {
         return NULL;
@@ -803,10 +804,11 @@ const char* vader_environ_entry(int64_t index) {
     }
     const char* result = NULL;
     if (*entry != L'\0') {
-        int n = WideCharToMultiByte(CP_UTF8, 0, entry, -1, utf8, (int) sizeof(utf8), NULL, NULL);
-        if (n <= 0) {
-            utf8[0] = '\0';
-        }
+        int n = WideCharToMultiByte(CP_UTF8, 0, entry, -1, NULL, 0, NULL, NULL);
+        utf8 = (char*) realloc(utf8, (size_t) n + 1u);
+        if (utf8 == NULL) vader_trap("vader_environ_entry: realloc failed");
+        utf8[0] = '\0';
+        WideCharToMultiByte(CP_UTF8, 0, entry, -1, utf8, n, NULL, NULL);
         result = utf8;
     }
     FreeEnvironmentStringsW(block);

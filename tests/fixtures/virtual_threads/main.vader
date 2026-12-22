@@ -2,8 +2,8 @@
 // end of their stack, through a panic, inside a call to C, asleep, waiting for
 // stdin or a child, cancelled with the threads they launched, before they start
 // or not, deadlocked, alive when `main` returns, holding young values under a
-// lock on several workers, building two values at once, and taking locks a waiting
-// thread parks on.
+// lock on several workers, building two values at once, taking locks a waiting thread
+// parks on, and reading the environment from several workers.
 // `tools/cli_tests/threads` builds it once per profile and runs each case,
 // which `THREADS_CASE` names.
 
@@ -16,8 +16,10 @@ import "std/abort"
 import "std/env"
 import "std/console"
 import "std/io"
+import "std/iter" { collect as _ }
 import "std/runtime"
 import "std/runtime/scheduler"
+import "std/string"
 import "std/task"
 import "std/time"
 
@@ -961,6 +963,35 @@ two_builds_at_once :: fn() -> void {
     println(if beside { "two values built at once" } else { "the builds took turns" })
 }
 
+// How many of twenty reads of the environment differ from `expected`.
+misread_environments :: fn(expected: string) -> i64 {
+    misread: i64 = 0
+    for _ in 0..<20 {
+        if environment_text() != expected {
+            misread += 1
+        }
+    }
+    return misread
+}
+
+// Every variable of the environment, a line each.
+environment_text :: fn() -> string =
+    env_vars().map((variable) -> "${variable.name}=${variable.value}").join("\n")
+
+// Eight tasks read the environment at once: each reads all of it.
+environment_read_at_once :: fn() -> void {
+    expected :: environment_text()
+    tasks: Task<i64>[*]: []
+    for _ in 0..<8 {
+        tasks.push(launch(() -> misread_environments(expected)))
+    }
+    misread: i64 = 0
+    for task in tasks {
+        misread += task.join() else panic("a task was cancelled")
+    }
+    println("${misread} reads of the environment differ")
+}
+
 // Hold `parking` across a sleep, with rows made before it and after it.
 holds_asleep :: fn(parking: ParkingLock, phase: AtomicInt) -> i64 {
     lock(parking)
@@ -1142,6 +1173,7 @@ main :: fn() -> i32 {
         "race_young_array"      -> race_young_array()
         "two_cells_at_once"     -> two_cells_at_once()
         "two_builds_at_once"    -> two_builds_at_once()
+        "environment_read_at_once" -> environment_read_at_once()
         "lock_held_asleep"      -> lock_held_asleep()
         "lock_waiter_cancelled" -> lock_waiter_cancelled()
         "locks_in_opposite_orders" -> locks_in_opposite_orders()
