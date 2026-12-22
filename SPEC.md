@@ -1478,6 +1478,7 @@ Level(n)                           // stops the program unless n is 0, 1 or 2
 Level(5)                           // error: 5 is no value of Level
 Level.Mid + 1                      // error: an enum has no arithmetic
 for l in Level { ... }             // Low, then Mid, then High
+[...Level]                         // an array of the three, in that order
 
 if n in Level {                    // n: i64
     return Level(n)                // n is a 0..=2 here

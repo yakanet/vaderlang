@@ -29,6 +29,40 @@ true false
 
 A binding made with `::` only fixes the name: the array it names may still change. The rules: §4 *Arrays*, §4 *Mutation methods* and §5 *Mutability: two independent axes*.
 
+## Spreading into an array
+
+`...x` in an array literal gives, in its place, what a `for` over `x` would: the elements of an array, a range or an iterator, or every value of an enum. It is also how two arrays are joined.
+
+```vader
+# module "main"
+# import "std/console"
+# import "std/iter"
+# import "std/string"
+Level :: enum { Debug, Info, Error }
+
+LEVELS :: [...Level]
+
+command :: fn(files: string[], verbose: bool) -> string[*] =
+    ["build", ...(if verbose { ["-v"] } else { [] }), ...files]
+# main :: fn() -> i32 {
+    primes: i32[]: [2, 3, 5]
+    println("${[1, ...primes, 7]}")
+    println("${[...primes, ...primes.map(n -> n * 10)]}")
+    println("${command(["a.vader", "b.vader"], true).join(" ")}")
+    println("${LEVELS.len()} levels")
+#     return 0
+# }
+```
+
+```text
+[1, 2, 3, 5, 7]
+[2, 3, 5, 20, 30, 50]
+build -v a.vader b.vader
+3 levels
+```
+
+The array is a new one, which grows unless it is a module constant such as `LEVELS`; the objects it holds are the same. A variant added to `Level` joins `LEVELS` on its own. The rules: §4 *Spread: `[a, ...xs, b]`*.
+
 ## Maps and sets
 
 `Map<K, V>` maps keys to values, and `for [key, value] in` walks its entries. `Set<T>` keeps each value once.

@@ -32,7 +32,7 @@ A struct is a reference: binding it to another name shares the same object. The 
 
 ## Enums
 
-An enum lists its variants. Where the type is known, `.Name` stands for the variant, and `for` walks them all. `@displayable` lets a string show a variant by its name.
+An enum lists its variants. Where the type is known, `.Name` stands for the variant. `for` walks them all, and `[...Direction]` is an array of them ([Spreading into an array](/learn/9-collections/#spreading-into-an-array)). `@displayable` lets a string show a variant by its name.
 
 ```vader
 # module "main"
@@ -47,10 +47,11 @@ turn_right :: fn(d: Direction) -> Direction = match d {
     .West  -> .North
 }
 # main :: fn() -> i32 {
-#     println("${turn_right(.West)}")
-#     for d in Direction {
-#         println("${d}")
-#     }
+    println("${turn_right(.West)}")
+    for d in Direction {
+        println("${d}")
+    }
+    println("${[...Direction].len()} directions")
 #     return 0
 # }
 ```
@@ -61,6 +62,7 @@ North
 East
 South
 West
+4 directions
 ```
 
 The rules: §4 *Enums*.
