@@ -887,7 +887,7 @@ collect_expr :: fn(e: AST.Expr, out: Collected) -> void {
             collect_type(e.type_name, out)
             collect_struct_lit_items(e.items, out)
         }
-        is AST.SeqLitExpr -> { for it in e.elements { collect_expr(it, out) } }
+        is AST.SeqLitExpr -> { for it in e.elements { collect_expr(AST.seq_item_expr(it), out) } }
         is AST.RangeExpr  -> {
             collect_expr(e.lower, out)
             collect_expr(e.upper, out)

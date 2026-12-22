@@ -179,6 +179,7 @@ export TypecheckCode :: enum(CodeInfo) {
     InvalidCLength                  { .id = "T3154", .message = "invalid `@c_length` default" },
     ArrayImplNotOnSlice             { .id = "T3155", .message = "an impl on an array is written on a slice" },
     ConstantNeverGrows              { .id = "T3156", .message = "a module constant cannot be a growing array" },
+    SpreadHasNoFixedLength          { .id = "T3157", .message = "a literal that spreads has no length known at compile time" },
 }
 
 // Parser-pass codes.

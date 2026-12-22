@@ -80,7 +80,7 @@ check_destructuring_assign :: fn(
     // an array it would lose its arity.
     lit :: s.value
     if lit is AST.SeqLitExpr {
-        if lit.elements.len() != s.targets.len() {
+        if !AST.has_spread(lit) && lit.elements.len() != s.targets.len() {
             check_expr(s.value, null, typed, diags)
             diags.push(typecheck_error(
                 .CannotDestructure, s.value.span,
@@ -89,6 +89,10 @@ check_destructuring_assign :: fn(
         }
     }
     value_ty :: check_expr(s.value, mk_tuple(slot_types), typed, diags)
+    // Reported already.
+    if value_ty is UnresolvedType {
+        return
+    }
     elem_types :: destructure_element_types(value_ty, s.targets.len()) else {
         diags.push(typecheck_error(
             .CannotDestructure, s.value.span,

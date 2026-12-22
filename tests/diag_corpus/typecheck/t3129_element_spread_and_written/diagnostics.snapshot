@@ -1,0 +1,1 @@
+[15:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 14 writes it too ; let each task build and return its own value, and merge them after the joins

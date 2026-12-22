@@ -1268,3 +1268,17 @@ test_decode_refuses_a_span_naming_no_file :: fn() -> void {
 test_decode_refuses_an_unknown_declaration :: fn() -> void {
     assert(decode_declarations("1:01:15:macro") is ProtocolError, "no `macro` form")
 }
+
+@test
+test_the_spreads_of_an_array_literal_cross :: fn() -> void {
+    decls :: crossed("module \"app\"\n\nXS: i32[]: [1]\nYS: i32[]: [0, ...XS]\n")
+    ys :: decls[1]
+    if ys !is AST.ConstDecl || ys.value !is AST.SeqLitExpr {
+        assert(false, "`YS` crosses with its literal")
+        return
+    }
+    elements :: ys.value.elements
+    assert(elements[0] is AST.IntLitExpr, "`0`")
+    spread :: elements[1]
+    assert(spread is AST.SeqSpread && spread.expr is AST.IdentExpr, "`...XS`")
+}

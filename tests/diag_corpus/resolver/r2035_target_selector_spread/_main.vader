@@ -1,0 +1,11 @@
+// R2035: the selectors of a `@target` are written out, one operating system each. A
+// spread is none, even of a single variant.
+module "snippet"
+
+@target
+name :: fn() -> string = "any"
+
+@target(oses = [....Darwin])
+name :: fn() -> string = "one"
+
+main :: fn() -> i32 = i32(name().byte_len())

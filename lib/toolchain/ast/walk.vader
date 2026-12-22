@@ -82,7 +82,7 @@ export inspect :: fn(
             is LambdaExpr -> inspect_lambda(n, visit, leave)
             is StructLitExpr -> inspect(n.type_name, visit, leave)
                 || inspect_items(n.items, visit, leave)
-            is SeqLitExpr -> inspect_exprs(n.elements, visit, leave)
+            is SeqLitExpr -> inspect_seq_items(n.elements, visit, leave)
             is RangeExpr -> inspect(n.lower, visit, leave) || inspect(n.upper, visit, leave)
             is CastExpr -> inspect(n.value, visit, leave) || inspect(n.target, visit, leave)
             is GenericInstExpr -> inspect(n.callee, visit, leave)
@@ -223,6 +223,38 @@ inspect_items :: fn(
 struct_item_value :: fn(item: StructLitItem) -> Expr = match item {
     is StructLitField  -> item.value
     is StructLitSpread -> item.expr
+}
+
+inspect_seq_items :: fn(
+    items: SeqLitItem[],
+    visit: fn(Node) -> Walk,
+    leave: fn(Node) -> void,
+) -> bool {
+    for item in items {
+        if inspect(seq_item_expr(item), visit, leave) {
+            return true
+        }
+    }
+    return false
+}
+
+/// The expression an entry of an array literal writes: the element, or what a
+/// spread walks.
+export seq_item_expr :: fn(item: SeqLitItem) -> Expr {
+    if item is SeqSpread {
+        return item.expr
+    }
+    return item
+}
+
+/// Whether an entry of `e` is a spread, which leaves its length unknown.
+export has_spread :: fn(e: SeqLitExpr) -> bool {
+    for item in e.elements {
+        if item is SeqSpread {
+            return true
+        }
+    }
+    return false
 }
 
 inspect_parts :: fn(

@@ -1,0 +1,14 @@
+// T3088: `...x` gives what a `for` over `x` yields, so `x` is an array, a string, an
+// `Iterator` or a type whose values can be walked. A value that may be null takes an
+// `else` first.
+module "snippet"
+
+maybe :: fn() -> i32[] | null = null
+
+main :: fn() -> i32 {
+    number :: 5
+    a :: [1, ...number]
+    b :: [1, ...maybe()]
+    c :: [1, ...(maybe() else [])]
+    return i32(a.len() + b.len() + c.len())
+}

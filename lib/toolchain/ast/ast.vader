@@ -1651,10 +1651,21 @@ export StructLitSpread :: struct {
 export SeqLitExpr :: struct {
     span:     Span
     id:       i64 = UNASSIGNED_NODE_ID
-    elements: Expr[*]
+    elements: (Expr | SeqSpread)[*]
     /// True when the source wrote a trailing comma before `]`. Drives the
     /// formatter's Dart-style layout: present -> one element per line.
     trailing_comma: bool = false
+}
+
+/// One entry of an array literal: an element, or a spread.
+export SeqLitItem :: Expr | SeqSpread
+
+/// A `...expr` entry of an array literal, which puts there each element a `for`
+/// over `expr` yields.
+export SeqSpread :: struct {
+    span: Span
+    id:   i64 = UNASSIGNED_NODE_ID
+    expr: Expr
 }
 
 /// A range, `a..<b` or `a..=b`.

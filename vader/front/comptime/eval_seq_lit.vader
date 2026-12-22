@@ -20,10 +20,17 @@ import "vader/core/types"
 ///                 the first element's failure.
 evaluate_seq_lit :: fn(expr: AST.SeqLitExpr, context: ComptimeContext) -> EvalResult {
     elements: ComptimeValue[*]: []
-    for el in expr.elements {
-        r :: evaluate_expr(el, context)
-        value :: r.value else return r
-        elements.push(value)
+    for item in expr.elements {
+        if item is AST.SeqSpread {
+            r :: evaluate_spread(item, context)
+            spread :: r.value else return r
+            if spread is ArrayValue {
+                elements.push_all(spread.elements)
+            }
+        } else {
+            r :: evaluate_expr(item, context)
+            elements.push(r.value else return r)
+        }
     }
     inferred :: context.typed.expr_types[expr.id] else TY_UNRESOLVED
     if tuple_backing(inferred) != null {
@@ -34,4 +41,23 @@ evaluate_seq_lit :: fn(expr: AST.SeqLitExpr, context: ComptimeContext) -> EvalRe
         return ok(StructValue { .type = inferred, .fields })
     }
     return ok(ArrayValue { .elements, .type = inferred })
+}
+
+// The elements `item` gives, as an array: those of an array, or the variants of an
+// enum. The VM walks any other iterable.
+evaluate_spread :: fn(item: AST.SeqSpread, context: ComptimeContext) -> EvalResult {
+    source :: context.typed.expr_types[item.expr.id] else TY_UNRESOLVED
+    if item.expr.id !in context.typed.walked_types {
+        if array_backing(source) != null {
+            return evaluate_expr(item.expr, context)
+        }
+    } else if source is EnumType {
+        variants: ComptimeValue[*]: []
+        for variant in source.indices.keys() {
+            r :: variant_value(source, variant, item.span)
+            variants.push(r.value else return r)
+        }
+        return ok(ArrayValue { .elements = variants, .type = mk_array(source) })
+    }
+    return vm_required(item.span, "spread of a value that is not an array")
 }

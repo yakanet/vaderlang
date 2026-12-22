@@ -196,6 +196,13 @@ grown_names :: fn(
                     reads.add(part.expr.id)
                 }
             }
+            is AST.SeqLitExpr -> {
+                for item in n.elements {
+                    if item is AST.SeqSpread {
+                        reads.add(item.expr.id)
+                    }
+                }
+            }
             is AST.ForStmt -> {
                 form :: n.form
                 if form is AST.InFor {

@@ -1,0 +1,13 @@
+// T3001: the entries of a literal that spreads agree on one type, unless an annotation
+// names a wider one. A free literal takes the type of the elements spread.
+module "snippet"
+
+main :: fn() -> i32 {
+    ints: i32[]: [1]
+    longs: i64[]: [2]
+    words :: [...ints, "a"]
+    widths :: [...ints, ...longs]
+    free :: [1, ...longs, 3]
+    mixed: (i32 | string)[]: [...ints, "a"]
+    return i32(words.len() + widths.len() + free.len() + mixed.len())
+}

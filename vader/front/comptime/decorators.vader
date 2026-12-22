@@ -283,7 +283,7 @@ string_literal :: fn(text: string, span: Span) -> AST.Expr = AST.StringLitExpr {
 
 // An array literal, null when one of its elements has none.
 array_literal :: fn(value: ArrayValue, span: Span) -> AST.Expr | null {
-    elements: AST.Expr[*]: []
+    elements: AST.SeqLitItem[*]: []
     for element in value.elements {
         elements.push(literal_of(element, span) else return null)
     }

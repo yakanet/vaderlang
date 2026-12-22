@@ -103,7 +103,7 @@ write_expr :: fn(w: DeclWriter, e: AST.Expr) -> void {
         }
         is AST.SeqLitExpr        -> {
             w.write_form("sequence", e.span)
-            w.write_exprs(e.elements)
+            w.write_list(e.elements, write_sequence_item)
         }
         is AST.RangeExpr         -> {
             w.write_form("range", e.span)
@@ -198,6 +198,14 @@ write_struct_item :: fn(w: DeclWriter, item: AST.StructLitItem) -> void {
         w.write_form("spread", item.span)
         w.write_expr(item.expr)
     }
+}
+
+write_sequence_item :: fn(w: DeclWriter, item: AST.SeqLitItem) -> void {
+    w.out.write_flag(item is AST.SeqSpread)
+    if item is AST.SeqSpread {
+        w.write_span(item.span)
+    }
+    w.write_expr(AST.seq_item_expr(item))
 }
 
 // ---- reading --------------------------------------------------------------
@@ -433,8 +441,18 @@ read_struct_item :: fn(d: DeclReader) -> AST.StructLitItem | ProtocolError {
 }
 
 read_sequence :: fn(d: DeclReader, span: Span) -> AST.SeqLitExpr | ProtocolError {
-    elements :: d.read_exprs() else return elements
+    elements :: d.read_list(read_sequence_item) else return elements
     return AST.SeqLitExpr { .span, .elements }
+}
+
+read_sequence_item :: fn(d: DeclReader) -> AST.SeqLitItem | ProtocolError {
+    spreads :: d.fields.read_flag() else return spreads
+    if !spreads {
+        return d.read_expr()
+    }
+    span :: d.read_span() else return span
+    expr :: d.read_expr() else return expr
+    return AST.SeqSpread { .span, .expr }
 }
 
 read_range :: fn(d: DeclReader, span: Span) -> AST.RangeExpr | ProtocolError {

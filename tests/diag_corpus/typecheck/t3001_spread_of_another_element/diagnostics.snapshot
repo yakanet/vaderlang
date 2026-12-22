@@ -1,0 +1,2 @@
+[8:24] error[T3001] type mismatch: expected i32, got string: annotate the literal to mix types
+[9:25] error[T3001] type mismatch: expected i32, got i64: annotate the literal to mix types

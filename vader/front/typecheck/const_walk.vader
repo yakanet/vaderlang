@@ -261,7 +261,11 @@ value_reads :: fn(e: AST.Expr, typed: TypedProgram) -> ValueReads {
                     work.push(a.value)
                 }
             }
-            is AST.SeqLitExpr -> { work.push_all(x.elements) }
+            is AST.SeqLitExpr -> {
+                for item in x.elements {
+                    work.push(AST.seq_item_expr(item))
+                }
+            }
             is AST.StructLitExpr -> {
                 out.literals.push(x)
                 for item in x.items {

@@ -108,31 +108,42 @@ in_for_element :: fn(
     }
     iter_ty :: check_expr(w.iter, null, typed, diags)
     retire_narrowings_entering_loop(s, typed)
+    return walked_element(w.iter, iter_ty, typed, diags)
+}
+
+// The element a walk over `iter`, a value of type `iter_ty`, yields: a `for`'s, or a
+// spread's. The callees the walk runs are filed on `iter`.
+walked_element :: fn(
+    iter: AST.Expr,
+    iter_ty: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
     elem :: for_in_element(iter_ty, typed)
     // A generic impl (`Wrapper<T> implements<T> Iterator<T>`) gives a struct's
     // element here ; an iterable of any other kind wrote its own.
     if iter_ty is StructType {
-        reject_stop_element(elem, w.iter.span, diags)
+        reject_stop_element(elem, iter.span, diags)
     }
     // A `for` reaches `Iterator`, or the `Into` toward one, without its
     // argument (T3097).
     several :: several_iterators_trait(iter_ty, typed)
     if several != null {
-        diags.push(several_impls_error(iter_ty, several, "`for`", w.iter.span))
-        record_site(typed, w.iter, .IterNext, ERRONEOUS_CALLEE)
+        diags.push(several_impls_error(iter_ty, several, "`for`", iter.span))
+        record_site(typed, iter, .IterNext, ERRONEOUS_CALLEE)
     } else {
-        record_for_sites(typed, w.iter, iter_ty)
+        record_for_sites(typed, iter, iter_ty)
     }
     reject_unmet_impl_bounds(
-        iter_ty, ITERATOR_TRAIT_KEY, .TraitNotSatisfied, w.iter.span,
+        iter_ty, ITERATOR_TRAIT_KEY, .TraitNotSatisfied, iter.span,
         typed, diags,
     )
     if elem is UnresolvedType && is_known_non_iterable(iter_ty) {
         got :: display_type(iter_ty)
         diags.push(typecheck_error(
-            .NotIterable, w.iter.span,
-            "a `for` walks an array, a string or an `Iterator`, got `${got}`"))
-        record_site(typed, w.iter, .IterNext, ERRONEOUS_CALLEE)
+            .NotIterable, iter.span,
+            "a `for` or a spread walks an array, a string or an `Iterator`, got `${got}`"))
+        record_site(typed, iter, .IterNext, ERRONEOUS_CALLEE)
     }
     return elem
 }
@@ -243,7 +254,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
             // `T[]`: is returned AS WRITTEN. It is the honest type of the loop var
             // in that body, and it is what LSP hover and the typecheck snapshots
             // read. Concretising it is the LOWERER's job, per instance: the entry's
-            // `Substitution` binds `T`, and `resolve_element_type` applies it.
+            // `Substitution` binds `T`, and `concrete_local_type` applies it.
             return core_trait_arg(iter_ty, TRAIT_ITERATOR) else TY_UNRESOLVED
         }
         _                   -> return TY_UNRESOLVED

@@ -1104,7 +1104,7 @@ walk_expr :: fn(self: ResolveState, e: AST.Expr) -> void {
         is AST.BlockExpr -> { self.walk_block(e) }
         is AST.LambdaExpr -> { self.walk_lambda(e) }
         is AST.StructLitExpr -> { self.walk_struct_lit(e) }
-        is AST.SeqLitExpr -> { for it in e.elements { self.walk_expr(it) } }
+        is AST.SeqLitExpr -> { for it in e.elements { self.walk_expr(AST.seq_item_expr(it)) } }
         is AST.RangeExpr -> {
             self.walk_expr(e.lower)
             self.walk_expr(e.upper)

@@ -144,6 +144,10 @@ filled_fixed_array :: fn(
     if fixed == null || pattern !is AST.SeqLitExpr || !has_element(result, fixed.element) {
         return result
     }
+    // Refused already: its length is not the number of entries.
+    if AST.has_spread(pattern) {
+        return fixed
+    }
     count :: int_literal_i64(e.right) else {
         diags.push(typecheck_error(.TypeMismatch, e.right.span,
             "the count of a repetition that fills `${display_type(fixed)}` is an integer literal"))
@@ -357,6 +361,11 @@ check_arith :: fn(
     // `[<fresh>] * n` copies ONE reference into every slot: warn when the
     // repeated element was allocated on the spot (W0013, below).
     if e.op == .Mul && left is ArrayType {
+        repeated :: e.left
+        if repeated is AST.SeqLitExpr && AST.has_spread(repeated) {
+            refuse_spreads(repeated, "a repetition takes a literal of a known length", diags)
+            return left
+        }
         warn_shared_repeat_element(e, typed, diags)
     }
     // A distinct (newtype) operand is nominal, never take the built-in string /
@@ -453,7 +462,7 @@ warn_shared_repeat_element :: fn(
         return
     }
     for el in e.left.elements {
-        if !is_fresh_allocation(el) {
+        if !is_fresh_allocation(AST.seq_item_expr(el)) {
             continue
         }
         t :: typed.expr_types[el.id]

@@ -1,0 +1,15 @@
+// T3157: how many elements `...xs` gives is known when the program runs, so a literal
+// that spreads is no tuple and no `T[N]`, and a repetition does not take one.
+module "snippet"
+
+main :: fn() -> i32 {
+    xs: i32[]: [1]
+    pair: [i32, i32]: [...xs, 2]
+    fixed: i32[2]: [...xs, 2]
+    repeated :: [...xs] * 3
+    filled: i32[4]: [...xs] * 2
+    a := 0
+    b := 0
+    [a, b] = [...xs, 1]
+    return a + b + pair.0 + fixed[0] + filled[0] + i32(repeated.len())
+}

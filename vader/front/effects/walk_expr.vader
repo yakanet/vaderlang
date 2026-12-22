@@ -423,12 +423,18 @@ struct_fields_of :: fn(ctx: WalkCtx, e: AST.Expr) -> Map<string, StructFieldInfo
     return ctx.typed.struct_fields[t.symbol.id]
 }
 
-// An array or a tuple literal is a fresh value that holds its elements.
+// An array or a tuple literal is a fresh value that holds its elements, and those
+// of what it spreads.
 sequence_value :: fn(ctx: WalkCtx, e: AST.SeqLitExpr) -> i64 | null {
     literal :: ctx.s.fresh_slot()
     element_path :: ctx.index.paths.path_to(ELEMENT)
-    for element in e.elements {
-        ctx.hold(literal, ctx.value(element), ROOT, element_path, element.span)
+    for item in e.elements {
+        if item is AST.SeqSpread {
+            element :: ctx.loop_element(item.expr, ctx.value(item.expr))
+            ctx.hold(literal, element, ROOT, element_path, item.span)
+        } else {
+            ctx.hold(literal, ctx.value(item), ROOT, element_path, item.span)
+        }
     }
     return literal
 }

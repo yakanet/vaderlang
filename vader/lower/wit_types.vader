@@ -225,12 +225,12 @@ future :: fn(w: WitWalk, t: WitFuture, at: Written) -> bool {
 // A tuple, `[a, b]`.
 tuple :: fn(w: WitWalk, t: WitTuple, at: Written) -> bool {
     e :: at.expr
-    if e !is SeqLitExpr || e.elements.len() != t.elements.len() {
+    if e !is SeqLitExpr || has_spread(e) || e.elements.len() != t.elements.len() {
         return false
     }
     w.entries.push(w.type_of(at))
     for [element, i] in t.elements.indexed() {
-        if !w.node(element, at.within(e.elements[i])) {
+        if !w.node(element, at.within(seq_item_expr(e.elements[i]))) {
             return false
         }
     }

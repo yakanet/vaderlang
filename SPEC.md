@@ -917,7 +917,7 @@ pair :: [1, 2]                 // an i32[2]: a literal alone has its own length
 
 An array has one of three kinds, written after its element type:
 
-- `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
+- `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`, `[...xs, x]`.
 - `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error. A repetition with a literal count fills one: `buf: u8[256]: [0] * 256` (§4 *Repeat / preallocate: `[lhs] * n`*).
 - A `T[N]` takes a name as any type does: `Date :: i32[3]` declares a distinct type over it, and `@alias` names the array itself. Written after a value, `xs[3]` stays an index.
 - `T[]` is a slice, a view on the elements of an array: it reads and writes them, and never grows. `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 and at the length.
@@ -985,6 +985,30 @@ A constant written `T[*]` is an error, and one whose type is left out reads a gr
 `DIGITS.clone()` is a fresh array that can be written, and grows.
 
 A type is printed as written (`i32[]`, `Box<Cfg>`), and `@type_name` gives the same text.
+
+#### Spread: `[a, ...xs, b]`
+
+`...x` in an array literal gives, in its place, the elements a `for` over `x` yields (§7 *`for` (universal loop)*): those of an array, a string, a range or an `Iterator`, and the values of a type that can be walked.
+
+```vader
+xs: i32[*]: [1, 2, 3]
+
+[0, ...xs, 4]                              // [0, 1, 2, 3, 4]
+[...xs, ...xs.filter(x -> x > 1)]          // [1, 2, 3, 2, 3]
+[...0..<3, 9]                              // [0, 1, 2, 9]
+
+Level :: enum { Low, High }
+LEVELS :: [...Level]                       // Low, then High
+
+args :: ["build", ...(if verbose { ["-v"] } else { [] }), path]
+```
+
+- The result is a fresh array that grows, a `T[]` in a module constant. The array is fresh, its elements are not copied: a struct is held by both arrays.
+- The entries are evaluated left to right, and each spread is copied before the next entry runs: with `xs` as above, `[...xs, xs.remove_last()]` holds 1, 2, 3 and 3.
+- Without an annotation, the first spread gives the element type, wherever it is written, and the other entries must fit it: `[1, ...longs]` is an `i64[*]` when `longs` is an `i64[]`, and `[.Low, ...Level]` a `Level[*]`. An entry of another type is an error, and an annotation that names a wider element accepts it: `mixed: (i32 | string)[] = [...xs, "end"]`.
+- An array literal that is spread, alone or in the branches of an `if` or a `match`, takes the element type of the literal around it. It gives that type only when no other entry does.
+- A value that may be `null` is an error: `[...(maybe else []), 1]`.
+- A literal that spreads has no length known at compile time. It is an error where a tuple or a `T[N]` is expected, on the right of a destructuring assignment, and on the left of `* n`.
 
 #### Repeat / preallocate: `[lhs] * n`
 
@@ -1061,7 +1085,7 @@ println(pair.1)      // answer
 
 - `t.0`, `t.1`, ... access the elements, numbered in source order.
 - Elements are read-only: `t.0 = x`, `t.0 += 1` and a destructuring target `[t.0, n] = ...` are errors, through a distinct over a tuple too. A struct held in an element can still be written (`t.0.x = 5`).
-- A `[...]` literal is an array or a tuple by context: without an annotation, `[1, 2, 3]` (one element type) is an array and `[1, "x"]` a tuple; with one, the annotation decides (`p: [i32, string] = [1, "x"]`).
+- A `[...]` literal is an array or a tuple by context: without an annotation, `[1, 2, 3]` (one element type) is an array and `[1, "x"]` a tuple; with one, the annotation decides (`p: [i32, string] = [1, "x"]`). A literal that spreads is always an array (§4 *Spread: `[a, ...xs, b]`*).
 - A tuple is not an array: `[i32, i32]` is not assignable to `i32[]`.
 - Element types are invariant: `[i32, i32]` does not pass as `[i32 | string, i32]`, but a fresh literal is built with the slot's element types (`p: [i32 | string, i32]: [1, 2]`).
 - `==` compares the elements, not the references, each as it would alone (a struct through its `Equals`, a union by variant, a bounded type parameter through `Equals`), and `!=` is its negation. A distinct type over a tuple compares through its backing unless it implements `Equals` itself.

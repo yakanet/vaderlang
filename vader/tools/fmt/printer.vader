@@ -2988,10 +2988,17 @@ emit_seq_lit :: fn(self: Printer, x: p.SeqLitExpr) -> void {
         "]",
         false,
         inline,
-        emit_expr_item,
+        emit_seq_item,
         (e) -> e.span,
         bounds,
     )
+}
+
+emit_seq_item :: fn(self: Printer, item: p.SeqLitItem) -> void {
+    if item is p.SeqSpread {
+        self.write("...")
+    }
+    self.emit_expr(p.seq_item_expr(item))
 }
 
 emit_range :: fn(self: Printer, x: p.RangeExpr) -> void {

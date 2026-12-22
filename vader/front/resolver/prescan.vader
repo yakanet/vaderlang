@@ -94,7 +94,7 @@ names_own_type :: fn(
         is AST.ArrayTypeExpr   -> in_own(t.element)
         is AST.GenericInstExpr -> in_own(t.callee) || t.type_args.any_match(in_own)
         is AST.BinaryExpr      -> in_own(t.left) || in_own(t.right)
-        is AST.SeqLitExpr      -> t.elements.any_match(in_own)
+        is AST.SeqLitExpr      -> t.elements.any_match((e) -> in_own(AST.seq_item_expr(e)))
         is AST.FnTypeExpr      -> t.params.any_match(in_own) || returns_own_type(t, in_own)
         _                      -> false
     }

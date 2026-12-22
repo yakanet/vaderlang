@@ -1,0 +1,28 @@
+# stdout
+array: 0 1 2 3 1 2 3 4
+range: 1 2 3 9
+chain: 10 30 7
+iterator: 9 2 1 0
+generator: 0 1 2 10
+string: a b c
+generic: a b c!
+flags: build -v main
+no flag: build main
+missing: 5
+hours: 0 1 2 3
+ports: 80 443
+engines: 3 true
+tools: 2 lint
+constant: 0 1 2 3
+folded: 1 2 1 2
+mixed: 4 true true
+<1><2><3><4>order: 1 2 3 4
+before the removal: 4 true 2
+<5>said: 5 6 7
+local: 4 true
+maybes: 3
+rows: 3 4 2
+applied: 20 11
+shared: 1 2 9
+# exit
+0

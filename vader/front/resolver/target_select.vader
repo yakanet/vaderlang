@@ -505,8 +505,8 @@ export TargetSelectors :: struct {
 /// array it names `oses`.
 ///
 /// @param d  a `@target` as written.
-export selector_exprs :: fn(d: AST.Decorator) -> AST.Expr[*] {
-    out: AST.Expr[*]: []
+export selector_exprs :: fn(d: AST.Decorator) -> AST.SeqLitItem[*] {
+    out: AST.SeqLitItem[*]: []
     for a in d.args {
         value :: a.value
         if a.name != null && value is AST.SeqLitExpr {

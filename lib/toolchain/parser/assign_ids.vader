@@ -297,7 +297,12 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
         }
         is SeqLitExpr -> {
             e.id = f.mint()
-            for el in e.elements { walk_expr(el, f) }
+            for item in e.elements {
+                if item is SeqSpread {
+                    item.id = f.mint()
+                }
+                walk_expr(seq_item_expr(item), f)
+            }
         }
         is RangeExpr -> {
             e.id = f.mint()

@@ -432,3 +432,9 @@ fmt_keeps :: fn(decl: string, needle: string) -> void {
         is ParseFailure -> { assert(false, "must parse: ${decl}") }
     }
 }
+
+@test
+test_fmt_keeps_the_spreads_of_an_array_literal :: fn() -> void {
+    fmt_keeps("a :: [ 1,...xs , ...f(2) ]", "[1, ...xs, ...f(2)]")
+    fmt_keeps("b :: [\n    ...xs,\n    1,\n]", "[\n    ...xs,\n    1,\n]")
+}

@@ -34,6 +34,24 @@ import "vader/core/types"
 import "toolchain/span"
 import "vader/lower/ir"
 
+/// A walk over the elements of `iter`, whichever syntax asks for it: a `for`, or
+/// the `...` of an array literal.
+ElementWalk :: struct {
+    span:    Span
+    /// The node the jumps out of the walk name.
+    id:      i64
+    iter:    AST.Expr
+    label:   string | null
+    /// The element's type as the typecheck gave it, for this instance. Null for a
+    /// destructured variable and for a type parameter no substitution binds, where
+    /// the iterable itself says it.
+    element: Type | null
+    /// Resolves what each element is bound to. Called once, before `body`.
+    bind:    fn() -> LoopBinding
+    /// Lowers what runs on each element, under its binding. Called once.
+    body:    fn(LoopBinding) -> LoweredBlock
+}
+
 /// Lower a `for x in iter { body }` statement to a step-loop driven
 /// by the `Iterator<T>.next()` dispatch.
 /// @param ctx       the fn-body context.
@@ -41,29 +59,48 @@ import "vader/lower/ir"
 /// @param in_form   the iter binding + iter expression.
 /// @return          the lowered stmt (a block wrapping the loop).
 lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -> LoweredStmt {
-    span :: for_stmt.span
+    return lower_walk(ctx, ElementWalk {
+        .span    = for_stmt.span,
+        .id      = for_stmt.id,
+        .iter    = in_form.iter,
+        .label   = resolve_loop_label(ctx, for_stmt),
+        .element = concrete_local_type(
+            ctx.types,
+            loop_var_type_key(in_form.loop_var, for_stmt.span),
+        ),
+        .bind    = () -> resolve_loop_binding(ctx, in_form.loop_var, for_stmt.span),
+        .body    = (_) -> lower_block(ctx, for_stmt.body, false, for_stmt.id),
+    })
+}
+
+/// Lower `walk` as a loop: a counter over a range, a type's values or an array, one
+/// fused loop for a chain of combinators, else the steps of its `Iterator`.
+///
+/// @param walk  what is walked, and what runs on each element.
+lower_walk :: fn(ctx: FnLowerCtx, walk: ElementWalk) -> LoweredStmt {
+    span :: walk.span
     // Fast path : `for x in <chain>` where `<chain>` is generator combinators
     // (`map` / `filter` / ...) over a range, an array, a generator call, or an
     // iterable whose `into` is a generator: the whole pipeline becomes one
     // loop. Skipped when the chain has no fusible bottom.
-    chain_form :: try_lower_chain_fusion(ctx, for_stmt, in_form)
-    if chain_form != null { return walked_in_place(ctx, in_form.iter, "fused chain", chain_form) }
+    chain_form :: try_lower_chain_fusion(ctx, walk)
+    if chain_form != null { return walked_in_place(ctx, walk.iter, "fused chain", chain_form) }
     // Fast path : `for x in lo..<hi` / `for x in lo..=hi` over an
     // integer range lowers to a direct counter loop ; no Range
     // allocation, no `Iterator.next` dispatch. Falls through to the
     // slow path when the range bound isn't an integer.
-    int_range :: try_lower_for_in_int_range(ctx, for_stmt, in_form)
-    if int_range != null { return walked_in_place(ctx, in_form.iter, "counter", int_range) }
-    over_type :: try_lower_for_over_type(ctx, for_stmt, in_form)
-    if over_type != null { return walked_in_place(ctx, in_form.iter, "values", over_type) }
-    iter_lowered_raw :: lower_expr(ctx, in_form.iter)
+    int_range :: try_lower_for_in_int_range(ctx, walk)
+    if int_range != null { return walked_in_place(ctx, walk.iter, "counter", int_range) }
+    over_type :: try_lower_for_over_type(ctx, walk)
+    if over_type != null { return walked_in_place(ctx, walk.iter, "values", over_type) }
+    iter_lowered_raw :: lower_expr(ctx, walk.iter)
     iter_type_raw :: iter_lowered_raw.type
 
     // Fast path : `for x in arr` over a raw `T[]` lowers to a counter
     // loop with index lookup. No iterator object, no per-iter virtual call.
     // Falls through to the slow path when the iter type isn't a plain array.
-    raw_array :: try_lower_for_in_raw_array(ctx, for_stmt, in_form, iter_lowered_raw, iter_type_raw)
-    if raw_array != null { return walked_in_place(ctx, in_form.iter, "element", raw_array) }
+    raw_array :: try_lower_for_in_raw_array(ctx, walk, iter_lowered_raw, iter_type_raw)
+    if raw_array != null { return walked_in_place(ctx, walk.iter, "element", raw_array) }
 
     // THE FALL. Every fast path above declined, so this `for` steps the `Iterator`
     // impl: one `next()` call per iteration instead of an inlined loop. That is
@@ -80,10 +117,9 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
         + "values, a raw `T[]`, a fusible combinator chain and a generator, called "
         + "or reached through `into`")
 
-    loop_var_key :: loop_var_type_key(in_form.loop_var, for_stmt.span)
-    element_type :: resolve_element_type(ctx, iter_type_raw, loop_var_key)
-    iter_lowered :: into_iterator(ctx, in_form.iter, iter_lowered_raw, element_type, span)
-    observe_replacement(ctx, in_form.iter, .IterInto, iter_lowered_raw, iter_lowered)
+    element_type :: walk.element else iterated_element(iter_type_raw, ctx.typed)
+    iter_lowered :: into_iterator(ctx, walk.iter, iter_lowered_raw, element_type, span)
+    observe_replacement(ctx, walk.iter, .IterInto, iter_lowered_raw, iter_lowered)
     // Direction A : an escaping `generator` result is typed as its concrete
     // `$genstate_<fn>` struct so combinator chains resolve at typecheck. When the
     // for-in DIDN'T fuse (the fusion fast paths above declined), erase it back to
@@ -97,7 +133,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     // materialised. A type parameter or `Self` is known only here, per instance:
     // that is M5001 (the typechecker refused any other receiver, T3088).
     if iter_type is PrimitiveType | RangeType | UnionType {
-        checked :: ctx.types.raw_expr_type(in_form.iter)
+        checked :: ctx.types.raw_expr_type(walk.iter)
         if checked is TypeParamType | SelfType {
             ctx.project.diags.push(lower_error(.IteratorImplMissing, span,
                 "`for x in iter` requires an Iterator impl on ${display_type(iter_type)}"))
@@ -119,7 +155,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
             },
         }
     }
-    lb :: resolve_loop_binding(ctx, in_form.loop_var, span)
+    lb :: walk.bind()
 
     iter_symbol :: fresh_synthetic_symbol(ctx, "iter")
     step_symbol :: fresh_synthetic_symbol(ctx, "step")
@@ -131,7 +167,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     }
 
     iter_ref :: LoweredIdent { .span, .type = iter_type, .symbol = iter_symbol }
-    step_call :: build_step_call(ctx, in_form.iter, iter_ref, iter_type, step_type, span)
+    step_call :: build_step_call(ctx, walk.iter, iter_ref, iter_type, step_type, span)
     step_let :: LoweredLet {
         .span, .name = step_symbol.name, .symbol = step_symbol,
         .type = step_type, .value = step_call,
@@ -142,7 +178,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     value_access :: step_value(shape, step_ref, span)
     bind_stmts :: bind_loop_var(ctx, lb.symbol, lb.name, lb.pattern, value_access, element_type, span)
 
-    user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
+    user_body :: walk.body(lb)
     body_stmts :: build_body_stmts(bind_stmts, user_body)
 
     branch_if :: LoweredExprStmt {
@@ -160,7 +196,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     loop_stmts.push(branch_if)
 
     loop_stmt :: LoweredLoop {
-        .span, .label = resolve_loop_label(ctx, for_stmt), .cond = null,
+        .span, .label = walk.label, .cond = null,
         .body = mk_void_block(loop_stmts, span),
         .step = [],
     }
@@ -258,13 +294,6 @@ iterator_of :: fn(ctx: FnLowerCtx, element: Type) -> Type | null {
     trait_sym :: find_core_trait(ctx.project, TRAIT_ITERATOR) else return null
     return mk_trait(trait_sym, [element])
 }
-
-// The element type yielded by the iterator : the type the typer bound to the
-// loop variable, substituted for this instance, else the typer's own rule
-// applied to the lowered iterator type (a destructured or unnamed variable has
-// no binding entry).
-resolve_element_type :: fn(ctx: FnLowerCtx, iter_type: Type, binding_key: u64) -> Type =
-    concrete_local_type(ctx.types, binding_key) else iterated_element(iter_type, ctx.typed)
 
 // Erase a concrete `$genstate_<fn>` iterator (a `generator`'s Direction-A call
 // result) back to the trait `Iterator<element>`, so an un-fused for-in dispatches
@@ -411,7 +440,7 @@ loop_var_type_key :: fn(loop_var: AST.LoopVar, fallback: Span) -> u64 = loop_var
 // Returns null when the iter type isn't a plain array ; caller falls
 // back to the generic step-loop.
 try_lower_for_in_raw_array :: fn(
-    ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor,
+    ctx: FnLowerCtx, walk: ElementWalk,
     iter_lowered: LoweredExpr, iter_type: Type,
 ) -> LoweredStmt | null {
     array_elem_type: Type = TY_UNRESOLVED
@@ -423,14 +452,14 @@ try_lower_for_in_raw_array :: fn(
     } else {
         return null
     }
-    span :: for_stmt.span
-    lb :: resolve_loop_binding(ctx, in_form.loop_var, span)
+    span :: walk.span
+    lb :: walk.bind()
 
     arr_sym :: fresh_synthetic_symbol(ctx, "for_arr")
     len_sym :: fresh_synthetic_symbol(ctx, "for_len")
     idx_sym :: fresh_synthetic_symbol(ctx, "for_i")
 
-    user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
+    user_body :: walk.body(lb)
 
     arr_let :: LoweredLet {
         .span, .name = arr_sym.name, .symbol = arr_sym,
@@ -463,7 +492,7 @@ try_lower_for_in_raw_array :: fn(
     }
 
     loop_stmt :: LoweredLoop {
-        .span, .label = resolve_loop_label(ctx, for_stmt), .cond,
+        .span, .label = walk.label, .cond,
         .body = prepend_stmts_to_block(bind_stmts, user_body),
         .step = [inc_stmt],
         .turns = LoopTurns {
@@ -493,24 +522,24 @@ try_lower_for_in_raw_array :: fn(
 // else the enum's values in declaration order, walked as an array of them. Null
 // for any other iterable.
 try_lower_for_over_type :: fn(
-    ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor,
+    ctx: FnLowerCtx, walk: ElementWalk,
 ) -> LoweredStmt | null {
-    if ctx.typed.walked_types[in_form.iter.id] == null {
+    if ctx.typed.walked_types[walk.iter.id] == null {
         return null
     }
-    walked :: ctx.types.raw_expr_type(in_form.iter)
+    walked :: ctx.types.raw_expr_type(walk.iter)
     var_type :: ctx.types.apply(walked)
     if walked is EnumType {
         values :: walked.indices.values().collect()
         if values.len() > 0 && is_consecutive(values) {
             bounds :: interval(values[0], values[values.len() - 1])
             counter_type :: machine_integer_type(walked.repr)
-            return counted_walk(ctx, for_stmt, in_form, bounds, counter_type, var_type)
+            return counted_walk(ctx, walk, bounds, counter_type, var_type)
         }
-        return walk_enum_values(ctx, for_stmt, in_form, walked, values, var_type)
+        return walk_enum_values(ctx, walk, walked, var_type)
     }
     held :: instance_range(ctx, walked) else return null
-    return counted_walk(ctx, for_stmt, in_form, held.bounds, range_representation(held), var_type)
+    return counted_walk(ctx, walk, held.bounds, range_representation(held), var_type)
 }
 
 // A loop binding the user's variable, of `var_type`, to each value of `bounds` in
@@ -519,24 +548,23 @@ try_lower_for_over_type :: fn(
 // the variable each turn, which is typed by the type walked (`Hour`, an enum).
 counted_walk :: fn(
     ctx: FnLowerCtx,
-    for_stmt: AST.ForStmt,
-    in_form: AST.InFor,
+    walk: ElementWalk,
     bounds: Interval,
     counter_type: Type,
     var_type: Type,
 ) -> LoweredStmt {
-    span :: for_stmt.span
-    lb :: resolve_loop_binding(ctx, in_form.loop_var, span)
+    span :: walk.span
+    lb :: walk.bind()
     lo :: LoweredIntLit { .span, .type = counter_type, .value = bounds.lo }
     hi :: LoweredIntLit { .span, .type = counter_type, .value = bounds.hi }
-    user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
+    user_body :: walk.body(lb)
     counter_symbol :: fresh_synthetic_symbol(ctx, "for_v")
     counter_ref :: LoweredIdent { .span, .type = counter_type, .symbol = counter_symbol }
     bind_stmts :: bind_loop_var(ctx, lb.symbol, lb.name, lb.pattern, counter_ref, var_type, span)
     body :: prepend_stmts_to_block(bind_stmts, user_body)
     return counted_loop(
         ctx,
-        for_stmt,
+        walk,
         counter_symbol.name,
         counter_ref,
         lo,
@@ -555,7 +583,7 @@ counted_walk :: fn(
 // (`range_loop_control`).
 counted_loop :: fn(
     ctx: FnLowerCtx,
-    for_stmt: AST.ForStmt,
+    walk: ElementWalk,
     name: string,
     counter: LoweredIdent,
     lo: LoweredExpr,
@@ -565,7 +593,7 @@ counted_loop :: fn(
     prelude: LoweredStmt[*],
     hops: bool,
 ) -> LoweredStmt {
-    span :: for_stmt.span
+    span :: walk.span
     counter_init :: LoweredLet {
         .span,
         .name,
@@ -576,7 +604,7 @@ counted_loop :: fn(
     control :: range_loop_control(ctx, counter, hi, inclusive, span, prelude)
     loop_stmt :: LoweredLoop {
         .span,
-        .label = resolve_loop_label(ctx, for_stmt),
+        .label = walk.label,
         .cond = control.cond,
         .body = hopping_body(body, counter, hi, inclusive, hops, span),
         .step = control.step,
@@ -602,20 +630,28 @@ counted_loop :: fn(
 // The values of the enum `walked`, in declaration order, walked as an array of them.
 walk_enum_values :: fn(
     ctx: FnLowerCtx,
-    for_stmt: AST.ForStmt,
-    in_form: AST.InFor,
+    walk: ElementWalk,
     walked: EnumType,
-    values: i64[],
     var_type: Type,
 ) -> LoweredStmt | null {
-    span :: for_stmt.span
-    elements: LoweredExpr[*]: []
-    for v in values {
-        elements.push(LoweredIntLit { .span, .type = walked, .value = v })
-    }
     array_type :: mk_array(var_type)
-    table :: LoweredArrayLit { .span, .type = array_type, .elements }
-    return try_lower_for_in_raw_array(ctx, for_stmt, in_form, table, array_type)
+    table :: LoweredArrayLit {
+        .span = walk.span,
+        .type = array_type,
+        .elements = enum_values(walked, walk.span),
+    }
+    return try_lower_for_in_raw_array(ctx, walk, table, array_type)
+}
+
+/// The values of the enum `walked`, in declaration order.
+///
+/// @param span  where the walk is written.
+enum_values :: fn(walked: EnumType, span: Span) -> LoweredExpr[*] {
+    values: LoweredExpr[*]: []
+    for value in walked.indices.values() {
+        values.push(LoweredIntLit { .span, .type = walked, .value })
+    }
+    return values
 }
 
 // ---- int-range fast path --------------------------------------------------
@@ -637,9 +673,9 @@ counter_width :: fn(lower: Type, upper: Type) -> Type {
 // Returns null when the bound isn't an integer ; caller falls back to
 // the slow path (Iterator step dispatch).
 try_lower_for_in_int_range :: fn(
-    ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor,
+    ctx: FnLowerCtx, walk: ElementWalk,
 ) -> LoweredStmt | null {
-    range :: extract_range(in_form.iter) else return null
+    range :: extract_range(walk.iter) else return null
     raw_lower :: ctx.types.expr_type(range.lower)
     raw_upper :: ctx.types.expr_type(range.upper)
     if !is_counting_type(raw_lower) { return null }
@@ -647,8 +683,8 @@ try_lower_for_in_int_range :: fn(
     // For-in bindings that the body never references don't surface
     // in `resolved.idents` (the use-site map). Synthesize a placeholder
     // when the lookup misses so the dump still renders.
-    span :: for_stmt.span
-    lb :: resolve_loop_binding(ctx, in_form.loop_var, span)
+    span :: walk.span
+    lb :: walk.bind()
     // Re-type FreeInt literals on either bound to the resolved
     // `bound_type` so `let i: u64 = int(0) :u64` doesn't dump as
     // `int(0) :i32`. The counter's declared slot already widens to
@@ -666,7 +702,7 @@ try_lower_for_in_int_range :: fn(
         .type = bound_type,
         .symbol = lb.symbol,
     }
-    user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
+    user_body :: walk.body(lb)
 
     // The range is built once, at loop entry : the condition reads the upper
     // bound at every test, and the body may rebind what it names, so it gets a
@@ -681,7 +717,7 @@ try_lower_for_in_int_range :: fn(
     hops :: is_char(bound_type) && walk_may_cross_surrogates(range.lower, range.upper)
     return counted_loop(
         ctx,
-        for_stmt,
+        walk,
         lb.name,
         counter_ref,
         lo,

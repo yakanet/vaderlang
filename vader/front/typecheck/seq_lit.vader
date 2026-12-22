@@ -11,6 +11,9 @@
 //   - no expected      -> default-if-free each element, then array
 //                        when they unify (single post-dedup type),
 //                        tuple otherwise.
+//
+// A literal that spreads (`[a, ...xs]`) has no length known here: it is an array,
+// never a tuple nor a `T[N]`.
 
 module "vader/front/typecheck"
 
@@ -30,7 +33,7 @@ infer_seq_lit :: fn(
 ) -> Type {
     // Union -> pick the most appropriate variant, then recurse.
     if expected is UnionType {
-        picked :: pick_seq_variant(expected, e.elements.len())
+        picked :: pick_seq_variant(expected, e)
         if picked !is null {
             return infer_seq_lit(e, picked, typed, diags)
         }
@@ -76,6 +79,11 @@ infer_against_tuple :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {
+    if AST.has_spread(e) {
+        refuse_spreads(e, "expected ${display_type(tup)}", diags)
+        walk_elements(e, null, typed, diags)
+        return TY_UNRESOLVED
+    }
     if tup.elements.len() != e.elements.len() {
         diags.push(
             typecheck_error(
@@ -89,17 +97,17 @@ infer_against_tuple :: fn(
         // more.
         n :: min(tup.elements.len(), e.elements.len())
         for i in 0..<n {
-            check_expr(e.elements[i], tup.elements[i], typed, diags)
+            check_expr(AST.seq_item_expr(e.elements[i]), tup.elements[i], typed, diags)
         }
         for i in n..<e.elements.len() {
-            check_expr(e.elements[i], null, typed, diags)
+            check_expr(AST.seq_item_expr(e.elements[i]), null, typed, diags)
         }
         return TY_UNRESOLVED
     }
     elem_types: Type[*]: []
     for i in 0..<e.elements.len() {
         slot :: tup.elements[i]
-        got :: check_expr(e.elements[i], slot, typed, diags)
+        got :: check_expr(AST.seq_item_expr(e.elements[i]), slot, typed, diags)
         // When the expected slot is a generic type-param the element
         // can't narrow against it ; default Free* so the unifier binds
         // a concrete type instead of `{integer}` / `{float}`.
@@ -140,6 +148,10 @@ infer_against_array :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     elem_types :: walk_elements(e, arr.element, typed, diags)
+    if arr.kind == .Fixed && AST.has_spread(e) {
+        refuse_spreads(e, "expected ${display_type(arr)}", diags)
+        return arr
+    }
     if arr.kind == .Fixed && e.elements.len() != arr.length {
         detail :: fixed_length_mismatch(arr, e.elements.len())
         diags.push(typecheck_error(.TypeMismatch, e.span, detail))
@@ -183,6 +195,9 @@ iterator_slot_element :: fn(slot: TraitType) -> Type | null {
 }
 
 infer_no_expected :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
+    if AST.has_spread(e) {
+        return infer_spread_literal(e, typed, diags)
+    }
     elem_types :: walk_elements(e, null, typed, diags)
     if elem_types.len() == 0 {
         return mk_dynamic_array(TY_UNRESOLVED)
@@ -208,10 +223,129 @@ walk_elements :: fn(
     diags: Diagnostic[*],
 ) -> Type[*] {
     out: Type[*]: []
-    for el in e.elements {
-        out.push(check_expr(el, hint, typed, diags))
+    for item in e.elements {
+        out.push(item_type(item, hint, typed, diags))
     }
     return out
+}
+
+// The type of the elements `item` gives, `hint` being the one the literal expects.
+item_type :: fn(
+    item: AST.SeqLitItem,
+    hint: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    if item is AST.SeqSpread {
+        return spread_element(item, hint, typed, diags)
+    }
+    return check_expr(item, hint, typed, diags)
+}
+
+// The type of the elements `...e` puts in a literal: what a `for` over `e` yields.
+// Filed on the spread itself, for the lowering. `hint` is the element the literal
+// around expects, which an array literal under the spread takes too.
+spread_element :: fn(
+    item: AST.SeqSpread,
+    hint: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    element :: if is_type_expr(item.expr, typed.resolved) {
+        walked_type(item.expr, typed, diags)
+    } else {
+        walked: Type | null = null
+        if hint != null && gives_array_literal(item.expr) {
+            walked = mk_dynamic_array(hint)
+        }
+        walked_element(item.expr, check_expr(item.expr, walked, typed, diags), typed, diags)
+    }
+    typed.expr_types[item.id] = element
+    return element
+}
+
+// Whether `e` is an array literal or its repetition, or an `if` or a `match` that may
+// give one.
+// @partial: any other expression has a type of its own, which no hint changes.
+gives_array_literal :: fn(e: AST.Expr) -> bool = @partial match e {
+    is AST.SeqLitExpr               -> true
+    is AST.BinaryExpr               -> e.op == .Mul && gives_array_literal(e.left)
+    is AST.IfExpr | AST.MatchExpr   -> branch_values(e).any_match(gives_array_literal)
+    is AST.BlockExpr                -> e.trailing != null && gives_array_literal(e.trailing)
+    _                               -> false
+}
+
+// The turn in which `infer_spread_literal` types `item`, the ones that say a type of
+// their own first: a spread, an entry, then an array literal spread.
+typing_turn :: fn(item: AST.SeqLitItem) -> i32 {
+    if item !is AST.SeqSpread {
+        return 1
+    }
+    if gives_array_literal(item.expr) {
+        return 2
+    }
+    return 0
+}
+
+// A literal that spreads, no type being expected of it: a `T[*]`. The first spread
+// whose elements have a type of their own says `T`, wherever it is written, and the
+// other entries are checked against it as they would be against an annotation. With
+// no such spread, the first entry that has a type says it.
+infer_spread_literal :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
+    reported :: diags.len()
+    elem_types: Type[]: [TY_UNRESOLVED] * e.elements.len()
+    element: Type | null = null
+    for turn in 0..<3 {
+        for i in 0..<elem_types.len() {
+            item :: e.elements[i]
+            if typing_turn(item) != turn {
+                continue
+            }
+            elem_types[i] = item_type(item, element, typed, diags)
+            if element == null {
+                element = own_type(elem_types[i])
+            }
+        }
+    }
+    if element == null {
+        if diags.len() > reported {
+            return TY_UNRESOLVED
+        }
+        return mk_dynamic_array(default_if_free(elem_types[0]))
+    }
+    for i in 0..<elem_types.len() {
+        item :: e.elements[i]
+        got := elem_types[i]
+        // A literal written before the entry that says `T`.
+        if item !is AST.SeqSpread && is_free_numeric(got) {
+            got = check_expr(item, element, typed, diags)
+        }
+        if !is_assignable(got, element) {
+            detail :: "expected ${display_type(element)}, got ${display_type(got)}: "
+                + "annotate the literal to mix types"
+            diags.push(typecheck_error(.TypeMismatch, item.span, detail))
+        }
+    }
+    return mk_dynamic_array(element)
+}
+
+// `t`, null when it is still to be said by what surrounds it.
+own_type :: fn(t: Type) -> Type | null {
+    if t is UnresolvedType || is_free_numeric(t) {
+        return null
+    }
+    return t
+}
+
+// Refuse the spreads of a literal that must have a known length, `why` naming what
+// asks for one.
+refuse_spreads :: fn(e: AST.SeqLitExpr, why: string, diags: Diagnostic[*]) -> void {
+    for item in e.elements {
+        if item is AST.SeqSpread {
+            diags.push(typecheck_error(.SpreadHasNoFixedLength, item.span, why))
+            return
+        }
+    }
 }
 
 default_each :: fn(types: Type[]) -> Type[*] = types.map((t) -> default_if_free(t)).collect()
@@ -226,9 +360,10 @@ all_same_type :: fn(types: Type[]) -> bool {
     return true
 }
 
-pick_seq_variant :: fn(u: UnionType, arity: i64) -> Type | null {
+pick_seq_variant :: fn(u: UnionType, e: AST.SeqLitExpr) -> Type | null {
+    counted :: !AST.has_spread(e)
     for v in u.variants.filter_is<TupleType>() {
-        if v.elements.len() == arity {
+        if counted && v.elements.len() == e.elements.len() {
             return v
         }
     }
@@ -335,4 +470,64 @@ test_seq_tuple_arity_mismatch_emits_T3001 :: fn() -> void {
         }
     }
     assert(found, "expected T3001 on tuple arity mismatch")
+}
+
+// The type a function's returned literal has without an expectation, and the codes
+// reported on the way.
+typed_alone :: fn(src: string) -> string {
+    es :: expect_seq(src)
+    diags: Diagnostic[*]: []
+    shown := display_type(infer_seq_lit(es.sl, null, es.typed, diags))
+    for d in diags {
+        shown = "${shown} ${d.code.id}"
+    }
+    return shown
+}
+
+@test
+test_seq_free_literal_takes_the_type_of_a_spread :: fn() -> void {
+    assert_eq(typed_alone("f :: fn(xs: i64[]) -> i64[*] { return [1, ...xs, 2] }"), "i64[*]")
+}
+
+@test
+test_seq_spread_types_the_entries_before_it :: fn() -> void {
+    assert_eq(
+        typed_alone("f :: fn(xs: (i32 | null)[]) -> (i32 | null)[*] { return [null, ...xs] }"),
+        "(i32 | null)[*]",
+    )
+    assert_eq(
+        typed_alone("f :: fn(xs: i32[], m: i32 | null) -> (i32 | null)[*] { return [m, ...xs] }"),
+        "i32[*] T3001",
+    )
+}
+
+@test
+test_seq_spread_types_a_nested_literal :: fn() -> void {
+    assert_eq(typed_alone("f :: fn(xs: i32[*][]) -> i32[*][*] { return [...xs, [1, 2]] }"), "i32[*][*]")
+}
+
+@test
+test_seq_spread_array_literal_takes_the_type_of_its_neighbour :: fn() -> void {
+    assert_eq(typed_alone("f :: fn(x: i64) -> i64[*] { return [...[1, 2], x] }"), "i64[*]")
+    assert_eq(
+        typed_alone("f :: fn(b: bool) -> string[*] { return [...(if b { [] } else { [\"a\"] }), \"b\"] }"),
+        "string[*]",
+    )
+}
+
+@test
+test_seq_spread_of_another_type_is_refused :: fn() -> void {
+    assert_eq(
+        typed_alone("f :: fn(xs: i32[]) -> i32[*] { return [...xs, \"a\"] }"),
+        "i32[*] T3001",
+    )
+}
+
+@test
+test_seq_spread_has_no_fixed_length :: fn() -> void {
+    es :: expect_seq("f :: fn(xs: i32[]) -> [i32, i32] { return [1, ...xs] }")
+    diags: Diagnostic[*]: []
+    infer_seq_lit(es.sl, mk_tuple([TY_I32, TY_I32]), es.typed, diags)
+    assert_eq(diags.len(), 1)
+    assert_eq(diags[0].code.id, "T3157")
 }

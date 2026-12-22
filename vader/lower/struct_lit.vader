@@ -4,6 +4,7 @@
 module "vader/lower"
 
 import "std/collections"
+import "std/iter"
 import "vader/lower/ir"
 
 import "toolchain/ast"
@@ -397,13 +398,162 @@ fallback_provided_order :: fn(ctx: FnLowerCtx, lit: StructLitExpr) -> LoweredStr
     return out
 }
 
+// `[a, ...xs, b]`: a fresh array each entry adds to in turn. What a spread walks is
+// copied before the next entry runs.
+lower_spread_literal :: fn(ctx: FnLowerCtx, lit: SeqLitExpr, type: Type) -> LoweredExpr {
+    stmts: LoweredStmt[*]: []
+    element :: array_element_type(type)
+    reserved :: mk_array_reserve(room_for(ctx, lit), type, lit.span)
+    built :: bind_to_local(ctx, reserved, type, "built", lit.span, stmts)
+    for item in lit.elements {
+        if item is SeqSpread {
+            stmts.push(lower_spread(ctx, item, built, element))
+        } else {
+            value :: lower_expr(ctx, item)
+            surface_array_into_trait(ctx, value.type, element)
+            stmts.push(push_onto(built, value, item.span))
+        }
+    }
+    return LoweredBlock {
+        .span = lit.span,
+        .type,
+        .stmts,
+        .trailing = built,
+    }
+}
+
+// The entry `item` adding what it walks to `built`, whose elements are of type
+// `element`: one copy when an array holds them alike, else a push at each step of
+// the walk.
+lower_spread :: fn(
+    ctx: FnLowerCtx,
+    item: SeqSpread,
+    built: LoweredIdent,
+    element: Type,
+) -> LoweredStmt {
+    span :: item.span
+    source :: spread_array(ctx, item)
+    if source != null && equals_type(source.element, element) {
+        copied :: lower_expr(ctx, item.expr)
+        types: Type[*]: [built.type, copied.type]
+        append :: LoweredExprStmt {
+            .span,
+            .expr = array_op(.PushAll, [built, copied], TY_VOID, span, types),
+        }
+        return walked_in_place(ctx, item.expr, "array copy", append)
+    }
+    yielded :: ctx.types.apply(ctx.typed.expr_types[item.id] else TY_UNRESOLVED)
+    surface_array_into_trait(ctx, yielded, element)
+    return lower_walk(ctx, ElementWalk {
+        .span,
+        .id      = item.id,
+        .iter    = item.expr,
+        .label   = null,
+        .element = yielded,
+        .bind    = () -> {
+            symbol :: fresh_synthetic_symbol(ctx, "spread")
+            return LoopBinding { .symbol, .name = symbol.name, .pattern = null }
+        },
+        .body    = (binding) -> {
+            value :: LoweredIdent { .span, .type = yielded, .symbol = binding.symbol }
+            return mk_void_block([push_onto(built, value, span)], span)
+        },
+    })
+}
+
+// The array `item` spreads. Null when it walks an iterator, or the values of a type.
+spread_array :: fn(ctx: FnLowerCtx, item: SeqSpread) -> ArrayType | null {
+    if item.expr.id in ctx.typed.walked_types {
+        return null
+    }
+    return array_backing(ctx.types.expr_type(item.expr))
+}
+
+push_onto :: fn(built: LoweredIdent, value: LoweredExpr, span: Span) -> LoweredStmt = LoweredExprStmt {
+    .span,
+    .expr = array_op(.Push, [built, value], TY_VOID, span, []),
+}
+
+// The room `lit` most likely needs: one for each entry, or the length of the array it
+// spreads when that length can be read ahead. A wrong one only makes the array grow,
+// so an entry that changes one of these arrays stays correct.
+room_for :: fn(ctx: FnLowerCtx, lit: SeqLitExpr) -> LoweredExpr {
+    span :: lit.span
+    entries: i64 = 0
+    lengths: LoweredExpr[*]: []
+    for item in lit.elements {
+        if item is SeqSpread && spread_array(ctx, item) != null && is_local_path(ctx, item.expr) {
+            target :: lower_expr(ctx, item.expr)
+            lengths.push(LoweredArrayLen { .span, .type = TY_I64, .target })
+        } else {
+            entries += 1
+        }
+    }
+    room: LoweredExpr = LoweredIntLit { .span, .type = TY_I64, .value = entries }
+    for length in lengths {
+        room = LoweredBinary {
+            .span,
+            .type  = TY_I64,
+            .op    = .Add,
+            .left  = room,
+            .right = length,
+        }
+    }
+    return room
+}
+
+// Whether `e` is a local or a field reached from one, which reading once more runs
+// nothing: a module constant may be computed at each read.
+is_local_path :: fn(ctx: FnLowerCtx, e: Expr) -> bool {
+    if e is FieldExpr {
+        return is_local_path(ctx, e.target)
+    }
+    if e !is IdentExpr {
+        return false
+    }
+    symbol :: ctx.typed.resolved.idents[e.span.hash()] else return false
+    return is_variable(symbol)
+}
+
+// The elements of `lit`, the variants of an enum it spreads written out. Null when a
+// spread gives elements known at run time.
+listed_elements :: fn(ctx: FnLowerCtx, lit: SeqLitExpr) -> LoweredExpr[*] | null {
+    for item in lit.elements.filter_is<SeqSpread>() {
+        if spread_enum(ctx, item) == null {
+            return null
+        }
+    }
+    elements: LoweredExpr[*]: []
+    for item in lit.elements {
+        if item !is SeqSpread {
+            elements.push(lower_expr(ctx, item))
+            continue
+        }
+        walked :: spread_enum(ctx, item) else continue
+        elements.push_all(enum_values(walked, item.span))
+    }
+    return elements
+}
+
+// The enum whose values `item` spreads, null for any other spread.
+spread_enum :: fn(ctx: FnLowerCtx, item: SeqSpread) -> EnumType | null {
+    if item.expr.id !in ctx.typed.walked_types {
+        return null
+    }
+    walked :: ctx.types.raw_expr_type(item.expr)
+    if walked is EnumType {
+        return walked
+    }
+    return null
+}
+
 lower_seq_lit :: fn(ctx: FnLowerCtx, lit: SeqLitExpr, type: Type) -> LoweredExpr {
+    elements :: listed_elements(ctx, lit) else return lower_spread_literal(ctx, lit, type)
     // Tuples share the parser shape `[a, b, c]` with arrays: disambiguate
     // by the resolved type. Tuple-typed literals (and tuple-backed distinct
     // newtypes, via `tuple_backing`) become struct lits with synthetic
     // `_0` / `_1` / ... fields ; the bytecode emit reads them off the same
     // struct layout the typer pins (distinct wrappers strip at the emit boundary).
-    elements :: lower_in_order(ctx, lit.elements)
     tuple :: tuple_backing(type)
     if tuple != null {
         fields: LoweredStructLitField[*]: []

@@ -99,12 +99,12 @@ mk_generator_chain :: fn(source: IterChain, gen_layer: GenComboLayer, span: Span
 // loop. Returns null whenever the chain doesn't match a fusible shape
 // (`generator` combinators over a range, an array or a generator source).
 try_lower_chain_fusion :: fn(
-    ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor,
+    ctx: FnLowerCtx, walk: ElementWalk,
 ) -> LoweredStmt | null {
     // The loop over an inlined consumer's parameter drains the call's chain,
     // whose operands the call site bound.
-    consumed :: consumed_chain(ctx, in_form.iter)
-    found :: if consumed != null { consumed } else { descend_chain(ctx, in_form.iter, false) }
+    consumed :: consumed_chain(ctx, walk.iter)
+    found :: if consumed != null { consumed } else { descend_chain(ctx, walk.iter, false) }
     chain :: found else return null
     if consumed == null {
         // Bare ranges already hit the int-range fast path ; bypassing would lose
@@ -114,35 +114,27 @@ try_lower_chain_fusion :: fn(
             return null
         }
     }
-    lb :: resolve_loop_binding(ctx, in_form.loop_var, for_stmt.span)
-    ctx.jump_frames.push(chain_jump_frame(for_stmt.id, chain))
-    body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
+    lb :: walk.bind()
+    ctx.jump_frames.push(chain_jump_frame(walk.id, chain))
+    body :: walk.body(lb)
     frame :: pop_jump_frame(ctx)
     user_body :: resumable_body(frame, body)
     body_template :: BodyTemplate {
         .binding_name   = lb.name,
         .binding_symbol = lb.symbol,
-        .element_type   = fused_loop_element_type(ctx, in_form.loop_var, for_stmt.span, chain),
+        .element_type   = walk.element else chain_element_type(chain),
         .user_body,
         .pattern        = lb.pattern,
     }
     stmts: LoweredStmt[*]: []
     bound :: consumed else bind_chain_operands(ctx, chain, stmts)
-    emitted :: emit_fused_chain(ctx, bound, for_stmt.span, body_template)
-    stmts.push_all(exit_block(frame, for_stmt.span, emitted))
+    emitted :: emit_fused_chain(ctx, bound, walk.span, body_template)
+    stmts.push_all(exit_block(frame, walk.span, emitted))
     return LoweredExprStmt {
-        .span = for_stmt.span,
-        .expr = mk_void_block(stmts, for_stmt.span),
+        .span = walk.span,
+        .expr = mk_void_block(stmts, walk.span),
     }
 }
-
-// The fused loop variable's element type. Prefer the typer's CONCRETE loop-var
-// type over the chain's fused `output_elem`. `concrete_local_type` reads the same
-// slot the un-fused `resolve_element_type` does, and answers null for the cases
-// the fused element covers better: destructuring, an unresolved binding, and a
-// generic body whose `T` no instance substitution has bound.
-fused_loop_element_type :: fn(ctx: FnLowerCtx, loop_var: AST.LoopVar, span: Span, chain: IterChain) -> Type =
-    concrete_local_type(ctx.types, loop_var_type_key(loop_var, span)) else chain_element_type(chain)
 
 BodyTemplate :: struct {
     binding_name:   string

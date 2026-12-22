@@ -1006,7 +1006,7 @@ write_expr :: fn(sb: StringBuilder, e: Expr | null, level: i32) -> void {
             sb.open_obj()
             sb.kind_entry(level + 1, "SeqLitExpr")
             sb.entry(false, level + 1, "elements")
-            sb.write_exprs(e.elements, level + 1)
+            sb.write_seq_items(e.elements, level + 1)
             sb.close_obj(level)
         }
         is RangeExpr -> {
@@ -1142,6 +1142,31 @@ write_call_args :: fn(sb: StringBuilder, args: CallArg[], level: i32) -> void {
         sb.entry(false, level + 2, "spread")
         sb.write_bool(a.spread)
         sb.close_obj(level + 1)
+    }
+    sb.close_arr(level)
+}
+
+write_seq_items :: fn(sb: StringBuilder, items: SeqLitItem[], level: i32) -> void {
+    if items.len() == 0 {
+        sb.close_arr_empty()
+        return
+    }
+    sb.open_arr()
+    first := true
+    for item in items {
+        if !first { sb.append_char(',') }
+        first = false
+        sb.append_char('\n')
+        sb.indent(level + 1)
+        if item is SeqSpread {
+            sb.open_obj()
+            sb.kind_entry(level + 2, "spread")
+            sb.entry(false, level + 2, "expr")
+            sb.write_expr(item.expr, level + 2)
+            sb.close_obj(level + 1)
+        } else {
+            sb.write_expr(item, level + 1)
+        }
     }
     sb.close_arr(level)
 }

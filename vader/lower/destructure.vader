@@ -114,6 +114,7 @@ seq_self_field_names :: fn(m: FnDecl) -> string[*] | null {
     if trailing is SeqLitExpr {
         names: string[*]: []
         for el in trailing.elements {
+            if el is SeqSpread { return null }
             name :: self_field_name(el)
             if name == "" { return null }
             names.push(name)

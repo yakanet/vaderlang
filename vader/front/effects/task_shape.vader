@@ -481,7 +481,10 @@ shares_root_with_door :: fn(body: TaskBody, door: Door, site: Site, q: i64) -> b
 walks_handle :: fn(body: TaskBody, door: Door, iter: AST.Expr) -> bool {
     literal :: walked_literal(body, iter) else return false
     handle :: body.handle_of(door)
-    return literal.elements.any_match((e) -> body.is_door_task(door, handle, e))
+    // What a spread puts there is not followed to the door's task.
+    return literal.elements.any_match(
+        (e) -> e !is AST.SeqSpread && body.is_door_task(door, handle, e),
+    )
 }
 
 // Whether `e` is the task `door` opens: the door's call, `handle`, the name its
@@ -596,7 +599,9 @@ expr_reaches :: fn(e: AST.Expr, call: Span) -> bool {
         is AST.BinaryExpr -> binary_reaches(e, call)
         is AST.UnaryExpr  -> expr_reaches(e.operand, call)
         is AST.CastExpr   -> expr_reaches(e.value, call)
-        is AST.SeqLitExpr -> e.elements.any_match((x) -> expr_reaches(x, call))
+        is AST.SeqLitExpr -> e.elements.any_match(
+            (x) -> expr_reaches(AST.seq_item_expr(x), call),
+        )
         // The left of `else` runs always, its clauses on some paths.
         is AST.FallbackExpr -> expr_reaches(e.left, call)
         _                 -> false

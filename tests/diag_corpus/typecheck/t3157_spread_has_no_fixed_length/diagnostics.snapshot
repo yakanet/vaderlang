@@ -1,0 +1,5 @@
+[10:22] error[T3157] a literal that spreads has no length known at compile time: a repetition takes a literal of a known length
+[13:15] error[T3157] a literal that spreads has no length known at compile time: expected [i32, i32]
+[7:24] error[T3157] a literal that spreads has no length known at compile time: expected [i32, i32]
+[8:21] error[T3157] a literal that spreads has no length known at compile time: expected i32[2]
+[9:18] error[T3157] a literal that spreads has no length known at compile time: a repetition takes a literal of a known length

@@ -91,8 +91,10 @@ export substitute_type_expr :: fn(expr: AST.TypeExpr, subst: Subst) -> AST.TypeE
         is AST.SeqLitExpr -> {
             // Bracketed type tuple `[T1, T2, ...]` ; elements are all TypeExprs
             // in this position.
-            new_elements: AST.Expr[*]: []
-            for el in expr.elements { new_elements.push(substitute_type_expr(el, subst)) }
+            new_elements: AST.SeqLitItem[*]: []
+            for el in expr.elements {
+                new_elements.push(substitute_type_expr(AST.seq_item_expr(el), subst))
+            }
             return AST.SeqLitExpr {
                 .span = expr.span,
                 .id = AST.UNASSIGNED_NODE_ID,

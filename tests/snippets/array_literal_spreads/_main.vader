@@ -1,0 +1,130 @@
+// `...x` in an array literal: the elements a `for` over `x` yields, in the place of
+// the entry. The result is a fresh array, and the entries run left to right.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+
+Engine :: enum { Debug, Release, Vm }
+Port :: enum { Http = 80, Https = 443 }
+
+ToolInfo :: struct { id: string }
+Tool :: enum(ToolInfo) {
+    Build { .id = "build" },
+    Lint  { .id = "lint" },
+}
+
+Hour :: Int in 0..=3
+
+BASE: i32[]: [1, 2]
+GROWN: i32[]: [0, ...BASE, 3]
+FOLDED: i32[]: @comptime [...BASE, ...BASE]
+ENGINES :: [...Engine]
+TOOLS :: [...Tool]
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+Countdown :: struct {
+    left: i32
+}
+
+Countdown implements Iterator<i32> {
+    next :: fn(self) -> i32 | Stop {
+        if self.left == 0 {
+            return Stop {}
+        }
+        self.left -= 1
+        return self.left
+    }
+}
+
+upto :: fn(n: i32) -> Iterator<i32> {
+    for i in 0..<n {
+        yield i
+    }
+}
+
+wrap :: fn<T>(first: T, xs: T[], more: Iterator<T>) -> T[*] = [first, ...xs, ...more]
+
+flags :: fn(verbose: bool) -> string[*] = ["build", ...(if verbose { ["-v"] } else { [] }), "main"]
+
+missing :: fn() -> i32[] | null = null
+
+said :: fn(n: i32) -> i32 {
+    print("<${n}>")
+    return n
+}
+
+// Computed at each read: spreading it reads it once.
+SAID: i32[]: [said(5), 6]
+
+Row :: struct {
+    cells: i32[*]
+}
+
+show :: fn<T: Display>(label: string, xs: T[]) -> void {
+    print("${label}:")
+    for x in xs {
+        print(" ${x}")
+    }
+    println("")
+}
+
+main :: fn() -> i32 {
+    xs: i32[*]: [1, 2, 3]
+    show("array", [0, ...xs, ...xs, 4])
+    show("range", [...1..=3, 9])
+    show("chain", [...xs.filter(x -> x != 2).map(x -> x * 10), 7])
+    show("iterator", [9, ...Countdown { .left = 3 }])
+    show("generator", [...upto(3), 10])
+    show("string", [..."ab", 'c'])
+    show("generic", wrap("a", ["b"], ["c"].map(s -> s + "!")))
+    show("flags", flags(true))
+    show("no flag", flags(false))
+    show("missing", [...(missing() else []), 5])
+
+    // A type gives its values.
+    show("hours", [...Hour])
+    show("ports", [...Port].map(p -> i32(p)).collect())
+    println("engines: ${ENGINES.len()} ${ENGINES[2] == .Vm}")
+    println("tools: ${TOOLS.len()} ${TOOLS[1].id}")
+
+    show("constant", GROWN)
+    show("folded", FOLDED)
+
+    // An element takes the representation of the literal's type.
+    mixed: (i32 | string)[]: [...xs, "end"]
+    println("mixed: ${mixed.len()} ${mixed[0] is i32} ${mixed[3] is string}")
+
+    // Each spread is copied in its turn.
+    show("order", [said(1), ...[said(2), said(3)], said(4)])
+    taken: (i32 | null)[]: [...xs, xs.remove_last()]
+    println("before the removal: ${taken.len()} ${taken[3] == 3} ${xs.len()}")
+
+    show("said", [...SAID, 7])
+
+    // What is spread types the other entries, wherever it is written.
+    local :: [.Vm, ...Engine]
+    println("local: ${local.len()} ${local[0] == .Vm}")
+    maybes: (i32 | null)[]: [1]
+    println("maybes: ${[null, ...maybes, 2].len()}")
+    row :: Row { .cells = [1, 2] }
+    lines: i32[*][]: [row.cells]
+    rows :: [[0], ...lines, [...row.cells, 3]]
+    rows[2].push(4)
+    println("rows: ${rows.len()} ${rows[2].len()} ${row.cells.len()}")
+    doubles: (fn(i32) -> i32)[]: [x -> x * 2]
+    applied :: [...doubles, x -> x + 1].map(f -> f(10))
+    show("applied", applied.collect())
+
+    // The array is fresh, its elements are not.
+    points: Point[]: [Point { .x = 1, .y = 2 }]
+    more :: [...points, Point { .x = 3, .y = 4 }]
+    more[0].y = 9
+    println("shared: ${points.len()} ${more.len()} ${points[0].y}")
+    return 0
+}

@@ -178,7 +178,7 @@ for_stmt :: fn(ctx: WalkCtx, s: AST.ForStmt) -> void {
     ctx.block_value(s.body)
 }
 
-// What each step of a `for` over `iter` hands its variable: an element of an array,
+// What each step of a `for` or a spread over `iter` hands on: an element of an array,
 // or what the iterator's `next` returns, the iterator being what `into` makes of
 // the iterable. A value a generator yields lies below its iterator, where no
 // `next` of the project reaches.

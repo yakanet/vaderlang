@@ -1,0 +1,1 @@
+[8:17] error[R2035] unknown target selector: a `@target` selector must be an operating-system variant, written `.Linux`, `.Darwin`, `.Windows`, `.Wasi` or `.Browser`

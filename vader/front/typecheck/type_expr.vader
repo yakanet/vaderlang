@@ -84,7 +84,9 @@ export type_from_expr :: fn(
         is AST.NullLitExpr -> return TY_NULL
         is AST.SeqLitExpr -> {
             elements: Type[*]: []
-            for el in expr.elements { elements.push(type_from_expr(el, resolved, diags)) }
+            for el in expr.elements {
+                elements.push(type_from_expr(AST.seq_item_expr(el), resolved, diags))
+            }
             return mk_tuple(elements)
         }
         // `P.Decl`: namespace field access in type position.
@@ -632,7 +634,7 @@ is_type_expr :: fn(e: AST.Expr, resolved: ResolvedModule) -> bool {
             return false
         }
         for el in e.elements {
-            if !is_type_expr(el, resolved) {
+            if el is AST.SeqSpread || !is_type_expr(el, resolved) {
                 return false
             }
         }

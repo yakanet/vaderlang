@@ -1,0 +1,628 @@
+# Lower
+
+## snippet
+  storage
+    const BASE: i32[]  data pool #0
+    const ENGINES: Engine[]  data pool #3
+    const FOLDED: i32[]  data pool #2
+    const GROWN: i32[]  data pool #1
+    const SAID: i32[]  accessor __const_snippet$SAID
+    const TOOLS: Tool[]  data pool #4
+    const Tool$data: ToolInfo[]  data pool #5
+    global #0 i32  SAID.state
+  snippet.ToolInfo :: struct { id: string }  // snippet$ToolInfo
+  snippet.__comptime_FOLDED :: fn() -> i32[] {  // snippet$__comptime_FOLDED
+      {
+          __built_0: i32[] = @array.reserve(i64(2))
+          @array.push_all(__built_0, snippet.BASE)
+          @array.push_all(__built_0, snippet.BASE)
+          __built_0
+      } :i32[]
+  }
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.Countdown :: struct { left: i32 }  // snippet$Countdown
+  snippet.Countdown.next :: fn(self: Countdown) -> i32 | Stop {  // snippet$Countdown$std_core$Iterator$next
+      if self.left == 0 {
+          return Stop {}
+      }
+      self.left = self.left - 1
+      return self.left
+  }
+  snippet.upto :: fn(n: i32) -> Iterator<i32> {  // snippet$upto
+      return $genstate_upto {
+          .s0 = n,
+          .s1 = 0,
+          .state = 5,
+      }
+  }
+  snippet.flags :: fn(verbose: bool) -> string[*] {  // snippet$flags
+      {
+          __built_0: string[*] = @array.reserve(i64(3))
+          @array.push(__built_0, "build")
+          @array.push_all(__built_0, if verbose { ["-v"] :string[*] } else { [] :string[*] } :string[*])
+          @array.push(__built_0, "main")
+          __built_0
+      } :string[*]
+  }
+  snippet.missing :: fn() -> i32[] | null {  // snippet$missing
+      null
+  }
+  snippet.said :: fn(n: i32) -> i32 {  // snippet$said
+      std.console.print<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "<")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ">")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      return n
+  }
+  __const_snippet$SAID :: fn() -> i32[] {
+      if @global(0) == 1 {
+          @unreachable("constant `SAID` read while its value is computed")
+      }
+      @global(0) = 1
+      value: i32[] = [snippet.said(5), 6] :i32[]
+      @global(0) = 0
+      value
+  }
+  snippet.Row :: struct { cells: i32[*] }  // snippet$Row
+  snippet.main :: fn() -> i32 {  // snippet$main
+      xs: i32[*] = [1, 2, 3] :i32[*]
+      snippet.show<i32>("array", {
+          __built_0: i32[] = @array.reserve((i64(2) +% @array.len(xs)) +% @array.len(xs))
+          @array.push(__built_0, 0)
+          @array.push_all(__built_0, xs)
+          @array.push_all(__built_0, xs)
+          @array.push(__built_0, 4)
+          __built_0
+      } :i32[])
+      snippet.show<i32>("range", {
+          __built_1: i32[] = @array.reserve(i64(2))
+          {
+              __spread_2: i32 = 1
+              for __spread_2 <= 3 {
+                  @array.push(__built_1, __spread_2)
+              } @step {
+                  __spread_2 = __spread_2 +% 1
+              }
+          }
+          @array.push(__built_1, 9)
+          __built_1
+      } :i32[])
+      snippet.show<i32>("chain", {
+          __built_3: i32[] = @array.reserve(i64(2))
+          {
+              __fuse_arr_5: i32[*] = xs
+              pred: fn(i32) -> bool = __lambda_snippet_0
+              f: fn(i32) -> i32 = __lambda_snippet_1
+              __fuse_len_6: i64 = @array.len(__fuse_arr_5)
+              __fuse_i_7: i64 = 0
+              for __fuse_i_7 < __fuse_len_6 {
+                  x: i32 = __fuse_arr_5[__fuse_i_7]
+                  if __lambda_snippet_0(x) {
+                      x: i32 = x
+                      __spread_4: i32 = __lambda_snippet_1(x)
+                      @array.push(__built_3, __spread_4)
+                  }
+              } @step {
+                  __fuse_i_7 = __fuse_i_7 +% i64(1)
+              }
+          }
+          @array.push(__built_3, 7)
+          __built_3
+      } :i32[])
+      snippet.show<i32>("iterator", {
+          __built_8: i32[] = @array.reserve(i64(2))
+          @array.push(__built_8, 9)
+          {
+              __iter_10: Countdown = Countdown { .left = 3 }
+              for {
+                  __step_11: i32 | Stop = snippet.Countdown.next(__iter_10)
+                  if __step_11 is Stop {
+                      break
+                  } else {
+                      __spread_9: i32 = i32(__step_11)
+                      @array.push(__built_8, __spread_9)
+                  }
+              }
+          }
+          __built_8
+      } :i32[])
+      snippet.show<i32>("generator", {
+          __built_12: i32[] = @array.reserve(i64(2))
+          {
+              n: i32 = 3
+              {
+                  i: i32 = 0
+                  for i < n {
+                      __spread_13: i32 = i
+                      @array.push(__built_12, __spread_13)
+                  } @step {
+                      i = i +% 1
+                  }
+              }
+          }
+          @array.push(__built_12, 10)
+          __built_12
+      } :i32[])
+      snippet.show<char>("string", {
+          __built_14: char[] = @array.reserve(i64(2))
+          {
+              self: string = "ab"
+              i: i64 = 0
+              for i < std_core$Intrinsic$byte_len(self) {
+                  b: u8 = std_core$Intrinsic$byte_at(self, i)
+                  if b < u8(128) {
+                      i = i + i64(1)
+                      __spread_15: char = char(b)
+                      @array.push(__built_14, __spread_15)
+                  } else {
+                      __tup_0: [u32, i64] = std.core.decode_tail(self, b, i)
+                      code: u32 = __tup_0._0
+                      width: i64 = __tup_0._1
+                      i = i + width
+                      __spread_15: char = {
+                          if code > u32(55295) {
+                              if (code < u32(57344)) || (code > u32(1114111)) {
+                                  @unreachable("value out of range: no Unicode scalar value")
+                              }
+                          }
+                          char(code)
+                      }
+                      @array.push(__built_14, __spread_15)
+                  }
+              }
+          }
+          @array.push(__built_14, 'c')
+          __built_14
+      } :char[])
+      snippet.show<string>("generic", snippet.wrap<string>("a", ["b"] :string[], std.iter.map<string, string>(std.core.string[].into(["c"] :string[1]), __lambda_snippet_2)))
+      snippet.show<string>("flags", snippet.flags(true))
+      snippet.show<string>("no flag", snippet.flags(false))
+      snippet.show<i32>("missing", {
+          __built_16: i32[] = @array.reserve(i64(2))
+          @array.push_all(__built_16, {
+              __fallback_17: i32[] | null = snippet.missing()
+              if __fallback_17 is null { [] :i32[] } else { i32[](__fallback_17) } :i32[]
+          } :i32[])
+          @array.push(__built_16, 5)
+          __built_16
+      } :i32[])
+      snippet.show<Hour>("hours", {
+          __built_18: Hour[] = @array.reserve(i64(1))
+          {
+              __for_v_20: u8 = 0
+              for __for_v_20 <= u8(3) {
+                  __spread_19: Hour = __for_v_20
+                  @array.push(__built_18, __spread_19)
+              } @step {
+                  __for_v_20 = __for_v_20 +% u8(1)
+              }
+          }
+          __built_18
+      } :Hour[])
+      snippet.show<i32>("ports", {
+          __fuse_arr_21: Port[*] = [Port(80), Port(443)] :Port[*]
+          f: fn(Port) -> i32 = __lambda_snippet_3
+          out: i32[*] = @array.reserve(@array.len(__fuse_arr_21))
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_21)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: Port = __fuse_arr_21[__fuse_i_1]
+                  x: i32 = __lambda_snippet_3(x)
+                  @array.push(out, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          out
+      } :i32[*])
+      std.console.println<string>({
+          __buf_23: Buffer = std_core$Intrinsic$new_byte_buffer(i64(35))
+          __off_24: i64 = 0
+          __off_24 = std.core.write_string_at(__buf_23, __off_24, "engines: ")
+          __off_24 = std.core.write_int(__buf_23, __off_24, @array.len(snippet.ENGINES))
+          __off_24 = std.core.write_string_at(__buf_23, __off_24, " ")
+          __off_24 = std.core.write_bool(__buf_23, __off_24, snippet.ENGINES[2] == Engine(2))
+          std.core.finish_buffer(__buf_23, __off_24)
+      } :string)
+      std.console.println<string>({
+          __p_25: i64 = @array.len(snippet.TOOLS)
+          __p_26: string = snippet.Tool$data[i64(snippet.TOOLS[1])].id
+          __buf_27: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28) +% std_core$Intrinsic$byte_len(__p_26))
+          __off_28: i64 = 0
+          __off_28 = std.core.write_string_at(__buf_27, __off_28, "tools: ")
+          __off_28 = std.core.write_int(__buf_27, __off_28, __p_25)
+          __off_28 = std.core.write_string_at(__buf_27, __off_28, " ")
+          __off_28 = std.core.write_string_at(__buf_27, __off_28, __p_26)
+          std.core.finish_buffer(__buf_27, __off_28)
+      } :string)
+      snippet.show<i32>("constant", snippet.GROWN)
+      snippet.show<i32>("folded", snippet.FOLDED)
+      mixed: (i32 | string)[] = {
+          __built_29: (i32 | string)[] = @array.reserve(i64(1) +% @array.len(xs))
+          {
+              __for_arr_31: i32[*] = xs
+              __for_len_32: i64 = @array.len(__for_arr_31)
+              __for_i_33: i64 = 0
+              for __for_i_33 < __for_len_32 {
+                  __spread_30: i32 = __for_arr_31[__for_i_33]
+                  @array.push_cached(__built_29, __spread_30)
+              } @step {
+                  __for_i_33 = __for_i_33 +% i64(1)
+              }
+          }
+          @array.push(__built_29, "end")
+          __built_29
+      }
+      std.console.println<string>({
+          __buf_34: Buffer = std_core$Intrinsic$new_byte_buffer(i64(39))
+          __off_35: i64 = 0
+          __off_35 = std.core.write_string_at(__buf_34, __off_35, "mixed: ")
+          __off_35 = std.core.write_int(__buf_34, __off_35, @array.len(mixed))
+          __off_35 = std.core.write_string_at(__buf_34, __off_35, " ")
+          __off_35 = std.core.write_bool(__buf_34, __off_35, mixed[0] is i32)
+          __off_35 = std.core.write_string_at(__buf_34, __off_35, " ")
+          __off_35 = std.core.write_bool(__buf_34, __off_35, mixed[3] is string)
+          std.core.finish_buffer(__buf_34, __off_35)
+      } :string)
+      snippet.show<i32>("order", {
+          __built_36: i32[] = @array.reserve(i64(3))
+          @array.push(__built_36, snippet.said(1))
+          @array.push_all(__built_36, [snippet.said(2), snippet.said(3)] :i32[*])
+          @array.push(__built_36, snippet.said(4))
+          __built_36
+      } :i32[])
+      taken: (i32 | null)[] = {
+          __built_37: (i32 | null)[] = @array.reserve(i64(1) +% @array.len(xs))
+          {
+              __for_arr_39: i32[*] = xs
+              __for_len_40: i64 = @array.len(__for_arr_39)
+              __for_i_41: i64 = 0
+              for __for_i_41 < __for_len_40 {
+                  __spread_38: i32 = __for_arr_39[__for_i_41]
+                  @array.push_cached(__built_37, __spread_38)
+              } @step {
+                  __for_i_41 = __for_i_41 +% i64(1)
+              }
+          }
+          @array.push(__built_37, @array.remove_last(xs))
+          __built_37
+      }
+      std.console.println<string>({
+          __buf_42: Buffer = std_core$Intrinsic$new_byte_buffer(i64(67))
+          __off_43: i64 = 0
+          __off_43 = std.core.write_string_at(__buf_42, __off_43, "before the removal: ")
+          __off_43 = std.core.write_int(__buf_42, __off_43, @array.len(taken))
+          __off_43 = std.core.write_string_at(__buf_42, __off_43, " ")
+          __off_43 = std.core.write_bool(__buf_42, __off_43, taken[3] == 3)
+          __off_43 = std.core.write_string_at(__buf_42, __off_43, " ")
+          __off_43 = std.core.write_int(__buf_42, __off_43, @array.len(xs))
+          std.core.finish_buffer(__buf_42, __off_43)
+      } :string)
+      snippet.show<i32>("said", {
+          __built_44: i32[] = @array.reserve(i64(2))
+          @array.push_all(__built_44, snippet.SAID)
+          @array.push(__built_44, 7)
+          __built_44
+      } :i32[])
+      local: Engine[*] = [Engine(2), Engine(0), Engine(1), Engine(2)] :Engine[*]
+      std.console.println<string>({
+          __buf_45: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
+          __off_46: i64 = 0
+          __off_46 = std.core.write_string_at(__buf_45, __off_46, "local: ")
+          __off_46 = std.core.write_int(__buf_45, __off_46, @array.len(local))
+          __off_46 = std.core.write_string_at(__buf_45, __off_46, " ")
+          __off_46 = std.core.write_bool(__buf_45, __off_46, local[0] == Engine(2))
+          std.core.finish_buffer(__buf_45, __off_46)
+      } :string)
+      maybes: (i32 | null)[] = [1] :(i32 | null)[]
+      std.console.println<string>({
+          __buf_48: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_49: i64 = 0
+          __off_49 = std.core.write_string_at(__buf_48, __off_49, "maybes: ")
+          __off_49 = std.core.write_int(__buf_48, __off_49, @array.len({
+              __built_47: (i32 | null)[*] = @array.reserve(i64(2) +% @array.len(maybes))
+              @array.push(__built_47, null)
+              @array.push_all(__built_47, maybes)
+              @array.push(__built_47, 2)
+              __built_47
+          } :(i32 | null)[*]))
+          std.core.finish_buffer(__buf_48, __off_49)
+      } :string)
+      row: Row = Row { .cells = [1, 2] :i32[*] }
+      lines: i32[*][] = [row.cells] :i32[*][]
+      rows: i32[*][*] = {
+          __built_50: i32[*][*] = @array.reserve(i64(2) +% @array.len(lines))
+          @array.push(__built_50, [0] :i32[*])
+          @array.push_all(__built_50, lines)
+          @array.push(__built_50, {
+              __built_51: i32[*] = @array.reserve(i64(1) +% @array.len(row.cells))
+              @array.push_all(__built_51, row.cells)
+              @array.push(__built_51, 3)
+              __built_51
+          } :i32[*])
+          __built_50
+      }
+      @array.push(rows[2], 4)
+      std.console.println<string>({
+          __buf_52: Buffer = std_core$Intrinsic$new_byte_buffer(i64(68))
+          __off_53: i64 = 0
+          __off_53 = std.core.write_string_at(__buf_52, __off_53, "rows: ")
+          __off_53 = std.core.write_int(__buf_52, __off_53, @array.len(rows))
+          __off_53 = std.core.write_string_at(__buf_52, __off_53, " ")
+          __off_53 = std.core.write_int(__buf_52, __off_53, @array.len(rows[2]))
+          __off_53 = std.core.write_string_at(__buf_52, __off_53, " ")
+          __off_53 = std.core.write_int(__buf_52, __off_53, @array.len(row.cells))
+          std.core.finish_buffer(__buf_52, __off_53)
+      } :string)
+      doubles: (fn(i32) -> i32)[] = [__lambda_snippet_4] :(fn(i32) -> i32)[]
+      applied: Iterator<i32> = std.iter.map<fn(i32) -> i32, i32>(std.core.(fn(i32) -> i32)[].into({
+          __built_54: (fn(i32) -> i32)[*] = @array.reserve(i64(1) +% @array.len(doubles))
+          @array.push_all(__built_54, doubles)
+          @array.push(__built_54, __lambda_snippet_5)
+          __built_54
+      } :(fn(i32) -> i32)[*]), __lambda_snippet_6)
+      snippet.show<i32>("applied", std.iter.collect<i32>(applied))
+      points: Point[] = [Point { .x = 1, .y = 2 }] :Point[]
+      more: Point[*] = {
+          __built_55: Point[*] = @array.reserve(i64(1) +% @array.len(points))
+          @array.push_all(__built_55, points)
+          @array.push(__built_55, Point { .x = 3, .y = 4 })
+          __built_55
+      }
+      more[0].y = 9
+      std.console.println<string>({
+          __buf_56: Buffer = std_core$Intrinsic$new_byte_buffer(i64(70))
+          __off_57: i64 = 0
+          __off_57 = std.core.write_string_at(__buf_56, __off_57, "shared: ")
+          __off_57 = std.core.write_int(__buf_56, __off_57, @array.len(points))
+          __off_57 = std.core.write_string_at(__buf_56, __off_57, " ")
+          __off_57 = std.core.write_int(__buf_56, __off_57, @array.len(more))
+          __off_57 = std.core.write_string_at(__buf_56, __off_57, " ")
+          __off_57 = std.core.write_int(__buf_56, __off_57, points[0].y)
+          std.core.finish_buffer(__buf_56, __off_57)
+      } :string)
+      return 0
+  }
+  snippet$$genstate_upto :: struct { s0: i32, s1: i32, state: i32 }
+  snippet$$genstate_upto$Iterator$next :: fn(self: $genstate_upto) -> i32 | Stop {
+      dispatch$: for {
+          if __self_0.state == 0 {
+              __self_0.state = -1
+          } else if __self_0.state == 1 {
+              __self_0.state = 0
+          } else if __self_0.state == 2 {
+              if __self_0.s1 < __self_0.s0 {
+                  __self_0.state = 4
+              } else {
+                  __self_0.state = 1
+              }
+          } else if __self_0.state == 3 {
+              __self_0.s1 = __self_0.s1 +% 1
+              __self_0.state = 2
+          } else if __self_0.state == 4 {
+              __self_0.state = 3
+              return __self_0.s1
+          } else if __self_0.state == 5 {
+              __self_0.s1 = 0
+              __self_0.state = 2
+          } else {
+              return Stop {}
+          }
+      }
+  }
+  __lambda_snippet_0 :: fn(x: i32) -> bool {
+      x != 2
+  }
+  __lambda_snippet_1 :: fn(x: i32) -> i32 {
+      x * 10
+  }
+  __lambda_snippet_2 :: fn(s: string) -> string {
+      concat_2(s, "!")
+  }
+  __lambda_snippet_3 :: fn(p: Port) -> i32 {
+      i32(p)
+  }
+  __lambda_snippet_4 :: fn(x: i32) -> i32 {
+      x * 2
+  }
+  __lambda_snippet_5 :: fn(x: i32) -> i32 {
+      x + 1
+  }
+  __lambda_snippet_6 :: fn(f: fn(i32) -> i32) -> i32 {
+      f(10)
+  }
+  snippet.wrap<string> :: fn(first: string, xs: string[], more: Iterator<string>) -> string[*] {  // snippet$wrap__string
+      {
+          __built_0: string[*] = @array.reserve(i64(2) +% @array.len(xs))
+          @array.push(__built_0, first)
+          @array.push_all(__built_0, xs)
+          {
+              __iter_2: Iterator<string> = more
+              for {
+                  __step_3: Stop | string = @vcall(std.core.Iterator.next, __iter_2)
+                  if __step_3 is Stop {
+                      break
+                  } else {
+                      __spread_1: string = string(__step_3)
+                      @array.push(__built_0, __spread_1)
+                  }
+              }
+          }
+          __built_0
+      } :string[*]
+  }
+  snippet.show<Hour> :: fn(label: string, xs: Hour[]) -> void {  // snippet$show__Int_in_0___3
+      std.console.print<string>(concat_2(label, ":"))
+      {
+          __for_arr_0: Hour[] = xs
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: Hour = __for_arr_0[__for_i_2]
+              std.console.print<string>({
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+                  __off_4 = std.core.write_unsigned(__buf_3, __off_4, x)
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>("")
+  }
+  snippet.show<char> :: fn(label: string, xs: char[]) -> void {  // snippet$show__char
+      std.console.print<string>(concat_2(label, ":"))
+      {
+          __for_arr_0: char[] = xs
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: char = __for_arr_0[__for_i_2]
+              std.console.print<string>(concat_2(" ", std.core.char.to_string(x)))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>("")
+  }
+  snippet.show<i32> :: fn(label: string, xs: i32[]) -> void {  // snippet$show__i32
+      std.console.print<string>(concat_2(label, ":"))
+      {
+          __for_arr_0: i32[] = xs
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: i32 = __for_arr_0[__for_i_2]
+              std.console.print<string>({
+                  __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+                  __off_4: i64 = 0
+                  __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+                  __off_4 = std.core.write_int(__buf_3, __off_4, x)
+                  std.core.finish_buffer(__buf_3, __off_4)
+              } :string)
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>("")
+  }
+  snippet.show<string> :: fn(label: string, xs: string[]) -> void {  // snippet$show__string
+      std.console.print<string>(concat_2(label, ":"))
+      {
+          __for_arr_0: string[] = xs
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              x: string = __for_arr_0[__for_i_2]
+              std.console.print<string>(concat_2(" ", x))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>("")
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Engine$Equals$equals :: fn(self: Engine, other: Engine) -> bool {
+      self == other
+  }
+  snippet$Port$Equals$equals :: fn(self: Port, other: Port) -> bool {
+      self == other
+  }
+  snippet$Tool$Equals$equals :: fn(self: Tool, other: Tool) -> bool {
+      self == other
+  }
+  snippet$Engine$Equals$equals$guard :: fn(self: Engine, other: Any) -> bool {
+      (other is Engine) && snippet$Engine$Equals$equals(self, Engine(other))
+  }
+  snippet$Port$Equals$equals$guard :: fn(self: Port, other: Any) -> bool {
+      (other is Port) && snippet$Port$Equals$equals(self, Port(other))
+  }
+  snippet$Tool$Equals$equals$guard :: fn(self: Tool, other: Any) -> bool {
+      (other is Tool) && snippet$Tool$Equals$equals(self, Tool(other))
+  }
+  vtable std.core.Equals.equals for Engine  snippet$Engine$Equals$equals$guard
+  vtable std.core.Equals.equals for Port  snippet$Port$Equals$equals$guard
+  vtable std.core.Equals.equals for Tool  snippet$Tool$Equals$equals$guard
+  vtable std.core.Iterator.next for $genstate_upto  snippet$$genstate_upto$Iterator$next
+  vtable std.core.Iterator.next for Countdown  snippet.Countdown.next  // snippet$Countdown$std_core$Iterator$next
+
+## lowered in dependencies
+  std/console
+    fn std.console.print<string>  // std_console$print__string
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.(fn(i32) -> i32)[].into  // std_core$$array$Into$into__fn_i32_____i32
+    fn std.core.char.to_string  // std_core$char$Display$to_string
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.string[].into  // std_core$$array$Into$into__string
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
+    fn std_core$__gen_state_std_core_1$Iterator$next
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+    struct std_core$__gen_state_std_core_0
+    struct std_core$__gen_state_std_core_1
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/iter
+    fn std.iter.collect<i32>  // std_iter$collect__i32
+    fn std.iter.map<fn(i32) -> i32, i32>  // std_iter$map__AnyObject__i32
+    fn std.iter.map<string, string>  // std_iter$map__string__string
+    fn std_iter$__gen_state_std_iter_0$Iterator$next
+    fn std_iter$__gen_state_std_iter_1$Iterator$next
+    struct std_iter$__gen_state_std_iter_0
+    struct std_iter$__gen_state_std_iter_1
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

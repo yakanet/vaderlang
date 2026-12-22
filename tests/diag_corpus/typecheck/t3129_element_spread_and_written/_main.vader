@@ -1,0 +1,30 @@
+// T3129: a literal that spreads an array holds the same objects as that array, so a
+// task that writes one through the literal and another that writes it through the
+// array write the same value. Tasks that only read them may run side by side.
+module "snippet"
+
+import "std/task"
+
+Box :: struct {
+    n: i32
+}
+
+written :: fn(boxes: Box[]) -> i32 {
+    all :: [...boxes, Box { .n = 2 }]
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+    return boxes[0].n
+}
+
+read :: fn(boxes: Box[]) -> i64 {
+    all :: [...boxes, Box { .n = 2 }]
+    first :: launch(() -> all.len())
+    second :: launch(() -> boxes.len())
+    _ :: second.join()
+    _ :: first.join()
+    return all.len()
+}
+
+main :: fn() -> i32 = written([Box { .n = 1 }]) + i32(read([Box { .n = 1 }]))
