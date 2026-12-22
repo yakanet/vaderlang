@@ -1041,11 +1041,13 @@ sockets_opened_at_once :: fn() -> void {
     println("${broken} tasks met a broken connection")
 }
 
-// Hold `parking` across a sleep, with rows made before it and after it.
-holds_asleep :: fn(parking: ParkingLock, phase: AtomicInt) -> i64 {
+// Hold `parking` across a sleep, with rows made before it and after it. `held` is
+// sent a value once it is held.
+holds_asleep :: fn(parking: ParkingLock, held: Channel<i64>, phase: AtomicInt) -> i64 {
     lock(parking)
     defer unlock(parking)
     phase.store(1)
+    held.send(1)
     before :: young_rows()
     sleep_for(100_000_000)
     after :: young_rows()
@@ -1055,10 +1057,10 @@ holds_asleep :: fn(parking: ParkingLock, phase: AtomicInt) -> i64 {
     return 0
 }
 
-// Take `parking` after `delay` nanoseconds, once its holder is done with it:
-// `phase` reads 2 then.
-takes_after :: fn(parking: ParkingLock, phase: AtomicInt, delay: i64) -> i64 {
-    sleep_for(delay)
+// Ask for `parking` once it is `held`, and have it once its holder is done with
+// it: `phase` reads 2 then.
+takes_after :: fn(parking: ParkingLock, held: Channel<i64>, phase: AtomicInt) -> i64 {
+    held.receive()
     lock(parking)
     defer unlock(parking)
     if phase.load() != 2 {
@@ -1071,9 +1073,10 @@ takes_after :: fn(parking: ParkingLock, phase: AtomicInt, delay: i64) -> i64 {
 // tasks of the workers fill their young generations.
 lock_held_asleep :: fn() -> void {
     parking :: ParkingLock {}
+    held :: Channel<i64> { .capacity = 1 }
     phase :: AtomicInt {}
-    tasks: Task<i64>[*]: [launch(() -> holds_asleep(parking, phase))]
-    tasks.push(launch(() -> takes_after(parking, phase, 20_000_000)))
+    tasks: Task<i64>[*]: [launch(() -> holds_asleep(parking, held, phase))]
+    tasks.push(launch(() -> takes_after(parking, held, phase)))
     for seed in 0..<6 {
         tasks.push(launch(() -> churn(seed, 200)))
     }
@@ -1083,11 +1086,12 @@ lock_held_asleep :: fn() -> void {
     println("the parking lock waited for its holder")
 }
 
-// Hold `parking` for `nanos` nanoseconds.
-holds_for :: fn(parking: ParkingLock, nanos: i64) -> i64 {
+// Hold `parking`, say so on `held`, and let it go once `release` is sent a value.
+holds_until_told :: fn(parking: ParkingLock, held: Channel<i64>, release: Channel<i64>) -> i64 {
     lock(parking)
     defer unlock(parking)
-    sleep_for(nanos)
+    held.send(1)
+    release.receive()
     return 0
 }
 
@@ -1099,33 +1103,41 @@ waits_for :: fn(parking: ParkingLock, taken: AtomicInt) -> i64 {
     return 0
 }
 
-// Of two tasks waiting for a parking lock, the first is cancelled: the second
-// takes it once its holder lets it go.
+// Of two tasks waiting for a parking lock, the first is cancelled, and ends while
+// the lock is held: the second takes it once its holder lets it go.
 lock_waiter_cancelled :: fn() -> void {
     parking :: ParkingLock {}
     taken :: AtomicInt {}
-    holder :: launch(() -> holds_for(parking, 50_000_000))
-    sleep_for(5_000_000)
+    held :: Channel<i64> { .capacity = 1 }
+    release :: Channel<i64> { .capacity = 1 }
+    holder :: launch(() -> holds_until_told(parking, held, release))
+    held.receive()
     first :: launch(() -> waits_for(parking, taken))
     sleep_for(5_000_000)
     second :: launch(() -> waits_for(parking, taken))
     sleep_for(5_000_000)
     first.cancel()
+    if first.join() !is Cancelled {
+        panic("the cancelled waiter took the lock")
+    }
+    release.send(1)
     holder.join() else panic("the holder was cancelled")
     second.join() else panic("the second waiter was cancelled")
-    first.join() else {
-        println("a cancelled waiter left the lock to the next: ${taken.load()} took it")
-        return
-    }
-    panic("the cancelled waiter took the lock")
+    println("a cancelled waiter left the lock to the next: ${taken.load()} took it")
 }
 
-// Take `first`, leave the other task the time to take `second`, then take
-// `second`.
-takes_in_order :: fn(first: ParkingLock, second: ParkingLock) -> i64 {
+// Take `first`, say so on `mine`, then take `second` once `theirs` says that the
+// other task holds it.
+takes_in_order :: fn(
+    first: ParkingLock,
+    second: ParkingLock,
+    mine: Channel<i64>,
+    theirs: Channel<i64>,
+) -> i64 {
     lock(first)
     defer unlock(first)
-    sleep_for(20_000_000)
+    mine.send(1)
+    theirs.receive()
     lock(second)
     defer unlock(second)
     return 0
@@ -1136,9 +1148,11 @@ takes_in_order :: fn(first: ParkingLock, second: ParkingLock) -> i64 {
 locks_in_opposite_orders :: fn() -> void {
     one_way :: ParkingLock {}
     other_way :: ParkingLock {}
+    one_held :: Channel<i64> { .capacity = 1 }
+    other_held :: Channel<i64> { .capacity = 1 }
     sleeper :: launch(() -> sleep_for(2_000_000_000))
-    first :: launch(() -> takes_in_order(one_way, other_way))
-    second :: launch(() -> takes_in_order(other_way, one_way))
+    first :: launch(() -> takes_in_order(one_way, other_way, one_held, other_held))
+    second :: launch(() -> takes_in_order(other_way, one_way, other_held, one_held))
     for task in [first, second] {
         task.join() else panic("a task was cancelled")
     }
