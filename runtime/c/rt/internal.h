@@ -230,10 +230,22 @@ static void vader_gc_minor(vader_worker_t* w);
 static bool vader_gc_minor_stopped(vader_worker_t* w);
 /* The same, run even when another worker collected meanwhile. */
 static bool vader_gc_minor_empties(vader_worker_t* w);
-/* Call `fn` with the range of each C stack a conservative scan reads during a
- * major: the stack each worker runs on (the collector's from its spilled
- * registers, another's from where it stopped), and each waiting thread's. */
-static void vader_gc_each_stack(void (*fn)(char* lo, char* hi, void* ctx), void* ctx);
+/* Call `fn` with the range of each C stack of `x` a conservative scan reads
+ * during a major: the one it runs on, from where it stopped, and each of its
+ * waiting threads'. */
+static void vader_gc_each_stack_of(const vader_worker_t* x, void (*fn)(char* lo, char* hi, void* ctx),
+                                   void* ctx);
+/* Set while several workers mark at once. */
+static bool g_mark_parallel;
+/* Work a phase of a major runs on each worker that takes part. */
+typedef void (*vader_gc_help_fn)(vader_worker_t* w);
+/* Run a phase of a major from `w`, the world stopped: `own` on `w`, `help` on
+ * every stopped worker that comes. */
+static void vader_gc_run_phase(vader_worker_t* w, vader_gc_help_fn own, vader_gc_help_fn help);
+/* Mark the atoms the threads of `x` hold. */
+static void vader_atom_mark_roots_of(const vader_worker_t* x);
+/* Wake every worker that rests, for a phase of a major. */
+static void vader_scheduler_rouse_for_gc(void);
 /* Call `fn` with the precise roots of each thread of `x`: the one it runs, then
  * those that wait. */
 static void vader_gc_each_root_thread(const vader_worker_t* x,

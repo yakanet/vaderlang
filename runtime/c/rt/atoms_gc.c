@@ -6,29 +6,39 @@
 
 /* The atom GC runs inside the major collection. The mark of the major marks the
  * atoms of every object it scans (`vader_gc_scan_object`): every live heap
- * object, and the frames' `stack_objs[]`. Then `vader_atom_mark_roots` walks
- * FOUR more channels, and an atom only one of them reaches is freed while still
- * live if that channel goes :
+ * object, and the frames' `stack_objs[]`. Then `vader_atom_mark_roots_of`, in the
+ * share of each worker, walks FOUR more channels, and an atom only one of them
+ * reaches is freed while still live if that channel goes :
  *   - frame `ptrs[]` boxes (conservative : the lower 4 bytes of every box
  *     payload are treated as a candidate atom id)
  *   - frame `atoms[]`: the only PRECISE atom root ; a `vader_string_t` is an
  *     id, not a pointer, so nothing else can see a bare string local
  *   - defer stack
- *   - `vader_atom_mark_cstack_conservative` : what the precise rooting misses
- * Unmarked non-PERM atoms have their data buffer freed and the slot
- * tombstoned ; the bucket index is rebuilt in one pass. */
+ *   - `vader_atom_mark_stack_range` : what the precise rooting misses
+ * Unmarked non-PERM atoms have their data buffer retired and the slot
+ * tombstoned, by ranges any stopped worker sweeps ; the bucket index is
+ * rebuilt in one pass. */
+
+/* Under a parallel mark, two workers may mark one atom at once. */
+static inline void vader_atom_set_mark(vader_atom_entry_t* e) {
+    if (g_mark_parallel) {
+        __atomic_fetch_or(&e->flags, (vader_u16_t) VADER_ATOM_FLAG_MARK, __ATOMIC_RELAXED);
+    } else {
+        e->flags |= VADER_ATOM_FLAG_MARK;
+    }
+}
 
 static void vader_atom_mark(vader_atom_t a) {
     if (a == VADER_ATOM_EMPTY || a >= g_atoms.count) return;
     vader_atom_entry_t* e = &vader_atom_entries[a];
     if (e->flags & (VADER_ATOM_FLAG_PERM | VADER_ATOM_FLAG_MARK)) return;
-    e->flags |= VADER_ATOM_FLAG_MARK;
+    vader_atom_set_mark(e);
     /* Slice -> owner : keep the parent alive too. Chain depth is at
      * most 1 (the slice ctor flattens), so no recursion needed. */
     if (e->parent != 0 && e->parent < g_atoms.count) {
         vader_atom_entry_t* p = &vader_atom_entries[e->parent];
-        if ((p->flags & VADER_ATOM_FLAG_PERM) == 0) {
-            p->flags |= VADER_ATOM_FLAG_MARK;
+        if ((p->flags & (VADER_ATOM_FLAG_PERM | VADER_ATOM_FLAG_MARK)) == 0) {
+            vader_atom_set_mark(p);
         }
     }
 }
@@ -83,12 +93,11 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
     }
 }
 
-/* The roots of every worker: the major that collects atoms has stopped them. */
-static void vader_atom_mark_roots(void) {
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_gc_each_root_thread(g_workers[i], vader_atom_mark_thread, NULL);
-    }
-    vader_gc_each_stack(vader_atom_mark_stack_range, NULL);
+/* The atom roots of the threads of `x`: the major that collects atoms has
+ * stopped them. */
+static void vader_atom_mark_roots_of(const vader_worker_t* x) {
+    vader_gc_each_root_thread(x, vader_atom_mark_thread, NULL);
+    vader_gc_each_stack_of(x, vader_atom_mark_stack_range, NULL);
 }
 
 /* Mark every atom referenced by one object's slots (string fields, borrowed
@@ -141,20 +150,6 @@ static size_t g_atom_retired_cap = 0;
 static _Atomic size_t g_atom_retired_left = 0;
 #define VADER_ATOM_FREE_BATCH 1024u
 
-/* Retire `data`. The world is stopped. */
-static void vader_atom_retire(void* data) {
-    size_t len = atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed);
-    if (len == g_atom_retired_cap) {
-        size_t cap = g_atom_retired_cap == 0u ? 1024u : g_atom_retired_cap * 2u;
-        void** grown = (void**) realloc(g_atom_retired, cap * sizeof(void*));
-        if (grown == NULL) vader_trap("vader_atom_retire: realloc failed");
-        g_atom_retired = grown;
-        g_atom_retired_cap = cap;
-    }
-    g_atom_retired[len] = data;
-    atomic_store_explicit(&g_atom_retired_left, len + 1u, memory_order_relaxed);
-}
-
 static inline bool vader_atom_retired_pending(void) {
     return atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed) != 0u;
 }
@@ -181,45 +176,83 @@ static void vader_atom_free_rest(void) {
     atomic_store_explicit(&g_atom_retired_left, 0u, memory_order_relaxed);
 }
 
-static void vader_atom_free_list_push(vader_u32_t id) {
-    if (g_atoms.free_count >= g_atoms.free_capacity) {
-        size_t new_cap = g_atoms.free_capacity == 0 ? 64u : (size_t) g_atoms.free_capacity * 2u;
-        vader_u32_t* p = (vader_u32_t*) realloc(g_atoms.free_list, new_cap * sizeof(vader_u32_t));
-        if (p == NULL) vader_trap("vader_atom_free_list_push: realloc failed");
-        g_atoms.free_list = p;
-        g_atoms.free_capacity = (vader_u32_t) new_cap;
+/* The atom sweep, shared by the workers of the major: each claims a range of
+ * entries, retires the bytes of the dead ones and frees their ids into room
+ * reserved before, so that no range grows an array. */
+#define VADER_ATOM_SWEEP_CHUNK 512u
+static _Atomic vader_u32_t g_atom_sweep_next = 0;
+static _Atomic size_t g_atom_sweep_live = 0;
+
+/* Grow `*items`, of `size`-byte items, to hold `need`. */
+static void vader_atom_reserve(void** items, size_t* cap, size_t need, size_t size) {
+    if (need <= *cap) return;
+    size_t grown_cap = *cap == 0u ? 1024u : *cap;
+    while (grown_cap < need) grown_cap *= 2u;
+    void* grown = realloc(*items, grown_cap * size);
+    if (grown == NULL) vader_trap("vader_atom_sweep: realloc failed");
+    *items = grown;
+    *cap = grown_cap;
+}
+
+static void vader_atom_sweep_some(vader_worker_t* w) {
+    (void) w;
+    void* retired[VADER_ATOM_SWEEP_CHUNK];
+    vader_u32_t ids[VADER_ATOM_SWEEP_CHUNK];
+    vader_u32_t count = g_atoms.count;
+    for (;;) {
+        vader_u32_t from = atomic_fetch_add(&g_atom_sweep_next, VADER_ATOM_SWEEP_CHUNK);
+        if (from >= count) return;
+        vader_u32_t to = count - from < VADER_ATOM_SWEEP_CHUNK ? count : from + VADER_ATOM_SWEEP_CHUNK;
+        size_t nretired = 0;
+        size_t nids = 0;
+        size_t live = 0;
+        for (vader_u32_t i = from; i < to; i++) {
+            vader_atom_entry_t* e = &vader_atom_entries[i];
+            if (e->flags & VADER_ATOM_FLAG_PERM) continue;
+            /* Skip tombstones: reclaimed by a previous sweep (in the free list,
+             * or among the ids a thread holds for its next atoms), or never used. */
+            if (e->data == NULL && e->len == 0 && e->parent == 0) continue;
+            if (e->flags & VADER_ATOM_FLAG_MARK) {
+                e->flags &= ~VADER_ATOM_FLAG_MARK;
+                live += vader_atom_held_bytes(e->parent, e->len);
+                continue;
+            }
+            if (e->parent == 0 && e->data != NULL && e->len > 0) retired[nretired++] = (void*) e->data;
+            e->parent        = 0;
+            e->parent_offset = 0;
+            e->len           = 0;
+            e->flags         = 0;
+            e->data          = NULL;
+            ids[nids++] = i;
+        }
+        if (nretired != 0u) {
+            size_t at = atomic_fetch_add(&g_atom_retired_left, nretired);
+            memcpy(g_atom_retired + at, retired, nretired * sizeof(void*));
+        }
+        if (nids != 0u) {
+            vader_u32_t at = __atomic_fetch_add(&g_atoms.free_count, (vader_u32_t) nids, __ATOMIC_RELAXED);
+            memcpy(g_atoms.free_list + at, ids, nids * sizeof(vader_u32_t));
+        }
+        atomic_fetch_add(&g_atom_sweep_live, live);
     }
-    g_atoms.free_list[g_atoms.free_count++] = id;
 }
 
 /* Free the atoms no root marked, their bytes retired for the workers to free,
  * and recount what the survivors hold: every worker's `atom_bytes` names atoms
  * this sweep has seen, so the recount replaces them. Runs with the world
  * stopped. */
-static void vader_atom_sweep(void) {
+static void vader_atom_sweep(vader_worker_t* w) {
     vader_atom_free_rest();
-    size_t live = 0;
-    for (vader_u32_t i = 1; i < g_atoms.count; i++) {
-        vader_atom_entry_t* e = &vader_atom_entries[i];
-        if (e->flags & VADER_ATOM_FLAG_PERM) continue;
-        /* Skip tombstones: reclaimed by a previous sweep (in the free list,
-         * or among the ids a thread holds for its next atoms), or never used. */
-        if (e->data == NULL && e->len == 0 && e->parent == 0) continue;
-        if (e->flags & VADER_ATOM_FLAG_MARK) {
-            e->flags &= ~VADER_ATOM_FLAG_MARK;
-            live += vader_atom_held_bytes(e->parent, e->len);
-            continue;
-        }
-        if (e->parent == 0 && e->data != NULL && e->len > 0) {
-            vader_atom_retire((void*) e->data);
-        }
-        e->parent        = 0;
-        e->parent_offset = 0;
-        e->len           = 0;
-        e->flags         = 0;
-        e->data          = NULL;
-        vader_atom_free_list_push(i);
-    }
+    vader_u32_t count = g_atoms.count;
+    vader_atom_reserve((void**) &g_atom_retired, &g_atom_retired_cap, count, sizeof(void*));
+    size_t free_cap = g_atoms.free_capacity;
+    vader_atom_reserve((void**) &g_atoms.free_list, &free_cap, (size_t) g_atoms.free_count + count,
+                       sizeof(vader_u32_t));
+    g_atoms.free_capacity = (vader_u32_t) free_cap;
+    atomic_store(&g_atom_sweep_next, 1u);
+    atomic_store(&g_atom_sweep_live, 0u);
+    vader_gc_run_phase(w, vader_atom_sweep_some, vader_atom_sweep_some);
+    size_t live = atomic_load(&g_atom_sweep_live);
     g_atom_live_bytes = live;
     for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->atom_bytes = 0u;
 
@@ -243,6 +276,5 @@ static void vader_atom_sweep(void) {
 
 void vader_atom_gc_collect(void) {
     if (!g_atoms_initialized) return;
-    vader_atom_mark_roots();
-    vader_atom_sweep();
+    vader_atom_sweep(&vader_worker);
 }

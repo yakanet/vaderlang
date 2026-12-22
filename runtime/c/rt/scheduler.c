@@ -737,6 +737,16 @@ static void vader_scheduler_wait_cond(void* raw) {
     vader_os_cond_wait(wait->cond, wait->lock, wait->timeout_ns);
 }
 
+/* Wake every worker that rests, so that it helps a phase of a major: its
+ * wait ends in `vader_gc_blocking`, which finds the phase open, and it rests
+ * again after the major. Not `vader_scheduler_rouse`, which would count it out
+ * of the resting workers as though it had work. */
+static void vader_scheduler_rouse_for_gc(void) {
+    for (uint32_t i = 0; i < g_scheduler_threads; i++) {
+        vader_os_cond_signal(g_scheduler_workers[i].wake);
+    }
+}
+
 /* Let the lock of `w`, the calling worker, go and wait on its condition, at
  * most `timeout_ns` when not negative, then take the lock again. A worker
  * waiting counts as stopped for a major. */

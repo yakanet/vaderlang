@@ -59,6 +59,21 @@ static inline size_t vader_old_region_at(size_t count, size_t from, const char* 
     return lo;
 }
 
+/* Set while several workers mark at once: two of them may reach one object. */
+static bool g_mark_parallel = false;
+
+/* Set the mark of `h`: false when it carried it already. Under a parallel mark
+ * one worker alone wins it, so an object is pushed once. */
+static inline bool vader_gc_try_mark(vader_obj_header_t* h) {
+    uint8_t value = g_mark_value;
+    if (__atomic_load_n(&h->mark, __ATOMIC_RELAXED) == value) return false;
+    if (!g_mark_parallel) {
+        h->mark = value;
+        return true;
+    }
+    return __atomic_exchange_n(&h->mark, value, __ATOMIC_RELAXED) != value;
+}
+
 /* Grow the gray worklist geometrically. Out of line, so that the push it serves
  * costs no stack frame in the collector's loops. */
 static VADER_NOINLINE void vader_gray_grow(vader_worker_t* w) {
@@ -133,8 +148,7 @@ static void vader_gc_mark_stack_range(vader_worker_t* w, char* lo, char* base) {
         char* slot = vader_old_slot_of(word);
         if (slot == NULL) continue;
         vader_obj_header_t* h = (vader_obj_header_t*) slot;
-        if (h->mark != g_mark_value && h->type_index != VADER_TYPE_INDEX_FREE) {
-            h->mark = g_mark_value;
+        if (h->type_index != VADER_TYPE_INDEX_FREE && vader_gc_try_mark(h)) {
             vader_gray_push(w, slot);
         }
     }
@@ -152,19 +166,13 @@ static void vader_gc_visit_waiting_stack(const vader_virtual_thread_roots_t* r, 
     visit->fn(r->sp, r->hi, visit->ctx);
 }
 
-static VADER_NOINLINE void vader_gc_each_stack(void (*fn)(char* lo, char* hi, void* ctx), void* ctx) {
-    jmp_buf regs;
-    VADER_SPILL_REGISTERS(regs);
+/* The stacks of `x`: the one it runs, from where it stopped, and those of its
+ * waiting threads. The worker that runs the major sets its `stop_sp` too. */
+static void vader_gc_each_stack_of(const vader_worker_t* x, void (*fn)(char* lo, char* hi, void* ctx),
+                                   void* ctx) {
     vader_gc_stack_visit_t visit = { fn, ctx };
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_worker_t* x = g_workers[i];
-        /* The collector's own stack from its spilled registers up; another
-         * worker's from where it stopped. */
-        char* lo = x->stop_sp;
-        if (x == &vader_worker) lo = (char*) &regs;
-        fn(lo, vader_virtual_thread_stack_top(x), ctx);
-        vader_virtual_thread_each_waiting(x, vader_gc_visit_waiting_stack, &visit);
-    }
+    fn(x->stop_sp, vader_virtual_thread_stack_top((vader_worker_t*) x), ctx);
+    vader_virtual_thread_each_waiting(x, vader_gc_visit_waiting_stack, &visit);
 }
 
 static void vader_gc_mark_range(char* lo, char* hi, void* w) {
@@ -417,9 +425,7 @@ static inline void* vader_gc_forward(vader_worker_t* w, void* obj, uint32_t type
          * pass; immortals are read-only, never write a mark to them). */
         if (!vader_in_old(obj)) return obj;
         vader_obj_header_t* hdr = (vader_obj_header_t*) obj;
-        if (hdr->mark == g_mark_value) return obj;      /* already marked */
-        hdr->mark = g_mark_value;
-        vader_gray_push(w, (char*) obj);
+        if (vader_gc_try_mark(hdr)) vader_gray_push(w, (char*) obj);
         return obj;
     }
 
@@ -878,6 +884,198 @@ static void vader_gc_trace_if_due(vader_worker_t* x) {
     atomic_fetch_sub(&g_gc_minors_left, 1u);
 }
 
+/* ---- the phases of a major the stopped workers help ---------------------- */
+
+/* The mark and the atom sweep of a major are shared by the worker that runs
+ * it and every worker it stopped that waits in `vader_gc_blocking`, the ones
+ * that rested woken for it. The roots of the mark come in shares any of them
+ * claims: share i < worker count is the roots, the young survivors and the
+ * stacks of worker i, the share past the last worker the threads no worker
+ * started. Each marker drains its own gray stack, and pours half of it into
+ * the pool when a marker waits idle; the mark ends when no marker holds work
+ * and the pool is empty. A worker blocked outside, in a call of the runtime,
+ * does not mark: its share goes to another. */
+static vader_os_lock_t* g_mark_lock = NULL;
+static char** g_mark_pool = NULL;
+static size_t g_mark_pool_cap = 0;
+static _Atomic size_t g_mark_pool_len = 0;
+/* Markers that hold work, written under `g_mark_lock`. Back to 0 once the
+ * mark ended, which a worker that comes after reads: it does not join. */
+static size_t g_mark_busy = 0;
+static _Atomic size_t g_mark_idle = 0;
+static _Atomic size_t g_mark_next_share = 0;
+/* The work of a phase of a major the stopped workers help with, NULL when
+ * none is open. */
+static _Atomic(vader_gc_help_fn) g_gc_help = NULL;
+/* Workers inside `vader_gc_help`: a phase ends once none is. A helper counts
+ * itself before it reads `g_gc_help`, which the phase clears before it waits,
+ * so no helper reads a phase that ended. */
+static _Atomic size_t g_gc_helpers = 0;
+/* The phase a worker helped last, so that it helps each once. */
+static _Atomic size_t g_gc_help_round = 0;
+static _Thread_local size_t t_gc_help_seen = 0;
+
+#define VADER_MARK_CHUNK 16u
+
+static void vader_gc_mark_share(vader_worker_t* w, size_t i) {
+    if (i == g_worker_count) {
+        vader_gc_scan_unstarted(w);
+        return;
+    }
+    vader_worker_t* x = g_workers[i];
+    vader_gc_scan_roots(w, x);
+    (void) vader_gc_drain(w, x->young.from.base, &x->young.from);
+    /* Conservatively mark old objects reachable only from C locals / registers
+     * (the shadow stack doesn't precisely root old refs, see the function).
+     * `VADER_GC_NO_CSTACK_SCAN=1` skips it so the gaps in the PRECISE rooting
+     * surface as failures instead of being papered over, see the flag. */
+    if (!g_gc_no_cstack_scan) vader_gc_each_stack_of(x, vader_gc_mark_range, w);
+    vader_atom_mark_roots_of(x);
+}
+
+/* Pour the older half of `w`'s gray stack into the pool. */
+static VADER_NOINLINE void vader_gc_mark_spill(vader_worker_t* w) {
+    size_t half = w->gray_len / 2u;
+    vader_os_lock(g_mark_lock);
+    size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
+    if (len + half > g_mark_pool_cap) {
+        size_t cap = g_mark_pool_cap == 0u ? 4096u : g_mark_pool_cap;
+        while (cap < len + half) cap *= 2u;
+        char** grown = (char**) realloc(g_mark_pool, cap * sizeof(char*));
+        if (grown == NULL) vader_trap("vader_gc_mark_spill: realloc failed");
+        g_mark_pool = grown;
+        g_mark_pool_cap = cap;
+    }
+    memcpy(g_mark_pool + len, w->gray_stack, half * sizeof(char*));
+    atomic_store_explicit(&g_mark_pool_len, len + half, memory_order_relaxed);
+    vader_os_unlock(g_mark_lock);
+    memmove(w->gray_stack, w->gray_stack + half, (w->gray_len - half) * sizeof(char*));
+    w->gray_len -= half;
+}
+
+static void vader_gc_mark_drain(vader_worker_t* w) {
+    char* obj = NULL;
+    if (!g_mark_parallel) {
+        while (vader_gray_pop(w, &obj)) (void) vader_gc_scan_object(w, obj);
+        return;
+    }
+    while (vader_gray_pop(w, &obj)) {
+        (void) vader_gc_scan_object(w, obj);
+        if (atomic_load_explicit(&g_mark_idle, memory_order_relaxed) != 0u
+            && w->gray_len >= 2u * VADER_MARK_CHUNK
+            && atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) == 0u) {
+            vader_gc_mark_spill(w);
+        }
+    }
+}
+
+/* Mark until no marker holds work. `w` counts among the busy ones. */
+static void vader_gc_mark_work(vader_worker_t* w) {
+    for (;;) {
+        size_t i;
+        while ((i = atomic_fetch_add(&g_mark_next_share, 1u)) <= g_worker_count) {
+            vader_gc_mark_share(w, i);
+            vader_gc_mark_drain(w);
+        }
+        vader_gc_mark_drain(w);
+        bool idle = false;
+        vader_os_lock(g_mark_lock);
+        for (;;) {
+            size_t len = atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed);
+            if (len != 0u) {
+                size_t take = len < VADER_MARK_CHUNK ? len : VADER_MARK_CHUNK;
+                for (size_t k = 0; k < take; k++) vader_gray_push(w, g_mark_pool[len - take + k]);
+                atomic_store_explicit(&g_mark_pool_len, len - take, memory_order_relaxed);
+                if (idle) {
+                    __atomic_store_n(&g_mark_busy, g_mark_busy + 1u, __ATOMIC_RELAXED);
+                    atomic_fetch_sub(&g_mark_idle, 1u);
+                }
+                break;
+            }
+            if (!idle) {
+                idle = true;
+                __atomic_store_n(&g_mark_busy, g_mark_busy - 1u, __ATOMIC_RELAXED);
+                atomic_fetch_add(&g_mark_idle, 1u);
+            }
+            if (g_mark_busy == 0u) {
+                atomic_fetch_sub(&g_mark_idle, 1u);
+                vader_os_unlock(g_mark_lock);
+                return;
+            }
+            vader_os_unlock(g_mark_lock);
+            /* Wait off the lock for work in the pool or for the end. */
+            while (atomic_load_explicit(&g_mark_pool_len, memory_order_relaxed) == 0u
+                   && __atomic_load_n(&g_mark_busy, __ATOMIC_RELAXED) != 0u) {
+                vader_os_yield();
+            }
+            vader_os_lock(g_mark_lock);
+        }
+        vader_os_unlock(g_mark_lock);
+    }
+}
+
+/* Help the open phase of the major that stopped `w`, once per phase. */
+static void vader_gc_help(vader_worker_t* w) {
+    atomic_fetch_add(&g_gc_helpers, 1u);
+    vader_gc_help_fn fn = atomic_load(&g_gc_help);
+    size_t round = atomic_load(&g_gc_help_round);
+    if (fn != NULL && t_gc_help_seen != round) {
+        t_gc_help_seen = round;
+        fn(w);
+    }
+    atomic_fetch_sub(&g_gc_helpers, 1u);
+}
+
+/* Whether a phase of a major can take helpers. */
+static bool vader_gc_helped(void) {
+    return g_worker_count > 1u && g_gc_stop_guard != NULL;
+}
+
+/* Run a phase of a major from `w`, the world stopped: `own` on `w`, `help`
+ * on every stopped worker that comes, then wait for the helpers to leave. */
+static void vader_gc_run_phase(vader_worker_t* w, vader_gc_help_fn own, vader_gc_help_fn help) {
+    if (!vader_gc_helped()) {
+        own(w);
+        return;
+    }
+    vader_os_lock(g_gc_stop_guard);
+    t_gc_help_seen = atomic_fetch_add(&g_gc_help_round, 1u) + 1u;
+    atomic_store(&g_gc_help, help);
+    vader_os_cond_broadcast(g_gc_resumed);
+    vader_os_unlock(g_gc_stop_guard);
+    vader_scheduler_rouse_for_gc();
+    own(w);
+    atomic_store(&g_gc_help, NULL);
+    while (atomic_load(&g_gc_helpers) != 0u) vader_os_yield();
+}
+
+/* Join the mark, unless it ended. */
+static void vader_gc_mark_join(vader_worker_t* w) {
+    vader_os_lock(g_mark_lock);
+    bool join = g_mark_busy != 0u;
+    if (join) __atomic_store_n(&g_mark_busy, g_mark_busy + 1u, __ATOMIC_RELAXED);
+    vader_os_unlock(g_mark_lock);
+    if (!join) return;
+    w->cycle = VADER_CYCLE_MAJOR;
+    w->gray_len = 0;
+    vader_gc_mark_work(w);
+    w->cycle = VADER_CYCLE_NONE;
+}
+
+/* The mark of a major, from `w`, the world stopped. */
+static void vader_gc_mark_all(vader_worker_t* w) {
+    w->cycle = VADER_CYCLE_MAJOR;
+    w->gray_len = 0;
+    if (g_mark_lock == NULL) g_mark_lock = vader_os_lock_new();
+    g_mark_parallel = vader_gc_helped();
+    atomic_store(&g_mark_next_share, 0u);
+    atomic_store(&g_mark_pool_len, 0u);
+    atomic_store(&g_mark_idle, 0u);
+    g_mark_busy = 1u;
+    vader_gc_run_phase(w, vader_gc_mark_work, vader_gc_mark_join);
+    g_mark_parallel = false;
+}
+
 /* Whether `w` must stay stopped, now or once it stops. */
 static bool vader_gc_must_stop(const vader_worker_t* w) {
     if (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) return true;
@@ -918,6 +1116,12 @@ static VADER_NOINLINE void vader_gc_blocking(void (*op)(void* arg), void* arg, v
             if (atomic_load(&w->minor_due) != 0) {
                 vader_os_unlock(g_gc_stop_guard);
                 vader_gc_trace_if_due(w);
+                vader_os_lock(g_gc_stop_guard);
+                continue;
+            }
+            if (atomic_load(&g_gc_help) != NULL && t_gc_help_seen != atomic_load(&g_gc_help_round)) {
+                vader_os_unlock(g_gc_stop_guard);
+                vader_gc_help(w);
                 vader_os_lock(g_gc_stop_guard);
                 continue;
             }
@@ -1133,28 +1337,18 @@ void vader_major_collect(void) {
      * step 1 carry the pre-toggle value and are likewise re-marked below.) */
     g_mark_value = (g_mark_value == 1u) ? 2u : 1u;
 
-    /* 3. Mark. Old objects don't move: vader_gc_forward sets the mark bit and
-     * pushes to the gray worklist instead of copying. Seed from the roots of
-     * every worker + every young survivor (kept whole during the old pass;
-     * scanning them marks the old objects they reference), then drain the gray
-     * worklist for the transitive old->old closure. */
-    w->cycle = VADER_CYCLE_MAJOR;
-    w->gray_len = 0;
-    for (size_t i = 0; i < g_worker_count; i++) {
-        vader_worker_t* x = g_workers[i];
-        vader_gc_scan_roots(w, x);
-        (void) vader_gc_drain(w, x->young.from.base, &x->young.from);
-    }
-    vader_gc_scan_unstarted(w);
-    /* Conservatively mark old objects reachable only from C locals / registers
-     * (the shadow stack doesn't precisely root old refs, see the function).
-     * `VADER_GC_NO_CSTACK_SCAN=1` skips it so the gaps in the PRECISE rooting
-     * surface as failures instead of being papered over, see the flag. */
-    if (!g_gc_no_cstack_scan) {
-        vader_gc_each_stack(vader_gc_mark_range, w);
-    }
-    char* gray = NULL;
-    while (vader_gray_pop(w, &gray)) (void) vader_gc_scan_object(w, gray);
+    /* 3. Mark, shared with the stopped workers. Old objects don't move:
+     * vader_gc_forward sets the mark bit and pushes to the gray worklist instead
+     * of copying. Seed from the roots of every worker + every young survivor
+     * (kept whole during the old pass; scanning them marks the old objects they
+     * reference), then drain the gray worklists for the transitive old->old
+     * closure. Any marker may scan this worker's stack: from its spilled
+     * registers up, as for a worker stopped in `vader_gc_blocking`. */
+    jmp_buf regs;
+    VADER_SPILL_REGISTERS(regs);
+    w->stop_sp = (char*) &regs;
+    vader_gc_mark_all(w);
+    w->stop_sp = NULL;
 
     /* 4. Sweep: rebuild every free list from the unmarked slots, and take every
      * region back from the workers. What a worker allocated under the monitor is
