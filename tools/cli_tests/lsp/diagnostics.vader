@@ -204,8 +204,8 @@ test_the_server_publishes_each_diagnostic_once_as_the_command_prints_it :: fn() 
     keys: string[*]: []
     for d in diagnostics_for("once", source) {
         start :: ["range", "start"]
-        line :: int_at(d, start + ["line"])
-        column :: int_at(d, start + ["character"])
+        line :: int_at(d, [...start, "line"])
+        column :: int_at(d, [...start, "character"])
         keys.push("${code_of(d)}@${line}:${column}")
     }
     assert(keys.len() > 0, "diagnostics")

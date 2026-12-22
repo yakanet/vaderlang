@@ -962,38 +962,12 @@ cut_or_null :: fn(count: i64, may_be_cut: bool) -> i64 | null {
     return null
 }
 
-BEHAVIOURS: Behaviour[]: [
-    .ReadsNothing,
-    .ReadsPart,
-    .ReadsAll,
-    .Echoes,
-    .WritesBadField,
-    .DeclaresTooLong,
-    .FailsToRead,
-    .AnswersInterim,
-    .RewritesRequest,
-]
-
-SHAPES: Shape[]: [
-    .NoBody,
-    .Length,
-    .Chunks,
-    .Expects,
-    .TooLongToSkip,
-    .CutShort,
-    .BadChunk,
-    .BadChunkThenLastChunk,
-    .Closes,
-    .Http10,
-    .Http10KeepAlive,
-]
-
 @test
 test_whatever_a_handler_does_a_body_is_never_a_request :: fn() -> void {
     limits :: Limits { .unread_body = 128 }
-    for shape in SHAPES {
+    for shape in Shape {
         wire :: framed(shape, 0) + framed(shape, 1) + framed(shape, 2)
-        for behaviour in BEHAVIOURS {
+        for behaviour in Behaviour {
             for size in CUTS {
                 script :: Script { .behaviour }
                 result :: served(wire, (request) -> script.handle(request), size, limits)

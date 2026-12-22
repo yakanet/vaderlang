@@ -97,7 +97,7 @@ check_example :: fn(
 
 // What `vader run` prints for the example `name`.
 vm_example_run :: fn(name: string, run: ExampleRun) -> ProcessResult | CaseFailure {
-    argv :: ["run"] + run.flags + [example_input(name)] + run.args
+    argv :: ["run", ...run.flags, example_input(name), ...run.args]
     return ran_or_failure(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
 }
 
@@ -108,7 +108,7 @@ native_example_run :: fn(
     scratch: string,
 ) -> ProcessResult | CaseFailure {
     binary :: executable_path("${scratch}/${name}")
-    argv :: ["build"] + run.flags + ["--out=${binary}", example_input(name)]
+    argv :: ["build", ...run.flags, "--out=${binary}", example_input(name)]
     built :: ran_or_failure(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else return built
     if built.exit != 0 {
@@ -116,7 +116,7 @@ native_example_run :: fn(
             .message = "`vader build` exited with ${built.exit}:\n${built.stderr}",
         }
     }
-    return ran_or_failure(run_command([binary] + run.args))
+    return ran_or_failure(run_command([binary, ...run.args]))
 }
 
 // The run `ran`, or the failure of a case whose command did not run to its end.

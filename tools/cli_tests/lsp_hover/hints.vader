@@ -353,7 +353,7 @@ distinct_sorted :: fn(heads: string[*]) -> string[*] =
 test_hover_documents_every_op_of_the_text_bytecode :: fn() -> void {
     printed :: printed_heads()
     assert(printed.len() > 100, "${printed.len()} ops printed")
-    ordered :: distinct_sorted(snapshot_heads() + printed)
+    ordered :: distinct_sorted([...snapshot_heads(), ...printed])
     source :: ordered.map((head) -> "  ${head}").collect().join("\n") + "\n"
     queries: Query[*]: []
     for i in 0..<ordered.len() {

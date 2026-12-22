@@ -57,7 +57,7 @@ export Fix :: struct {
 /// @param d    a diagnostic.
 /// @param fix  a way to make it go away.
 export with_fix :: fn(d: Diagnostic, fix: Fix) -> Diagnostic =
-    Diagnostic { ...d, .fixes = d.fixes + [fix] }
+    Diagnostic { ...d, .fixes = [...d.fixes, fix] }
 
 /// The file every edit of `fix` names, or null when it has none or names several:
 /// a fix is applied to one file.

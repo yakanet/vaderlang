@@ -201,21 +201,6 @@ export sites_of :: fn(sites: CallSites, role: CallRole) -> Map<i64, Callee> = ma
     .MethodValue -> sites.method_values
 }
 
-/// Every role, for a reader that walks them all : a role added to `CallRole` is
-/// added here.
-export all_roles :: fn() -> CallRole[*] = [
-    .Call,
-    .Operator,
-    .IndexRead,
-    .IndexWrite,
-    .Into,
-    .IterInto,
-    .IterNext,
-    .Display,
-    .Reference,
-    .MethodValue,
-]
-
 /// The declarations `callee` runs by name: a known fn's, each of a structural
 /// `==`'s ; none for a member dispatched per instance or at run time, a value, a
 /// built-in operation or an unsettled site.

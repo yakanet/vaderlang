@@ -438,7 +438,7 @@ test_a_breakpoint_in_a_task_stops_that_thread_and_each_thread_shows_its_stack ::
     // Asked twice, a stack names the same frames, and no two frames of a pause
     // share an id.
     assert_eq(ids_of(stack_of(traces[2])).join(" "), ids_of(task).join(" "))
-    every :: ids_of(task) + ids_of(main)
+    every :: [...ids_of(task), ...ids_of(main)]
     distinct :: Set<string> {}
     distinct.add_all(every)
     assert_eq(distinct.len(), every.len())
@@ -452,7 +452,7 @@ test_the_frames_of_a_thread_that_did_not_stop_have_scopes_variables_and_hovers :
     // so a first session reads the id a second one asks about.
     stop: [string, string][*]: [["stackTrace", on_thread(2)], ["stackTrace", on_thread(1)]]
     resume: [string, string][*]: [["continue", "{}"]]
-    first :: debug("parked_ids", TASKS, [TASK_PRINT], stop + resume)
+    first :: debug("parked_ids", TASKS, [TASK_PRINT], [...stop, ...resume])
     main :: stack_of(responses_to(first, "stackTrace")[1])
     frame :: int_at(outermost(main), ["id"])
     asked: [string, string][*]: [
@@ -461,7 +461,7 @@ test_the_frames_of_a_thread_that_did_not_stop_have_scopes_variables_and_hovers :
         ["evaluate", hover("answer", frame)],
         ["variables", variables_of(frame)],
     ]
-    frames :: debug("parked", TASKS, [TASK_PRINT], stop + asked + resume)
+    frames :: debug("parked", TASKS, [TASK_PRINT], [...stop, ...asked, ...resume])
     scopes :: array_at(response_to(frames, "scopes"), ["body", "scopes"])
     assert_eq(int_at(scopes[0], ["variablesReference"]), frame)
     listed :: variables_in(response_to(frames, "variables"))

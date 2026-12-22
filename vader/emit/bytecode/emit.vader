@@ -709,7 +709,7 @@ declared_traits_at :: fn(ctx: EmitterCtx, membership: Map<i32, string[*]>, index
     symbol :: nominal_symbol(held) else return []
     own :: membership[symbol.id] else []
     if held is EnumType {
-        return ENUM_BUILTIN_TRAITS + own
+        return [...ENUM_BUILTIN_TRAITS, ...own]
     }
     return own
 }

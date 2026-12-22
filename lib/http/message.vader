@@ -347,18 +347,7 @@ import "std/testing"
 
 @test
 test_method_named_reads_what_a_method_writes :: fn() -> void {
-    for method in [
-        Method.Get,
-        Method.Head,
-        Method.Post,
-        Method.Put,
-        Method.Delete,
-        Method.Connect,
-        Method.Options,
-        Method.Trace,
-        Method.Patch,
-        Method.Query,
-    ] {
+    for method in Method {
         assert(method_named("${method}") == method, "${method} names itself")
     }
 }

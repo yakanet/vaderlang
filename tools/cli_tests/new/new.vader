@@ -106,7 +106,7 @@ test_each_build_shape_writes_what_it_says_and_only_that :: fn() -> void {
     for shape in shapes {
         assert_eq(vader(["new", "--build=${shape.0}", shape.0], workspace).exit, 0)
         dir :: "${workspace}/${shape.0}"
-        assert(holds(dir, ["src/main.vader", ".gitignore"] + shape.1), "what `${shape.0}` writes")
+        assert(holds(dir, ["src/main.vader", ".gitignore", ...shape.1]), "what `${shape.0}` writes")
         for absent in shape.2 {
             assert(!exists("${dir}/${absent}"), "`${shape.0}` writes no `${absent}`")
         }

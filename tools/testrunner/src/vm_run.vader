@@ -61,7 +61,7 @@ linked_image :: fn(file: Path) -> string | CaseFailure {
 // The program of `file`, prepared as `request` asks, or why it does not build.
 program_of :: fn(file: Path, request: BuildRequest) -> CfgBytecode | CaseFailure {
     prepared :: prepare_program(file, request)
-    diagnostics :: prepared.pre_diags + prepared.lower_diags
+    diagnostics :: [...prepared.pre_diags, ...prepared.lower_diags]
     if any_error_diag(diagnostics) {
         return CaseFailure {
             .message = "the program does not build:\n${diagnostics.dump_diagnostics_with_file()}",

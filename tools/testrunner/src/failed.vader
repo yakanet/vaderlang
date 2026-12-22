@@ -54,7 +54,7 @@ next_record :: fn(previous: string[], cases: Case[], failing: string[*]) -> stri
             ran.add(record_line(path, phase))
         }
     }
-    return previous.filter((line) -> line !in ran).collect() + failing
+    return [...previous.filter((line) -> line !in ran), ...failing]
 }
 
 // The cases of `cases` that `record` names, each narrowed to its recorded stages.

@@ -87,7 +87,7 @@ executable_path :: fn(base: string) -> string = "${base}.exe"
 export run_vader :: fn(
     args: string[],
     options: RunOptions = RunOptions {},
-) -> ProcessResult | ProcessError = run_command([vader_binary()] + args, options)
+) -> ProcessResult | ProcessError = run_command([vader_binary(), ...args], options)
 
 /// Run `vader` with `args` in `dir`, against the toolchain of the repository
 /// (`toolchain_env`), as a project outside it is built; a command that cannot be
@@ -106,7 +106,7 @@ export vader_in :: fn(
 ) -> ProcessResult {
     options :: RunOptions {
         .cwd = dir,
-        .env = toolchain_env() + env,
+        .env = [...toolchain_env(), ...env],
         .timeout,
     }
     ran :: run_vader(args, options) else panic(ran.message())
@@ -123,13 +123,13 @@ export vader_in :: fn(
 export spawn_vader :: fn(
     args: string[],
     options: RunOptions = RunOptions {},
-) -> ChildProcess | ProcessError = spawn_command([vader_binary()] + args, options)
+) -> ChildProcess | ProcessError = spawn_command([vader_binary(), ...args], options)
 
 // Start `argv` where `options` says, its environment without `VADER_HOME` but
 // for the changes of `options`.
 spawn_command :: fn(argv: string[], options: RunOptions) -> ChildProcess | ProcessError {
     changes: [string, string | null][]: [[HOME_VARIABLE, null]]
-    spawned :: SpawnOptions { .cwd = options.cwd, .env = changes + options.env }
+    spawned :: SpawnOptions { .cwd = options.cwd, .env = [...changes, ...options.env] }
     return spawn_interactive(argv, spawned)
 }
 
@@ -298,7 +298,7 @@ export ran_of :: fn(ran: ProcessResult | ProcessError) -> Ran {
 /// @error         `ProcessError` when the build fails, its stderr in the message.
 export build_binary :: fn(name: string, flags: string[], source: string) -> string | ProcessError {
     binary :: executable_path("${scratch_dir(name)}/${name}")
-    argv :: ["build"] + flags + ["--out=${binary}", source]
+    argv :: ["build", ...flags, "--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else return built
     return binary

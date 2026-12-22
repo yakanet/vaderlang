@@ -42,8 +42,8 @@ was missing from it.
 
 - A flag on the elements, or a unary `...` expression: every reader that forgets
   it compiles, and takes the array for an element.
-- Rewriting to `+` in the parser: it walks arrays only, and builds one array per
-  operator.
+- Rewriting to `+` between arrays in the parser: it joins arrays only, and builds one
+  array per operator.
 - Measuring the exact length first: an entry can change an array spread before it,
   so the length read ahead is not the one copied.
 - Refusing the spread of an iterator without a known length: `[...it]` would be
@@ -55,4 +55,7 @@ The effect analysis sees each element pass from the array to the literal, so a
 task that writes an element through one and a task that writes it through the
 other are refused.
 
-`+` between arrays does part of the same work. It stays.
+`+` between arrays did part of the same work and is removed: `[...a, ...b]` is the one
+way to join arrays. It builds one array however many are joined, where `a + b + c`
+built one per operator, and it cannot be read as an addition element by element. The
+effect analysis did not follow an element through `+`, a call like another.

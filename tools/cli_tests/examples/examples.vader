@@ -26,7 +26,7 @@ assert_builds :: fn(name: string, flags: string[*]) -> void {
         return
     }
     binary :: executable_path("${scratch_dir("windowed_${name}")}/${name}")
-    argv :: ["build"] + flags + ["--out=${binary}", "examples/${name}"]
+    argv :: ["build", ...flags, "--out=${binary}", "examples/${name}"]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else panic(built.message())
 }

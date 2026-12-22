@@ -383,7 +383,7 @@ recorded_fns :: fn(
     typed: TypedProgram, traits: Map<string, AST.TraitDecl>,
 ) -> Map<i64, RecordedFns> {
     out :: Map<i64, RecordedFns> {}
-    for role in all_roles() {
+    for role in CallRole {
         for [id, callee] in sites_of(typed.call_sites, role) {
             for named in callee_decls(callee, traits) {
                 decl :: AST.body_source(named)

@@ -1783,13 +1783,12 @@ push_op_undefined :: fn(e: AST.BinaryExpr, left: Type, right: Type, diags: Diagn
     if left is UnresolvedType || right is UnresolvedType {
         return
     }
-    diags.push(
-        typecheck_error(
-            .OperatorNotDefined,
-            e.span,
-            "`${AST.binary_op_symbol(e.op)}` is not defined for `${display_type(left)}` and `${display_type(right)}`",
-        ),
-    )
+    operands :: "`${display_type(left)}` and `${display_type(right)}`"
+    detail := "`${AST.binary_op_symbol(e.op)}` is not defined for ${operands}"
+    if e.op == .Add && array_backing(left) != null && array_backing(right) != null {
+        detail += ": join two arrays with `[...a, ...b]`"
+    }
+    diags.push(typecheck_error(.OperatorNotDefined, e.span, detail))
 }
 
 // ---- tests ----------------------------------------------------------------

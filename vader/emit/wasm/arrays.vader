@@ -43,13 +43,10 @@ HEADER_SHARED: i32: 6
 // The `element` of an array whose elements are held by reference.
 REFERENCE_ELEMENT: i32: -1
 
-// The ways of storing elements, an array type each.
-STORAGES: WasmStorageType[]: [.I8, .I16, .I32, .I64, .F32, .F64, .EqRef]
-
-// Add the storage types, then the header, and list the boxed classes `m` makes
-// arrays of: an erased access reaches no other.
+// Add an array type for each way of storing elements, then the header, and list the
+// boxed classes `m` makes arrays of: an erased access reaches no other.
 add_array_types :: fn(gc: GcTypes, m: Bc.BytecodeModule) -> void {
-    for storage in STORAGES {
+    for storage in WasmStorageType {
         gc.storages[storage] = gc.add_type(WasmArrayType { .element = storage })
     }
     header: WasmField[*]: [

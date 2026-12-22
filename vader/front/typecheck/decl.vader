@@ -520,7 +520,7 @@ is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
 // A `@c` that gives none of its fields, on a parameter of `decl` or its result,
 // says nothing of what C does.
 refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[*]) -> void {
-    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
+    sites :: [...decl.params.map((p) -> p.decorators), decl.result_decorators]
     for decorators in sites {
         for d in decorators {
             if AST.is_compiler(d, .C) && d.args.len() == 0 {

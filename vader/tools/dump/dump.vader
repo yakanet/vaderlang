@@ -174,15 +174,16 @@ pipeline_diags_in_scope :: fn(
     extra: Diagnostic[],
     scope: string[],
 ) -> Diagnostic[*] {
-    all :: gather_pipeline_diags(pipeline) + extra
+    all :: [...gather_pipeline_diags(pipeline), ...extra]
     return filter_diags_in_scope(all, in_scope_diag_files(pipeline.loaded, scope))
 }
 
 // The diagnostics of a bytecode or C dump, kept to the modules under inspection
 // through the file set `CfgBytecode.in_scope_files` holds.
-bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[*] =
-    filter_diags_in_scope(b.pre_diags, b.in_scope_files)
-        + filter_diags_in_scope(b.lower_diags, b.in_scope_files)
+bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[*] = [
+    ...filter_diags_in_scope(b.pre_diags, b.in_scope_files),
+    ...filter_diags_in_scope(b.lower_diags, b.in_scope_files),
+]
 
 // `text`, then `diags` as one `# Diagnostics` block when there are any.
 with_diags :: fn(text: string, diags: Diagnostic[]) -> StageOutput {

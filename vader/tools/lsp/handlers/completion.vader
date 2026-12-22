@@ -54,7 +54,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             }
             if follows_at_sign(li.source, offset) {
                 declared :: declared_decorator_items(state, uri, idx, offset, null)
-                return completion_list(builtin_items() + declared)
+                return completion_list([...builtin_items(), ...declared])
             }
             qualifier :: decorator_alias_before(li.source, offset)
             if qualifier != null {
@@ -146,10 +146,11 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             // what is typed: the list is incomplete, the client asks again as the
             // name grows.
             to_import :: import_candidate_items(state, file_path, idx, offset, seen)
+            offered :: [...items, ...to_import]
             if arguments.more == .Functions {
-                return completion_list(functions_and_fields(items + to_import), to_import.len() > 0)
+                return completion_list(functions_and_fields(offered), to_import.len() > 0)
             }
-            return completion_list(items + to_import, to_import.len() > 0)
+            return completion_list(offered, to_import.len() > 0)
         }
     }
 }
@@ -458,7 +459,7 @@ member_completion :: fn(
     receiver :: subtract_type(recv_type, TY_NULL)
     scope :: () -> scope_names(cached, idx, line0 + 1, dot_col)
     to_import :: import_method_items(state, file_path, idx, receiver, typed, seen, scope)
-    return completion_list(items + to_import, to_import.len() > 0)
+    return completion_list([...items, ...to_import], to_import.len() > 0)
 }
 
 // The fields of the struct `t` by name, none for any other type.

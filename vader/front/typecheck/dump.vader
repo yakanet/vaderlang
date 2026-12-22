@@ -240,7 +240,7 @@ export dump_call_sites_project :: fn(
 // record could not settle.
 dump_call_sites :: fn(m: DumpedModule) -> string {
     sites: DumpedSite[*]: []
-    for role in all_roles() {
+    for role in CallRole {
         for [id, callee] in sites_of(m.typed.call_sites, role) {
             sites.push(DumpedSite { .span = node_span(m, id), .role, .callee })
         }

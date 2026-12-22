@@ -241,7 +241,7 @@ import "std/testing"
 
 @test test_character_ascii_all_encodings :: fn() -> void {
     // Pure ASCII : character == byte offset in every encoding.
-    for enc in [PositionEncoding.Utf8, PositionEncoding.Utf16, PositionEncoding.Utf32] {
+    for enc in PositionEncoding {
         li :: new_line_index("abc def", enc)
         assert_eq(li_character(li, 0, 4), 4)   // 'd'
     }

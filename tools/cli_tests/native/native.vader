@@ -175,11 +175,11 @@ build_and_run :: fn(
     args: string[] = [],
 ) -> Ran | ProcessError {
     binary :: build_binary(name, flags, source) else return binary
-    return ran_of(run_command([binary] + args))
+    return ran_of(run_command([binary, ...args]))
 }
 
 vm_run :: fn(program: string, args: string[] = []) -> Ran =
-    ran_of(run_vader(["run", program] + args, RunOptions { .timeout = LONG_TIMEOUT }))
+    ran_of(run_vader(["run", program, ...args], RunOptions { .timeout = LONG_TIMEOUT }))
 
 // The `# stdout` section of the `vm.snapshot` of the snippet in `dir`.
 vm_stdout :: fn(dir: string) -> string {
@@ -346,7 +346,7 @@ test_a_singleton_called_again_by_its_own_body_stops_a_native_build :: fn() -> vo
 // The C `vader build --emit=c` writes for `source`, with `flags`.
 emitted_c :: fn(name: string, flags: string[*], source: string) -> string {
     out :: "${scratch_dir(name)}/program.c"
-    argv :: ["build", "--emit=c", "--no-split", "--out=${out}"] + flags + [source]
+    argv :: ["build", "--emit=c", "--no-split", "--out=${out}", ...flags, source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else panic(built.message())
     c :: read_file_string(out) else panic(c.message())

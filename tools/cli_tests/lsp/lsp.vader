@@ -217,8 +217,7 @@ export drive :: fn(
 ) -> JsonValue[*] {
     dir :: scratch_dir("lsp_${name}")
     file :: "${dir}/${project.name}"
-    document: [string, string][]: [[project.name, source]]
-    write_files(dir, document + project.files)
+    write_files(dir, [[project.name, source], ...project.files])
     uri :: file_uri(file)
     sent: string[*]: [initialize(1, dir, project.capabilities), INITIALIZED]
     for opened in project.opened {
@@ -230,7 +229,7 @@ export drive :: fn(
     }
     sent.push(SHUTDOWN)
     sent.push(EXIT)
-    answered :: exchange(["lsp"] + project.args, sent)
+    answered :: exchange(["lsp", ...project.args], sent)
     results: JsonValue[*]: []
     for i in 0..<queries.len() {
         results.push(result_of(answered, 100 + i))
@@ -375,14 +374,14 @@ export display_spot :: fn(spot: Spot) -> string = "${spot.line}:${spot.character
 /// @param value  a message, or a part of one.
 /// @param path   the members leading to the position, `["range", "start"]` say.
 export position_at :: fn(value: JsonValue, path: string[]) -> string =
-    "${int_at(value, path + ["line"])}:${int_at(value, path + ["character"])}"
+    "${int_at(value, [...path, "line"])}:${int_at(value, [...path, "character"])}"
 
 /// The range at `path` in `value`, as `<line>:<character>-<line>:<character>`.
 ///
 /// @param value  a message, or a part of one.
 /// @param path   the members leading to the range, `[]` for `value` itself.
 export range_at :: fn(value: JsonValue, path: string[]) -> string =
-    "${position_at(value, path + ["start"])}-${position_at(value, path + ["end"])}"
+    "${position_at(value, [...path, "start"])}-${position_at(value, [...path, "end"])}"
 
 /// Where the range of `item`, a location or a text edit, starts, as
 /// `<line>:<character>`.
@@ -396,7 +395,7 @@ export start_of :: fn(item: JsonValue) -> string = position_at(item, ["range", "
 /// @param entry  the file dumped, relative to the repository.
 /// @param flags  the options given before it.
 export bytecode_dump :: fn(entry: string, flags: string[] = []) -> string {
-    argv :: ["dump", "--stage=bytecode"] + flags + [entry]
+    argv :: ["dump", "--stage=bytecode", ...flags, entry]
     dumped :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else panic(dumped.message())
     return dumped.stdout

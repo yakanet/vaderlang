@@ -484,7 +484,7 @@ with_crossing :: fn(declared: AST.Decorator[*], written: AST.Decorator[]) -> AST
     if crossing.len() == 0 {
         return declared
     }
-    return declared.filter(d -> !AST.is_compiler(d, .C)).collect() + crossing
+    return [...declared.filter(d -> !AST.is_compiler(d, .C)), ...crossing]
 }
 
 /// A `@target`'s parsed selectors, plus whether it was written bare.

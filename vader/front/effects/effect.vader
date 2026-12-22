@@ -647,16 +647,7 @@ test_joined_onto_everywhere_stays_everywhere :: fn() -> void {
 
 @test
 test_a_plain_access_has_no_destination :: fn() -> void {
-    effects :: [
-        Effect.Assigned,
-        Effect.Resized,
-        Effect.Shrunk,
-        Effect.Stored,
-        Effect.Returned,
-        Effect.Unknown,
-        Effect.Handed,
-    ]
-    for effect in effects {
+    for effect in Effect {
         a :: Access { .path = ROOT, .effect }
         destination :: ParamEffects {}.destination_in(a) else -1
         assert(destination == NO_DESTINATION, "a plain ${effect_label(effect)} access")

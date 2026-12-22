@@ -133,7 +133,7 @@ export gather_pipeline_diags :: fn(pipeline: EvaluatedPipeline) -> Diagnostic[*]
 /// @param pre    the front end's diagnostics (`CfgBytecode.pre_diags`).
 /// @param lower  the lowering's and the back end's (`CfgBytecode.lower_diags`).
 export flush_build_diags :: fn(pre: Diagnostic[], lower: Diagnostic[]) -> bool {
-    all :: pre + lower
+    all :: [...pre, ...lower]
     print_diagnostics(all)
     return !any_error_diag(all)
 }
@@ -369,7 +369,7 @@ export prepare_cfg_bytecode_from :: fn(
     }
     passes :: CfgPassOptions { .verify, .prove_bounds }
     module :: cfg_to_bytecode(pruned, module_name_from_file(file), opts, back_end_diags, passes)
-    lower_diags :: le.lower_diags + back_end_diags
+    lower_diags :: [...le.lower_diags, ...back_end_diags]
     return CfgBytecode {
         .entry          = le.entry,
         .pre_diags      = le.pre_diags,

@@ -57,7 +57,7 @@ kinds :: fn(events: JsonValue[]) -> string =
 
 // The lines `vader test` with `args` printed, which must succeed.
 listed :: fn(args: string[], options: RunOptions = RunOptions {}) -> string {
-    ran :: succeeded(run_vader(["test"] + args, options)) else panic(ran.message())
+    ran :: succeeded(run_vader(["test", ...args], options)) else panic(ran.message())
     return ran.stdout.trim()
 }
 

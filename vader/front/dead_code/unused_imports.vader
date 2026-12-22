@@ -159,7 +159,7 @@ impls_run :: fn(
     // Every table is keyed by the id of an expression (the call, the operands'
     // operator, the indexed value, the iterable, the interpolated value) or of the
     // `[...]` pattern that takes a value through its `into`.
-    tables :: all_roles().map((role) -> sites_of(typed.call_sites, role)).collect()
+    tables :: [...CallRole].map((role) -> sites_of(typed.call_sites, role)).collect()
     for d in file.program.decls {
         AST.inspect(d, (n) -> note_site(n, tables, module_of_file, run))
     }

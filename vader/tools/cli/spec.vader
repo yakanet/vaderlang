@@ -583,7 +583,7 @@ export positional_noun :: fn(cmd: CommandSpec) -> string {
 ///
 /// @param cmd  the action being parsed.
 /// @return     the action's own flags first, then `COMMON_FLAGS`.
-export command_specs :: fn(cmd: CommandSpec) -> FlagSpec[*] = cmd.flags + COMMON_FLAGS
+export command_specs :: fn(cmd: CommandSpec) -> FlagSpec[*] = [...cmd.flags, ...COMMON_FLAGS]
 
 // ---- tests ----------------------------------------------------------------
 

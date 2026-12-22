@@ -194,7 +194,7 @@ bake_decl :: fn(
         cycle :: reentered_callees(outcome.frames, by_callee)
         if cycle != null {
             report_cycle(cycle, by_callee, diags)
-            return [mangle] + cycle
+            return [mangle, ...cycle]
         }
         diags.push(comptime_error(.EvaluationPanic, vr.span, outcome.trap.message))
         return [mangle]

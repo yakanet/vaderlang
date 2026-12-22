@@ -2642,9 +2642,9 @@ parse_destructure_assign :: fn(p: Parser) -> DestructureAssignStmt {
             p.error(.RestNotLast, rest.span, "")
         }
     }
-    // `[a, b] += v` would desugar to array CONCATENATION: four elements, of
-    // which the write keeps two. Refused, then read as a plain `=` so the rest
-    // of the statement is still checked.
+    // `[a, b] += v` would read the pattern as an array, which no operator adds to.
+    // Refused, then read as a plain `=` so the rest of the statement is still
+    // checked.
     if p.peek().kind.compound_op().matched {
         op :: p.advance()
         p.error(.CompoundAssignToPattern, p.span_of(start, op),

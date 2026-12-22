@@ -24,7 +24,7 @@ import "tools/cli_tests/rpc"
 moved_project :: fn(name: string, files: [string, string][]) -> string {
     dir :: scratch_dir("lsp_file_operations_${name}")
     manifest: [string, string][*]: [["vader.json", "{ \"name\": \"moves\" }\n"]]
-    write_files(dir, manifest + files)
+    write_files(dir, [...manifest, ...files])
     return dir
 }
 

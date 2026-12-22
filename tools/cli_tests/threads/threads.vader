@@ -26,7 +26,7 @@ Engine :: enum {
     Vm,
 }
 
-ENGINES: Engine[]: [.Debug, .Release, .Vm]
+ENGINES :: [...Engine]
 
 // Those that run threads on several workers.
 NATIVE: Engine[]: [.Debug, .Release]
@@ -98,7 +98,7 @@ run_case :: fn(
 ) -> Ran | null {
     changes: [string, string | null][]: [["THREADS_CASE", name], ["VADER_GC_POISON", "1"]]
     options :: RunOptions {
-        .env = changes + env,
+        .env = [...changes, ...env],
         .feed,
         .timeout = LONG_TIMEOUT,
     }

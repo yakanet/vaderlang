@@ -211,7 +211,7 @@ decorator_argument_items :: fn(
         return DecoratorArgumentItems { .items = names }
     }
     values :: field_value_items(cached.result.typed, idx, offset, fields[active].1)
-    return DecoratorArgumentItems { .items = names + values.items, .more = values.more }
+    return DecoratorArgumentItems { .items = [...names, ...values.items], .more = values.more }
 }
 
 // The items `name = ` of the fields an argument may still give: none past an

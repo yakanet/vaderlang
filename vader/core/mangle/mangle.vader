@@ -313,9 +313,6 @@ lifted_prefix :: fn(kind: LiftedKind, is_env: bool) -> string = match kind {
     .Method    -> if is_env { "__method_env_" } else { "__method_" }
 }
 
-// Every kind of lifted function.
-LIFTED_KINDS: LiftedKind[]: [.Lambda, .Defer, .Generator, .Method]
-
 /// The name of the state struct of the generator function `fn_name`, its
 /// overload suffix after: `$genstate_count`. The leading `$` keeps it from any
 /// name the source declares.
@@ -360,7 +357,7 @@ export lifted_module_part :: fn(mangled: string) -> string {
     if !mangled.starts_with("__") {
         return ""
     }
-    for kind in LIFTED_KINDS {
+    for kind in LiftedKind {
         // The environment's prefix extends the function's: tested first.
         if mangled.starts_with(lifted_prefix(kind, true)) {
             return ""

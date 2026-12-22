@@ -1,0 +1,10 @@
+// T3017: `+` joins no arrays, whatever their kinds: a spread does.
+module "snippet"
+
+main :: fn() -> i32 {
+    a: i32[]: [1, 2]
+    b: i32[2]: [3, 4]
+    refused :: a + b
+    joined :: [...a, ...b]
+    return i32(refused.len() + joined.len())
+}

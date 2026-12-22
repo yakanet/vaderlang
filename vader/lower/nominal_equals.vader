@@ -65,11 +65,11 @@ stored_traits :: fn(
     project_ctx: LowerProjectCtx,
 ) -> string[*] {
     if t is EnumType {
-        return ENUM_BUILTIN_TRAITS + (membership[t.symbol.id] else [])
+        return [...ENUM_BUILTIN_TRAITS, ...(membership[t.symbol.id] else [])]
     }
     if t is DistinctType {
         own :: membership[t.symbol.id] else []
-        return own + stored_traits(t.backing, membership, project_ctx)
+        return [...own, ...stored_traits(t.backing, membership, project_ctx)]
     }
     out: string[*]: []
     for entry in project_ctx.impls.impls_on(impl_base_key(t)) {

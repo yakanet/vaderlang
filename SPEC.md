@@ -917,7 +917,7 @@ pair :: [1, 2]                 // an i32[2]: a literal alone has its own length
 
 An array has one of three kinds, written after its element type:
 
-- `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`, `[...xs, x]`.
+- `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `[...xs, x]`.
 - `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error. A repetition with a literal count fills one: `buf: u8[256]: [0] * 256` (§4 *Repeat / preallocate: `[lhs] * n`*).
 - A `T[N]` takes a name as any type does: `Date :: i32[3]` declares a distinct type over it, and `@alias` names the array itself. Written after a value, `xs[3]` stays an index.
 - `T[]` is a slice, a view on the elements of an array: it reads and writes them, and never grows. `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 and at the length.
@@ -4701,7 +4701,6 @@ It also declares:
 #### Implementations on primitive types
 
 ```vader
-[1, 2] + [3]                     // [1, 2, 3]: a new array
 2 in [1, 2, 3]                   // true: T[] implements Contains<T>
 'x'.step()                       // 'y'
 (42).hash()                      // called like any other impl
@@ -4719,7 +4718,7 @@ remainder(7, 2)                  // error: i32 does not implement Rem
 | `Hash`, `Comparable` | The integers, `char` and `string`. |
 | `Step` | The integers and `char`. |
 | `Add`, `Sub`, `Mul`, `Div` | Every numeric primitive. |
-| `Add` | Also `string` and `T[]`, for concatenation. |
+| `Add` | Also `string`, for concatenation. |
 | `Zero`, `One` | Every numeric primitive. |
 | `FloatBits`, `Float32Bits` | `f64` and `f32`. |
 | `BitsFloat`, `Bits32Float` | `u64` and `u32`. |
@@ -4730,7 +4729,7 @@ remainder(7, 2)                  // error: i32 does not implement Rem
 | `Into<string>` | Every type that implements `Display`. |
 
 - No primitive implements `Rem`: `%` on numbers is built in.
-- `a + b` on two strings or two arrays is a new value, `a`'s elements then `b`'s; neither operand changes.
+- `a + b` on two strings is a new string, `a` then `b`. Two arrays are joined by a spread, `[...a, ...b]` (§4 *Spread: `[a, ...xs, b]`*).
 - Two equal strings have the same hash on every backend. The hash value is not otherwise specified.
 - A primitive's impl is also reached through a bound `T: Hash` (§4 *Method dispatch on trait values*).
 - The substring test `sub in s` comes from `string implements Contains<string>`, in `std/string`, not in the prelude.

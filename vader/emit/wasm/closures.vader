@@ -123,7 +123,7 @@ entry_call :: fn(ctx: ModuleCtx, value: i32, arguments: WasmExpression[]) -> Was
     environment :: struct_get(closure, CLOSURE_ENVIRONMENT, local_get(value))
     slot :: struct_get(closure, CLOSURE_SLOT, local_get(value))
     indirect :: CallIndirect { .type_index = ctx.types.intern(entry_signature(arguments.len())) }
-    return apply(indirect, arguments + [environment, slot])
+    return apply(indirect, [...arguments, environment, slot])
 }
 
 // The signature of every entry of `count` arguments: each boxed, then the

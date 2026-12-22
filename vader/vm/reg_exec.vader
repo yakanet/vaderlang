@@ -1432,7 +1432,7 @@ array_module :: fn(ops: string[*]) -> bc.BytecodeModule | null {
         "local a ref", "i32.const 1", "i32.const 2", "i32.const 3", "array.new 1 3", "local.set 0",
     ]
     body := ""
-    for op in setup + ops {
+    for op in [...setup, ...ops] {
         body = "${body}  ${op}\n"
     }
     header :: "module demo\ntype 0 scalar i32\ntype 1 array 0\nfn 0 main () -> i32\n"

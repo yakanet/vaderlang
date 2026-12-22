@@ -103,12 +103,14 @@ ast_of :: fn(o: Options, target: string[]) -> string | null = run_compiler(o, ta
 // them (`macros.vader`); `with_probe` tells the two apart. The probe is dumped
 // alone: the AST of the headers is not dumped again.
 probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[*] | null {
-    names :: macro_names(defines, o.macro_prefixes, o.only)
-        + buffers_of(v).map(key -> size_expression(v.translator, key)).collect()
+    names :: [
+        ...macro_names(defines, o.macro_prefixes, o.only),
+        ...buffers_of(v).map(key -> size_expression(v.translator, key)),
+    ]
     if names.is_empty() {
         return []
     }
-    flags :: AST_FLAGS + ["-Xclang", "-ast-dump-filter=${PROBE_PREFIX}"]
+    flags :: [...AST_FLAGS, "-Xclang", "-ast-dump-filter=${PROBE_PREFIX}"]
     // An enumerator a macro which is no integer leaves in error, and the
     // compiler fails: the dump holds the others all the same.
     r :: compiled(o, target, flags, probe_source(names)) else return null

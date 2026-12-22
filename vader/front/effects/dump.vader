@@ -90,17 +90,7 @@ access_label :: fn(paths: PathTable, a: Access, name: string) -> string {
 write_frozen :: fn(sb: StringBuilder, frozen: FrozenSite[], scope: string[]) -> void {
     sites :: frozen.filter((site) -> module_in_scope(site.module, scope)).collect()
     sb.append("\n# frozen\n")
-    kinds :: [
-        FrozenKind.WriteFault,
-        FrozenKind.CallFault,
-        FrozenKind.UnknownCall,
-        FrozenKind.Copy,
-        FrozenKind.ElidedCopy,
-        FrozenKind.SharedBinding,
-        FrozenKind.UnreadCopy,
-        FrozenKind.KeptView,
-        FrozenKind.ReturnedView,
-    ]
+    kinds :: [...FrozenKind]
     counts :: kinds.len().filled(() -> 0)
     for site in sort(sites, (a, b) -> in_source_order(a.module, a.span, b.module, b.span)) {
         label :: frozen_label(site.kind)
@@ -176,7 +166,7 @@ write_widenings :: fn(
 ) -> void {
     sites :: widenings.filter((site) -> module_in_scope(site.module, scope)).collect()
     sb.append("\n# variance\n")
-    verdicts :: [WideningVerdict.Covariant, WideningVerdict.Breaks, WideningVerdict.UnknownCallee]
+    verdicts :: [...WideningVerdict]
     counts :: verdicts.len().filled(() -> 0)
     for site in sort(sites, (a, b) -> in_source_order(a.module, a.span, b.module, b.span)) {
         sb.append("  ${position_of(site.module, site.span)} depth ${site.depth}")

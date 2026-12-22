@@ -472,12 +472,12 @@ test_the_compiler_built_for_wasi_evaluates_comptime_values :: fn() -> void {
     out :: "${scratch_dir("compiler_for_wasi")}/vader.wasm"
     build :: ["build", "--target=wasi-wasm32", "--out=${out}"]
     if !has_wasmtime() {
-        built :: vader_in(toolchain_home(), build + [CLI_ENTRY], [], 120.seconds())
+        built :: vader_in(toolchain_home(), [...build, CLI_ENTRY], [], 120.seconds())
         assert(built.exit == 0, built.stdout + built.stderr)
         return
     }
     dump :: ["--run", CLI_ENTRY, "dump", "--stage=evaluated-ast", "${dir}/main.vader"]
-    ran :: vader_in(toolchain_home(), build + dump, [["VADER_HOME", "."]], 240.seconds())
+    ran :: vader_in(toolchain_home(), [...build, ...dump], [["VADER_HOME", "."]], 240.seconds())
     assert(ran.exit == 0, ran.stdout + ran.stderr)
     assert("`@comptime TEXT = \"read at comptime\"`" in ran.stdout, ran.stdout + ran.stderr)
     assert("`@comptime SINE = 0.8414709848078965_f64`" in ran.stdout, ran.stdout + ran.stderr)

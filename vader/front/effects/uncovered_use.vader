@@ -93,7 +93,7 @@ UseWalk :: struct {
     decls: Map<i64, UsedDecl>
     /// The id of each constant's declaration, by its symbol's id.
     constants: Map<i32, i64>
-    roles: CallRole[*] = all_roles()
+    roles: CallRole[*] = [...CallRole]
     /// How the walk first reached each declaration, by its id.
     reached: Map<i64, FirstUse> = Map<i64, FirstUse> {}
     /// The declarations reached, in the order the walk reached them.

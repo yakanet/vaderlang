@@ -171,7 +171,7 @@ send_head :: fn(
         settle(head, answer)
     }
     head.append("\r\n")
-    return sent(writer.write(head.to_string().bytes() + content))
+    return sent(writer.write([...head.to_string().bytes(), ...content]))
 }
 
 // What the head of a response owes its request as it goes out: a final one
@@ -342,8 +342,11 @@ write_chunks :: fn(writer: Writer, body: Reader, chunk: u8[]) -> void | HttpErro
 }
 
 // `data` as one chunk: its size, its bytes and its line break.
-chunk_of :: fn(data: u8[]) -> u8[*] =
-    "${u64(data.len()).to_hex()}\r\n".bytes() + data + "\r\n".bytes()
+chunk_of :: fn(data: u8[]) -> u8[*] = [
+    ..."${u64(data.len()).to_hex()}\r\n".bytes(),
+    ...data,
+    ..."\r\n".bytes(),
+]
 
 // How many bytes of a body go from its reader to the writer at a time.
 COPY_CHUNK: i64: 8192

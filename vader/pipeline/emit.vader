@@ -52,7 +52,7 @@ export runtime_c_root :: fn() -> string = resolve_sidecar("runtime/c", "vader.h"
 /// @param release  the build mode.
 /// @param flavour  the toolchain, which spells the header checks.
 export cc_opt_flags :: fn(release: bool, flavour: CcFlavour) -> string[*] =
-    mode_flags(release) + header_check_flags(flavour)
+    [...mode_flags(release), ...header_check_flags(flavour)]
 
 mode_flags :: fn(release: bool) -> string[*] = if release {
     ["-std=c11", "-O3", "-DNDEBUG", "-falign-functions=64", "-fwrapv"]

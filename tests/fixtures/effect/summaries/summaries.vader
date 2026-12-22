@@ -100,6 +100,8 @@ export hands_out_its_capture :: fn(p: Point) -> fn() -> Point = () -> p
 
 export copies_with_spread :: fn(h: Holder) -> Holder = Holder { ...h, .inner = origin() }
 
+export joins_with_spreads :: fn(a: Point[], b: Point[]) -> Point[*] = [...a, ...b]
+
 // ---- calls ----------------------------------------------------------------
 
 export calls_a_writer :: fn(p: Point) -> void {
@@ -150,8 +152,6 @@ export into_a_map :: fn(m: Map<string, Point>, p: Point) -> void {
 }
 
 // ---- implicit calls -------------------------------------------------------
-
-export concatenates :: fn(a: Point[], b: Point[]) -> Point[*] = a + b
 
 export bumps_an_entry :: fn(m: Map<string, Point>) -> void {
     p :: m["a"] else return

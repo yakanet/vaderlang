@@ -51,7 +51,7 @@ QUOTED_HEADER :: r"""
 // Build the program `source` with `flags` into `binary`, and run it: what it
 // printed, or why it was not built or did not run.
 built_output :: fn(source: string, flags: string[], binary: string) -> string | ProcessError {
-    argv :: ["build"] + flags + ["--out=${binary}", source]
+    argv :: ["build", ...flags, "--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else return built
     ran :: succeeded(run_command([binary])) else return ran
@@ -375,7 +375,7 @@ test_a_clibrary_links_by_itself :: fn() -> void {
     }
     dir :: stage_clibrary("clibrary_link", true) else panic(dir.message())
     for flags in BUILD_MODES {
-        built :: run_vader(["build"] + flags + ["--out=${dir}/main", dir], in_project(dir))
+        built :: run_vader(["build", ...flags, "--out=${dir}/main", dir], in_project(dir))
         linked :: succeeded(built) else panic(linked.message())
         main :: run_command([executable_path("${dir}/main")], RunOptions { .cwd = dir })
         ran :: succeeded(main) else panic(ran.message())

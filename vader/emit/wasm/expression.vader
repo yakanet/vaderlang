@@ -164,7 +164,7 @@ push_expression :: fn(out: WasmInstr[*], frame: HelperFrame, e: WasmExpression) 
         next :: binary(add_of(e.type), local_get(e.counter), integer_const(e.type, 1))
         step :: local_set(e.counter, next)
         out.push_expression(frame, local_set(e.counter, integer_const(e.type, 0)))
-        out.push_expression(frame, while_below(e.type, e.counter, e.limit, e.body + [step]))
+        out.push_expression(frame, while_below(e.type, e.counter, e.limit, [...e.body, step]))
     }
     is Loop     -> {
         out.push_all([Plain { .op = .Block }, Plain { .op = .Loop }])
@@ -535,7 +535,7 @@ catching :: fn(tag: i32, body: WasmExpression[]) -> WasmExpression {
         apply(TryTable { .tag }, []),
     ]
     closed: WasmExpression[]: [apply(Plain { .op = .End }, []), apply(Plain { .op = .End }, [])]
-    return sequence(opened + body + closed)
+    return sequence([...opened, ...body, ...closed])
 }
 
 // `body` until `condition` holds, tested before each turn.

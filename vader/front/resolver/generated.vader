@@ -200,7 +200,7 @@ export link_generated_origins :: fn(diags: Diagnostic[], loaded: LoadedProject) 
         offset :: d.primary.start.offset
         for o in ranges {
             if o.start <= offset && offset < o.end {
-                diags[i] = Diagnostic { ...d, .related = d.related + [o.origin] }
+                diags[i] = Diagnostic { ...d, .related = [...d.related, o.origin] }
                 break
             }
         }

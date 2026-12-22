@@ -64,7 +64,8 @@ cfg_stage :: fn(input: DumpInput) -> StageOutput {
         opts :: DumpCfgOptions { .scope, .include_strings = false }
         cfg = dump_cfg_project(build_cfg_project(le.lowered, cfg_diags), opts)
     }
-    return with_diags(cfg, pipeline_diags_in_scope(pipeline, le.lower_diags + cfg_diags, scope))
+    diags :: pipeline_diags_in_scope(pipeline, [...le.lower_diags, ...cfg_diags], scope)
+    return with_diags(cfg, diags)
 }
 
 // The range analysis's verdict on every array access and checked operation,
@@ -82,7 +83,8 @@ ranges_stage :: fn(input: DumpInput) -> StageOutput {
             scope,
         )
     }
-    return with_diags(ranges, pipeline_diags_in_scope(pipeline, le.lower_diags + cfg_diags, scope))
+    diags :: pipeline_diags_in_scope(pipeline, [...le.lower_diags, ...cfg_diags], scope)
+    return with_diags(ranges, diags)
 }
 
 // The bytecode, then its diagnostics.
@@ -145,7 +147,7 @@ externs_stage :: fn(input: DumpInput) -> StageOutput {
         imports :: imports_in_scope(module.imports, pruned, scope)
         externs = dump_externs(imports, module.types, library_constants(pipeline.typed, pruned))
     }
-    diags :: pipeline_diags_in_scope(pipeline, le.lower_diags + back_end_diags, scope)
+    diags :: pipeline_diags_in_scope(pipeline, [...le.lower_diags, ...back_end_diags], scope)
     return with_diags(externs, diags)
 }
 

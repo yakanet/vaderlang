@@ -115,7 +115,7 @@ export optimize_core_module :: fn(core: u8[]) -> u8[] | WasmToolProblem {
     written :: write_file(input, core) else {
         return WasmToolProblem { .message = "cannot write `${input}`: ${written.message()}" }
     }
-    argv :: [WASM_OPT.executable, "-O2"] + WASM_OPT_FEATURES + [input, "-o", output]
+    argv :: [WASM_OPT.executable, "-O2", ...WASM_OPT_FEATURES, input, "-o", output]
     ran :: spawn(argv) else {
         return WasmToolProblem {
             .message = "`${WASM_OPT.executable}` did not start: ${ran.message()}",

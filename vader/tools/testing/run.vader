@@ -75,7 +75,7 @@ export lower_tests :: fn(
     )
     declared :: declared_in_entry(pipeline.loaded)
     lowered :: lower_to_entry_from(pipeline)
-    reported :: lowered.pre_diags + lowered.lower_diags
+    reported :: [...lowered.pre_diags, ...lowered.lower_diags]
     diagnostics.push_all(reported)
     if any_error_diag(reported) {
         return null

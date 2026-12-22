@@ -67,25 +67,6 @@ export drop_last :: fn<T>(xs: T[*]) -> void {
 /// @param xs  the array emptied.
 export clear :: fn<T>(xs: T[*]) -> void = Intrinsic.array_clear(xs)
 
-// Tests for `+` do NOT live in this file, unlike everything else here: using the
-// impl from inside `std/core` itself leaves its callee unmaterialised, and the emitter
-// panics (`unresolved callee 'std_core$$array$Add$add__i32'`). Any other module resolves it
-// fine, so the coverage lives in `tests/snippets/array_add_concat/`.
-/// `a + b`: a fresh array holding `a`'s elements then `b`'s.
-///
-/// Mirrors `string + string`, which concatenates rather than adding: an array is
-/// the same kind of sequence, so `+` reads the same way. Neither operand is
-/// touched; the result is a new allocation, so `a + b` in a loop allocates each
-/// time: build with `push_all` when that matters.
-T[] implements<T> Add<T[], T[*]> {
-    add :: fn(self, other: T[]) -> T[*] {
-        out: T[*]: [] * (self.len() + other.len())
-        out.push_all(self)
-        out.push_all(other)
-        return out
-    }
-}
-
 // ---- construction ---------------------------------------------------------
 
 /// Build an array of `n` elements, calling `make` once per slot.
@@ -130,8 +111,8 @@ export filled_indexed :: fn<T>(n: i64, make: fn(i64) -> T) -> T[*] {
 //
 // An array has no `==` : comparing two walks them, which these names say. `===`
 // is the identity test. `contains_all` and `is_disjoint` are tested in
-// `tests/snippets/array_content_comparison/`, for the reason `+` is : their `in`
-// cannot be materialised from inside `std/core`.
+// `tests/snippets/array_content_comparison/`: their `in` cannot be materialised from
+// inside `std/core`.
 
 /// Whether `self` and `other` hold equal elements in the same order : the same
 /// length, and `self[i] == other[i]` at every index.

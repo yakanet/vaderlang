@@ -43,25 +43,28 @@ fn hands_out_its_capture 99:8
   stored p
 fn copies_with_spread 101:8
   stored h.items
-fn calls_a_writer 105:8
+fn joins_with_spreads 103:8
+  stored a[]
+  stored b[]
+fn calls_a_writer 107:8
   assigned p.x
-fn calls_a_function_value 109:8
+fn calls_a_function_value 111:8
   handed p
-fn writes_then_recurses 113:8
+fn writes_then_recurses 115:8
   shrunk xs
-fn recurses_back 119:8
+fn recurses_back 121:8
   shrunk xs
-fn bump 129:5
+fn bump 131:5
   assigned self.x
-fn bump 135:5
+fn bump 137:5
   shrunk self.items
-fn through_a_trait_value 140:8
+fn through_a_trait_value 142:8
   assigned b.x
   shrunk b.items
-fn through_a_bound 144:8
+fn through_a_bound 146:8
   assigned t.x
   shrunk t.items
-fn into_a_map 148:8
+fn into_a_map 150:8
   assigned m.ekeys[]
   assigned m.evals[]
   assigned m.grow_at
@@ -73,9 +76,6 @@ fn into_a_map 148:8
   resized m.ekeys
   resized m.evals
   stored p
-fn concatenates 154:8
-  stored a[]
-  stored b[]
 fn bumps_an_entry 156:8
   assigned m.evals[].x
 fn next 166:5
@@ -97,4 +97,4 @@ write fault: 0, call fault: 0, unknown call: 0, copy: 0, copy elided: 0, binding
 # variance
 covariant: 0, breaks: 0, unknown callee: 0
 
-functions: 334, unsettled: 0
+functions: 333, unsettled: 0

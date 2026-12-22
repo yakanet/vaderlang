@@ -111,7 +111,7 @@ export decorators_on_result :: fn(decl: FnDecl) -> Decorator[*] {
     if decl.result_decorators.len() == 0 {
         return decl.decorators
     }
-    return decl.decorators + decl.result_decorators
+    return [...decl.decorators, ...decl.result_decorators]
 }
 
 /// The decorators of parameter `index` of `decl`, or those on its result when

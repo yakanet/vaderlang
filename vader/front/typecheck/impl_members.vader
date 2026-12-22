@@ -178,7 +178,7 @@ ufcs_method_type :: fn(
         of_impl :: impl_type_params_of(impl_, typed.resolved)
         inherited :: inherited_signature(fd, trait_type, for_ty, typed)
             else return mk_fn([], TY_UNRESOLVED, of_impl)
-        return FnType { ...inherited, .type_params = of_impl + inherited.type_params }
+        return FnType { ...inherited, .type_params = [...of_impl, ...inherited.type_params] }
     }
     rest: Type[*]: []
     from_trait :: trait_param_types(fd, for_ty, trait_method, trait_type, typed)
@@ -202,7 +202,7 @@ impl_member_quantifier :: fn(
     if fd.type_params.len() == 0 {
         return of_impl
     }
-    return of_impl + quantifier_of(fd.type_params, resolved)
+    return [...of_impl, ...quantifier_of(fd.type_params, resolved)]
 }
 
 /// Pre-walk an impl method's signature so `self` resolves to the impl block's
