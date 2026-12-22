@@ -33,7 +33,27 @@ Measured on the channel run above, two workers, ms:
   workers 56 -> 74: a worker of the pool that takes a job wakes the feeder
   and computes for 16 us, the feeder held behind it until a thief takes it.
 - A worker with nothing to run looking for threads up to 5 to 50 us before it
-  rests, as Go's processors do: no gain on any run.
+  rests, as Go's processors do: no gain on any run. Measured again on ten
+  parked threads woken in turn, 2 to 50 us: -10 % there, but `crowd` +28 % on
+  eight workers and `duo` two to three times slower, the looking worker taking
+  one of the two threads of a ping-pong.
+- No move once `K` threads already wait in the waker's ring, to tell a
+  ping-pong from a fan-out. 200 000 messages to `n` parked threads, one sender,
+  ms, `K` = 1 / 2 / 3 / 8 / 64 / unbounded (this decision):
+
+  | | 1 000, 2 workers | 1 000, 8 | 10 000, 2 | 10 000, 8 | `crowd`, 2 |
+  |---|---|---|---|---|---|
+  | `K` = 1 | 55.5 | 86.4 | 155 | 192 | 33.2 |
+  | 2 | 55.9 | 90.5 | 158 | 185 | 22.3 |
+  | 3 | 55.4 | 127 | 157 | 211 | 22.6 |
+  | 8 | 54.7 | 129 | 155 | 212 | 22.5 |
+  | 64 | 66.8 | 121 | 155 | 197 | 22.4 |
+  | unbounded | 70.8 | 117 | 132 | 197 | 22.5 |
+
+  No bound wins everywhere: with 10 000 threads a wake left on the other
+  worker makes it rest and be roused at every few threads (36 000 rouses
+  against 89), with 1 000 the moves leave the other worker 77 000 thefts of a
+  few threads each.
 
 ## Consequences
 
@@ -51,4 +71,8 @@ Native release, medians of seven runs, ms, before / after / Go 1.27:
 
 - `tasks_pool` is 3 to 5 % slower on four and eight workers: a guess from the
   waker's last time is wrong at times.
+- One sender waking 100 to 1 000 parked threads moves each of them: it does
+  not park while it sends, so nothing tells that it runs on. 200 000 messages
+  to 1 000 threads take 56 -> 71 ms on two workers, 82 -> 117 on eight; to
+  100 threads, 53 -> 65 on two.
 - The wake reads the waker's slot: every caller runs on a virtual thread.
