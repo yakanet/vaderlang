@@ -134,13 +134,11 @@ host_target() {
 }
 
 # The seed is a SET: the units every target shares, plus the ones that differ
-# for this host. A unit lands in the second group only when the targets actually
-# emitted different bytes for it, so today there are none: the list is built by
-# globbing rather than hardcoded, and starts working the day one appears.
+# for this host. A unit lands in the second group only when the targets emit
+# different bytes for it, so the list is globbed rather than hardcoded.
 HOST_TARGET="$(host_target)"
-# A host the seed does not name by triple builds from its OS SIBLING: the
-# per-target units are chosen by `@target`, whose granularity is the OS and never
-# the arch. `bootstrap/seed.sh::SEED_TARGETS` owns that rule.
+# A host the seed does not name by triple builds from its OS SIBLING:
+# `bootstrap/seed.sh::SEED_TARGETS` says when that is sound.
 SEED_TARGET="$HOST_TARGET"
 if [ ! -d "bootstrap/seed/$SEED_TARGET" ]; then
     SEED_TARGET=""

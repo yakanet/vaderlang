@@ -25,11 +25,11 @@ The tree's `bootstrap.vader` drives `vader/pipeline` the way
 `vader build --release --emit=c` does; check (c) of the fixed point holds it to
 that. The committed seed may come from an older version of the file.
 
-The seed covers one target per operating system the C backend serves:
-`darwin-arm64`, `linux-x86_64` and `windows-x86_64` (`SEED_TARGETS` in
+The seed covers the operating systems the C backend serves: `darwin-arm64`,
+`linux-arm64`, `linux-x86_64` and `windows-x86_64` (`SEED_TARGETS` in
 `bootstrap/seed.sh`). They are emitted together, against one atom table, one
 type table and one list of globals, so a unit that does not depend on the target
-comes out byte for byte the same for all three and is stored once:
+comes out byte for byte the same for all of them and is stored once:
 
 | Path | Holds |
 |---|---|
@@ -40,11 +40,12 @@ comes out byte for byte the same for all three and is stored once:
 Where a seed comes from is in git: `git log -1 -- bootstrap/seed` names the
 commit that bumped it, and its parent is the tree the seed was emitted from.
 
-`@target` selects by operating system, never by architecture, so one
-architecture per OS is enough: a host without a seed of its own (Linux on arm64,
-say) builds from the seed of its OS. Cross-compiling to another architecture
-goes through `--target` and needs no seed. The WASM targets have no seed: nothing
-can compile their output yet.
+One architecture per OS is enough where the library declares nothing per
+architecture: a host without a seed of its own (Windows on arm64, say) builds
+from the seed of its OS. Linux has one seed per architecture, since the layout of
+its `struct stat` differs between the two. Cross-compiling to another
+architecture goes through `--target` and needs no seed. The WASM targets have no
+seed: nothing can compile their output yet.
 
 The C runtime is not part of the seed. `build.sh` links stage0 and stage1 with
 the checkout's `runtime/c/`; stage1 finds the runtime and `lib/` for stage2 as any

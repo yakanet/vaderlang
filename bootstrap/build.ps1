@@ -37,17 +37,15 @@ function Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 New-Item -ItemType Directory -Force build | Out-Null
 
 # The seed is a SET: the units every target shares, plus the ones that differ for
-# this host. A unit lands in the second group only when the targets actually
-# emitted different bytes for it, so today there are none: the list is globbed
-# rather than hardcoded, and starts working the day one appears.
+# this host. A unit lands in the second group only when the targets emit
+# different bytes for it, so the list is globbed rather than hardcoded.
 $hostArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x86_64' }
 $hostTarget = "windows-$hostArch"
 $seedShared = @(Get-ChildItem -Path 'bootstrap\seed' -Include 'bootstrap.split.g.c','bootstrap-*.c' -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 $seedRoot = Join-Path $PWD 'bootstrap\seed'
 
-# A host the seed does not name by triple builds from its OS SIBLING -- the
-# per-target units are chosen by `@target`, whose granularity is the OS and never
-# the arch. `bootstrap/seed.sh::SEED_TARGETS` owns that rule.
+# A host the seed does not name by triple builds from its OS SIBLING --
+# `bootstrap/seed.sh::SEED_TARGETS` says when that is sound.
 $seedTarget = $hostTarget
 if (-not (Test-Path (Join-Path $seedRoot $seedTarget))) {
     $osToken = $hostTarget.Split('-')[0]
