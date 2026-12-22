@@ -5,7 +5,7 @@
 //   enclosing literal into a drop;
 // - an enum variant (`H.Color.Green`) folds to its index, although the variant
 //   chain is a FieldExpr over the namespace FieldExpr `H.Color`, not over a
-//   bare enum ident: cast to its repr, compared, passed as an argument;
+//   bare enum ident: cast, compared, passed (in full on purpose, despite W0016);
 // - a distinct type is a cast callee (`H.Meters(5)`);
 // - a fn is a first-class value (`H.triple` bound, then called).
 
@@ -24,8 +24,8 @@ mk :: fn() -> Budget = Budget { .retries = H.MAX_RETRIES, .label = H.GREETING }
 green_code :: fn() -> i32 = i32(H.Color.Green)
 
 name_of :: fn(c: H.Color) -> string {
-    if c == .Red   { return "red" }
-    if c == .Green { return "green" }
+    if c == H.Color.Red   { return "red" }
+    if c == H.Color.Green { return "green" }
     return "blue"
 }
 
@@ -33,7 +33,7 @@ main :: fn() -> i32 {
     b :: mk()
     println("const in literal: retries=${b.retries} label=${b.label}")
     println("variant cast:     ${green_code()}")
-    println("variant argument: ${name_of(.Blue)}")
+    println("variant argument: ${name_of(H.Color.Blue)}")
 
     m :: H.Meters(5)
     back :: i32(m)
