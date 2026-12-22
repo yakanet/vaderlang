@@ -934,6 +934,7 @@ static void vader_gc_empty_young(vader_worker_t* w) {
 static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes) {
     if (VADER_UNLIKELY(!g_gc_initialized)) vader_gc_init();
     vader_gc_safepoint(NULL);
+    (void) vader_atom_free_some();
     vader_arena_t* from = &w->young.from;
     /* Count raw requested bytes (same basis as `copied`) so the profiler can
      * report an alloc'd-vs-survived ratio. One increment per call. */

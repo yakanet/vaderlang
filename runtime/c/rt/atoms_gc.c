@@ -128,6 +128,59 @@ static void vader_atom_mark_object(char* scan, uint32_t type_index) {
     }
 }
 
+/* The bytes of the atoms the last sweep found dead. Neither an entry nor the
+ * index names them any more, so no thread can reach them: the workers free
+ * them by batches outside the stop of the major, as they pass the slow path of
+ * an allocation or before they rest, and the next sweep, the world stopped,
+ * frees what is left. A batch must hold no safepoint: a stop would find it half
+ * freed. */
+static void** g_atom_retired = NULL;
+static size_t g_atom_retired_cap = 0;
+/* How many retired buffers, from the start of `g_atom_retired`, no worker has
+ * claimed: a worker claims the top batch. */
+static _Atomic size_t g_atom_retired_left = 0;
+#define VADER_ATOM_FREE_BATCH 1024u
+
+/* Retire `data`. The world is stopped. */
+static void vader_atom_retire(void* data) {
+    size_t len = atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed);
+    if (len == g_atom_retired_cap) {
+        size_t cap = g_atom_retired_cap == 0u ? 1024u : g_atom_retired_cap * 2u;
+        void** grown = (void**) realloc(g_atom_retired, cap * sizeof(void*));
+        if (grown == NULL) vader_trap("vader_atom_retire: realloc failed");
+        g_atom_retired = grown;
+        g_atom_retired_cap = cap;
+    }
+    g_atom_retired[len] = data;
+    atomic_store_explicit(&g_atom_retired_left, len + 1u, memory_order_relaxed);
+}
+
+static inline bool vader_atom_retired_pending(void) {
+    return atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed) != 0u;
+}
+
+static void vader_atom_free_range(size_t from, size_t to) {
+    for (size_t i = from; i < to; i++) free(g_atom_retired[i]);
+}
+
+static bool vader_atom_free_some(void) {
+    size_t left = atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed);
+    size_t take;
+    do {
+        if (left == 0u) return false;
+        take = left < VADER_ATOM_FREE_BATCH ? left : VADER_ATOM_FREE_BATCH;
+    } while (!atomic_compare_exchange_weak_explicit(&g_atom_retired_left, &left, left - take,
+                                                    memory_order_relaxed, memory_order_relaxed));
+    vader_atom_free_range(left - take, left);
+    return true;
+}
+
+/* Free what the workers left of the last sweep's bytes. The world is stopped. */
+static void vader_atom_free_rest(void) {
+    vader_atom_free_range(0u, atomic_load_explicit(&g_atom_retired_left, memory_order_relaxed));
+    atomic_store_explicit(&g_atom_retired_left, 0u, memory_order_relaxed);
+}
+
 static void vader_atom_free_list_push(vader_u32_t id) {
     if (g_atoms.free_count >= g_atoms.free_capacity) {
         size_t new_cap = g_atoms.free_capacity == 0 ? 64u : (size_t) g_atoms.free_capacity * 2u;
@@ -139,10 +192,12 @@ static void vader_atom_free_list_push(vader_u32_t id) {
     g_atoms.free_list[g_atoms.free_count++] = id;
 }
 
-/* Free the atoms no root marked, and recount what the survivors hold: every
- * worker's `atom_bytes` names atoms this sweep has seen, so the recount
- * replaces them. Runs with the world stopped. */
+/* Free the atoms no root marked, their bytes retired for the workers to free,
+ * and recount what the survivors hold: every worker's `atom_bytes` names atoms
+ * this sweep has seen, so the recount replaces them. Runs with the world
+ * stopped. */
 static void vader_atom_sweep(void) {
+    vader_atom_free_rest();
     size_t live = 0;
     for (vader_u32_t i = 1; i < g_atoms.count; i++) {
         vader_atom_entry_t* e = &vader_atom_entries[i];
@@ -156,7 +211,7 @@ static void vader_atom_sweep(void) {
             continue;
         }
         if (e->parent == 0 && e->data != NULL && e->len > 0) {
-            free((void*) e->data);
+            vader_atom_retire((void*) e->data);
         }
         e->parent        = 0;
         e->parent_offset = 0;

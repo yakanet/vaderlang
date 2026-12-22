@@ -338,6 +338,12 @@ typedef struct {
 static vader_atom_table_t g_atoms;
 static bool g_atoms_initialized;
 
+/* Free one batch of the bytes the last atom sweep found dead: false when none
+ * is left. Any worker may call it, outside a collection. */
+static bool vader_atom_free_some(void);
+/* Whether some of those bytes wait for a worker: a hint, read without a lock. */
+static inline bool vader_atom_retired_pending(void);
+
 static vader_u16_t vader_atom_ascii_flag(const char* data, size_t len);
 /* With several workers: entries that never move, a lock over the growths of
  * the index and one over the ids. */

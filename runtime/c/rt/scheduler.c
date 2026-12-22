@@ -1732,6 +1732,14 @@ static void vader_scheduler_loop(void) {
             vader_scheduler_lock();
             continue;
         }
+        /* Nothing to run: free what the last major retired before resting, then
+         * look for work again. */
+        if (vader_atom_retired_pending()) {
+            vader_scheduler_unlock();
+            (void) vader_atom_free_some();
+            vader_scheduler_lock();
+            continue;
+        }
         vader_scheduler_arrived(me, false);
         if (vader_scheduler_wake_main_at_exit()) continue;
         vader_scheduler_rest(me);
