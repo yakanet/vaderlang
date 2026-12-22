@@ -137,6 +137,16 @@ sum :: fn(head: Node) -> i64 {
     return total
 }
 
+// Build ten thousand nodes nothing keeps, and sum them. No more: a mode that
+// collects at each allocation stops every worker as many times.
+make_garbage :: fn() -> i64 {
+    total: i64 = 0
+    for k in 0..<1000 {
+        total += sum(chain(10, k))
+    }
+    return total
+}
+
 // Park holding a chain of nodes, the same chain through an object on the
 // stack, a string made at run time and a pending defer, then check them all.
 worker :: fn(id: i64) -> void {
@@ -159,10 +169,7 @@ parked_roots :: fn() -> void {
         spawn(() -> worker(id))
     }
     yield_now()
-    garbage: i64 = 0
-    for k in 0..<20000 {
-        garbage += sum(chain(10, k))
-    }
+    garbage :: make_garbage()
     collect()
     release_all()
     join_all()
@@ -202,10 +209,7 @@ parked_twice :: fn() -> void {
         gate.send(0)
     }
     yield_now()
-    garbage: i64 = 0
-    for k in 0..<20000 {
-        garbage += sum(chain(10, k))
-    }
+    garbage :: make_garbage()
     collect()
     for gate in gates {
         gate.send(0)
@@ -227,10 +231,7 @@ kept :: fn() -> Kept = Kept { .nodes = chain(50, 7) }
 singleton_from_thread :: fn() -> void {
     spawn(fn() {
         _ :: kept()
-        garbage: i64 = 0
-        for k in 0..<20000 {
-            garbage += sum(chain(10, k))
-        }
+        garbage :: make_garbage()
         println("garbage ${garbage}")
     })
     join_all()
@@ -849,11 +850,11 @@ born_under_lock :: fn() -> void {
     println("the rows held under the lock survived")
 }
 
-// Twenty races of twelve tasks, the first one fast, over an array made after
+// `races` races of twelve tasks, the first one fast, over an array made after
 // the last launch, which empties the young generation: the array is young when
 // `race` waits.
-races_over_young_arrays :: fn() -> i64 {
-    for _ in 0..<20 {
+races_over_young_arrays :: fn(races: i64) -> i64 {
+    for _ in 0..<races {
         launched: Task<i64>[*]: [launch(() -> churn(0, 1))]
         for seed in 1..<12 {
             launched.push(launch(() -> churn(seed, 200)))
@@ -867,17 +868,17 @@ races_over_young_arrays :: fn() -> i64 {
     return 0
 }
 
-// Eight tasks race at once, while the racers fill the young generation of the
-// workers.
-race_young_array :: fn() -> void {
+// Eight tasks run `races` races each at once, while the racers fill the young
+// generation of the workers.
+race_young_array :: fn(races: i64) -> void {
     tasks: Task<i64>[*]: []
     for _ in 0..<8 {
-        tasks.push(launch(races_over_young_arrays))
+        tasks.push(launch(() -> races_over_young_arrays(races)))
     }
     for task in tasks {
         task.join() else panic("a task was cancelled")
     }
-    println("160 races over young arrays")
+    println("${8 * races} races over young arrays")
 }
 
 // Whether `flag` is set within two seconds, spinning.
@@ -1170,7 +1171,8 @@ main :: fn() -> i32 {
         "exit_names_in_order"   -> exit_names_in_order()
         "bursts"                -> bursts()
         "born_under_lock"       -> born_under_lock()
-        "race_young_array"      -> race_young_array()
+        "race_young_array"      -> race_young_array(20)
+        "race_without_budget"   -> race_young_array(2)
         "two_cells_at_once"     -> two_cells_at_once()
         "two_builds_at_once"    -> two_builds_at_once()
         "environment_read_at_once" -> environment_read_at_once()

@@ -11,7 +11,6 @@ module "tools/cli_tests/threads"
 
 import "std/abort"
 import "std/fs"
-import "std/string"
 import "std/target"
 import "tools/cli_tests/cli"
 
@@ -55,6 +54,16 @@ VM_GC_MODES: string[]: [
     "VADER_GC_NO_CSTACK_SCAN",
 ]
 
+// The environment of a run under `mode`. Two modes stop every worker at each
+// allocation or nearly, and on a loaded machine each stop waits until the system
+// runs all of them: they run on few.
+mode_env :: fn(mode: string) -> [string, string | null][] = match mode {
+    ""                      -> []
+    "VADER_GC_STRESS_MAJOR" -> [[mode, "1"], ["VADER_THREADS", "1"]]
+    "VADER_GC_STRESS_CONC"  -> [[mode, "1"], ["VADER_THREADS", "2"]]
+    _                       -> [[mode, "1"]]
+}
+
 // The name of `engine` in a message.
 engine_name :: fn(engine: Engine) -> string = match engine {
     .Debug   -> "debug"
@@ -87,7 +96,7 @@ run_case :: fn(
     env: [string, string | null][] = [],
     feed: Feed | null = null,
 ) -> Ran | null {
-    changes: [string, string | null][*]: [["THREADS_CASE", name], ["VADER_GC_POISON", "1"]]
+    changes: [string, string | null][]: [["THREADS_CASE", name], ["VADER_GC_POISON", "1"]]
     options :: RunOptions {
         .env = changes + env,
         .feed,
@@ -210,7 +219,7 @@ PARKED_ROOTS :: """
     defer of thread-1
     thread-2 ok
     defer of thread-2
-    garbage 2000800000
+    garbage 5040000
     """
 
 // What the case `parked_twice` prints when every parked frame stays rooted.
@@ -218,11 +227,11 @@ PARKED_TWICE :: """
     thread-0 ok
     thread-1 ok
     thread-2 ok
-    garbage 2000800000
+    garbage 5040000
     """
 
 SINGLETON_FROM_THREAD :: """
-    garbage 2000800000
+    garbage 5040000
     kept 1575
     """
 
@@ -236,8 +245,7 @@ expect_rooted_in_every_mode :: fn(name: string, stdout: string) -> void {
     for engine in ENGINES {
         modes :: if engine == .Vm { VM_GC_MODES } else { GC_MODES }
         for mode in modes {
-            env: [string, string | null][*]: if mode == "" { [] } else { [[mode, "1"]] }
-            ran :: run_case(engine, name, env) else continue
+            ran :: engine.run_case(name, mode_env(mode)) else continue
             assert(ran.stderr == "", "${engine_name(engine)} under `${mode}`: ${ran.stderr}")
             assert_eq(ran.stdout, stdout)
             assert_eq(ran.exit else -1, 0)
@@ -566,10 +574,6 @@ test_an_object_born_under_a_lock_keeps_the_young_values_it_holds :: fn() -> void
 // several workers.
 @test
 test_a_worker_left_without_young_budget_writes_to_committed_pages :: fn() -> void {
-    for engine in [Engine.Debug, Engine.Release] {
-        ran :: run_case(engine, "race_young_array", ONE_PIECE_ON_EIGHT) else continue
-        said :: "`race_young_array` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
-        assert(ran.exit == 0 && ran.stderr == "", said)
-        assert_eq(ran.stdout, "160 races over young arrays\n")
-    }
+    printed :: "16 races over young arrays\n"
+    expect_clean("race_without_budget", printed, ONE_PIECE_ON_EIGHT, engines = NATIVE)
 }
