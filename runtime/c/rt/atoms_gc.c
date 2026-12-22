@@ -28,10 +28,12 @@ static inline void vader_atom_set_mark(vader_atom_entry_t* e) {
     }
 }
 
+/* A concurrent mark runs it beside the workers that mint atoms and the other
+ * markers: the count and the flags are read as atomics. */
 static void vader_atom_mark(vader_atom_t a) {
-    if (a == VADER_ATOM_EMPTY || a >= g_atoms.count) return;
+    if (a == VADER_ATOM_EMPTY || a >= __atomic_load_n(&g_atoms.count, __ATOMIC_RELAXED)) return;
     vader_atom_entry_t* e = &vader_atom_entries[a];
-    if (e->flags & (VADER_ATOM_FLAG_PERM | VADER_ATOM_FLAG_MARK)) return;
+    if (__atomic_load_n(&e->flags, __ATOMIC_RELAXED) & (VADER_ATOM_FLAG_PERM | VADER_ATOM_FLAG_MARK)) return;
     vader_atom_set_mark(e);
     /* Slice -> owner : keep the parent alive too. Chain depth is at
      * most 1 (the slice ctor flattens), so no recursion needed. */
