@@ -116,11 +116,18 @@ static size_t vader_os_processor_count(void) {
 /* Every report arrives on one completion port: the end of a read of a pipe,
  * the end of a child and the signal of a socket, which the thread pool posts,
  * and what stdin's reader brings. */
-static HANDLE g_os_port = NULL;
+static _Atomic(HANDLE) g_os_port = NULL;
 
+/* The port, made at the first call; NULL when it cannot be. Of two system
+ * threads that make one at once, the second closes its own. */
 static HANDLE vader_os_port(void) {
-    if (g_os_port == NULL) g_os_port = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
-    return g_os_port;
+    HANDLE port = g_os_port;
+    if (port != NULL) return port;
+    HANDLE made = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
+    if (made == NULL) return NULL;
+    if (atomic_compare_exchange_strong(&g_os_port, &port, made)) return made;
+    CloseHandle(made);
+    return port;
 }
 
 /* A watch the OS has not reported yet. A report names it by its `OVERLAPPED`,
@@ -207,7 +214,12 @@ static bool vader_os_watch_child(vader_os_wait_t* w) {
  *
  * A record is never freed: a report already on the port may name it after the
  * socket is forgotten, and finds it with no event, or serving another socket,
- * whose waits then end once for nothing. */
+ * whose waits then end once for nothing.
+ *
+ * Sockets are followed, forgotten and asked for from any system thread: the
+ * records in the table, and the free ones, are read and written under
+ * `g_os_sockets_lock`. No other lock is taken under it, and no call to the OS
+ * is made. */
 typedef struct vader_os_socket {
     OVERLAPPED              overlapped;
     int64_t                 id;
@@ -223,6 +235,7 @@ typedef struct vader_os_socket {
 #define VADER_OS_SOCKET_PENDING \
     ((uint8_t) ((1u << VADER_WATCH_READABLE) | (1u << VADER_WATCH_WRITABLE)))
 
+static SRWLOCK g_os_sockets_lock = SRWLOCK_INIT;
 static vader_os_socket_t* g_os_sockets[VADER_OS_SOCKET_BUCKETS];
 static vader_os_socket_t* g_os_sockets_free = NULL;
 
@@ -231,10 +244,20 @@ static vader_os_socket_t** vader_os_socket_bucket(int64_t id) {
     return &g_os_sockets[((uint64_t) id >> 2) % VADER_OS_SOCKET_BUCKETS];
 }
 
-static vader_os_socket_t* vader_os_socket_of(int64_t id) {
-    vader_os_socket_t* record = *vader_os_socket_bucket(id);
-    while (record != NULL && record->id != id) record = record->next;
-    return record;
+/* The link to the record of `id`, or the one that ends its bucket. Under the
+ * lock. */
+static vader_os_socket_t** vader_os_socket_link(int64_t id) {
+    vader_os_socket_t** link = vader_os_socket_bucket(id);
+    while (*link != NULL && (*link)->id != id) link = &(*link)->next;
+    return link;
+}
+
+/* Whether the scheduler follows the socket `id`. */
+static bool vader_os_socket_followed(int64_t id) {
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    bool followed = *vader_os_socket_link(id) != NULL;
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
+    return followed;
 }
 
 static VOID CALLBACK vader_os_socket_signalled(PVOID record, BOOLEAN timed_out) {
@@ -244,20 +267,48 @@ static VOID CALLBACK vader_os_socket_signalled(PVOID record, BOOLEAN timed_out) 
 }
 
 static void vader_os_report_socket(vader_os_socket_t* record) {
-    if (record->event == NULL) return;
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    bool followed = record->event != NULL;
     int64_t id = record->id;
     /* Before the wakes: a woken wait asks whether the socket is ready. */
-    record->pending = VADER_OS_SOCKET_PENDING;
+    if (followed) record->pending = VADER_OS_SOCKET_PENDING;
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
+    if (!followed) return;
     vader_scheduler_on_event(VADER_WATCH_READABLE, id);
     vader_scheduler_on_event(VADER_WATCH_WRITABLE, id);
 }
 
-/* Whether `record` was signalled since a wait of `kind` last asked. */
-static bool vader_os_socket_take(vader_os_socket_t* record, vader_watch_kind_t kind) {
+/* False, `*signalled` left as it is, when the scheduler does not follow `id`.
+ * Otherwise `*signalled` says whether the socket was signalled since a wait of
+ * `kind` last asked. */
+static bool vader_os_socket_take(int64_t id, vader_watch_kind_t kind, bool* signalled) {
     uint8_t bit = (uint8_t) (1u << kind);
-    if ((record->pending & bit) == 0) return false;
-    record->pending = (uint8_t) (record->pending & ~bit);
-    return true;
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    vader_os_socket_t* record = *vader_os_socket_link(id);
+    if (record != NULL) {
+        *signalled = (record->pending & bit) != 0;
+        record->pending = (uint8_t) (record->pending & ~bit);
+    }
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
+    return record != NULL;
+}
+
+/* A record that serves no socket, the caller's alone; NULL without memory. */
+static vader_os_socket_t* vader_os_socket_record(void) {
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    vader_os_socket_t* record = g_os_sockets_free;
+    if (record != NULL) g_os_sockets_free = record->next;
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
+    if (record != NULL) return record;
+    return (vader_os_socket_t*) calloc(1, sizeof(vader_os_socket_t));
+}
+
+/* Give back a record out of the table, whose event is NULL. */
+static void vader_os_socket_free(vader_os_socket_t* record) {
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    record->next = g_os_sockets_free;
+    g_os_sockets_free = record;
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
 }
 
 /* Have the scheduler follow `socket`: the event returned, once the library
@@ -268,32 +319,26 @@ VADER_HOST_EXPORT
 void* vader_socket_event(int64_t socket) {
     if (vader_os_port() == NULL) return NULL;
     vader_socket_forget(socket);
+    vader_os_socket_t* record = vader_os_socket_record();
+    if (record == NULL) return NULL;
     /* One that resets itself when the pool takes its signal: nothing else
      * resets it, so no signal is cleared before it is reported. */
     HANDLE event = CreateEventW(NULL, FALSE, FALSE, NULL);
-    if (event == NULL) return NULL;
-    vader_os_socket_t* record = g_os_sockets_free;
-    if (record != NULL) {
-        g_os_sockets_free = record->next;
-    } else {
-        record = (vader_os_socket_t*) calloc(1, sizeof(vader_os_socket_t));
-    }
-    if (record == NULL
+    if (event == NULL
         || !RegisterWaitForSingleObject(&record->registered, event, vader_os_socket_signalled, record,
                                         INFINITE, WT_EXECUTEINWAITTHREAD)) {
-        CloseHandle(event);
-        if (record != NULL) {
-            record->next = g_os_sockets_free;
-            g_os_sockets_free = record;
-        }
+        if (event != NULL) CloseHandle(event);
+        vader_os_socket_free(record);
         return NULL;
     }
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
     record->id = socket;
     record->event = event;
     record->pending = 0;
     vader_os_socket_t** bucket = vader_os_socket_bucket(socket);
     record->next = *bucket;
     *bucket = record;
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
     return event;
 }
 
@@ -302,17 +347,23 @@ void* vader_socket_event(int64_t socket) {
  * `vader_scheduler_stop_waiting`. */
 VADER_HOST_EXPORT
 void vader_socket_forget(int64_t socket) {
-    vader_os_socket_t** link = vader_os_socket_bucket(socket);
-    while (*link != NULL && (*link)->id != socket) link = &(*link)->next;
+    HANDLE event = NULL;
+    AcquireSRWLockExclusive(&g_os_sockets_lock);
+    vader_os_socket_t** link = vader_os_socket_link(socket);
     vader_os_socket_t* record = *link;
+    if (record != NULL) {
+        *link = record->next;
+        event = record->event;
+        record->event = NULL;
+    }
+    ReleaseSRWLockExclusive(&g_os_sockets_lock);
     if (record == NULL) return;
-    *link = record->next;
-    /* Returns once no callback runs, so that none posts for a closed event. */
+    /* Returns once no callback runs, so that none posts for a closed event.
+     * The record is out of the table and not free yet: no other thread has it
+     * follow a socket meanwhile. */
     UnregisterWaitEx(record->registered, INVALID_HANDLE_VALUE);
-    CloseHandle(record->event);
-    record->event = NULL;
-    record->next = g_os_sockets_free;
-    g_os_sockets_free = record;
+    CloseHandle(event);
+    vader_os_socket_free(record);
 }
 
 /* ---- stdin --------------------------------------------------------------- */
@@ -489,7 +540,7 @@ static bool vader_os_watch_stdin(void) {
  * descriptor 0, any other id a handle. A followed socket reports at each
  * signal, with nothing to arm. */
 static bool vader_os_watch(vader_watch_kind_t kind, int64_t id) {
-    if (kind != VADER_WATCH_EXIT && vader_os_socket_of(id) != NULL) return true;
+    if (kind != VADER_WATCH_EXIT && vader_os_socket_followed(id)) return true;
     if (kind == VADER_WATCH_WRITABLE) return false;
     if (vader_os_port() == NULL) return false;
     if (kind == VADER_WATCH_READABLE && id == 0) return vader_os_watch_stdin();
@@ -551,17 +602,17 @@ static void vader_os_wait_events(int64_t timeout_ns) {
 
 static bool vader_os_readable_now(int64_t fd) {
     if (fd == 0) return vader_os_stdin_readable();
-    vader_os_socket_t* record = vader_os_socket_of(fd);
-    if (record != NULL) return vader_os_socket_take(record, VADER_WATCH_READABLE);
+    bool signalled = false;
+    if (vader_os_socket_take(fd, VADER_WATCH_READABLE, &signalled)) return signalled;
     return vader_os_pipe_readable((HANDLE) (intptr_t) fd);
 }
 
 /* Only a followed socket is watched for a write: on anything else the write
  * itself waits. */
 static bool vader_os_writable_now(int64_t fd) {
-    vader_os_socket_t* record = vader_os_socket_of(fd);
-    if (record != NULL) return vader_os_socket_take(record, VADER_WATCH_WRITABLE);
-    return true;
+    bool signalled = true;
+    vader_os_socket_take(fd, VADER_WATCH_WRITABLE, &signalled);
+    return signalled;
 }
 
 static bool vader_os_bell_new(int64_t* bell, int64_t* ringer) {
@@ -623,7 +674,7 @@ static bool vader_os_block_until(vader_watch_kind_t kind, int64_t fd, int64_t na
 }
 
 static bool vader_os_only_reports(int64_t id) {
-    return vader_os_socket_of(id) != NULL;
+    return vader_os_socket_followed(id);
 }
 
 /* What the completion port posts for a socket is taken by the next ask

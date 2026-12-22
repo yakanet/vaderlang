@@ -3,7 +3,7 @@
 // stdin or a child, cancelled with the threads they launched, before they start
 // or not, deadlocked, alive when `main` returns, holding young values under a
 // lock on several workers, building two values at once, taking locks a waiting thread
-// parks on, and reading the environment from several workers.
+// parks on, and reading the environment or opening sockets from several workers.
 // `tools/cli_tests/threads` builds it once per profile and runs each case,
 // which `THREADS_CASE` names.
 
@@ -17,6 +17,7 @@ import "std/env"
 import "std/console"
 import "std/io"
 import "std/iter" { collect as _ }
+import "std/net"
 import "std/runtime"
 import "std/runtime/scheduler"
 import "std/string"
@@ -993,6 +994,53 @@ environment_read_at_once :: fn() -> void {
     println("${misread} reads of the environment differ")
 }
 
+// Connect to `listener`, and read on the accepted end the byte written on the
+// other: whether it came within ten seconds.
+byte_crosses :: fn(listener: TcpListener) -> bool {
+    address :: listener.local_address() else return false
+    near :: connect(address, 10.seconds()) else return false
+    defer near.close()
+    far :: listener.accept() else return false
+    defer far.close()
+    far.read_by(monotonic() + 10.seconds())
+    near.write(['x']) else return false
+    buffer: u8[]: [0]
+    return (far.read(buffer) else 0) == 1
+}
+
+// Whether each of twenty connections, one after the other, carries its byte.
+// Before each, twenty sockets are opened and closed at once.
+connections_hold :: fn() -> bool {
+    listener :: listen(loopback(0)) else return false
+    defer listener.close()
+    for _ in 0..<20 {
+        for _ in 0..<20 {
+            idle :: listen(loopback(0)) else return false
+            _ :: idle.close()
+        }
+        if !byte_crosses(listener) {
+            return false
+        }
+    }
+    return true
+}
+
+// Eight tasks open and close sockets at once: each read ends when its byte comes.
+sockets_opened_at_once :: fn() -> void {
+    tasks: Task<bool>[*]: []
+    for _ in 0..<8 {
+        tasks.push(launch(connections_hold))
+    }
+    broken: i64 = 0
+    for task in tasks {
+        held :: task.join() else panic("a task was cancelled")
+        if !held {
+            broken += 1
+        }
+    }
+    println("${broken} tasks met a broken connection")
+}
+
 // Hold `parking` across a sleep, with rows made before it and after it.
 holds_asleep :: fn(parking: ParkingLock, phase: AtomicInt) -> i64 {
     lock(parking)
@@ -1176,6 +1224,7 @@ main :: fn() -> i32 {
         "two_cells_at_once"     -> two_cells_at_once()
         "two_builds_at_once"    -> two_builds_at_once()
         "environment_read_at_once" -> environment_read_at_once()
+        "sockets_opened_at_once" -> sockets_opened_at_once()
         "lock_held_asleep"      -> lock_held_asleep()
         "lock_waiter_cancelled" -> lock_waiter_cancelled()
         "locks_in_opposite_orders" -> locks_in_opposite_orders()
