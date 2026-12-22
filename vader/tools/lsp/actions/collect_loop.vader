@@ -386,8 +386,8 @@ chain_import :: fn(_node: AST.Expr, ctx: ActionCtx) -> ActionEdit[*] {
 // already, or `ChainUnreachable` (see the file header).
 iter_import :: fn(ctx: ActionCtx) -> ActionEdit | null | ChainUnreachable {
     program :: ctx.program else return ChainUnreachable {}
-    module :: program.module else return ChainUnreachable {}
-    if module.name == ITER_MODULE {
+    module :: program.module
+    if module != null && module.name == ITER_MODULE {
         return ChainUnreachable {}
     }
     existing :: program.decls.filter_is<AST.ImportDecl>().find(i -> i.path == ITER_MODULE)

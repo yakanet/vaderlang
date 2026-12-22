@@ -2,8 +2,6 @@
 // first already has (H6005). The build must stop there AND fail: building the
 // entry that was accepted would exit 0 on a project that is not the one written.
 
-module "build"
-
 import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {

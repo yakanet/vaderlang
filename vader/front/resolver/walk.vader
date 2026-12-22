@@ -11,6 +11,7 @@ import "std/fs"
 import "std/iter"
 import "std/string"
 import "std/time"
+import "toolchain/project"
 
 /// How deep under a root a walk looks for module folders.
 WALK_DEPTH_MAX: i64: 12
@@ -18,7 +19,8 @@ WALK_DEPTH_MAX: i64: 12
 /// Visit each folder under `roots` that may hold a module, with the module name
 /// an import gives it and its `.vader` files, read nowhere. A root nested in
 /// another (`lib/` under the project root) is walked from itself, where its
-/// folders get their module names, and not again from the outer root.
+/// folders get their module names, and not again from the outer root. The root of a
+/// build driver names no folder an import reaches, and is left out.
 ///
 /// @param roots     the roots to walk, as the loader searches them.
 /// @param visit     called with each folder's module name and files.
@@ -34,7 +36,7 @@ export walk_module_folders :: fn(
     root_dirs :: Set<string> {}
     distinct: IncludePath[*]: []
     for root in roots {
-        if root_dirs.add(root.dir) {
+        if root.prefix != DRIVER_MODULE && root_dirs.add(root.dir) {
             distinct.push(root)
         }
     }
@@ -182,13 +184,15 @@ export module_of_folder :: fn(roots: IncludePath[], folder: string) -> string | 
 
 /// `roots` without the namespace roots that name their own folder as the plain
 /// roots do, which `module_of_folder` leaves out: a caller moving roots with a
-/// folder drops them first, or the moved folder would keep its old name.
+/// folder drops them first, or the moved folder would keep its old name. The root of
+/// a build driver goes too: its module takes no other file.
 ///
 /// @param roots  the roots, as the loader searches them.
 export naming_roots :: fn(roots: IncludePath[]) -> IncludePath[*] {
     plain :: roots.filter((root: IncludePath) -> root.prefix == "").collect()
     names :: (root: IncludePath) ->
-        root.prefix == "" || innermost_name(plain, root.dir) != root.prefix
+        root.prefix == ""
+            || root.prefix != DRIVER_MODULE && innermost_name(plain, root.dir) != root.prefix
     return roots.filter(names).collect()
 }
 
@@ -335,10 +339,21 @@ test_module_of_folder_takes_the_first_root_of_one_folder :: fn() -> void {
     assert_eq(named(roots, "/p/other"), "main/other")
 }
 
-// The modules a walk of `root` meets, as `module:file count`, over `listings`.
-walked_modules :: fn(root: string, listings: FolderListings) -> string {
+@test
+test_the_root_of_a_build_driver_names_no_folder :: fn() -> void {
+    root :: create_unique_dir(temp_dir(), "walk_driver.") else panic("no temporary folder")
+    assert_succeeds(create_dir(join_path(root, "src")))
+    assert_succeeds(write_file(join_path(root, "src/main.vader"), "module \"src\"\n"))
+    driver :: IncludePath { .dir = root, .prefix = DRIVER_MODULE, .origin = .Build }
+    assert_eq(walked_modules(root, FolderListings {}, [driver]), "src:1")
+    assert_eq(named([driver], root), "")
+}
+
+// The modules a walk of `root` meets, as `module:file count`, over `listings`, the
+// roots `before` searched first.
+walked_modules :: fn(root: string, listings: FolderListings, before: IncludePath[] = []) -> string {
     found: string[*]: []
-    roots :: [IncludePath { .dir = root, .prefix = "", .origin = .Build }]
+    roots :: [...before, IncludePath { .dir = root, .prefix = "", .origin = .Build }]
     walk_module_folders(roots, (module: string, files: string[*]) -> {
         found.push("${module}:${files.len()}")
     }, listings)

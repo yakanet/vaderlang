@@ -105,6 +105,12 @@ project_description :: fn(command: string, dir: string, otherwise: string) -> st
     if exists(join_path(dir, MANIFEST_FILENAME)) {
         return MANIFEST_FILENAME
     }
+    source :: join_path(dir, DRIVER_FILENAME)
+    if exists(source) {
+        eprintln("vader ${command}: `${source.to_native()}` is not a build driver: a driver declares "
+            + "`build` and has no `module` line${otherwise}")
+        return null
+    }
     eprintln("vader ${command}: `${dir.to_native()}` holds neither a `${DRIVER_FILENAME}` nor a "
         + "`${MANIFEST_FILENAME}`${otherwise}")
     return null

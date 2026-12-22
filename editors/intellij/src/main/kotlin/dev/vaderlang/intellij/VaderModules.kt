@@ -8,7 +8,10 @@ import java.io.File
 // The module of a program on its own.
 private const val PROGRAM_MODULE = "main"
 
-private const val DRIVER_MODULE = "build"
+// A `module` line, being typed or not, and what may come before it: blank lines,
+// comments, a shebang, decorators.
+private val MODULE_LINE = Regex("""^\s*module\b""")
+private val BEFORE_MODULE = Regex("""^\s*($|//|#!|@)""")
 
 private val MODULE_HEADER = Regex("""^\s*module\s+"([^"]*)"""")
 
@@ -28,10 +31,15 @@ internal fun vaderProjectAt(folder: File): File? {
 internal fun vaderProjectOf(file: String?): String? =
     file?.let { File(it).absoluteFile.parentFile }?.let(::vaderProjectAt)?.path
 
-// Whether `dir` holds a build driver: a `build.vader` declaring `module "build"`. A
-// file of that name in another module (the compiler's `vader/midir/build.vader`) is an
-// ordinary source of its folder.
-private fun holdsBuildDriver(dir: File): Boolean = declaredModule(File(dir, "build.vader")) == DRIVER_MODULE
+// Whether `dir` holds a build driver: a `build.vader` with code and no `module` line.
+// With one (the compiler's `vader/midir/build.vader`), it is an ordinary source of its
+// folder.
+private fun holdsBuildDriver(dir: File): Boolean {
+    val file = File(dir, "build.vader")
+    if (!file.isFile) return false
+    val opening = file.useLines { lines -> lines.firstOrNull { !BEFORE_MODULE.containsMatchIn(it) } }
+    return opening != null && !MODULE_LINE.containsMatchIn(opening)
+}
 
 // The module `file` declares, null for none and for a file that is not there.
 private fun declaredModule(file: File): String? {
@@ -49,9 +57,7 @@ private fun sourcesOf(folder: File): List<File> =
 // The module a new file of `folder` declares: that of the files beside it, as a module
 // is a folder, else the path from the search root that holds the folder.
 internal fun moduleNameFor(folder: File): String {
-    val beside = sourcesOf(folder).sortedBy { it.name }.firstNotNullOfOrNull { file ->
-        declaredModule(file).takeIf { it != DRIVER_MODULE }
-    }
+    val beside = sourcesOf(folder).sortedBy { it.name }.firstNotNullOfOrNull(::declaredModule)
     if (beside != null) return beside
     val project = vaderProjectAt(folder) ?: return PROGRAM_MODULE
     val root = (searchRootsOf(project) + project)

@@ -10,7 +10,7 @@
 // the virtual clock, so what one prints depends on the order of its sleeps, not
 // on the load of the machine.
 //
-// A block that declares `module "build"` is a build driver. It builds the last
+// A block without a `module` line, shown or hidden, is a build driver. It builds the last
 // program the page shows before it, which then does not run on its own:
 // `vader build` in a project of its own, the driver as its `build.vader` and the
 // program as its `src/main.vader`. The driver's output is what the build prints,
@@ -26,6 +26,7 @@ import "std/iter"
 import "std/sort"
 import "std/string"
 import "toolchain/ast"
+import "toolchain/parser"
 import "tools/cli_tests/cli"
 
 CONTENT :: "site/content"
@@ -147,10 +148,8 @@ with_drivers :: fn(shown: Program[]) -> Program[*] {
     return out
 }
 
-// Whether `source` is a build driver: it declares `module "build"`, shown or
-// hidden.
-is_driver :: fn(source: string) -> bool =
-    compiled(source).split("\n").any_match((line) -> line.trim() == "module \"build\"")
+// Whether `source` is a build driver: it has no `module` line, shown or hidden.
+is_driver :: fn(source: string) -> bool = opens_without_module(compiled(source), "build.vader")
 
 // What the block at `next` of `blocks` says the program before it prints: a
 // `text` block right after it; null for any other.
@@ -313,14 +312,17 @@ test_every_vader_block_of_the_site_runs_or_says_norun :: fn() -> void {
     assert(misfenced.len() == 0, misfenced.join("\n"))
 }
 
+// A `vader` block of a page that holds `source`.
+fenced :: fn(source: string) -> string = "```vader\n${source}\n```\n"
+
 @test
 test_a_build_driver_builds_the_program_before_it :: fn() -> void {
-    page :: "```vader\nmain\n```\n\n```vader\nmodule \"build\"\n```\n\n```vader\nother\n```\n"
+    page :: "${fenced("module \"main\"")}\n${fenced("import \"toolchain/build\"")}\n${fenced("module \"other\"")}"
     programs :: programs_of("p.md", page)
     assert_eq(programs.len(), 2)
     built :: programs[0].built else panic("the driver builds `main`")
-    assert_eq(built.source, "main")
-    assert_eq(programs[1].source, "other")
+    assert_eq(built.source, "module \"main\"")
+    assert_eq(programs[1].source, "module \"other\"")
 }
 
 @test

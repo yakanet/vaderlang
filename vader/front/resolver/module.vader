@@ -151,16 +151,33 @@ export find_project_root :: fn(start: string) -> string | null {
     return project
 }
 
-/// Whether `dir` holds a build driver: a `build.vader` that declares
-/// `module "build"`. A file of that name in another module (the compiler's own
-/// `vader/midir/build.vader`) is an ordinary source file of its folder.
+/// Whether `dir` holds a build driver: a `build.vader` without a `module` line. One
+/// that has it (the compiler's own `vader/midir/build.vader`) is an ordinary source
+/// file of its folder.
 ///
 /// @param dir  the folder to look in.
 export holds_build_driver :: fn(dir: string) -> bool {
     path :: join_path(dir, DRIVER_FILENAME)
     text :: read_file_string(path) else return false
-    header :: parse_module_header(text, path) else return false
-    return header.name == DRIVER_MODULE
+    return opens_without_module(text, path)
+}
+
+/// The module of the file `path`: the one its `module` line names, or
+/// `DRIVER_MODULE` for a build driver and its generated entry. Null for any other
+/// file without that line.
+///
+/// @param source  the text of the file.
+/// @param path    its path, which tells a driver.
+export module_of_source :: fn(source: string, path: string) -> string | null {
+    header :: parse_module_header(source, path)
+    if header != null {
+        return header.name
+    }
+    name :: path.to_path().filename()
+    if (name == DRIVER_FILENAME || name == DRIVER_ENTRY_FILENAME) && opens_without_module(source, path) {
+        return DRIVER_MODULE
+    }
+    return null
 }
 
 /// Whether the project folder `dir` is described by its build driver: it holds
@@ -400,20 +417,20 @@ test_a_path_from_the_root_takes_the_working_drive :: fn() -> void {
 }
 
 @test
-test_a_build_vader_of_another_module_is_no_driver :: fn() -> void {
+test_a_build_vader_with_a_module_line_is_no_driver :: fn() -> void {
     dir :: join_path(temp_dir(), "vader_holds_build_driver_probe")
     assert_succeeds(create_dir(dir))
-    assert_succeeds(write_file(join_path(dir, DRIVER_FILENAME), "module \"tools\"\n"))
-    assert(!holds_build_driver(dir), "a source file named build.vader is no driver")
     assert_succeeds(write_file(join_path(dir, DRIVER_FILENAME), "module \"build\"\n"))
-    assert(holds_build_driver(dir), "one declaring `module \"build\"` is")
+    assert(!holds_build_driver(dir), "a source file named build.vader is no driver")
+    assert_succeeds(write_file(join_path(dir, DRIVER_FILENAME), "import \"toolchain/build\"\n"))
+    assert(holds_build_driver(dir), "one without a `module` line is")
 }
 
 @test
 test_the_driver_of_a_project_belongs_to_none :: fn() -> void {
     dir :: join_path(temp_dir(), "vader_project_of_its_driver_probe")
     assert_succeeds(create_dir(join_path(dir, "src")))
-    assert_succeeds(write_file(join_path(dir, DRIVER_FILENAME), "module \"build\"\n"))
+    assert_succeeds(write_file(join_path(dir, DRIVER_FILENAME), "import \"toolchain/build\"\n"))
     assert_eq(find_project_root(join_path(dir, "src/main.vader")) else "", normalized_path(dir))
     assert(find_project_root(join_path(dir, DRIVER_FILENAME)) == null, "the driver is no file of it")
 }

@@ -237,19 +237,6 @@ export drive :: fn(
     return results
 }
 
-/// Write each of `files` under `dir`, its folders made first: the path of each,
-/// relative to `dir`, then its text.
-///
-/// @param dir    the folder of the project.
-/// @param files  the files written.
-export write_files :: fn(dir: string, files: [string, string][]) -> void {
-    for file in files {
-        path :: "${dir}/${file.0}"
-        assert_succeeds(create_dir(to_path(path).parent()))
-        assert_succeeds(write_file(path, file.1))
-    }
-}
-
 // The request `id` of `query` on the document `uri`. Every handler reads the
 // parameters it needs and ignores the others, so each request carries them all.
 query_request :: fn(id: i64, uri: string, query: Query) -> string {

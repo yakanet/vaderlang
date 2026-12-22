@@ -3,8 +3,6 @@
 // function it writes joins the module before anything is checked, so `main`
 // calls it in the very first round.
 
-module "build"
-
 import "std/iter"
 import "std/string_builder"
 import "toolchain/build"

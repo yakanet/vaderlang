@@ -1,8 +1,6 @@
 // A driver whose source stage takes the name of one of the compiler's: the
 // build refuses its stages and compiles nothing.
 
-module "build"
-
 import "toolchain/build"
 import "toolchain/stage"
 

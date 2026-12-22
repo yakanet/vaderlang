@@ -16,6 +16,7 @@ import "std/sort"
 import "std/string"
 import "std/string_builder"
 import "toolchain/diagnostics"
+import "toolchain/project"
 import "vader/front/resolver"
 
 /// How to spell the graph.
@@ -125,7 +126,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[*] {
             imports.push(target)
         }
         nodes.push(GraphNode {
-            .name,
+            .name = shown_module(name),
             .imports = sort(imports, (a: string, b: string) -> compare_ascending(a, b)),
         })
     }
@@ -142,7 +143,8 @@ render_graph :: fn(nodes: GraphNode[], format: GraphFormat) -> string =
 
 // Mermaid node ids must be identifier-ish, so `vader/lower` becomes
 // `vader_lower` and the real name rides in the label.
-mermaid_id :: fn(name: string) -> string = name.replace_all("/", "_").replace_all("-", "_")
+mermaid_id :: fn(name: string) -> string =
+    name.replace_all("/", "_").replace_all("-", "_").replace_all(".", "_")
 
 // Top-to-bottom, not left-to-right: a dependency graph is read as layers, and
 // module names are wide enough that `LR` spends its width on labels rather than

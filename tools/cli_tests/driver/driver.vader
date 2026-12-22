@@ -63,8 +63,6 @@ runs_of :: fn(stderr: string, pass: string) -> string | null {
 
 // A driver that adds the entry `src/main.vader`, then panics when it builds.
 DRIVER_THAT_PANICS :: r"""
-    module "build"
-
     import "std/abort"
     import "toolchain/build"
 
@@ -75,6 +73,30 @@ DRIVER_THAT_PANICS :: r"""
             panic("the house rules file is missing")
         }
         return ctx.emit_native()
+    }
+    """
+
+// A driver the source stages of the compiler write code into: the text of an enum
+// and the run of a test.
+DRIVER_WITH_GENERATED_CODE :: r"""
+    import "std/testing"
+    import "toolchain/build"
+
+    @displayable
+    Profile :: enum {
+        Small,
+        Large,
+    }
+
+    build :: fn(args: string[]) -> i32 {
+        ctx :: new_build_context(args)
+        ctx.add_entry("app", "src/main.vader")
+        return ctx.emit_native()
+    }
+
+    @test
+    test_a_profile_reads_as_its_name :: fn() -> void {
+        assert_eq("${Profile.Large}", "Large")
     }
     """
 
@@ -91,6 +113,13 @@ test_the_driver_produces_a_working_binary :: fn() -> void {
     ran :: ran_in(dir, executable_path("${binaries(dir)}/hello"))
     assert("hello" in ran.stdout, ran.stdout)
     assert_eq(ran.exit, 0)
+}
+
+@test
+test_a_driver_takes_the_code_the_compiler_writes_into_its_module :: fn() -> void {
+    dir :: driven_project("driver_generated_code", DRIVER_WITH_GENERATED_CODE, "module \"src\"\n")
+    tested :: vader_in(dir, ["test", "build.vader"])
+    assert(tested.exit == 0 && "1 pass" in "${tested.stdout}${tested.stderr}", tested.stderr)
 }
 
 @test

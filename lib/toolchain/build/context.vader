@@ -4,8 +4,6 @@
 // else under `vader/` is compiler implementation. A driver builds a context,
 // configures it, then pulls `messages()` to drive the compilation:
 //
-//     module "build"
-//
 //     import "toolchain/build"
 //
 //     build :: fn(args: string[]) -> i32 {

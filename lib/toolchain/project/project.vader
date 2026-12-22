@@ -19,18 +19,31 @@ import "std/string"
 /// file.
 export MANIFEST_FILENAME :: "vader.json"
 
-/// The file through which a project drives its own build.
+/// The file through which a project drives its own build: one without a `module`
+/// line. With one, it is an ordinary source file of its folder.
 export DRIVER_FILENAME :: "build.vader"
 
-/// Module a project's build driver declares, and its entry shim shares.
+/// The entry `vader` generates for a driver, beside it: no file holds it. Named so
+/// that it reads as machine-written in a diagnostic.
+export DRIVER_ENTRY_FILENAME :: "vader_build_entry.vader"
+
+/// The module of a build driver and of its generated entry, neither of which has a
+/// `module` line. No source can declare it: a module name opens with a letter.
 ///
 /// The dead-code lint has to know that `DRIVER_ENTRY` in this module is an
 /// entry point: nothing in the project calls it, its only caller being a shim
 /// that exists during a driven build alone.
-export DRIVER_MODULE :: "build"
+export DRIVER_MODULE :: "_build"
 
-/// Function a build driver must declare: reserved in `DRIVER_MODULE` the way
-/// `main` is reserved in a program, with no decorator involved.
+/// How a message or a drawing names the module `name`: a build driver by its file,
+/// since no source spells its module.
+///
+/// @param name  the name of a module.
+export shown_module :: fn(name: string) -> string =
+    if name == DRIVER_MODULE { DRIVER_FILENAME } else { name }
+
+/// Function a build driver must declare: reserved there the way `main`
+/// is reserved in a program, with no decorator involved.
 export DRIVER_ENTRY :: "build"
 
 /// Where a driven build's generated modules live, relative to the project root.

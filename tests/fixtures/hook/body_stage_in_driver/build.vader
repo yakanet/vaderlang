@@ -3,8 +3,6 @@
 // body stage gives the body once the comptime has computed the word the
 // decorator carries, which the source stage could not read.
 
-module "build"
-
 import "std/iter"
 import "std/string_builder"
 import "toolchain/build"

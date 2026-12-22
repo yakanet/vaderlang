@@ -99,6 +99,24 @@ export ModuleHeader :: struct {
 /// @return        null when the file does not open on `module` and a plain
 ///                string name.
 export parse_module_header :: fn(source: string, file: string) -> ModuleHeader | null {
+    opening :: opening_tokens(source, file)
+    return header_at(opening)
+}
+
+/// Whether `source` holds code and opens on something else than `module`, as a build
+/// driver does. False for a file of comments alone, and for a `module` line being
+/// typed, which `parse_module_header` does not read yet.
+///
+/// @param source  the text of the file.
+/// @param file    the path its spans name.
+export opens_without_module :: fn(source: string, file: string) -> bool {
+    opening :: opening_tokens(source, file)
+    return !opening.is_empty() && (opening[0].kind != .Ident || opening[0].text != "module")
+}
+
+// The first tokens of `source`, enough to hold a header, past the lines of
+// decorators above it ; none when the file holds nothing else.
+opening_tokens :: fn(source: string, file: string) -> Token[] {
     // Four tokens hold a header that opens the file ; decorators above it take
     // more, lexed only when the opening is one.
     count := 4
@@ -106,10 +124,10 @@ export parse_module_header :: fn(source: string, file: string) -> ModuleHeader |
         tokens :: tokenize_opening(source, file, count)
         first :: past_decorator_lines(tokens, 0)
         if first >= 0 && (tokens.len() - first >= 4 || tokens.len() < count) {
-            return header_at(tokens, first)
+            return tokens[first..<tokens.len()]
         }
         if tokens.len() < count {
-            return null
+            return []
         }
         count *= 4
     }
@@ -154,20 +172,20 @@ past_decorator :: fn(tokens: Token[], at: i64) -> i64 {
     return -1
 }
 
-// The header `module "<name>"` that `tokens[first]` opens, null when it is none.
-header_at :: fn(tokens: Token[], first: i64) -> ModuleHeader | null {
+// The header `module "<name>"` that `tokens` opens on, null when it is none.
+header_at :: fn(tokens: Token[]) -> ModuleHeader | null {
     // `module`, then the name: `StringBegin`, its `StringPart` unless it is empty,
     // `StringEnd`. An empty name is the parser's to refuse (P1028).
-    if tokens.len() - first < 3 || !opens_module_line(tokens, first) {
+    if tokens.len() < 3 || !opens_module_line(tokens, 0) {
         return null
     }
-    if tokens[first + 2].kind == .StringEnd {
-        return header_of("", tokens[first + 1], tokens[first + 2])
+    if tokens[2].kind == .StringEnd {
+        return header_of("", tokens[1], tokens[2])
     }
-    if tokens.len() - first < 4 || tokens[first + 2].kind != .StringPart || tokens[first + 3].kind != .StringEnd {
+    if tokens.len() < 4 || tokens[2].kind != .StringPart || tokens[3].kind != .StringEnd {
         return null
     }
-    return header_of(tokens[first + 2].text, tokens[first + 1], tokens[first + 3])
+    return header_of(tokens[2].text, tokens[1], tokens[3])
 }
 
 // The header naming `name`, its literal running from `begin` to `end`.
@@ -4853,6 +4871,17 @@ test_module_header_after_a_long_licence :: fn() -> void {
 @test
 test_module_header_absent :: fn() -> void {
     assert_eq(header_name("// no header\nmain :: fn() -> i32 = 0\n"), "<none>")
+}
+
+@test
+test_a_driver_opens_without_a_module_line :: fn() -> void {
+    opens :: (source: string) -> opens_without_module(source, "build.vader")
+    assert(opens("// What it builds.\n\nimport \"toolchain/build\"\n"), "an import opens it")
+    assert(opens("build :: fn(args: string[]) -> i32 = 0\n"), "so does a function")
+    assert(!opens("module \"tools\"\n"), "a `module` line")
+    assert(!opens("module \"to"), "a `module` line being typed")
+    assert(!opens("// Nothing yet.\n"), "a comment alone")
+    assert(!opens(""), "an empty file")
 }
 
 @test

@@ -48,6 +48,8 @@ const RS = "\u001e";
 
 const TEST_DECORATOR = /^\s*@test\b/m;
 
+// What may come before the `module` line: comments, a shebang, decorators.
+const BEFORE_MODULE = /^(\/\/|#!|@)/;
 const MODULE_HEADER = /^\s*module\s+"([^"]*)"/m;
 
 // What `vader test` exits with once it has listed: tests found, a module that
@@ -506,10 +508,12 @@ function projectOf(file: string): string {
   }
 }
 
-// Whether `dir` holds a build driver: a `build.vader` declaring `module "build"`.
-// A file of that name in another module is an ordinary source of its folder.
+// Whether `dir` holds a build driver: a `build.vader` with code and no `module`
+// line. With one, it is an ordinary source of its folder.
 function holdsBuildDriver(dir: string): boolean {
   const driver = path.join(dir, "build.vader");
   if (!fs.existsSync(driver)) return false;
-  return MODULE_HEADER.exec(fs.readFileSync(driver, "utf8"))?.[1] === "build";
+  const lines = fs.readFileSync(driver, "utf8").split("\n").map((line) => line.trim());
+  const opening = lines.find((line) => line !== "" && !BEFORE_MODULE.test(line));
+  return opening !== undefined && !/^module\b/.test(opening);
 }

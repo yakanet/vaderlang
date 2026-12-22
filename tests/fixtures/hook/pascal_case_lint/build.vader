@@ -7,8 +7,6 @@
 // reuses it. A driver that only wanted to lint would leave the loop at
 // `BeforeEmit`, which writes nothing.
 
-module "build"
-
 import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"

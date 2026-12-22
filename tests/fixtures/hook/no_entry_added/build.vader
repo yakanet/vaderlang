@@ -2,8 +2,6 @@
 // `add_entry`. The compiler must say so (H6003) AND fail: a build that
 // compiled nothing while exiting 0 is the worst possible answer.
 
-module "build"
-
 import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {

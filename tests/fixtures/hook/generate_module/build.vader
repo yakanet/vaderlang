@@ -13,8 +13,6 @@
 // which lands at the same content-addressed path, so the second round changes
 // nothing and the build settles.
 
-module "build"
-
 import "std/console"
 import "std/string_builder"
 import "toolchain/build"

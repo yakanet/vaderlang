@@ -3233,7 +3233,7 @@ match r {
 
 ### Module declaration
 
-Every `.vader` file declares its module first: the keyword `module`, then the module's name as a string literal.
+Every `.vader` file declares its module first: the keyword `module`, then the module's name as a string literal. A build driver is the only exception (*Programmable build API*, below).
 
 ```vader
 #!/usr/bin/env -S vader run     // optional shebang
@@ -3244,7 +3244,7 @@ module "std/string"             // mandatory
 
 Only a shebang line and comments may precede it. The following are errors:
 
-- a file without a `module` declaration, or with an `import` or a declaration before it;
+- a file other than a build driver without a `module` declaration, or with an `import` or a declaration before it;
 - a second `module` declaration in the same file.
 
 ### Module name grammar
@@ -3504,11 +3504,9 @@ A driver's `ctx.emit_module("app", ...)` can therefore extend the project's own 
 
 A project drives its own build with a `build.vader` at its root, which the command compiles and runs as a program of its own (`docs/TOOLING.md` *Build drivers*). The driver decides what to compile, and the command compiles it. Its folder is the project of the entries it adds.
 
-`build.vader` declares `module "build"` and `build :: fn(args: string[]) -> i32`. The name is reserved, as `main` is in a program. A `build.vader` that declares another module is an ordinary source file of its folder, not a driver.
+A driver has no `module` line: nothing imports it. It declares `build :: fn(args: string[]) -> i32`, a name reserved there as `main` is in a program. A `build.vader` with a `module` line is an ordinary source file of its folder, whatever the module, not a driver.
 
 ```vader
-module "build"
-
 import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {
@@ -3518,7 +3516,7 @@ build :: fn(args: string[]) -> i32 {
 }
 ```
 
-A folder holds at most one module (§11 *Granularity and location*), so the folder of a driver holds no other source: a file beside it that declares another module is an error. The project's sources go in a subfolder, `src/` above.
+The folder of a driver holds no other source: a file beside it is an error. The project's sources go in a subfolder, `src/` above.
 
 #### What a driver declares
 
@@ -3555,8 +3553,6 @@ A plugin is a type that implements `BuildPlugin`. `ctx.use(p)` plugs it into the
 - `on_complete(ctx, code)` receives the end of the build, where a report still fails it.
 
 ```vader
-module "build"
-
 import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"
@@ -3592,8 +3588,6 @@ build :: fn(args: string[]) -> i32 {
 A driver can also plug a source stage, a type that implements `SourceStage` from `toolchain/stage`. The build runs it while it loads the project, before anything is checked, on the files of each module that declare something under a decorator the stage names. The source it returns joins the module as a file of its own, so the project's code can call what a stage writes.
 
 ```vader
-module "build"
-
 import "std/iter"
 import "std/string_builder"
 import "toolchain/build"

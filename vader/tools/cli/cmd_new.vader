@@ -544,12 +544,10 @@ import "std/testing"
     assert("vader build" in driven, "the next command matches the shape")
 }
 
-@test test_driver_template_declares_the_build_module :: fn() -> void {
-    // A root-level file is not importable by module name; the compiler
-    // compiles it with an entry shim that shares this module.
+@test test_driver_template_declares_build_and_no_module :: fn() -> void {
     src :: render_driver(scaffolded_manifest("demo"))
-    assert("module \"build\"" in src, "the driver declares `module \"build\"`")
-    assert("build :: fn(args: string[]) -> i32" in src, "with the reserved shape")
+    assert(!("module \"" in src), "a `module` line would make it an ordinary source")
+    assert("build :: fn(args: string[]) -> i32" in src, "it declares `build`")
     assert("add_entry(\"demo\", \"src/main.vader\")" in src, "and adds the entry, named after the project")
     assert("return ctx.emit_native()" in src, "and returns what the build answered")
 }

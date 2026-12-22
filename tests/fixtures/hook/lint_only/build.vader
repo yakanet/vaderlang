@@ -2,8 +2,6 @@
 // nothing, and returns 0. Its report still prints when `build` returns, and
 // fails the build.
 
-module "build"
-
 import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"

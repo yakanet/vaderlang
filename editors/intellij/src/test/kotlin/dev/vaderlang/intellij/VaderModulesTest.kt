@@ -24,9 +24,19 @@ class VaderModulesTest {
     }
 
     @Test
-    fun `the build driver is not the module of its folder`() {
-        write("build.vader", "module \"build\"\n")
+    fun `the build driver names no module`() {
+        write("build.vader", "import \"toolchain/build\"\n")
         assertEquals("main", moduleNameFor(scratch.root))
+    }
+
+    @Test
+    fun `a build file with a module line drives no build`() {
+        write("shop/build.vader", "// The driver.\n\nimport \"toolchain/build\"\n")
+        assertEquals(folder("shop"), vaderProjectAt(folder("shop/src")))
+        write("shop/src/build.vader", "#!/usr/bin/env vader\n// A house.\n@Owner(\"app\")\nmodule \"build\"\n")
+        write("shop/lib/build.vader", "// Nothing yet.\n")
+        assertEquals(folder("shop"), vaderProjectAt(folder("shop/src")))
+        assertEquals(folder("shop"), vaderProjectAt(folder("shop/lib")))
     }
 
     @Test

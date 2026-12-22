@@ -52,10 +52,6 @@ Prof :: import "vader/support/profile"
 
 // ---- discovery ------------------------------------------------------------
 
-/// Filename the generated entry goes by, beside the driver: no file holds it. Named
-/// so that it reads as machine-written in a diagnostic.
-export DRIVER_ENTRY_FILENAME :: "vader_build_entry.vader"
-
 // The module a driver's entry imports: the contract between a `build.vader`
 // and the build it drives.
 DRIVER_CONTRACT_MODULE :: "toolchain/build"
@@ -66,7 +62,7 @@ DRIVER_CONTRACT_MODULE :: "toolchain/build"
 /// it sits in, so finding one two directories up would silently build something
 /// the user did not mean, the way a stray `Makefile` never does.
 ///
-/// A `build.vader` is a driver when it declares `module "build"`
+/// A `build.vader` is a driver when it has no `module` line
 /// (`holds_build_driver`, the one rule every command and editor reads).
 ///
 /// @param root  directory to look in: normally the invocation directory.
@@ -172,8 +168,7 @@ compiler_digest :: fn() -> string | null =
 /// builds itself through `new_build_context`.
 ///
 /// @param fingerprint  the fingerprint of `lib/toolchain` (`contract_fingerprint`).
-/// @return             the module source, ready to write next to a `module "..."`
-///                     folder named `DRIVER_ENTRY_MODULE`.
+/// @return             its source, without a `module` line, as the driver's.
 export render_driver_entry :: fn(fingerprint: string) -> string {
     out :: StringBuilder {}
     out.append("${Server.GENERATED_BANNER}\n")
@@ -181,8 +176,6 @@ export render_driver_entry :: fn(fingerprint: string) -> string {
     out.append("// Entry shim for this project's `${DRIVER_FILENAME}`: it shares that file's\n")
     out.append("// module so it can call `build` without an import, and gives the lowerer the\n")
     out.append("// `main` it recognises as the entry.\n")
-    out.append("\n")
-    out.append("module \"${DRIVER_MODULE}\"\n")
     out.append("\n")
     out.append("import \"${DRIVER_CONTRACT_MODULE}\"\n")
     out.append("\n")
@@ -204,9 +197,8 @@ export driver_entry_path :: fn(root: string) -> string =
 ///
 /// `emit_native` rather than a hand-rolled drain, because `emit_native` IS that
 /// drain (`toolchain/build::drain`) and a file that reimplements it would teach
-/// the long way round. Declares `DRIVER_MODULE` because a single file at a
-/// project root is not importable by module name; the compiler writes an entry
-/// shim that shares the module. See `vader/tools/cli/driver.vader`.
+/// the long way round. It has no `module` line, which is what makes the file a
+/// driver.
 ///
 /// @param manifest  the search roots, entries and assets to declare.
 render_driver :: fn(manifest: Manifest) -> string {
@@ -224,8 +216,6 @@ render_driver :: fn(manifest: Manifest) -> string {
     out.append("//\n")
     out.append("// The project folder is a module search root. Add another source directory\n")
     out.append("// through `ctx.include_paths` when you need one.\n")
-    out.append("\n")
-    out.append("module \"${DRIVER_MODULE}\"\n")
     out.append("\n")
     out.append("import \"${DRIVER_CONTRACT_MODULE}\"\n")
     out.append("\n")
@@ -301,7 +291,8 @@ export validate_driver :: fn(path: string) -> Diagnostic | null {
     // Anchor on the file's first character: there is no declaration to point at,
     // and `empty_span()` would render as `<synthetic>`, naming no file at all.
     return hook_error(.MissingBuildEntry, file_head_span(path),
-        "add `${DRIVER_ENTRY} :: fn(args: string[]) -> i32`")
+        "add `${DRIVER_ENTRY} :: fn(args: string[]) -> i32`, or a `module` line if it does not "
+            + "drive a build")
 }
 
 // The generated entry hands `build` to `run_driver`, which calls it, so two
@@ -482,14 +473,14 @@ import "std/testing"
 
 @test test_entry_shares_the_driver_module :: fn() -> void {
     src :: render_driver_entry("9f86d081")
-    assert("module \"build\"" in src, "entry declares the driver's own module")
+    assert_eq(module_of_source(src, driver_entry_path("/p")) else "none", DRIVER_MODULE)
 }
 
 @test test_entry_does_not_import_the_driver :: fn() -> void {
     // A root-level `build.vader` is not importable by module name, so sharing
     // the module is the point: an import here would not resolve.
     src :: render_driver_entry("9f86d081")
-    assert(!("import \"build\"" in src), "entry does not import what it shares a module with")
+    assert_eq(src.split("\n").filter((line) -> line.starts_with("import ")).count(), 1)
 }
 
 @test test_entry_calls_build_and_returns :: fn() -> void {
@@ -511,7 +502,7 @@ import "std/testing"
 @test test_validate_driver_missing_build :: fn() -> void {
     // A driver with no `build` must be caught before anything is generated.
     path :: join_path(temp_dir(), "vader_driver_probe_missing.vader")
-    assert_succeeds(write_file(path, "module \"build\"\n\nother :: fn() -> void {}\n"))
+    assert_succeeds(write_file(path, "other :: fn() -> void {}\n"))
     problem :: validate_driver(path)
     assert(problem is Diagnostic, "a driver without `build` is a problem")
     if problem is Diagnostic {
@@ -521,7 +512,7 @@ import "std/testing"
 
 @test test_validate_driver_wrong_arity :: fn() -> void {
     path :: join_path(temp_dir(), "vader_driver_probe_arity.vader")
-    assert_succeeds(write_file(path, "module \"build\"\n\nbuild :: fn() -> void {}\n"))
+    assert_succeeds(write_file(path, "build :: fn() -> void {}\n"))
     problem :: validate_driver(path)
     assert(problem is Diagnostic, "a nullary `build` cannot be called by the entry")
     if problem is Diagnostic {
@@ -532,7 +523,7 @@ import "std/testing"
 @test test_validate_driver_accepts_the_expected_shape :: fn() -> void {
     path :: join_path(temp_dir(), "vader_driver_probe_ok.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> i32 { return 0 }\n"),
+        write_file(path, "build :: fn(args: string[]) -> i32 { return 0 }\n"),
     )
     assert(validate_driver(path) == null, "the documented shape validates")
 }
@@ -542,7 +533,7 @@ import "std/testing"
     // used to exit 0.
     path :: join_path(temp_dir(), "vader_driver_probe_void.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> void {}\n"),
+        write_file(path, "build :: fn(args: string[]) -> void {}\n"),
     )
     problem :: validate_driver(path)
     assert(problem is Diagnostic, "a void `build` cannot carry an exit status")
@@ -555,7 +546,7 @@ import "std/testing"
     path :: join_path(temp_dir(), "vader_driver_probe_alias.vader")
     assert_succeeds(write_file(
         path,
-        "module \"build\"\n\n@alias Status :: i32\n\nbuild :: fn(args: string[]) -> Status = 0\n",
+        "@alias Status :: i32\n\nbuild :: fn(args: string[]) -> Status = 0\n",
     ))
     assert(validate_driver(path) == null, "an alias of `i32` is left to the typecheck")
 }
@@ -565,7 +556,7 @@ import "std/testing"
     // it twice would double every message.
     path :: join_path(temp_dir(), "vader_driver_probe_broken.vader")
     assert_succeeds(
-        write_file(path, "module \"build\"\n\nbuild :: fn(args: string[]) -> i32 { (((\n"),
+        write_file(path, "build :: fn(args: string[]) -> i32 { (((\n"),
     )
     assert(validate_driver(path) == null, "parse errors are left to the real build")
 }
@@ -581,7 +572,7 @@ test_ejected_driver_declares_what_the_manifest_does :: fn() -> void {
     assert("ctx.include_paths.push(\"vendor\")" in src, "a plain root is plain")
     assert("ctx.add_entry(\"app\", \"src/main.vader\")" in src, "the entry is added")
     assert("ctx.add_asset(\"data\")" in src, "and the asset")
-    assert("module \"build\"" in src, "the driver declares `module \"build\"`")
+    assert(Parse.opens_without_module(src, DRIVER_FILENAME), "without a `module` line")
     assert("ctx.mode() == .Build" in src, "and teaches when a step after the build runs")
 }
 

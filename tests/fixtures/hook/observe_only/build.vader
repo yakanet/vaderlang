@@ -2,8 +2,6 @@
 // is written. That phase is the last point where declining is clean: after it,
 // a `break` would leave a partial binary.
 
-module "build"
-
 import "std/console"
 import "toolchain/build"
 

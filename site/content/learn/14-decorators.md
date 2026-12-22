@@ -97,8 +97,6 @@ ok
 The plugin finds a decorator by the module that declares it and its name, then reads a field by its name:
 
 ```vader
-module "build"
-
 import "std/string_builder"
 import "toolchain/build"
 AST :: import "toolchain/ast"

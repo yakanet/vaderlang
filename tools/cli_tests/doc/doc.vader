@@ -29,8 +29,6 @@ staged :: fn(name: string, label: string) -> string =
 // The driver of the shapes project, in place of its `vader.json`, its entry
 // moved to `app/`: a driver keeps its folder to itself.
 DRIVER :: r"""
-    module "build"
-
     import "toolchain/build"
 
     build :: fn(args: string[]) -> i32 {

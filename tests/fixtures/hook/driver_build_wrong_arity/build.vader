@@ -4,6 +4,4 @@
 // root and the toolchain root positionally, so a nullary `build` could not
 // receive them.
 
-module "build"
-
 build :: fn() -> i32 { return 0 }

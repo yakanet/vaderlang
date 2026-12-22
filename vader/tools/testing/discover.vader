@@ -167,9 +167,7 @@ export file_facts :: fn(f: Path) -> FileFacts {
             .names_complete = false,
         }
     }
-    header :: parse_module_header(src, f)
-    declared :: if header is ModuleHeader { header.name } else { "" }
-    return read_tests(declared, src)
+    return read_tests(module_of_source(src, f) else "", src)
 }
 
 // The facts of a file that declares `declared`, its tests read line by line: a

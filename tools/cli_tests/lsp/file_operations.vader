@@ -362,6 +362,20 @@ test_a_file_created_empty_gets_the_module_line_of_its_folder :: fn() -> void {
 }
 
 @test
+test_a_file_created_beside_a_build_driver_gets_no_module_line :: fn() -> void {
+    // A driver is of no module, and no other source sits beside it.
+    dir :: scratch_dir("lsp_created_beside_a_driver")
+    write_files(dir, [
+        ["build.vader", "import \"toolchain/build\"\n\nbuild :: fn(args: string[]) -> i32 = 0\n"],
+        ["notes.vader", ""],
+    ])
+    client :: start_client(dir, APPLY_EDIT)
+    asked :: edit_asked_on_create(client, file_uri("${dir}/notes.vader"))
+    close_client(client)
+    assert(!asked, "no edit")
+}
+
+@test
 test_a_file_created_with_text_is_left_as_it_is :: fn() -> void {
     dir :: util_project("created_with_text")
     write_files(dir, [["util/triple.vader", "// notes\n"]])

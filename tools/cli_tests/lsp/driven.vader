@@ -20,8 +20,6 @@ import "tools/cli_tests/rpc"
 // A driver that declares the search root `vendor`, and packages its build when
 // it builds, not when it describes itself.
 ROOTED_DRIVER :: r"""
-    module "build"
-
     import "std/console"
     import "toolchain/build"
 

@@ -6,8 +6,6 @@
 // diagnostic that NAMES the module that kept moving (`gen/tick` here) rather
 // than a timeout with nothing to act on.
 
-module "build"
-
 import "toolchain/build"
 
 // A plugin, so the rounds it counts live in its own field.

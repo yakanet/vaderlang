@@ -3,8 +3,6 @@
 // which `src/main.vader` imports. It is written before the first round, so the
 // entry compiles against it the first time and the build takes one round.
 
-module "build"
-
 import "std/console"
 import "toolchain/build"
 

@@ -1,6 +1,6 @@
 # Build plugins
 
-A project builds from a `vader.json`, or from a `build.vader` when it wants a say in its own build: a Vader program, the build driver, that `vader build` compiles and runs. A plugin is the part of a driver worth sharing, a type that listens to the build: one observes it, one enforces a rule, one writes code. Each example is a project of two files, `src/main.vader` and `build.vader`, shown in that order; the driver keeps its `module` and its imports, which are part of what it shows.
+A project builds from a `vader.json`, or from a `build.vader` when it wants a say in its own build: a Vader program, the build driver, that `vader build` compiles and runs. A plugin is the part of a driver worth sharing, a type that listens to the build: one observes it, one enforces a rule, one writes code. Each example is a project of two files, `src/main.vader` and `build.vader`, shown in that order; the driver shows its imports, and has no `module` line.
 
 ## A build driver
 
@@ -28,8 +28,6 @@ main :: fn() -> i32 {
 The driver next to it, `build.vader`:
 
 ```vader
-module "build"
-
 import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {
@@ -46,8 +44,6 @@ build :: fn(args: string[]) -> i32 {
 A plugin implements `BuildPlugin`, whose members do nothing unless it overrides them: `on_module` hears each module of the project once it is type checked, `on_phase` each phase the build reaches, and `on_complete` the end of the build. `ctx.use` plugs it in. Its state lives in its fields. With the same `src/main.vader`:
 
 ```vader
-module "build"
-
 import "std/console"
 import "toolchain/build"
 AST :: import "toolchain/ast"
@@ -108,8 +104,6 @@ point :: struct {
 ```
 
 ```vader
-module "build"
-
 import "std/string"
 import "toolchain/build"
 AST :: import "toolchain/ast"
@@ -166,8 +160,6 @@ Point(x = 1, y = 2)
 The plugin writes one `describe` for each struct, from its name and the names of its fields:
 
 ```vader
-module "build"
-
 import "std/string_builder"
 import "toolchain/build"
 AST :: import "toolchain/ast"
@@ -234,8 +226,6 @@ main :: fn() -> i32 {
 ```
 
 ```vader
-module "build"
-
 import "json/derive"
 import "toolchain/build"
 

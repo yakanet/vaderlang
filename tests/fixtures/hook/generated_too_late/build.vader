@@ -2,8 +2,6 @@
 // write it, so the driver's exit reports it and fails the build, although the
 // program itself built.
 
-module "build"
-
 import "toolchain/build"
 
 Late :: struct {}

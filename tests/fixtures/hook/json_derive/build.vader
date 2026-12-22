@@ -2,8 +2,6 @@
 // `json/derive` reads each struct of the project marked `@json` and writes its
 // `to_json` into the struct's module, while the build loads the project.
 
-module "build"
-
 import "json/derive"
 import "toolchain/build"
 

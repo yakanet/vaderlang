@@ -74,7 +74,7 @@ test_the_scope_project_hides_the_compiler_from_a_driven_project :: fn() -> void 
     drawn :: run_vader(["graph", "--include-paths=.", DRIVEN]) else panic(drawn.message())
     assert_eq(drawn.exit, 0)
     assert("vader/pipeline" !in drawn.stdout, drawn.stdout)
-    assert("build[\"build\"]" in drawn.stdout, drawn.stdout)
+    assert("build_vader[\"build.vader\"]" in drawn.stdout, drawn.stdout)
 }
 
 @test

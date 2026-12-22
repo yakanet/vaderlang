@@ -303,7 +303,7 @@ test_a_folder_that_does_not_say_what_to_build_is_refused :: fn() -> void {
         assert(built.exit == 1 && refusal.2 in built.stderr, "`${refusal.0}`: ${built.stderr}")
     }
     both :: stage("both", TWO_ENTRIES)
-    assert_succeeds(write_file("${both}/build.vader", "module \"build\"\n"))
+    assert_succeeds(write_file("${both}/build.vader", "import \"toolchain/build\"\n"))
     twice :: vader(["build", both])
     assert(twice.exit == 1, "a folder with both")
     assert("holds both a `build.vader` and a `vader.json`" in twice.stderr, twice.stderr)

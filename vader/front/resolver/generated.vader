@@ -26,10 +26,16 @@ generated_file :: fn(kind: string, origin: string) -> string =
 
 // The source of the code `kind` writes for `origin`, a file or a module, in the
 // module `module_name`: `body` under a first line saying what wrote it, then the
-// `module` line. The writer gives the body alone; the first line is part of the
-// code, so that its lines are the lines of the file a build writes.
-framed_source :: fn(kind: string, origin: string, module_name: string, body: string) -> string =
-    "${GENERATED_HEADER} (${kind}) for `${origin}`: do not edit\nmodule \"${module_name}\"\n${body}"
+// `module` line, which a build driver has none of. The writer gives the body alone;
+// the first line is part of the code, so that its lines are the lines of the file a
+// build writes.
+framed_source :: fn(kind: string, origin: string, module_name: string, body: string) -> string {
+    note :: "${GENERATED_HEADER} (${kind}) for `${origin}`: do not edit"
+    if module_name == DRIVER_MODULE {
+        return "${note}\n${body}"
+    }
+    return "${note}\nmodule \"${module_name}\"\n${body}"
+}
 
 /// What follows a module in the name of the folder of the bodies body stages give
 /// its functions, as written out and as recorded: `app.bodies`.

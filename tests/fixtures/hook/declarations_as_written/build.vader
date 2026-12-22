@@ -5,8 +5,6 @@
 // and not those the type checker fills in; fields and parameters arrive with
 // their defaults.
 
-module "build"
-
 import "std/console"
 import "std/string"
 import "toolchain/build"

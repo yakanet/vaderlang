@@ -27,6 +27,7 @@ import "std/sort"
 import "std/string"
 import "toolchain/diagnostics"
 import "toolchain/parser"
+import "toolchain/project"
 AST :: import "toolchain/ast"
 import "toolchain/span"
 
@@ -253,7 +254,8 @@ export preresolve_imports :: fn(
 }
 
 // Scan a single folder NON-recursively : its sorted `.vader` files, header-parsed
-// and bucketed by declared module name (R2020 missing decl / R2022 mixed names).
+// and bucketed by declared module name (R2020 missing decl / R2022 mixed names). A
+// build driver has no header, and holds its folder alone.
 // Returns null when the folder has no `.vader`. Lazy never descends.
 //
 // The folder holds what the disk lists and the documents of `overlay` that sit
@@ -293,6 +295,7 @@ scan_folder :: fn(dir: string, overlay: Map<string, string>, diags: Diagnostic[*
     files_here :: source_files_in(dir, raw)
     if files_here.len() == 0 { return null }
     bucket :: FolderBucket { .name = "", .files = [] }
+    driver: string | null = null
     for path in files_here {
         content :: read_with_overlay(overlay, path)
         if content == "" { continue }
@@ -300,7 +303,11 @@ scan_folder :: fn(dir: string, overlay: Map<string, string>, diags: Diagnostic[*
         header :: parse_module_header(content, path)
         match header {
             is null -> {
-                diags.push(resolver_error(.ModuleDeclMissing, file_head_span(path), ""))
+                if module_of_source(content, path) == null {
+                    diags.push(resolver_error(.ModuleDeclMissing, file_head_span(path), ""))
+                } else if driver == null {
+                    driver = path
+                }
             }
             is ModuleHeader -> {
                 if bucket.name == "" {
@@ -313,6 +320,17 @@ scan_folder :: fn(dir: string, overlay: Map<string, string>, diags: Diagnostic[*
                 }
             }
         }
+    }
+    if driver == null {
+        return bucket
+    }
+    if bucket.name == "" {
+        bucket.name = DRIVER_MODULE
+    } else {
+        diags.push(resolver_error(.MixedModuleNamesInFolder, file_head_span(driver),
+            "without a `module` line, `${DRIVER_FILENAME}` is a build driver, and no source sits beside one: "
+                + "move the files of `${bucket.name}` to a folder of their own, or add "
+                + "`module \"${bucket.name}\"` if it is one of them"))
     }
     return bucket
 }

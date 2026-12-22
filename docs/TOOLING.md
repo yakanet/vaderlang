@@ -366,7 +366,7 @@ The VS Code and IntelliJ extensions (`editors/vscode/`, `editors/intellij/`) sta
 
 ### The project of a file
 
-A file's project is the nearest folder above it holding a `vader.json` or a build driver (a `build.vader` declaring `module "build"`). A project holding both decides no build: the server says so once and shows no diagnostic in it until one of the two goes. A malformed `vader.json` is read as far as possible.
+A file's project is the nearest folder above it holding a `vader.json` or a build driver (a `build.vader` without a `module` line). A project holding both decides no build: the server says so once and shows no diagnostic in it until one of the two goes. A malformed `vader.json` is read as far as possible.
 
 Only running a driver tells its search roots. For a driven project, the server:
 

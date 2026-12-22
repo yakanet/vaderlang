@@ -1,6 +1,6 @@
 # stderr
 
 # Diagnostics
-[build.vader:1:1] error[H6001] `build.vader` declares no `build` function: add `build :: fn(args: string[]) -> i32`
+[build.vader:1:1] error[H6001] `build.vader` declares no `build` function: add `build :: fn(args: string[]) -> i32`, or a `module` line if it does not drive a build
 # exit
 1

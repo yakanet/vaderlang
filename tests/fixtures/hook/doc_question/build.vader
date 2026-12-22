@@ -2,8 +2,6 @@
 // declaration, of a field and of a variant, each answered at once over the
 // pipe while the driver handles the module that holds them.
 
-module "build"
-
 import "std/console"
 import "toolchain/build"
 AST :: import "toolchain/ast"

@@ -23,6 +23,7 @@ import "std/math"
 import "std/string"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
+import "toolchain/project"
 import "vader/core/mangle"
 import "vader/core/symbol"
 import "vader/core/types"
@@ -1443,7 +1444,7 @@ short_name_count :: fn(names: string[], name: string) -> i64 =
 qualified_trait_name :: fn(key: string, typed: TypedProgram) -> string | null {
     id :: find_trait_id(key, typed) else return null
     owner :: typed.trait_decl_owners[id] else typed.resolved
-    return "${owner.display_path}.${trait_key_name(key)}"
+    return "${shown_module(owner.display_path)}.${trait_key_name(key)}"
 }
 
 /// Declared type of the field `name` every variant of `u` places at one offset.

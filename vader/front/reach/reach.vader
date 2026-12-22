@@ -126,7 +126,7 @@ export is_wired_root :: fn(decorators: AST.Decorator[], name: string) -> bool {
 /// public, wired to the host (`is_wired_root`), or a build driver's entry.
 ///
 /// `build` in `build.vader` is an entry point exactly as `main` is: reserved by
-/// NAME in its module, with no decorator to mark it. Its only caller is the shim
+/// NAME in the driver's module, with no decorator to mark it. Its only caller is the shim
 /// `vader build` writes beside it and removes afterwards, so from the module's own
 /// point of view nothing reaches it. The test sits HERE and not in
 /// `is_wired_root` because only a per-module walk has a module name to test: W0012

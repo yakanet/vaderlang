@@ -87,6 +87,47 @@ test_the_compiler_checks_clean_for_every_os :: fn() -> void {
 }
 
 @test
+test_a_module_of_the_project_may_hold_a_file_named_build_vader :: fn() -> void {
+    // With its `module` line the file is no build driver, even in a module `build`.
+    dir :: scratch_dir("check_module_build")
+    write_files(dir, [
+        ["vader.json", r"""{"includePaths":["src"],"entries":{"shop":"src/shop/main.vader"}}"""],
+        ["src/shop/main.vader", "module \"shop\"\n\nimport \"build\"\n\nmain :: fn() -> i32 = rooms()\n"],
+        ["src/build/build.vader", "module \"build\"\n\nimport \"size\"\n\nexport rooms :: fn() -> i32 = size()\n"],
+        ["src/size/size.vader", "module \"size\"\n\nexport size :: fn() -> i32 = 4\n"],
+    ])
+    for path in [dir, "${dir}/src/build/build.vader"] {
+        checked :: run_vader(["check", path]) else panic(checked.message())
+        assert(checked.exit == 0 && checked.stderr == "", checked.stderr)
+    }
+}
+
+@test
+test_a_build_vader_missing_its_module_line_is_told_what_to_write :: fn() -> void {
+    dir :: scratch_dir("check_driver_beside_sources")
+    main :: "module \"shop\"\n\nmain :: fn() -> i32 = 0\n"
+    write_files(dir, [["build.vader", "export rooms :: fn() -> i32 = 4\n"], ["main.vader", main]])
+    idle :: run_vader(["check", "${dir}/main.vader"]) else panic(idle.message())
+    assert_eq(idle.exit, 1)
+    assert("H6001" in idle.stderr && "or a `module` line" in idle.stderr, idle.stderr)
+    // It declares `build`, so it is taken for a driver, which holds its folder alone.
+    write_files(dir, [["build.vader", "build :: fn(args: string[]) -> i32 = 0\n"]])
+    beside :: run_vader(["check", "${dir}/build.vader"]) else panic(beside.message())
+    assert_eq(beside.exit, 1)
+    assert("R2022" in beside.stderr && "R2020" !in beside.stderr, beside.stderr)
+    assert("add `module \"shop\"`" in beside.stderr, beside.stderr)
+}
+
+@test
+test_a_folder_whose_build_vader_has_a_module_line_is_no_project :: fn() -> void {
+    dir :: scratch_dir("check_old_driver")
+    write_files(dir, [["build.vader", "module \"build\"\n\nbuild :: fn(args: string[]) -> i32 = 0\n"]])
+    built :: run_vader(["build", dir]) else panic(built.message())
+    assert_eq(built.exit, 1)
+    assert("is not a build driver" in built.stderr && "no `module` line" in built.stderr, built.stderr)
+}
+
+@test
 test_a_file_with_no_module_declaration_is_told_which_line_to_add :: fn() -> void {
     // The loader reports both, before anything resolves `std/...`: R2020 names
     // the cause, R2001 says what to write. No `vader dump` shows them, so no

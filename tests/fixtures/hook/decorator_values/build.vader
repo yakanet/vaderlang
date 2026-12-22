@@ -3,8 +3,6 @@
 // resolved, and its value, one named argument per field holding a literal. A
 // `@comptime` argument arrives computed, a default left out filled in.
 
-module "build"
-
 import "std/console"
 import "std/string"
 import "toolchain/build"

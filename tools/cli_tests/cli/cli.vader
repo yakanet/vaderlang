@@ -224,6 +224,19 @@ export scratch_dir :: fn(name: string) -> string {
     return dir
 }
 
+/// Write each of `files` under `dir`, its folders made first: the path of each,
+/// relative to `dir`, then its text.
+///
+/// @param dir    the folder of the project.
+/// @param files  the files written.
+export write_files :: fn(dir: string, files: [string, string][]) -> void {
+    for file in files {
+        path :: "${dir}/${file.0}"
+        assert_succeeds(create_dir(to_path(path).parent()))
+        assert_succeeds(write_file(path, file.1))
+    }
+}
+
 /// A fresh folder for a test (`scratch_dir`) holding a driven project: `driver`
 /// as its `build.vader`, `entry` as its `src/main.vader`.
 ///
@@ -232,9 +245,7 @@ export scratch_dir :: fn(name: string) -> string {
 /// @param entry   the source of the program it builds.
 export driven_project :: fn(name: string, driver: string, entry: string) -> string {
     dir :: scratch_dir(name)
-    assert_succeeds(create_dir("${dir}/src"))
-    assert_succeeds(write_file("${dir}/build.vader", driver))
-    assert_succeeds(write_file("${dir}/src/main.vader", entry))
+    write_files(dir, [["build.vader", driver], ["src/main.vader", entry]])
     return dir
 }
 

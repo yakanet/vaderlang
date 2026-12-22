@@ -2,8 +2,6 @@
 // and a census. Each hears every message, in the order they were plugged, and
 // the lint's report fails the build without the driver checking for it.
 
-module "build"
-
 import "std/console"
 import "std/string"
 import "toolchain/build"
