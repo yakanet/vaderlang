@@ -493,6 +493,27 @@ static vader_old_region_t* vader_old_large_for(size_t aligned) {
     return r;
 }
 
+/* At the cap, finish the sweep and say whether to try again. Not within a
+ * collection: a sweep writes the header and the link of a dead object, which a
+ * dirty card makes another worker of a minor read. */
+static bool vader_old_sweep_ahead(vader_worker_t* w) {
+    if (w->cycle != VADER_CYCLE_NONE || !vader_old_sweep_pending()) return false;
+    vader_old_sweep_rest();
+    g_old_alloc_failed_at_cap = false;
+    return true;
+}
+
+/* A region for `w`: of class `ci` with room when `large` is 0, else a large
+ * one of `large` bytes; the sweep finished first at the cap. NULL past it. */
+static vader_old_region_t* vader_old_region_take_for(vader_worker_t* w, size_t ci, size_t large) {
+    for (;;) {
+        vader_old_lock();
+        vader_old_region_t* r = large == 0u ? vader_old_region_for(ci) : vader_old_large_for(large);
+        vader_old_unlock();
+        if (r != NULL || !vader_old_sweep_ahead(w)) return r;
+    }
+}
+
 /* Allocate `bytes` of old-gen storage for `w`. Returns raw, uninitialised slot
  * memory (caller writes the object + header) or NULL when the reservation is
  * exhausted at the cap (caller keeps the object in young). A small object goes
@@ -506,9 +527,7 @@ static void* vader_old_alloc(vader_worker_t* w, size_t bytes) {
         char* slot = NULL;
         if (r != NULL) slot = vader_old_region_take(r);
         if (slot == NULL) {
-            vader_old_lock();
-            r = vader_old_region_for(ci);
-            vader_old_unlock();
+            r = vader_old_region_take_for(w, ci, 0u);
             if (r == NULL) return NULL;
             w->old_current[ci] = r;
             vader_old_report(w);
@@ -518,9 +537,7 @@ static void* vader_old_alloc(vader_worker_t* w, size_t bytes) {
         return slot;
     }
     aligned = (aligned + VADER_OLD_CLASS_GRAN - 1u) & ~(size_t) (VADER_OLD_CLASS_GRAN - 1u);
-    vader_old_lock();
-    vader_old_region_t* r = vader_old_large_for(aligned);
-    vader_old_unlock();
+    vader_old_region_t* r = vader_old_region_take_for(w, 0u, aligned);
     if (r == NULL) return NULL;
     w->old_allocated += r->slot_size;
     vader_old_report(w);
@@ -563,14 +580,31 @@ static void vader_young_foreach(void (*fn)(char* obj, uint32_t type_index, void*
     }
 }
 
-/* Sweep: rebuild every free list from the unmarked slots. A slot survives iff
- * `mark == g_mark_value` (set during the mark phase). Dead small slots are
- * stamped FREE (mark 0) and pushed to the free list of their region, and a
- * region with room joins the pool of its class: the workers own no region
- * after a sweep. Dead large regions give their pages back and are queued in
- * their size bin for reuse. Recomputes g_old_live_bytes. Runs with the world
- * stopped. */
-static void vader_old_sweep(void) {
+/* The sweep a major leaves to the workers: from the newest region to the
+ * oldest, the order a whole sweep puts them in their pools, each claimed by
+ * the cursor `g_sweep_next`. A region the major took back belongs to no
+ * worker until its sweep hands it over: its sweep takes no lock. The regions
+ * carved after the major are born swept. */
+static size_t g_sweep_total = 0;
+static _Atomic size_t g_sweep_next = 0;
+static _Atomic size_t g_sweep_done = 0;
+/* What the regions swept so far hold live: the trigger's baseline, once they
+ * all are. */
+static _Atomic size_t g_sweep_live = 0;
+
+static inline bool vader_old_sweep_pending(void) {
+    return atomic_load_explicit(&g_sweep_next, memory_order_relaxed) < g_sweep_total;
+}
+
+/* Set the trigger's baseline, once every region is swept: what the major left
+ * live. */
+static void vader_old_sweep_close(void) {
+    g_live_after_major = atomic_load(&g_sweep_live) + __atomic_load_n(&g_atom_live_bytes, __ATOMIC_RELAXED);
+}
+
+/* Take every region back, for the sweep to hand them over again, and open the
+ * sweep. The world is stopped. */
+static void vader_old_sweep_open(void) {
     memset(g_old_pools, 0, sizeof g_old_pools);
     for (size_t i = 0; i < g_worker_count; i++) {
         vader_worker_t* w = g_workers[i];
@@ -579,29 +613,37 @@ static void vader_old_sweep(void) {
     }
     memset(g_old_large_bins, 0, sizeof g_old_large_bins);
     g_old_large_top_bin = 0;
+    __atomic_store_n(&g_old_live_bytes, 0u, __ATOMIC_RELAXED);
+    g_sweep_total = g_old_region_count;
+    atomic_store(&g_sweep_done, 0u);
+    atomic_store(&g_sweep_live, 0u);
+    atomic_store(&g_sweep_next, 0u);
+    if (g_sweep_total == 0u) vader_old_sweep_close();
+}
+
+/* Free the dead objects of `r`, and hand it to its pool or its bin. */
+static void vader_old_sweep_region(vader_old_region_t* r) {
     size_t live = 0;
-    /* The newest region first: it ends up deepest in its pool or bin. */
-    for (size_t i = g_old_region_count; i-- > 0;) {
-        vader_old_region_t* r = &g_old_region_table[i];
-        if (r->class_idx < 0) {
-            /* Large: one object at r->base, if any (r->cur > r->base). */
-            if (r->cur == r->base) continue;
-            vader_obj_header_t* h = (vader_obj_header_t*) r->base;
-            if (h->mark == g_mark_value) {
-                r->freed = false;
-                live += r->slot_size;
-            } else {
-                h->mark = 0u;
-                h->type_index = VADER_TYPE_INDEX_FREE;
-                if (!r->freed && r->slot_size >= VADER_OLD_DISCARD_MIN) vader_os_discard(r->base, r->end);
-                r->freed = true;
-                size_t bin = vader_old_large_bin(r->slot_size);
-                r->free_next = g_old_large_bins[bin];
-                g_old_large_bins[bin] = r;
-                if (bin > g_old_large_top_bin) g_old_large_top_bin = bin;
-            }
-            continue;
+    if (r->class_idx < 0) {
+        /* Large: one object at r->base, if any (r->cur > r->base). */
+        if (r->cur == r->base) return;
+        vader_obj_header_t* h = (vader_obj_header_t*) r->base;
+        if (h->mark == g_mark_value) {
+            r->freed = false;
+            live = r->slot_size;
+        } else {
+            h->mark = 0u;
+            h->type_index = VADER_TYPE_INDEX_FREE;
+            if (!r->freed && r->slot_size >= VADER_OLD_DISCARD_MIN) vader_os_discard(r->base, r->end);
+            r->freed = true;
+            size_t bin = vader_old_large_bin(r->slot_size);
+            vader_old_lock();
+            r->free_next = g_old_large_bins[bin];
+            g_old_large_bins[bin] = r;
+            if (bin > g_old_large_top_bin) g_old_large_top_bin = bin;
+            vader_old_unlock();
         }
+    } else {
         r->free_head = NULL;
         for (char* slot = r->base; slot < r->cur; slot += r->slot_size) {
             vader_obj_header_t* h = (vader_obj_header_t*) slot;
@@ -615,11 +657,54 @@ static void vader_old_sweep(void) {
             }
         }
         if (vader_old_region_has_room(r)) {
+            vader_old_lock();
             r->free_next = g_old_pools[r->class_idx];
             g_old_pools[r->class_idx] = r;
+            vader_old_unlock();
         }
     }
-    __atomic_store_n(&g_old_live_bytes, live, __ATOMIC_RELAXED);
+    if (live != 0u) {
+        __atomic_fetch_add(&g_old_live_bytes, live, __ATOMIC_RELAXED);
+        atomic_fetch_add(&g_sweep_live, live);
+    }
+}
+
+/* Sweep the next region not claimed; false when none is left. */
+static bool vader_old_sweep_one(void) {
+    if (!vader_old_sweep_pending()) return false;
+    size_t i = atomic_fetch_add(&g_sweep_next, 1u);
+    if (i >= g_sweep_total) return false;
+    vader_old_sweep_region(&g_old_region_table[g_sweep_total - 1u - i]);
+    if (atomic_fetch_add(&g_sweep_done, 1u) + 1u == g_sweep_total) vader_old_sweep_close();
+    return true;
+}
+
+/* Sweep until no region is left to claim; the type of a phase of a major. */
+static void vader_old_sweep_drain(vader_worker_t* w) {
+    (void) w;
+    while (vader_old_sweep_one()) continue;
+}
+
+/* Regions an allocation, or a worker that would rest, sweeps at a time. */
+#define VADER_SWEEP_STEP 16u
+
+static void vader_old_sweep_some(void) {
+    for (size_t k = 0; k < VADER_SWEEP_STEP && vader_old_sweep_one(); k++) continue;
+}
+
+/* Sweep what is left, and wait for the regions other workers sweep. */
+static void vader_old_sweep_rest(void) {
+    vader_old_sweep_drain(NULL);
+    size_t total = g_sweep_total;
+    while (atomic_load(&g_sweep_done) < total) vader_os_yield();
+}
+
+/* Close the sweep as the program exits, once the regions under way are swept:
+ * a worker that rests may be sweeping one. */
+static void vader_old_sweep_abandon(void) {
+    size_t claimed = atomic_exchange(&g_sweep_next, SIZE_MAX / 2u);
+    size_t upto = claimed < g_sweep_total ? claimed : g_sweep_total;
+    while (atomic_load(&g_sweep_done) < upto) vader_os_yield();
 }
 
 /* ---- init and shutdown --------------------------------------------------- */
@@ -780,7 +865,7 @@ void vader_gc_init(void) {
 
 void vader_gc_shutdown(void) {
     if (!g_gc_initialized) return;
-    vader_gc_mark_abandon();
+    vader_gc_background_abandon();
     for (size_t i = 0; i < g_worker_count; i++) {
         vader_worker_t* w = g_workers[i];
         vader_os_release(w->young.block, w->young.half_bytes * 2u);
@@ -912,6 +997,9 @@ static void vader_old_maybe_major(void) {
         * (size_t) VADER_GC_OLD_HEADROOM_NUM / (size_t) VADER_GC_OLD_HEADROOM_DEN;
     if (threshold < (size_t) VADER_GC_OLD_MAJOR_FLOOR) threshold = (size_t) VADER_GC_OLD_MAJOR_FLOOR;
     if (vader_old_live() + atoms <= threshold) return;
+    /* The live bytes count only the regions swept, and the baseline is the
+     * last major's until the sweep ends. */
+    if (vader_old_sweep_pending()) return;
     if (!vader_gc_concurrent) {
         vader_major_collect();
         return;
@@ -958,6 +1046,7 @@ static VADER_NOINLINE void* vader_gc_alloc_slow(vader_worker_t* w, size_t bytes)
     if (VADER_UNLIKELY(!g_gc_initialized)) vader_gc_init();
     vader_gc_safepoint(NULL);
     (void) vader_atom_free_some();
+    if (VADER_UNLIKELY(vader_old_sweep_pending())) vader_old_sweep_some();
     if (VADER_UNLIKELY(vader_gc_marking)) {
         if (!vader_gc_mark_some(w) && atomic_load(&g_gc_mark_drained)) vader_gc_cycle_finish();
     } else if (VADER_UNLIKELY(g_gc_stress_conc && vader_gc_concurrent)) {

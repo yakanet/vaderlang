@@ -1273,6 +1273,10 @@ static bool vader_gc_minor_stopped(vader_worker_t* w) {
  * another worker collected while this one waited. */
 static void vader_gc_minor(vader_worker_t* w) {
     if (!g_gc_initialized) return;
+    /* Sweep first, while the others go on: the promotions then reuse swept
+     * regions instead of carving new ones. A region another worker sweeps is
+     * swept before it stops. */
+    vader_old_sweep_drain(w);
     if (!vader_gc_stop_world(true)) return;
     (void) vader_gc_minor_stopped(w);
     vader_gc_resume_world(false);
@@ -1492,6 +1496,16 @@ static void vader_gc_drain_young_all(vader_worker_t* w) {
     for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->cycle = VADER_CYCLE_NONE;
 }
 
+static void vader_gc_sweep_all(vader_worker_t* w);
+
+/* Finish the sweep of the last major, with the stopped workers: before the
+ * epoch turns, which would make its dead objects read as marked. */
+static void vader_gc_sweep_finish(vader_worker_t* w) {
+    if (!vader_old_sweep_pending()) return;
+    vader_gc_run_phase(w, vader_old_sweep_drain, vader_old_sweep_drain);
+    vader_old_sweep_rest();
+}
+
 /* Begin a concurrent mark, unless one runs. */
 static void vader_gc_cycle_start(void) {
     if (!g_gc_initialized || vader_gc_marking) return;
@@ -1501,6 +1515,7 @@ static void vader_gc_cycle_start(void) {
         vader_gc_resume_world(false);
         return;
     }
+    vader_gc_sweep_finish(w);
     vader_gc_drain_young_all(w);
     g_mark_value = (g_mark_value == 1u) ? 2u : 1u;
     if (g_mark_lock == NULL) g_mark_lock = vader_os_lock_new();
@@ -1517,7 +1532,6 @@ static void vader_gc_cycle_start(void) {
     vader_gc_resume_world(false);
 }
 
-static void vader_gc_sweep_all(vader_worker_t* w);
 
 /* The objects of old the current epoch marks. */
 static size_t vader_gc_count_marked(void) {
@@ -1557,9 +1571,11 @@ static void vader_gc_cycle_end(vader_worker_t* w) {
     vader_gc_sweep_all(w);
 }
 
-/* Drop the concurrent mark as the program exits: a worker that rests may run
- * a quantum still, over a heap the exit is about to free. */
-static void vader_gc_mark_abandon(void) {
+/* Drop the concurrent mark and the sweep as the program exits: a worker that
+ * rests may run a quantum or sweep a region still, over a heap the exit is
+ * about to free. */
+static void vader_gc_background_abandon(void) {
+    vader_old_sweep_abandon();
     if (g_mark_lock == NULL) return;
     vader_os_lock(g_mark_lock);
     vader_gc_marking = 0;
@@ -1593,9 +1609,11 @@ void vader_major_collect(void) {
     /* A concurrent mark that runs ends here instead. */
     if (vader_gc_marking) {
         vader_gc_cycle_end(w);
+        vader_gc_sweep_finish(w);
         vader_gc_resume_world(true);
         return;
     }
+    vader_gc_sweep_finish(w);
 
     /* 1. Drain every young generation. */
     vader_gc_drain_young_all(w);
@@ -1619,25 +1637,21 @@ void vader_major_collect(void) {
     vader_gc_mark_all(w, false);
     w->stop_sp = NULL;
     vader_gc_sweep_all(w);
+    vader_gc_sweep_finish(w);
     vader_gc_resume_world(true);
 }
 
-/* Sweep after a mark, from `w`, the world stopped. */
+/* Sweep after a mark, from `w`, the world stopped: the atoms now, the regions
+ * as the workers go on. */
 static void vader_gc_sweep_all(vader_worker_t* w) {
-    /* 4. Sweep: rebuild every free list from the unmarked slots, and take every
-     * region back from the workers. What a worker allocated under the monitor is
-     * marked now, or freed. */
-    vader_old_sweep();
-
-    /* The card table stays as it is. Step 1's minor left a card dirty exactly
-     * where an old object points young, and the mark moves nothing. Dirtying
-     * more would make the next minor rescan every live old object. */
-
     w->cycle = VADER_CYCLE_NONE;
     w->counts.collections++;
     vader_atom_gc_collect();
     g_mark_parallel = false;
-    g_live_after_major = g_old_live_bytes + g_atom_live_bytes;   /* reclamation-trigger baseline */
+    /* The card table stays as it is. The drain's minor left a card dirty
+     * exactly where an old object points young, and the mark moves nothing.
+     * Dirtying more would make the next minor rescan every live old object. */
+    vader_old_sweep_open();
 }
 
 /* Public alias. `runtime.collect()` in Vader maps here; tests rely on it

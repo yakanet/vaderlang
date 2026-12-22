@@ -167,7 +167,13 @@ static void vader_old_make_room(void);
 static void vader_old_pool_start(void);
 static void vader_old_foreach_live(void (*fn)(char* obj, uint32_t type_index, void* ctx), void* ctx);
 static void vader_young_foreach(void (*fn)(char* obj, uint32_t type_index, void* ctx), void* ctx);
-static void vader_old_sweep(void);
+/* The sweep a major leaves to the workers (`vader_old_sweep_one`). */
+static bool vader_old_sweep_pending(void);
+static void vader_old_sweep_open(void);
+static void vader_old_sweep_drain(vader_worker_t* w);
+static void vader_old_sweep_some(void);
+static void vader_old_sweep_rest(void);
+static void vader_old_sweep_abandon(void);
 static VADER_NOINLINE void* vader_gc_alloc_slot_aligned(size_t bytes);
 
 /* ---- gc_collect.c -------------------------------------------------------- */
@@ -255,8 +261,8 @@ static bool vader_gc_mark_pending(void);
 static void vader_gc_cycle_start(void);
 /* End the concurrent mark that runs, at a safepoint. */
 static void vader_gc_cycle_finish(void);
-/* Drop the concurrent mark that runs, as the program exits. */
-static void vader_gc_mark_abandon(void);
+/* Drop the concurrent mark and the sweep that run, as the program exits. */
+static void vader_gc_background_abandon(void);
 /* Set when a marker found nothing left to mark. */
 static _Atomic int g_gc_mark_drained;
 /* Mark `a`, live, and the owner of its bytes. */

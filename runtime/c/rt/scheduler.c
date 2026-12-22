@@ -1742,11 +1742,18 @@ static void vader_scheduler_loop(void) {
             vader_scheduler_lock();
             continue;
         }
-        /* Nothing to run: mark for a concurrent mark, then free what the last
-         * major retired, before resting; then look for work again. */
+        /* Nothing to run: mark for a concurrent mark, sweep what the last major
+         * left, free what it retired, before resting; then look for work
+         * again. */
         if (vader_gc_mark_pending()) {
             vader_scheduler_unlock();
             (void) vader_gc_mark_some(&vader_worker);
+            vader_scheduler_lock();
+            continue;
+        }
+        if (vader_old_sweep_pending()) {
+            vader_scheduler_unlock();
+            vader_old_sweep_some();
             vader_scheduler_lock();
             continue;
         }

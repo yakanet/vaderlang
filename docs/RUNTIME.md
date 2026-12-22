@@ -450,9 +450,12 @@ In a program whose code the compiler emitted with the barrier, the threshold
 starts a cycle instead: a stop marks the roots, the workers mark between their
 threads and at the slow path of their allocations while they run, and a second
 stop, once nothing is left to mark or the old generation reaches twice the
-threshold, finishes the mark and sweeps. While a mark runs, a store into an old
-object first shades the value it overwrites
-([ADR 0254](adr/0254-the-major-marks-while-the-workers-run.md)). Any
+threshold, finishes the mark and sweeps the atoms. While a mark runs, a store
+into an old object first shades the value it overwrites
+([ADR 0254](adr/0254-the-major-marks-while-the-workers-run.md)). The workers
+then sweep the regions as they allocate, before they rest, and before a minor;
+the next cycle finishes what is left
+([ADR 0255](adr/0255-the-workers-sweep-the-regions-the-major-leaves.md)). Any
 object may point into the young generation of any worker, so with several
 workers a minor empties every young generation at once: each worker traces its
 own, and two that reach one object settle which copies it on its header
