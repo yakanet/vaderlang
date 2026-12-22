@@ -1,1 +1,1 @@
-[5:5] error[T3001] type mismatch: expected i32, got string
+[5:13] error[T3001] type mismatch: expected i32, got string

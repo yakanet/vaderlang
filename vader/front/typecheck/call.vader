@@ -501,6 +501,14 @@ export is_call_site_default :: fn(default: AST.Expr | null) -> bool =
 default_argument_span :: fn(default: AST.Expr, c: AST.CallExpr) -> Span =
     if is_call_site_default(default) { c.span } else { default.span }
 
+/// Where an argument of the wrong type is reported: at the value of a named one, and
+/// at the argument otherwise, which for a default stands where
+/// `default_argument_span` says.
+///
+/// @param arg  an argument of a call, its defaults filled.
+argument_value_span :: fn(arg: AST.CallArg) -> Span =
+    if arg.name != null { arg.value.span } else { arg.span }
+
 // Reorder `c`'s args into positional parameter order, filling omitted params
 // from their `default_value`. The result replaces `c.args` in place (see
 // `infer_call`), the written list kept in `c.written_args`, so a reordered /
@@ -922,7 +930,8 @@ type_call :: fn(
         arg_ty :: check_expr(c.args[i].value, param_ty, typed, diags)
         if fits_argument(typed, c.args[i].value, arg_ty, param_ty) { continue }
         if try_into(arg_ty, param_ty, typed, c.args[i].value)      { continue }
-        diags.push(mismatch_diagnostic(arg_ty, param_ty, c.args[i].span, .TypeMismatch, typed))
+        at :: argument_value_span(c.args[i])
+        diags.push(mismatch_diagnostic(arg_ty, param_ty, at, .TypeMismatch, typed))
     }
     if overloaded {
         typed.overloaded_arg_depth = typed.overloaded_arg_depth - 1

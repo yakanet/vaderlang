@@ -829,8 +829,8 @@ check_range_pattern :: fn(
         )
         return
     }
-    emit_mismatch_if(low, ordered, pat.lower.span, null, .TypeMismatch, typed, diags)
-    emit_mismatch_if(high, ordered, pat.upper.span, null, .TypeMismatch, typed, diags)
+    emit_unconverted_mismatch_if(low, ordered, pat.lower.span, .TypeMismatch, typed, diags)
+    emit_unconverted_mismatch_if(high, ordered, pat.upper.span, .TypeMismatch, typed, diags)
 }
 
 // A range over `written` with no integer or `char` to order. When the arms above

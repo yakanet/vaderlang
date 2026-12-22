@@ -312,7 +312,7 @@ check_destructure_target :: fn(
         slot :: index_write_slot(target, typed, diags) else return
         // The lowering types the element it writes by the target's own type.
         record_expr(typed, target, slot)
-        emit_assign_mismatch_if(elem_ty, slot, target.span, target, "", typed, diags)
+        emit_assign_mismatch_if(elem_ty, slot, target, "", typed, diags)
         return
     } else {
         diags.push(typecheck_error(
@@ -323,6 +323,6 @@ check_destructure_target :: fn(
     // Judged against the declaration, as `x = v` is, and retiring the narrowings
     // the write makes stale.
     declared :: declared_lvalue_type(target, check_expr(target, elem_ty, typed, diags), typed)
-    emit_assign_mismatch_if(elem_ty, declared, target.span, target, "", typed, diags)
+    emit_assign_mismatch_if(elem_ty, declared, target, "", typed, diags)
     invalidate_narrow_on_assign(target, elem_ty, typed)
 }

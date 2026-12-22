@@ -114,7 +114,7 @@ infer_lambda :: fn(
     // the body infers.
     trailing :: e.body.trailing
     if trailing != null && expected_ret != null && is_concrete_promise(expected_ret) {
-        emit_return_mismatch_if(body, expected_ret, trailing.span, trailing, typed, diags)
+        emit_return_mismatch_if(body, expected_ret, trailing, typed, diags)
     }
     ret :: pick_final_return(expected_ret, body, ctx)
     return mk_fn(param_types, ret)

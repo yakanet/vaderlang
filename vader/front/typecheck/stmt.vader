@@ -211,15 +211,8 @@ check_fn_body :: fn(
         // to hand back at its closing brace.
     } else if body.trailing !is null {
         // Implicit-return : a trailing expression substitutes for an
-        // explicit `return`. Surface T3020 against the trailing's span.
-        emit_return_mismatch_if(
-            got,
-            return_type,
-            body.trailing.span,
-            body.trailing,
-            typed,
-            diags,
-        )
+        // explicit `return`.
+        emit_return_mismatch_if(got, return_type, body.trailing, typed, diags)
     } else if got !is NeverType && !admits_void(return_type) {
         // T3083: no trailing expression, and the body does not diverge, so
         // control reaches the closing brace with nothing to hand back. The
@@ -273,11 +266,10 @@ patch_fn_return_type :: fn(fn_decl: AST.FnDecl, ret: Type, typed: TypedProgram) 
 emit_return_mismatch_if :: fn(
     got: Type,
     expected: Type,
-    span: Span,
-    value: AST.Expr | null,
+    value: AST.Expr,
     typed: TypedProgram,
     diags: Diagnostic[*],
-) -> void = emit_mismatch_if(got, expected, span, value, .BodyReturnIncompatible, typed, diags)
+) -> void = emit_mismatch_if(got, expected, value, .BodyReturnIncompatible, typed, diags)
 
 // The one coercion gate shared by let / return / yield / assign : `got` flows
 // into `expected` when it is assignable, or `Into`-coercible. `is_assignable`
@@ -299,31 +291,35 @@ flows_into :: fn(got: Type, expected: Type, value: AST.Expr, typed: TypedProgram
     return try_into(got, expected, typed, value)
 }
 
-// Push `code` when `got` doesn't flow into `expected`: neither assignable nor
-// `Into`-coercible. Shared by the return / yield mismatch checks and by field
-// defaults so wording stays in sync ; only the diagnostic code differs. `value` is the coerced
-// expression, whose id feeds `try_into`'s LSP into-hint table. Null for a bare `return`.
+// Push `code` at `value` when its type `got` is neither assignable nor
+// `Into`-coercible to `expected`: every check that holds a value to a written type
+// words and places it alike. `value`'s id feeds `try_into`'s LSP into-hint table.
 emit_mismatch_if :: fn(
     got: Type,
     expected: Type,
-    span: Span,
-    value: AST.Expr | null,
+    value: AST.Expr,
     code: TypecheckCode,
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    if !fits_slot(got, expected, value, typed) {
-        diags.push(mismatch_diagnostic(got, expected, span, code, typed))
+    if !flows_into(got, expected, value, typed) {
+        diags.push(mismatch_diagnostic(got, expected, value.span, code, typed))
     }
 }
 
-// Whether `got` fills `expected`: as it is for a bare `return`, through `value`'s
-// conversions otherwise.
-fits_slot :: fn(got: Type, expected: Type, value: AST.Expr | null, typed: TypedProgram) -> bool {
-    if value == null {
-        return is_assignable(got, expected)
+// Push `code` at `span` when a `got` is not assignable to `expected`, where no
+// conversion applies: a bound of a range, or a bare `return`, which has no value.
+emit_unconverted_mismatch_if :: fn(
+    got: Type,
+    expected: Type,
+    span: Span,
+    code: TypecheckCode,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    if !is_assignable(got, expected) {
+        diags.push(mismatch_diagnostic(got, expected, span, code, typed))
     }
-    return flows_into(got, expected, value, typed)
 }
 
 lookup_return_type :: fn(fn_decl: AST.FnDecl, typed: TypedProgram) -> Type {

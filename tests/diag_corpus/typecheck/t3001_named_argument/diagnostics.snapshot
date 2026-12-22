@@ -1,0 +1,2 @@
+[11:29] error[T3001] type mismatch: expected i32, got string
+[11:64] error[T3001] type mismatch: expected i32, got string

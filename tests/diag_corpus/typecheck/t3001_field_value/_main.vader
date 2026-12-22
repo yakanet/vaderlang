@@ -1,0 +1,14 @@
+// A value that does not fit its field is a T3001 at the value, in the default of
+// the declaration as in a literal.
+
+module "snippet"
+
+Point :: struct {
+    x: i32
+    y: i32 = "zero"
+}
+
+main :: fn() -> i32 {
+    p :: Point { .x = "one" }
+    return p.x
+}

@@ -1,2 +1,2 @@
-[28:5] error[T3001] type mismatch: expected Label, got Wrapper<NoShow>
-[29:5] error[T3001] type mismatch: expected Holder<string>, got Plain<i32>
+[28:15] error[T3001] type mismatch: expected Label, got Wrapper<NoShow>
+[29:24] error[T3001] type mismatch: expected Holder<string>, got Plain<i32>

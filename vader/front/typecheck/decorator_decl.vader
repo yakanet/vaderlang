@@ -117,7 +117,7 @@ check_decorator_value :: fn(
 ) -> void {
     got :: check_expr(value, expected, typed, diags)
     if expected != null {
-        emit_mismatch_if(got, expected, value.span, value, .TypeMismatch, typed, diags)
+        emit_mismatch_if(got, expected, value, .TypeMismatch, typed, diags)
     }
 }
 

@@ -165,6 +165,6 @@ check_field_defaults :: fn(
         dv :: f.default else continue
         field :: struct_field_info(typed, sym.id, f.name) else continue
         got :: check_expr(dv, field.ty, typed, diags)
-        emit_mismatch_if(got, field.ty, f.span, dv, .TypeMismatch, typed, diags)
+        emit_mismatch_if(got, field.ty, dv, .TypeMismatch, typed, diags)
     }
 }

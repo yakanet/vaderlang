@@ -27,8 +27,8 @@ infer_range :: fn(
     element :: range_element(expected, typed) else return infer_range_from_bounds(e, typed, diags)
     lower :: check_expr(e.lower, element, typed, diags)
     upper :: check_expr(e.upper, element, typed, diags)
-    emit_mismatch_if(lower, element, e.lower.span, null, .TypeMismatch, typed, diags)
-    emit_mismatch_if(upper, element, e.upper.span, null, .TypeMismatch, typed, diags)
+    emit_unconverted_mismatch_if(lower, element, e.lower.span, .TypeMismatch, typed, diags)
+    emit_unconverted_mismatch_if(upper, element, e.upper.span, .TypeMismatch, typed, diags)
     return range_of(element, typed)
 }
 

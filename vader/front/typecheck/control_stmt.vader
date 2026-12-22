@@ -39,11 +39,11 @@ check_return :: fn(
         match effective {
             is null -> {}
             _       -> {
-                emit_return_mismatch_if(
+                emit_unconverted_mismatch_if(
                     TY_VOID,
                     effective.return_type,
                     s.span,
-                    null,
+                    .BodyReturnIncompatible,
                     typed,
                     diags,
                 )
@@ -68,7 +68,7 @@ check_return :: fn(
         } else {
             effective.inferred_return = union_of_paths([prev, got])
         }
-        emit_return_mismatch_if(got, effective.return_type, s.span, v, typed, diags)
+        emit_return_mismatch_if(got, effective.return_type, v, typed, diags)
         contract :: effective.guard
         if contract != null {
             check_guard_return(contract, v, typed, diags)
@@ -89,15 +89,7 @@ check_yield :: fn(
         yt :: effective.yield_type
         got :: check_expr(s.value, yt, typed, diags)
         if yt != null {
-            emit_mismatch_if(
-                got,
-                yt,
-                s.value.span,
-                s.value,
-                .GeneratorYieldIncompatible,
-                typed,
-                diags,
-            )
+            emit_mismatch_if(got, yt, s.value, .GeneratorYieldIncompatible, typed, diags)
         }
         return
     }

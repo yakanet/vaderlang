@@ -226,13 +226,9 @@ check_field :: fn(
     // (`Box { .value = 0 }` ; `Box<i32> { ... }` gives it one).
     as_pattern :: leaves_type_args_unbound(st, decl) && !is_free_numeric(got)
     want :: if as_pattern { erase_type_params(expected) } else { expected }
-    if is_assignable(got, want) {
-        return
+    if !flows_into(got, want, f.value, typed) {
+        diags.push(mismatch_diagnostic(got, expected, f.value.span, .TypeMismatch, typed))
     }
-    if try_into(got, want, typed, f.value) {
-        return
-    }
-    diags.push(mismatch_diagnostic(got, expected, f.span, .TypeMismatch, typed))
 }
 
 check_missing_fields :: fn(

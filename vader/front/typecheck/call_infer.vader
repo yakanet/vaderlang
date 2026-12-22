@@ -118,8 +118,8 @@ type_generic_call :: fn(
         want :: instance.params[i]
         if fits_argument(typed, c.args[i].value, got, want) { continue }
         if try_into(got, want, typed, c.args[i].value)      { continue }
-        span :: c.args[i].span
-        diags.push(mismatch_diagnostic(got, want, span, .TypeMismatch, typed))
+        at :: argument_value_span(c.args[i])
+        diags.push(mismatch_diagnostic(got, want, at, .TypeMismatch, typed))
     }
     // Free literals in `bindings` take their default here : what follows reads the
     // instance as recorded.

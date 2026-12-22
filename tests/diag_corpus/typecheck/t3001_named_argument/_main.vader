@@ -1,0 +1,12 @@
+// A named argument of the wrong type is a T3001 at its value, past the name, in a
+// plain call as in a generic one.
+
+module "snippet"
+
+area :: fn(width: i32, height: i32) -> i32 = width * height
+
+first_of :: fn<T>(items: T[], count: i32) -> T = items[count]
+
+main :: fn() -> i32 {
+    return area(2, height = "tall") + first_of([1, 2], count = "one")
+}

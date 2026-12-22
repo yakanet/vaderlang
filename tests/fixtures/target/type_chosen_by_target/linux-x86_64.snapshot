@@ -1,5 +1,5 @@
 # Diagnostics
-[main.vader:17:5] error[T3001] type mismatch: expected string, got {integer}
+[main.vader:17:17] error[T3001] type mismatch: expected string, got {integer}
 [main.vader:18:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i64` and `string`
 
 # Baked
