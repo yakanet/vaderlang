@@ -7,6 +7,10 @@ Accepted (2026-12-17).
 Amended by [0249](0249-a-mutex-waiter-looks-less-often-as-it-waits.md): a waiter looks
 less often as it waits.
 
+Amended by
+[0257](0257-each-value-built-on-first-use-has-a-gate-with-a-lock-of-its-own.md):
+the monitor, which kept a spin of its own, disappears.
+
 ## Context
 
 A `Mutex` of `std/runtime/scheduler` (a channel's, the one of `in_parallel`)

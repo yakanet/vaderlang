@@ -1,8 +1,9 @@
 // tests/fixtures/virtual_threads: virtual threads under the collector, past the
 // end of their stack, through a panic, inside a call to C, asleep, waiting for
 // stdin or a child, cancelled with the threads they launched, before they start
-// or not, deadlocked, alive when `main` returns, holding young values under the
-// monitor on several workers, and taking locks a waiting thread parks on.
+// or not, deadlocked, alive when `main` returns, holding young values under a
+// lock on several workers, building two values at once, and taking locks a waiting
+// thread parks on.
 // `tools/cli_tests/threads` builds it once per profile and runs each case,
 // which `THREADS_CASE` names.
 
@@ -821,33 +822,34 @@ young_rows :: fn() -> i64[*][*] {
     return rows
 }
 
-// Take the monitor with young rows in hand: the defer, allocated under the
-// monitor, holds them, and reads them after a sleep.
-holds_rows_under_the_monitor :: fn() -> i64 {
+// Take `parking` with young rows in hand: the defer, allocated under the lock,
+// holds them, and reads them after a sleep.
+holds_rows_under_lock :: fn(parking: ParkingLock) -> i64 {
     rows :: young_rows()
-    monitor_enter()
-    defer monitor_exit()
+    lock(parking)
+    defer unlock(parking)
     defer check_rows(rows)
     sleep_for(100_000_000)
     return 0
 }
 
-// A task holds young rows under the monitor and sleeps while the tasks of its
-// worker fill the young generation.
-born_under_monitor :: fn() -> void {
-    tasks: Task<i64>[*]: [launch(holds_rows_under_the_monitor)]
+// A task holds young rows under a lock and sleeps while the tasks of its worker
+// fill the young generation.
+born_under_lock :: fn() -> void {
+    parking :: ParkingLock {}
+    tasks: Task<i64>[*]: [launch(() -> holds_rows_under_lock(parking))]
     for seed in 0..<12 {
         tasks.push(launch(() -> churn(seed, 400)))
     }
     for task in tasks {
         task.join() else panic("a task was cancelled")
     }
-    println("the rows held under the monitor survived")
+    println("the rows held under the lock survived")
 }
 
 // Twenty races of twelve tasks, the first one fast, over an array made after
 // the last launch, which empties the young generation: the array is young when
-// `race` takes the monitor and waits.
+// `race` waits.
 races_over_young_arrays :: fn() -> i64 {
     for _ in 0..<20 {
         launched: Task<i64>[*]: [launch(() -> churn(0, 1))]
@@ -918,6 +920,45 @@ two_cells_at_once :: fn() -> void {
     sayer.join() else panic("a task was cancelled")
     held :: holder.join() else panic("a task was cancelled")
     println(if held { "two cells held at once" } else { "the cells took turns" })
+}
+
+// What the builders of two values tell each other.
+Builders :: struct {
+    first_builds: AtomicBool = AtomicBool {}
+    second_built: AtomicBool = AtomicBool {}
+}
+
+@singleton
+builders :: fn() -> Builders = Builders {}
+
+// Whether the second value was built during the build of this one.
+@singleton
+first_value :: fn() -> bool[] {
+    builders().first_builds.store(true)
+    return [set_soon(builders().second_built)]
+}
+
+@singleton
+second_value :: fn() -> i64[] = [1]
+
+// Build the second value once another task builds the first.
+builds_second :: fn(shared: Builders) -> bool {
+    if !set_soon(shared.first_builds) {
+        return false
+    }
+    second_value()
+    shared.second_built.store(true)
+    return true
+}
+
+// Two tasks build two values at once: each value has a gate of its own.
+two_builds_at_once :: fn() -> void {
+    shared :: builders()
+    first :: launch(() -> first_value()[0])
+    second :: launch(() -> builds_second(shared))
+    second.join() else panic("a task was cancelled")
+    beside :: first.join() else panic("a task was cancelled")
+    println(if beside { "two values built at once" } else { "the builds took turns" })
 }
 
 // Hold `parking` across a sleep, with rows made before it and after it.
@@ -1097,9 +1138,10 @@ main :: fn() -> i32 {
         "exit_defer_launches"   -> exit_defer_launches()
         "exit_names_in_order"   -> exit_names_in_order()
         "bursts"                -> bursts()
-        "born_under_monitor"    -> born_under_monitor()
+        "born_under_lock"       -> born_under_lock()
         "race_young_array"      -> race_young_array()
         "two_cells_at_once"     -> two_cells_at_once()
+        "two_builds_at_once"    -> two_builds_at_once()
         "lock_held_asleep"      -> lock_held_asleep()
         "lock_waiter_cancelled" -> lock_waiter_cancelled()
         "locks_in_opposite_orders" -> locks_in_opposite_orders()

@@ -693,7 +693,7 @@ aborts the process (`SIGABRT`; on Windows, exit status 3, without the report
 Windows Error Reporting would collect first, as for an exception nothing
 handles). Before it prints, the trap stops every other
 worker for good, as a major does, and its own worker runs no other thread: a
-park of the thread with no timer and no watch, a monitor or a mutex it cannot
+park of the thread with no timer and no watch, a mutex it cannot
 take, abort at once (ADR 0164). On the VM a trap is a value the interpreter
 returns: the pending defers run, and `vader run` prints the message and exits with status 1. The
 arithmetic traps print the same message on both. The VM also stops a call chain

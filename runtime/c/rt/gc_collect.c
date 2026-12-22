@@ -479,8 +479,8 @@ static inline void* vader_gc_forward(vader_worker_t* w, void* obj, uint32_t type
 
 /* Forward the referent of `boxp`, of type `type_index`, and write the slot back
  * only when the referent moved. A minor scans the dirty cards of its worker
- * while another worker, holding the monitor, may store into the same shared old
- * object: writing back the value read would undo that store. */
+ * while another worker may store into the same shared old object: writing back
+ * the value read would undo that store. */
 static void vader_gc_forward_box(vader_worker_t* w, vader_box_t* boxp, uint32_t type_index) {
     void* obj = boxp->payload.obj;
     void* moved = vader_gc_forward(w, obj, type_index);

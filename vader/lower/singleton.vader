@@ -111,7 +111,7 @@ lower_singleton :: fn(
         register_gate_fns(ctx)
         keep :: keep_fn(ctx, entry, state, keep_instance(instance, built, span), span)
         stmts.push_all(gated_build(
-            ctx.project, fns, ctx.typed.resolved.path, fn_decl.name, keep, reentered, span,
+            ctx.project, fns, ctx.typed.resolved.path, fn_decl.name, keep, reentered, [], span,
         ))
     }
     stmts.push(LoweredReturn { .span, .value = instance })

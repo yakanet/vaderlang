@@ -224,7 +224,7 @@ export dispatch_import :: fn(
         return HostOk { .value = BoolVal(true) }
     }
     // One system thread runs every guest thread: no other worker to keep out.
-    .SchedulerMonitorEnter | .SchedulerMonitorExit | .SchedulerMutexLock
+    .SchedulerLockGates | .SchedulerUnlockGates | .SchedulerMutexLock
         | .SchedulerMutexUnlock | .SchedulerTaskEnded -> {
         return HostOk { .value = NullVal {} }
     }
@@ -1404,7 +1404,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerWorkerCount | .SchedulerParkCount -> null
     .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving -> null
     .SchedulerWatchReadable | .SchedulerWatchExit -> null
-    .SchedulerMonitorEnter | .SchedulerMonitorExit -> null
+    .SchedulerLockGates | .SchedulerUnlockGates -> null
     .SchedulerTaskEnded -> null
     .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
     .SchedulerParkingLock | .SchedulerParkingUnlock -> null

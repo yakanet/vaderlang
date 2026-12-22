@@ -4,14 +4,17 @@
 
 Accepted (2026-11-26). Amends 0127. Implemented in part: a `Shared` has a lock
 of its own (0213), the atomics are the processor's (0214), and a task keeps its
-state under a lock of its own (0217). The gates of the singletons stay under
-the global monitor.
+state under a lock of its own (0217). The gates of the singletons have
+locks of their own (0257).
 
 Amended by
 [0227](0227-a-full-young-generation-stops-every-worker-and-each-empties-its-own.md): a
 minor stops every worker.
 Amended by [0228](0228-a-value-passes-to-another-worker-as-it-is.md): a value passes to
 another worker as it is, with no gate of the collector.
+Amended by
+[0257](0257-each-value-built-on-first-use-has-a-gate-with-a-lock-of-its-own.md):
+each gate has a lock, and the monitor disappears.
 
 ## Context
 

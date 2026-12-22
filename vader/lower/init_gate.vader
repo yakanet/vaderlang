@@ -6,13 +6,20 @@
 // which `run_gated` of `std/runtime/scheduler` runs under a gate kept in a global
 // slot of the program:
 //
-//     monitor_enter()
+//     if gate_slot == null {
+//         lock_gates()
+//         gate_slot = gate_or_new(gate_slot)
+//         unlock_gates()
+//     }
 //     gate :: gate_or_new(gate_slot)
-//     gate_slot = gate
 //     if !run_gated(gate, build) { stop: read again while it is built }
+//     <read what was built>
+//     leave_gate(gate)
 //
-// The monitor, which `run_gated` lets go, covers the read of the slot: two
-// threads that both found it empty would build twice.
+// The slot is read again under the lock of the gates: two threads that both found it
+// empty would make two gates, and build twice. It publishes the gate
+// (`GlobalSlot.publishes`), so a thread that finds one takes no lock. The gate stays
+// held until the value is read: another thread may build it again from then on.
 //
 // A thread that finds another building the value parks until that one is done, or
 // cancelled. A program that never loads the scheduler has one thread: the value
@@ -42,11 +49,14 @@ register_gate_fns :: fn(ctx: FnLowerCtx) -> void {
     fns :: ctx.typed.gate_runtime else return
     register_nongeneric_imported_fn(ctx, fns.gate_or_new)
     register_nongeneric_imported_fn(ctx, fns.run_gated)
-    register_nongeneric_imported_fn(ctx, fns.monitor)
+    register_nongeneric_imported_fn(ctx, fns.lock_gates)
+    register_nongeneric_imported_fn(ctx, fns.unlock_gates)
+    register_nongeneric_imported_fn(ctx, fns.leave_gate)
 }
 
 // The statements that run the function `build` under a new gate of the value
-// `name` of `module`, and `reentered` when the running thread builds it already.
+// `name` of `module`, and `reentered` when the running thread builds it already. The
+// gate is held through `read`.
 gated_build :: fn(
     project_ctx: LowerProjectCtx,
     fns: GateRuntime,
@@ -54,14 +64,30 @@ gated_build :: fn(
     name: string,
     build: Symbol,
     reentered: LoweredStmt,
+    read: LoweredStmt[],
     span: Span,
 ) -> LoweredStmt[*] {
     make :: gate_fn_type(project_ctx, fns.gate_or_new)
     gate_type :: make.return_type
-    slot :: new_global(project_ctx, module, "${name}.gate", make.params[0], span)
+    slot :: new_global(
+        project_ctx, module, "${name}.gate", make.params[0], span, publishes = true,
+    )
+    kept :: mk_lowered_call(fns.gate_or_new, [slot], gate_type, span)
+    made :: LoweredIf {
+        .span,
+        .type       = TY_VOID,
+        .cond       = type_check(slot, TY_NULL, span),
+        .then_block = mk_void_block([
+            LoweredExprStmt { .span, .expr = mk_lowered_call(fns.lock_gates, [], TY_VOID, span) },
+            set_global(slot, kept),
+            LoweredExprStmt { .span, .expr = mk_lowered_call(fns.unlock_gates, [], TY_VOID, span) },
+        ], span),
+        .else_block = null,
+    }
     gate :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Local, "gate")
+    held :: LoweredIdent { .span, .type = gate_type, .symbol = gate }
     run_args: LoweredExpr[*]: [
-        LoweredIdent { .span, .type = gate_type, .symbol = gate },
+        held,
         LoweredIdent { .span, .type = mk_fn([], TY_VOID), .symbol = build },
     ]
     ran :: mk_lowered_call(fns.run_gated, run_args, TY_BOOL, span)
@@ -72,18 +98,23 @@ gated_build :: fn(
         .then_block = mk_void_block([reentered], span),
         .else_block = null,
     }
-    return [
-        LoweredExprStmt { .span, .expr = mk_lowered_call(fns.monitor, [], TY_VOID, span) },
+    stmts: LoweredStmt[*]: [
+        LoweredExprStmt { .span, .expr = made },
         LoweredLet {
             .span,
             .name   = gate.name,
             .symbol = gate,
             .type   = gate_type,
-            .value  = mk_lowered_call(fns.gate_or_new, [slot], gate_type, span),
+            .value  = kept,
         },
-        set_global(slot, LoweredIdent { .span, .type = gate_type, .symbol = gate }),
         LoweredExprStmt { .span, .expr = refused },
     ]
+    stmts.push_all(read)
+    stmts.push(LoweredExprStmt {
+        .span,
+        .expr = mk_lowered_call(fns.leave_gate, [held], TY_VOID, span),
+    })
+    return stmts
 }
 
 // The function `build`, mangled `mangled`, that runs `stmts` under the gate of the

@@ -205,30 +205,15 @@ export watch_readable :: fn(fd: i64) -> void = Runtime.watch_readable(fd)
 ///               handle.
 export watch_exit :: fn(child: i64) -> void = Runtime.watch_exit(child)
 
-// ---- the monitor ------------------------------------------------------------
-
-/// Take the monitor over the state the tasks of `std/task` share, for the
-/// running thread: one thread at a time holds it, whichever system thread runs
-/// it.
-///
-/// It is reentrant: a thread lets it go as often as it took it. A thread that
-/// parks lets it go meanwhile, and takes it back before it runs again.
-export monitor_enter :: fn() -> void = Runtime.monitor_enter()
-
-/// Let go of the monitor once.
-///
-/// @error  stops the program when the running thread does not hold it.
-export monitor_exit :: fn() -> void = Runtime.monitor_exit()
-
 // ---- mutexes ---------------------------------------------------------------
 
 /// An exclusive lock over the state of one value, which one thread holds at a
 /// time, whichever system thread runs it: a channel has one.
 ///
 /// It serves the standard library, for a short body over a value's state: it
-/// is not reentrant, and it is a leaf. Its holder takes no other mutex, nor the
-/// monitor or a parking lock, and does not park: `wait` lets it go to park. A
-/// thread may hold the monitor or a parking lock when it takes one.
+/// is not reentrant, and it is a leaf. Its holder takes no other mutex nor a
+/// parking lock, and does not park: `wait` lets it go to park. A thread may hold a
+/// parking lock when it takes one.
 export Mutex :: struct {
     /// Free, held, or held while another system thread waits for it: the
     /// runtime alone reads and writes it.
@@ -295,23 +280,41 @@ export unlock :: fn(parking: ParkingLock) -> void = Runtime.parking_unlock(parki
 
 /// What a value built on first use waits on while a thread builds it: the
 /// instance of a `@singleton`, or the value of a constant computed at each read.
-/// The compiler gives each such value a gate of its own.
+/// The compiler gives each such value a gate of its own, so that two threads
+/// building two values do not wait for each other.
 export InitGate :: struct {
-    /// Whether a thread is building the value.
+    /// Taken to read or write the fields below, never while the value is built.
+    @internal
+    mutex: Mutex = Mutex {}
+    /// Whether a thread is building the value, or reading what it built.
     @internal
     held: bool = false
-    /// The thread building it, while `held`.
+    /// The thread that holds it, while `held`.
     @internal
     owner: i64 = 0
-    /// The threads waiting for it to be built, in the order they came.
+    /// Whether that thread has built the value, and reads it: only a build that
+    /// stops before its end lets the gate go by itself.
+    @internal
+    built: bool = false
+    /// The threads waiting for it to be let go, in the order they came.
     @internal
     waiters: i64[*] = []
 }
 
-/// `gate`, or a new gate when there is none yet. The caller holds the monitor
-/// (`monitor_enter`) from its read of `gate`, stores the gate where
-/// the next reader finds it, then hands it to `run_gated`, which lets the
-/// monitor go.
+/// Take the lock of the gates: a thread that finds no gate where a value keeps
+/// its own holds it to look again, then to make the gate and store it there, so
+/// that two threads do not make two. It is a mutex, over every gate.
+///
+/// @error  stops the program when the running thread holds a mutex.
+export lock_gates :: fn() -> void = Runtime.lock_gates()
+
+/// Let go of the lock of the gates.
+///
+/// @error  stops the program when the running thread does not hold it.
+export unlock_gates :: fn() -> void = Runtime.unlock_gates()
+
+/// `gate`, or a new gate when there is none yet: the caller then holds the lock
+/// of the gates (`lock_gates`).
 ///
 /// @param gate  the gate of a value, null until its first build.
 export gate_or_new :: fn(gate: InitGate | null) -> InitGate = gate else InitGate {}
@@ -320,46 +323,71 @@ export gate_or_new :: fn(gate: InitGate | null) -> InitGate = gate else InitGate
 /// running it, when the running thread holds it already.
 ///
 /// A thread that finds `gate` held by another parks until it is let go, then
-/// takes it: `build` checks whether the value was built meanwhile. A thread
-/// cancelled while it holds `gate` lets it go, and the next one builds.
-///
-/// `build` runs holding the monitor its caller took to read the gate, which
-/// `run_gated` lets go.
+/// takes it: `build` checks whether the value was built meanwhile. The gate is
+/// still held on return: the caller reads the value, then calls `leave_gate`. A
+/// thread cancelled while it builds lets the gate go, and the next one builds.
 ///
 /// @param gate   the gate of the value.
 /// @param build  builds the value, unless it is built already.
 /// @return       false when the running thread reads the value again while it
 ///               builds it.
 export run_gated :: fn(gate: InitGate, build: fn() -> void) -> bool {
-    defer monitor_exit()
-    me :: current_thread()
-    if gate.held && gate.owner == me {
+    if !take_gate(gate, current_thread()) {
         return false
     }
-    if gate.held {
-        await_gate(gate, me)
+    defer {
+        if !gate.built {
+            leave_gate(gate)
+        }
     }
-    gate.held = true
-    gate.owner = me
-    defer let_go(gate)
     build()
+    gate.built = true
     return true
 }
 
-// Park until no thread holds `gate`.
+/// Let `gate` go, and wake the threads waiting for it: the first to run takes it.
+///
+/// @param gate  a gate the running thread holds, `run_gated` having returned true.
+export leave_gate :: fn(gate: InitGate) -> void {
+    lock(gate.mutex)
+    gate.held = false
+    for thread in gate.waiters {
+        wake(thread)
+    }
+    unlock(gate.mutex)
+}
+
+// Take `gate` for the thread `me`, once no other holds it ; false when `me` holds
+// it already. Only a thread that waits needs a `defer`: nothing else can unwind.
+take_gate :: fn(gate: InitGate, me: i64) -> bool {
+    lock(gate.mutex)
+    if !gate.held {
+        hold_gate(gate, me)
+        unlock(gate.mutex)
+        return true
+    }
+    defer unlock(gate.mutex)
+    if gate.owner == me {
+        return false
+    }
+    await_gate(gate, me)
+    hold_gate(gate, me)
+    return true
+}
+
+// Note that the thread `me`, which holds the mutex of `gate`, holds `gate`.
+hold_gate :: fn(gate: InitGate, me: i64) -> void {
+    gate.held = true
+    gate.owner = me
+    gate.built = false
+}
+
+// Park until no thread holds `gate`, whose mutex the thread `me` holds.
 await_gate :: fn(gate: InitGate, me: i64) -> void {
     gate.waiters.push(me)
     defer gate.waiters.remove_value(me)
     for gate.held {
-        park()
-    }
-}
-
-// Let `gate` go, and wake the threads waiting on it: the first to run takes it.
-let_go :: fn(gate: InitGate) -> void {
-    gate.held = false
-    for thread in gate.waiters {
-        wake(thread)
+        wait(gate.mutex)
     }
 }
 
@@ -367,11 +395,14 @@ let_go :: fn(gate: InitGate) -> void {
 
 import "std/testing"
 
-// `gate`, with the monitor taken, as the compiler reads a gate before
-// `run_gated`.
-gated :: fn(gate: InitGate) -> InitGate {
-    monitor_enter()
-    return gate
+// Build a value under `gate` and read nothing of it, as the compiler does for a
+// `@singleton` ; false when the running thread builds it already.
+build_gated :: fn(gate: InitGate, build: fn() -> void) -> bool {
+    if !run_gated(gate, build) {
+        return false
+    }
+    leave_gate(gate)
+    return true
 }
 
 // Let the ready threads run, then go on.
@@ -388,7 +419,7 @@ launch_parked :: fn(handle: i64[]) -> void {
 
 // Build under `gate`, parking until a `wake` in the middle of the build.
 build_parked :: fn(gate: InitGate, log: string[*]) -> void {
-    gated(gate).run_gated(fn() {
+    build_gated(gate, fn() {
         log.push("first builds")
         park()
         log.push("first done")
@@ -410,7 +441,7 @@ test_task_name_without_a_place_is_the_number :: fn() -> void {
 test_run_gated_runs_the_build :: fn() -> void {
     gate :: InitGate {}
     built :: [false]
-    assert(gated(gate).run_gated(fn() {
+    assert(build_gated(gate, fn() {
         built[0] = true
     }), "the gate was free")
     assert(built[0], "the build ran")
@@ -420,8 +451,8 @@ test_run_gated_runs_the_build :: fn() -> void {
 test_run_gated_refuses_the_thread_holding_the_gate :: fn() -> void {
     gate :: InitGate {}
     again :: [true]
-    gated(gate).run_gated(fn() {
-        again[0] = gated(gate).run_gated(fn() {})
+    build_gated(gate, fn() {
+        again[0] = build_gated(gate, fn() {})
     })
     assert(!again[0], "the holder reads the value again")
 }
@@ -433,7 +464,7 @@ test_gate_makes_another_thread_wait_for_the_build :: fn() -> void {
     main :: current_thread()
     first :: spawn_thread(() -> build_parked(gate, log), 1)
     spawn_thread(fn() {
-        gated(gate).run_gated(() -> log.push("second builds"))
+        build_gated(gate, () -> log.push("second builds"))
         wake(main)
     }, 2)
     yield_turn()
@@ -443,13 +474,41 @@ test_gate_makes_another_thread_wait_for_the_build :: fn() -> void {
 }
 
 @test
+test_gate_is_held_until_the_value_is_read :: fn() -> void {
+    gate :: InitGate {}
+    log: string[*]: []
+    main :: current_thread()
+    run_gated(gate, () -> log.push("first builds"))
+    spawn_thread(fn() {
+        build_gated(gate, () -> log.push("second builds"))
+        wake(main)
+    }, 1)
+    yield_turn()
+    log.push("first reads")
+    leave_gate(gate)
+    park()
+    assert(log.content_equals(["first builds", "first reads", "second builds"]), "in turn")
+}
+
+@test
+test_two_gates_do_not_wait_for_each_other :: fn() -> void {
+    log: string[*]: []
+    first :: spawn_thread(() -> build_parked(InitGate {}, log), 1)
+    yield_turn()
+    build_gated(InitGate {}, () -> log.push("another value"))
+    wake(first)
+    yield_turn()
+    assert(log.content_equals(["first builds", "another value", "first done"]), "at once")
+}
+
+@test
 test_cancelled_holder_lets_the_gate_go :: fn() -> void {
     gate :: InitGate {}
     log: string[*]: []
     main :: current_thread()
     first :: spawn_thread(() -> build_parked(gate, log), 1)
     spawn_thread(fn() {
-        gated(gate).run_gated(() -> log.push("second builds"))
+        build_gated(gate, () -> log.push("second builds"))
         wake(main)
     }, 2)
     yield_turn()

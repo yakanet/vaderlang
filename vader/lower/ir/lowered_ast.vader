@@ -46,7 +46,7 @@ export GlobalSlot :: struct {
     module_name: string
     /// Whether a thread that reads the slot then reads, with no lock, what
     /// another one stored before writing it: the state of a singleton, read
-    /// ahead of its instance.
+    /// ahead of its instance, or the gate of a value.
     publishes: bool = false
 }
 

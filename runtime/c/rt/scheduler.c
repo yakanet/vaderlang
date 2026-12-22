@@ -314,37 +314,7 @@ static void vader_scheduler_tally_print(void) {
 
 #endif
 
-/* ---- the monitor ----------------------------------------------------------- */
-
-/* NULL with one worker, where the monitor is nothing. */
-static vader_os_lock_t* g_monitor_guard = NULL;
-
-static void vader_monitor_take(void* unused) {
-    (void) unused;
-    vader_os_lock(g_monitor_guard);
-}
-
-/* How many times a worker tries the monitor before it waits in the kernel. */
-#define VADER_MONITOR_SPINS 1000
-
-/* Take the monitor if it comes free within a bounded spin: a door holds it for
- * a short body, while a wait in the kernel costs a sleep and a wake. */
-static bool vader_monitor_take_spinning(void) {
-    for (int i = 0; i < VADER_MONITOR_SPINS; i++) {
-        if (vader_os_try_lock(g_monitor_guard)) return true;
-        vader_spin_pause();
-    }
-    return false;
-}
-
-/* The running thread holds a lock of the kind `bit` (`VADER_HOLDS_*`). */
-static void vader_lock_bit_take(vader_worker_t* w, uint8_t bit) {
-    w->in_monitor |= bit;
-}
-
-static void vader_lock_bit_let_go(vader_worker_t* w, uint8_t bit) {
-    w->in_monitor &= (uint8_t) ~bit;
-}
+/* ---- mutexes --------------------------------------------------------------- */
 
 /* `lock`, where the collector no longer moves it: the threads that wait for a
  * lock find it by its address. */
@@ -357,36 +327,6 @@ static VADER_NOINLINE void* vader_lock_still(void* lock) {
     return lock;
 }
 
-/* Hold the monitor for the running thread. A worker that waits for it counts
- * as stopped for a major, which the holder may run. */
-static void vader_monitor_hold(void) {
-    vader_worker_t* w = &vader_worker;
-    if (!vader_monitor_take_spinning()) {
-        /* After a trap, a holder is stopped for good. */
-        if (g_scheduler_stopped_for_trap) vader_scheduler_abort_after_trap();
-        vader_gc_blocking(vader_monitor_take, NULL, NULL);
-    }
-    vader_lock_bit_take(w, VADER_HOLDS_MONITOR);
-}
-
-static void vader_monitor_let_go(void) {
-    vader_lock_bit_let_go(&vader_worker, VADER_HOLDS_MONITOR);
-    vader_os_unlock(g_monitor_guard);
-}
-
-/* The running thread leaves its worker for another thread: it lets the
- * monitor go, and takes it back as it returns (`vader_scheduler_unlock`), not
- * before, since the holder may wait for the scheduler's lock. */
-static void vader_monitor_step_away(void) {
-    vader_worker_t* w = &vader_worker;
-    if (w->in_monitor & VADER_HOLDS_MUTEX) {
-        vader_trap("virtual threads: a thread parked holding a mutex");
-    }
-    if (!(w->in_monitor & VADER_HOLDS_MONITOR)) return;
-    vader_monitor_let_go();
-    vader_worker.running.monitor_away = 1;
-}
-
 static size_t vader_scheduler_pool_size(void);
 static void vader_scheduler_start(void);
 
@@ -394,30 +334,10 @@ static void vader_scheduler_start(void);
  * starts at the first lock at the latest, so that the first task launched can
  * run on another worker. */
 static bool vader_scheduler_pool_runs(void) {
-    if (g_monitor_guard != NULL) return true;
+    if (vader_scheduler_pooled) return true;
     if (g_scheduler_started || vader_scheduler_pool_size() == 1u) return false;
     vader_scheduler_start();
-    return g_monitor_guard != NULL;
-}
-
-/* Take the monitor for the running thread. With one worker there is no
- * monitor. */
-void vader_scheduler_monitor_enter(void) {
-    if (!vader_scheduler_pool_runs()) return;
-    if (vader_worker.in_monitor & VADER_HOLDS_MUTEX) {
-        vader_trap("virtual threads: the monitor taken by a thread that holds a mutex");
-    }
-    vader_worker.running.monitor_depth++;
-    if (!(vader_worker.in_monitor & VADER_HOLDS_MONITOR)) vader_monitor_hold();
-}
-
-void vader_scheduler_monitor_exit(void) {
-    if (g_monitor_guard == NULL) return;
-    vader_thread_state_t* r = &vader_worker.running;
-    if (r->monitor_depth == 0u) vader_trap("virtual threads: the monitor let go more often than taken");
-    r->monitor_depth--;
-    if (r->monitor_depth > 0u || !(vader_worker.in_monitor & VADER_HOLDS_MONITOR)) return;
-    vader_monitor_let_go();
+    return vader_scheduler_pooled;
 }
 
 /* What the word of a mutex or a parking lock holds. */
@@ -545,19 +465,17 @@ void vader_scheduler_mutex_lock_first(void* mutex) {
 
 void vader_scheduler_mutex_lock_pooled(void* mutex) {
     vader_worker_t* w = &vader_worker;
-    if (w->in_monitor & VADER_HOLDS_MUTEX) {
-        vader_trap("virtual threads: a mutex taken by a thread that holds one");
-    }
+    if (w->holds_mutex) vader_trap("virtual threads: a mutex taken by a thread that holds one");
     vader_mutex_take(mutex);
-    vader_lock_bit_take(w, VADER_HOLDS_MUTEX);
+    w->holds_mutex = true;
 }
 
 void vader_scheduler_mutex_unlock_pooled(void* mutex) {
     vader_worker_t* w = &vader_worker;
-    if (!(w->in_monitor & VADER_HOLDS_MUTEX)) {
+    if (!w->holds_mutex) {
         vader_trap("virtual threads: a mutex let go by a thread that does not hold it");
     }
-    vader_lock_bit_let_go(w, VADER_HOLDS_MUTEX);
+    w->holds_mutex = false;
     _Atomic uint32_t* word = vader_lock_word(mutex);
     uint32_t was = atomic_exchange_explicit(word, VADER_LOCK_FREE, memory_order_release);
     if (was != VADER_LOCK_WAITED) return;
@@ -566,6 +484,21 @@ void vader_scheduler_mutex_unlock_pooled(void* mutex) {
     vader_os_lock(bucket->lock);
     vader_os_cond_broadcast(bucket->cond);
     vader_os_unlock(bucket->lock);
+}
+
+/* The mutex over every gate: as the compiler lays a `Mutex` out, but outside the
+ * heap, where the collector neither moves nor reads it. */
+static struct {
+    vader_obj_header_t header;
+    _Atomic uint32_t   word;
+} g_gates_mutex;
+
+void vader_scheduler_lock_gates(void) {
+    vader_scheduler_mutex_lock(&g_gates_mutex);
+}
+
+void vader_scheduler_unlock_gates(void) {
+    vader_scheduler_mutex_unlock(&g_gates_mutex);
 }
 
 /* The mutex sits in a root while the thread is away, since a minor may move it
@@ -632,10 +565,6 @@ static void vader_scheduler_unlock(void) {
     vader_scheduler_worker_t* me = vader_scheduler_me();
     me->holds_own = false;
     vader_os_unlock(me->lock);
-    if (VADER_UNLIKELY(vader_worker.running.monitor_away)) {
-        vader_worker.running.monitor_away = 0;
-        vader_monitor_hold();
-    }
 }
 
 /* The calling worker's lock and that of `w`, another one, taken in the order of
@@ -1795,7 +1724,6 @@ static void vader_scheduler_start_pool(void) {
     vader_gc_pool_start();
     vader_atom_pool_start((vader_u32_t) threads);
     g_scheduler_guard = vader_os_lock_new();
-    g_monitor_guard = vader_os_lock_new();
     vader_mutex_buckets_start();
     vader_scheduler_pooled = true;
     for (size_t i = 0; i < threads; i++) {
@@ -2035,7 +1963,7 @@ static void vader_scheduler_block(vader_scheduler_slot_t* s) {
         counted = vader_scheduler_me();
         vader_scheduler_count_timed(counted, 1);
     }
-    vader_monitor_step_away();
+    if (vader_worker.holds_mutex) vader_trap("virtual threads: a thread parked holding a mutex");
     vader_virtual_thread_switch_to_scheduler();
     if (counted != NULL) vader_scheduler_count_timed(counted, -1);
     if (vader_scheduler_must_unwind(s)) vader_scheduler_unwind();
@@ -2056,13 +1984,10 @@ static void vader_scheduler_stop_for_trap(void) {
 }
 
 static void vader_scheduler_ending(void) {
-    if (vader_worker.in_monitor & VADER_HOLDS_MUTEX) {
-        vader_trap("virtual threads: a thread ended holding a mutex");
-    }
+    if (vader_worker.holds_mutex) vader_trap("virtual threads: a thread ended holding a mutex");
     if (vader_worker.running.parking_locks > 0u) {
         vader_trap("virtual threads: a thread ended holding a parking lock");
     }
-    if (vader_worker.in_monitor) vader_trap("virtual threads: a thread ended holding the monitor");
     int64_t parent = vader_scheduler_slot_of(vader_virtual_thread_current())->parent;
     vader_scheduler_slot_t* p = vader_scheduler_slot_of(parent);
     if (!vader_scheduler_count_down(p, parent)) return;
@@ -2572,7 +2497,7 @@ static VADER_NOINLINE void vader_parking_wake_next(_Atomic uint32_t* word) {
  * thread that holds it can only be parked. The worker is read after the wait,
  * which the thread may end on another one. */
 void vader_scheduler_parking_lock(void* lock) {
-    if (VADER_UNLIKELY(vader_worker.in_monitor & VADER_HOLDS_MUTEX)) {
+    if (VADER_UNLIKELY(vader_worker.holds_mutex)) {
         vader_trap("virtual threads: a parking lock taken by a thread that holds a mutex");
     }
     if (!vader_scheduler_pool_runs()) {
@@ -2599,7 +2524,7 @@ void vader_scheduler_parking_unlock(void* lock) {
     vader_parking_free(lock);
     _Atomic uint32_t* word = vader_lock_word(lock);
     uint32_t was = VADER_LOCK_FREE;
-    if (g_monitor_guard == NULL) {
+    if (!vader_scheduler_pooled) {
         was = atomic_load_explicit(word, memory_order_relaxed);
         atomic_store_explicit(word, VADER_LOCK_FREE, memory_order_relaxed);
     } else {

@@ -29,6 +29,9 @@ Engine :: enum {
 
 ENGINES: Engine[]: [.Debug, .Release, .Vm]
 
+// Those that run threads on several workers.
+NATIVE: Engine[]: [.Debug, .Release]
+
 // The environment of a run on the virtual clock.
 VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
@@ -105,15 +108,16 @@ native_build :: fn(engine: Engine) -> string | null {
     return debug_build()
 }
 
-// Check that the case `name` ends well on every engine and prints `stdout`, its
+// Check that the case `name` ends well on each of `engines` and prints `stdout`, its
 // environment changed by `env` and its stdin fed by `feed`.
 expect_clean :: fn(
     name: string,
     stdout: string,
     env: [string, string | null][] = [],
     feed: Feed | null = null,
+    engines: Engine[] = ENGINES,
 ) -> void {
-    for engine in ENGINES {
+    for engine in engines {
         ran :: run_case(engine, name, env, feed) else continue
         said :: "`${name}` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
         assert(ran.exit == 0 && ran.stderr == "", said)
@@ -453,6 +457,9 @@ test_a_test_that_leaves_a_thread_fails_and_the_thread_ends_before_the_next :: fn
     assert_eq(ran.exit, 1)
 }
 
+// The environment of a run on eight workers.
+ON_EIGHT: [string, string | null][]: [["VADER_THREADS", "8"]]
+
 // The environment of a run on eight workers whose young generations fill fast.
 SMALL_YOUNG_ON_EIGHT: [string, string | null][]: [
     ["VADER_THREADS", "8"],
@@ -466,10 +473,10 @@ ONE_PIECE_ON_EIGHT: [string, string | null][]: [
     ["VADER_GC_YOUNG_BYTES", "16k"],
 ]
 
-// The cases where a thread holds young values under the monitor, and what each
+// The cases where a thread holds young values across a wait, and what each
 // prints.
-UNDER_THE_MONITOR: [string, string][]: [
-    ["born_under_monitor", "the rows held under the monitor survived\n"],
+YOUNG_ACROSS_A_WAIT: [string, string][]: [
+    ["born_under_lock", "the rows held under the lock survived\n"],
     ["race_young_array", "160 races over young arrays\n"],
 ]
 
@@ -522,19 +529,20 @@ test_a_task_left_behind_one_that_runs_on_is_taken_by_a_free_worker :: fn() -> vo
 // Only a native build runs threads on several workers.
 @test
 test_two_shared_values_are_locked_at_once :: fn() -> void {
-    for engine in [Engine.Debug, Engine.Release] {
-        ran :: run_case(engine, "two_cells_at_once", [["VADER_THREADS", "8"]]) else continue
-        said :: "`two_cells_at_once` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
-        assert(ran.exit == 0 && ran.stderr == "", said)
-        assert_eq(ran.stdout, "two cells held at once\n")
-    }
+    expect_clean("two_cells_at_once", "two cells held at once\n", ON_EIGHT, engines = NATIVE)
 }
 
 // Only a native build runs threads on several workers.
 @test
-test_an_object_born_under_the_monitor_keeps_the_young_values_it_holds :: fn() -> void {
+test_two_values_are_built_at_once :: fn() -> void {
+    expect_clean("two_builds_at_once", "two values built at once\n", ON_EIGHT, engines = NATIVE)
+}
+
+// Only a native build runs threads on several workers.
+@test
+test_an_object_born_under_a_lock_keeps_the_young_values_it_holds :: fn() -> void {
     for engine in [Engine.Debug, Engine.Release] {
-        for case in UNDER_THE_MONITOR {
+        for case in YOUNG_ACROSS_A_WAIT {
             for _ in 0..<3 {
                 ran :: run_case(engine, case.0, SMALL_YOUNG_ON_EIGHT) else continue
                 said :: "`${case.0}` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"

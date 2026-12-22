@@ -490,10 +490,6 @@ static inline bool vader_os_lock_claim(vader_os_lock_t* lock) {
                                                    memory_order_acquire, memory_order_relaxed);
 }
 
-VADER_OS_LOCK_UNSEEN static bool vader_os_try_lock(vader_os_lock_t* lock) {
-    return vader_os_lock_claim(lock);
-}
-
 VADER_OS_LOCK_UNSEEN static void vader_os_lock(vader_os_lock_t* lock) {
     if (vader_os_lock_claim(lock)) return;
     for (int i = 0; i < VADER_OS_LOCK_SPINS; i++) {

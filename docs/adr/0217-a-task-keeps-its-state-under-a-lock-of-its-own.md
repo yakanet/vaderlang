@@ -5,6 +5,10 @@
 Accepted (2026-12-12). A step of
 [0184](0184-tasks-share-one-heap-the-gates-keep-them-apart.md).
 
+Amended by
+[0257](0257-each-value-built-on-first-use-has-a-gate-with-a-lock-of-its-own.md):
+the gates leave the monitor, which disappears.
+
 ## Context
 
 The state of a task (whether it ended, its result, the threads waiting for it)

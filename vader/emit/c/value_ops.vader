@@ -454,7 +454,8 @@ emit_global_set :: fn(s: FnState, op: Bc.GlobalSet) -> void {
     value :: coerced_as(s, v, g.val)
     slot :: verbatim(g.name)
     if g.publishes {
-        evaluate(s, call("__atomic_store_n", [address_of(slot), value, verbatim("__ATOMIC_RELEASE")]))
+        release :: verbatim("__ATOMIC_RELEASE")
+        evaluate(s, call("__atomic_store_n", [address_of(slot), value, release]))
         return
     }
     assign(s, slot, value)

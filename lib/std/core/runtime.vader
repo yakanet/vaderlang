@@ -93,10 +93,10 @@ export Runtime :: trait {
     watch_readable :: fn(fd: i64) -> void
     /// Wake the parked threads once the child `child` has ended.
     watch_exit :: fn(child: i64) -> void
-    /// Take the monitor over the state tasks share, for the running thread.
-    monitor_enter :: fn() -> void
-    /// Let go of the monitor once.
-    monitor_exit :: fn() -> void
+    /// Take the lock under which the gate of a value built on first use is made.
+    lock_gates :: fn() -> void
+    /// Let go of the lock of the gates.
+    unlock_gates :: fn() -> void
     /// Take `mutex`, a `Mutex` of `std/runtime/scheduler`, which `std/core`
     /// cannot name.
     mutex_lock :: fn<T>(mutex: T) -> void

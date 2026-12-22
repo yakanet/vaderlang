@@ -245,12 +245,14 @@ guarded_value :: fn(
 // finds another computing it waits, then computes its own.
 //
 //     <run compute under the gate, trap: read while its value is computed>
-//     value_slot
+//     value :: value_slot
+//     <let the gate go>
+//     value
 //
 //     compute: value_slot = <the value>
 //
-// Nothing parks between the write and the read of the slot, so each read takes the
-// value it computed ; the slot keeps it until the next read computes another.
+// The slot is read under the gate, so each read takes the value it computed ; the
+// slot keeps it until the next read computes another.
 gated_value :: fn(
     project_ctx: LowerProjectCtx,
     fns: GateRuntime,
@@ -267,11 +269,23 @@ gated_value :: fn(
     }
     stmts: LoweredStmt[*]: [set_global(slot, d.value)]
     decls.push(gate_build_fn(d.origin, "__compute_${d.mangled}", compute, stmts, span))
+    value :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Local, "value")
+    read: LoweredStmt[]: [
+        LoweredLet {
+            .span,
+            .name   = value.name,
+            .symbol = value,
+            .type   = d.type,
+            .value  = slot,
+        },
+    ]
     return LoweredBlock {
         .span,
         .type     = d.type,
-        .stmts    = gated_build(project_ctx, fns, sym.module, sym.name, compute, reentered, span),
-        .trailing = slot,
+        .stmts    = gated_build(
+            project_ctx, fns, sym.module, sym.name, compute, reentered, read, span,
+        ),
+        .trailing = LoweredIdent { .span, .type = d.type, .symbol = value },
     }
 }
 

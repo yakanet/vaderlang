@@ -165,11 +165,15 @@ export FnCandidate :: struct {
 export GateRuntime :: struct {
     /// The gate of a value, made at its first build.
     gate_or_new: Symbol
-    /// Runs a build holding the gate, once the thread building it lets it go.
+    /// Runs a build holding the gate, once the thread building it lets it go,
+    /// and leaves the gate held.
     run_gated: Symbol
-    /// Takes the monitor the gate is read and the value built under, which
-    /// `run_gated` lets go.
-    monitor: Symbol
+    /// Takes the lock the gate is made under.
+    lock_gates: Symbol
+    /// Lets go of that lock.
+    unlock_gates: Symbol
+    /// Lets the gate go, once the value built is read.
+    leave_gate: Symbol
 }
 
 /// The declaration of the fn typecheck chose for the call whose callee is

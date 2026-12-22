@@ -353,9 +353,12 @@
     fn __defer_std_runtime_scheduler_4
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
-    fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
+    fn std.runtime.scheduler.hold_gate  // std_runtime_scheduler$hold_gate
+    fn std.runtime.scheduler.leave_gate  // std_runtime_scheduler$leave_gate
+    fn std.runtime.scheduler.lock_gates  // std_runtime_scheduler$lock_gates
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
+    fn std.runtime.scheduler.take_gate  // std_runtime_scheduler$take_gate
+    fn std.runtime.scheduler.unlock_gates  // std_runtime_scheduler$unlock_gates
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
     struct __defer_env_std_runtime_scheduler_5

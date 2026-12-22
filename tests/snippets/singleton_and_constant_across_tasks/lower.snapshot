@@ -24,49 +24,66 @@
       if @global(0) == 2 {
           return @global(1)
       }
-      std.runtime.scheduler.monitor_enter()
+      if @global(2) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(2) = std.runtime.scheduler.gate_or_new(@global(2))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(2))
-      @global(2) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$config$keep) {
           @unreachable("singleton `config` called while it initialises")
       }
+      std.runtime.scheduler.leave_gate(gate)
       return @global(1)
   }
   snippet.pool_entered :: fn() -> AtomicBool {  // snippet$pool_entered
       if @global(3) == 2 {
           return @global(4)
       }
-      std.runtime.scheduler.monitor_enter()
+      if @global(5) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(5) = std.runtime.scheduler.gate_or_new(@global(5))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(5))
-      @global(5) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$pool_entered$keep) {
           @unreachable("singleton `pool_entered` called while it initialises")
       }
+      std.runtime.scheduler.leave_gate(gate)
       return @global(4)
   }
   snippet.pool :: fn() -> string {  // snippet$pool
       if @global(6) == 2 {
           return @global(7)
       }
-      std.runtime.scheduler.monitor_enter()
+      if @global(8) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(8) = std.runtime.scheduler.gate_or_new(@global(8))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(8))
-      @global(8) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$pool$keep) {
           @unreachable("singleton `pool` called while it initialises")
       }
+      std.runtime.scheduler.leave_gate(gate)
       return @global(7)
   }
   __compute_snippet$ANSWER :: fn() -> void {
       @global(15) = snippet.compute_answer()
   }
   __const_snippet$ANSWER :: fn() -> i32 {
-      std.runtime.scheduler.monitor_enter()
+      if @global(16) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(16) = std.runtime.scheduler.gate_or_new(@global(16))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(16))
-      @global(16) = gate
       if !std.runtime.scheduler.run_gated(gate, __compute_snippet$ANSWER) {
           @unreachable("constant `ANSWER` read while its value is computed")
       }
-      @global(15)
+      value: i32 = @global(15)
+      std.runtime.scheduler.leave_gate(gate)
+      value
   }
   snippet.compute_answer :: fn() -> i32 {  // snippet$compute_answer
       std.console.println<string>("answer computed")
@@ -80,12 +97,16 @@
       if @global(9) == 2 {
           return @global(10)
       }
-      std.runtime.scheduler.monitor_enter()
+      if @global(11) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(11) = std.runtime.scheduler.gate_or_new(@global(11))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(11))
-      @global(11) = gate
       if !std.runtime.scheduler.run_gated(gate, snippet$warmup$keep) {
           @unreachable("singleton `warmup` called while it initialises")
       }
+      std.runtime.scheduler.leave_gate(gate)
       return @global(10)
   }
   snippet.warm :: fn() -> i32 {  // snippet$warm
@@ -96,13 +117,18 @@
       @global(17) = snippet.next()
   }
   __const_snippet$LOOP :: fn() -> i32 {
-      std.runtime.scheduler.monitor_enter()
+      if @global(18) is null {
+          std.runtime.scheduler.lock_gates()
+          @global(18) = std.runtime.scheduler.gate_or_new(@global(18))
+          std.runtime.scheduler.unlock_gates()
+      }
       gate: InitGate = std.runtime.scheduler.gate_or_new(@global(18))
-      @global(18) = gate
       if !std.runtime.scheduler.run_gated(gate, __compute_snippet$LOOP) {
           @unreachable("constant `LOOP` read while its value is computed")
       }
-      @global(17)
+      value: i32 = @global(17)
+      std.runtime.scheduler.leave_gate(gate)
+      value
   }
   snippet.next :: fn() -> i32 {  // snippet$next
       snippet.LOOP + 1
@@ -363,9 +389,12 @@
     fn __defer_std_runtime_scheduler_4
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
-    fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
+    fn std.runtime.scheduler.hold_gate  // std_runtime_scheduler$hold_gate
+    fn std.runtime.scheduler.leave_gate  // std_runtime_scheduler$leave_gate
+    fn std.runtime.scheduler.lock_gates  // std_runtime_scheduler$lock_gates
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
+    fn std.runtime.scheduler.take_gate  // std_runtime_scheduler$take_gate
+    fn std.runtime.scheduler.unlock_gates  // std_runtime_scheduler$unlock_gates
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
     struct __defer_env_std_runtime_scheduler_5

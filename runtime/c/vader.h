@@ -1318,10 +1318,6 @@ typedef struct {
     /* Set once a trap runs the pending defers: a defer that traps in turn
      * aborts at once. */
     int               unwinding;
-    /* How deep in `vader_scheduler_monitor_enter` it is, and whether it let the
-     * monitor go to leave its worker, which takes it back when it returns. */
-    uint32_t          monitor_depth;
-    uint8_t           monitor_away;
     /* The root that holds the mutex it let go to park, in
      * `vader_scheduler_mutex_wait`, which takes it back as the thread returns
      * there or before the defers of its cancellation run: NULL otherwise. */
@@ -1382,11 +1378,6 @@ typedef enum {
 /* The free thread records a worker keeps for itself (rt/virtual_threads.c). */
 #define VADER_SPARE_RECORDS 16u
 
-/* The bits of `vader_worker_t.in_monitor`, one per kind of lock the running
- * thread holds that it may not park with. */
-#define VADER_HOLDS_MONITOR 1u
-#define VADER_HOLDS_MUTEX   2u
-
 /* What one worker of the runtime, a system thread, holds: each system thread has
  * its own, so a task always reads the state of the worker it runs on. */
 typedef struct vader_worker {
@@ -1446,9 +1437,8 @@ typedef struct vader_worker {
      * for the markers (`vader_gc_satb_*`). */
     char**                       satb_stack;
     size_t                       satb_len;
-    /* What the thread it runs holds over shared state: the monitor, a mutex,
-     * as the bits `VADER_HOLDS_*`. */
-    uint8_t                      in_monitor;
+    /* The thread it runs holds a mutex, which it may not park with. */
+    bool                         holds_mutex;
     /* The collection it runs. */
     vader_cycle_t                cycle;
     /* While it may be stopped for a major (`vader_gc_blocking`): the low end of
@@ -1817,17 +1807,15 @@ void    vader_scheduler_wake(int64_t thread);
 void    vader_scheduler_sleep_for(int64_t nanos);
 void    vader_scheduler_cancel(int64_t thread);
 int64_t vader_scheduler_current(void);
-/* Take and let go of the monitor, which `std/task` holds over the state its
- * tasks share. Reentrant, held by the running thread, let go while the thread
- * is away from its worker. */
-void    vader_scheduler_monitor_enter(void);
-void    vader_scheduler_monitor_exit(void);
+/* Take and let go of the lock under which the gate of a value built on first
+ * use is made. It is a mutex, over every gate. */
+void    vader_scheduler_lock_gates(void);
+void    vader_scheduler_unlock_gates(void);
 /* Take and let go of `mutex`, a `Mutex` of `std/runtime/scheduler`: an
  * exclusive lock over the state of one value. A leaf: its holder takes
- * no other mutex nor the monitor, and does not park; taking it under the
- * monitor is allowed. With one worker, only the bit a launch reads: the test is
- * inline, so that such a program pays no call past its first lock, which
- * starts the pool when there is one. */
+ * no other mutex, and does not park. With one worker, only the mark that its
+ * thread holds one: the test is inline, so that such a program pays no call past
+ * its first lock, which starts the pool when there is one. */
 extern bool vader_scheduler_pooled;
 /* No pool will start: one worker runs the program. */
 extern bool vader_scheduler_alone;
@@ -1838,7 +1826,7 @@ static inline void vader_scheduler_mutex_lock(void* mutex) {
     if (vader_scheduler_pooled) {
         vader_scheduler_mutex_lock_pooled(mutex);
     } else if (vader_scheduler_alone) {
-        vader_worker.in_monitor |= VADER_HOLDS_MUTEX;
+        vader_worker.holds_mutex = true;
     } else {
         vader_scheduler_mutex_lock_first(mutex);
     }
@@ -1847,7 +1835,7 @@ static inline void vader_scheduler_mutex_unlock(void* mutex) {
     if (vader_scheduler_pooled) {
         vader_scheduler_mutex_unlock_pooled(mutex);
     } else {
-        vader_worker.in_monitor &= (uint8_t) ~VADER_HOLDS_MUTEX;
+        vader_worker.holds_mutex = false;
     }
 }
 /* Let go of `mutex`, park, then take it back; a thread cancelled meanwhile

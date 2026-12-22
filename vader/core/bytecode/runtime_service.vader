@@ -71,14 +71,14 @@ export RuntimeService :: enum(ServiceFacts) {
     SchedulerTaskEnded     { .member = "task_ended", .during_call = .NothingMoves },
     SchedulerWatchReadable { .member = "watch_readable", .during_call = .NothingMoves },
     SchedulerWatchExit     { .member = "watch_exit", .during_call = .NothingMoves },
-    // A worker that waits for the monitor or a mutex counts as stopped, and a
+    // A worker that waits for the lock of the gates or a mutex counts as stopped, and a
     // collection runs meanwhile; a mutex waited on goes to the old generation
     // first. Neither suspends a thread: no other thread of the worker runs.
-    SchedulerMonitorEnter { .member = "monitor_enter", .during_call = .MayCollect },
-    SchedulerMonitorExit  { .member = "monitor_exit", .during_call = .NothingMoves },
-    SchedulerMutexLock    { .member = "mutex_lock", .during_call = .MayCollect },
-    SchedulerMutexUnlock  { .member = "mutex_unlock", .during_call = .NothingMoves },
-    SchedulerMutexWait    { .member = "mutex_wait", .during_call = .Suspends },
+    SchedulerLockGates   { .member = "lock_gates", .during_call = .MayCollect },
+    SchedulerUnlockGates { .member = "unlock_gates", .during_call = .NothingMoves },
+    SchedulerMutexLock   { .member = "mutex_lock", .during_call = .MayCollect },
+    SchedulerMutexUnlock { .member = "mutex_unlock", .during_call = .NothingMoves },
+    SchedulerMutexWait   { .member = "mutex_wait", .during_call = .Suspends },
     // A thread that waits for a parking lock parks, and the others run.
     SchedulerParkingLock   { .member = "parking_lock", .during_call = .Suspends },
     SchedulerParkingUnlock { .member = "parking_unlock", .during_call = .NothingMoves },

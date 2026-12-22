@@ -113,8 +113,8 @@ serve_thread_primitive :: fn(
     .ChannelClose -> serve_channel(args[0], origin, channel_close)
     // `dispatch_import` serves these.
     .Bytes | .BytesToString | .DeepCopy | .CStringAt | .CElementsAt | .CStructAt | .RuntimeCollect
-        | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerMonitorEnter
-        | .SchedulerMonitorExit
+        | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerLockGates
+        | .SchedulerUnlockGates
         | .SchedulerMutexLock | .SchedulerMutexUnlock
         | .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet
         | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop | .WasmThreadNew
