@@ -415,7 +415,7 @@ import "toolchain/span"
 
 // Locals `l0` to `l<n-1>` of the named primitive types, in order, in a context
 // where checked operations stop the run on overflow.
-test_context :: fn(type_names: string[*]) -> RangeContext {
+test_context :: fn(type_names: string[]) -> RangeContext {
     locals: CFGLocal[*]: []
     for i in 0..<type_names.len() {
         locals.push(

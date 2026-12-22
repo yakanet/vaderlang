@@ -259,7 +259,7 @@ test_same_range_state :: fn() -> void {
 
 @test
 test_widen_range_states_drops_a_growing_fact :: fn() -> void {
-    thresholds: i64[*]: [10]
+    thresholds: i64[]: [10]
     old :: new_range_state()
     old.intervals[LocalId(1)] = interval(0, 0)
     old.differences[fact_key(LocalId(1), LocalId(2))] = -1

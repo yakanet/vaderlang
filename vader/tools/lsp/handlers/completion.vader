@@ -826,7 +826,7 @@ completion_list :: fn(items: JsonValue[*], incomplete: bool = false) -> JsonValu
 import "std/testing"
 
 // True when some visible decl is named `name`.
-has_decl :: fn(decls: DeclEntry[*], name: string) -> bool {
+has_decl :: fn(decls: DeclEntry[], name: string) -> bool {
     for d in decls {
         if d.name == name { return true }
     }

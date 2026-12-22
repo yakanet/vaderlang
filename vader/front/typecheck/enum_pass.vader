@@ -232,5 +232,5 @@ Overflow :: enum {
     }
 }
 
-find_enum :: fn(decls: Decl[*], name: string) -> EnumDecl | null =
+find_enum :: fn(decls: Decl[], name: string) -> EnumDecl | null =
     decls.filter_is<EnumDecl>().find(d -> d.name == name)

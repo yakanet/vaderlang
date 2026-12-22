@@ -90,7 +90,7 @@ test_constant_interval_u64_past_i64 :: fn() -> void {
 
 @test
 test_interval_widen_thresholds :: fn() -> void {
-    thresholds: i64[*]: [-100, -10, 10, 100]
+    thresholds: i64[]: [-100, -10, 10, 100]
     first :: interval_widen(interval(0, 0), interval(0, 1), thresholds)
     assert(same_interval(first, interval(0, 10)), "up to the first threshold")
     second :: interval_widen(first, interval(0, 11), thresholds)

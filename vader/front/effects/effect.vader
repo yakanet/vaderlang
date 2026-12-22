@@ -610,7 +610,7 @@ KeyedAccess :: struct {
 import "std/testing"
 
 // The path down `steps` from the parameter.
-path_of :: fn(t: PathTable, steps: string[*]) -> PartPath {
+path_of :: fn(t: PathTable, steps: string[]) -> PartPath {
     p := ROOT
     for step in steps {
         p = child(p, t.step_id(step))

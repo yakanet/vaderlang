@@ -14,7 +14,6 @@ import "std/fs"
 import "std/iter"
 import "std/path"
 import "std/string"
-import "toolchain/parser"
 import "vader/front/resolver"
 import "vader/support/text"
 

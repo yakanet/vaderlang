@@ -255,7 +255,7 @@ read_json_packages :: fn(path: string) -> JsonPackages {
 }
 
 // The lines of one side missing from the other, sorted.
-lines_missing :: fn(from: string[*], within: string[*]) -> string {
+lines_missing :: fn(from: string[], within: string[]) -> string {
     known :: Set<string> {}
     known.add_all(within)
     missing :: from.filter((l) -> l !in known).collect()

@@ -225,7 +225,7 @@ AnswerBodies implements BodyStage {
 
 // The test project, `extra` appended, checked with `AnswerStage` writing `imports`
 // and `bodies` plugged.
-checked_answer :: fn(bodies: BodyStage[*], extra: string = "", imports: string = "") -> FileCheck {
+checked_answer :: fn(bodies: BodyStage[], extra: string = "", imports: string = "") -> FileCheck {
     entry :: "${LATE_ROOT}/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = ANSWER_SOURCE + extra
@@ -297,7 +297,6 @@ test_a_function_without_a_body_stage_is_reported :: fn() -> void {
 test_a_comptime_evaluation_cannot_call_a_late_function :: fn() -> void {
     check :: checked_answer([AnswerBodies {}], "\nexport ASKED :: @comptime answer_of_question()\n")
     diags: Diagnostic[*]: []
-    checked :: CheckedProject { .result = check.result, .effects = check.effects }
-    _ :: evaluate_checked(check.project, checked, diags)
+    _ :: evaluate_checked(check.project, checked_of(check), diags)
     assert(diags.any_match((d) -> d.code.id == "C4022"), "C4022")
 }

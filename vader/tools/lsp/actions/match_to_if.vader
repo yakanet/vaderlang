@@ -196,7 +196,7 @@ import "std/testing"
 // with the other actions via `registry::t_find_expr`.
 tm_is_match :: fn(e: AST.Expr) -> bool = e is AST.MatchExpr
 
-tm_find_match :: fn(decls: AST.Decl[*]) -> AST.MatchExpr | null {
+tm_find_match :: fn(decls: AST.Decl[]) -> AST.MatchExpr | null {
     e :: t_find_expr(decls, tm_is_match)
     if e is AST.MatchExpr { return e }
     return null

@@ -234,7 +234,7 @@ sorted_components :: fn(g: Graph) -> i32[*][*] =
     components_bottom_up(g).map((component) -> sort(component, (a, b) -> a < b)).collect()
 
 // The position of the component holding `node` in `components`.
-rank_of :: fn(components: i32[*][*], node: i32) -> i64 {
+rank_of :: fn(components: i32[*][], node: i32) -> i64 {
     rank :: (0..<components.len()).find((i) -> node in components[i])
     return rank else components.len()
 }

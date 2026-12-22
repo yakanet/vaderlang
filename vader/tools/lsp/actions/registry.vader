@@ -230,7 +230,7 @@ rt_splice :: fn(src: string, r: ActionResult) -> string {
 // to sit in a scanned-root module, which a synthetic snippet doesn't.)
 rt_roundtrip_clean :: fn(src: string, node: AST.Expr) -> bool {
     ctx :: ActionCtx { .source = src }
-    nodes: AST.Expr[*]: [node]
+    nodes: AST.Expr[]: [node]
     results :: run_actions(nodes, ctx)
     if results.len() == 0 { return false }
     for i in 0..<results.len() {
@@ -245,7 +245,7 @@ rt_roundtrip_clean :: fn(src: string, node: AST.Expr) -> bool {
 // accepts, outermost first. Each action's finder (tm_find_match / tif_find_if /
 // tu_find_call) is this walk with a one-line predicate: only the accepted node
 // kind differs.
-t_find_expr :: fn(decls: AST.Decl[*], pred: fn(AST.Expr) -> bool) -> AST.Expr | null {
+t_find_expr :: fn(decls: AST.Decl[], pred: fn(AST.Expr) -> bool) -> AST.Expr | null {
     for d in decls.filter_is<AST.FnDecl>() {
         found :: AST.find_expr(d, pred) else continue
         return found

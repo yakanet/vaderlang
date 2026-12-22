@@ -1468,7 +1468,7 @@ import "std/testing"
     assert(sym != 0, "strlen must resolve")
 
     // One address argument; the slot area is 8 bytes, so the string starts at 8.
-    desc: u8[*]: [1, 3]
+    desc: u8[]: [1, 3]
     frame: u8[*]: []
     push_little_endian(frame, 8, 8)
     frame.push_all([104, 101, 108, 108, 111, 0])
@@ -1482,7 +1482,7 @@ import "std/testing"
 
     // The slot carries an OFFSET, not a value: measuring from the fourth byte
     // of the data. A wrong offset would read the leading zeros and report 0.
-    desc: u8[*]: [1, 3]
+    desc: u8[]: [1, 3]
     frame: u8[*]: []
     push_little_endian(frame, 8 + 3, 8)
     frame.push_all([0, 0, 0, 104, 105, 0])
@@ -1497,7 +1497,7 @@ import "std/testing"
     // `memset(buf, 65, 4)`: the lend has to travel BOTH ways. The frame is a
     // copy of the caller's bytes, so without the write-back this would read
     // back what it sent.
-    desc: u8[*]: [1, 3, 1, 1]
+    desc: u8[]: [1, 3, 1, 1]
     frame: u8[*]: []
     push_little_endian(frame, 24, 8)
     push_little_endian(frame, 65, 8)
@@ -1513,7 +1513,7 @@ import "std/testing"
     assert(sym != 0, "memcpy must resolve")
 
     // ONE frame serving two address slots: destination at 24, source at 27.
-    desc: u8[*]: [1, 3, 3, 1]
+    desc: u8[]: [1, 3, 3, 1]
     frame: u8[*]: []
     push_little_endian(frame, 24, 8)
     push_little_endian(frame, 27, 8)
@@ -1530,7 +1530,7 @@ import "std/testing"
 
     // `strchr("hello", 'l')`: a string result (class 4) is the call's value,
     // since an atom id cannot travel back through the frame.
-    desc: u8[*]: [4, 3, 1]
+    desc: u8[]: [4, 3, 1]
     frame: u8[*]: []
     push_little_endian(frame, 16, 8)
     push_little_endian(frame, 'l', 8)
@@ -1551,7 +1551,7 @@ import "std/testing"
     // `snprintf(buffer, 8, "%d", 42)`: three fixed parameters. On darwin-arm64 a
     // variadic argument travels on the stack, so a call that does not say where
     // the fixed ones end formats whatever sits there instead of 42.
-    desc: u8[*]: [1, 3, 1, 3, 1]
+    desc: u8[]: [1, 3, 1, 3, 1]
     frame: u8[*]: []
     push_little_endian(frame, 32, 8)
     push_little_endian(frame, 8, 8)
@@ -1569,7 +1569,7 @@ import "std/testing"
     sym :: ffi_symbol(ffi_open(""), "sqrt")
     assert(sym != 0, "sqrt must resolve")
 
-    desc: u8[*]: [2, 2]
+    desc: u8[]: [2, 2]
     frame: u8[*]: []
     push_little_endian(frame, i64(4.0.to_bits()), 8)
     ffi_call(sym, desc, frame, -1)

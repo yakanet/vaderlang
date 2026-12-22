@@ -479,7 +479,7 @@ test_an_interned_row_holds_its_value_as_its_type_does :: fn() -> void {
     meters :: mk_distinct(row_test_symbol(9102, "Meters"), TY_I64)
     pair :: mk_tuple([TY_I32, TY_STRING])
     callback: Type: mk_fn([TY_I32], TY_BOOL)
-    samples: Type[*]: [
+    samples: Type[]: [
         TY_I32,
         TY_STRING,
         TY_NULL,

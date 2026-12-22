@@ -546,7 +546,7 @@ fm_block :: fn(instrs: Instruction[*]) -> BasicBlock = BasicBlock {
 
 /// Use counts of the `fm_locals` as `count_uses` would report them, spelled
 /// out per test so each case states the single-use precondition it depends on.
-fm_uses :: fn(pairs: [LocalId, i32][*]) -> i32[*] {
+fm_uses :: fn(pairs: [LocalId, i32][]) -> i32[*] {
     counts: i32[*]: [0] * fm_locals().len()
     for [l, n] in pairs {
         counts[i64(l)] = n

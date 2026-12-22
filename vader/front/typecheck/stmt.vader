@@ -356,7 +356,7 @@ check_source_bodies :: fn(src: string) -> CheckedSource {
     return CheckedSource { .typed = result.typed, .diags }
 }
 
-has_code :: fn(diags: Diagnostic[*], code: string) -> bool {
+has_code :: fn(diags: Diagnostic[], code: string) -> bool {
     for d in diags {
         if d.code.id == code {
             return true

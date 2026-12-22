@@ -925,7 +925,7 @@ evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[*] {
 }
 
 // The accesses of parameter `param` in `effects`, as the dump writes them.
-rendered :: fn(t: PathTable, effects: ParamEffects[*], param: i64) -> string {
+rendered :: fn(t: PathTable, effects: ParamEffects[], param: i64) -> string {
     out: string[*]: []
     for a in sorted_accesses(t, effects[param]) {
         out.push(access_label(t, a, ""))

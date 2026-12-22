@@ -769,7 +769,7 @@ test_every_member_variant_names_a_member_of_its_trait :: fn() -> void {
 
 // The names of the members of the trait `name` among `traits`, none when it is
 // absent.
-members_of_trait :: fn(traits: AST.TraitDecl[*], name: string) -> string[*] {
+members_of_trait :: fn(traits: AST.TraitDecl[], name: string) -> string[*] {
     found :: traits.find((t) -> t.name == name) else return []
     return found.members.map((m) -> m.name).collect()
 }

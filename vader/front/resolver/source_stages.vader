@@ -423,7 +423,7 @@ RouterStage implements SourceStage {
 
 @test
 test_source_plan_runs_a_generator_before_its_reader :: fn() -> void {
-    stages: SourceStage[*]: [DisplayableStage {}, RouterStage {}]
+    stages: SourceStage[]: [DisplayableStage {}, RouterStage {}]
     planned :: plan_stages(stages) else return assert_eq(planned.message, "")
     assert_eq(planned.map((s) -> s.describe().name).collect().join(", "), "router, displayable")
 }

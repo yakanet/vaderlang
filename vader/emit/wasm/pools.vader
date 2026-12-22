@@ -278,7 +278,7 @@ test_a_pool_of_strings_stores_their_atoms :: fn() -> void {
     program :: program_over_pool(Bc.BcStrData { .values = ["hi", ""] }, 7)
     program.strings = ["hi"]
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
-    atoms: u8[*]: [1, 0, 0, 0, 0, 0, 0, 0]
+    atoms: u8[]: [1, 0, 0, 0, 0, 0, 0, 0]
     assert(has_segment(wasm, atoms), "`hi` is atom 1, the empty string atom 0, four bytes each")
 }
 
@@ -293,7 +293,7 @@ test_a_pool_past_one_new_fixed_reads_a_segment :: fn() -> void {
 }
 
 // Whether `wasm` holds the data segment `bytes`.
-has_segment :: fn(wasm: WasmModule, bytes: u8[*]) -> bool =
+has_segment :: fn(wasm: WasmModule, bytes: u8[]) -> bool =
     wasm.data.any_match((segment) -> segment.content_equals(bytes))
 
 @test

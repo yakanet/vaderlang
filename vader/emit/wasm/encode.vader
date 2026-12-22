@@ -787,7 +787,7 @@ test_encode_module_returning_a_constant :: fn() -> void {
 // for the same WAT: a body with no local, the instructions, its `end`.
 @test
 test_encode_every_instruction :: fn() -> void {
-    plain: WasmOp[*]: [
+    plain: WasmOp[]: [
         .Unreachable,
         .Return,
         .Drop,

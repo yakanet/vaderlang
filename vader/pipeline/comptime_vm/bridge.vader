@@ -221,7 +221,7 @@ test_scope :: fn(layouts: BcType[*]) -> BakeScope = BakeScope {
 test_point_symbol :: fn() -> Symbol =
     SymbolFactory {}.make(.Struct, "Point", "test", "test", .Private, null)
 
-test_layout :: fn(symbol_id: i32, names: string[*]) -> BcType {
+test_layout :: fn(symbol_id: i32, names: string[]) -> BcType {
     fields: BcField[*]: []
     for name in names {
         fields.push(BcField { .name, .type_index = 0 })

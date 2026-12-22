@@ -146,7 +146,7 @@ import "std/testing"
 // the other actions via `registry::t_find_expr`.
 tif_is_if :: fn(e: AST.Expr) -> bool = e is AST.IfExpr
 
-tif_find_if :: fn(decls: AST.Decl[*]) -> AST.IfExpr | null {
+tif_find_if :: fn(decls: AST.Decl[]) -> AST.IfExpr | null {
     e :: t_find_expr(decls, tif_is_if)
     if e is AST.IfExpr { return e }
     return null

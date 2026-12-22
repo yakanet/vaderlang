@@ -1609,10 +1609,10 @@ test_parse_virt_bc_reads_the_host_of_an_import :: fn() -> void {
         assert(false, "line ${m.line_number}: ${m.reason}")
         return
     }
-    assert(m.imports[0].intrinsic == IntrinsicId.ByteLen, "a member read back by its name")
+    assert(m.imports[0].intrinsic == .ByteLen, "a member read back by its name")
     assert(m.imports[1].intrinsic == null, "an `@extern` calls no member")
     assert(m.imports[1].service == null, "nor any service")
-    assert(m.imports[2].service == RuntimeService.SchedulerPark, "a service read back by its name")
+    assert(m.imports[2].service == .SchedulerPark, "a service read back by its name")
     assert(m.imports[2].intrinsic == null, "a service is no op")
 }
 

@@ -183,7 +183,7 @@ probe_test :: fn(module: string, file: string, name: string) -> DiscoveredTest =
 }
 
 // The filters of the `--filter` values `texts`, which must be valid.
-probe_filters :: fn(texts: string[*]) -> TestFilter[*] {
+probe_filters :: fn(texts: string[]) -> TestFilter[*] {
     filters :: parse_test_filters(texts)
     if filters is InvalidFilter {
         assert(false, "`${filters.text}` should read")

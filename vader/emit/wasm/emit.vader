@@ -1199,7 +1199,7 @@ test_two_declarations_of_a_function_agree_on_its_type :: fn() -> void {
         .name = "monotonic-clock",
         .version = "0.3.0",
     }
-    results: WitScalar[*]: [.U64, .S64]
+    results: WitScalar[]: [.U64, .S64]
     for result in results {
         program.imports.push(
             Bc.BcImport {

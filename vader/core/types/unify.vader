@@ -419,7 +419,7 @@ zonk_each :: fn(types: Type[], solutions: Map<i32, Type>) -> Type[*] {
 import "std/string"
 import "std/testing"
 
-display_leftovers :: fn(pairs: UnionLeftover[*]) -> string {
+display_leftovers :: fn(pairs: UnionLeftover[]) -> string {
     parts: string[*]: []
     for p in pairs {
         parts.push("${display_type(p.pattern)} <- ${display_type(p.actual)}")
