@@ -1388,7 +1388,8 @@ typedef struct vader_worker {
      * would run over the C frames under it, and what they hold. */
     int                          foreign_depth;
     /* The C function of the last call into C, and how many began: what the
-     * watch on long calls reads from another system thread (rt/scheduler.c). */
+     * watch on long calls reads from another system thread
+     * (rt/scheduler_long_calls.c). */
     const char*                  foreign_name;
     uint64_t                     foreign_calls;
     /* Its place in the pool, 0 for the main thread's. */
@@ -1782,7 +1783,7 @@ void vader_defer_pop_exec(uint32_t count);
 
 /* ----------------------------------------------------------------- virtual threads
  *
- * The scheduler of `std/runtime/scheduler` (rt/scheduler.c), over the stacks
+ * The scheduler of `std/runtime/scheduler` (rt/scheduler*.c), over the stacks
  * and the switch of rt/virtual_threads.c. A thread is named by a handle; once
  * its thread has ended, a handle names nothing, and waking or cancelling it
  * does nothing. */

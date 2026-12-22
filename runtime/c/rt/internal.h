@@ -456,9 +456,10 @@ static void vader_virtual_thread_forget_ran(vader_worker_t* w);
 static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                                 void* ctx);
 
-/* What rt/scheduler.c drives. A handle names a thread until it ends; the main
- * thread has one from the start. One thread is the scheduler's, which runs
- * `vader_scheduler_loop` and which a thread switches to when it ends. */
+/* What the scheduler (rt/scheduler*.c) drives. A handle names a thread until it
+ * ends; the main thread has one from the start. One thread is the scheduler's,
+ * which runs `vader_scheduler_loop` and which a thread switches to when it
+ * ends. */
 
 /* Make the calling system thread's storage the worker `vader_worker` reads:
  * first thing on a system thread that runs Vader code. */
@@ -510,7 +511,7 @@ static void vader_virtual_thread_each_live(void (*fn)(int64_t handle));
 /* Give back to the OS the pages of the stacks kept past the warm ones. */
 static void vader_virtual_thread_give_back_cold(void);
 
-/* ---- scheduler.c --------------------------------------------------------- */
+/* ---- scheduler.c and its parts ------------------------------------------- */
 
 /* The scheduler's thread: runs the ready threads, never returns. */
 static void vader_scheduler_loop(void);
