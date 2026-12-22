@@ -1,6 +1,6 @@
-[24:26] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
-[32:23] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
-[41:22] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
-[62:12] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
-[72:12] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
-[86:12] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[24:33] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[32:30] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[41:29] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[62:19] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[72:19] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null
+[86:19] error[T3009] member does not exist on this type: `.value` on non-struct type Node | null

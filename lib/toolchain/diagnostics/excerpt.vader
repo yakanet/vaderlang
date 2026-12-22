@@ -1,0 +1,198 @@
+// toolchain/diagnostics/excerpt: the source line a diagnostic points at, and the
+// marks under it.
+//
+// For the user's terminal only: `render.vader` decides when. A diagnostic holds
+// no source, so the line is read again from its file, and nothing is shown when
+// the file is gone or no longer has the place.
+
+module "toolchain/diagnostics"
+
+import "std/char"
+import "std/collections"
+import "std/fs"
+import "std/iter"
+import "std/math"
+import "std/string"
+import "std/string_builder"
+import "toolchain/span"
+TTY :: import "std/tty"
+
+// What stands for the part of a line left out.
+CUT :: "..."
+
+// The cells a tab is drawn over, whatever its column: the marks line up with the
+// text wherever the terminal puts its own tab stops.
+TAB_CELLS: i64: 4
+
+// The lines of the files read so far, none for one that cannot be read.
+SourceLines :: struct {
+    files: Map<string, string[]> = Map<string, string[]> {}
+}
+
+// A source line and the marks that go under it.
+Excerpt :: struct {
+    text: string
+    marks: string
+}
+
+// The line `span` starts on, marked, in at most `width` cells; `null` when its
+// file has no such place.
+excerpt_of :: fn(sources: SourceLines, span: Span, width: i64) -> Excerpt | null {
+    lines :: sources.lines_of(span.start.file)
+    row :: i64(span.start.line) - 1
+    if row < 0 || row >= lines.len() {
+        return null
+    }
+    ends_there :: span.end.line == span.start.line
+    end: i64 | null: if ends_there { i64(span.end.column) - 1 } else { null }
+    return marked_line(lines[row], i64(span.start.column) - 1, end, width)
+}
+
+lines_of :: fn(sources: SourceLines, file: string) -> string[] {
+    known :: sources.files[file]
+    if known != null {
+        return known
+    }
+    text :: read_file_string(file) else ""
+    lines :: text.lines().collect()
+    sources.files[file] = lines
+    return lines
+}
+
+// `line` without its indentation, marked from the character `first` to `end`
+// excluded, or to the end of the line for a `null` one; `null` when the line is
+// too short to have `first`. A line over `width` cells is cut around the marks.
+marked_line :: fn(line: string, first: i64, end: i64 | null, width: i64) -> Excerpt | null {
+    chars :: line.chars().collect()
+    if first < 0 || first > chars.len() {
+        return null
+    }
+    last :: clamp(end else chars.len(), first, chars.len())
+    edges :: cell_edges(chars)
+    indent :: indentation(chars, first)
+    [from, to] :: shown_part(edges, indent, first, last, width)
+    text :: StringBuilder {}
+    if from > indent {
+        text.append(CUT)
+    }
+    lead :: text.byte_len() + edges[first] - edges[from]
+    for c in chars[from..<to] {
+        text.append(drawn(c))
+    }
+    if to < chars.len() {
+        text.append(CUT)
+    }
+    marked :: max(edges[min(last, to)] - edges[first], 1)
+    return Excerpt { .text = text.to_string(), .marks = " " * lead + "^" * marked }
+}
+
+// The white characters `chars` opens with, those before `first` alone: a mark
+// inside the indentation keeps its place.
+indentation :: fn(chars: char[], first: i64) -> i64 {
+    for i in 0..<first {
+        if !is_white_char(chars[i]) {
+            return i
+        }
+    }
+    return first
+}
+
+// The characters to show, a first and an excluded last, of a line whose cells are
+// `edges`: all of them from `indent` when they fit in `width`, else a part that
+// holds the marks, or their start when they are too wide themselves.
+shown_part :: fn(edges: i64[], indent: i64, first: i64, last: i64, width: i64) -> [i64, i64] {
+    count :: edges.len() - 1
+    if edges[count] - edges[indent] <= width {
+        return [indent, count]
+    }
+    room :: width - 2 * CUT.len()
+    from := indent
+    for from < first && edges[last] - edges[from] > room {
+        from += 1
+    }
+    to := from
+    for to < count && edges[to + 1] - edges[from] <= room {
+        to += 1
+    }
+    return [from, to]
+}
+
+// The cells before each character of `chars`, then those of the whole.
+cell_edges :: fn(chars: char[]) -> i64[] {
+    edges: i64[]: [0] * (chars.len() + 1)
+    for i in 0..<chars.len() {
+        edges[i + 1] = edges[i] + drawn_cells(chars[i])
+    }
+    return edges
+}
+
+drawn_cells :: fn(c: char) -> i64 = if c == '\t' { TAB_CELLS } else { TTY.cell_width(c) }
+
+// `c` as the excerpt writes it: spaces for a tab, one for any other control
+// character, which would act on the terminal.
+drawn :: fn(c: char) -> string {
+    if c == '\t' {
+        return " " * TAB_CELLS
+    }
+    if c < ' ' || c in '\u{7F}'..='\u{9F}' {
+        return " "
+    }
+    return "${c}"
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The two lines of an excerpt, `|` where one starts; `none` without an excerpt.
+shown :: fn(line: string, first: i64, end: i64 | null, width: i64 = 80) -> string {
+    excerpt :: marked_line(line, first, end, width) else return "none"
+    return "|${excerpt.text}\n|${excerpt.marks}"
+}
+
+@test
+test_excerpt_drops_the_indentation :: fn() -> void {
+    assert_eq(shown("    printn(x)", 4, 10), "|printn(x)\n|^^^^^^")
+    assert_eq(shown("  a.trmi()", 4, 8), "|a.trmi()\n|  ^^^^")
+}
+
+@test
+test_excerpt_of_several_lines_marks_to_the_end :: fn() -> void {
+    assert_eq(shown("x :: f(", 5, null), "|x :: f(\n|     ^^")
+}
+
+@test
+test_excerpt_marks_an_empty_span_once :: fn() -> void {
+    assert_eq(shown("f(", 2, 2), "|f(\n|  ^")
+    assert_eq(shown("", 0, 0), "|\n|^")
+}
+
+@test
+test_excerpt_past_the_line_is_none :: fn() -> void {
+    assert_eq(shown("ab", 3, 4), "none")
+    assert_eq(shown("ab", -1, 0), "none")
+}
+
+@test
+test_excerpt_counts_the_cells_of_a_character :: fn() -> void {
+    assert_eq(shown("a\tb", 2, 3), "|a    b\n|     ^")
+    assert_eq(shown("\u{4E2D}x", 1, 2), "|\u{4E2D}x\n|  ^")
+    assert_eq(shown("e\u{301}x", 2, 3), "|e\u{301}x\n| ^")
+}
+
+@test
+test_excerpt_writes_no_control_character :: fn() -> void {
+    assert_eq(shown("a\u{1B}[31m", 0, 1), "|a [31m\n|^")
+}
+
+@test
+test_excerpt_cuts_a_long_line_around_the_marks :: fn() -> void {
+    assert_eq(shown("abcdefghijklmnopqrstuvwxyz", 1, 3, 16), "|abcdefghij...\n| ^^")
+    assert_eq(shown("abcdefghijklmnopqrstuvwxyz", 13, 15, 16), "|...fghijklmno...\n|           ^^")
+    assert_eq(shown("abcdefghijklmnopqrstuvwxyz", 24, 26, 16), "|...qrstuvwxyz\n|           ^^")
+}
+
+@test
+test_excerpt_cuts_marks_wider_than_the_room :: fn() -> void {
+    assert_eq(shown("abcdefghijklmnopqrstuvwxyz", 2, 24, 16), "|...cdefghijkl...\n|   ^^^^^^^^^^")
+}

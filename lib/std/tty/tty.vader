@@ -65,16 +65,18 @@ probe_tty :: fn(stream: Stream) -> bool = match stream {
 // failing IS the "not a console" answer: a redirected stream has no mode to read.
 @target(.Windows)
 probe_tty :: fn(stream: Stream) -> bool {
-    which :: match stream {
-        .Stdout -> STD_OUTPUT_HANDLE
-        .Stderr -> STD_ERROR_HANDLE
-    }
-    h :: get_std_handle(which) else return false
+    h :: get_std_handle(output_handle(stream)) else return false
     [is_console, mode] :: get_console_mode(h)
     if !is_console {
         return false
     }
     return set_console_mode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)
+}
+
+// The console handle `stream` writes to.
+output_handle :: fn(stream: Stream) = match stream {
+    .Stdout -> STD_OUTPUT_HANDLE
+    .Stderr -> STD_ERROR_HANDLE
 }
 
 /// True when text beyond ASCII written to `stream` renders as such, so it may

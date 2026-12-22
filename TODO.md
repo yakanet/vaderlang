@@ -533,7 +533,6 @@ Decided in ADR 0175 (an emitter of its own, on Wasm GC) and ADR 0176 (the compon
 
 Found 2026-12-22 by running small wrong programs. They come before §3.12: a newcomer meets these first.
 
-- [ ] **A compile error shows the source, underlined, and suggests a near name.** `printn(n)` is R2006 with no suggestion, and `n: i32 = "a"` points at the declaration instead of `"a"`. One renderer writes them all (`lib/toolchain/diagnostics/render.vader`), and what the user sees can change without the snapshots: they have a channel of their own.
 - [ ] **`assert_eq` takes any value and shows a diff.** It refuses a struct and an array, which have no `Display` nor `Equals` through a type parameter (T3006). `std/diff` has the diff. Related: `@derive(Eq, Display)` (§3.8).
 - [ ] **`vader test --watch`**: run again the modules whose imports reach the changed file. No cache of results needed: the 639 tests of `lib/std` take under 4 s. Nothing in `lib/` watches files yet.
 - [ ] **`vader explain T3129`**: the rule, a wrong program, its correction. `tests/diag_corpus` holds the wrong programs, but a `dist/` bundle does not ship them, and the rules are still to be written.

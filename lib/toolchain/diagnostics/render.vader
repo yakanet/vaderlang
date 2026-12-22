@@ -6,7 +6,8 @@
 //   - `dump_diagnostics_with_paths` machine / snapshot of several files : file
 //                                   prefix with `/`, uncapped, plain.
 //   - `dump_diagnostics_with_file`  user-facing build  : file prefix, sorted,
-//                                   deduped, capped, TTY-coloured.
+//                                   deduped, capped, TTY-coloured, each with
+//                                   its source line on a terminal.
 //
 // `Diagnostic` / `Severity` / `CodeInfo` / `is_empty` are module-local
 // (diagnostic.vader): no import here.
@@ -88,7 +89,8 @@ export diagnostic_line :: fn(d: Diagnostic) -> string {
 /// `flush_build_diags`), whose diagnostics span every compiled module: without
 /// the file a `[line:col]` can't be traced back to a module. The dump stages run
 /// one file at a time and omit it so their snapshots stay machine-independent.
-/// This is the user-facing channel, so the block is capped.
+/// This is the user-facing channel, so the block is capped, and when stderr is a
+/// terminal the source line of each diagnostic follows it, marked.
 export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
     // Read at RUNTIME, once per render. A module-level
     // `CWD :: current_working_directory()` would be comptime-folded and bake the
@@ -98,6 +100,7 @@ export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
         .files = true,
         .base = current_working_directory(),
         .user = true,
+        .excerpt_width = terminal_excerpt_width(),
     }
     return render_diagnostics(diags, channel)
 }
@@ -121,6 +124,30 @@ Channel :: struct {
     /// The user-facing channel: the block is capped, the severity coloured on a
     /// terminal, a file written with the separators of the OS.
     user: bool = false
+    /// The cells the source line under a diagnostic may take, `null` for no
+    /// source line.
+    excerpt_width: i64 | null = null
+    /// The files the source lines came from, each read once for the block.
+    sources: SourceLines = SourceLines {}
+}
+
+// What the lines under a diagnostic are indented by.
+UNDER :: "    "
+
+// The width of an excerpt on a terminal that does not say its own.
+DEFAULT_COLUMNS: i32: 100
+
+// The narrowest excerpt: below it, a line cut around its marks shows nothing.
+MIN_EXCERPT_WIDTH: i64: 20
+
+// The cells an excerpt may take on the terminal the diagnostics are printed to,
+// `null` when stderr is not one.
+terminal_excerpt_width :: fn() -> i64 | null {
+    if !TTY.is_tty(.Stderr) {
+        return null
+    }
+    columns :: i64(TTY.columns(.Stderr) else DEFAULT_COLUMNS)
+    return max(columns - UNDER.len(), MIN_EXCERPT_WIDTH)
 }
 
 // Upper bound on diagnostics rendered in one block. A single root error can
@@ -229,13 +256,7 @@ format_diagnostic :: fn(sb: StringBuilder, d: Diagnostic, channel: Channel) -> v
         .Info    -> "info"
         .Hint    -> "hint"
     }
-    sev :: if channel.user {
-        match d.severity {
-            .Error        -> TTY.red(sev_word)
-            .Warning      -> TTY.yellow(sev_word)
-            .Info | .Hint -> sev_word
-        }
-    } else { sev_word }
+    sev :: if channel.user { d.severity.tinted(sev_word) } else { sev_word }
     p :: d.primary.start
     detail: string = ""
     if !d.detail.is_empty() {
@@ -247,13 +268,29 @@ format_diagnostic :: fn(sb: StringBuilder, d: Diagnostic, channel: Channel) -> v
         "${p.line}:${p.column}"
     }
     sb.append("[${loc}] ${sev}[${d.code.id}] ${d.code.message}${detail}")
+    sb.write_excerpt(d, channel)
     for r in d.related {
         s :: r.span.start
-        sb.append("\n    [${shown_file(s.file, channel)}:${s.line}:${s.column}] ${r.message}")
+        sb.append("\n${UNDER}[${shown_file(s.file, channel)}:${s.line}:${s.column}] ${r.message}")
     }
     for f in d.fixes {
-        sb.append("\n    ${fix_label(f.applicability)}: ${f.title}")
+        sb.append("\n${UNDER}${fix_label(f.applicability)}: ${f.title}")
     }
+}
+
+// The source line of `d` and its marks, on the channel that shows them.
+write_excerpt :: fn(sb: StringBuilder, d: Diagnostic, channel: Channel) -> void {
+    width :: channel.excerpt_width else return
+    excerpt :: channel.sources.excerpt_of(d.primary, width) else return
+    sb.append("\n${UNDER}${excerpt.text}")
+    sb.append("\n${UNDER}${d.severity.tinted(excerpt.marks)}")
+}
+
+// `text` in the colour of `severity`, on a terminal.
+tinted :: fn(severity: Severity, text: string) -> string = match severity {
+    .Error        -> TTY.red(text)
+    .Warning      -> TTY.yellow(text)
+    .Info | .Hint -> text
 }
 
 // The word before a fix's title: `fix` for one `vader fix` applies, `help` for one
@@ -265,6 +302,8 @@ fix_label :: fn(applicability: Applicability) -> string = match applicability {
 
 // ---- tests ----------------------------------------------------------------
 
+import "std/fs"
+import "std/io"
 import "std/testing"
 import "toolchain/span"
 
@@ -278,14 +317,14 @@ mk_diag_span :: fn(start: i32, end: i32) -> Span = Span {
     d1 :: lexer_error(.UnexpectedCharacter, sp, "x")
     d2 :: lexer_error(.UnexpectedCharacter, sp, "x")   // identical content
     d3 :: lexer_error(.StrayBackslash,      sp, "y")   // distinct code + detail
-    diags: Diagnostic[*]: [d1, d2, d3]
+    diags: Diagnostic[]: [d1, d2, d3]
     assert_eq(dedup_diagnostics(diags).len(), 2)
 }
 
 @test test_dedup_keeps_distinct_spans :: fn() -> void {
     a :: lexer_error(.UnexpectedCharacter, mk_diag_span(0, 1), "x")
     b :: lexer_error(.UnexpectedCharacter, mk_diag_span(5, 6), "x")   // same code/detail, different span
-    diags: Diagnostic[*]: [a, b]
+    diags: Diagnostic[]: [a, b]
     assert_eq(dedup_diagnostics(diags).len(), 2)
 }
 
@@ -314,7 +353,7 @@ mk_file_span :: fn(file: string) -> Span = Span {
 
 @test
 test_the_paths_channel_names_each_file_from_its_base :: fn() -> void {
-    diags: Diagnostic[*]: [
+    diags: Diagnostic[]: [
         lexer_error(.UnexpectedCharacter, mk_file_span("/repo/b/main.vader"), "x"),
         lexer_error(.UnexpectedCharacter, mk_file_span("/repo/a/main.vader"), "x"),
         lexer_error(.UnexpectedCharacter, mk_file_span("/elsewhere/c.vader"), "x"),
@@ -335,6 +374,38 @@ test_the_paths_channel_names_each_file_from_its_base :: fn() -> void {
         diags.push(lexer_error(.UnexpectedCharacter, mk_diag_span(i, i + 1), "e"))
     }
     assert("more diagnostic(s)" !in dump_diagnostics(diags), "machine channel must not cap")
+}
+
+// A temporary file of `content` for one test, and what the user's channel writes
+// for the character at `line` and `column` of it.
+shown_with_source :: fn(name: string, content: string, line: i32, column: i32) -> string {
+    path :: "${temp_dir()}/vader_excerpt_${name}.vader"
+    written :: write_file(path, content)
+    assert(written !is IOError, "the source is written")
+    defer path.remove()
+    at :: Position { .file = path, .offset = 0, .line, .column }
+    d :: lexer_error(.UnexpectedCharacter, Span { .start = at, .end = at }, "x")
+    out :: render_diagnostics([d], Channel { .files = true, .excerpt_width = 80 })
+    return TTY.without_escapes(out)
+}
+
+@test
+test_the_source_line_follows_its_diagnostic :: fn() -> void {
+    out :: shown_with_source("crlf", "a\r\n    b ? c\r\n", 2, 7)
+    assert(out.ends_with(": x\n    b ? c\n      ^"), out)
+}
+
+@test
+test_a_line_the_file_no_longer_has_is_not_shown :: fn() -> void {
+    out :: shown_with_source("short", "a\n", 9, 1)
+    assert(out.ends_with(": x"), out)
+}
+
+@test
+test_a_file_that_cannot_be_read_is_not_shown :: fn() -> void {
+    d :: lexer_error(.UnexpectedCharacter, mk_file_span("<generated>:absent"), "x")
+    out :: render_diagnostics([d], Channel { .files = true, .excerpt_width = 80 })
+    assert(out.ends_with(": x"), out)
 }
 
 @test

@@ -1,0 +1,108 @@
+// std/tty/cells: the columns a character takes on a terminal.
+//
+// A terminal draws on a grid of cells: most characters take one, a CJK
+// character or an emoji two, a combining mark none. Whatever aligns text under
+// other text counts cells, not codepoints.
+
+module "std/tty"
+
+// The first and last codepoint of each range drawn over two cells, in ascending
+// order: the `W` and `F` classes of Unicode 17's East Asian Width (UAX 11).
+WIDE_RANGES: u32[]: [
+    0x1100, 0x115F, 0x231A, 0x231B, 0x2329, 0x232A, 0x23E9, 0x23EC, 0x23F0, 0x23F0,
+    0x23F3, 0x23F3, 0x25FD, 0x25FE, 0x2614, 0x2615, 0x2630, 0x2637, 0x2648, 0x2653,
+    0x267F, 0x267F, 0x268A, 0x268F, 0x2693, 0x2693, 0x26A1, 0x26A1, 0x26AA, 0x26AB,
+    0x26BD, 0x26BE, 0x26C4, 0x26C5, 0x26CE, 0x26CE, 0x26D4, 0x26D4, 0x26EA, 0x26EA,
+    0x26F2, 0x26F3, 0x26F5, 0x26F5, 0x26FA, 0x26FA, 0x26FD, 0x26FD, 0x2705, 0x2705,
+    0x270A, 0x270B, 0x2728, 0x2728, 0x274C, 0x274C, 0x274E, 0x274E, 0x2753, 0x2755,
+    0x2757, 0x2757, 0x2795, 0x2797, 0x27B0, 0x27B0, 0x27BF, 0x27BF, 0x2B1B, 0x2B1C,
+    0x2B50, 0x2B50, 0x2B55, 0x2B55, 0x2E80, 0x303E, 0x3041, 0x3247, 0x3250, 0xA4C6,
+    0xA960, 0xA97C, 0xAC00, 0xD7A3, 0xF900, 0xFAD9, 0xFE10, 0xFE19, 0xFE30, 0xFE6B,
+    0xFF01, 0xFF60, 0xFFE0, 0xFFE6, 0x16FE0, 0x1B2FB, 0x1D300, 0x1D376, 0x1F004, 0x1F004,
+    0x1F0CF, 0x1F0CF, 0x1F18E, 0x1F18E, 0x1F191, 0x1F19A, 0x1F200, 0x1F320, 0x1F32D, 0x1F335,
+    0x1F337, 0x1F37C, 0x1F37E, 0x1F393, 0x1F3A0, 0x1F3CA, 0x1F3CF, 0x1F3D3, 0x1F3E0, 0x1F3F0,
+    0x1F3F4, 0x1F3F4, 0x1F3F8, 0x1F43E, 0x1F440, 0x1F440, 0x1F442, 0x1F4FC, 0x1F4FF, 0x1F53D,
+    0x1F54B, 0x1F54E, 0x1F550, 0x1F567, 0x1F57A, 0x1F57A, 0x1F595, 0x1F596, 0x1F5A4, 0x1F5A4,
+    0x1F5FB, 0x1F64F, 0x1F680, 0x1F6C5, 0x1F6CC, 0x1F6CC, 0x1F6D0, 0x1F6D2, 0x1F6D5, 0x1F6DF,
+    0x1F6EB, 0x1F6EC, 0x1F6F4, 0x1F6FC, 0x1F7E0, 0x1F7F0, 0x1F90C, 0x1F93A, 0x1F93C, 0x1F945,
+    0x1F947, 0x1F9FF, 0x1FA70, 0x1FAF8, 0x20000, 0x3FFFD,
+]
+
+// The ranges drawn over the character before them, in ascending order: the
+// combining marks of the scripts in common use, the joiners and the variation
+// selectors.
+ZERO_WIDTH_RANGES: u32[]: [
+    0x0300, 0x036F, 0x0483, 0x0489, 0x0591, 0x05BD, 0x064B, 0x065F, 0x1AB0, 0x1AFF,
+    0x1DC0, 0x1DFF, 0x200B, 0x200F, 0x202A, 0x202E, 0x2060, 0x2064, 0x20D0, 0x20FF,
+    0xFE00, 0xFE0F, 0xFE20, 0xFE2F, 0xFEFF, 0xFEFF, 0xE0100, 0xE01EF,
+]
+
+/// The cells `c` takes on a terminal: 2 for a CJK character or an emoji, 0 for a
+/// combining mark, a joiner or a variation selector, 1 for any other.
+///
+/// Terminals differ on emojis joined into one: each is counted here. A control
+/// character has no width of its own and counts for 1: replace it before printing.
+///
+/// @param c  the character to measure.
+/// @example
+///   cell_width('a')         // 1
+///   cell_width('\u{4E2D}')   // 2
+export cell_width :: fn(c: char) -> i64 {
+    code :: u32(c)
+    if code < 0x300                   { return 1 }
+    if ZERO_WIDTH_RANGES.covers(code) { return 0 }
+    if WIDE_RANGES.covers(code)       { return 2 }
+    return 1
+}
+
+// Whether `code` is in one of `ranges`, pairs of a first and a last codepoint in
+// ascending order.
+covers :: fn(ranges: u32[], code: u32) -> bool {
+    low: i64 = 0
+    high: i64 = ranges.len() / 2
+    for low < high {
+        middle :: (low + high) / 2
+        if code > ranges[middle * 2 + 1] {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    return low * 2 < ranges.len() && code >= ranges[low * 2]
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_cell_width_one :: fn() -> void {
+    assert_eq(cell_width('a'), 1)
+    assert_eq(cell_width('\u{E9}'), 1)      // e acute
+    assert_eq(cell_width('\u{2500}'), 1)    // a box glyph
+    assert_eq(cell_width('\u{10FFFF}'), 1)  // past the last range
+}
+
+@test
+test_cell_width_two :: fn() -> void {
+    assert_eq(cell_width('\u{1100}'), 2)    // the first of the table
+    assert_eq(cell_width('\u{4E2D}'), 2)
+    assert_eq(cell_width('\u{1F600}'), 2)
+    assert_eq(cell_width('\u{3FFFD}'), 2)   // the last of the table
+}
+
+@test
+test_cell_width_zero :: fn() -> void {
+    assert_eq(cell_width('\u{301}'), 0)     // a combining acute accent
+    assert_eq(cell_width('\u{200D}'), 0)    // the joiner of emojis
+    assert_eq(cell_width('\u{FE0F}'), 0)
+}
+
+@test
+test_the_ranges_ascend :: fn() -> void {
+    for ranges in [WIDE_RANGES, ZERO_WIDTH_RANGES] {
+        for i in 1..<ranges.len() {
+            assert(ranges[i - 1] <= ranges[i], "range bound ${i}")
+        }
+    }
+}

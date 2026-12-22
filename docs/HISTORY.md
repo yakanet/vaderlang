@@ -1664,3 +1664,9 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 ### Phase 2 (Self-hosting) leftovers: typecheck and lowering
 
 - [x] **The orphan rule exempts primitives, and misses prelude and wildcard-imported traits**, **closed 2026-12-06** (decided 2026-10-26: no exemption; ADR 0206): `bool implements Comparable -> 0` compiled in any module, then `true < false` stopped the VM. R2018 now reads the impl's names from what the body walk resolved, so a trait of the prelude or of a wildcard import is seen; a built-in type belongs to `std/core`; and an impl may also live with a type among the trait's arguments (`string implements Into<Label>`). `string implements Into<Iterator<char>>` and `Contains<string>` moved from `std/string` to `std/core` with the byte search they use, so `for c in s` and `in` need no import, and the two `string` exemptions of the `for` (`is_known_non_iterable`, the M5001 of `lower_for_in`) went. The snippet `_diag_orphan_impl_through_wildcard_imports` became the fixture `r2018_orphan_impl_through_a_wildcard_import`.
+
+## Archived from TODO.md, 2026-12-22
+
+### 3.11 Developer experience
+
+- [x] **A compile error shows the source, underlined, and suggests a near name**, **closed 2026-12-22**: a type mismatch points at the value (`e775dc74a5`), an unknown name, member or variant offers the nearest one in reach (`56bfab01cf`, ADR 0261), and on a terminal the source line follows each diagnostic, underlined (`lib/toolchain/diagnostics/excerpt.vader`). The snapshots, a pipe and the language server get what they got before.
