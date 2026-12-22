@@ -1,0 +1,76 @@
+// vader/pipeline/check/tested: the checks of a project over the tests of its
+// modules.
+//
+// A load drops the tests of the modules it reads, so the check of a program says
+// nothing of them. Each module that lost some is analysed with them, as the
+// language server analyses an open document (`check_document`): the modules it
+// reads are loaded and typed once for all.
+
+module "vader/pipeline/check"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+
+// What is kept of the analysis of a module with its tests: the check of the program
+// reported on the others.
+TESTS_SCOPE :: CheckScope { .entry_only = true }
+
+/// What the checks report in the modules of `project` read with their tests,
+/// those the toolchain ships aside. A module's own code is checked again with its
+/// tests, so that a diagnostic the check of the program gave may come back.
+///
+/// @param project             the program, loaded without its tests.
+/// @param include_path_flags  the roots it was loaded with (`--include-paths`).
+export check_tests :: fn(project: LoadedProject, include_path_flags: string[]) -> Diagnostic[*] {
+    out: Diagnostic[*]: []
+    documents :: files_of_tested_modules(project)
+    if documents.is_empty() {
+        return out
+    }
+    load :: load_project(documents[0], include_path_flags, project.project_root, under_test = true)
+    shared :: SharedAnalysis { .load }
+    for path in documents {
+        checked :: check_with_tests(shared, path, include_path_flags)
+        out.push_all(checked.diags)
+        // What the constants of the tests report.
+        _ :: evaluate_checked(checked.project, checked_of(checked), out)
+    }
+    return out
+}
+
+// A file of each module of `project` that lost a test to the load: any file of a
+// module loads all of it.
+files_of_tested_modules :: fn(project: LoadedProject) -> string[*] {
+    files: string[*]: []
+    for [_, loaded] in project.modules {
+        if loaded.module.origin != .Toolchain && !loaded.files_without_tests.is_empty() {
+            files.push(loaded.module.files[0].path)
+        }
+    }
+    return files
+}
+
+// The analysis of the module of the file `path`, its tests included: over
+// `shared`, or over a load of its own when `shared` cannot take it.
+check_with_tests :: fn(shared: SharedAnalysis, path: string, include_path_flags: string[]) -> FileCheck {
+    return check_over(shared, path, include_path_flags) else check_file(
+        path,
+        Map<string, string> {},
+        include_path_flags,
+        shared.load.project_root,
+        under_test = true,
+        scope = TESTS_SCOPE,
+    )
+}
+
+// The analysis of the module of the file `path` over `shared`, which keeps only
+// what the next one reads too ; null when `shared` cannot take the module.
+check_over :: fn(shared: SharedAnalysis, path: string, include_path_flags: string[]) -> FileCheck | null {
+    no_overlay :: Map<string, string> {}
+    id :: shared.join(path, include_path_flags, no_overlay) else return null
+    checked :: check_document(shared, id, no_overlay, TESTS_SCOPE)
+    shared.leave(id)
+    return checked
+}

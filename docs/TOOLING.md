@@ -78,7 +78,11 @@ The C goes to `c/` beside the binary and the object files to `obj/` (none under 
 
 `vader check [path]` type-checks a file, or each entry of a project folder, emitting nothing. `--target` checks the `@target` bodies of another platform.
 
-`vader lint [path]` runs the lints a build leaves out: the unused-export lint warns about an exported function no root of the project reaches.
+`vader lint [path]` reports every warning of a program, and exits with 1 when there is one:
+
+- what `vader check` reports, for one entry (`--entry` chooses among several); a program with an error stops there;
+- the warnings of the tests of its modules, which `vader check` does not read; `vader test` prints them too, as it runs the tests;
+- the exported functions `main` does not reach (`W0012`), the detail telling those only tests use from those nothing uses. Another program of the repository that uses one is not seen.
 
 ### `vader fix`
 

@@ -161,6 +161,14 @@ export check_file :: fn(
     return file_check(project, check_project(project, diags, scope), diags)
 }
 
+/// The typecheck and the effects of `check`, which `evaluate_checked` reads.
+///
+/// @param check  the analysis of a file.
+export checked_of :: fn(check: FileCheck) -> CheckedProject = CheckedProject {
+    .result = check.result,
+    .effects = check.effects,
+}
+
 /// The `FileCheck` of `project` once `checked`: the loader's diagnostics, then
 /// `diags`, those of the typecheck.
 ///

@@ -190,6 +190,8 @@ export check_dead_code :: fn(
 export DeadExport :: struct {
     name: string
     name_span: Span
+    /// Whether a test reaches it: dead for the program, not for its tests.
+    only_tested: bool = false
 }
 
 /// What the unused-export walk reads of some modules: the names each declaration
@@ -201,6 +203,9 @@ export ExportRefs :: struct {
     /// Names referenced by a declaration with no name of its own, or by a body
     /// target selection discarded: reached as well.
     seed_refs: string[*] = []
+    /// The tests, and the names reached by those the loader dropped
+    /// (`LoadedModule.reached_by_tests`).
+    test_names: string[*] = []
     flaggable: DeadExport[*] = []
     /// Whether one of the modules declares `main`, the root the walk starts from.
     has_main: bool = false
@@ -214,6 +219,8 @@ add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = [
         register_refs(refs.refs_by_name, nd.name, nd.refs)
         if is_wired_root(nd.decorators, nd.name) {
             refs.root_names.push(nd.name)
+        } else if AST.has_compiler_decorator(nd.decorators, .Test) {
+            refs.test_names.push(nd.name)
         } else if nd.is_fn && is_public(nd.visibility) {
             // The only kind v1 flags : a plain public non-root fn. Its refs are
             // registered above, so a REACHABLE one still keeps its callees live ;
@@ -265,13 +272,18 @@ add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = [
 ///
 /// @param refs  what the walk reads of every non-stdlib module
 ///              (`export_refs_of_project`).
-/// @return      every dead exported fn, in the order gathered.
+/// @return      every dead exported fn, in the order gathered, those a test
+///              reaches told apart (`DeadExport.only_tested`).
 export dead_exports_in :: fn(refs: ExportRefs) -> DeadExport[*] {
     if !refs.has_main {
         return []
     }
     reachable :: bfs_reachable(refs.root_names, refs.seed_refs, refs.refs_by_name)
-    return refs.flaggable.filter((e) -> e.name !in reachable).collect()
+    by_tests :: bfs_reachable(refs.test_names, [], refs.refs_by_name)
+    return refs.flaggable
+        .filter((e) -> e.name !in reachable)
+        .map((e) -> DeadExport { ...e, .only_tested = e.name in by_tests })
+        .collect()
 }
 
 /// What the unused-export walk reads of the modules of `project` the toolchain
@@ -300,6 +312,9 @@ add_module :: fn(refs: ExportRefs, lm: LoadedModule) -> void {
         refs.has_main = true
     }
     refs.add_decls(decls, lm.discarded_bodies)
+    for name in lm.reached_by_tests {
+        refs.test_names.push(name)
+    }
 }
 
 // Whether `decls` declare `main`.
@@ -325,7 +340,14 @@ export project_declares_main :: fn(project: LoadedProject) -> bool {
 ///
 /// @param es  the dead exported fns to report.
 export dead_export_diags :: fn(es: DeadExport[]) -> Diagnostic[*] =
-    es.map((e) -> warning(.UnusedExport, e.name_span, "`${e.name}` is never used")).collect()
+    es.map((e) -> warning(.UnusedExport, e.name_span, dead_export_detail(e))).collect()
+
+dead_export_detail :: fn(e: DeadExport) -> string {
+    if e.only_tested {
+        return "only tests use `${e.name}`"
+    }
+    return "`${e.name}` is never used"
+}
 
 // ---- tests ----------------------------------------------------------------
 
@@ -383,4 +405,31 @@ test_transitive_dead_flags_both :: fn() -> void {
     // "has a caller" check would wrongly spare `b`; root-reachability flags both.
     src :: "module \"t\"\na :: fn() -> i32 = b()\nb :: fn() -> i32 = 2\nmain :: fn() -> i32 = 0\n"
     assert_eq(dead_count(src), 2)
+}
+
+// The W0012 details of a one-file program `source`, its tests kept.
+export_details :: fn(source: string) -> string {
+    parsed :: Parse.parse_source(source, "t.vader")
+    refs :: ExportRefs { .has_main = true }
+    refs.add_decls(parsed.program.decls)
+    return dead_export_diags(dead_exports_in(refs)).map((d) -> d.detail).collect().join(", ")
+}
+
+@test
+test_an_export_only_a_test_reaches_is_told_apart :: fn() -> void {
+    source :: """
+        module "t"
+
+        export half :: fn() -> i32 = 1
+
+        export orphan :: fn() -> i32 = 2
+
+        @test
+        test_half :: fn() -> void {
+            _ :: half()
+        }
+
+        main :: fn() -> i32 = 0
+        """
+    assert_eq(export_details(source), "only tests use `half`, `orphan` is never used")
 }

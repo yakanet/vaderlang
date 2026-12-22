@@ -1,5 +1,5 @@
-// tools/cli_tests/lint/lint: `vader lint`, the lint of the exports nothing
-// reaches (W0012).
+// tools/cli_tests/lint/lint: `vader lint`, every warning of a program: those of
+// its check, those of its tests, and the exports nothing reaches (W0012).
 //
 // The engine that finds what a name reaches is shared with the lint of private
 // declarations (W0007), tested in `vader/front/dead_code`; this drives the
@@ -51,11 +51,38 @@ STRAY_BUILD :: r"""
     }
     """
 
+// A module with an export its test alone uses, and an array never grown in that
+// test.
+TESTED_UTIL :: r"""
+    module "util"
+
+    import "std/testing"
+
+    export twice :: fn(n: i32) -> i32 = n * 2
+
+    export half :: fn(n: i32) -> i32 = n / 2
+
+    @test
+    test_half :: fn() -> void {
+        inputs: i32[*]: [4]
+        assert_eq(half(inputs[0]), 2)
+    }
+    """
+
+// A program over `util`, clean but for what the tests of `util` hold.
+TESTED_APP :: r"""
+    module "app"
+
+    import "util"
+
+    main :: fn() -> i32 = twice(0)
+    """
+
 // What `ran` wrote, its stdout then its stderr.
 said_by :: fn(ran: ProcessResult) -> string = "${ran.stdout}\n${ran.stderr}"
 
-// How many W0012 `ran` reported.
-unused_exports :: fn(ran: ProcessResult) -> i64 = said_by(ran).split("W0012").len() - 1
+// How many times `ran` reported the code `code`.
+reported :: fn(ran: ProcessResult, code: string) -> i64 = said_by(ran).split(code).len() - 1
 
 // A fresh folder whose `lib/` holds `std/` and `system/`, copied from the
 // repository, and the namespace `lintprobe`, which ships an export nothing
@@ -73,27 +100,47 @@ import "std/testing"
 
 @test
 test_lint_flags_an_export_nothing_reaches :: fn() -> void {
-    // `reached` is called by `main`; a private declaration is W0007's.
+    // `reached` is called by `main`; a private declaration is W0007's, which a
+    // check reports and the lint repeats.
     ran :: run_vader(["lint", DEAD]) else panic(ran.message())
     output :: said_by(ran)
-    assert_eq(unused_exports(ran), 1)
+    assert_eq(reported(ran, "W0012"), 1)
     assert("orphan" in output, output)
-    assert("private_dead" !in output, output)
+    assert("W0007" in output && "`private_dead` is never used" in output, output)
     assert_eq(ran.exit, 1)
 }
 
 @test
 test_lint_is_silent_when_every_export_is_reached :: fn() -> void {
     ran :: run_vader(["lint", CLEAN]) else panic(ran.message())
-    assert_eq(unused_exports(ran), 0)
+    assert_eq(reported(ran, "W0012"), 0)
     assert_eq(ran.exit, 0)
+}
+
+@test
+test_lint_reports_what_the_tests_of_a_dependency_hold :: fn() -> void {
+    dir :: scratch_dir("lint_tests")
+    manifest :: r"""{"name": "p", "entries": {"app": "app/main.vader"}}"""
+    write_files(dir, [
+        ["vader.json", manifest],
+        ["app/main.vader", TESTED_APP],
+        ["util/util.vader", TESTED_UTIL],
+    ])
+    checked :: run_vader(["check", dir]) else panic(checked.message())
+    assert_eq(said_by(checked).trim(), "")
+    linted :: run_vader(["lint", dir]) else panic(linted.message())
+    output :: said_by(linted)
+    assert_eq(reported(linted, "W0026"), 1)
+    assert("only tests use `half`" in output, output)
+    assert("twice" !in output, output)
+    assert_eq(linted.exit, 1)
 }
 
 @test
 test_a_build_never_runs_the_lint_of_the_exports :: fn() -> void {
     // An export nothing reaches is no error.
     ran :: run_vader(["build", "--emit=c", "--out=-", DEAD]) else panic(ran.message())
-    assert_eq(unused_exports(ran), 0)
+    assert_eq(reported(ran, "W0012"), 0)
     assert_eq(ran.exit, 0)
 }
 

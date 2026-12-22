@@ -459,7 +459,7 @@ export COMMANDS: CommandSpec[]: [
     },
     CommandSpec {
         .name = "lint",
-        .summary = "Project-wide lints kept out of the default build",
+        .summary = "Report every warning of a program, its tests and unused exports included",
         .usage = "[path]",
         .flags = ENTRY_FLAGS,
         .tail = .None,

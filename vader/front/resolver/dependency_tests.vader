@@ -71,7 +71,7 @@ export without_tests :: fn(files: SourceFile[*], module_name: string) -> Unteste
     }
     reachable :: bfs_reachable(root_names, seed_refs, refs_by_name)
     by_tests :: bfs_reachable(test_names, [], refs_by_name)
-    out :: Untested { .files = [] }
+    out :: Untested { .files = [], .reached_by_tests = by_tests }
     for f in files {
         kept: AST.Decl[*]: []
         for d in f.program.decls {
@@ -93,6 +93,8 @@ export Untested :: struct {
     files: SourceFile[*]
     /// The files that lost a test, or what only tests reach.
     cut: Set<string> = Set<string> {}
+    /// The names the tests that went reach, those of other modules included.
+    reached_by_tests: Set<string> = Set<string> {}
 }
 
 // Whether `d` is a test.

@@ -1,8 +1,8 @@
 // vader/tools/cli/lint: the `vader lint` command.
 //
-// Whole-project name reachability: the unused-export lint (W0012), which only
-// exists at project scale and so cannot live in a colocated `@test`. The dead-
-// code half (W0007) runs with the checks of every build (`vader/pipeline/check`).
+// Every warning the compiler has on a program: those `vader check` prints, those
+// of the tests, which a check of the program never reads, and the lint of the
+// exports nothing reaches (W0012), which only exists at project scale.
 //
 // Same module as `main.vader`: imports are file-scoped, declarations are not.
 
@@ -12,22 +12,21 @@ import "std/console"
 import "std/path"
 import "toolchain/diagnostics"
 import "vader/front/dead_code"
-import "vader/front/resolver"
+import "vader/pipeline"
 import "vader/pipeline/check"
 
-/// `vader lint <file>`: project-wide hygiene lints kept OUT of the default
-/// build (a plain `vader build` never runs any of these). v1 ships a single
-/// rule, `unused-export` (W0012) : every `export`-keyword fn unreachable from
-/// the project's roots across ALL modules: what the per-module W0007
-/// structurally can't see (`vader/front/dead_code/dead_code.vader::dead_exports_in`).
+/// `vader lint [path]`: report what `vader check` does, then what the checks find
+/// in the tests of the program's modules, and its exported functions no root
+/// reaches (`dead_exports_in`).
 ///
-/// Runs on load + parse only (a name-reachability walk needs no types), so it
-/// is cheap and, unlike a lowered-project diff, immune to lazy lowering hiding
-/// an unreached imported-module export.
+/// A program with an error is reported as `vader check` reports it, and goes no
+/// further: what it reaches is not known.
 ///
-/// @param args  positional args ; `args[0]` is the entry `.vader` file.
-/// @return      0 when clean (or a rootless library), 1 on any finding, a
-///              load/parse error, or a missing file argument.
+/// @param args  positional args ; `args[0]` is the entry `.vader` file or a
+///              project folder.
+/// @return      0 when nothing is reported, 1 on any finding, a warning
+///              included, or an input that names nothing to lint, 2 when
+///              `--entry` must choose or names a file's.
 cmd_lint :: fn(args: string[]) -> i32 {
     parsed :: parse_action("lint", args)
     if parsed is i32 {
@@ -42,29 +41,20 @@ cmd_lint :: fn(args: string[]) -> i32 {
         return entry
     }
     include_path_flags :: given_include_paths(parsed)
-    loaded :: load_project(entry.file, include_path_flags, entry.project_root)
-    // A parse / import error leaves no trustworthy reference graph: surface it
-    // and bail. (Type errors don't matter to a name-reachability walk, so the
-    // load stage, not a full typecheck, is the right gate.)
-    if any_error_diag(loaded.diags) {
-        eprintln(loaded.diags.dump_diagnostics_with_file())
+    pipeline :: prepare_evaluated_project_with(entry.file, include_path_flags, entry.project_root)
+    lowered :: lower_to_entry_from(pipeline)
+    findings: Diagnostic[*]: [...lowered.pre_diags, ...lowered.lower_diags]
+    if any_error_diag(findings) {
+        print_diagnostics(findings)
         return 1
     }
-    // A rootless library (no `main`) has no reachability seed, so every export
-    // would look dead: the classic false-positive. Under-report instead : warn,
-    // report nothing. Rooting a project's own API needs an entry policy (`vader
-    // lint` D-roots) that v1 does not yet ship.
-    if !project_declares_main(loaded) {
+    findings.push_all(check_tests(pipeline.loaded, include_path_flags))
+    findings.push_all(lint_project(pipeline.loaded))
+    if !project_declares_main(pipeline.loaded) {
         eprintln(
-            "vader lint: `${file.to_native()}` exposes no `main`, so unused-export under-reports a rootless library (its exports need an entry policy to lint)",
+            "vader lint: `${file.to_native()}` exposes no `main`, so its unused exports are not looked for",
         )
-        return 0
     }
-    // The checks `.Lint` runs, compiled only as far as they need (`lint_project`).
-    findings :: lint_project(loaded)
-    if findings.len() == 0 {
-        return 0
-    }
-    eprintln(findings.dump_diagnostics_with_file())
-    return 1
+    print_diagnostics(findings)
+    return exit_code_of(findings.is_empty())
 }

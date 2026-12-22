@@ -2,7 +2,7 @@
 //
 // Renders the module import graph of a loaded project. Load + parse is enough:
 // an `import "..."` is syntax, so the graph is exact without resolving a single
-// name: the same reason `vader lint` stops at the load stage.
+// name.
 //
 // Same module as `main.vader`: imports are file-scoped, declarations are not.
 
