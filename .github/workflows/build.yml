@@ -2,7 +2,7 @@ name: CI
 
 # One pass per target: the compiler is built once from the C seed, bundled,
 # then tested in the same job (ADR 0115). The site is built from the Linux
-# bundle once every target is green, and published from `main`. Pages takes
+# bundle once Linux and Windows are green, and published from `main`. Pages takes
 # "GitHub Actions" as its source in the repository's settings.
 
 on:
@@ -49,7 +49,6 @@ jobs:
         include:
           - { platform: linux-x64, runner: ubuntu-26.04 }
           - { platform: windows-x64, runner: windows-latest }
-          - { platform: darwin-arm64, runner: macos-latest }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
@@ -69,7 +68,7 @@ jobs:
       # of `lib/`, `vader/` and `tools/`, the command line, the language server
       # and the debug adapter among them; only the cases that fail are printed.
       - name: Tests
-        if: ${{ !cancelled() && runner.os != 'macOS' && hashFiles('build/vader', 'build/vader.exe') != '' }}
+        if: ${{ !cancelled() && hashFiles('build/vader', 'build/vader.exe') != '' }}
         timeout-minutes: 20
         shell: bash
         env:
@@ -77,6 +76,18 @@ jobs:
         run: |
           build/vader build --release tools/testrunner
           tools/testrunner/build/release-*/testrunner --only-failures
+
+  # Asked for from the Actions tab only: GitHub may have no macOS machine to give,
+  # and a push must not wait for one. No other job needs this one.
+  darwin:
+    name: darwin-arm64
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/bundle
+        with:
+          platform: darwin-arm64
 
   # The site of the language (`site/`), with the API reference of the library
   # (`lib/`) and of the compiler (`vader/`) beside it, two sites `vader doc -o`
