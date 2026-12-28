@@ -966,7 +966,7 @@ test_completion_inside_decorator_arguments_offers_variants_and_fields :: fn() ->
     assert_eq(string_member(item_named(fields, "tags"), "insertText") else "", "tags = ")
 }
 
-// In the arguments of `@auto`: the traits it writes, and no other name in scope.
+// In the arguments of `@auto`: the traits it writes and those in scope, no other name.
 @test
 test_completion_inside_auto_arguments_offers_its_traits :: fn() -> void {
     src :: """
@@ -980,8 +980,10 @@ test_completion_inside_auto_arguments_offers_its_traits :: fn() -> void {
     list :: drive("auto_arguments", src, [complete_at(position_of(src, "Equals, )", 8))])[0]
     assert(offers(list, "Equals"), shown(list))
     assert(offers(list, "Display"), shown(list))
-    assert(!offers(list, "Other"), shown(list))
+    assert(offers(list, "Other"), shown(list))
     assert(!offers(list, "traits"), shown(list))
+    assert(!offers(list, "Point"), shown(list))
+    assert(!offers(list, "match"), shown(list))
 }
 
 C_ARGUMENTS_SOURCE :: r"""

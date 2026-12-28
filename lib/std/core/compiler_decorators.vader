@@ -28,7 +28,7 @@ export CLength :: struct {}
 /// A function a `@c` names as written: a function in scope.
 export CFunctionName :: struct {}
 
-/// A trait a decorator names as written, `Equals` in `@auto(Equals)`.
+/// A trait a decorator names as written, `Equals` or `Shapes.Tree` in `@auto(...)`.
 export TraitName :: struct {}
 
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
@@ -219,10 +219,12 @@ export c_pad :: decorator(.Field) {}
 
 /// Writes the impl of each trait it names: `Equals`, which compares a struct field by
 /// field, and `Display`, which renders a struct as `Point { x: 1, y: 2 }` and an
-/// enum as the name of its variant.
+/// enum as the name of its variant. Any other trait gets an empty impl: each of its
+/// members must have a default body.
 ///
-/// Every field has to implement the trait itself; one that is an array compares its
-/// elements in order. An impl of the trait written beside it is an error.
+/// For `Equals` and `Display`, every field has to implement the trait itself; one that
+/// is an array compares its elements in order. An impl of the trait written beside it
+/// is an error.
 export auto :: decorator(.Struct, .Enum) {
     ...traits: TraitName[]
 }

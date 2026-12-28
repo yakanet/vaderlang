@@ -1,0 +1,42 @@
+// `@auto(Trait)` on a trait of the program whose members all have a default body: the
+// type implements it with nothing to write, beside `Equals` and `Display`. The trait is
+// of this module, imported, or reached through a namespace alias in another file, whose
+// imports it is looked up with. It goes for an enum, and for a generic struct when its
+// arguments implement the trait.
+
+module "snippet"
+
+import "snippet/trees"
+import "std/console"
+
+Loud :: trait {
+    name :: fn(self) -> string = "someone"
+    shout :: fn(self) -> string = "${self.name()}!"
+}
+
+@auto(Equals, Display, Tree, Loud)
+Point :: struct {
+    x: i64
+    y: i64
+}
+
+@auto(Tree)
+Pair :: struct<K, V> {
+    key: K
+    value: V
+}
+
+@auto(Display, Titled)
+Color :: enum {
+    Red,
+    Green,
+}
+
+main :: fn() -> i32 {
+    p :: Point { .x = 1, .y = 2 }
+    println("${p} ${p == Point { .x = 1, .y = 2 }} ${p.tree()} ${p.shout()}")
+    println(Pair<i64, Point> { .key = 7, .value = p }.tree())
+    println("${Color.Red} is ${Color.Red.title()}")
+    println(described(Route { .from = p, .stops = 3 }))
+    return 0
+}

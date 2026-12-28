@@ -3881,11 +3881,36 @@ p == Point { .x = 1, .y = 2 }    // true
 "${p}"                           // "Point { x: 1, y: 2 }"
 ```
 
-- It writes `Equals` and `Display`, for a struct, and `Display` alone for an enum, which has its `Equals` already (§4 *Enums*). Any other trait is an error, and so is an impl of the same trait written beside it.
+A trait of the program goes there too when its members have default bodies, here one that goes down the fields:
+
+```vader
+Tree :: trait {
+    tree :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Tree) {
+            out += "(${f.name} ${@field(self, f.name).tree()})"
+        }
+        return out
+    }
+}
+
+i64 implements Tree {
+    tree :: fn(self) -> string = "${self}"
+}
+
+@auto(Tree)
+Segment :: struct { from: i64, to: i64 }
+
+Segment { .from = 1, .to = 2 }.tree()    // "(from 1)(to 2)"
+```
+
+- It writes the members of `Equals` and `Display`, for a struct, and of `Display` alone for an enum, which has its `Equals` already (§4 *Enums*).
+- Any other trait gets an empty impl, `Point implements Tree {}`: each of its members needs a default body, and one without is an error. The trait is named bare or through a namespace alias (`Shapes.Tree`); one with type arguments is implemented by hand.
+- An impl of the same trait written beside it is an error.
 - `Equals` compares the fields with `==`, in order, and a field written as an array by its elements (`content_equals`). `Display` renders each field after its name, and an enum as the name of its variant. Every field counts, an `@internal` one included.
-- Each field has to implement the trait: one that does not is an error that leads to that field.
+- For `Equals` and `Display`, each field has to implement the trait: one that does not is an error that leads to that field. For another trait, the fields have to implement what its default bodies ask of them (§14 *`@comptime for` over reflected fields*).
 - A generic struct implements the trait when each of its type arguments does: `Box<Point>` compares when `Point` does.
-- A `...Base` brings its fields when `Base` is a struct of the same file, not generic; with any other, the impl is written by hand.
+- For `Equals` and `Display`, a `...Base` brings its fields when `Base` is a struct of the same file, not generic; with any other, the impl is written by hand.
 
 ### `@allow_unused`
 

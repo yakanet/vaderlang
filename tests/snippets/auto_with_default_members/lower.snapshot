@@ -1,0 +1,199 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i64, y: i64 }  // snippet$Point
+  snippet.main :: fn() -> i32 {  // snippet$main
+      p: Point = Point { .x = i64(1), .y = i64(2) }
+      std.console.println<string>({
+          __p_0: string = snippet.Point.to_string(p)
+          __p_1: bool = snippet.Point.equals(p, Point { .x = i64(1), .y = i64(2) })
+          __p_2: string = snippet.Point.tree(p)
+          __p_3: string = snippet.Point.shout(p)
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(8) +% ((std_core$Intrinsic$byte_len(__p_0) +% std_core$Intrinsic$byte_len(__p_2)) +% std_core$Intrinsic$byte_len(__p_3)))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_0)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, __p_1)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_2)
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>(snippet.Pair<i64, AnyObject>.tree(Pair<i64, AnyObject> { .key = i64(7), .value = p }))
+      std.console.println<string>(concat_3(snippet.Color.to_string(Color(0)), " is ", snippet.Color.title(Color(0))))
+      std.console.println<string>(snippet.described(Route { .from = p, .stops = i64(3) }))
+      return 0
+  }
+  snippet.Route :: struct { from: Point, stops: i64 }  // snippet$Route
+  snippet.described :: fn(r: Route) -> string {  // snippet$described
+      concat_3(snippet.Route.title(r), ": ", snippet.Route.tree(r))
+  }
+  snippet.Point.tree :: fn(self: Point) -> string {  // snippet$Point$snippet_trees$Tree$tree
+      out: string = ""
+      {
+          out = concat_2(out, concat_3("(x ", snippet.trees.i64.tree(self.x), ")"))
+          out = concat_2(out, concat_3("(y ", snippet.trees.i64.tree(self.y), ")"))
+      }
+      return out
+  }
+  snippet.Point.name :: fn(self: Point) -> string {  // snippet$Point$Loud$name
+      "someone"
+  }
+  snippet.Point.shout :: fn(self: Point) -> string {  // snippet$Point$Loud$shout
+      concat_2(snippet.Point.name(self), "!")
+  }
+  snippet.Point.equals :: fn(self: Point, other: Point) -> bool {  // snippet$Point$std_core$Equals$equals
+      (self.x == other.x) && (self.y == other.y)
+  }
+  snippet.Point.to_string :: fn(self: Point) -> string {  // snippet$Point$std_core$Display$to_string
+      concat_4("Point { ", {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "x: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string, {
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ", y: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, self.y)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string, " }")
+  }
+  snippet.Color.to_string :: fn(self: Color) -> string {  // snippet$Color$std_core$Display$to_string
+      {
+          if self == Color(0) {
+              "Red"
+          } else if self == Color(1) {
+              "Green"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.Color.title :: fn(self: Color) -> string {  // snippet$Color$snippet_trees$Titled$title
+      "a Color"
+  }
+  snippet.Route.tree :: fn(self: Route) -> string {  // snippet$Route$snippet_trees$Tree$tree
+      out: string = ""
+      {
+          out = concat_2(out, concat_3("(from ", snippet.Point.tree(self.from), ")"))
+          out = concat_2(out, concat_3("(stops ", snippet.trees.i64.tree(self.stops), ")"))
+      }
+      return out
+  }
+  snippet.Route.title :: fn(self: Route) -> string {  // snippet$Route$snippet_trees$Titled$title
+      "a Route"
+  }
+  snippet.Pair<i64, Point> :: struct { key: i64, value: AnyObject }  // snippet$Pair__i64__snippet_Point
+  snippet.Pair<i64, AnyObject>.tree :: fn(self: Pair<i64, AnyObject>) -> string {  // snippet$Pair$snippet_trees$Tree$tree__i64__AnyObject
+      out: string = ""
+      {
+          out = concat_2(out, concat_3("(key ", snippet.trees.i64.tree(self.key), ")"))
+          out = concat_2(out, concat_3("(value ", @vcall(snippet.trees.Tree.tree, self.value), ")"))
+      }
+      return out
+  }
+  snippet.Pair<i64, AnyObject> :: struct { key: i64, value: AnyObject }  // snippet$Pair__i64__AnyObject
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c3)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_intern_string(buf, c3)
+  }
+  snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet$Point$std_core$Equals$equals$guard :: fn(self: Point, other: Any) -> bool {
+      (other is Point) && snippet.Point.equals(self, Point(other))
+  }
+  snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet$Color$Equals$equals(self, Color(other))
+  }
+  vtable snippet.Loud.name for Point  snippet.Point.name  // snippet$Point$Loud$name
+  vtable snippet.Loud.shout for Point  snippet.Point.shout  // snippet$Point$Loud$shout
+  vtable snippet.trees.Titled.title for Color  snippet.Color.title  // snippet$Color$snippet_trees$Titled$title
+  vtable snippet.trees.Titled.title for Route  snippet.Route.title  // snippet$Route$snippet_trees$Titled$title
+  vtable snippet.trees.Tree.tree for Pair<i64, AnyObject>  snippet.Pair<i64, AnyObject>.tree  // snippet$Pair$snippet_trees$Tree$tree__i64__AnyObject
+  vtable snippet.trees.Tree.tree for Point  snippet.Point.tree  // snippet$Point$snippet_trees$Tree$tree
+  vtable snippet.trees.Tree.tree for Route  snippet.Route.tree  // snippet$Route$snippet_trees$Tree$tree
+  vtable std.core.Display.to_string for Color  snippet.Color.to_string  // snippet$Color$std_core$Display$to_string
+  vtable std.core.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$std_core$Display$to_string
+  vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard
+
+## snippet/trees
+  snippet.trees.i64.tree :: fn(self: i64) -> string {  // snippet_trees$i64$Tree$tree
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  vtable snippet.trees.Tree.tree for i64  snippet.trees.i64.tree  // snippet_trees$i64$Tree$tree
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

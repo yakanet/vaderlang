@@ -1,10 +1,10 @@
-[10:15] error[R2050] `@auto` cannot write this impl: it writes `Equals` and `Display` alone
-[10:21] error[R2050] `@auto` cannot write this impl: `Equals` is named already
-[10:29] error[R2050] `@auto` cannot write this impl: it writes `Equals` and `Display` alone
-[13:7] error[R2050] `@auto` cannot write this impl: every enum implements `Equals`, with nothing to write
-[14:1] warning[W0007] declaration is never used in its module: `Color` is never used
-[16:1] warning[W0007] declaration is never used in its module: `Box` is never used
-[19:1] warning[W0007] declaration is never used in its module: `Spread` is never used
-[19:20] error[R2050] `@auto` cannot write this impl: it reads a `...Base` that this file declares, not generic: write the impls of `Spread` by hand
-[7:1] error[R2050] `@auto` cannot write this impl: name the traits to implement: `@auto(Equals, Display)`
-[8:1] warning[W0007] declaration is never used in its module: `Bare` is never used
+[11:7] error[R2050] `@auto` cannot write this impl: every enum implements `Equals`, with nothing to write
+[12:1] warning[W0007] declaration is never used in its module: `Color` is never used
+[14:1] warning[W0007] declaration is never used in its module: `Box` is never used
+[17:1] warning[W0007] declaration is never used in its module: `Spread` is never used
+[17:20] error[R2050] `@auto` cannot write this impl: it reads a `...Base` that this file declares, not generic: write the impls of `Spread` by hand
+[5:1] error[R2050] `@auto` cannot write this impl: name the traits to implement: `@auto(Equals, Display)`
+[6:1] warning[W0007] declaration is never used in its module: `Bare` is never used
+[8:15] error[R2050] `@auto` cannot write this impl: it takes the names of traits without type arguments
+[8:29] error[R2050] `@auto` cannot write this impl: `Equals` is named already
+[8:37] error[R2050] `@auto` cannot write this impl: it takes the names of traits without type arguments

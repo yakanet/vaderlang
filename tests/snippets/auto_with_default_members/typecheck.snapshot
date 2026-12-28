@@ -1,0 +1,105 @@
+# Typecheck
+
+## tests/snippets/auto_with_default_members
+  EnumDecl       Color                :: Color
+  FnDecl         described            :: fn(Route) -> string
+  TraitDecl      Loud                 :: Loud
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Pair                 :: Pair<K, V>
+  StructDecl     Point                :: Point
+  StructDecl     Route                :: Route
+  expr 10:13    FieldExpr      :: i64
+  expr 10:13    IdentExpr      :: Point
+  expr 10:7     StringLitExpr  :: string
+  expr 11:15    FieldExpr      :: i64
+  expr 11:15    IdentExpr      :: Point
+  expr 11:39    StringLitExpr  :: string
+  expr 11:42    CallExpr       :: string
+  expr 11:42    FieldExpr      :: fn(Route) -> string
+  expr 11:61    IdentExpr      :: Route
+  expr 11:68    CallExpr       :: string
+  expr 11:68    FieldExpr      :: fn(Route) -> string
+  expr 11:7     StringLitExpr  :: string
+  expr 11:84    IdentExpr      :: Route
+  expr 12:7     StringLitExpr  :: string
+  expr 13:34    StringLitExpr  :: string
+  expr 14:35    StringLitExpr  :: string
+  expr 14:38    CallExpr       :: string
+  expr 14:38    FieldExpr      :: fn() -> string
+  expr 14:38    IdentExpr      :: Self
+  expr 14:39    MatchExpr      :: string
+  expr 14:45    IdentExpr      :: Color
+  expr 15:13    StringLitExpr  :: string
+  expr 16:15    StringLitExpr  :: string
+  expr 36:10    StructLitExpr  :: Point
+  expr 37:13    StringLitExpr  :: string
+  expr 37:16    IdentExpr      :: Point
+  expr 37:21    BinaryExpr     :: bool
+  expr 37:21    IdentExpr      :: Point
+  expr 37:26    StructLitExpr  :: Point
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(T) -> void
+  expr 37:54    CallExpr       :: string
+  expr 37:54    FieldExpr      :: fn() -> string
+  expr 37:54    IdentExpr      :: Point
+  expr 37:66    CallExpr       :: string
+  expr 37:66    FieldExpr      :: fn() -> string
+  expr 37:66    IdentExpr      :: Point
+  expr 38:13    CallExpr       :: string
+  expr 38:13    FieldExpr      :: fn() -> string
+  expr 38:13    StructLitExpr  :: Pair<i64, Point>
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 38:51    IdentExpr      :: Point
+  expr 39:13    StringLitExpr  :: string
+  expr 39:16    FieldExpr      :: Color
+  expr 39:16    IdentExpr      :: Color
+  expr 39:32    CallExpr       :: string
+  expr 39:32    FieldExpr      :: Color
+  expr 39:32    FieldExpr      :: fn() -> string
+  expr 39:32    IdentExpr      :: Color
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 40:13    CallExpr       :: string
+  expr 40:13    IdentExpr      :: fn(Route) -> string
+  expr 40:23    StructLitExpr  :: Route
+  expr 40:39    IdentExpr      :: Point
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 7:15     FieldExpr      :: i64
+  expr 7:15     IdentExpr      :: Point
+  expr 7:5      BinaryExpr     :: bool
+  expr 7:5      BinaryExpr     :: bool
+  expr 7:5      FieldExpr      :: i64
+  expr 7:5      IdentExpr      :: Point
+  expr 8:18     FieldExpr      :: i64
+  expr 8:18     IdentExpr      :: Point
+  expr 8:8      BinaryExpr     :: bool
+  expr 8:8      FieldExpr      :: i64
+  expr 8:8      IdentExpr      :: Point
+  expr 9:39     BinaryExpr     :: string
+  expr 9:39     BinaryExpr     :: string
+  expr 9:39     BinaryExpr     :: string
+  expr 9:39     StringLitExpr  :: string
+
+## tests/snippets/auto_with_default_members/trees
+  TraitDecl      Titled               :: Titled
+  TraitDecl      Tree                 :: Tree
+  expr 10:28    IntrinsicCallExpr :: Field[*]
+  expr 11:13    BinaryExpr     :: string
+  expr 11:13    IdentExpr      :: string
+  expr 11:20    StringLitExpr  :: string
+  expr 11:24    FieldExpr      :: string
+  expr 11:24    IdentExpr      :: Field
+  expr 11:34    CallExpr       :: string
+  expr 11:34    FieldExpr      :: fn() -> string
+  expr 11:34    IntrinsicCallExpr :: f.type
+  expr 11:41    IdentExpr      :: Self
+  expr 11:47    FieldExpr      :: string
+  expr 11:47    IdentExpr      :: Field
+  expr 13:16    IdentExpr      :: string
+  expr 18:34    StringLitExpr  :: string
+  expr 18:37    IdentExpr      :: i64
+  expr 23:35    StringLitExpr  :: string
+  expr 23:40    IntrinsicCallExpr :: string
+  expr 9:16     StringLitExpr  :: string

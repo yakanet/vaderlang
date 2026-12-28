@@ -57,8 +57,8 @@ trait_names :: fn(scope: Map<string, Symbol>) -> string[*] {
     return names
 }
 
-// The impls of one file : their trait names resolve in that file's scope, with the
-// imports the file wrote.
+// The impls of one file : a trait's name resolves in the scope of the file that writes
+// it, with its imports, which is another one for an impl `@auto` writes.
 materialize_file_impl_members :: fn(
     project: LoadedProject,
     loaded: LoadedModule,
@@ -70,14 +70,25 @@ materialize_file_impl_members :: fn(
     if !has_impl_decl(decls) {
         return
     }
-    imports :: file_imports(loaded.collected, file.program.file)
-    no_builtins :: Map<string, Symbol> {}
-    scope :: file_root_scope(no_builtins, loaded.collected, imports, name_index, core_seed)
+    scopes :: Map<string, Map<string, Symbol>> {}
     for decl in decls {
         if decl !is AST.ImplDecl {
             continue
         }
         head :: AST.impl_trait_head(decl)
+        written_in :: head.span.start.file
+        if !(written_in in scopes) {
+            imports :: file_imports(loaded.collected, written_in)
+            no_builtins :: Map<string, Symbol> {}
+            scopes[written_in] = file_root_scope(
+                no_builtins,
+                loaded.collected,
+                imports,
+                name_index,
+                core_seed,
+            )
+        }
+        scope :: scopes[written_in] else continue
         found :: find_impl_trait_decl(
             head,
             AST.impl_trait_args(decl),

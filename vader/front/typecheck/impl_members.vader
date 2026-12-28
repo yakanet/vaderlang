@@ -47,13 +47,21 @@ check_impl_members :: fn(
                     typecheck_error(
                         .ImplMissingRequiredMethod,
                         AST.impl_trait_name_span(id),
-                        "`${AST.impl_trait_name(id)}` requires method `${required.name}`"
-                            + ", which this impl block does not provide",
+                        missing_member_detail(id, required.name),
                     ),
                 )
             }
         }
     }
+}
+
+missing_member_detail :: fn(id: AST.ImplDecl, member: string) -> string {
+    if is_auto_impl(id) {
+        return "`@auto` leaves the members of `${AST.impl_trait_name(id)}` to their default bodies, "
+            + "and `${member}` has none: write the impl by hand"
+    }
+    return "`${AST.impl_trait_name(id)}` requires method `${member}`, "
+        + "which this impl block does not provide"
 }
 
 // T3095: `member` must have its trait method's signature, as `trait_type` gives it

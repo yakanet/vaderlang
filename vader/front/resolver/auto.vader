@@ -5,8 +5,13 @@
 // ordinary `Point implements Equals` and the generated code goes through the
 // checks a written one does. Each impl reports at the decorator that asked for it,
 // since its own spans name no file on disk: a conflict with a written impl points
-// there, and so does an "implementations" lookup. It names the trait through an
-// alias of the prelude: a type of the module may be named `Display`.
+// there, and so does an "implementations" lookup. It names `Equals` and `Display`
+// through an alias of the prelude: a type of the module may be named `Display`.
+//
+// Any other trait gets an empty impl, whose members are the trait's default bodies.
+// Its name stays the one written in `@auto(...)` (`name_traits_as_asked`), so it is
+// looked up with the imports of that file and what is wrong with it is reported there:
+// the stage knows no trait, nor what its members are.
 //
 // The stage reads the syntax alone. A field whose type is written as an array
 // compares through `content_equals`, since an array has no `==`; an alias of an
@@ -68,7 +73,31 @@ AutoStage implements SourceStage {
 ///
 /// @param decl  an impl.
 export is_auto_impl :: fn(decl: AST.ImplDecl) -> bool =
-    decl.members.any_match((m) -> is_generated_by(m.span.start.file, AUTO_STAGE))
+    is_generated_by(decl.for_type.span.start.file, AUTO_STAGE)
+
+// Give each empty impl of `program`, which the stage wrote for `files`, the name of its
+// trait as `@auto` writes it, on the impl and on the bounds of its parameters.
+name_traits_as_asked :: fn(program: AST.Program, files: AST.Program[]) -> void {
+    asked :: Map<u64, AST.Expr> {}
+    for file in files {
+        for d in file.decls {
+            marker :: AST.find_compiler_decorator(AST.decl_decorators(d), .Auto) else continue
+            for a in marker.args {
+                if !is_written_out(AST.written_name(a.value)) {
+                    asked[a.value.span.hash()] = a.value
+                }
+            }
+        }
+    }
+    for d in program.decls.filter_is<AST.ImplDecl>() {
+        // An impl spans the name that asked for it.
+        named :: asked[d.span.hash()] else continue
+        d.implemented = named
+        for p in d.type_params {
+            p.bound = named
+        }
+    }
+}
 
 // What the stage writes for a module.
 AutoImpls :: struct {
@@ -94,10 +123,14 @@ write_field_line :: fn(out: AutoImpls, line: string, f: AST.StructField) -> void
 
 // A trait `@auto` is asked for.
 AskedTrait :: struct {
-    /// Its name, one of `AUTO_TRAITS`.
+    /// Its name as written, `Fmt.Tree` through a namespace alias.
     name: string
     span: Span
 }
+
+// Whether the stage writes the members of the trait written `name`, rather than leave
+// them to its default bodies.
+is_written_out :: fn(name: string) -> bool = name in AUTO_TRAITS
 
 // The traits `marker` names, each once ; anything else it holds is reported.
 traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[*] {
@@ -106,10 +139,9 @@ traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[*] {
         out.refuse(marker.span, "name the traits to implement: `@auto(${AUTO_TRAITS.join(", ")})`")
     }
     for a in marker.args {
-        name :: written_name(a.value)
-        if name !in AUTO_TRAITS {
-            known :: AUTO_TRAITS.map((t) -> "`${t}`").collect().join(" and ")
-            out.refuse(a.value.span, "it writes ${known} alone")
+        name :: AST.written_name(a.value)
+        if name == "" {
+            out.refuse(a.value.span, "it takes the names of traits without type arguments")
         } else if asked.any_match((t) -> t.name == name) {
             out.refuse(a.value.span, "`${name}` is named already")
         } else {
@@ -119,20 +151,28 @@ traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[*] {
     return asked
 }
 
-// The name `value` is, "" for any other expression.
-written_name :: fn(value: AST.Expr) -> string {
-    if value is AST.IdentExpr {
-        return value.name
-    }
-    return ""
-}
-
 refuse :: fn(out: AutoImpls, span: Span, detail: string) -> void {
     out.diagnostics.push(resolver_error(.AutoCannotWrite, span, detail))
 }
 
+// The impl of `wanted` for the type `name` of parameters `type_params`, its members left
+// to the default bodies of the trait.
+write_empty_impl :: fn(
+    out: AutoImpls,
+    name: string,
+    type_params: AST.TypeParam[],
+    wanted: AskedTrait,
+) -> void {
+    out.write_line("${impl_head(name, type_params, wanted.name)} {}")
+    out.anchors.push(wanted.span)
+}
+
 write_enum_impls :: fn(out: AutoImpls, d: AST.EnumDecl, asked: AskedTrait[]) -> void {
     for wanted in asked {
+        if !is_written_out(wanted.name) {
+            out.write_empty_impl(d.name, [], wanted)
+            continue
+        }
         if wanted.name == TRAIT_EQUALS {
             out.refuse(
                 wanted.span,
@@ -156,6 +196,26 @@ write_struct_impls :: fn(
     asked: AskedTrait[],
     structs: AST.StructDecl[],
 ) -> void {
+    for wanted in asked.filter((w) -> !is_written_out(w.name)) {
+        out.write_empty_impl(d.name, d.type_params, wanted)
+    }
+    written_out :: asked.filter((w) -> is_written_out(w.name)).collect()
+    if written_out.is_empty() {
+        return
+    }
+    fields :: out.fields_of(d, structs) else return
+    for wanted in written_out {
+        out.write_members(d, wanted, fields)
+    }
+}
+
+// The fields `d` holds, those of its `...Base` included ; null once one the stage
+// cannot read is reported.
+fields_of :: fn(
+    out: AutoImpls,
+    d: AST.StructDecl,
+    structs: AST.StructDecl[],
+) -> AST.StructField[*] | null {
     unread: AST.StructSpread[*]: []
     fields :: AST.held_fields(d, structs, unread)
     for spread in unread {
@@ -166,28 +226,36 @@ write_struct_impls :: fn(
         )
     }
     if !unread.is_empty() {
-        return
+        return null
     }
-    for wanted in asked {
-        head :: impl_head(d, "${PRELUDE_ALIAS}.${wanted.name}")
-        if wanted.name == TRAIT_EQUALS {
-            out.write_equality(head, fields)
-        } else {
-            out.write_rendering(head, d.name, fields)
-        }
-        out.anchors.push(wanted.span)
-    }
+    return fields
 }
 
-// `Point implements Trait ->`, or `Box<T> implements<T: Trait> Trait ->` for a generic
-// struct.
-impl_head :: fn(d: AST.StructDecl, implemented: string) -> string {
-    if d.type_params.is_empty() {
-        return "${d.name} implements ${implemented} ->"
+// The impl of `wanted`, one of `AUTO_TRAITS`, for `d`, which holds `fields`.
+write_members :: fn(
+    out: AutoImpls,
+    d: AST.StructDecl,
+    wanted: AskedTrait,
+    fields: AST.StructField[],
+) -> void {
+    head :: "${impl_head(d.name, d.type_params, "${PRELUDE_ALIAS}.${wanted.name}")} ->"
+    if wanted.name == TRAIT_EQUALS {
+        out.write_equality(head, fields)
+    } else {
+        out.write_rendering(head, d.name, fields)
     }
-    names :: d.type_params.map((p) -> p.name).collect()
-    bounds :: names.map((name) -> "${name}: ${implemented}").collect().join(", ")
-    return "${d.name}<${names.join(", ")}> implements<${bounds}> ${implemented} ->"
+    out.anchors.push(wanted.span)
+}
+
+// `Point implements Trait`, or `Box<T> implements<T: Trait> Trait` for a type of
+// parameters `type_params`.
+impl_head :: fn(name: string, type_params: AST.TypeParam[], implemented: string) -> string {
+    if type_params.is_empty() {
+        return "${name} implements ${implemented}"
+    }
+    names :: type_params.map((p) -> p.name).collect()
+    bounds :: names.map((parameter) -> "${parameter}: ${implemented}").collect().join(", ")
+    return "${name}<${names.join(", ")}> implements<${bounds}> ${implemented}"
 }
 
 // After `head`, whether `self` and `other` hold equal `fields`.
@@ -273,6 +341,28 @@ test_auto_bounds_the_parameters_of_a_generic_struct :: fn() -> void {
 }
 
 @test
+test_auto_leaves_another_trait_empty :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Tree, Shapes.Named)
+        Box :: struct<T> { item: T }
+
+        @auto(Tree)
+        Color :: enum { Red }
+        """)
+    assert_eq(
+        generated.text.split("\n"),
+        [
+            "VaderCore :: import \"std/core\"",
+            "Box<T> implements<T: Tree> Tree {}",
+            "Box<T> implements<T: Shapes.Named> Shapes.Named {}",
+            "Color implements Tree {}",
+            "",
+        ],
+    )
+    assert_eq(generated.anchors.map((s) -> s.start.column).collect(), [7, 13, 7])
+}
+
+@test
 test_auto_reports_a_struct_that_spreads_one_of_another_file :: fn() -> void {
     generated :: auto_code_of("""
         @auto(Equals)
@@ -280,6 +370,16 @@ test_auto_reports_a_struct_that_spreads_one_of_another_file :: fn() -> void {
         """)
     assert_eq(generated.text, "")
     assert_eq(generated.diagnostics.map((d) -> d.code.id).collect(), ["R2050"])
+}
+
+@test
+test_auto_leaves_the_fields_to_a_trait_it_does_not_write :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Tree)
+        User :: struct { ...Elsewhere, age: i64 }
+        """)
+    assert("User implements Tree {}" in generated.text, generated.text)
+    assert_eq(generated.diagnostics.len(), 0)
 }
 
 // The typecheck reports the cycle ; the stage only has to end.

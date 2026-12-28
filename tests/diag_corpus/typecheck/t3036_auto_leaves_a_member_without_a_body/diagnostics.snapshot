@@ -1,0 +1,6 @@
+[25:13] error[T3036] impl block missing required trait method: `@auto` leaves the members of `Hash` to their default bodies, and `hash` has none: write the impl by hand
+[30:12] error[R2009] trait name does not refer to a trait: `Point` is a struct
+[30:7] error[R2007] unresolved type name: `Tre`
+    help: write `Tree`
+[35:7] error[T3006] trait not satisfied: field `text` of `Label` must implement `Tree`, and `string` does not implement it ; the default body of `tree` walks the fields
+[40:7] error[R2030] conflicting trait impl for the same type: `@auto` writes the `Tree` of `Twice`, which already implements it

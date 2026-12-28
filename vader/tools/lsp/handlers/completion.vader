@@ -93,6 +93,9 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             }
             items: JsonValue[*]: arguments.items
             seen :: Map<string, bool> {}
+            for item in items {
+                seen[string_member(item, "label") else ""] = true
+            }
 
             // The typed cache lets us show a binding's *inferred* type
             // (`x :: foo()` -> `Symbol`) instead of the index's RHS source
@@ -147,19 +150,26 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             // name grows.
             to_import :: import_candidate_items(state, file_path, idx, offset, seen)
             offered :: [...items, ...to_import]
-            if arguments.more == .Functions {
-                return completion_list(functions_and_fields(offered), to_import.len() > 0)
+            incomplete :: to_import.len() > 0
+            if arguments.more == .Everything {
+                return completion_list(offered, incomplete)
             }
-            return completion_list(offered, to_import.len() > 0)
+            return completion_list(offered.in_scope_of(arguments.more), incomplete)
         }
     }
 }
 
-// What an argument naming a function takes among `items`: the functions, beside
-// the names of the decorator's fields.
-functions_and_fields :: fn(items: JsonValue[]) -> JsonValue[*] = items
-    .filter(item -> has_kind(item, .Function) || has_kind(item, .Field))
-    .collect()
+// What an argument completed by `scope` takes among `items`: one naming a function,
+// the functions beside the names of the decorator's fields ; one naming a trait, the
+// traits and the aliases of modules.
+in_scope_of :: fn(items: JsonValue[], scope: ArgumentScope) -> JsonValue[*] {
+    kinds: CompletionItemKind[]: match scope {
+        .Functions             -> [.Function, .Field]
+        .Traits                -> [.Interface, .Module]
+        .Nothing | .Everything -> { return items.clone() }
+    }
+    return items.filter((item) -> kinds.any_match((kind) -> has_kind(item, kind))).collect()
+}
 
 has_kind :: fn(item: JsonValue, kind: CompletionItemKind) -> bool =
     number_member(item, "kind") == f64(i32(kind))

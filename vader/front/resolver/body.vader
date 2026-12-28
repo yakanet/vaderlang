@@ -583,7 +583,19 @@ plain_ident :: fn(span: Span, name: string) -> AST.Expr = AST.IdentExpr {
     .implicit_dot = false,
 }
 
+// An impl, in the scope of the file that names its trait: `@auto` writes one whose
+// trait keeps the name, and so the imports, of the file that asks for it.
 walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
+    written_in :: self.file_scopes[AST.impl_trait_head(d).span.start.file] else {
+        self.walk_impl(d)
+        return
+    }
+    outer :: self.enter_file(written_in)
+    self.walk_impl(d)
+    self.enter_file(outer)
+}
+
+walk_impl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
     self.walk_decorators(d.decorators)
     self.scope.push()
     for tp in d.type_params {
@@ -656,6 +668,14 @@ walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {
         // `@c(length = ...)`, read the parameters : `walk_fn_decl` walks them once they
         // are bound.
         if reads_parameters(d) {
+            continue
+        }
+        // A trait whose members `@auto` leaves to their default bodies is named by the impl
+        // it writes too, and looked up there.
+        if AST.is_compiler(d, .Auto) {
+            for a in d.args.filter((a) -> is_written_out(AST.written_name(a.value))) {
+                self.walk_expr(a.value)
+            }
             continue
         }
         self.walk_decorator_args(d)

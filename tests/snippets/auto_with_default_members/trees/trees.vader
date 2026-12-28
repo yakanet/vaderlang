@@ -1,0 +1,24 @@
+// snippet/trees: two traits whose members all have a default body, for the types of
+// another module.
+
+module "snippet/trees"
+
+/// The value as nested parentheses, a field at a time.
+export Tree :: trait {
+    tree :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Tree) {
+            out += "(${f.name} ${@field(self, f.name).tree()})"
+        }
+        return out
+    }
+}
+
+i64 implements Tree {
+    tree :: fn(self) -> string = "${self}"
+}
+
+/// What names a value of the type.
+export Titled :: trait {
+    title :: fn(self) -> string = "a ${@type_name(Self)}"
+}

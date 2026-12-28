@@ -1,13 +1,11 @@
-// R2050: `@auto` names one trait or more among those it writes, each once ; an
-// enum has its `Equals` already, and a `...Base` is read in the file alone.
+// R2050: `@auto` names one trait or more, each once, without type arguments ; an enum
+// has its `Equals` already, and a `...Base` is read in the file alone.
 module "snippet"
-
-import "std/collections"
 
 @auto
 Bare :: struct { x: i64 }
 
-@auto(Equals, Hash, Equals, 3)
+@auto(Equals, Into<string>, Equals, 3)
 Odd :: struct { x: i64 }
 
 @auto(Equals)

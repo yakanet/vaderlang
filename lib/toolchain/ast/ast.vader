@@ -830,6 +830,20 @@ export instance_args :: fn(e: Expr) -> TypeExpr[*] {
     return []
 }
 
+/// The name `e` is, as written: `a`, or `A.b` through a namespace alias. Empty for any
+/// other expression.
+///
+/// @param e  a written name.
+export written_name :: fn(e: Expr) -> string {
+    if e is FieldExpr && !e.is_numeric && e.target is IdentExpr {
+        return "${e.target.name}.${e.field}"
+    }
+    if e is IdentExpr {
+        return e.name
+    }
+    return ""
+}
+
 /// How many trait aliases a name goes through at most: a cycle stops there.
 export MAX_TRAIT_ALIAS_DEPTH: i32: 16
 
@@ -876,13 +890,7 @@ export impl_trait_name :: fn(d: ImplDecl) -> string {
 /// The trait of `d` as written, its alias included: `Fmt.Display`.
 ///
 /// @param d  the impl.
-export impl_trait_written_name :: fn(d: ImplDecl) -> string {
-    head :: impl_trait_head(d)
-    if head is FieldExpr && head.target is IdentExpr {
-        return "${head.target.name}.${head.field}"
-    }
-    return impl_trait_name(d)
-}
+export impl_trait_written_name :: fn(d: ImplDecl) -> string = written_name(impl_trait_head(d))
 
 /// Where the trait's own name is written in `d`: `Display` in `Fmt.Display`.
 ///

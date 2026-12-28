@@ -273,7 +273,7 @@ export core_trait_arg :: fn(t: Type, name: string) -> Type | null {
 /// keys without reading the array, which a read would copy.
 export ENUM_BUILTIN_TRAITS: string[]: [EQUALS_TRAIT_KEY, HASH_TRAIT_KEY]
 
-/// The traits `@auto` writes an impl of, by name.
+/// The traits `@auto` writes the members of, by name.
 export AUTO_TRAITS: string[]: [TRAIT_EQUALS, TRAIT_DISPLAY]
 
 /// Whether `t` implements `trait_key` with no impl written (`ENUM_BUILTIN_TRAITS`).

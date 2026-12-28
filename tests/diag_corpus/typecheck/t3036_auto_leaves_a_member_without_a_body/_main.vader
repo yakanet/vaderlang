@@ -1,0 +1,47 @@
+// T3036: `@auto` on a trait it does not know writes an empty impl, so a member of the
+// trait without a default body is refused, at the name in `@auto(...)`. What else is
+// wrong with the impl shows there too: a name bound to nothing (R2007) or to no trait
+// (R2009), a field that lacks what a default body asks of it (T3006), an impl written
+// beside it (R2030).
+
+module "snippet"
+
+import "std/collections"
+
+Tree :: trait {
+    tree :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Tree) {
+            out += @field(self, f.name).tree()
+        }
+        return out
+    }
+}
+
+i64 implements Tree {
+    tree :: fn(self) -> string = "${self}"
+}
+
+@auto(Tree, Hash)
+Point :: struct {
+    x: i64
+}
+
+@auto(Tre, Point)
+Line :: struct {
+    from: Point
+}
+
+@auto(Tree)
+Label :: struct {
+    text: string
+}
+
+@auto(Tree)
+Twice :: struct {
+    x: i64
+}
+
+Twice implements Tree {}
+
+main :: fn() -> i32 = 0

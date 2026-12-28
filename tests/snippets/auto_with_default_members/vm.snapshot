@@ -1,0 +1,7 @@
+# stdout
+Point { x: 1, y: 2 } true (x 1)(y 2) someone!
+(key 7)(value (x 1)(y 2))
+Red is a Color
+a Route: (from (x 1)(y 2))(stops 3)
+# exit
+0

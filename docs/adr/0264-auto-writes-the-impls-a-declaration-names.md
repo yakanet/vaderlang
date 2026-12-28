@@ -15,6 +15,10 @@ so. An enum had `@displayable`, a decorator for one trait and one kind of type.
 
 - **`@auto(Equals, Display)`** above a struct or an enum writes `T implements X` for
   each trait `X` it names, and replaces `@displayable`.
+- **Any other trait gets an empty impl**, `T implements Tree {}`. The stage knows neither
+  the trait nor its members: the typecheck reports one without a default body. The name
+  of the trait keeps its place in `@auto(...)`, so it is looked up with the imports of
+  that file, and what is wrong with the impl shows there.
 - **A source stage of the compiler writes them**, as text, before anything is typed:
   the impls go through the checks a written one does, and a project needs no
   `build.vader`.
@@ -43,6 +47,9 @@ so. An enum had `@displayable`, a decorator for one trait and one kind of type.
   that does not use them, about 1 kB per struct to one that does.
 - Two values that hold each other make `==` and the rendering loop, as impls written by
   hand do.
-- A trait whose members all have a default body could be named too, its impl written
-  empty. Such a trait goes down its fields with `@fields(Self, Trait)`
-  ([0265](0265-a-loop-over-fields-names-what-they-implement.md)).
+- A trait goes down the fields of the types under `@auto` with a default body that walks
+  `@fields(Self, Trait)`
+  ([0265](0265-a-loop-over-fields-names-what-they-implement.md)): a project derives in
+  its own code, without a `build.vader`.
+- A generic struct asks the trait of each type argument, `Box<T> implements<T: Tree> Tree`,
+  even when no default body needs it. A trait with type arguments is implemented by hand.

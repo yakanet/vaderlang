@@ -1,0 +1,11 @@
+module "snippet"
+
+Trees :: import "snippet/trees"
+
+@auto(Trees.Tree, Trees.Titled)
+Route :: struct {
+    from: Point
+    stops: i64
+}
+
+described :: fn(r: Route) -> string = "${Trees.Titled.title(r)}: ${Trees.Tree.tree(r)}"

@@ -171,6 +171,9 @@ ArgumentScope :: enum {
     Everything,
     /// Its functions: the field names a function.
     Functions,
+    /// Its traits, and the aliases of the modules that may hold one: the field names a
+    /// trait.
+    Traits,
     /// None: the items are every value the field takes.
     Nothing,
 }
@@ -180,8 +183,8 @@ ArgumentScope :: enum {
 /// ones and before an argument's own `=` ; and the values of the field the
 /// argument fills, by its type: the variants of an enum, `true` and `false`, the
 /// other parameters of the function for a parameter or a length, its functions
-/// for a function. In the parentheses of a declaration, `repeatable` until it is
-/// written. Null outside a decorator's arguments.
+/// for a function, the traits in scope for a trait. In the parentheses of a
+/// declaration, `repeatable` until it is written. Null outside a decorator's arguments.
 ///
 /// @param state   the server state, for the typed project.
 /// @param uri     the document.
@@ -251,7 +254,7 @@ field_value_items :: fn(
         return DecoratorArgumentItems {}
     }
     if is_core_struct(t, STRUCT_TRAIT_NAME) {
-        return DecoratorArgumentItems { .items = AUTO_TRAITS.map(trait_item).collect(), .more = .Nothing }
+        return DecoratorArgumentItems { .items = AUTO_TRAITS.map(trait_item).collect(), .more = .Traits }
     }
     if is_core_struct(t, STRUCT_C_LENGTH) {
         return other_parameter_items(idx, offset)
