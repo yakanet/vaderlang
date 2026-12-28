@@ -4595,7 +4595,7 @@ An argument `T: type` is a type, a value of the metatype `type` (§4), fixed at 
 | `@fields(T: type) -> Field[*]`, `@fields(T: type, Bound) -> Field[*]` | Fields of the struct `T`, each implementing the traits of `Bound`. |
 | `@type_args(T: type) -> type[*]` | Type arguments of a generic struct or trait instance, else `[]`. |
 | `@field(x, name: string) -> <field type>` | Field `name` of `x`. |
-| `@decorator(f, D: type) -> D` | The decorator `D` written on the function `f`, every field filled (*`@decorator`*, below). |
+| `@decorator(f, D: type) -> D` | The decorator `D` written on the function or the field `f`, every field filled (*`@decorator`*, below). |
 | `@call_site() -> SourceLocation \| null` | The place of each call, as the default of a parameter (§17 *The place of a call: `@call_site()`*). |
 | `@c_length(array)` | The length of an array parameter, as the default of an integer parameter of an `@extern` (§13 *The length of an array: `@c_length`*). |
 
@@ -4645,6 +4645,7 @@ main :: fn() -> i32 {
 ```
 
 - `f` names a function of the module, and `D` is written on it once; anything else is an error.
+- In `@comptime for f in @fields(T)`, `f` is also the variable of the loop: `@decorator(f, D)` is then a `D | null`, the decorator written on that field, or `null` when it carries none. `D` must be a decorator of fields, not `repeatable`.
 - It is read in a function body. A constant cannot read it: the value of a decorator may be computed after the constants are.
 
 #### `@min` and `@max`
@@ -4700,6 +4701,40 @@ print_fields :: fn<T>(value: T) -> void {
     }
 }
 ```
+
+A trait lets a struct say more about its fields with decorators: one to leave a field out, one to say how it is written.
+
+```vader
+secret :: decorator(.Field) {}
+label :: decorator(.Field) { text: string }
+
+Loggable :: trait {
+    log_line :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Display) {
+            if @decorator(f, secret) != null {
+                continue
+            }
+            mark :: @decorator(f, label)
+            name :: if mark == null { f.name } else { mark.text }
+            out += "${name}=${@field(self, f.name)} "
+        }
+        return out
+    }
+}
+
+@auto(Loggable)
+Login :: struct {
+    @label("login")
+    user: string
+    @secret
+    session: Socket
+}
+
+Login { .user = "ada", .session = socket }.log_line()    // "login=ada "
+```
+
+- A field left out by an `if @decorator(f, D) != null { continue }` that the body starts with need not implement the traits given to `@fields`: here `Socket` has no `Display`. The body may start with several of them, one per decorator. The same `if` further down, or another condition, skips the field too, but the field has to implement the traits.
 
 - When `T` is a type parameter, the fields are checked for each type it stands for. When it is the `Self` of a trait's default member, they are checked at each impl that inherits the member.
 - A trait's default member goes down the fields by naming its own trait: `@fields(Self, Describe)` in a member of `Describe`.

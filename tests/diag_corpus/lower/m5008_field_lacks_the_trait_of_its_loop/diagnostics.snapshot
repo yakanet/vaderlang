@@ -1,4 +1,4 @@
-[27:35] error[M5008] a field lacks a trait `@fields` asks for: field `names` of `Path` is an array, which renders only when interpolated directly
-[27:35] error[M5008] a field lacks a trait `@fields` asks for: field `names` of `Path` must implement `Describe`, and `string[]` does not implement it
-[27:35] error[M5008] a field lacks a trait `@fields` asks for: field `start` of `Path` must implement `Describe`, and `Point` does not implement it
-[27:35] error[M5008] a field lacks a trait `@fields` asks for: field `start` of `Path` must implement `Display`, and `Point` does not implement it ; write `Display` in an `@auto(...)` above `Point`
+[31:35] error[M5008] a field lacks a trait `@fields` asks for: field `names` of `Path` is an array, which renders only when interpolated directly ; or leave it out with `@skip`
+[31:35] error[M5008] a field lacks a trait `@fields` asks for: field `names` of `Path` must implement `Describe`, and `string[]` does not implement it ; or leave it out with `@skip`
+[31:35] error[M5008] a field lacks a trait `@fields` asks for: field `start` of `Path` must implement `Describe`, and `Point` does not implement it ; or leave it out with `@skip`
+[31:35] error[M5008] a field lacks a trait `@fields` asks for: field `start` of `Path` must implement `Display`, and `Point` does not implement it ; write `Display` in an `@auto(...)` above `Point` ; or leave it out with `@skip`

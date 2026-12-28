@@ -111,6 +111,9 @@ export FieldLoop :: struct {
     field_type: Symbol
     /// `T`, as written.
     owner:      AST.Expr
+    /// The decorators, as written, whose fields the loop leaves out: the `D` of each
+    /// `if @decorator(f, D) != null { continue }` its body starts with.
+    skipped:    AST.TypeExpr[]
 }
 
 /// Build a `ResolvedFile` for `program`. `top_level_seed` provides
@@ -918,7 +921,7 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
                     self.idents[nv.span.hash()] = sym
                     self.declare_loop_local(sym)
                     if s.is_comptime {
-                        self.declare_field_loop(sym, f.iter)
+                        self.declare_field_loop(sym, f.iter, s.body)
                     }
                 }
                 is AST.DestructureVar -> {
@@ -950,7 +953,12 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
 
 // Note the loop of `variable` over `iter` when it walks the fields of a struct,
 // `@fields(T)` or `@fields(T, Bound)`.
-declare_field_loop :: fn(self: ResolveState, variable: Symbol, iter: AST.Expr) -> void {
+declare_field_loop :: fn(
+    self: ResolveState,
+    variable: Symbol,
+    iter: AST.Expr,
+    body: AST.BlockExpr,
+) -> void {
     if iter !is AST.IntrinsicCallExpr || iter.intrinsic != .Fields || iter.args.is_empty() {
         return
     }
@@ -958,7 +966,65 @@ declare_field_loop :: fn(self: ResolveState, variable: Symbol, iter: AST.Expr) -
     if iter.args.len() > 1 {
         self.bound_by(field_type, iter.args[1])
     }
-    self.field_loops[variable.id] = FieldLoop { .field_type, .owner = iter.args[0] }
+    self.field_loops[variable.id] = FieldLoop {
+        .field_type,
+        .owner = iter.args[0],
+        .skipped = skipped_decorators(body, variable.name),
+    }
+}
+
+// The `D` of each `if @decorator(f, D) != null { continue }` that `body`, the body of a
+// loop of variable `f`, starts with. What a field carries is known before anything runs,
+// so the fields these leave out are left out of the loop itself.
+skipped_decorators :: fn(body: AST.BlockExpr, variable: string) -> AST.TypeExpr[*] {
+    skipped: AST.TypeExpr[*]: []
+    for s in body.stmts {
+        if s !is AST.ExprStmt {
+            return skipped
+        }
+        named :: skipped_decorator(s.expr, variable) else return skipped
+        skipped.push(named)
+    }
+    // A body that holds nothing else ends with its last `if`.
+    last :: body.trailing else return skipped
+    named :: skipped_decorator(last, variable)
+    if named != null {
+        skipped.push(named)
+    }
+    return skipped
+}
+
+// The `D` of `guard` when it is `if @decorator(f, D) != null { continue }`, `f` being
+// `variable` ; null for any other expression.
+skipped_decorator :: fn(guard: AST.Expr, variable: string) -> AST.TypeExpr | null {
+    if guard !is AST.IfExpr {
+        return null
+    }
+    if guard.else_branch != null || !only_continues(guard.then_block) {
+        return null
+    }
+    tested :: guard.cond
+    if tested !is AST.BinaryExpr || tested.op != .Neq || tested.right !is AST.NullLitExpr {
+        return null
+    }
+    read :: tested.left
+    if read !is AST.IntrinsicCallExpr || read.intrinsic != .Decorator || read.args.len() != 2 {
+        return null
+    }
+    field :: read.args[0]
+    if field !is AST.IdentExpr || field.name != variable {
+        return null
+    }
+    return read.args[1]
+}
+
+// Whether `body` is `{ continue }`, of the innermost loop.
+only_continues :: fn(body: AST.BlockExpr) -> bool {
+    if body.trailing != null || body.stmts.len() != 1 {
+        return false
+    }
+    only :: body.stmts[0]
+    return only is AST.ContinueStmt && only.label == null
 }
 
 // ---- W0015 : a `:=` nothing reassigns -------------------------------------

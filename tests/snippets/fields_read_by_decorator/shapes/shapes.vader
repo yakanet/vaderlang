@@ -1,0 +1,22 @@
+// snippet/shapes: a struct whose fields carry decorators named through an alias, one
+// with an argument computed by the comptime.
+
+module "snippet/shapes"
+
+Marks :: import "snippet/marks"
+
+spelled :: fn(name: string) -> string = "id_${name}"
+
+/// A value of no text form.
+export Handle :: struct {
+    slot: i32
+}
+
+/// What every record starts with.
+export Header :: struct {
+    @Marks.label(@comptime spelled("header"), tags = ["key", "index"])
+    id: i32
+    @Marks.skip
+    handle: Handle
+    title: string
+}

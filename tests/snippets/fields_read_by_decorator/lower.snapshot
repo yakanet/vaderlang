@@ -1,0 +1,319 @@
+# Lower
+
+## snippet
+  snippet.draft :: struct {}  // snippet$draft
+  snippet.Page :: struct { id: i32, handle: Handle, title: string, lines: i32 }  // snippet$Page
+  snippet.Note :: struct { text: string, owner: Handle, next: Handle }  // snippet$Note
+  snippet.main :: fn() -> i32 {  // snippet$main
+      handle: Handle = Handle { .slot = 3 }
+      page: Page = Page {
+          .id = 1,
+          .handle = handle,
+          .title = "intro",
+          .lines = 40,
+      }
+      std.console.println<string>(snippet.Page.record(page))
+      std.console.println<string>(snippet.Box<i32>.record(Box<i32> { .item = 5, .owner = handle }))
+      note: Note = Note {
+          .text = "seen",
+          .owner = handle,
+          .next = handle,
+      }
+      std.console.println<string>(snippet.shown<Note>(note))
+      std.console.println<string>(snippet.renamed<Page>(page))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len([Field { .name = "id", .type = @type(i32) }, Field { .name = "handle", .type = @type(Handle) }, Field { .name = "title", .type = @type(string) }, Field { .name = "lines", .type = @type(i32) }] :Field[*]))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " fields")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      return 0
+  }
+  snippet.Page.record :: fn(self: Page) -> string {  // snippet$Page$snippet_records$Record$record
+      out: string = ""
+      {
+          $resume3: {
+              if !(null is null) {
+                  break $resume3
+              }
+              mark: label | null = label {
+                  .text = "id_header",
+                  .rank = 7,
+                  .tags = ["key", "index"] :string[*],
+              }
+              if !(mark is null) {
+                  out = concat_2(out, {
+                      __p_0: string = label(mark).text
+                      __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44) +% std_core$Intrinsic$byte_len(__p_0))
+                      __off_2: i64 = 0
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, "[")
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+                      __off_2 = std.core.write_int(__buf_1, __off_2, label(mark).rank)
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+                      __off_2 = std.core.write_int(__buf_1, __off_2, @array.len(label(mark).tags))
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, "]")
+                      std.core.finish_buffer(__buf_1, __off_2)
+                  } :string)
+              }
+              out = concat_2(out, {
+                  __p_3: string = "id"
+                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_3))
+                  __off_5: i64 = 0
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, "=")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, self.id)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, ";")
+                  std.core.finish_buffer(__buf_4, __off_5)
+              } :string)
+          }
+          $resume3: {
+              if !(null is null) {
+                  break $resume3
+              }
+              mark: label | null = null
+              if !(mark is null) {
+                  out = concat_2(out, {
+                      __p_6: string = label(mark).text
+                      __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44) +% std_core$Intrinsic$byte_len(__p_6))
+                      __off_8: i64 = 0
+                      __off_8 = std.core.write_string_at(__buf_7, __off_8, "[")
+                      __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+                      __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+                      __off_8 = std.core.write_int(__buf_7, __off_8, label(mark).rank)
+                      __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+                      __off_8 = std.core.write_int(__buf_7, __off_8, @array.len(label(mark).tags))
+                      __off_8 = std.core.write_string_at(__buf_7, __off_8, "]")
+                      std.core.finish_buffer(__buf_7, __off_8)
+                  } :string)
+              }
+              out = concat_2(out, concat_3("title=", self.title, ";"))
+          }
+          $resume3: {
+              if !(null is null) {
+                  break $resume3
+              }
+              mark: label | null = label {
+                  .text = "n",
+                  .rank = 2,
+                  .tags = [] :string[*],
+              }
+              if !(mark is null) {
+                  out = concat_2(out, {
+                      __p_9: string = label(mark).text
+                      __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44) +% std_core$Intrinsic$byte_len(__p_9))
+                      __off_11: i64 = 0
+                      __off_11 = std.core.write_string_at(__buf_10, __off_11, "[")
+                      __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
+                      __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+                      __off_11 = std.core.write_int(__buf_10, __off_11, label(mark).rank)
+                      __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+                      __off_11 = std.core.write_int(__buf_10, __off_11, @array.len(label(mark).tags))
+                      __off_11 = std.core.write_string_at(__buf_10, __off_11, "]")
+                      std.core.finish_buffer(__buf_10, __off_11)
+                  } :string)
+              }
+              out = concat_2(out, {
+                  __p_12: string = "lines"
+                  __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_12))
+                  __off_14: i64 = 0
+                  __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+                  __off_14 = std.core.write_string_at(__buf_13, __off_14, "=")
+                  __off_14 = std.core.write_int(__buf_13, __off_14, self.lines)
+                  __off_14 = std.core.write_string_at(__buf_13, __off_14, ";")
+                  std.core.finish_buffer(__buf_13, __off_14)
+              } :string)
+          }
+      }
+      return out
+  }
+  snippet.Box<i32> :: struct { item: i32, owner: Handle }  // snippet$Box__i32
+  snippet.Box<i32>.record :: fn(self: Box<i32>) -> string {  // snippet$Box$snippet_records$Record$record__i32
+      out: string = ""
+      {
+          $resume42: {
+              if !(null is null) {
+                  break $resume42
+              }
+              mark: label | null = label {
+                  .text = "it",
+                  .rank = 7,
+                  .tags = [] :string[*],
+              }
+              if !(mark is null) {
+                  out = concat_2(out, {
+                      __p_0: string = label(mark).text
+                      __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44) +% std_core$Intrinsic$byte_len(__p_0))
+                      __off_2: i64 = 0
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, "[")
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+                      __off_2 = std.core.write_int(__buf_1, __off_2, label(mark).rank)
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+                      __off_2 = std.core.write_int(__buf_1, __off_2, @array.len(label(mark).tags))
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, "]")
+                      std.core.finish_buffer(__buf_1, __off_2)
+                  } :string)
+              }
+              out = concat_2(out, {
+                  __p_3: string = "item"
+                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_3))
+                  __off_5: i64 = 0
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, "=")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, self.item)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, ";")
+                  std.core.finish_buffer(__buf_4, __off_5)
+              } :string)
+          }
+      }
+      return out
+  }
+  snippet.shown<Note> :: fn(value: Note) -> string {  // snippet$shown__snippet_Note
+      out: string = ""
+      {
+          $resume36: {
+              if !(null is null) {
+                  break $resume36
+              }
+              if !(null is null) {
+                  break $resume36
+              }
+              out = concat_2(out, concat_3("text=", value.text, ";"))
+          }
+      }
+      return out
+  }
+  snippet.renamed<Page> :: fn(value: Page) -> string {  // snippet$renamed__snippet_Page
+      out: string = ""
+      {
+          $resume38: {
+              mark: label = {
+                  __fallback_0: label | null = label {
+                      .text = "id_header",
+                      .rank = 7,
+                      .tags = ["key", "index"] :string[*],
+                  }
+                  if __fallback_0 is null {
+                      break $resume38
+                      @unreachable("an `else` clause leaves")
+                  } else {
+                      label(__fallback_0)
+                  } :label
+              }
+              out = concat_2(out, concat_3("id -> ", mark.text, ";"))
+          }
+          $resume38: {
+              mark: label = {
+                  __fallback_1: label | null = null
+                  if __fallback_1 is null {
+                      break $resume38
+                      @unreachable("an `else` clause leaves")
+                  } else {
+                      label(__fallback_1)
+                  } :label
+              }
+              out = concat_2(out, concat_3("handle -> ", mark.text, ";"))
+          }
+          $resume38: {
+              mark: label = {
+                  __fallback_2: label | null = null
+                  if __fallback_2 is null {
+                      break $resume38
+                      @unreachable("an `else` clause leaves")
+                  } else {
+                      label(__fallback_2)
+                  } :label
+              }
+              out = concat_2(out, concat_3("title -> ", mark.text, ";"))
+          }
+          $resume38: {
+              mark: label = {
+                  __fallback_3: label | null = label {
+                      .text = "n",
+                      .rank = 2,
+                      .tags = [] :string[*],
+                  }
+                  if __fallback_3 is null {
+                      break $resume38
+                      @unreachable("an `else` clause leaves")
+                  } else {
+                      label(__fallback_3)
+                  } :label
+              }
+              out = concat_2(out, concat_3("lines -> ", mark.text, ";"))
+          }
+      }
+      return out
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  vtable snippet.records.Record.record for Box<i32>  snippet.Box<i32>.record  // snippet$Box$snippet_records$Record$record__i32
+  vtable snippet.records.Record.record for Page  snippet.Page.record  // snippet$Page$snippet_records$Record$record
+
+## snippet/marks
+  snippet.marks.skip :: struct {}  // snippet_marks$skip
+  snippet.marks.label :: struct { text: string, rank: i32, tags: string[*] }  // snippet_marks$label
+
+## snippet/records
+
+## snippet/shapes
+  snippet.shapes.Handle :: struct { slot: i32 }  // snippet_shapes$Handle
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Field  // std_core$Field
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

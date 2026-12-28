@@ -1,6 +1,6 @@
 // M5008: a generic function walks `@fields(T, Trait)` of a struct only its instance
 // knows: each field of it that lacks the trait is refused, at the bound. An instance
-// whose fields all have it is not.
+// whose fields all have it is not, nor is a field the loop starts by skipping.
 
 module "snippet"
 
@@ -16,7 +16,11 @@ Point :: struct {
     x: i64
 }
 
+skip :: decorator(.Field) {}
+
 Path :: struct {
+    @skip
+    origin: Point
     start: Point
     names: string[]
     count: i64
@@ -25,6 +29,9 @@ Path :: struct {
 described :: fn<T>(value: T) -> string {
     out := ""
     @comptime for f in @fields(T, Describe & Display) {
+        if @decorator(f, skip) != null {
+            continue
+        }
         out += "${@field(value, f.name)} ${@field(value, f.name).describe()}"
     }
     return out
@@ -33,6 +40,7 @@ described :: fn<T>(value: T) -> string {
 main :: fn() -> i32 {
     point :: Point { .x = 1 }
     path :: Path {
+        .origin = point,
         .start = point,
         .names = [],
         .count = 1,

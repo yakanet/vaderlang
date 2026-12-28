@@ -7,8 +7,10 @@ import "std/collections"
 import "std/iter"
 import "toolchain/ast"
 import "toolchain/diagnostics"
+import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/comptime"
+import "vader/front/resolver"
 import "vader/front/typecheck"
 import "toolchain/span"
 import "vader/lower/ir"
@@ -125,12 +127,60 @@ try_fold_static_intrinsic :: fn(
 // typecheck found on `f`, built as a literal of `D`. A body lowered for the
 // comptime VM may run before a decorator whose argument the VM computes.
 fold_decorator :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type) -> LoweredExpr {
+    loop :: loop_of_variable(intrinsic.args[0], ctx.typed)
+    if loop != null {
+        return decorator_of_copy(ctx, intrinsic, loop, type)
+            else stub(intrinsic.span, type, "@decorator of no field in a copy of its loop")
+    }
+    read :: ctx.typed.decorator_reads[intrinsic.span.hash()]
+        else return stub(intrinsic.span, type, "@decorator the typecheck refused")
+    return baked_decorator(ctx, ctx.typed.resolved.path, read, intrinsic.span, type)
+}
+
+// The value the comptime pass computed for the decorator of node id `written` in the
+// module `module`, built as a literal ; a stop before it has.
+baked_decorator :: fn(
+    ctx: FnLowerCtx,
+    module: string,
+    written: i64,
+    span: Span,
+    type: Type,
+) -> LoweredExpr {
     missing :: "@decorator read before the comptime pass computed the decorator"
-    read :: ctx.typed.decorator_reads[intrinsic.span.hash()] else return stub(intrinsic.span, type, missing)
-    program :: ctx.project.evaluated.modules[ctx.typed.resolved.path]
-        else return stub(intrinsic.span, type, missing)
-    built :: program.decorator_values[read] else return stub(intrinsic.span, type, missing)
-    return baked_struct(ctx, built.value, intrinsic.span)
+    program :: ctx.project.evaluated.modules[module] else return stub(span, type, missing)
+    built :: program.decorator_values[written] else return stub(span, type, missing)
+    return baked_struct(ctx, built.value, span)
+}
+
+// `@decorator(f, D)` in the copy of `loop`, a loop over `@fields`, made for one field:
+// the value of the `@D` it carries, a null literal when it carries none. Null when the
+// copy describes no field.
+decorator_of_copy :: fn(
+    ctx: FnLowerCtx,
+    intrinsic: IntrinsicCallExpr,
+    loop: FieldLoop,
+    type: Type,
+) -> LoweredExpr | null {
+    owner :: resolve_intrinsic_type_arg(ctx, loop.owner)
+    wanted :: resolve_intrinsic_type_arg(ctx, intrinsic.args[1])
+    if owner !is StructType || wanted !is StructType {
+        return null
+    }
+    copied :: lower_expr(ctx, intrinsic.args[0])
+    if copied !is LoweredStructLit {
+        return null
+    }
+    named :: find_lowered_field(copied.fields, "name") else return null
+    name :: named.value
+    if name !is LoweredStringLit {
+        return null
+    }
+    field :: struct_field_info(ctx.typed, owner.symbol.id, name.value) else return null
+    written :: decorator_of_field(field, wanted.symbol)
+        else return LoweredNullLit { .span = intrinsic.span, .type }
+    // The value was computed with the module that writes the field.
+    writer :: field.owner.symbol.module
+    return baked_decorator(ctx, writer, written.id, intrinsic.span, type)
 }
 
 // `@field_count(T)` or `@variant_count(T)` of a type known at lower time.
@@ -291,9 +341,10 @@ try_fold_type_args :: fn(
 }
 
 /// Fold `@fields(T)` to an array literal of `Field { name, type }`
-/// struct lits: one entry per field declared on `T`. Generic struct
-/// args flow into each field's type so `@fields(Pair<string, i64>)`
-/// reports `value` as `i64`, not the unsubstituted TypeParam.
+/// struct lits: one entry per field of `T`, those the loop over it skips
+/// left out (`skipped_by`). Generic struct args flow into each field's
+/// type, so `@fields(Pair<string, i64>)` reports `value` as `i64`, not the
+/// unsubstituted TypeParam.
 ///
 /// @param ctx        the fn-body lower context.
 /// @param intrinsic  the `@fields(T)` call site.
@@ -323,29 +374,28 @@ try_fold_fields :: fn(
     }
     field_type :: field_type_opt
     // The struct tables are shared by the project : any module's view reads them.
-    decl :: ctx.typed.struct_decls[target_struct.symbol.id]
-    declared :: ctx.typed.struct_fields[target_struct.symbol.id]
-    if decl is null || declared is null {
+    decl :: ctx.typed.struct_decls[target_struct.symbol.id] else {
         return LoweredUnreachable {
             .span = intrinsic.span, .type,
             .reason = "@fields target struct decl not found",
         }
     }
+    skipped :: skipped_by(intrinsic, ctx.typed.resolved)
     if intrinsic.args.len() > 1 {
-        check_field_bounds(ctx, target_struct, intrinsic.args[1])
+        check_field_bounds(ctx, target_struct, intrinsic.args[1], skipped)
     }
     // Build the type-param -> arg substitution using the existing
     // helper that the generic-instance materialiser uses.
     subst :: build_concrete_subst(decl.type_params, target_struct.args, ctx.typed)
     string_type :: TY_STRING
     elements: LoweredExpr[*]: []
-    for [name, field] in declared {
+    for field in walked_fields(target_struct.symbol, skipped, ctx.typed) {
         substituted :: substitute(laid_out_unions(field.ty), subst)
         field_lit_fields :: [
             LoweredStructLitField {
                 .name = "name",
                 .value = LoweredStringLit {
-                    .span = intrinsic.span, .type = string_type, .value = name,
+                    .span = intrinsic.span, .type = string_type, .value = field.decl.name,
                 },
             },
             LoweredStructLitField {
@@ -363,14 +413,19 @@ try_fold_fields :: fn(
 }
 
 // Report each field of `owner`, the struct this instance walks, that lacks a trait of
-// `bound`, the second argument of `@fields`. The typecheck reported those of a struct
-// it knew.
-check_field_bounds :: fn(ctx: FnLowerCtx, owner: StructType, bound: Expr) -> void {
+// `bound`, the second argument of `@fields`, those under one of the decorators
+// `skipped` left out. The typecheck reported those of a struct it knew.
+check_field_bounds :: fn(
+    ctx: FnLowerCtx,
+    owner: StructType,
+    bound: Expr,
+    skipped: Symbol[],
+) -> void {
     traits :: bound_traits(bound, ctx.typed.resolved)
         .map((t) -> ctx.types.apply(t))
         .filter_is<TraitType>()
         .collect()
-    for unmet in unmet_field_bounds(owner, traits, ctx.typed) {
+    for unmet in unmet_field_bounds(owner, traits, skipped, ctx.typed) {
         ctx.project.diags.push(lower_error(.FieldLacksTrait, bound.span, unmet))
     }
 }

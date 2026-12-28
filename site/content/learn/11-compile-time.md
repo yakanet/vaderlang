@@ -107,6 +107,8 @@ retries = 3
 verbose = false
 ```
 
+A field may say more about itself with a [decorator](/learn/14-decorators/) of yours: `@decorator(f, label)` gives the `@label` written on the field, or `null`. A loop that starts with `if @decorator(f, secret) != null { continue }` leaves out the fields under `@secret`, which then need not implement the trait.
+
 The rules: §14 *`@comptime for` over reflected fields*.
 
 ## Checks at compile time

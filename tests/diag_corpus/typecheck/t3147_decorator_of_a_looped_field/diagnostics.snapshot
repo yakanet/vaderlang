@@ -1,0 +1,4 @@
+[27:34] error[T3147] `@decorator` finds no decorator to read here: a field may carry several `@tag`, declared `repeatable`
+[28:36] error[T3142] this decorator is not declared for this place: no field carries `@route`, which applies to a top-level function
+[29:31] error[T3141] this name is not a decorator: `Owner` is no decorator
+[30:38] error[T3009] member does not exist on this type: `.text` on non-struct type label | null

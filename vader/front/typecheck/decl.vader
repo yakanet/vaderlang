@@ -110,7 +110,12 @@ declare_decl :: fn(
                     continue
                 }
                 fty :: type_from_expr(f.ty, resolved, diags)
-                fields[f.name] = StructFieldInfo { .decl = f, .ty = fty, .owner = own }
+                fields[f.name] = StructFieldInfo {
+                    .decl = f,
+                    .ty = fty,
+                    .owner = own,
+                    .decorators = declared_decorators(f, typed),
+                }
                 if struct_public && f.visibility == .Public {
                     report_private_leak(fty, f.ty.span, decl.name, "exposes a field of type", diags)
                 }
@@ -1505,6 +1510,19 @@ declare_fn_return :: fn(
         return TY_VOID
     }
     return type_from_expr(rt, resolved, diags)
+}
+
+// The decorators above `f` that a program declares ; a name that is none is left out, and
+// reported with every other use (`check_decorator_uses`).
+declared_decorators :: fn(f: AST.StructField, typed: TypedProgram) -> FieldDecorator[*] {
+    found: FieldDecorator[*]: []
+    for written in f.decorators {
+        if !is_compiler_decorator(written) {
+            symbol :: decorator_symbol(written, typed, diag_sink()) else continue
+            found.push(FieldDecorator { .symbol, .written })
+        }
+    }
+    return found
 }
 
 declare_enum :: fn(

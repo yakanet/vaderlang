@@ -1,0 +1,141 @@
+# Typecheck
+
+## tests/snippets/fields_read_by_decorator
+  StructDecl     Box                  :: Box<T>
+  StructDecl     draft                :: draft
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Note                 :: Note
+  StructDecl     Page                 :: Page
+  FnDecl         renamed              :: fn(T) -> string
+  FnDecl         shown                :: fn(T) -> string
+  expr 14:20    DotVariantExpr :: DecoratorTarget
+  expr 19:12    StringLitExpr  :: string
+  expr 24:12    StringLitExpr  :: string
+  expr 42:12    StringLitExpr  :: string
+  expr 43:24    IntrinsicCallExpr :: Field[*]
+  expr 44:12    BinaryExpr     :: bool
+  expr 44:12    IntrinsicCallExpr :: null | skip
+  expr 44:23    IdentExpr      :: Field
+  expr 44:9     IfExpr         :: void
+  expr 47:12    BinaryExpr     :: bool
+  expr 47:12    IntrinsicCallExpr :: draft | null
+  expr 47:23    IdentExpr      :: Field
+  expr 47:9     IfExpr         :: void
+  expr 50:16    StringLitExpr  :: string
+  expr 50:19    FieldExpr      :: string
+  expr 50:19    IdentExpr      :: Field
+  expr 50:29    IntrinsicCallExpr :: f.type
+  expr 50:36    IdentExpr      :: T
+  expr 50:43    FieldExpr      :: string
+  expr 50:43    IdentExpr      :: Field
+  expr 50:9     BinaryExpr     :: string
+  expr 50:9     IdentExpr      :: string
+  expr 52:12    IdentExpr      :: string
+  expr 57:12    StringLitExpr  :: string
+  expr 58:24    IntrinsicCallExpr :: Field[*]
+  expr 59:17    FallbackExpr   :: label
+  expr 59:17    IntrinsicCallExpr :: label | null
+  expr 59:28    IdentExpr      :: Field
+  expr 60:16    StringLitExpr  :: string
+  expr 60:19    FieldExpr      :: string
+  expr 60:19    IdentExpr      :: Field
+  expr 60:32    FieldExpr      :: string
+  expr 60:32    IdentExpr      :: label
+  expr 60:9     BinaryExpr     :: string
+  expr 60:9     IdentExpr      :: string
+  expr 62:12    IdentExpr      :: string
+  expr 66:15    StructLitExpr  :: Handle
+  expr 67:13    StructLitExpr  :: Page
+  expr 69:19    IdentExpr      :: Handle
+  expr 70:18    StringLitExpr  :: string
+  expr 73:13    CallExpr       :: string
+  expr 73:13    FieldExpr      :: fn() -> string
+  expr 73:13    IdentExpr      :: Page
+  expr 73:5     CallExpr       :: void
+  expr 73:5     IdentExpr      :: fn(T) -> void
+  expr 74:13    CallExpr       :: string
+  expr 74:13    FieldExpr      :: fn() -> string
+  expr 74:13    StructLitExpr  :: Box<i32>
+  expr 74:44    IdentExpr      :: Handle
+  expr 74:5     CallExpr       :: void
+  expr 74:5     IdentExpr      :: fn(T) -> void
+  expr 75:13    StructLitExpr  :: Note
+  expr 76:17    StringLitExpr  :: string
+  expr 77:18    IdentExpr      :: Handle
+  expr 78:17    IdentExpr      :: Handle
+  expr 80:13    CallExpr       :: string
+  expr 80:13    IdentExpr      :: fn(T) -> string
+  expr 80:19    IdentExpr      :: Note
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:13    CallExpr       :: string
+  expr 81:13    IdentExpr      :: fn(T) -> string
+  expr 81:21    IdentExpr      :: Page
+  expr 81:5     CallExpr       :: void
+  expr 81:5     IdentExpr      :: fn(T) -> void
+  expr 82:13    StringLitExpr  :: string
+  expr 82:16    CallExpr       :: i64
+  expr 82:16    FieldExpr      :: fn() -> i64
+  expr 82:16    IntrinsicCallExpr :: Field[*]
+  expr 82:5     CallExpr       :: void
+  expr 82:5     IdentExpr      :: fn(T) -> void
+
+## tests/snippets/fields_read_by_decorator/marks
+  StructDecl     label                :: label
+  StructDecl     skip                 :: skip
+  expr 12:23    SeqLitExpr     :: string[*]
+  expr 16:26    DotVariantExpr :: DecoratorTarget
+  expr 6:27     DotVariantExpr :: DecoratorTarget
+
+## tests/snippets/fields_read_by_decorator/records
+  TraitDecl      Record               :: Record
+  expr 11:16    StringLitExpr  :: string
+  expr 12:28    IntrinsicCallExpr :: Field[*]
+  expr 13:13    IfExpr         :: void
+  expr 13:16    BinaryExpr     :: bool
+  expr 13:16    IntrinsicCallExpr :: null | skip
+  expr 13:27    IdentExpr      :: Field
+  expr 16:21    IntrinsicCallExpr :: label | null
+  expr 16:32    IdentExpr      :: Field
+  expr 17:13    IfExpr         :: void
+  expr 17:16    BinaryExpr     :: bool
+  expr 17:16    IdentExpr      :: label | null
+  expr 18:17    BinaryExpr     :: string
+  expr 18:17    IdentExpr      :: string
+  expr 18:24    StringLitExpr  :: string
+  expr 18:28    FieldExpr      :: string
+  expr 18:28    IdentExpr      :: label
+  expr 18:41    FieldExpr      :: i32
+  expr 18:41    IdentExpr      :: label
+  expr 18:54    CallExpr       :: i64
+  expr 18:54    FieldExpr      :: fn() -> i64
+  expr 18:54    FieldExpr      :: string[*]
+  expr 18:54    IdentExpr      :: label
+  expr 20:13    BinaryExpr     :: string
+  expr 20:13    IdentExpr      :: string
+  expr 20:20    StringLitExpr  :: string
+  expr 20:23    FieldExpr      :: string
+  expr 20:23    IdentExpr      :: Field
+  expr 20:33    IntrinsicCallExpr :: f.type
+  expr 20:40    IdentExpr      :: Self
+  expr 20:46    FieldExpr      :: string
+  expr 20:46    IdentExpr      :: Field
+  expr 22:16    IdentExpr      :: string
+
+## tests/snippets/fields_read_by_decorator/shapes
+  FnDecl         __comptime___decorator_argument_shapes_0 :: fn() -> string
+  ConstDecl      __decorator_argument_shapes_0 :: string
+  StructDecl     Handle               :: Handle
+  StructDecl     Header               :: Header
+  FnDecl         spelled              :: fn(string) -> string
+  expr 17:18    CallExpr       :: string
+  expr 17:18    IdentExpr      :: string
+  expr 17:19    IdentExpr      :: fn() -> string
+  expr 17:28    CallExpr       :: string
+  expr 17:28    IdentExpr      :: fn(string) -> string
+  expr 17:36    StringLitExpr  :: string
+  expr 17:54    SeqLitExpr     :: string[*]
+  expr 17:55    StringLitExpr  :: string
+  expr 17:62    StringLitExpr  :: string
+  expr 8:41     StringLitExpr  :: string
+  expr 8:47     IdentExpr      :: string

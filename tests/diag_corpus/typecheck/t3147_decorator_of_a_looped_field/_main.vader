@@ -1,0 +1,35 @@
+// T3147: `@decorator(f, D)` for the `f` of a loop over `@fields` is `D | null`, so `D`
+// is no `repeatable` one. It is a decorator of fields (T3141, T3142), and what it gives
+// is read once tested against `null` (T3009).
+module "snippet"
+
+import "std/console"
+
+label :: decorator(.Field) {
+    text: string
+}
+
+tag :: decorator(.Field, repeatable = true) {
+    text: string
+}
+
+route :: decorator(.Function) {}
+
+Owner :: struct {
+    @label("first")
+    @tag("x")
+    a: i32
+}
+
+@route
+main :: fn() -> i32 {
+    @comptime for f in @fields(Owner) {
+        several :: @decorator(f, tag)
+        elsewhere :: @decorator(f, route)
+        none :: @decorator(f, Owner)
+        println(@decorator(f, label).text)
+        found :: @decorator(f, label) else continue
+        println(found.text)
+    }
+    return 0
+}

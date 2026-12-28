@@ -122,7 +122,7 @@ spread_fields :: fn(
     }
     for [name, field] in fields {
         received[name] = StructFieldInfo {
-            .decl = field.decl,
+            ...field,
             .ty = substitute_struct_args(field.ty, base, x.typed),
             .owner = owner_in_instance(field, base, x.typed),
         }

@@ -117,13 +117,19 @@ export declared_places :: fn(declaration: AST.StructDecl) -> string[*] {
 check_place :: fn(
     d: AST.Decorator, declaration: AST.StructDecl, place: string, diags: Diagnostic[*],
 ) -> void {
-    places :: declared_places(declaration)
-    if places.len() == 0 || place in places {
-        return
-    }
-    allowed :: either_of(places.map(place_phrase).collect())
+    allowed :: allowed_elsewhere(declaration, place) else return
     diags.push(typecheck_error(.DecoratorMisplaced, d.name_span,
         "`@${d.name}` applies to ${allowed}, not to ${place_phrase(place)}"))
+}
+
+// The places `declaration` applies to, as a phrase, when `place` is none of them ; null
+// when it may be written there.
+allowed_elsewhere :: fn(declaration: AST.StructDecl, place: string) -> string | null {
+    places :: declared_places(declaration)
+    if places.is_empty() || place in places {
+        return null
+    }
+    return either_of(places.map(place_phrase).collect())
 }
 
 // The `DecoratorTarget` variant `place`, in the words of a diagnostic.

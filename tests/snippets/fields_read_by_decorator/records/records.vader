@@ -1,0 +1,24 @@
+// snippet/records: a trait whose default body reads the decorators of the fields.
+
+module "snippet/records"
+
+import "snippet/marks" { label as named }
+
+/// A value written as one line of text.
+export Record :: trait {
+    /// Each field, after its label.
+    record :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Display) {
+            if @decorator(f, skip) != null {
+                continue
+            }
+            mark :: @decorator(f, named)
+            if mark != null {
+                out += "[${mark.text} ${mark.rank} ${mark.tags.len()}]"
+            }
+            out += "${f.name}=${@field(self, f.name)};"
+        }
+        return out
+    }
+}

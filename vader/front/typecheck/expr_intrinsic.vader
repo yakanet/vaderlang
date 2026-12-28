@@ -77,7 +77,8 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
 
 // `@decorator(f, D)`: a `D` when `f`, a function of this module, carries one `@D`
 // and the call sits in a function body, where the value is computed by the time
-// it runs. The decorator it reads is recorded for the lowerer (`decorator_reads`).
+// it runs. The decorator it reads is recorded for the lowerer (`decorator_reads`). For
+// the `f` of a loop over `@fields`, which the lowerer finds in each copy, a `D | null`.
 infer_decorator_intrinsic :: fn(
     e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
@@ -95,9 +96,13 @@ infer_decorator_intrinsic :: fn(
         return wanted
     }
     target :: e.args[0]
+    if loop_of_variable(target, typed) != null {
+        return looped_decorator_type(wanted.symbol, e.args[1], typed, diags)
+    }
     written :: decorated_function(target, typed) else {
         diags.push(typecheck_error(.NoDecoratorToRead, target.span,
-            "the first argument names no function of this module"))
+            "the first argument names no function of this module, nor the variable of a loop "
+                + "over `@fields`"))
         return wanted
     }
     sink: Diagnostic[*]: []

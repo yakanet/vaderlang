@@ -1,0 +1,8 @@
+# stdout
+[id_header 7 2]id=1;title=intro;[n 2 0]lines=40;
+[it 7 0]item=5;
+text=seen;
+id -> id_header;lines -> n;
+4 fields
+# exit
+0

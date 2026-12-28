@@ -150,12 +150,13 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
         .doc       = "The field `name` of `x`. `name` is a static string literal, or `f.name` inside `@comptime for f in @fields(T)`, where it folds to a direct field access.",
     },
     // `@decorator(f, D)`: the value the decorator `D` written on `f` builds, which
-    // the comptime pass computed. The result type is `D`, per call.
+    // the comptime pass computed. The result type is `D`, or `D | null` for the `f` of
+    // a loop over `@fields`, per call.
     Decorator {
         .name      = "decorator",
         .result    = "decorator",
         .signature = "@decorator(f, D: type) -> D",
-        .doc       = "The value of the decorator `D` written once on `f`, a function of this module, every field filled. Read in a function body.",
+        .doc       = "The value of the decorator `D` written once on `f`, a function of this module, every field filled. In `@comptime for f in @fields(T)`, the one written on the field `f`, or `null`. Read in a function body.",
     },
     // `@call_site()`: the place of each call, as the default of a parameter. The
     // typecheck gives the argument it fills the span of the call, which the lowerer

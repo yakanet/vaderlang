@@ -10,7 +10,9 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
 AST :: import "toolchain/ast"
+import "vader/core/symbol"
 import "vader/core/types"
 
 /// One field of a struct, at its place in the struct's layout.
@@ -24,6 +26,25 @@ export StructFieldInfo :: struct {
     /// The struct whose declaration writes the field, with the arguments the indexed
     /// struct gives it : its own parameters for a field it writes.
     owner: StructType
+    /// The declared decorators written above the field.
+    decorators: FieldDecorator[] = []
+}
+
+/// A declared decorator written above a field.
+export FieldDecorator :: struct {
+    /// The declaration it names.
+    symbol: Symbol
+    written: AST.Decorator
+}
+
+/// The decorator `wanted` written above `field`, null when it carries none ; the first
+/// of several, for a decorator a declaration may repeat.
+///
+/// @param field   a field of a struct.
+/// @param wanted  the symbol of a declared decorator.
+export decorator_of_field :: fn(field: StructFieldInfo, wanted: Symbol) -> AST.Decorator | null {
+    found :: field.decorators.find((d) -> d.symbol.id == wanted.id) else return null
+    return found.written
 }
 
 /// The field `name` of the struct `struct_id`.

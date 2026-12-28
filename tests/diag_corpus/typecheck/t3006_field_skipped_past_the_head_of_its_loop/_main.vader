@@ -1,0 +1,65 @@
+// T3006: a field without the trait of the loop is left out by an
+// `if @decorator(f, D) != null { continue }` the body starts with, and by nothing else: not
+// by one past another statement, nor by another condition. The error says how to leave the
+// field out, by its decorator once the loop skips one.
+module "snippet"
+
+import "std/console"
+
+skip :: decorator(.Field) {}
+
+later :: decorator(.Field) {}
+
+Plain :: struct {
+    x: i32
+}
+
+Owner :: struct {
+    a: i32
+    @skip
+    b: Plain
+}
+
+Bare :: struct {
+    c: Plain
+}
+
+main :: fn() -> i32 {
+    @comptime for f in @fields(Owner, Display) {
+        if @decorator(f, skip) != null {
+            continue
+        }
+        println(f.name)
+    }
+    @comptime for f in @fields(Owner, Display) {
+        if @decorator(f, skip) != null {
+            continue
+        }
+    }
+    @comptime for f in @fields(Bare, Display) {
+        if @decorator(f, later) != null {
+            continue
+        }
+        if @decorator(f, skip) != null {
+            continue
+        }
+    }
+    @comptime for f in @fields(Owner, Display) {
+        println(f.name)
+        if @decorator(f, skip) != null {
+            continue
+        }
+    }
+    @comptime for f in @fields(Owner, Display) {
+        if @decorator(f, skip) != null || f.name == "a" {
+            continue
+        }
+        println(f.name)
+    }
+    @comptime for f in @fields(Owner, Display) {
+        if @decorator(f, skip) == null {
+            println(f.name)
+        }
+    }
+    return 0
+}

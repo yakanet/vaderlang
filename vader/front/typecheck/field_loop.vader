@@ -4,9 +4,10 @@
 // parameter standing for the type of the field a copy reads (`FieldLoop.field_type`),
 // held to `Bound`. What the body does with `@field(x, f.name)` is then what a
 // generic function may do with a value of its `T: Bound`, and every field must
-// implement the traits of `Bound`. A struct named here is held to them by the
-// typecheck ; one only an instance knows, by the lowering, which asks
-// `unmet_field_bounds` too.
+// implement the traits of `Bound`, save those the loop leaves out: the ones under a
+// decorator its body starts by skipping (`FieldLoop.skipped`). A struct named here is
+// held to them by the typecheck ; one only an instance knows, by the lowering, which
+// asks `unmet_field_bounds` too.
 
 module "vader/front/typecheck"
 
@@ -15,11 +16,12 @@ import "std/iter"
 import "std/string"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
+import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
 
-/// Check `@fields(T, Bound)`: `T` is a struct, `Bound` names traits, and each field
-/// of `T` implements them. A `T` known only at an instance is left to the lowering.
+/// Check `@fields(T, Bound)`: `T` is a struct, `Bound` names traits, and each field of
+/// `T` it walks implements them. A `T` known only at an instance is left to the lowering.
 ///
 /// @param e  the call, its arguments resolved.
 check_fields_call :: fn(
@@ -37,7 +39,9 @@ check_fields_call :: fn(
     }
     owner :: typed.type_expr_types[e.args[0].span.hash()] else return
     if owner is StructType {
-        for unmet in unmet_field_bounds(owner, bound_traits(bound, typed.resolved), typed) {
+        traits :: bound_traits(bound, typed.resolved)
+        skipped :: skipped_by(e, typed.resolved)
+        for unmet in unmet_field_bounds(owner, traits, skipped, typed) {
             diags.push(typecheck_error(.TraitNotSatisfied, bound.span, unmet))
         }
     }
@@ -80,9 +84,96 @@ check_inherited_fields :: fn(
         return
     }
     traits :: bound_traits(walk.args[1], owner).map((t) -> bound_instance(t, bindings)).collect()
-    for unmet in unmet_field_bounds(walked, traits, typed) {
+    for unmet in unmet_field_bounds(walked, traits, skipped_by(walk, owner), typed) {
         diags.push(typecheck_error(.TraitNotSatisfied, site, "${unmet} ; ${asker}"))
     }
+}
+
+/// The decorators whose fields the loop over `walk`, a call of `@fields`, leaves out ;
+/// none for a call that no `@comptime for` walks.
+///
+/// @param owner  the module that writes `walk`.
+export skipped_by :: fn(walk: AST.IntrinsicCallExpr, owner: ResolvedModule) -> Symbol[*] {
+    skipped: Symbol[*]: []
+    for [_, loop] in owner.field_loops {
+        if loop.owner.span != walk.args[0].span {
+            continue
+        }
+        for written in loop.skipped {
+            named :: type_from_expr(written, owner, diag_sink())
+            if named is StructType {
+                skipped.push(named.symbol)
+            }
+        }
+    }
+    return skipped
+}
+
+/// The fields of the struct `owner` a call of `@fields` walks: all of them, or those
+/// that carry none of the decorators `skipped`.
+///
+/// @param typed  any module's typed program: the table is shared by the project.
+export walked_fields :: fn(
+    owner: Symbol,
+    skipped: Symbol[],
+    typed: TypedProgram,
+) -> StructFieldInfo[*] {
+    walked: StructFieldInfo[*]: []
+    fields :: typed.struct_fields[owner.id] else return walked
+    for [_, field] in fields {
+        if !skipped.any_match((d) -> decorator_of_field(field, d) != null) {
+            walked.push(field)
+        }
+    }
+    return walked
+}
+
+// Whether a struct field may carry the decorator `symbol`, named at `written`, reported
+// when none may.
+goes_on_fields :: fn(
+    symbol: Symbol,
+    written: AST.Expr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> bool {
+    declaration :: typed.struct_decls[symbol.id] else return false
+    allowed :: allowed_elsewhere(declaration, "Field") else return true
+    diags.push(
+        typecheck_error(
+            .DecoratorMisplaced,
+            written.span,
+            "no field carries `@${symbol.name}`, which applies to ${allowed}",
+        ),
+    )
+    return false
+}
+
+/// The type of `@decorator(f, D)` for the `f` of a loop over `@fields`: `D | null`, since
+/// a field may not carry it. `D` is written once at most on a field.
+///
+/// @param wanted   the decorator `D`.
+/// @param written  `D`, as the call writes it.
+looped_decorator_type :: fn(
+    wanted: Symbol,
+    written: AST.Expr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    if !goes_on_fields(wanted, written, typed, diags) {
+        return TY_UNRESOLVED
+    }
+    declaration :: typed.struct_decls[wanted.id]
+    if declaration != null && is_repeatable(declaration) {
+        diags.push(
+            typecheck_error(
+                .NoDecoratorToRead,
+                written.span,
+                "a field may carry several `@${wanted.name}`, declared `repeatable`",
+            ),
+        )
+        return TY_UNRESOLVED
+    }
+    return union_of([mk_struct(wanted, []), TY_NULL])
 }
 
 // Whether every operand of the `&` chain `bound` is a trait, each other one
@@ -113,31 +204,46 @@ check_bound_names_traits :: fn(
 }
 
 /// What keeps each field of `owner` from implementing `traits`, one sentence per
-/// field and trait, in the order of the fields.
+/// field and trait, in the order of the fields. Each ends with what leaves the field out.
 ///
-/// @param owner   a struct, or one of its instances.
-/// @param traits  the traits every field must implement.
-/// @param typed   the module asking.
+/// @param owner    a struct, or one of its instances.
+/// @param traits   the traits every field must implement.
+/// @param skipped  the decorators whose fields are left out (`skipped_by`).
+/// @param typed    the module asking.
 export unmet_field_bounds :: fn(
     owner: StructType,
     traits: TraitType[],
+    skipped: Symbol[],
     typed: TypedProgram,
 ) -> string[*] {
     unmet: string[*]: []
-    fields :: typed.struct_fields[owner.symbol.id] else return unmet
-    for [name, field] in fields {
+    way_out :: how_to_skip(skipped)
+    for field in walked_fields(owner.symbol, skipped, typed) {
         held :: substitute_struct_args(field.ty, owner, typed)
         for required in traits {
             reason :: unmet_bound_reason(held, required, typed) else continue
-            place :: "field `${name}` of `${display_type(owner)}`"
+            place :: "field `${field.decl.name}` of `${display_type(owner)}`"
             if held is ArrayType && trait_key_of(required.symbol) == DISPLAY_TRAIT_KEY {
-                unmet.push("${place} is an array, which renders only when interpolated directly")
+                unmet.push(
+                    "${place} is an array, which renders only when interpolated directly${way_out}",
+                )
             } else {
-                unmet.push("${place} must implement `${display_type(required)}`, and ${reason}")
+                unmet.push(
+                    "${place} must implement `${display_type(required)}`, and ${reason}${way_out}",
+                )
             }
         }
     }
     return unmet
+}
+
+// What leaves a field out of a loop that skips those under one of the decorators
+// `skipped`: one of them above the field, or the `if` a loop that has none lacks.
+how_to_skip :: fn(skipped: Symbol[]) -> string {
+    if skipped.is_empty() {
+        return " ; to leave it out, start the loop with `if @decorator(f, D) != null { continue }`"
+    }
+    return " ; or leave it out with ${either_of(skipped.map((d) -> "`@${d.name}`").collect())}"
 }
 
 /// The loop over `@fields` whose variable `f` the argument `name` reads as `f.name`;
@@ -149,7 +255,14 @@ field_loop_of :: fn(name: AST.Expr, typed: TypedProgram) -> FieldLoop | null {
     if name !is AST.FieldExpr || name.field != "name" {
         return null
     }
-    variable :: name.target
+    return loop_of_variable(name.target, typed)
+}
+
+/// The loop over `@fields` whose variable the name `variable` reads ; null for any other
+/// expression.
+///
+/// @param typed  the module that writes it.
+export loop_of_variable :: fn(variable: AST.Expr, typed: TypedProgram) -> FieldLoop | null {
     if variable !is AST.IdentExpr {
         return null
     }

@@ -1,0 +1,16 @@
+// snippet/marks: the decorators of a field that the trait of `snippet/records` reads.
+
+module "snippet/marks"
+
+/// How a field is written.
+export label :: decorator(.Field) {
+    /// Its name in the text.
+    text: string
+    /// Its place among the labels.
+    rank: i32 = 7
+    /// What it is filed under.
+    tags: string[*] = []
+}
+
+/// Leaves the field below out of the text.
+export skip :: decorator(.Field) {}

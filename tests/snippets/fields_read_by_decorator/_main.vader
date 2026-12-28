@@ -1,0 +1,84 @@
+// `@decorator(f, D)`, for the `f` of a loop over `@fields`, is the `D` written on that
+// field, or `null`. A field the loop starts by skipping on it needs not implement the
+// bound of the loop. The struct, the trait and the decorators may each be of another
+// module ; a field brought by `...Base` keeps the decorators its own declaration writes.
+
+module "snippet"
+
+import "snippet/marks"
+import "snippet/records"
+import "snippet/shapes"
+import "std/console"
+
+// Marks a field the text does not show yet.
+draft :: decorator(.Field) {}
+
+@auto(Record)
+Page :: struct {
+    ...Header
+    @label("n", rank = 2)
+    lines: i32
+}
+
+Box :: struct<T> {
+    @label("it")
+    item: T
+    @skip
+    owner: Handle
+}
+
+Box<T> implements<T: Display> Record {}
+
+Note :: struct {
+    text: string
+    @skip
+    owner: Handle
+    @draft
+    next: Handle
+}
+
+// The fields of `value`, those under either of two decorators left out.
+shown :: fn<T>(value: T) -> string {
+    out := ""
+    @comptime for f in @fields(T, Display) {
+        if @decorator(f, skip) != null {
+            continue
+        }
+        if @decorator(f, draft) != null {
+            continue
+        }
+        out += "${f.name}=${@field(value, f.name)};"
+    }
+    return out
+}
+
+// The name of each field of `T` that `label` renames, before its new one.
+renamed :: fn<T>(value: T) -> string {
+    out := ""
+    @comptime for f in @fields(T) {
+        mark :: @decorator(f, label) else continue
+        out += "${f.name} -> ${mark.text};"
+    }
+    return out
+}
+
+main :: fn() -> i32 {
+    handle :: Handle { .slot = 3 }
+    page :: Page {
+        .id = 1,
+        .handle = handle,
+        .title = "intro",
+        .lines = 40,
+    }
+    println(page.record())
+    println(Box<i32> { .item = 5, .owner = handle }.record())
+    note :: Note {
+        .text = "seen",
+        .owner = handle,
+        .next = handle,
+    }
+    println(shown(note))
+    println(renamed(page))
+    println("${@fields(Page).len()} fields")
+    return 0
+}

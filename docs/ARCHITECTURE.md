@@ -415,6 +415,10 @@ the lowerer's own route.
   Over `@fields`, the typecheck reads the body once, against a type parameter the
   resolver mints for the loop (`FieldLoop`), and each copy binds it to the type of
   its field ([ADR 0265](adr/0265-a-loop-over-fields-names-what-they-implement.md)).
+  `StructFieldInfo.decorators` holds the declared decorators of a field, resolved in the
+  module that writes it: what `@decorator(f, D)` reads, from any module. A field the body
+  starts by skipping (`FieldLoop.skipped`) is held to no bound and gets no copy
+  ([ADR 0266](adr/0266-a-loop-over-fields-reads-their-decorators.md)).
 
 ## Dead-code elimination
 

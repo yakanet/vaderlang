@@ -2,5 +2,5 @@
 [30:12] error[R2009] trait name does not refer to a trait: `Point` is a struct
 [30:7] error[R2007] unresolved type name: `Tre`
     help: write `Tree`
-[35:7] error[T3006] trait not satisfied: field `text` of `Label` must implement `Tree`, and `string` does not implement it ; the default body of `tree` walks the fields
+[35:7] error[T3006] trait not satisfied: field `text` of `Label` must implement `Tree`, and `string` does not implement it ; to leave it out, start the loop with `if @decorator(f, D) != null { continue }` ; the default body of `tree` walks the fields
 [40:7] error[R2030] conflicting trait impl for the same type: `@auto` writes the `Tree` of `Twice`, which already implements it
