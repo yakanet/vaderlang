@@ -1,0 +1,485 @@
+# Lower
+
+## snippet
+  snippet.i64.describe :: fn(self: i64) -> string {  // snippet$i64$Describe$describe
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(24))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "int ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.string.describe :: fn(self: string) -> string {  // snippet$string$Describe$describe
+      concat_2("text ", self)
+  }
+  snippet.bool.describe :: fn(self: bool) -> string {  // snippet$bool$Describe$describe
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(10))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "flag ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.i64.tree :: fn(self: i64) -> string {  // snippet$i64$Tree$tree
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, self)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Point :: struct { x: i64, y: i64 }  // snippet$Point
+  snippet.Point.describe :: fn(self: Point) -> string {  // snippet$Point$Describe$describe
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "point ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ",")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.y)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Point.tree :: fn(self: Point) -> string {  // snippet$Point$Tree$tree
+      out: string = ""
+      {
+          out = concat_2(out, concat_3("(x ", snippet.i64.tree(self.x), ")"))
+          out = concat_2(out, concat_3("(y ", snippet.i64.tree(self.y), ")"))
+      }
+      return out
+  }
+  snippet.Line :: struct { from: Point, to: Point }  // snippet$Line
+  snippet.Line.tree :: fn(self: Line) -> string {  // snippet$Line$Tree$tree
+      out: string = ""
+      {
+          out = concat_2(out, concat_3("(from ", snippet.Point.tree(self.from), ")"))
+          out = concat_2(out, concat_3("(to ", snippet.Point.tree(self.to), ")"))
+      }
+      return out
+  }
+  snippet.Player :: struct { name: string, pos: Point, alive: bool, goal: i64 | Point }  // snippet$Player
+  snippet.Meters.to_string :: fn(self: Meters) -> string {  // snippet$Meters$std_core$Display$to_string
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, i64(self))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " m")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Trip :: struct { length: Meters, weather: Weather, start: Hour }  // snippet$Trip
+  snippet.main :: fn() -> i32 {  // snippet$main
+      player: Player = Player {
+          .name = "ada",
+          .pos = Point { .x = i64(1), .y = i64(2) },
+          .alive = true,
+          .goal = Point { .x = i64(5), .y = i64(6) },
+      }
+      {
+          later: fn() -> string = @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = player })
+          std.console.println<string>({
+              __p_1: string = "name"
+              __p_2: string = later()
+              __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_1) +% std_core$Intrinsic$byte_len(__p_2)))
+              __off_4: i64 = 0
+              __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_1)
+              __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+              __off_4 = std.core.write_int(__buf_3, __off_4, i64(4))
+              __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+              __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_2)
+              std.core.finish_buffer(__buf_3, __off_4)
+          } :string)
+          later: fn() -> string = @closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = player })
+          std.console.println<string>({
+              __p_6: string = "pos"
+              __p_7: string = later()
+              __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_6) +% std_core$Intrinsic$byte_len(__p_7)))
+              __off_9: i64 = 0
+              __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_6)
+              __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+              __off_9 = std.core.write_int(__buf_8, __off_9, i64(8))
+              __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+              __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
+              std.core.finish_buffer(__buf_8, __off_9)
+          } :string)
+          later: fn() -> string = @closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = player })
+          std.console.println<string>({
+              __p_11: string = "alive"
+              __p_12: string = later()
+              __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_11) +% std_core$Intrinsic$byte_len(__p_12)))
+              __off_14: i64 = 0
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_11)
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+              __off_14 = std.core.write_int(__buf_13, __off_14, i64(1))
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+              __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+              std.core.finish_buffer(__buf_13, __off_14)
+          } :string)
+          later: fn() -> string = @closure(__lambda_snippet_6, __lambda_env_snippet_7 { .cap_0 = player })
+          std.console.println<string>({
+              __p_16: string = "goal"
+              __p_17: string = later()
+              __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% (std_core$Intrinsic$byte_len(__p_16) +% std_core$Intrinsic$byte_len(__p_17)))
+              __off_19: i64 = 0
+              __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_16)
+              __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+              __off_19 = std.core.write_int(__buf_18, __off_19, i64(16))
+              __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+              __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_17)
+              std.core.finish_buffer(__buf_18, __off_19)
+          } :string)
+      }
+      snippet.print_described<Player>(player)
+      snippet.print_described<Pair<string, i64>>(Pair<string, i64> { .key = "k", .value = i64(9) })
+      from: Point = Point { .x = i64(1), .y = i64(2) }
+      to: Point = Point { .x = i64(1), .y = i64(4) }
+      std.console.println<string>(snippet.Line.tree(Line { .from = from, .to = to }))
+      snippet.print_first_difference<Point>(from, to)
+      snippet.print_first_difference<Point>(from, from)
+      morning: Trip = Trip {
+          .length = Meters(i64(120)),
+          .weather = Weather(0),
+          .start = Hour(8),
+      }
+      snippet.print_first_difference<Trip>(morning, {
+          __spread_20: Trip = morning
+          Trip {
+              .length = Meters(i64(90)),
+              .weather = __spread_20.weather,
+              .start = __spread_20.start,
+          }
+      } :Trip)
+      snippet.print_first_difference<Trip>(morning, {
+          __spread_21: Trip = morning
+          Trip {
+              .length = __spread_21.length,
+              .weather = Weather(1),
+              .start = __spread_21.start,
+          }
+      } :Trip)
+      snippet.print_first_difference<Trip>(morning, {
+          __spread_22: Trip = morning
+          Trip {
+              .length = __spread_22.length,
+              .weather = __spread_22.weather,
+              .start = Hour(9),
+          }
+      } :Trip)
+      {
+          {
+              std.console.println<string>({
+                  __p_23: string = "x"
+                  __p_24: string = "length"
+                  __p_25: i64 = from.x
+                  __p_26: string = snippet.Meters.to_string(morning.length)
+                  __buf_27: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23) +% ((std_core$Intrinsic$byte_len(__p_23) +% std_core$Intrinsic$byte_len(__p_24)) +% std_core$Intrinsic$byte_len(__p_26)))
+                  __off_28: i64 = 0
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, __p_23)
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, ".")
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, __p_24)
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, " ")
+                  __off_28 = std.core.write_int(__buf_27, __off_28, __p_25)
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, " ")
+                  __off_28 = std.core.write_string_at(__buf_27, __off_28, __p_26)
+                  std.core.finish_buffer(__buf_27, __off_28)
+              } :string)
+              std.console.println<string>({
+                  __p_29: string = "x"
+                  __p_30: string = "weather"
+                  __p_31: i64 = from.x
+                  __p_32: string = snippet.Weather.to_string(morning.weather)
+                  __buf_33: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23) +% ((std_core$Intrinsic$byte_len(__p_29) +% std_core$Intrinsic$byte_len(__p_30)) +% std_core$Intrinsic$byte_len(__p_32)))
+                  __off_34: i64 = 0
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, __p_29)
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, ".")
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, __p_30)
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, " ")
+                  __off_34 = std.core.write_int(__buf_33, __off_34, __p_31)
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, " ")
+                  __off_34 = std.core.write_string_at(__buf_33, __off_34, __p_32)
+                  std.core.finish_buffer(__buf_33, __off_34)
+              } :string)
+              std.console.println<string>({
+                  __p_35: string = "x"
+                  __p_36: string = "start"
+                  __buf_37: Buffer = std_core$Intrinsic$new_byte_buffer(i64(43) +% (std_core$Intrinsic$byte_len(__p_35) +% std_core$Intrinsic$byte_len(__p_36)))
+                  __off_38: i64 = 0
+                  __off_38 = std.core.write_string_at(__buf_37, __off_38, __p_35)
+                  __off_38 = std.core.write_string_at(__buf_37, __off_38, ".")
+                  __off_38 = std.core.write_string_at(__buf_37, __off_38, __p_36)
+                  __off_38 = std.core.write_string_at(__buf_37, __off_38, " ")
+                  __off_38 = std.core.write_int(__buf_37, __off_38, from.x)
+                  __off_38 = std.core.write_string_at(__buf_37, __off_38, " ")
+                  __off_38 = std.core.write_unsigned(__buf_37, __off_38, morning.start)
+                  std.core.finish_buffer(__buf_37, __off_38)
+              } :string)
+          }
+          {
+              std.console.println<string>({
+                  __p_39: string = "y"
+                  __p_40: string = "length"
+                  __p_41: i64 = from.y
+                  __p_42: string = snippet.Meters.to_string(morning.length)
+                  __buf_43: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23) +% ((std_core$Intrinsic$byte_len(__p_39) +% std_core$Intrinsic$byte_len(__p_40)) +% std_core$Intrinsic$byte_len(__p_42)))
+                  __off_44: i64 = 0
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, __p_39)
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, ".")
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, __p_40)
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, " ")
+                  __off_44 = std.core.write_int(__buf_43, __off_44, __p_41)
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, " ")
+                  __off_44 = std.core.write_string_at(__buf_43, __off_44, __p_42)
+                  std.core.finish_buffer(__buf_43, __off_44)
+              } :string)
+              std.console.println<string>({
+                  __p_45: string = "y"
+                  __p_46: string = "weather"
+                  __p_47: i64 = from.y
+                  __p_48: string = snippet.Weather.to_string(morning.weather)
+                  __buf_49: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23) +% ((std_core$Intrinsic$byte_len(__p_45) +% std_core$Intrinsic$byte_len(__p_46)) +% std_core$Intrinsic$byte_len(__p_48)))
+                  __off_50: i64 = 0
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, __p_45)
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, ".")
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, __p_46)
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, " ")
+                  __off_50 = std.core.write_int(__buf_49, __off_50, __p_47)
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, " ")
+                  __off_50 = std.core.write_string_at(__buf_49, __off_50, __p_48)
+                  std.core.finish_buffer(__buf_49, __off_50)
+              } :string)
+              std.console.println<string>({
+                  __p_51: string = "y"
+                  __p_52: string = "start"
+                  __buf_53: Buffer = std_core$Intrinsic$new_byte_buffer(i64(43) +% (std_core$Intrinsic$byte_len(__p_51) +% std_core$Intrinsic$byte_len(__p_52)))
+                  __off_54: i64 = 0
+                  __off_54 = std.core.write_string_at(__buf_53, __off_54, __p_51)
+                  __off_54 = std.core.write_string_at(__buf_53, __off_54, ".")
+                  __off_54 = std.core.write_string_at(__buf_53, __off_54, __p_52)
+                  __off_54 = std.core.write_string_at(__buf_53, __off_54, " ")
+                  __off_54 = std.core.write_int(__buf_53, __off_54, from.y)
+                  __off_54 = std.core.write_string_at(__buf_53, __off_54, " ")
+                  __off_54 = std.core.write_unsigned(__buf_53, __off_54, morning.start)
+                  std.core.finish_buffer(__buf_53, __off_54)
+              } :string)
+          }
+      }
+      return 0
+  }
+  snippet.Weather.to_string :: fn(self: Weather) -> string {  // snippet$Weather$std_core$Display$to_string
+      {
+          if self == Weather(0) {
+              "Sunny"
+          } else if self == Weather(1) {
+              "Rainy"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  __lambda_env_snippet_1 :: struct { cap_0: Player }
+  __lambda_snippet_0 :: fn(__env_0: __lambda_env_snippet_1) -> string {
+      snippet.string.describe(__env_0.cap_0.name)
+  }
+  __lambda_env_snippet_3 :: struct { cap_0: Player }
+  __lambda_snippet_2 :: fn(__env_5: __lambda_env_snippet_3) -> string {
+      snippet.Point.describe(__env_5.cap_0.pos)
+  }
+  __lambda_env_snippet_5 :: struct { cap_0: Player }
+  __lambda_snippet_4 :: fn(__env_10: __lambda_env_snippet_5) -> string {
+      snippet.bool.describe(__env_10.cap_0.alive)
+  }
+  __lambda_env_snippet_7 :: struct { cap_0: Player }
+  __lambda_snippet_6 :: fn(__env_15: __lambda_env_snippet_7) -> string {
+      @vcall(snippet.Describe.describe, __env_15.cap_0.goal)
+  }
+  snippet.Pair<string, i64> :: struct { key: string, value: i64 }  // snippet$Pair__string__i64
+  snippet.called<bool> :: fn(value: bool) -> string {  // snippet$called__bool
+      concat_3("<", snippet.bool.describe(value), ">")
+  }
+  snippet.called<i64> :: fn(value: i64) -> string {  // snippet$called__i64
+      concat_3("<", snippet.i64.describe(value), ">")
+  }
+  snippet.called<i64 | Point> :: fn(value: i64 | Point) -> string {  // snippet$called__i64___snippet_Point
+      concat_3("<", @vcall(snippet.Describe.describe, value), ">")
+  }
+  snippet.called<Point> :: fn(value: Point) -> string {  // snippet$called__snippet_Point
+      concat_3("<", snippet.Point.describe(value), ">")
+  }
+  snippet.called<string> :: fn(value: string) -> string {  // snippet$called__string
+      concat_3("<", snippet.string.describe(value), ">")
+  }
+  snippet.print_described<Pair<string, i64>> :: fn(value: Pair<string, i64>) -> void {  // snippet$print_described__snippet_Pair_string__i64_
+      {
+          held: string = value.key
+          std.console.println<string>(concat_4("key: ", snippet.string.describe(held), " ", snippet.called<string>(held)))
+          held: i64 = value.value
+          std.console.println<string>(concat_4("value: ", snippet.i64.describe(held), " ", snippet.called<i64>(held)))
+      }
+  }
+  snippet.print_described<Player> :: fn(value: Player) -> void {  // snippet$print_described__snippet_Player
+      {
+          held: string = value.name
+          std.console.println<string>(concat_4("name: ", snippet.string.describe(held), " ", snippet.called<string>(held)))
+          held: Point = value.pos
+          std.console.println<string>(concat_4("pos: ", snippet.Point.describe(held), " ", snippet.called<Point>(held)))
+          held: bool = value.alive
+          std.console.println<string>(concat_4("alive: ", snippet.bool.describe(held), " ", snippet.called<bool>(held)))
+          held: i64 | Point = value.goal
+          std.console.println<string>(concat_4("goal: ", @vcall(snippet.Describe.describe, held), " ", snippet.called<i64 | Point>(held)))
+      }
+  }
+  snippet.print_first_difference<Point> :: fn(a: Point, b: Point) -> void {  // snippet$print_first_difference__snippet_Point
+      {
+          if a.x != b.x {
+              std.console.println<string>({
+                  __p_0: string = "x"
+                  __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(46) +% std_core$Intrinsic$byte_len(__p_0))
+                  __off_2: i64 = 0
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+                  __off_2 = std.core.write_int(__buf_1, __off_2, a.x)
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, " != ")
+                  __off_2 = std.core.write_int(__buf_1, __off_2, b.x)
+                  std.core.finish_buffer(__buf_1, __off_2)
+              } :string)
+              return
+          }
+          if a.y != b.y {
+              std.console.println<string>({
+                  __p_3: string = "y"
+                  __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(46) +% std_core$Intrinsic$byte_len(__p_3))
+                  __off_5: i64 = 0
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, __p_3)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, ": ")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, a.y)
+                  __off_5 = std.core.write_string_at(__buf_4, __off_5, " != ")
+                  __off_5 = std.core.write_int(__buf_4, __off_5, b.y)
+                  std.core.finish_buffer(__buf_4, __off_5)
+              } :string)
+              return
+          }
+      }
+      std.console.println<string>("equal")
+  }
+  snippet.print_first_difference<Trip> :: fn(a: Trip, b: Trip) -> void {  // snippet$print_first_difference__snippet_Trip
+      {
+          if !(a.length == b.length) {
+              std.console.println<string>(concat_4("length: ", snippet.Meters.to_string(a.length), " != ", snippet.Meters.to_string(b.length)))
+              return
+          }
+          if a.weather != b.weather {
+              std.console.println<string>(concat_4("weather: ", snippet.Weather.to_string(a.weather), " != ", snippet.Weather.to_string(b.weather)))
+              return
+          }
+          if a.start != b.start {
+              std.console.println<string>({
+                  __p_0: string = "start"
+                  __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(46) +% std_core$Intrinsic$byte_len(__p_0))
+                  __off_2: i64 = 0
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+                  __off_2 = std.core.write_unsigned(__buf_1, __off_2, a.start)
+                  __off_2 = std.core.write_string_at(__buf_1, __off_2, " != ")
+                  __off_2 = std.core.write_unsigned(__buf_1, __off_2, b.start)
+                  std.core.finish_buffer(__buf_1, __off_2)
+              } :string)
+              return
+          }
+      }
+      std.console.println<string>("equal")
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c3)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_intern_string(buf, c3)
+  }
+  snippet$Weather$Equals$equals :: fn(self: Weather, other: Weather) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Weather$Equals$equals$guard :: fn(self: Weather, other: Any) -> bool {
+      (other is Weather) && snippet$Weather$Equals$equals(self, Weather(other))
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  vtable snippet.Describe.describe for Point  snippet.Point.describe  // snippet$Point$Describe$describe
+  vtable snippet.Describe.describe for bool  snippet.bool.describe  // snippet$bool$Describe$describe
+  vtable snippet.Describe.describe for i64  snippet.i64.describe  // snippet$i64$Describe$describe
+  vtable snippet.Describe.describe for string  snippet.string.describe  // snippet$string$Describe$describe
+  vtable snippet.Tree.tree for Line  snippet.Line.tree  // snippet$Line$Tree$tree
+  vtable snippet.Tree.tree for Point  snippet.Point.tree  // snippet$Point$Tree$tree
+  vtable snippet.Tree.tree for i64  snippet.i64.tree  // snippet$i64$Tree$tree
+  vtable std.core.Display.to_string for Meters  snippet.Meters.to_string  // snippet$Meters$std_core$Display$to_string
+  vtable std.core.Display.to_string for Weather  snippet.Weather.to_string  // snippet$Weather$std_core$Display$to_string
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+  vtable std.core.Equals.equals for Weather  snippet$Weather$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

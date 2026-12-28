@@ -640,6 +640,15 @@ new_fn_lower_ctx :: fn(
     }
 }
 
+/// Read the types of what `ctx` lowers next under `subst`.
+///
+/// @param ctx    the fn-body context, written in place.
+/// @param subst  the substitution.
+read_types_at :: fn(ctx: FnLowerCtx, subst: Substitution) -> void {
+    ctx.subst = subst
+    ctx.types = make_entry_types(ctx.typed, subst)
+}
+
 /// The context of a function lifted out of the body `ctx` lowers (a lambda, a
 /// `defer`): it reads the constants `ctx` binds, and a place of a call names the
 /// function it was written in.

@@ -1461,7 +1461,7 @@ qualified_trait_name :: fn(key: string, typed: TypedProgram) -> string | null {
 /// @param typed  the program whose struct tables are read.
 /// @return       `null` when a variant is no struct, lacks the field, or places it
 ///               elsewhere : the field is no common one.
-export union_common_field_type :: fn(
+union_common_field_type :: fn(
     u: UnionType,
     name: string,
     typed: TypedProgram,
@@ -1999,6 +1999,11 @@ export namespace_member_symbol :: fn(
 // bounds declare, its own or those its struct puts on it (`type_param_bound_traits`).
 type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedProgram) -> string {
     name :: display_type(tp)
+    walked :: walked_struct(tp, typed)
+    if walked != null {
+        return "`${field}` on a field of `${walked}` ; name a trait that declares it in the bound of "
+            + "the loop: `@fields(${walked}, ...)`"
+    }
     if typed.type_param_bound_traits[tp.symbol.id] == null {
         return "`${name}` has no bound, so no `${field}` ; bound it by a trait that declares one"
     }

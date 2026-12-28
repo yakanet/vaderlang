@@ -79,7 +79,7 @@ A struct is a reference, so `@size_of` gives the size of the reference: 8 bytes.
 
 ## Code repeated for each field
 
-`@comptime for` over `@fields(T)` copies its body once per field of a struct, and `@field(x, f.name)` reads that field.
+`@comptime for` over `@fields(T, Trait)` copies its body once per field of a struct, and `@field(x, f.name)` reads that field. The trait says what the body does with it: here, `Display` to print it. A field whose type does not implement the trait is an error.
 
 ```vader
 # module "main"
@@ -91,7 +91,7 @@ Config :: struct {
 }
 
 dump :: fn(c: Config) {
-    @comptime for f in @fields(Config) {
+    @comptime for f in @fields(Config, Display) {
         println("${f.name} = ${@field(c, f.name)}")
     }
 }

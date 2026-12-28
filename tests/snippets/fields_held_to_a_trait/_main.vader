@@ -1,0 +1,133 @@
+// `@fields(T, Trait)` in a `@comptime for`: every field implements the trait, so
+// the body calls its members on `@field(x, f.name)`, gives the field to a generic
+// function bounded by the trait, and compares or prints it under `Equals` or
+// `Display`. The struct is named, known only at the instance of a generic
+// function, or the `Self` of a trait's default member, which goes down the fields
+// of each implementer. The fields cover a struct, a union, a distinct type, an enum
+// and a range type.
+
+module "snippet"
+
+import "std/console"
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+/// The value as nested parentheses: a struct needs no body of its own.
+Tree :: trait {
+    tree :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Tree) {
+            out += "(${f.name} ${@field(self, f.name).tree()})"
+        }
+        return out
+    }
+}
+
+i64 implements Describe -> "int ${self}"
+
+string implements Describe -> "text ${self}"
+
+bool implements Describe -> "flag ${self}"
+
+i64 implements Tree {
+    tree :: fn(self) -> string = "${self}"
+}
+
+Point :: struct {
+    x: i64
+    y: i64
+}
+
+Point implements Describe -> "point ${self.x},${self.y}"
+
+Point implements Tree {}
+
+Line :: struct {
+    from: Point
+    to: Point
+}
+
+Line implements Tree {}
+
+Player :: struct {
+    name: string
+    pos: Point
+    alive: bool
+    goal: Point | i64
+}
+
+Pair :: struct<K, V> {
+    key: K
+    value: V
+}
+
+Meters :: i64
+
+Meters implements Display -> "${i64(self)} m"
+
+@auto(Display)
+Weather :: enum { Sunny, Rainy }
+
+Hour :: Int in 0..=23
+
+Trip :: struct {
+    length: Meters
+    weather: Weather
+    start: Hour
+}
+
+called :: fn<T: Describe>(value: T) -> string = "<${value.describe()}>"
+
+print_described :: fn<T>(value: T) -> void {
+    @comptime for f in @fields(T, Describe) {
+        held :: @field(value, f.name)
+        println("${f.name}: ${held.describe()} ${called(held)}")
+    }
+}
+
+print_first_difference :: fn<T>(a: T, b: T) -> void {
+    @comptime for f in @fields(T, Equals & Display) {
+        if @field(a, f.name) != @field(b, f.name) {
+            println("${f.name}: ${@field(a, f.name)} != ${@field(b, f.name)}")
+            return
+        }
+    }
+    println("equal")
+}
+
+main :: fn() -> i32 {
+    player :: Player {
+        .name = "ada",
+        .pos = Point { .x = 1, .y = 2 },
+        .alive = true,
+        .goal = Point { .x = 5, .y = 6 },
+    }
+    @comptime for f in @fields(Player, Describe) {
+        later :: () -> @field(player, f.name).describe()
+        println("${f.name} ${@size_of(f.type)} ${later()}")
+    }
+    print_described(player)
+    print_described(Pair<string, i64> { .key = "k", .value = 9 })
+    from :: Point { .x = 1, .y = 2 }
+    to :: Point { .x = 1, .y = 4 }
+    println(Line { .from, .to }.tree())
+    print_first_difference(from, to)
+    print_first_difference(from, from)
+    morning :: Trip {
+        .length = Meters(120),
+        .weather = .Sunny,
+        .start = 8,
+    }
+    print_first_difference(morning, Trip { ...morning, .length = Meters(90) })
+    print_first_difference(morning, Trip { ...morning, .weather = .Rainy })
+    print_first_difference(morning, Trip { ...morning, .start = 9 })
+    // A loop inside another, each over its own struct.
+    @comptime for a in @fields(Point, Display) {
+        @comptime for b in @fields(Trip, Display) {
+            println("${a.name}.${b.name} ${@field(from, a.name)} ${@field(morning, b.name)}")
+        }
+    }
+    return 0
+}

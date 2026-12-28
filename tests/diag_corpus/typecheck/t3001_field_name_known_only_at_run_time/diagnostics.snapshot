@@ -1,0 +1,3 @@
+[21:30] error[T3001] type mismatch: the name of a field is a string literal, or `f.name` in `@comptime for f in @fields(T)`
+[23:34] error[T3001] type mismatch: the name of a field is a string literal, or `f.name` in `@comptime for f in @fields(T)`
+[26:27] error[T3001] type mismatch: the loop walks the fields of `Point`, got `Path`

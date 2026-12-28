@@ -1,0 +1,5 @@
+[22:39] error[T3009] member does not exist on this type: `describe` on a field of `Point` ; name a trait that declares it in the bound of the loop: `@fields(Point, ...)`
+[23:20] error[T3018] string interpolation expression must implement `Display`: type parameter `f.type` has no `Display` bound ; write `@fields(Point, Display)`
+[26:39] error[T3009] member does not exist on this type: `described` on a field of `Point` ; name a trait that declares it in the bound of the loop: `@fields(Point, ...)`
+    help: write `describe`
+[27:20] error[T3043] operand type does not implement the trait this operator requires: `f.type` does not implement `Equals` ; write `@fields(Point, Describe & Equals)`

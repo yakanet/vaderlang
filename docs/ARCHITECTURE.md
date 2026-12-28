@@ -412,6 +412,9 @@ the lowerer's own route.
   literals on a type known at lowering (in a generic body, the instance's types),
   and `@fields(T)` to an array literal of `Field` (`vader/lower/intrinsic.vader`).
   `@comptime for` unrolls over an array literal, one copy of the body per element.
+  Over `@fields`, the typecheck reads the body once, against a type parameter the
+  resolver mints for the loop (`FieldLoop`), and each copy binds it to the type of
+  its field ([ADR 0265](adr/0265-a-loop-over-fields-names-what-they-implement.md)).
 
 ## Dead-code elimination
 

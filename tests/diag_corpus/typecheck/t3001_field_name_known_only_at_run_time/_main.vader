@@ -1,0 +1,29 @@
+// T3001: the name `@field` reads is a string literal, or the `f.name` of a loop over
+// `@fields`, whose `x` is of the struct the loop walks. A name held by a local or taken
+// from another loop, and an `x` of another struct, are refused.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct {
+    x: i64
+}
+
+Path :: struct {
+    start: Point
+}
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1 }
+    path :: Path { .start = point }
+    held :: "x"
+    println("${@field(point, held)}")
+    @comptime for name in ["x"] {
+        println("${@field(point, name)}")
+    }
+    @comptime for f in @fields(Point, Display) {
+        println("${@field(path, f.name)}")
+    }
+    return 0
+}

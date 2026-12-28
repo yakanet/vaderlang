@@ -4,7 +4,9 @@
 module "vader/lower"
 
 import "std/collections"
+import "std/iter"
 import "toolchain/ast"
+import "toolchain/diagnostics"
 import "vader/core/types"
 import "vader/front/comptime"
 import "vader/front/typecheck"
@@ -20,15 +22,13 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
     // arg is a static string literal. Comptime-for unrolling can
     // substitute the name slot with a LoweredStringLit:
     // we lower the args here so post-substitution literals get
-    // picked up. When the typer left the result type unresolved,
-    // refine from the receiver's struct decl + field name pair.
+    // picked up.
     if intrinsic.intrinsic == .Field && intrinsic.args.len() == 2 {
         target :: lower_expr(ctx, intrinsic.args[0])
         name_arg :: lower_expr(ctx, intrinsic.args[1])
         if name_arg is LoweredStringLit {
             receiver :: ctx.types.expr_type(intrinsic.args[0])
             via_union :: lower_union_field(
-                ctx,
                 intrinsic.span,
                 type,
                 receiver,
@@ -39,14 +39,13 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
                 return via_union
             }
             declared :: struct_field_type(ctx, receiver, name_arg.value)
-            use_type :: read_type_or_declared(type, declared)
             access :: LoweredFieldAccess {
                 .span = intrinsic.span,
-                .type = use_type,
+                .type,
                 .target,
                 .field = name_arg.value,
             }
-            return narrowed_read_of(intrinsic.span, access, declared, use_type)
+            return narrowed_read_of(intrinsic.span, access, declared, type)
         }
     }
     // Static-arg intrinsics fold at lower time when the typer recorded
@@ -305,7 +304,7 @@ try_fold_type_args :: fn(
 try_fold_fields :: fn(
     ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type,
 ) -> LoweredExpr | null {
-    if intrinsic.args.len() != 1 { return null }
+    if intrinsic.args.is_empty() { return null }
     arg_or_null :: resolve_intrinsic_type_arg(ctx, intrinsic.args[0]) else return null
     target_ty :: arg_ty_or_unresolved(arg_or_null)
     target_struct: StructType | null = null
@@ -332,6 +331,9 @@ try_fold_fields :: fn(
             .reason = "@fields target struct decl not found",
         }
     }
+    if intrinsic.args.len() > 1 {
+        check_field_bounds(ctx, target_struct, intrinsic.args[1])
+    }
     // Build the type-param -> arg substitution using the existing
     // helper that the generic-instance materialiser uses.
     subst :: build_concrete_subst(decl.type_params, target_struct.args, ctx.typed)
@@ -357,6 +359,19 @@ try_fold_fields :: fn(
     }
     return LoweredArrayLit {
         .span = intrinsic.span, .type, .elements,
+    }
+}
+
+// Report each field of `owner`, the struct this instance walks, that lacks a trait of
+// `bound`, the second argument of `@fields`. The typecheck reported those of a struct
+// it knew.
+check_field_bounds :: fn(ctx: FnLowerCtx, owner: StructType, bound: Expr) -> void {
+    traits :: bound_traits(bound, ctx.typed.resolved)
+        .map((t) -> ctx.types.apply(t))
+        .filter_is<TraitType>()
+        .collect()
+    for unmet in unmet_field_bounds(owner, traits, ctx.typed) {
+        ctx.project.diags.push(lower_error(.FieldLacksTrait, bound.span, unmet))
     }
 }
 

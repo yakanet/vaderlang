@@ -4,27 +4,27 @@
   FnDecl         derive_print         :: fn(User) -> void
   FnDecl         main                 :: fn() -> i32
   StructDecl     User                 :: User
-  expr 18:24    IntrinsicCallExpr :: Field[*]
-  expr 19:17    StringLitExpr  :: string
-  expr 19:20    FieldExpr      :: string
-  expr 19:20    IdentExpr      :: Field
-  expr 19:31    IntrinsicCallExpr :: ?
-  expr 19:38    IdentExpr      :: User
-  expr 19:44    FieldExpr      :: string
-  expr 19:44    IdentExpr      :: Field
-  expr 19:9     CallExpr       :: void
-  expr 19:9     IdentExpr      :: fn(T) -> void
-  expr 24:10    StructLitExpr  :: User
-  expr 24:25    StringLitExpr  :: string
-  expr 26:13    StringLitExpr  :: string
-  expr 26:24    IntrinsicCallExpr :: string
-  expr 26:31    IdentExpr      :: User
-  expr 26:34    StringLitExpr  :: string
-  expr 26:46    IntrinsicCallExpr :: i32
-  expr 26:5     CallExpr       :: void
-  expr 26:5     IdentExpr      :: fn(T) -> void
-  expr 26:53    IdentExpr      :: User
-  expr 26:56    StringLitExpr  :: string
-  expr 29:18    IdentExpr      :: User
-  expr 29:5     CallExpr       :: void
-  expr 29:5     IdentExpr      :: fn(User) -> void
+  expr 14:24    IntrinsicCallExpr :: Field[*]
+  expr 15:17    StringLitExpr  :: string
+  expr 15:20    FieldExpr      :: string
+  expr 15:20    IdentExpr      :: Field
+  expr 15:31    IntrinsicCallExpr :: f.type
+  expr 15:38    IdentExpr      :: User
+  expr 15:44    FieldExpr      :: string
+  expr 15:44    IdentExpr      :: Field
+  expr 15:9     CallExpr       :: void
+  expr 15:9     IdentExpr      :: fn(T) -> void
+  expr 20:10    StructLitExpr  :: User
+  expr 20:25    StringLitExpr  :: string
+  expr 22:13    StringLitExpr  :: string
+  expr 22:24    IntrinsicCallExpr :: string
+  expr 22:31    IdentExpr      :: User
+  expr 22:34    StringLitExpr  :: string
+  expr 22:46    IntrinsicCallExpr :: i32
+  expr 22:5     CallExpr       :: void
+  expr 22:5     IdentExpr      :: fn(T) -> void
+  expr 22:53    IdentExpr      :: User
+  expr 22:56    StringLitExpr  :: string
+  expr 23:18    IdentExpr      :: User
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(User) -> void

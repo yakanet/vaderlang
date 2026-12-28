@@ -1,0 +1,64 @@
+// T3006: a trait's default member walks `@fields(Self, Trait)`, so an impl that inherits
+// it is refused, at the impl, when a field of its type lacks the trait. In a generic
+// impl, a field typed by its parameter has the bound of that parameter. T3001 on a type
+// that has no fields. An impl that writes the member walks nothing.
+
+module "snippet"
+
+import "std/console"
+
+Tree :: trait {
+    tree :: fn(self) -> string {
+        out := ""
+        @comptime for f in @fields(Self, Tree) {
+            out += "(${f.name} ${@field(self, f.name).tree()})"
+        }
+        return out
+    }
+}
+
+i64 implements Tree {
+    tree :: fn(self) -> string = "${self}"
+}
+
+bool implements Tree {}
+
+Point :: struct {
+    x: i64
+}
+
+Point implements Tree {}
+
+Path :: struct {
+    start: Point
+    names: string[]
+}
+
+Path implements Tree {}
+
+Route :: struct {
+    names: string[]
+}
+
+Route implements Tree {
+    tree :: fn(self) -> string = "${self.names}"
+}
+
+Loose :: struct<T> {
+    value: T
+}
+
+Loose<T> implements<T> Tree {}
+
+Held :: struct<T> {
+    value: T
+}
+
+Held<T> implements<T: Tree> Tree {}
+
+main :: fn() -> i32 {
+    println(Held<Point> { .value = Point { .x = 1 } }.tree())
+    println(Loose<i64> { .value = 1 }.tree() + true.tree())
+    println(Path { .start = Point { .x = 1 }, .names = [] }.tree() + Route { .names = [] }.tree())
+    return 0
+}

@@ -447,12 +447,16 @@ unmet_impl_bound_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> 
 /// What a message adds of `t`, which has no impl of `trait_key`: that `@auto` writes
 /// it. The trait goes among those of one `@auto`, since a value often lacks two, each
 /// reported apart. Empty for a trait `@auto` does not write, and for a type of
-/// another module.
+/// another module. For the type of a field a loop over `@fields` walks, whatever the
+/// trait, the bound that gives it (`field_bound_note`).
 ///
 /// @param t          the type that failed the check.
 /// @param trait_key  the trait it was checked against.
-auto_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> string {
+missing_trait_note :: fn(t: Type, trait_key: string, typed: TypedProgram) -> string {
     name :: trait_key_name(trait_key)
+    if t is TypeParamType {
+        return field_bound_note(t, name, typed)
+    }
     if name !in AUTO_TRAITS || t !is StructType | EnumType {
         return ""
     }
@@ -481,7 +485,7 @@ unmet_bound_reason :: fn(
 ) -> string | null {
     key :: trait_key_of(required.symbol)
     if !satisfies_bound(arg, key, typed) || !meets_trait_args(arg, required, typed) {
-        return "`${display_type(arg)}` does not implement it${auto_note(arg, key, typed)}"
+        return "`${display_type(arg)}` does not implement it${missing_trait_note(arg, key, typed)}"
     }
     return null
 }

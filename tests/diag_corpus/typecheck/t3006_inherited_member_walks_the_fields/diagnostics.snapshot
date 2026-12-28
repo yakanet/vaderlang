@@ -1,0 +1,3 @@
+[24:17] error[T3001] type mismatch: the default body of `tree` walks the fields of a struct, got `bool`
+[37:17] error[T3006] trait not satisfied: field `names` of `Path` must implement `Tree`, and `string[]` does not implement it ; the default body of `tree` walks the fields
+[51:24] error[T3006] trait not satisfied: field `value` of `Loose<T>` must implement `Tree`, and `T` does not implement it ; the default body of `tree` walks the fields

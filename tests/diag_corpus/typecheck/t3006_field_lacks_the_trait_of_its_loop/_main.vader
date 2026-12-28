@@ -1,0 +1,45 @@
+// T3006: `@fields(T, Trait)` on a struct written there holds each of its fields to the
+// trait, at the bound. In a loop, a field is a value of that bound alone: a generic
+// function that asks for another trait refuses it, and the message writes the bound that
+// would do. A field typed by the function's own type parameter has the bound of that
+// parameter.
+
+module "snippet"
+
+import "std/console"
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+i64 implements Describe -> "${self}"
+
+Point :: struct {
+    x: i64
+}
+
+Path :: struct {
+    start: Point
+    names: string[]
+    count: i64
+}
+
+Pair :: struct<K, V> {
+    key: K
+    value: V
+}
+
+shown :: fn<T: Display>(value: T) -> string = "${value}"
+
+keys :: fn<K, V: Describe>(pair: Pair<K, V>) -> i64 = @fields(Pair<K, V>, Describe).len()
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1 }
+    @comptime for f in @fields(Path, Describe & Display) {
+        println(f.name)
+    }
+    @comptime for f in @fields(Point, Describe) {
+        println(shown(@field(point, f.name)))
+    }
+    return i32(keys(Pair<i64, i64> { .key = 1, .value = 2 }))
+}

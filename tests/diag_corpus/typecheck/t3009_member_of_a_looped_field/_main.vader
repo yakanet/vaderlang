@@ -1,0 +1,30 @@
+// T3009, T3018, T3043: in `@comptime for f in @fields(T, Bound)`, `@field(x, f.name)` has
+// the members of the traits `Bound` names, whatever the fields are. A member, a `Display`
+// or an `Equals` it does not name is refused, and the message writes the bound to give.
+
+module "snippet"
+
+import "std/console"
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+i64 implements Describe -> "${self}"
+
+Point :: struct {
+    x: i64
+}
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1 }
+    @comptime for f in @fields(Point) {
+        println(@field(point, f.name).describe())
+        println("${@field(point, f.name)}")
+    }
+    @comptime for f in @fields(Point, Describe) {
+        println(@field(point, f.name).described())
+        println("${@field(point, f.name) == @field(point, f.name)}")
+    }
+    return 0
+}

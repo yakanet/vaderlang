@@ -4,7 +4,6 @@ module "vader/front/typecheck"
 
 import "std/collections"
 AST :: import "toolchain/ast"
-import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
 
@@ -131,36 +130,21 @@ names_trait :: fn(traits: TraitType[], t: TraitType) -> bool {
     return false
 }
 
-// The bound of every type parameter `resolved` declares, by its symbol id. The
-// bound table has no names : `idents` is what carries a type parameter's, and
-// `trait_self_params` a trait's `Self`, which a default body need not write.
+// The bound of every type parameter `resolved` declares, by its symbol id, but for
+// those `out` holds already.
 record_type_param_bounds :: fn(
     resolved: ResolvedModule,
     out: Map<i32, TypeParamBound>,
 ) -> void {
-    for [_, sym] in resolved.idents {
-        record_type_param_bound(sym, resolved, out)
-    }
-    for [_, sym] in resolved.trait_self_params {
-        record_type_param_bound(sym, resolved, out)
-    }
-}
-
-record_type_param_bound :: fn(
-    sym: Symbol,
-    resolved: ResolvedModule,
-    out: Map<i32, TypeParamBound>,
-) -> void {
-    if sym.kind != .TypeParam || out[sym.id] != null {
-        return
-    }
-    bound :: resolved.type_param_bounds[sym.id] else return
-    traits: TraitType[*]: []
-    collect_bound_trait_types(bound, resolved, traits)
-    out[sym.id] = TypeParamBound {
-        .name = sym.name,
-        .traits,
-        .integer = bound_names_int(bound, resolved),
+    for [id, declared] in resolved.type_param_bounds {
+        if id in out {
+            continue
+        }
+        out[id] = TypeParamBound {
+            .name = declared.parameter.name,
+            .traits = bound_traits(declared.bound, resolved),
+            .integer = bound_names_int(declared.bound, resolved),
+        }
     }
 }
 
@@ -172,7 +156,16 @@ bound_names_int :: fn(bound: AST.Expr, resolved: ResolvedModule) -> bool {
     return names_int_base(bound, resolved)
 }
 
-// The traits `bound` names, with their arguments (`Contains<i32>`), left to right.
+/// The traits `bound` names, with their arguments (`Contains<i32>`), left to right.
+///
+/// @param bound     the bound, as written.
+/// @param resolved  the module that writes it.
+export bound_traits :: fn(bound: AST.Expr, resolved: ResolvedModule) -> TraitType[*] {
+    traits: TraitType[*]: []
+    collect_bound_trait_types(bound, resolved, traits)
+    return traits
+}
+
 collect_bound_trait_types :: fn(bound: AST.Expr, resolved: ResolvedModule, out: TraitType[*]) -> void {
     if bound is AST.BinaryExpr && bound.op == .BitAnd {
         collect_bound_trait_types(bound.left, resolved, out)

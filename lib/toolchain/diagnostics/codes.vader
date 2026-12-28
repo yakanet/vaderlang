@@ -295,6 +295,7 @@ export LowerCode :: enum(CodeInfo) {
     /// Reserved: an intrinsic the lowerer cannot lower panics in `emit/bytecode/emit` instead.
     IntrinsicUnsupported     { .id = "M5005", .message = "intrinsic not implemented by the lowerer" },
     UnresolvedIdent          { .id = "M5007", .message = "identifier did not resolve at lowering" },
+    FieldLacksTrait          { .id = "M5008", .message = "a field lacks a trait `@fields` asks for" },
     ComptimeForNotUnrollable { .id = "M5010", .message = "`@comptime for` cannot be unrolled" },
 }
 

@@ -89,15 +89,15 @@ export ResolvedModule :: struct {
     /// bodies the load kept (`vader/front/typecheck/target_choice.vader`). Null
     /// folds for the host.
     chosen_target: Target | null = null
-    /// `type_param_bounds[type_param_sym.id]` -> bound TypeExpr (e.g.
-    /// `fn[T: Add]` records the `Add` ident here). Consumed by
-    /// `field.vader` so `x.method()` on a bounded TypeParam can
-    /// dispatch to the trait's declared method.
-    type_param_bounds: Map<i32, Expr> = Map<i32, Expr> {}
+    /// The bound of every type parameter that has one, by its symbol id : its
+    /// members are what a value typed by the parameter may call.
+    type_param_bounds: Map<i32, DeclaredBound> = Map<i32, DeclaredBound> {}
     /// `trait_self_params[trait_sym.id]` is the type parameter `Self` stands for in
     /// that trait's default bodies, bounded by the trait itself. A default body is
     /// checked once against it, as the body of a `fn<Self: Trait>` would be.
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// Each `@comptime for f in @fields(T)`, by the symbol id of `f`.
+    field_loops: Map<i32, FieldLoop> = Map<i32, FieldLoop> {}
     /// The decorators written above `module` in each of its files, in file order:
     /// the module's, added up.
     module_decorators: Decorator[*] = []
@@ -218,6 +218,7 @@ export resolve_module_files :: fn(
         .alias_params              = Map<i32, TypeParamType[*]> {},
         .type_param_bounds         = resolved.type_param_bounds,
         .trait_self_params         = resolved.trait_self_params,
+        .field_loops               = resolved.field_loops,
         .diags                     = resolved.diags,
         .module_decorators         = decorators_above_module(files),
         .deprecated_messages       = Map<i32, string> {},

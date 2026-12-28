@@ -397,13 +397,12 @@ render_part :: fn(
 
 // Whether the interpolation writes a part of type `shown` itself : the typecheck
 // recorded no call, or the type it settles on is one the interpolation writes: a
-// bound's member at its instance, a part typed only once unrolled (`@field` in a
-// `@comptime for`, recorded as erroneous).
+// bound's member at its instance.
 writes_part :: fn(ctx: FnLowerCtx, callee: Callee | null, shown: Type) -> bool {
     if callee is Builtin {
         return shown !is NeverType
     }
-    if callee == null || callee is BoundMember | ErroneousCallee | UnsettledCallee {
+    if callee == null || callee is BoundMember | UnsettledCallee {
         return writes_itself(ctx, shown)
     }
     return false

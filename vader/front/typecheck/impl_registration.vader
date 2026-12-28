@@ -368,13 +368,11 @@ record_impl_bounds :: fn(
     for i in 0..<args.len() {
         arg :: args[i]
         if arg is TypeParamType {
-            bound :: owner.resolved.type_param_bounds[arg.symbol.id] else continue
-            traits: TraitType[*]: []
-            collect_bound_trait_types(bound, owner.resolved, traits)
+            declared :: owner.resolved.type_param_bounds[arg.symbol.id] else continue
             bounds.push(ArgBound {
                 .position = i,
                 .name = arg.symbol.name,
-                .traits,
+                .traits = bound_traits(declared.bound, owner.resolved),
             })
         }
     }

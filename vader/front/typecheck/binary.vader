@@ -810,7 +810,7 @@ push_trait_missing :: fn(
             + "the references with `===`")
     } else {
         key :: core_trait_key(trait_name)
-        auto_note(t, key, typed) + unmet_impl_bound_note(t, key, typed)
+        missing_trait_note(t, key, typed) + unmet_impl_bound_note(t, key, typed)
     }
     diags.push(
         typecheck_error(

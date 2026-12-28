@@ -3515,10 +3515,11 @@ parse_prefix :: fn(p: Parser) -> Expr {
                         // `[]`, `|` etc. parse with type semantics ;
                         // value-shape args go through the regular expr
                         // parser.
-                        if arg_kind(intrinsic, idx) == .Type {
-                            args.push(p.parse_type())
-                        } else {
-                            args.push(p.parse_expr(0))
+                        match arg_kind(intrinsic, idx) {
+                            .Type | .Bound -> { args.push(p.parse_type()) }
+                            .Value | .TypeValue | .Unevaluated | .Parameter -> {
+                                args.push(p.parse_expr(0))
+                            }
                         }
                         p.skip_newlines()
                         if p.match_kind(.Comma) == null { break }

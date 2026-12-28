@@ -115,6 +115,9 @@ copy_loop_var_resolutions :: fn(form: AST.ForForm, from: TypedProgram, into: Typ
     var :: form.loop_var
     if var is AST.NamedVar {
         copy_span(var.span, from, into)
+        sym :: from.resolved.idents[var.span.hash()] else return
+        walked :: from.resolved.field_loops[sym.id] else return
+        into.resolved.field_loops[sym.id] = walked
     } else if var is AST.DestructureVar {
         copy_binding_resolutions(var.pattern, from, into)
     }

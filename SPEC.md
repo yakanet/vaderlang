@@ -4567,7 +4567,7 @@ An argument `T: type` is a type, a value of the metatype `type` (§4), fixed at 
 | `@field_index(T: type, name: string) -> i64` | Position of a field in the struct `T`. |
 | `@satisfies(T: type, Trait: type) -> bool` | Whether `T` implements `Trait`. |
 | `@type_of(x) -> type` | Static type of `x`, unevaluated. |
-| `@fields(T: type) -> Field[*]` | Fields of the struct `T`. |
+| `@fields(T: type) -> Field[*]`, `@fields(T: type, Bound) -> Field[*]` | Fields of the struct `T`, each implementing the traits of `Bound`. |
 | `@type_args(T: type) -> type[*]` | Type arguments of a generic struct or trait instance, else `[]`. |
 | `@field(x, name: string) -> <field type>` | Field `name` of `x`. |
 | `@decorator(f, D: type) -> D` | The decorator `D` written on the function `f`, every field filled (*`@decorator`*, below). |
@@ -4639,6 +4639,7 @@ main :: fn() -> i32 {
 `@fields` and `@field_index` take a struct; a `T` known to be another type is an error.
 
 - `@fields(T)` gives a `Field[*]` (`std/core`), each with a `name: string` and a `type: type`.
+- `@fields(T, Bound)` gives the same array, and a field of `T` that does not implement every trait of `Bound` is an error. `Bound` is written as the bound of a type parameter is: `Display`, `Equals & Display`.
 - `@field_index(T, "name")` counts from 0, and `name` is a string literal naming a field of `T`.
 - `@field(x, "name")` reads `x.name`, under the same type, `@internal` and narrowing rules; `name` is a string literal, or `f.name` in `@comptime for f in @fields(T)`.
 
@@ -4646,7 +4647,7 @@ main :: fn() -> i32 {
 
 `@comptime for x in e { ... }` copies its body at compile time once per element of `e`, with `x` bound to it. `e` is an array known at compile time, of at most 256 elements, such as an array literal, `@fields(T)` or `@type_args(T)`.
 
-In `@comptime for f in @fields(T)`, `f.name` and `f.type` are constants in each copy, and `@field(x, f.name)` is a plain field access.
+In `@comptime for f in @fields(T)`, `f.name` and `f.type` are constants in each copy, and `@field(x, f.name)`, where `x` is a `T`, is a plain field access.
 
 ```vader
 Pair :: struct<K, V> {
@@ -4661,6 +4662,22 @@ print_sizes :: fn() -> void {
 }
 ```
 
+The body is checked once, for every field. `@field(x, f.name)` is then a value of a type parameter bounded by the traits given to `@fields`: the body calls their members on it and passes it to a generic function that asks for them. Without a bound, it can only be held, passed on or tested.
+
+```vader
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+print_fields :: fn<T>(value: T) -> void {
+    @comptime for f in @fields(T, Describe) {
+        println("${f.name}: ${@field(value, f.name).describe()}")
+    }
+}
+```
+
+- When `T` is a type parameter, the fields are checked for each type it stands for. When it is the `Self` of a trait's default member, they are checked at each impl that inherits the member.
+- A trait's default member goes down the fields by naming its own trait: `@fields(Self, Describe)` in a member of `Describe`.
 - `continue` goes on with the next copy, `break` leaves every copy, and a copy's defers run when it is left.
 - A destructuring binding (`[k, v]`) is an error.
 

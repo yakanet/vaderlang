@@ -1,0 +1,25 @@
+# stdout
+name 4 text ada
+pos 8 point 1,2
+alive 1 flag true
+goal 16 point 5,6
+name: text ada <text ada>
+pos: point 1,2 <point 1,2>
+alive: flag true <flag true>
+goal: point 5,6 <point 5,6>
+key: text k <text k>
+value: int 9 <int 9>
+(from (x 1)(y 2))(to (x 1)(y 4))
+y: 2 != 4
+equal
+length: 120 m != 90 m
+weather: Sunny != Rainy
+start: 8 != 9
+x.length 1 120 m
+x.weather 1 Sunny
+x.start 1 8
+y.length 2 120 m
+y.weather 2 Sunny
+y.start 2 8
+# exit
+0

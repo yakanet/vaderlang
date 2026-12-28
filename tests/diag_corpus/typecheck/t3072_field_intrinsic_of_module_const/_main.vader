@@ -1,11 +1,22 @@
 // `@field(x, "name")` reads a field of `x`, as `x.name` does: a function that writes
 // below what it reads modifies its parameter, so lending it a module constant is
-// T3072. A name only a `@comptime for` spells out stands for every field that holds
-// references.
+// T3072. In a loop over `@fields`, the name stands for every field that holds
+// references, and the write is that of the trait's member.
+
 module "snippet"
+
+Reset :: trait {
+    reset :: fn(self) -> void
+}
 
 Cfg :: struct {
     n: i32
+}
+
+Cfg implements Reset {
+    reset :: fn(self) -> void {
+        self.n = 0
+    }
 }
 
 Box :: struct {
@@ -20,8 +31,8 @@ reset_inner :: fn(b: Box) -> void {
 }
 
 reset_each :: fn(b: Box) -> void {
-    @comptime for f in @fields(Box) {
-        @field(b, f.name).n = 0
+    @comptime for f in @fields(Box, Reset) {
+        @field(b, f.name).reset()
     }
 }
 

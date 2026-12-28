@@ -1,0 +1,16 @@
+// T3001: the bound of `@fields` names traits, joined by `&`. A struct, a union of traits
+// and a primitive are refused, each at itself ; T3003 past the bound.
+
+module "snippet"
+
+Point :: struct {
+    x: i64
+}
+
+main :: fn() -> i32 {
+    a :: @fields(Point, Point)
+    b :: @fields(Point, Display | Equals)
+    c :: @fields(Point, Display & i64)
+    d :: @fields(Point, Display, Equals)
+    return i32(a.len() + b.len() + c.len() + d.len())
+}

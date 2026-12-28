@@ -77,6 +77,10 @@
                     {
                       "kind": "IdentExpr",
                       "name": "User"
+                    },
+                    {
+                      "kind": "IdentExpr",
+                      "name": "Display"
                     }
                   ]
                 }

@@ -1,0 +1,6 @@
+[34:75] error[T3006] trait not satisfied: field `key` of `Pair<K, V>` must implement `Describe`, and `K` does not implement it
+[38:38] error[T3006] trait not satisfied: field `names` of `Path` is an array, which renders only when interpolated directly
+[38:38] error[T3006] trait not satisfied: field `names` of `Path` must implement `Describe`, and `string[]` does not implement it
+[38:38] error[T3006] trait not satisfied: field `start` of `Path` must implement `Describe`, and `Point` does not implement it
+[38:38] error[T3006] trait not satisfied: field `start` of `Path` must implement `Display`, and `Point` does not implement it ; write `Display` in an `@auto(...)` above `Point`
+[42:17] error[T3006] trait not satisfied: type parameter `T` of `shown` requires `Display`, and `f.type` does not implement it ; write `@fields(Point, Describe & Display)`

@@ -101,7 +101,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
                 for m in decl.members {
                     walk_fn_body(m, typed, diags)
                 }
-                check_inherited_tests(decl, typed, diags)
+                check_inherited_bodies(decl, typed, diags)
                 typed.enclosing_impl = 0
                 typed.enclosing_impl_params = Set<i32> {}
             }
@@ -379,11 +379,12 @@ member_diags :: fn(m: AST.FnDecl, diags: Diagnostic[*]) -> Diagnostic[*] {
     return diags
 }
 
-// T3087 at `impl_` for a type test of a default body it inherits that its instances
-// cannot tell apart: the body was checked once in its trait, where the trait's
-// parameters erase nothing (`default_body_params`), so its tests are read again
-// with the types the impl binds them to, as the impl's own member would be.
-check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
+// What a default body `impl_` inherits asks of the types the impl binds, reported at
+// the impl: the body was checked once in its trait, for any `Self` and any argument
+// of the trait. A type test its instances cannot tell apart is T3087, since the
+// trait's parameters erase nothing there (`default_body_params`), and the fields it
+// walks are held to the bound of their loop (`check_inherited_fields`).
+check_inherited_bodies :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
     if !impl_.members.any_match((m) -> m.inherits != null) {
         return
     }
@@ -396,20 +397,31 @@ check_inherited_tests :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Dia
         inherited :: m.inherits else continue
         body :: inherited.body else continue
         tested: AST.TypeExpr[*]: []
-        AST.inspect(body, (n) -> collect_tested_type(n, tested))
+        walks: AST.IntrinsicCallExpr[*]: []
+        AST.inspect(body, (n) -> collect_type_reads(n, tested, walks))
         for t in tested {
             read :: substitute_map(type_from_expr(t, owner, []), bindings)
             check_is_test_target(null, read, AST.impl_trait_name_span(impl_), typed, diags)
         }
+        for walk in walks {
+            check_inherited_fields(walk, owner, bindings, inherited, impl_, typed, diags)
+        }
     }
 }
 
-// Note the type `n` tests a value against, an `is` test's or a pattern's.
-collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[*]) -> AST.Walk {
+// Note the type `n` tests a value against, an `is` test's or a pattern's, or the call
+// of `@fields` it is.
+collect_type_reads :: fn(
+    n: AST.Node,
+    tested: AST.TypeExpr[*],
+    walks: AST.IntrinsicCallExpr[*],
+) -> AST.Walk {
     if n is AST.BinaryExpr && n.op == .Is {
         tested.push(n.right)
     } else if n is AST.IsPattern {
         tested.push(n.ty)
+    } else if n is AST.IntrinsicCallExpr && n.intrinsic == .Fields && !n.args.is_empty() {
+        walks.push(n)
     }
     return .Descend
 }
@@ -424,6 +436,7 @@ collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[*]) -> AST.Walk {
 /// @param diags  receives what the bodies' typing reports.
 export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     typed.return_walk = ReturnWalk { .diags }
+    record_type_param_bounds(typed.resolved, typed.type_param_bound_traits)
     files :: Set<string> {}
     for l in late {
         given :: l.decl.body else continue

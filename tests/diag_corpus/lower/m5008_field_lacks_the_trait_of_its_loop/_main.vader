@@ -1,0 +1,42 @@
+// M5008: a generic function walks `@fields(T, Trait)` of a struct only its instance
+// knows: each field of it that lacks the trait is refused, at the bound. An instance
+// whose fields all have it is not.
+
+module "snippet"
+
+import "std/console"
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+
+i64 implements Describe -> "${self}"
+
+Point :: struct {
+    x: i64
+}
+
+Path :: struct {
+    start: Point
+    names: string[]
+    count: i64
+}
+
+described :: fn<T>(value: T) -> string {
+    out := ""
+    @comptime for f in @fields(T, Describe & Display) {
+        out += "${@field(value, f.name)} ${@field(value, f.name).describe()}"
+    }
+    return out
+}
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1 }
+    path :: Path {
+        .start = point,
+        .names = [],
+        .count = 1,
+    }
+    println(described(point) + described(path))
+    return 0
+}

@@ -386,9 +386,10 @@ check_interpolated_part :: fn(
     }
     detail :: if type is TypeParamType {
         "type parameter `${type.symbol.name}` has no `Display` bound"
+            + missing_trait_note(type, DISPLAY_TRAIT_KEY, typed)
     } else {
         "`${display_type(type)}` does not implement it"
-            + auto_note(type, DISPLAY_TRAIT_KEY, typed)
+            + missing_trait_note(type, DISPLAY_TRAIT_KEY, typed)
             + unmet_impl_bound_note(type, DISPLAY_TRAIT_KEY, typed)
     }
     diags.push(typecheck_error(.InterpolationRequiresDisplay, part.span, detail))

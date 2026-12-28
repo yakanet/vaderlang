@@ -44,5 +44,5 @@ so. An enum had `@displayable`, a decorator for one trait and one kind of type.
 - Two values that hold each other make `==` and the rendering loop, as impls written by
   hand do.
 - A trait whose members all have a default body could be named too, its impl written
-  empty. The compiler panics today on a method called on `@field(self, f.name)` in a
-  `@comptime for`, which such a trait needs to go down its fields.
+  empty. Such a trait goes down its fields with `@fields(Self, Trait)`
+  ([0265](0265-a-loop-over-fields-names-what-they-implement.md)).

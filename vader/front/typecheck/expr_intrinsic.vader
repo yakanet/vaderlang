@@ -35,21 +35,24 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
                 typed.type_expr_types[e.args[i].span.hash()] = resolved
                 observe_reflected_type(resolved, typed)
             }
-            // The parameter is the declaration's to check (`c_length_fault`).
-            .Parameter -> {}
+            // The parameter is the declaration's to check (`c_length_fault`), the
+            // bound `check_fields_call`'s.
+            .Parameter | .Bound -> {}
         }
     }
-    // Every intrinsic takes as many arguments as `intrinsic_args` lists: past here, each
-    // one sits where its kind says.
-    expected :: AST.intrinsic_args(e.intrinsic).len()
-    if e.args.len() != expected {
+    // Every intrinsic takes as many arguments as `intrinsic_args` lists, a bound
+    // aside: past here, each one sits where its kind says.
+    most :: AST.intrinsic_args(e.intrinsic).len()
+    least :: AST.required_argument_count(e.intrinsic)
+    if e.args.len() !in least..=most {
+        expected :: if least == most { "${most}" } else { "${least} or ${most}" }
         diags.push(typecheck_error(.WrongArgCount, e.span,
             "`@${info.name}` expected ${expected}, got ${e.args.len()}"))
         return type_for_result(info.result, typed)
     }
     return match e.intrinsic {
         .Fields     -> {
-            check_struct_argument(e, typed, diags)
+            check_fields_call(e, typed, diags)
             type_for_result(info.result, typed)
         }
         .FieldIndex -> {
@@ -164,18 +167,24 @@ check_type_value :: fn(arg: AST.Expr, got: Type, diags: Diagnostic[*]) -> void {
     diags.push(typecheck_error(.TypeMismatch, arg.span, expected_got(TY_TYPE, got)))
 }
 
-// `@field(x, "name")` with a literal name on a struct or a union of structs reads
-// the field as `x.name` would, `@internal` and narrowing included. A name only
-// `@comptime for` unrolls, or a receiver that is neither (a type parameter), types
-// as unresolved : lowering resolves it once the name or the type is known.
+// `@field(x, "name")` reads the field as `x.name` would, `@internal` and narrowing
+// included ; `@field(x, f.name)`, in a loop over `@fields`, a field of the type the
+// loop's body is checked against (`looped_field_type`). Any other name is known to
+// nothing before the program runs.
 infer_field_intrinsic :: fn(
     e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diagnostic[*],
 ) -> Type {
     recv_ty :: typed.expr_types[e.args[0].id] else return TY_UNRESOLVED
-    if recv_ty !is UnionType && struct_backing(recv_ty) == null {
+    walked :: field_loop_of(e.args[1], typed)
+    if walked != null {
+        return looped_field_type(e, recv_ty, walked, typed, diags)
+    }
+    field_name :: AST.string_literal_text(e.args[1]) else {
+        diags.push(typecheck_error(.TypeMismatch, e.args[1].span,
+            "the name of a field is a string literal, or `f.name` in "
+                + "`@comptime for f in @fields(T)`"))
         return TY_UNRESOLVED
     }
-    field_name :: AST.string_literal_text(e.args[1]) else return TY_UNRESOLVED
     access :: AST.FieldExpr {
         .span = e.span,
         .target = e.args[0],

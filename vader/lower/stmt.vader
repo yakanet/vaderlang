@@ -526,6 +526,24 @@ comptime_for_reject :: fn(ctx: FnLowerCtx, span: Span, reason: string) -> Lowere
     }
 }
 
+// `around`, and the type parameter the body of `loop` was checked against bound to the
+// type of the field `element` describes: what the copy for `element` lowers under.
+field_loop_subst :: fn(
+    loop: FieldLoop, element: LoweredExpr, around: Substitution,
+) -> Substitution {
+    if element !is LoweredStructLit {
+        return around
+    }
+    described :: find_lowered_field(element.fields, "type") else return around
+    held :: described.value
+    if held !is LoweredTypeConst {
+        return around
+    }
+    bindings :: Map<i32, Type> {}
+    bindings[loop.field_type.id] = held.value
+    return merge_subst(around, substitution_of(bindings))
+}
+
 /// Unroll a `@comptime for x in <arr> { body }` at lower time.
 /// Returns a synthetic block whose stmts are the body lowered once
 /// per iter element, with the loop-var symbol bound to the per-iter
@@ -556,10 +574,18 @@ lower_comptime_for_in :: fn(ctx: FnLowerCtx, for_stmt: ForStmt, in_form: InFor) 
         .loop_id = for_stmt.id, .breaks_land = false, .continue_lands = false,
     })
     copies: LoweredBlock[*]: []
+    around :: ctx.subst
+    // Keyed by the resolver's own symbol, not an instance's clone.
+    written :: ctx.typed.resolved.idents[loop_var_span(in_form.loop_var, span).hash()]
+    walked :: if written == null { null } else { ctx.typed.resolved.field_loops[written.id] }
     for elt in arr_lit.elements {
         ctx.comptime_bindings[binding_symbol.id] = elt
+        if walked != null {
+            ctx.read_types_at(field_loop_subst(walked, elt, around))
+        }
         copies.push(lower_block(ctx, for_stmt.body, false, for_stmt.id))
     }
+    ctx.read_types_at(around)
     frame :: pop_jump_frame(ctx)
     for body in copies {
         unrolled.push_all(block_stmts_with_trailing(resumable_body(frame, body)))

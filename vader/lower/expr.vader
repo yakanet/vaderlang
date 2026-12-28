@@ -14,6 +14,7 @@
 module "vader/lower"
 
 import "std/collections"
+import "std/iter"
 import "std/string"
 import "vader/lower/ir"
 
@@ -540,47 +541,24 @@ declared_type_of_symbol :: fn(ctx: FnLowerCtx, symbol: Symbol) -> Type | null {
     return ctx.types.apply(raw)
 }
 
-// `target.field` off a union of structs, or null when `receiver` is no union whose
-// variants all place `field` at one offset.
+// `target.field` off a union of structs, whose variants the typecheck found to place
+// `field` at one offset, or null when `receiver` is no union of structs.
 lower_union_field :: fn(
-    ctx: FnLowerCtx,
     span: Span,
     type: Type,
     receiver: Type,
     target: LoweredExpr,
     field: string,
 ) -> LoweredExpr | null {
-    if receiver !is UnionType {
+    if receiver !is UnionType || receiver.variants.any_match((v) -> v !is StructType) {
         return null
     }
-    read :: union_field_read_type(ctx, type, receiver, field) else return null
     return LoweredUnionField {
         .span,
-        .type = read,
+        .type,
         .target,
         .field,
     }
-}
-
-// The type of `receiver.field`. A type the typecheck resolved means it checked the
-// layout, a union holding a variant that is no struct having no field. An
-// unresolved one, a name `@comptime for` substitutes, is checked here.
-union_field_read_type :: fn(
-    ctx: FnLowerCtx,
-    type: Type,
-    receiver: UnionType,
-    field: string,
-) -> Type | null {
-    if type is UnresolvedType {
-        declared :: union_common_field_type(receiver, field, ctx.typed) else return null
-        return laid_out_unions(declared)
-    }
-    for v in receiver.variants {
-        if v !is StructType {
-            return null
-        }
-    }
-    return type
 }
 
 // The field `expr` names, read or written in place: a union's common field, a
@@ -594,7 +572,6 @@ lower_field_access :: fn(ctx: FnLowerCtx, expr: FieldExpr, type: Type) -> Lowere
     lowered_target :: lower_expr(ctx, expr.target)
     receiver :: ctx.types.expr_type(expr.target)
     via_union :: lower_union_field(
-        ctx,
         expr.span,
         type,
         receiver,
@@ -656,16 +633,6 @@ narrowed_read_of :: fn(
         .type = use_type,
         .value = LoweredFieldAccess { ...access, .type = stored },
     }
-}
-
-// The typecheck's type for a field read, or the field's declared type where the
-// typecheck left it unresolved : a name `@comptime for` substitutes, a generic
-// instance.
-read_type_or_declared :: fn(type: Type, declared: Type) -> Type {
-    if type is UnresolvedType {
-        return declared
-    }
-    return type
 }
 
 // Read a captured binding's value back out of its cell.

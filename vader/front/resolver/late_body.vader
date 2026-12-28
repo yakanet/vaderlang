@@ -65,6 +65,7 @@ export resolve_late_body :: fn(
         .immutable_locals = resolved.immutable_locals,
         .fallback_names = resolved.fallback_names,
         .type_param_bounds = resolved.type_param_bounds,
+        .field_loops = resolved.field_loops,
         .loop_rebinds = resolved.loop_rebinds,
         .closure_rebound = resolved.closure_rebound,
         .mutable_decls = [],

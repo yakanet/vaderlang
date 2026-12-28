@@ -1,0 +1,219 @@
+// vader/front/typecheck/field_loop: the fields `@fields` walks, and the one a copy reads.
+//
+// The body of `@comptime for f in @fields(T, Bound)` is checked once, against a type
+// parameter standing for the type of the field a copy reads (`FieldLoop.field_type`),
+// held to `Bound`. What the body does with `@field(x, f.name)` is then what a
+// generic function may do with a value of its `T: Bound`, and every field must
+// implement the traits of `Bound`. A struct named here is held to them by the
+// typecheck ; one only an instance knows, by the lowering, which asks
+// `unmet_field_bounds` too.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "std/string"
+AST :: import "toolchain/ast"
+import "toolchain/diagnostics"
+import "vader/core/types"
+import "vader/front/resolver"
+
+/// Check `@fields(T, Bound)`: `T` is a struct, `Bound` names traits, and each field
+/// of `T` implements them. A `T` known only at an instance is left to the lowering.
+///
+/// @param e  the call, its arguments resolved.
+check_fields_call :: fn(
+    e: AST.IntrinsicCallExpr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    check_struct_argument(e, typed, diags)
+    if e.args.len() < 2 {
+        return
+    }
+    bound :: e.args[1]
+    if !check_bound_names_traits(bound, typed, diags) {
+        return
+    }
+    owner :: typed.type_expr_types[e.args[0].span.hash()] else return
+    if owner is StructType {
+        for unmet in unmet_field_bounds(owner, bound_traits(bound, typed.resolved), typed) {
+            diags.push(typecheck_error(.TraitNotSatisfied, bound.span, unmet))
+        }
+    }
+}
+
+/// Check at `impl_` the call `walk` of `@fields` in the default body of `member` it
+/// inherits, read with the types the impl binds: a struct, whose fields implement the
+/// traits of the bound. A call that names none of them was checked in the trait.
+///
+/// @param owner     the module of the trait, which writes `walk`.
+/// @param bindings  the type `impl_` gives `Self` and each parameter of the trait.
+/// @param member    the member, in the trait.
+check_inherited_fields :: fn(
+    walk: AST.IntrinsicCallExpr,
+    owner: ResolvedModule,
+    bindings: Map<i32, Type>,
+    member: AST.FnDecl,
+    impl_: AST.ImplDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    written :: type_from_expr(walk.args[0], owner, [])
+    if !type_contains_type_param(written) {
+        return
+    }
+    site :: AST.impl_trait_name_span(impl_)
+    walked :: substitute_map(written, bindings)
+    asker :: "the default body of `${member.name}` walks the fields"
+    if is_known_non_struct(walked) {
+        diags.push(
+            typecheck_error(
+                .TypeMismatch,
+                site,
+                "${asker} of a struct, got `${display_type(walked)}`",
+            ),
+        )
+        return
+    }
+    if walk.args.len() < 2 || walked !is StructType {
+        return
+    }
+    traits :: bound_traits(walk.args[1], owner).map((t) -> bound_instance(t, bindings)).collect()
+    for unmet in unmet_field_bounds(walked, traits, typed) {
+        diags.push(typecheck_error(.TraitNotSatisfied, site, "${unmet} ; ${asker}"))
+    }
+}
+
+// Whether every operand of the `&` chain `bound` is a trait, each other one
+// reported. `Int` is none: it is no trait a field implements.
+check_bound_names_traits :: fn(
+    bound: AST.Expr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> bool {
+    if bound is AST.BinaryExpr && bound.op == .BitAnd {
+        left :: check_bound_names_traits(bound.left, typed, diags)
+        return check_bound_names_traits(bound.right, typed, diags) && left
+    }
+    named :: type_from_expr(bound, typed.resolved, diags)
+    if named is TraitType {
+        return true
+    }
+    if named !is UnresolvedType {
+        diags.push(
+            typecheck_error(
+                .TypeMismatch,
+                bound.span,
+                "the bound of `@fields` names traits, joined by `&`, got `${display_type(named)}`",
+            ),
+        )
+    }
+    return false
+}
+
+/// What keeps each field of `owner` from implementing `traits`, one sentence per
+/// field and trait, in the order of the fields.
+///
+/// @param owner   a struct, or one of its instances.
+/// @param traits  the traits every field must implement.
+/// @param typed   the module asking.
+export unmet_field_bounds :: fn(
+    owner: StructType,
+    traits: TraitType[],
+    typed: TypedProgram,
+) -> string[*] {
+    unmet: string[*]: []
+    fields :: typed.struct_fields[owner.symbol.id] else return unmet
+    for [name, field] in fields {
+        held :: substitute_struct_args(field.ty, owner, typed)
+        for required in traits {
+            reason :: unmet_bound_reason(held, required, typed) else continue
+            place :: "field `${name}` of `${display_type(owner)}`"
+            if held is ArrayType && trait_key_of(required.symbol) == DISPLAY_TRAIT_KEY {
+                unmet.push("${place} is an array, which renders only when interpolated directly")
+            } else {
+                unmet.push("${place} must implement `${display_type(required)}`, and ${reason}")
+            }
+        }
+    }
+    return unmet
+}
+
+/// The loop over `@fields` whose variable `f` the argument `name` reads as `f.name`;
+/// null for any other expression.
+///
+/// @param name   the second argument of a `@field`.
+/// @param typed  the module that writes it.
+field_loop_of :: fn(name: AST.Expr, typed: TypedProgram) -> FieldLoop | null {
+    if name !is AST.FieldExpr || name.field != "name" {
+        return null
+    }
+    variable :: name.target
+    if variable !is AST.IdentExpr {
+        return null
+    }
+    sym :: typed.resolved.idents[variable.span.hash()] else return null
+    return typed.resolved.field_loops[sym.id]
+}
+
+/// The struct whose fields the loop `tp` belongs to walks, displayed ; null when `tp`
+/// stands for no field.
+///
+/// @param tp     a type parameter.
+/// @param typed  the module that reads it.
+walked_struct :: fn(tp: TypeParamType, typed: TypedProgram) -> string | null {
+    for [_, loop] in typed.resolved.field_loops {
+        if loop.field_type.id == tp.symbol.id {
+            walked :: typed.type_expr_types[loop.owner.span.hash()] else return null
+            return display_type(walked)
+        }
+    }
+    return null
+}
+
+// " ; write `@fields(P, Equals & Display)`", the bound that gives the trait `name` to the
+// fields a loop walks, when `tp` stands for one ; else empty.
+field_bound_note :: fn(tp: TypeParamType, name: string, typed: TypedProgram) -> string {
+    walked :: walked_struct(tp, typed) else return ""
+    asked: string[*]: []
+    bound :: typed.type_param_bound_traits[tp.symbol.id]
+    if bound != null {
+        for required in bound.traits {
+            asked.push(display_type(required))
+        }
+    }
+    asked.push(name)
+    return " ; write `@fields(${walked}, ${asked.join(" & ")})`"
+}
+
+/// The type of `@field(x, f.name)` in the loop `loop`, where `x` must be of the
+/// struct whose fields it walks.
+///
+/// @param e        the call.
+/// @param target   the type of `x`.
+/// @param loop     the loop `f` belongs to.
+looped_field_type :: fn(
+    e: AST.IntrinsicCallExpr,
+    target: Type,
+    loop: FieldLoop,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    walked :: typed.type_expr_types[loop.owner.span.hash()] else return TY_UNRESOLVED
+    if target is UnresolvedType || walked is UnresolvedType {
+        return TY_UNRESOLVED
+    }
+    held :: struct_backing(target)
+    if !equals_type(target, walked) && (held == null || !equals_type(held, walked)) {
+        diags.push(
+            typecheck_error(
+                .TypeMismatch,
+                e.args[0].span,
+                "the loop walks the fields of `${display_type(walked)}`, got `${display_type(target)}`",
+            ),
+        )
+        return TY_UNRESOLVED
+    }
+    return mk_type_param(loop.field_type)
+}

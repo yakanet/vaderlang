@@ -22,12 +22,15 @@ export IntrinsicArgKind :: enum(u8) {
     Unevaluated,
     /// The name of a parameter of the function, as written: neither resolved nor run.
     Parameter,
+    /// The traits a type parameter is held to, joined by `&`, as its declaration
+    /// writes them. A call may leave it out.
+    Bound,
 }
 
 /// Whether an argument of `kind` runs, so that what it lends or writes counts.
 export is_evaluated :: fn(kind: IntrinsicArgKind) -> bool = match kind {
-    .Value | .TypeValue               -> true
-    .Type | .Unevaluated | .Parameter -> false
+    .Value | .TypeValue                        -> true
+    .Type | .Unevaluated | .Parameter | .Bound -> false
 }
 
 /// What the compiler knows of an intrinsic: the data each `CompilerIntrinsic` carries.
@@ -125,8 +128,8 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
     Fields {
         .name      = "fields",
         .result    = "field_array",
-        .signature = "@fields(T: type) -> Field[*]",
-        .doc       = "The fields of the struct `T`, each a `Field` with a `name` and a `type`. Unrolled per field by `@comptime for f in @fields(T)`.",
+        .signature = "@fields(T: type, Bound) -> Field[*]",
+        .doc       = "The fields of the struct `T`, each a `Field` with a `name` and a `type`. Unrolled per field by `@comptime for f in @fields(T)`. `Bound`, which may be left out, names traits every field implements (`Display & Equals`), whose members `@field(x, f.name)` then has.",
     },
     // `@type_args(T)`: generic type-args of a struct / trait instance
     // as a `type[]`. Non-generic types yield `[]`.
@@ -213,12 +216,25 @@ export intrinsic_args :: fn(intrinsic: CompilerIntrinsic) -> IntrinsicArgKind[*]
     .Min          -> [.Type]
     .Max          -> [.Type]
     .TypeOf       -> [.Unevaluated]
-    .Fields       -> [.Type]
+    .Fields       -> [.Type, .Bound]
     .TypeArgs     -> [.Type]
     .Field        -> [.Value, .Value]
     .Decorator    -> [.Unevaluated, .Type]
     .CallSite     -> []
     .CLength      -> [.Parameter]
+}
+
+/// How many arguments a call of `intrinsic` writes at least: all but a bound.
+///
+/// @param intrinsic  the intrinsic called.
+export required_argument_count :: fn(intrinsic: CompilerIntrinsic) -> i64 {
+    required: i64 = 0
+    for kind in intrinsic_args(intrinsic) {
+        if kind != .Bound {
+            required += 1
+        }
+    }
+    return required
 }
 
 /// Whether `intrinsic` stands only as the whole default of a parameter: its value
@@ -261,4 +277,10 @@ test_intrinsic_named_refuses_an_unknown_name :: fn() -> void {
 test_arg_kind_past_the_declared_arguments_is_a_value :: fn() -> void {
     assert(arg_kind(.SizeOf, 0) == .TypeValue, "size_of reads a type value")
     assert(arg_kind(.SizeOf, 3) == .Value, "past its arguments")
+}
+
+@test
+test_required_argument_count_leaves_a_bound_out :: fn() -> void {
+    assert_eq(required_argument_count(.Fields), 1)
+    assert_eq(required_argument_count(.FieldIndex), 2)
 }

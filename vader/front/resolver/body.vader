@@ -83,15 +83,31 @@ export ResolvedFile :: struct {
     /// it. Any call may run that lambda, so a narrowing of one does not survive
     /// a call.
     closure_rebound: Set<i32>
-    /// `Symbol.id -> bound TypeExpr` for every TypeParam minted with
-    /// an explicit `T: Trait` clause. Lets downstream consumers
-    /// dispatch trait methods on bounded type parameters.
-    type_param_bounds: Map<i32, AST.Expr>
+    /// The bound of every type parameter that has one, by its symbol id.
+    type_param_bounds: Map<i32, DeclaredBound>
     /// Each trait's `Self` as its default bodies read it, by the trait's symbol id.
     trait_self_params: Map<i32, Symbol>
+    /// Each loop over `@fields`, by its variable's symbol id.
+    field_loops: Map<i32, FieldLoop>
     /// R-code diagnostics emitted during body resolution
     /// (unresolved ident, reserved name, ...).
     diags: Diagnostic[*]
+}
+
+/// A type parameter and the bound it is held to.
+export DeclaredBound :: struct {
+    parameter: Symbol
+    /// The traits, as written: `Add & Contains<i32>`.
+    bound:     AST.Expr
+}
+
+/// A `@comptime for f in @fields(T, Bound)`.
+export FieldLoop :: struct {
+    /// The type parameter standing for the type of the field a copy of the body
+    /// reads, held to `Bound`: the body is checked once against it.
+    field_type: Symbol
+    /// `T`, as written.
+    owner:      AST.Expr
 }
 
 /// Build a `ResolvedFile` for `program`. `top_level_seed` provides
@@ -134,7 +150,7 @@ export resolve_module_programs :: fn(
         .file_scopes,
         .idents = Map<u64, Symbol> {},
         .immutable_locals = Map<i32, ConstLocal> {},
-        .type_param_bounds = Map<i32, AST.Expr> {},
+        .type_param_bounds = Map<i32, DeclaredBound> {},
         .mutable_decls = [],
         .reassigned = Set<i32> {},
         .diags = [],
@@ -162,6 +178,7 @@ export resolve_module_programs :: fn(
         .closure_rebound = state.closure_rebound,
         .type_param_bounds = state.type_param_bounds,
         .trait_self_params = state.trait_self_params,
+        .field_loops = state.field_loops,
         .diags = state.diags,
     }
 }
@@ -172,7 +189,7 @@ ResolveState :: struct {
     idents:           Map<u64, Symbol>
     immutable_locals: Map<i32, ConstLocal>
     fallback_names:   Map<i32, Symbol> = Map<i32, Symbol> {}
-    type_param_bounds: Map<i32, AST.Expr>
+    type_param_bounds: Map<i32, DeclaredBound>
     /// W0015 candidates, in declaration order: one entry per `:=` statement.
     mutable_decls:    MutableDecl[*]
     /// Symbol ids an assignment rebinds. Read once the file is walked.
@@ -190,6 +207,7 @@ ResolveState :: struct {
     lambda_frame:     i32 | null = null
     closure_rebound:  Set<i32> = Set<i32> {}
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
+    field_loops:      Map<i32, FieldLoop> = Map<i32, FieldLoop> {}
     /// The `Self` of the trait whose members are being walked ; null elsewhere.
     trait_self:       Symbol | null = null
     /// The parameters of the function whose defaults are being walked: a default
@@ -348,8 +366,13 @@ bind_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
 declare_type_param :: fn(self: ResolveState, tp: AST.TypeParam) -> Symbol {
     sym :: self.bind_type_param(tp)
     bound :: tp.bound else return sym
-    self.type_param_bounds[sym.id] = self.checked_bound(tp, bound)
+    self.bound_by(sym, self.checked_bound(tp, bound))
     return sym
+}
+
+// Hold the type parameter `parameter` to `bound`.
+bound_by :: fn(self: ResolveState, parameter: Symbol, bound: AST.Expr) -> void {
+    self.type_param_bounds[parameter.id] = DeclaredBound { .parameter, .bound }
 }
 
 // R2042 on a union in `tp`'s bound : a `null` member belongs where `T` is used, not
@@ -515,7 +538,7 @@ declare_trait_self :: fn(self: ResolveState, d: AST.TraitDecl) -> Symbol | null 
     }
     sym :: self.mint_local(.TypeParam, "Self", d.name_span)
     self.idents[d.name_span.hash()] = trait_sym
-    self.type_param_bounds[sym.id] = trait_self_bound(d)
+    self.bound_by(sym, trait_self_bound(d))
     self.trait_self_params[trait_sym.id] = sym
     return sym
 }
@@ -858,6 +881,9 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
                     sym :: self.bind_local_checked(.Local, nv.name, nv.span)
                     self.idents[nv.span.hash()] = sym
                     self.declare_loop_local(sym)
+                    if s.is_comptime {
+                        self.declare_field_loop(sym, f.iter)
+                    }
                 }
                 is AST.DestructureVar -> {
                     bound: Symbol[*]: []
@@ -884,6 +910,19 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
     if self.loop_depth == 0 {
         self.rebind_log.clear()
     }
+}
+
+// Note the loop of `variable` over `iter` when it walks the fields of a struct,
+// `@fields(T)` or `@fields(T, Bound)`.
+declare_field_loop :: fn(self: ResolveState, variable: Symbol, iter: AST.Expr) -> void {
+    if iter !is AST.IntrinsicCallExpr || iter.intrinsic != .Fields || iter.args.is_empty() {
+        return
+    }
+    field_type :: self.mint_local(.TypeParam, "${variable.name}.type", iter.span)
+    if iter.args.len() > 1 {
+        self.bound_by(field_type, iter.args[1])
+    }
+    self.field_loops[variable.id] = FieldLoop { .field_type, .owner = iter.args[0] }
 }
 
 // ---- W0015 : a `:=` nothing reassigns -------------------------------------
