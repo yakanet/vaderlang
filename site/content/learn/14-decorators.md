@@ -1,6 +1,6 @@
 # Decorators
 
-A decorator is a mark written with `@` above a declaration. The compiler has its own, which act on the program as it compiles. A program declares others; they do nothing until a build plugin reads them.
+A decorator is a mark written with `@` above a declaration. The compiler has its own, which act on the program as it compiles. A program declares others; they do nothing until a trait or a build plugin reads them.
 
 ## The compiler's decorators
 
@@ -58,6 +58,43 @@ ada, grace
 ```
 
 `repeatable = true` lets `@Route` be written twice. The compiler checks the place, the arguments and their types of each. The rules: §12 *Declaring a decorator*, §12 *Writing a declared decorator*.
+
+## A trait that reads them
+
+A trait can go through the fields of a struct and read what is written above each ([Compile time](/learn/11-compile-time/)). `ToJson`, in `json`, is one: `@auto(ToJson)` gives a struct its JSON text, `@json_name` renames a field, and `@json_skip` leaves one out.
+
+```vader
+# module "main"
+# import "std/console"
+import "json"
+
+@auto(ToJson)
+User :: struct {
+    @json_name("user_id")
+    id: i64
+    nick: string | null
+    tags: string[*]
+    @json_skip
+    password: string
+}
+
+main :: fn() -> i32 {
+    user :: User {
+        .id = 7,
+        .nick = null,
+        .tags = ["admin"],
+        .password = "secret",
+    }
+    println(user.to_json())
+    return 0
+}
+```
+
+```text
+{"user_id":7,"nick":null,"tags":["admin"]}
+```
+
+A field whose type has no JSON form is an error, unless it is under `@json_skip`. An enum or any other type writes its own `implements ToJson`.
 
 ## A plugin that reads them
 

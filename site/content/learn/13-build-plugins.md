@@ -202,39 +202,6 @@ The generated code is written under `build/generated/`, where it can be read. A 
 
 ## Sharing a plugin
 
-A plugin is a type: put it in a module of a library, and a driver plugs it in with an import. So is a source stage, which writes code while the build loads the project, before anything is checked: `json/derive` is one, making each struct marked `@json` implement `ToJson`, whose `to_json()` writes its text. The decorators come from `json`, the module the program imports: `@json_name("key")` renames a field, `@json_skip` leaves one out. Declaring your own and reading them: *Decorators*.
+A plugin is a type: put it in a module of a library, and a driver plugs it in with an import. So is a source stage, which writes code while the build loads the project, before anything is checked. The rules: §11 *Plugins*, §11 *Source stages* and §11 *Body stages*.
 
-```vader
-# module "app"
-# import "std/console"
-import "json"
-
-@json
-Point :: struct {
-    x: i32
-    y: i32
-}
-
-main :: fn() -> i32 {
-    println(Point { .x = 1, .y = 2 }.to_json())
-    return 0
-}
-```
-
-```text
-{"x":1,"y":2}
-```
-
-```vader
-import "json/derive"
-import "toolchain/build"
-
-build :: fn(args: string[]) -> i32 {
-    ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
-    ctx.use(JsonDerive {})
-    return ctx.emit_native()
-}
-```
-
-A key may be computed at compile time, `@json_name(@comptime ...)`: a source stage reads a decorator as written, so `json/derive` is a body stage too, which writes each serialiser once the values are known. The rules: §11 *Plugins*, §11 *Source stages* and §11 *Body stages*.
+Code that only goes through the fields of a struct needs neither: a trait does it, with no `build.vader`. See [Decorators](/learn/14-decorators/).

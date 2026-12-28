@@ -1,42 +1,30 @@
-// json/decorators: what a program writes for `json/derive` to read.
-//
-// The decorators live in the runtime module, which a program imports, and the
-// source stage that reads them in `json/derive`, which only a build driver
-// imports.
-// They compile to nothing: importing them costs the program nothing.
+// json/decorators: what a struct says of its fields, read by the default body of
+// `ToJson`.
 
 module "json"
-
-/// Give the struct below a JSON serialiser, written by `json/derive`.
-///
-/// @example
-///   @json
-///   Point :: struct {
-///       x: i32
-///       y: i32
-///   }
-export json :: decorator(.Struct) {}
 
 /// The key the field below takes in JSON, in place of its name.
 ///
 /// @example
-///   @json
+///   @auto(ToJson)
 ///   User :: struct {
 ///       @json_name("user_id")
 ///       id: i64
 ///   }
+///   User { .id = 7 }.to_json()   // "{\"user_id\":7}"
 export json_name :: decorator(.Field) {
     /// The key.
     name: string
 }
 
-/// Leave the field below out of the JSON a serialiser writes.
+/// Leave the field below out of the JSON of its struct. Its type needs no JSON form.
 ///
 /// @example
-///   @json
+///   @auto(ToJson)
 ///   Session :: struct {
 ///       user:  string
 ///       @json_skip
 ///       token: string
 ///   }
+///   Session { .user = "ada", .token = "x" }.to_json()   // "{\"user\":\"ada\"}"
 export json_skip :: decorator(.Field) {}

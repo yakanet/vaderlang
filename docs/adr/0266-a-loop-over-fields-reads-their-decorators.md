@@ -36,7 +36,7 @@ of `@fields` held every field, one the body skips included.
 - **Holding a field to the bound only where its copy uses it**, whatever the condition.
   The error would come from the copy, after the typecheck, and the bound would no longer
   say what the trait asks of a struct.
-- **A stage in the build driver**, as `json/derive` is. It reads the syntax alone, so it
+- **A stage in the build driver**, as `json/derive` was. It reads the syntax alone, so it
   maps no field whose type it does not know by name, and it needs a `build.vader`.
 
 ## Consequences

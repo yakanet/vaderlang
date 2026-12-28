@@ -9,8 +9,8 @@
 //
 // Numbers are stored as `f64`: fine for the compiler's use cases
 // (manifests, diagnostics) but loses precision past 2^53. A type with a JSON
-// form implements `ToJson` (`encode.vader`), which `json/derive` writes for a
-// struct marked `@json`.
+// form implements `ToJson` (`encode.vader`), which `@auto(ToJson)` writes for a
+// struct from its fields.
 
 module "json"
 

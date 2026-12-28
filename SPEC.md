@@ -3578,7 +3578,7 @@ build :: fn(args: string[]) -> i32 {
 ```
 
 - A plugin reports and generates as a driver does.
-- A library can ship a plugin, or a source stage (below).
+- A library can ship a plugin, or a source stage (below), which the driver imports and plugs.
 - Plugins are read when the stream starts, like the rest of the configuration.
 - In `.Describe` mode the stream builds nothing, and the plugins hear nothing.
 - Starting a build from inside a plugin is an error.
@@ -3627,7 +3627,6 @@ build :: fn(args: string[]) -> i32 {
 - A module the text of a stage imports joins the program, even when nothing else imports it, and the stages run on it in turn.
 - A stage named like another, the compiler's included, or stages that wait on one another, are an error, and nothing is compiled.
 - A value that is a plugin and stages at once is plugged as each.
-- A library can ship a stage: `ctx.use(JsonDerive {})`, from `json/derive`, makes each struct marked `@json` implement `ToJson` of `json` (`to_json_value()`, `to_json()`), which `@json_name("key")` and `@json_skip` above a field shape. The impl is written into the struct's module, and adds no name to it. The program imports the decorators it writes from `json`. A key may be computed at compile time (`@json_name(@comptime postal("code"))`): `JsonDerive` is a body stage too, which writes each serialiser once the values are known (*Body stages*, below).
 - A command that reads the project once the driver is done, such as `vader run`, `vader test` or the language server, takes what each stage wrote in the last build. When a stage's files have changed since, the compiler warns, and still uses that code until the next build.
 
 #### Body stages

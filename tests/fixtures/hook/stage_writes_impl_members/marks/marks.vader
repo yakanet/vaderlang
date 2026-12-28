@@ -1,0 +1,17 @@
+// marks: the decorator the stage of the driver reads, and the trait it implements.
+
+module "marks"
+
+/// A struct rendered under a title.
+export Titled :: decorator(.Struct) {
+    /// What its text starts with.
+    title: string
+}
+
+/// A value with a text.
+export Rendered :: trait {
+    /// Its text.
+    render :: fn(self) -> string
+    /// Its text, twice.
+    twice :: fn(self) -> string = "${self.render()} ${self.render()}"
+}

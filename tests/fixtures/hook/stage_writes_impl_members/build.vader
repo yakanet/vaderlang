@@ -1,0 +1,75 @@
+// A driver whose stage writes an impl per struct under `@Titled`, into the module of the
+// struct, its member without a body: the body stage gives it once the comptime has
+// computed the title, a body per struct of each module.
+
+import "std/iter"
+import "std/string_builder"
+import "toolchain/build"
+import "toolchain/diagnostics"
+import "toolchain/lexer"
+import "toolchain/span"
+import "toolchain/stage"
+AST :: import "toolchain/ast"
+
+// Implements `Rendered` for each struct under `@Titled`: its title, then its fields.
+Titles :: struct {}
+
+Titles implements SourceStage {
+    describe :: fn(self) -> SourceSpec = SourceSpec {
+        .name = "titles",
+        .given = [DecoratorOrigin { .module = "marks", .name = "Titled" }],
+    }
+
+    run :: fn(self, input: Sources) -> Generated {
+        out :: StringBuilder {}
+        out.append("Marks :: import \"marks\"\n")
+        anchors: Span[*]: []
+        for file in input.files {
+            for d in file.decls.filter_is<AST.StructDecl>() {
+                marker :: AST.find_declared_decorator(d.decorators, "marks", "Titled") else continue
+                out.append("\n${d.name} implements Marks.Rendered {\n")
+                out.append("    render :: fn(self) -> string\n}\n")
+                anchors.push(marker.span)
+            }
+        }
+        if anchors.is_empty() {
+            return Generated {}
+        }
+        return Generated { .text = out.to_string(), .anchors }
+    }
+}
+
+Titles implements BodyStage {
+    describe :: fn(self) -> BodySpec = BodySpec { .name = "titles" }
+
+    run :: fn(self, input: BodyRequest) -> Body {
+        structs :: input.declarations.filter_is<AST.StructDecl>().collect()
+        owner :: input.owner
+        target :: if owner == null { null } else { AST.impl_type_name(owner) }
+        d :: structs.find((s) -> s.name == target) else return no_body(input, "no struct")
+        marker :: AST.find_declared_decorator(d.decorators, "marks", "Titled")
+            else return no_body(input, "no `@Titled`")
+        title :: AST.argument_named(marker, "title", 0) else return no_body(input, "no title")
+        text :: AST.string_literal_text(title) else return no_body(input, "a title not computed")
+        out :: StringBuilder {}
+        out.append("{\n    return ${quote_vader(text)}")
+        for f in AST.held_fields(d, structs, []) {
+            out.append("\n        + \" ${f.name}=\${self.${f.name}}\"")
+        }
+        out.append("\n}")
+        return Body { .text = out.to_string() }
+    }
+}
+
+// An empty body, and why at the function.
+no_body :: fn(input: BodyRequest, reason: string) -> Body = Body {
+    .text = "{ return \"\" }",
+    .diagnostics = [hook_error(.HookReport, input.decl.name_span, reason)],
+}
+
+build :: fn(args: string[]) -> i32 {
+    ctx :: new_build_context(args)
+    ctx.add_entry("app", "src/main.vader")
+    ctx.use(Titles {})
+    return ctx.emit_native()
+}

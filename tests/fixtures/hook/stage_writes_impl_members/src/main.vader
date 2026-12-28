@@ -1,0 +1,62 @@
+// A project whose impls are written by a stage of its driver: no `render` is written in
+// this tree. Each body comes once the comptime has run, so the title of `Address` is the
+// value `spelled` computes.
+
+module "app"
+
+import "geo"
+import "marks"
+import "std/console"
+
+spelled :: fn(name: string) -> string = "the ${name}"
+
+@Titled(@comptime spelled("address"))
+Address :: struct {
+    city: string
+    zip: i32
+}
+
+// Its own fields and those `...Address` brings, in the order it writes them.
+@Titled("office")
+Office :: struct {
+    name: string
+    ...Address
+    floor: i32
+}
+
+headquarters :: fn() -> Office = Office {
+    .name = "HQ",
+    .city = "Lyon",
+    .zip = 69001,
+    .floor = 3,
+}
+
+main :: fn() -> i32 {
+    println(Address { .city = "Lyon", .zip = 69001 }.render())
+    println(headquarters().render())
+    return 0
+}
+
+// ---- tests ----------------------------------------------------------------
+//
+// `vader test` replays what the stage wrote in the last build (`build/stages/`): before a
+// build `render` is an error, so these tests prove that the stage ran.
+
+import "std/testing"
+
+@test
+test_each_struct_has_the_title_its_decorator_computes :: fn() -> void {
+    address :: Address { .city = "Lyon", .zip = 1 }
+    assert_eq(address.render(), "the address city=Lyon zip=1")
+    assert_eq(address.twice(), "the address city=Lyon zip=1 the address city=Lyon zip=1")
+}
+
+@test
+test_a_spread_struct_renders_the_fields_its_base_brings :: fn() -> void {
+    assert_eq(headquarters().render(), "office name=HQ city=Lyon zip=69001 floor=3")
+}
+
+@test
+test_a_struct_of_another_module_has_its_own_impl :: fn() -> void {
+    assert_eq(Point { .lat = 45.5, .lon = 4.0 }.render(), "point lat=45.5 lon=4.0")
+}

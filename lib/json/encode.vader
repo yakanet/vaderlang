@@ -1,24 +1,252 @@
 // json/encode: a value with a JSON form.
 //
-// `json/derive` gives each struct marked `@json` an impl of `ToJson`, written
-// into the struct's module; a type can also implement it by hand. The impl adds
-// no name to the module, and reaches every module that sees the type.
+// `@auto(ToJson)` gives a struct the object of its fields, written by the default body
+// of the trait: each field goes through the impl of its own type. Below are the impls of
+// the types a field is made of ; any other type writes its own.
 
 module "json"
 
-/// A value with a JSON form.
+import "std/collections"
+
+/// A value with a JSON form. A struct takes it from its fields, `@auto(ToJson)`: an
+/// object with one entry per field, under its name or the key `@json_name` gives,
+/// without those under `@json_skip`. Each field has a JSON form itself: a number, a
+/// `string`, a `bool`, an array, a `Map` whose keys implement `Display`, a union of
+/// these, `null` included, or a type that implements the trait.
 ///
 /// @example
+///   @auto(ToJson)
+///   Point :: struct {
+///       x: i32
+///       label: string | null
+///   }
+///   Point { .x = 1, .label = null }.to_json()   // "{\"x\":1,\"label\":null}"
+///
 ///   Celsius :: struct {
 ///       degrees: f64
 ///   }
 ///   Celsius implements ToJson {
 ///       to_json_value :: fn(self) -> JsonValue = JsonNumber(self.degrees)
 ///   }
-///   Celsius { .degrees = 21.5 }.to_json()   // "21.5"
+///   Celsius { .degrees = 21.5 }.to_json()       // "21.5"
 export ToJson :: trait {
     /// The value as a JSON tree.
-    to_json_value :: fn(self) -> JsonValue
+    to_json_value :: fn(self) -> JsonValue {
+        entries :: Map<string, JsonValue> {}
+        @comptime for f in @fields(Self, ToJson) {
+            if @decorator(f, json_skip) != null {
+                continue
+            }
+            entries[key_of(f.name, @decorator(f, json_name))] = @field(self, f.name).to_json_value()
+        }
+        return JsonObject { .entries = entries }
+    }
     /// Its JSON text, compact.
     to_json :: fn(self) -> string = stringify(self.to_json_value())
+}
+
+// The key of the field `name`, which `renamed` gives when it carries one.
+key_of :: fn(name: string, renamed: json_name | null) -> string {
+    if renamed == null {
+        return name
+    }
+    return renamed.name
+}
+
+// ---- the types a field is made of -----------------------------------------
+
+i8 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+i16 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+i32 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+i64 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+u8 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+u16 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+u32 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+u64 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+f32 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+f64 implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNumber(f64(self))
+}
+
+string implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonString(self)
+}
+
+bool implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonBool(self)
+}
+
+null implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = JsonNull {}
+}
+
+T[] implements<T: ToJson> ToJson {
+    to_json_value :: fn(self) -> JsonValue {
+        items: JsonValue[*]: []
+        for item in self {
+            items.push(item.to_json_value())
+        }
+        return JsonArray { .items }
+    }
+}
+
+// The key is the text its `Display` gives: two keys of one text leave the last entry.
+Map<K, V> implements<K: Hash & Equals & Display, V: ToJson> ToJson {
+    to_json_value :: fn(self) -> JsonValue {
+        entries :: Map<string, JsonValue> {}
+        for [key, value] in self {
+            entries[key.to_string()] = value.to_json_value()
+        }
+        return JsonObject { .entries = entries }
+    }
+}
+
+JsonNull implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = self
+}
+
+JsonArray implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = self
+}
+
+JsonObject implements ToJson {
+    to_json_value :: fn(self) -> JsonValue = self
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+@auto(ToJson)
+Address :: struct {
+    city: string
+    @json_name("postal_code")
+    zip: i32
+}
+
+Handle :: struct {
+    slot: i32
+}
+
+@auto(ToJson)
+Person :: struct {
+    name: string
+    active: bool
+    home: Address | null
+    contact: string | i64
+    ...Address
+    @json_skip
+    handle: Handle = Handle { .slot = 0 }
+}
+
+@auto(ToJson)
+Shelf :: struct<T> {
+    items: T[*]
+    corners: f64[2]
+    rows: u8[][]
+    stock: Map<string, T>
+}
+
+@auto(ToJson)
+Reply :: struct {
+    body: JsonValue
+}
+
+UserId :: i64
+
+@auto(ToJson)
+Account :: struct {
+    id: UserId
+}
+
+@test
+test_to_json_writes_each_field_under_its_key :: fn() -> void {
+    assert_eq(
+        Address { .city = "L\"yon", .zip = 69001 }.to_json(),
+        r"""{"city":"L\"yon","postal_code":69001}""",
+    )
+}
+
+@test
+test_to_json_of_a_map_takes_the_text_of_its_keys :: fn() -> void {
+    names :: Map<i32, string> {}
+    names[3] = "three"
+    assert_eq(names.to_json(), r"""{"3":"three"}""")
+}
+
+@test
+test_to_json_of_a_nullable_a_union_and_a_spread :: fn() -> void {
+    person :: Person {
+        .name = "Ada",
+        .active = true,
+        .home = null,
+        .contact = 7,
+        .city = "Lyon",
+        .zip = 1,
+    }
+    assert_eq(
+        person.to_json(),
+        r"""{"name":"Ada","active":true,"home":null,"contact":7,"city":"Lyon","postal_code":1}""",
+    )
+    person.home = Address { .city = "Nice", .zip = 2 }
+    person.contact = "ada"
+    assert_eq(
+        person.to_json(),
+        r"""{"name":"Ada","active":true,"home":{"city":"Nice","postal_code":2},"contact":"ada","city":"Lyon","postal_code":1}""",
+    )
+}
+
+@test
+test_to_json_of_arrays_and_maps_of_a_generic_struct :: fn() -> void {
+    stock :: Map<string, i32> {}
+    stock["a"] = 1
+    shelf :: Shelf<i32> {
+        .items = [1, 2],
+        .corners = [0.5, 1.0],
+        .rows = [[1], []],
+        .stock = stock,
+    }
+    assert_eq(
+        shelf.to_json(),
+        r"""{"items":[1,2],"corners":[0.5,1],"rows":[[1],[]],"stock":{"a":1}}""",
+    )
+}
+
+@test
+test_to_json_keeps_a_json_value :: fn() -> void {
+    body :: parse("[null, {\"a\": true}, \"x\", 1.5]") else panic("the text is JSON")
+    assert_eq(Reply { .body }.to_json(), r"""{"body":[null,{"a":true},"x",1.5]}""")
+}
+
+@test
+test_to_json_of_a_distinct_is_that_of_its_backing :: fn() -> void {
+    assert_eq(Account { .id = UserId(7) }.to_json(), r"""{"id":7}""")
 }

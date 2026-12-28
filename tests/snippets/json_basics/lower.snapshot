@@ -54,13 +54,37 @@
     fn json$JsonNumber$Equals$equals$guard
     fn json$JsonString$Equals$equals
     fn json$JsonString$Equals$equals$guard
+    fn json.JsonArray.to_json  // json$JsonArray$ToJson$to_json
+    fn json.JsonArray.to_json_value  // json$JsonArray$ToJson$to_json_value
+    fn json.JsonNull.to_json  // json$JsonNull$ToJson$to_json
+    fn json.JsonNull.to_json_value  // json$JsonNull$ToJson$to_json_value
+    fn json.JsonObject.to_json  // json$JsonObject$ToJson$to_json
+    fn json.JsonObject.to_json_value  // json$JsonObject$ToJson$to_json_value
+    fn json.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.to_json  // json$std_collections$Map$ToJson$to_json__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn json.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.to_json_value  // json$std_collections$Map$ToJson$to_json_value__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     fn json.advance  // json$advance
     fn json.at_end  // json$at_end
+    fn json.bool.to_json  // json$bool$ToJson$to_json
+    fn json.bool.to_json_value  // json$bool$ToJson$to_json_value
     fn json.decode_unicode_escape  // json$decode_unicode_escape
     fn json.escape_of  // json$escape_of
     fn json.expect_byte  // json$expect_byte
+    fn json.f32.to_json  // json$f32$ToJson$to_json
+    fn json.f32.to_json_value  // json$f32$ToJson$to_json_value
+    fn json.f64.to_json  // json$f64$ToJson$to_json
+    fn json.f64.to_json_value  // json$f64$ToJson$to_json_value
     fn json.fail  // json$fail
+    fn json.i16.to_json  // json$i16$ToJson$to_json
+    fn json.i16.to_json_value  // json$i16$ToJson$to_json_value
+    fn json.i32.to_json  // json$i32$ToJson$to_json
+    fn json.i32.to_json_value  // json$i32$ToJson$to_json_value
+    fn json.i64.to_json  // json$i64$ToJson$to_json
+    fn json.i64.to_json_value  // json$i64$ToJson$to_json_value
+    fn json.i8.to_json  // json$i8$ToJson$to_json
+    fn json.i8.to_json_value  // json$i8$ToJson$to_json_value
     fn json.match_keyword  // json$match_keyword
+    fn json.null.to_json  // json$null$ToJson$to_json
+    fn json.null.to_json_value  // json$null$ToJson$to_json_value
     fn json.parse  // json$parse
     fn json.parse_array  // json$parse_array
     fn json.parse_bool  // json$parse_bool
@@ -73,7 +97,17 @@
     fn json.peek_byte  // json$peek_byte
     fn json.read_hex4  // json$read_hex4
     fn json.skip_ws  // json$skip_ws
+    fn json.string.to_json  // json$string$ToJson$to_json
+    fn json.string.to_json_value  // json$string$ToJson$to_json_value
     fn json.stringify  // json$stringify
+    fn json.u16.to_json  // json$u16$ToJson$to_json
+    fn json.u16.to_json_value  // json$u16$ToJson$to_json_value
+    fn json.u32.to_json  // json$u32$ToJson$to_json
+    fn json.u32.to_json_value  // json$u32$ToJson$to_json_value
+    fn json.u64.to_json  // json$u64$ToJson$to_json
+    fn json.u64.to_json_value  // json$u64$ToJson$to_json_value
+    fn json.u8.to_json  // json$u8$ToJson$to_json
+    fn json.u8.to_json_value  // json$u8$ToJson$to_json_value
     fn json.write_array  // json$write_array
     fn json.write_indent  // json$write_indent
     fn json.write_number  // json$write_number
@@ -160,6 +194,7 @@
     fn std.core.shortest_f64  // std_core$shortest_f64
     fn std.core.shortest_f64_at  // std_core$shortest_f64_at
     fn std.core.string.mul  // std_core$string$Mul$mul
+    fn std.core.string.to_string  // std_core$string$Display$to_string
     fn std.core.umul128  // std_core$umul128
     fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool

@@ -1,0 +1,12 @@
+// geo: a module whose struct gets its impl here, and is rendered from `app`.
+
+module "geo"
+
+import "marks"
+
+/// A point on a map.
+@Titled("point")
+export Point :: struct {
+    lat: f64
+    lon: f64
+}

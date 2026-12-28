@@ -970,8 +970,8 @@ test_configure_frame_round_trips :: fn() -> void {
 @test
 test_configure_frame_carries_the_descriptions_of_the_stages :: fn() -> void {
     spec :: SourceSpec {
-        .name = "json",
-        .given = [DecoratorOrigin { .module = "json", .name = "json" }],
+        .name = "titles",
+        .given = [DecoratorOrigin { .module = "marks", .name = "Titled" }],
         .generates = [DecoratedWith { .marker = .Auto }],
     }
     sent :: ConfigureFrame {
@@ -991,9 +991,9 @@ test_configure_frame_carries_the_descriptions_of_the_stages :: fn() -> void {
     }
     assert_eq(received.stages.len(), 1)
     back :: received.stages[0]
-    assert_eq(back.name, "json")
+    assert_eq(back.name, "titles")
     given :: back.given[0]
-    assert(given is DecoratorOrigin && given.module == "json" && given.name == "json", "given")
+    assert(given is DecoratorOrigin && given.module == "marks" && given.name == "Titled", "given")
     generates :: back.generates[0]
     assert(generates is DecoratedWith && generates.marker == .Auto, "generates")
 }
