@@ -32,10 +32,10 @@ void* __const_vader_pipeline$UNKNOWN_NAME_IDS(void) {
 	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l1)
 	t0 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l1);
 	l4 = ((vader_struct_toolchain_diagnostics$CodeInfo_t*) t0)->f_id;
-	vader_array_t* _a3_arr = vader_array_new(421u, 3u, VADER_ARRAY_KIND_BOXED, 1124u);
-	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 2u] = vader_box_string(1124u, l4);
-	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 1u] = vader_box_string(1124u, l3);
-	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 0u] = vader_box_string(1124u, l2);
+	vader_array_t* _a3_arr = vader_array_new(425u, 3u, VADER_ARRAY_KIND_BOXED, 1132u);
+	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 2u] = vader_box_string(1132u, l4);
+	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 1u] = vader_box_string(1132u, l3);
+	vader_array_box_slots(_a3_arr->buf)[vader_array_offset(_a3_arr) + 0u] = vader_box_string(1132u, l2);
 	t0 = (void*) _a3_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
