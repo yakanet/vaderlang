@@ -7,6 +7,10 @@ typedef struct vader_struct_system_posix$LinuxArm64Stat_t vader_struct_system_po
 typedef struct vader_struct_system_posix$LinuxDirent_t vader_struct_system_posix$LinuxDirent_t;
 typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
+typedef struct vader_struct_system_posix$Winsize_t vader_struct_system_posix$Winsize_t;
+typedef struct vader_struct_system_windows$ConsoleScreenBufferInfo_t vader_struct_system_windows$ConsoleScreenBufferInfo_t;
+typedef struct vader_struct_system_windows$Coord_t vader_struct_system_windows$Coord_t;
+typedef struct vader_struct_system_windows$SmallRect_t vader_struct_system_windows$SmallRect_t;
 
 struct vader_struct_system_posix$DarwinDirent_t {
 	vader_obj_header_t header;
@@ -77,6 +81,33 @@ struct vader_struct_system_posix$Timespec_t {
 	int64_t f_tv_sec;
 	int64_t f_tv_nsec;
 };
+struct vader_struct_system_posix$Winsize_t {
+	vader_obj_header_t header;
+	uint16_t f_ws_row;
+	uint16_t f_ws_col;
+	uint16_t f_ws_xpixel;
+	uint16_t f_ws_ypixel;
+};
+struct vader_struct_system_windows$ConsoleScreenBufferInfo_t {
+	vader_obj_header_t header;
+	void* f_dwSize;
+	void* f_dwCursorPosition;
+	uint16_t f_wAttributes;
+	void* f_srWindow;
+	void* f_dwMaximumWindowSize;
+};
+struct vader_struct_system_windows$Coord_t {
+	vader_obj_header_t header;
+	int16_t f_X;
+	int16_t f_Y;
+};
+struct vader_struct_system_windows$SmallRect_t {
+	vader_obj_header_t header;
+	int16_t f_Left;
+	int16_t f_Top;
+	int16_t f_Right;
+	int16_t f_Bottom;
+};
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "vader.h"
@@ -85,7 +116,7 @@ struct vader_struct_system_posix$Timespec_t {
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 421u);
+	return (void*) vader_string_bytes(a0, 424u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -315,6 +346,7 @@ extern bool vader_host_system_windows$find_close$extern_import(vader_box_t a0);
 extern bool vader_host_system_windows$get_console_mode$extern_import(vader_box_t a0, void* a1);
 extern bool vader_host_system_windows$set_console_mode$extern_import(vader_box_t a0, uint32_t a1);
 extern bool vader_host_system_windows$write_console_w$extern_import(vader_box_t a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
+extern bool vader_host_system_windows$get_console_screen_buffer_info$extern_import(vader_box_t a0, void* a1);
 extern bool vader_host_system_windows$query_performance_counter$extern_import(void* a0);
 extern bool vader_host_system_windows$query_performance_frequency$extern_import(void* a0);
 
@@ -330,6 +362,7 @@ void* system_windows$find_first_file_w(void* l0, void* l1);
 bool system_windows$find_next_file_w(void* l0, void* l1);
 vader_string_t system_windows$from_wide(void* l0, int32_t l1);
 void system_windows$get_console_mode(void* l0, bool* __o0, uint32_t* __o1);
+bool system_windows$get_console_screen_buffer_info(void* l0, void* l1);
 uint32_t system_windows$get_current_directory_w(void* l0);
 uint32_t system_windows$get_environment_variable_w(void* l0, void* l1);
 void system_windows$get_file_size_ex(void* l0, bool* __o0, int64_t* __o1);

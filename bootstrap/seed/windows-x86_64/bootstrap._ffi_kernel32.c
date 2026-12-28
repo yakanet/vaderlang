@@ -11,6 +11,10 @@ typedef struct vader_struct_system_posix$LinuxArm64Stat_t vader_struct_system_po
 typedef struct vader_struct_system_posix$LinuxDirent_t vader_struct_system_posix$LinuxDirent_t;
 typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
+typedef struct vader_struct_system_posix$Winsize_t vader_struct_system_posix$Winsize_t;
+typedef struct vader_struct_system_windows$ConsoleScreenBufferInfo_t vader_struct_system_windows$ConsoleScreenBufferInfo_t;
+typedef struct vader_struct_system_windows$Coord_t vader_struct_system_windows$Coord_t;
+typedef struct vader_struct_system_windows$SmallRect_t vader_struct_system_windows$SmallRect_t;
 
 struct vader_struct_std_core$CResource_t {
 	vader_obj_header_t header;
@@ -87,6 +91,33 @@ struct vader_struct_system_posix$Timespec_t {
 	int64_t f_tv_sec;
 	int64_t f_tv_nsec;
 };
+struct vader_struct_system_posix$Winsize_t {
+	vader_obj_header_t header;
+	uint16_t f_ws_row;
+	uint16_t f_ws_col;
+	uint16_t f_ws_xpixel;
+	uint16_t f_ws_ypixel;
+};
+struct vader_struct_system_windows$ConsoleScreenBufferInfo_t {
+	vader_obj_header_t header;
+	void* f_dwSize;
+	void* f_dwCursorPosition;
+	uint16_t f_wAttributes;
+	void* f_srWindow;
+	void* f_dwMaximumWindowSize;
+};
+struct vader_struct_system_windows$Coord_t {
+	vader_obj_header_t header;
+	int16_t f_X;
+	int16_t f_Y;
+};
+struct vader_struct_system_windows$SmallRect_t {
+	vader_obj_header_t header;
+	int16_t f_Left;
+	int16_t f_Top;
+	int16_t f_Right;
+	int16_t f_Bottom;
+};
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <windows.h>
@@ -96,6 +127,43 @@ _Static_assert(sizeof(DWORD) == sizeof(uint32_t) && (DWORD) 0.5 == 0, "@c(type =
 _Static_assert(sizeof(WCHAR) == sizeof(uint16_t) && _Generic(*(WCHAR*)0, signed char: 1, short: 1, int: 1, long: 1, long long: 1, unsigned char: 0, unsigned short: 0, unsigned int: 0, unsigned long: 0, unsigned long long: 0, char: ((char)-1 < 0), _Bool: 0, default: 2) != 1, "@c(type = WCHAR) names the elements of uint16_t[]");
 _Static_assert(sizeof(UINT) == sizeof(uint32_t) && (UINT) 0.5 == 0, "@c(type = UINT) is an integer as wide as uint32_t");
 _Static_assert(sizeof(DWORD) == sizeof(uint32_t) && _Generic(*(DWORD*)0, signed char: 1, short: 1, int: 1, long: 1, long long: 1, unsigned char: 0, unsigned short: 0, unsigned int: 0, unsigned long: 0, unsigned long long: 0, char: ((char)-1 < 0), _Bool: 0, default: 2) != 1, "@c(type = DWORD) names the elements of uint32_t[]");
+
+/* `@c_struct` layout, checked against the real headers. */
+_Static_assert(22 <= sizeof(struct _CONSOLE_SCREEN_BUFFER_INFO), "struct _CONSOLE_SCREEN_BUFFER_INFO prefix");
+_Static_assert(sizeof(struct _CONSOLE_SCREEN_BUFFER_INFO) <= 4096, "struct _CONSOLE_SCREEN_BUFFER_INFO fits the interpreter block");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwSize.X) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_X), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.X");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwSize.X) == 0, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.X offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwSize.X)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.X signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwSize.Y) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_Y), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.Y");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwSize.Y) == 2, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.Y offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwSize.Y)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwSize.Y signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwCursorPosition.X) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_X), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.X");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwCursorPosition.X) == 4, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.X offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwCursorPosition.X)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.X signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwCursorPosition.Y) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_Y), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.Y");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwCursorPosition.Y) == 6, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.Y offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwCursorPosition.Y)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwCursorPosition.Y signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->wAttributes) == sizeof(((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) 0)->f_wAttributes), "struct _CONSOLE_SCREEN_BUFFER_INFO.wAttributes");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, wAttributes) == 8, "struct _CONSOLE_SCREEN_BUFFER_INFO.wAttributes offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->wAttributes)) -1 < 0) == 0, "struct _CONSOLE_SCREEN_BUFFER_INFO.wAttributes signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Left) == sizeof(((vader_struct_system_windows$SmallRect_t*) 0)->f_Left), "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Left");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, srWindow.Left) == 10, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Left offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Left)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Left signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Top) == sizeof(((vader_struct_system_windows$SmallRect_t*) 0)->f_Top), "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Top");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, srWindow.Top) == 12, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Top offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Top)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Top signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Right) == sizeof(((vader_struct_system_windows$SmallRect_t*) 0)->f_Right), "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Right");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, srWindow.Right) == 14, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Right offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Right)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Right signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Bottom) == sizeof(((vader_struct_system_windows$SmallRect_t*) 0)->f_Bottom), "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Bottom");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, srWindow.Bottom) == 16, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Bottom offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->srWindow.Bottom)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.srWindow.Bottom signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwMaximumWindowSize.X) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_X), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.X");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwMaximumWindowSize.X) == 18, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.X offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwMaximumWindowSize.X)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.X signedness");
+_Static_assert(sizeof(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwMaximumWindowSize.Y) == sizeof(((vader_struct_system_windows$Coord_t*) 0)->f_Y), "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.Y");
+_Static_assert(__builtin_offsetof(struct _CONSOLE_SCREEN_BUFFER_INFO, dwMaximumWindowSize.Y) == 20, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.Y offset");
+_Static_assert(((__typeof__(((struct _CONSOLE_SCREEN_BUFFER_INFO*) 0)->dwMaximumWindowSize.Y)) -1 < 0) == 1, "struct _CONSOLE_SCREEN_BUFFER_INFO.dwMaximumWindowSize.Y signedness");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -111,7 +179,7 @@ vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0) 
 	VADER_FOREIGN_ENTER("GetStdHandle");
 	const void* r = GetStdHandle((DWORD) a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1123u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1126u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name_w$extern_import(vader_box_t a0, void* a1, uint32_t a2) {
@@ -168,7 +236,7 @@ vader_box_t vader_host_system_windows$create_file_w$extern_import(void* a0, uint
 	VADER_FOREIGN_ENTER("CreateFileW");
 	const void* r = CreateFileW((const WCHAR*) s0.ptr, (DWORD) a1, (DWORD) a2, p3, (DWORD) a4, (DWORD) a5, p6);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1123u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1126u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$close_handle$extern_import(vader_box_t a0) {
@@ -232,7 +300,7 @@ vader_box_t vader_host_system_windows$find_first_file_w$extern_import(void* a0, 
 	VADER_FOREIGN_ENTER("FindFirstFileW");
 	const void* r = FindFirstFileW((const WCHAR*) s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1123u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1126u, (int64_t) (intptr_t) (void*) r);
 }
 
 bool vader_host_system_windows$find_next_file_w$extern_import(vader_box_t a0, void* a1) {
@@ -277,6 +345,40 @@ bool vader_host_system_windows$write_console_w$extern_import(vader_box_t a0, voi
 	VADER_FOREIGN_ENTER("WriteConsoleW");
 	bool r = WriteConsoleW(p0, s1.ptr, (DWORD) a2, (DWORD*) s3.ptr, p4);
 	VADER_FOREIGN_LEAVE();
+	return r;
+}
+
+bool vader_host_system_windows$get_console_screen_buffer_info$extern_import(vader_box_t a0, void* a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
+	struct _CONSOLE_SCREEN_BUFFER_INFO p1 = { 0 };
+	p1.dwSize.X = (__typeof__(p1.dwSize.X)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_X;
+	p1.dwSize.Y = (__typeof__(p1.dwSize.Y)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_Y;
+	p1.dwCursorPosition.X = (__typeof__(p1.dwCursorPosition.X)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_X;
+	p1.dwCursorPosition.Y = (__typeof__(p1.dwCursorPosition.Y)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_Y;
+	p1.wAttributes = (__typeof__(p1.wAttributes)) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_wAttributes;
+	p1.srWindow.Left = (__typeof__(p1.srWindow.Left)) ((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Left;
+	p1.srWindow.Top = (__typeof__(p1.srWindow.Top)) ((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Top;
+	p1.srWindow.Right = (__typeof__(p1.srWindow.Right)) ((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Right;
+	p1.srWindow.Bottom = (__typeof__(p1.srWindow.Bottom)) ((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Bottom;
+	p1.dwMaximumWindowSize.X = (__typeof__(p1.dwMaximumWindowSize.X)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_X;
+	p1.dwMaximumWindowSize.Y = (__typeof__(p1.dwMaximumWindowSize.Y)) ((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_Y;
+	void* __wb_roots[1] = { &a1 };
+	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
+	VADER_FOREIGN_ENTER("GetConsoleScreenBufferInfo");
+	bool r = GetConsoleScreenBufferInfo(p0, &p1);
+	VADER_FOREIGN_LEAVE();
+	VADER_GC_POP_FRAME(__wb_frame);
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_X = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_X)) p1.dwSize.X;
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_Y = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwSize)->f_Y)) p1.dwSize.Y;
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_X = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_X)) p1.dwCursorPosition.X;
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_Y = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwCursorPosition)->f_Y)) p1.dwCursorPosition.Y;
+	((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_wAttributes = (__typeof__(((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_wAttributes)) p1.wAttributes;
+	((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Left = (__typeof__(((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Left)) p1.srWindow.Left;
+	((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Top = (__typeof__(((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Top)) p1.srWindow.Top;
+	((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Right = (__typeof__(((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Right)) p1.srWindow.Right;
+	((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Bottom = (__typeof__(((vader_struct_system_windows$SmallRect_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_srWindow)->f_Bottom)) p1.srWindow.Bottom;
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_X = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_X)) p1.dwMaximumWindowSize.X;
+	((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_Y = (__typeof__(((vader_struct_system_windows$Coord_t*) ((vader_struct_system_windows$ConsoleScreenBufferInfo_t*) a1)->f_dwMaximumWindowSize)->f_Y)) p1.dwMaximumWindowSize.Y;
 	return r;
 }
 

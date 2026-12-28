@@ -53,7 +53,6 @@ static bool vader_emit_bytecode$convert_eligible(uint8_t l0);
 static bool vader_emit_bytecode$copies_cheaply(void* l0);
 static bool vader_emit_bytecode$crosses_as_pointer(void* l0);
 static void* vader_emit_bytecode$data_pool_type_roots(void* l0);
-static void* vader_emit_bytecode$debug_pos_of_span(void* l0);
 static void* vader_emit_bytecode$declared_traits_at(void* l0, void* l1, int32_t l2);
 static void vader_emit_bytecode$defer_or_resolve_branch(void* l0, int32_t l1, int32_t l2);
 static int32_t vader_emit_bytecode$destination(void* l0, int32_t l1);
@@ -122,6 +121,7 @@ static bool vader_emit_bytecode$only_jumps(void* l0, int32_t l1, int32_t l2);
 static int32_t vader_emit_bytecode$open_blocks(void* l0, void* l1, int32_t l2);
 static int32_t vader_emit_bytecode$outermost_loop_left(void* l0, void* l1, int32_t l2, int32_t l3);
 static void* vader_emit_bytecode$param_c_types_of(void* l0);
+static void* vader_emit_bytecode$position_of(void* l0, void* l1);
 static void* vader_emit_bytecode$propagate_constants(void* l0);
 static void* vader_emit_bytecode$propagated_once(void* l0);
 static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1);
@@ -182,7 +182,7 @@ vader_box_t vader_fn_tramp___lambda_vader_emit_bytecode_8(void* env) {
 	return vader_ref_box(__lambda_vader_emit_bytecode_8());
 }
 
-vader_fn_t vader_fn_static___lambda_vader_emit_bytecode_8 = VADER_STATIC_FN(975u, &vader_fn_tramp___lambda_vader_emit_bytecode_8);
+vader_fn_t vader_fn_static___lambda_vader_emit_bytecode_8 = VADER_STATIC_FN(978u, &vader_fn_tramp___lambda_vader_emit_bytecode_8);
 
 static bool __lambda_vader_emit_bytecode_0(void* l0, vader_string_t l1) {
 	void* l2 = NULL;
@@ -196,7 +196,7 @@ static bool __lambda_vader_emit_bytecode_0(void* l0, vader_string_t l1) {
 	l3 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) ((vader_struct___lambda_env_vader_emit_bytecode_1_t*) l0)->f_cap_1)->f_method_name;
 	l3 = vader_core_mangle$vtable_key(l1, l3);
 	t0 = std_collections$Map$std_core$Index$at__string__bool(l2, l3);
-	{ bool __vret = t0.tag == 1119u; vader_gc_top = gc_frame.prev; return __vret; }
+	{ bool __vret = t0.tag == 1122u; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void* __lambda_vader_emit_bytecode_11(void* l0, void* l1) {
@@ -220,7 +220,7 @@ static void* __lambda_vader_emit_bytecode_13(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_bytecode$VtableEntry_t*) l0)->f_receiver_type_index;
 	l2 = ((vader_struct_vader_core_bytecode$VtableEntry_t*) l0)->f_fn_index;
-	vader_array_t* _a0_arr = vader_array_new(419u, 2u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 2u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) l2;
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) l1;
 	t0 = (void*) _a0_arr;
@@ -300,7 +300,7 @@ void* __lambda_vader_emit_bytecode_8(void) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_emit_bytecode$SlotRange_t* _a0_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-	vader_obj_header_init(_a0_obj, 2158u);
+	vader_obj_header_init(_a0_obj, 2184u);
 	_a0_obj->f_first = INT32_C(-1);
 	_a0_obj->f_last = INT32_C(-1);
 	t0 = (void*) _a0_obj;
@@ -327,7 +327,7 @@ static void* __lambda_vader_emit_bytecode_9(void* l0, void* l1) {
 	l6 = vader_emit_bytecode$remap_idx(l5, l6);
 	l7 = ((vader_struct_vader_core_bytecode$BcGlobal_t*) l2)->f_publishes;
 	vader_struct_vader_core_bytecode$BcGlobal_t* _a0_obj = (vader_struct_vader_core_bytecode$BcGlobal_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcGlobal_t));
-	vader_obj_header_init(_a0_obj, 1898u);
+	vader_obj_header_init(_a0_obj, 1923u);
 	_a0_obj->f_name = l3;
 	_a0_obj->f_module = l4;
 	_a0_obj->f_type_id = l6;
@@ -392,18 +392,18 @@ static void vader_emit_bytecode$add_vtable_entry(void* l0, void* l1, vader_strin
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_core_bytecode$VtableEntry_t* _a0_obj = (vader_struct_vader_core_bytecode$VtableEntry_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$VtableEntry_t));
-	vader_obj_header_init(_a0_obj, 2061u);
+	vader_obj_header_init(_a0_obj, 2087u);
 	_a0_obj->f_receiver_type_index = l3;
 	_a0_obj->f_fn_index = l4;
 	l5 = (void*) _a0_obj;
 	l6 = vader_array_length(((vader_array_t*) l0));
 	l7 = std_collections$get_or_put__string__i64(l1, l2, l6);
 	if (!(l7 != l6)) {
-		vader_array_t* _a1_arr = vader_array_new(620u, 1u, VADER_ARRAY_KIND_REF, 2061u);
+		vader_array_t* _a1_arr = vader_array_new(624u, 1u, VADER_ARRAY_KIND_REF, 2087u);
 		((void**) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = l5;
 		l8 = (void*) _a1_arr;
 		vader_struct_vader_core_bytecode$VtableRow_t* _a2_obj = (vader_struct_vader_core_bytecode$VtableRow_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$VtableRow_t));
-		vader_obj_header_init(_a2_obj, 2062u);
+		vader_obj_header_init(_a2_obj, 2088u);
 		_a2_obj->f_key = l2;
 		_a2_obj->f_entries = l8;
 		l8 = (void*) _a2_obj;
@@ -459,17 +459,17 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_signature)->f_params));
 	l4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_locals));
 	l3 = vader_chk_add(i64, l3, l4);
-	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
 	l5 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a2_arr;
 	vader_array_t* _a3_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
 	l6 = (void*) _a3_arr;
-	vader_array_t* _a4_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a4_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a4_arr;
 	vader_array_t* _a5_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -481,7 +481,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 		vader_array_t* _a6_slotarr = ((vader_array_t*) l8);
 		VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
 		l9 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l4);
-		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2012u)) {
+		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2038u)) {
 			l10 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l9)->f_slot;
 			vader_array_t* _a7_slotarr = ((vader_array_t*) l5);
 			VADER_ARRAY_RESOLVE_BUF(_a7_slotarr)
@@ -491,7 +491,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a7_slotarr, l10)
 			((int32_t*) _a7_slotarr->buf->slots)[vader_array_offset(_a7_slotarr) + (size_t) l10] = (int32_t) l11;
 		}
-		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2011u)) {
+		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2037u)) {
 			l12 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l9)->f_slot;
 			vader_array_t* _a8_slotarr = ((vader_array_t*) l6);
 			VADER_ARRAY_RESOLVE_BUF(_a8_slotarr)
@@ -501,7 +501,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a8_slotarr, l12)
 			((int32_t*) _a8_slotarr->buf->slots)[vader_array_offset(_a8_slotarr) + (size_t) l12] = (int32_t) l13;
 		}
-		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2013u)) {
+		if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2039u)) {
 			l14 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l9)->f_slot;
 			vader_array_t* _a9_slotarr = ((vader_array_t*) l7);
 			VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
@@ -514,9 +514,9 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 		l4 = (l4 + INT64_C(1));
 	}
 	l8 = vader_core_bytecode$mark_jump_targets(((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_jump_table, l2);
-	vader_array_t* _a10_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a10_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l9 = (void*) _a10_arr;
-	vader_array_t* _a11_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a11_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a11_arr->buf->slots)[vader_array_offset(_a11_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a11_arr;
 	vader_array_t* _a12_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -527,7 +527,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a13_slotarr, l3)
 		l17 = vader_array_ref_load_obj(_a13_slotarr->buf, vader_array_offset(_a13_slotarr) + (size_t) l3);
-		if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 2012u)) {
+		if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 2038u)) {
 			t2 = vader_chk_add(i64, l3, INT64_C(1));
 			if ((t2 < l2)) {
 				l4 = vader_chk_add(i64, l3, INT64_C(1));
@@ -535,7 +535,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 				VADER_ARRAY_RESOLVE_BUF(_a14_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a14_slotarr, l4)
 				l18 = vader_array_ref_load_obj(_a14_slotarr->buf, vader_array_offset(_a14_slotarr) + (size_t) l4);
-				if ((l18 != NULL && ((vader_obj_header_t*) l18)->type_index == 2011u)) {
+				if ((l18 != NULL && ((vader_obj_header_t*) l18)->type_index == 2037u)) {
 					l10 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l18)->f_slot;
 					l11 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l17)->f_slot;
 					if (l10 == l11) {
@@ -605,7 +605,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 							((int32_t*) _a20_slotarr->buf->slots)[vader_array_offset(_a20_slotarr) + (size_t) l27] = (int32_t) l13;
 							t1 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l17)->f_slot;
 							vader_struct_vader_core_bytecode$LocalTee_t* _a21_obj = (vader_struct_vader_core_bytecode$LocalTee_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalTee_t));
-							vader_obj_header_init(_a21_obj, 2013u);
+							vader_obj_header_init(_a21_obj, 2039u);
 							_a21_obj->f_slot = t1;
 							l28 = (void*) _a21_obj;
 							vader_array_push_ref((vader_array_t*) l9, l28);
@@ -616,7 +616,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 				}
 			}
 		}
-		if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1920u)) {
+		if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1945u)) {
 			t2 = vader_array_length(((vader_array_t*) l9));
 			if ((t2 > INT64_C(0))) {
 				t2 = vader_array_length(((vader_array_t*) l9));
@@ -624,7 +624,7 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 				vader_array_t* _a22_slotarr = ((vader_array_t*) l9);
 				VADER_ARRAY_RESOLVE_BUF(_a22_slotarr)
 				l30 = vader_array_ref_load_obj(_a22_slotarr->buf, vader_array_offset(_a22_slotarr) + (size_t) l29);
-				if ((l30 != NULL && ((vader_obj_header_t*) l30)->type_index == 1920u)) {
+				if ((l30 != NULL && ((vader_obj_header_t*) l30)->type_index == 1945u)) {
 					vader_array_t* _a23_slotarr = ((vader_array_t*) l16);
 					VADER_ARRAY_RESOLVE_BUF(_a23_slotarr)
 					VADER_ARRAY_CHECK_INDEX(_a23_slotarr, l3)
@@ -633,10 +633,10 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 					l3 = vader_chk_add(i64, l3, INT64_C(1));
 					continue;
 				}
-				if ((l30 != NULL && ((vader_obj_header_t*) l30)->type_index == 1917u)) {
+				if ((l30 != NULL && ((vader_obj_header_t*) l30)->type_index == 1942u)) {
 					t4 = ((vader_struct_vader_core_bytecode$BoolConst_t*) l30)->f_value;
 					vader_struct_vader_core_bytecode$BoolConst_t* _a24_obj = (vader_struct_vader_core_bytecode$BoolConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BoolConst_t));
-					vader_obj_header_init(_a24_obj, 1917u);
+					vader_obj_header_init(_a24_obj, 1942u);
 					_a24_obj->f_value = !(t4);
 					l31 = (void*) _a24_obj;
 					vader_array_t* _a25_slotarr = ((vader_array_t*) l9);
@@ -673,9 +673,10 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 	l19 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_is_main;
 	l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_signature;
 	l8 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_locals;
-	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l16 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a28_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a28_obj, 1897u);
+	vader_obj_header_init(_a28_obj, 1922u);
 	_a28_obj->f_name = l32;
 	_a28_obj->f_is_main = l19;
 	_a28_obj->f_signature = l7;
@@ -683,7 +684,8 @@ static void* vader_emit_bytecode$apply_peepholes(void* l0) {
 	_a28_obj->f_body = l9;
 	_a28_obj->f_debug = l5;
 	_a28_obj->f_jump_table = l1;
-	_a28_obj->f_source_pc = l6;
+	_a28_obj->f_source_pc = l16;
+	_a28_obj->f_inlined = l6;
 	t0 = (void*) _a28_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -710,7 +712,7 @@ static void* vader_emit_bytecode$array_bc_type(void* l0, void* l1) {
 	l5 = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_kind;
 	l6 = ((vader_struct_vader_core_types$ArrayType_t*) l0)->f_length;
 	vader_struct_vader_core_bytecode$BcArray_t* _a0_obj = (vader_struct_vader_core_bytecode$BcArray_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcArray_t));
-	vader_obj_header_init(_a0_obj, 1893u);
+	vader_obj_header_init(_a0_obj, 1918u);
 	_a0_obj->f_element = l4;
 	_a0_obj->f_kind = l5;
 	_a0_obj->f_length = l6;
@@ -725,7 +727,7 @@ static uint8_t vader_emit_bytecode$array_element_val_type(void* l0) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2069u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2095u))) {
 		{ vader_gc_top = gc_frame.prev; return (uint8_t) 17; }
 	}
 	t0 = vader_midir_select$val_type_of_type(((vader_struct_vader_core_types$ArrayType_t*) l0)->f_element);
@@ -754,30 +756,30 @@ static void* vader_emit_bytecode$baked_value(void* l0, void* l1, bool l2) {
 	void* gc_roots[12] = { &l14, &l0, &l1, &l4, &l5, &l6, &l9, &l10, &l13, &t1, &l11, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2592u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2622u)) {
 		t0 = ((vader_struct_vader_lower_ir$LoweredStringLit_t*) l1)->f_value;
 		vader_emit_bytecode$intern_string(t0, l0);
 		t0 = ((vader_struct_vader_lower_ir$LoweredStringLit_t*) l1)->f_value;
 		vader_struct_vader_core_bytecode$BcValStr_t* _a0_obj = (vader_struct_vader_core_bytecode$BcValStr_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValStr_t));
-		vader_obj_header_init(_a0_obj, 1912u);
+		vader_obj_header_init(_a0_obj, 1937u);
 		_a0_obj->f_value = t0;
 		t1 = (void*) _a0_obj;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2588u)) {
-		t1 = (void*) &vader_data_90;
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2618u)) {
+		t1 = (void*) &vader_data_92;
 		vader_array_t* _a1_slotarr = ((vader_array_t*) t1);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		t1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2595u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2625u)) {
 		l3 = vader_emit_bytecode$intern_type(((vader_struct_vader_lower_ir$LoweredStructLit_t*) l1)->f_type, l0);
 		vader_array_t* _a2_slotarr = ((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_types);
 		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l3)
 		l4 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l3);
-		vader_array_t* _a3_arr = vader_array_new(896u, 0u, VADER_ARRAY_KIND_REF, 3236u);
+		vader_array_t* _a3_arr = vader_array_new(902u, 0u, VADER_ARRAY_KIND_REF, 3274u);
 		l5 = (void*) _a3_arr;
 		l6 = ((vader_struct_vader_lower_ir$LoweredStructLit_t*) l1)->f_fields;
 		l7 = vader_array_length(((vader_array_t*) l6));
@@ -796,14 +798,14 @@ static void* vader_emit_bytecode$baked_value(void* l0, void* l1, bool l2) {
 			VADER_POLL()
 		}
 		vader_struct_vader_core_bytecode$BcValStruct_t* _a5_obj = (vader_struct_vader_core_bytecode$BcValStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValStruct_t));
-		vader_obj_header_init(_a5_obj, 1913u);
+		vader_obj_header_init(_a5_obj, 1938u);
 		_a5_obj->f_type_id = l3;
 		_a5_obj->f_fields = l5;
 		t1 = (void*) _a5_obj;
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2553u)) {
-		vader_array_t* _a6_arr = vader_array_new(896u, 0u, VADER_ARRAY_KIND_REF, 3236u);
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2583u)) {
+		vader_array_t* _a6_arr = vader_array_new(902u, 0u, VADER_ARRAY_KIND_REF, 3274u);
 		l4 = (void*) _a6_arr;
 		l12 = vader_emit_bytecode$boxed_element(((vader_struct_vader_lower_ir$LoweredArrayLit_t*) l1)->f_type);
 		l5 = ((vader_struct_vader_lower_ir$LoweredArrayLit_t*) l1)->f_elements;
@@ -821,7 +823,7 @@ static void* vader_emit_bytecode$baked_value(void* l0, void* l1, bool l2) {
 		}
 		t2 = vader_emit_bytecode$intern_box_tag(((vader_struct_vader_lower_ir$LoweredArrayLit_t*) l1)->f_type, l0);
 		vader_struct_vader_core_bytecode$BcValArray_t* _a8_obj = (vader_struct_vader_core_bytecode$BcValArray_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValArray_t));
-		vader_obj_header_init(_a8_obj, 1909u);
+		vader_obj_header_init(_a8_obj, 1934u);
 		_a8_obj->f_type_id = t2;
 		_a8_obj->f_elements = l4;
 		t1 = (void*) _a8_obj;
@@ -830,7 +832,7 @@ static void* vader_emit_bytecode$baked_value(void* l0, void* l1, bool l2) {
 	l11 = vader_core_types$representation_name(VADER_UNION_FIELD(void*, vader_struct_vader_lower_ir$LoweredArrayLen_t, f_type, l1));
 	l14 = vader_lower_ir$data_item_bits(l1, l11);
 	if (l14.tag == 0u) {
-		vader_host_std_core$Runtime$panic(2595u);
+		vader_host_std_core$Runtime$panic(2631u);
 		vader_unreachable("a no-return call returned");
 	} else {
 		l7 = ((int64_t) l14.payload.i);
@@ -840,7 +842,7 @@ static void* vader_emit_bytecode$baked_value(void* l0, void* l1, bool l2) {
 		l4 = VADER_UNION_FIELD(void*, vader_struct_vader_lower_ir$LoweredArrayLen_t, f_type, l1);
 		l3 = vader_emit_bytecode$leaf_tag(l0, l4, l2);
 		vader_struct_vader_core_bytecode$BcValPrim_t* _a9_obj = (vader_struct_vader_core_bytecode$BcValPrim_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValPrim_t));
-		vader_obj_header_init(_a9_obj, 1911u);
+		vader_obj_header_init(_a9_obj, 1936u);
 		_a9_obj->f_kind = l15;
 		_a9_obj->f_bits = l16;
 		_a9_obj->f_tag = l3;
@@ -867,51 +869,51 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 	void* gc_roots[9] = { &l0, &l1, &l2, &l3, &l7, &l10, &t2, &l9, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2080u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2106u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l0)->f_name;
 		t1 = vader_midir_select$val_type_of_primitive_name(t0);
 		vader_struct_vader_core_bytecode$BcScalar_t* _a0_obj = (vader_struct_vader_core_bytecode$BcScalar_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcScalar_t));
-		vader_obj_header_init(_a0_obj, 1904u);
+		vader_obj_header_init(_a0_obj, 1929u);
 		_a0_obj->f_val = t1;
 		t2 = (void*) _a0_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2071u || ((vader_obj_header_t*) l0)->type_index == 2081u))) {
+	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2097u || ((vader_obj_header_t*) l0)->type_index == 2107u))) {
 		t1 = vader_midir_select$val_type_of_type(l0);
 		vader_struct_vader_core_bytecode$BcScalar_t* _a1_obj = (vader_struct_vader_core_bytecode$BcScalar_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcScalar_t));
-		vader_obj_header_init(_a1_obj, 1904u);
+		vader_obj_header_init(_a1_obj, 1929u);
 		_a1_obj->f_val = t1;
 		t2 = (void*) _a1_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2070u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2096u)) {
 		t2 = vader_emit_bytecode$bc_type_of_with_ctx(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing, l1);
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2084u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2110u)) {
 		t0 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_core_types$StructType_t*) l0)->f_symbol)->f_name;
 		vader_struct_vader_core_bytecode$BcRef_t* _a2_obj = (vader_struct_vader_core_bytecode$BcRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcRef_t));
-		vader_obj_header_init(_a2_obj, 1903u);
+		vader_obj_header_init(_a2_obj, 1928u);
 		_a2_obj->f_trait_name = t0;
 		_a2_obj->f_object = false;
 		t2 = (void*) _a2_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2087u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2113u)) {
 		t0 = vader_emit_bytecode$trait_ref_name(l0, l1);
 		vader_struct_vader_core_bytecode$BcRef_t* _a3_obj = (vader_struct_vader_core_bytecode$BcRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcRef_t));
-		vader_obj_header_init(_a3_obj, 1903u);
+		vader_obj_header_init(_a3_obj, 1928u);
 		_a3_obj->f_trait_name = t0;
 		_a3_obj->f_object = false;
 		t2 = (void*) _a3_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2069u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2095u)) {
 		t2 = vader_emit_bytecode$array_bc_type(l0, l1);
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2093u)) {
-		vader_array_t* _a4_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2119u)) {
+		vader_array_t* _a4_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l2 = (void*) _a4_arr;
 		l3 = ((vader_struct_vader_core_types$UnionType_t*) l0)->f_variants;
 		l4 = vader_array_length(((vader_array_t*) l3));
@@ -928,14 +930,14 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 		}
 		t1 = vader_midir_select$val_type_of_type(l0);
 		vader_struct_vader_core_bytecode$BcUnion_t* _a6_obj = (vader_struct_vader_core_bytecode$BcUnion_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcUnion_t));
-		vader_obj_header_init(_a6_obj, 1908u);
+		vader_obj_header_init(_a6_obj, 1933u);
 		_a6_obj->f_val = t1;
 		_a6_obj->f_variants = l2;
 		t2 = (void*) _a6_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2072u)) {
-		vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2098u)) {
+		vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l2 = (void*) _a7_arr;
 		l3 = ((vader_struct_vader_core_types$FnType_t*) l0)->f_params;
 		l4 = vader_array_length(((vader_array_t*) l3));
@@ -952,23 +954,23 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 		}
 		l6 = vader_emit_bytecode$intern_type(((vader_struct_vader_core_types$FnType_t*) l0)->f_return_type, l1);
 		vader_struct_vader_core_bytecode$BcFn_t* _a9_obj = (vader_struct_vader_core_bytecode$BcFn_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFn_t));
-		vader_obj_header_init(_a9_obj, 1896u);
+		vader_obj_header_init(_a9_obj, 1921u);
 		_a9_obj->f_params = l2;
 		_a9_obj->f_return_type = l6;
 		t2 = (void*) _a9_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2088u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2114u)) {
 		l2 = vader_core_types$slices_within_each(((vader_struct_vader_core_types$TupleType_t*) l0)->f_elements);
 		t3 = vader_array_length(((vader_array_t*) l2));
-		vader_array_t* _a10_arr = vader_array_reserve(509u, (int64_t) t3, VADER_ARRAY_KIND_REF, 1895u);
+		vader_array_t* _a10_arr = vader_array_reserve(513u, (int64_t) t3, VADER_ARRAY_KIND_REF, 1920u);
 		l3 = (void*) _a10_arr;
 		l4 = INT64_C(0);
 		l5 = vader_array_length(((vader_array_t*) l2));
 		while ((l4 < l5)) {
 			l7 = (void*) vader_buffer_new((size_t) INT64_C(21));
 			l8 = INT64_C(0);
-			l8 = std_core$write_string_at(l7, l8, 1314u);
+			l8 = std_core$write_string_at(l7, l8, 1343u);
 			l8 = std_core$write_int(l7, l8, l4);
 			l9 = std_core$finish_buffer(l7, l8);
 			vader_array_t* _a11_slotarr = ((vader_array_t*) l2);
@@ -977,7 +979,7 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 			t2 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) l4);
 			l6 = vader_emit_bytecode$intern_type(t2, l1);
 			vader_struct_vader_core_bytecode$BcField_t* _a12_obj = (vader_struct_vader_core_bytecode$BcField_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcField_t));
-			vader_obj_header_init(_a12_obj, 1895u);
+			vader_obj_header_init(_a12_obj, 1920u);
 			_a12_obj->f_name = l9;
 			_a12_obj->f_type_index = l6;
 			_a12_obj->f_c_pad = false;
@@ -988,10 +990,10 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 		}
 		t0 = vader_midir_select$tuple_shape_name(l2);
 		l9 = vader_core_mangle$tuple_struct_name(t0);
-		vader_array_t* _a13_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a13_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		l2 = (void*) _a13_arr;
 		vader_struct_vader_core_bytecode$BcStruct_t* _a14_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-		vader_obj_header_init(_a14_obj, 1907u);
+		vader_obj_header_init(_a14_obj, 1932u);
 		_a14_obj->f_name = l9;
 		_a14_obj->f_fields = l3;
 		_a14_obj->f_c_name = 0u;
@@ -1002,78 +1004,78 @@ static void* vader_emit_bytecode$bc_type_of_with_ctx(void* l0, void* l1) {
 		t2 = (void*) _a14_obj;
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2090u)) {
-		t2 = (void*) &vader_data_27;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2116u)) {
+		t2 = (void*) &vader_data_26;
 		vader_array_t* _a15_slotarr = ((vader_array_t*) t2);
 		VADER_ARRAY_RESOLVE_BUF(_a15_slotarr)
 		t2 = vader_array_ref_load_obj(_a15_slotarr->buf, vader_array_offset(_a15_slotarr) + (size_t) INT64_C(0));
 		{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2076u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2102u)) {
 		vader_core_types$leaked_infer_var(l0);
 		vader_unreachable("a no-return call returned");
 	} else {
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2089u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2115u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a16_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a16_slotarr)
 			t2 = vader_array_ref_load_obj(_a16_slotarr->buf, vader_array_offset(_a16_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2083u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2109u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a17_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a17_slotarr)
 			t2 = vader_array_ref_load_obj(_a17_slotarr->buf, vader_array_offset(_a17_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2094u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2120u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a18_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a18_slotarr)
 			t2 = vader_array_ref_load_obj(_a18_slotarr->buf, vader_array_offset(_a18_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2075u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2101u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a19_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a19_slotarr)
 			t2 = vader_array_ref_load_obj(_a19_slotarr->buf, vader_array_offset(_a19_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2073u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2099u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a20_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a20_slotarr)
 			t2 = vader_array_ref_load_obj(_a20_slotarr->buf, vader_array_offset(_a20_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2074u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2100u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a21_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a21_slotarr)
 			t2 = vader_array_ref_load_obj(_a21_slotarr->buf, vader_array_offset(_a21_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2078u)) {
-			t2 = (void*) &vader_data_27;
+		if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2104u)) {
+			t2 = (void*) &vader_data_26;
 			vader_array_t* _a22_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a22_slotarr)
 			t2 = vader_array_ref_load_obj(_a22_slotarr->buf, vader_array_offset(_a22_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2068u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2094u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		t4 = ((vader_struct_vader_core_types$AnyType_t*) l0)->f_object;
 		if (t4) {
-			t2 = (void*) &vader_data_28;
+			t2 = (void*) &vader_data_27;
 			vader_array_t* _a23_slotarr = ((vader_array_t*) t2);
 			VADER_ARRAY_RESOLVE_BUF(_a23_slotarr)
 			t2 = vader_array_ref_load_obj(_a23_slotarr->buf, vader_array_offset(_a23_slotarr) + (size_t) INT64_C(0));
 			{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		t2 = (void*) &vader_data_27;
+		t2 = (void*) &vader_data_26;
 		vader_array_t* _a24_slotarr = ((vader_array_t*) t2);
 		VADER_ARRAY_RESOLVE_BUF(_a24_slotarr)
 		t2 = vader_array_ref_load_obj(_a24_slotarr->buf, vader_array_offset(_a24_slotarr) + (size_t) INT64_C(0));
@@ -1201,10 +1203,10 @@ static bool vader_emit_bytecode$blocking_of(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_mono$MonoEntry_t*) l0)->f_decl;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1755u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1777u))) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
-	t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_decorators, (uint8_t) 4);
+	t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l1)->f_decorators, (uint8_t) 5);
 	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1224,7 +1226,7 @@ static vader_string_t vader_emit_bytecode$box_tag_key(void* l0) {
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l1 = l2.payload.s;
-	t1 = concat_2(3236u, l1);
+	t1 = concat_2(3276u, l1);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -1253,7 +1255,7 @@ static bool vader_emit_bytecode$boxed_field(void* l0, int32_t l1, int64_t l2) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1907u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1932u)) {
 		l4 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_types;
 		vader_array_t* _a1_slotarr = ((vader_array_t*) ((vader_struct_vader_core_bytecode$BcStruct_t*) l3)->f_fields);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
@@ -1283,18 +1285,18 @@ static void* vader_emit_bytecode$boxed_fields_of(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1907u))) {
-		vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	if (!((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1932u))) {
+		vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 		t0 = (void*) _a1_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l2 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l2)->f_fields;
 	vader_struct___lambda_env_vader_emit_bytecode_21_t* _a2_obj = (vader_struct___lambda_env_vader_emit_bytecode_21_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_21_t));
-	vader_obj_header_init(_a2_obj, 1191u);
+	vader_obj_header_init(_a2_obj, 1195u);
 	_a2_obj->f_cap_0 = l0;
 	l3 = (void*) _a2_obj;
 	t1 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a3_arr = vader_array_reserve(416u, (int64_t) t1, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a3_arr = vader_array_reserve(419u, (int64_t) t1, VADER_ARRAY_KIND_BOOL, 1122u);
 	l4 = (void*) _a3_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -1348,11 +1350,11 @@ static void* vader_emit_bytecode$boxed_params_of(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_core_bytecode$BcSignature_t*) l1)->f_param_types;
 	vader_struct___lambda_env_vader_emit_bytecode_19_t* _a0_obj = (vader_struct___lambda_env_vader_emit_bytecode_19_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_19_t));
-	vader_obj_header_init(_a0_obj, 1190u);
+	vader_obj_header_init(_a0_obj, 1194u);
 	_a0_obj->f_cap_0 = l0;
 	l3 = (void*) _a0_obj;
 	t0 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a1_arr = vader_array_reserve(416u, (int64_t) t0, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_reserve(419u, (int64_t) t0, VADER_ARRAY_KIND_BOOL, 1122u);
 	l4 = (void*) _a1_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -1400,7 +1402,7 @@ static bool vader_emit_bytecode$boxes_field(void* l0, void* l1, vader_string_t l
 	int32_t l8;
 	vader_string_t t0;
 	bool t1;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1907u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1932u))) {
 		return false;
 	}
 	l3 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l1)->f_fields;
@@ -1444,13 +1446,13 @@ static void* vader_emit_bytecode$build_cfg_signature(void* l0, void* l1, void* l
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(421u, (int64_t) t0, VADER_ARRAY_KIND_U8, 1126u);
+	vader_array_t* _a0_arr = vader_array_reserve(424u, (int64_t) t0, VADER_ARRAY_KIND_U8, 1129u);
 	l4 = (void*) _a0_arr;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a1_arr = vader_array_reserve(419u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_reserve(422u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1127u);
 	l5 = (void*) _a1_arr;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a2_arr = vader_array_reserve(418u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a2_arr = vader_array_reserve(421u, (int64_t) t0, VADER_ARRAY_KIND_BOXED, 1124u);
 	l6 = (void*) _a2_arr;
 	l7 = l0;
 	l8 = vader_array_length(((vader_array_t*) l7));
@@ -1465,13 +1467,13 @@ static void* vader_emit_bytecode$build_cfg_signature(void* l0, void* l1, void* l
 		l12 = vader_emit_bytecode$intern_type(((vader_struct_vader_midir$CFGParam_t*) l10)->f_type, l3);
 		vader_array_push_i32((vader_array_t*) l5, l12);
 		l13 = ((vader_struct_vader_midir$CFGParam_t*) l10)->f_name;
-		vader_array_push_scalar((vader_array_t*) l6, vader_box_string(1121u, l13));
+		vader_array_push_scalar((vader_array_t*) l6, vader_box_string(1124u, l13));
 		l9 = (l9 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a4_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_U8, 1126u);
+	vader_array_t* _a4_arr = vader_array_new(424u, 0u, VADER_ARRAY_KIND_U8, 1129u);
 	l7 = (void*) _a4_arr;
-	vader_array_t* _a5_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l10 = (void*) _a5_arr;
 	t0 = vader_array_length(((vader_array_t*) l2));
 	if ((t0 > INT64_C(1))) {
@@ -1496,14 +1498,14 @@ static void* vader_emit_bytecode$build_cfg_signature(void* l0, void* l1, void* l
 		l12 = vader_emit_bytecode$intern_type(l1, l3);
 		vader_array_push_i32((vader_array_t*) l10, l12);
 	}
-	vader_array_t* _a7_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l14 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a8_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l15 = (void*) _a8_arr;
-	vader_array_t* _a9_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a9_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l16 = (void*) _a9_arr;
 	vader_struct_vader_core_bytecode$BcSignature_t* _a10_obj = (vader_struct_vader_core_bytecode$BcSignature_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcSignature_t));
-	vader_obj_header_init(_a10_obj, 1905u);
+	vader_obj_header_init(_a10_obj, 1930u);
 	_a10_obj->f_params = l4;
 	_a10_obj->f_results = l7;
 	_a10_obj->f_param_types = l5;
@@ -1540,16 +1542,16 @@ static void* vader_emit_bytecode$build_impl_table_from_vtable(void* l0, void* l1
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(587u, 0u, VADER_ARRAY_KIND_REF, 2006u);
+	vader_array_t* _a0_arr = vader_array_new(591u, 0u, VADER_ARRAY_KIND_REF, 2031u);
 	l3 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a1_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l4 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l5 = (void*) _a2_arr;
-	vader_array_t* _a3_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a3_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a3_arr;
 	vader_struct_std_collections$Map__string__bool_t* _a4_obj = (vader_struct_std_collections$Map__string__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__bool_t));
-	vader_obj_header_init(_a4_obj, 1537u);
+	vader_obj_header_init(_a4_obj, 1553u);
 	_a4_obj->f_ekeys = l4;
 	_a4_obj->f_evals = l5;
 	_a4_obj->f_index = l6;
@@ -1568,7 +1570,7 @@ static void* vader_emit_bytecode$build_impl_table_from_vtable(void* l0, void* l1
 		l6 = vader_array_ref_load_obj(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) l8);
 		l9 = vader_emit_bytecode$box_tag_key(((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l6)->f_struct_type);
 		l10 = std_collections$Map$std_core$Index$at__string__i32(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_type_key, l9);
-		if (l10.tag == 1124u) {
+		if (l10.tag == 1127u) {
 			l11 = ((int32_t) l10.payload.i);
 			l12 = ((int64_t) (int32_t) l11);
 			if ((INT64_C(0) <= l12)) {
@@ -1582,7 +1584,7 @@ static void* vader_emit_bytecode$build_impl_table_from_vtable(void* l0, void* l1
 				VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a6_slotarr, l11)
 				t0 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l11);
-				if (!((t0 != NULL && (((vader_obj_header_t*) t0)->type_index == 1893u || ((vader_obj_header_t*) t0)->type_index == 1901u || ((vader_obj_header_t*) t0)->type_index == 1907u)))) {
+				if (!((t0 != NULL && (((vader_obj_header_t*) t0)->type_index == 1918u || ((vader_obj_header_t*) t0)->type_index == 1926u || ((vader_obj_header_t*) t0)->type_index == 1932u)))) {
 					l8 = (l8 + INT64_C(1));
 					VADER_POLL()
 					continue;
@@ -1603,18 +1605,18 @@ static void* vader_emit_bytecode$build_impl_table_from_vtable(void* l0, void* l1
 				l23 = INT64_C(0);
 				l24 = ((int64_t) (int32_t) l11);
 				l23 = std_core$write_int(l22, l23, l24);
-				l23 = std_core$write_string_at(l22, l23, 4098u);
+				l23 = std_core$write_string_at(l22, l23, 4139u);
 				l23 = std_core$write_string_at(l22, l23, l20);
 				l19 = std_core$finish_buffer(l22, l23);
 				t1 = std_collections$Map$std_core$Index$at__string__bool(l4, l19);
-				if (t1.tag == 1119u) {
+				if (t1.tag == 1122u) {
 					l17 = (l17 + INT64_C(1));
 					VADER_POLL()
 					continue;
 				}
 				std_collections$Map$std_core$IndexSet$set_at__string__bool(l4, l19, true);
 				vader_struct_vader_core_bytecode$ImplEntry_t* _a8_obj = (vader_struct_vader_core_bytecode$ImplEntry_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ImplEntry_t));
-				vader_obj_header_init(_a8_obj, 2006u);
+				vader_obj_header_init(_a8_obj, 2031u);
 				_a8_obj->f_type_index = l11;
 				_a8_obj->f_trait_name = l18;
 				l25 = (void*) _a8_obj;
@@ -1647,18 +1649,18 @@ static void* vader_emit_bytecode$build_impl_table_from_vtable(void* l0, void* l1
 			l6 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l16));
 			l17 = INT64_C(0);
 			l17 = std_core$write_int(l6, l17, l7);
-			l17 = std_core$write_string_at(l6, l17, 4098u);
+			l17 = std_core$write_string_at(l6, l17, 4139u);
 			l17 = std_core$write_string_at(l6, l17, l19);
 			l18 = std_core$finish_buffer(l6, l17);
 			t1 = std_collections$Map$std_core$Index$at__string__bool(l4, l18);
-			if (t1.tag == 1119u) {
+			if (t1.tag == 1122u) {
 				l14 = (l14 + INT64_C(1));
 				VADER_POLL()
 				continue;
 			}
 			std_collections$Map$std_core$IndexSet$set_at__string__bool(l4, l18, true);
 			vader_struct_vader_core_bytecode$ImplEntry_t* _a10_obj = (vader_struct_vader_core_bytecode$ImplEntry_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ImplEntry_t));
-			vader_obj_header_init(_a10_obj, 2006u);
+			vader_obj_header_init(_a10_obj, 2031u);
 			_a10_obj->f_type_index = ((int32_t) (int64_t) l7);
 			_a10_obj->f_trait_name = l9;
 			l15 = (void*) _a10_obj;
@@ -1697,14 +1699,14 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a0_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__string__bool_t* _a3_obj = (vader_struct_std_collections$Map__string__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__bool_t));
-	vader_obj_header_init(_a3_obj, 1537u);
+	vader_obj_header_init(_a3_obj, 1553u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -1729,7 +1731,7 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 			VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l8)
 			l9 = vader_array_ref_load_obj(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) l8);
-			if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2059u)) {
+			if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 2085u)) {
 				l10 = ((vader_struct_vader_core_bytecode$VirtualCall_t*) l9)->f_vtable_key;
 				std_collections$Map$std_core$IndexSet$set_at__string__bool(l2, l10, true);
 			}
@@ -1739,14 +1741,14 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 		l6 = (l6 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a6_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a6_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l3 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(420u, 0u, VADER_ARRAY_KIND_I64, 1125u);
+	vader_array_t* _a7_arr = vader_array_new(423u, 0u, VADER_ARRAY_KIND_I64, 1128u);
 	l4 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a8_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l9 = (void*) _a8_arr;
 	vader_struct_std_collections$Map__string__i64_t* _a9_obj = (vader_struct_std_collections$Map__string__i64_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i64_t));
-	vader_obj_header_init(_a9_obj, 1540u);
+	vader_obj_header_init(_a9_obj, 1556u);
 	_a9_obj->f_ekeys = l3;
 	_a9_obj->f_evals = l4;
 	_a9_obj->f_index = l9;
@@ -1755,11 +1757,11 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 	_a9_obj->f_size = INT64_C(0);
 	_a9_obj->f_tombs = INT64_C(0);
 	l3 = (void*) _a9_obj;
-	vader_array_t* _a10_arr = vader_array_new(621u, 0u, VADER_ARRAY_KIND_REF, 2062u);
+	vader_array_t* _a10_arr = vader_array_new(625u, 0u, VADER_ARRAY_KIND_REF, 2088u);
 	l4 = (void*) _a10_arr;
-	vader_array_t* _a11_arr = vader_array_new(819u, 0u, VADER_ARRAY_KIND_REF, 2603u);
+	vader_array_t* _a11_arr = vader_array_new(825u, 0u, VADER_ARRAY_KIND_REF, 2633u);
 	l9 = (void*) _a11_arr;
-	vader_array_t* _a12_arr = vader_array_new(819u, 0u, VADER_ARRAY_KIND_REF, 2603u);
+	vader_array_t* _a12_arr = vader_array_new(825u, 0u, VADER_ARRAY_KIND_REF, 2633u);
 	l11 = (void*) _a12_arr;
 	l12 = l0;
 	l5 = vader_array_length(((vader_array_t*) l12));
@@ -1793,7 +1795,7 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 		l14 = ((int32_t) l15.payload.i);
 		l10 = vader_emit_bytecode$box_tag_key(((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l11)->f_struct_type);
 		l16 = std_collections$Map$std_core$Index$at__string__i32(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_type_key, l10);
-		if (l16.tag == 1124u) {
+		if (l16.tag == 1127u) {
 			l12 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l11)->f_row_traits;
 			l7 = vader_array_length(((vader_array_t*) l12));
 			l8 = INT64_C(0);
@@ -1806,7 +1808,7 @@ static void* vader_emit_bytecode$build_vtables_from_entries(void* l0, void* l1) 
 				l18 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l11)->f_method_name;
 				l19 = vader_core_mangle$vtable_key(l17, l18);
 				t2 = std_collections$Map$std_core$Index$at__string__bool(l2, l19);
-				if (t2.tag == 1119u) {
+				if (t2.tag == 1122u) {
 					l20 = ((int32_t) l16.payload.i);
 					vader_emit_bytecode$add_vtable_entry(l4, l3, l19, l20, l14);
 				}
@@ -1908,15 +1910,15 @@ static void vader_emit_bytecode$cf_block(void* l0, void* l1, int32_t l2) {
 	void* gc_roots[5] = { &l0, &l1, &l3, &l5, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_94;
+	t0 = (void*) &vader_data_96;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	l4 = vader_emit_bytecode$push_op_with_span(l0, l3, l1);
 	l3 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_scopes;
 	vader_struct_vader_emit_bytecode$ScopeFrame_t* _a1_obj = (vader_struct_vader_emit_bytecode$ScopeFrame_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$ScopeFrame_t));
-	vader_obj_header_init(_a1_obj, 2157u);
-	_a1_obj->f_kind = 2275u;
+	vader_obj_header_init(_a1_obj, 2183u);
+	_a1_obj->f_kind = 2311u;
 	_a1_obj->f_target_blk = l2;
 	_a1_obj->f_opener_pc = l4;
 	l5 = (void*) _a1_obj;
@@ -1932,7 +1934,7 @@ static void vader_emit_bytecode$cf_br(void* l0, void* l1, int32_t l2) {
 	void* gc_roots[4] = { &l0, &l1, &l3, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_95;
+	t0 = (void*) &vader_data_97;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
@@ -1949,7 +1951,7 @@ static void vader_emit_bytecode$cf_br_if(void* l0, void* l1, int32_t l2) {
 	void* gc_roots[4] = { &l0, &l1, &l3, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_104;
+	t0 = (void*) &vader_data_106;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
@@ -1968,7 +1970,7 @@ static void vader_emit_bytecode$cf_else(void* l0, void* l1) {
 	void* gc_roots[5] = { &l0, &l1, &l2, &l6, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_106;
+	t0 = (void*) &vader_data_108;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
@@ -1992,8 +1994,8 @@ static void vader_emit_bytecode$cf_else(void* l0, void* l1) {
 		l4 = vader_chk_sub(i64, l4, INT64_C(1));
 		l7 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_target_blk;
 		vader_struct_vader_emit_bytecode$ScopeFrame_t* _a3_obj = (vader_struct_vader_emit_bytecode$ScopeFrame_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$ScopeFrame_t));
-		vader_obj_header_init(_a3_obj, 2157u);
-		_a3_obj->f_kind = 2916u;
+		vader_obj_header_init(_a3_obj, 2183u);
+		_a3_obj->f_kind = 2951u;
 		_a3_obj->f_target_blk = l7;
 		_a3_obj->f_opener_pc = l3;
 		l2 = (void*) _a3_obj;
@@ -2021,7 +2023,7 @@ static void vader_emit_bytecode$cf_end(void* l0, void* l1) {
 	void* gc_roots[7] = { &l0, &l1, &l2, &l6, &l7, &t0, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_93;
+	t0 = (void*) &vader_data_95;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
@@ -2036,7 +2038,7 @@ static void vader_emit_bytecode$cf_end(void* l0, void* l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l5)
 	l2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
-	vader_array_t* _a2_arr = vader_array_new(657u, 0u, VADER_ARRAY_KIND_REF, 2157u);
+	vader_array_t* _a2_arr = vader_array_new(661u, 0u, VADER_ARRAY_KIND_REF, 2183u);
 	l6 = (void*) _a2_arr;
 	l5 = INT64_C(0);
 	l4 = vader_chk_sub(i64, l4, INT64_C(1));
@@ -2052,7 +2054,7 @@ static void vader_emit_bytecode$cf_end(void* l0, void* l1) {
 	((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_scopes = l6;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0);
 	t1 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_kind;
-	if (t1 != 3095u) {
+	if (t1 != 3132u) {
 		l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_jump_table;
 		l8 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_opener_pc;
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l6);
@@ -2071,7 +2073,7 @@ static void vader_emit_bytecode$cf_end(void* l0, void* l1) {
 	}
 	l8 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_target_blk;
 	t1 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_kind;
-	l10 = t1 == 3095u;
+	l10 = t1 == 3132u;
 	l9 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l2)->f_opener_pc;
 	vader_emit_bytecode$drain_pending(l0, l8, l10, l9, l3);
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -2086,15 +2088,15 @@ static void vader_emit_bytecode$cf_if(void* l0, void* l1) {
 	void* gc_roots[5] = { &l0, &l1, &l2, &l4, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_105;
+	t0 = (void*) &vader_data_107;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	l3 = vader_emit_bytecode$push_op_with_span(l0, l2, l1);
 	l2 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_scopes;
 	vader_struct_vader_emit_bytecode$ScopeFrame_t* _a1_obj = (vader_struct_vader_emit_bytecode$ScopeFrame_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$ScopeFrame_t));
-	vader_obj_header_init(_a1_obj, 2157u);
-	_a1_obj->f_kind = 2916u;
+	vader_obj_header_init(_a1_obj, 2183u);
+	_a1_obj->f_kind = 2951u;
 	_a1_obj->f_target_blk = INT32_C(-1);
 	_a1_obj->f_opener_pc = l3;
 	l4 = (void*) _a1_obj;
@@ -2111,15 +2113,15 @@ static void vader_emit_bytecode$cf_loop(void* l0, void* l1, int32_t l2) {
 	void* gc_roots[5] = { &l0, &l1, &l3, &l5, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	t0 = (void*) &vader_data_92;
+	t0 = (void*) &vader_data_94;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	l4 = vader_emit_bytecode$push_op_with_span(l0, l3, l1);
 	l3 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_scopes;
 	vader_struct_vader_emit_bytecode$ScopeFrame_t* _a1_obj = (vader_struct_vader_emit_bytecode$ScopeFrame_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$ScopeFrame_t));
-	vader_obj_header_init(_a1_obj, 2157u);
-	_a1_obj->f_kind = 3095u;
+	vader_obj_header_init(_a1_obj, 2183u);
+	_a1_obj->f_kind = 3132u;
 	_a1_obj->f_target_blk = l2;
 	_a1_obj->f_opener_pc = l4;
 	l5 = (void*) _a1_obj;
@@ -2199,16 +2201,16 @@ static void* vader_emit_bytecode$closure_header_type(void* l0) {
 	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2072u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2098u)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3307u);
+	vader_array_t* _a0_arr = vader_array_new(906u, 0u, VADER_ARRAY_KIND_REF, 3348u);
 	l1 = (void*) _a0_arr;
-	t0 = (void*) &vader_data_47;
+	t0 = (void*) &vader_data_48;
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-	vader_array_t* _a2_arr = vader_array_new(638u, 0u, VADER_ARRAY_KIND_REF, 2090u);
+	vader_array_t* _a2_arr = vader_array_new(642u, 0u, VADER_ARRAY_KIND_REF, 2116u);
 	l3 = (void*) _a2_arr;
 	t0 = vader_core_types$mk_fn(l1, l2, l3);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2251,7 +2253,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	l4 = vader_array_length(((vader_array_t*) l3));
 	l5 = (void*) &vader_fn_static___lambda_vader_emit_bytecode_8;
 	l5 = std_core$filled__vader_emit_bytecode_SlotRange(l2, l5);
-	vader_array_t* _a0_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -2278,7 +2280,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 				l13 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) t0)->f_first;
 				l14 = ((int32_t) (int64_t) l7);
 				vader_struct_vader_emit_bytecode$SlotRange_t* _a5_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-				vader_obj_header_init(_a5_obj, 2158u);
+				vader_obj_header_init(_a5_obj, 2184u);
 				_a5_obj->f_first = l13;
 				_a5_obj->f_last = l14;
 				l15 = (void*) _a5_obj;
@@ -2291,7 +2293,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 				l10 = ((int32_t) (int64_t) l7);
 				l11 = ((int32_t) (int64_t) l7);
 				vader_struct_vader_emit_bytecode$SlotRange_t* _a7_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-				vader_obj_header_init(_a7_obj, 2158u);
+				vader_obj_header_init(_a7_obj, 2184u);
 				_a7_obj->f_first = l10;
 				_a7_obj->f_last = l11;
 				l12 = (void*) _a7_obj;
@@ -2321,7 +2323,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	while ((l7 < l1)) {
 		l8 = ((int32_t) (int64_t) l4);
 		vader_struct_vader_emit_bytecode$SlotRange_t* _a10_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-		vader_obj_header_init(_a10_obj, 2158u);
+		vader_obj_header_init(_a10_obj, 2184u);
 		_a10_obj->f_first = INT32_C(0);
 		_a10_obj->f_last = l8;
 		l12 = (void*) _a10_obj;
@@ -2336,9 +2338,9 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 		((uint8_t*) _a12_slotarr->buf->slots)[vader_array_offset(_a12_slotarr) + (size_t) l7] = (uint8_t) true;
 		l7 = (l7 + INT64_C(1));
 	}
-	vader_array_t* _a13_arr = vader_array_new(513u, 0u, VADER_ARRAY_KIND_REF, 1900u);
+	vader_array_t* _a13_arr = vader_array_new(517u, 0u, VADER_ARRAY_KIND_REF, 1925u);
 	l12 = (void*) _a13_arr;
-	vader_array_t* _a14_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a14_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a14_arr->buf->slots)[vader_array_offset(_a14_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a14_arr;
 	vader_array_t* _a15_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -2357,7 +2359,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	} else {
 		l7 = INT64_C(0);
 	}
-	vader_array_t* _a17_arr = vader_array_reserve(658u, (int64_t) l7, VADER_ARRAY_KIND_REF, 2158u);
+	vader_array_t* _a17_arr = vader_array_reserve(662u, (int64_t) l7, VADER_ARRAY_KIND_REF, 2184u);
 	l17 = (void*) _a17_arr;
 	l7 = INT64_C(0);
 	while ((l7 < l1)) {
@@ -2440,7 +2442,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 					l14 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) l27)->f_last;
 				}
 				vader_struct_vader_emit_bytecode$SlotRange_t* _a26_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-				vader_obj_header_init(_a26_obj, 2158u);
+				vader_obj_header_init(_a26_obj, 2184u);
 				_a26_obj->f_first = l10;
 				_a26_obj->f_last = l14;
 				l30 = (void*) _a26_obj;
@@ -2481,7 +2483,7 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	if (l16) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a31_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a31_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l5 = (void*) _a31_arr;
 	l1 = INT64_C(0);
 	while ((l1 < l4)) {
@@ -2514,9 +2516,10 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_signature;
 	l15 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_debug;
 	l17 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_jump_table;
-	l3 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_source_pc;
+	l18 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_source_pc;
+	l3 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l3)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a34_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a34_obj, 1897u);
+	vader_obj_header_init(_a34_obj, 1922u);
 	_a34_obj->f_name = l31;
 	_a34_obj->f_is_main = l16;
 	_a34_obj->f_signature = l6;
@@ -2524,7 +2527,8 @@ static void* vader_emit_bytecode$coalesce_slots(void* l0) {
 	_a34_obj->f_body = l5;
 	_a34_obj->f_debug = l15;
 	_a34_obj->f_jump_table = l17;
-	_a34_obj->f_source_pc = l3;
+	_a34_obj->f_source_pc = l18;
+	_a34_obj->f_inlined = l3;
 	t0 = (void*) _a34_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -2539,7 +2543,7 @@ static void vader_emit_bytecode$collect_baked_types(void* l0, void* l1) {
 	void* gc_roots[4] = { &l0, &l1, &l3, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1913u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1938u)) {
 		l2 = ((vader_struct_vader_core_bytecode$BcValStruct_t*) l0)->f_type_id;
 		vader_array_push_i32((vader_array_t*) l1, l2);
 		l3 = ((vader_struct_vader_core_bytecode$BcValStruct_t*) l0)->f_fields;
@@ -2553,7 +2557,7 @@ static void vader_emit_bytecode$collect_baked_types(void* l0, void* l1) {
 			l5 = (l5 + INT64_C(1));
 			VADER_POLL()
 		}
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1909u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1934u)) {
 		l2 = ((vader_struct_vader_core_bytecode$BcValArray_t*) l0)->f_type_id;
 		vader_array_push_i32((vader_array_t*) l1, l2);
 		l3 = ((vader_struct_vader_core_bytecode$BcValArray_t*) l0)->f_elements;
@@ -2567,7 +2571,7 @@ static void vader_emit_bytecode$collect_baked_types(void* l0, void* l1) {
 			l5 = (l5 + INT64_C(1));
 			VADER_POLL()
 		}
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1911u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1936u)) {
 		t1 = ((vader_struct_vader_core_bytecode$BcValPrim_t*) l0)->f_tag;
 		if ((t1 >= INT32_C(0))) {
 			l2 = ((vader_struct_vader_core_bytecode$BcValPrim_t*) l0)->f_tag;
@@ -2595,11 +2599,11 @@ static bool vader_emit_bytecode$compares_boxes(uint8_t l0, void* l1) {
 static bool vader_emit_bytecode$const_fills_slot(void* l0, uint8_t l1) {
 	bool t0;
 	uint8_t t1;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1990u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2015u)) {
 		t0 = vader_core_bytecode$is_64_bit_int_val(l1);
 		return t0;
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1995u))) {
 		t1 = vader_emit_bytecode$const_val_type(l0);
 		return t1 == l1;
 	}
@@ -2613,22 +2617,22 @@ static bool vader_emit_bytecode$const_fills_slot(void* l0, uint8_t l1) {
 
 static uint8_t vader_emit_bytecode$const_val_type(void* l0) {
 	uint8_t l1;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1970u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1995u)) {
 		l1 = (uint8_t) 2;
 		return l1;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1990u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2015u)) {
 		l1 = (uint8_t) 3;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1949u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1974u)) {
 		l1 = (uint8_t) 9;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1917u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1942u)) {
 		l1 = (uint8_t) 10;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1932u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1957u)) {
 		l1 = (uint8_t) 11;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2034u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2060u)) {
 		l1 = (uint8_t) 12;
 	} else {
-		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2017u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l1 = (uint8_t) 13;
@@ -2664,7 +2668,7 @@ static void* vader_emit_bytecode$convert_data_pool(void* l0, void* l1) {
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(894u, 0u, VADER_ARRAY_KIND_REF, 3224u);
+	vader_array_t* _a0_arr = vader_array_new(900u, 0u, VADER_ARRAY_KIND_REF, 3262u);
 	l2 = (void*) _a0_arr;
 	l3 = l1;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -2674,7 +2678,7 @@ static void* vader_emit_bytecode$convert_data_pool(void* l0, void* l1) {
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l5)
 		l6 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
-		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2608u)) {
+		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2638u)) {
 			l7 = ((vader_struct_vader_lower_ir$StrDataPoolEntry_t*) l6)->f_values;
 			l8 = vader_array_length(((vader_array_t*) l7));
 			l9 = INT64_C(0);
@@ -2689,12 +2693,12 @@ static void* vader_emit_bytecode$convert_data_pool(void* l0, void* l1) {
 				VADER_POLL()
 			}
 			vader_struct_vader_core_bytecode$BcStrData_t* _a3_obj = (vader_struct_vader_core_bytecode$BcStrData_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStrData_t));
-			vader_obj_header_init(_a3_obj, 1906u);
+			vader_obj_header_init(_a3_obj, 1931u);
 			_a3_obj->f_values = ((vader_struct_vader_lower_ir$StrDataPoolEntry_t*) l6)->f_values;
 			l10 = (void*) _a3_obj;
 			vader_array_push_ref((vader_array_t*) l2, l10);
-		} else if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2607u)) {
-			vader_array_t* _a4_arr = vader_array_new(424u, 0u, VADER_ARRAY_KIND_U64, 1129u);
+		} else if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2637u)) {
+			vader_array_t* _a4_arr = vader_array_new(427u, 0u, VADER_ARRAY_KIND_U64, 1132u);
 			l11 = (void*) _a4_arr;
 			l12 = ((vader_struct_vader_lower_ir$PrimDataPoolEntry_t*) l6)->f_items;
 			l13 = vader_array_length(((vader_array_t*) l12));
@@ -2736,16 +2740,16 @@ static void* vader_emit_bytecode$convert_data_pool(void* l0, void* l1) {
 			t1 = ((vader_struct_vader_lower_ir$PrimDataPoolEntry_t*) l6)->f_element_type_name;
 			t4 = vader_core_bytecode$array_kind_from_name(t1);
 			vader_struct_vader_core_bytecode$BcPrimData_t* _a6_obj = (vader_struct_vader_core_bytecode$BcPrimData_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcPrimData_t));
-			vader_obj_header_init(_a6_obj, 1902u);
+			vader_obj_header_init(_a6_obj, 1927u);
 			_a6_obj->f_kind = t4;
 			_a6_obj->f_items = l11;
 			l16 = (void*) _a6_obj;
 			vader_array_push_ref((vader_array_t*) l2, l16);
 		} else {
-			if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2546u))) {
+			if (!((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2576u))) {
 				vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 			}
-			vader_array_t* _a7_arr = vader_array_new(896u, 0u, VADER_ARRAY_KIND_REF, 3236u);
+			vader_array_t* _a7_arr = vader_array_new(902u, 0u, VADER_ARRAY_KIND_REF, 3274u);
 			l17 = (void*) _a7_arr;
 			l18 = vader_emit_bytecode$boxed_element(((vader_struct_vader_lower_ir$LoweredArrayLit_t*) ((vader_struct_vader_lower_ir$AggregateDataPoolEntry_t*) l6)->f_literal)->f_type);
 			l19 = ((vader_struct_vader_lower_ir$LoweredArrayLit_t*) ((vader_struct_vader_lower_ir$AggregateDataPoolEntry_t*) l6)->f_literal)->f_elements;
@@ -2762,7 +2766,7 @@ static void* vader_emit_bytecode$convert_data_pool(void* l0, void* l1) {
 				VADER_POLL()
 			}
 			vader_struct_vader_core_bytecode$BcAggregateData_t* _a9_obj = (vader_struct_vader_core_bytecode$BcAggregateData_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcAggregateData_t));
-			vader_obj_header_init(_a9_obj, 1892u);
+			vader_obj_header_init(_a9_obj, 1917u);
 			_a9_obj->f_elements = l17;
 			l24 = (void*) _a9_obj;
 			vader_array_push_ref((vader_array_t*) l2, l24);
@@ -2840,12 +2844,12 @@ static bool vader_emit_bytecode$crosses_as_pointer(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_core_types$strip_distinct(l0);
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2069u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2095u)) {
 		{ vader_gc_top = gc_frame.prev; return true; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2080u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2106u)) {
 		t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l1)->f_name;
-		l2 = t0 == 3509u;
+		l2 = t0 == 3551u;
 	} else {
 		l2 = false;
 	}
@@ -2863,7 +2867,7 @@ static void* vader_emit_bytecode$data_pool_type_roots(void* l0) {
 	void* gc_roots[6] = { &l0, &l1, &l2, &l5, &l6, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -2872,7 +2876,7 @@ static void* vader_emit_bytecode$data_pool_type_roots(void* l0) {
 		vader_array_t* _a1_slotarr = ((vader_array_t*) l2);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		l5 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l4);
-		if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1892u)) {
+		if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1917u)) {
 			l6 = ((vader_struct_vader_core_bytecode$BcAggregateData_t*) l5)->f_elements;
 			l7 = vader_array_length(((vader_array_t*) l6));
 			l8 = INT64_C(0);
@@ -2891,51 +2895,26 @@ static void* vader_emit_bytecode$data_pool_type_roots(void* l0) {
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static void* vader_emit_bytecode$debug_pos_of_span(void* l0) {
-	vader_string_t l1 = 0;
-	int32_t l2, l3;
-	bool t0;
-	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 2u, .natoms = 1u };
-	void* gc_roots[3] = { &l0, &t1, &l1 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	t0 = toolchain_span$has_source_position(l0);
-	if (!(t0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
-	}
-	l1 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) l0)->f_start)->f_file;
-	l2 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) l0)->f_start)->f_line;
-	l3 = ((vader_struct_toolchain_span$Position_t*) ((vader_struct_toolchain_span$Span_t*) l0)->f_start)->f_column;
-	vader_struct_vader_core_bytecode$DebugPos_t* _a0_obj = (vader_struct_vader_core_bytecode$DebugPos_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DebugPos_t));
-	vader_obj_header_init(_a0_obj, 1937u);
-	_a0_obj->f_file = l1;
-	_a0_obj->f_line = l2;
-	_a0_obj->f_column = l3;
-	t1 = (void*) _a0_obj;
-	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
-}
-
 static void* vader_emit_bytecode$declared_traits_at(void* l0, void* l1, int32_t l2) {
 	void* l3 = NULL;
 	void* l5 = NULL;
 	void* l6 = NULL;
 	int32_t l4;
+	int64_t l7;
 	void* t0 = NULL;
-	void* t1 = NULL;
-	static const vader_gc_shape_t gc_shape = { .nraw = 7u };
-	void* gc_roots[7] = { &l0, &l1, &l3, &l5, &l6, &t0, &t1 };
+	static const vader_gc_shape_t gc_shape = { .nraw = 6u };
+	void* gc_roots[6] = { &l0, &l1, &l3, &l5, &l6, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_types);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l2)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l2);
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1907u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1932u)) {
 		l4 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l3)->f_symbol_id;
 		l3 = std_collections$Map$std_core$Index$at__i32__string__(l1, l4);
 		if (l3 == NULL) {
-			vader_array_t* _a1_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+			vader_array_t* _a1_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 			t0 = (void*) _a1_arr;
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -2943,31 +2922,35 @@ static void* vader_emit_bytecode$declared_traits_at(void* l0, void* l1, int32_t 
 	}
 	l5 = vader_emit_bytecode$nominal_at(l0, l2);
 	if (l5 == NULL) {
-		vader_array_t* _a2_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a2_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		t0 = (void*) _a2_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = l5;
 	l5 = vader_core_types$nominal_symbol(l3);
 	if (l5 == NULL) {
-		vader_array_t* _a3_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a3_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		t0 = (void*) _a3_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l4 = ((vader_struct_vader_core_symbol$Symbol_t*) l5)->f_id;
 	l6 = std_collections$Map$std_core$Index$at__i32__string__(l1, l4);
 	if (l6 == NULL) {
-		vader_array_t* _a4_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a4_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		l5 = (void*) _a4_arr;
 	} else {
 		l5 = l6;
 	}
-	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2071u))) {
+	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2097u))) {
 		{ void* __vret = l5; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = (void*) &vader_data_48;
-	t1 = std_core$$array$Add$add__string(t0, l5);
-	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	l7 = vader_array_length(((vader_array_t*) l5));
+	vader_array_t* _a5_arr = vader_array_reserve(421u, (int64_t) (INT64_C(1) + l7), VADER_ARRAY_KIND_BOXED, 1124u);
+	l3 = (void*) _a5_arr;
+	l6 = (void*) &vader_data_49;
+	vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l6);
+	vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l5);
+	{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 void* vader_emit_bytecode$default_emit_options(void) {
@@ -2977,10 +2960,10 @@ void* vader_emit_bytecode$default_emit_options(void) {
 	void* gc_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a0_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l0 = (void*) _a0_arr;
 	vader_struct_vader_emit_bytecode$EmitOptions_t* _a1_obj = (vader_struct_vader_emit_bytecode$EmitOptions_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$EmitOptions_t));
-	vader_obj_header_init(_a1_obj, 2152u);
+	vader_obj_header_init(_a1_obj, 2178u);
 	_a1_obj->f_optimize = true;
 	_a1_obj->f_keep_mangles = l0;
 	_a1_obj->f_want_debug = false;
@@ -3009,7 +2992,7 @@ static void vader_emit_bytecode$defer_or_resolve_branch(void* l0, int32_t l1, in
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		l6 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l5);
 		t0 = ((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l6)->f_kind;
-		if (t0 == 3095u) {
+		if (t0 == 3132u) {
 			t1 = vader_midir$BlockId$std_core$Equals$equals(((vader_struct_vader_emit_bytecode$ScopeFrame_t*) l6)->f_target_blk, l1);
 			if (t1) {
 				l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_jump_table;
@@ -3026,7 +3009,7 @@ static void vader_emit_bytecode$defer_or_resolve_branch(void* l0, int32_t l1, in
 	}
 	l3 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_pending;
 	vader_struct_vader_emit_bytecode$PendingBranch_t* _a2_obj = (vader_struct_vader_emit_bytecode$PendingBranch_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$PendingBranch_t));
-	vader_obj_header_init(_a2_obj, 2155u);
+	vader_obj_header_init(_a2_obj, 2181u);
 	_a2_obj->f_branch_pc = l2;
 	_a2_obj->f_target_blk = l1;
 	l6 = (void*) _a2_obj;
@@ -3077,7 +3060,7 @@ static void vader_emit_bytecode$drain_pending(void* l0, int32_t l1, bool l2, int
 	} else {
 		l5 = vader_chk_add(i32, l4, INT32_C(1));
 	}
-	vader_array_t* _a0_arr = vader_array_new(656u, 0u, VADER_ARRAY_KIND_REF, 2155u);
+	vader_array_t* _a0_arr = vader_array_new(660u, 0u, VADER_ARRAY_KIND_REF, 2181u);
 	l6 = (void*) _a0_arr;
 	l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_pending;
 	l8 = vader_array_length(((vader_array_t*) l7));
@@ -3133,7 +3116,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 	l1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_signature)->f_params));
 	l2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_locals));
 	l2 = vader_chk_add(i64, l1, l2);
-	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -3145,7 +3128,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 		vader_array_t* _a2_slotarr = ((vader_array_t*) l4);
 		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 		l7 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l6);
-		if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2011u)) {
+		if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2037u)) {
 			l8 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l7)->f_slot;
 			vader_array_t* _a3_slotarr = ((vader_array_t*) l3);
 			VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
@@ -3157,7 +3140,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 		}
 		l6 = (l6 + INT64_C(1));
 	}
-	vader_array_t* _a4_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a4_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a4_arr;
 	vader_array_t* _a5_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -3181,7 +3164,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 	if (!(l10)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a8_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a8_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a8_arr->buf->slots)[vader_array_offset(_a8_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a8_arr;
 	vader_array_t* _a9_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -3203,10 +3186,10 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 		}
 		l5 = (l5 + INT64_C(1));
 	}
-	vader_array_t* _a12_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a12_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l7 = (void*) _a12_arr;
 	l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_body));
-	vader_array_t* _a13_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a13_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a13_arr->buf->slots)[vader_array_offset(_a13_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a13_arr;
 	vader_array_t* _a14_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l5);
@@ -3217,7 +3200,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a15_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a15_slotarr, l6)
 		l12 = vader_array_ref_load_obj(_a15_slotarr->buf, vader_array_offset(_a15_slotarr) + (size_t) l6);
-		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2012u)) {
+		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2038u)) {
 			l8 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l12)->f_slot;
 			vader_array_t* _a16_slotarr = ((vader_array_t*) l4);
 			VADER_ARRAY_RESOLVE_BUF(_a16_slotarr)
@@ -3231,7 +3214,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 				VADER_ARRAY_RESOLVE_BUF(_a17_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a17_slotarr, l6)
 				((int32_t*) _a17_slotarr->buf->slots)[vader_array_offset(_a17_slotarr) + (size_t) l6] = (int32_t) l9;
-				t0 = (void*) &vader_data_91;
+				t0 = (void*) &vader_data_93;
 				vader_array_t* _a18_slotarr = ((vader_array_t*) t0);
 				VADER_ARRAY_RESOLVE_BUF(_a18_slotarr)
 				l13 = vader_array_ref_load_obj(_a18_slotarr->buf, vader_array_offset(_a18_slotarr) + (size_t) INT64_C(0));
@@ -3249,7 +3232,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a20_slotarr, l15)
 				t1 = ((int32_t*) _a20_slotarr->buf->slots)[vader_array_offset(_a20_slotarr) + (size_t) l15];
 				vader_struct_vader_core_bytecode$LocalSet_t* _a21_obj = (vader_struct_vader_core_bytecode$LocalSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalSet_t));
-				vader_obj_header_init(_a21_obj, 2012u);
+				vader_obj_header_init(_a21_obj, 2038u);
 				_a21_obj->f_slot = t1;
 				l16 = (void*) _a21_obj;
 				vader_array_push_ref((vader_array_t*) l7, l16);
@@ -3258,7 +3241,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 			VADER_POLL()
 			continue;
 		}
-		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2013u)) {
+		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2039u)) {
 			l17 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l12)->f_slot;
 			vader_array_t* _a22_slotarr = ((vader_array_t*) l4);
 			VADER_ARRAY_RESOLVE_BUF(_a22_slotarr)
@@ -3282,7 +3265,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a24_slotarr, l19)
 			t1 = ((int32_t*) _a24_slotarr->buf->slots)[vader_array_offset(_a24_slotarr) + (size_t) l19];
 			vader_struct_vader_core_bytecode$LocalTee_t* _a25_obj = (vader_struct_vader_core_bytecode$LocalTee_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalTee_t));
-			vader_obj_header_init(_a25_obj, 2013u);
+			vader_obj_header_init(_a25_obj, 2039u);
 			_a25_obj->f_slot = t1;
 			l20 = (void*) _a25_obj;
 			vader_array_push_ref((vader_array_t*) l7, l20);
@@ -3290,7 +3273,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 			VADER_POLL()
 			continue;
 		}
-		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2011u)) {
+		if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 2037u)) {
 			t4 = vader_array_length(((vader_array_t*) l7));
 			l21 = ((int32_t) (int64_t) t4);
 			vader_array_t* _a26_slotarr = ((vader_array_t*) l11);
@@ -3303,7 +3286,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a27_slotarr, l22)
 			t1 = ((int32_t*) _a27_slotarr->buf->slots)[vader_array_offset(_a27_slotarr) + (size_t) l22];
 			vader_struct_vader_core_bytecode$LocalGet_t* _a28_obj = (vader_struct_vader_core_bytecode$LocalGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalGet_t));
-			vader_obj_header_init(_a28_obj, 2011u);
+			vader_obj_header_init(_a28_obj, 2037u);
 			_a28_obj->f_slot = t1;
 			l23 = (void*) _a28_obj;
 			vader_array_push_ref((vader_array_t*) l7, l23);
@@ -3328,7 +3311,7 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 	l12 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_debug;
 	l5 = vader_array_length(((vader_array_t*) l7));
 	l11 = vader_emit_bytecode$remap_debug(l12, l11, l5);
-	vader_array_t* _a30_arr = vader_array_new(513u, 0u, VADER_ARRAY_KIND_REF, 1900u);
+	vader_array_t* _a30_arr = vader_array_new(517u, 0u, VADER_ARRAY_KIND_REF, 1925u);
 	l12 = (void*) _a30_arr;
 	l5 = l1;
 	while ((l5 < l2)) {
@@ -3352,9 +3335,10 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 	l26 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_name;
 	l10 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_is_main;
 	l13 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_signature;
-	l4 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_source_pc;
+	l16 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_source_pc;
+	l4 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l4)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a33_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a33_obj, 1897u);
+	vader_obj_header_init(_a33_obj, 1922u);
 	_a33_obj->f_name = l26;
 	_a33_obj->f_is_main = l10;
 	_a33_obj->f_signature = l13;
@@ -3362,7 +3346,8 @@ static void* vader_emit_bytecode$drop_dead_stores(void* l0) {
 	_a33_obj->f_body = l7;
 	_a33_obj->f_debug = l11;
 	_a33_obj->f_jump_table = l3;
-	_a33_obj->f_source_pc = l4;
+	_a33_obj->f_source_pc = l16;
+	_a33_obj->f_inlined = l4;
 	t0 = (void*) _a33_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3389,7 +3374,7 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 	l1 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_body;
 	l2 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_jump_table;
 	l3 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a0_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) false;
 	l4 = (void*) _a0_arr;
 	l5 = vader_chk_add(i64, l3, INT64_C(1));
@@ -3404,7 +3389,7 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 		vader_array_t* _a3_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 		t0 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l5);
-		if ((t0 != NULL && (((vader_obj_header_t*) t0)->type_index == 1921u || ((vader_obj_header_t*) t0)->type_index == 1922u))) {
+		if ((t0 != NULL && (((vader_obj_header_t*) t0)->type_index == 1946u || ((vader_obj_header_t*) t0)->type_index == 1947u))) {
 			if ((l6 >= INT32_C(0))) {
 				if ((((int64_t) (int32_t) l6) <= l3)) {
 					vader_array_t* _a4_slotarr = ((vader_array_t*) l4);
@@ -3416,7 +3401,7 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 		}
 		l5 = (l5 + INT64_C(1));
 	}
-	vader_array_t* _a5_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a5_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a5_arr->buf->slots)[vader_array_offset(_a5_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a5_arr;
 	vader_array_t* _a6_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -3431,7 +3416,7 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 		vader_array_t* _a8_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a8_slotarr)
 		t0 = vader_array_ref_load_obj(_a8_slotarr->buf, vader_array_offset(_a8_slotarr) + (size_t) l5);
-		if ((t0 != NULL && ((vader_obj_header_t*) t0)->type_index == 1916u)) {
+		if ((t0 != NULL && ((vader_obj_header_t*) t0)->type_index == 1941u)) {
 			if ((l6 > INT32_C(0))) {
 				vader_array_t* _a9_slotarr = ((vader_array_t*) l4);
 				VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
@@ -3455,9 +3440,9 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 	if (!(l8)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a11_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a11_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l4 = (void*) _a11_arr;
-	vader_array_t* _a12_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a12_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l10 = (void*) _a12_arr;
 	l5 = INT64_C(0);
 	while ((l5 < l3)) {
@@ -3489,9 +3474,10 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 	l13 = vader_emit_bytecode$remap_debug(l13, l10, l3);
 	l3 = vader_array_length(((vader_array_t*) l4));
 	l2 = vader_core_bytecode$remap_jump_table(l2, l10, l3);
-	l1 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l1)->f_source_pc;
+	l10 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l1)->f_source_pc;
+	l1 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l1)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a15_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a15_obj, 1897u);
+	vader_obj_header_init(_a15_obj, 1922u);
 	_a15_obj->f_name = l12;
 	_a15_obj->f_is_main = l8;
 	_a15_obj->f_signature = l7;
@@ -3499,7 +3485,8 @@ static void* vader_emit_bytecode$drop_unbranched_blocks(void* l0) {
 	_a15_obj->f_body = l4;
 	_a15_obj->f_debug = l13;
 	_a15_obj->f_jump_table = l2;
-	_a15_obj->f_source_pc = l1;
+	_a15_obj->f_source_pc = l10;
+	_a15_obj->f_inlined = l1;
 	t0 = (void*) _a15_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3646,7 +3633,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 	}
 	vader_emit_bytecode$lend_written_mirrors(l3);
 	t3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGProject_t*) l0)->f_strings));
-	vader_array_t* _a5_arr = vader_array_reserve(419u, (int64_t) t3, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_reserve(422u, (int64_t) t3, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a5_arr;
 	l5 = ((vader_struct_vader_midir$CFGProject_t*) l0)->f_strings;
 	l7 = vader_array_length(((vader_array_t*) l5));
@@ -3678,7 +3665,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 		l18 = vader_emit_bytecode$intern_type(((vader_struct_vader_lower_ir$GlobalSlot_t*) l9)->f_type, l3);
 		l21 = ((vader_struct_vader_lower_ir$GlobalSlot_t*) l9)->f_publishes;
 		vader_struct_vader_core_bytecode$BcGlobal_t* _a8_obj = (vader_struct_vader_core_bytecode$BcGlobal_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcGlobal_t));
-		vader_obj_header_init(_a8_obj, 1898u);
+		vader_obj_header_init(_a8_obj, 1923u);
 		_a8_obj->f_name = l19;
 		_a8_obj->f_module = l20;
 		_a8_obj->f_type_id = l18;
@@ -3713,11 +3700,11 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 			l15 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) l11);
 			l18 = INT32_C(-1);
 			l22 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGFunction_t*) l15)->f_origin)->f_symbol;
-			if ((l22 != NULL && ((vader_obj_header_t*) l22)->type_index == 2065u)) {
+			if ((l22 != NULL && ((vader_obj_header_t*) l22)->type_index == 2091u)) {
 				l23 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l3)->f_function_index_by_symbol_id;
 				l24 = ((vader_struct_vader_core_symbol$Symbol_t*) l22)->f_id;
 				l25 = std_collections$Map$std_core$Index$at__i32__i32(l23, l24);
-				if (l25.tag == 1124u) {
+				if (l25.tag == 1127u) {
 					l18 = ((int32_t) l25.payload.i);
 				}
 			}
@@ -3725,7 +3712,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 				l26 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l3)->f_function_index_by_mangle;
 				l19 = ((vader_struct_vader_midir$CFGFunction_t*) l15)->f_mangled;
 				l27 = std_collections$Map$std_core$Index$at__string__i32(l26, l19);
-				if (l27.tag == 1124u) {
+				if (l27.tag == 1127u) {
 					l18 = ((int32_t) l27.payload.i);
 				}
 			}
@@ -3758,14 +3745,14 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 			l7 = (l7 + INT64_C(1));
 			VADER_POLL()
 		}
-		vader_array_t* _a14_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a14_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		l4 = (void*) _a14_arr;
-		vader_array_t* _a15_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+		vader_array_t* _a15_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 		l6 = (void*) _a15_arr;
-		vader_array_t* _a16_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a16_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l9 = (void*) _a16_arr;
 		vader_struct_std_collections$Map__string__bool_t* _a17_obj = (vader_struct_std_collections$Map__string__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__bool_t));
-		vader_obj_header_init(_a17_obj, 1537u);
+		vader_obj_header_init(_a17_obj, 1553u);
 		_a17_obj->f_ekeys = l4;
 		_a17_obj->f_evals = l6;
 		_a17_obj->f_index = l9;
@@ -3774,14 +3761,14 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 		_a17_obj->f_size = INT64_C(0);
 		_a17_obj->f_tombs = INT64_C(0);
 		l4 = (void*) _a17_obj;
-		vader_array_t* _a18_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a18_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l6 = (void*) _a18_arr;
-		vader_array_t* _a19_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+		vader_array_t* _a19_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 		l9 = (void*) _a19_arr;
-		vader_array_t* _a20_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a20_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l12 = (void*) _a20_arr;
 		vader_struct_std_collections$Map__i32__bool_t* _a21_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-		vader_obj_header_init(_a21_obj, 1436u);
+		vader_obj_header_init(_a21_obj, 1452u);
 		_a21_obj->f_ekeys = l6;
 		_a21_obj->f_evals = l9;
 		_a21_obj->f_index = l12;
@@ -3791,7 +3778,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 		_a21_obj->f_tombs = INT64_C(0);
 		t2 = (void*) _a21_obj;
 		vader_struct_std_collections$Set__i32_t* _a22_obj = (vader_struct_std_collections$Set__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i32_t));
-		vader_obj_header_init(_a22_obj, 1646u);
+		vader_obj_header_init(_a22_obj, 1664u);
 		_a22_obj->f_inner = t2;
 		l6 = (void*) _a22_obj;
 		l9 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l3)->f_functions;
@@ -3810,11 +3797,11 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 				VADER_ARRAY_RESOLVE_BUF(_a24_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a24_slotarr, l11)
 				l15 = vader_array_ref_load_obj(_a24_slotarr->buf, vader_array_offset(_a24_slotarr) + (size_t) l11);
-				if ((l15 != NULL && ((vader_obj_header_t*) l15)->type_index == 2059u)) {
+				if ((l15 != NULL && ((vader_obj_header_t*) l15)->type_index == 2085u)) {
 					l19 = ((vader_struct_vader_core_bytecode$VirtualCall_t*) l15)->f_vtable_key;
 					std_collections$Map$std_core$IndexSet$set_at__string__bool(l4, l19, true);
 				}
-				if ((l15 != NULL && ((vader_obj_header_t*) l15)->type_index == 2021u)) {
+				if ((l15 != NULL && ((vader_obj_header_t*) l15)->type_index == 2047u)) {
 					l18 = ((vader_struct_vader_core_bytecode$Retag_t*) l15)->f_type_id;
 					std_collections$add__i32(l6, l18);
 				}
@@ -3825,7 +3812,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 			VADER_POLL()
 		}
 		vader_emit_bytecode$add_rows_boxed_outside_code(l3, l5, l6);
-		vader_array_t* _a25_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a25_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l9 = (void*) _a25_arr;
 		l12 = ((vader_struct_vader_midir$CFGProject_t*) l0)->f_vtable_entries;
 		l7 = vader_array_length(((vader_array_t*) l12));
@@ -3837,7 +3824,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 			l15 = vader_array_ref_load_obj(_a26_slotarr->buf, vader_array_offset(_a26_slotarr) + (size_t) l8);
 			l22 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l15)->f_row_traits;
 			vader_struct___lambda_env_vader_emit_bytecode_1_t* _a27_obj = (vader_struct___lambda_env_vader_emit_bytecode_1_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_1_t));
-			vader_obj_header_init(_a27_obj, 1185u);
+			vader_obj_header_init(_a27_obj, 1189u);
 			_a27_obj->f_cap_0 = l4;
 			_a27_obj->f_cap_1 = l15;
 			l23 = (void*) _a27_obj;
@@ -3868,7 +3855,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 				{
 					t4 = vader_core_types$has_nominal_tag(((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l15)->f_struct_type);
 					if (t4) {
-						if (l25.tag == 1124u) {
+						if (l25.tag == 1127u) {
 							l18 = ((int32_t) l25.payload.i);
 							t4 = std_collections$Set$std_core$Contains$contains__i32(l6, l18);
 							if (t4) goto end_538;
@@ -3878,7 +3865,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 						continue;
 					}
 				} end_538: ;
-				if (l25.tag == 1124u) {
+				if (l25.tag == 1127u) {
 					l28 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l3)->f_pinned_types;
 					l24 = ((int32_t) l25.payload.i);
 					vader_array_push_i32((vader_array_t*) l28, l24);
@@ -3926,7 +3913,7 @@ void* vader_emit_bytecode$emit_bytecode_from_cfg(void* l0, vader_string_t l1, vo
 	l23 = vader_emit_bytecode$build_vtables_from_entries(((vader_struct_vader_midir$CFGProject_t*) l0)->f_vtable_entries, l3);
 	l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l3)->f_globals;
 	vader_struct_vader_core_bytecode$BytecodeModule_t* _a30_obj = (vader_struct_vader_core_bytecode$BytecodeModule_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BytecodeModule_t));
-	vader_obj_header_init(_a30_obj, 1926u);
+	vader_obj_header_init(_a30_obj, 1951u);
 	_a30_obj->f_name = l1;
 	_a30_obj->f_types = l4;
 	_a30_obj->f_strings = l6;
@@ -3963,7 +3950,7 @@ static void vader_emit_bytecode$emit_call_results(void* l0, int64_t l1, void* l2
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
 		t1 = ((int32_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(0)];
-		l4 = vader_box_i32(1106u, t1);
+		l4 = vader_box_i32(1109u, t1);
 		vader_emit_bytecode$emit_result_if_any(l0, l1, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
@@ -4006,10 +3993,10 @@ static void vader_emit_bytecode$emit_cfg_function_body(void* l0, int32_t l1, voi
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a1_arr;
 	std_collections$Map$std_core$IndexSet$set_at__i32__AnyObject(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_pinned_types_by_fn, l1, l6);
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l7 = (void*) _a2_arr;
 	l8 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_params));
 	l9 = INT64_C(0);
@@ -4033,7 +4020,7 @@ static void vader_emit_bytecode$emit_cfg_function_body(void* l0, int32_t l1, voi
 			t1 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l9);
 			l17 = vader_midir_select$val_type_of_type(((vader_struct_vader_midir$CFGLocal_t*) t1)->f_type);
 			vader_struct_vader_core_bytecode$BcLocal_t* _a4_obj = (vader_struct_vader_core_bytecode$BcLocal_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcLocal_t));
-			vader_obj_header_init(_a4_obj, 1900u);
+			vader_obj_header_init(_a4_obj, 1925u);
 			_a4_obj->f_name = l16;
 			_a4_obj->f_val = l17;
 			l18 = (void*) _a4_obj;
@@ -4045,12 +4032,12 @@ static void vader_emit_bytecode$emit_cfg_function_body(void* l0, int32_t l1, voi
 	}
 	l15 = vader_emit_bytecode$skip_forwarding_blocks(l0);
 	l18 = vader_emit_bytecode$schedule_stack(l15);
-	vader_array_t* _a5_arr = vader_array_new(657u, 0u, VADER_ARRAY_KIND_REF, 2157u);
+	vader_array_t* _a5_arr = vader_array_new(661u, 0u, VADER_ARRAY_KIND_REF, 2183u);
 	l19 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(656u, 0u, VADER_ARRAY_KIND_REF, 2155u);
+	vader_array_t* _a6_arr = vader_array_new(660u, 0u, VADER_ARRAY_KIND_REF, 2181u);
 	l20 = (void*) _a6_arr;
 	vader_struct_vader_emit_bytecode$FnEmitCfg_t* _a7_obj = (vader_struct_vader_emit_bytecode$FnEmitCfg_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$FnEmitCfg_t));
-	vader_obj_header_init(_a7_obj, 2154u);
+	vader_obj_header_init(_a7_obj, 2180u);
 	_a7_obj->f_fn_ = l15;
 	_a7_obj->f_pinned_types_bucket = l6;
 	_a7_obj->f_slot = l5;
@@ -4061,6 +4048,7 @@ static void vader_emit_bytecode$emit_cfg_function_body(void* l0, int32_t l1, voi
 	_a7_obj->f_pending = l20;
 	_a7_obj->f_hints = l18;
 	_a7_obj->f_want_debug = l4;
+	_a7_obj->f_position = vader_box_obj(0u, NULL).payload.obj;
 	t1 = (void*) _a7_obj;
 	vader_emit_bytecode$structure_function(t1);
 	l5 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_functions;
@@ -4222,13 +4210,13 @@ static void vader_emit_bytecode$emit_const_instr(void* l0, void* l1, int64_t l2)
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_value;
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2630u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2660u)) {
 		t0 = vader_midir_select$val_type_of_type(((vader_struct_vader_midir$InstrConst_t*) l1)->f_type);
 		t1 = vader_core_bytecode$is_64_bit_int_val(t0);
 		if (t1) {
 			t2 = ((vader_struct_vader_midir$ConstInt_t*) l3)->f_value;
 			vader_struct_vader_core_bytecode$I64Const_t* _a0_obj = (vader_struct_vader_core_bytecode$I64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I64Const_t));
-			vader_obj_header_init(_a0_obj, 1990u);
+			vader_obj_header_init(_a0_obj, 2015u);
 			_a0_obj->f_value = t2;
 			l4 = (void*) _a0_obj;
 			l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
@@ -4236,31 +4224,31 @@ static void vader_emit_bytecode$emit_const_instr(void* l0, void* l1, int64_t l2)
 		} else {
 			t2 = ((vader_struct_vader_midir$ConstInt_t*) l3)->f_value;
 			vader_struct_vader_core_bytecode$I32Const_t* _a1_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-			vader_obj_header_init(_a1_obj, 1970u);
+			vader_obj_header_init(_a1_obj, 1995u);
 			_a1_obj->f_value = ((int32_t) (int64_t) t2);
 			l4 = (void*) _a1_obj;
 			l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 			vader_emit_bytecode$push_emit(l0, l4, l5);
 		}
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2629u)) {
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2659u)) {
 		l6 = vader_midir_select$val_type_of_type(((vader_struct_vader_midir$InstrConst_t*) l1)->f_type);
 		l7 = ((vader_struct_vader_midir$ConstFloat_t*) l3)->f_value;
 		t3 = vader_emit_bytecode$float_at(l6, l7);
 		vader_struct_vader_core_bytecode$F64Const_t* _a2_obj = (vader_struct_vader_core_bytecode$F64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$F64Const_t));
-		vader_obj_header_init(_a2_obj, 1949u);
+		vader_obj_header_init(_a2_obj, 1974u);
 		_a2_obj->f_value = t3;
 		l4 = (void*) _a2_obj;
 		l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 		vader_emit_bytecode$push_emit(l0, l4, l5);
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2627u)) {
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2657u)) {
 		t1 = ((vader_struct_vader_midir$ConstBool_t*) l3)->f_value;
 		vader_struct_vader_core_bytecode$BoolConst_t* _a3_obj = (vader_struct_vader_core_bytecode$BoolConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BoolConst_t));
-		vader_obj_header_init(_a3_obj, 1917u);
+		vader_obj_header_init(_a3_obj, 1942u);
 		_a3_obj->f_value = t1;
 		l4 = (void*) _a3_obj;
 		l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 		vader_emit_bytecode$push_emit(l0, l4, l5);
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2628u)) {
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2658u)) {
 		t4 = ((vader_struct_vader_midir$ConstChar_t*) l3)->f_value;
 		t5 = t4;
 		l8 = (uint32_t) (int32_t) t5;
@@ -4275,26 +4263,26 @@ static void vader_emit_bytecode$emit_const_instr(void* l0, void* l1, int64_t l2)
 			}
 		}
 		vader_struct_vader_core_bytecode$CharConst_t* _a4_obj = (vader_struct_vader_core_bytecode$CharConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CharConst_t));
-		vader_obj_header_init(_a4_obj, 1932u);
+		vader_obj_header_init(_a4_obj, 1957u);
 		_a4_obj->f_value = ((uint32_t) (uint32_t) l8);
 		l4 = (void*) _a4_obj;
 		l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 		vader_emit_bytecode$push_emit(l0, l4, l5);
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2631u)) {
-		t6 = (void*) &vader_data_99;
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2661u)) {
+		t6 = (void*) &vader_data_101;
 		vader_array_t* _a5_slotarr = ((vader_array_t*) t6);
 		VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 		l4 = vader_array_ref_load_obj(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) INT64_C(0));
 		l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 		vader_emit_bytecode$push_emit(l0, l4, l5);
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2633u)) {
-		t6 = (void*) &vader_data_100;
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2663u)) {
+		t6 = (void*) &vader_data_102;
 		vader_array_t* _a6_slotarr = ((vader_array_t*) t6);
 		VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
 		l4 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) INT64_C(0));
 		l5 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
 		vader_emit_bytecode$push_emit(l0, l4, l5);
-	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2632u)) {
+	} else if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2662u)) {
 		l4 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_string_index_map;
 		l10 = ((vader_struct_vader_midir$ConstString_t*) l3)->f_index;
 		vader_array_t* _a7_slotarr = ((vader_array_t*) l4);
@@ -4302,7 +4290,7 @@ static void vader_emit_bytecode$emit_const_instr(void* l0, void* l1, int64_t l2)
 		VADER_ARRAY_CHECK_INDEX(_a7_slotarr, l10)
 		t4 = ((int32_t*) _a7_slotarr->buf->slots)[vader_array_offset(_a7_slotarr) + (size_t) l10];
 		vader_struct_vader_core_bytecode$StringConst_t* _a8_obj = (vader_struct_vader_core_bytecode$StringConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StringConst_t));
-		vader_obj_header_init(_a8_obj, 2034u);
+		vader_obj_header_init(_a8_obj, 2060u);
 		_a8_obj->f_index = t4;
 		l3 = (void*) _a8_obj;
 		l4 = ((vader_struct_vader_midir$InstrConst_t*) l1)->f_span;
@@ -4343,7 +4331,7 @@ static void vader_emit_bytecode$emit_get(void* l0, int32_t l1, void* l2) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	t0 = ((int32_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l4];
 	vader_struct_vader_core_bytecode$LocalGet_t* _a1_obj = (vader_struct_vader_core_bytecode$LocalGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalGet_t));
-	vader_obj_header_init(_a1_obj, 2011u);
+	vader_obj_header_init(_a1_obj, 2037u);
 	_a1_obj->f_slot = t0;
 	l3 = (void*) _a1_obj;
 	vader_emit_bytecode$push_emit(l0, l3, l2);
@@ -4377,12 +4365,12 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2651u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2681u)) {
 		l3 = l1;
 		vader_emit_bytecode$emit_const_instr(l0, l3, l2);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2663u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2693u)) {
 		l4 = ((vader_struct_vader_midir$InstrMove_t*) l1)->f_src;
 		l3 = ((vader_struct_vader_midir$InstrMove_t*) l1)->f_span;
 		vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
@@ -4401,7 +4389,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2644u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2674u)) {
 		l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 		l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrBinOp_t*) l1)->f_lhs);
 		vader_array_t* _a1_slotarr = ((vader_array_t*) l3);
@@ -4449,7 +4437,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2645u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2675u)) {
 		l3 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_pinned_types_bucket;
 		l7 = ((vader_struct_vader_midir$InstrCall_t*) l1)->f_args;
 		l5 = vader_array_length(((vader_array_t*) l7));
@@ -4509,7 +4497,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_call_results(l0, l2, l3, l7);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2667u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2697u)) {
 		l4 = ((vader_struct_vader_midir$InstrUnOp_t*) l1)->f_operand;
 		l3 = ((vader_struct_vader_midir$InstrUnOp_t*) l1)->f_span;
 		vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
@@ -4533,7 +4521,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2646u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2676u)) {
 		l3 = ((vader_struct_vader_midir$InstrCallIndirect_t*) l1)->f_args;
 		l7 = vader_emit_bytecode$every_operand_boxed(((vader_struct_vader_midir$InstrCallIndirect_t*) l1)->f_args);
 		l8 = ((vader_struct_vader_midir$InstrCallIndirect_t*) l1)->f_span;
@@ -4552,7 +4540,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 		t3 = vader_emit_bytecode$intern_type(l3, l7);
 		vader_struct_vader_core_bytecode$CallIndirect_t* _a8_obj = (vader_struct_vader_core_bytecode$CallIndirect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CallIndirect_t));
-		vader_obj_header_init(_a8_obj, 1931u);
+		vader_obj_header_init(_a8_obj, 1956u);
 		_a8_obj->f_type_id = t3;
 		l3 = (void*) _a8_obj;
 		l7 = ((vader_struct_vader_midir$InstrCallIndirect_t*) l1)->f_span;
@@ -4562,22 +4550,22 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result_if_any(l0, l2, l17, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2658u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2688u)) {
 		l3 = ((vader_struct_vader_midir$InstrFnRef_t*) l1)->f_fn_symbol;
 		l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 		l17 = vader_emit_bytecode$resolve_fn_index(l3, l7);
-		if (!(l17.tag == 1124u)) {
+		if (!(l17.tag == 1127u)) {
 			l18 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrFnRef_t*) l1)->f_fn_symbol)->f_name;
 			l5 = (int64_t) vader_string_byte_len(l18);
 			l8 = (void*) vader_buffer_new((size_t) (INT64_C(98) + l5));
 			l5 = INT64_C(0);
-			l5 = std_core$write_string_at(l8, l5, 2591u);
+			l5 = std_core$write_string_at(l8, l5, 2627u);
 			l5 = std_core$write_string_at(l8, l5, l18);
-			l5 = std_core$write_string_at(l8, l5, 369u);
+			l5 = std_core$write_string_at(l8, l5, 386u);
 			t3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrFnRef_t*) l1)->f_fn_symbol)->f_id;
 			l12 = ((int64_t) (int32_t) t3);
 			l5 = std_core$write_int(l8, l5, l12);
-			l5 = std_core$write_string_at(l8, l5, 409u);
+			l5 = std_core$write_string_at(l8, l5, 426u);
 			t4 = std_core$finish_buffer(l8, l5);
 			vader_host_std_core$Runtime$panic(t4);
 			vader_unreachable("a no-return call returned");
@@ -4587,7 +4575,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		l4 = vader_emit_bytecode$intern_type(l3, l7);
 		t3 = ((int32_t) l17.payload.i);
 		vader_struct_vader_core_bytecode$FnRef_t* _a9_obj = (vader_struct_vader_core_bytecode$FnRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$FnRef_t));
-		vader_obj_header_init(_a9_obj, 1962u);
+		vader_obj_header_init(_a9_obj, 1987u);
 		_a9_obj->f_function_index = t3;
 		_a9_obj->f_type_id = l4;
 		l3 = (void*) _a9_obj;
@@ -4598,29 +4586,29 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2657u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2687u)) {
 		l3 = ((vader_struct_vader_midir$InstrFnAddr_t*) l1)->f_fn_symbol;
 		l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 		l17 = vader_emit_bytecode$resolve_fn_index(l3, l7);
-		if (!(l17.tag == 1124u)) {
+		if (!(l17.tag == 1127u)) {
 			l18 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrFnAddr_t*) l1)->f_fn_symbol)->f_name;
 			l5 = (int64_t) vader_string_byte_len(l18);
 			l8 = (void*) vader_buffer_new((size_t) (INT64_C(111) + l5));
 			l5 = INT64_C(0);
-			l5 = std_core$write_string_at(l8, l5, 2590u);
+			l5 = std_core$write_string_at(l8, l5, 2626u);
 			l5 = std_core$write_string_at(l8, l5, l18);
-			l5 = std_core$write_string_at(l8, l5, 369u);
+			l5 = std_core$write_string_at(l8, l5, 386u);
 			t3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrFnAddr_t*) l1)->f_fn_symbol)->f_id;
 			l12 = ((int64_t) (int32_t) t3);
 			l5 = std_core$write_int(l8, l5, l12);
-			l5 = std_core$write_string_at(l8, l5, 434u);
+			l5 = std_core$write_string_at(l8, l5, 451u);
 			t4 = std_core$finish_buffer(l8, l5);
 			vader_host_std_core$Runtime$panic(t4);
 			vader_unreachable("a no-return call returned");
 		}
 		t3 = ((int32_t) l17.payload.i);
 		vader_struct_vader_core_bytecode$FnAddr_t* _a10_obj = (vader_struct_vader_core_bytecode$FnAddr_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$FnAddr_t));
-		vader_obj_header_init(_a10_obj, 1961u);
+		vader_obj_header_init(_a10_obj, 1986u);
 		_a10_obj->f_function_index = t3;
 		l3 = (void*) _a10_obj;
 		l7 = ((vader_struct_vader_midir$InstrFnAddr_t*) l1)->f_span;
@@ -4630,7 +4618,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2670u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2700u)) {
 		l3 = ((vader_struct_vader_midir$InstrVirtualCall_t*) l1)->f_args;
 		l7 = vader_emit_bytecode$every_operand_boxed(((vader_struct_vader_midir$InstrVirtualCall_t*) l1)->f_args);
 		l8 = ((vader_struct_vader_midir$InstrVirtualCall_t*) l1)->f_span;
@@ -4655,11 +4643,11 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		l19 = ((vader_struct_vader_midir$InstrVirtualCall_t*) l1)->f_method;
 		l18 = vader_core_mangle$vtable_key(l18, l19);
 		t6 = vader_midir_select$val_type_of_type(((vader_struct_vader_midir$InstrVirtualCall_t*) l1)->f_type);
-		vader_array_t* _a11_arr = vader_array_new(421u, 1u, VADER_ARRAY_KIND_U8, 1126u);
+		vader_array_t* _a11_arr = vader_array_new(424u, 1u, VADER_ARRAY_KIND_U8, 1129u);
 		((uint8_t*) _a11_arr->buf->slots)[vader_array_offset(_a11_arr) + 0u] = (uint8_t) (int32_t) (uint8_t) t6;
 		l3 = (void*) _a11_arr;
 		vader_struct_vader_core_bytecode$VirtualCall_t* _a12_obj = (vader_struct_vader_core_bytecode$VirtualCall_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$VirtualCall_t));
-		vader_obj_header_init(_a12_obj, 2059u);
+		vader_obj_header_init(_a12_obj, 2085u);
 		_a12_obj->f_parameter_count = l4;
 		_a12_obj->f_vtable_key = l18;
 		_a12_obj->f_results = l3;
@@ -4671,7 +4659,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 		vader_emit_bytecode$emit_result_if_any(l0, l2, l17, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2655u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2685u)) {
 		l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 		l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrFieldGet_t*) l1)->f_target);
 		vader_array_t* _a13_slotarr = ((vader_array_t*) l3);
@@ -4702,18 +4690,18 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l5 = (l5 + l12);
 			l3 = (void*) vader_buffer_new((size_t) (INT64_C(75) + l5));
 			l5 = INT64_C(0);
-			l5 = std_core$write_string_at(l3, l5, 2584u);
+			l5 = std_core$write_string_at(l3, l5, 2620u);
 			l5 = std_core$write_string_at(l3, l5, l18);
-			l5 = std_core$write_string_at(l3, l5, 1661u);
+			l5 = std_core$write_string_at(l3, l5, 1693u);
 			l5 = std_core$write_string_at(l3, l5, l19);
-			l5 = std_core$write_string_at(l3, l5, 1393u);
+			l5 = std_core$write_string_at(l3, l5, 1423u);
 			l12 = ((int64_t) (int32_t) l16);
 			l5 = std_core$write_int(l3, l5, l12);
-			l5 = std_core$write_string_at(l3, l5, 103u);
+			l5 = std_core$write_string_at(l3, l5, 112u);
 			l5 = std_core$write_string_at(l3, l5, l20);
-			l5 = std_core$write_string_at(l3, l5, 1749u);
+			l5 = std_core$write_string_at(l3, l5, 1782u);
 			l5 = std_core$write_string_at(l3, l5, l21);
-			l5 = std_core$write_string_at(l3, l5, 367u);
+			l5 = std_core$write_string_at(l3, l5, 384u);
 			t4 = std_core$finish_buffer(l3, l5);
 			vader_host_std_core$Runtime$panic(t4);
 			vader_unreachable("a no-return call returned");
@@ -4721,7 +4709,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			t2 = ((int64_t) l17.payload.i);
 			l16 = ((int32_t) (int64_t) t2);
 			vader_struct_vader_core_bytecode$StructGet_t* _a14_obj = (vader_struct_vader_core_bytecode$StructGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructGet_t));
-			vader_obj_header_init(_a14_obj, 2039u);
+			vader_obj_header_init(_a14_obj, 2065u);
 			_a14_obj->f_type_id = l4;
 			_a14_obj->f_field_index = l16;
 			l3 = (void*) _a14_obj;
@@ -4733,7 +4721,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 				t3 = vader_emit_bytecode$intern_type(l3, l7);
 				vader_struct_vader_core_bytecode$RefCast_t* _a15_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-				vader_obj_header_init(_a15_obj, 2018u);
+				vader_obj_header_init(_a15_obj, 2044u);
 				_a15_obj->f_type_id = t3;
 				l3 = (void*) _a15_obj;
 				l7 = ((vader_struct_vader_midir$InstrFieldGet_t*) l1)->f_span;
@@ -4744,7 +4732,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2656u)) {
+	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2686u)) {
 		l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 		l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrFieldSet_t*) l1)->f_target);
 		vader_array_t* _a16_slotarr = ((vader_array_t*) l3);
@@ -4761,7 +4749,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l18 = ((vader_struct_vader_midir$InstrFieldSet_t*) l1)->f_field;
 			l19 = vader_core_types$display_type(l3);
 			l20 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_mangled;
-			t4 = concat_7(2584u, l18, 1661u, l19, 1517u, l20, 383u);
+			t4 = concat_7(2620u, l18, 1693u, l19, 1547u, l20, 400u);
 			vader_host_std_core$Runtime$panic(t4);
 			vader_unreachable("a no-return call returned");
 		} else {
@@ -4779,7 +4767,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l16 = ((int32_t) (int64_t) l5);
 			l6 = ((vader_struct_vader_midir$InstrFieldSet_t*) l1)->f_barrierless;
 			vader_struct_vader_core_bytecode$StructSet_t* _a17_obj = (vader_struct_vader_core_bytecode$StructSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructSet_t));
-			vader_obj_header_init(_a17_obj, 2041u);
+			vader_obj_header_init(_a17_obj, 2067u);
 			_a17_obj->f_type_id = l4;
 			_a17_obj->f_field_index = l16;
 			_a17_obj->f_stack = l6;
@@ -4788,7 +4776,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$push_emit(l0, l3, l7);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2668u)) {
+	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2698u)) {
 		l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 		l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrUnionFieldGet_t*) l1)->f_target);
 		vader_array_t* _a18_slotarr = ((vader_array_t*) l3);
@@ -4821,7 +4809,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				vader_emit_bytecode$emit_first_get(l0, l2, l16, l3);
 				l16 = ((int32_t) (int64_t) l5);
 				vader_struct_vader_core_bytecode$UnionFieldGet_t* _a19_obj = (vader_struct_vader_core_bytecode$UnionFieldGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$UnionFieldGet_t));
-				vader_obj_header_init(_a19_obj, 2056u);
+				vader_obj_header_init(_a19_obj, 2082u);
 				_a19_obj->f_type_id = l4;
 				_a19_obj->f_field_index = l16;
 				l3 = (void*) _a19_obj;
@@ -4833,7 +4821,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 					l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 					t3 = vader_emit_bytecode$intern_type(l3, l7);
 					vader_struct_vader_core_bytecode$RefCast_t* _a20_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-					vader_obj_header_init(_a20_obj, 2018u);
+					vader_obj_header_init(_a20_obj, 2044u);
 					_a20_obj->f_type_id = t3;
 					l3 = (void*) _a20_obj;
 					l7 = ((vader_struct_vader_midir$InstrUnionFieldGet_t*) l1)->f_span;
@@ -4845,7 +4833,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				{ vader_gc_top = gc_frame.prev; return; }
 			}
 		}
-	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2669u)) {
+	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2699u)) {
 		l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 		l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrUnionFieldSet_t*) l1)->f_target);
 		vader_array_t* _a21_slotarr = ((vader_array_t*) l3);
@@ -4885,7 +4873,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				vader_emit_bytecode$emit_retag_into(l0, l22, l6, l3);
 				l16 = ((int32_t) (int64_t) l5);
 				vader_struct_vader_core_bytecode$UnionFieldSet_t* _a22_obj = (vader_struct_vader_core_bytecode$UnionFieldSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$UnionFieldSet_t));
-				vader_obj_header_init(_a22_obj, 2057u);
+				vader_obj_header_init(_a22_obj, 2083u);
 				_a22_obj->f_type_id = l4;
 				_a22_obj->f_field_index = l16;
 				l3 = (void*) _a22_obj;
@@ -4895,7 +4883,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			}
 		}
 	} else {
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2638u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2668u)) {
 			l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 			l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrArrayGet_t*) l1)->f_target);
 			vader_array_t* _a23_slotarr = ((vader_array_t*) l3);
@@ -4917,7 +4905,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			if (l3 == NULL) {
 				l6 = ((vader_struct_vader_midir$InstrArrayGet_t*) l1)->f_bounds_safe;
 				vader_struct_vader_core_bytecode$ArrayGet_t* _a24_obj = (vader_struct_vader_core_bytecode$ArrayGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayGet_t));
-				vader_obj_header_init(_a24_obj, 1882u);
+				vader_obj_header_init(_a24_obj, 1907u);
 				_a24_obj->f_type_id = l4;
 				_a24_obj->f_bounds_safe = l6;
 				l7 = (void*) _a24_obj;
@@ -4929,7 +4917,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 					l8 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 					t3 = vader_emit_bytecode$intern_type(l7, l8);
 					vader_struct_vader_core_bytecode$RefCast_t* _a25_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-					vader_obj_header_init(_a25_obj, 2018u);
+					vader_obj_header_init(_a25_obj, 2044u);
 					_a25_obj->f_type_id = t3;
 					l7 = (void*) _a25_obj;
 					l8 = ((vader_struct_vader_midir$InstrArrayGet_t*) l1)->f_span;
@@ -4944,7 +4932,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2642u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2672u)) {
 			l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 			l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrArraySet_t*) l1)->f_target);
 			vader_array_t* _a26_slotarr = ((vader_array_t*) l3);
@@ -4973,7 +4961,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			if (l3 == NULL) {
 				l6 = ((vader_struct_vader_midir$InstrArraySet_t*) l1)->f_bounds_safe;
 				vader_struct_vader_core_bytecode$ArraySet_t* _a27_obj = (vader_struct_vader_core_bytecode$ArraySet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArraySet_t));
-				vader_obj_header_init(_a27_obj, 1890u);
+				vader_obj_header_init(_a27_obj, 1915u);
 				_a27_obj->f_type_id = l4;
 				_a27_obj->f_bounds_safe = l6;
 				l7 = (void*) _a27_obj;
@@ -4985,11 +4973,11 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$push_emit(l0, l3, l7);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2639u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2669u)) {
 			l4 = ((vader_struct_vader_midir$InstrArrayLen_t*) l1)->f_target;
 			l3 = ((vader_struct_vader_midir$InstrArrayLen_t*) l1)->f_span;
 			vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
-			t0 = (void*) &vader_data_96;
+			t0 = (void*) &vader_data_98;
 			vader_array_t* _a28_slotarr = ((vader_array_t*) t0);
 			VADER_ARRAY_RESOLVE_BUF(_a28_slotarr)
 			l3 = vader_array_ref_load_obj(_a28_slotarr->buf, vader_array_offset(_a28_slotarr) + (size_t) INT64_C(0));
@@ -5000,7 +4988,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2641u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2671u)) {
 			l3 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 			l5 = ((int64_t) (int32_t) ((vader_struct_vader_midir$InstrArrayPush_t*) l1)->f_target);
 			vader_array_t* _a29_slotarr = ((vader_array_t*) l3);
@@ -5040,7 +5028,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			t3 = vader_emit_bytecode$intern_type(l3, l7);
 			vader_struct_vader_core_bytecode$ArrayPush_t* _a32_obj = (vader_struct_vader_core_bytecode$ArrayPush_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayPush_t));
-			vader_obj_header_init(_a32_obj, 1885u);
+			vader_obj_header_init(_a32_obj, 1910u);
 			_a32_obj->f_type_id = t3;
 			_a32_obj->f_cache_slot = l4;
 			l3 = (void*) _a32_obj;
@@ -5048,7 +5036,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$push_emit(l0, l3, l7);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2643u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2673u)) {
 			l3 = ((vader_struct_vader_midir$InstrArraySlice_t*) l1)->f_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_box_tag(l3, l7);
@@ -5062,7 +5050,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l3 = ((vader_struct_vader_midir$InstrArraySlice_t*) l1)->f_span;
 			vader_emit_bytecode$emit_get(l0, l16, l3);
 			vader_struct_vader_core_bytecode$ArraySlice_t* _a33_obj = (vader_struct_vader_core_bytecode$ArraySlice_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArraySlice_t));
-			vader_obj_header_init(_a33_obj, 1891u);
+			vader_obj_header_init(_a33_obj, 1916u);
 			_a33_obj->f_type_id = l4;
 			l3 = (void*) _a33_obj;
 			l7 = ((vader_struct_vader_midir$InstrArraySlice_t*) l1)->f_span;
@@ -5072,7 +5060,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2664u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2694u)) {
 			l3 = ((vader_struct_vader_midir$InstrStructNew_t*) l1)->f_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_type(l3, l7);
@@ -5082,7 +5070,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_operands_into(l0, l2, l3, l7, l8);
 			l6 = ((vader_struct_vader_midir$InstrStructNew_t*) l1)->f_stack;
 			vader_struct_vader_core_bytecode$StructNew_t* _a34_obj = (vader_struct_vader_core_bytecode$StructNew_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructNew_t));
-			vader_obj_header_init(_a34_obj, 2040u);
+			vader_obj_header_init(_a34_obj, 2066u);
 			_a34_obj->f_type_id = l4;
 			_a34_obj->f_stack = l6;
 			l3 = (void*) _a34_obj;
@@ -5093,12 +5081,12 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2640u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2670u)) {
 			l3 = ((vader_struct_vader_midir$InstrArrayNew_t*) l1)->f_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_box_tag(l3, l7);
 			t1 = vader_emit_bytecode$boxed_element(((vader_struct_vader_midir$InstrArrayNew_t*) l1)->f_type);
-			vader_array_t* _a35_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+			vader_array_t* _a35_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 			((uint8_t*) _a35_arr->buf->slots)[vader_array_offset(_a35_arr) + 0u] = (uint8_t) t1;
 			l3 = (void*) _a35_arr;
 			l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$InstrArrayNew_t*) l1)->f_elements));
@@ -5109,7 +5097,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_operands_into(l0, l2, l7, l3, l8);
 			l16 = ((vader_struct_vader_midir$InstrArrayNew_t*) l1)->f_length;
 			vader_struct_vader_core_bytecode$ArrayNew_t* _a37_obj = (vader_struct_vader_core_bytecode$ArrayNew_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayNew_t));
-			vader_obj_header_init(_a37_obj, 1884u);
+			vader_obj_header_init(_a37_obj, 1909u);
 			_a37_obj->f_type_id = l4;
 			_a37_obj->f_length = l16;
 			l3 = (void*) _a37_obj;
@@ -5120,13 +5108,13 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2652u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2682u)) {
 			l3 = ((vader_struct_vader_midir$InstrDataConst_t*) l1)->f_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_box_tag(l3, l7);
 			t3 = ((vader_struct_vader_midir$InstrDataConst_t*) l1)->f_pool_index;
 			vader_struct_vader_core_bytecode$DataConst_t* _a38_obj = (vader_struct_vader_core_bytecode$DataConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DataConst_t));
-			vader_obj_header_init(_a38_obj, 1936u);
+			vader_obj_header_init(_a38_obj, 1961u);
 			_a38_obj->f_pool_index = t3;
 			_a38_obj->f_type_id = l4;
 			l3 = (void*) _a38_obj;
@@ -5137,10 +5125,10 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2659u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2689u)) {
 			t3 = ((vader_struct_vader_midir$InstrGlobalGet_t*) l1)->f_slot;
 			vader_struct_vader_core_bytecode$GlobalGet_t* _a39_obj = (vader_struct_vader_core_bytecode$GlobalGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$GlobalGet_t));
-			vader_obj_header_init(_a39_obj, 1963u);
+			vader_obj_header_init(_a39_obj, 1988u);
 			_a39_obj->f_index = t3;
 			l3 = (void*) _a39_obj;
 			l7 = ((vader_struct_vader_midir$InstrGlobalGet_t*) l1)->f_span;
@@ -5150,7 +5138,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2660u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2690u)) {
 			l4 = ((vader_struct_vader_midir$InstrGlobalSet_t*) l1)->f_value;
 			l3 = ((vader_struct_vader_midir$InstrGlobalSet_t*) l1)->f_span;
 			vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
@@ -5160,14 +5148,14 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_retag_into(l0, l4, l6, l3);
 			t3 = ((vader_struct_vader_midir$InstrGlobalSet_t*) l1)->f_slot;
 			vader_struct_vader_core_bytecode$GlobalSet_t* _a40_obj = (vader_struct_vader_core_bytecode$GlobalSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$GlobalSet_t));
-			vader_obj_header_init(_a40_obj, 1964u);
+			vader_obj_header_init(_a40_obj, 1989u);
 			_a40_obj->f_index = t3;
 			l3 = (void*) _a40_obj;
 			l7 = ((vader_struct_vader_midir$InstrGlobalSet_t*) l1)->f_span;
 			vader_emit_bytecode$push_emit(l0, l3, l7);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2665u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2695u)) {
 			l18 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_mangled;
 			l3 = ((vader_struct_vader_midir$InstrTypeCheck_t*) l1)->f_check_type;
 			vader_emit_bytecode$refuse_shared_identity_test(l18, l3);
@@ -5178,7 +5166,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			t3 = vader_emit_bytecode$intern_box_tag(l3, l7);
 			vader_struct_vader_core_bytecode$TypeCheck_t* _a41_obj = (vader_struct_vader_core_bytecode$TypeCheck_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$TypeCheck_t));
-			vader_obj_header_init(_a41_obj, 2042u);
+			vader_obj_header_init(_a41_obj, 2068u);
 			_a41_obj->f_type_id = t3;
 			l3 = (void*) _a41_obj;
 			l7 = ((vader_struct_vader_midir$InstrTypeCheck_t*) l1)->f_span;
@@ -5188,12 +5176,12 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2666u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2696u)) {
 			l3 = ((vader_struct_vader_midir$InstrTypeConst_t*) l1)->f_value_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			t3 = vader_emit_bytecode$intern_type(l3, l7);
 			vader_struct_vader_core_bytecode$TypeConst_t* _a42_obj = (vader_struct_vader_core_bytecode$TypeConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$TypeConst_t));
-			vader_obj_header_init(_a42_obj, 2043u);
+			vader_obj_header_init(_a42_obj, 2069u);
 			_a42_obj->f_type_id = t3;
 			l3 = (void*) _a42_obj;
 			l7 = ((vader_struct_vader_midir$InstrTypeConst_t*) l1)->f_span;
@@ -5203,7 +5191,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2647u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2677u)) {
 			l4 = ((vader_struct_vader_midir$InstrCast_t*) l1)->f_value;
 			l3 = ((vader_struct_vader_midir$InstrCast_t*) l1)->f_span;
 			vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
@@ -5225,7 +5213,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 				t3 = vader_emit_bytecode$intern_box_tag(l3, l7);
 				vader_struct_vader_core_bytecode$Retag_t* _a44_obj = (vader_struct_vader_core_bytecode$Retag_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Retag_t));
-				vader_obj_header_init(_a44_obj, 2021u);
+				vader_obj_header_init(_a44_obj, 2047u);
 				_a44_obj->f_type_id = t3;
 				l3 = (void*) _a44_obj;
 				l7 = ((vader_struct_vader_midir$InstrCast_t*) l1)->f_span;
@@ -5237,7 +5225,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 					l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 					t3 = vader_emit_bytecode$intern_type(l3, l7);
 					vader_struct_vader_core_bytecode$RefCast_t* _a45_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-					vader_obj_header_init(_a45_obj, 2018u);
+					vader_obj_header_init(_a45_obj, 2044u);
 					_a45_obj->f_type_id = t3;
 					l3 = (void*) _a45_obj;
 					l7 = ((vader_struct_vader_midir$InstrCast_t*) l1)->f_span;
@@ -5248,7 +5236,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 						l18 = vader_core_bytecode$val_type_name(l10);
 						l23 = ((uint8_t) l17.payload.i);
 						vader_struct_vader_core_bytecode$Convert_t* _a46_obj = (vader_struct_vader_core_bytecode$Convert_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Convert_t));
-						vader_obj_header_init(_a46_obj, 1935u);
+						vader_obj_header_init(_a46_obj, 1960u);
 						_a46_obj->f_from_name = l18;
 						_a46_obj->f_target = l23;
 						l3 = (void*) _a46_obj;
@@ -5264,7 +5252,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 						l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 						t3 = vader_emit_bytecode$intern_type(l3, l7);
 						vader_struct_vader_core_bytecode$RefCast_t* _a47_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-						vader_obj_header_init(_a47_obj, 2018u);
+						vader_obj_header_init(_a47_obj, 2044u);
 						_a47_obj->f_type_id = t3;
 						l3 = (void*) _a47_obj;
 						l7 = ((vader_struct_vader_midir$InstrCast_t*) l1)->f_span;
@@ -5277,7 +5265,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2649u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2679u)) {
 			l3 = ((vader_struct_vader_midir$InstrCellNew_t*) l1)->f_value_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_cell_type(l3, l7);
@@ -5289,7 +5277,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l3 = ((vader_struct_vader_midir$InstrCellNew_t*) l1)->f_span;
 			vader_emit_bytecode$emit_retag_into(l0, l16, l6, l3);
 			vader_struct_vader_core_bytecode$StructNew_t* _a48_obj = (vader_struct_vader_core_bytecode$StructNew_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructNew_t));
-			vader_obj_header_init(_a48_obj, 2040u);
+			vader_obj_header_init(_a48_obj, 2066u);
 			_a48_obj->f_type_id = l4;
 			_a48_obj->f_stack = false;
 			l3 = (void*) _a48_obj;
@@ -5300,7 +5288,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2648u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2678u)) {
 			l3 = ((vader_struct_vader_midir$InstrCellGet_t*) l1)->f_value_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_cell_type(l3, l7);
@@ -5308,7 +5296,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l3 = ((vader_struct_vader_midir$InstrCellGet_t*) l1)->f_span;
 			vader_emit_bytecode$emit_first_get(l0, l2, l16, l3);
 			vader_struct_vader_core_bytecode$StructGet_t* _a49_obj = (vader_struct_vader_core_bytecode$StructGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructGet_t));
-			vader_obj_header_init(_a49_obj, 2039u);
+			vader_obj_header_init(_a49_obj, 2065u);
 			_a49_obj->f_type_id = l4;
 			_a49_obj->f_field_index = INT32_C(0);
 			l3 = (void*) _a49_obj;
@@ -5319,7 +5307,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2650u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2680u)) {
 			l3 = ((vader_struct_vader_midir$InstrCellSet_t*) l1)->f_value_type;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l4 = vader_emit_bytecode$intern_cell_type(l3, l7);
@@ -5334,7 +5322,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l3 = ((vader_struct_vader_midir$InstrCellSet_t*) l1)->f_span;
 			vader_emit_bytecode$emit_retag_into(l0, l16, l6, l3);
 			vader_struct_vader_core_bytecode$StructSet_t* _a50_obj = (vader_struct_vader_core_bytecode$StructSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructSet_t));
-			vader_obj_header_init(_a50_obj, 2041u);
+			vader_obj_header_init(_a50_obj, 2067u);
 			_a50_obj->f_type_id = l4;
 			_a50_obj->f_field_index = INT32_C(0);
 			_a50_obj->f_stack = false;
@@ -5343,7 +5331,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$push_emit(l0, l3, l7);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2662u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2692u)) {
 			l4 = ((vader_struct_vader_midir$InstrMakeClosure_t*) l1)->f_env;
 			l3 = ((vader_struct_vader_midir$InstrMakeClosure_t*) l1)->f_span;
 			vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
@@ -5353,25 +5341,25 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			l3 = ((vader_struct_vader_midir$InstrMakeClosure_t*) l1)->f_fn_symbol;
 			l7 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			l17 = vader_emit_bytecode$resolve_fn_index(l3, l7);
-			if (!(l17.tag == 1124u)) {
+			if (!(l17.tag == 1127u)) {
 				l18 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrMakeClosure_t*) l1)->f_fn_symbol)->f_name;
 				l5 = (int64_t) vader_string_byte_len(l18);
 				l8 = (void*) vader_buffer_new((size_t) (INT64_C(106) + l5));
 				l5 = INT64_C(0);
-				l5 = std_core$write_string_at(l8, l5, 2589u);
+				l5 = std_core$write_string_at(l8, l5, 2625u);
 				l5 = std_core$write_string_at(l8, l5, l18);
-				l5 = std_core$write_string_at(l8, l5, 369u);
+				l5 = std_core$write_string_at(l8, l5, 386u);
 				t3 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrMakeClosure_t*) l1)->f_fn_symbol)->f_id;
 				l12 = ((int64_t) (int32_t) t3);
 				l5 = std_core$write_int(l8, l5, l12);
-				l5 = std_core$write_string_at(l8, l5, 408u);
+				l5 = std_core$write_string_at(l8, l5, 425u);
 				t4 = std_core$finish_buffer(l8, l5);
 				vader_host_std_core$Runtime$panic(t4);
 				vader_unreachable("a no-return call returned");
 			}
 			t3 = ((int32_t) l17.payload.i);
 			vader_struct_vader_core_bytecode$MakeClosure_t* _a51_obj = (vader_struct_vader_core_bytecode$MakeClosure_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$MakeClosure_t));
-			vader_obj_header_init(_a51_obj, 2015u);
+			vader_obj_header_init(_a51_obj, 2041u);
 			_a51_obj->f_function_index = t3;
 			_a51_obj->f_env_type_id = l4;
 			l3 = (void*) _a51_obj;
@@ -5382,9 +5370,9 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			vader_emit_bytecode$emit_result(l0, l2, l4, l3);
 			{ vader_gc_top = gc_frame.prev; return; }
 		}
-		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2661u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2691u)) {
 			l3 = ((vader_struct_vader_midir$InstrIntrinsic_t*) l1)->f_args;
-			vader_array_t* _a52_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+			vader_array_t* _a52_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 			l7 = (void*) _a52_arr;
 			l8 = ((vader_struct_vader_midir$InstrIntrinsic_t*) l1)->f_span;
 			vader_emit_bytecode$emit_operands_into(l0, l2, l3, l7, l8);
@@ -5393,7 +5381,7 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 			if (l7 == NULL) {
 				l18 = ((vader_struct_vader_midir$InstrIntrinsic_t*) l1)->f_name;
 				l19 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_mangled;
-				t4 = concat_5(2587u, l18, 1517u, l19, 382u);
+				t4 = concat_5(2623u, l18, 1547u, l19, 399u);
 				vader_host_std_core$Runtime$panic(t4);
 				vader_unreachable("a no-return call returned");
 			} else {
@@ -5408,11 +5396,11 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				{ vader_gc_top = gc_frame.prev; return; }
 			}
 		} else {
-			if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2654u)) {
+			if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2684u)) {
 				l4 = ((vader_struct_vader_midir$InstrDeferPush_t*) l1)->f_value;
 				l3 = ((vader_struct_vader_midir$InstrDeferPush_t*) l1)->f_span;
 				vader_emit_bytecode$emit_first_get(l0, l2, l4, l3);
-				t0 = (void*) &vader_data_97;
+				t0 = (void*) &vader_data_99;
 				vader_array_t* _a53_slotarr = ((vader_array_t*) t0);
 				VADER_ARRAY_RESOLVE_BUF(_a53_slotarr)
 				l3 = vader_array_ref_load_obj(_a53_slotarr->buf, vader_array_offset(_a53_slotarr) + (size_t) INT64_C(0));
@@ -5420,13 +5408,13 @@ static void vader_emit_bytecode$emit_instr(void* l0, void* l1, int64_t l2) {
 				vader_emit_bytecode$push_emit(l0, l3, l7);
 				{ vader_gc_top = gc_frame.prev; return; }
 			}
-			if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2653u))) {
-				vader_host_std_core$Runtime$panic(2586u);
+			if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2683u))) {
+				vader_host_std_core$Runtime$panic(2622u);
 				vader_unreachable("a no-return call returned");
 			}
 			t3 = ((vader_struct_vader_midir$InstrDeferPopExec_t*) l1)->f_count;
 			vader_struct_vader_core_bytecode$DeferPopExec_t* _a54_obj = (vader_struct_vader_core_bytecode$DeferPopExec_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DeferPopExec_t));
-			vader_obj_header_init(_a54_obj, 1938u);
+			vader_obj_header_init(_a54_obj, 1963u);
 			_a54_obj->f_count = t3;
 			l3 = (void*) _a54_obj;
 			l7 = ((vader_struct_vader_midir$InstrDeferPopExec_t*) l1)->f_span;
@@ -5536,11 +5524,11 @@ static void vader_emit_bytecode$emit_narrowing(void* l0, uint8_t l1, void* l2) {
 		l4 = INT32_C(65535);
 	}
 	vader_struct_vader_core_bytecode$I32Const_t* _a0_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-	vader_obj_header_init(_a0_obj, 1970u);
+	vader_obj_header_init(_a0_obj, 1995u);
 	_a0_obj->f_value = l4;
 	l5 = (void*) _a0_obj;
 	vader_emit_bytecode$push_emit(l0, l5, l2);
-	t0 = (void*) &vader_data_101;
+	t0 = (void*) &vader_data_103;
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l5 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
@@ -5555,21 +5543,21 @@ static void vader_emit_bytecode$emit_narrowing(void* l0, uint8_t l1, void* l2) {
 		l4 = INT32_C(32768);
 	}
 	vader_struct_vader_core_bytecode$I32Const_t* _a2_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-	vader_obj_header_init(_a2_obj, 1970u);
+	vader_obj_header_init(_a2_obj, 1995u);
 	_a2_obj->f_value = l4;
 	l5 = (void*) _a2_obj;
 	vader_emit_bytecode$push_emit(l0, l5, l2);
-	t0 = (void*) &vader_data_102;
+	t0 = (void*) &vader_data_104;
 	vader_array_t* _a3_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 	l5 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) INT64_C(0));
 	vader_emit_bytecode$push_emit(l0, l5, l2);
 	vader_struct_vader_core_bytecode$I32Const_t* _a4_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-	vader_obj_header_init(_a4_obj, 1970u);
+	vader_obj_header_init(_a4_obj, 1995u);
 	_a4_obj->f_value = l4;
 	l5 = (void*) _a4_obj;
 	vader_emit_bytecode$push_emit(l0, l5, l2);
-	t0 = (void*) &vader_data_103;
+	t0 = (void*) &vader_data_105;
 	vader_array_t* _a5_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 	l5 = vader_array_ref_load_obj(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) INT64_C(0));
@@ -5678,7 +5666,7 @@ static void vader_emit_bytecode$emit_retag_into(void* l0, int32_t l1, bool l2, v
 		l6 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 		t3 = vader_emit_bytecode$intern_box_tag(l4, l6);
 		vader_struct_vader_core_bytecode$Retag_t* _a1_obj = (vader_struct_vader_core_bytecode$Retag_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Retag_t));
-		vader_obj_header_init(_a1_obj, 2021u);
+		vader_obj_header_init(_a1_obj, 2047u);
 		_a1_obj->f_type_id = t3;
 		l4 = (void*) _a1_obj;
 		vader_emit_bytecode$push_emit(l0, l4, l3);
@@ -5721,7 +5709,7 @@ static void vader_emit_bytecode$emit_return(void* l0, int32_t l1, void* l2) {
 		l4 = (l4 + INT64_C(1));
 		VADER_POLL()
 	}
-	t0 = (void*) &vader_data_98;
+	t0 = (void*) &vader_data_100;
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l8 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
@@ -5768,7 +5756,7 @@ static void vader_emit_bytecode$emit_set(void* l0, int32_t l1, void* l2) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	t0 = ((int32_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l4];
 	vader_struct_vader_core_bytecode$LocalSet_t* _a1_obj = (vader_struct_vader_core_bytecode$LocalSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$LocalSet_t));
-	vader_obj_header_init(_a1_obj, 2012u);
+	vader_obj_header_init(_a1_obj, 2038u);
 	_a1_obj->f_slot = t0;
 	l3 = (void*) _a1_obj;
 	vader_emit_bytecode$push_emit(l0, l3, l2);
@@ -5816,25 +5804,25 @@ static void vader_emit_bytecode$emit_terminator(void* l0, void* l1, int32_t l2, 
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l6);
 	l5 = ((vader_struct_vader_midir$BasicBlock_t*) t0)->f_terminator;
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2682u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2712u)) {
 		l7 = l5;
 		vader_emit_bytecode$emit_return(l0, l2, l7);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2683u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2713u)) {
 		t1 = ((vader_struct_vader_midir$TermUnreachable_t*) l5)->f_reason;
 		vader_struct_vader_core_bytecode$Unreachable_t* _a1_obj = (vader_struct_vader_core_bytecode$Unreachable_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Unreachable_t));
-		vader_obj_header_init(_a1_obj, 2058u);
+		vader_obj_header_init(_a1_obj, 2084u);
 		_a1_obj->f_reason = t1;
 		l7 = (void*) _a1_obj;
 		l8 = ((vader_struct_vader_midir$TermUnreachable_t*) l5)->f_span;
 		vader_emit_bytecode$push_emit(l0, l7, l8);
-	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2680u)) {
+	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2710u)) {
 		l6 = ((vader_struct_vader_midir$TermBranch_t*) l5)->f_target;
 		l7 = ((vader_struct_vader_midir$TermBranch_t*) l5)->f_span;
 		vader_emit_bytecode$emit_branch(l0, l1, l2, l6, l3, l7);
 	} else {
-		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2681u))) {
+		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2711u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		vader_emit_bytecode$emit_cond_branch(l0, l1, l2, l5, l3, l4);
@@ -5889,7 +5877,7 @@ static bool vader_emit_bytecode$emitted_beneath(void* l0, void* l1, void* l2, vo
 }
 
 static bool vader_emit_bytecode$ends_function(void* l0) {
-	return (l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2682u || ((vader_obj_header_t*) l0)->type_index == 2683u));
+	return (l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 2712u || ((vader_obj_header_t*) l0)->type_index == 2713u));
 }
 
 static bool vader_emit_bytecode$entered_by_test(void* l0, void* l1, int32_t l2) {
@@ -5921,7 +5909,7 @@ static void* vader_emit_bytecode$every_operand_boxed(void* l0) {
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) true;
 	l1 = (void*) _a0_arr;
 	l2 = vader_array_length(((vader_array_t*) l0));
@@ -5974,7 +5962,7 @@ static bool vader_emit_bytecode$extend_into_loops(void* l0, void* l1, int64_t l2
 							l17 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) l10)->f_first;
 							l18 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) l6)->f_last;
 							vader_struct_vader_emit_bytecode$SlotRange_t* _a3_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-							vader_obj_header_init(_a3_obj, 2158u);
+							vader_obj_header_init(_a3_obj, 2184u);
 							_a3_obj->f_first = l17;
 							_a3_obj->f_last = l18;
 							l6 = (void*) _a3_obj;
@@ -5986,7 +5974,7 @@ static bool vader_emit_bytecode$extend_into_loops(void* l0, void* l1, int64_t l2
 							l21 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) l6)->f_first;
 							l22 = ((vader_struct_vader_emit_bytecode$SlotRange_t*) l10)->f_last;
 							vader_struct_vader_emit_bytecode$SlotRange_t* _a4_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-							vader_obj_header_init(_a4_obj, 2158u);
+							vader_obj_header_init(_a4_obj, 2184u);
 							_a4_obj->f_first = l21;
 							_a4_obj->f_last = l22;
 							l6 = (void*) _a4_obj;
@@ -6022,11 +6010,11 @@ static void* vader_emit_bytecode$find_loop_ranges(void* l0) {
 	void* gc_roots[8] = { &t0, &l0, &l1, &l2, &l3, &l7, &l13, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(658u, 0u, VADER_ARRAY_KIND_REF, 2158u);
+	vader_array_t* _a0_arr = vader_array_new(662u, 0u, VADER_ARRAY_KIND_REF, 2184u);
 	l1 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a1_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a2_arr;
 	l4 = INT64_C(0);
 	l5 = vader_array_length(((vader_array_t*) l0));
@@ -6035,19 +6023,19 @@ static void* vader_emit_bytecode$find_loop_ranges(void* l0) {
 		vader_array_t* _a3_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 		l7 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) l6);
-		if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 1916u)) {
+		if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 1941u)) {
 			l8 = ((int32_t) (int64_t) l6);
-			vader_emit_bytecode$push_scope(l2, l3, l4, 2275u, l8);
+			vader_emit_bytecode$push_scope(l2, l3, l4, 2311u, l8);
 			l4 = vader_chk_add(i64, l4, INT64_C(1));
-		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2014u)) {
+		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2040u)) {
 			l9 = ((int32_t) (int64_t) l6);
-			vader_emit_bytecode$push_scope(l2, l3, l4, 3095u, l9);
+			vader_emit_bytecode$push_scope(l2, l3, l4, 3132u, l9);
 			l4 = vader_chk_add(i64, l4, INT64_C(1));
-		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2005u)) {
+		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2030u)) {
 			l10 = ((int32_t) (int64_t) l6);
-			vader_emit_bytecode$push_scope(l2, l3, l4, 2916u, l10);
+			vader_emit_bytecode$push_scope(l2, l3, l4, 2951u, l10);
 			l4 = vader_chk_add(i64, l4, INT64_C(1));
-		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 1942u)) {
+		} else if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 1967u)) {
 			if ((l4 > INT64_C(0))) {
 				l4 = vader_chk_sub(i64, l4, INT64_C(1));
 				vader_array_t* _a4_slotarr = ((vader_array_t*) l2);
@@ -6055,14 +6043,14 @@ static void* vader_emit_bytecode$find_loop_ranges(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l4)
 				t0 = vader_array_box_slots(_a4_slotarr->buf)[vader_array_offset(_a4_slotarr) + (size_t) l4];
 				t1 = t0.payload.s;
-				if (t1 == 3095u) {
+				if (t1 == 3132u) {
 					vader_array_t* _a5_slotarr = ((vader_array_t*) l3);
 					VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 					VADER_ARRAY_CHECK_INDEX(_a5_slotarr, l4)
 					l11 = ((int32_t*) _a5_slotarr->buf->slots)[vader_array_offset(_a5_slotarr) + (size_t) l4];
 					l12 = ((int32_t) (int64_t) l6);
 					vader_struct_vader_emit_bytecode$SlotRange_t* _a6_obj = (vader_struct_vader_emit_bytecode$SlotRange_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$SlotRange_t));
-					vader_obj_header_init(_a6_obj, 2158u);
+					vader_obj_header_init(_a6_obj, 2184u);
 					_a6_obj->f_first = l11;
 					_a6_obj->f_last = l12;
 					l13 = (void*) _a6_obj;
@@ -6085,7 +6073,7 @@ static vader_box_t vader_emit_bytecode$find_struct_field_index(void* l0, int32_t
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	l3 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1907u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1932u)) {
 		l4 = INT64_C(0);
 		l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcStruct_t*) l3)->f_fields));
 		while ((l4 < l5)) {
@@ -6095,7 +6083,7 @@ static vader_box_t vader_emit_bytecode$find_struct_field_index(void* l0, int32_t
 			t0 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l4);
 			t1 = ((vader_struct_vader_core_bytecode$BcField_t*) t0)->f_name;
 			if (t1 == l2) {
-				return vader_box_i64(1125u, l4);
+				return vader_box_i64(1128u, l4);
 			}
 			l4 = (l4 + INT64_C(1));
 		}
@@ -6107,117 +6095,117 @@ static vader_box_t vader_emit_bytecode$first_stack_operand(void* l0) {
 	vader_box_t l1;
 	vader_box_t t0;
 	int32_t t1;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2651u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2681u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2658u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2688u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2657u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2687u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2652u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2682u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2659u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2689u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2666u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2696u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2663u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrMove_t*) l0)->f_src);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2693u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrMove_t*) l0)->f_src);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2644u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrBinOp_t*) l0)->f_lhs);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2674u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrBinOp_t*) l0)->f_lhs);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2667u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrUnOp_t*) l0)->f_operand);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2697u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrUnOp_t*) l0)->f_operand);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2645u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2675u)) {
 		t0 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrCall_t*) l0)->f_args);
 		return t0;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2646u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2676u)) {
 		l1 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrCallIndirect_t*) l0)->f_args);
 		if (l1.tag == 0u) {
-			return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrCallIndirect_t*) l0)->f_callee);
+			return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrCallIndirect_t*) l0)->f_callee);
 		}
 		t1 = ((int32_t) l1.payload.i);
-		return vader_box_i32(1106u, t1);
+		return vader_box_i32(1109u, t1);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2670u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2700u)) {
 		l1 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrVirtualCall_t*) l0)->f_args);
 		if (l1.tag == 0u) {
-			return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrVirtualCall_t*) l0)->f_receiver);
+			return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrVirtualCall_t*) l0)->f_receiver);
 		}
 		t1 = ((int32_t) l1.payload.i);
-		return vader_box_i32(1106u, t1);
+		return vader_box_i32(1109u, t1);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2655u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrFieldGet_t*) l0)->f_target);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2685u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrFieldGet_t*) l0)->f_target);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2656u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrFieldSet_t*) l0)->f_target);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2686u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrFieldSet_t*) l0)->f_target);
+	}
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2698u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrUnionFieldGet_t*) l0)->f_target);
+	}
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2699u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrUnionFieldSet_t*) l0)->f_target);
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2668u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrUnionFieldGet_t*) l0)->f_target);
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrArrayGet_t*) l0)->f_target);
+	}
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2672u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrArraySet_t*) l0)->f_target);
 	}
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2669u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrUnionFieldSet_t*) l0)->f_target);
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrArrayLen_t*) l0)->f_target);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2638u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrArrayGet_t*) l0)->f_target);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2671u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrArrayPush_t*) l0)->f_target);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2642u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrArraySet_t*) l0)->f_target);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2673u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrArraySlice_t*) l0)->f_target);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2639u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrArrayLen_t*) l0)->f_target);
-	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2641u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrArrayPush_t*) l0)->f_target);
-	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2643u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrArraySlice_t*) l0)->f_target);
-	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2664u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2694u)) {
 		t0 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrStructNew_t*) l0)->f_fields);
 		return t0;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2640u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2670u)) {
 		t0 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrArrayNew_t*) l0)->f_elements);
 		return t0;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2665u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrTypeCheck_t*) l0)->f_value);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2695u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrTypeCheck_t*) l0)->f_value);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2647u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrCast_t*) l0)->f_value);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2677u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrCast_t*) l0)->f_value);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2649u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrCellNew_t*) l0)->f_value);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2679u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrCellNew_t*) l0)->f_value);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2648u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrCellGet_t*) l0)->f_cell);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2678u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrCellGet_t*) l0)->f_cell);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2650u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrCellSet_t*) l0)->f_cell);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2680u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrCellSet_t*) l0)->f_cell);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2660u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrGlobalSet_t*) l0)->f_value);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2690u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrGlobalSet_t*) l0)->f_value);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2662u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrMakeClosure_t*) l0)->f_env);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2692u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrMakeClosure_t*) l0)->f_env);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2661u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2691u)) {
 		t0 = std_core$first__vader_midir$LocalId(((vader_struct_vader_midir$InstrIntrinsic_t*) l0)->f_args);
 		return t0;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2654u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$InstrDeferPush_t*) l0)->f_value);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2684u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$InstrDeferPush_t*) l0)->f_value);
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2653u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2683u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	return vader_box_obj(0u, NULL);
@@ -6225,16 +6213,16 @@ static vader_box_t vader_emit_bytecode$first_stack_operand(void* l0) {
 
 static vader_box_t vader_emit_bytecode$first_terminator_operand(void* l0) {
 	vader_box_t t0;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2680u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2710u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2683u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2713u)) {
 		return vader_box_obj(0u, NULL);
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2681u)) {
-		return vader_box_i32(1106u, ((vader_struct_vader_midir$TermCondBranch_t*) l0)->f_cond);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2711u)) {
+		return vader_box_i32(1109u, ((vader_struct_vader_midir$TermCondBranch_t*) l0)->f_cond);
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2682u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2712u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	t0 = vader_midir$term_return_single(l0);
@@ -6354,21 +6342,22 @@ static void* vader_emit_bytecode$fold_constants(void* l0) {
 	void* l6 = NULL;
 	void* l7 = NULL;
 	void* l10 = NULL;
+	void* l13 = NULL;
 	int64_t l2, l5;
 	int32_t l8, l9;
 	vader_string_t l11 = 0;
 	bool l12;
 	void* t0 = NULL;
 	int64_t t1;
-	static const vader_gc_shape_t gc_shape = { .nraw = 8u, .natoms = 1u };
-	void* gc_roots[9] = { &l0, &l1, &l3, &l4, &l6, &l7, &l10, &t0, &l11 };
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u, .natoms = 1u };
+	void* gc_roots[10] = { &l0, &l1, &l3, &l4, &l6, &l7, &l10, &l13, &t0, &l11 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_body;
 	l2 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a0_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a0_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l3 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -6414,9 +6403,10 @@ static void* vader_emit_bytecode$fold_constants(void* l0) {
 	l12 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_is_main;
 	l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_signature;
 	l10 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_locals;
-	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l13 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a6_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a6_obj, 1897u);
+	vader_obj_header_init(_a6_obj, 1922u);
 	_a6_obj->f_name = l11;
 	_a6_obj->f_is_main = l12;
 	_a6_obj->f_signature = l7;
@@ -6424,7 +6414,8 @@ static void* vader_emit_bytecode$fold_constants(void* l0) {
 	_a6_obj->f_body = l3;
 	_a6_obj->f_debug = l4;
 	_a6_obj->f_jump_table = l1;
-	_a6_obj->f_source_pc = l6;
+	_a6_obj->f_source_pc = l13;
+	_a6_obj->f_inlined = l6;
 	t0 = (void*) _a6_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -6453,18 +6444,18 @@ static bool vader_emit_bytecode$foldable_self_copy(void* l0, int64_t l1, int64_t
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l1)
 	l5 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l1);
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2011u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2037u)) {
 		l4 = vader_chk_add(i64, l1, INT64_C(1));
 		vader_array_t* _a2_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 		l6 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l4);
-		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2013u)) {
+		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2039u)) {
 			l7 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l6)->f_slot;
 			l8 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l5)->f_slot;
 			return l7 == l8;
 		}
-		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2012u)) {
+		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2038u)) {
 			l7 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l6)->f_slot;
 			l8 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l5)->f_slot;
 			return l7 == l8;
@@ -6536,7 +6527,7 @@ static bool vader_emit_bytecode$goes_on_or_out(void* l0, void* l1, void* l2, int
 	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, l4)
 	t2 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l4);
 	l7 = ((vader_struct_vader_midir$BasicBlock_t*) t2)->f_terminator;
-	if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2681u)) {
+	if ((l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2711u)) {
 		t0 = vader_midir$BlockId$std_core$Equals$equals(((vader_struct_vader_midir$TermCondBranch_t*) l7)->f_then_block, l3);
 		if (t0) {
 			l15 = true;
@@ -6613,12 +6604,12 @@ static void* vader_emit_bytecode$import_call_target(void* l0, int32_t l1) {
 	l3 = vader_emit_bytecode$import_op(l2);
 	if (l3 == NULL) {
 		vader_struct_vader_core_bytecode$CallImport_t* _a1_obj = (vader_struct_vader_core_bytecode$CallImport_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CallImport_t));
-		vader_obj_header_init(_a1_obj, 1930u);
+		vader_obj_header_init(_a1_obj, 1955u);
 		_a1_obj->f_index = l1;
 		l4 = (void*) _a1_obj;
 		l5 = ((vader_struct_vader_core_bytecode$BcImport_t*) l2)->f_signature;
 		vader_struct_vader_emit_bytecode$DirectCallTarget_t* _a2_obj = (vader_struct_vader_emit_bytecode$DirectCallTarget_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$DirectCallTarget_t));
-		vader_obj_header_init(_a2_obj, 2151u);
+		vader_obj_header_init(_a2_obj, 2177u);
 		_a2_obj->f_op = l4;
 		_a2_obj->f_signature = l5;
 		t0 = (void*) _a2_obj;
@@ -6627,7 +6618,7 @@ static void* vader_emit_bytecode$import_call_target(void* l0, int32_t l1) {
 	l4 = l3;
 	l5 = ((vader_struct_vader_core_bytecode$BcImport_t*) l2)->f_signature;
 	vader_struct_vader_emit_bytecode$DirectCallTarget_t* _a3_obj = (vader_struct_vader_emit_bytecode$DirectCallTarget_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$DirectCallTarget_t));
-	vader_obj_header_init(_a3_obj, 2151u);
+	vader_obj_header_init(_a3_obj, 2177u);
 	_a3_obj->f_op = l4;
 	_a3_obj->f_signature = l5;
 	t0 = (void*) _a3_obj;
@@ -6678,14 +6669,14 @@ static void vader_emit_bytecode$inherit_representation_entries(void* l0, void* l
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(426u, 0u, VADER_ARRAY_KIND_REF, 1136u);
+	vader_array_t* _a1_arr = vader_array_new(429u, 0u, VADER_ARRAY_KIND_REF, 1139u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__Any___t* _a3_obj = (vader_struct_std_collections$Map__i32__Any___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__Any___t));
-	vader_obj_header_init(_a3_obj, 1434u);
+	vader_obj_header_init(_a3_obj, 1450u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -6723,14 +6714,14 @@ static void vader_emit_bytecode$inherit_representation_entries(void* l0, void* l
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		l4 = vader_array_ref_load_obj(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l6);
 		l10 = ((vader_struct_vader_core_bytecode$VtableRow_t*) l4)->f_entries;
-		vader_array_t* _a5_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a5_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l11 = (void*) _a5_arr;
-		vader_array_t* _a6_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a6_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l12 = (void*) _a6_arr;
-		vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l13 = (void*) _a7_arr;
 		vader_struct_std_collections$Map__i32__i32_t* _a8_obj = (vader_struct_std_collections$Map__i32__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__i32_t));
-		vader_obj_header_init(_a8_obj, 1437u);
+		vader_obj_header_init(_a8_obj, 1453u);
 		_a8_obj->f_ekeys = l11;
 		_a8_obj->f_evals = l12;
 		_a8_obj->f_index = l13;
@@ -6791,7 +6782,7 @@ static void vader_emit_bytecode$inherit_representation_entries(void* l0, void* l
 						l31 = ((int32_t) l32.payload.i);
 						l33 = ((vader_struct_vader_core_bytecode$VtableRow_t*) l4)->f_entries;
 						vader_struct_vader_core_bytecode$VtableEntry_t* _a14_obj = (vader_struct_vader_core_bytecode$VtableEntry_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$VtableEntry_t));
-						vader_obj_header_init(_a14_obj, 2061u);
+						vader_obj_header_init(_a14_obj, 2087u);
 						_a14_obj->f_receiver_type_index = l25;
 						_a14_obj->f_fn_index = l31;
 						l34 = (void*) _a14_obj;
@@ -6847,7 +6838,7 @@ static int32_t vader_emit_bytecode$intern_box_tag(void* l0, void* l1) {
 		l5 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types;
 		t4 = vader_midir_select$val_type_of_type(l0);
 		vader_struct_vader_core_bytecode$BcNominal_t* _a0_obj = (vader_struct_vader_core_bytecode$BcNominal_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcNominal_t));
-		vader_obj_header_init(_a0_obj, 1901u);
+		vader_obj_header_init(_a0_obj, 1926u);
 		_a0_obj->f_val = t4;
 		_a0_obj->f_name = l2;
 		l8 = (void*) _a0_obj;
@@ -6855,7 +6846,7 @@ static int32_t vader_emit_bytecode$intern_box_tag(void* l0, void* l1) {
 		vader_emit_bytecode$record_slot_type(l1, l4, l0);
 		{ int32_t __vret = l4; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t5 = concat_3(2592u, l2, 1407u);
+	t5 = concat_3(2628u, l2, 1437u);
 	vader_host_std_core$Runtime$panic(t5);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -6876,27 +6867,27 @@ static int32_t vader_emit_bytecode$intern_cell_type(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = vader_emit_bytecode$intern_type(l0, l1);
 	l3 = vader_midir_select$type_intern_key(l0);
-	l4 = concat_3(342u, l3, 656u);
+	l4 = concat_3(358u, l3, 677u);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types));
 	l5 = ((int32_t) (int64_t) t0);
 	l6 = std_collections$get_or_put__string__i32(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_type_key, l4, l5);
 	if (!(l6 != l5)) {
 		vader_struct_vader_core_bytecode$BcField_t* _a0_obj = (vader_struct_vader_core_bytecode$BcField_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcField_t));
-		vader_obj_header_init(_a0_obj, 1895u);
-		_a0_obj->f_name = 3966u;
+		vader_obj_header_init(_a0_obj, 1920u);
+		_a0_obj->f_name = 4006u;
 		_a0_obj->f_type_index = l2;
 		_a0_obj->f_c_pad = false;
 		l7 = (void*) _a0_obj;
-		vader_array_t* _a1_arr = vader_array_new(509u, 0u, VADER_ARRAY_KIND_REF, 1895u);
+		vader_array_t* _a1_arr = vader_array_new(513u, 0u, VADER_ARRAY_KIND_REF, 1920u);
 		l8 = (void*) _a1_arr;
 		vader_array_push_ref((vader_array_t*) l8, l7);
 		l7 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types;
 		t1 = vader_midir_select$cell_shape_name(l3);
 		l3 = vader_core_mangle$cell_struct_name(t1);
-		vader_array_t* _a2_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+		vader_array_t* _a2_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 		l9 = (void*) _a2_arr;
 		vader_struct_vader_core_bytecode$BcStruct_t* _a3_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-		vader_obj_header_init(_a3_obj, 1907u);
+		vader_obj_header_init(_a3_obj, 1932u);
 		_a3_obj->f_name = l3;
 		_a3_obj->f_fields = l8;
 		_a3_obj->f_c_name = 0u;
@@ -6922,7 +6913,7 @@ static int32_t vader_emit_bytecode$intern_string(vader_string_t l0, void* l1) {
 	l2 = ((int32_t) (int64_t) t0);
 	l3 = std_collections$get_or_put__string__i32(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_string_key, l0, l2);
 	if (l3 == l2) {
-		vader_array_push_scalar((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_strings, vader_box_string(1121u, l0));
+		vader_array_push_scalar((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_strings, vader_box_string(1124u, l0));
 		{ int32_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ int32_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -6947,7 +6938,7 @@ static int32_t vader_emit_bytecode$intern_type(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = vader_midir_select$type_intern_hash(l0);
 	l3 = std_collections$Map$std_core$Index$at__u64__i32(((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_type_hash, l2);
-	if (l3.tag == 1124u) {
+	if (l3.tag == 1127u) {
 		t0 = ((int32_t) l3.payload.i);
 		l4 = ((int64_t) (int32_t) t0);
 		if ((INT64_C(0) <= l4)) {
@@ -6984,12 +6975,12 @@ static int32_t vader_emit_bytecode$intern_type(void* l0, void* l1) {
 	}
 	t1 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types_frozen;
 	if (t1) {
-		t3 = concat_3(2593u, l9, 1408u);
+		t3 = concat_3(2629u, l9, 1438u);
 		vader_host_std_core$Runtime$panic(t3);
 		vader_unreachable("a no-return call returned");
 	} else {
 		vader_struct_vader_core_bytecode$BcRef_t* _a1_obj = (vader_struct_vader_core_bytecode$BcRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcRef_t));
-		vader_obj_header_init(_a1_obj, 1903u);
+		vader_obj_header_init(_a1_obj, 1928u);
 		_a1_obj->f_trait_name = 0u;
 		_a1_obj->f_object = false;
 		l7 = (void*) _a1_obj;
@@ -7025,10 +7016,10 @@ static int32_t vader_emit_bytecode$interned_or_none(void* l0, void* l1) {
 
 static bool vader_emit_bytecode$is_union_slot(void* l0) {
 	bool l1;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2093u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2119u)) {
 		return true;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2070u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2096u)) {
 		l1 = vader_emit_bytecode$is_union_slot(((vader_struct_vader_core_types$DistinctType_t*) l0)->f_backing);
 	} else {
 		l1 = false;
@@ -7076,7 +7067,7 @@ static bool vader_emit_bytecode$last_op_exits(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l2)
 		t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l2);
-		return (t1 != NULL && (((vader_obj_header_t*) t1)->type_index == 1921u || ((vader_obj_header_t*) t1)->type_index == 2022u));
+		return (t1 != NULL && (((vader_obj_header_t*) t1)->type_index == 1946u || ((vader_obj_header_t*) t1)->type_index == 2048u));
 	}
 	return false;
 }
@@ -7166,7 +7157,7 @@ static void vader_emit_bytecode$lend_written_mirrors(void* l0) {
 		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
 		l3 = ((vader_struct_vader_core_bytecode$BcImport_t*) t0)->f_signature;
 		t1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) l3)->f_params));
-		vader_array_t* _a1_arr = vader_array_reserve(416u, (int64_t) t1, VADER_ARRAY_KIND_BOOL, 1119u);
+		vader_array_t* _a1_arr = vader_array_reserve(419u, (int64_t) t1, VADER_ARRAY_KIND_BOOL, 1122u);
 		l4 = (void*) _a1_arr;
 		l5 = INT64_C(0);
 		l6 = vader_array_length(((vader_array_t*) ((vader_struct_vader_core_bytecode$BcSignature_t*) l3)->f_params));
@@ -7253,12 +7244,12 @@ static int32_t vader_emit_bytecode$loop_exit(void* l0, void* l1, int32_t l2) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
 	l3 = ((vader_struct_vader_midir$BasicBlock_t*) t0)->f_terminator;
-	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2681u))) {
+	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2711u))) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
 	}
 	l4 = ((vader_struct_vader_midir$TermCondBranch_t*) l3)->f_else_block;
 	l5 = ((vader_struct_vader_midir$TermCondBranch_t*) l3)->f_then_block;
-	vader_array_t* _a1_arr = vader_array_new(419u, 2u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_new(422u, 2u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int32_t) l5;
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) l4;
 	l3 = (void*) _a1_arr;
@@ -7301,10 +7292,10 @@ static int32_t vader_emit_bytecode$loop_exit(void* l0, void* l1, int32_t l2) {
 static bool vader_emit_bytecode$needs_ref_cast(void* l0) {
 	bool l1;
 	bool t0;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2081u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2107u)) {
 		return true;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2080u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2106u)) {
 		t0 = vader_core_types$is_void(l0);
 		l1 = !(t0);
 	} else {
@@ -7342,26 +7333,26 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	};
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(895u, 0u, VADER_ARRAY_KIND_REF, 3225u);
+	vader_array_t* _a0_arr = vader_array_new(901u, 0u, VADER_ARRAY_KIND_REF, 3263u);
 	l0 = (void*) _a0_arr;
 	vader_struct_vader_core_bytecode$BcScalar_t* _a1_obj = (vader_struct_vader_core_bytecode$BcScalar_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcScalar_t));
-	vader_obj_header_init(_a1_obj, 1904u);
+	vader_obj_header_init(_a1_obj, 1929u);
 	_a1_obj->f_val = (uint8_t) 13;
 	l1 = (void*) _a1_obj;
 	vader_array_push_ref((vader_array_t*) l0, l1);
 	vader_struct_vader_core_bytecode$BcScalar_t* _a2_obj = (vader_struct_vader_core_bytecode$BcScalar_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcScalar_t));
-	vader_obj_header_init(_a2_obj, 1904u);
+	vader_obj_header_init(_a2_obj, 1929u);
 	_a2_obj->f_val = (uint8_t) 14;
 	l1 = (void*) _a2_obj;
 	vader_array_push_ref((vader_array_t*) l0, l1);
-	vader_array_t* _a3_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a3_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l1 = (void*) _a3_arr;
-	vader_array_t* _a4_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a4_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a4_arr;
-	vader_array_t* _a5_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a5_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a6_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a6_obj, 1538u);
+	vader_obj_header_init(_a6_obj, 1554u);
 	_a6_obj->f_ekeys = l1;
 	_a6_obj->f_evals = l2;
 	_a6_obj->f_index = l3;
@@ -7370,16 +7361,16 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a6_obj->f_size = INT64_C(0);
 	_a6_obj->f_tombs = INT64_C(0);
 	l1 = (void*) _a6_obj;
-	std_collections$Map$std_core$IndexSet$set_at__string__i32(l1, 3251u, INT32_C(0));
-	std_collections$Map$std_core$IndexSet$set_at__string__i32(l1, 4000u, INT32_C(1));
-	vader_array_t* _a7_arr = vader_array_new(424u, 0u, VADER_ARRAY_KIND_U64, 1129u);
+	std_collections$Map$std_core$IndexSet$set_at__string__i32(l1, 3291u, INT32_C(0));
+	std_collections$Map$std_core$IndexSet$set_at__string__i32(l1, 4040u, INT32_C(1));
+	vader_array_t* _a7_arr = vader_array_new(427u, 0u, VADER_ARRAY_KIND_U64, 1132u);
 	l2 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a8_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a8_arr;
-	vader_array_t* _a9_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a9_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a9_arr;
 	vader_struct_std_collections$Map__u64__i32_t* _a10_obj = (vader_struct_std_collections$Map__u64__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__u64__i32_t));
-	vader_obj_header_init(_a10_obj, 1613u);
+	vader_obj_header_init(_a10_obj, 1630u);
 	_a10_obj->f_ekeys = l2;
 	_a10_obj->f_evals = l3;
 	_a10_obj->f_index = l4;
@@ -7388,40 +7379,40 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a10_obj->f_size = INT64_C(0);
 	_a10_obj->f_tombs = INT64_C(0);
 	l2 = (void*) _a10_obj;
-	t0 = (void*) &vader_data_46;
+	t0 = (void*) &vader_data_47;
 	vader_array_t* _a11_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
 	t0 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) INT64_C(0));
 	l5 = vader_midir_select$type_intern_hash(t0);
 	std_collections$Map$std_core$IndexSet$set_at__u64__i32(l2, l5, INT32_C(0));
-	t0 = (void*) &vader_data_47;
+	t0 = (void*) &vader_data_48;
 	vader_array_t* _a12_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a12_slotarr)
 	t0 = vader_array_ref_load_obj(_a12_slotarr->buf, vader_array_offset(_a12_slotarr) + (size_t) INT64_C(0));
 	l5 = vader_midir_select$type_intern_hash(t0);
 	std_collections$Map$std_core$IndexSet$set_at__u64__i32(l2, l5, INT32_C(1));
-	t0 = (void*) &vader_data_46;
+	t0 = (void*) &vader_data_47;
 	vader_array_t* _a13_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
 	l3 = vader_array_ref_load_obj(_a13_slotarr->buf, vader_array_offset(_a13_slotarr) + (size_t) INT64_C(0));
-	t0 = (void*) &vader_data_47;
+	t0 = (void*) &vader_data_48;
 	vader_array_t* _a14_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a14_slotarr)
 	l4 = vader_array_ref_load_obj(_a14_slotarr->buf, vader_array_offset(_a14_slotarr) + (size_t) INT64_C(0));
-	vader_array_t* _a15_arr = vader_array_new(899u, 2u, VADER_ARRAY_KIND_REF, 3307u);
+	vader_array_t* _a15_arr = vader_array_new(906u, 2u, VADER_ARRAY_KIND_REF, 3348u);
 	((void**) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 1u] = l4;
 	((void**) _a15_arr->buf->slots)[vader_array_offset(_a15_arr) + 0u] = l3;
 	l3 = (void*) _a15_arr;
-	vader_array_t* _a16_arr = vader_array_new(511u, 0u, VADER_ARRAY_KIND_REF, 1898u);
+	vader_array_t* _a16_arr = vader_array_new(515u, 0u, VADER_ARRAY_KIND_REF, 1923u);
 	l4 = (void*) _a16_arr;
-	vader_array_t* _a17_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a17_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l6 = (void*) _a17_arr;
-	vader_array_t* _a18_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a18_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l7 = (void*) _a18_arr;
-	vader_array_t* _a19_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a19_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l8 = (void*) _a19_arr;
 	vader_struct_std_collections$Map__string__string_t* _a20_obj = (vader_struct_std_collections$Map__string__string_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__string_t));
-	vader_obj_header_init(_a20_obj, 1556u);
+	vader_obj_header_init(_a20_obj, 1572u);
 	_a20_obj->f_ekeys = l6;
 	_a20_obj->f_evals = l7;
 	_a20_obj->f_index = l8;
@@ -7430,16 +7421,16 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a20_obj->f_size = INT64_C(0);
 	_a20_obj->f_tombs = INT64_C(0);
 	l6 = (void*) _a20_obj;
-	vader_array_t* _a21_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a21_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l7 = (void*) _a21_arr;
-	vader_array_t* _a22_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a22_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l8 = (void*) _a22_arr;
-	vader_array_t* _a23_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a23_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l9 = (void*) _a23_arr;
-	vader_array_t* _a24_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a24_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l10 = (void*) _a24_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a25_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a25_obj, 1538u);
+	vader_obj_header_init(_a25_obj, 1554u);
 	_a25_obj->f_ekeys = l8;
 	_a25_obj->f_evals = l9;
 	_a25_obj->f_index = l10;
@@ -7448,16 +7439,16 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a25_obj->f_size = INT64_C(0);
 	_a25_obj->f_tombs = INT64_C(0);
 	l8 = (void*) _a25_obj;
-	vader_array_t* _a26_arr = vader_array_new(510u, 0u, VADER_ARRAY_KIND_REF, 1897u);
+	vader_array_t* _a26_arr = vader_array_new(514u, 0u, VADER_ARRAY_KIND_REF, 1922u);
 	l9 = (void*) _a26_arr;
-	vader_array_t* _a27_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a27_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l10 = (void*) _a27_arr;
-	vader_array_t* _a28_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a28_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l11 = (void*) _a28_arr;
-	vader_array_t* _a29_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a29_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l12 = (void*) _a29_arr;
 	vader_struct_std_collections$Map__i32__i32_t* _a30_obj = (vader_struct_std_collections$Map__i32__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__i32_t));
-	vader_obj_header_init(_a30_obj, 1437u);
+	vader_obj_header_init(_a30_obj, 1453u);
 	_a30_obj->f_ekeys = l10;
 	_a30_obj->f_evals = l11;
 	_a30_obj->f_index = l12;
@@ -7466,14 +7457,14 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a30_obj->f_size = INT64_C(0);
 	_a30_obj->f_tombs = INT64_C(0);
 	l10 = (void*) _a30_obj;
-	vader_array_t* _a31_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a31_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l11 = (void*) _a31_arr;
-	vader_array_t* _a32_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a32_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l12 = (void*) _a32_arr;
-	vader_array_t* _a33_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a33_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l13 = (void*) _a33_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a34_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a34_obj, 1538u);
+	vader_obj_header_init(_a34_obj, 1554u);
 	_a34_obj->f_ekeys = l11;
 	_a34_obj->f_evals = l12;
 	_a34_obj->f_index = l13;
@@ -7482,16 +7473,16 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a34_obj->f_size = INT64_C(0);
 	_a34_obj->f_tombs = INT64_C(0);
 	l11 = (void*) _a34_obj;
-	vader_array_t* _a35_arr = vader_array_new(512u, 0u, VADER_ARRAY_KIND_REF, 1899u);
+	vader_array_t* _a35_arr = vader_array_new(516u, 0u, VADER_ARRAY_KIND_REF, 1924u);
 	l12 = (void*) _a35_arr;
-	vader_array_t* _a36_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a36_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l13 = (void*) _a36_arr;
-	vader_array_t* _a37_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a37_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l14 = (void*) _a37_arr;
-	vader_array_t* _a38_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a38_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l15 = (void*) _a38_arr;
 	vader_struct_std_collections$Map__i32__i32_t* _a39_obj = (vader_struct_std_collections$Map__i32__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__i32_t));
-	vader_obj_header_init(_a39_obj, 1437u);
+	vader_obj_header_init(_a39_obj, 1453u);
 	_a39_obj->f_ekeys = l13;
 	_a39_obj->f_evals = l14;
 	_a39_obj->f_index = l15;
@@ -7500,14 +7491,14 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a39_obj->f_size = INT64_C(0);
 	_a39_obj->f_tombs = INT64_C(0);
 	l13 = (void*) _a39_obj;
-	vader_array_t* _a40_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a40_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l14 = (void*) _a40_arr;
-	vader_array_t* _a41_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a41_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l15 = (void*) _a41_arr;
-	vader_array_t* _a42_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a42_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l16 = (void*) _a42_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a43_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a43_obj, 1538u);
+	vader_obj_header_init(_a43_obj, 1554u);
 	_a43_obj->f_ekeys = l14;
 	_a43_obj->f_evals = l15;
 	_a43_obj->f_index = l16;
@@ -7516,18 +7507,18 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a43_obj->f_size = INT64_C(0);
 	_a43_obj->f_tombs = INT64_C(0);
 	l14 = (void*) _a43_obj;
-	vader_array_t* _a44_arr = vader_array_new(508u, 0u, VADER_ARRAY_KIND_REF, 1894u);
+	vader_array_t* _a44_arr = vader_array_new(512u, 0u, VADER_ARRAY_KIND_REF, 1919u);
 	l15 = (void*) _a44_arr;
-	vader_array_t* _a45_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a45_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l16 = (void*) _a45_arr;
-	vader_array_t* _a46_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a46_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l17 = (void*) _a46_arr;
-	vader_array_t* _a47_arr = vader_array_new(426u, 0u, VADER_ARRAY_KIND_REF, 1136u);
+	vader_array_t* _a47_arr = vader_array_new(429u, 0u, VADER_ARRAY_KIND_REF, 1139u);
 	l18 = (void*) _a47_arr;
-	vader_array_t* _a48_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a48_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l19 = (void*) _a48_arr;
 	vader_struct_std_collections$Map__i32__Any___t* _a49_obj = (vader_struct_std_collections$Map__i32__Any___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__Any___t));
-	vader_obj_header_init(_a49_obj, 1434u);
+	vader_obj_header_init(_a49_obj, 1450u);
 	_a49_obj->f_ekeys = l17;
 	_a49_obj->f_evals = l18;
 	_a49_obj->f_index = l19;
@@ -7537,7 +7528,7 @@ static void* vader_emit_bytecode$new_emitter_ctx(void) {
 	_a49_obj->f_tombs = INT64_C(0);
 	l17 = (void*) _a49_obj;
 	vader_struct_vader_emit_bytecode$EmitterCtx_t* _a50_obj = (vader_struct_vader_emit_bytecode$EmitterCtx_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$EmitterCtx_t));
-	vader_obj_header_init(_a50_obj, 2153u);
+	vader_obj_header_init(_a50_obj, 2179u);
 	_a50_obj->f_globals = l4;
 	_a50_obj->f_dispatched_instances = l6;
 	_a50_obj->f_types = l0;
@@ -7570,7 +7561,7 @@ static vader_string_t vader_emit_bytecode$no_common_field(void* l0, vader_string
 	vader_gc_top = &gc_frame;
 	l3 = vader_core_types$display_type(l2);
 	l4 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_mangled;
-	t0 = concat_7(2583u, l1, 1661u, l3, 1517u, l4, 367u);
+	t0 = concat_7(2619u, l1, 1693u, l3, 1547u, l4, 384u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -7581,7 +7572,7 @@ static void* vader_emit_bytecode$nominal_at(void* l0, int32_t l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l1)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
-	if ((t0 != NULL && ((vader_obj_header_t*) t0)->type_index == 1901u)) {
+	if ((t0 != NULL && ((vader_obj_header_t*) t0)->type_index == 1926u)) {
 		l2 = ((int64_t) (int32_t) l1);
 		l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_by_slot));
 		if (!((l2 >= l3))) {
@@ -7615,7 +7606,7 @@ static vader_box_t vader_emit_bytecode$nominal_tag_name(void* l0) {
 		l2 = ((vader_struct_vader_core_symbol$Symbol_t*) l1)->f_module_name;
 		l3 = ((vader_struct_vader_core_symbol$Symbol_t*) l1)->f_name;
 		t1 = vader_core_mangle$declaration_mangle(l2, l3, 0u);
-		{ vader_box_t __vret = vader_box_string(1121u, t1); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_box_t __vret = vader_box_string(1124u, t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 }
@@ -7755,9 +7746,9 @@ static void* vader_emit_bytecode$param_c_types_of(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_mono$MonoEntry_t*) l0)->f_decl;
-	vader_array_t* _a0_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a0_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l2 = (void*) _a0_arr;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1755u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1777u))) {
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = false;
@@ -7769,7 +7760,7 @@ static void* vader_emit_bytecode$param_c_types_of(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		t0 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l5);
 		l6 = toolchain_ast$c_type_of(((vader_struct_toolchain_ast$FnParam_t*) t0)->f_decorators);
-		vader_array_push_scalar((vader_array_t*) l2, vader_box_string(1121u, l6));
+		vader_array_push_scalar((vader_array_t*) l2, vader_box_string(1124u, l6));
 		if (l3) {
 			l7 = true;
 		} else {
@@ -7784,6 +7775,57 @@ static void* vader_emit_bytecode$param_c_types_of(void* l0) {
 	}
 	vader_array_clear((vader_array_t*) l2);
 	{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static void* vader_emit_bytecode$position_of(void* l0, void* l1) {
+	void* l2 = NULL;
+	void* l3 = NULL;
+	int32_t l4, l5;
+	vader_string_t l6 = 0;
+	vader_string_t l7 = 0;
+	bool t0;
+	static const vader_gc_shape_t gc_shape = { .nraw = 4u, .natoms = 2u };
+	void* gc_roots[6] = { &l0, &l1, &l2, &l3, &l6, &l7 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_want_debug;
+	if (t0) {
+		t0 = toolchain_span$has_source_position(l1);
+		if (t0) {
+			l2 = ((vader_struct_toolchain_span$Span_t*) l1)->f_start;
+			l3 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_position;
+			if (!(l3 == NULL)) {
+				l4 = ((vader_struct_vader_core_bytecode$DebugPos_t*) l3)->f_line;
+				l5 = ((vader_struct_toolchain_span$Position_t*) l2)->f_line;
+				if (l4 == l5) {
+					l4 = ((vader_struct_vader_core_bytecode$DebugPos_t*) l3)->f_column;
+					l5 = ((vader_struct_toolchain_span$Position_t*) l2)->f_column;
+					if (l4 == l5) {
+						l6 = ((vader_struct_vader_core_bytecode$DebugPos_t*) l3)->f_file;
+						l7 = ((vader_struct_toolchain_span$Position_t*) l2)->f_file;
+						if (l6 == l7) {
+							{ void* __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
+						}
+					}
+				}
+			}
+			l6 = ((vader_struct_toolchain_span$Position_t*) l2)->f_file;
+			l4 = ((vader_struct_toolchain_span$Position_t*) l2)->f_line;
+			l5 = ((vader_struct_toolchain_span$Position_t*) l2)->f_column;
+			vader_struct_vader_core_bytecode$DebugPos_t* _a0_obj = (vader_struct_vader_core_bytecode$DebugPos_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DebugPos_t));
+			vader_obj_header_init(_a0_obj, 1962u);
+			_a0_obj->f_file = l6;
+			_a0_obj->f_line = l4;
+			_a0_obj->f_column = l5;
+			l2 = (void*) _a0_obj;
+			VADER_SATB_REF((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0, ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_position);
+			((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_position = l2;
+			VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0);
+			{ void* __vret = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_position; vader_gc_top = gc_frame.prev; return __vret; }
+		}
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
+	}
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 }
 
 static void* vader_emit_bytecode$propagate_constants(void* l0) {
@@ -7844,27 +7886,27 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	if ((l2 <= l1)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a2_arr;
 	vader_array_t* _a3_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
 	l4 = (void*) _a3_arr;
-	vader_array_t* _a4_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a4_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a4_arr;
 	vader_array_t* _a5_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
 	l5 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a6_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a6_arr->buf->slots)[vader_array_offset(_a6_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a6_arr;
 	vader_array_t* _a7_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
 	l6 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a8_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a8_arr->buf->slots)[vader_array_offset(_a8_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a8_arr;
 	vader_array_t* _a9_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -7876,7 +7918,7 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 		vader_array_t* _a10_slotarr = ((vader_array_t*) l8);
 		VADER_ARRAY_RESOLVE_BUF(_a10_slotarr)
 		l11 = vader_array_ref_load_obj(_a10_slotarr->buf, vader_array_offset(_a10_slotarr) + (size_t) l10);
-		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2012u)) {
+		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2038u)) {
 			t1 = ((vader_struct_vader_core_bytecode$LocalSet_t*) l11)->f_slot;
 			l12 = ((int64_t) (int32_t) t1);
 			vader_array_t* _a11_slotarr = ((vader_array_t*) l3);
@@ -7892,7 +7934,7 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a12_slotarr, l12)
 			((int32_t*) _a12_slotarr->buf->slots)[vader_array_offset(_a12_slotarr) + (size_t) l12] = (int32_t) l14;
 		}
-		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2013u)) {
+		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2039u)) {
 			l15 = ((vader_struct_vader_core_bytecode$LocalTee_t*) l11)->f_slot;
 			vader_array_t* _a13_slotarr = ((vader_array_t*) l5);
 			VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
@@ -7902,7 +7944,7 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a13_slotarr, l15)
 			((int32_t*) _a13_slotarr->buf->slots)[vader_array_offset(_a13_slotarr) + (size_t) l15] = (int32_t) l16;
 		}
-		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2011u)) {
+		if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 2037u)) {
 			t1 = ((vader_struct_vader_core_bytecode$LocalGet_t*) l11)->f_slot;
 			l17 = ((int64_t) (int32_t) t1);
 			vader_array_t* _a14_slotarr = ((vader_array_t*) l4);
@@ -7920,14 +7962,14 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 		}
 		l10 = (l10 + INT64_C(1));
 	}
-	vader_array_t* _a16_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a16_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l11 = (void*) _a16_arr;
-	vader_array_t* _a17_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a17_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l20 = (void*) _a17_arr;
-	vader_array_t* _a18_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a18_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l21 = (void*) _a18_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a19_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a19_obj, 1436u);
+	vader_obj_header_init(_a19_obj, 1452u);
 	_a19_obj->f_ekeys = l11;
 	_a19_obj->f_evals = l20;
 	_a19_obj->f_index = l21;
@@ -7936,14 +7978,14 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	_a19_obj->f_size = INT64_C(0);
 	_a19_obj->f_tombs = INT64_C(0);
 	l11 = (void*) _a19_obj;
-	vader_array_t* _a20_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a20_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l20 = (void*) _a20_arr;
-	vader_array_t* _a21_arr = vader_array_new(426u, 0u, VADER_ARRAY_KIND_REF, 1136u);
+	vader_array_t* _a21_arr = vader_array_new(429u, 0u, VADER_ARRAY_KIND_REF, 1139u);
 	l21 = (void*) _a21_arr;
-	vader_array_t* _a22_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a22_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l22 = (void*) _a22_arr;
 	vader_struct_std_collections$Map__i32__AnyObject_t* _a23_obj = (vader_struct_std_collections$Map__i32__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__AnyObject_t));
-	vader_obj_header_init(_a23_obj, 1432u);
+	vader_obj_header_init(_a23_obj, 1448u);
 	_a23_obj->f_ekeys = l20;
 	_a23_obj->f_evals = l21;
 	_a23_obj->f_index = l22;
@@ -8029,11 +8071,11 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	if (t2) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a31_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a31_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l3 = (void*) _a31_arr;
-	vader_array_t* _a32_arr = vader_array_new(897u, 0u, VADER_ARRAY_KIND_REF, 3264u);
+	vader_array_t* _a32_arr = vader_array_new(903u, 0u, VADER_ARRAY_KIND_REF, 3304u);
 	l4 = (void*) _a32_arr;
-	vader_array_t* _a33_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a33_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a33_arr->buf->slots)[vader_array_offset(_a33_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a33_arr;
 	vader_array_t* _a34_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l9);
@@ -8042,7 +8084,7 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	while ((l1 < l9)) {
 		l13 = ((int32_t) (int64_t) l1);
 		t3 = std_collections$Map$std_core$Index$at__i32__bool(l11, l13);
-		if (t3.tag == 1119u) {
+		if (t3.tag == 1122u) {
 			l1 = vader_chk_add(i64, l1, INT64_C(1));
 			continue;
 		}
@@ -8089,9 +8131,10 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	l23 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_is_main;
 	l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_signature;
 	l8 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_locals;
-	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l11 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_source_pc;
+	l6 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l6)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a40_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a40_obj, 1897u);
+	vader_obj_header_init(_a40_obj, 1922u);
 	_a40_obj->f_name = l26;
 	_a40_obj->f_is_main = l23;
 	_a40_obj->f_signature = l7;
@@ -8099,7 +8142,8 @@ static void* vader_emit_bytecode$propagated_once(void* l0) {
 	_a40_obj->f_body = l3;
 	_a40_obj->f_debug = l4;
 	_a40_obj->f_jump_table = l5;
-	_a40_obj->f_source_pc = l6;
+	_a40_obj->f_source_pc = l11;
+	_a40_obj->f_inlined = l6;
 	t0 = (void*) _a40_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -8122,14 +8166,14 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 	void* gc_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l9, &l12, &l13, &l14, &l16, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a3_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a3_obj, 1436u);
+	vader_obj_header_init(_a3_obj, 1452u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -8139,7 +8183,7 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 	_a3_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a3_obj;
 	vader_struct_std_collections$Set__i32_t* _a4_obj = (vader_struct_std_collections$Set__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i32_t));
-	vader_obj_header_init(_a4_obj, 1646u);
+	vader_obj_header_init(_a4_obj, 1664u);
 	_a4_obj->f_inner = t0;
 	l2 = (void*) _a4_obj;
 	l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_functions;
@@ -8156,7 +8200,7 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 			vader_array_t* _a6_slotarr = ((vader_array_t*) l4);
 			VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
 			l9 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l8);
-			if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 1936u)) {
+			if ((l9 != NULL && ((vader_obj_header_t*) l9)->type_index == 1961u)) {
 				l10 = ((vader_struct_vader_core_bytecode$DataConst_t*) l9)->f_pool_index;
 				std_collections$add__i32(l2, l10);
 			}
@@ -8171,9 +8215,9 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 	if (l5 == l6) {
 		{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(894u, 0u, VADER_ARRAY_KIND_REF, 3224u);
+	vader_array_t* _a8_arr = vader_array_new(900u, 0u, VADER_ARRAY_KIND_REF, 3262u);
 	l4 = (void*) _a8_arr;
 	l5 = INT64_C(0);
 	l6 = vader_array_length(((vader_array_t*) l1));
@@ -8207,7 +8251,7 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 			VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a11_slotarr, l7)
 			l12 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) l7);
-			if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 1936u)) {
+			if ((l12 != NULL && ((vader_obj_header_t*) l12)->type_index == 1961u)) {
 				l13 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l9)->f_body;
 				l14 = l12;
 				l10 = ((vader_struct_vader_core_bytecode$DataConst_t*) l12)->f_pool_index;
@@ -8217,7 +8261,7 @@ static void* vader_emit_bytecode$prune_unused_data(void* l0, void* l1) {
 				l11 = ((int32_t*) _a12_slotarr->buf->slots)[vader_array_offset(_a12_slotarr) + (size_t) l10];
 				l15 = ((vader_struct_vader_core_bytecode$DataConst_t*) l14)->f_type_id;
 				vader_struct_vader_core_bytecode$DataConst_t* _a13_obj = (vader_struct_vader_core_bytecode$DataConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DataConst_t));
-				vader_obj_header_init(_a13_obj, 1936u);
+				vader_obj_header_init(_a13_obj, 1961u);
 				_a13_obj->f_pool_index = l11;
 				_a13_obj->f_type_id = l15;
 				l16 = (void*) _a13_obj;
@@ -8265,14 +8309,14 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_functions));
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l5 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a3_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a3_obj, 1436u);
+	vader_obj_header_init(_a3_obj, 1452u);
 	_a3_obj->f_ekeys = l4;
 	_a3_obj->f_evals = l5;
 	_a3_obj->f_index = l6;
@@ -8348,7 +8392,7 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	} else {
 		l7 = INT64_C(0);
 	}
-	vader_array_t* _a7_arr = vader_array_reserve(419u, (int64_t) l7, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_reserve(422u, (int64_t) l7, VADER_ARRAY_KIND_I32, 1127u);
 	l14 = (void*) _a7_arr;
 	l15 = ((vader_struct_std_collections$Map__i32__bool_t*) l6)->f_ekeys;
 	l7 = INT64_C(0);
@@ -8406,10 +8450,10 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 				vader_array_t* _a11_slotarr = ((vader_array_t*) l6);
 				VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
 				l14 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) l16);
-				if ((l14 != NULL && (((vader_obj_header_t*) l14)->type_index == 1929u || ((vader_obj_header_t*) l14)->type_index == 1961u || ((vader_obj_header_t*) l14)->type_index == 1962u || ((vader_obj_header_t*) l14)->type_index == 2015u))) {
+				if ((l14 != NULL && (((vader_obj_header_t*) l14)->type_index == 1954u || ((vader_obj_header_t*) l14)->type_index == 1986u || ((vader_obj_header_t*) l14)->type_index == 1987u || ((vader_obj_header_t*) l14)->type_index == 2041u))) {
 					l10 = VADER_UNION_FIELD(int32_t, vader_struct_vader_core_bytecode$Call_t, f_function_index, l14);
 					t3 = std_collections$Map$std_core$Index$at__i32__bool(l4, l10);
-					if (t3.tag == 1119u) {
+					if (t3.tag == 1122u) {
 						l16 = (l16 + INT64_C(1));
 						VADER_POLL()
 						continue;
@@ -8436,15 +8480,15 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	if (t4 == l3) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_array_t* _a12_arr = vader_array_new(510u, 0u, VADER_ARRAY_KIND_REF, 1897u);
+	vader_array_t* _a12_arr = vader_array_new(514u, 0u, VADER_ARRAY_KIND_REF, 1922u);
 	l5 = (void*) _a12_arr;
-	vader_array_t* _a13_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a13_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a13_arr;
 	l7 = INT64_C(0);
 	while ((l7 < l3)) {
 		l8 = ((int32_t) (int64_t) l7);
 		t3 = std_collections$Map$std_core$Index$at__i32__bool(l4, l8);
-		if (t3.tag == 1119u) {
+		if (t3.tag == 1122u) {
 			t4 = vader_array_length(((vader_array_t*) l5));
 			l10 = ((int32_t) (int64_t) t4);
 			vader_array_push_i32((vader_array_t*) l6, l10);
@@ -8475,17 +8519,17 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 			l17 = vader_array_ref_load_obj(_a16_slotarr->buf, vader_array_offset(_a16_slotarr) + (size_t) l16);
 			l18 = l11;
 			l19 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l14)->f_body;
-			if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1929u)) {
+			if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1954u)) {
 				l8 = ((vader_struct_vader_core_bytecode$Call_t*) l17)->f_function_index;
 				vader_array_t* _a17_slotarr = ((vader_array_t*) l6);
 				VADER_ARRAY_RESOLVE_BUF(_a17_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a17_slotarr, l8)
 				t1 = ((int32_t*) _a17_slotarr->buf->slots)[vader_array_offset(_a17_slotarr) + (size_t) l8];
 				vader_struct_vader_core_bytecode$Call_t* _a18_obj = (vader_struct_vader_core_bytecode$Call_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Call_t));
-				vader_obj_header_init(_a18_obj, 1929u);
+				vader_obj_header_init(_a18_obj, 1954u);
 				_a18_obj->f_function_index = t1;
 				l20 = (void*) _a18_obj;
-			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1962u)) {
+			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1987u)) {
 				l21 = l17;
 				l10 = ((vader_struct_vader_core_bytecode$FnRef_t*) l17)->f_function_index;
 				vader_array_t* _a19_slotarr = ((vader_array_t*) l6);
@@ -8494,21 +8538,21 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 				l22 = ((int32_t*) _a19_slotarr->buf->slots)[vader_array_offset(_a19_slotarr) + (size_t) l10];
 				l23 = ((vader_struct_vader_core_bytecode$FnRef_t*) l21)->f_type_id;
 				vader_struct_vader_core_bytecode$FnRef_t* _a20_obj = (vader_struct_vader_core_bytecode$FnRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$FnRef_t));
-				vader_obj_header_init(_a20_obj, 1962u);
+				vader_obj_header_init(_a20_obj, 1987u);
 				_a20_obj->f_function_index = l22;
 				_a20_obj->f_type_id = l23;
 				l20 = (void*) _a20_obj;
-			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1961u)) {
+			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 1986u)) {
 				l24 = ((vader_struct_vader_core_bytecode$FnAddr_t*) l17)->f_function_index;
 				vader_array_t* _a21_slotarr = ((vader_array_t*) l6);
 				VADER_ARRAY_RESOLVE_BUF(_a21_slotarr)
 				VADER_ARRAY_CHECK_INDEX(_a21_slotarr, l24)
 				t1 = ((int32_t*) _a21_slotarr->buf->slots)[vader_array_offset(_a21_slotarr) + (size_t) l24];
 				vader_struct_vader_core_bytecode$FnAddr_t* _a22_obj = (vader_struct_vader_core_bytecode$FnAddr_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$FnAddr_t));
-				vader_obj_header_init(_a22_obj, 1961u);
+				vader_obj_header_init(_a22_obj, 1986u);
 				_a22_obj->f_function_index = t1;
 				l20 = (void*) _a22_obj;
-			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 2015u)) {
+			} else if ((l17 != NULL && ((vader_obj_header_t*) l17)->type_index == 2041u)) {
 				l25 = l17;
 				l26 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l17)->f_function_index;
 				vader_array_t* _a23_slotarr = ((vader_array_t*) l6);
@@ -8517,7 +8561,7 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 				l27 = ((int32_t*) _a23_slotarr->buf->slots)[vader_array_offset(_a23_slotarr) + (size_t) l26];
 				l28 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l25)->f_env_type_id;
 				vader_struct_vader_core_bytecode$MakeClosure_t* _a24_obj = (vader_struct_vader_core_bytecode$MakeClosure_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$MakeClosure_t));
-				vader_obj_header_init(_a24_obj, 2015u);
+				vader_obj_header_init(_a24_obj, 2041u);
 				_a24_obj->f_function_index = l27;
 				_a24_obj->f_env_type_id = l28;
 				l20 = (void*) _a24_obj;
@@ -8535,7 +8579,7 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 		l7 = (l7 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a26_arr = vader_array_new(508u, 0u, VADER_ARRAY_KIND_REF, 1894u);
+	vader_array_t* _a26_arr = vader_array_new(512u, 0u, VADER_ARRAY_KIND_REF, 1919u);
 	l4 = (void*) _a26_arr;
 	l14 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_exports;
 	l3 = vader_array_length(((vader_array_t*) l14));
@@ -8552,7 +8596,7 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 		if ((l10 >= INT32_C(0))) {
 			t5 = ((vader_struct_vader_core_bytecode$BcExport_t*) l15)->f_extern_name;
 			vader_struct_vader_core_bytecode$BcExport_t* _a29_obj = (vader_struct_vader_core_bytecode$BcExport_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcExport_t));
-			vader_obj_header_init(_a29_obj, 1894u);
+			vader_obj_header_init(_a29_obj, 1919u);
 			_a29_obj->f_extern_name = t5;
 			_a29_obj->f_fn_index = l10;
 			l17 = (void*) _a29_obj;
@@ -8563,14 +8607,14 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	VADER_SATB_REF((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0, ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_exports);
 	((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_exports = l4;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0);
-	vader_array_t* _a30_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a30_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a30_arr;
-	vader_array_t* _a31_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a31_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l14 = (void*) _a31_arr;
-	vader_array_t* _a32_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a32_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l15 = (void*) _a32_arr;
 	vader_struct_std_collections$Map__i32__i32_t* _a33_obj = (vader_struct_std_collections$Map__i32__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__i32_t));
-	vader_obj_header_init(_a33_obj, 1437u);
+	vader_obj_header_init(_a33_obj, 1453u);
 	_a33_obj->f_ekeys = l4;
 	_a33_obj->f_evals = l14;
 	_a33_obj->f_index = l15;
@@ -8608,14 +8652,14 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	VADER_SATB_REF((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0, ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_function_index_by_symbol_id);
 	((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_function_index_by_symbol_id = l4;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0);
-	vader_array_t* _a37_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a37_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l4 = (void*) _a37_arr;
-	vader_array_t* _a38_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a38_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l14 = (void*) _a38_arr;
-	vader_array_t* _a39_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a39_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l15 = (void*) _a39_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a40_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a40_obj, 1538u);
+	vader_obj_header_init(_a40_obj, 1554u);
 	_a40_obj->f_ekeys = l4;
 	_a40_obj->f_evals = l14;
 	_a40_obj->f_index = l15;
@@ -8654,14 +8698,14 @@ static void vader_emit_bytecode$prune_unused_functions(void* l0, void* l1, void*
 	VADER_SATB_REF((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0, ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_function_index_by_mangle);
 	((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_function_index_by_mangle = l4;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0);
-	vader_array_t* _a44_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a44_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a44_arr;
-	vader_array_t* _a45_arr = vader_array_new(426u, 0u, VADER_ARRAY_KIND_REF, 1136u);
+	vader_array_t* _a45_arr = vader_array_new(429u, 0u, VADER_ARRAY_KIND_REF, 1139u);
 	l14 = (void*) _a45_arr;
-	vader_array_t* _a46_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a46_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l15 = (void*) _a46_arr;
 	vader_struct_std_collections$Map__i32__Any___t* _a47_obj = (vader_struct_std_collections$Map__i32__Any___t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__Any___t));
-	vader_obj_header_init(_a47_obj, 1434u);
+	vader_obj_header_init(_a47_obj, 1450u);
 	_a47_obj->f_ekeys = l4;
 	_a47_obj->f_evals = l14;
 	_a47_obj->f_index = l15;
@@ -8725,14 +8769,14 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 	void* gc_roots[11] = { &l0, &l1, &l2, &l3, &l8, &l11, &l12, &l13, &l14, &l15, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l1 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a3_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a3_obj, 1436u);
+	vader_obj_header_init(_a3_obj, 1452u);
 	_a3_obj->f_ekeys = l1;
 	_a3_obj->f_evals = l2;
 	_a3_obj->f_index = l3;
@@ -8742,7 +8786,7 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 	_a3_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a3_obj;
 	vader_struct_std_collections$Set__i32_t* _a4_obj = (vader_struct_std_collections$Set__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i32_t));
-	vader_obj_header_init(_a4_obj, 1646u);
+	vader_obj_header_init(_a4_obj, 1664u);
 	_a4_obj->f_inner = t0;
 	l1 = (void*) _a4_obj;
 	l2 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_functions;
@@ -8759,10 +8803,10 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 			vader_array_t* _a6_slotarr = ((vader_array_t*) l3);
 			VADER_ARRAY_RESOLVE_BUF(_a6_slotarr)
 			l8 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l7);
-			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1963u)) {
+			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1988u)) {
 				l9 = ((vader_struct_vader_core_bytecode$GlobalGet_t*) l8)->f_index;
 				std_collections$add__i32(l1, l9);
-			} else if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1964u)) {
+			} else if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1989u)) {
 				l10 = ((vader_struct_vader_core_bytecode$GlobalSet_t*) l8)->f_index;
 				std_collections$add__i32(l1, l10);
 			}
@@ -8777,9 +8821,9 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 	if (l4 == l5) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(511u, 0u, VADER_ARRAY_KIND_REF, 1898u);
+	vader_array_t* _a8_arr = vader_array_new(515u, 0u, VADER_ARRAY_KIND_REF, 1923u);
 	l3 = (void*) _a8_arr;
 	l4 = INT64_C(0);
 	l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_globals));
@@ -8814,7 +8858,7 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 			VADER_ARRAY_RESOLVE_BUF(_a11_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a11_slotarr, l6)
 			l11 = vader_array_ref_load_obj(_a11_slotarr->buf, vader_array_offset(_a11_slotarr) + (size_t) l6);
-			if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1963u)) {
+			if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1988u)) {
 				l12 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l8)->f_body;
 				l9 = ((vader_struct_vader_core_bytecode$GlobalGet_t*) l11)->f_index;
 				vader_array_t* _a12_slotarr = ((vader_array_t*) l2);
@@ -8822,7 +8866,7 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a12_slotarr, l9)
 				t3 = ((int32_t*) _a12_slotarr->buf->slots)[vader_array_offset(_a12_slotarr) + (size_t) l9];
 				vader_struct_vader_core_bytecode$GlobalGet_t* _a13_obj = (vader_struct_vader_core_bytecode$GlobalGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$GlobalGet_t));
-				vader_obj_header_init(_a13_obj, 1963u);
+				vader_obj_header_init(_a13_obj, 1988u);
 				_a13_obj->f_index = t3;
 				l13 = (void*) _a13_obj;
 				vader_array_t* _a14_slotarr = ((vader_array_t*) l12);
@@ -8830,7 +8874,7 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a14_slotarr, l6)
 				vader_array_ref_store(_a14_slotarr->buf, vader_array_offset(_a14_slotarr) + (size_t) l6, l13);
 				VADER_WRITE_BARRIER(_a14_slotarr->buf);
-			} else if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1964u)) {
+			} else if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1989u)) {
 				l14 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l8)->f_body;
 				l10 = ((vader_struct_vader_core_bytecode$GlobalSet_t*) l11)->f_index;
 				vader_array_t* _a15_slotarr = ((vader_array_t*) l2);
@@ -8838,7 +8882,7 @@ static void vader_emit_bytecode$prune_unused_globals(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a15_slotarr, l10)
 				t3 = ((int32_t*) _a15_slotarr->buf->slots)[vader_array_offset(_a15_slotarr) + (size_t) l10];
 				vader_struct_vader_core_bytecode$GlobalSet_t* _a16_obj = (vader_struct_vader_core_bytecode$GlobalSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$GlobalSet_t));
-				vader_obj_header_init(_a16_obj, 1964u);
+				vader_obj_header_init(_a16_obj, 1989u);
 				_a16_obj->f_index = t3;
 				l15 = (void*) _a16_obj;
 				vader_array_t* _a17_slotarr = ((vader_array_t*) l14);
@@ -8876,14 +8920,14 @@ static void vader_emit_bytecode$prune_unused_imports(void* l0) {
 	void* gc_roots[10] = { &t1, &l0, &l1, &l2, &l3, &l8, &l11, &l12, &l13, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l1 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a3_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a3_obj, 1436u);
+	vader_obj_header_init(_a3_obj, 1452u);
 	_a3_obj->f_ekeys = l1;
 	_a3_obj->f_evals = l2;
 	_a3_obj->f_index = l3;
@@ -8906,7 +8950,7 @@ static void vader_emit_bytecode$prune_unused_imports(void* l0) {
 			vader_array_t* _a5_slotarr = ((vader_array_t*) l3);
 			VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)
 			l8 = vader_array_ref_load_obj(_a5_slotarr->buf, vader_array_offset(_a5_slotarr) + (size_t) l7);
-			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1930u)) {
+			if ((l8 != NULL && ((vader_obj_header_t*) l8)->type_index == 1955u)) {
 				l9 = ((vader_struct_vader_core_bytecode$CallImport_t*) l8)->f_index;
 				std_collections$Map$std_core$IndexSet$set_at__i32__bool(l1, l9, true);
 			}
@@ -8921,16 +8965,16 @@ static void vader_emit_bytecode$prune_unused_imports(void* l0) {
 	if (l4 == l5) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_array_t* _a6_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a6_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(512u, 0u, VADER_ARRAY_KIND_REF, 1899u);
+	vader_array_t* _a7_arr = vader_array_new(516u, 0u, VADER_ARRAY_KIND_REF, 1924u);
 	l3 = (void*) _a7_arr;
 	l4 = INT64_C(0);
 	l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_imports));
 	while ((l4 < l5)) {
 		l9 = ((int32_t) (int64_t) l4);
 		t1 = std_collections$Map$std_core$Index$at__i32__bool(l1, l9);
-		if (t1.tag == 1119u) {
+		if (t1.tag == 1122u) {
 			t2 = vader_array_length(((vader_array_t*) l3));
 			l10 = ((int32_t) (int64_t) t2);
 			vader_array_push_i32((vader_array_t*) l2, l10);
@@ -8958,7 +9002,7 @@ static void vader_emit_bytecode$prune_unused_imports(void* l0) {
 			VADER_ARRAY_RESOLVE_BUF(_a10_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a10_slotarr, l6)
 			l11 = vader_array_ref_load_obj(_a10_slotarr->buf, vader_array_offset(_a10_slotarr) + (size_t) l6);
-			if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1930u)) {
+			if ((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 1955u)) {
 				l12 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l8)->f_body;
 				l9 = ((vader_struct_vader_core_bytecode$CallImport_t*) l11)->f_index;
 				vader_array_t* _a11_slotarr = ((vader_array_t*) l2);
@@ -8966,7 +9010,7 @@ static void vader_emit_bytecode$prune_unused_imports(void* l0) {
 				VADER_ARRAY_CHECK_INDEX(_a11_slotarr, l9)
 				t3 = ((int32_t*) _a11_slotarr->buf->slots)[vader_array_offset(_a11_slotarr) + (size_t) l9];
 				vader_struct_vader_core_bytecode$CallImport_t* _a12_obj = (vader_struct_vader_core_bytecode$CallImport_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CallImport_t));
-				vader_obj_header_init(_a12_obj, 1930u);
+				vader_obj_header_init(_a12_obj, 1955u);
 				_a12_obj->f_index = t3;
 				l13 = (void*) _a12_obj;
 				vader_array_t* _a13_slotarr = ((vader_array_t*) l12);
@@ -9005,14 +9049,14 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 	void* gc_roots[11] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l9, &l13, &l17, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__bool_t* _a3_obj = (vader_struct_std_collections$Map__i32__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__bool_t));
-	vader_obj_header_init(_a3_obj, 1436u);
+	vader_obj_header_init(_a3_obj, 1452u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -9022,12 +9066,12 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 	_a3_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a3_obj;
 	vader_struct_std_collections$Set__i32_t* _a4_obj = (vader_struct_std_collections$Set__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i32_t));
-	vader_obj_header_init(_a4_obj, 1646u);
+	vader_obj_header_init(_a4_obj, 1664u);
 	_a4_obj->f_inner = t0;
 	l2 = (void*) _a4_obj;
 	std_collections$add__i32(l2, INT32_C(0));
 	std_collections$add__i32(l2, INT32_C(1));
-	vader_array_t* _a5_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a5_arr;
 	l4 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_functions;
 	l5 = vader_array_length(((vader_array_t*) l4));
@@ -9084,7 +9128,7 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 			l11 = (l11 + INT64_C(1));
 		}
 		l13 = ((vader_struct_vader_core_bytecode$BcImport_t*) l7)->f_wit_types;
-		vader_array_t* _a11_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a11_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l17 = (void*) _a11_arr;
 		l14 = vader_array_length(((vader_array_t*) l13));
 		l15 = INT64_C(0);
@@ -9168,9 +9212,9 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 		{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l5 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_types));
-	vader_array_t* _a19_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a19_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a19_arr;
-	vader_array_t* _a20_arr = vader_array_new(895u, 0u, VADER_ARRAY_KIND_REF, 3225u);
+	vader_array_t* _a20_arr = vader_array_new(901u, 0u, VADER_ARRAY_KIND_REF, 3263u);
 	l4 = (void*) _a20_arr;
 	l6 = INT64_C(0);
 	while ((l6 < l5)) {
@@ -9192,11 +9236,11 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 	}
 	l2 = l4;
 	vader_struct___lambda_env_vader_emit_bytecode_7_t* _a22_obj = (vader_struct___lambda_env_vader_emit_bytecode_7_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_7_t));
-	vader_obj_header_init(_a22_obj, 1193u);
+	vader_obj_header_init(_a22_obj, 1197u);
 	_a22_obj->f_cap_0 = l3;
 	l4 = (void*) _a22_obj;
 	t3 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a23_arr = vader_array_reserve(895u, (int64_t) t3, VADER_ARRAY_KIND_REF, 3225u);
+	vader_array_t* _a23_arr = vader_array_reserve(901u, (int64_t) t3, VADER_ARRAY_KIND_REF, 3263u);
 	l7 = (void*) _a23_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -9245,7 +9289,7 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 		VADER_POLL()
 	}
 	t3 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_imports));
-	vader_array_t* _a28_arr = vader_array_reserve(512u, (int64_t) t3, VADER_ARRAY_KIND_REF, 1899u);
+	vader_array_t* _a28_arr = vader_array_reserve(516u, (int64_t) t3, VADER_ARRAY_KIND_REF, 1924u);
 	l2 = (void*) _a28_arr;
 	l4 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_imports;
 	l5 = vader_array_length(((vader_array_t*) l4));
@@ -9273,19 +9317,13 @@ static void* vader_emit_bytecode$prune_unused_types(void* l0, void* l1) {
 static void vader_emit_bytecode$push_emit(void* l0, void* l1, void* l2) {
 	void* l3 = NULL;
 	void* l4 = NULL;
-	bool t0;
 	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
 	void* gc_roots[5] = { &l0, &l1, &l2, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_array_push_ref((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_body, l1);
 	l3 = ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_debug;
-	t0 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_want_debug;
-	if (t0) {
-		l4 = vader_emit_bytecode$debug_pos_of_span(l2);
-	} else {
-		l4 = vader_box_obj(0u, NULL).payload.obj;
-	}
+	l4 = vader_emit_bytecode$position_of(l0, l2);
 	vader_array_push_ref((vader_array_t*) l3, l4);
 	vader_array_push_i32((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_jump_table, INT32_C(-1));
 	{ vader_gc_top = gc_frame.prev; return; }
@@ -9296,7 +9334,6 @@ static int32_t vader_emit_bytecode$push_op_with_span(void* l0, void* l1, void* l
 	void* l4 = NULL;
 	void* l5 = NULL;
 	int64_t t0;
-	bool t1;
 	static const vader_gc_shape_t gc_shape = { .nraw = 5u };
 	void* gc_roots[5] = { &l0, &l1, &l2, &l4, &l5 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
@@ -9305,12 +9342,7 @@ static int32_t vader_emit_bytecode$push_op_with_span(void* l0, void* l1, void* l
 	l3 = ((int32_t) (int64_t) t0);
 	vader_array_push_ref((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_body, l1);
 	l4 = ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_debug;
-	t1 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_want_debug;
-	if (t1) {
-		l5 = vader_emit_bytecode$debug_pos_of_span(l2);
-	} else {
-		l5 = vader_box_obj(0u, NULL).payload.obj;
-	}
+	l5 = vader_emit_bytecode$position_of(l0, l2);
 	vader_array_push_ref((vader_array_t*) l4, l5);
 	vader_array_push_i32((vader_array_t*) ((vader_struct_vader_core_bytecode$BcFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_slot)->f_jump_table, INT32_C(-1));
 	{ int32_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -9324,7 +9356,7 @@ static void vader_emit_bytecode$push_scope(void* l0, void* l1, int64_t l2, vader
 	vader_gc_top = &gc_frame;
 	l5 = vader_array_length(((vader_array_t*) l0));
 	if (l2 == l5) {
-		vader_array_push_scalar((vader_array_t*) l0, vader_box_string(1121u, l3));
+		vader_array_push_scalar((vader_array_t*) l0, vader_box_string(1124u, l3));
 		vader_array_push_i32((vader_array_t*) l1, l4);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
@@ -9332,7 +9364,7 @@ static void vader_emit_bytecode$push_scope(void* l0, void* l1, int64_t l2, vader
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l2)
 	VADER_SATB_BOX(_a0_slotarr->buf, vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l2]);
-	vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l2] = vader_box_string(1121u, l3);
+	vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l2] = vader_box_string(1124u, l3);
 	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l2)
@@ -9376,7 +9408,7 @@ static void vader_emit_bytecode$record_slot_type(void* l0, int32_t l1, void* l2)
 	l5 = (l3 <= l4);
 	while (l5) {
 		l6 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_by_slot;
-		t0 = (void*) &vader_data_46;
+		t0 = (void*) &vader_data_47;
 		vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		l7 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
@@ -9403,7 +9435,7 @@ static void* vader_emit_bytecode$recorded_slot_type(void* l0, int64_t l1) {
 		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l1);
 		return t0;
 	}
-	t0 = (void*) &vader_data_46;
+	t0 = (void*) &vader_data_47;
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	t0 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
@@ -9418,7 +9450,7 @@ static void vader_emit_bytecode$refuse_shared_identity_test(vader_string_t l0, v
 	void* gc_roots[4] = { &l1, &l2, &l5, &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2093u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2119u)) {
 		l2 = ((vader_struct_vader_core_types$UnionType_t*) l1)->f_variants;
 		l3 = vader_array_length(((vader_array_t*) l2));
 		l4 = INT64_C(0);
@@ -9452,7 +9484,7 @@ static void vader_emit_bytecode$refuse_shared_instance(vader_string_t l0, void* 
 	void* gc_roots[10] = { &l1, &l2, &l5, &t0, &l0, &l6, &l7, &l8, &l9, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2084u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2110u))) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l2 = ((vader_struct_vader_core_types$StructType_t*) l1)->f_args;
@@ -9466,10 +9498,10 @@ static void vader_emit_bytecode$refuse_shared_instance(vader_string_t l0, void* 
 			t0 = vader_core_types$kept_type_argument(l5);
 			if (t0 == NULL) {
 				l6 = vader_core_types$display_type(l1);
-				l7 = concat_5(2335u, l0, 1715u, l6, 1761u);
+				l7 = concat_5(2372u, l0, 1747u, l6, 1794u);
 				l8 = vader_core_types$display_type(l5);
-				l9 = concat_3(2796u, l8, 1386u);
-				t1 = concat_3(l7, 2166u, l9);
+				l9 = concat_3(2833u, l8, 1416u);
+				t1 = concat_3(l7, 2201u, l9);
 				vader_host_std_core$Runtime$panic(t1);
 				vader_unreachable("a no-return call returned");
 			} else {
@@ -9489,12 +9521,12 @@ static void* vader_emit_bytecode$remap_data_entry(void* l0, void* l1) {
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1892u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1917u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t0 = vader_emit_bytecode$remap_data_values(((vader_struct_vader_core_bytecode$BcAggregateData_t*) l0)->f_elements, l1);
 	vader_struct_vader_core_bytecode$BcAggregateData_t* _a0_obj = (vader_struct_vader_core_bytecode$BcAggregateData_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcAggregateData_t));
-	vader_obj_header_init(_a0_obj, 1892u);
+	vader_obj_header_init(_a0_obj, 1917u);
 	_a0_obj->f_elements = t0;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -9514,11 +9546,11 @@ static void* vader_emit_bytecode$remap_data_pool(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_emit_bytecode_12_t* _a0_obj = (vader_struct___lambda_env_vader_emit_bytecode_12_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_12_t));
-	vader_obj_header_init(_a0_obj, 1187u);
+	vader_obj_header_init(_a0_obj, 1191u);
 	_a0_obj->f_cap_0 = l1;
 	l3 = (void*) _a0_obj;
 	t0 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a1_arr = vader_array_reserve(894u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3224u);
+	vader_array_t* _a1_arr = vader_array_reserve(900u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3262u);
 	l4 = (void*) _a1_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -9544,40 +9576,40 @@ static void* vader_emit_bytecode$remap_data_value(void* l0, void* l1) {
 	void* gc_roots[4] = { &l0, &l1, &l2, &l4 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1913u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1938u)) {
 		l3 = ((vader_struct_vader_core_bytecode$BcValStruct_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l2 = vader_emit_bytecode$remap_data_values(((vader_struct_vader_core_bytecode$BcValStruct_t*) l0)->f_fields, l1);
 		vader_struct_vader_core_bytecode$BcValStruct_t* _a0_obj = (vader_struct_vader_core_bytecode$BcValStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValStruct_t));
-		vader_obj_header_init(_a0_obj, 1913u);
+		vader_obj_header_init(_a0_obj, 1938u);
 		_a0_obj->f_type_id = l3;
 		_a0_obj->f_fields = l2;
 		l2 = (void*) _a0_obj;
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1909u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1934u)) {
 		l3 = ((vader_struct_vader_core_bytecode$BcValArray_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l4 = vader_emit_bytecode$remap_data_values(((vader_struct_vader_core_bytecode$BcValArray_t*) l0)->f_elements, l1);
 		vader_struct_vader_core_bytecode$BcValArray_t* _a1_obj = (vader_struct_vader_core_bytecode$BcValArray_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValArray_t));
-		vader_obj_header_init(_a1_obj, 1909u);
+		vader_obj_header_init(_a1_obj, 1934u);
 		_a1_obj->f_type_id = l3;
 		_a1_obj->f_elements = l4;
 		l2 = (void*) _a1_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1911u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1936u)) {
 		l4 = l0;
 		l5 = ((vader_struct_vader_core_bytecode$BcValPrim_t*) l4)->f_kind;
 		l6 = ((vader_struct_vader_core_bytecode$BcValPrim_t*) l4)->f_bits;
 		l3 = ((vader_struct_vader_core_bytecode$BcValPrim_t*) l0)->f_tag;
 		l3 = vader_emit_bytecode$remapped_tag(l1, l3);
 		vader_struct_vader_core_bytecode$BcValPrim_t* _a2_obj = (vader_struct_vader_core_bytecode$BcValPrim_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcValPrim_t));
-		vader_obj_header_init(_a2_obj, 1911u);
+		vader_obj_header_init(_a2_obj, 1936u);
 		_a2_obj->f_kind = l5;
 		_a2_obj->f_bits = l6;
 		_a2_obj->f_tag = l3;
 		l2 = (void*) _a2_obj;
 	} else {
-		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1910u || ((vader_obj_header_t*) l0)->type_index == 1912u)))) {
+		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1935u || ((vader_obj_header_t*) l0)->type_index == 1937u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l2 = l0;
@@ -9599,11 +9631,11 @@ static void* vader_emit_bytecode$remap_data_values(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_emit_bytecode_17_t* _a0_obj = (vader_struct___lambda_env_vader_emit_bytecode_17_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_17_t));
-	vader_obj_header_init(_a0_obj, 1189u);
+	vader_obj_header_init(_a0_obj, 1193u);
 	_a0_obj->f_cap_0 = l1;
 	l3 = (void*) _a0_obj;
 	t0 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a1_arr = vader_array_reserve(896u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3236u);
+	vader_array_t* _a1_arr = vader_array_reserve(902u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3274u);
 	l4 = (void*) _a1_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -9629,7 +9661,7 @@ static void* vader_emit_bytecode$remap_debug(void* l0, void* l1, int64_t l2) {
 	void* gc_roots[5] = { &l0, &l1, &l3, &l8, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(897u, 1u, VADER_ARRAY_KIND_REF, 3264u);
+	vader_array_t* _a0_arr = vader_array_new(903u, 1u, VADER_ARRAY_KIND_REF, 3304u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = vader_box_obj(0u, NULL).payload.obj;
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l2);
@@ -9681,11 +9713,11 @@ static void* vader_emit_bytecode$remap_globals(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = l0;
 	vader_struct___lambda_env_vader_emit_bytecode_10_t* _a0_obj = (vader_struct___lambda_env_vader_emit_bytecode_10_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_10_t));
-	vader_obj_header_init(_a0_obj, 1186u);
+	vader_obj_header_init(_a0_obj, 1190u);
 	_a0_obj->f_cap_0 = l1;
 	l3 = (void*) _a0_obj;
 	t0 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a1_arr = vader_array_reserve(511u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1898u);
+	vader_array_t* _a1_arr = vader_array_reserve(515u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1923u);
 	l4 = (void*) _a1_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -9757,7 +9789,7 @@ static void* vader_emit_bytecode$remap_import(void* l0, void* l1) {
 	l15 = ((vader_struct_vader_core_bytecode$BcImport_t*) l2)->f_result_c_type;
 	l16 = ((vader_struct_vader_core_bytecode$BcImport_t*) l2)->f_blocking;
 	vader_struct_vader_core_bytecode$BcImport_t* _a0_obj = (vader_struct_vader_core_bytecode$BcImport_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcImport_t));
-	vader_obj_header_init(_a0_obj, 1899u);
+	vader_obj_header_init(_a0_obj, 1924u);
 	_a0_obj->f_extern_name = l3;
 	_a0_obj->f_mangled_name = l4;
 	_a0_obj->f_signature = l5;
@@ -9786,7 +9818,7 @@ static void* vader_emit_bytecode$remap_push_cache_slot(void* l0, void* l1) {
 	void* gc_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1885u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1910u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t0 = ((vader_struct_vader_core_bytecode$ArrayPush_t*) l0)->f_cache_slot;
@@ -9806,7 +9838,7 @@ static void* vader_emit_bytecode$remap_push_cache_slot(void* l0, void* l1) {
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l6)
 		l6 = ((int32_t*) _a0_slotarr->buf->slots)[vader_array_offset(_a0_slotarr) + (size_t) l6];
 		vader_struct_vader_core_bytecode$ArrayPush_t* _a1_obj = (vader_struct_vader_core_bytecode$ArrayPush_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayPush_t));
-		vader_obj_header_init(_a1_obj, 1885u);
+		vader_obj_header_init(_a1_obj, 1910u);
 		_a1_obj->f_type_id = l5;
 		_a1_obj->f_cache_slot = l6;
 		t1 = (void*) _a1_obj;
@@ -9841,7 +9873,7 @@ static void* vader_emit_bytecode$remap_signature(void* l0, void* l1) {
 	l9 = ((vader_struct_vader_core_bytecode$BcSignature_t*) l2)->f_param_by_address;
 	l2 = ((vader_struct_vader_core_bytecode$BcSignature_t*) l2)->f_param_reads_without_const;
 	vader_struct_vader_core_bytecode$BcSignature_t* _a0_obj = (vader_struct_vader_core_bytecode$BcSignature_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcSignature_t));
-	vader_obj_header_init(_a0_obj, 1905u);
+	vader_obj_header_init(_a0_obj, 1930u);
 	_a0_obj->f_params = l3;
 	_a0_obj->f_results = l4;
 	_a0_obj->f_param_types = l5;
@@ -9871,12 +9903,12 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 	void* gc_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l7, &l8, &l13, &l9, &l14 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1901u || ((vader_obj_header_t*) l0)->type_index == 1903u || ((vader_obj_header_t*) l0)->type_index == 1904u))) {
+	if ((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1926u || ((vader_obj_header_t*) l0)->type_index == 1928u || ((vader_obj_header_t*) l0)->type_index == 1929u))) {
 		l2 = l0;
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1907u)) {
-		vader_array_t* _a0_arr = vader_array_new(509u, 0u, VADER_ARRAY_KIND_REF, 1895u);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1932u)) {
+		vader_array_t* _a0_arr = vader_array_new(513u, 0u, VADER_ARRAY_KIND_REF, 1920u);
 		l3 = (void*) _a0_arr;
 		l4 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l0)->f_fields;
 		l5 = vader_array_length(((vader_array_t*) l4));
@@ -9891,7 +9923,7 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 			l11 = vader_emit_bytecode$remap_idx(l1, l10);
 			l12 = ((vader_struct_vader_core_bytecode$BcField_t*) l8)->f_c_pad;
 			vader_struct_vader_core_bytecode$BcField_t* _a2_obj = (vader_struct_vader_core_bytecode$BcField_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcField_t));
-			vader_obj_header_init(_a2_obj, 1895u);
+			vader_obj_header_init(_a2_obj, 1920u);
 			_a2_obj->f_name = l9;
 			_a2_obj->f_type_index = l11;
 			_a2_obj->f_c_pad = l12;
@@ -9907,7 +9939,7 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 		l12 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l4)->f_shared;
 		l15 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l4)->f_c_resource;
 		vader_struct_vader_core_bytecode$BcStruct_t* _a3_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-		vader_obj_header_init(_a3_obj, 1907u);
+		vader_obj_header_init(_a3_obj, 1932u);
 		_a3_obj->f_name = l9;
 		_a3_obj->f_fields = l3;
 		_a3_obj->f_c_name = l14;
@@ -9916,7 +9948,7 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 		_a3_obj->f_shared = l12;
 		_a3_obj->f_c_resource = l15;
 		l2 = (void*) _a3_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1893u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1918u)) {
 		l3 = l0;
 		l10 = ((vader_struct_vader_core_bytecode$BcArray_t*) l0)->f_element;
 		l10 = vader_emit_bytecode$remap_idx(l1, l10);
@@ -9925,14 +9957,14 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 		l11 = ((vader_struct_vader_core_bytecode$BcArray_t*) l0)->f_held;
 		l11 = vader_emit_bytecode$remap_idx(l1, l11);
 		vader_struct_vader_core_bytecode$BcArray_t* _a4_obj = (vader_struct_vader_core_bytecode$BcArray_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcArray_t));
-		vader_obj_header_init(_a4_obj, 1893u);
+		vader_obj_header_init(_a4_obj, 1918u);
 		_a4_obj->f_element = l10;
 		_a4_obj->f_kind = l16;
 		_a4_obj->f_length = l5;
 		_a4_obj->f_held = l11;
 		l2 = (void*) _a4_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1908u)) {
-		vader_array_t* _a5_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1933u)) {
+		vader_array_t* _a5_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l3 = (void*) _a5_arr;
 		l4 = ((vader_struct_vader_core_bytecode$BcUnion_t*) l0)->f_variants;
 		l5 = vader_array_length(((vader_array_t*) l4));
@@ -9971,15 +10003,15 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 			break;
 		}
 		vader_struct_vader_core_bytecode$BcUnion_t* _a7_obj = (vader_struct_vader_core_bytecode$BcUnion_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcUnion_t));
-		vader_obj_header_init(_a7_obj, 1908u);
+		vader_obj_header_init(_a7_obj, 1933u);
 		_a7_obj->f_val = ((vader_struct_vader_core_bytecode$BcUnion_t*) l0)->f_val;
 		_a7_obj->f_variants = l3;
 		l2 = (void*) _a7_obj;
 	} else {
-		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1896u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1921u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		vader_array_t* _a8_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a8_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l3 = (void*) _a8_arr;
 		l4 = ((vader_struct_vader_core_bytecode$BcFn_t*) l0)->f_params;
 		l5 = vader_array_length(((vader_array_t*) l4));
@@ -10020,7 +10052,7 @@ static void* vader_emit_bytecode$remap_type(void* l0, void* l1) {
 		l10 = ((vader_struct_vader_core_bytecode$BcFn_t*) l0)->f_return_type;
 		l10 = vader_emit_bytecode$remap_idx(l1, l10);
 		vader_struct_vader_core_bytecode$BcFn_t* _a10_obj = (vader_struct_vader_core_bytecode$BcFn_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFn_t));
-		vader_obj_header_init(_a10_obj, 1896u);
+		vader_obj_header_init(_a10_obj, 1921u);
 		_a10_obj->f_params = l3;
 		_a10_obj->f_return_type = l10;
 		l2 = (void*) _a10_obj;
@@ -10038,178 +10070,178 @@ static void* vader_emit_bytecode$remap_type_in_op(void* l0, void* l1) {
 	void* gc_roots[4] = { &l0, &l1, &l2, &l5 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2040u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2066u)) {
 		l2 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$StructNew_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l4 = ((vader_struct_vader_core_bytecode$StructNew_t*) l2)->f_stack;
 		vader_struct_vader_core_bytecode$StructNew_t* _a0_obj = (vader_struct_vader_core_bytecode$StructNew_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructNew_t));
-		vader_obj_header_init(_a0_obj, 2040u);
+		vader_obj_header_init(_a0_obj, 2066u);
 		_a0_obj->f_type_id = l3;
 		_a0_obj->f_stack = l4;
 		l2 = (void*) _a0_obj;
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2065u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$StructGet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$StructGet_t*) l5)->f_field_index;
 		vader_struct_vader_core_bytecode$StructGet_t* _a1_obj = (vader_struct_vader_core_bytecode$StructGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructGet_t));
-		vader_obj_header_init(_a1_obj, 2039u);
+		vader_obj_header_init(_a1_obj, 2065u);
 		_a1_obj->f_type_id = l3;
 		_a1_obj->f_field_index = l6;
 		l2 = (void*) _a1_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2041u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2067u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$StructSet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$StructSet_t*) l5)->f_field_index;
 		l4 = ((vader_struct_vader_core_bytecode$StructSet_t*) l5)->f_stack;
 		vader_struct_vader_core_bytecode$StructSet_t* _a2_obj = (vader_struct_vader_core_bytecode$StructSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$StructSet_t));
-		vader_obj_header_init(_a2_obj, 2041u);
+		vader_obj_header_init(_a2_obj, 2067u);
 		_a2_obj->f_type_id = l3;
 		_a2_obj->f_field_index = l6;
 		_a2_obj->f_stack = l4;
 		l2 = (void*) _a2_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2056u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2082u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$UnionFieldGet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$UnionFieldGet_t*) l5)->f_field_index;
 		vader_struct_vader_core_bytecode$UnionFieldGet_t* _a3_obj = (vader_struct_vader_core_bytecode$UnionFieldGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$UnionFieldGet_t));
-		vader_obj_header_init(_a3_obj, 2056u);
+		vader_obj_header_init(_a3_obj, 2082u);
 		_a3_obj->f_type_id = l3;
 		_a3_obj->f_field_index = l6;
 		l2 = (void*) _a3_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2057u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2083u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$UnionFieldSet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$UnionFieldSet_t*) l5)->f_field_index;
 		vader_struct_vader_core_bytecode$UnionFieldSet_t* _a4_obj = (vader_struct_vader_core_bytecode$UnionFieldSet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$UnionFieldSet_t));
-		vader_obj_header_init(_a4_obj, 2057u);
+		vader_obj_header_init(_a4_obj, 2083u);
 		_a4_obj->f_type_id = l3;
 		_a4_obj->f_field_index = l6;
 		l2 = (void*) _a4_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1884u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1909u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$ArrayNew_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$ArrayNew_t*) l5)->f_length;
 		vader_struct_vader_core_bytecode$ArrayNew_t* _a5_obj = (vader_struct_vader_core_bytecode$ArrayNew_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayNew_t));
-		vader_obj_header_init(_a5_obj, 1884u);
+		vader_obj_header_init(_a5_obj, 1909u);
 		_a5_obj->f_type_id = l3;
 		_a5_obj->f_length = l6;
 		l2 = (void*) _a5_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1882u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1907u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$ArrayGet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l4 = ((vader_struct_vader_core_bytecode$ArrayGet_t*) l5)->f_bounds_safe;
 		vader_struct_vader_core_bytecode$ArrayGet_t* _a6_obj = (vader_struct_vader_core_bytecode$ArrayGet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayGet_t));
-		vader_obj_header_init(_a6_obj, 1882u);
+		vader_obj_header_init(_a6_obj, 1907u);
 		_a6_obj->f_type_id = l3;
 		_a6_obj->f_bounds_safe = l4;
 		l2 = (void*) _a6_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1890u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1915u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$ArraySet_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l4 = ((vader_struct_vader_core_bytecode$ArraySet_t*) l5)->f_bounds_safe;
 		vader_struct_vader_core_bytecode$ArraySet_t* _a7_obj = (vader_struct_vader_core_bytecode$ArraySet_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArraySet_t));
-		vader_obj_header_init(_a7_obj, 1890u);
+		vader_obj_header_init(_a7_obj, 1915u);
 		_a7_obj->f_type_id = l3;
 		_a7_obj->f_bounds_safe = l4;
 		l2 = (void*) _a7_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1885u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1910u)) {
 		l5 = l0;
 		l3 = ((vader_struct_vader_core_bytecode$ArrayPush_t*) l0)->f_type_id;
 		l3 = vader_emit_bytecode$remap_idx(l1, l3);
 		l6 = ((vader_struct_vader_core_bytecode$ArrayPush_t*) l5)->f_cache_slot;
 		vader_struct_vader_core_bytecode$ArrayPush_t* _a8_obj = (vader_struct_vader_core_bytecode$ArrayPush_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayPush_t));
-		vader_obj_header_init(_a8_obj, 1885u);
+		vader_obj_header_init(_a8_obj, 1910u);
 		_a8_obj->f_type_id = l3;
 		_a8_obj->f_cache_slot = l6;
 		l2 = (void*) _a8_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2042u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2068u)) {
 		l3 = ((vader_struct_vader_core_bytecode$TypeCheck_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$TypeCheck_t* _a9_obj = (vader_struct_vader_core_bytecode$TypeCheck_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$TypeCheck_t));
-		vader_obj_header_init(_a9_obj, 2042u);
+		vader_obj_header_init(_a9_obj, 2068u);
 		_a9_obj->f_type_id = t0;
 		l2 = (void*) _a9_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2069u)) {
 		l3 = ((vader_struct_vader_core_bytecode$TypeConst_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$TypeConst_t* _a10_obj = (vader_struct_vader_core_bytecode$TypeConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$TypeConst_t));
-		vader_obj_header_init(_a10_obj, 2043u);
+		vader_obj_header_init(_a10_obj, 2069u);
 		_a10_obj->f_type_id = t0;
 		l2 = (void*) _a10_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1931u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1956u)) {
 		l3 = ((vader_struct_vader_core_bytecode$CallIndirect_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$CallIndirect_t* _a11_obj = (vader_struct_vader_core_bytecode$CallIndirect_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$CallIndirect_t));
-		vader_obj_header_init(_a11_obj, 1931u);
+		vader_obj_header_init(_a11_obj, 1956u);
 		_a11_obj->f_type_id = t0;
 		l2 = (void*) _a11_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2015u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2041u)) {
 		l3 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l0)->f_function_index;
 		l6 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l0)->f_env_type_id;
 		l6 = vader_emit_bytecode$remap_idx(l1, l6);
 		vader_struct_vader_core_bytecode$MakeClosure_t* _a12_obj = (vader_struct_vader_core_bytecode$MakeClosure_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$MakeClosure_t));
-		vader_obj_header_init(_a12_obj, 2015u);
+		vader_obj_header_init(_a12_obj, 2041u);
 		_a12_obj->f_function_index = l3;
 		_a12_obj->f_env_type_id = l6;
 		l2 = (void*) _a12_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1962u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1987u)) {
 		l3 = ((vader_struct_vader_core_bytecode$FnRef_t*) l0)->f_function_index;
 		l6 = ((vader_struct_vader_core_bytecode$FnRef_t*) l0)->f_type_id;
 		l6 = vader_emit_bytecode$remap_idx(l1, l6);
 		vader_struct_vader_core_bytecode$FnRef_t* _a13_obj = (vader_struct_vader_core_bytecode$FnRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$FnRef_t));
-		vader_obj_header_init(_a13_obj, 1962u);
+		vader_obj_header_init(_a13_obj, 1987u);
 		_a13_obj->f_function_index = l3;
 		_a13_obj->f_type_id = l6;
 		l2 = (void*) _a13_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1891u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1916u)) {
 		l3 = ((vader_struct_vader_core_bytecode$ArraySlice_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$ArraySlice_t* _a14_obj = (vader_struct_vader_core_bytecode$ArraySlice_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArraySlice_t));
-		vader_obj_header_init(_a14_obj, 1891u);
+		vader_obj_header_init(_a14_obj, 1916u);
 		_a14_obj->f_type_id = t0;
 		l2 = (void*) _a14_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1889u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1914u)) {
 		l3 = ((vader_struct_vader_core_bytecode$ArrayReserve_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$ArrayReserve_t* _a15_obj = (vader_struct_vader_core_bytecode$ArrayReserve_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayReserve_t));
-		vader_obj_header_init(_a15_obj, 1889u);
+		vader_obj_header_init(_a15_obj, 1914u);
 		_a15_obj->f_type_id = t0;
 		l2 = (void*) _a15_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2018u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2044u)) {
 		l3 = ((vader_struct_vader_core_bytecode$RefCast_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$RefCast_t* _a16_obj = (vader_struct_vader_core_bytecode$RefCast_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$RefCast_t));
-		vader_obj_header_init(_a16_obj, 2018u);
+		vader_obj_header_init(_a16_obj, 2044u);
 		_a16_obj->f_type_id = t0;
 		l2 = (void*) _a16_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2021u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		l3 = ((vader_struct_vader_core_bytecode$Retag_t*) l0)->f_type_id;
 		t0 = vader_emit_bytecode$remap_idx(l1, l3);
 		vader_struct_vader_core_bytecode$Retag_t* _a17_obj = (vader_struct_vader_core_bytecode$Retag_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Retag_t));
-		vader_obj_header_init(_a17_obj, 2021u);
+		vader_obj_header_init(_a17_obj, 2047u);
 		_a17_obj->f_type_id = t0;
 		l2 = (void*) _a17_obj;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1936u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1961u)) {
 		l3 = ((vader_struct_vader_core_bytecode$DataConst_t*) l0)->f_pool_index;
 		l6 = ((vader_struct_vader_core_bytecode$DataConst_t*) l0)->f_type_id;
 		l6 = vader_emit_bytecode$remap_idx(l1, l6);
 		vader_struct_vader_core_bytecode$DataConst_t* _a18_obj = (vader_struct_vader_core_bytecode$DataConst_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$DataConst_t));
-		vader_obj_header_init(_a18_obj, 1936u);
+		vader_obj_header_init(_a18_obj, 1961u);
 		_a18_obj->f_pool_index = l3;
 		_a18_obj->f_type_id = l6;
 		l2 = (void*) _a18_obj;
 	} else {
-		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1880u || ((vader_obj_header_t*) l0)->type_index == 1881u || ((vader_obj_header_t*) l0)->type_index == 1883u || ((vader_obj_header_t*) l0)->type_index == 1886u || ((vader_obj_header_t*) l0)->type_index == 1887u || ((vader_obj_header_t*) l0)->type_index == 1888u || ((vader_obj_header_t*) l0)->type_index == 1914u || ((vader_obj_header_t*) l0)->type_index == 1915u || ((vader_obj_header_t*) l0)->type_index == 1916u || ((vader_obj_header_t*) l0)->type_index == 1917u || ((vader_obj_header_t*) l0)->type_index == 1918u || ((vader_obj_header_t*) l0)->type_index == 1919u || ((vader_obj_header_t*) l0)->type_index == 1920u || ((vader_obj_header_t*) l0)->type_index == 1921u || ((vader_obj_header_t*) l0)->type_index == 1922u || ((vader_obj_header_t*) l0)->type_index == 1923u || ((vader_obj_header_t*) l0)->type_index == 1924u || ((vader_obj_header_t*) l0)->type_index == 1925u || ((vader_obj_header_t*) l0)->type_index == 1929u || ((vader_obj_header_t*) l0)->type_index == 1930u || ((vader_obj_header_t*) l0)->type_index == 1932u || ((vader_obj_header_t*) l0)->type_index == 1933u || ((vader_obj_header_t*) l0)->type_index == 1934u || ((vader_obj_header_t*) l0)->type_index == 1935u || ((vader_obj_header_t*) l0)->type_index == 1938u || ((vader_obj_header_t*) l0)->type_index == 1939u || ((vader_obj_header_t*) l0)->type_index == 1940u || ((vader_obj_header_t*) l0)->type_index == 1941u || ((vader_obj_header_t*) l0)->type_index == 1942u || ((vader_obj_header_t*) l0)->type_index == 1943u || ((vader_obj_header_t*) l0)->type_index == 1944u || ((vader_obj_header_t*) l0)->type_index == 1945u || ((vader_obj_header_t*) l0)->type_index == 1946u || ((vader_obj_header_t*) l0)->type_index == 1947u || ((vader_obj_header_t*) l0)->type_index == 1948u || ((vader_obj_header_t*) l0)->type_index == 1949u || ((vader_obj_header_t*) l0)->type_index == 1950u || ((vader_obj_header_t*) l0)->type_index == 1951u || ((vader_obj_header_t*) l0)->type_index == 1952u || ((vader_obj_header_t*) l0)->type_index == 1953u || ((vader_obj_header_t*) l0)->type_index == 1954u || ((vader_obj_header_t*) l0)->type_index == 1955u || ((vader_obj_header_t*) l0)->type_index == 1956u || ((vader_obj_header_t*) l0)->type_index == 1957u || ((vader_obj_header_t*) l0)->type_index == 1958u || ((vader_obj_header_t*) l0)->type_index == 1959u || ((vader_obj_header_t*) l0)->type_index == 1960u || ((vader_obj_header_t*) l0)->type_index == 1961u || ((vader_obj_header_t*) l0)->type_index == 1963u || ((vader_obj_header_t*) l0)->type_index == 1964u || ((vader_obj_header_t*) l0)->type_index == 1965u || ((vader_obj_header_t*) l0)->type_index == 1966u || ((vader_obj_header_t*) l0)->type_index == 1967u || ((vader_obj_header_t*) l0)->type_index == 1968u || ((vader_obj_header_t*) l0)->type_index == 1969u || ((vader_obj_header_t*) l0)->type_index == 1970u || ((vader_obj_header_t*) l0)->type_index == 1971u || ((vader_obj_header_t*) l0)->type_index == 1972u || ((vader_obj_header_t*) l0)->type_index == 1973u || ((vader_obj_header_t*) l0)->type_index == 1974u || ((vader_obj_header_t*) l0)->type_index == 1975u || ((vader_obj_header_t*) l0)->type_index == 1976u || ((vader_obj_header_t*) l0)->type_index == 1977u || ((vader_obj_header_t*) l0)->type_index == 1978u || ((vader_obj_header_t*) l0)->type_index == 1979u || ((vader_obj_header_t*) l0)->type_index == 1980u || ((vader_obj_header_t*) l0)->type_index == 1981u || ((vader_obj_header_t*) l0)->type_index == 1982u || ((vader_obj_header_t*) l0)->type_index == 1983u || ((vader_obj_header_t*) l0)->type_index == 1984u || ((vader_obj_header_t*) l0)->type_index == 1985u || ((vader_obj_header_t*) l0)->type_index == 1986u || ((vader_obj_header_t*) l0)->type_index == 1987u || ((vader_obj_header_t*) l0)->type_index == 1988u || ((vader_obj_header_t*) l0)->type_index == 1989u || ((vader_obj_header_t*) l0)->type_index == 1990u || ((vader_obj_header_t*) l0)->type_index == 1991u || ((vader_obj_header_t*) l0)->type_index == 1992u || ((vader_obj_header_t*) l0)->type_index == 1993u || ((vader_obj_header_t*) l0)->type_index == 1994u || ((vader_obj_header_t*) l0)->type_index == 1995u || ((vader_obj_header_t*) l0)->type_index == 1996u || ((vader_obj_header_t*) l0)->type_index == 1997u || ((vader_obj_header_t*) l0)->type_index == 1998u || ((vader_obj_header_t*) l0)->type_index == 1999u || ((vader_obj_header_t*) l0)->type_index == 2000u || ((vader_obj_header_t*) l0)->type_index == 2001u || ((vader_obj_header_t*) l0)->type_index == 2002u || ((vader_obj_header_t*) l0)->type_index == 2003u || ((vader_obj_header_t*) l0)->type_index == 2004u || ((vader_obj_header_t*) l0)->type_index == 2005u || ((vader_obj_header_t*) l0)->type_index == 2007u || ((vader_obj_header_t*) l0)->type_index == 2008u || ((vader_obj_header_t*) l0)->type_index == 2009u || ((vader_obj_header_t*) l0)->type_index == 2010u || ((vader_obj_header_t*) l0)->type_index == 2011u || ((vader_obj_header_t*) l0)->type_index == 2012u || ((vader_obj_header_t*) l0)->type_index == 2013u || ((vader_obj_header_t*) l0)->type_index == 2014u || ((vader_obj_header_t*) l0)->type_index == 2016u || ((vader_obj_header_t*) l0)->type_index == 2017u || ((vader_obj_header_t*) l0)->type_index == 2019u || ((vader_obj_header_t*) l0)->type_index == 2020u || ((vader_obj_header_t*) l0)->type_index == 2022u || ((vader_obj_header_t*) l0)->type_index == 2024u || ((vader_obj_header_t*) l0)->type_index == 2026u || ((vader_obj_header_t*) l0)->type_index == 2027u || ((vader_obj_header_t*) l0)->type_index == 2028u || ((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2030u || ((vader_obj_header_t*) l0)->type_index == 2031u || ((vader_obj_header_t*) l0)->type_index == 2032u || ((vader_obj_header_t*) l0)->type_index == 2033u || ((vader_obj_header_t*) l0)->type_index == 2034u || ((vader_obj_header_t*) l0)->type_index == 2035u || ((vader_obj_header_t*) l0)->type_index == 2036u || ((vader_obj_header_t*) l0)->type_index == 2037u || ((vader_obj_header_t*) l0)->type_index == 2038u || ((vader_obj_header_t*) l0)->type_index == 2044u || ((vader_obj_header_t*) l0)->type_index == 2045u || ((vader_obj_header_t*) l0)->type_index == 2046u || ((vader_obj_header_t*) l0)->type_index == 2047u || ((vader_obj_header_t*) l0)->type_index == 2048u || ((vader_obj_header_t*) l0)->type_index == 2049u || ((vader_obj_header_t*) l0)->type_index == 2050u || ((vader_obj_header_t*) l0)->type_index == 2051u || ((vader_obj_header_t*) l0)->type_index == 2052u || ((vader_obj_header_t*) l0)->type_index == 2053u || ((vader_obj_header_t*) l0)->type_index == 2054u || ((vader_obj_header_t*) l0)->type_index == 2055u || ((vader_obj_header_t*) l0)->type_index == 2058u || ((vader_obj_header_t*) l0)->type_index == 2059u || ((vader_obj_header_t*) l0)->type_index == 2060u)))) {
+		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1905u || ((vader_obj_header_t*) l0)->type_index == 1906u || ((vader_obj_header_t*) l0)->type_index == 1908u || ((vader_obj_header_t*) l0)->type_index == 1911u || ((vader_obj_header_t*) l0)->type_index == 1912u || ((vader_obj_header_t*) l0)->type_index == 1913u || ((vader_obj_header_t*) l0)->type_index == 1939u || ((vader_obj_header_t*) l0)->type_index == 1940u || ((vader_obj_header_t*) l0)->type_index == 1941u || ((vader_obj_header_t*) l0)->type_index == 1942u || ((vader_obj_header_t*) l0)->type_index == 1943u || ((vader_obj_header_t*) l0)->type_index == 1944u || ((vader_obj_header_t*) l0)->type_index == 1945u || ((vader_obj_header_t*) l0)->type_index == 1946u || ((vader_obj_header_t*) l0)->type_index == 1947u || ((vader_obj_header_t*) l0)->type_index == 1948u || ((vader_obj_header_t*) l0)->type_index == 1949u || ((vader_obj_header_t*) l0)->type_index == 1950u || ((vader_obj_header_t*) l0)->type_index == 1954u || ((vader_obj_header_t*) l0)->type_index == 1955u || ((vader_obj_header_t*) l0)->type_index == 1957u || ((vader_obj_header_t*) l0)->type_index == 1958u || ((vader_obj_header_t*) l0)->type_index == 1959u || ((vader_obj_header_t*) l0)->type_index == 1960u || ((vader_obj_header_t*) l0)->type_index == 1963u || ((vader_obj_header_t*) l0)->type_index == 1964u || ((vader_obj_header_t*) l0)->type_index == 1965u || ((vader_obj_header_t*) l0)->type_index == 1966u || ((vader_obj_header_t*) l0)->type_index == 1967u || ((vader_obj_header_t*) l0)->type_index == 1968u || ((vader_obj_header_t*) l0)->type_index == 1969u || ((vader_obj_header_t*) l0)->type_index == 1970u || ((vader_obj_header_t*) l0)->type_index == 1971u || ((vader_obj_header_t*) l0)->type_index == 1972u || ((vader_obj_header_t*) l0)->type_index == 1973u || ((vader_obj_header_t*) l0)->type_index == 1974u || ((vader_obj_header_t*) l0)->type_index == 1975u || ((vader_obj_header_t*) l0)->type_index == 1976u || ((vader_obj_header_t*) l0)->type_index == 1977u || ((vader_obj_header_t*) l0)->type_index == 1978u || ((vader_obj_header_t*) l0)->type_index == 1979u || ((vader_obj_header_t*) l0)->type_index == 1980u || ((vader_obj_header_t*) l0)->type_index == 1981u || ((vader_obj_header_t*) l0)->type_index == 1982u || ((vader_obj_header_t*) l0)->type_index == 1983u || ((vader_obj_header_t*) l0)->type_index == 1984u || ((vader_obj_header_t*) l0)->type_index == 1985u || ((vader_obj_header_t*) l0)->type_index == 1986u || ((vader_obj_header_t*) l0)->type_index == 1988u || ((vader_obj_header_t*) l0)->type_index == 1989u || ((vader_obj_header_t*) l0)->type_index == 1990u || ((vader_obj_header_t*) l0)->type_index == 1991u || ((vader_obj_header_t*) l0)->type_index == 1992u || ((vader_obj_header_t*) l0)->type_index == 1993u || ((vader_obj_header_t*) l0)->type_index == 1994u || ((vader_obj_header_t*) l0)->type_index == 1995u || ((vader_obj_header_t*) l0)->type_index == 1996u || ((vader_obj_header_t*) l0)->type_index == 1997u || ((vader_obj_header_t*) l0)->type_index == 1998u || ((vader_obj_header_t*) l0)->type_index == 1999u || ((vader_obj_header_t*) l0)->type_index == 2000u || ((vader_obj_header_t*) l0)->type_index == 2001u || ((vader_obj_header_t*) l0)->type_index == 2002u || ((vader_obj_header_t*) l0)->type_index == 2003u || ((vader_obj_header_t*) l0)->type_index == 2004u || ((vader_obj_header_t*) l0)->type_index == 2005u || ((vader_obj_header_t*) l0)->type_index == 2006u || ((vader_obj_header_t*) l0)->type_index == 2007u || ((vader_obj_header_t*) l0)->type_index == 2008u || ((vader_obj_header_t*) l0)->type_index == 2009u || ((vader_obj_header_t*) l0)->type_index == 2010u || ((vader_obj_header_t*) l0)->type_index == 2011u || ((vader_obj_header_t*) l0)->type_index == 2012u || ((vader_obj_header_t*) l0)->type_index == 2013u || ((vader_obj_header_t*) l0)->type_index == 2014u || ((vader_obj_header_t*) l0)->type_index == 2015u || ((vader_obj_header_t*) l0)->type_index == 2016u || ((vader_obj_header_t*) l0)->type_index == 2017u || ((vader_obj_header_t*) l0)->type_index == 2018u || ((vader_obj_header_t*) l0)->type_index == 2019u || ((vader_obj_header_t*) l0)->type_index == 2020u || ((vader_obj_header_t*) l0)->type_index == 2021u || ((vader_obj_header_t*) l0)->type_index == 2022u || ((vader_obj_header_t*) l0)->type_index == 2023u || ((vader_obj_header_t*) l0)->type_index == 2024u || ((vader_obj_header_t*) l0)->type_index == 2025u || ((vader_obj_header_t*) l0)->type_index == 2026u || ((vader_obj_header_t*) l0)->type_index == 2027u || ((vader_obj_header_t*) l0)->type_index == 2028u || ((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2030u || ((vader_obj_header_t*) l0)->type_index == 2033u || ((vader_obj_header_t*) l0)->type_index == 2034u || ((vader_obj_header_t*) l0)->type_index == 2035u || ((vader_obj_header_t*) l0)->type_index == 2036u || ((vader_obj_header_t*) l0)->type_index == 2037u || ((vader_obj_header_t*) l0)->type_index == 2038u || ((vader_obj_header_t*) l0)->type_index == 2039u || ((vader_obj_header_t*) l0)->type_index == 2040u || ((vader_obj_header_t*) l0)->type_index == 2042u || ((vader_obj_header_t*) l0)->type_index == 2043u || ((vader_obj_header_t*) l0)->type_index == 2045u || ((vader_obj_header_t*) l0)->type_index == 2046u || ((vader_obj_header_t*) l0)->type_index == 2048u || ((vader_obj_header_t*) l0)->type_index == 2050u || ((vader_obj_header_t*) l0)->type_index == 2052u || ((vader_obj_header_t*) l0)->type_index == 2053u || ((vader_obj_header_t*) l0)->type_index == 2054u || ((vader_obj_header_t*) l0)->type_index == 2055u || ((vader_obj_header_t*) l0)->type_index == 2056u || ((vader_obj_header_t*) l0)->type_index == 2057u || ((vader_obj_header_t*) l0)->type_index == 2058u || ((vader_obj_header_t*) l0)->type_index == 2059u || ((vader_obj_header_t*) l0)->type_index == 2060u || ((vader_obj_header_t*) l0)->type_index == 2061u || ((vader_obj_header_t*) l0)->type_index == 2062u || ((vader_obj_header_t*) l0)->type_index == 2063u || ((vader_obj_header_t*) l0)->type_index == 2064u || ((vader_obj_header_t*) l0)->type_index == 2070u || ((vader_obj_header_t*) l0)->type_index == 2071u || ((vader_obj_header_t*) l0)->type_index == 2072u || ((vader_obj_header_t*) l0)->type_index == 2073u || ((vader_obj_header_t*) l0)->type_index == 2074u || ((vader_obj_header_t*) l0)->type_index == 2075u || ((vader_obj_header_t*) l0)->type_index == 2076u || ((vader_obj_header_t*) l0)->type_index == 2077u || ((vader_obj_header_t*) l0)->type_index == 2078u || ((vader_obj_header_t*) l0)->type_index == 2079u || ((vader_obj_header_t*) l0)->type_index == 2080u || ((vader_obj_header_t*) l0)->type_index == 2081u || ((vader_obj_header_t*) l0)->type_index == 2084u || ((vader_obj_header_t*) l0)->type_index == 2085u || ((vader_obj_header_t*) l0)->type_index == 2086u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l2 = l0;
@@ -10230,11 +10262,11 @@ static void* vader_emit_bytecode$remap_type_indices(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = l1;
 	vader_struct___lambda_env_vader_emit_bytecode_15_t* _a0_obj = (vader_struct___lambda_env_vader_emit_bytecode_15_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_15_t));
-	vader_obj_header_init(_a0_obj, 1188u);
+	vader_obj_header_init(_a0_obj, 1192u);
 	_a0_obj->f_cap_0 = l0;
 	l3 = (void*) _a0_obj;
 	t0 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a1_arr = vader_array_reserve(419u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_reserve(422u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a1_arr;
 	l5 = vader_array_length(((vader_array_t*) l2));
 	l6 = INT64_C(0);
@@ -10300,14 +10332,14 @@ static void vader_emit_bytecode$renumber_type_indexes(void* l0, void* l1) {
 	void* gc_roots[9] = { &t0, &l0, &l1, &l2, &l3, &l4, &l5, &l8, &l10 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(418u, 0u, VADER_ARRAY_KIND_BOXED, 1121u);
+	vader_array_t* _a0_arr = vader_array_new(421u, 0u, VADER_ARRAY_KIND_BOXED, 1124u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__string__i32_t* _a3_obj = (vader_struct_std_collections$Map__string__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__i32_t));
-	vader_obj_header_init(_a3_obj, 1538u);
+	vader_obj_header_init(_a3_obj, 1554u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -10343,14 +10375,14 @@ static void vader_emit_bytecode$renumber_type_indexes(void* l0, void* l1) {
 	VADER_SATB_REF((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0, ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_key);
 	((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_key = l2;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0);
-	vader_array_t* _a6_arr = vader_array_new(424u, 0u, VADER_ARRAY_KIND_U64, 1129u);
+	vader_array_t* _a6_arr = vader_array_new(427u, 0u, VADER_ARRAY_KIND_U64, 1132u);
 	l2 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l3 = (void*) _a7_arr;
-	vader_array_t* _a8_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a8_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a8_arr;
 	vader_struct_std_collections$Map__u64__i32_t* _a9_obj = (vader_struct_std_collections$Map__u64__i32_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__u64__i32_t));
-	vader_obj_header_init(_a9_obj, 1613u);
+	vader_obj_header_init(_a9_obj, 1630u);
 	_a9_obj->f_ekeys = l2;
 	_a9_obj->f_evals = l3;
 	_a9_obj->f_index = l4;
@@ -10386,7 +10418,7 @@ static void vader_emit_bytecode$renumber_type_indexes(void* l0, void* l1) {
 	VADER_SATB_REF((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0, ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_hash);
 	((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_hash = l2;
 	VADER_WRITE_BARRIER((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0);
-	vader_array_t* _a12_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3307u);
+	vader_array_t* _a12_arr = vader_array_new(906u, 0u, VADER_ARRAY_KIND_REF, 3348u);
 	l2 = (void*) _a12_arr;
 	l6 = INT64_C(0);
 	l7 = vader_array_length(((vader_array_t*) l1));
@@ -10419,7 +10451,7 @@ static void* vader_emit_bytecode$representation_chain(void* l0, void* l1) {
 	void* gc_roots[9] = { &l8, &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l2 = (void*) _a0_arr;
 	l3 = l1;
 	for (;;) {
@@ -10429,7 +10461,7 @@ static void* vader_emit_bytecode$representation_chain(void* l0, void* l1) {
 			l6 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l0)->f_type_key;
 			l7 = vader_emit_bytecode$box_tag_key(l4);
 			l8 = std_collections$Map$std_core$Index$at__string__i32(l6, l7);
-			if (l8.tag == 1124u) {
+			if (l8.tag == 1127u) {
 				l9 = ((int32_t) l8.payload.i);
 				vader_array_push_i32((vader_array_t*) l2, l9);
 			}
@@ -10470,13 +10502,13 @@ static void vader_emit_bytecode$reserve_cfg_extern(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_params;
 	l3 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_return_type;
-	vader_array_t* _a0_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3307u);
+	vader_array_t* _a0_arr = vader_array_new(906u, 0u, VADER_ARRAY_KIND_REF, 3348u);
 	l4 = (void*) _a0_arr;
 	l2 = vader_emit_bytecode$build_cfg_signature(l2, l3, l4, l1);
 	l3 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_origin;
 	l4 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_params;
 	t0 = vader_array_length(((vader_array_t*) l4));
-	vader_array_t* _a1_arr = vader_array_reserve(899u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3307u);
+	vader_array_t* _a1_arr = vader_array_reserve(906u, (int64_t) t0, VADER_ARRAY_KIND_REF, 3348u);
 	l5 = (void*) _a1_arr;
 	l6 = vader_array_length(((vader_array_t*) l4));
 	l7 = INT64_C(0);
@@ -10506,11 +10538,11 @@ static void vader_emit_bytecode$reserve_cfg_extern(void* l0, void* l1) {
 	l8 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_wit;
 	l17 = ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_wit_types;
 	vader_struct___lambda_env_vader_emit_bytecode_4_t* _a3_obj = (vader_struct___lambda_env_vader_emit_bytecode_4_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_vader_emit_bytecode_4_t));
-	vader_obj_header_init(_a3_obj, 1192u);
+	vader_obj_header_init(_a3_obj, 1196u);
 	_a3_obj->f_cap_0 = l1;
 	l18 = (void*) _a3_obj;
 	t0 = vader_array_length(((vader_array_t*) l17));
-	vader_array_t* _a4_arr = vader_array_reserve(419u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a4_arr = vader_array_reserve(422u, (int64_t) t0, VADER_ARRAY_KIND_I32, 1127u);
 	l19 = (void*) _a4_arr;
 	l6 = vader_array_length(((vader_array_t*) l17));
 	l7 = INT64_C(0);
@@ -10529,7 +10561,7 @@ static void vader_emit_bytecode$reserve_cfg_extern(void* l0, void* l1) {
 	l14 = vader_emit_bytecode$result_c_type_of(((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_origin);
 	l13 = vader_emit_bytecode$blocking_of(((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_origin);
 	vader_struct_vader_core_bytecode$BcImport_t* _a6_obj = (vader_struct_vader_core_bytecode$BcImport_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcImport_t));
-	vader_obj_header_init(_a6_obj, 1899u);
+	vader_obj_header_init(_a6_obj, 1924u);
 	_a6_obj->f_extern_name = l10;
 	_a6_obj->f_mangled_name = l11;
 	_a6_obj->f_signature = l2;
@@ -10547,7 +10579,7 @@ static void vader_emit_bytecode$reserve_cfg_extern(void* l0, void* l1) {
 	l2 = (void*) _a6_obj;
 	vader_array_push_ref((vader_array_t*) l3, l2);
 	l2 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGExternDecl_t*) l0)->f_origin)->f_symbol;
-	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2065u)) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2091u)) {
 		l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_import_index_by_symbol_id;
 		l21 = ((vader_struct_vader_core_symbol$Symbol_t*) l2)->f_id;
 		std_collections$Map$std_core$IndexSet$set_at__i32__i32(l3, l21, l9);
@@ -10566,14 +10598,15 @@ static void vader_emit_bytecode$reserve_cfg_function(void* l0, void* l1) {
 	void* l7 = NULL;
 	void* l8 = NULL;
 	void* l11 = NULL;
-	int32_t l5, l12;
+	void* l12 = NULL;
+	int32_t l5, l13;
 	vader_string_t l9 = 0;
 	bool l10;
 	int64_t t0;
 	vader_string_t t1 = 0;
 	vader_box_t t2 = vader_box_null();
-	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 9u, .natoms = 2u };
-	void* gc_roots[12] = { &t2, &l0, &l1, &l2, &l3, &l4, &l6, &l7, &l8, &l11, &l9, &t1 };
+	static const vader_gc_shape_t gc_shape = { .nrefs = 1u, .nraw = 10u, .natoms = 2u };
+	void* gc_roots[13] = { &t2, &l0, &l1, &l2, &l3, &l4, &l6, &l7, &l8, &l11, &l12, &l9, &t1 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_params;
@@ -10582,36 +10615,39 @@ static void vader_emit_bytecode$reserve_cfg_function(void* l0, void* l1) {
 	l2 = vader_emit_bytecode$build_cfg_signature(l2, l3, l4, l1);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_functions));
 	l5 = ((int32_t) (int64_t) t0);
-	vader_array_t* _a0_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a0_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l3 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(897u, 0u, VADER_ARRAY_KIND_REF, 3264u);
+	vader_array_t* _a1_arr = vader_array_new(903u, 0u, VADER_ARRAY_KIND_REF, 3304u);
 	l4 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a2_arr;
-	vader_array_t* _a3_arr = vader_array_new(513u, 0u, VADER_ARRAY_KIND_REF, 1900u);
+	vader_array_t* _a3_arr = vader_array_new(517u, 0u, VADER_ARRAY_KIND_REF, 1925u);
 	l7 = (void*) _a3_arr;
 	l8 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_functions;
 	l9 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_mangled;
 	l10 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_origin)->f_is_main;
-	vader_array_t* _a4_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a4_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l11 = (void*) _a4_arr;
-	vader_struct_vader_core_bytecode$BcFunction_t* _a5_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a5_obj, 1897u);
-	_a5_obj->f_name = l9;
-	_a5_obj->f_is_main = l10;
-	_a5_obj->f_signature = l2;
-	_a5_obj->f_locals = l7;
-	_a5_obj->f_body = l3;
-	_a5_obj->f_debug = l4;
-	_a5_obj->f_jump_table = l6;
-	_a5_obj->f_source_pc = l11;
-	l2 = (void*) _a5_obj;
+	vader_array_t* _a5_arr = vader_array_new(904u, 0u, VADER_ARRAY_KIND_REF, 3327u);
+	l12 = (void*) _a5_arr;
+	vader_struct_vader_core_bytecode$BcFunction_t* _a6_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
+	vader_obj_header_init(_a6_obj, 1922u);
+	_a6_obj->f_name = l9;
+	_a6_obj->f_is_main = l10;
+	_a6_obj->f_signature = l2;
+	_a6_obj->f_locals = l7;
+	_a6_obj->f_body = l3;
+	_a6_obj->f_debug = l4;
+	_a6_obj->f_jump_table = l6;
+	_a6_obj->f_source_pc = l11;
+	_a6_obj->f_inlined = l12;
+	l2 = (void*) _a6_obj;
 	vader_array_push_ref((vader_array_t*) l8, l2);
 	l2 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_origin)->f_symbol;
-	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2065u)) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 2091u)) {
 		l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_function_index_by_symbol_id;
-		l12 = ((vader_struct_vader_core_symbol$Symbol_t*) l2)->f_id;
-		std_collections$Map$std_core$IndexSet$set_at__i32__i32(l3, l12, l5);
+		l13 = ((vader_struct_vader_core_symbol$Symbol_t*) l2)->f_id;
+		std_collections$Map$std_core$IndexSet$set_at__i32__i32(l3, l13, l5);
 	}
 	t1 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_mangled;
 	if (t1 != 0u) {
@@ -10620,7 +10656,7 @@ static void vader_emit_bytecode$reserve_cfg_function(void* l0, void* l1) {
 		t2 = std_collections$Map$std_core$Index$at__string__i32(l2, l9);
 		if (!(t2.tag == 0u)) {
 			l9 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_mangled;
-			t1 = concat_3(2585u, l9, 1386u);
+			t1 = concat_3(2621u, l9, 1416u);
 			vader_host_std_core$Runtime$panic(t1);
 			vader_unreachable("a no-return call returned");
 		}
@@ -10653,10 +10689,10 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	l2 = INT32_C(-1);
 	l3 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_origin)->f_symbol;
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2065u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2091u)) {
 		l2 = ((vader_struct_vader_core_symbol$Symbol_t*) l3)->f_id;
 	}
-	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2065u)) {
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2091u)) {
 		l4 = l3;
 		l5 = ((vader_struct_vader_core_mono$MonoEntry_t*) ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_origin)->f_type_arguments;
 		l4 = vader_core_types$mk_struct(l4, l5);
@@ -10671,7 +10707,7 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l8)
 			t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l8);
-			if ((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 1907u)) {
+			if ((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 1932u)) {
 				{ vader_gc_top = gc_frame.prev; return; }
 			}
 		} else {
@@ -10682,14 +10718,14 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 			l5 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types;
 			t2 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_mangled;
 			vader_struct_vader_core_bytecode$BcRef_t* _a1_obj = (vader_struct_vader_core_bytecode$BcRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcRef_t));
-			vader_obj_header_init(_a1_obj, 1903u);
+			vader_obj_header_init(_a1_obj, 1928u);
 			_a1_obj->f_trait_name = t2;
 			_a1_obj->f_object = false;
 			l10 = (void*) _a1_obj;
 			vader_array_push_ref((vader_array_t*) l5, l10);
 		}
 		t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_fields));
-		vader_array_t* _a2_arr = vader_array_reserve(509u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1895u);
+		vader_array_t* _a2_arr = vader_array_reserve(513u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1920u);
 		l5 = (void*) _a2_arr;
 		l10 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_fields;
 		l11 = vader_array_length(((vader_array_t*) l10));
@@ -10703,7 +10739,7 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 			l6 = ((vader_struct_vader_midir$CFGStructField_t*) l13)->f_name;
 			l14 = ((vader_struct_vader_midir$CFGStructField_t*) l13)->f_c_pad;
 			vader_struct_vader_core_bytecode$BcField_t* _a4_obj = (vader_struct_vader_core_bytecode$BcField_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcField_t));
-			vader_obj_header_init(_a4_obj, 1895u);
+			vader_obj_header_init(_a4_obj, 1920u);
 			_a4_obj->f_name = l6;
 			_a4_obj->f_type_index = l7;
 			_a4_obj->f_c_pad = l14;
@@ -10718,10 +10754,10 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 		l13 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_c_headers;
 		l15 = vader_emit_bytecode$struct_decl_of(((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_origin);
 		l14 = vader_core_types$is_task_shared(l3, l15);
-		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2084u)) {
-			l17 = vader_core_types$is_core_struct(l4, 747u);
+		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2110u)) {
+			l17 = vader_core_types$is_core_struct(l4, 770u);
 			vader_struct_vader_core_bytecode$BcStruct_t* _a5_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-			vader_obj_header_init(_a5_obj, 1907u);
+			vader_obj_header_init(_a5_obj, 1932u);
 			_a5_obj->f_name = l6;
 			_a5_obj->f_fields = l5;
 			_a5_obj->f_c_name = l16;
@@ -10739,7 +10775,7 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 		}
 		l17 = false;
 		vader_struct_vader_core_bytecode$BcStruct_t* _a7_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-		vader_obj_header_init(_a7_obj, 1907u);
+		vader_obj_header_init(_a7_obj, 1932u);
 		_a7_obj->f_name = l6;
 		_a7_obj->f_fields = l5;
 		_a7_obj->f_c_name = l16;
@@ -10760,13 +10796,13 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 	l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_types;
 	t2 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_mangled;
 	vader_struct_vader_core_bytecode$BcRef_t* _a9_obj = (vader_struct_vader_core_bytecode$BcRef_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcRef_t));
-	vader_obj_header_init(_a9_obj, 1903u);
+	vader_obj_header_init(_a9_obj, 1928u);
 	_a9_obj->f_trait_name = t2;
 	_a9_obj->f_object = false;
 	l4 = (void*) _a9_obj;
 	vader_array_push_ref((vader_array_t*) l3, l4);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_fields));
-	vader_array_t* _a10_arr = vader_array_reserve(509u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1895u);
+	vader_array_t* _a10_arr = vader_array_reserve(513u, (int64_t) t0, VADER_ARRAY_KIND_REF, 1920u);
 	l3 = (void*) _a10_arr;
 	l4 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_fields;
 	l11 = vader_array_length(((vader_array_t*) l4));
@@ -10780,7 +10816,7 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 		l6 = ((vader_struct_vader_midir$CFGStructField_t*) l5)->f_name;
 		l14 = ((vader_struct_vader_midir$CFGStructField_t*) l5)->f_c_pad;
 		vader_struct_vader_core_bytecode$BcField_t* _a12_obj = (vader_struct_vader_core_bytecode$BcField_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcField_t));
-		vader_obj_header_init(_a12_obj, 1895u);
+		vader_obj_header_init(_a12_obj, 1920u);
 		_a12_obj->f_name = l6;
 		_a12_obj->f_type_index = l8;
 		_a12_obj->f_c_pad = l14;
@@ -10794,7 +10830,7 @@ static void vader_emit_bytecode$reserve_cfg_struct(void* l0, void* l1) {
 	l16 = vader_emit_bytecode$c_struct_of(((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_origin);
 	l5 = ((vader_struct_vader_midir$CFGStructDecl_t*) l0)->f_c_headers;
 	vader_struct_vader_core_bytecode$BcStruct_t* _a13_obj = (vader_struct_vader_core_bytecode$BcStruct_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcStruct_t));
-	vader_obj_header_init(_a13_obj, 1907u);
+	vader_obj_header_init(_a13_obj, 1932u);
 	_a13_obj->f_name = l6;
 	_a13_obj->f_fields = l3;
 	_a13_obj->f_c_name = l16;
@@ -10835,15 +10871,15 @@ static void* vader_emit_bytecode$resolve_direct_call(void* l0, void* l1) {
 	l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_import_index_by_symbol_id;
 	l4 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrCall_t*) l1)->f_callee)->f_id;
 	l5 = std_collections$Map$std_core$Index$at__i32__i32(l3, l4);
-	if (l5.tag == 1124u) {
+	if (l5.tag == 1127u) {
 		t0 = ((int32_t) l5.payload.i);
-		l5 = vader_box_i32(1124u, t0);
+		l5 = vader_box_i32(1127u, t0);
 	} else {
 		l3 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_import_index_by_mangle;
 		l6 = ((vader_struct_vader_core_symbol$Symbol_t*) ((vader_struct_vader_midir$InstrCall_t*) l1)->f_callee)->f_name;
 		l5 = std_collections$Map$std_core$Index$at__string__i32(l3, l6);
 	}
-	if (l5.tag == 1124u) {
+	if (l5.tag == 1127u) {
 		l4 = ((int32_t) l5.payload.i);
 		t1 = vader_emit_bytecode$import_call_target(l2, l4);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -10852,7 +10888,7 @@ static void* vader_emit_bytecode$resolve_direct_call(void* l0, void* l1) {
 	if (!(l5.tag == 0u)) {
 		t0 = ((int32_t) l5.payload.i);
 		vader_struct_vader_core_bytecode$Call_t* _a0_obj = (vader_struct_vader_core_bytecode$Call_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$Call_t));
-		vader_obj_header_init(_a0_obj, 1929u);
+		vader_obj_header_init(_a0_obj, 1954u);
 		_a0_obj->f_function_index = t0;
 		l3 = (void*) _a0_obj;
 		l2 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l2)->f_functions;
@@ -10863,7 +10899,7 @@ static void* vader_emit_bytecode$resolve_direct_call(void* l0, void* l1) {
 		t1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l4);
 		l2 = ((vader_struct_vader_core_bytecode$BcFunction_t*) t1)->f_signature;
 		vader_struct_vader_emit_bytecode$DirectCallTarget_t* _a2_obj = (vader_struct_vader_emit_bytecode$DirectCallTarget_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$DirectCallTarget_t));
-		vader_obj_header_init(_a2_obj, 2151u);
+		vader_obj_header_init(_a2_obj, 2177u);
 		_a2_obj->f_op = l3;
 		_a2_obj->f_signature = l2;
 		t1 = (void*) _a2_obj;
@@ -10877,14 +10913,14 @@ static void* vader_emit_bytecode$resolve_direct_call(void* l0, void* l1) {
 	l8 = (l8 + l9);
 	l2 = (void*) vader_buffer_new((size_t) (INT64_C(102) + l8));
 	l8 = INT64_C(0);
-	l8 = std_core$write_string_at(l2, l8, 2588u);
+	l8 = std_core$write_string_at(l2, l8, 2624u);
 	l8 = std_core$write_string_at(l2, l8, l6);
-	l8 = std_core$write_string_at(l2, l8, 369u);
+	l8 = std_core$write_string_at(l2, l8, 386u);
 	l9 = ((int64_t) (int32_t) l4);
 	l8 = std_core$write_int(l2, l8, l9);
-	l8 = std_core$write_string_at(l2, l8, 415u);
+	l8 = std_core$write_string_at(l2, l8, 432u);
 	l8 = std_core$write_string_at(l2, l8, l7);
-	l8 = std_core$write_string_at(l2, l8, 370u);
+	l8 = std_core$write_string_at(l2, l8, 387u);
 	t2 = std_core$finish_buffer(l2, l8);
 	vader_host_std_core$Runtime$panic(t2);
 	vader_unreachable("a no-return call returned");
@@ -10903,7 +10939,7 @@ static vader_box_t vader_emit_bytecode$resolve_fn_index(void* l0, void* l1) {
 	l4 = std_collections$Map$std_core$Index$at__string__i32(l2, l3);
 	if (!(l4.tag == 0u)) {
 		t0 = ((int32_t) l4.payload.i);
-		return vader_box_i32(1124u, t0);
+		return vader_box_i32(1127u, t0);
 	}
 	l2 = ((vader_struct_vader_emit_bytecode$EmitterCtx_t*) l1)->f_function_index_by_symbol_id;
 	l5 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_id;
@@ -10920,7 +10956,7 @@ static vader_string_t vader_emit_bytecode$result_c_type_of(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_mono$MonoEntry_t*) l0)->f_decl;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1755u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1777u))) {
 		{ vader_gc_top = gc_frame.prev; return 0u; }
 	}
 	t0 = toolchain_ast$decorators_on_result(l1);
@@ -10937,18 +10973,18 @@ static void* vader_emit_bytecode$retargeted(void* l0, void* l1) {
 	void* gc_roots[5] = { &l0, &l1, &l2, &l4, &l5 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2680u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2710u)) {
 		l2 = ((vader_struct_vader_midir$TermBranch_t*) l1)->f_span;
 		l3 = ((vader_struct_vader_midir$TermBranch_t*) l1)->f_target;
 		l3 = vader_emit_bytecode$destination(l0, l3);
 		vader_struct_vader_midir$TermBranch_t* _a0_obj = (vader_struct_vader_midir$TermBranch_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$TermBranch_t));
-		vader_obj_header_init(_a0_obj, 2680u);
+		vader_obj_header_init(_a0_obj, 2710u);
 		_a0_obj->f_span = l2;
 		_a0_obj->f_target = l3;
 		l2 = (void*) _a0_obj;
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2681u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2711u)) {
 		l4 = l1;
 		l5 = ((vader_struct_vader_midir$TermCondBranch_t*) l4)->f_span;
 		l3 = ((vader_struct_vader_midir$TermCondBranch_t*) l4)->f_cond;
@@ -10957,14 +10993,14 @@ static void* vader_emit_bytecode$retargeted(void* l0, void* l1) {
 		l7 = ((vader_struct_vader_midir$TermCondBranch_t*) l1)->f_else_block;
 		l7 = vader_emit_bytecode$destination(l0, l7);
 		vader_struct_vader_midir$TermCondBranch_t* _a1_obj = (vader_struct_vader_midir$TermCondBranch_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$TermCondBranch_t));
-		vader_obj_header_init(_a1_obj, 2681u);
+		vader_obj_header_init(_a1_obj, 2711u);
 		_a1_obj->f_span = l5;
 		_a1_obj->f_cond = l3;
 		_a1_obj->f_then_block = l6;
 		_a1_obj->f_else_block = l7;
 		l2 = (void*) _a1_obj;
 	} else {
-		if (!((l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 2682u || ((vader_obj_header_t*) l1)->type_index == 2683u)))) {
+		if (!((l1 != NULL && (((vader_obj_header_t*) l1)->type_index == 2712u || ((vader_obj_header_t*) l1)->type_index == 2713u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l2 = l1;
@@ -11014,14 +11050,14 @@ static void* vader_emit_bytecode$schedule_stack(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_midir$count_uses(l0);
-	vader_array_t* _a0_arr = vader_array_new(420u, 0u, VADER_ARRAY_KIND_I64, 1125u);
+	vader_array_t* _a0_arr = vader_array_new(423u, 0u, VADER_ARRAY_KIND_I64, 1128u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l3 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a2_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i64__bool_t* _a3_obj = (vader_struct_std_collections$Map__i64__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i64__bool_t));
-	vader_obj_header_init(_a3_obj, 1491u);
+	vader_obj_header_init(_a3_obj, 1507u);
 	_a3_obj->f_ekeys = l2;
 	_a3_obj->f_evals = l3;
 	_a3_obj->f_index = l4;
@@ -11031,17 +11067,17 @@ static void* vader_emit_bytecode$schedule_stack(void* l0) {
 	_a3_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a3_obj;
 	vader_struct_std_collections$Set__i64_t* _a4_obj = (vader_struct_std_collections$Set__i64_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i64_t));
-	vader_obj_header_init(_a4_obj, 1647u);
+	vader_obj_header_init(_a4_obj, 1665u);
 	_a4_obj->f_inner = t0;
 	l2 = (void*) _a4_obj;
-	vader_array_t* _a5_arr = vader_array_new(420u, 0u, VADER_ARRAY_KIND_I64, 1125u);
+	vader_array_t* _a5_arr = vader_array_new(423u, 0u, VADER_ARRAY_KIND_I64, 1128u);
 	l3 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a6_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l4 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l5 = (void*) _a7_arr;
 	vader_struct_std_collections$Map__i64__bool_t* _a8_obj = (vader_struct_std_collections$Map__i64__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i64__bool_t));
-	vader_obj_header_init(_a8_obj, 1491u);
+	vader_obj_header_init(_a8_obj, 1507u);
 	_a8_obj->f_ekeys = l3;
 	_a8_obj->f_evals = l4;
 	_a8_obj->f_index = l5;
@@ -11051,17 +11087,17 @@ static void* vader_emit_bytecode$schedule_stack(void* l0) {
 	_a8_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a8_obj;
 	vader_struct_std_collections$Set__i64_t* _a9_obj = (vader_struct_std_collections$Set__i64_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__i64_t));
-	vader_obj_header_init(_a9_obj, 1647u);
+	vader_obj_header_init(_a9_obj, 1665u);
 	_a9_obj->f_inner = t0;
 	l3 = (void*) _a9_obj;
-	vader_array_t* _a10_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a10_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l4 = (void*) _a10_arr;
-	vader_array_t* _a11_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a11_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l5 = (void*) _a11_arr;
-	vader_array_t* _a12_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a12_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a12_arr;
 	vader_struct_std_collections$Map__vader_midir_BlockId__bool_t* _a13_obj = (vader_struct_std_collections$Map__vader_midir_BlockId__bool_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__vader_midir_BlockId__bool_t));
-	vader_obj_header_init(_a13_obj, 1626u);
+	vader_obj_header_init(_a13_obj, 1644u);
 	_a13_obj->f_ekeys = l4;
 	_a13_obj->f_evals = l5;
 	_a13_obj->f_index = l6;
@@ -11071,11 +11107,11 @@ static void* vader_emit_bytecode$schedule_stack(void* l0) {
 	_a13_obj->f_tombs = INT64_C(0);
 	t0 = (void*) _a13_obj;
 	vader_struct_std_collections$Set__vader_midir_BlockId_t* _a14_obj = (vader_struct_std_collections$Set__vader_midir_BlockId_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Set__vader_midir_BlockId_t));
-	vader_obj_header_init(_a14_obj, 1651u);
+	vader_obj_header_init(_a14_obj, 1669u);
 	_a14_obj->f_inner = t0;
 	l4 = (void*) _a14_obj;
 	vader_struct_vader_emit_bytecode$ScheduleHints_t* _a15_obj = (vader_struct_vader_emit_bytecode$ScheduleHints_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$ScheduleHints_t));
-	vader_obj_header_init(_a15_obj, 2156u);
+	vader_obj_header_init(_a15_obj, 2182u);
 	_a15_obj->f_skip_set = l2;
 	_a15_obj->f_skip_first_get = l3;
 	_a15_obj->f_skip_terminator_get = l4;
@@ -11186,7 +11222,7 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 	l4 = vader_midir$reverse_postorder(l0);
 	l5 = vader_midir$rpo_positions(l4, l3);
 	l6 = vader_midir$natural_loop_bodies(l0, l1, l2);
-	vader_array_t* _a0_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -11212,7 +11248,7 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 		((uint8_t*) _a4_slotarr->buf->slots)[vader_array_offset(_a4_slotarr) + (size_t) l14] = (uint8_t) true;
 		l11 = (l11 + INT64_C(1));
 	}
-	vader_array_t* _a5_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a5_arr->buf->slots)[vader_array_offset(_a5_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a5_arr;
 	vader_array_t* _a6_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -11269,15 +11305,15 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 					l26 = (int64_t) vader_string_byte_len(l25);
 					l27 = (void*) vader_buffer_new((size_t) (INT64_C(134) + l26));
 					l28 = INT64_C(0);
-					l28 = std_core$write_string_at(l27, l28, 2594u);
+					l28 = std_core$write_string_at(l27, l28, 2630u);
 					l28 = std_core$write_string_at(l27, l28, l25);
-					l28 = std_core$write_string_at(l27, l28, 381u);
+					l28 = std_core$write_string_at(l27, l28, 398u);
 					l29 = ((int64_t) (int32_t) l17);
 					l28 = std_core$write_int(l27, l28, l29);
-					l28 = std_core$write_string_at(l27, l28, 72u);
+					l28 = std_core$write_string_at(l27, l28, 78u);
 					l30 = ((int64_t) (int32_t) l13);
 					l28 = std_core$write_int(l27, l28, l30);
-					l28 = std_core$write_string_at(l27, l28, 148u);
+					l28 = std_core$write_string_at(l27, l28, 159u);
 					t3 = std_core$finish_buffer(l27, l28);
 					vader_host_std_core$Runtime$panic(t3);
 					vader_unreachable("a no-return call returned");
@@ -11289,7 +11325,7 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 		l12 = (l12 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a13_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a13_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a13_arr->buf->slots)[vader_array_offset(_a13_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a13_arr;
 	vader_array_t* _a14_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -11348,12 +11384,12 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 		}
 		l11 = (l11 + INT64_C(1));
 	}
-	vader_array_t* _a22_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a22_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a22_arr->buf->slots)[vader_array_offset(_a22_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a22_arr;
 	vader_array_t* _a23_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
 	l10 = (void*) _a23_arr;
-	vader_array_t* _a24_arr = vader_array_new(416u, 1u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a24_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_BOOL, 1122u);
 	((uint8_t*) _a24_arr->buf->slots)[vader_array_offset(_a24_arr) + 0u] = (uint8_t) false;
 	t0 = (void*) _a24_arr;
 	vader_array_t* _a25_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
@@ -11363,26 +11399,26 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 	} else {
 		l11 = INT64_C(0);
 	}
-	vader_array_t* _a26_arr = vader_array_reserve(387u, (int64_t) l11, VADER_ARRAY_KIND_REF, 419u);
+	vader_array_t* _a26_arr = vader_array_reserve(390u, (int64_t) l11, VADER_ARRAY_KIND_REF, 422u);
 	l32 = (void*) _a26_arr;
 	if ((INT64_C(0) < l3)) {
 		l11 = l3;
 	} else {
 		l11 = INT64_C(0);
 	}
-	vader_array_t* _a27_arr = vader_array_reserve(387u, (int64_t) l11, VADER_ARRAY_KIND_REF, 419u);
+	vader_array_t* _a27_arr = vader_array_reserve(390u, (int64_t) l11, VADER_ARRAY_KIND_REF, 422u);
 	l33 = (void*) _a27_arr;
-	vader_array_t* _a28_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a28_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a28_arr->buf->slots)[vader_array_offset(_a28_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a28_arr;
 	vader_array_t* _a29_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l3);
 	l34 = (void*) _a29_arr;
 	l11 = INT64_C(0);
 	while ((l11 < l3)) {
-		vader_array_t* _a30_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a30_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l35 = (void*) _a30_arr;
 		vader_array_push_ref((vader_array_t*) l32, l35);
-		vader_array_t* _a31_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+		vader_array_t* _a31_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 		l36 = (void*) _a31_arr;
 		vader_array_push_ref((vader_array_t*) l33, l36);
 		l11 = (l11 + INT64_C(1));
@@ -11534,7 +11570,7 @@ static void* vader_emit_bytecode$shape_of(void* l0, void* l1, void* l2) {
 		l11 = (l11 + INT64_C(1));
 	}
 	vader_struct_vader_emit_bytecode$StructureShape_t* _a48_obj = (vader_struct_vader_emit_bytecode$StructureShape_t*) vader_gc_alloc(sizeof(vader_struct_vader_emit_bytecode$StructureShape_t));
-	vader_obj_header_init(_a48_obj, 2159u);
+	vader_obj_header_init(_a48_obj, 2185u);
 	_a48_obj->f_rpo_index = l5;
 	_a48_obj->f_loop_header = l7;
 	_a48_obj->f_merge = l10;
@@ -11571,7 +11607,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_blocks));
-	vader_array_t* _a0_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a0_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l1);
@@ -11602,13 +11638,13 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 		l5 = (l5 + INT64_C(1));
 		VADER_POLL()
 	}
-	vader_array_t* _a5_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a5_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a5_arr->buf->slots)[vader_array_offset(_a5_arr) + 0u] = (int32_t) INT32_C(-1);
 	t0 = (void*) _a5_arr;
 	vader_array_t* _a6_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) l1);
 	l3 = (void*) _a6_arr;
 	l11 = false;
-	vader_array_t* _a7_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a7_arr = vader_array_new(422u, 0u, VADER_ARRAY_KIND_I32, 1127u);
 	l6 = (void*) _a7_arr;
 	l12 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_blocks;
 	l1 = vader_array_length(((vader_array_t*) l12));
@@ -11625,7 +11661,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 			l14 = ((vader_struct_vader_midir$BasicBlock_t*) l13)->f_terminator;
 			t2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$BasicBlock_t*) l13)->f_instructions));
 			if (t2 == INT64_C(0)) {
-				if ((l14 != NULL && ((vader_obj_header_t*) l14)->type_index == 2680u)) {
+				if ((l14 != NULL && ((vader_obj_header_t*) l14)->type_index == 2710u)) {
 					l9 = ((vader_struct_vader_midir$BasicBlock_t*) l13)->f_id;
 					vader_array_t* _a9_slotarr = ((vader_array_t*) l2);
 					VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
@@ -11685,7 +11721,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a12_slotarr, l10)
 			t0 = vader_array_ref_load_obj(_a12_slotarr->buf, vader_array_offset(_a12_slotarr) + (size_t) l10);
 			l14 = ((vader_struct_vader_midir$BasicBlock_t*) t0)->f_terminator;
-			if ((l14 != NULL && ((vader_obj_header_t*) l14)->type_index == 2680u)) {
+			if ((l14 != NULL && ((vader_obj_header_t*) l14)->type_index == 2710u)) {
 				l15 = l9;
 				vader_array_t* _a13_slotarr = ((vader_array_t*) l2);
 				VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
@@ -11710,7 +11746,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t2 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_blocks));
-	vader_array_t* _a15_arr = vader_array_reserve(821u, (int64_t) t2, VADER_ARRAY_KIND_REF, 2613u);
+	vader_array_t* _a15_arr = vader_array_reserve(827u, (int64_t) t2, VADER_ARRAY_KIND_REF, 2643u);
 	l2 = (void*) _a15_arr;
 	l6 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_blocks;
 	l1 = vader_array_length(((vader_array_t*) l6));
@@ -11726,7 +11762,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 		l20 = vader_emit_bytecode$retargeted(l3, l17);
 		l21 = ((vader_struct_vader_midir$BasicBlock_t*) l13)->f_span;
 		vader_struct_vader_midir$BasicBlock_t* _a17_obj = (vader_struct_vader_midir$BasicBlock_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$BasicBlock_t));
-		vader_obj_header_init(_a17_obj, 2613u);
+		vader_obj_header_init(_a17_obj, 2643u);
 		_a17_obj->f_id = l9;
 		_a17_obj->f_instructions = l14;
 		_a17_obj->f_terminator = l20;
@@ -11745,7 +11781,7 @@ static void* vader_emit_bytecode$skip_forwarding_blocks(void* l0) {
 	l14 = ((vader_struct_vader_midir$CFGFunction_t*) l3)->f_origin;
 	l3 = ((vader_struct_vader_midir$CFGFunction_t*) l3)->f_scalarised_results;
 	vader_struct_vader_midir$CFGFunction_t* _a18_obj = (vader_struct_vader_midir$CFGFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$CFGFunction_t));
-	vader_obj_header_init(_a18_obj, 2615u);
+	vader_obj_header_init(_a18_obj, 2645u);
 	_a18_obj->f_mangled = l23;
 	_a18_obj->f_params = l6;
 	_a18_obj->f_return_type = l12;
@@ -11765,6 +11801,7 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 	void* l7 = NULL;
 	void* l8 = NULL;
 	void* l14 = NULL;
+	void* l15 = NULL;
 	int64_t l2, l5, l9, l11;
 	bool l4;
 	int32_t l10, l12;
@@ -11772,8 +11809,8 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 	bool t0;
 	void* t1 = NULL;
 	int64_t t2;
-	static const vader_gc_shape_t gc_shape = { .nraw = 8u, .natoms = 1u };
-	void* gc_roots[9] = { &l0, &l1, &l3, &l6, &l7, &l8, &l14, &t1, &l13 };
+	static const vader_gc_shape_t gc_shape = { .nraw = 9u, .natoms = 1u };
+	void* gc_roots[10] = { &l0, &l1, &l3, &l6, &l7, &l8, &l14, &l15, &t1, &l13 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l0)->f_body;
@@ -11792,9 +11829,9 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 	if (!(l4)) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(893u, 0u, VADER_ARRAY_KIND_REF, 3200u);
+	vader_array_t* _a0_arr = vader_array_new(899u, 0u, VADER_ARRAY_KIND_REF, 3235u);
 	l6 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(419u, 1u, VADER_ARRAY_KIND_I32, 1124u);
+	vader_array_t* _a1_arr = vader_array_new(422u, 1u, VADER_ARRAY_KIND_I32, 1127u);
 	((int32_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int32_t) INT32_C(-1);
 	t1 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);
@@ -11812,7 +11849,7 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 			VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 			VADER_ARRAY_CHECK_INDEX(_a4_slotarr, l9)
 			t1 = vader_array_ref_load_obj(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l9);
-			if ((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 2013u)) {
+			if ((t1 != NULL && ((vader_obj_header_t*) t1)->type_index == 2039u)) {
 				t2 = vader_array_length(((vader_array_t*) l6));
 				l10 = ((int32_t) (int64_t) t2);
 				vader_array_t* _a5_slotarr = ((vader_array_t*) l7);
@@ -11854,9 +11891,10 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 	l4 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_is_main;
 	l8 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_signature;
 	l14 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_locals;
-	l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_source_pc;
+	l15 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_source_pc;
+	l7 = ((vader_struct_vader_core_bytecode$BcFunction_t*) l7)->f_inlined;
 	vader_struct_vader_core_bytecode$BcFunction_t* _a9_obj = (vader_struct_vader_core_bytecode$BcFunction_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcFunction_t));
-	vader_obj_header_init(_a9_obj, 1897u);
+	vader_obj_header_init(_a9_obj, 1922u);
 	_a9_obj->f_name = l13;
 	_a9_obj->f_is_main = l4;
 	_a9_obj->f_signature = l8;
@@ -11864,7 +11902,8 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 	_a9_obj->f_body = l6;
 	_a9_obj->f_debug = l3;
 	_a9_obj->f_jump_table = l1;
-	_a9_obj->f_source_pc = l7;
+	_a9_obj->f_source_pc = l15;
+	_a9_obj->f_inlined = l7;
 	t1 = (void*) _a9_obj;
 	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -11872,7 +11911,7 @@ static void* vader_emit_bytecode$strip_self_copies(void* l0) {
 static void* vader_emit_bytecode$struct_decl_of(void* l0) {
 	void* l1;
 	l1 = ((vader_struct_vader_core_mono$MonoEntry_t*) l0)->f_decl;
-	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1799u))) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1821u))) {
 		return vader_box_obj(0u, NULL).payload.obj;
 	}
 	return l1;
@@ -11906,16 +11945,16 @@ static void vader_emit_bytecode$structure_function(void* l0) {
 	l6 = (int64_t) vader_string_byte_len(l5);
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(87) + l6));
 	l6 = INT64_C(0);
-	l6 = std_core$write_string_at(l1, l6, 2594u);
+	l6 = std_core$write_string_at(l1, l6, 2630u);
 	l6 = std_core$write_string_at(l1, l6, l5);
-	l6 = std_core$write_string_at(l1, l6, 380u);
+	l6 = std_core$write_string_at(l1, l6, 397u);
 	vader_array_t* _a0_slotarr = ((vader_array_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_pending);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
 	t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT32_C(0));
 	l7 = ((int64_t) (int32_t) ((vader_struct_vader_emit_bytecode$PendingBranch_t*) t1)->f_target_blk);
 	l6 = std_core$write_int(l1, l6, l7);
-	l6 = std_core$write_string_at(l1, l6, 169u);
+	l6 = std_core$write_string_at(l1, l6, 180u);
 	t2 = std_core$finish_buffer(l1, l6);
 	vader_host_std_core$Runtime$panic(t2);
 	vader_unreachable("a no-return call returned");
@@ -11940,7 +11979,7 @@ static bool vader_emit_bytecode$tests_its_exit(void* l0, void* l1, int32_t l2) {
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l5)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l5);
 	l4 = ((vader_struct_vader_midir$BasicBlock_t*) t0)->f_terminator;
-	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2681u)) {
+	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2711u)) {
 		l5 = ((vader_struct_vader_midir$TermCondBranch_t*) l4)->f_then_block;
 		t1 = std_collections$Set$std_core$Contains$contains__vader_midir_BlockId(l3, l5);
 		if (!(t1)) {
@@ -12002,36 +12041,36 @@ static void* vader_emit_bytecode$try_fold_arith(void* l0, void* l1) {
 	t0 = vader_array_length(((vader_array_t*) l1));
 	l2 = vader_chk_sub(i64, t0, INT64_C(2));
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l2);
-	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1970u)) {
-		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1970u)) {
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1965u)) {
+	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1995u)) {
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1995u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1990u)) {
 				l5 = ((vader_struct_vader_core_bytecode$I32Const_t*) l4)->f_value;
 				l6 = ((vader_struct_vader_core_bytecode$I32Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I32Const_t* _a1_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-				vader_obj_header_init(_a1_obj, 1970u);
+				vader_obj_header_init(_a1_obj, 1995u);
 				_a1_obj->f_value = (l5 + l6);
 				t1 = (void*) _a1_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1984u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2009u)) {
 				l5 = ((vader_struct_vader_core_bytecode$I32Const_t*) l4)->f_value;
 				l6 = ((vader_struct_vader_core_bytecode$I32Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I32Const_t* _a2_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-				vader_obj_header_init(_a2_obj, 1970u);
+				vader_obj_header_init(_a2_obj, 1995u);
 				_a2_obj->f_value = (l5 - l6);
 				t1 = (void*) _a2_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1978u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2003u)) {
 				l5 = ((vader_struct_vader_core_bytecode$I32Const_t*) l4)->f_value;
 				l6 = ((vader_struct_vader_core_bytecode$I32Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I32Const_t* _a3_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-				vader_obj_header_init(_a3_obj, 1970u);
+				vader_obj_header_init(_a3_obj, 1995u);
 				_a3_obj->f_value = (l5 * l6);
 				t1 = (void*) _a3_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1933u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1958u)) {
 				t2 = ((vader_struct_vader_core_bytecode$I32Const_t*) l4)->f_value;
 				l2 = ((int64_t) (int32_t) t2);
 				t2 = ((vader_struct_vader_core_bytecode$I32Const_t*) l3)->f_value;
@@ -12044,43 +12083,43 @@ static void* vader_emit_bytecode$try_fold_arith(void* l0, void* l1) {
 				}
 				t0 = ((int64_t) l10.payload.i);
 				vader_struct_vader_core_bytecode$I32Const_t* _a4_obj = (vader_struct_vader_core_bytecode$I32Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I32Const_t));
-				vader_obj_header_init(_a4_obj, 1970u);
+				vader_obj_header_init(_a4_obj, 1995u);
 				_a4_obj->f_value = ((int32_t) (int64_t) t0);
 				t1 = (void*) _a4_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 		}
 	}
-	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1990u)) {
-		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1990u)) {
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1985u)) {
+	if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2015u)) {
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2015u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2010u)) {
 				l2 = ((vader_struct_vader_core_bytecode$I64Const_t*) l4)->f_value;
 				l7 = ((vader_struct_vader_core_bytecode$I64Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I64Const_t* _a5_obj = (vader_struct_vader_core_bytecode$I64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I64Const_t));
-				vader_obj_header_init(_a5_obj, 1990u);
+				vader_obj_header_init(_a5_obj, 2015u);
 				_a5_obj->f_value = (l2 + l7);
 				t1 = (void*) _a5_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2004u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2029u)) {
 				l2 = ((vader_struct_vader_core_bytecode$I64Const_t*) l4)->f_value;
 				l7 = ((vader_struct_vader_core_bytecode$I64Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I64Const_t* _a6_obj = (vader_struct_vader_core_bytecode$I64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I64Const_t));
-				vader_obj_header_init(_a6_obj, 1990u);
+				vader_obj_header_init(_a6_obj, 2015u);
 				_a6_obj->f_value = (l2 - l7);
 				t1 = (void*) _a6_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1998u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2023u)) {
 				l2 = ((vader_struct_vader_core_bytecode$I64Const_t*) l4)->f_value;
 				l7 = ((vader_struct_vader_core_bytecode$I64Const_t*) l3)->f_value;
 				vader_struct_vader_core_bytecode$I64Const_t* _a7_obj = (vader_struct_vader_core_bytecode$I64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I64Const_t));
-				vader_obj_header_init(_a7_obj, 1990u);
+				vader_obj_header_init(_a7_obj, 2015u);
 				_a7_obj->f_value = (l2 * l7);
 				t1 = (void*) _a7_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1933u)) {
+			if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1958u)) {
 				l8 = ((vader_struct_vader_core_bytecode$CheckedArith_t*) l0)->f_op;
 				l9 = ((vader_struct_vader_core_bytecode$CheckedArith_t*) l0)->f_kind;
 				l2 = ((vader_struct_vader_core_bytecode$I64Const_t*) l4)->f_value;
@@ -12091,7 +12130,7 @@ static void* vader_emit_bytecode$try_fold_arith(void* l0, void* l1) {
 				}
 				t0 = ((int64_t) l10.payload.i);
 				vader_struct_vader_core_bytecode$I64Const_t* _a8_obj = (vader_struct_vader_core_bytecode$I64Const_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$I64Const_t));
-				vader_obj_header_init(_a8_obj, 1990u);
+				vader_obj_header_init(_a8_obj, 2015u);
 				_a8_obj->f_value = t0;
 				t1 = (void*) _a8_obj;
 				{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -12104,48 +12143,48 @@ static void* vader_emit_bytecode$try_fold_arith(void* l0, void* l1) {
 
 static int32_t vader_emit_bytecode$type_index_of(void* l0) {
 	int32_t l1;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2040u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2066u)) {
 		l1 = ((vader_struct_vader_core_bytecode$StructNew_t*) l0)->f_type_id;
 		return l1;
 	}
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2039u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2065u)) {
 		l1 = ((vader_struct_vader_core_bytecode$StructGet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2041u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2067u)) {
 		l1 = ((vader_struct_vader_core_bytecode$StructSet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2056u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2082u)) {
 		l1 = ((vader_struct_vader_core_bytecode$UnionFieldGet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2057u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2083u)) {
 		l1 = ((vader_struct_vader_core_bytecode$UnionFieldSet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1884u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1909u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArrayNew_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1882u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1907u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArrayGet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1890u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1915u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArraySet_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1885u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1910u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArrayPush_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2042u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2068u)) {
 		l1 = ((vader_struct_vader_core_bytecode$TypeCheck_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2043u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2069u)) {
 		l1 = ((vader_struct_vader_core_bytecode$TypeConst_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1931u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1956u)) {
 		l1 = ((vader_struct_vader_core_bytecode$CallIndirect_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2015u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2041u)) {
 		l1 = ((vader_struct_vader_core_bytecode$MakeClosure_t*) l0)->f_env_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1962u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1987u)) {
 		l1 = ((vader_struct_vader_core_bytecode$FnRef_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1891u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1916u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArraySlice_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1889u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1914u)) {
 		l1 = ((vader_struct_vader_core_bytecode$ArrayReserve_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2018u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2044u)) {
 		l1 = ((vader_struct_vader_core_bytecode$RefCast_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2021u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2047u)) {
 		l1 = ((vader_struct_vader_core_bytecode$Retag_t*) l0)->f_type_id;
-	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1936u)) {
+	} else if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1961u)) {
 		l1 = ((vader_struct_vader_core_bytecode$DataConst_t*) l0)->f_type_id;
 	} else {
-		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1880u || ((vader_obj_header_t*) l0)->type_index == 1881u || ((vader_obj_header_t*) l0)->type_index == 1883u || ((vader_obj_header_t*) l0)->type_index == 1886u || ((vader_obj_header_t*) l0)->type_index == 1887u || ((vader_obj_header_t*) l0)->type_index == 1888u || ((vader_obj_header_t*) l0)->type_index == 1914u || ((vader_obj_header_t*) l0)->type_index == 1915u || ((vader_obj_header_t*) l0)->type_index == 1916u || ((vader_obj_header_t*) l0)->type_index == 1917u || ((vader_obj_header_t*) l0)->type_index == 1918u || ((vader_obj_header_t*) l0)->type_index == 1919u || ((vader_obj_header_t*) l0)->type_index == 1920u || ((vader_obj_header_t*) l0)->type_index == 1921u || ((vader_obj_header_t*) l0)->type_index == 1922u || ((vader_obj_header_t*) l0)->type_index == 1923u || ((vader_obj_header_t*) l0)->type_index == 1924u || ((vader_obj_header_t*) l0)->type_index == 1925u || ((vader_obj_header_t*) l0)->type_index == 1929u || ((vader_obj_header_t*) l0)->type_index == 1930u || ((vader_obj_header_t*) l0)->type_index == 1932u || ((vader_obj_header_t*) l0)->type_index == 1933u || ((vader_obj_header_t*) l0)->type_index == 1934u || ((vader_obj_header_t*) l0)->type_index == 1935u || ((vader_obj_header_t*) l0)->type_index == 1938u || ((vader_obj_header_t*) l0)->type_index == 1939u || ((vader_obj_header_t*) l0)->type_index == 1940u || ((vader_obj_header_t*) l0)->type_index == 1941u || ((vader_obj_header_t*) l0)->type_index == 1942u || ((vader_obj_header_t*) l0)->type_index == 1943u || ((vader_obj_header_t*) l0)->type_index == 1944u || ((vader_obj_header_t*) l0)->type_index == 1945u || ((vader_obj_header_t*) l0)->type_index == 1946u || ((vader_obj_header_t*) l0)->type_index == 1947u || ((vader_obj_header_t*) l0)->type_index == 1948u || ((vader_obj_header_t*) l0)->type_index == 1949u || ((vader_obj_header_t*) l0)->type_index == 1950u || ((vader_obj_header_t*) l0)->type_index == 1951u || ((vader_obj_header_t*) l0)->type_index == 1952u || ((vader_obj_header_t*) l0)->type_index == 1953u || ((vader_obj_header_t*) l0)->type_index == 1954u || ((vader_obj_header_t*) l0)->type_index == 1955u || ((vader_obj_header_t*) l0)->type_index == 1956u || ((vader_obj_header_t*) l0)->type_index == 1957u || ((vader_obj_header_t*) l0)->type_index == 1958u || ((vader_obj_header_t*) l0)->type_index == 1959u || ((vader_obj_header_t*) l0)->type_index == 1960u || ((vader_obj_header_t*) l0)->type_index == 1961u || ((vader_obj_header_t*) l0)->type_index == 1963u || ((vader_obj_header_t*) l0)->type_index == 1964u || ((vader_obj_header_t*) l0)->type_index == 1965u || ((vader_obj_header_t*) l0)->type_index == 1966u || ((vader_obj_header_t*) l0)->type_index == 1967u || ((vader_obj_header_t*) l0)->type_index == 1968u || ((vader_obj_header_t*) l0)->type_index == 1969u || ((vader_obj_header_t*) l0)->type_index == 1970u || ((vader_obj_header_t*) l0)->type_index == 1971u || ((vader_obj_header_t*) l0)->type_index == 1972u || ((vader_obj_header_t*) l0)->type_index == 1973u || ((vader_obj_header_t*) l0)->type_index == 1974u || ((vader_obj_header_t*) l0)->type_index == 1975u || ((vader_obj_header_t*) l0)->type_index == 1976u || ((vader_obj_header_t*) l0)->type_index == 1977u || ((vader_obj_header_t*) l0)->type_index == 1978u || ((vader_obj_header_t*) l0)->type_index == 1979u || ((vader_obj_header_t*) l0)->type_index == 1980u || ((vader_obj_header_t*) l0)->type_index == 1981u || ((vader_obj_header_t*) l0)->type_index == 1982u || ((vader_obj_header_t*) l0)->type_index == 1983u || ((vader_obj_header_t*) l0)->type_index == 1984u || ((vader_obj_header_t*) l0)->type_index == 1985u || ((vader_obj_header_t*) l0)->type_index == 1986u || ((vader_obj_header_t*) l0)->type_index == 1987u || ((vader_obj_header_t*) l0)->type_index == 1988u || ((vader_obj_header_t*) l0)->type_index == 1989u || ((vader_obj_header_t*) l0)->type_index == 1990u || ((vader_obj_header_t*) l0)->type_index == 1991u || ((vader_obj_header_t*) l0)->type_index == 1992u || ((vader_obj_header_t*) l0)->type_index == 1993u || ((vader_obj_header_t*) l0)->type_index == 1994u || ((vader_obj_header_t*) l0)->type_index == 1995u || ((vader_obj_header_t*) l0)->type_index == 1996u || ((vader_obj_header_t*) l0)->type_index == 1997u || ((vader_obj_header_t*) l0)->type_index == 1998u || ((vader_obj_header_t*) l0)->type_index == 1999u || ((vader_obj_header_t*) l0)->type_index == 2000u || ((vader_obj_header_t*) l0)->type_index == 2001u || ((vader_obj_header_t*) l0)->type_index == 2002u || ((vader_obj_header_t*) l0)->type_index == 2003u || ((vader_obj_header_t*) l0)->type_index == 2004u || ((vader_obj_header_t*) l0)->type_index == 2005u || ((vader_obj_header_t*) l0)->type_index == 2007u || ((vader_obj_header_t*) l0)->type_index == 2008u || ((vader_obj_header_t*) l0)->type_index == 2009u || ((vader_obj_header_t*) l0)->type_index == 2010u || ((vader_obj_header_t*) l0)->type_index == 2011u || ((vader_obj_header_t*) l0)->type_index == 2012u || ((vader_obj_header_t*) l0)->type_index == 2013u || ((vader_obj_header_t*) l0)->type_index == 2014u || ((vader_obj_header_t*) l0)->type_index == 2016u || ((vader_obj_header_t*) l0)->type_index == 2017u || ((vader_obj_header_t*) l0)->type_index == 2019u || ((vader_obj_header_t*) l0)->type_index == 2020u || ((vader_obj_header_t*) l0)->type_index == 2022u || ((vader_obj_header_t*) l0)->type_index == 2024u || ((vader_obj_header_t*) l0)->type_index == 2026u || ((vader_obj_header_t*) l0)->type_index == 2027u || ((vader_obj_header_t*) l0)->type_index == 2028u || ((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2030u || ((vader_obj_header_t*) l0)->type_index == 2031u || ((vader_obj_header_t*) l0)->type_index == 2032u || ((vader_obj_header_t*) l0)->type_index == 2033u || ((vader_obj_header_t*) l0)->type_index == 2034u || ((vader_obj_header_t*) l0)->type_index == 2035u || ((vader_obj_header_t*) l0)->type_index == 2036u || ((vader_obj_header_t*) l0)->type_index == 2037u || ((vader_obj_header_t*) l0)->type_index == 2038u || ((vader_obj_header_t*) l0)->type_index == 2044u || ((vader_obj_header_t*) l0)->type_index == 2045u || ((vader_obj_header_t*) l0)->type_index == 2046u || ((vader_obj_header_t*) l0)->type_index == 2047u || ((vader_obj_header_t*) l0)->type_index == 2048u || ((vader_obj_header_t*) l0)->type_index == 2049u || ((vader_obj_header_t*) l0)->type_index == 2050u || ((vader_obj_header_t*) l0)->type_index == 2051u || ((vader_obj_header_t*) l0)->type_index == 2052u || ((vader_obj_header_t*) l0)->type_index == 2053u || ((vader_obj_header_t*) l0)->type_index == 2054u || ((vader_obj_header_t*) l0)->type_index == 2055u || ((vader_obj_header_t*) l0)->type_index == 2058u || ((vader_obj_header_t*) l0)->type_index == 2059u || ((vader_obj_header_t*) l0)->type_index == 2060u)))) {
+		if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 1905u || ((vader_obj_header_t*) l0)->type_index == 1906u || ((vader_obj_header_t*) l0)->type_index == 1908u || ((vader_obj_header_t*) l0)->type_index == 1911u || ((vader_obj_header_t*) l0)->type_index == 1912u || ((vader_obj_header_t*) l0)->type_index == 1913u || ((vader_obj_header_t*) l0)->type_index == 1939u || ((vader_obj_header_t*) l0)->type_index == 1940u || ((vader_obj_header_t*) l0)->type_index == 1941u || ((vader_obj_header_t*) l0)->type_index == 1942u || ((vader_obj_header_t*) l0)->type_index == 1943u || ((vader_obj_header_t*) l0)->type_index == 1944u || ((vader_obj_header_t*) l0)->type_index == 1945u || ((vader_obj_header_t*) l0)->type_index == 1946u || ((vader_obj_header_t*) l0)->type_index == 1947u || ((vader_obj_header_t*) l0)->type_index == 1948u || ((vader_obj_header_t*) l0)->type_index == 1949u || ((vader_obj_header_t*) l0)->type_index == 1950u || ((vader_obj_header_t*) l0)->type_index == 1954u || ((vader_obj_header_t*) l0)->type_index == 1955u || ((vader_obj_header_t*) l0)->type_index == 1957u || ((vader_obj_header_t*) l0)->type_index == 1958u || ((vader_obj_header_t*) l0)->type_index == 1959u || ((vader_obj_header_t*) l0)->type_index == 1960u || ((vader_obj_header_t*) l0)->type_index == 1963u || ((vader_obj_header_t*) l0)->type_index == 1964u || ((vader_obj_header_t*) l0)->type_index == 1965u || ((vader_obj_header_t*) l0)->type_index == 1966u || ((vader_obj_header_t*) l0)->type_index == 1967u || ((vader_obj_header_t*) l0)->type_index == 1968u || ((vader_obj_header_t*) l0)->type_index == 1969u || ((vader_obj_header_t*) l0)->type_index == 1970u || ((vader_obj_header_t*) l0)->type_index == 1971u || ((vader_obj_header_t*) l0)->type_index == 1972u || ((vader_obj_header_t*) l0)->type_index == 1973u || ((vader_obj_header_t*) l0)->type_index == 1974u || ((vader_obj_header_t*) l0)->type_index == 1975u || ((vader_obj_header_t*) l0)->type_index == 1976u || ((vader_obj_header_t*) l0)->type_index == 1977u || ((vader_obj_header_t*) l0)->type_index == 1978u || ((vader_obj_header_t*) l0)->type_index == 1979u || ((vader_obj_header_t*) l0)->type_index == 1980u || ((vader_obj_header_t*) l0)->type_index == 1981u || ((vader_obj_header_t*) l0)->type_index == 1982u || ((vader_obj_header_t*) l0)->type_index == 1983u || ((vader_obj_header_t*) l0)->type_index == 1984u || ((vader_obj_header_t*) l0)->type_index == 1985u || ((vader_obj_header_t*) l0)->type_index == 1986u || ((vader_obj_header_t*) l0)->type_index == 1988u || ((vader_obj_header_t*) l0)->type_index == 1989u || ((vader_obj_header_t*) l0)->type_index == 1990u || ((vader_obj_header_t*) l0)->type_index == 1991u || ((vader_obj_header_t*) l0)->type_index == 1992u || ((vader_obj_header_t*) l0)->type_index == 1993u || ((vader_obj_header_t*) l0)->type_index == 1994u || ((vader_obj_header_t*) l0)->type_index == 1995u || ((vader_obj_header_t*) l0)->type_index == 1996u || ((vader_obj_header_t*) l0)->type_index == 1997u || ((vader_obj_header_t*) l0)->type_index == 1998u || ((vader_obj_header_t*) l0)->type_index == 1999u || ((vader_obj_header_t*) l0)->type_index == 2000u || ((vader_obj_header_t*) l0)->type_index == 2001u || ((vader_obj_header_t*) l0)->type_index == 2002u || ((vader_obj_header_t*) l0)->type_index == 2003u || ((vader_obj_header_t*) l0)->type_index == 2004u || ((vader_obj_header_t*) l0)->type_index == 2005u || ((vader_obj_header_t*) l0)->type_index == 2006u || ((vader_obj_header_t*) l0)->type_index == 2007u || ((vader_obj_header_t*) l0)->type_index == 2008u || ((vader_obj_header_t*) l0)->type_index == 2009u || ((vader_obj_header_t*) l0)->type_index == 2010u || ((vader_obj_header_t*) l0)->type_index == 2011u || ((vader_obj_header_t*) l0)->type_index == 2012u || ((vader_obj_header_t*) l0)->type_index == 2013u || ((vader_obj_header_t*) l0)->type_index == 2014u || ((vader_obj_header_t*) l0)->type_index == 2015u || ((vader_obj_header_t*) l0)->type_index == 2016u || ((vader_obj_header_t*) l0)->type_index == 2017u || ((vader_obj_header_t*) l0)->type_index == 2018u || ((vader_obj_header_t*) l0)->type_index == 2019u || ((vader_obj_header_t*) l0)->type_index == 2020u || ((vader_obj_header_t*) l0)->type_index == 2021u || ((vader_obj_header_t*) l0)->type_index == 2022u || ((vader_obj_header_t*) l0)->type_index == 2023u || ((vader_obj_header_t*) l0)->type_index == 2024u || ((vader_obj_header_t*) l0)->type_index == 2025u || ((vader_obj_header_t*) l0)->type_index == 2026u || ((vader_obj_header_t*) l0)->type_index == 2027u || ((vader_obj_header_t*) l0)->type_index == 2028u || ((vader_obj_header_t*) l0)->type_index == 2029u || ((vader_obj_header_t*) l0)->type_index == 2030u || ((vader_obj_header_t*) l0)->type_index == 2033u || ((vader_obj_header_t*) l0)->type_index == 2034u || ((vader_obj_header_t*) l0)->type_index == 2035u || ((vader_obj_header_t*) l0)->type_index == 2036u || ((vader_obj_header_t*) l0)->type_index == 2037u || ((vader_obj_header_t*) l0)->type_index == 2038u || ((vader_obj_header_t*) l0)->type_index == 2039u || ((vader_obj_header_t*) l0)->type_index == 2040u || ((vader_obj_header_t*) l0)->type_index == 2042u || ((vader_obj_header_t*) l0)->type_index == 2043u || ((vader_obj_header_t*) l0)->type_index == 2045u || ((vader_obj_header_t*) l0)->type_index == 2046u || ((vader_obj_header_t*) l0)->type_index == 2048u || ((vader_obj_header_t*) l0)->type_index == 2050u || ((vader_obj_header_t*) l0)->type_index == 2052u || ((vader_obj_header_t*) l0)->type_index == 2053u || ((vader_obj_header_t*) l0)->type_index == 2054u || ((vader_obj_header_t*) l0)->type_index == 2055u || ((vader_obj_header_t*) l0)->type_index == 2056u || ((vader_obj_header_t*) l0)->type_index == 2057u || ((vader_obj_header_t*) l0)->type_index == 2058u || ((vader_obj_header_t*) l0)->type_index == 2059u || ((vader_obj_header_t*) l0)->type_index == 2060u || ((vader_obj_header_t*) l0)->type_index == 2061u || ((vader_obj_header_t*) l0)->type_index == 2062u || ((vader_obj_header_t*) l0)->type_index == 2063u || ((vader_obj_header_t*) l0)->type_index == 2064u || ((vader_obj_header_t*) l0)->type_index == 2070u || ((vader_obj_header_t*) l0)->type_index == 2071u || ((vader_obj_header_t*) l0)->type_index == 2072u || ((vader_obj_header_t*) l0)->type_index == 2073u || ((vader_obj_header_t*) l0)->type_index == 2074u || ((vader_obj_header_t*) l0)->type_index == 2075u || ((vader_obj_header_t*) l0)->type_index == 2076u || ((vader_obj_header_t*) l0)->type_index == 2077u || ((vader_obj_header_t*) l0)->type_index == 2078u || ((vader_obj_header_t*) l0)->type_index == 2079u || ((vader_obj_header_t*) l0)->type_index == 2080u || ((vader_obj_header_t*) l0)->type_index == 2081u || ((vader_obj_header_t*) l0)->type_index == 2084u || ((vader_obj_header_t*) l0)->type_index == 2085u || ((vader_obj_header_t*) l0)->type_index == 2086u)))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l1 = INT32_C(-1);
@@ -12165,7 +12204,7 @@ static void* vader_emit_bytecode$typed_intrinsic_op(void* l0, void* l1, void* l2
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_midir$InstrIntrinsic_t*) l2)->f_dst;
-	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1889u)) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 1914u)) {
 		if (!(l3.tag == 0u)) {
 			l4 = ((vader_struct_vader_midir$CFGFunction_t*) ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_fn_)->f_locals;
 			t0 = ((int32_t) l3.payload.i);
@@ -12178,7 +12217,7 @@ static void* vader_emit_bytecode$typed_intrinsic_op(void* l0, void* l1, void* l2
 			l6 = ((vader_struct_vader_emit_bytecode$FnEmitCfg_t*) l0)->f_project;
 			t0 = vader_emit_bytecode$intern_box_tag(l4, l6);
 			vader_struct_vader_core_bytecode$ArrayReserve_t* _a1_obj = (vader_struct_vader_core_bytecode$ArrayReserve_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$ArrayReserve_t));
-			vader_obj_header_init(_a1_obj, 1889u);
+			vader_obj_header_init(_a1_obj, 1914u);
 			_a1_obj->f_type_id = t0;
 			t1 = (void*) _a1_obj;
 			{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -12238,7 +12277,7 @@ static void vader_emit_bytecode$visit_type(int32_t l0, void* l1, void* l2) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l0)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l0);
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1907u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1932u)) {
 		l6 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l5)->f_fields;
 		l3 = vader_array_length(((vader_array_t*) l6));
 		l4 = INT64_C(0);
@@ -12252,7 +12291,7 @@ static void vader_emit_bytecode$visit_type(int32_t l0, void* l1, void* l2) {
 			VADER_POLL()
 		}
 	}
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1908u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1933u)) {
 		l6 = ((vader_struct_vader_core_bytecode$BcUnion_t*) l5)->f_variants;
 		l3 = vader_array_length(((vader_array_t*) l6));
 		l4 = INT64_C(0);
@@ -12265,13 +12304,13 @@ static void vader_emit_bytecode$visit_type(int32_t l0, void* l1, void* l2) {
 			VADER_POLL()
 		}
 	}
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1893u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1918u)) {
 		t2 = ((vader_struct_vader_core_bytecode$BcArray_t*) l5)->f_element;
 		vader_emit_bytecode$visit_type(t2, l1, l2);
 		t2 = ((vader_struct_vader_core_bytecode$BcArray_t*) l5)->f_held;
 		vader_emit_bytecode$visit_type(t2, l1, l2);
 	}
-	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1896u)) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1921u)) {
 		l6 = ((vader_struct_vader_core_bytecode$BcFn_t*) l5)->f_params;
 		l3 = vader_array_length(((vader_array_t*) l6));
 		l4 = INT64_C(0);
@@ -12315,14 +12354,14 @@ static void* vader_emit_bytecode$with_param_decorators(void* l0, void* l1, void*
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l3 = ((vader_struct_vader_core_mono$MonoEntry_t*) l1)->f_decl;
-	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1755u))) {
+	if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 1777u))) {
 		{ void* __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a0_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a1_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l5 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(416u, 0u, VADER_ARRAY_KIND_BOOL, 1119u);
+	vader_array_t* _a2_arr = vader_array_new(419u, 0u, VADER_ARRAY_KIND_BOOL, 1122u);
 	l6 = (void*) _a2_arr;
 	l7 = INT64_C(0);
 	l8 = vader_array_length(((vader_array_t*) ((vader_struct_toolchain_ast$FnDecl_t*) l3)->f_params));
@@ -12369,7 +12408,7 @@ static void* vader_emit_bytecode$with_param_decorators(void* l0, void* l1, void*
 	l21 = ((vader_struct_vader_core_bytecode$BcSignature_t*) l14)->f_param_by_address;
 	l14 = ((vader_struct_vader_core_bytecode$BcSignature_t*) l14)->f_param_reads_without_const;
 	vader_struct_vader_core_bytecode$BcSignature_t* _a6_obj = (vader_struct_vader_core_bytecode$BcSignature_t*) vader_gc_alloc(sizeof(vader_struct_vader_core_bytecode$BcSignature_t));
-	vader_obj_header_init(_a6_obj, 1905u);
+	vader_obj_header_init(_a6_obj, 1930u);
 	_a6_obj->f_params = l15;
 	_a6_obj->f_results = l16;
 	_a6_obj->f_param_types = l17;

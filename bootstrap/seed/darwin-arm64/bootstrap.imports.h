@@ -7,6 +7,10 @@ typedef struct vader_struct_system_posix$LinuxArm64Stat_t vader_struct_system_po
 typedef struct vader_struct_system_posix$LinuxDirent_t vader_struct_system_posix$LinuxDirent_t;
 typedef struct vader_struct_system_posix$LinuxX86Stat_t vader_struct_system_posix$LinuxX86Stat_t;
 typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
+typedef struct vader_struct_system_posix$Winsize_t vader_struct_system_posix$Winsize_t;
+typedef struct vader_struct_system_windows$ConsoleScreenBufferInfo_t vader_struct_system_windows$ConsoleScreenBufferInfo_t;
+typedef struct vader_struct_system_windows$Coord_t vader_struct_system_windows$Coord_t;
+typedef struct vader_struct_system_windows$SmallRect_t vader_struct_system_windows$SmallRect_t;
 
 struct vader_struct_system_posix$DarwinDirent_t {
 	vader_obj_header_t header;
@@ -77,6 +81,33 @@ struct vader_struct_system_posix$Timespec_t {
 	int64_t f_tv_sec;
 	int64_t f_tv_nsec;
 };
+struct vader_struct_system_posix$Winsize_t {
+	vader_obj_header_t header;
+	uint16_t f_ws_row;
+	uint16_t f_ws_col;
+	uint16_t f_ws_xpixel;
+	uint16_t f_ws_ypixel;
+};
+struct vader_struct_system_windows$ConsoleScreenBufferInfo_t {
+	vader_obj_header_t header;
+	void* f_dwSize;
+	void* f_dwCursorPosition;
+	uint16_t f_wAttributes;
+	void* f_srWindow;
+	void* f_dwMaximumWindowSize;
+};
+struct vader_struct_system_windows$Coord_t {
+	vader_obj_header_t header;
+	int16_t f_X;
+	int16_t f_Y;
+};
+struct vader_struct_system_windows$SmallRect_t {
+	vader_obj_header_t header;
+	int16_t f_Left;
+	int16_t f_Top;
+	int16_t f_Right;
+	int16_t f_Bottom;
+};
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <time.h>
@@ -85,6 +116,8 @@ struct vader_struct_system_posix$Timespec_t {
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <sys/resource.h>
+#include <sys/ioctl.h>
+#include <termios.h>
 #include <unistd.h>
 #include "vader.h"
 #include <mach-o/dyld.h>
@@ -176,6 +209,20 @@ _Static_assert(((__typeof__(((struct timespec*) 0)->tv_sec)) -1 < 0) == 1, "stru
 _Static_assert(sizeof(((struct timespec*) 0)->tv_nsec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_nsec), "struct timespec.tv_nsec");
 _Static_assert(__builtin_offsetof(struct timespec, tv_nsec) == 8, "struct timespec.tv_nsec offset");
 _Static_assert(((__typeof__(((struct timespec*) 0)->tv_nsec)) -1 < 0) == 1, "struct timespec.tv_nsec signedness");
+_Static_assert(8 <= sizeof(struct winsize), "struct winsize prefix");
+_Static_assert(sizeof(struct winsize) <= 4096, "struct winsize fits the interpreter block");
+_Static_assert(sizeof(((struct winsize*) 0)->ws_row) == sizeof(((vader_struct_system_posix$Winsize_t*) 0)->f_ws_row), "struct winsize.ws_row");
+_Static_assert(__builtin_offsetof(struct winsize, ws_row) == 0, "struct winsize.ws_row offset");
+_Static_assert(((__typeof__(((struct winsize*) 0)->ws_row)) -1 < 0) == 0, "struct winsize.ws_row signedness");
+_Static_assert(sizeof(((struct winsize*) 0)->ws_col) == sizeof(((vader_struct_system_posix$Winsize_t*) 0)->f_ws_col), "struct winsize.ws_col");
+_Static_assert(__builtin_offsetof(struct winsize, ws_col) == 2, "struct winsize.ws_col offset");
+_Static_assert(((__typeof__(((struct winsize*) 0)->ws_col)) -1 < 0) == 0, "struct winsize.ws_col signedness");
+_Static_assert(sizeof(((struct winsize*) 0)->ws_xpixel) == sizeof(((vader_struct_system_posix$Winsize_t*) 0)->f_ws_xpixel), "struct winsize.ws_xpixel");
+_Static_assert(__builtin_offsetof(struct winsize, ws_xpixel) == 4, "struct winsize.ws_xpixel offset");
+_Static_assert(((__typeof__(((struct winsize*) 0)->ws_xpixel)) -1 < 0) == 0, "struct winsize.ws_xpixel signedness");
+_Static_assert(sizeof(((struct winsize*) 0)->ws_ypixel) == sizeof(((vader_struct_system_posix$Winsize_t*) 0)->f_ws_ypixel), "struct winsize.ws_ypixel");
+_Static_assert(__builtin_offsetof(struct winsize, ws_ypixel) == 6, "struct winsize.ws_ypixel offset");
+_Static_assert(((__typeof__(((struct winsize*) 0)->ws_ypixel)) -1 < 0) == 0, "struct winsize.ws_ypixel signedness");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -184,18 +231,18 @@ static inline void* vader_host___c_struct_at_system_posix_DarwinDirent(int64_t a
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$DarwinDirent_t* obj0 = NULL;
 	obj0 = (vader_struct_system_posix$DarwinDirent_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$DarwinDirent_t));
-	vader_obj_header_init(obj0, 1712u);
+	vader_obj_header_init(obj0, 1730u);
 	obj0->f_d_ino = (__typeof__(obj0->f_d_ino)) r.d_ino;
 	obj0->f_d_seekoff = (__typeof__(obj0->f_d_seekoff)) r.d_seekoff;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;
 	obj0->f_d_namlen = (__typeof__(obj0->f_d_namlen)) r.d_namlen;
 	obj0->f_d_type = (__typeof__(obj0->f_d_type)) r.d_type;
-	obj0->f_d_name = (void*) vader_c_elements(421u, (int64_t) (intptr_t) r.d_name, 1024, VADER_ARRAY_KIND_U8, 1126u);
+	obj0->f_d_name = (void*) vader_c_elements(424u, (int64_t) (intptr_t) r.d_name, 1024, VADER_ARRAY_KIND_U8, 1129u);
 	return obj0;
 }
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 421u);
+	return (void*) vader_string_bytes(a0, 424u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -364,7 +411,7 @@ static inline vader_box_t vader_host_system_posix$opendir$extern_import(vader_st
 	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(1123u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1126u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$closedir$extern_import(vader_box_t a0) {
@@ -380,7 +427,7 @@ static inline vader_box_t vader_host_system_posix$readdir$extern_import(vader_bo
 	VADER_FOREIGN_ENTER("readdir");
 	const void* r = readdir(p0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(1123u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(1126u, (int64_t) (intptr_t) (void*) r);
 }
 
 static inline int32_t vader_host_system_posix$open(vader_string_t a0, int32_t a1, int32_t a2) {
@@ -398,7 +445,7 @@ static inline vader_box_t vader_host_system_posix$realpath(vader_string_t a0, vo
 	VADER_FOREIGN_ENTER("realpath");
 	const char* r = realpath(c0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1121u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1124u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
 }
@@ -544,6 +591,25 @@ static inline int32_t vader_host_system_posix$fstat(int32_t a0, void* a1) {
 	return r;
 }
 
+static inline int32_t vader_host_system_posix$ioctl_winsize(int32_t a0, uint64_t a1, void* a2) {
+	struct winsize p2 = { 0 };
+	p2.ws_row = (__typeof__(p2.ws_row)) ((vader_struct_system_posix$Winsize_t*) a2)->f_ws_row;
+	p2.ws_col = (__typeof__(p2.ws_col)) ((vader_struct_system_posix$Winsize_t*) a2)->f_ws_col;
+	p2.ws_xpixel = (__typeof__(p2.ws_xpixel)) ((vader_struct_system_posix$Winsize_t*) a2)->f_ws_xpixel;
+	p2.ws_ypixel = (__typeof__(p2.ws_ypixel)) ((vader_struct_system_posix$Winsize_t*) a2)->f_ws_ypixel;
+	void* __wb_roots[1] = { &a2 };
+	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
+	VADER_FOREIGN_ENTER("ioctl");
+	int32_t r = ioctl(a0, a1, &p2);
+	VADER_FOREIGN_LEAVE();
+	VADER_GC_POP_FRAME(__wb_frame);
+	((vader_struct_system_posix$Winsize_t*) a2)->f_ws_row = (__typeof__(((vader_struct_system_posix$Winsize_t*) a2)->f_ws_row)) p2.ws_row;
+	((vader_struct_system_posix$Winsize_t*) a2)->f_ws_col = (__typeof__(((vader_struct_system_posix$Winsize_t*) a2)->f_ws_col)) p2.ws_col;
+	((vader_struct_system_posix$Winsize_t*) a2)->f_ws_xpixel = (__typeof__(((vader_struct_system_posix$Winsize_t*) a2)->f_ws_xpixel)) p2.ws_xpixel;
+	((vader_struct_system_posix$Winsize_t*) a2)->f_ws_ypixel = (__typeof__(((vader_struct_system_posix$Winsize_t*) a2)->f_ws_ypixel)) p2.ws_ypixel;
+	return r;
+}
+
 static inline int64_t vader_host_system_posix$read$extern_import(int32_t a0, void* a1, uint64_t a2) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("read");
@@ -579,7 +645,7 @@ static inline vader_box_t vader_host_system_posix$getcwd$extern_import(void* a0,
 	VADER_FOREIGN_ENTER("getcwd");
 	const char* r = getcwd((void*) s0.ptr, (size_t) a1);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1121u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1124u, (int64_t) vader_atom_intern(r, strlen(r)));
 	return out;
 }
 
@@ -675,7 +741,7 @@ static inline vader_box_t vader_host_system_libc$getenv(vader_string_t a0) {
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1121u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(1124u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
 }
