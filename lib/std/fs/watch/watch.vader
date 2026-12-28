@@ -6,8 +6,10 @@
 // compares what it knows (`modification_time`) once woken.
 //
 // Linux watches a folder with everything directly in it. Darwin reports on open
-// files, so the folder and each of its files is held open. Windows waits on 64
-// folders at most, so folders are grouped under a common parent past that.
+// files, so the folder and each of its files is held open. Windows renames no
+// folder while one under it is held open, so a folder of the set is watched with
+// all it holds instead of those under it; it waits on 64 folders at most, so they
+// are grouped under a common parent past that.
 
 module "std/fs/watch"
 
@@ -53,8 +55,8 @@ HeldFolder :: struct {
 /// is created, renamed or deleted, or a file directly in one is written.
 ///
 /// The folders under them are not watched. A change elsewhere may still end a
-/// wait, on Windows above all: past 64 folders, some are watched from their common
-/// parent, with all it holds.
+/// wait, on Windows above all, where a folder that holds another of `folders` is
+/// watched with all it holds, as is a common parent past 64 folders.
 ///
 /// @param folders  existing folders, absolute or relative to the working directory.
 ///                 At least one.
@@ -439,14 +441,15 @@ WatchedRoot :: struct {
     whole: bool = false
 }
 
-// At most `limit` roots that hold `folders`, absolute: each folder alone while
-// there is room, else the deepest ones give way to their parents, watched whole.
+// At most `limit` roots that hold `folders`, absolute: the folders no other one
+// holds, and past `limit` the deepest give way to their parents, watched whole.
 watched_roots :: fn(folders: string[], limit: i64) -> WatchedRoot[*] {
-    // Whether each root is watched whole, by path.
-    roots :: Map<string, bool> {}
+    here :: current_working_directory()
+    named :: Map<string, bool> {}
     for folder in folders {
-        roots[string((current_working_directory() / folder.to_posix()).normalize())] = false
+        named[string((here / folder.to_posix()).normalize())] = false
     }
+    roots := outermost(named)
     for roots.len() > limit {
         deepest :: roots.keys().map(depth_of).max() else 0
         if deepest == 0 {
@@ -456,28 +459,39 @@ watched_roots :: fn(folders: string[], limit: i64) -> WatchedRoot[*] {
             roots.remove(path)
             roots[string(path.to_path().parent())] = true
         }
+        roots = outermost(roots)
     }
-    whole_roots :: roots.keys().filter((path) -> roots[path] else false).collect()
     kept: WatchedRoot[*]: []
     for [path, whole] in roots {
-        held :: whole_roots.any_match((w) -> w != path && path.to_path().starts_with(w.to_path()))
-        if !held {
-            kept.push(WatchedRoot { .path, .whole })
-        }
+        kept.push(WatchedRoot { .path, .whole })
+    }
+    return kept
+}
+
+// `roots`, by path, each with whether it is watched whole, without those under
+// another, which then is.
+outermost :: fn(roots: Map<string, bool>) -> Map<string, bool> {
+    kept :: Map<string, bool> {}
+    for [path, whole] in roots {
+        root :: ancestors(path).filter((above) -> above in roots).last() else path
+        kept[root] = whole || root != path || (kept[root] else false)
     }
     return kept
 }
 
 // How many folders `path` is under, 0 for a root of the file system.
-depth_of :: fn(path: string) -> i64 {
-    depth: i64 = 0
+depth_of :: fn(path: string) -> i64 = ancestors(path).len()
+
+// The folders `path` is under, the nearest first.
+ancestors :: fn(path: string) -> string[*] {
+    found: string[*]: []
     at := path.to_path()
     for {
         above :: at.parent()
         if string(above) == "" || above == at {
-            return depth
+            return found
         }
-        depth += 1
+        found.push(string(above))
         at = above
     }
 }
@@ -585,6 +599,19 @@ test_another_task_runs_during_a_wait :: fn() -> void {
 }
 
 @test
+test_a_folder_that_holds_a_watched_one_is_renamed :: fn() -> void {
+    folder :: probe_folder("renamed")
+    assert(create_dir("${folder}/outer") !is IOError, "the outer folder is made")
+    assert(create_dir("${folder}/outer/inner") !is IOError, "the inner folder is made")
+    folders :: [folder, "${folder}/outer", "${folder}/outer/inner"]
+    watch :: watch_folders(folders) else panic(watch.message())
+    defer watch.close()
+    renamed :: rename("${folder}/outer", "${folder}/other")
+    assert(renamed !is IOError, "the outer folder is renamed")
+    assert(woken(watch), "the change is seen")
+}
+
+@test
 test_what_is_no_folder_is_refused :: fn() -> void {
     folder :: probe_folder("missing")
     watch :: watch_folders([folder, "${folder}/absent"])
@@ -622,6 +649,12 @@ roots_text :: fn(folders: string[], limit: i64) -> string {
 @test
 test_roots_are_the_folders_while_there_is_room :: fn() -> void {
     assert_eq(roots_text(["/p/a", "/p/b/", "/p/a"], 2), "/p/a /p/b")
+}
+
+@test
+test_a_folder_of_the_set_is_watched_whole_for_those_under_it :: fn() -> void {
+    assert_eq(roots_text(["/p/a/x/y", "/p/a", "/p/b"], 3), "*/p/a /p/b")
+    assert_eq(roots_text(["/p/a", "/p/ab"], 2), "/p/a /p/ab")
 }
 
 @test

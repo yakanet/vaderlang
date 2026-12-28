@@ -20,8 +20,12 @@ nor on the number of the events.
 - Darwin reports on open files: the folder and its files are held open, and the limit
   of open files of the process is raised when it is reached. `follows` leaves out the
   files whose writes do not matter.
-- Windows waits on 64 folders at most. Past that, the deepest give way to their
-  parents, watched with all they hold: a wait may end for nothing, never miss.
+- Windows refuses to rename a folder while one under it is held open. A folder of the
+  set is then watched with all it holds, and those under it are not opened: an
+  editor or a branch change renames any folder under the project. It waits on 64
+  folders at most: past that, the deepest give way to their parents, watched whole. A
+  wait may end for nothing (a build that writes under the project), never miss:
+  `vader test --watch` then pauses in proportion to the time a look takes.
 - The wait parks the task, on the queue of the system for POSIX, through `@c_blocking`
   on Windows.
 - `vader test --watch` opens the watch, then reads the times, then waits: a change

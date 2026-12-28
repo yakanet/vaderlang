@@ -70,6 +70,10 @@ STILL_FOR: Duration: 50.millis()
 LOOK_EVERY: Duration: 1.seconds()
 LOOK_SHARE: i64: 20
 
+// How many times longer than a look the pause after a wake that concerned no file: a
+// build writing under a folder watched whole wakes the command at each file.
+IDLE_WAKE_SHARE: i64: 4
+
 /// Test the modules of the target, then again those a change reaches, until the
 /// process is stopped.
 ///
@@ -91,6 +95,7 @@ await_change :: fn(watch: TestWatch) -> void {
     folders := watch.watched_folders()
     for {
         system :: watch.system_watch(folders)
+        woken_before := false
         for {
             began :: monotonic()
             seen :: watch.file_stamps(folders)
@@ -108,6 +113,10 @@ await_change :: fn(watch: TestWatch) -> void {
                 sleep(max(LOOK_EVERY, (began.since().to_nanos() * LOOK_SHARE).nanos()))
                 continue
             }
+            if woken_before {
+                sleep((began.since().to_nanos() * IDLE_WAKE_SHARE).nanos())
+            }
+            woken_before = true
             woken :: system.wait_change()
             if woken is IOError {
                 watch.refuse(woken)
