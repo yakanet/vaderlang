@@ -54,6 +54,85 @@ export assert_eq :: fn<T: Display & Equals>(actual: T, expected: T) -> void {
     }
 }
 
+/// Assert that `actual` holds the elements of `expected`, in the same order. The
+/// failure shows the elements that differ, each with its index; for two arrays of
+/// different lengths, what stands between their common start and their common end.
+///
+/// @param expected  the elements `actual` must hold; the failure marks them `-`, and
+///                  those of `actual` `+`.
+/// @example
+///   assert_eq("a,b".split(","), ["a", "b"])
+export assert_eq :: fn<T: Display & Equals>(actual: T[], expected: T[]) -> void {
+    if !actual.content_equals(expected) {
+        panic(
+            "assert_eq failed: the arrays differ (- expected, + got)${difference(actual, expected)}",
+        )
+    }
+}
+
+// How many equal elements a failure shows on each side of what differs between two
+// arrays of different lengths, and how many differing ones at most for any.
+ELEMENTS_AROUND: i64: 3
+ELEMENTS_SHOWN: i64: 10
+
+// What differs between `actual` and `expected`, one element per line, each line led
+// by its break.
+difference :: fn<T: Display & Equals>(actual: T[], expected: T[]) -> string {
+    if actual.len() == expected.len() {
+        return changed_elements(actual, expected)
+    }
+    head: i64 = 0
+    for head < actual.len() && head < expected.len() && actual[head] == expected[head] {
+        head += 1
+    }
+    actual_end := actual.len()
+    expected_end := expected.len()
+    for actual_end > head && expected_end > head
+        && actual[actual_end - 1] == expected[expected_end - 1] {
+        actual_end -= 1
+        expected_end -= 1
+    }
+    before :: if head > ELEMENTS_AROUND { head - ELEMENTS_AROUND } else { 0 }
+    skipped :: if before > 0 { "\n      ..." } else { "" }
+    return skipped
+        + element_lines(" ", actual[before..<head], before, ELEMENTS_AROUND)
+        + element_lines("-", expected[head..<expected_end], head, ELEMENTS_SHOWN)
+        + element_lines("+", actual[head..<actual_end], head, ELEMENTS_SHOWN)
+        + element_lines(" ", actual[actual_end..<actual.len()], actual_end, ELEMENTS_AROUND)
+}
+
+// The elements that differ between two arrays of one length.
+changed_elements :: fn<T: Display & Equals>(actual: T[], expected: T[]) -> string {
+    text := ""
+    changed: i64 = 0
+    for i in 0..<actual.len() {
+        if actual[i] == expected[i] {
+            continue
+        }
+        changed += 1
+        if changed <= ELEMENTS_SHOWN {
+            text = "${text}\n    - [${i}] ${expected[i]}\n    + [${i}] ${actual[i]}"
+        }
+    }
+    if changed > ELEMENTS_SHOWN {
+        return "${text}\n      ... ${changed - ELEMENTS_SHOWN} more"
+    }
+    return text
+}
+
+// `elements`, the first of index `start`, one per line after `mark`, `limit` of them
+// at most.
+element_lines :: fn<T: Display>(mark: string, elements: T[], start: i64, limit: i64) -> string {
+    text := ""
+    for i in 0..<elements.len() {
+        if i == limit {
+            return "${text}\n    ${mark} ... ${elements.len() - limit} more"
+        }
+        text = "${text}\n    ${mark} [${start + i}] ${elements[i]}"
+    }
+    return text
+}
+
 /// Assert `actual != unexpected`. Failure message names the value.
 export assert_ne :: fn<T: Display & Equals>(actual: T, unexpected: T) -> void {
     if actual == unexpected {
@@ -96,4 +175,43 @@ export assert_close :: fn(actual: f64, expected: f64, eps: f64) -> void {
     if abs_f64(actual - expected) > eps {
         panic("assert_close failed: ${actual} not within ${eps} of ${expected}")
     }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+@test
+test_assert_eq_takes_every_kind_of_array :: fn() -> void {
+    grown: i32[*]: []
+    assert_eq(grown, [])
+    grown.push(1)
+    assert_eq(grown, [1])
+    fixed: u8[2]: [1, 2]
+    assert_eq(fixed, [1, 2])
+    assert_eq(["a", "b"], ["a", "b"])
+}
+
+@test
+test_difference_of_arrays_of_one_length_shows_what_differs_alone :: fn() -> void {
+    assert_eq(
+        difference([9, 2, 8], [1, 2, 3]),
+        "\n    - [0] 1\n    + [0] 9\n    - [2] 3\n    + [2] 8",
+    )
+    many :: difference([1] * 13, [0] * 13)
+    assert("\n    + [9] 1\n      ... 3 more" in many && "[10]" !in many, many)
+}
+
+@test
+test_difference_of_arrays_of_two_lengths :: fn() -> void {
+    assert_eq(difference(["a", "c"], ["a", "b", "c"]), "\n      [0] a\n    - [1] b\n      [1] c")
+    assert_eq(difference([1, 1], [1]), "\n      [0] 1\n    + [1] 1")
+    assert_eq(difference([], [7]), "\n    - [0] 7")
+}
+
+@test
+test_difference_leaves_out_what_is_far_or_too_long :: fn() -> void {
+    lines :: difference([...[0] * 5, ...[1] * 12, ...[0] * 4], [0] * 9)
+    assert("\n      ...\n      [2] 0\n" in lines, "the start: ${lines}")
+    assert("[1] 0" !in lines, "what is far is left out: ${lines}")
+    assert("\n    + [14] 1\n    + ... 2 more\n      [17] 0\n" in lines, "the middle: ${lines}")
+    assert("\n      [19] 0\n      ... 1 more" in lines, "the end: ${lines}")
 }
