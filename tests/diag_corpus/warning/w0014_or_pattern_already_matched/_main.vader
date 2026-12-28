@@ -1,0 +1,43 @@
+// W0014 on an alternative of an or-pattern: the one an earlier arm already took is
+// named, and the others still count. A guarded arm took nothing, so an alternative
+// restating its pattern is no duplicate.
+
+module "snippet"
+
+import "std/console"
+
+E :: enum { X, Y, Z }
+A :: struct { v: i32 }
+B :: struct { v: i32 }
+
+variant_again :: fn(e: E) -> string = match e {
+    .X      -> "x"
+    .X | .Y -> "y"
+    .Z      -> "z"
+}
+
+null_again :: fn(n: i32 | null) -> string = match n {
+    null     -> "null"
+    null | 0 -> "zero"
+    is i32   -> "other"
+}
+
+type_again :: fn(u: A | B | null) -> string = match u {
+    is A        -> "a"
+    null | is A -> "null"
+    is B        -> "b"
+}
+
+after_a_guard :: fn(e: E, open: bool) -> string = match e {
+    .X if open -> "open"
+    .X | .Y    -> "x or y"
+    .Z         -> "z"
+}
+
+main :: fn() -> i32 {
+    println(variant_again(.X))
+    println(null_again(0))
+    println(type_again(A { .v = 1 }))
+    println(after_a_guard(.X, true))
+    return 0
+}
