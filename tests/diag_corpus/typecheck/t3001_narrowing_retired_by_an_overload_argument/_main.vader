@@ -1,0 +1,26 @@
+// The first argument of an overloaded call runs before the second: what it calls may
+// write `h.value`, which is no longer known to hold an integer.
+
+module "snippet"
+
+Holder :: struct {
+    value: i32 | null
+}
+
+cleared :: fn(h: Holder) -> i32 {
+    h.value = null
+    return 0
+}
+
+known :: fn(value: i32) -> i32 = value
+
+pick :: fn(a: i32, b: i32) -> i32 = b
+pick :: fn(a: string, b: i32) -> i32 = b
+
+main :: fn() -> i32 {
+    h :: Holder { .value = 3 }
+    if h.value != null {
+        return pick(cleared(h), known(h.value))
+    }
+    return 0
+}

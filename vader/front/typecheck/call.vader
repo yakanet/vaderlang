@@ -54,13 +54,23 @@ pick_overload :: fn(
     if c.args.len() == 0 {
         return initial
     }
-    arg0_ty :: check_expr(c.args[0].value, null, typed, [])
+    arg0_ty :: type_ahead(c.args[0].value, typed)
     pick :: best_overload(c, candidates, arg0_ty, typed) else return initial
     rival :: pick.rival
     if rival != null {
         diags.push(ambiguity_error(callee_name(callee), arg0_ty, pick.best, rival, callee.span))
     }
     return commit_overload_pick(pick.best, c, typed)
+}
+
+// The type of the argument `arg`, read to choose a callee. The call checks `arg` once
+// more against the parameter it settles on: until then nothing ran, and what a call in
+// `arg` retires still holds.
+type_ahead :: fn(arg: AST.Expr, typed: TypedProgram) -> Type {
+    live :: live_narrowings(typed)
+    ty :: check_expr(arg, null, typed, [])
+    revive_narrowings(typed, live)
+    return ty
 }
 
 // The overload `pick_overload` settled on, and one ranked level with it.
@@ -226,7 +236,7 @@ pick_member_index :: fn(
     diags: Diagnostic[*],
 ) -> i64 | null {
     if c.args.len() > skipped {
-        arg0 :: check_expr(c.args[skipped].value, null, typed, [])
+        arg0 :: type_ahead(c.args[skipped].value, typed)
         pick :: pick_by_first_arg(sigs, arg0, c.args.len() - skipped, typed)
         if pick.rival != null {
             diags.push(member_ambiguity_error(field, sigs, "accept ${display_type(arg0)}"))

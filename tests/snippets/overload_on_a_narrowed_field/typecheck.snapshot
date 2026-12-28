@@ -1,0 +1,94 @@
+# Typecheck
+
+## tests/snippets/overload_on_a_narrowed_field
+  StructDecl     Holder               :: Holder
+  FnDecl         known                :: fn(i32) -> i32
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Metres               :: Metres
+  FnDecl         metres               :: fn(i32) -> Metres
+  FnDecl         show                 :: fn(i32, string) -> void
+  FnDecl         show                 :: fn(i32[], string) -> void
+  expr 20:45    StructLitExpr  :: Metres
+  expr 20:63    BinaryExpr     :: i32
+  expr 20:63    FieldExpr      :: i32
+  expr 20:63    IdentExpr      :: Metres
+  expr 20:76    IdentExpr      :: i32
+  expr 24:48    StructLitExpr  :: Metres
+  expr 24:66    BinaryExpr     :: i32
+  expr 24:66    FieldExpr      :: i32
+  expr 24:66    IdentExpr      :: Metres
+  expr 24:79    CallExpr       :: i32
+  expr 24:79    IdentExpr      :: type
+  expr 24:83    CallExpr       :: i64
+  expr 24:83    FieldExpr      :: fn() -> i64
+  expr 24:83    IdentExpr      :: string
+  expr 27:34    IdentExpr      :: i32
+  expr 29:38    StructLitExpr  :: Metres
+  expr 29:48    IdentExpr      :: i32
+  expr 32:13    StringLitExpr  :: string
+  expr 32:16    IdentExpr      :: string
+  expr 32:26    IdentExpr      :: i32
+  expr 32:5     CallExpr       :: void
+  expr 32:5     IdentExpr      :: fn(T) -> void
+  expr 36:13    StringLitExpr  :: string
+  expr 36:16    IdentExpr      :: string
+  expr 36:26    CallExpr       :: i64
+  expr 36:26    FieldExpr      :: fn() -> i64
+  expr 36:26    IdentExpr      :: i32[]
+  expr 36:5     CallExpr       :: void
+  expr 36:5     IdentExpr      :: fn(T) -> void
+  expr 40:10    StructLitExpr  :: Holder
+  expr 41:14    CallExpr       :: Metres
+  expr 41:14    IdentExpr      :: fn(i32) -> Metres
+  expr 42:5     IfExpr         :: void
+  expr 42:8     BinaryExpr     :: bool
+  expr 42:8     FieldExpr      :: i32 | null
+  expr 42:8     IdentExpr      :: Holder
+  expr 43:14    CallExpr       :: i32
+  expr 43:14    IdentExpr      :: fn(i32) -> i32
+  expr 43:20    FieldExpr      :: i32
+  expr 43:20    IdentExpr      :: Holder
+  expr 43:30    StringLitExpr  :: string
+  expr 43:9     CallExpr       :: void
+  expr 43:9     IdentExpr      :: fn(i32, string) -> void
+  expr 45:5     IfExpr         :: void
+  expr 45:8     BinaryExpr     :: bool
+  expr 45:8     FieldExpr      :: i32 | null
+  expr 45:8     IdentExpr      :: Holder
+  expr 46:14    SeqLitExpr     :: i32[]
+  expr 46:15    CallExpr       :: i32
+  expr 46:15    IdentExpr      :: fn(i32) -> i32
+  expr 46:21    FieldExpr      :: i32
+  expr 46:21    IdentExpr      :: Holder
+  expr 46:32    StringLitExpr  :: string
+  expr 46:9     CallExpr       :: void
+  expr 46:9     IdentExpr      :: fn(i32[], string) -> void
+  expr 48:5     IfExpr         :: void
+  expr 48:8     BinaryExpr     :: bool
+  expr 48:8     FieldExpr      :: i32 | null
+  expr 48:8     IdentExpr      :: Holder
+  expr 49:14    CallExpr       :: Metres
+  expr 49:14    FieldExpr      :: fn(i32) -> Metres
+  expr 49:14    FieldExpr      :: i32
+  expr 49:14    IdentExpr      :: Metres
+  expr 49:24    CallExpr       :: i32
+  expr 49:24    IdentExpr      :: fn(i32) -> i32
+  expr 49:30    FieldExpr      :: i32
+  expr 49:30    IdentExpr      :: Holder
+  expr 49:47    StringLitExpr  :: string
+  expr 49:9     CallExpr       :: void
+  expr 49:9     IdentExpr      :: fn(i32, string) -> void
+  expr 51:5     IfExpr         :: void
+  expr 51:8     BinaryExpr     :: bool
+  expr 51:8     FieldExpr      :: i32 | null
+  expr 51:8     IdentExpr      :: Holder
+  expr 52:14    CallExpr       :: Metres
+  expr 52:14    FieldExpr      :: fn(Metres, i32) -> Metres
+  expr 52:14    FieldExpr      :: i32
+  expr 52:22    CallExpr       :: Metres
+  expr 52:22    IdentExpr      :: fn(i32) -> Metres
+  expr 52:29    FieldExpr      :: i32
+  expr 52:29    IdentExpr      :: Holder
+  expr 52:49    StringLitExpr  :: string
+  expr 52:9     CallExpr       :: void
+  expr 52:9     IdentExpr      :: fn(i32, string) -> void

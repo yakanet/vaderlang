@@ -1,0 +1,55 @@
+// A call in the first argument of an overloaded function, on a field narrowed from
+// null. Choosing the overload reads the argument's type without running it, so the
+// field is still narrowed when the argument is checked against the parameter: for an
+// overloaded function, for a member several impls of a trait offer, and for a member
+// called through its trait.
+
+module "snippet"
+
+import "std/console"
+
+Holder :: struct {
+    value: i32 | null
+}
+
+Metres :: struct {
+    count: i32
+}
+
+Metres implements Add<i32> {
+    add :: fn(self, other: i32) -> Metres = Metres { .count = self.count + other }
+}
+
+Metres implements Add<string> {
+    add :: fn(self, other: string) -> Metres = Metres { .count = self.count + i32(other.len()) }
+}
+
+known :: fn(value: i32) -> i32 = value
+
+metres :: fn(count: i32) -> Metres = Metres { .count }
+
+show :: fn(value: i32, label: string) -> void {
+    println("${label}: ${value}")
+}
+
+show :: fn(values: i32[], label: string) -> void {
+    println("${label}: ${values.len()} values")
+}
+
+main :: fn() -> i32 {
+    h :: Holder { .value = 3 }
+    start :: metres(1)
+    if h.value != null {
+        show(known(h.value), "function")
+    }
+    if h.value != null {
+        show([known(h.value)], "array")
+    }
+    if h.value != null {
+        show(start.add(known(h.value)).count, "member")
+    }
+    if h.value != null {
+        show(Add.add(metres(h.value), 4).count, "through the trait")
+    }
+    return 0
+}

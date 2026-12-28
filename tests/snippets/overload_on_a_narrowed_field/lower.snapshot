@@ -1,0 +1,111 @@
+# Lower
+
+## snippet
+  snippet.Holder :: struct { value: i32 | null }  // snippet$Holder
+  snippet.Metres :: struct { count: i32 }  // snippet$Metres
+  snippet$Metres$std_core$Add$add :: fn(self: Metres, other: i32) -> Metres {
+      Metres { .count = self.count + other }
+  }
+  snippet$Metres$std_core$Add$add$1 :: fn(self: Metres, other: string) -> Metres {
+      Metres { .count = self.count + i32(std.core.len(other)) }
+  }
+  snippet.known :: fn(value: i32) -> i32 {  // snippet$known
+      value
+  }
+  snippet.metres :: fn(count: i32) -> Metres {  // snippet$metres
+      Metres { .count = count }
+  }
+  snippet$show :: fn(value: i32, label: string) -> void {
+      std.console.println<string>({
+          __p_0: string = label
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, value)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet$show_1 :: fn(values: i32[], label: string) -> void {
+      std.console.println<string>({
+          __p_0: string = label
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, ": ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, @array.len(values))
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " values")
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      h: Holder = Holder { .value = 3 }
+      start: Metres = snippet.metres(1)
+      if !(h.value is null) {
+          snippet$show(snippet.known(i32(h.value)), "function")
+      }
+      if !(h.value is null) {
+          snippet$show_1([snippet.known(i32(h.value))] :i32[], "array")
+      }
+      if !(h.value is null) {
+          snippet$show(snippet$Metres$std_core$Add$add(start, snippet.known(i32(h.value))).count, "member")
+      }
+      if !(h.value is null) {
+          snippet$show(snippet$Metres$std_core$Add$add(snippet.metres(i32(h.value)), 4).count, "through the trait")
+      }
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable std.core.Add.add (and std_core$Add__i32__snippet_Metres) for Metres  snippet$Metres$std_core$Add$add
+  vtable std.core.Add.add (and std_core$Add__string__snippet_Metres) for Metres  snippet$Metres$std_core$Add$add$1
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.ascii_prefix  // std_core$ascii_prefix
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.len  // std_core$len_1
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

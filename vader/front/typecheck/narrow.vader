@@ -501,6 +501,44 @@ note_right_operand_calls :: fn(typed: TypedProgram, id: i64, calls_before: i32) 
     }
 }
 
+/// The narrowings in effect at one point, by slot, as `revive_narrowings` puts them
+/// back.
+LiveNarrowings :: struct {
+    bindings: Map<i32, Type> = Map<i32, Type> {}
+    fields: Map<string, Type> = Map<string, Type> {}
+}
+
+/// The narrowings in effect now.
+///
+/// @param typed  the program's typing tables.
+live_narrowings :: fn(typed: TypedProgram) -> LiveNarrowings {
+    live :: LiveNarrowings {}
+    for [sym_id, slot] in typed.narrow.bindings {
+        if slot.gen == cur_narrow_gen(typed, sym_id) {
+            live.bindings[sym_id] = slot.ty
+        }
+    }
+    for [key, slot] in typed.narrow.fields {
+        if slot.gen == cur_field_narrow_gen(typed, key) {
+            live.fields[key] = slot.ty
+        }
+    }
+    return live
+}
+
+/// Put `live` back in effect, after an expression was checked for its type alone.
+///
+/// @param typed  the program's typing tables.
+/// @param live   what `live_narrowings` returned before the check.
+revive_narrowings :: fn(typed: TypedProgram, live: LiveNarrowings) -> void {
+    for [sym_id, narrowed] in live.bindings {
+        push_narrow(typed, sym_id, narrowed)
+    }
+    for [key, narrowed] in live.fields {
+        push_field_narrow(typed, key, narrowed)
+    }
+}
+
 // Bump `sym_id`'s kill generation when it carries a narrowing.
 retire_binding :: fn(typed: TypedProgram, sym_id: i32) -> void {
     if sym_id in typed.narrow.bindings {

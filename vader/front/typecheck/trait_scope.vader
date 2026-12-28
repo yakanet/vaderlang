@@ -260,7 +260,7 @@ export trait_qualified_member :: fn(
         ))
         return TY_UNRESOLVED
     }
-    receiver :: default_if_free(check_expr(c.args[0].value, null, typed, []))
+    receiver :: default_if_free(type_ahead(c.args[0].value, typed))
     members: ImplMethod[*]: []
     for m in impl_candidates(typed, receiver, field.field) {
         if declared_for(m, trait_sym) {
