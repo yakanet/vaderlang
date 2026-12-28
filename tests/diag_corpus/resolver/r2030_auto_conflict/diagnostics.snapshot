@@ -1,0 +1,2 @@
+[13:16] error[R2030] conflicting trait impl for the same type: `@auto` writes the `Equals` of `Point`, which already implements it
+[6:7] error[R2030] conflicting trait impl for the same type: `@auto` writes the `Display` of `Direction`, which already implements it

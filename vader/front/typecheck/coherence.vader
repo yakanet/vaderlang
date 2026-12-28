@@ -181,8 +181,8 @@ may_coincide_each :: fn(a: Type[], b: Type[]) -> bool {
 }
 
 conflict_detail :: fn(decl: AST.ImplDecl, for_ty: Type) -> string {
-    if is_displayable_impl(decl) {
-        return ("`@displayable` generates the `Display` of `${display_type(for_ty)}`, "
+    if is_auto_impl(decl) {
+        return ("`@auto` writes the `${AST.impl_trait_name(decl)}` of `${display_type(for_ty)}`, "
             + "which already implements it")
     }
     return ("`${display_type(for_ty)}` already implements `${AST.impl_trait_name(decl)}`, and "

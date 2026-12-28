@@ -4,25 +4,29 @@ A decorator is a mark written with `@` above a declaration. The compiler has its
 
 ## The compiler's decorators
 
-`@test`, `@deprecated`, `@displayable` and the others are declared in `std/core`, with where each may be written and what it takes. Written anywhere else, one is an error.
+`@test`, `@deprecated`, `@auto` and the others are declared in `std/core`, with where each may be written and what it takes. Written anywhere else, one is an error.
 
 ```vader
 # module "main"
 # import "std/console"
-@displayable
+@auto(Display)
 Color :: enum { Red, Green, Blue }
 
+@auto(Equals, Display)
+Point :: struct { x: i64, y: i64, color: Color }
+
 main :: fn() -> i32 {
-    println("${Color.Green}")
+    p :: Point { .x = 1, .y = 2, .color = .Green }
+    println("${p} ${p == Point { ...p, .y = 3 }}")
     return 0
 }
 ```
 
 ```text
-Green
+Point { x: 1, y: 2, color: Green } false
 ```
 
-`@displayable` gives the enum a `Display` that prints each variant's name. `@deprecated(reason = "use paint")` has the compiler warn at each call of a function, and `@test` marks a test for `vader test`. The table and the rules: §12 *Decorators*.
+`@auto` writes the impl of each trait it names. `Display` prints a struct with its fields, an enum as the name of its variant; `Equals` compares a struct field by field, an array by its elements. Every field has to implement the trait too. `@deprecated(reason = "use paint")` has the compiler warn at each call of a function, and `@test` marks a test for `vader test`. The table and the rules: §12 *Decorators*.
 
 ## Declaring a decorator
 

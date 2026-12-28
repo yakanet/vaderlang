@@ -1,0 +1,254 @@
+# Typecheck
+
+## tests/snippets/auto_equals_and_display
+  StructDecl     Box                  :: Box<T>
+  EnumDecl       Color                :: Color
+  StructDecl     Empty                :: Empty
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Named                :: Named
+  StructDecl     Point                :: Point
+  StructDecl     Shape                :: Shape
+  FnDecl         shape                :: fn(i64) -> Shape
+  StructDecl     Tree                 :: Tree
+  StructDecl     User                 :: User
+  expr 10:18    FieldExpr      :: i64
+  expr 10:18    IdentExpr      :: Point
+  expr 10:8     BinaryExpr     :: bool
+  expr 10:8     FieldExpr      :: i64
+  expr 10:8     IdentExpr      :: Point
+  expr 11:39    BinaryExpr     :: string
+  expr 11:39    BinaryExpr     :: string
+  expr 11:39    BinaryExpr     :: string
+  expr 11:39    StringLitExpr  :: string
+  expr 12:13    FieldExpr      :: i64
+  expr 12:13    IdentExpr      :: Point
+  expr 12:7     StringLitExpr  :: string
+  expr 13:15    FieldExpr      :: i64
+  expr 13:15    IdentExpr      :: Point
+  expr 13:7     StringLitExpr  :: string
+  expr 14:7     StringLitExpr  :: string
+  expr 16:18    FieldExpr      :: string
+  expr 16:18    IdentExpr      :: Shape
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     BinaryExpr     :: bool
+  expr 16:5     FieldExpr      :: string
+  expr 16:5     IdentExpr      :: Shape
+  expr 17:23    FieldExpr      :: Point
+  expr 17:23    IdentExpr      :: Shape
+  expr 17:8     BinaryExpr     :: bool
+  expr 17:8     FieldExpr      :: Point
+  expr 17:8     IdentExpr      :: Shape
+  expr 18:22    FieldExpr      :: Color
+  expr 18:22    IdentExpr      :: Shape
+  expr 18:8     BinaryExpr     :: bool
+  expr 18:8     FieldExpr      :: Color
+  expr 18:8     IdentExpr      :: Shape
+  expr 19:33    FieldExpr      :: string[]
+  expr 19:33    IdentExpr      :: Shape
+  expr 19:44    FieldExpr      :: string[]
+  expr 19:44    IdentExpr      :: Shape
+  expr 19:8     CallExpr       :: bool
+  expr 19:8     FieldExpr      :: fn(T[], T[]) -> bool
+  expr 20:33    FieldExpr      :: Point[*]
+  expr 20:33    IdentExpr      :: Shape
+  expr 20:46    FieldExpr      :: Point[*]
+  expr 20:46    IdentExpr      :: Shape
+  expr 20:8     CallExpr       :: bool
+  expr 20:8     FieldExpr      :: fn(T[], T[]) -> bool
+  expr 21:23    FieldExpr      :: null | Point
+  expr 21:23    IdentExpr      :: Shape
+  expr 21:8     BinaryExpr     :: bool
+  expr 21:8     FieldExpr      :: null | Point
+  expr 21:8     IdentExpr      :: Shape
+  expr 22:22    FieldExpr      :: i64 | string
+  expr 22:22    IdentExpr      :: Shape
+  expr 22:8     BinaryExpr     :: bool
+  expr 22:8     FieldExpr      :: i64 | string
+  expr 22:8     IdentExpr      :: Shape
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    BinaryExpr     :: string
+  expr 23:39    StringLitExpr  :: string
+  expr 24:16    FieldExpr      :: string
+  expr 24:16    IdentExpr      :: Shape
+  expr 24:7     StringLitExpr  :: string
+  expr 25:20    FieldExpr      :: Point
+  expr 25:20    IdentExpr      :: Shape
+  expr 25:7     StringLitExpr  :: string
+  expr 26:19    FieldExpr      :: Color
+  expr 26:19    IdentExpr      :: Shape
+  expr 26:7     StringLitExpr  :: string
+  expr 27:18    FieldExpr      :: string[]
+  expr 27:18    IdentExpr      :: Shape
+  expr 27:7     StringLitExpr  :: string
+  expr 28:20    FieldExpr      :: Point[*]
+  expr 28:20    IdentExpr      :: Shape
+  expr 28:7     StringLitExpr  :: string
+  expr 29:20    FieldExpr      :: null | Point
+  expr 29:20    IdentExpr      :: Shape
+  expr 29:7     StringLitExpr  :: string
+  expr 30:19    FieldExpr      :: i64 | string
+  expr 30:19    IdentExpr      :: Shape
+  expr 30:7     StringLitExpr  :: string
+  expr 31:7     StringLitExpr  :: string
+  expr 33:16    FieldExpr      :: i64
+  expr 33:16    IdentExpr      :: User
+  expr 33:5     BinaryExpr     :: bool
+  expr 33:5     BinaryExpr     :: bool
+  expr 33:5     BinaryExpr     :: bool
+  expr 33:5     FieldExpr      :: i64
+  expr 33:5     IdentExpr      :: User
+  expr 34:21    FieldExpr      :: string
+  expr 34:21    IdentExpr      :: User
+  expr 34:8     BinaryExpr     :: bool
+  expr 34:8     FieldExpr      :: string
+  expr 34:8     IdentExpr      :: User
+  expr 35:20    FieldExpr      :: i64
+  expr 35:20    IdentExpr      :: User
+  expr 35:8     BinaryExpr     :: bool
+  expr 35:8     FieldExpr      :: i64
+  expr 35:8     IdentExpr      :: User
+  expr 36:38    BinaryExpr     :: string
+  expr 36:38    BinaryExpr     :: string
+  expr 36:38    BinaryExpr     :: string
+  expr 36:38    BinaryExpr     :: string
+  expr 36:38    StringLitExpr  :: string
+  expr 37:14    FieldExpr      :: i64
+  expr 37:14    IdentExpr      :: User
+  expr 37:7     StringLitExpr  :: string
+  expr 38:18    FieldExpr      :: string
+  expr 38:18    IdentExpr      :: User
+  expr 38:7     StringLitExpr  :: string
+  expr 39:17    FieldExpr      :: i64
+  expr 39:17    IdentExpr      :: User
+  expr 39:7     StringLitExpr  :: string
+  expr 40:7     StringLitExpr  :: string
+  expr 41:32    StructLitExpr  :: Shape
+  expr 42:13    StringLitExpr  :: string
+  expr 42:19    FieldExpr      :: i64
+  expr 42:19    IdentExpr      :: Tree
+  expr 42:5     BinaryExpr     :: bool
+  expr 42:5     BinaryExpr     :: bool
+  expr 42:5     BinaryExpr     :: bool
+  expr 42:5     FieldExpr      :: i64
+  expr 42:5     IdentExpr      :: Tree
+  expr 43:15    StructLitExpr  :: Point
+  expr 43:21    FieldExpr      :: null | Tree
+  expr 43:21    IdentExpr      :: Tree
+  expr 43:32    IdentExpr      :: i64
+  expr 43:8     BinaryExpr     :: bool
+  expr 43:8     FieldExpr      :: null | Tree
+  expr 43:8     IdentExpr      :: Tree
+  expr 44:14    DotVariantExpr :: Color
+  expr 44:22    FieldExpr      :: null | Tree
+  expr 44:22    IdentExpr      :: Tree
+  expr 44:8     BinaryExpr     :: bool
+  expr 44:8     FieldExpr      :: null | Tree
+  expr 44:8     IdentExpr      :: Tree
+  expr 45:13    SeqLitExpr     :: string[]
+  expr 45:14    StringLitExpr  :: string
+  expr 45:38    BinaryExpr     :: string
+  expr 45:38    BinaryExpr     :: string
+  expr 45:38    BinaryExpr     :: string
+  expr 45:38    BinaryExpr     :: string
+  expr 45:38    StringLitExpr  :: string
+  expr 46:15    SeqLitExpr     :: Point[*]
+  expr 46:16    StructLitExpr  :: Point
+  expr 46:17    FieldExpr      :: i64
+  expr 46:17    IdentExpr      :: Tree
+  expr 46:7     StringLitExpr  :: string
+  expr 47:18    FieldExpr      :: null | Tree
+  expr 47:18    IdentExpr      :: Tree
+  expr 47:7     StringLitExpr  :: string
+  expr 48:14    StringLitExpr  :: string
+  expr 48:19    FieldExpr      :: null | Tree
+  expr 48:19    IdentExpr      :: Tree
+  expr 48:7     StringLitExpr  :: string
+  expr 49:7     StringLitExpr  :: string
+  expr 4:39     MatchExpr      :: string
+  expr 4:45     IdentExpr      :: Color
+  expr 51:18    FieldExpr      :: T
+  expr 51:18    IdentExpr      :: Box<T>
+  expr 51:5     BinaryExpr     :: bool
+  expr 51:5     BinaryExpr     :: bool
+  expr 51:5     FieldExpr      :: T
+  expr 51:5     IdentExpr      :: Box<T>
+  expr 52:13    StringLitExpr  :: string
+  expr 52:16    BinaryExpr     :: bool
+  expr 52:16    CallExpr       :: Shape
+  expr 52:16    IdentExpr      :: fn(i64) -> Shape
+  expr 52:28    CallExpr       :: Shape
+  expr 52:28    IdentExpr      :: fn(i64) -> Shape
+  expr 52:33    FieldExpr      :: T[]
+  expr 52:33    IdentExpr      :: Box<T>
+  expr 52:40    BinaryExpr     :: bool
+  expr 52:40    CallExpr       :: Shape
+  expr 52:40    IdentExpr      :: fn(i64) -> Shape
+  expr 52:44    FieldExpr      :: T[]
+  expr 52:44    IdentExpr      :: Box<T>
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn(T) -> void
+  expr 52:52    CallExpr       :: Shape
+  expr 52:52    IdentExpr      :: fn(i64) -> Shape
+  expr 52:64    CallExpr       :: Shape
+  expr 52:64    IdentExpr      :: fn(i64) -> Shape
+  expr 52:8     CallExpr       :: bool
+  expr 52:8     FieldExpr      :: fn(T[], T[]) -> bool
+  expr 53:13    StringLitExpr  :: string
+  expr 53:16    StructLitExpr  :: User
+  expr 53:40    StringLitExpr  :: string
+  expr 53:5     CallExpr       :: void
+  expr 53:5     IdentExpr      :: fn(T) -> void
+  expr 53:62    BinaryExpr     :: string
+  expr 53:62    BinaryExpr     :: string
+  expr 53:62    BinaryExpr     :: string
+  expr 53:62    StringLitExpr  :: string
+  expr 54:10    StructLitExpr  :: Tree
+  expr 54:16    FieldExpr      :: T
+  expr 54:16    IdentExpr      :: Box<T>
+  expr 54:37    StructLitExpr  :: Tree
+  expr 54:7     StringLitExpr  :: string
+  expr 55:13    StringLitExpr  :: string
+  expr 55:16    BinaryExpr     :: bool
+  expr 55:16    IdentExpr      :: Tree
+  expr 55:18    FieldExpr      :: T[]
+  expr 55:18    IdentExpr      :: Box<T>
+  expr 55:21    StructLitExpr  :: Tree
+  expr 55:44    IdentExpr      :: Tree
+  expr 55:5     CallExpr       :: void
+  expr 55:5     IdentExpr      :: fn(T) -> void
+  expr 55:7     StringLitExpr  :: string
+  expr 56:10    StructLitExpr  :: Box<Point>
+  expr 56:31    StructLitExpr  :: Point
+  expr 56:65    SeqLitExpr     :: Point[]
+  expr 56:7     StringLitExpr  :: string
+  expr 57:13    StringLitExpr  :: string
+  expr 57:16    BinaryExpr     :: bool
+  expr 57:16    IdentExpr      :: Box<Point>
+  expr 57:21    IdentExpr      :: Box<Point>
+  expr 57:26    IdentExpr      :: Box<Point>
+  expr 57:31    BinaryExpr     :: bool
+  expr 57:31    StructLitExpr  :: Empty
+  expr 57:43    StructLitExpr  :: Empty
+  expr 57:5     CallExpr       :: void
+  expr 57:5     IdentExpr      :: fn(T) -> void
+  expr 57:55    StructLitExpr  :: Empty
+  expr 58:39    StringLitExpr  :: string
+  expr 5:13     StringLitExpr  :: string
+  expr 6:15     StringLitExpr  :: string
+  expr 9:15     FieldExpr      :: i64
+  expr 9:15     IdentExpr      :: Point
+  expr 9:5      BinaryExpr     :: bool
+  expr 9:5      BinaryExpr     :: bool
+  expr 9:5      FieldExpr      :: i64
+  expr 9:5      IdentExpr      :: Point

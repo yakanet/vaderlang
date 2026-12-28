@@ -823,10 +823,10 @@ test_completion_after_an_at_sign_offers_the_declared_decorators_that_fit :: fn()
     assert(offers(list, "Hidden"), shown(list))
     assert(offers(list, "test"), shown(list))
     // `Caption` goes on a field, `Route` is written once above `show` already,
-    // and the compiler's `@displayable` goes on an enum.
+    // and the compiler's `@auto` goes on a struct or an enum.
     assert(!offers(list, "Caption"), shown(list))
     assert(!offers(list, "Route"), shown(list))
-    assert(!offers(list, "displayable"), shown(list))
+    assert(!offers(list, "auto"), shown(list))
     hidden :: item_named(list, "Hidden")
     assert_eq(string_at(hidden, ["documentation", "value"]) else "", "Hidden from the listing.")
     // Through the alias: the module's public decorators alone.
@@ -964,6 +964,24 @@ test_completion_inside_decorator_arguments_offers_variants_and_fields :: fn() ->
     assert(offers(fields, "tags"), shown(fields))
     assert(!offers(fields, "method"), shown(fields))
     assert_eq(string_member(item_named(fields, "tags"), "insertText") else "", "tags = ")
+}
+
+// In the arguments of `@auto`: the traits it writes, and no other name in scope.
+@test
+test_completion_inside_auto_arguments_offers_its_traits :: fn() -> void {
+    src :: """
+        module "demo"
+
+        Other :: trait {}
+
+        @auto(Equals, )
+        Point :: struct { x: i64 }
+        """
+    list :: drive("auto_arguments", src, [complete_at(position_of(src, "Equals, )", 8))])[0]
+    assert(offers(list, "Equals"), shown(list))
+    assert(offers(list, "Display"), shown(list))
+    assert(!offers(list, "Other"), shown(list))
+    assert(!offers(list, "traits"), shown(list))
 }
 
 C_ARGUMENTS_SOURCE :: r"""

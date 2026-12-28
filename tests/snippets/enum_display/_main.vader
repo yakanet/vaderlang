@@ -1,4 +1,4 @@
-// `@displayable` gives an enum the `Display` that renders each variant by its
+// `@auto(Display)` gives an enum the `Display` that renders each variant by its
 // name: a variable, a literal (which lowers to the bare rank), a narrowed
 // union, an array element, an enum with variant data (its written values are
 // not what it renders), and a generic `T: Display` instantiated with it, which
@@ -10,12 +10,12 @@ module "snippet"
 
 import "std/console"
 
-@displayable
+@auto(Display)
 Direction :: enum { North, East, South, West }
 
 StatusInfo :: struct { code: i32 }
 
-@displayable
+@auto(Display)
 Status :: enum(StatusInfo) {
     Ok      { .code = 0 } = 200,
     Missing { .code = 1 } = 404,

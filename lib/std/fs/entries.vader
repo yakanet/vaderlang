@@ -15,7 +15,7 @@ import "system/windows"
 // ---- metadata -------------------------------------------------------------
 
 /// What a path names.
-@displayable
+@auto(Display)
 export EntryKind :: enum {
     File
     Directory

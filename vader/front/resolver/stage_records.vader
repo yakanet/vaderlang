@@ -119,6 +119,13 @@ export reports_read :: fn(reports: ReportFrame[], names: DriverNames) -> ReportF
 export anchors_read :: fn(anchors: Span[], names: DriverNames) -> Span[*] =
     anchors.map((a) -> renamed_span(a, names.read)).collect()
 
+/// `lines` a source stage of the driver answered, named as the load names them.
+///
+/// @param lines  the lines of the generated code that report on their own.
+/// @param names  how the driver named the files (`driver_names`).
+export line_anchors_read :: fn(lines: LineAnchor[], names: DriverNames) -> LineAnchor[*] =
+    lines.map((l) -> LineAnchor { ...l, .span = renamed_span(l.span, names.read) }).collect()
+
 /// The key of the files `sources` hands the stage `stage`: equal for files that
 /// read alike.
 ///
@@ -305,6 +312,7 @@ ReplayedStage implements SourceStage {
         return Generated {
             .text = answer.text,
             .anchors = anchors_read(answer.anchors, names),
+            .lines = line_anchors_read(answer.lines, names),
             .diagnostics,
         }
     }

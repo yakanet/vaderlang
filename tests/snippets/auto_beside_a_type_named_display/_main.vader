@@ -3,13 +3,13 @@ module "snippet"
 import "std/console"
 
 // A type may be named `Display`, which hides the trait of the prelude:
-// `@displayable` still gives the enum that trait, the one `${...}` renders through.
+// `@auto(Display)` still gives the enum that trait, the one `${...}` renders through.
 
 Display :: struct {
     width: i32
 }
 
-@displayable
+@auto(Display)
 Side :: enum {
     Left,
     Right,

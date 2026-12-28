@@ -45,13 +45,57 @@ export assert_succeeds :: fn(result: void | Error) -> void {
     }
 }
 
-/// Assert `actual == expected`. Failure message includes both values.
+/// Assert `actual == expected`. The failure shows both values, one under the other
+/// with a mark where they part when they are longer than a word.
+///
+/// A struct takes `@auto(Equals, Display)` above its declaration to be compared and
+/// shown.
 ///
 /// @param expected  the value `actual` must equal; the failure prints it first.
+/// @example
+///   # @auto(Equals, Display)
+///   # Point :: struct { x: i64, y: i64 }
+///   assert_eq(Point { .x = 1, .y = 2 }, Point { .x = 1, .y = 2 })
 export assert_eq :: fn<T: Display & Equals>(actual: T, expected: T) -> void {
     if actual != expected {
-        panic("assert_eq failed: expected ${expected}, got ${actual}")
+        panic("assert_eq failed${unequal("${actual}", "${expected}")}")
     }
+}
+
+// The longest value a failure shows on the line of its message.
+INLINE_VALUE: i64: 40
+
+// How a failure shows two unequal values, by their texts: what follows
+// "assert_eq failed".
+unequal :: fn(actual: string, expected: string) -> string {
+    if actual == expected {
+        return ": two values that differ both render as ${actual}"
+    }
+    one_word_each :: fits_inline(actual) && fits_inline(expected)
+    if one_word_each || "\n" in actual || "\n" in expected {
+        return ": expected ${expected}, got ${actual}"
+    }
+    return " (- expected, + got)\n    - ${expected}\n    + ${actual}"
+        + "\n      ${" " * common_start(actual, expected)}^"
+}
+
+// Whether `text` is one short word, a number or a name.
+fits_inline :: fn(text: string) -> bool = text.byte_len() <= INLINE_VALUE && " " !in text
+
+// How many characters `a` and `b` start with in common.
+common_start :: fn(a: string, b: string) -> i64 {
+    count: i64 = 0
+    at: i64 = 0
+    for at < a.byte_len() && at < b.byte_len() {
+        [mine, width] :: a.codepoint_at_byte(at)
+        [theirs, _] :: b.codepoint_at_byte(at)
+        if mine != theirs {
+            break
+        }
+        count += 1
+        at += width
+    }
+    return count
 }
 
 /// Assert that `actual` holds the elements of `expected`, in the same order. The
@@ -178,6 +222,31 @@ export assert_close :: fn(actual: f64, expected: f64, eps: f64) -> void {
 }
 
 // ---- tests ----------------------------------------------------------------
+
+@test
+test_unequal_values_of_one_word_stay_on_the_line_of_the_message :: fn() -> void {
+    assert_eq(unequal("2", "3"), ": expected 3, got 2")
+}
+
+@test
+test_unequal_values_are_marked_where_they_part :: fn() -> void {
+    assert_eq(
+        unequal("Point { x: 1, y: 2 }", "Point { x: 1, y: 3 }"),
+        " (- expected, + got)\n    - Point { x: 1, y: 3 }\n    + Point { x: 1, y: 2 }\n"
+            + "                       ^",
+    )
+}
+
+@test
+test_the_mark_counts_characters :: fn() -> void {
+    assert_eq(common_start("été 1", "été 2"), 4)
+    assert_eq(common_start("a b", "a b c"), 3)
+}
+
+@test
+test_unequal_values_of_one_text_say_so :: fn() -> void {
+    assert_eq(unequal("1.0", "1.0"), ": two values that differ both render as 1.0")
+}
 
 @test
 test_assert_eq_takes_every_kind_of_array :: fn() -> void {

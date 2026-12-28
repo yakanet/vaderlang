@@ -236,8 +236,8 @@ test_expanded_name_follows_the_written_file :: fn() -> void {
 
 @test
 test_expanded_name_follows_the_module :: fn() -> void {
-    written :: expanded_name("<generated>:displayable:app/shapes", ".") else ""
-    assert_eq(written, "displayable/app/shapes.vader")
+    written :: expanded_name("<generated>:auto:app/shapes", ".") else ""
+    assert_eq(written, "auto/app/shapes.vader")
 }
 
 @test

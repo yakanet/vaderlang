@@ -19,6 +19,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     Alias       { .text = "alias" },
     AllowUnused { .text = "allow_unused" },
     Assert      { .text = "assert" },
+    Auto        { .text = "auto" },
     C           { .text = "c" },
     CBlocking   { .text = "c_blocking" },
     CPad        { .text = "c_pad" },
@@ -26,7 +27,6 @@ export CompilerDecorator :: enum(DecoratorName) {
     CStruct     { .text = "c_struct" },
     Comptime    { .text = "comptime" },
     Deprecated  { .text = "deprecated" },
-    Displayable { .text = "displayable" },
     Ensures     { .text = "ensures" },
     Extern      { .text = "extern" },
     Interceptor { .text = "interceptor" },
@@ -48,6 +48,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "alias"        -> .Alias
     "allow_unused" -> .AllowUnused
     "assert"       -> .Assert
+    "auto"         -> .Auto
     "c"            -> .C
     "c_blocking"   -> .CBlocking
     "c_pad"        -> .CPad
@@ -55,7 +56,6 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "c_struct"     -> .CStruct
     "comptime"     -> .Comptime
     "deprecated"   -> .Deprecated
-    "displayable"  -> .Displayable
     "ensures"      -> .Ensures
     "extern"       -> .Extern
     "interceptor"  -> .Interceptor
@@ -261,9 +261,9 @@ import "std/testing"
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
-        .Alias, .AllowUnused, .Assert, .C, .CBlocking,
+        .Alias, .AllowUnused, .Assert, .Auto, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
-        .Deprecated, .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
+        .Deprecated, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
         .NoReturn, .Partial, .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]
     for which in every {

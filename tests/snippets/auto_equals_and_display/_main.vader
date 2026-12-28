@@ -1,0 +1,59 @@
+module "snippet"
+
+import "std/console"
+
+// `@auto(Equals, Display)` compares a struct field by field and renders it with
+// the name of each field: one that is an array compares its elements in order, a
+// union by variant, a struct through its own impl. A generic struct implements
+// each trait when its arguments do, and the fields a `...Base` brings count.
+
+@auto(Display)
+Color :: enum { Red, Green }
+
+@auto(Equals, Display)
+Point :: struct { x: i64, y: i64 }
+
+@auto(Equals, Display)
+Shape :: struct {
+    name:   string
+    center: Point
+    color:  Color
+    tags:   string[]
+    points: Point[*]
+    parent: Point | null
+    value:  i64 | string
+}
+
+Named :: struct { id: i64, name: string }
+
+@auto(Equals, Display)
+User :: struct { ...Named, age: i64 }
+
+@auto(Equals, Display)
+Tree :: struct { value: i64, left: Tree | null = null, right: Tree | null = null }
+
+@auto(Equals, Display)
+Box :: struct<T> { item: T, more: T[] }
+
+@auto(Equals, Display)
+Empty :: struct {}
+
+shape :: fn(y: i64) -> Shape = Shape {
+    .name = "a",
+    .center = Point { .x = 1, .y },
+    .color = .Red,
+    .tags = ["t"],
+    .points = [Point { .x = 3, .y = 4 }],
+    .parent = null,
+    .value = "v",
+}
+
+main :: fn() -> i32 {
+    println("${shape(2) == shape(2)} ${shape(2) == shape(3)} ${shape(2)}")
+    println("${User { .id = 1, .name = "n", .age = 3 }}")
+    t :: Tree { .value = 1, .left = Tree { .value = 2 } }
+    println("${t == Tree { .value = 1 }} ${t}")
+    a :: Box<Point> { .item = Point { .x = 1, .y = 2 }, .more = [] }
+    println("${a == a} ${a} ${Empty {} == Empty {}} ${Empty {}}")
+    return 0
+}

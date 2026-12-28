@@ -1,0 +1,14 @@
+[12:19] error[T3018] string interpolation expression must implement `Display`: `Map<string, i64>` does not implement it
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:13:5] the code `auto` writes here
+[13:17] error[T3018] string interpolation expression must implement `Display`: `fn(i64) -> i64` does not implement it
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:14:5] the code `auto` writes here
+[15:19] error[T3018] string interpolation expression must implement `Display`: `Plain` does not implement it ; write `Display` in an `@auto(...)` above `Plain`
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:16:5] the code `auto` writes here
+[6:8] error[T3043] operand type does not implement the trait this operator requires: `Map<string, i64>` does not implement `Equals`
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:13:5] the code `auto` writes here
+[7:8] error[T3043] operand type does not implement the trait this operator requires: `fn(i64) -> i64` does not implement `Equals`
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:14:5] the code `auto` writes here
+[8:8] error[T3006] trait not satisfied: type parameter `T` of `content_equals` requires `Equals`, and `i64[]` does not implement it
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:15:5] the code `auto` writes here
+[9:8] error[T3043] operand type does not implement the trait this operator requires: `Plain` does not implement `Equals` ; write `Equals` in an `@auto(...)` above `Plain`
+    [tests/diag_corpus/typecheck/t3043_auto_field_without_equality/_main.vader:16:5] the code `auto` writes here

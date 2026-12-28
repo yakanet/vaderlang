@@ -1565,10 +1565,10 @@ A lone header argument is the width when it is an integer type or a distinct typ
 
 #### `Display`
 
-An enum implements `Display` only on request: interpolating one that does not is an error. `@displayable` generates an ordinary impl that renders each variant as its name; writing one as well is an error:
+An enum implements `Display` only on request: interpolating one that does not is an error. `@auto(Display)` writes an ordinary impl that renders each variant as its name (§12 *`@auto`*):
 
 ```vader
-@displayable
+@auto(Display)
 Direction :: enum { North, South, East, West }
 
 "${Direction.East}"   // "East"
@@ -3160,7 +3160,7 @@ This chapter covers rendering a value into a string (the type: §4 *Strings*; it
 
 ### Compile-time verification
 
-Each `${...}` is type-checked with the program and renders through its type's `Display` impl. An unknown name, a malformed expression or a value whose type lacks `Display` (an enum with neither `@displayable` nor an impl, a struct without an impl, an array of such a type, a type parameter without a `Display` bound) is an error.
+Each `${...}` is type-checked with the program and renders through its type's `Display` impl. An unknown name, a malformed expression or a value whose type lacks `Display` (an enum or a struct without an impl, an array of such a type, a type parameter without a `Display` bound) is an error.
 
 ### `Display` trait
 
@@ -3168,7 +3168,7 @@ Every primitive and `null` (rendered `"null"`) implement `Display`.
 
 An array renders its elements through their own `Display`, separated by `, ` between brackets (`"${[[1], [2, 3]]}"` is `"[[1], [2, 3]]"`), but does not satisfy a `T: Display` bound: `show(xs)` is an error for `show :: fn<T: Display>(x: T)`.
 
-An enum gets `Display` from `@displayable` (§4 *Enums*), any other user type from an impl:
+A struct or an enum gets `Display` from `@auto(Display)` (§12 *`@auto`*), or, as any other user type, from an impl:
 
 ```vader
 Point implements Display -> "(${self.x}, ${self.y})"
@@ -3478,7 +3478,7 @@ Figure :: Circle | Square                        // a type
 Shape :: trait { area :: fn(self) -> f64 }       // a trait
 PI :: 3.14159                                    // a constant
 
-@displayable                                     // a decorator
+@auto(Display)                                   // a decorator
 Unit :: enum { Metre, Inch }                     // an enum
 
 Circle implements Shape {                        // a trait implementation
@@ -3725,7 +3725,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@no_return` | fn | The function never returns (below) |
 | `@internal` | struct field | The field is visible only in its module (below) |
 | `@target`, `@target(.Os, ...)` | top-level fn | Selects the body for the target OS (§17 *Target selection*) |
-| `@displayable` | enum | Generates `Display`: each variant renders as its name (§4 *Enums*) |
+| `@auto(Trait, ...)` | struct, enum | Writes the impl of each trait named (*`@auto`*, below) |
 | `@singleton` | top-level fn without parameters | Runs the body once and returns the same instance to every call (below) |
 | `@interceptor(around = f)` | decorator declaration | Routes every call of a function the decorator marks through `f` (*Interceptors*, below) |
 | `@returns(cond)` | top-level fn returning `bool` | The function returns the value of `cond` (§3 *Declared guards*) |
@@ -3782,7 +3782,7 @@ list_users :: fn() -> string = "users"
 - It is written only at a place its declaration names. A top-level function is a `Function`, a function declared in a trait a `TraitMember`, one declared in an `implements` block an `ImplMember`; a struct (a decorator declaration included) a `Struct`; a struct field a `Field`; an enum an `Enum`; an enum variant a `Variant`; a function parameter a `Parameter`; a trait a `Trait`; an `implements` block an `Implementation`; a module constant a `Constant`; a type alias an `Alias`; an import an `Import`; a module a `Module`.
 - It is written once per declaration, unless its declaration says `repeatable = true`.
 - Each one builds a value of the decorator, every field filled: its arguments are computed where it is written, the way a constant is folded, and the fields it leaves out take their defaults. An argument the compiler cannot compute that way, such as a call to a function that runs a loop, is an error, unless it is written `@comptime`: it is then computed as the value of a `@comptime` constant, which runs any code, and a block is written there as after a constant's `@comptime`.
-- A name after `@` that names no decorator, or names a declaration that is not one, is an error. The compiler's decorators, declared in `std/core`, are written only at the places their declarations name and take their arguments as their fields say, like any other. They are read as written and never computed: each argument is a literal (a string without interpolation, a number, a boolean, an enum variant), except where an `@extern` comes from, a `CLibrary` or `WasmInterface` constant, and the condition of `@returns`, `@ensures` and `@assert`. None of them is a value a program names.
+- A name after `@` that names no decorator, or names a declaration that is not one, is an error. The compiler's decorators, declared in `std/core`, are written only at the places their declarations name and take their arguments as their fields say, like any other. They are read as written and never computed: each argument is a literal (a string without interpolation, a number, a boolean, an enum variant), except where an `@extern` comes from, a `CLibrary` or `WasmInterface` constant, the condition of `@returns`, `@ensures` and `@assert`, and the names some take: the traits of `@auto`, the function of `@interceptor`, and those a `@c` refers to. None of them is a value a program names.
 
 A decorator is written above a struct field as above a declaration, beside `@internal`, and above an enum variant, where no decorator of the compiler applies. On a function parameter it is written before the name, beside the compiler's `@c_*` of an `@extern`. Above the `module` line it decorates the module; when a module spans several files, each writes its own.
 
@@ -3867,6 +3867,25 @@ log().push("x")            // every later `log()` sees "x"
 - A task of `std/task` that calls the singleton while another task runs its body waits for the body to end. When that task is cancelled first, the next call runs the body again.
 - A singleton cannot run at compile time: only the running program builds it.
 - Only a free function can be a singleton.
+
+### `@auto`
+
+`@auto` writes the impl of each trait it names, as if it were written below the declaration:
+
+```vader
+@auto(Equals, Display)
+Point :: struct { x: i64, y: i64 }
+
+p :: Point { .x = 1, .y = 2 }
+p == Point { .x = 1, .y = 2 }    // true
+"${p}"                           // "Point { x: 1, y: 2 }"
+```
+
+- It writes `Equals` and `Display`, for a struct, and `Display` alone for an enum, which has its `Equals` already (§4 *Enums*). Any other trait is an error, and so is an impl of the same trait written beside it.
+- `Equals` compares the fields with `==`, in order, and a field written as an array by its elements (`content_equals`). `Display` renders each field after its name, and an enum as the name of its variant. Every field counts, an `@internal` one included.
+- Each field has to implement the trait: one that does not is an error that leads to that field.
+- A generic struct implements the trait when each of its type arguments does: `Box<Point>` compares when `Point` does.
+- A `...Base` brings its fields when `Base` is a struct of the same file, not generic; with any other, the impl is written by hand.
 
 ### `@allow_unused`
 

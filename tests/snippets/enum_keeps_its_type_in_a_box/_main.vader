@@ -10,10 +10,10 @@ module "snippet"
 import "std/collections"
 import "std/console"
 
-@displayable
+@auto(Display)
 Color :: enum { Red, Green, Blue }
 
-@displayable
+@auto(Display)
 Fruit :: enum { Apple, Pear }
 
 Shown :: Color | u8

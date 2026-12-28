@@ -1,0 +1,21 @@
+// R2050: `@auto` names one trait or more among those it writes, each once ; an
+// enum has its `Equals` already, and a `...Base` is read in the file alone.
+module "snippet"
+
+import "std/collections"
+
+@auto
+Bare :: struct { x: i64 }
+
+@auto(Equals, Hash, Equals, 3)
+Odd :: struct { x: i64 }
+
+@auto(Equals)
+Color :: enum { Red }
+
+Box :: struct<T> { item: T }
+
+@auto(Equals)
+Spread :: struct { ...Box<i64>, x: i64 }
+
+main :: fn() -> i32 = 0

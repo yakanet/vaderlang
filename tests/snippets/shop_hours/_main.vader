@@ -9,10 +9,10 @@ module "snippet"
 
 import "std/console"
 
-@displayable
+@auto(Display)
 Weekday :: enum { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
 
-@displayable
+@auto(Display)
 Discount :: enum { Full = 100, None = 0, Half = 50 }
 
 Opening :: Int in 9..=18

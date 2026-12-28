@@ -13,7 +13,7 @@ StatusInfo :: struct {
     retry: bool = false
 }
 
-@displayable
+@auto(Display)
 HttpStatus :: enum(StatusInfo) {
     NotFound    { .reason = "Not Found" }                          = 404,
     Ok          { .reason = "OK" }                                 = 200,

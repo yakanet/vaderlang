@@ -1,0 +1,294 @@
+// vader/front/resolver/auto: the impls `@auto` writes.
+//
+// A source stage of the compiler (`source_stages.vader`): each impl is written out
+// as source into a file of the type's module, so every later pass meets an
+// ordinary `Point implements Equals` and the generated code goes through the
+// checks a written one does. Each impl reports at the decorator that asked for it,
+// since its own spans name no file on disk: a conflict with a written impl points
+// there, and so does an "implementations" lookup. It names the trait through an
+// alias of the prelude: a type of the module may be named `Display`.
+//
+// The stage reads the syntax alone. A field whose type is written as an array
+// compares through `content_equals`, since an array has no `==`; an alias of an
+// array is not seen as one, and the typecheck refuses its `==`.
+
+module "vader/front/resolver"
+
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "toolchain/stage"
+import "vader/core/symbol"
+import "vader/core/types"
+AST :: import "toolchain/ast"
+
+// The name `AutoStage` describes itself under, and generates under.
+AUTO_STAGE :: "auto"
+
+// What the generated file calls the prelude: no type a module is likely to declare.
+PRELUDE_ALIAS :: "VaderCore"
+
+// The impls of each struct and enum of a module under `@auto`.
+AutoStage :: struct {}
+
+AutoStage implements SourceStage {
+    describe :: fn(self) = SourceSpec {
+        .name = AUTO_STAGE,
+        .given = [DecoratedWith { .marker = .Auto }],
+    }
+
+    run :: fn(self, input: Sources) -> Generated {
+        out :: AutoImpls {}
+        out.write_line("${PRELUDE_ALIAS} :: import \"${CORE_MODULE}\"")
+        for program in input.files {
+            structs :: program.decls.filter_is<AST.StructDecl>().collect()
+            for d in program.decls {
+                marker :: AST.find_compiler_decorator(AST.decl_decorators(d), .Auto) else continue
+                asked :: out.traits_of(marker)
+                if d is AST.StructDecl {
+                    out.write_struct_impls(d, asked, structs)
+                } else if d is AST.EnumDecl {
+                    out.write_enum_impls(d, asked)
+                }
+            }
+        }
+        return Generated {
+            .text = if out.anchors.is_empty() { "" } else { out.text.to_string() },
+            .anchors = out.anchors,
+            .lines = out.lines,
+            .diagnostics = out.diagnostics,
+        }
+    }
+}
+
+/// Whether `decl` is an impl `@auto` writes.
+///
+/// @param decl  an impl.
+export is_auto_impl :: fn(decl: AST.ImplDecl) -> bool =
+    decl.members.any_match((m) -> is_generated_by(m.span.start.file, AUTO_STAGE))
+
+// What the stage writes for a module.
+AutoImpls :: struct {
+    text: StringBuilder = StringBuilder {}
+    /// How many lines `text` holds.
+    height: i64 = 0
+    anchors: Span[*] = []
+    lines: LineAnchor[*] = []
+    diagnostics: Diagnostic[*] = []
+}
+
+write_line :: fn(out: AutoImpls, line: string) -> void {
+    out.text.append(line)
+    out.text.append("\n")
+    out.height += 1
+}
+
+// Write `line`, which reads the field `f`: what it reports leads there.
+write_field_line :: fn(out: AutoImpls, line: string, f: AST.StructField) -> void {
+    out.write_line(line)
+    out.lines.push(LineAnchor { .line = out.height, .span = f.span })
+}
+
+// A trait `@auto` is asked for.
+AskedTrait :: struct {
+    /// Its name, one of `AUTO_TRAITS`.
+    name: string
+    span: Span
+}
+
+// The traits `marker` names, each once ; anything else it holds is reported.
+traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[*] {
+    asked: AskedTrait[*]: []
+    if marker.args.is_empty() {
+        out.refuse(marker.span, "name the traits to implement: `@auto(${AUTO_TRAITS.join(", ")})`")
+    }
+    for a in marker.args {
+        name :: written_name(a.value)
+        if name !in AUTO_TRAITS {
+            known :: AUTO_TRAITS.map((t) -> "`${t}`").collect().join(" and ")
+            out.refuse(a.value.span, "it writes ${known} alone")
+        } else if asked.any_match((t) -> t.name == name) {
+            out.refuse(a.value.span, "`${name}` is named already")
+        } else {
+            asked.push(AskedTrait { .name, .span = a.value.span })
+        }
+    }
+    return asked
+}
+
+// The name `value` is, "" for any other expression.
+written_name :: fn(value: AST.Expr) -> string {
+    if value is AST.IdentExpr {
+        return value.name
+    }
+    return ""
+}
+
+refuse :: fn(out: AutoImpls, span: Span, detail: string) -> void {
+    out.diagnostics.push(resolver_error(.AutoCannotWrite, span, detail))
+}
+
+write_enum_impls :: fn(out: AutoImpls, d: AST.EnumDecl, asked: AskedTrait[]) -> void {
+    for wanted in asked {
+        if wanted.name == TRAIT_EQUALS {
+            out.refuse(
+                wanted.span,
+                "every enum implements `${TRAIT_EQUALS}`, with nothing to write",
+            )
+            continue
+        }
+        out.write_line("${d.name} implements ${PRELUDE_ALIAS}.${TRAIT_DISPLAY} -> match self {")
+        for v in d.variants {
+            out.write_line("    .${v.name} -> \"${v.name}\"")
+        }
+        out.write_line("}")
+        out.anchors.push(wanted.span)
+    }
+}
+
+// The impl of each of `asked` for `d`, a struct of a file that declares `structs`.
+write_struct_impls :: fn(
+    out: AutoImpls,
+    d: AST.StructDecl,
+    asked: AskedTrait[],
+    structs: AST.StructDecl[],
+) -> void {
+    unread: AST.StructSpread[*]: []
+    fields :: AST.held_fields(d, structs, unread)
+    for spread in unread {
+        out.refuse(
+            spread.span,
+            "it reads a `...Base` that this file declares, not generic: write the impls of "
+                + "`${d.name}` by hand",
+        )
+    }
+    if !unread.is_empty() {
+        return
+    }
+    for wanted in asked {
+        head :: impl_head(d, "${PRELUDE_ALIAS}.${wanted.name}")
+        if wanted.name == TRAIT_EQUALS {
+            out.write_equality(head, fields)
+        } else {
+            out.write_rendering(head, d.name, fields)
+        }
+        out.anchors.push(wanted.span)
+    }
+}
+
+// `Point implements Trait ->`, or `Box<T> implements<T: Trait> Trait ->` for a generic
+// struct.
+impl_head :: fn(d: AST.StructDecl, implemented: string) -> string {
+    if d.type_params.is_empty() {
+        return "${d.name} implements ${implemented} ->"
+    }
+    names :: d.type_params.map((p) -> p.name).collect()
+    bounds :: names.map((name) -> "${name}: ${implemented}").collect().join(", ")
+    return "${d.name}<${names.join(", ")}> implements<${bounds}> ${implemented} ->"
+}
+
+// After `head`, whether `self` and `other` hold equal `fields`.
+write_equality :: fn(out: AutoImpls, head: string, fields: AST.StructField[]) -> void {
+    if fields.is_empty() {
+        out.write_line("${head} true")
+        return
+    }
+    out.write_line(head)
+    lead := ""
+    for f in fields {
+        out.write_field_line("    ${lead}${field_equality(f)}", f)
+        lead = "&& "
+    }
+}
+
+field_equality :: fn(f: AST.StructField) -> string {
+    if f.ty is AST.ArrayTypeExpr {
+        return "${PRELUDE_ALIAS}.content_equals(self.${f.name}, other.${f.name})"
+    }
+    return "self.${f.name} == other.${f.name}"
+}
+
+// After `head`, the text `name { field: value, ... }` of `fields`.
+write_rendering :: fn(
+    out: AutoImpls,
+    head: string,
+    name: string,
+    fields: AST.StructField[],
+) -> void {
+    if fields.is_empty() {
+        out.write_line("${head} \"${name} {}\"")
+        return
+    }
+    out.write_line("${head} \"${name} { \"")
+    separator := ""
+    for f in fields {
+        out.write_field_line("    + \"${separator}${f.name}: \${self.${f.name}}\"", f)
+        separator = ", "
+    }
+    out.write_line("    + \" }\"")
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+import "toolchain/parser"
+
+// What the stage writes for `source`, a file of the module `app`.
+auto_code_of :: fn(source: string) -> Generated {
+    program :: parse_source(source, "app.vader").program
+    return AutoStage {}.run(Sources { .module_name = "app", .files = [program] })
+}
+
+@test
+test_auto_writes_one_line_per_field_which_reports_there :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Equals)
+        Path :: struct { name: string, points: i64[] }
+        """)
+    assert_eq(
+        generated.text.split("\n"),
+        [
+            "VaderCore :: import \"std/core\"",
+            "Path implements VaderCore.Equals ->",
+            "    self.name == other.name",
+            "    && VaderCore.content_equals(self.points, other.points)",
+            "",
+        ],
+    )
+    assert_eq(generated.lines.map((l) -> l.line).collect(), [3, 4])
+    assert_eq(generated.lines[1].span.start.column, 32)
+}
+
+@test
+test_auto_bounds_the_parameters_of_a_generic_struct :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Display)
+        Pair :: struct<K, V> { key: K, value: V }
+        """)
+    head :: "Pair<K, V> implements<K: VaderCore.Display, V: VaderCore.Display> VaderCore.Display ->"
+    assert(head in generated.text, generated.text)
+}
+
+@test
+test_auto_reports_a_struct_that_spreads_one_of_another_file :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Equals)
+        User :: struct { ...Elsewhere, age: i64 }
+        """)
+    assert_eq(generated.text, "")
+    assert_eq(generated.diagnostics.map((d) -> d.code.id).collect(), ["R2050"])
+}
+
+// The typecheck reports the cycle ; the stage only has to end.
+@test
+test_auto_ends_on_a_struct_that_spreads_itself :: fn() -> void {
+    generated :: auto_code_of("""
+        @auto(Equals)
+        A :: struct { ...B, x: i64 }
+        B :: struct { ...A, y: i64 }
+        """)
+    assert("self.y == other.y" in generated.text, generated.text)
+}

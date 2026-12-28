@@ -16,7 +16,7 @@ export TokenInfo :: struct {
 
 /// What a token is. A kind prints as its variant's name, which is how the token
 /// dump shows it; a keyword kind also carries its source text.
-@displayable
+@auto(Display)
 export TokenKind :: enum(TokenInfo) {
     // Layout
     Eof,

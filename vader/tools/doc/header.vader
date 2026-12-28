@@ -93,7 +93,7 @@ test_module_header_ignores_a_file_the_compiler_wrote :: fn() -> void {
         .origin = .Build,
         .files = [
             app_file("main.vader", "// app: the shop.\nmodule \"app\"\n"),
-            app_file("<generated>:displayable:app", "module \"app\"\n"),
+            app_file("<generated>:auto:app", "module \"app\"\n"),
         ],
     }
     assert_eq(module_header(module), "app: the shop.")

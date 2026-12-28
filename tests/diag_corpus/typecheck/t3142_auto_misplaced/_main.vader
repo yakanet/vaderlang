@@ -1,0 +1,16 @@
+// `@auto` writes impls for a type, and is declared for a struct and an enum:
+// anywhere else it is refused, an impl member included.
+
+module "main"
+
+Point :: struct { x: i32 }
+
+@auto(Display)
+Named :: trait { name :: fn(self) -> string }
+
+Point implements Named {
+    @auto(Display)
+    name :: fn(self) -> string = "point"
+}
+
+main :: fn() -> i32 = 0

@@ -164,6 +164,7 @@ run_in_driver :: fn(link: StageLink, stage: string, input: Sources) -> Generated
     return Generated {
         .text = answer.text,
         .anchors = anchors_read(answer.anchors, names),
+        .lines = line_anchors_read(answer.lines, names),
         .diagnostics,
     }
 }

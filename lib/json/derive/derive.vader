@@ -144,52 +144,30 @@ write_body :: fn(
 ) -> void {
     out.append("{\n")
     out.append("    entries :: Map<string, ${JSON_ALIAS}.JsonValue> {}\n")
-    for f in held_fields(reports, s, module_structs) {
+    for f in reported_fields(reports, s, module_structs) {
         write_field(out, reports, f, siblings)
     }
     out.append("    return ${JSON_ALIAS}.JsonObject { .entries = entries }\n")
     out.append("}")
 }
 
-// The fields `s` holds, in the order it writes them: its own, and those each
-// `...Base` brings. A base the stage cannot read, a struct of another module or a
-// generic one, is reported at its spread: its fields would go missing unseen.
-held_fields :: fn(
+// The fields `s` holds, those missing reported: a base the stage cannot read, a struct of
+// another module or a generic one, is reported at its spread.
+reported_fields :: fn(
     reports: Diagnostic[*],
     s: AST.StructDecl,
     module_structs: AST.StructDecl[],
 ) -> AST.StructField[*] {
-    out: AST.StructField[*]: []
-    for member in AST.struct_members(s) {
-        if member is AST.StructField {
-            out.push(member)
-            continue
-        }
-        base :: spread_base(member, module_structs) else {
-            reports.push(hook_error(
-                .HookReport,
-                member.span,
-                "`json/derive` reads the fields of a struct of the same module, not generic",
-            ))
-            continue
-        }
-        out.push_all(held_fields(reports, base, module_structs))
+    unread: AST.StructSpread[*]: []
+    fields :: AST.held_fields(s, module_structs, unread)
+    for spread in unread {
+        reports.push(hook_error(
+            .HookReport,
+            spread.span,
+            "`json/derive` reads the fields of a struct of the same module, not generic",
+        ))
     }
-    return out
-}
-
-// The struct among `module_structs` that `spread` names, null for one of another
-// module or a generic one.
-spread_base :: fn(
-    spread: AST.StructSpread,
-    module_structs: AST.StructDecl[],
-) -> AST.StructDecl | null {
-    written :: spread.base
-    if written !is AST.IdentExpr {
-        return null
-    }
-    name :: written.name
-    return module_structs.find((d) -> d.name == name && d.type_params.len() == 0)
+    return fields
 }
 
 // The statements of `to_json_value` that put one field into `entries`. A field
@@ -383,7 +361,7 @@ test_a_spread_brings_the_fields_of_its_base_where_it_is_written :: fn() -> void 
         [field_of("name", named_type("string")), field_of("floor", named_type("i32"))],
     )
     office.spreads = [spread_of("Address", 1)]
-    names :: held_fields(reports, office, [base, office]).map((f) -> f.name).collect()
+    names :: reported_fields(reports, office, [base, office]).map((f) -> f.name).collect()
     assert_eq(names.join(","), "name,city,floor")
     assert_eq(reports.len(), 0)
 }
@@ -393,6 +371,6 @@ test_a_spread_of_a_struct_it_cannot_read_is_reported :: fn() -> void {
     reports: Diagnostic[*]: []
     office :: struct_of("Office", [field_of("name", named_type("string"))])
     office.spreads = [spread_of("Elsewhere", 1)]
-    assert_eq(held_fields(reports, office, [office]).len(), 1)
+    assert_eq(reported_fields(reports, office, [office]).len(), 1)
     assert_eq(reports.len(), 1)
 }

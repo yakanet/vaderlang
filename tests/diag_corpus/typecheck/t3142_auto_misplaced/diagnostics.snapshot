@@ -1,0 +1,2 @@
+[12:6] error[T3142] this decorator is not declared for this place: `@auto` applies to a struct or an enum, not to a member of an `implements` block
+[8:2] error[T3142] this decorator is not declared for this place: `@auto` applies to a struct or an enum, not to a trait

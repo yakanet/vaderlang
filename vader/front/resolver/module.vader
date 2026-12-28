@@ -79,7 +79,7 @@ export concat_file_decls :: fn(files: SourceFile[]) -> Decl[*] {
 /// Decided ONCE, where the roots are assembled (`loader::project_include_paths`),
 /// and carried from there, never recomputed by matching a module's folder
 /// against a list of roots, which is what this replaces.
-@displayable
+@auto(Display)
 export ModuleOrigin :: enum(u8) {
     /// This build named it: the entry's own folder, a `--include-paths` flag, the
     /// project root, a `vader.json includePaths` entry holding no library marker,

@@ -146,7 +146,7 @@ stage_line :: fn(stage: ListedStage) -> string {
 
 displayed_givens :: fn(givens: Given[]) -> string = givens.map(display_given).collect().join(", ")
 
-// A decorator a stage reads or writes: `@displayable`, or `@Greeting of `app``.
+// A decorator a stage reads or writes: `@auto`, or `@Greeting of `app``.
 display_given :: fn(given: Given) -> string = match given {
     is DecoratedWith   -> "@${DecoratorName(given.marker).text}"
     is DecoratorOrigin -> "@${given.name} of `${given.module}`"
@@ -421,7 +421,7 @@ test_info_text_lists_the_source_stages_in_the_order_they_run :: fn() -> void {
     greeter :: SourceSpec {
         .name = "greeter",
         .given = [DecoratorOrigin { .module = "app", .name = "Greeting" }],
-        .generates = [DecoratedWith { .marker = .Displayable }],
+        .generates = [DecoratedWith { .marker = .Auto }],
     }
     info :: ProjectInfo {
         .described_by = DRIVER_FILENAME,
@@ -431,11 +431,11 @@ test_info_text_lists_the_source_stages_in_the_order_they_run :: fn() -> void {
             ListedStage { .spec = greeter, .gives_bodies = true },
         ],
     }
-    line :: "stage    greeter reads @Greeting of `app` ; writes @displayable ; gives bodies"
+    line :: "stage    greeter reads @Greeting of `app` ; writes @auto ; gives bodies"
     assert(line in render_info_text(info), render_info_text(info))
 }
 
 @test
 test_a_project_lists_none_of_the_source_stages_of_the_compiler :: fn() -> void {
-    assert(!listed_driver_stages(null).any_match((s) -> s.spec.name == "displayable"), "`displayable`")
+    assert(!listed_driver_stages(null).any_match((s) -> s.spec.name == "auto"), "`auto`")
 }

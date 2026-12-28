@@ -6,7 +6,7 @@
 // indexed by it, and a conversion to an integer reads the written value back:
 // folded for a constant, `rank + first` for consecutive values, a read of the
 // value table otherwise. Interpolated, a variant renders through `Display`,
-// here the variant name `@displayable` generates. `Reply` has no written
+// here the variant name `@auto(Display)` generates. `Reply` has no written
 // value and carries its protocol code in a field instead.
 
 module "snippet"
@@ -19,7 +19,7 @@ StatusInfo :: struct {
     retry: bool = false
 }
 
-@displayable
+@auto(Display)
 HttpStatus :: enum(StatusInfo) {
     Ok          { .reason = "OK" }                  = 200,
     NotFound    { .reason = "Not Found" }           = 404,

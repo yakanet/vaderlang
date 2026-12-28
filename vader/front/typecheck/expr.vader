@@ -384,13 +384,12 @@ check_interpolated_part :: fn(
             "narrow it to `${boxed.name}` first"))
         return ERRONEOUS_CALLEE
     }
-    // @partial: only a type parameter and an enum have a remedy worth naming.
-    detail :: @partial match type {
-        is TypeParamType -> "type parameter `${type.symbol.name}` has no `Display` bound"
-        is EnumType      -> ("`${type.symbol.name}` does not implement it ; add `@displayable` to "
-            + "render its variant names, or implement `Display`")
-        _                -> ("`${display_type(type)}` does not implement it"
-            + unmet_impl_bound_note(type, DISPLAY_TRAIT_KEY, typed))
+    detail :: if type is TypeParamType {
+        "type parameter `${type.symbol.name}` has no `Display` bound"
+    } else {
+        "`${display_type(type)}` does not implement it"
+            + auto_note(type, DISPLAY_TRAIT_KEY, typed)
+            + unmet_impl_bound_note(type, DISPLAY_TRAIT_KEY, typed)
     }
     diags.push(typecheck_error(.InterpolationRequiresDisplay, part.span, detail))
     return ERRONEOUS_CALLEE

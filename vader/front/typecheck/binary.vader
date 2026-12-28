@@ -809,7 +809,8 @@ push_trait_missing :: fn(
         (" ; compare the contents with `content_equals` or `is_permutation_of`, "
             + "the references with `===`")
     } else {
-        unmet_impl_bound_note(t, core_trait_key(trait_name), typed)
+        key :: core_trait_key(trait_name)
+        auto_note(t, key, typed) + unmet_impl_bound_note(t, key, typed)
     }
     diags.push(
         typecheck_error(

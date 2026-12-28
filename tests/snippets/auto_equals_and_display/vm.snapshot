@@ -1,0 +1,7 @@
+# stdout
+true false Shape { name: a, center: Point { x: 1, y: 2 }, color: Red, tags: [t], points: [Point { x: 3, y: 4 }], parent: null, value: v }
+User { id: 1, name: n, age: 3 }
+false Tree { value: 1, left: Tree { value: 2, left: null, right: null }, right: null }
+true Box { item: Point { x: 1, y: 2 }, more: [] } true Empty {}
+# exit
+0

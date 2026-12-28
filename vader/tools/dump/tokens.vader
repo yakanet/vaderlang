@@ -2,7 +2,7 @@
 //
 // This is the sole producer of the `lexer.snapshot` fixtures ; the output
 // format is stable so the snapshot suite can diff it against them. A kind
-// prints as its variant's name (`TokenKind` is `@displayable`).
+// prints as its variant's name (`TokenKind` is `@auto(Display)`).
 
 module "vader/tools/dump"
 

@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-11-17). Not yet in the tree: a prototype on the branch `proto/etapes`
-holds each piece, the consolidation lands it.
+holds each piece, the consolidation lands it. `@displayable`, below, became `@auto`
+([0264](0264-auto-writes-the-impls-a-declaration-names.md)).
 
 ## Context
 

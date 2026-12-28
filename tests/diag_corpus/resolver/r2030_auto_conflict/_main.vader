@@ -1,0 +1,18 @@
+// R2030: `@auto` writes the impl of each trait it names, so an impl written next
+// to it is a second impl for the same (type, trait). The conflict is reported at
+// the trait `@auto` names, the generated impl having no source of its own.
+module "snippet"
+
+@auto(Display)
+Direction :: enum { North, South }
+
+Direction implements Display {
+    to_string :: fn(self) -> string = "somewhere"
+}
+
+@auto(Display, Equals)
+Point :: struct { x: i32 }
+
+Point implements Equals -> true
+
+main :: fn() -> i32 { return 0 }

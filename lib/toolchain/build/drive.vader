@@ -183,6 +183,7 @@ run_stage :: fn(ctx: BuildContext, frame: SourceStageFrame) -> GeneratedFrame {
     return GeneratedFrame {
         .text = generated.text,
         .anchors = generated.anchors,
+        .lines = generated.lines,
         .reports = generated.diagnostics.map(report_of).collect(),
     }
 }

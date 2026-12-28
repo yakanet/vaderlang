@@ -82,7 +82,7 @@ Once every module is parsed, and before any is collected, the loader runs the
 source stages (`vader/front/resolver/source_stages.vader`, the `Stage` of
 `toolchain/stage` at that point): each reads the files of a module that declare
 something under a decorator it names, and writes source the module gains as a
-file of its own, parsed like the others (`@displayable` is the first). A module
+file of its own, parsed like the others (`@auto` is the first). A module
 is parsed without its tests, and the private declarations only they reach, unless
 the load runs them (`vader/front/resolver/dependency_tests.vader`); in the module
 under test, the stage of `@test` writes `tests$$run`, which calls each test by its

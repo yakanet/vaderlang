@@ -1,0 +1,19 @@
+// The impl `@auto` writes is checked as one written by hand: a field whose type
+// lacks the trait is refused, and the error leads to that field. A struct of the
+// module that lacks it is told of `@auto`.
+module "snippet"
+
+import "std/collections"
+
+Plain :: struct { n: i64 }
+
+@auto(Equals, Display)
+Held :: struct {
+    name:  string
+    names: Map<string, i64>
+    run:   fn(i64) -> i64
+    grid:  i64[][]
+    plain: Plain
+}
+
+main :: fn() -> i32 = 0

@@ -1,1 +1,1 @@
-[19:15] error[T3043] operand type does not implement the trait this operator requires: `Square` does not implement `Equals`
+[19:15] error[T3043] operand type does not implement the trait this operator requires: `Square` does not implement `Equals` ; write `Equals` in an `@auto(...)` above `Square`

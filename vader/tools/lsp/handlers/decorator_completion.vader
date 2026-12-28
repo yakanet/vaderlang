@@ -225,7 +225,8 @@ field_name_items :: fn(fields: [string, StructFieldInfo][], args: DecoratorArgum
     positional :: args.position - args.given.len()
     for i in 0..<fields.len() {
         [name, info] :: fields[i]
-        if i >= positional && !(name in args.given) {
+        // The traits of `@auto` are written one by one, never by the field's name.
+        if i >= positional && !(name in args.given) && !names_traits(info) {
             out.push(named_argument_item(name, display_type(info.ty)))
         }
     }
@@ -249,6 +250,9 @@ field_value_items :: fn(
     if t !is StructType {
         return DecoratorArgumentItems {}
     }
+    if is_core_struct(t, STRUCT_TRAIT_NAME) {
+        return DecoratorArgumentItems { .items = AUTO_TRAITS.map(trait_item).collect(), .more = .Nothing }
+    }
     if is_core_struct(t, STRUCT_C_LENGTH) {
         return other_parameter_items(idx, offset)
     }
@@ -256,6 +260,12 @@ field_value_items :: fn(
         return DecoratorArgumentItems { .more = .Functions }
     }
     return DecoratorArgumentItems {}
+}
+
+// Whether each argument the field `info` takes names a trait `@auto` writes.
+names_traits :: fn(info: StructFieldInfo) -> bool {
+    t :: argument_type(info)
+    return t is StructType && is_core_struct(t, STRUCT_TRAIT_NAME)
 }
 
 // Whether `args` are those of an intrinsic whose argument there names a
@@ -275,6 +285,8 @@ other_parameter_items :: fn(idx: DocIndex, offset: i64) -> DecoratorArgumentItem
 }
 
 keyword_item :: fn(keyword: string) -> JsonValue = ranked(completion_item(keyword, .Keyword, ""), .Keyword)
+
+trait_item :: fn(name: string) -> JsonValue = ranked(completion_item(name, .Interface, "trait"), .Binding)
 
 parameter_item :: fn(name: string) -> JsonValue = ranked(completion_item(name, .Variable, "parameter"), .Binding)
 

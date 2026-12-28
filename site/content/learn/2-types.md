@@ -32,12 +32,12 @@ A struct is a reference: binding it to another name shares the same object. The 
 
 ## Enums
 
-An enum lists its variants. Where the type is known, `.Name` stands for the variant. `for` walks them all, and `[...Direction]` is an array of them ([Spreading into an array](/learn/9-collections/#spreading-into-an-array)). `@displayable` lets a string show a variant by its name.
+An enum lists its variants. Where the type is known, `.Name` stands for the variant. `for` walks them all, and `[...Direction]` is an array of them ([Spreading into an array](/learn/9-collections/#spreading-into-an-array)). `@auto(Display)` lets a string show a variant by its name.
 
 ```vader
 # module "main"
 # import "std/console"
-@displayable
+@auto(Display)
 Direction :: enum { North, East, South, West }
 
 turn_right :: fn(d: Direction) -> Direction = match d {

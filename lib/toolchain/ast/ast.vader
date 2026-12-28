@@ -651,6 +651,49 @@ export struct_members :: fn(d: StructDecl) -> StructMember[*] {
     return out
 }
 
+/// The fields `d` holds, in the order it writes them: its own, and those each
+/// `...Base` brings, `Base` being one of `structs`.
+///
+/// @param d        the struct declaration.
+/// @param structs  the declarations a base is looked up among.
+/// @param unread   where each spread whose fields are missing goes: its base is
+///                 generic, or none of `structs`.
+export held_fields :: fn(
+    d: StructDecl, structs: StructDecl[], unread: StructSpread[*],
+) -> StructField[*] = fields_under(d, structs, unread, [])
+
+// `held_fields` of `d`, reached through the spreads of `holders`: a struct that
+// spreads itself is the typecheck's to report.
+fields_under :: fn(
+    d: StructDecl, structs: StructDecl[], unread: StructSpread[*], holders: string[],
+) -> StructField[*] {
+    out: StructField[*]: []
+    if d.name in holders {
+        return out
+    }
+    for member in struct_members(d) {
+        if member is StructField {
+            out.push(member)
+            continue
+        }
+        base :: spread_base(member, structs) else {
+            unread.push(member)
+            continue
+        }
+        out.push_all(fields_under(base, structs, unread, [...holders, d.name]))
+    }
+    return out
+}
+
+// The struct among `structs` that `spread` names, null for a generic one.
+spread_base :: fn(spread: StructSpread, structs: StructDecl[]) -> StructDecl | null {
+    written :: spread.base
+    if written !is IdentExpr {
+        return null
+    }
+    return structs.find((s) -> s.name == written.name && s.type_params.is_empty())
+}
+
 /// One field of a struct.
 ///
 /// `visibility` is `@internal`: fields are public by default, so this is the opt-out.

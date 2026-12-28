@@ -152,6 +152,8 @@ export GeneratedFrame :: struct {
     text: string = ""
     /// The span each impl of `text` reports at, in their order.
     anchors: Span[*] = []
+    /// The lines of `text` that report nearer than their impl.
+    lines: LineAnchor[*] = []
     /// What the stage reports, each under a hook code.
     reports: ReportFrame[*] = []
 }
@@ -335,6 +337,11 @@ export driver_payload :: fn(frame: DriverFrame) -> string {
             out.write_integer(frame.anchors.len())
             for anchor in frame.anchors {
                 out.write_span(anchor)
+            }
+            out.write_integer(frame.lines.len())
+            for anchor in frame.lines {
+                out.write_integer(anchor.line)
+                out.write_span(anchor.span)
             }
             out.write_reports(frame.reports)
         }
@@ -661,10 +668,18 @@ read_generated :: fn(r: FieldReader) -> GeneratedFrame | ProtocolError {
         anchor :: r.read_span() else return anchor
         anchors.push(anchor)
     }
+    line_count :: r.read_count() else return line_count
+    lines: LineAnchor[*]: []
+    for _ in 0..<line_count {
+        line :: r.read_count() else return line
+        span :: r.read_span() else return span
+        lines.push(LineAnchor { .line, .span })
+    }
     reports :: r.read_reports() else return reports
     return GeneratedFrame {
         .text,
         .anchors,
+        .lines,
         .reports,
     }
 }
@@ -957,7 +972,7 @@ test_configure_frame_carries_the_descriptions_of_the_stages :: fn() -> void {
     spec :: SourceSpec {
         .name = "json",
         .given = [DecoratorOrigin { .module = "json", .name = "json" }],
-        .generates = [DecoratedWith { .marker = .Displayable }],
+        .generates = [DecoratedWith { .marker = .Auto }],
     }
     sent :: ConfigureFrame {
         .fingerprint = "",
@@ -980,7 +995,7 @@ test_configure_frame_carries_the_descriptions_of_the_stages :: fn() -> void {
     given :: back.given[0]
     assert(given is DecoratorOrigin && given.module == "json" && given.name == "json", "given")
     generates :: back.generates[0]
-    assert(generates is DecoratedWith && generates.marker == .Displayable, "generates")
+    assert(generates is DecoratedWith && generates.marker == .Auto, "generates")
 }
 
 @test
@@ -1014,6 +1029,7 @@ test_a_source_stage_and_what_it_generated_round_trip :: fn() -> void {
     answer :: GeneratedFrame {
         .text = "x :: 1",
         .anchors = [span],
+        .lines = [LineAnchor { .line = 1, .span }],
         .reports = [report],
     }
     back :: decode_driver_frame(driver_payload(answer))
@@ -1023,6 +1039,8 @@ test_a_source_stage_and_what_it_generated_round_trip :: fn() -> void {
     }
     assert_eq(back.text, "x :: 1")
     assert_eq(back.anchors[0].start.line, 1)
+    assert_eq(back.lines[0].line, 1)
+    assert_eq(back.lines[0].span.end.offset, span.end.offset)
     assert_eq(back.reports[0].detail, "no key")
 }
 

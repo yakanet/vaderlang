@@ -4,11 +4,11 @@
 import "toolchain/build"
 import "toolchain/stage"
 
-// Writes nothing, under a name the compiler's `@displayable` stage holds.
+// Writes nothing, under a name the compiler's `@auto` stage holds.
 Clash :: struct {}
 
 Clash implements SourceStage {
-    describe :: fn(self) -> SourceSpec = SourceSpec { .name = "displayable" }
+    describe :: fn(self) -> SourceSpec = SourceSpec { .name = "auto" }
     run :: fn(self, input: Sources) -> Generated = Generated {}
 }
 

@@ -28,6 +28,9 @@ export CLength :: struct {}
 /// A function a `@c` names as written: a function in scope.
 export CFunctionName :: struct {}
 
+/// A trait a decorator names as written, `Equals` in `@auto(Equals)`.
+export TraitName :: struct {}
+
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
 /// names `f64` itself, where `Real :: f64` declares a distinct type.
 export alias :: decorator(.Constant) {}
@@ -214,9 +217,15 @@ export c_struct :: decorator(.Struct) {
 /// ```
 export c_pad :: decorator(.Field) {}
 
-/// Generates the enum's `Display`: each variant renders as its own name. An
-/// `implements Display` written beside it is an error.
-export displayable :: decorator(.Enum) {}
+/// Writes the impl of each trait it names: `Equals`, which compares a struct field by
+/// field, and `Display`, which renders a struct as `Point { x: 1, y: 2 }` and an
+/// enum as the name of its variant.
+///
+/// Every field has to implement the trait itself; one that is an array compares its
+/// elements in order. An impl of the trait written beside it is an error.
+export auto :: decorator(.Struct, .Enum) {
+    ...traits: TraitName[]
+}
 
 /// Makes the decorator it is written on an interceptor: every call of a function
 /// that decorator decorates goes through `around`, its own calls included.

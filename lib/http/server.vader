@@ -17,7 +17,7 @@ import "std/time"
 // ---- the end of a connection ----------------------------------------------
 
 /// Why a connection stopped being served.
-@displayable
+@auto(Display)
 export EndReason :: enum {
     /// The client sent no further request.
     ClientDone,
@@ -810,7 +810,7 @@ test_a_response_is_written_as_it_was_returned :: fn() -> void {
 // ---- whatever a handler does ----------------------------------------------
 
 // What a handler does with a request and its body.
-@displayable
+@auto(Display)
 Behaviour :: enum {
     ReadsNothing,
     ReadsPart,
@@ -824,7 +824,7 @@ Behaviour :: enum {
 }
 
 // How a request carries its body, and what it asks of the connection.
-@displayable
+@auto(Display)
 Shape :: enum {
     NoBody,
     Length,

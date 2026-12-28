@@ -1,6 +1,6 @@
 # Typecheck
 
-## tests/snippets/displayable_beside_a_type_named_display
+## tests/snippets/auto_beside_a_type_named_display
   StructDecl     Display              :: Display
   FnDecl         main                 :: fn() -> i32
   EnumDecl       Side                 :: Side
@@ -16,7 +16,7 @@
   expr 21:31    IdentExpr      :: Display
   expr 21:9     CallExpr       :: void
   expr 21:9     IdentExpr      :: fn(T) -> void
-  expr 5:39     MatchExpr      :: string
-  expr 5:45     IdentExpr      :: Side
-  expr 6:18     StringLitExpr  :: string
-  expr 7:19     StringLitExpr  :: string
+  expr 4:38     MatchExpr      :: string
+  expr 4:44     IdentExpr      :: Side
+  expr 5:14     StringLitExpr  :: string
+  expr 6:15     StringLitExpr  :: string

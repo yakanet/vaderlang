@@ -14,7 +14,7 @@ import "std/iter"
 import "std/math"
 
 /// What a zombie is doing.
-@displayable
+@auto(Display)
 export EnemyState :: enum {
     /// Standing still until it sees the player.
     Idle,

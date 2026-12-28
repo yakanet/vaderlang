@@ -57,8 +57,18 @@ export Generated :: struct {
     /// asked for it, since its own spans name no file on disk. Shorter than the
     /// impls when the rest keep their own.
     anchors: Span[*] = []
+    /// The lines of `text` that report nearer than the impl they are in: at the
+    /// field a line reads, say.
+    lines: LineAnchor[*] = []
     /// What the stage reports.
     diagnostics: Diagnostic[*] = []
+}
+
+/// The code that asked for one line of what a source stage writes.
+export LineAnchor :: struct {
+    /// The line of `Generated.text`, counted from 1.
+    line: i64
+    span: Span
 }
 
 /// What a source stage describes of itself.

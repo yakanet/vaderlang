@@ -35,7 +35,7 @@ import "toolchain/stage"
 Prof :: import "vader/support/profile"
 
 /// The source stages of the compiler, in the order they are registered.
-source_stages :: fn() -> SourceStage[*] = [DisplayableStage {}, TestsStage {}]
+source_stages :: fn() -> SourceStage[*] = [AutoStage {}, TestsStage {}]
 
 /// The body stages of the compiler.
 body_stages :: fn() -> BodyStage[*] = []
@@ -262,7 +262,11 @@ run_source_stages :: fn(
             content :: framed_source(spec.name, m.found.name, m.found.name, generated.text)
             parsed :: parse_stage_written(content, path)
             diags.push_all(parsed.errors)
-            origins :: anchor_impls(parsed.program, generated.anchors, spec.name)
+            // A line that has an origin of its own is looked up before its impl.
+            origins :: [
+                ...line_origins(content, generated, spec.name),
+                ...anchor_impls(parsed.program, generated.anchors, spec.name),
+            ]
             assign_program_ids(parsed.program, ids)
             late :: late_fns_of(parsed.program, m.found.folder, spec.name)
             if spec.name !in bodies {
@@ -386,7 +390,6 @@ names_given :: fn(
 // anchor, in order: the origin of each impl so anchored.
 anchor_impls :: fn(program: Program, anchors: Span[], stage: string) -> CodeOrigin[*] {
     origins: CodeOrigin[*]: []
-    message :: "the code `${stage}` writes here"
     i: i64 = 0
     for d in program.decls.filter_is<ImplDecl>() {
         if i >= anchors.len() {
@@ -395,12 +398,41 @@ anchor_impls :: fn(program: Program, anchors: Span[], stage: string) -> CodeOrig
         origins.push(CodeOrigin {
             .start = d.span.start.offset,
             .end = d.span.end.offset,
-            .origin = Related { .span = anchors[i], .message },
+            .origin = asked_at(anchors[i], stage),
         })
         d.span = anchors[i]
         i += 1
     }
     return origins
+}
+
+// The origins of the lines of `generated` that have one of their own, by their
+// place in `content`, the framed source that ends with its text.
+line_origins :: fn(content: string, generated: Generated, stage: string) -> CodeOrigin[*] {
+    origins: CodeOrigin[*]: []
+    if generated.lines.is_empty() {
+        return origins
+    }
+    starts: i64[*]: [content.byte_len() - generated.text.byte_len()]
+    for line in generated.text.split("\n") {
+        starts.push(starts[starts.len() - 1] + line.byte_len() + 1)
+    }
+    for anchor in generated.lines {
+        if anchor.line >= 1 && anchor.line < starts.len() {
+            origins.push(CodeOrigin {
+                .start = starts[anchor.line - 1],
+                .end = starts[anchor.line],
+                .origin = asked_at(anchor.span, stage),
+            })
+        }
+    }
+    return origins
+}
+
+// `span`, as the code that asked for some the stage `stage` wrote.
+asked_at :: fn(span: Span, stage: string) = Related {
+    .span,
+    .message = "the code `${stage}` writes here",
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -409,23 +441,23 @@ import "std/string"
 import "std/testing"
 
 // A stage that reads the declarations under `Route` of `http`, and writes some
-// under `@displayable`.
+// under `@auto`.
 RouterStage :: struct {}
 
 RouterStage implements SourceStage {
     describe :: fn(self) = SourceSpec {
         .name = "router",
         .given = [DecoratorOrigin { .module = "http", .name = "Route" }],
-        .generates = [DecoratedWith { .marker = .Displayable }],
+        .generates = [DecoratedWith { .marker = .Auto }],
     }
     run :: fn(self, input: Sources) -> Generated = Generated {}
 }
 
 @test
 test_source_plan_runs_a_generator_before_its_reader :: fn() -> void {
-    stages: SourceStage[]: [DisplayableStage {}, RouterStage {}]
+    stages: SourceStage[]: [AutoStage {}, RouterStage {}]
     planned :: plan_stages(stages) else return assert_eq(planned.message, "")
-    assert_eq(planned.map((s) -> s.describe().name).collect().join(", "), "router, displayable")
+    assert_eq(planned.map((s) -> s.describe().name).collect().join(", "), "router, auto")
 }
 
 // Whether the first function of `source`, a file of the module `app`, is given

@@ -1,7 +1,7 @@
 // vader/tools/cli/cmd_expand: the `vader expand` command.
 //
 // Prints the code the compiler writes as source for a project: the wrappers of
-// its interceptors, what its source stages add (`@displayable`). Loading is
+// its interceptors, what its source stages add (`@auto`). Loading is
 // enough: both are written once every module is parsed, before any is checked.
 //
 // Same module as `main.vader`: imports are file-scoped, declarations are not.
@@ -77,11 +77,11 @@ import "std/testing"
 test_expanded_text_names_each_file_and_orders_them :: fn() -> void {
     sources :: [
         GeneratedSource { .file = "<generated>:intercept:./main.vader", .content = "module \"m\"\n" },
-        GeneratedSource { .file = "<generated>:displayable:m", .content = "module \"m\"\n" },
+        GeneratedSource { .file = "<generated>:auto:m", .content = "module \"m\"\n" },
     ]
     assert_eq(
         expanded_text(sources, "."),
-        "// build/expanded/displayable/m.vader\nmodule \"m\"\n\n"
+        "// build/expanded/auto/m.vader\nmodule \"m\"\n\n"
             + "// build/expanded/intercept/main.vader\nmodule \"m\"\n",
     )
 }

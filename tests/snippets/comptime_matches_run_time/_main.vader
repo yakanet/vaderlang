@@ -15,7 +15,7 @@ name_of :: fn<T>(x: T) -> string = @type_name(T)
 
 same :: fn(a: i32 | i64, b: i32 | i64) -> bool = a == b
 
-@displayable
+@auto(Display)
 Color :: enum {
     Red,
     Green,

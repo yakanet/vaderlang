@@ -27,10 +27,10 @@ Level :: enum(StatusInfo) {
     Warning { .reason = "warning" },
 }
 
-@displayable
+@auto(Display)
 Color :: enum { Red = 7, Green = 9 }
 
-@displayable
+@auto(Display)
 Direction :: enum { North, East }
 
 Box :: struct<T> {

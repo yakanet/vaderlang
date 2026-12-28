@@ -273,6 +273,9 @@ export core_trait_arg :: fn(t: Type, name: string) -> Type | null {
 /// keys without reading the array, which a read would copy.
 export ENUM_BUILTIN_TRAITS: string[]: [EQUALS_TRAIT_KEY, HASH_TRAIT_KEY]
 
+/// The traits `@auto` writes an impl of, by name.
+export AUTO_TRAITS: string[]: [TRAIT_EQUALS, TRAIT_DISPLAY]
+
 /// Whether `t` implements `trait_key` with no impl written (`ENUM_BUILTIN_TRAITS`).
 /// Where the type is known, a call compares or hashes the integer in place; a
 /// boxed enum reaches the `Equals` lowering synthesises for it and its integer's
@@ -319,6 +322,9 @@ export STRUCT_C_FUNCTION_NAME: string: @type_name(CFunctionName)
 
 /// `std/core::Around`, the function an `@interceptor` names.
 export STRUCT_AROUND: string: @type_name(Around)
+
+/// `std/core::TraitName`, a trait `@auto` names as written.
+export STRUCT_TRAIT_NAME: string: @type_name(TraitName)
 
 /// `std/core::DecoratorTarget`, what the parentheses of a decorator declaration name.
 export ENUM_DECORATOR_TARGET: string: @type_name(DecoratorTarget)

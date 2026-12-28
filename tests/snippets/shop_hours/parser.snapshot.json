@@ -58,8 +58,17 @@
         ],
         "decorators": [
           {
-            "name": "displayable",
-            "args": []
+            "name": "auto",
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "Display"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },
@@ -87,8 +96,17 @@
         ],
         "decorators": [
           {
-            "name": "displayable",
-            "args": []
+            "name": "auto",
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "Display"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },

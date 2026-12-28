@@ -6,14 +6,13 @@
   FnDecl         main                 :: fn(string[]) -> i32
   ConstDecl      Opening              :: type
   EnumDecl       Weekday              :: Weekday
-  expr 10:17    StringLitExpr  :: string
-  expr 11:17    StringLitExpr  :: string
-  expr 12:17    StringLitExpr  :: string
-  expr 16:39    MatchExpr      :: string
-  expr 16:45    IdentExpr      :: Discount
-  expr 17:18    StringLitExpr  :: string
-  expr 18:18    StringLitExpr  :: string
-  expr 19:18    StringLitExpr  :: string
+  expr 10:13    StringLitExpr  :: string
+  expr 11:13    StringLitExpr  :: string
+  expr 13:42    MatchExpr      :: string
+  expr 13:48    IdentExpr      :: Discount
+  expr 14:14    StringLitExpr  :: string
+  expr 15:14    StringLitExpr  :: string
+  expr 16:14    StringLitExpr  :: string
   expr 21:14    IdentExpr      :: Weekday
   expr 21:5     IfExpr         :: void
   expr 21:8     BinaryExpr     :: bool
@@ -80,9 +79,10 @@
   expr 49:25    IdentExpr      :: i32
   expr 49:5     CallExpr       :: void
   expr 49:5     IdentExpr      :: fn(T) -> void
-  expr 5:39     MatchExpr      :: string
-  expr 5:45     IdentExpr      :: Weekday
-  expr 6:17     StringLitExpr  :: string
-  expr 7:17     StringLitExpr  :: string
-  expr 8:17     StringLitExpr  :: string
-  expr 9:17     StringLitExpr  :: string
+  expr 4:41     MatchExpr      :: string
+  expr 4:47     IdentExpr      :: Weekday
+  expr 5:13     StringLitExpr  :: string
+  expr 6:13     StringLitExpr  :: string
+  expr 7:13     StringLitExpr  :: string
+  expr 8:13     StringLitExpr  :: string
+  expr 9:13     StringLitExpr  :: string

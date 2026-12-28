@@ -9,7 +9,7 @@ import "std/console"
 
 Point :: struct { x: i32, y: i32 }
 
-@displayable
+@auto(Display)
 Level :: enum { Low, High }
 
 describe :: fn(

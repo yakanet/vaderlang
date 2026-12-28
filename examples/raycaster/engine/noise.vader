@@ -8,7 +8,7 @@
 module "engine"
 
 /// Something the player hears.
-@displayable
+@auto(Display)
 export Noise :: enum {
     /// The player's pistol.
     Shot,

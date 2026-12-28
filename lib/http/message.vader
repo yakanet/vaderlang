@@ -261,7 +261,7 @@ EXPECTS_CONTINUE :: "100-continue"
 // ---- errors ---------------------------------------------------------------
 
 /// Why a message could not be read or written.
-@displayable
+@auto(Display)
 export HttpErrorKind :: enum {
     /// The message does not follow the grammar of HTTP/1.1.
     Malformed,
