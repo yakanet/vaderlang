@@ -8,8 +8,9 @@
 // to the specification, `§N` or `§N *Title*`, links to that chapter or heading,
 // and one that names nothing stops the build.
 //
-// Every Vader block of the content runs in `tools/cli_tests/site`, and the
-// `text` block right after one is what it prints.
+// Every Vader block of the content runs in `tools/cli_tests/site`, those marked
+// `vader test` under that command, and the `text` block right after one is what it
+// prints.
 
 import fs from 'node:fs';
 import path from 'node:path';

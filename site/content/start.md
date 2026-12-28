@@ -49,7 +49,7 @@ vader run .
 vader build
 ```
 
-`vader build` writes the binary under `build/`. `vader test` runs the `@test` functions the project declares.
+`vader build` writes the binary under `build/`. `vader test` runs the `@test` functions the project declares ([Tests](/learn/17-tests/)).
 
 ## Set up your editor
 

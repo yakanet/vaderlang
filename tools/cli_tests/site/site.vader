@@ -3,7 +3,8 @@
 //
 // The pages of `site/content/` are Markdown. Each ```vader block is a whole
 // program, run on the VM; a ```vader norun block is shown but not run, for a
-// program only another host runs. A ```text block right after a run one, with
+// program only another host runs. A ```vader test block is a file whose tests
+// `vader test` runs. A ```text block right after a run one, with
 // nothing but blank lines between them, is its output, compared exactly. A line
 // of the program that a lone `#` or `# ` opens is compiled but not shown, as in
 // the `@example` of a vaderdoc (`compiled_example_line`). The programs run on
@@ -39,7 +40,7 @@ VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
 // A fenced block of a page.
 Block :: struct {
-    /// What follows the opening fence, as `vader`, `vader norun` or `text`;
+    /// What follows the opening fence, as `vader`, `vader test` or `text`;
     /// "" for none.
     info: string
     body: string
@@ -58,6 +59,8 @@ Program :: struct {
     output: string | null
     /// For a build driver, the program it builds; null for any other.
     built: Program | null = null
+    /// Whether `vader test` runs it, and not `vader run`.
+    tested: bool = false
 }
 
 // The fenced blocks of `text`, in order; one that is never closed is none.
@@ -111,17 +114,22 @@ fence_info :: fn(line: string) -> string | null {
     return null
 }
 
+// The fence of a file whose tests are run, and those of the programs a page runs.
+TEST_FENCE :: "vader test"
+RUN_FENCES: string[]: ["vader", TEST_FENCE]
+
 // The programs of the page `page` of `CONTENT`, whose text is `text`.
 programs_of :: fn(page: string, text: string) -> Program[*] {
     blocks :: blocks_of(text)
     shown: Program[*]: []
     for i in 0..<blocks.len() {
-        if blocks[i].info == "vader" {
+        if blocks[i].info in RUN_FENCES {
             shown.push(
                 Program {
                     .place = "${page}:${blocks[i].line}",
                     .source = blocks[i].body,
                     .output = output_after(blocks, i + 1),
+                    .tested = blocks[i].info == TEST_FENCE,
                 },
             )
         }
@@ -161,12 +169,12 @@ output_after :: fn(blocks: Block[], next: i64) -> string | null {
 }
 
 // The places of the blocks of the page `page`, whose text is `text`, that open
-// on `vader` but neither run nor say `norun`: a typo there would hide a program
+// on `vader` but neither run (`RUN_FENCES`) nor say `norun`: a typo there would hide a program
 // from the test while the site still shows it.
 misfenced_of :: fn(page: string, text: string) -> string[*] {
     out: string[*]: []
     for b in blocks_of(text) {
-        if b.info.starts_with("vader") && b.info != "vader" && b.info != "vader norun" {
+        if b.info.starts_with("vader") && b.info !in RUN_FENCES && b.info != "vader norun" {
             out.push("${page}:${b.line}: `${b.info}`")
         }
     }
@@ -210,6 +218,9 @@ run_problem :: fn(program: Program, index: i64) -> string | null {
     if is_driver(program.source) {
         return driver_problem(program, index)
     }
+    if program.tested {
+        return test_problem(program, index)
+    }
     file :: scratch_source("site_${index}", compiled(program.source))
     options :: RunOptions { .env = VIRTUAL_CLOCK }
     ran :: run_vader(["run", file], options) else panic(ran.message())
@@ -222,6 +233,47 @@ run_problem :: fn(program: Program, index: i64) -> string | null {
         return "${program.place}: expected\n${expected}\ngot\n${printed}"
     }
     return null
+}
+
+// What is wrong with the tests of `program`, the `index`-th of the site, run as a
+// page shows them (`shown_report`); null when nothing is. They all pass, unless the
+// page shows one that fails, and they compile without a warning.
+test_problem :: fn(program: Program, index: i64) -> string | null {
+    dir :: scratch_dir("site_${index}")
+    write_files(dir, [["main.vader", compiled(program.source)]])
+    ran :: vader_in(dir, ["test", "main.vader"], VIRTUAL_CLOCK)
+    printed :: shown_report(ran.stdout)
+    expected :: program.output else printed
+    exit :: if "\n  FAIL " in expected && program.output != null { 1 } else { 0 }
+    if ran.exit != exit || ran.stderr != "" {
+        return "${program.place}: exit ${ran.exit}\n${ran.stdout}${ran.stderr}"
+    }
+    if printed != expected {
+        return "${program.place}: expected\n${expected}\ngot\n${printed}"
+    }
+    return null
+}
+
+// The report of `vader test` as a page shows it: without what changes from a run or
+// a machine to another, the times and the calls under a failure.
+shown_report :: fn(report: string) -> string {
+    shown: string[*]: []
+    for line in report.split("\n") {
+        if line.starts_with("  ok ") || line.starts_with("  FAIL ") {
+            shown.push(until_last(line, " ("))
+        } else if " tests | " in line {
+            shown.push(until_last(line, " | "))
+        } else if !line.starts_with("      at ") {
+            shown.push(line)
+        }
+    }
+    return shown.join("\n").right_trim()
+}
+
+// `text` up to the last `mark`, whole when it holds none.
+until_last :: fn(text: string, mark: string) -> string {
+    parts :: text.split_last(mark) else return text
+    return parts.0
 }
 
 // What is wrong with the build `driver` drives, the `index`-th program of the
@@ -310,6 +362,36 @@ test_every_vader_block_of_the_site_runs_or_says_norun :: fn() -> void {
         misfenced.push_all(misfenced_of(page, page_text(page)))
     }
     assert(misfenced.len() == 0, misfenced.join("\n"))
+}
+
+@test
+test_a_test_block_is_run_by_the_tests :: fn() -> void {
+    programs :: programs_of("p.md", "```vader test\nmain\n```\n\n```vader\nmain\n```\n")
+    assert_eq(programs.map((p) -> p.tested).collect(), [true, false])
+}
+
+@test
+test_a_report_is_shown_without_its_times_nor_its_calls :: fn() -> void {
+    report :: """
+        main.vader
+          ok test_a (5 µs)
+          FAIL test_b (45 µs)
+            panic: no (way)
+              at test_b (./main.vader:17)
+
+        2 tests | 1 pass | 1 fail | 21 ms
+        """
+    assert_eq(
+        shown_report(report).split("\n"),
+        [
+            "main.vader",
+            "  ok test_a",
+            "  FAIL test_b",
+            "    panic: no (way)",
+            "",
+            "2 tests | 1 pass | 1 fail",
+        ],
+    )
 }
 
 // A `vader` block of a page that holds `source`.
