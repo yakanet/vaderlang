@@ -1,0 +1,631 @@
+// std/fs/watch: wait until something changes in a set of folders.
+//
+// The system reports the change and wakes the task: nothing is read again
+// meanwhile. A watch says that something changed, never what: systems disagree on
+// the detail, report one change several times and merge several into one. A caller
+// compares what it knows (`modification_time`) once woken.
+//
+// Linux watches a folder with everything directly in it. Darwin reports on open
+// files, so the folder and each of its files is held open. Windows waits on 64
+// folders at most, so folders are grouped under a common parent past that.
+
+module "std/fs/watch"
+
+import "std/collections"
+import "std/env"
+import "std/fs"
+import "std/io"
+import "std/iter"
+import "std/math"
+import "std/path"
+import "std/string"
+import "std/time"
+import "system/darwin"
+import "system/linux"
+import "system/posix" { open as open_descriptor, close as close_descriptor, read as read_descriptor }
+import "system/runtime"
+import "system/windows"
+
+/// Folders the system watches, until `close`.
+export FolderWatch :: struct {
+    /// The queue of the system, on Linux and Darwin.
+    @internal
+    queue: Fd = Fd(-1)
+    /// The folders held open, on Darwin.
+    @internal
+    held: HeldFolder[*] = []
+    /// Which files are held open with them.
+    @internal
+    follows: fn(string) -> bool = every_file
+    /// The searches of changes, on Windows.
+    @internal
+    searches: (CPointer | null)[*] = []
+}
+
+// A folder Darwin watches, and the descriptors of the files directly in it.
+HeldFolder :: struct {
+    path: string
+    descriptor: i32
+    files: i32[*] = []
+}
+
+/// Watch `folders`: from now on, `wait_change` returns once an entry of one of them
+/// is created, renamed or deleted, or a file directly in one is written.
+///
+/// The folders under them are not watched. A change elsewhere may still end a
+/// wait, on Windows above all: past 64 folders, some are watched from their common
+/// parent, with all it holds.
+///
+/// @param folders  existing folders, absolute or relative to the working directory.
+///                 At least one.
+/// @param follows  whether a write to the file of this name matters: true for all by
+///                 default. Darwin holds open the files it reports on, 10,240 at
+///                 most: leaving some out makes room for more folders. Elsewhere
+///                 every file is reported.
+/// @return         the watch, to `close` once done.
+/// @error          `IOError` when a folder cannot be opened, the system watches no
+///                 more of them, or it has no way to watch (WASI).
+/// @example
+///   # import "std/io"
+///   watch :: watch_folders(["src"])
+///   if watch is FolderWatch {
+///       watch.wait_change()      // true, once a file of `src` changed
+///       watch.close()
+///   }
+export watch_folders :: fn(
+    folders: string[],
+    follows: fn(string) -> bool = every_file,
+) -> FolderWatch | IOError {
+    if folders.len() == 0 {
+        return IOError { .msg = "no folder to watch", .kind = .InvalidInput }
+    }
+    for folder in folders {
+        if folder.bytes().index_of(0) != null {
+            return IOError { .msg = "path contains a NUL byte", .kind = .InvalidInput }
+        }
+        about :: folder.metadata() else return about
+        if about.kind != .Directory {
+            return IOError { .msg = "`${folder}` is not a folder", .kind = .NotADirectory }
+        }
+    }
+    return system_watch(folders, follows)
+}
+
+every_file :: fn(name: string) -> bool = true
+
+/// Park the running task until something changed since the watch began, or since
+/// the last wait returned.
+///
+/// @param watch   what `watch_folders` returned.
+/// @param within  the longest wait, none for a negative one; null waits with no
+///                deadline.
+/// @return        `false` once `within` has passed with no change.
+/// @error         `IOError` when the system stops reporting.
+export wait_change :: fn(watch: FolderWatch, within: Duration | null = null) -> bool | IOError =
+    system_wait(watch, within)
+
+/// Stop watching, and give the system back what the watch holds.
+///
+/// @param watch  what `watch_folders` returned, not used again.
+export close :: fn(watch: FolderWatch) -> void {
+    system_close(watch)
+}
+
+NO_WATCH :: IOError { .msg = "this system does not watch folders", }
+
+@target
+system_watch :: fn(folders: string[], follows: fn(string) -> bool) -> FolderWatch | IOError = NO_WATCH
+
+@target
+system_wait :: fn(watch: FolderWatch, within: Duration | null) -> bool | IOError = NO_WATCH
+
+@target
+system_close :: fn(watch: FolderWatch) -> void {}
+
+// ---- Linux and Darwin -------------------------------------------------------
+
+// The queue may be reported ready with no event left in it: the wait goes on.
+@target(.Linux, .Darwin)
+system_wait :: fn(watch: FolderWatch, within: Duration | null) -> bool | IOError {
+    began :: monotonic()
+    for {
+        changed :: take_events(watch) else return changed
+        if changed {
+            return true
+        }
+        if !wait_blocked_read_for(watch.queue, time_left(within, began)) {
+            return false
+        }
+    }
+}
+
+// What is left of `within` since `began`, negative for no deadline, as a wait on a
+// descriptor takes it.
+time_left :: fn(within: Duration | null, began: Monotonic) -> Duration {
+    if within == null {
+        return (-1).nanos()
+    }
+    return max(within.to_nanos() - began.since().to_nanos(), 0).nanos()
+}
+
+// Take every event the queue of `watch` holds, without waiting: whether there was
+// one.
+@target
+take_events :: fn(watch: FolderWatch) -> bool | IOError = NO_WATCH
+
+// ---- Linux ------------------------------------------------------------------
+
+// What a folder is watched for.
+FOLDER_EVENTS: u32: IN_MODIFY | IN_ATTRIB | IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO
+    | IN_DELETE_SELF | IN_MOVE_SELF | IN_ONLYDIR
+
+// Room for several events: one takes 16 bytes and the name of its entry, 256 bytes
+// at most.
+EVENTS_BYTES: i64: 4096
+
+@target(.Linux)
+system_watch :: fn(folders: string[], follows: fn(string) -> bool) -> FolderWatch | IOError {
+    queue :: inotify_init1(IN_CLOEXEC | IN_NONBLOCK)
+    if queue < 0 {
+        return last_io_error("cannot watch folders")
+    }
+    for folder in folders {
+        if inotify_add_watch(queue, folder, FOLDER_EVENTS) < 0 {
+            failure :: refused_watch(folder)
+            close_descriptor(queue)
+            return failure
+        }
+    }
+    return FolderWatch { .queue = Fd(queue) }
+}
+
+// Why `folder` is not watched. The system's own words for a user past the limit
+// speak of a full disk.
+refused_watch :: fn(folder: string) -> IOError {
+    failure :: last_io_error("cannot watch `${folder}`")
+    if failure.kind == .NoSpace {
+        return IOError {
+            ...failure,
+            .msg = "too many folders are watched: raise `fs.inotify.max_user_watches`",
+            .kind = .Other,
+        }
+    }
+    return failure
+}
+
+@target(.Linux)
+take_events :: fn(watch: FolderWatch) -> bool | IOError {
+    events: u8[]: [0] * EVENTS_BYTES
+    changed := false
+    for {
+        got :: read_descriptor(i32(watch.queue), events)
+        if got > 0 {
+            changed = true
+            continue
+        }
+        failure :: last_io_error("cannot read the changes")
+        if failure.kind == .Interrupted {
+            continue
+        }
+        if failure.kind == .WouldBlock {
+            return changed
+        }
+        return failure
+    }
+}
+
+@target(.Linux)
+system_close :: fn(watch: FolderWatch) -> void {
+    close_descriptor(i32(watch.queue))
+}
+
+// ---- Darwin -----------------------------------------------------------------
+
+// What a folder or a file is watched for.
+NODE_EVENTS: u32: NOTE_WRITE | NOTE_EXTEND | NOTE_ATTRIB | NOTE_DELETE | NOTE_RENAME
+
+// The most files `setrlimit` lets a process hold open, whatever the hard limit
+// says: `OPEN_MAX` of `<sys/syslimits.h>`.
+OPEN_FILES_MAX: u64: 10240
+
+@target(.Darwin)
+system_watch :: fn(folders: string[], follows: fn(string) -> bool) -> FolderWatch | IOError {
+    queue :: kqueue()
+    if queue < 0 {
+        return last_io_error("cannot watch folders")
+    }
+    set_close_on_exec(queue)
+    watch :: FolderWatch { .queue = Fd(queue), .follows }
+    for folder in folders {
+        descriptor :: watch.hold(folder) else {
+            watch.close()
+            return descriptor
+        }
+        held :: HeldFolder { .path = folder, .descriptor = descriptor }
+        watch.held.push(held)
+        refused :: watch.hold_files(held)
+        if refused is IOError {
+            watch.close()
+            return refused
+        }
+    }
+    return watch
+}
+
+// Open `path` and have the queue report on it; its descriptor.
+hold :: fn(watch: FolderWatch, path: string) -> i32 | IOError {
+    descriptor :: open_watched(path)
+    if descriptor < 0 {
+        return last_io_error("cannot watch `${path}`")
+    }
+    asked :: Kevent {
+        .ident = u64(descriptor),
+        .filter = EVFILT_VNODE,
+        .flags = EV_ADD | EV_CLEAR,
+        .fflags = NODE_EVENTS,
+    }
+    if kevent(i32(watch.queue), asked, 1, Kevent {}, 0, Timespec {}) < 0 {
+        failure :: last_io_error("cannot watch `${path}`")
+        close_descriptor(descriptor)
+        return failure
+    }
+    return descriptor
+}
+
+// Open `path` to watch it, the limit of open files raised once it is reached: a
+// terminal gives a process 256 of them. -1 with `errno` set.
+open_watched :: fn(path: string) -> i32 {
+    mode :: O_EVTONLY | O_CLOEXEC
+    descriptor :: open_descriptor(path, mode, 0)
+    if descriptor >= 0 || vader_last_errno() != EMFILE || !raise_open_files() {
+        return descriptor
+    }
+    return open_descriptor(path, mode, 0)
+}
+
+// Let the process hold as many files open as the system allows; false when it
+// already may.
+raise_open_files :: fn() -> bool {
+    limit :: Rlimit {}
+    if getrlimit(RLIMIT_NOFILE, limit) != 0 {
+        return false
+    }
+    highest :: min(limit.rlim_max, OPEN_FILES_MAX)
+    if limit.rlim_cur >= highest {
+        return false
+    }
+    limit.rlim_cur = highest
+    return setrlimit(RLIMIT_NOFILE, limit) == 0
+}
+
+// Hold the files directly in `folder` open, those held before let go: a file
+// replaced under its name is another file. One that is gone since the folder was
+// read is left out.
+hold_files :: fn(watch: FolderWatch, folder: HeldFolder) -> void | IOError {
+    folder.release_files()
+    entries := read_dir(folder.path)
+    if entries is IOError && entries.kind == .NoDescriptor && raise_open_files() {
+        entries = read_dir(folder.path)
+    }
+    if entries is IOError {
+        if entries.kind == .NoDescriptor {
+            return entries
+        }
+        // The folder is gone, which the event of its own says.
+        return
+    }
+    for entry in entries {
+        if !watch.follows(entry) {
+            continue
+        }
+        path :: string(folder.path.to_path() / entry)
+        about :: path.metadata() else continue
+        if about.kind != .File {
+            continue
+        }
+        descriptor :: watch.hold(path) else {
+            if descriptor.kind == .NoDescriptor {
+                return descriptor
+            }
+            continue
+        }
+        folder.files.push(descriptor)
+    }
+}
+
+release_files :: fn(folder: HeldFolder) -> void {
+    for descriptor in folder.files {
+        close_descriptor(descriptor)
+    }
+    folder.files.clear()
+}
+
+// An event of a folder itself says its entries changed: its files are held again.
+@target(.Darwin)
+take_events :: fn(watch: FolderWatch) -> bool | IOError {
+    listed :: Set<u64> {}
+    changed := false
+    for {
+        event :: Kevent {}
+        got :: kevent(i32(watch.queue), Kevent {}, 0, event, 1, Timespec {})
+        if got == 0 {
+            break
+        }
+        if got < 0 {
+            return last_io_error("cannot read the changes")
+        }
+        changed = true
+        listed.add(event.ident)
+    }
+    for folder in watch.held {
+        if u64(folder.descriptor) in listed {
+            refused :: watch.hold_files(folder)
+            if refused is IOError {
+                return refused
+            }
+        }
+    }
+    return changed
+}
+
+@target(.Darwin)
+system_close :: fn(watch: FolderWatch) -> void {
+    for folder in watch.held {
+        folder.release_files()
+        close_descriptor(folder.descriptor)
+    }
+    watch.held.clear()
+    close_descriptor(i32(watch.queue))
+}
+
+// ---- Windows ----------------------------------------------------------------
+
+// What a folder is watched for.
+SEARCHED_CHANGES: u32: FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME
+    | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE
+
+@target(.Windows)
+system_watch :: fn(folders: string[], follows: fn(string) -> bool) -> FolderWatch | IOError {
+    watch :: FolderWatch {}
+    for root in watched_roots(folders, MAXIMUM_WAIT_OBJECTS) {
+        path :: to_wide(root.path)
+        search :: find_first_change_notification_w(path, root.whole, SEARCHED_CHANGES)
+        if search == INVALID_CHANGE_SEARCH {
+            failure :: last_io_error("cannot watch `${root.path}`")
+            watch.close()
+            return failure
+        }
+        watch.searches.push(search)
+    }
+    return watch
+}
+
+@target(.Windows)
+system_wait :: fn(watch: FolderWatch, within: Duration | null) -> bool | IOError {
+    count :: watch.searches.len()
+    limit :: wait_milliseconds(within)
+    signalled :: wait_for_multiple_objects(u32(count), watch.searches, false, limit)
+    if signalled == WAIT_TIMEOUT {
+        return false
+    }
+    if i64(signalled) >= count {
+        return last_io_error("cannot wait for a change")
+    }
+    if !find_next_change_notification(watch.searches[i64(signalled)]) {
+        return last_io_error("cannot wait for the next change")
+    }
+    return true
+}
+
+// `within` in the milliseconds of a Windows wait, rounded up.
+wait_milliseconds :: fn(within: Duration | null) -> u32 {
+    if within == null {
+        return INFINITE
+    }
+    return u32(max(poll_milliseconds(within), 0))
+}
+
+@target(.Windows)
+system_close :: fn(watch: FolderWatch) -> void {
+    for search in watch.searches {
+        find_close_change_notification(search)
+    }
+    watch.searches.clear()
+}
+
+// A folder Windows watches, with all it holds when `whole`.
+WatchedRoot :: struct {
+    path: string
+    whole: bool = false
+}
+
+// At most `limit` roots that hold `folders`, absolute: each folder alone while
+// there is room, else the deepest ones give way to their parents, watched whole.
+watched_roots :: fn(folders: string[], limit: i64) -> WatchedRoot[*] {
+    // Whether each root is watched whole, by path.
+    roots :: Map<string, bool> {}
+    for folder in folders {
+        roots[string((current_working_directory() / folder.to_posix()).normalize())] = false
+    }
+    for roots.len() > limit {
+        deepest :: roots.keys().map(depth_of).max() else 0
+        if deepest == 0 {
+            break
+        }
+        for path in roots.keys().filter((path) -> depth_of(path) == deepest).collect() {
+            roots.remove(path)
+            roots[string(path.to_path().parent())] = true
+        }
+    }
+    whole_roots :: roots.keys().filter((path) -> roots[path] else false).collect()
+    kept: WatchedRoot[*]: []
+    for [path, whole] in roots {
+        held :: whole_roots.any_match((w) -> w != path && path.to_path().starts_with(w.to_path()))
+        if !held {
+            kept.push(WatchedRoot { .path, .whole })
+        }
+    }
+    return kept
+}
+
+// How many folders `path` is under, 0 for a root of the file system.
+depth_of :: fn(path: string) -> i64 {
+    depth: i64 = 0
+    at := path.to_path()
+    for {
+        above :: at.parent()
+        if string(above) == "" || above == at {
+            return depth
+        }
+        depth += 1
+        at = above
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/sort"
+import "std/target"
+import "std/task"
+import "std/testing"
+
+// A fresh folder in the temp directory, for one test.
+probe_folder :: fn(name: string) -> string {
+    folder :: "${temp_dir()}/vader_watch_${name}"
+    _ :: remove(folder, RemoveOptions { .recursive = true, .force = true })
+    assert(create_dir(folder) !is IOError, "the folder is made")
+    return folder
+}
+
+// Write `text` to `path`.
+put :: fn(path: string, text: string) -> void {
+    assert(write_file(path, text) !is IOError, "the file is written")
+}
+
+// Whether `watch` reports a change within two seconds.
+woken :: fn(watch: FolderWatch) -> bool = watch.wait_change(2.seconds()) else false
+
+// Take the changes `watch` already holds: a system may report one in several.
+settle :: fn(watch: FolderWatch) -> void {
+    for watch.wait_change(100.millis()) else false {}
+}
+
+@test
+test_a_quiet_folder_ends_no_wait :: fn() -> void {
+    folder :: probe_folder("quiet")
+    put("${folder}/a", "1")
+    watch :: watch_folders([folder]) else panic(watch.message())
+    defer watch.close()
+    settle(watch)
+    changed :: watch.wait_change(50.millis()) else panic(changed.message())
+    assert(!changed, "nothing changed")
+}
+
+@test
+test_a_file_written_created_or_removed_ends_a_wait :: fn() -> void {
+    folder :: probe_folder("entries")
+    put("${folder}/a", "1")
+    watch :: watch_folders([folder]) else panic(watch.message())
+    defer watch.close()
+    put("${folder}/a", "22")
+    assert(woken(watch), "a file is written")
+    settle(watch)
+    put("${folder}/b", "1")
+    assert(woken(watch), "a file is created")
+    settle(watch)
+    put("${folder}/b", "22")
+    assert(woken(watch), "the new file is written")
+    settle(watch)
+    assert(remove("${folder}/a") !is IOError, "the file is removed")
+    assert(woken(watch), "a file is removed")
+}
+
+@test
+test_a_file_replaced_by_a_rename_is_still_watched :: fn() -> void {
+    folder :: probe_folder("replaced")
+    put("${folder}/a", "1")
+    watch :: watch_folders([folder]) else panic(watch.message())
+    defer watch.close()
+    put("${folder}/a.new", "22")
+    assert(rename("${folder}/a.new", "${folder}/a") !is IOError, "the file is replaced")
+    assert(woken(watch), "the file is replaced")
+    settle(watch)
+    put("${folder}/a", "333")
+    assert(woken(watch), "its replacement is written")
+}
+
+@test
+test_a_change_before_the_wait_ends_it :: fn() -> void {
+    first :: probe_folder("first")
+    second :: probe_folder("second")
+    watch :: watch_folders([first, second]) else panic(watch.message())
+    defer watch.close()
+    put("${second}/a", "1")
+    sleep(20.millis())
+    assert(woken(watch), "the change of the second folder")
+}
+
+@test
+test_another_task_runs_during_a_wait :: fn() -> void {
+    if current_os() == .Windows {
+        // A C function that waits holds the thread of every task under the VM,
+        // which runs this test.
+        return
+    }
+    folder :: probe_folder("task")
+    watch :: watch_folders([folder]) else panic(watch.message())
+    defer watch.close()
+    writer :: launch(() -> {
+        sleep(20.millis())
+        put("${folder}/a", "1")
+    })
+    assert(woken(watch), "the change another task made")
+    assert(writer.join() !is Cancelled, "the writer ends")
+}
+
+@test
+test_what_is_no_folder_is_refused :: fn() -> void {
+    folder :: probe_folder("missing")
+    watch :: watch_folders([folder, "${folder}/absent"])
+    assert(watch is IOError, "a missing folder")
+    put("${folder}/a", "1")
+    assert(watch_folders(["${folder}/a"]) is IOError, "a file")
+    assert(watch_folders([]) is IOError, "no folder")
+}
+
+@test
+test_an_entry_that_comes_ends_a_wait_whatever_is_followed :: fn() -> void {
+    folder :: probe_folder("followed")
+    watch :: watch_folders([folder], (name) -> name.ends_with(".vader")) else panic(watch.message())
+    defer watch.close()
+    put("${folder}/a.txt", "1")
+    assert(woken(watch), "a file is created")
+    settle(watch)
+    put("${folder}/b.vader", "1")
+    assert(woken(watch), "a followed file is created")
+    settle(watch)
+    put("${folder}/b.vader", "22")
+    assert(woken(watch), "it is written")
+}
+
+// The roots of `folders`, each led by `*` when it is watched whole, `/p` standing
+// for its absolute path: Windows puts a drive before it.
+roots_text :: fn(folders: string[], limit: i64) -> string {
+    base :: string((current_working_directory() / "/p").normalize())
+    texts :: watched_roots(folders, limit)
+        .map((r) -> "${if r.whole { "*" } else { "" }}${r.path.replace(base, "/p")}")
+        .collect()
+    return sort(texts, compare_ascending).join(" ")
+}
+
+@test
+test_roots_are_the_folders_while_there_is_room :: fn() -> void {
+    assert_eq(roots_text(["/p/a", "/p/b/", "/p/a"], 2), "/p/a /p/b")
+}
+
+@test
+test_roots_past_the_limit_are_grouped_by_the_deepest :: fn() -> void {
+    assert_eq(roots_text(["/p/a/x", "/p/a/y", "/p/b"], 2), "*/p/a /p/b")
+    assert_eq(roots_text(["/p/a/x", "/p/a/y", "/p/b"], 1), "*/p")
+}

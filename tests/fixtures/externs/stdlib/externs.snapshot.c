@@ -26,6 +26,10 @@ void* readdir(void* dirp);  // system_posix$readdir$extern_import
 const char* realpath(const char* name, void* resolved);  // system_posix$realpath
 int32_t stat(const char* path, struct stat* buf);  // system_posix$stat
 
+/* INOTIFY (system/linux): <sys/inotify.h> */
+int32_t inotify_add_watch(int32_t fd, const char* name, uint32_t mask);  // system_linux$inotify_add_watch
+int32_t inotify_init1(int32_t flags);  // system_linux$inotify_init1
+
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
 bool CloseHandle(void* h_object);  // system_windows$close_handle$extern_import
 bool CopyFileW(const WCHAR* lp_existing_file_name, const WCHAR* lp_new_file_name, bool b_fail_if_exists);  // system_windows$copy_file_w
@@ -35,7 +39,10 @@ bool CreatePipe(void* h_read_pipe, void* h_write_pipe, void* lp_pipe_attributes,
 bool CreateProcessW(void* lp_application_name, WCHAR* lp_command_line, void* lp_process_attributes, void* lp_thread_attributes, bool b_inherit_handles, DWORD dw_creation_flags, void* lp_environment, const WCHAR* lp_current_directory, struct _STARTUPINFOW* lp_startup_info, struct _PROCESS_INFORMATION* lp_process_information);  // system_windows$create_process_w$extern_import
 bool DeleteFileW(const WCHAR* lp_file_name);  // system_windows$delete_file_w
 bool FindClose(void* h_find_file);  // system_windows$find_close$extern_import
+bool FindCloseChangeNotification(void* h_change_handle);  // system_windows$find_close_change_notification
+void* FindFirstChangeNotificationW(const WCHAR* lp_path_name, bool b_watch_subtree, DWORD dw_notify_filter);  // system_windows$find_first_change_notification_w
 void* FindFirstFileW(const WCHAR* lp_file_name, void* lp_find_file_data);  // system_windows$find_first_file_w$extern_import
+bool FindNextChangeNotification(void* h_change_handle);  // system_windows$find_next_change_notification
 bool FindNextFileW(void* h_find_file, void* lp_find_file_data);  // system_windows$find_next_file_w$extern_import
 bool FlushConsoleInputBuffer(void* console_input);  // system_windows$flush_console_input_buffer$extern_import
 DWORD GetActiveProcessorCount(WORD group_number);  // system_windows$get_active_processor_count
@@ -73,11 +80,18 @@ DWORD SetFilePointer(void* h_file, LONG l_distance_to_move, LONG* lp_distance_to
 bool SetHandleInformation(void* h_object, DWORD dw_mask, DWORD dw_flags);  // system_windows$set_handle_information$extern_import
 void Sleep(DWORD dw_milliseconds);  // system_windows$sleep
 bool TerminateProcess(void* h_process, UINT u_exit_code);  // system_windows$terminate_process$extern_import
+DWORD WaitForMultipleObjects(DWORD n_count, const void* lp_handles, bool b_wait_all, DWORD dw_milliseconds);  // system_windows$wait_for_multiple_objects
 DWORD WaitForSingleObject(void* h_handle, DWORD dw_milliseconds);  // system_windows$wait_for_single_object$extern_import
 DWORD WaitForSingleObject(void* h_handle, DWORD dw_milliseconds);  // system_windows$wait_for_single_object_blocking$extern_import
 int32_t WideCharToMultiByte(UINT code_page, DWORD dw_flags, const WCHAR* lp_wide_char_str, int32_t cch_wide_char, void* lp_multi_byte_str, int32_t cb_multi_byte, void* lp_default_char, void* lp_used_default_char);  // system_windows$wide_char_to_multi_byte$extern_import
 bool WriteConsoleW(void* console_output, const void* buffer, DWORD number_of_chars_to_write, DWORD* number_of_chars_written, void* reserved);  // system_windows$write_console_w$extern_import
 bool WriteFile(void* h_file, const void* lp_buffer, DWORD n_number_of_bytes_to_write, DWORD* lp_number_of_bytes_written, void* lp_overlapped);  // system_windows$write_file$extern_import
+
+/* KQUEUE (system/darwin): <sys/event.h>, <sys/resource.h>, <fcntl.h> */
+int32_t getrlimit(int32_t resource, struct rlimit* limit);  // system_darwin$getrlimit
+int32_t kevent(int32_t kq, const struct kevent* changelist, int32_t nchanges, struct kevent* eventlist, int32_t nevents, const struct timespec* timeout);  // system_darwin$kevent
+int32_t kqueue(void);  // system_darwin$kqueue
+int32_t setrlimit(int32_t resource, const struct rlimit* limit);  // system_darwin$setrlimit
 
 /* LIBC (system/libc): <stdio.h>, <stdlib.h> */
 void free(void* arg0);  // system_libc$free
