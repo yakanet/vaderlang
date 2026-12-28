@@ -586,7 +586,7 @@ import "std/testing"
 
 @test test_sum :: fn() -> void {
     assert_eq(sum([1, 2, 3, 4]), 10)
-    empty: i32[*]: []
+    empty: i32[]: []
     assert_eq(sum(empty), 0)
 }
 
@@ -687,7 +687,7 @@ import "std/testing"
 }
 
 @test test_chunked_empty :: fn() -> void {
-    empty: i32[*]: []
+    empty: i32[]: []
     assert_eq(empty.chunked(3).count(), 0)
 }
 
@@ -704,32 +704,32 @@ import "std/testing"
 }
 
 @test test_filter_not_null :: fn() -> void {
-    maybe: (i32 | null)[*]: [1, null, 3, null]
+    maybe: (i32 | null)[]: [1, null, 3, null]
     assert_eq(maybe.filter_not_null().sum(), 4)
 }
 
 @test test_filter_is_keeps_one_variant :: fn() -> void {
-    mixed: (i32 | string)[*]: [1, "a", 2, "b", 3]
+    mixed: (i32 | string)[]: [1, "a", 2, "b", 3]
     assert_eq(mixed.filter_is<i32>().sum(), 6)
     assert_eq(mixed.filter_is<string>().fold("", (acc: string, s: string) -> acc + s), "ab")
 }
 
 @test test_filter_is_keeps_a_union :: fn() -> void {
-    mixed: (i32 | string | f64)[*]: [1, "a", 2.5, 3]
+    mixed: (i32 | string | f64)[]: [1, "a", 2.5, 3]
     assert_eq(mixed.filter_is<i32 | f64>().count(), 3)
 }
 
 @test test_any_match :: fn() -> void {
     assert([1, 2, 3].any_match((x: i32) -> x == 2), "should find 2")
     assert(![1, 2, 3].any_match((x: i32) -> x == 9), "should not find 9")
-    empty: i32[*]: []
+    empty: i32[]: []
     assert(!empty.any_match((x: i32) -> true), "an empty array never matches")
 }
 
 @test test_all_match :: fn() -> void {
     assert([2, 4, 6].all_match((x: i32) -> x % 2 == 0), "all even")
     assert(![2, 3, 6].all_match((x: i32) -> x % 2 == 0), "3 is odd")
-    empty: i32[*]: []
+    empty: i32[]: []
     assert(empty.all_match((x: i32) -> false), "an empty array always matches (vacuous)")
 }
 
@@ -866,7 +866,7 @@ test_max_by_keeps_the_first_of_equal_keys :: fn() -> void {
 
 @test
 test_min_by_of_nothing_is_null :: fn() -> void {
-    empty: string[*]: []
+    empty: string[]: []
     assert(empty.min_by((s: string) -> s.byte_len()) == null, "no element, no least key")
 }
 
@@ -915,7 +915,7 @@ test_scan_yields_each_state :: fn() -> void {
 
 @test
 test_scan_of_nothing_yields_nothing :: fn() -> void {
-    empty: i32[*]: []
+    empty: i32[]: []
     assert_eq(empty.scan(0, (total: i32, x: i32) -> total + x).count(), 0)
 }
 

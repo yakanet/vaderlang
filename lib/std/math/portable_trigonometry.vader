@@ -499,7 +499,7 @@ trigonometric_samples :: fn() -> f64[*] {
         samples.push((multiple.to_bits() + 1).from_bits())
         samples.push((multiple.to_bits() - 1).from_bits())
     }
-    large: f64[*]: [
+    large: f64[]: [
         1e6, 1e9, 1e15, 1e22, 1e100, 1e300, 1.7976931348623157e308, 6.381956970095103e265,
     ]
     for x in large {

@@ -250,7 +250,7 @@ import "std/testing"
     src :: "P6\n# a comment\n2 1\n255\n"
     full: u8[*]: [] * (src.byte_len() + 6)
     full.push_all(src.bytes())
-    tail: u8[*]: [11, 22, 33, 44, 55, 66]
+    tail: u8[]: [11, 22, 33, 44, 55, 66]
     full.push_all(tail)
     dec :: decode(full)
     if dec is PpmError {
@@ -263,7 +263,7 @@ import "std/testing"
 }
 
 @test test_decode_rejects_bad_magic :: fn() -> void {
-    bad: u8[*]: ['P', '3', '\n']
+    bad: u8[]: ['P', '3', '\n']
     r :: decode(bad)
     if r is PpmError { assert(true, "rejected") } else { assert(false, "P3 must be rejected") }
 }
@@ -272,7 +272,7 @@ import "std/testing"
     src :: "P6\n2 2\n255\n"
     full: u8[*]: [] * (src.byte_len() + 3)
     full.push_all(src.bytes())
-    tail: u8[*]: [1, 2, 3]
+    tail: u8[]: [1, 2, 3]
     full.push_all(tail)
     r :: decode(full)
     if r is PpmError { assert(true, "rejected") } else { assert(false, "size mismatch must be rejected") }

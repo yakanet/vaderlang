@@ -294,7 +294,7 @@ sample_doubles :: fn() -> f64[*] {
         F64_INFINITY,
         0x7FF8_0000_0000_0000,
     ]
-    mantissas: u64[*]: [0, 1, 0x0008_0000_0000_0000, 0x0005_5555_5555_5555, MANTISSA_MASK]
+    mantissas: u64[]: [0, 1, 0x0008_0000_0000_0000, 0x0005_5555_5555_5555, MANTISSA_MASK]
     for exponent in EXPONENT_BIAS - 32 ..= EXPONENT_BIAS + 64 {
         for mantissa in mantissas {
             bits.push((exponent << 52) | mantissa)
@@ -355,7 +355,7 @@ within_two_ulps :: fn(a: f64, b: f64) -> bool = within_ulps(a, b, 2)
 // The first of `samples` on which `computed` and `expected` do not `agree`, as
 // text.
 first_difference :: fn(
-    samples: f64[*],
+    samples: f64[],
     computed: fn(f64) -> f64,
     expected: fn(f64) -> f64,
     agree: fn(f64, f64) -> bool,
@@ -425,8 +425,8 @@ test_reciprocal_sqrt_table_holds_the_value_of_least_error_over_each_interval :: 
 // The first pair of `firsts` and `seconds` on which `computed` and `expected`
 // do not `agree`, as text.
 first_pair_difference :: fn(
-    firsts: f64[*],
-    seconds: f64[*],
+    firsts: f64[],
+    seconds: f64[],
     computed: fn(f64, f64) -> f64,
     expected: fn(f64, f64) -> f64,
     agree: fn(f64, f64) -> bool,

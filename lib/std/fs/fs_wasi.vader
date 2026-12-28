@@ -20,7 +20,6 @@
 
 module "std/fs"
 
-import "std/env"
 import "std/io"
 import "std/iter"
 import "std/path"

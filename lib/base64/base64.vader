@@ -243,7 +243,7 @@ expect_decode :: fn(encoded: string, expected: string) -> void {
     // Octets >= 0x80 round-trip exactly now that encode/decode are byte-oriented.
     // Asserting on the raw `u8[]` keeps this backend-agnostic (no `bytes_to_string`,
     // whose invalid-UTF-8 handling differs across backends).
-    raw: u8[*]: [0x00, 0x80, 0xFF, 0xC3, 0x28, 0xA9]
+    raw: u8[]: [0x00, 0x80, 0xFF, 0xC3, 0x28, 0xA9]
     out :: decode(encode(raw))
     if out is Base64Error {
         assert(false, "binary roundtrip failed")

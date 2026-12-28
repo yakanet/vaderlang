@@ -260,7 +260,7 @@ import "std/testing"
 
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
-    every: CompilerDecorator[*]: [
+    every: CompilerDecorator[]: [
         .Alias, .AllowUnused, .Assert, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
         .Deprecated, .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,

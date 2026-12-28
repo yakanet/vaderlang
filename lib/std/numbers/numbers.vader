@@ -261,12 +261,12 @@ import "std/testing"
 }
 
 @test test_parse_int_in_base_reads_bytes :: fn() -> void {
-    letters: u8[*]: ['f', 'F']
+    letters: u8[]: ['f', 'F']
     hex :: parse_int_in_base(letters, 16)
     assert(hex is i64 && hex == 255, "hex digits of both cases read")
     out_of_base :: parse_int_in_base("19".bytes(), 8)
     assert(out_of_base is ParseError, "a digit past the base is refused")
-    empty: u8[*]: []
+    empty: u8[]: []
     assert(parse_int_in_base(empty, 10) is ParseError, "no digit is refused")
 }
 

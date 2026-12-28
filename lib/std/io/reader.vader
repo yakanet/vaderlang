@@ -487,7 +487,7 @@ test_peek_refuses_more_than_the_buffer_holds :: fn() -> void {
 @test
 test_read_into_an_empty_array_is_zero :: fn() -> void {
     r :: cut("abc", 2, 4)
-    none: u8[*]: []
+    none: u8[]: []
     assert_eq(count_of(r.read(none)), 0)
     assert_eq(shown(r.read_exact(3)), "abc")
 }

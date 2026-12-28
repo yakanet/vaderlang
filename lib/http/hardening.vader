@@ -249,7 +249,7 @@ test_a_chunk_size_too_large_wraps_to_no_other_size :: fn() -> void {
         "5 in the low 64 bits",
     )
     assert(
-        chunked_failure("100000005\r\nhello\r\n0\r\n\r\n") == IOErrorKind.EndOfInput,
+        chunked_failure("100000005\r\nhello\r\n0\r\n\r\n") == .EndOfInput,
         "5 in the low 32 bits is four gibibytes, which never come",
     )
     assert(chunked_failure("8000000000000000\r\n") == invalid, "the sign bit")
@@ -259,11 +259,11 @@ test_a_chunk_size_too_large_wraps_to_no_other_size :: fn() -> void {
 test_a_quoted_string_of_an_extension_ends_on_its_line :: fn() -> void {
     smuggled :: "GET /smuggled HTTP/1.1\r\nHost: h\r\n\r\n"
     assert(
-        chunked_failure("1;ext=\"val\r\nX\r\n0\r\n\r\n${smuggled}") == IOErrorKind.InvalidInput,
+        chunked_failure("1;ext=\"val\r\nX\r\n0\r\n\r\n${smuggled}") == .InvalidInput,
         "a quote left open",
     )
     assert(
-        chunked_failure("1;ext=\"a\\\r\nX\r\n0\r\n\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("1;ext=\"a\\\r\nX\r\n0\r\n\r\n") == .InvalidInput,
         "a backslash at the end of the line",
     )
     assert(chunked_failure("1;ext=\"a;b\\\"c\"\r\nX\r\n0\r\n\r\n") == null, "a quote that closes")
@@ -273,7 +273,7 @@ test_a_quoted_string_of_an_extension_ends_on_its_line :: fn() -> void {
 test_chunk_extensions_cost_a_body_no_more_than_it_carries :: fn() -> void {
     padded :: "1;${"x" * 2000}\r\nX\r\n" * 3
     assert(
-        chunked_failure("${padded}0\r\n\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("${padded}0\r\n\r\n") == .InvalidInput,
         "three bytes that take six kilobytes to send",
     )
     plain :: "1\r\nX\r\n" * 5000
@@ -287,11 +287,11 @@ test_chunk_extensions_cost_a_body_no_more_than_it_carries :: fn() -> void {
     none :: Limits { .chunk_extensions = 0 }
     assert(chunked_failure("5\r\nhello\r\n0\r\n\r\n", none) == null, "no extension at all")
     assert(
-        chunked_failure("5;a=bcd\r\nhello\r\n0\r\n\r\n", none) == IOErrorKind.InvalidInput,
+        chunked_failure("5;a=bcd\r\nhello\r\n0\r\n\r\n", none) == .InvalidInput,
         "an extension when none is allowed",
     )
     assert(
-        chunked_failure("000005\r\nhello\r\n0\r\n\r\n", none) == IOErrorKind.InvalidInput,
+        chunked_failure("000005\r\nhello\r\n0\r\n\r\n", none) == .InvalidInput,
         "zeros before a size are padding too",
     )
 }
@@ -318,15 +318,15 @@ test_trailer_fields_are_bounded_and_checked_as_fields_are :: fn() -> void {
     limits :: Limits { .fields = 64 }
     long :: "0\r\nX: 0123456789012345678901234567890123456789012345678901234567890123456789\r\n\r\n"
     assert(
-        chunked_failure(long + smuggled, limits) == IOErrorKind.InvalidInput,
+        chunked_failure(long + smuggled, limits) == .InvalidInput,
         "a trailer field longer than the fields may be",
     )
     assert(
-        chunked_failure("0\r\nX : y\r\n\r\n${smuggled}") == IOErrorKind.InvalidInput,
+        chunked_failure("0\r\nX : y\r\n\r\n${smuggled}") == .InvalidInput,
         "a trailer field that is no field",
     )
     assert(
-        chunked_failure("0\r\nX: y\r\n z\r\n\r\n${smuggled}") == IOErrorKind.InvalidInput,
+        chunked_failure("0\r\nX: y\r\n z\r\n\r\n${smuggled}") == .InvalidInput,
         "a trailer field on two lines",
     )
 }
@@ -367,7 +367,7 @@ test_a_message_is_written_with_one_length :: fn() -> void {
     twice.headers.add("Content-Length", "2")
     twice.headers.add("content-length", "4")
     assert(
-        request_wire(twice) == HttpErrorKind.Malformed,
+        request_wire(twice) == .Malformed,
         "two lengths whose names differ by their case",
     )
 }
@@ -376,7 +376,7 @@ test_a_message_is_written_with_one_length :: fn() -> void {
 test_a_request_target_cannot_open_a_line :: fn() -> void {
     for target in ["/a\r\nX: y", "/a\nX: y", "/a\rX: y", "/a HTTP/1.1\r\nHost: evil", "/a\tb"] {
         assert(
-            request_wire(request_for(.Get, target)) == HttpErrorKind.Malformed,
+            request_wire(request_for(.Get, target)) == .Malformed,
             "the target `${target.shown()}` is written",
         )
     }

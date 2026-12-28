@@ -195,4 +195,4 @@
   expr 69:16    FieldExpr      :: string
   expr 69:16    IdentExpr      :: IOError
   expr 71:12    StringLitExpr  :: string
-  expr 78:56    StructLitExpr  :: OpenOptions
+  expr 77:56    StructLitExpr  :: OpenOptions

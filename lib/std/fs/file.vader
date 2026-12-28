@@ -9,7 +9,6 @@
 module "std/fs"
 
 import "std/io"
-import "std/math"
 import "system/posix"
 import "system/runtime"
 import "system/windows"
@@ -498,7 +497,7 @@ number_of :: fn(answer: i64 | null | IOError) -> i64 = match answer {
 // What `f` reads from its position to its end, `chunk` bytes at a time.
 read_rest :: fn(f: File, chunk: i64) -> string {
     out: u8[*]: []
-    into: u8[*]: [0] * chunk
+    into: u8[]: [0] * chunk
     for {
         got :: f.read(into) else is null { return out.bytes_to_string() }
         if got is IOError {
@@ -581,10 +580,10 @@ test_read_gives_zero_to_an_empty_array_and_null_at_the_end :: fn() -> void {
         return
     }
     defer f.close()
-    none: u8[*]: []
+    none: u8[]: []
     assert_eq(number_of(f.read(none)), 0)
     assert_eq(read_rest(f, 8), "ab")
-    into: u8[*]: [0] * 8
+    into: u8[]: [0] * 8
     assert(f.read(into) == null, "the end is null")
 }
 
@@ -597,7 +596,7 @@ test_seek_counts_from_the_position :: fn() -> void {
         return
     }
     defer f.close()
-    into: u8[*]: [0] * 2
+    into: u8[]: [0] * 2
     assert_eq(number_of(f.read(into)), 2)
     assert_eq(into.bytes_to_string(), "01")
     assert_eq(number_of(f.seek(0, .Current)), 2)
@@ -617,7 +616,7 @@ test_a_write_after_a_read_lands_at_the_position :: fn() -> void {
         assert(false, "the file opens")
         return
     }
-    into: u8[*]: [0] * 3
+    into: u8[]: [0] * 3
     _ :: f.read(into)
     assert(f.write("abc") !is IOError, "the write")
     _ :: f.close()
@@ -736,7 +735,7 @@ test_close_twice_and_read_after :: fn() -> void {
     }
     assert(f.close() !is IOError, "the first close")
     assert(f.close() !is IOError, "a second does nothing")
-    into: u8[*]: [0]
+    into: u8[]: [0]
     after :: f.read(into)
     assert(after is IOError && after.kind == .BadHandle, "a read after close fails")
 }

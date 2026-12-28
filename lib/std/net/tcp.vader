@@ -883,7 +883,7 @@ import "std/time"
 
 // Send back what `stream` sends until it ends; the bytes sent back.
 echo :: fn(stream: TcpStream) -> i64 {
-    buffer: u8[*]: [0] * 64
+    buffer: u8[]: [0] * 64
     total: i64 = 0
     for {
         got :: stream.read(buffer)
@@ -1026,7 +1026,7 @@ test_a_write_larger_than_the_socket_holds_goes_through :: fn() -> void {
     // this end still writes, and this end to read while the server writes back.
     size: i64: 4 * 1024 * 1024
     sender :: launch(() -> send_bytes(stream, size))
-    buffer: u8[*]: [0] * 65536
+    buffer: u8[]: [0] * 65536
     received: i64 = 0
     for {
         got :: stream.read(buffer)
@@ -1072,7 +1072,7 @@ test_one_task_connects_accepts_and_reads :: fn() -> void {
     client :: connection_to(address) else return
     server :: listener.accept() else return assert(false, "no connection: ${server.msg}")
     assert_succeeds(client.write("ping"))
-    buffer: u8[*]: [0] * 16
+    buffer: u8[]: [0] * 16
     got :: server.read(buffer)
     if got !is i64 {
         return assert(false, "nothing read")
@@ -1189,7 +1189,7 @@ test_a_listener_on_an_ipv6_address_takes_ipv6_alone :: fn() -> void {
 // How a read of `stream` into a small buffer went: what it read, or the kind
 // of its failure.
 read_of :: fn(stream: TcpStream) -> string {
-    buffer: u8[*]: [0] * 16
+    buffer: u8[]: [0] * 16
     got :: stream.read(buffer) else is IOError { return "${got.kind}" }
     if got == null {
         return "the end"
@@ -1393,7 +1393,7 @@ test_ipv6_loopback_carries_bytes :: fn() -> void {
 test_a_stream_closed_while_its_reader_gives_way_reads_as_closed :: fn() -> void {
     ends :: connected_ends() else return
     assert_succeeds(ends.client.write("x" * 4096))
-    one: u8[*]: [0] * 1
+    one: u8[]: [0] * 1
     // The bytes are there: the reads that follow find one each, and do not
     // wait. One of them gives way, and the stream is closed meanwhile.
     assert_eq(read_of_one(ends.server, one), "x")
@@ -1413,7 +1413,7 @@ test_a_stream_closed_while_its_reader_gives_way_reads_as_closed :: fn() -> void 
 }
 
 // What one read of `stream` into `into` gives, as text.
-read_of_one :: fn(stream: TcpStream, into: u8[*]) -> string {
+read_of_one :: fn(stream: TcpStream, into: u8[]) -> string {
     got :: stream.read(into)
     if got !is i64 {
         return "no byte"

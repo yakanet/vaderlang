@@ -168,7 +168,7 @@ test_bytes_reader_reads_an_array_to_its_end :: fn() -> void {
 @test
 test_bytes_reader_reads_the_bytes_of_a_string :: fn() -> void {
     r :: BytesReader { .content = "hé" }
-    into: u8[*]: [0] * 8
+    into: u8[]: [0] * 8
     assert_eq(count_of(r.read(into)), 3)
     assert_eq(shown(into[0..<3]), "hé")
 }
@@ -176,7 +176,7 @@ test_bytes_reader_reads_the_bytes_of_a_string :: fn() -> void {
 @test
 test_bytes_reader_gives_zero_to_an_empty_array :: fn() -> void {
     r :: BytesReader { .content = "" }
-    none: u8[*]: []
+    none: u8[]: []
     assert_eq(count_of(r.read(none)), 0)
 }
 
@@ -191,7 +191,7 @@ test_bytes_writer_keeps_text_and_bytes_in_order :: fn() -> void {
 @test
 test_fragmented_reader_hands_out_its_size_at_most :: fn() -> void {
     r :: FragmentedReader { .source = BytesReader { .content = "abcde" }, .size = 2 }
-    into: u8[*]: [0] * 8
+    into: u8[]: [0] * 8
     assert_eq(count_of(r.read(into)), 2)
     assert_eq(count_of(r.read(into)), 2)
     assert_eq(count_of(r.read(into)), 1)
@@ -201,7 +201,7 @@ test_fragmented_reader_hands_out_its_size_at_most :: fn() -> void {
 @test
 test_failing_reader_fails_after_its_calls :: fn() -> void {
     r :: FailingReader { .source = BytesReader { .content = "abcd" }, .calls = 1 }
-    into: u8[*]: [0] * 2
+    into: u8[]: [0] * 2
     assert_eq(count_of(r.read(into)), 2)
     failed :: r.read(into)
     assert(failed is IOError, "the second read fails")

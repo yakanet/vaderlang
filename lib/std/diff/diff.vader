@@ -387,7 +387,7 @@ export edit_distance :: fn(before: string, after: string) -> i64 {
 import "std/testing"
 
 // The script as one line per entry: its marker, then its text.
-shown :: fn(script: DiffLine[*]) -> string {
+shown :: fn(script: DiffLine[]) -> string {
     out :: StringBuilder {}
     for line in script {
         out.append("${line_marker(line.op)}${line.text};")
@@ -402,13 +402,13 @@ test_diff_of_equal_lines_keeps_them :: fn() -> void {
 
 @test
 test_diff_against_nothing_removes_or_adds_everything :: fn() -> void {
-    none: string[*]: []
+    none: string[]: []
     assert_eq(shown(diff_lines(["a", "b"], none)), "-a;-b;")
     assert_eq(shown(diff_lines(none, ["a"])), "+a;")
 }
 
 // How many lines of `script` are `op`.
-count_of :: fn(script: DiffLine[*], op: DiffOp) -> i64 =
+count_of :: fn(script: DiffLine[], op: DiffOp) -> i64 =
     script.filter((line) -> line.op == op).count()
 
 @test

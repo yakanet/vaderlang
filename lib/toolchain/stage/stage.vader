@@ -173,7 +173,7 @@ ProbeStage implements Stage<string, string, Probe> {
 }
 
 // The names of `stages` as planned, joined, or the plan's error.
-planned_names :: fn(stages: Stage<string, string, Probe>[*]) -> string {
+planned_names :: fn(stages: Stage<string, string, Probe>[]) -> string {
     planned :: plan_stages(stages) else return planned.message
     names: string[*]: []
     for stage in planned {

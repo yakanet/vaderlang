@@ -285,7 +285,7 @@ import "std/testing"
 }
 
 // Assert that `s` decodes to exactly `want`, one `codepoint_at_byte` step each.
-assert_decodes :: fn(s: string, want: char[*]) -> void {
+assert_decodes :: fn(s: string, want: char[]) -> void {
     i: i64 = 0
     k: i64 = 0
     for i < s.byte_len() {

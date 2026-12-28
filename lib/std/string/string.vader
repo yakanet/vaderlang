@@ -816,7 +816,7 @@ import "std/testing"
     // Separator goes between elements only.
     assert_eq(["a", "b", "c"].join(", "), "a, b, c")
     // Empty array -> empty string.
-    empty: string[*]: []
+    empty: string[]: []
     assert_eq(empty.join(", "), "")
     // Single element -> no separator.
     assert_eq(["solo"].join(", "), "solo")
