@@ -91,8 +91,8 @@ infer_binary :: fn(
     // width: `x: u32 = 1 << 31` pins both `1` and `31` to u32.
     oc :: op_expected_ctx(e.op, expected)
     if oc != null && is_free_numeric(left) && is_free_numeric(right) {
-        left = check_expr(e.left, oc, typed, diags)
-        right = check_expr(e.right, oc, typed, diags)
+        left = settle_free_against(e.left, left, oc, typed, diags)
+        right = settle_free_against(e.right, right, oc, typed, diags)
     }
     return match classify(e.op) {
         .Arith    -> {
@@ -1625,10 +1625,10 @@ compared_literal_pin :: fn(operand: AST.Expr, got: Type, u: UnionType) -> Type |
     return null
 }
 
-// Re-check a free literal operand against a concrete counterpart so its recorded
-// type (and inner shift / bitwise leaves) land on the concrete type. A no-op when
-// `got` is not a free literal that narrows to `other`. The re-check routes back
-// through check_expr, which bounds-checks a char literal at the pin (T3055).
+// Settle a free literal operand against a concrete counterpart so its recorded type
+// (and inner shift / bitwise leaves) land on the concrete type, a char literal held to
+// its bounds there (T3055). A no-op when `got` is not a free literal that narrows to
+// `other`.
 repin_operand :: fn(
     operand: AST.Expr,
     got: Type,
@@ -1639,7 +1639,7 @@ repin_operand :: fn(
     if equals_type(narrow_for_expected(got, other), got) {
         return got
     }
-    return check_expr(operand, other, typed, diags)
+    return settle_free_against(operand, got, other, typed, diags)
 }
 
 // Compute the result type of a numeric binary op. Both operands must

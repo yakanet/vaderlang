@@ -163,6 +163,22 @@ settle_free_value :: fn(e: AST.Expr, t: Type, typed: TypedProgram, diags: Diagno
     }
 }
 
+// Settle the checked free value `e`, of type `got`, against `slot`, as `check_expr`
+// would with `slot` expected, and return its type. Nothing in `e` is inferred again:
+// a call in it would be checked past what it retired itself.
+settle_free_against :: fn(
+    e: AST.Expr,
+    got: Type,
+    slot: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    if e !is AST.IntLitExpr | AST.FloatLitExpr | AST.CharLitExpr {
+        settle_free_value(e, narrow_for_expected(got, slot), typed, diags)
+    }
+    return finish_check(e, got, slot, typed, diags)
+}
+
 // Whether settling a union that holds a free literal reaches the literal through
 // `e`: a block, an `if`, a `match` or a fallback, which the walk descends. A name keeps
 // the type its storage was given.

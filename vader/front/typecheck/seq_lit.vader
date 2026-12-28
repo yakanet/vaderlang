@@ -318,7 +318,7 @@ infer_spread_literal :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagno
         got := elem_types[i]
         // A literal written before the entry that says `T`.
         if item !is AST.SeqSpread && is_free_numeric(got) {
-            got = check_expr(item, element, typed, diags)
+            got = settle_free_against(item, got, element, typed, diags)
         }
         if !is_assignable(got, element) {
             detail :: "expected ${display_type(element)}, got ${display_type(got)}: "

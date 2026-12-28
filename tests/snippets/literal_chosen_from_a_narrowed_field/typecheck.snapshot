@@ -1,0 +1,68 @@
+# Typecheck
+
+## tests/snippets/literal_chosen_from_a_narrowed_field
+  StructDecl     Holder               :: Holder
+  ConstDecl      Hour                 :: type
+  FnDecl         known                :: fn(i32) -> i32
+  FnDecl         main                 :: fn() -> i32
+  expr 17:34    IdentExpr      :: i32
+  expr 20:10    StructLitExpr  :: Holder
+  expr 22:5     IfExpr         :: void
+  expr 22:8     BinaryExpr     :: bool
+  expr 22:8     FieldExpr      :: i32 | null
+  expr 22:8     IdentExpr      :: Holder
+  expr 23:18    BinaryExpr     :: i64
+  expr 23:18    IfExpr         :: i64
+  expr 23:21    BinaryExpr     :: bool
+  expr 23:21    CallExpr       :: i32
+  expr 23:21    IdentExpr      :: fn(i32) -> i32
+  expr 23:27    FieldExpr      :: i32
+  expr 23:27    IdentExpr      :: Holder
+  expr 23:60    IdentExpr      :: i64
+  expr 23:9     CallExpr       :: void
+  expr 23:9     IdentExpr      :: fn(T) -> void
+  expr 25:5     IfExpr         :: void
+  expr 25:8     BinaryExpr     :: bool
+  expr 25:8     FieldExpr      :: i32 | null
+  expr 25:8     IdentExpr      :: Holder
+  expr 26:21    BinaryExpr     :: u8
+  expr 26:21    IfExpr         :: u8
+  expr 26:24    BinaryExpr     :: bool
+  expr 26:24    CallExpr       :: i32
+  expr 26:24    IdentExpr      :: fn(i32) -> i32
+  expr 26:30    FieldExpr      :: i32
+  expr 26:30    IdentExpr      :: Holder
+  expr 27:17    IdentExpr      :: u8
+  expr 27:9     CallExpr       :: void
+  expr 27:9     IdentExpr      :: fn(T) -> void
+  expr 30:5     IfExpr         :: void
+  expr 30:8     BinaryExpr     :: bool
+  expr 30:8     FieldExpr      :: i32 | null
+  expr 30:8     IdentExpr      :: Holder
+  expr 31:18    BinaryExpr     :: bool
+  expr 31:18    IfExpr         :: 9..=10
+  expr 31:21    BinaryExpr     :: bool
+  expr 31:21    CallExpr       :: i32
+  expr 31:21    IdentExpr      :: fn(i32) -> i32
+  expr 31:27    FieldExpr      :: i32
+  expr 31:27    IdentExpr      :: Holder
+  expr 31:62    IdentExpr      :: Hour
+  expr 31:9     CallExpr       :: void
+  expr 31:9     IdentExpr      :: fn(T) -> void
+  expr 33:20    SeqLitExpr     :: i64[]
+  expr 34:5     IfExpr         :: void
+  expr 34:8     BinaryExpr     :: bool
+  expr 34:8     FieldExpr      :: i32 | null
+  expr 34:8     IdentExpr      :: Holder
+  expr 35:16    SeqLitExpr     :: i64[*]
+  expr 35:17    IfExpr         :: i64
+  expr 35:20    BinaryExpr     :: bool
+  expr 35:20    CallExpr       :: i32
+  expr 35:20    IdentExpr      :: fn(i32) -> i32
+  expr 35:26    FieldExpr      :: i32
+  expr 35:26    IdentExpr      :: Holder
+  expr 35:60    IdentExpr      :: i64[]
+  expr 36:17    StringLitExpr  :: string
+  expr 36:20    IdentExpr      :: i64[*]
+  expr 36:9     CallExpr       :: void
+  expr 36:9     IdentExpr      :: fn(T) -> void

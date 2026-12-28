@@ -1,0 +1,39 @@
+// A literal chosen by a call on a field narrowed from null. The literal takes the
+// type of what stands beside it, known only once the choice is checked: the choice is
+// not checked again, past the call that ends what the test established. The type comes
+// from the other operand, from the slot of the result, from a range and from the
+// spread of an array.
+
+module "snippet"
+
+import "std/console"
+
+Holder :: struct {
+    value: i32 | null
+}
+
+Hour :: Int in 0..=23
+
+known :: fn(value: i32) -> i32 = value
+
+main :: fn() -> i32 {
+    h :: Holder { .value = 3 }
+    wide: i64: 4
+    if h.value != null {
+        println((if known(h.value) > 0 { 1 } else { 2 }) + wide)
+    }
+    if h.value != null {
+        small: u8: (if known(h.value) > 0 { 1 } else { 2 }) + 3
+        println(small)
+    }
+    hour: Hour: 9
+    if h.value != null {
+        println((if known(h.value) > 0 { 9 } else { 10 }) == hour)
+    }
+    others: i64[]: [7, 8]
+    if h.value != null {
+        all :: [if known(h.value) > 0 { 5 } else { 6 }, ...others]
+        println("${all}")
+    }
+    return 0
+}

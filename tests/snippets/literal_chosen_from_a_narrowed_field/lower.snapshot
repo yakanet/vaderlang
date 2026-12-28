@@ -1,0 +1,87 @@
+# Lower
+
+## snippet
+  snippet.Holder :: struct { value: i32 | null }  // snippet$Holder
+  snippet.known :: fn(value: i32) -> i32 {  // snippet$known
+      value
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      h: Holder = Holder { .value = 3 }
+      wide: i64 = 4
+      if !(h.value is null) {
+          std.console.println<i64>((if snippet.known(i32(h.value)) > 0 { i64(1) } else { i64(2) } :i64) + wide)
+      }
+      if !(h.value is null) {
+          small: u8 = (if snippet.known(i32(h.value)) > 0 { u8(1) } else { u8(2) } :u8) + u8(3)
+          std.console.println<u8>(small)
+      }
+      hour: Hour = 9
+      if !(h.value is null) {
+          std.console.println<bool>((if snippet.known(i32(h.value)) > 0 { u8(9) } else { u8(10) } :9..=10) == hour)
+      }
+      others: i64[] = [i64(7), i64(8)] :i64[]
+      if !(h.value is null) {
+          all: i64[*] = {
+              __built_0: i64[*] = @array.reserve(i64(1) +% @array.len(others))
+              @array.push(__built_0, if snippet.known(i32(h.value)) > 0 { i64(5) } else { i64(6) } :i64)
+              @array.push_all(__built_0, others)
+              __built_0
+          }
+          std.console.println<string>(std.core.i64[].to_string(all))
+      }
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<bool>  // std_console$println__bool
+    fn std.console.println<i64>  // std_console$println__i64
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.println<u8>  // std_console$println__u8
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.i64[].to_string  // std_core$$array$Display$to_string__i64
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec
