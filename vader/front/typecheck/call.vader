@@ -1059,8 +1059,8 @@ is_empty_array_type :: fn(t: Type) -> bool = t is ArrayType && t.element is Unre
 // Whether `c` is a conversion `T(x)` rather than a call : its callee names a type in
 // value position, the metatype of a bare type name, or a struct's own name, a type
 // parameter bounded by `Int` or an enum without variant data called on one value
-// (`Info(v)`, `T(n)`, `Weekday(n)`), which type as themselves rather than as a
-// metatype.
+// (`Info(v)`, `Self(v)`, `T(n)`, `Weekday(n)`), which type as themselves rather than as
+// a metatype.
 converts_by_name :: fn(c: AST.CallExpr, callee_ty: Type, typed: TypedProgram) -> bool {
     if callee_ty is TypeMetaType {
         return true

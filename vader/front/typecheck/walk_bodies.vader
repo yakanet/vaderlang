@@ -186,6 +186,15 @@ unbound_impl_params :: fn(
     return unbound
 }
 
+// Make the `Self` of the member bodies of `id` an alias of `for_ty`, the type of the
+// impl. As a value it reads as the type's own name does: a struct's or an enum's as
+// itself, any other as a `type`.
+register_impl_self :: fn(id: AST.ImplDecl, for_ty: Type, typed: TypedProgram) -> void {
+    alias :: typed.resolved.impl_self_aliases[id.span.hash()] else return
+    typed.decl_types[alias.id] = if for_ty is StructType | EnumType { for_ty } else { TY_TYPE }
+    typed.resolved.alias_types[alias.id] = for_ty
+}
+
 // Declare the members of an impl block of this module and check it: the member
 // parameter types, the impl diagnostics. Runs in `walk_bodies`' pre-pass so a
 // forward reference from an earlier fn body resolves. The impl tables are not
@@ -197,6 +206,7 @@ declare_and_check_impl :: fn(
     diags: Diagnostic[*],
 ) -> void {
     for_ty :: type_from_expr(id.for_type, typed.resolved, diags)
+    register_impl_self(id, for_ty, typed)
     if holds_a_kind_of_array(for_ty) {
         slice :: display_type(slices_within(for_ty))
         detail :: "`${display_type(for_ty)}` (write it on `${slice}`, which serves every kind)"

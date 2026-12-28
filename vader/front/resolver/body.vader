@@ -87,6 +87,9 @@ export ResolvedFile :: struct {
     type_param_bounds: Map<i32, DeclaredBound>
     /// Each trait's `Self` as its default bodies read it, by the trait's symbol id.
     trait_self_params: Map<i32, Symbol>
+    /// What `Self` names in the member bodies of each impl, an alias of the impl's
+    /// type, by the hash of the impl's span.
+    impl_self_aliases: Map<u64, Symbol>
     /// Each loop over `@fields`, by its variable's symbol id.
     field_loops: Map<i32, FieldLoop>
     /// R-code diagnostics emitted during body resolution
@@ -178,6 +181,7 @@ export resolve_module_programs :: fn(
         .closure_rebound = state.closure_rebound,
         .type_param_bounds = state.type_param_bounds,
         .trait_self_params = state.trait_self_params,
+        .impl_self_aliases = state.impl_self_aliases,
         .field_loops = state.field_loops,
         .diags = state.diags,
     }
@@ -207,9 +211,11 @@ ResolveState :: struct {
     lambda_frame:     i32 | null = null
     closure_rebound:  Set<i32> = Set<i32> {}
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
+    impl_self_aliases: Map<u64, Symbol> = Map<u64, Symbol> {}
     field_loops:      Map<i32, FieldLoop> = Map<i32, FieldLoop> {}
-    /// The `Self` of the trait whose members are being walked ; null elsewhere.
-    trait_self:       Symbol | null = null
+    /// The `Self` of the trait or the impl whose members are being walked ; null
+    /// elsewhere.
+    member_self:      Symbol | null = null
     /// The parameters of the function whose defaults are being walked: a default
     /// is evaluated where the call is, which they are not.
     default_parameters: Set<string> = Set<string> {}
@@ -454,16 +460,16 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
     self.scope.pop()
 }
 
-// A trait's default body reads `Self` as the trait's own type parameter ; its
-// signature keeps the builtin `Self`, which each reader of a trait signature
-// substitutes.
+// A trait's default body reads `Self` as the trait's own type parameter, an impl's
+// member as an alias of the impl's type ; a signature keeps the builtin `Self`, which
+// each of its readers substitutes.
 walk_member_body :: fn(self: ResolveState, body: AST.BlockExpr) -> void {
-    trait_self :: self.trait_self else {
+    member_self :: self.member_self else {
         self.walk_body(body)
         return
     }
     self.scope.push()
-    self.scope.bind("Self", trait_self)
+    self.scope.bind("Self", member_self)
     self.walk_body(body)
     self.scope.pop()
 }
@@ -521,9 +527,9 @@ walk_trait_decl :: fn(self: ResolveState, d: AST.TraitDecl) -> void {
         detail :: "`${d.name}` (a trait requires traits, joined by `&`)"
         self.diags.push(resolver_error(.UnionInBound, union.span, detail))
     }
-    self.trait_self = self.declare_trait_self(d)
+    self.member_self = self.declare_trait_self(d)
     for m in d.members { self.walk_fn_decl(m) }
-    self.trait_self = null
+    self.member_self = null
     self.scope.pop()
 }
 
@@ -604,12 +610,22 @@ walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
     // cascade R2006 on `self`. An inherited member: its signature is its
     // trait's, typed in the trait's module, and read here its types would see
     // the imports of the impl's file.
+    self.member_self = self.declare_impl_self(d)
     for m in d.members {
         if m.materialized && m.sam_synthetic { continue }
         if m.inherits != null                { continue }
         self.walk_fn_decl(m)
     }
+    self.member_self = null
     self.scope.pop()
+}
+
+// The alias of the type of `d` that `Self` names in the bodies of its members, whose
+// type the typecheck gives it (`register_impl_self`).
+declare_impl_self :: fn(self: ResolveState, d: AST.ImplDecl) -> Symbol {
+    sym :: self.mint_local(.TypeAlias, "Self", d.for_type.span)
+    self.impl_self_aliases[d.span.hash()] = sym
+    return sym
 }
 
 walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {

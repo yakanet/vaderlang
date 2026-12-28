@@ -1,0 +1,99 @@
+// `Self` in the body of an impl member is the type the impl is written for, wherever
+// the type's own name may stand: the type of a local, of an array or of a lambda's
+// parameter, a struct literal, a static member, a conversion, a type test, an enum's
+// variant, a reflection. A generic impl reads it with its own type arguments.
+
+module "snippet"
+
+import "std/console"
+
+Report :: trait {
+    origin :: fn() -> Self
+    report :: fn(self) -> string
+}
+
+Point :: struct {
+    x: i64
+    y: i64
+}
+
+Point implements Report {
+    origin :: fn() -> Self = Self { .x = 0, .y = 0 }
+
+    report :: fn(self) -> string {
+        right: Self: Self { ...self, .x = self.x + 1 }
+        path: Self[]: [Self.origin(), self, right]
+        height :: (p: Self) -> p.y
+        out := "${path.len()} ${height(right)} ${@type_name(Self)}"
+        @comptime for f in @fields(Self, Display) {
+            out += " ${f.name}=${@field(right, f.name)}"
+        }
+        last: Self | string: path[2]
+        if last is Self {
+            out += " last ${last.x}"
+        }
+        return out
+    }
+}
+
+Box :: struct<T> {
+    value: T
+    count: i64
+}
+
+Box<T> implements<T: Report> Report {
+    origin :: fn() -> Self = Self { .value = T.origin(), .count = 0 }
+
+    report :: fn(self) -> string {
+        twice: Self: Self { .value = self.value, .count = self.count * 2 }
+        return "${twice.count} of ${twice.value.report()}"
+    }
+}
+
+Meters :: i64
+
+Meters implements Report {
+    origin :: fn() -> Self = Self(0)
+
+    report :: fn(self) -> string {
+        longer: Self: Self(i64(self) + 5)
+        return "${i64(longer)} m"
+    }
+}
+
+Day :: enum(i32) {
+    Monday,
+    Tuesday,
+}
+
+Day implements Report {
+    origin :: fn() -> Self {
+        first :: Self.Monday
+        return first
+    }
+
+    report :: fn(self) -> string {
+        next :: Self.Tuesday
+        return "${self == next} ${Self(0) == next} of ${@variant_count(Self)}"
+    }
+}
+
+i64 implements Report {
+    origin :: fn() -> Self = 0
+
+    report :: fn(self) -> string {
+        limit: Self: @max(Self)
+        return "${Self(self) < limit}"
+    }
+}
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1, .y = 2 }
+    println(point.report())
+    println(Box<Point> { .value = point, .count = 3 }.report())
+    println(Box<Meters>.origin().report())
+    println(Meters(7).report())
+    println(Day.Tuesday.report())
+    println(i64(4).report())
+    return 0
+}

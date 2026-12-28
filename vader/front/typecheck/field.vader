@@ -962,7 +962,11 @@ names_symbol_of_kind :: fn(target: AST.Expr, kind: SymbolKind, typed: TypedProgr
         return kind == .Struct && member is StructType
     }
     sym :: bare_name_symbol(target, typed) else return false
-    return sym.kind == kind || (kind == .Enum && names_an_enum(sym, typed))
+    if sym.kind == kind {
+        return true
+    }
+    aliased :: typed.resolved.alias_types[sym.id]
+    return (kind == .Enum && aliased is EnumType) || (kind == .Struct && aliased is StructType)
 }
 
 // True when `name` has UFCS free-fn candidates visible in `file` (declared by

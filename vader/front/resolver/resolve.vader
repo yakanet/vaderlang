@@ -96,6 +96,9 @@ export ResolvedModule :: struct {
     /// that trait's default bodies, bounded by the trait itself. A default body is
     /// checked once against it, as the body of a `fn<Self: Trait>` would be.
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// What `Self` names in the member bodies of each impl, an alias of the impl's
+    /// type, by the hash of the impl's span.
+    impl_self_aliases: Map<u64, Symbol> = Map<u64, Symbol> {}
     /// Each `@comptime for f in @fields(T)`, by the symbol id of `f`.
     field_loops: Map<i32, FieldLoop> = Map<i32, FieldLoop> {}
     /// The decorators written above `module` in each of its files, in file order:
@@ -218,6 +221,7 @@ export resolve_module_files :: fn(
         .alias_params              = Map<i32, TypeParamType[*]> {},
         .type_param_bounds         = resolved.type_param_bounds,
         .trait_self_params         = resolved.trait_self_params,
+        .impl_self_aliases         = resolved.impl_self_aliases,
         .field_loops               = resolved.field_loops,
         .diags                     = resolved.diags,
         .module_decorators         = decorators_above_module(files),

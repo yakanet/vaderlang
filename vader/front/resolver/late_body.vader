@@ -84,7 +84,7 @@ export resolve_late_body :: fn(
     state.scope.push()
     owner :: late.owner
     if owner != null {
-        bind_impl_params(state, owner)
+        bind_impl_names(state, resolved, owner)
     }
     for tp in decl.type_params {
         bind_declared(state, tp.name, tp.span)
@@ -105,10 +105,14 @@ export resolve_late_body :: fn(
     return state.diags
 }
 
-// Bind the type parameters of `owner`: those of `implements<...>`, and those its
+// Bind `Self` and the type parameters of `owner`: those of `implements<...>`, and those its
 // target names without declaring them (`Stack<T> implements ...`), which the walk of
 // the target recorded.
-bind_impl_params :: fn(state: ResolveState, owner: AST.ImplDecl) -> void {
+bind_impl_names :: fn(state: ResolveState, resolved: ResolvedModule, owner: AST.ImplDecl) -> void {
+    member_self :: resolved.impl_self_aliases[owner.span.hash()]
+    if member_self != null {
+        state.scope.bind("Self", member_self)
+    }
     for tp in owner.type_params {
         bind_declared(state, tp.name, tp.span)
     }
