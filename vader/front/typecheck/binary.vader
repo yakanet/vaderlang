@@ -1421,7 +1421,7 @@ check_integral :: fn(
         if fb != null {
             return fb
         }
-        push_op_undefined(e, left, right, diags)
+        push_op_refused(e, left, right, is_integer, typed, diags)
         return TY_UNRESOLVED
     }
     // A distinct over a range gets here through `distinct_op_fallback` with its
@@ -1654,7 +1654,7 @@ numeric_result :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     if !is_numeric(left) || !is_numeric(right) {
-        push_op_undefined(e, left, right, diags)
+        push_op_refused(e, left, right, is_numeric, typed, diags)
         record_site(typed, e, .Operator, ERRONEOUS_CALLEE)
         return TY_UNRESOLVED
     }
@@ -1779,16 +1779,37 @@ is_string :: fn(t: Type) -> bool = t is PrimitiveType && t.name == "string"
 is_bool :: fn(t: Type) -> bool = t is PrimitiveType && t.name == "bool"
 
 push_op_undefined :: fn(e: AST.BinaryExpr, left: Type, right: Type, diags: Diagnostic[*]) -> void {
-    // Don't pile on if either side already errored.
+    undefined :: op_undefined(e, left, right) else return
+    diags.push(undefined)
+}
+
+// `push_op_undefined` for an operator on operands `fits` takes, leading to the call that
+// made one unfit (`explained_by_a_call`).
+push_op_refused :: fn(
+    e: AST.BinaryExpr,
+    left: Type,
+    right: Type,
+    fits: fn(Type) -> bool,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    undefined :: op_undefined(e, left, right) else return
+    because :: undefined.explained_by_a_call(e.left.span, fits, typed)
+    diags.push(because.explained_by_a_call(e.right.span, fits, typed))
+}
+
+// T3017 on `e`, whose operands are `left` and `right` ; null when either is an error
+// already told.
+op_undefined :: fn(e: AST.BinaryExpr, left: Type, right: Type) -> Diagnostic | null {
     if left is UnresolvedType || right is UnresolvedType {
-        return
+        return null
     }
     operands :: "`${display_type(left)}` and `${display_type(right)}`"
     detail := "`${AST.binary_op_symbol(e.op)}` is not defined for ${operands}"
     if e.op == .Add && array_backing(left) != null && array_backing(right) != null {
         detail += ": join two arrays with `[...a, ...b]`"
     }
-    diags.push(typecheck_error(.OperatorNotDefined, e.span, detail))
+    return typecheck_error(.OperatorNotDefined, e.span, detail)
 }
 
 // ---- tests ----------------------------------------------------------------

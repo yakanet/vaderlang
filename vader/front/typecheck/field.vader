@@ -1158,13 +1158,13 @@ resolve_struct_field :: fn(
         // accepts this union receiver. Point at narrowing rather than at a bare
         // missing member.
         if target_ty is UnionType && ufcs_name_has_candidates(e.field, e.span.start.file, typed) {
-            diags.push(
-                typecheck_error(
-                    .MemberDoesNotExist,
-                    e.field_span,
-                    "no `${e.field}` overload accepts a receiver of type `${display_type(target_ty)}`, so narrow the union with `if`, `match` or `else` first",
-                ),
+            refused :: typecheck_error(
+                .MemberDoesNotExist,
+                e.field_span,
+                "no `${e.field}` overload accepts a receiver of type `${display_type(target_ty)}`, so narrow the union with `if`, `match` or `else` first",
             )
+            fits :: (t: Type) -> takes_member(t, e, typed)
+            diags.push(refused.explained_by_a_call(e.target.span, fits, typed))
             return TY_UNRESOLVED
         }
         if takes_it_growing(target_ty, e, typed) {
@@ -1191,7 +1191,8 @@ resolve_struct_field :: fn(
             e.field_span,
             "`.${e.field}` on non-struct type ${display_type(target_ty)}",
         )
-        diags.push(missing.with_near_member(e, target_ty, typed))
+        near :: missing.with_near_member(e, target_ty, typed)
+        diags.push(near.explained_by_a_call(e.target.span, (t) -> takes_member(t, e, typed), typed))
         return TY_UNRESOLVED
     }
     fields :: typed.struct_fields[st.symbol.id] else {
@@ -1222,6 +1223,19 @@ resolve_struct_field :: fn(
     check_internal_field(found, e.field_span, typed, diags)
     substituted :: substitute_struct_args(found.ty, st, typed)
     return narrow_field_if_active(e, substituted, typed)
+}
+
+// Whether `e` would find its member on a receiver of type `t`: a field of a struct, or a
+// function that takes it.
+takes_member :: fn(t: Type, e: AST.FieldExpr, typed: TypedProgram) -> bool {
+    st :: struct_backing(t)
+    if st != null {
+        fields :: typed.struct_fields[st.symbol.id]
+        if fields != null && e.field in fields {
+            return true
+        }
+    }
+    return try_free_fn_ufcs_with_first(e.field, t, e.span.start.file, typed) != null
 }
 
 // A member no overload took on a generator's result.
@@ -1322,13 +1336,14 @@ narrow_field_if_active :: fn(
 ) -> Type {
     // Fast path : the common case is no live field narrowings at all,
     // so dodge the chain walk + key build entirely.
-    if typed.narrow.fields.is_empty() {
+    if typed.narrow.fields.is_empty() && typed.narrow.retired.is_empty() {
         return declared
     }
     key :: field_chain_key(e, typed)
     if key == "" {
         return declared
     }
+    note_retired_read(typed, e.span, key)
     return narrow_for_field(typed, key, declared)
 }
 

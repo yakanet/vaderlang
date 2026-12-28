@@ -113,11 +113,14 @@ several_impls_error :: fn(
 /// @param typed     reads the impls a trait value dispatches through.
 mismatch_diagnostic :: fn(
     got: Type, expected: Type, span: Span, fallback: TypecheckCode, typed: TypedProgram,
-) -> Diagnostic = trait_value_error(got, expected, span, typed) else typecheck_error(
-    fallback,
-    span,
-    "expected ${display_type(expected)}, got ${display_type(got)}",
-)
+) -> Diagnostic {
+    refused :: trait_value_error(got, expected, span, typed) else typecheck_error(
+        fallback,
+        span,
+        "expected ${display_type(expected)}, got ${display_type(got)}",
+    )
+    return refused.explained_by_a_call(span, (t) -> is_assignable(t, expected), typed)
+}
 
 /// The diagnostic for a value of type `got` that cannot enter a trait value
 /// `expected` names, as an element of an array or a variant of a union too : T3097

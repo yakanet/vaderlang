@@ -1,0 +1,50 @@
+// A field tested against null, then read past a call that may have written it. The
+// error leads to that call when the test would have made the value fit: not when the
+// test is over, nor when the value would not fit either way.
+
+module "snippet"
+
+Holder :: struct {
+    value: i32 | null
+}
+
+touch :: fn(h: Holder) -> void {
+    h.value = null
+}
+
+returned :: fn(h: Holder) -> i32 {
+    if h.value != null {
+        touch(h)
+        return h.value
+    }
+    return 0
+}
+
+past_a_guard :: fn(h: Holder) -> i32 {
+    if h.value == null {
+        return 0
+    }
+    touch(h)
+    return h.value + 1
+}
+
+test_is_over :: fn(h: Holder) -> i32 {
+    if h.value != null {
+        touch(h)
+    }
+    return h.value
+}
+
+fits_neither_way :: fn(h: Holder) -> string {
+    if h.value != null {
+        touch(h)
+        return h.value
+    }
+    return ""
+}
+
+main :: fn() -> i32 {
+    h :: Holder { .value = 3 }
+    fits_neither_way(h)
+    return returned(h) + past_a_guard(h) + test_is_over(h)
+}

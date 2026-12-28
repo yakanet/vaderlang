@@ -1,4 +1,5 @@
 [29:20] error[T3009] member does not exist on this type: `.r` on non-struct type Circle | Square
+    [tests/diag_corpus/typecheck/t3009_narrowing_retired_by_a_possible_write/_main.vader:28:9] this call may have changed the value since it was tested
 [36:20] error[T3009] member does not exist on this type: `.r` on non-struct type Circle | Square
 [50:20] error[T3009] member does not exist on this type: `.r` on non-struct type Circle | Square
 [59:26] error[T3009] member does not exist on this type: `.r` on non-struct type Circle | Square

@@ -1,0 +1,74 @@
+// Errors on a field read past a test and a call, where the call is not what makes the
+// value unfit: written since, tested for more in a block that is over, wrong for what
+// is asked of it, or read by a lambda, which no test around it reaches. None leads to
+// the call.
+
+module "snippet"
+
+Holder :: struct {
+    value: i32 | string | null
+    count: i32 | null
+}
+
+touch :: fn(h: Holder) -> void {}
+
+take :: fn(value: i32) -> void {}
+
+written_since :: fn(h: Holder) -> void {
+    if h.count != null {
+        touch(h)
+        h.count = null
+        take(h.count)
+    }
+}
+
+holder_replaced :: fn(first: Holder, other: Holder) -> void {
+    h := first
+    if h.count != null {
+        touch(h)
+        h = other
+        take(h.count)
+    }
+}
+
+inner_test_is_over :: fn(h: Holder) -> void {
+    if h.value != null {
+        if h.value is i32 {
+            touch(h)
+        }
+        take(h.value)
+    }
+}
+
+no_such_member :: fn(h: Holder) -> void {
+    if h.count != null {
+        touch(h)
+        h.count.missing
+    }
+}
+
+no_such_operation :: fn(h: Holder) -> void {
+    if h.value is string {
+        touch(h)
+        _ :: h.value * 2
+    }
+}
+
+in_a_lambda :: fn(h: Holder) -> void {
+    if h.count != null {
+        touch(h)
+        later :: () -> take(h.count)
+        later()
+    }
+}
+
+main :: fn() -> i32 {
+    h :: Holder { .value = 3, .count = 1 }
+    written_since(h)
+    holder_replaced(h, h)
+    inner_test_is_over(h)
+    no_such_member(h)
+    no_such_operation(h)
+    in_a_lambda(h)
+    return 0
+}

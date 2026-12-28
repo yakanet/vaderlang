@@ -1,1 +1,2 @@
 [23:39] error[T3001] type mismatch: expected i32, got i32 | null
+    [tests/diag_corpus/typecheck/t3001_narrowing_retired_by_an_overload_argument/_main.vader:23:21] this call may have changed the value since it was tested

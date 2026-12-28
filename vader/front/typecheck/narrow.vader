@@ -31,7 +31,10 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
 import "std/string"
+import "toolchain/diagnostics"
+import "toolchain/span"
 import "vader/core/types"
 AST :: import "toolchain/ast"
 
@@ -43,6 +46,12 @@ AST :: import "toolchain/ast"
 export NarrowSlot :: struct {
     ty: Type
     gen: i32
+}
+
+/// A field chain a test narrowed to `ty`, until the call at `by`.
+export RetiredChain :: struct {
+    ty: Type
+    by: Span
 }
 
 /// The tables that make up flow-sensitive narrowing, carried together on
@@ -77,6 +86,14 @@ export NarrowState :: struct {
 
     /// Kill generation per field-chain slot; mirrors `kill_gens` for `fields`.
     field_kill_gens: Map<string, i32> = Map<string, i32> {}
+
+    /// The field chains a call retired, by key, until the test that narrowed them is
+    /// over or something writes them.
+    retired: Map<string, RetiredChain> = Map<string, RetiredChain> {}
+
+    /// The reads of a chain of `retired`, by the hash of their span: what explains an
+    /// error on one (`explained_by_a_call`).
+    retired_reads: Map<u64, RetiredChain> = Map<u64, RetiredChain> {}
 
     /// How many calls `retire_narrowings_across_call` has counted, so a caller can
     /// tell whether checking an expression ran one.
@@ -243,6 +260,7 @@ push_field_narrow :: fn(typed: TypedProgram, key: string, narrowed: Type) -> Nar
         .ty = narrowed,
         .gen = cur_field_narrow_gen(typed, key),
     }
+    typed.narrow.retired.remove(key)
     return prev
 }
 
@@ -255,6 +273,13 @@ pop_field_narrow :: fn(typed: TypedProgram, key: string, prev: NarrowSlot | null
     // restoring it, keeps the table empty once a call has retired everything.
     if prev == null || prev.gen != cur_field_narrow_gen(typed, key) {
         typed.narrow.fields.remove(key)
+        chain :: typed.narrow.retired[key] else return
+        if prev == null {
+            typed.narrow.retired.remove(key)
+        } else {
+            // The test around this one established less.
+            typed.narrow.retired[key] = RetiredChain { .ty = prev.ty, .by = chain.by }
+        }
         return
     }
     typed.narrow.fields[key] = prev
@@ -269,6 +294,38 @@ narrow_for_field :: fn(typed: TypedProgram, key: string, static_ty: Type) -> Typ
         return static_ty
     }
     return cur.ty
+}
+
+/// Note that `read` reads the chain `key`, when a call retired it.
+///
+/// @param typed  the program's typing tables.
+/// @param read   the span of the read.
+/// @param key    the chain's key.
+note_retired_read :: fn(typed: TypedProgram, read: Span, key: string) -> void {
+    chain :: typed.narrow.retired[key] else return
+    typed.narrow.retired_reads[read.hash()] = chain
+}
+
+/// `d`, an error on the value at `value`, leading to the call that retired what a test
+/// had established of it. `d` as it is for any other value, and when what the test
+/// established would not do either.
+///
+/// @param d      the error.
+/// @param value  the span of the value.
+/// @param fits   whether a value of a type would do where `value` stands.
+/// @param typed  the program's typing tables.
+explained_by_a_call :: fn(
+    d: Diagnostic, value: Span, fits: fn(Type) -> bool, typed: TypedProgram,
+) -> Diagnostic {
+    chain :: typed.narrow.retired_reads[value.hash()] else return d
+    if !fits(chain.ty) || d.related.any_match((r) -> r.span.hash() == chain.by.hash()) {
+        return d
+    }
+    call :: Related {
+        .span = chain.by,
+        .message = "this call may have changed the value since it was tested",
+    }
+    return Diagnostic { ...d, .related = [...d.related, call] }
 }
 
 // ---- reassignment invalidation ---------------------------------------------
@@ -298,6 +355,9 @@ invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: Typed
     writes :: typed.narrow.deferred_writes
     if writes != null {
         writes.push(DeferredWrite { .target, .value = value_ty })
+    }
+    if !typed.narrow.retired.is_empty() {
+        forget_written_chains(target, typed)
     }
     // Fast path first : with no active narrowing there is nothing to
     // retire, and this runs on every assignment in the program: skip
@@ -335,6 +395,25 @@ invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: Typed
     }
 }
 
+// Drop from `retired` the chains `target = value` may write: those under a name, and
+// those through a field of that name, which the written object may hold.
+forget_written_chains :: fn(target: AST.Expr, typed: TypedProgram) -> void {
+    written := ""
+    if target is AST.IdentExpr {
+        sym :: typed.resolved.idents[target.span.hash()] else return
+        written = "${sym.id}#"
+    } else if target is AST.FieldExpr {
+        written = "#${target.field}#"
+    } else {
+        return
+    }
+    for key in typed.narrow.retired.keys().collect() {
+        if written in "#${key}#" {
+            typed.narrow.retired.remove(key)
+        }
+    }
+}
+
 // Bump the kill generation of every tracked field chain whose key starts
 // with `prefix` ("<sym_id>#" for a rebound root, "<chain_key>#" for a
 // rewritten intermediate field: the `#` matches `chain_key`'s segment
@@ -365,13 +444,17 @@ retire_chains_through_field :: fn(typed: TypedProgram, field: string, except: st
     }
 }
 
-// Retire every tracked chain. They are all dead, so the table empties too, and
-// the readers' `is_empty()` fast paths hold again.
-retire_all_field_chains :: fn(typed: TypedProgram) -> void {
+// Retire every tracked chain, for the call at `by` when there is one to name. They
+// are all dead, so the table empties too, and the readers' `is_empty()` fast paths
+// hold again.
+retire_all_field_chains :: fn(typed: TypedProgram, by: Span | null) -> void {
     if typed.narrow.fields.is_empty() {
         return
     }
-    for [k, _] in typed.narrow.fields {
+    for [k, slot] in typed.narrow.fields {
+        if by != null && slot.gen == cur_field_narrow_gen(typed, k) {
+            typed.narrow.retired[k] = RetiredChain { .ty = slot.ty, .by }
+        }
         retire_field_chain(typed, k)
     }
     typed.narrow.fields.clear()
@@ -392,9 +475,11 @@ retire_field_chain :: fn(typed: TypedProgram, key: string) -> void {
 /// operator's impl, an interpolation's `Display`) is not counted.
 ///
 /// @param typed  the program's typing tables.
-retire_narrowings_across_call :: fn(typed: TypedProgram) -> void {
+/// @param by     the call, for an error it causes to lead to it ; null when nothing in
+///               the source is one.
+retire_narrowings_across_call :: fn(typed: TypedProgram, by: Span | null = null) -> void {
     typed.narrow.calls += 1
-    retire_all_field_chains(typed)
+    retire_all_field_chains(typed, by)
     for [sym_id, _] in typed.narrow.bindings {
         if sym_id in typed.resolved.closure_rebound {
             retire_binding(typed, sym_id)
@@ -430,6 +515,7 @@ export DeferredWrite :: struct {
 NarrowingsAside :: struct {
     bindings: Map<i32, NarrowSlot>
     fields:   Map<string, NarrowSlot>
+    retired:  Map<string, RetiredChain>
     writes:   DeferredWrite[*] | null
     calls:    i32
 }
@@ -447,6 +533,7 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
     aside :: NarrowingsAside {
         .bindings = typed.narrow.bindings,
         .fields   = typed.narrow.fields,
+        .retired  = typed.narrow.retired,
         .writes   = typed.narrow.deferred_writes,
         .calls    = typed.narrow.calls,
     }
@@ -458,6 +545,7 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
     }
     typed.narrow.bindings = kept
     typed.narrow.fields = Map<string, NarrowSlot> {}
+    typed.narrow.retired = Map<string, RetiredChain> {}
     writes: DeferredWrite[*] | null = null
     if deferred {
         writes = []
@@ -477,6 +565,7 @@ bring_narrowings_back :: fn(typed: TypedProgram, aside: NarrowingsAside) -> void
     called :: typed.narrow.calls != aside.calls
     typed.narrow.bindings = aside.bindings
     typed.narrow.fields = aside.fields
+    typed.narrow.retired = aside.retired
     typed.narrow.deferred_writes = aside.writes
     if writes == null {
         return

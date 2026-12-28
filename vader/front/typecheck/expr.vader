@@ -326,7 +326,7 @@ infer_expr :: fn(
         is AST.CallExpr -> {
             called :: infer_call(expr, expected, typed, diags)
             if !is_checked_conversion(expr, typed) {
-                retire_narrowings_across_call(typed)
+                retire_narrowings_across_call(typed, expr.span)
             }
             return called
         }

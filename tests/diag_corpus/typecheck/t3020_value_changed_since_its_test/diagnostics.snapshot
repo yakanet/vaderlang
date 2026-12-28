@@ -1,0 +1,6 @@
+[18:16] error[T3020] function body returns a value incompatible with its declared return type: expected i32, got i32 | null
+    [tests/diag_corpus/typecheck/t3020_value_changed_since_its_test/_main.vader:17:9] this call may have changed the value since it was tested
+[28:12] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3020_value_changed_since_its_test/_main.vader:27:5] this call may have changed the value since it was tested
+[35:12] error[T3020] function body returns a value incompatible with its declared return type: expected i32, got i32 | null
+[41:16] error[T3020] function body returns a value incompatible with its declared return type: expected string, got i32 | null
