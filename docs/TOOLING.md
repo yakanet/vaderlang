@@ -338,6 +338,20 @@ The module is the name its `module "..."` line declares, the file is its name wi
 
 `--list` names the tests without running them, one per line, as the `--filter` that keeps it alone: `<module>:<file>:<name>`, each part quoted. It reads them from the source and compiles nothing: a module that does not type-check is listed all the same, only one that does not parse is reported.
 
+`--watch` stays, and tests a module again when a file it reads changes:
+
+```sh
+vader test --watch lib/std
+```
+
+- The first run tests every module. A change then tests those that read the file: a `.vader` file of the module or of one it imports, directly or not, an archive it links, a header directly in its folder or in an `include` of its libraries. A `vader.json` or a `build.vader` that changes tests them all.
+- A module that does not compile is tested again at any change. One that failed and that the change does not reach is named as `still failing`.
+- A new module is tested as soon as its file is there.
+- A project its `build.vader` describes is prepared again before each run.
+- Any other file is not watched: a data file a test reads, a `.wit` file.
+- The system wakes the command (`std/fs/watch`), which uses no processor time meanwhile. When the system cannot watch the folders, the command says so and looks at the files about every second.
+- On a terminal, each run clears the screen. Ctrl-C ends the command. It goes with neither `--list` nor `--reporter=json`.
+
 `--reporter=json` reports for a tool, an editor's test view or a CI. The report is a JSON text sequence (RFC 7464, `jq --seq`): each event is an object on one line, after a record separator (RS, `0x1E`, written `<RS>` here).
 
 ```

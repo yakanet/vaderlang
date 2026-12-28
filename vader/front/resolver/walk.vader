@@ -9,6 +9,7 @@ module "vader/front/resolver"
 import "std/collections"
 import "std/fs"
 import "std/iter"
+import "std/path"
 import "std/string"
 import "std/time"
 import "toolchain/project"
@@ -71,6 +72,48 @@ export walk_source_folders :: fn(dir: string, visit: fn(string, string[*]) -> vo
         FolderListings {},
         (folder: string, _: string, files: string[*]) -> visit(folder, files),
     )
+
+/// Visit `dir` and every folder under it where a module may appear, those with no
+/// `.vader` file included, skipping what `walk_module_folders` skips. What a folder
+/// named as the build output is holds is left out too, unless it is a module.
+///
+/// @param dir       the folder to walk.
+/// @param visit     called with each folder.
+/// @param listings  the folders an earlier walk listed, as `walk_module_folders`
+///                  takes them.
+export walk_folders :: fn(
+    dir: string,
+    visit: fn(string) -> void,
+    listings: FolderListings = FolderListings {},
+) -> void = walk_every_folder(dir, 0, listings, visit)
+
+/// The `.vader` files directly in `dir`, null when it cannot be read.
+///
+/// @param dir       the folder.
+/// @param listings  the folders already listed, `dir` listed again only once an
+///                  entry of it came or went.
+export listed_sources :: fn(dir: string, listings: FolderListings) -> string[] | null {
+    listing :: listing_of(dir, listings) else return null
+    return listing.files
+}
+
+walk_every_folder :: fn(
+    dir: string,
+    depth: i64,
+    listings: FolderListings,
+    visit: fn(string) -> void,
+) -> void {
+    listing :: listing_of(dir, listings) else return
+    visit(dir)
+    if is_output_folder(dir.to_path().filename()) && depth > 0 && listing.files.len() == 0 {
+        return
+    }
+    for entry in listing.folders {
+        if descends_into(entry, depth) {
+            walk_every_folder(join_path(dir, entry), depth + 1, listings, visit)
+        }
+    }
+}
 
 // Visit the folder `dir`, `rel` under the root of the walk ("" at the root),
 // after its sub-folders, when it holds `.vader` files.
@@ -256,18 +299,39 @@ is_skipped_folder :: fn(entry: string, depth: i64) -> bool {
     if entry.starts_with(".") || entry == "node_modules" {
         return true
     }
-    return depth == 0 && (entry == "build" || entry == "dist")
+    return depth == 0 && is_output_folder(entry)
 }
+
+// Whether a build writes to a folder of this name.
+is_output_folder :: fn(name: string) -> bool = name == "build" || name == "dist"
 
 // ---- tests ----------------------------------------------------------------
 
 import "std/abort"
 import "std/env"
+import "std/io"
+import "std/sort"
 import "std/testing"
 
 // The name of `folder`, "" when it has none.
 named :: fn(roots: IncludePath[], folder: string) -> string =
     module_of_folder(roots, folder) else ""
+
+@test
+test_every_folder_is_walked_but_the_content_of_an_output_folder :: fn() -> void {
+    root :: "${temp_dir()}/vader_walk_folders"
+    _ :: remove(root, RemoveOptions { .recursive = true, .force = true })
+    for folder in ["src/empty", "src/build/ffi", "src/lib/build/sub", "build/ffi", ".git/x"] {
+        assert(create_dir("${root}/${folder}") !is IOError, "the folder is made")
+    }
+    assert(write_file("${root}/src/lib/build/a.vader", "") !is IOError, "a module named `build`")
+    seen: string[*]: []
+    walk_folders(root, fn(folder: string) { seen.push(folder.trim_prefix(root)) })
+    assert_eq(
+        sort(seen, compare_ascending).join(" "),
+        " /src /src/build /src/empty /src/lib /src/lib/build /src/lib/build/sub",
+    )
+}
 
 @test
 test_module_for_prefix :: fn() -> void {

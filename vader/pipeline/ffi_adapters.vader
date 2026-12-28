@@ -214,6 +214,22 @@ fingerprint :: fn(
     return sha256(parts.join("\n"))[0..<16]
 }
 
+/// The files the adapter library of `module` is made from, beside the toolchain's:
+/// the archives it links, there or missing, and the headers it may include. One
+/// that changes gives the program another library.
+///
+/// @param module  the program.
+/// @param entry   the program's entry file, whose folder a quoted header resolves
+///                from.
+export ffi_inputs :: fn(module: BytecodeModule, entry: Path) -> string[*] {
+    native :: native_flags(module)
+    files :: native.links.filter((link) -> !link.starts_with("-")).collect()
+    for dir in [quote_include_dir(entry), ...include_dirs(native.includes)] {
+        files.push_all(headers_in(dir))
+    }
+    return files
+}
+
 // The folders the `-I` flags of `flags` name.
 include_dirs :: fn(flags: string[]) -> string[*] {
     dirs: string[*]: []

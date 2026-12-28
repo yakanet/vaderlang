@@ -534,7 +534,6 @@ Decided in ADR 0175 (an emitter of its own, on Wasm GC) and ADR 0176 (the compon
 Found 2026-12-22 by running small wrong programs. They come before §3.12: a newcomer meets these first.
 
 - [ ] **`assert_eq` takes any value and shows a diff.** It refuses a struct and an array, which have no `Display` nor `Equals` through a type parameter (T3006). `std/diff` has the diff. Related: `@derive(Eq, Display)` (§3.8).
-- [ ] **`vader test --watch`**: run again the modules whose imports reach the changed file. No cache of results needed: the 639 tests of `lib/std` take under 4 s. Nothing in `lib/` watches files yet.
 - [ ] **`vader explain T3129`**: the rule, a wrong program, its correction. `tests/diag_corpus` holds the wrong programs, but a `dist/` bundle does not ship them, and the rules are still to be written.
 - [ ] **A playground on the site**, the programs of `/learn/` made editable: the compiler and its VM as WebAssembly in the page. The command line is 2.2 MB of WebAssembly in release, 0.8 MB gzipped. Waits for the VM's writes and for `browser-wasm32` (§3.10).
 - [ ] **Release more often, and say so in the README.** `v0.1.0` (2026-10-29) is the only release, 1,205 commits behind on 2026-12-22, and the README still reads "Until the first release, build from source", its install commands commented out. A newcomer must take an old release or build from source.

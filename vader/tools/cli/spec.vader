@@ -96,6 +96,11 @@ TEST_FLAGS: FlagSpec[]: [
         .kind = .Bool,
         .help = "Name the tests as `<module>:<file>:<name>`, the form `--filter` reads, and run none",
     },
+    FlagSpec {
+        .name = "watch",
+        .kind = .Bool,
+        .help = "Stay, and run the tests of a module again when a file it reads changes",
+    },
 ]
 
 // `doc` reads a project as its build does: from its folder and its entry.

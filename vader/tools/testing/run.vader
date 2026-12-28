@@ -12,6 +12,7 @@
 
 module "vader/tools/testing"
 
+import "std/collections"
 import "std/fs"
 import "std/iter"
 import "std/path"
@@ -46,6 +47,14 @@ export ModuleRefused :: struct {
     message: string
 }
 
+/// What the compile of a module read, which changes its tests when it changes.
+export CompileInputs :: struct {
+    /// The folders of the modules it loaded, its own included.
+    folders: Set<string> = Set<string> {}
+    /// The C files its foreign calls are compiled with (`ffi_inputs`).
+    files: Set<string> = Set<string> {}
+}
+
 /// The run of one test.
 export TestRun :: struct {
     took:    Duration
@@ -62,12 +71,15 @@ export TestRun :: struct {
 /// @param project_root        the project of the run, null outside one.
 /// @param diagnostics         takes what the front end and the lowering report,
 ///                            warnings included.
+/// @param inputs              takes the folders the load read, those of a module
+///                            that does not compile included.
 /// @return                    null when one of them is an error.
 export lower_tests :: fn(
     entry: TestEntry,
     include_path_flags: string[*],
     project_root: string | null,
     diagnostics: Diagnostic[*],
+    inputs: CompileInputs | null = null,
 ) -> LoweredTests | null {
     pipeline :: prepare_evaluated_project_with(
         entry.path,
@@ -75,6 +87,9 @@ export lower_tests :: fn(
         project_root,
         under_test = true,
     )
+    if inputs != null {
+        inputs.note_folders(pipeline.loaded)
+    }
     declared :: declared_in_entry(pipeline.loaded)
     lowered :: lower_to_entry_from(pipeline)
     reported :: [...lowered.pre_diags, ...lowered.lower_diags]
@@ -92,6 +107,18 @@ export lower_tests :: fn(
         .project = prune_unreachable_fns(lowered.lowered, roots),
         .runner = if runner == null { "" } else { runner.mangled },
         .tests = discovered(entry, declared),
+    }
+}
+
+// Note the folders of the modules of `loaded`: those of the files it read, not of
+// the code the compiler wrote.
+note_folders :: fn(inputs: CompileInputs, loaded: LoadedProject) -> void {
+    for [_, module] in loaded.modules {
+        for file in module.module.files {
+            if !is_generated_file(file.path) {
+                inputs.folders.add(string(file.path.to_path().containing_folder()))
+            }
+        }
     }
 }
 
@@ -158,6 +185,7 @@ runner_of :: fn(lp: LoweredProject) -> LoweredFnDecl | null {
 /// @param project_root  as for `lower_tests`: its C is what the module's foreign
 ///                      calls reach.
 /// @param diagnostics   takes what the back end reports.
+/// @param inputs        takes the C files the module is compiled with.
 /// @return              null when one of `diagnostics` is an error.
 /// @error               `ModuleRefused` when the VM refuses the bytecode, or a
 ///                      foreign call has no adapter it can reach.
@@ -165,6 +193,7 @@ export compile_tests :: fn(
     lowered: LoweredTests,
     project_root: string | null,
     diagnostics: Diagnostic[*],
+    inputs: CompileInputs | null = null,
 ) -> VmState | ModuleRefused | null {
     module :: cfg_to_bytecode(
         lowered.project,
@@ -178,6 +207,9 @@ export compile_tests :: fn(
     )
     if any_error_diag(diagnostics) {
         return null
+    }
+    if inputs != null {
+        inputs.files.add_all(ffi_inputs(module, lowered.entry.path))
     }
     state :: prepare(module) else is VerifyError {
         return ModuleRefused { .message = display_verify_error(state) }

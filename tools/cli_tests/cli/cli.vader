@@ -161,28 +161,39 @@ export run_command :: fn(
     return ProcessError { .msg = "`${argv[0]}`: gave up after ${options.timeout.format()}" }
 }
 
+/// What `child` writes from now on, up to what brings `cue` on its stdout, or to its
+/// end. No deadline: the caller gives one with `timeout` of `std/task`.
+///
+/// @param child  a command `spawn_vader` started.
+/// @param cue    the text waited for.
+export read_until :: fn(child: ChildProcess, cue: string) -> ChildOutput {
+    read :: ChildOutput {
+        .out = [],
+        .err = [],
+        .ended = false,
+    }
+    for !read.ended && cue !in read.out.bytes_to_string() {
+        taken :: child.read_output()
+        read.out.push_all(taken.out)
+        read.err.push_all(taken.err)
+        read.ended = taken.ended
+    }
+    return read
+}
+
 // Wait for `child` to end, writing the line of `feed` to its stdin, then closing
 // it, once its stdout holds the cue.
 fed_and_waited :: fn(child: ChildProcess, feed: Feed | null) -> ProcessResult | ProcessError {
     if feed == null {
         return child.wait()
     }
-    out: u8[*]: []
-    err: u8[*]: []
-    for feed.cue !in out.bytes_to_string() {
-        taken :: child.read_output()
-        out.push_all(taken.out)
-        err.push_all(taken.err)
-        if taken.ended {
-            break
-        }
-    }
+    read :: child.read_until(feed.cue)
     assert_succeeds(child.write_input(feed.line.bytes()))
     child.close_input()
     ended :: child.wait()
     // What `read_output` took is no longer in what the wait answers.
-    before :: out.bytes_to_string()
-    errors :: err.bytes_to_string()
+    before :: read.out.bytes_to_string()
+    errors :: read.err.bytes_to_string()
     if ended is ProcessError {
         return ProcessError {
             ...ended,

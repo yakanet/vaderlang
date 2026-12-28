@@ -1,0 +1,504 @@
+// vader/tools/cli/test_watch: `vader test --watch`.
+//
+// Every module is tested once, then again whenever a file its compile read
+// changes. The system wakes the command (`std/fs/watch`) without saying what
+// changed: the times of the files tell. Between two runs nothing is read.
+//
+// Each round watches the folders first and reads the times next: a change that
+// lands between the two ends the wait at once instead of being lost.
+//
+// Same module as `main.vader`: imports are file-scoped, declarations are not.
+
+module "vader/tools/cli"
+
+import "std/collections"
+import "std/console"
+import "std/env"
+import "std/fs"
+import "std/fs/watch"
+import "std/io"
+import "std/iter"
+import "std/math"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "std/task"
+import "std/time"
+import "toolchain/diagnostics"
+import "toolchain/project"
+import "vader/front/resolver"
+import "vader/tools/testing"
+TTY :: import "std/tty"
+
+/// A file as a scan found it.
+FileStamp :: struct {
+    /// In nanoseconds since the Unix epoch.
+    modified: i64
+    size: i64
+}
+
+/// The state of `vader test --watch` between two runs. Every path is absolute and
+/// normalized.
+TestWatch :: struct {
+    command: TestCommand
+    /// The modules tested, by the path of their entry.
+    modules: Map<string, WatchedModule> = Map<string, WatchedModule> {}
+    /// The files as the last run found them, by path; none before the first.
+    stamps: Map<string, FileStamp> = Map<string, FileStamp> {}
+    /// The folders as they were last listed.
+    listings: FolderListings = FolderListings {}
+    /// Whether the system refused to watch the folders, which the user was told.
+    refused: bool = false
+}
+
+/// What the last run of a module leaves for the next change.
+WatchedModule :: struct {
+    /// What its compile read, the folder of the module included.
+    inputs: CompileInputs
+    failed: bool
+    /// False for a module that does not compile: its load may have stopped short of
+    /// a folder, so any change tests it again.
+    ran: bool
+}
+
+// How long the files must stay still before a run: an editor that saves several of
+// them, or replaces one, makes several changes.
+STILL_FOR: Duration: 50.millis()
+
+// How long between two looks at the files when the system does not watch them, and
+// how many times longer than a look at least: in a large tree, looking takes time.
+LOOK_EVERY: Duration: 1.seconds()
+LOOK_SHARE: i64: 20
+
+/// Test the modules of the target, then again those a change reaches, until the
+/// process is stopped.
+///
+/// @param command  what the command line asks.
+/// @return         never: Ctrl-C ends the command.
+watch_tests :: fn(command: TestCommand) -> i32 {
+    watch :: TestWatch { .command }
+    for {
+        watch.run()
+        watch.await_change()
+    }
+}
+
+// ---- waiting ----------------------------------------------------------------
+
+// Wait until a file differs from the last run, then until they stay still. The
+// folders are watched again only once one of them comes or goes.
+await_change :: fn(watch: TestWatch) -> void {
+    folders := watch.watched_folders()
+    for {
+        system :: watch.system_watch(folders)
+        for {
+            began :: monotonic()
+            seen :: watch.file_stamps(folders)
+            if changes(watch.stamps, seen).len() > 0 {
+                system.let_go()
+                watch.await_stillness(folders, seen)
+                return
+            }
+            now_there :: watch.watched_folders()
+            if !same_paths(folders, now_there) {
+                folders = now_there
+                break
+            }
+            if system == null {
+                sleep(max(LOOK_EVERY, (began.since().to_nanos() * LOOK_SHARE).nanos()))
+                continue
+            }
+            woken :: system.wait_change()
+            if woken is IOError {
+                watch.refuse(woken)
+                break
+            }
+        }
+        system.let_go()
+    }
+}
+
+// Have the system watch `folders`; null once it refused, which is told the first
+// time: asking again would open thousands of files for nothing.
+system_watch :: fn(watch: TestWatch, folders: string[]) -> FolderWatch | null {
+    if watch.refused {
+        return null
+    }
+    c_names :: watch.c_files().map((f) -> f.to_path().filename()).to_set()
+    system :: watch_folders(folders, (name) -> is_source(name) || name in c_names) else {
+        watch.refuse(system)
+        return null
+    }
+    return system
+}
+
+// Look at the files from now on, the system having given `why` not to watch them.
+refuse :: fn(watch: TestWatch, why: IOError) -> void {
+    watch.refused = true
+    eprintln("vader test: ${why.message()}, so the files are looked at every second or so")
+}
+
+let_go :: fn(system: FolderWatch | null) -> void {
+    if system != null {
+        system.close()
+    }
+}
+
+// Wait until two looks at `folders` in a row agree, `seen` being the first.
+await_stillness :: fn(
+    watch: TestWatch,
+    folders: string[],
+    seen: Map<string, FileStamp>,
+) -> void {
+    last := seen
+    for {
+        sleep(STILL_FOR)
+        next :: watch.file_stamps(folders)
+        if changes(last, next).len() == 0 {
+            return
+        }
+        last = next
+    }
+}
+
+same_paths :: fn(a: string[], b: string[]) -> bool =
+    a.len() == b.len() && a.zip(b).all_match((pair) -> pair.0 == pair.1)
+
+// The folders a change may come from: those a test may appear in, the project's,
+// and those the modules read.
+watched_folders :: fn(watch: TestWatch) -> string[] {
+    folders :: Set<string> {}
+    project :: find_project_root(watch.command.target)
+    if project != null {
+        folders.add(normalized_path(project))
+    }
+    for root in watch.searched_roots(project) {
+        walk_folders(root, fn(folder: string) { folders.add(folder) }, watch.listings)
+    }
+    for module in watch.modules.values() {
+        folders.add_all(module.inputs.folders)
+        folders.add_all(module.inputs.files.map(dir_of))
+    }
+    return folders.filter((folder) -> is_dir(folder)).collect()
+}
+
+// The roots walked for a module to come: the target, and the whole project while a
+// module does not compile, since the one it lacks may appear anywhere.
+searched_roots :: fn(watch: TestWatch, project: string | null) -> string[*] {
+    target :: normalized_path(watch.command.target)
+    roots: string[*]: [if is_dir(target) { target } else { dir_of(target) }]
+    if project != null && watch.modules.values().any_match((m) -> !m.ran) {
+        roots.push(normalized_path(project))
+    }
+    return roots
+}
+
+// ---- what changed -----------------------------------------------------------
+
+// The time and the size of each file that may change a test in `folders`.
+file_stamps :: fn(watch: TestWatch, folders: string[]) -> Map<string, FileStamp> {
+    seen :: Map<string, FileStamp> {}
+    note :: fn(path: string) {
+        about :: path.metadata() else return
+        seen[path] = FileStamp { .modified = about.modification_time, .size = about.size }
+    }
+    for folder in folders {
+        for source in listed_sources(folder, watch.listings) else [] {
+            note(source)
+        }
+        note("${folder}/${MANIFEST_FILENAME}")
+    }
+    for file in watch.c_files() {
+        note(file)
+    }
+    return seen
+}
+
+// The files that came, went or differ from `before` to `after`, sorted.
+changes :: fn(before: Map<string, FileStamp>, after: Map<string, FileStamp>) -> string[] {
+    changed: string[*]: []
+    for [path, stamp] in after {
+        known :: before[path]
+        if known == null || known.modified != stamp.modified || known.size != stamp.size {
+            changed.push(path)
+        }
+    }
+    for path in before.keys() {
+        if path !in after {
+            changed.push(path)
+        }
+    }
+    return sort(changed, compare_ascending)
+}
+
+// Whether a change of `path` may change the tests of `module`. A `.vader` file is
+// told by its folder: one that comes joins the module its folder holds.
+reached_by :: fn(module: WatchedModule, path: string) -> bool =
+    !module.ran || path in module.inputs.files
+        || path.ends_with(".vader") && dir_of(path) in module.inputs.folders
+
+// Whether `path` describes the project: what its modules import may be elsewhere.
+describes_project :: fn(path: string, project: string | null) -> bool {
+    if project == null {
+        return false
+    }
+    root :: normalized_path(project)
+    return path == "${root}/${MANIFEST_FILENAME}" || path == "${root}/${DRIVER_FILENAME}"
+}
+
+// ---- running ----------------------------------------------------------------
+
+// Test the modules a change reaches, those never tested included: all of them the
+// first time. The driver of the project runs first, and what it writes counts as
+// changed, since it may come from the files that did.
+run :: fn(watch: TestWatch) -> void {
+    command :: watch.command
+    first :: watch.stamps.len() == 0
+    began :: monotonic()
+    started :: now().to_unix_nanos()
+    within :: command.project()
+    folders :: watch.watched_folders()
+    seen :: watch.file_stamps(folders)
+    changed :: changes(watch.stamps, seen)
+    watch.stamps = seen
+    // Whatever the run made of the modules, the folders watched follow it.
+    defer watch.adopt_files(folders.to_set(), started)
+    if within == null {
+        // Why is told already: every module waits for the project to be mended.
+        watch.modules.clear()
+        return
+    }
+    entries :: test_entries(command.target, discover_vader_files(command.target), command.filters)
+    watch.forget_all_but(entries)
+    if changed.any_match((path) -> describes_project(path, within.project_root)) {
+        watch.modules.clear()
+    }
+    chosen :: entries.filter((e) -> watch.is_reached(e, changed)).collect()
+    if chosen.len() == 0 && !first {
+        return
+    }
+    if !first {
+        clear_screen()
+        println(TTY.dim("changed: ${shown_files(changed)}"))
+    }
+    watch.test_modules(chosen, within.project_root, began)
+    println(TTY.dim("watching ${command.target.to_native()}, Ctrl-C to stop"))
+}
+
+// Test the modules of `entries` and report the count, then the modules left out
+// that failed when they last ran.
+test_modules :: fn(
+    watch: TestWatch,
+    entries: TestEntry[],
+    project_root: string | null,
+    began: Monotonic,
+) -> void {
+    ran :: Set<string> {}
+    passed := 0
+    failed := 0
+    for entry in entries {
+        outcome :: watch.command.test_module(entry, project_root, ran)
+        passed += outcome.passed
+        failed += outcome.failed
+        watch.note_module(entry, outcome)
+    }
+    if passed + failed == 0 {
+        println(watch.command.no_test_found())
+    } else {
+        watch.command.reporter.summary(passed, failed, began.since())
+    }
+    tested :: entry_paths(entries)
+    for [path, module] in watch.modules {
+        if module.failed && path !in tested {
+            println("${TTY.red("still failing")}: ${path.to_native()}")
+        }
+    }
+}
+
+// Keep of `outcome`, that of the module of `entry`, what the next change needs. A
+// module that did not run may have lost sight of its C files: those of its run
+// before stay, for the one it lacks to be seen when it comes back.
+note_module :: fn(watch: TestWatch, entry: TestEntry, outcome: ModuleOutcome) -> void {
+    path :: string(entry.path)
+    inputs :: CompileInputs {}
+    inputs.folders.add_all(entry_files(entry.path).map((f) -> dir_of(normalized_path(f))))
+    inputs.folders.add_all(outcome.inputs.folders.map((f) -> normalized_path(f)))
+    inputs.files.add_all(outcome.inputs.files.map((f) -> normalized_path(f)))
+    before :: watch.modules[path]
+    if !outcome.ran && before != null {
+        inputs.files.add_all(before.inputs.files)
+    }
+    watch.modules[path] = WatchedModule {
+        .inputs,
+        .failed = outcome.failed > 0,
+        .ran = outcome.ran,
+    }
+}
+
+// Whether `changed` calls for a run of the module of `entry`.
+is_reached :: fn(watch: TestWatch, entry: TestEntry, changed: string[]) -> bool {
+    module :: watch.modules[string(entry.path)] else return true
+    return changed.any_match((path) -> reached_by(module, path))
+}
+
+entry_paths :: fn(entries: TestEntry[]) -> Set<string> =
+    entries.map((e) -> string(e.path)).to_set()
+
+// Drop the modules that hold no test any more.
+forget_all_but :: fn(watch: TestWatch, entries: TestEntry[]) -> void {
+    kept :: entry_paths(entries)
+    for path in watch.modules.keys().filter((path) -> path !in kept).collect() {
+        watch.modules.remove(path)
+    }
+}
+
+// Take in the files the run was the first to read, as they are: those of a folder
+// not `scanned` before it, and the C files. One written since the run `started`, or
+// that came into a folder already scanned, is a change. The files no module reads
+// any more go.
+adopt_files :: fn(watch: TestWatch, scanned: Set<string>, started: i64) -> void {
+    folders :: watch.watched_folders()
+    seen :: watch.file_stamps(folders)
+    for [path, stamp] in seen {
+        first_read :: !is_source(path) || dir_of(path) !in scanned
+        if path !in watch.stamps && first_read && stamp.modified < started {
+            watch.stamps[path] = stamp
+        }
+    }
+    held :: folders.to_set()
+    c_files :: watch.c_files()
+    for path in watch.stamps.keys().collect() {
+        if dir_of(path) !in held || !is_source(path) && path !in c_files {
+            watch.stamps.remove(path)
+        }
+    }
+}
+
+// The C files the modules are compiled with.
+c_files :: fn(watch: TestWatch) -> Set<string> {
+    files :: Set<string> {}
+    for module in watch.modules.values() {
+        files.add_all(module.inputs.files)
+    }
+    return files
+}
+
+// Whether a file of this name or path is one a load reads.
+is_source :: fn(path: string) -> bool =
+    path.ends_with(".vader") || path.to_path().filename() == MANIFEST_FILENAME
+
+// How many changed files a run names.
+NAMED_FILES: i64: 3
+
+// The files `changed` for a person, the first ones when there are many.
+shown_files :: fn(changed: string[]) -> string {
+    here :: current_working_directory()
+    named :: changed[0..<min(changed.len(), NAMED_FILES)]
+        .map((path) -> relative_to(path, here).to_native())
+        .join(", ")
+    if changed.len() > NAMED_FILES {
+        return "${named} and ${changed.len() - NAMED_FILES} more"
+    }
+    return named
+}
+
+// Clear the terminal, and leave what was above in its history. Nothing for a pipe.
+clear_screen :: fn() -> void {
+    if TTY.is_tty(.Stdout) {
+        print("\u{1B}[2J\u{1B}[H")
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The stamps of files, each a path and a time.
+stamped :: fn(files: [string, i64][]) -> Map<string, FileStamp> {
+    stamps :: Map<string, FileStamp> {}
+    for file in files {
+        stamps[file.0] = FileStamp { .modified = file.1, .size = 0 }
+    }
+    return stamps
+}
+
+@test
+test_changes_are_the_files_that_came_went_or_differ :: fn() -> void {
+    before :: stamped([["/p/a.vader", 1], ["/p/b.vader", 1], ["/p/c.vader", 1]])
+    after :: stamped([["/p/d.vader", 1], ["/p/c.vader", 2], ["/p/a.vader", 1]])
+    assert_eq(changes(before, after).join(" "), "/p/b.vader /p/c.vader /p/d.vader")
+}
+
+// A module of `/p/app` that reads `/p/helper` and the header `/p/app/c.h`.
+probe_module :: fn(ran: bool) = WatchedModule {
+    .inputs = CompileInputs {
+        .folders = ["/p/app", "/p/helper"].to_set(),
+        .files = ["/p/app/c.h"].to_set(),
+    },
+    .failed = !ran,
+    .ran,
+}
+
+@test
+test_a_module_is_reached_by_what_its_compile_read :: fn() -> void {
+    module :: probe_module(true)
+    assert(reached_by(module, "/p/helper/helper.vader"), "a file of a module it imports")
+    assert(reached_by(module, "/p/app/c.h"), "its C header")
+    assert(!reached_by(module, "/p/other/other.vader"), "another module")
+    assert(!reached_by(module, "/p/app/d.h"), "a header it does not include")
+}
+
+@test
+test_a_module_that_did_not_run_is_reached_by_any_change :: fn() -> void {
+    assert(reached_by(probe_module(false), "/p/other/other.vader"), "any change")
+}
+
+// A watch of `folder`, which nothing was tested in.
+probe_watch :: fn(folder: string) = TestWatch {
+    .command = TestCommand {
+        .target = folder.to_path(),
+        .filters = [],
+        .filter_values = [],
+        .include_path_flags = [],
+        .reporter = TestReporter { .format = .Text, .listing = false },
+    },
+}
+
+@test
+test_a_run_adopts_what_it_read_first_and_no_file_that_came_meanwhile :: fn() -> void {
+    root :: normalized_path("${temp_dir()}/vader_test_watch")
+    _ :: remove(root, RemoveOptions { .recursive = true, .force = true })
+    for folder in ["target", "imported"] {
+        assert(create_dir("${root}/${folder}") !is IOError, "the folder is made")
+    }
+    watch :: probe_watch("${root}/target")
+    module :: probe_module(true)
+    module.inputs.folders.add("${root}/imported")
+    watch.modules["app"] = module
+    for file in ["target/came.vader", "imported/read.vader"] {
+        assert(write_file("${root}/${file}", "") !is IOError, "the file is written")
+    }
+    later :: now().to_unix_nanos() + 10.seconds().to_nanos()
+    watch.adopt_files(["${root}/target"].to_set(), later)
+    assert("${root}/imported/read.vader" in watch.stamps, "a file of a module it imports")
+    assert("${root}/target/came.vader" !in watch.stamps, "a file that came into its folder")
+}
+
+@test
+test_a_module_that_does_not_run_keeps_its_c_files :: fn() -> void {
+    watch :: probe_watch("/p")
+    watch.modules["/p/app"] = probe_module(true)
+    entry :: TestEntry { .path = "/p/app".to_path(), .module = "app" }
+    watch.note_module(entry, ModuleOutcome { .failed = 1, .ran = false })
+    assert("/p/app/c.h" in watch.c_files(), "the header it lacks")
+}
+
+@test
+test_a_module_never_tested_is_reached :: fn() -> void {
+    watch :: probe_watch("/p")
+    watch.modules["/p/app"] = probe_module(true)
+    known :: TestEntry { .path = "/p/app".to_path(), .module = "app" }
+    fresh :: TestEntry { .path = "/p/new".to_path(), .module = "new" }
+    assert(!watch.is_reached(known, ["/p/new/new.vader"]), "the change is elsewhere")
+    assert(watch.is_reached(fresh, []), "never tested")
+}

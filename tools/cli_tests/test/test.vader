@@ -1,5 +1,5 @@
-// tools/cli_tests/test/test: `vader test --reporter=json`, `--list` and
-// `--filter`.
+// tools/cli_tests/test/test: `vader test --reporter=json`, `--list`, `--filter`
+// and `--watch`.
 //
 // The JSON report is a JSON text sequence (RFC 7464): each event is led by RS and
 // ends its line. A test writes to the same stream, so the fixture holds one that
@@ -15,6 +15,7 @@ import "std/iter"
 import "std/path"
 import "std/process"
 import "std/string"
+import "std/task"
 import "tools/cli_tests/cli"
 
 // A module holding a test that prints with no newline, and one that fails.
@@ -59,6 +60,18 @@ kinds :: fn(events: JsonValue[]) -> string =
 listed :: fn(args: string[], options: RunOptions = RunOptions {}) -> string {
     ran :: succeeded(run_vader(["test", ...args], options)) else panic(ran.message())
     return ran.stdout.trim()
+}
+
+// What `vader test --watch`, run as `child`, writes up to the end of its next run,
+// which says it waits again.
+next_run :: fn(child: ChildProcess) -> string {
+    read :: launch(() -> child.read_until("Ctrl-C to stop")).timeout(DEFAULT_TIMEOUT)
+    if read !is ChildOutput {
+        panic("no run came")
+    }
+    written :: read.out.bytes_to_string() + read.err.bytes_to_string()
+    assert(!read.ended, "the command ended:\n${written}")
+    return written
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -253,4 +266,73 @@ test_filters_repeated_keep_the_tests_one_of_them_keeps :: fn() -> void {
 test_the_filter_dash_reads_the_filters_from_stdin_one_per_line :: fn() -> void {
     options :: RunOptions { .stdin = "${FAILS_FILTER}\n\n" }
     assert_eq(listed(["--list", "--filter", "-", REPORT], options), FAILS_FILTER)
+}
+
+@test
+test_watch_tests_again_the_modules_a_change_reaches :: fn() -> void {
+    dir :: scratch_dir("test_watch")
+    write_files(dir, [
+        ["vader.json", r"""{"entries": {"app": "app/app.vader"}}"""],
+        ["helper/helper.vader", "module \"helper\"\n\nexport one :: fn() -> i32 = 1\n"],
+        [
+            "app/app.vader",
+            r"""
+            module "app"
+
+            import "helper"
+
+            main :: fn() -> i32 = one()
+
+            import "std/testing"
+
+            @test
+            test_main :: fn() -> void {
+                assert_eq(main(), 1)
+            }
+            """,
+        ],
+        [
+            "other/other.vader",
+            r"""
+            module "other"
+
+            import "std/testing"
+
+            @test
+            test_other :: fn() -> void {
+                assert_eq(1, 1)
+            }
+            """,
+        ],
+    ])
+    child :: spawn_vader(["test", "--watch", "."], RunOptions { .cwd = dir, .env = toolchain_env() })
+        else panic(child.message())
+    defer child.kill()
+    first :: child.next_run()
+    assert("test_main" in first && "test_other" in first, first)
+    assert_succeeds(write_file(
+        "${dir}/helper/helper.vader",
+        "module \"helper\"\n\nexport one :: fn() -> i32 = 12\n",
+    ))
+    broken :: child.next_run()
+    assert("expected 1, got 12" in broken, broken)
+    assert("test_other" !in broken, "the module that does not import `helper` is left out")
+    assert_succeeds(write_file("${dir}/helper/helper.vader", "module \"helper\"\n"))
+    refused :: child.next_run()
+    assert("unresolved identifier" in refused, refused)
+    assert_succeeds(write_file(
+        "${dir}/helper/helper.vader",
+        "module \"helper\"\n\nexport one :: fn() -> i32 = 1\n",
+    ))
+    mended :: child.next_run()
+    assert("1 pass" in mended && "0 fail" in mended, mended)
+}
+
+@test
+test_watch_goes_with_no_report_for_a_tool :: fn() -> void {
+    for flag in ["--list", "--reporter=json"] {
+        ran :: run_vader(["test", "--watch", flag, REPORT]) else panic(ran.message())
+        assert_eq(ran.exit, 1)
+        assert("`--watch`" in ran.stderr, ran.stderr)
+    }
 }

@@ -1670,3 +1670,9 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 ### 3.11 Developer experience
 
 - [x] **A compile error shows the source, underlined, and suggests a near name**, **closed 2026-12-22**: a type mismatch points at the value (`e775dc74a5`), an unknown name, member or variant offers the nearest one in reach (`56bfab01cf`, ADR 0261), and on a terminal the source line follows each diagnostic, underlined (`lib/toolchain/diagnostics/excerpt.vader`). The snapshots, a pipe and the language server get what they got before.
+
+## Archived from TODO.md, 2026-12-28
+
+### 3.11 Developer experience
+
+- [x] **`vader test --watch`**, **closed 2026-12-28**: tests again the modules a changed file reaches (`vader/tools/cli/test_watch.vader`). The system wakes the command, through the new `std/fs/watch` (ADR 0262).
