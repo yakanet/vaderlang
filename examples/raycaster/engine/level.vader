@@ -411,9 +411,8 @@ TINY :: ["#####", "#@.B#", "##D##", "#.Z.#", "#####"]
 tiny :: fn() -> Level = parsed(TINY)
 
 // The level of `rows`, which the test that writes them knows to be right.
-parsed :: fn(rows: string[*]) -> Level {
-    level :: parse_level(rows)
-    if level is LevelError {
+parsed :: fn(rows: string[]) -> Level {
+    level :: parse_level(rows) else {
         panic("a test level is refused: ${level}")
     }
     return level
