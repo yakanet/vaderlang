@@ -92,7 +92,7 @@ test_a_debug_build_keeps_the_check_of_an_access_the_analysis_proves :: fn() -> v
 
 @test
 test_verify_bounds_keeps_the_check_of_a_proven_access_under_a_message_of_its_own :: fn() -> void {
-    modes: string[*][*]: [[], ["--release"]]
+    modes: string[*][]: [[], ["--release"]]
     for flags in modes {
         c :: native_c(flags, VERIFY_BOUNDS)
         assert_eq(checks_in(c, "proven_access"), "VADER_ARRAY_CHECK_PROVEN")

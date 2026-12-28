@@ -405,7 +405,7 @@ Jump :: struct {
 }
 
 // The index of the first line of `lines` from `from` that `matches`, -1 when none.
-first_line :: fn(lines: string[*], from: i64, matches: fn(string) -> bool) -> i64 {
+first_line :: fn(lines: string[], from: i64, matches: fn(string) -> bool) -> i64 {
     for i in from..<lines.len() {
         if matches(lines[i]) {
             return i
@@ -416,7 +416,7 @@ first_line :: fn(lines: string[*], from: i64, matches: fn(string) -> bool) -> i6
 
 // The index of the last line of `lines` at or before `before` that `matches`, -1
 // when none.
-last_line :: fn(lines: string[*], before: i64, matches: fn(string) -> bool) -> i64 {
+last_line :: fn(lines: string[], before: i64, matches: fn(string) -> bool) -> i64 {
     for back in 0..=before {
         i :: before - back
         if matches(lines[i]) {
@@ -456,7 +456,7 @@ operand_of :: fn(line: string, op: string) -> string | null {
 }
 
 // The jump of the first line `<op> <n>`, its target the first line `<directive> <n> `.
-indexed :: fn(lines: string[*], op: string, directive: string) -> Jump {
+indexed :: fn(lines: string[], op: string, directive: string) -> Jump {
     at :: first_line(lines, 0, (l) -> operand_of(l, op) != null)
     n :: operand_of(lines[at], op) else ""
     target :: first_line(lines, 0, (l) -> l.starts_with("${directive} ${n} "))

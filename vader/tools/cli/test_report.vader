@@ -135,7 +135,8 @@ duration_text :: fn(took: Duration) -> string = TTY.dim("(${took.format()})")
 summary_line :: fn(pass_count: i32, fail_count: i32, took: Duration) -> string {
     total :: pass_count + fail_count
     pass_part :: TTY.green("${pass_count} pass")
-    return "${total} tests | ${pass_part} | ${failures_text(fail_count)} | ${took.format()}"
+    unit :: if total == 1 { "test" } else { "tests" }
+    return "${total} ${unit} | ${pass_part} | ${failures_text(fail_count)} | ${took.format()}"
 }
 
 // The count of failures for the summary, red when there is one.

@@ -138,7 +138,7 @@ test_a_failed_check_exits_with_1_and_says_which_one :: fn() -> void {
 test_a_gc_size_with_a_suffix_sizes_the_heap_in_mib_and_doctor_reports_it :: fn() -> void {
     // The profile printed at exit gives the old reservation, which
     // `VADER_GC_OLD_MAX` sets: `512M` is 512 MB, not 512 bytes.
-    env: [string, string | null][*]: [["VADER_GC_OLD_MAX", "512M"], ["VADER_GC_PROFILE", "1"]]
+    env: [string, string | null][]: [["VADER_GC_OLD_MAX", "512M"], ["VADER_GC_PROFILE", "1"]]
     json :: doctor_json(env)
     assert("reservation 512 MB" in json.stderr, json.stderr)
     assert_eq(said(json.report, "vader_gc_old_max", "status"), "ok")
@@ -147,7 +147,7 @@ test_a_gc_size_with_a_suffix_sizes_the_heap_in_mib_and_doctor_reports_it :: fn()
 
 @test
 test_doctor_reports_the_virtual_clock_on_at_0_where_a_gc_toggle_is_off :: fn() -> void {
-    env: [string, string | null][*]: [["VADER_VIRTUAL_CLOCK", "0"], ["VADER_GC_POISON", "0"]]
+    env: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "0"], ["VADER_GC_POISON", "0"]]
     names :: check_names(doctor_json(env).report)
     assert(names.contains("vader_virtual_clock"), "the virtual clock")
     assert(!names.contains("vader_gc_poison"), "no GC poison")

@@ -620,7 +620,9 @@ test_a_uri_of_another_scheme_is_refused :: fn() -> void {
 @test
 test_a_server_that_does_not_accept_in_time_is_given_up :: fn() -> void {
     client :: HttpClient { .timeouts = ClientTimeouts { .connect = 50.millis() } }
-    assert_eq(told(client.get("http://192.0.2.1/")), "TimedOut")
+    // An address routed nowhere (RFC 5737), and not on a port of the web, where the
+    // proxy of a network may answer for any address.
+    assert_eq(told(client.get("http://192.0.2.1:9/")), "TimedOut")
 }
 
 // The aim of a `GET` of `uri`, written out.

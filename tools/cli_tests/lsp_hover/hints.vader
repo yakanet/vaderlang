@@ -141,7 +141,7 @@ test_inlay_hints_follow_each_destructured_name :: fn() -> void {
     source :: DESTRUCTURING_HINT_SOURCE
     results :: drive("hints_destructuring", source, [whole_document(source)])
     hints :: array_at(results[0], [])
-    expected: string[*]: [
+    expected: string[]: [
         ": bool ${display_spot(position_of(source, ", ratio]"))}",
         ": f64 ${display_spot(position_of(source, "]] ::"))}",
         ": i32 ${display_spot(position_of(source, ", _, ["))}",
@@ -215,7 +215,7 @@ test_inlay_hints_show_implicit_return_types_and_discarded_values :: fn() -> void
     discards :: starting_with(hints, "(discarded ")
     // `area` on its `{`, `twice` before its `=`, the lambda arguments before their
     // `->` and `=`.
-    expected_returns: string[*]: [
+    expected_returns: string[]: [
         "-> i32 ${display_spot(position_of(source, "{ self.s * self.s }"))}",
         "-> i32 ${display_spot(position_of(source, "= x * 2"))}",
         "-> i32 ${display_spot(position_of(source, "-> x * 3"))}",
@@ -227,7 +227,7 @@ test_inlay_hints_show_implicit_return_types_and_discarded_values :: fn() -> void
     // nothing; `each` ends on a call that returns nothing itself.
     bump_one :: position_of(source, "t.bump(1)", "t.bump(1)".byte_len())
     bump_x :: position_of(source, "t.bump(x))", "t.bump(x)".byte_len())
-    expected_discards: string[*]: [
+    expected_discards: string[]: [
         "(discarded bool) ${display_spot(bump_one)}",
         "(discarded bool) ${display_spot(bump_x)}",
     ]
@@ -342,7 +342,7 @@ printed_heads :: fn() -> string[*] {
 }
 
 // `heads` sorted, each once.
-distinct_sorted :: fn(heads: string[*]) -> string[*] =
+distinct_sorted :: fn(heads: string[]) -> string[*] =
     sort(heads.distinct().collect(), compare_ascending)
 
 // A `.virt` dump gets a hover over the first word of each line (every op and

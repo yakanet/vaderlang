@@ -283,7 +283,7 @@ test_no_argument_builds_the_current_folder :: fn() -> void {
 
 @test
 test_a_folder_that_does_not_say_what_to_build_is_refused :: fn() -> void {
-    refusals: [string, string | null, string][*]: [
+    refusals: [string, string | null, string][]: [
         ["bare", null, "holds neither a `build.vader` nor a `vader.json`"],
         ["no_entry", r"""{"name": "p"}""", "declares no entry"],
         [

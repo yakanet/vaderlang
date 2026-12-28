@@ -454,7 +454,7 @@ test_a_singleton_called_again_by_its_own_body_stops_a_native_build :: fn() -> vo
 }
 
 // The C `vader build --emit=c` writes for `source`, with `flags`.
-emitted_c :: fn(name: string, flags: string[*], source: string) -> string {
+emitted_c :: fn(name: string, flags: string[], source: string) -> string {
     out :: "${scratch_dir(name)}/program.c"
     argv :: ["build", "--emit=c", "--no-split", "--out=${out}", ...flags, source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))

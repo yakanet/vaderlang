@@ -125,7 +125,7 @@ test_each_build_shape_writes_what_it_says_and_only_that :: fn() -> void {
     // A driver stands for the build instead of the manifest: the shapes exclude
     // each other.
     workspace :: scratch_dir("new_shapes")
-    shapes: [string, string[*], string[*]][*]: [
+    shapes: [string, string[*], string[*]][]: [
         ["none", [], ["vader.json", "build.vader"]],
         ["manifest", ["vader.json"], ["build.vader"]],
         ["driver", ["build.vader"], ["vader.json"]],

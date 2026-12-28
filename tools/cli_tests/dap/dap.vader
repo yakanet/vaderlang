@@ -475,12 +475,12 @@ test_the_frames_of_a_thread_that_did_not_stop_have_scopes_variables_and_hovers :
     // Main parks at `t.join()` with `label` in scope. The requests are written
     // before any answer, and main's frames are given their ids once asked for,
     // so a first session reads the id a second one asks about.
-    stop: [string, string][*]: [["stackTrace", on_thread(2)], ["stackTrace", on_thread(1)]]
-    resume: [string, string][*]: [["continue", "{}"]]
+    stop: [string, string][]: [["stackTrace", on_thread(2)], ["stackTrace", on_thread(1)]]
+    resume: [string, string][]: [["continue", "{}"]]
     first :: debug("parked_ids", TASKS, [TASK_PRINT], [...stop, ...resume])
     main :: stack_of(responses_to(first, "stackTrace")[1])
     frame :: int_at(outermost(main), ["id"])
-    asked: [string, string][*]: [
+    asked: [string, string][]: [
         ["scopes", """{"frameId":${frame}}"""],
         ["evaluate", hover("label", frame)],
         ["evaluate", hover("answer", frame)],

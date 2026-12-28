@@ -430,7 +430,7 @@ test_doc_o_and_open_say_they_need_node_when_none_is_on_the_path :: fn() -> void 
         dir :: staged("shapes", "no_node")
         // A cache of its own: one where the packages are installed already would
         // skip the check, and the site would be copied into the user's.
-        env: [string, string | null][*]: [
+        env: [string, string | null][]: [
             ["PATH", "${dir}/no-bin"],
             ["HOME", dir],
             ["LOCALAPPDATA", dir],

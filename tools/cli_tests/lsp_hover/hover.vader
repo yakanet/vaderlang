@@ -253,8 +253,8 @@ DESTRUCTURED_PARAMETER_SOURCE :: r"""
 @test
 test_hover_on_a_destructured_name_shows_its_own_type :: fn() -> void {
     source :: DESTRUCTURED_PARAMETER_SOURCE
-    names: string[*]: ["total]", "total)", "seen]", "size]"]
-    types: string[*]: ["total: i32", "total: i32", "seen: i32", "size: i64"]
+    names: string[]: ["total]", "total)", "seen]", "size]"]
+    types: string[]: ["total: i32", "total: i32", "seen: i32", "size: i64"]
     results :: drive(
         "hover_destructured_name",
         source,

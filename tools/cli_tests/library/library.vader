@@ -11,7 +11,6 @@ module "tools/cli_tests/library"
 
 import "std/abort"
 import "std/fs"
-import "std/string"
 import "tools/cli_tests/cli"
 
 // A library module of the namespace `name` that imports the compiler.

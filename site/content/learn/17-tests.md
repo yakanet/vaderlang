@@ -22,7 +22,7 @@ test_double :: fn() -> void {
 main.vader
   ok test_double
 
-1 tests | 1 pass | 0 fail
+1 test | 1 pass | 0 fail
 ```
 
 `vader test` prints a line per test, with the time it took, left out on this page.
@@ -91,7 +91,7 @@ main.vader
     + Point { x: -2, y: 2 }
                  ^
 
-1 tests | 0 pass | 1 fail
+1 test | 0 pass | 1 fail
 ```
 
 ## Comparing arrays
@@ -118,7 +118,7 @@ main.vader
     - [2] 5
     + [2] 4
 
-1 tests | 0 pass | 1 fail
+1 test | 0 pass | 1 fail
 ```
 
 ## Testing what can fail

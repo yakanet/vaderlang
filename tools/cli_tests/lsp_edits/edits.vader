@@ -860,7 +860,7 @@ PARAM_SOURCE :: r"""
     """
 
 // The renamed `name` of `source` is written at the start of each of `needles`.
-assert_renamed :: fn(source: string, edit: JsonValue, name: string, needles: string[*]) -> void {
+assert_renamed :: fn(source: string, edit: JsonValue, name: string, needles: string[]) -> void {
     edits :: sole_file_edits(edit)
     expected :: needles.map((needle) -> display_spot(position_of(source, needle))).collect()
     assert_eq(starts(edits).join(" "), sorted(expected).join(" "))
@@ -914,7 +914,7 @@ test_a_name_is_renamed_inside_the_clauses_of_its_else :: fn() -> void {
             ask_at("textDocument/rename", position_of(src, "listener.code")),
         ],
     )
-    needles: string[*]: ["listener ::", "listener.code", "listener\n"]
+    needles: string[]: ["listener ::", "listener.code", "listener\n"]
     assert_renamed(src, results[0], "listener", needles)
     assert_renamed(src, results[1], "listener", needles)
 }
