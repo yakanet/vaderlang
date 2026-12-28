@@ -534,6 +534,15 @@ unmet_bound_of :: fn(t: Type, impl_key: u64, typed: TypedProgram) -> UnmetBound 
     return null
 }
 
+/// Whether the arguments of `t` meet the bounds of the impl `entry`: always, for an
+/// impl that puts none.
+///
+/// @param entry  an impl of `t`'s base.
+/// @param t      an instance ; an argument erased to `Any` is not held to a bound.
+/// @param typed  a module of the project: its tables carry every impl's bounds.
+export meets_impl_bounds :: fn(entry: ImplEntry, t: Type, typed: TypedProgram) -> bool =
+    unmet_bound_of(t, entry.decl.span.hash(), typed) == null
+
 // The first of `bounds`, by position, that `args` leave unmet.
 first_unmet_bound :: fn(
     args: Type[], bounds: ArgBound[], typed: TypedProgram,
