@@ -1,12 +1,25 @@
 <script>
 	// The system's theme unless the reader picks one: `app.html` applies the
 	// choice before the first paint, `site.js` switches it.
-	const CHOICES = ['system', 'light', 'dark'];
+	import Icon from './Icon.svelte';
+
+	/** @type {{ name: 'system' | 'light' | 'dark', label: string }[]} */
+	const CHOICES = [
+		{ name: 'system', label: "The system's theme" },
+		{ name: 'light', label: 'Light theme' },
+		{ name: 'dark', label: 'Dark theme' }
+	];
 </script>
 
 <div class="seg" role="group" aria-label="Theme">
-	{#each CHOICES as c (c)}
-		<button type="button" aria-pressed={c === 'system'} data-theme-choice={c}>{c}</button>
+	{#each CHOICES as { name, label } (name)}
+		<button
+			type="button"
+			aria-pressed={name === 'system'}
+			aria-label={label}
+			title={label}
+			data-theme-choice={name}><Icon {name} /></button
+		>
 	{/each}
 </div>
 
@@ -19,13 +32,14 @@
 		flex: none;
 	}
 	button {
-		font-size: var(--step--1);
 		background: var(--surface);
 		color: var(--muted);
 		border: 0;
-		padding: 2px var(--s3);
+		padding: var(--s1) var(--s2);
 		cursor: pointer;
-		text-transform: capitalize;
+	}
+	button:hover {
+		color: var(--fg);
 	}
 	button + button {
 		border-left: var(--hair) solid var(--line);
@@ -33,6 +47,5 @@
 	button[aria-pressed='true'] {
 		background: var(--accent-wash);
 		color: var(--accent-ink);
-		font-weight: 700;
 	}
 </style>

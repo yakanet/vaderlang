@@ -240,9 +240,9 @@ async function wire_latest_release(slot) {
 	} catch {}
 }
 
-// ---- chapter menu -----------------------------------------------------------
+// ---- page menu --------------------------------------------------------------
 
-// On a narrow screen, the chapters of the specification hide behind a button;
+// On a narrow screen, the list of the pages hides behind a button;
 // the page shows them from the button's `aria-expanded`.
 /** @param {Element} button */
 function wire_menu(button) {

@@ -16,6 +16,31 @@ export const compiled_code = (code) =>
 		.join('\n');
 
 /**
+ * `code` as a whole program to edit: compiled, with the blank lines the hidden ones leave
+ * out, after `module`, after the imports and between two declarations.
+ * @param {string} code
+ */
+export function whole_program(code) {
+	const lines = compiled_code(code).trimEnd().split('\n');
+	return lines.flatMap((line, i) => {
+		if (i > 0 && parted(lines[i - 1], line)) return ['', line];
+		return [line];
+	}).join('\n') + '\n';
+}
+
+/** A line that imports a module, its name captured. */
+export const IMPORT = /^(?:\w+ :: )?import "([^"]+)"/;
+
+// Whether a blank line belongs between two lines of the top of a file.
+/** @param {string} above @param {string} below */
+function parted(above, below) {
+	if (above === '' || below === '') return false;
+	if (above.startsWith('module "')) return true;
+	if (IMPORT.test(above)) return !IMPORT.test(below);
+	return above === '}' || below.startsWith('main :: ');
+}
+
+/**
  * What a reader sees of `code`: its lines but the hidden ones, without the
  * indentation they share and the blank lines around them.
  * @param {string} code

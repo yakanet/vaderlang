@@ -1,11 +1,7 @@
 <script>
-	import ChapterPage from '#lib/ChapterPage.svelte';
+	import DocsPage from '#lib/DocsPage.svelte';
 
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>{data.title} &middot; {data.set_title}</title>
-</svelte:head>
-
-<ChapterPage {...data} />
+<DocsPage {...data} />

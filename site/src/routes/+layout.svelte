@@ -3,17 +3,18 @@
 	import '../app.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { GITHUB, page_href, SECTIONS } from '#lib/links.js';
+	import Icon from '#lib/Icon.svelte';
+	import { DOCS, GITHUB, page_href, page_rel, SECTIONS } from '#lib/links.js';
 	import Search from '#lib/Search.svelte';
 	import site_js from '#lib/site.js?url';
 	import ThemeSwitch from '#lib/ThemeSwitch.svelte';
 
 	let { children } = $props();
 
-	// `aria-current` for the link to the section `name`: on one of its pages.
-	/** @param {string} name */
-	function section_marker(name) {
-		if (!page.url.pathname.startsWith(page_href(name))) return undefined;
+	// `aria-current` for what leads to the pages `names`: on one of them.
+	/** @param {string[]} names */
+	function section_marker(names) {
+		if (!names.some((name) => page.url.pathname.startsWith(page_href(name)))) return undefined;
 		return 'page';
 	}
 </script>
@@ -30,16 +31,38 @@
 		Vader
 	</a>
 	<nav class="nav" aria-label="Site">
-		{#each SECTIONS as section (section.name)}
-			<a href={page_href(section.name)} aria-current={section_marker(section.name)}>{section.label}</a>
+		<button
+			class="docs-btn"
+			type="button"
+			popovertarget="docs-menu"
+			aria-current={section_marker(DOCS.map((part) => part.name))}
+			>Docs <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1 L5 5 L9 1" /></svg></button
+		>
+		<div class="docs-menu" id="docs-menu" popover>
+			{#each DOCS as { name, label, about } (name)}
+				<a href={page_href(name)} rel={page_rel(name)} aria-current={section_marker([name])}
+					><strong>{label}</strong><span>{about}</span></a
+				>
+			{/each}
+		</div>
+		{#each SECTIONS as { name, label } (name)}
+			<a href={page_href(name)} aria-current={section_marker([name])}>{label}</a>
 		{/each}
-		<a href={page_href('lib')} rel="external">Library</a>
 	</nav>
-	<Search />
-	<a class="button primary download" href={page_href('download')} aria-current={section_marker('download')}
-		>Download</a
-	>
-	<ThemeSwitch />
+	<div class="tools">
+		<Search />
+		<a
+			class="button primary download"
+			href={page_href('download')}
+			aria-current={section_marker(['download'])}
+			aria-label="Download"
+			title="Download"><Icon name="download" /></a
+		>
+		<a class="github" href={GITHUB} aria-label="The sources on GitHub" title="The sources on GitHub"
+			><Icon name="github" /></a
+		>
+		<ThemeSwitch />
+	</div>
 </header>
 
 {@render children()}
@@ -79,31 +102,88 @@
 	}
 	.nav {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--s1) var(--s3);
-		font-size: var(--step--1);
+		gap: var(--s1);
 	}
-	.nav a {
-		white-space: nowrap;
+	.nav > :is(a, button) {
+		padding: var(--s1) var(--s2);
+		background: none;
+		border: 0;
+		border-radius: var(--r1);
 		color: var(--fg);
 		text-decoration: none;
-		padding: 2px var(--s2);
-		border-radius: var(--r1);
+		white-space: nowrap;
+		cursor: pointer;
 	}
-	.nav a:hover {
+	.nav > :is(a, button):hover {
 		background: var(--sunken);
 	}
-	.nav a[aria-current='page'] {
-		background: var(--accent-wash);
+	.nav > [aria-current='page'] {
 		color: var(--accent-ink);
 		font-weight: 700;
 	}
-	/* Download and the theme sit against the right edge, whatever the width. */
-	.download {
-		margin-left: auto;
-		padding: 2px var(--s3);
+	.docs-btn {
+		anchor-name: --docs;
+	}
+	.docs-btn svg {
+		width: 0.6rem;
+		margin-left: 2px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+	}
+	/* Under its button; at the left of the header where a menu cannot be tied to one. */
+	.docs-menu {
+		inset: var(--head-h) auto auto var(--s4);
+		width: min(22rem, calc(100vw - 2 * var(--s4)));
+		margin: 0;
+		padding: var(--s2);
+		color: var(--fg);
+		background: var(--surface);
+		border: var(--hair) solid var(--line);
+		border-radius: var(--r2);
+		box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+	}
+	@supports (top: anchor(bottom)) {
+		.docs-menu {
+			position-anchor: --docs;
+			inset: anchor(bottom) auto auto anchor(left);
+			margin-top: var(--s2);
+		}
+	}
+	.docs-menu a {
+		display: block;
+		padding: var(--s2) var(--s3);
+		color: var(--fg);
+		text-decoration: none;
+		border-radius: var(--r1);
+	}
+	.docs-menu a:hover {
+		background: var(--sunken);
+	}
+	.docs-menu a[aria-current='page'] strong {
+		color: var(--accent-ink);
+	}
+	.docs-menu span {
+		display: block;
 		font-size: var(--step--1);
-		white-space: nowrap;
+		color: var(--muted);
+	}
+	/* What is not a section sits against the right edge. */
+	.tools {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--s3);
+		min-width: 0;
+		font-size: var(--step--1);
+	}
+	.download {
+		padding: var(--s1) var(--s2);
+	}
+	.github {
+		padding: var(--s1);
+		color: var(--fg);
 	}
 	.foot {
 		padding: var(--s5) var(--s4) var(--s6);
@@ -118,6 +198,12 @@
 		.site-head {
 			flex-wrap: wrap;
 			position: static;
+		}
+		.tools {
+			flex-basis: 100%;
+		}
+		.docs-menu {
+			left: var(--s4);
 		}
 		:global(:root) {
 			--head-h: 0rem;

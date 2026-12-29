@@ -215,6 +215,13 @@ h3 {
 	border-top: var(--hair) solid var(--line);
 }
 
+/* Right under the title, a section needs no rule above it. */
+.doc > h2:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
 .doc h3 {
 	font-size: var(--step-1);
 	margin: var(--s6) 0 var(--s2);
@@ -237,17 +244,23 @@ h3 {
 	opacity: 1;
 }
 
+.doc hr {
+	margin: var(--s5) 0;
+	border: 0;
+	border-top: var(--hair) solid var(--line);
+}
+
 .doc :is(p, pre, table, blockquote) {
 	margin: 0 0 var(--s4);
 }
 
-/* The lists of the prose; a list in a nav (an outline) lays itself out. */
-.doc :is(ul, ol):not(nav *) {
+/* The lists of the prose. */
+.doc :is(ul, ol) {
 	margin: 0 0 var(--s4);
 	padding-left: 1.3rem;
 }
 
-.doc :is(ul, ol):not(nav *) > li + li {
+.doc :is(ul, ol) > li + li {
 	margin-top: var(--s1);
 }
 
@@ -303,6 +316,56 @@ h3 {
 	margin: 0 0 var(--s3);
 }
 
+/* A page that takes what the header leaves of the window: its panes scroll, not the
+   page. On a narrow screen they follow one another, and the page scrolls. */
+.fill {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+body:has(.fill) {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+}
+
+body:has(.fill) .foot {
+	display: none;
+}
+
+@media (max-width: 860px) {
+	body:has(.fill) {
+		height: auto;
+	}
+}
+
+/* A list that slides over the left of the page, which a button opens. */
+.drawer {
+	inset: var(--head-h) auto 0 0;
+	width: min(22rem, 85vw);
+	height: auto;
+	max-height: none;
+	margin: 0;
+	padding: var(--s4);
+	overflow: auto;
+	color: var(--fg);
+	background: var(--surface);
+	border: 0;
+	border-right: var(--hair) solid var(--line);
+	box-shadow: 12px 0 30px -18px rgba(0, 0, 0, 0.5);
+}
+
+/* Read by a screen reader alone. */
+.unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
 /* A link drawn as a button; `.primary` fills it with the accent. */
 .button {
 	display: inline-block;
@@ -330,6 +393,12 @@ h3 {
 	background: var(--accent-ink);
 	border-color: var(--accent-ink);
 	color: var(--on-accent);
+}
+
+/* A button of a toolbar. */
+.button.small {
+	padding: 2px var(--s3);
+	cursor: pointer;
 }
 
 /* What a program prints. */

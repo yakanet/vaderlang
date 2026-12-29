@@ -1,11 +1,9 @@
 <script>
-	import ChapterIndex from '#lib/ChapterIndex.svelte';
+	import DocsIndex from '#lib/DocsIndex.svelte';
 
 	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>{data.title}</title>
-</svelte:head>
-
-<ChapterIndex title={data.title} introduction={data.introduction} chapters={data.chapters} />
+<DocsIndex title={data.title} groups={data.groups}>
+	{@html data.introduction}
+</DocsIndex>

@@ -1,0 +1,46 @@
+<script>
+	import DocsPage from '#lib/DocsPage.svelte';
+	import { GITHUB } from '#lib/links.js';
+	import Tabs from '#lib/Tabs.svelte';
+
+	let { data } = $props();
+
+	let views = $derived(views_of(data.output));
+
+	// The source first; the output beside it, for a program that prints one.
+	/** @param {string} [output] */
+	function views_of(output = '') {
+		if (output === '') return ['Source'];
+		return ['Source', 'Output'];
+	}
+</script>
+
+<DocsPage {...data} set_title="Vader sample programs">
+	<p class="where">
+		<a href="{GITHUB}/tree/main/examples/{data.title}">examples/{data.title}</a> in the repository.
+	</p>
+	<Tabs labels={views} label="Program">
+		{#snippet panel(/** @type {number} */ i)}
+			{#if i === 0}
+				<pre class="code"><code>{@html data.code}</code></pre>
+			{:else}
+				<pre class="output">{data.output}</pre>
+			{/if}
+		{/snippet}
+	</Tabs>
+</DocsPage>
+
+<style>
+	.where {
+		color: var(--muted);
+		font-size: var(--step--1);
+	}
+	.code,
+	.output {
+		margin: 0;
+	}
+	.code {
+		border: 0;
+		border-radius: 0;
+	}
+</style>

@@ -15,20 +15,21 @@ import { wire_split } from './split.js';
 const TYPING_PAUSE = 400;
 
 /** @param {HTMLElement} root  the element the page marks `data-playground`. */
-function wire_playground(root) {
+async function wire_playground(root) {
+	const grammars = await (await fetch(root.dataset.grammars ?? '')).json();
+
 	/** @param {string} name */
 	const part = (name) => /** @type {HTMLElement} */ (root.querySelector(`[data-play="${name}"]`));
 	const editor = /** @type {HTMLTextAreaElement} */ (part('editor'));
 	const run_button = /** @type {HTMLButtonElement} */ (part('run'));
 	const stop_button = /** @type {HTMLButtonElement} */ (part('stop'));
-	const examples = /** @type {HTMLSelectElement} */ (part('examples'));
 	const status = part('status');
 	const output = part('output');
 	const output_tab = part('output-tab');
 	const input = /** @type {HTMLFormElement} */ (part('input'));
 	const input_line = /** @type {HTMLInputElement} */ (part('input-line'));
 	const stages = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-stage]')]);
-	const code_html = new_highlighter([...JSON.parse(root.dataset.grammars ?? '[]'), ...c]);
+	const code_html = new_highlighter([...grammars, ...c]);
 	const can_run = 'Suspending' in WebAssembly;
 
 	// ---- the output of a run ----
@@ -209,10 +210,12 @@ function wire_playground(root) {
 		run();
 	});
 
-	examples.addEventListener('change', () => {
-		replace_program(editor, examples.value);
-		// Back to the title, so that the same example can be opened again.
-		examples.selectedIndex = 0;
+	// A button that opens a program: an example, or the one of the lesson again.
+	root.querySelectorAll('[data-program]').forEach((button) => {
+		button.addEventListener('click', () => {
+			/** @type {HTMLElement | null} */ (button.closest('[popover]'))?.hidePopover();
+			replace_program(editor, button.getAttribute('data-program') ?? '');
+		});
 	});
 
 	const open_program = () => {
@@ -223,7 +226,7 @@ function wire_playground(root) {
 	};
 	window.addEventListener('hashchange', open_program);
 
-	part('share').addEventListener('click', async () => {
+	part('share')?.addEventListener('click', async () => {
 		history.replaceState(null, '', fragment_of(editor.value));
 		try {
 			await navigator.clipboard.writeText(location.href);

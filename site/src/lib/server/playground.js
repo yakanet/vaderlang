@@ -3,7 +3,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { site_href } from '../links.js';
 import { core_modules } from './component.js';
+import { GRAMMARS } from './highlight.js';
 import { REPO } from './repo.js';
 
 // What a program imports, and the packages of WASI, which the compiler knows by their
@@ -58,17 +60,34 @@ export const HAS_PLAYGROUND = COMPILER !== '';
 // The module that holds the memory of the compiler, then the compiler's own.
 const CORE_MODULES = ['memory.wasm', 'vader.wasm'];
 const LIBRARY_TEXTS = 'library.json';
+// What the editor colours with.
+const GRAMMARS_FILE = 'grammars.json';
 
-/** The files served beside the page, by name: the compiler, then the library. */
-export const PLAYGROUND_FILES = served_files();
+/** What the worker downloads, by name: the compiler, then the library. */
+const PLAYGROUND_FILES = served_files();
 
 function served_files() {
 	if (HAS_PLAYGROUND) return [...CORE_MODULES, LIBRARY_TEXTS];
 	return [LIBRARY_TEXTS];
 }
 
-/** @param {string} name  one of `PLAYGROUND_FILES`. */
+/** What a page that runs programs needs; null when the site has no playground. */
+export const TOOLCHAIN = toolchain();
+
+function toolchain() {
+	if (!HAS_PLAYGROUND) return null;
+	return {
+		files: PLAYGROUND_FILES.map((name) => site_href(`/play/${name}`)),
+		grammars: site_href(`/play/${GRAMMARS_FILE}`)
+	};
+}
+
+/** Every file served beside the page. */
+export const SERVED_FILES = [...PLAYGROUND_FILES, GRAMMARS_FILE];
+
+/** @param {string} name  one of `SERVED_FILES`. */
 export function playground_file(name) {
+	if (name === GRAMMARS_FILE) return Response.json(GRAMMARS);
 	if (name === LIBRARY_TEXTS) return Response.json(library_texts());
 	const module = core_modules(fs.readFileSync(COMPILER))[CORE_MODULES.indexOf(name)];
 	return new Response(module, { headers: { 'content-type': 'application/wasm' } });

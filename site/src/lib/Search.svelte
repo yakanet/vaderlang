@@ -1,6 +1,6 @@
 <script>
-	// A search over the headings of the site: its pages, its examples and the
-	// chapters of the specification. `site.js` drives it: Cmd+K (Ctrl+K off macOS)
+	// A search over the headings of the site: the guide, the lessons of the tutorial
+	// and the chapters of the specification. `site.js` drives it: Cmd+K (Ctrl+K off macOS)
 	// opens it from anywhere, as the button does, and it fills the list with
 	// copies of the row below.
 	import { resolve } from '$app/paths';
@@ -61,6 +61,15 @@
 		border-radius: var(--r1);
 		background: var(--surface);
 	}
+	@media (max-width: 760px) {
+		.trigger {
+			max-width: none;
+			min-width: 0;
+		}
+		.trigger kbd {
+			display: none;
+		}
+	}
 	dialog {
 		width: min(40rem, calc(100vw - 2rem));
 		margin: 12vh auto auto;
@@ -108,6 +117,9 @@
 		color: var(--accent-ink);
 	}
 	.where {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		color: var(--muted);
 		white-space: nowrap;
 	}

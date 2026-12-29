@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { file_at, send_file } from '../static_files.js';
 
 /** The built site. */
 export const BUILD = path.resolve(import.meta.dirname, '../build');
@@ -17,15 +18,6 @@ const BROWSERS = [
 	'/usr/bin/google-chrome',
 	'/usr/bin/chromium'
 ];
-/** @type {Record<string, string>} */
-const TYPES = {
-	'.html': 'text/html',
-	'.js': 'text/javascript',
-	'.css': 'text/css',
-	'.json': 'application/json',
-	'.wasm': 'application/wasm'
-};
-
 /** @param {number} milliseconds */
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -36,13 +28,10 @@ const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mil
  */
 export function serve(base) {
 	const server = http.createServer((request, response) => {
-		let file = new URL(request.url ?? '/', 'http://site').pathname.slice(base.length);
-		if (file.endsWith('/')) file += 'index.html';
-		fs.readFile(path.join(BUILD, file), (missing, bytes) => {
-			if (missing) response.statusCode = 404;
-			response.setHeader('content-type', TYPES[path.extname(file)] ?? 'application/octet-stream');
-			response.end(bytes);
-		});
+		const file = file_at(BUILD, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
+		if (file) return send_file(response, file);
+		response.statusCode = 404;
+		response.end();
 	});
 	return new Promise((resolve) => {
 		server.listen(0, '127.0.0.1', () => {

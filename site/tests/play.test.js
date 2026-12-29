@@ -141,6 +141,17 @@ test('the tabs show the bytecode and the C of the program, and follow it', async
 	await type(main('    println("first")'));
 	await open_tab('bytecode');
 	await stage_holds('bytecode', 'main$main () -> i32');
+	await type(`${main('    println(area(Square { .side = 2.0 }))')}
+Square :: struct {
+    side: f64
+}
+
+area :: fn(square: Square) -> f64 = square.side * square.side
+`);
+	await stage_holds('bytecode', 'struct main$Square');
+	const bytecode = await page.evaluate(`document.querySelector('[data-stage="bytecode"]').textContent`);
+	const side = /side:(\d+)/.exec(bytecode)?.[1];
+	assert.match(bytecode, new RegExp(`^type ${side} scalar f64$`, 'm'), 'the types the module names');
 	await open_tab('c');
 	await stage_holds('c', 'main$main(void) {');
 	const c = await page.evaluate(`document.querySelector('[data-stage="c"]').textContent`);
@@ -169,12 +180,13 @@ test('a stage that was stopped comes back when its tab opens again', async () =>
 
 const EXAMPLES = path.resolve(BUILD, '../../examples');
 
-test('the examples of the menu run, and one can be undone', async () => {
-	const names = await page.evaluate(`[...${PART('examples')}.options].slice(1).map((option) => option.text)`);
+test('the examples of the panel run, and one can be undone', async () => {
+	const names = await page.evaluate(`[...document.querySelectorAll('[data-program]')].map((button) => button.textContent)`);
 	assert.ok(names.length > 5, names.join());
 	for (const [i, name] of names.entries()) {
 		const before = await page.evaluate(`${PART('editor')}.value`);
-		await page.evaluate(`${PART('examples')}.selectedIndex = ${i + 1}; ${PART('examples')}.dispatchEvent(new Event('change'))`);
+		await page.evaluate(`document.getElementById('examples').showPopover(); document.querySelectorAll('[data-program]')[${i}].click()`);
+		assert.equal(await page.evaluate(`document.querySelector('[popover]:popover-open')`), null);
 		const source = await page.evaluate(`${PART('editor')}.value`);
 		const file = path.join(EXAMPLES, name, `${name}.vader`);
 		if (fs.existsSync(file)) assert.equal(source, fs.readFileSync(file, 'utf8'));
@@ -237,11 +249,16 @@ test('a program reads the clocks and the environment, and writes files', async (
 	assert.equal(stdout, 'hi /playground\ntrue true\n[b.txt] text\nfalse\n');
 });
 
-// The pages with a program a link opens here.
-const PAGES = /** @type {string[]} */ (fs.readdirSync(BUILD, { recursive: true }))
-	.filter((file) => path.basename(file) === 'index.html')
-	.filter((file) => fs.readFileSync(path.join(BUILD, file), 'utf8').includes('class="try"'))
-	.map((file) => path.dirname(file).split(path.sep).join('/'));
+/** The pages of the site whose HTML holds `text`. @param {string} text */
+const pages_with = (text) =>
+	/** @type {string[]} */ (fs.readdirSync(BUILD, { recursive: true }))
+		.filter((file) => path.basename(file) === 'index.html')
+		.filter((file) => fs.readFileSync(path.join(BUILD, file), 'utf8').includes(text))
+		.map((file) => path.dirname(file).split(path.sep).join('/'));
+
+// The pages with a program a link opens here, and those with one beside the text.
+const PAGES = pages_with('class="try"');
+const LESSONS = pages_with('data-expected');
 
 test('tasks sleep, trade messages, and end with the program', async () => {
 	const modules = ['std/console', 'std/task', 'std/time'];
@@ -294,6 +311,51 @@ for (const name of PAGES) {
 		}
 	});
 }
+
+test('a hit of the search says the set and the page it is in', async () => {
+	const { entries } = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/search.json`)}).then((response) => response.json())`);
+	const where = (/** @type {string} */ title) => entries.filter((/** @type {any} */ e) => e.title === title).map((/** @type {any} */ e) => e.where);
+	assert.deepEqual(where('Strings'), ['Tutorial: Values and bindings', 'Reference: 4. Type System', 'Reference']);
+	assert.deepEqual(where('Strings and NULL'), ['Guide: Calling C']);
+});
+
+test('the tutorial has lessons', () => assert.ok(LESSONS.length > 50, String(LESSONS.length)));
+
+test('the program of each lesson prints what the lesson says', async () => {
+	for (const name of LESSONS) {
+		const { program, expected } = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/${name}/`)})
+			.then((response) => response.text())
+			.then((html) => new DOMParser().parseFromString(html, 'text/html'))
+			.then((lesson) => ({
+				program: lesson.querySelector('textarea').value,
+				expected: lesson.querySelector('[data-expected]').textContent
+			}))`);
+		await start(program);
+		const { stdout, stderr } = await shown();
+		assert.equal(stderr, '', name);
+		assert.equal(stdout.trimEnd(), expected, name);
+	}
+});
+
+test('a lesson runs its program, and puts it back once changed', async () => {
+	const lesson = await Page.open(`${site.url}/tutorial/binding-a-name/`);
+	try {
+		await lesson.until(`${PART('run')}?.disabled === false`);
+		const program = await lesson.evaluate(`${PART('editor')}.value`);
+		await lesson.evaluate(`${PART('run')}.click()`);
+		const expected = `document.querySelector('[data-expected]').textContent`;
+		await lesson.until(`${PART('output')}.textContent.trimEnd() === ${expected}`);
+		await lesson.evaluate(`${PART('editor')}.value = 'x'; document.querySelector('[data-program]').click()`);
+		assert.equal(await lesson.evaluate(`${PART('editor')}.value`), program);
+		const heights = `[...document.querySelectorAll('.pane')].map((pane) => pane.getBoundingClientRect().height)`;
+		const [before] = await lesson.evaluate(heights);
+		await lesson.evaluate(`document.querySelector('[role="separator"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))`);
+		const [after] = await lesson.evaluate(heights);
+		assert.ok(after < before, `${after} < ${before}`);
+	} finally {
+		await lesson.close();
+	}
+});
 
 test('a program that prints without end is cut', async () => {
 	await start(main('    for true {\n        println("more")\n    }'));

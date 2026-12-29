@@ -17,20 +17,20 @@ import path from 'node:path';
 import { Marked } from 'marked';
 import { API_SITES, page_href, site_href } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
+import { whole_program } from './hidden_lines.js';
 import { assign_heading_ids, code_body, code_renderers, heading_html, heading_id, plain } from './markdown.js';
 import { REPO } from './repo.js';
 import { reference, resolve_references } from './spec.js';
-import { find_playable, try_link } from './try.js';
+import { HAS_PLAYGROUND } from './playground.js';
+import { find_playable, imports_of, runs_in_page, try_link } from './try.js';
 
 /** @typedef {import('marked').Token} Token */
 /** @typedef {import('marked').Tokens.Heading} Heading */
+/** @typedef {import('marked').Tokens.Code} Code */
 
 const CONTENT = path.join(REPO, 'site', 'content');
 const EXAMPLES = path.join(REPO, 'examples');
 const EXAMPLE_OUTPUTS = path.join(REPO, 'tests', 'fixtures', 'examples');
-
-/** The pages written in Markdown, `start` for `start.md`, served at the root. */
-export const MARKDOWN_PAGES = ['start'];
 
 /** @param {string} href */
 function link_html_attributes(href) {
@@ -161,6 +161,66 @@ export function content_parts(name, apart) {
 export const content_html = (name) => html_of(tokens_of(name));
 
 /**
+ * The program of `tokens`, its first Vader block, and the `text` block right after it, what
+ * it prints; with what comes before and after the two.
+ * @param {Token[]} tokens
+ * @param {string} where  what an error names.
+ */
+function program_of(tokens, where) {
+	const blocks = tokens.filter((t) => t.type !== 'space');
+	const at = blocks.findIndex((t) => t.type === 'code' && t.lang === 'vader');
+	const program = /** @type {Code | undefined} */ (blocks[at]);
+	const output = /** @type {Code | undefined} */ (blocks[at + 1]);
+	if (!program || output?.type !== 'code' || output.lang !== 'text') {
+		throw new Error(`${where}: it takes a vader block, then its text block`);
+	}
+	return { before: blocks.slice(0, at), program, output: output.text, after: blocks.slice(at + 2) };
+}
+
+/**
+ * The program of a lesson as its text shows it, "" when an editor beside it does.
+ * @param {Code} program
+ */
+function read_code(program) {
+	if (HAS_PLAYGROUND) return '';
+	return code_body(program.text, 'vader');
+}
+
+/**
+ * A chapter of the tutorial: its title, what it says before its first `##` section, and a
+ * lesson per section.
+ * @param {string} name
+ */
+export function content_lessons(name) {
+	const tokens = tokens_of(name);
+	assign_heading_ids(tokens);
+	const starts = tokens.flatMap((token, i) => {
+		const heading = heading_at(token, 2);
+		if (!heading) return [];
+		return [{ heading, i }];
+	});
+	const title = first_heading(tokens, 1);
+	const introduction = html_of(tokens.slice(0, starts[0]?.i).filter((t) => t !== title));
+	const lessons = starts.map(({ heading, i }, n) => {
+		const where = `${name}: ${heading.text}`;
+		const { before, program, output, after } = program_of(tokens.slice(i + 1, starts[n + 1]?.i), where);
+		const source = whole_program(program.text);
+		if (HAS_PLAYGROUND && !runs_in_page(source)) throw new Error(`${where}: the page cannot run its program`);
+		return {
+			slug: heading_id(heading),
+			title: plain(heading.text),
+			title_html: /** @type {string} */ (markdown.parseInline(heading.text)),
+			before: html_of(before),
+			program: source,
+			code: read_code(program),
+			output,
+			after: html_of(after)
+		};
+	});
+	return { title: plain(title?.text ?? ''), introduction, lessons };
+}
+
+/**
  * The examples of the home page, one file each under `showcase/`, in the order
  * of their names: its `#` heading names the tab, a paragraph says what it
  * shows, then the program, and right after it what it prints.
@@ -168,19 +228,13 @@ export const content_html = (name) => html_of(tokens_of(name));
 export function showcase() {
 	const files = fs.readdirSync(path.join(CONTENT, 'showcase')).filter((f) => f.endsWith('.md')).sort();
 	return files.map((file) => {
-		const tokens = tokens_of(path.join('showcase', file)).filter((t) => t.type !== 'space');
-		const heading = first_heading(tokens, 1);
-		const at = tokens.findIndex((t) => t.type === 'code' && t.lang === 'vader');
-		const program = /** @type {import('marked').Tokens.Code | undefined} */ (tokens[at]);
-		const output = /** @type {import('marked').Tokens.Code | undefined} */ (tokens[at + 1]);
-		if (!heading || !program || output?.type !== 'code' || output.lang !== 'text') {
-			throw new Error(`showcase/${file}: a heading, then a vader block and its text block`);
-		}
+		const tokens = tokens_of(path.join('showcase', file));
+		const { program, output } = program_of(tokens, `showcase/${file}`);
 		return {
-			label: plain(heading.text),
+			label: plain(first_heading(tokens, 1)?.text ?? ''),
 			caption: html_of(tokens.filter((t) => t.type === 'paragraph')),
 			code: code_body(program.text, 'vader'),
-			output: output.text
+			output
 		};
 	});
 }
@@ -222,26 +276,17 @@ function read_examples() {
 	});
 }
 
-export const examples = read_examples();
+const examples = read_examples();
 
 /**
- * The page `page` and its `##` sections, as the search reads them; `file` is
- * the Markdown it is written in, if any.
- * @param {string} page
- * @param {string} title
- * @param {string} [file]
+ * Whether the playground offers the program `source`. One that opens a file needs it, and
+ * the playground opens a program alone.
+ * @param {string} source
  */
-function page_to_search(page, title, file) {
-	const entry = { title, where: 'Page', href: page_href(page) };
-	if (!file) return [entry];
-	const sections = assign_heading_ids(tokens_of(file)).filter((h) => h.depth === 2);
-	return [entry, ...sections.map((h) => ({ title: h.title, where: title, href: `${page_href(page)}#${h.id}` }))];
-}
+const in_playground = (source) => runs_in_page(source) && !imports_of(source).includes('std/fs');
 
-/** The pages written in Markdown and the examples, as the search reads them. */
-export const content_search_entries = [
-	...MARKDOWN_PAGES.flatMap((page) => page_to_search(page, content_page(`${page}.md`).title, `${page}.md`)),
-	...page_to_search('download', 'Download', 'download.md'),
-	...page_to_search('examples', 'Examples'),
-	...examples.map((e) => ({ title: e.name, where: 'Example', href: page_href(`examples/${e.name}`) }))
-];
+/** The examples the playground offers. */
+export const playground_examples = examples.filter(({ source }) => in_playground(source));
+
+/** The others, which the guide shows. */
+export const samples = examples.filter(({ source }) => !in_playground(source));

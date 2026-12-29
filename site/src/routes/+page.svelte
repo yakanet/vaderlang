@@ -24,7 +24,7 @@
 			</p>
 			<div class="actions">
 				<a class="button primary" href={page_href('download')}>Download</a>
-				<a class="button" href={page_href('start')}>Get started</a>
+				<a class="button" href={page_href('docs/start')}>Get started</a>
 				<a class="github" href={GITHUB}>GitHub</a>
 			</div>
 			<p class="callout status">
@@ -56,9 +56,9 @@
 		<h2 id="read-on">Read on</h2>
 		<div class="grid">
 			<section class="card">
-				<h3><a href={page_href('learn')}>Learn</a></h3>
+				<h3><a href={page_href('tutorial')}>Tutorial</a></h3>
 				<p>
-					The language one construct at a time, each shown by a short program and what it prints.
+					The language one construct at a time, each by a short program to change and run in the page.
 				</p>
 			</section>
 			<section class="card">

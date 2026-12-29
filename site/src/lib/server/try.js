@@ -4,19 +4,18 @@
 
 import { page_href } from '../links.js';
 import { fragment_of } from '../play/address.js';
-import { compiled_code } from './hidden_lines.js';
+import { compiled_code, IMPORT, whole_program } from './hidden_lines.js';
 import { HAS_PLAYGROUND, serves } from './playground.js';
 
 /** @typedef {import('marked').Token} Token */
 /** @typedef {import('marked').Tokens.Code} Code */
 
-const IMPORT = /^(?:\w+ :: )?import "([^"]+)"/gm;
-
 /**
  * The modules the program `source` imports.
  * @param {string} source
  */
-export const imports_of = (source) => [...source.matchAll(IMPORT)].map((found) => found[1]);
+export const imports_of = (source) =>
+	source.split('\n').flatMap((line) => IMPORT.exec(line)?.[1] ?? []);
 
 /**
  * Whether the playground runs the program `source`: it calls no C, and imports only what
@@ -57,7 +56,7 @@ export function find_playable(tokens) {
  */
 export function try_link(code) {
 	if (!playable.has(code)) return '';
-	const program = fragment_of(`${compiled_code(code.text)}\n`);
+	const program = fragment_of(whole_program(code.text));
 	// The prerenderer would look for the fragment among the ids of the page.
 	return `<a class="try" rel="external" href="${page_href('play')}${program}">Try it</a>`;
 }

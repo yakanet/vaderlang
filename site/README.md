@@ -1,9 +1,16 @@
 # The site of the language
 
-The SvelteKit project behind the published site: a home page, a tour of the
-language (`content/learn/`), and its reference, one prerendered page per chapter
-of `SPEC.md`, with a search over their headings. The API references `vader doc` writes are other builds,
+The SvelteKit project behind the published site: a home page, a guide
+(`content/docs/`), a tutorial (`content/tutorial/`), a playground, and the reference of
+the language, one prerendered page per chapter of `SPEC.md`, with a search over their
+headings. The API references `vader doc` writes are other builds,
 published beside it under `lib/` and `vader/` (the `site` job of `.github/workflows/build.yml`).
+
+Each `##` section of `content/tutorial/` is a lesson: a text, one program, and the `text`
+block right after it, what the program prints. The page shows the program in the editor of
+the playground, whole, hidden lines included; built without the compiler, the site shows
+the lessons as plain pages. The programs of `examples/` that run in a browser are offered
+by the playground, the others are pages of the guide.
 
 A cross-reference of the specification, `§N` or `§N *Title*`, becomes a link
 to that chapter or to the heading of that title in it, and a link to a file of
@@ -14,7 +21,7 @@ the repository leads to its source. One that names nothing stops the build.
 | `SITE_REPO` | the repository: its `SPEC.md` and the TextMate grammar of Vader | `..` |
 | `SITE_SOURCE_URL` | the prefix a file of the repository is read at online | the GitHub repository's `main` |
 | `SITE_PLAYGROUND_COMPILER` | the command line of Vader built for `wasi-wasm32`, which `/play/` runs | `build/playground.wasm` of the repository, or no playground when it is not there |
-| `SITE_API_DIR` | where the API references were built, for the size the home page gives | no size |
+| `SITE_API_DIR` | where the API references were built: the home page gives their size, and `dev` serves them | `build/api` of the repository, or neither when it is not there |
 | `BASE_PATH` | the path the site is served under (`/repo`) | `/` |
 
 To work on it from a checkout:
@@ -34,6 +41,14 @@ build/vader build --release --target=wasi-wasm32 --out=build/playground.wasm vad
 ```
 
 `npm run dev` and `npm run build` take it from there; `dev` looks for it when it starts.
+
+`dev` serves the API references too, once built from the root of the repository:
+
+```sh
+export VADER_DOC_HOME_URL=/
+BASE_PATH=/lib VADER_DOC_TITLE=Library build/vader doc -o build/api/lib lib
+BASE_PATH=/vader VADER_DOC_TITLE=Compiler build/vader doc -o build/api/vader vader
+```
 
 `npm test` drives a headless Chrome (`$CHROME`, or where its installer puts it) on
 the built site, under the `BASE_PATH` it was built with.

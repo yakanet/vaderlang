@@ -12,10 +12,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
-import { chapter_href, GITHUB, heading_href } from '../links.js';
-import { chapter_set } from './chapters.js';
+import { chapter_href, chapter_label, edit_href, GITHUB, heading_href } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
 import { assign_heading_ids, code_renderers, heading_html, heading_id, plain, slugify } from './markdown.js';
+import { page_set } from './pages.js';
 import { REPO } from './repo.js';
 
 /**
@@ -170,22 +170,44 @@ for (const chapter of chapters) {
 /** The title of the specification, its `#` heading. */
 export const spec_title = title;
 
-/** What the specification says before its first chapter. */
-export const introduction = /** @type {string} */ (markdown.parser(intro));
+/** What the specification says before its first chapter, without its status, which the home
+ * page gives, nor the rule that closes it. */
+export const introduction = /** @type {string} */ (
+	markdown.parser(intro.filter((token) => token.type === 'paragraph'))
+);
 
-/**
- * Where the search shows a chapter's entries come from: `§N`, or the title of a
- * chapter without a number.
- * @param {{ number: string, title: string }} chapter
- */
-function search_label(chapter) {
-	if (chapter.number === '') return chapter.title;
-	return `§${chapter.number}`;
+// The parts the chapters are listed in, each by the number of its first chapter. What has
+// no number, the appendices, ends the last one.
+const PARTS = [
+	{ title: 'Overview', first: 1 },
+	{ title: 'The language', first: 3 },
+	{ title: 'Modules, decorators and C', first: 11 },
+	{ title: 'Library, tasks and targets', first: 15 }
+];
+
+/** @param {string} number */
+function part_of(number) {
+	if (number === '') return PARTS.at(-1);
+	return PARTS.findLast((part) => Number(number) >= part.first);
 }
 
+/** @param {Chapter} chapter */
+const chapter_page = ({ number, title, slug, headings, html }) => ({
+	slug,
+	href: chapter_href(slug),
+	title,
+	label: chapter_label({ number, title }),
+	where: 'Reference',
+	headings,
+	outline: headings.filter((h) => h.depth === 3),
+	html,
+	edit: edit_href('SPEC.md')
+});
+
 /** The chapters of the specification, as its pages and the search show them. */
-export const spec_chapters = chapter_set(
-	chapters.map((c) => ({ ...c, outline: c.headings.filter((h) => h.depth === 3) })),
-	chapter_href,
-	search_label
+export const spec_chapters = page_set(
+	PARTS.map((part) => ({
+		title: part.title,
+		pages: chapters.filter((c) => part_of(c.number) === part).map(chapter_page)
+	}))
 );

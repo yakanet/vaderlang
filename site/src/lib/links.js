@@ -35,23 +35,40 @@ export const page_href = (name) => site_href(`/${name}/`);
  */
 export const API_SITES = ['lib', 'vader'];
 
-/** The sections of the site the header lists, by the name of their page. */
-export const SECTIONS = [
-	{ name: 'start', label: 'Get started' },
-	{ name: 'learn', label: 'Learn' },
-	{ name: 'examples', label: 'Examples' },
-	{ name: 'play', label: 'Playground' },
-	{ name: 'spec', label: 'Reference' }
+/**
+ * The menu of the documentation: its parts, by the name of their page.
+ * @type {{ name: string, label: string, about: string }[]}
+ */
+export const DOCS = [
+	{ name: 'docs', label: 'Guide', about: 'Install, tests, C, WebAssembly, plugins' },
+	{ name: 'spec', label: 'Language reference', about: 'The rules, chapter by chapter' },
+	{ name: 'lib', label: 'Library', about: 'Every module and what it exports' },
+	{ name: 'vader', label: 'Compiler', about: 'The modules of the compiler itself' }
 ];
+
+/** The other sections the header lists. */
+export const SECTIONS = [
+	{ name: 'tutorial', label: 'Tutorial' },
+	{ name: 'play', label: 'Playground' }
+];
+
+/**
+ * `rel` for a link to the page `name`: `external` for another build.
+ * @param {string} name
+ */
+export function page_rel(name) {
+	if (API_SITES.includes(name)) return 'external';
+	return undefined;
+}
+
+/**
+ * Where the file `file` of the repository is edited online.
+ * @param {string} file
+ */
+export const edit_href = (file) => `${GITHUB}/edit/main/${file}`;
 
 /** @param {string} slug */
 export const chapter_href = (slug) => resolve('/spec/[chapter]', { chapter: slug }) + '/';
-
-/**
- * A chapter of the tour of the language.
- * @param {string} slug
- */
-export const learn_href = (slug) => resolve('/learn/[chapter]', { chapter: slug }) + '/';
 
 /**
  * @param {string} slug
