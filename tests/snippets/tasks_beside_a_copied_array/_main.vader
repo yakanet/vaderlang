@@ -1,0 +1,78 @@
+// A task may use an object taken out of an array, or a copy of the array, while the
+// code beside it writes the array itself: replacing an element or growing the array
+// leaves the objects it held as they were.
+module "snippet"
+
+import "std/console"
+import "std/task"
+
+Box :: struct {
+    n: i32
+}
+
+one_element :: fn(boxes: Box[]) -> i32 {
+    one :: boxes[0]
+    task :: launch(() -> one.n)
+    boxes[0] = Box { .n = 5 }
+    return task.join() else -1
+}
+
+in_a_literal :: fn(boxes: Box[]) -> i64 {
+    all :: [boxes[0]]
+    task :: launch(() -> all.len())
+    boxes[0] = Box { .n = 6 }
+    return task.join() else -1
+}
+
+in_another_array :: fn(boxes: Box[*]) -> i64 {
+    all: Box[*]: []
+    all.push(boxes[0])
+    all.push_all(boxes)
+    task :: launch(() -> all.len())
+    boxes[0] = Box { .n = 7 }
+    boxes.push(Box { .n = 8 })
+    return task.join() else -1
+}
+
+in_a_clone :: fn(boxes: Box[*]) -> i64 {
+    all :: boxes.clone()
+    task :: launch(() -> all.len())
+    boxes.push(Box { .n = 9 })
+    _ :: boxes.remove_last()
+    return task.join() else -1
+}
+
+numbers :: fn(xs: i32[*]) -> i32 {
+    all :: xs.clone()
+    task :: launch(() -> all[0])
+    xs[0] = 4
+    xs.push(5)
+    return task.join() else -1
+}
+
+// Each task gets an object of its own, which an array keeps for the code beside it.
+kept_beside :: fn() -> i32 {
+    boxes: Box[*]: []
+    tasks: Task<i32>[*]: []
+    for k in 0..<3 {
+        box :: Box { .n = k }
+        boxes.push(box)
+        tasks.push(launch(() -> box.n * 2))
+    }
+    total := 0
+    for task in tasks {
+        total += task.join() else -1
+    }
+    return total
+}
+
+main :: fn() -> i32 {
+    boxes: Box[*]: [Box { .n = 1 }]
+    println("element ${one_element(boxes)}")
+    println("literal ${in_a_literal(boxes)}")
+    println("array ${in_another_array(boxes)}")
+    println("clone ${in_a_clone(boxes)}")
+    println("numbers ${numbers([1, 2])}")
+    println("kept ${kept_beside()}")
+    return 0
+}

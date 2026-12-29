@@ -289,32 +289,28 @@ check_kept :: fn(ctx: TaskCtx, body: TaskBody, block: AST.LambdaExpr, out: TaskF
         }
         out.push(kept_past_lock(t.at, ctx.root_name(body, t.root)))
     }
-    for k in 0..<body.s.stores.len() {
-        ctx.check_kept_store(body, block, guarded, body.s.stores[k], body.s.stored_at[k], out)
-    }
-    for c in body.callee_stores {
-        ctx.check_kept_store(body, block, guarded, c.flow, c.at, out)
+    for store in body.stores {
+        ctx.check_kept_store(body, block, guarded, store, out)
     }
 }
 
-// A store at `at` of a part of a `guarded` root into a value bound outside `block`.
+// A store of a part of a `guarded` root into a value bound outside `block`.
 check_kept_store :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     block: AST.LambdaExpr,
     guarded: Set<i64>,
-    flow: Flow,
-    at: Span,
+    store: Store,
     out: TaskFault[*],
 ) -> void {
-    if !inside(block.span, at) {
+    if !inside(block.span, store.at) {
         return
     }
-    value :: body.roots_at(flow.into)
-    holder :: body.roots_at(flow.from)
+    value :: body.roots_at(store.value)
+    holder :: body.roots_at(store.holder)
     from_guarded :: value.find((r) -> r.param in guarded) else return
     if holder.any_match((r) -> !body.bound_inside(r.param, block.span)) {
-        out.push(kept_past_lock(at, ctx.root_name(body, from_guarded.param)))
+        out.push(kept_past_lock(store.at, ctx.root_name(body, from_guarded.param)))
     }
 }
 
@@ -332,18 +328,14 @@ note_stored_doors :: fn(ctx: TaskCtx, body: TaskBody) -> void {
             if guarded.len() == 0 {
                 continue
             }
-            for k in 0..<body.s.stores.len() {
-                stored :: body.s.stores[k]
-                body.note_stored_door(site, q, block, guarded, stored, body.s.stored_at[k])
-            }
-            for c in body.callee_stores {
-                body.note_stored_door(site, q, block, guarded, c.flow, c.at)
+            for store in body.stores {
+                body.note_stored_door(site, q, block, guarded, store)
             }
         }
     }
 }
 
-// A door at `site` when `flow`, a store at `at`, keeps in a `guarded` value one
+// A door at `site` when `store` keeps in a `guarded` value one
 // bound outside `block`. It hands the value on for good: nothing ends the tasks
 // that take the lock.
 note_stored_door :: fn(
@@ -352,13 +344,15 @@ note_stored_door :: fn(
     q: i64,
     block: AST.LambdaExpr,
     guarded: Set<i64>,
-    flow: Flow,
-    at: Span,
+    store: Store,
 ) -> void {
-    if !inside(block.span, at) || !body.roots_at(flow.from).any_match((r) -> r.param in guarded) {
+    if !inside(block.span, store.at) {
         return
     }
-    outside :: body.roots_at(flow.into).any_match(
+    if !body.roots_at(store.holder).any_match((r) -> r.param in guarded) {
+        return
+    }
+    outside :: body.roots_at(store.value).any_match(
         (r) -> r.param !in guarded && !body.bound_inside(r.param, block.span),
     )
     if !outside {
@@ -373,7 +367,7 @@ note_stored_door :: fn(
         .site,
         .param = q,
         .sending,
-        .arg = flow.into,
+        .arg = store.value,
         .stored = true,
     }
     body.doors.push(door)

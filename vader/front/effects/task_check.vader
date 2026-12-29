@@ -195,10 +195,7 @@ add_line :: fn(lines: i32[*], line: i32, anchor: i32) -> void {
 strongest_clash :: fn(task: Touch[], s: Touch) -> Touch | null {
     found: Touch | null = null
     for t in task {
-        if t.root != s.root || (t.kind == .Read && s.kind == .Read) {
-            continue
-        }
-        if !overlaps(t.path, s.path) {
+        if !clashes(t, s) {
             continue
         }
         if found == null || strength(t.kind) > strength(found.kind) {
@@ -206,6 +203,31 @@ strongest_clash :: fn(task: Touch[], s: Touch) -> Touch | null {
         }
     }
     return found
+}
+
+// Whether one of `t` and `s` writes what the other reaches.
+clashes :: fn(t: Touch, s: Touch) -> bool {
+    if t.root != s.root || !overlaps(t.path, s.path) {
+        return false
+    }
+    if t.kind != .Write && s.kind != .Write {
+        return false
+    }
+    return !spares(t, s) && !spares(s, t)
+}
+
+// Whether the write `w` leaves alone the object `o` reaches: an array that grows or
+// gets shorter changes none of its elements, and a slot assigned another value does
+// not change the one it held, which a read holds by itself.
+spares :: fn(w: Touch, o: Touch) -> bool {
+    if w.kind != .Write || is_cut(w.path) || !extends(o.path, w.path) {
+        return false
+    }
+    return match w.effect {
+        .Assigned           -> o.path != w.path || o.kind != .Write
+        .Resized | .Shrunk  -> o.path != w.path
+        .Stored | .Returned | .Unknown | .Handed | null -> false
+    }
 }
 
 strength :: fn(k: TouchKind) -> i32 = match k {

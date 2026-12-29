@@ -82,15 +82,16 @@ TaskCtx :: struct {
     singleton_nodes: i32[*] = []
     /// Per node, what it reaches beyond its parameters (`task_reach.vader`).
     reach: Reach[*] = []
-    /// `trait_key` -> the impls of the trait written for a type that is no trait.
+    /// `trait_key` -> the impls of the trait.
     trait_impls: Map<string, ImplEntry[*]> = Map<string, ImplEntry[*]> {}
     /// The traits whose values several tasks run at once (`task_traits.vader`),
     /// in the order they are found.
     run_at_once: RunAtOnce[*] = []
     /// The `trait_key` of each of them.
     run_at_once_keys: Set<string> = Set<string> {}
-    /// Per node, the parameters it keeps in other parameters (`task_kept.vader`).
-    kept_into: KeptInto[*][*] = []
+    /// Per node, the parameters it keeps in other parameters or in its result
+    /// (`task_kept.vader`).
+    kept: Kept[*][*] = []
     /// Per node, the parameters whose function value it runs (`task_handed.vader`).
     runs: i64[*][*] = []
     /// The node of each function, by the span of its name.
@@ -146,7 +147,7 @@ settle_tasks :: fn(
     callers :: callers_of(successors)
     ctx.fn_nodes = fn_nodes_of(index)
     ctx.runs = ctx.settle_runs(callers)
-    ctx.kept_into = ctx.settle_kept_into(callers)
+    ctx.kept = ctx.settle_kept(callers)
     ctx.reach = ctx.settle_reach(callers)
     queued :: Set<i32> {}
     checked :: Set<i32> {}
@@ -220,8 +221,8 @@ TaskBody :: struct {
     first_local: i64
     /// The root of singleton `j` is `singleton_base + j`.
     singleton_base: i64
-    /// What the calls of the body keep of an argument in another.
-    callee_stores: CalleeStore[*] = []
+    /// The stores the body makes, then those its calls make of an argument in another.
+    stores: Store[*]
     /// The calls of function values that name a lambda of the body.
     called: LambdaCalls[*] = []
     touches: Touch[*] = []
@@ -234,6 +235,8 @@ Touch :: struct {
     root: i64
     path: PartPath
     kind: TouchKind
+    /// What a write does to the value at `path` ; null when only the write is known.
+    effect: Effect | null = null
     /// The expression that makes it.
     at: Span
     /// The fn whose call makes it ; empty for the body's own read or write.
@@ -294,48 +297,122 @@ Door :: struct {
 body_of :: fn(ctx: TaskCtx, node: i32) -> TaskBody {
     s :: ctx.skeletons[node]
     f :: ctx.index.functions[node]
-    first_local :: s.params + s.extra
-    singleton_base :: first_local + s.locals.len()
-    slots :: SlotRoots {
-        .roots = [null] * s.slots,
-        .root_count = singleton_base + ctx.singleton_nodes.len(),
-    }
-    for i in 0..<s.params {
-        slots.include_root(i, Root { .param = i, .path = ROOT })
-    }
-    for k in 0..<s.locals.len() {
-        slots.include_root(s.locals[k].slot, Root { .param = first_local + k, .path = ROOT })
-    }
-    for site in s.sites {
-        j :: ctx.singleton_of(site) else continue
-        slots.include_root(site.result, Root { .param = singleton_base + j, .path = ROOT })
-    }
-    flows: Flow[*]: []
-    flows.push_all(s.flows)
-    flows.push_all(s.stores)
-    flows.push_all(s.held)
-    flows.push_all(ctx.lambda_flows(s))
-    callee_stores :: ctx.callee_stores(node, ctx.kept_into)
-    for c in callee_stores {
-        flows.push(c.flow)
-    }
-    slots.spread(s, ctx.eval_ctx(node), flows)
+    first_local :: s.first_local()
+    placed :: ctx.placed_in(node, ctx.kept)
     body :: TaskBody {
         .index = ctx.index,
         .node,
         .decl = f.decl,
         .typed = f.typed,
         .s,
-        .slots,
+        .slots = ctx.task_slots(node, placed),
         .first_local,
-        .singleton_base,
-        .callee_stores,
+        .singleton_base = first_local + s.locals.len(),
+        .stores = placed.stores,
         .shape = shape_of(f.decl),
     }
     ctx.note_touches(body)
     ctx.note_lambda_calls(body)
     ctx.note_doors(body)
     return body
+}
+
+// The roots each slot of `node` holds, one per parameter, per local and per
+// singleton, its values going where `placed` says.
+task_slots :: fn(ctx: TaskCtx, node: i32, placed: Placed) -> SlotRoots {
+    s :: ctx.skeletons[node]
+    singleton_base :: s.first_local() + s.locals.len()
+    seats :: s.seats()
+    for site in s.sites {
+        j :: ctx.singleton_of(site) else continue
+        seats.push(Seat { .root = singleton_base + j, .slot = site.result })
+    }
+    slots :: s.seated_slots(seats, singleton_base + ctx.singleton_nodes.len())
+    flows: Flow[*]: []
+    flows.push_all(s.flows)
+    flows.push_all(s.held)
+    flows.push_all(ctx.lambda_flows(s))
+    flows.push_all(placed.handed_back)
+    slots.spread_stored(s, ctx.eval_ctx(node), flows, placed.stores, seats)
+    return slots
+}
+
+/// A slot whose value is a root itself: a parameter's, a local's, that of a call to a
+/// singleton.
+Seat :: struct {
+    root: i64
+    slot: i64
+}
+
+// The root of the first local of `s`, past its parameters and its extra roots.
+first_local :: fn(s: Skeleton) -> i64 = s.params + s.extra
+
+// The seats of the parameters of `s`, then of its locals.
+seats :: fn(s: Skeleton) -> Seat[*] {
+    out: Seat[*]: []
+    for i in 0..<s.params {
+        out.push(Seat { .root = i, .slot = i })
+    }
+    for k in 0..<s.locals.len() {
+        out.push(Seat { .root = s.first_local() + k, .slot = s.locals[k].slot })
+    }
+    return out
+}
+
+// The slots of `s` before any flow, each of `seats` holding its root, one of `roots`.
+seated_slots :: fn(s: Skeleton, seats: Seat[], roots: i64) -> SlotRoots {
+    slots :: SlotRoots { .roots = [null] * s.slots, .root_count = roots }
+    for seat in seats {
+        slots.include_root(seat.slot, Root { .param = seat.root, .path = ROOT })
+    }
+    return slots
+}
+
+// Carry the roots along `flows` as `spread` does, each root a store of `stores` puts a
+// value in holding that value below itself. Which roots a store reaches depends on
+// what the slots hold, so the flows it adds settle with them.
+spread_stored :: fn(
+    slots: SlotRoots,
+    s: Skeleton,
+    ctx: EvalCtx,
+    flows: Flow[*],
+    stores: Store[],
+    seats: Seat[],
+) -> void {
+    added: Flow[*]: []
+    for {
+        slots.spread(s, ctx, flows)
+        settled :: added.len()
+        for store in stores {
+            for holder in slots.roots[store.holder] else [] {
+                // Only below where the slot holds the root: a store that replaces it
+                // puts nothing in it.
+                under :: lands_at(holder, store.path, .Assigned) else continue
+                for seat in seats.filter((t) -> t.root == holder.param) {
+                    held :: Flow {
+                        .into = seat.slot,
+                        .from = store.value,
+                        .path = store.part,
+                        .under,
+                        .holder = seat.root,
+                    }
+                    added.include_flow(held)
+                }
+            }
+        }
+        if added.len() == settled {
+            return
+        }
+        flows.push_all(added[settled..<added.len()])
+    }
+}
+
+// Add `f` to `flows` unless it is there.
+include_flow :: fn(flows: Flow[*], f: Flow) -> void {
+    same :: (g: Flow) -> g.into == f.into && g.from == f.from && g.path == f.path && g.under == f.under
+    if !flows.any_match(same) {
+        flows.push(f)
+    }
 }
 
 // What the parameters of each lambda a call of `s` writes may be given, when not
@@ -399,7 +476,7 @@ roots_at :: fn(body: TaskBody, slot: i64) -> Root[*] = body.slots.roots[slot] el
 // stores, and what its calls do to what they are lent. A value a literal holds is
 // followed into the literal, not kept.
 note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
-    stored :: body.s.stored_at.to_set()
+    stored :: body.s.stores.map((t) -> t.at).to_set()
     held :: body.s.held_marks.to_set()
     for u in body.s.uses {
         for r in body.roots_at(u.slot) {
@@ -426,6 +503,7 @@ note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
                 .root = r.param,
                 .path = below,
                 .kind,
+                .effect = m.access.effect,
                 .at = m.at,
                 .slot = m.slot,
             }
@@ -474,7 +552,7 @@ may_race :: fn(ctx: TaskCtx, body: TaskBody, touch: Touch) -> bool {
         if step > ITEM_STEP && body.lacks_field(at, ctx.index.paths.step_names[step]) {
             return false
         }
-        at = ctx.part_type(body, at, step) else return true
+        at = ctx.part_type(body.typed, at, step) else return true
     }
     return touch.kind != .Kept || holds_references(at)
 }
@@ -492,12 +570,12 @@ lacks_field :: fn(body: TaskBody, t: Type | null, name: string) -> bool {
 
 // The type of what `step` reaches below a value of type `t`: what an iterator hands
 // out, an element or a field ; null when it is not known.
-part_type :: fn(ctx: TaskCtx, body: TaskBody, t: Type | null, step: i32) -> Type | null {
+part_type :: fn(ctx: TaskCtx, typed: TypedProgram, t: Type | null, step: i32) -> Type | null {
     if step != ITEM_STEP {
-        return step_type(body.typed, t, ctx.index.paths.step_names[step])
+        return step_type(typed, t, ctx.index.paths.step_names[step])
     }
     iterable :: t else return null
-    return for_in_element(iterable, body.typed)
+    return for_in_element(iterable, typed)
 }
 
 // What a mark or a callee's access does to a root, for the check ; null for a value
@@ -544,7 +622,7 @@ note_site_touches :: fn(ctx: TaskCtx, body: TaskBody, site: Site, stores: bool) 
             for i in 0..<accesses.len() {
                 for a in as_touched(site, target, accesses[i]) {
                     kind :: touch_kind(a.effect) else continue
-                    if kind == .Kept && (stores || ctx.keeps_in_another(target, q)) {
+                    if kind == .Kept && (stores || ctx.keeps_in_another(target, q, a.path)) {
                         continue
                     }
                     if ctx.crosses_shared_at(body, target, q, lent, a.path, kind) {
@@ -557,6 +635,7 @@ note_site_touches :: fn(ctx: TaskCtx, body: TaskBody, site: Site, stores: bool) 
                             .root = r.param,
                             .path = below,
                             .kind,
+                            .effect = a.effect,
                             .at = site.at,
                             .by,
                             .access = callee_access(target, params, q, i),
@@ -776,15 +855,14 @@ self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[*] {
     return target_effects(target, ctx.facts, 0, ctx.index.any).accesses
 }
 
-// The impls of `implemented` written for a type that is no trait, whose fields a
-// path can follow.
+// The impls of `implemented`.
 implementations :: fn(ctx: TaskCtx, implemented: TraitType) -> ImplEntry[*] {
     key :: trait_key_of(implemented.symbol)
     cached :: ctx.trait_impls[key]
     if cached != null {
         return cached
     }
-    fits :: (e: ImplEntry) -> e.trait_key == key && e.for_type !is TraitType
+    fits :: (e: ImplEntry) -> e.trait_key == key
     found: ImplEntry[*]: ctx.index.impls.all.filter(fits).collect()
     ctx.trait_impls[key] = found
     return found

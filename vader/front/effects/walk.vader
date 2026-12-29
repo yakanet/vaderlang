@@ -340,13 +340,26 @@ local_slot :: fn(ctx: WalkCtx, sym: Symbol, span: Span) -> i64 {
     return slot
 }
 
-// `value` is now a part of `holder`, at `path` below it: the task check reads it as
-// a flow, the summary as the store its marks already record.
-store :: fn(ctx: WalkCtx, value: i64 | null, holder: i64 | null, path: PartPath, at: Span) -> void {
-    into :: value else return
-    from :: holder else return
-    ctx.s.stores.push(Flow { .into, .from, .path })
-    ctx.s.stored_at.push(at)
+// `holder` keeps the part at `part` of `value`, at `path` below itself: the task check
+// follows it there, the summary records it by the marks of the store.
+store :: fn(
+    ctx: WalkCtx,
+    value: i64 | null,
+    holder: i64 | null,
+    path: PartPath,
+    at: Span,
+    part: PartPath = ROOT,
+) -> void {
+    stored :: value else return
+    keeper :: holder else return
+    store :: Store {
+        .value = stored,
+        .part,
+        .holder = keeper,
+        .path,
+        .at,
+    }
+    ctx.s.stores.push(store)
 }
 
 // `literal` holds the part `path` of `value`, `under` below its own value. The
@@ -520,11 +533,9 @@ note_appended :: fn(ctx: WalkCtx, targets: CallTarget[], args: (i64 | null)[], a
     if known !is KnownEffects || known.params.len() != 2 || !grows(known.params[0]) {
         return
     }
-    into :: args[1] else return
-    from :: args[0] else return
     for a in known.params[1].accesses {
         if a.effect == .Stored {
-            ctx.store(into, from, ctx.appended_path(a.path), at)
+            ctx.store(args[1], args[0], ctx.index.paths.path_to(ELEMENT), at, a.path)
         }
     }
 }
@@ -532,15 +543,6 @@ note_appended :: fn(ctx: WalkCtx, targets: CallTarget[], args: (i64 | null)[], a
 // Whether `effects` grows the array the parameter holds.
 grows :: fn(effects: ParamEffects) -> bool =
     effects.accesses.any_match((a) -> a.effect == .Resized && a.path == ROOT)
-
-// Where a value a call appends sits below the array it grows, the call keeping it
-// at `kept`: an element, or for the elements of another array, the same place.
-appended_path :: fn(ctx: WalkCtx, kept: PartPath) -> PartPath {
-    if kept == ROOT {
-        return ctx.index.paths.path_to(ELEMENT)
-    }
-    return ROOT
-}
 
 // The step a field access takes: an element of a tuple for `t.0`.
 field_step :: fn(e: AST.FieldExpr) -> string {

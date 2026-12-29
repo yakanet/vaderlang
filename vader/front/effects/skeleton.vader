@@ -48,6 +48,9 @@ Flow :: struct {
     /// Where what `into` holds lies below its value: `.p` for the value of `p` in
     /// `Wrap { .p = p }`.
     under: PartPath = ROOT
+    /// The root `into` is, for a value kept below it: a part of itself it keeps is
+    /// no root it gains.
+    holder: i64 | null = null
 }
 
 /// The function makes `access` below what `slot` holds, at `at` ; a value it
@@ -136,6 +139,16 @@ Local :: struct {
     at: Span
 }
 
+/// Slot `holder` keeps, `path` below itself, the part at `part` of what slot `value`
+/// holds: `p.f = v`, `xs.push(v)`, a call that keeps an argument in another.
+Store :: struct {
+    value: i64
+    part: PartPath = ROOT
+    holder: i64
+    path: PartPath
+    at: Span
+}
+
 /// The constraints of one function's body.
 Skeleton :: struct {
     /// The function's parameters, which are its first slots.
@@ -153,13 +166,11 @@ Skeleton :: struct {
     seeds: Map<i64, i64> | null = null
     /// What the task check reads besides the constraints: the names the body
     /// reads, those it rebinds, its locals, and the stores it makes into a value it
-    /// holds, `p.f = v` making `v` a part of `p`. The summary itself reads none.
+    /// holds. The summary itself reads none, but records what a store keeps.
     uses: Use[*] = []
     rebinds: Use[*] = []
     locals: Local[*] = []
-    stores: Flow[*] = []
-    /// Where each store is: what the summary records there as kept is that store.
-    stored_at: Span[*] = []
+    stores: Store[*] = []
     /// What the literals of the body hold, a field value below its struct, an
     /// element below its array. The summary records each value as kept, by the
     /// marks at `held_marks` ; the task check follows it into the literal.
@@ -510,6 +521,9 @@ flowed_root :: fn(r: Root, f: Flow, s: Skeleton) -> Root | null {
     copy :: f.copy
     if copy != null && r.under == ROOT && s.is_seed(r.param) {
         return Root { .param = copy, .path = ROOT }
+    }
+    if r.param == f.holder {
+        return null
     }
     return r.carried(f)
 }

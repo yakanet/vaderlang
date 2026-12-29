@@ -2,46 +2,40 @@
 // task check.
 //
 // The summary says that a function keeps a parameter, not where. The task check
-// needs the where when the keeper is another parameter: `register(registry, level)`
-// makes `level` a part of `registry`, and a write through `registry` then reaches
-// what a task reads of `level`. A function's own stores give the first such facts,
-// and each call hands its callee's on to the caller, until none moves.
+// needs the where: `register(registry, level)` makes `level` a part of `registry`,
+// and a write through `registry` then reaches what a task reads of `level` ;
+// `xs.clone()` returns an array that holds the elements of `xs`. A function's own
+// stores give the first such facts, and each call hands its callee's on to the
+// caller, until none moves.
 
 module "vader/front/effects"
 
 import "std/collections"
 import "std/iter"
-import "toolchain/span"
 import "vader/core/types"
 import "vader/front/typecheck"
 
-/// What a call keeps of an argument in another: the argument kept becomes a part
-/// of its holder, as the body's own store would make it.
-CalleeStore :: struct {
-    flow: Flow
-    /// The call.
-    at: Span
-}
-
-/// A parameter a function keeps in another one.
-KeptInto :: struct {
-    /// The parameter kept.
+/// A part of a parameter that a function keeps in another parameter, or in a value it
+/// builds and returns.
+Kept :: struct {
+    /// The parameter, and the part of it that is kept.
     value: i64
-    /// The parameter that keeps it.
-    holder: i64
+    part: PartPath
+    /// The parameter that keeps it ; null for the function's result.
+    holder: i64 | null
     /// Where below the holder.
     path: PartPath
 }
 
-// Per node, the parameters it keeps in other parameters. A node that stores nothing
+// Per node, what it keeps of its parameters. A node that builds nothing around a value
 // keeps only what its callees keep, so it waits for one of them to grow.
-settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][]) -> KeptInto[*][*] {
-    kept: KeptInto[*][*]: ctx.skeletons.len().filled(() -> [])
+settle_kept :: fn(ctx: TaskCtx, callers: i32[*][]) -> Kept[*][*] {
+    kept: Kept[*][*]: ctx.skeletons.len().filled(() -> [])
     work: i32[*]: []
     queued :: Set<i32> {}
     for node in 0..<ctx.skeletons.len() {
         s :: ctx.skeletons[node]
-        if s.params >= 2 && s.stores.len() > 0 {
+        if s.params > 0 && s.stores.len() > 0 {
             work.push(i32(node))
             queued.add(i32(node))
         }
@@ -49,9 +43,9 @@ settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][]) -> KeptInto[*][*] {
     for work.len() > 0 {
         node :: work.remove_last() else break
         queued.remove(node)
-        if ctx.note_kept_into(kept, node) {
+        if ctx.note_kept(kept, node) {
             for caller in callers[node] {
-                if ctx.skeletons[caller].params >= 2 && queued.add(caller) {
+                if ctx.skeletons[caller].params > 0 && queued.add(caller) {
                     work.push(caller)
                 }
             }
@@ -60,45 +54,27 @@ settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][]) -> KeptInto[*][*] {
     return kept
 }
 
-// Add to `kept[node]` what its body keeps of a parameter in another: its own stores
-// and its calls' ; true when it grew.
-note_kept_into :: fn(ctx: TaskCtx, kept: KeptInto[*][], node: i32) -> bool {
+// Add to `kept[node]` what each store of its body puts of a parameter in another, or in
+// a local it returns ; true when it grew.
+note_kept :: fn(ctx: TaskCtx, kept: Kept[*][], node: i32) -> bool {
     s :: ctx.skeletons[node]
-    moves: Flow[*]: []
-    moves.push_all(s.stores)
-    for c in ctx.callee_stores(node, kept) {
-        moves.push(c.flow)
-    }
-    flows: Flow[*]: []
-    flows.push_all(s.flows)
-    flows.push_all(moves)
-    slots :: SlotRoots { .roots = [null] * s.slots, .root_count = s.params }
-    for i in 0..<s.params {
-        slots.include_root(i, Root { .param = i, .path = ROOT })
-    }
-    slots.spread(s, ctx.eval_ctx(node), flows)
+    placed :: ctx.placed_in(node, kept)
+    slots :: s.unstored_slots(ctx.eval_ctx(node), placed.handed_back)
+    returned :: s.returned_roots(slots)
     grew := false
-    for m in moves {
-        for v in slots.roots[m.into] else [] {
-            // A value that is a part of a parameter, not the parameter itself, has no
-            // relation to say: a stored value is a part of its holder, and taking the
-            // holder for the value would chain holders into each other.
-            if v.path != ROOT || v.under != ROOT {
+    for store in placed.stores {
+        for v in slots.roots[store.value] else [] {
+            part :: moved(v, store.part, ROOT) else continue
+            if part.under != ROOT || part.param >= s.params || !ctx.has_fact(node, part) {
                 continue
             }
-            for h in slots.roots[m.from] else [] {
-                if v.param == h.param || v.param >= s.params || h.param >= s.params {
-                    continue
-                }
-                // The store puts the value in the place it writes: in `h` only below
-                // where the holder holds it.
-                into :: lands_at(h, m.path, .Assigned) else continue
-                k :: KeptInto {
-                    .value = v.param,
-                    .holder = h.param,
-                    .path = into,
-                }
-                if kept[node].include_kept(k) {
+            for h in slots.roots[store.holder] else [] {
+                path :: lands_at(h, store.path, .Assigned) else continue
+                if h.param < s.params {
+                    if h.param != part.param && kept[node].include_kept(part, h.param, path) {
+                        grew = true
+                    }
+                } else if h.param in returned && kept[node].include_kept(part, null, path) {
                     grew = true
                 }
             }
@@ -107,60 +83,144 @@ note_kept_into :: fn(ctx: TaskCtx, kept: KeptInto[*][], node: i32) -> bool {
     return grew
 }
 
-// Whether `target` keeps its parameter `q` in another one: the flow its call makes
-// says where the value goes, which the summary's `Stored` does not.
-keeps_in_another :: fn(ctx: TaskCtx, target: CallTarget, q: i64) -> bool {
-    if target !is CalleeNode || target.node >= ctx.kept_into.len() {
-        return false
-    }
-    return ctx.kept_into[target.node].any_match((k) -> k.value == q)
+// The roots each slot of `s` holds, a parameter's or a local's, by its flows and
+// `handed` alone: what a store puts in a value is no root of it here.
+unstored_slots :: fn(s: Skeleton, ctx: EvalCtx, handed: Flow[]) -> SlotRoots {
+    slots :: s.seated_slots(s.seats(), s.first_local() + s.locals.len())
+    flows :: s.flows.clone()
+    flows.push_all(handed)
+    slots.spread(s, ctx, flows)
+    return slots
 }
 
-// Add `k` to `kept` ; false when it held it.
-include_kept :: fn(kept: KeptInto[*], k: KeptInto) -> bool {
+// The roots `s` returns whole.
+returned_roots :: fn(s: Skeleton, slots: SlotRoots) -> Set<i64> {
+    out :: Set<i64> {}
+    for m in s.marks {
+        if m.access.effect != .Returned || m.access.path != ROOT || m.access.under != ROOT {
+            continue
+        }
+        for r in slots.roots[m.slot] else [] {
+            if r.path == ROOT && r.under == ROOT {
+                out.add(r.param)
+            }
+        }
+    }
+    return out
+}
+
+// Whether a fact names `part`, a part of a parameter of `node`: the parameter itself,
+// one of its fields or its elements, when it holds a reference, a string or a number
+// being a copy wherever it is kept. A deeper part has no fact, which keeps a walk of a
+// tree from naming each path below it.
+has_fact :: fn(ctx: TaskCtx, node: i32, part: Root) -> bool {
+    f :: ctx.index.functions[node]
+    if is_cut(part.path) || length_of(part.path) > 1 || part.param >= f.decl.params.len() {
+        return false
+    }
+    declared :: f.typed.param_types[f.decl.params[part.param].span.hash()]
+    return holds_references(ctx.type_at(f.typed, declared, part.path))
+}
+
+// Whether `target` keeps the part at `part` of its parameter `q` in another one: the
+// store its call makes says where the value goes, which the summary's `Stored` does not.
+keeps_in_another :: fn(ctx: TaskCtx, target: CallTarget, q: i64, part: PartPath) -> bool {
+    if target !is CalleeNode || target.node >= ctx.kept.len() {
+        return false
+    }
+    return ctx.kept[target.node].any_match((k) -> k.value == q && k.part == part && k.holder != null)
+}
+
+// Add to `kept` that `holder` keeps `r` at `path` ; false when it held it.
+include_kept :: fn(kept: Kept[*], r: Root, holder: i64 | null, path: PartPath) -> bool {
     held :: kept.any_match(
-        (u) -> u.value == k.value && u.holder == k.holder && u.path == k.path,
+        (k) -> k.value == r.param && k.part == r.path && k.holder == holder && k.path == path,
     )
     if held {
         return false
+    }
+    k :: Kept {
+        .value = r.param,
+        .part = r.path,
+        .holder,
+        .path,
     }
     kept.push(k)
     return true
 }
 
-// The type of what parameter `q` of `site` receives ; null when the walk has no
-// expression for it.
-source_type :: fn(typed: TypedProgram, site: Site, q: i64) -> Type | null {
-    if q >= site.sources.len() {
-        return null
-    }
-    source :: site.sources[q] else return null
-    return typed.expr_types[source.id]
+// Where the values of a body go besides its flows.
+Placed :: struct {
+    /// The stores it makes, then those its calls make of an argument in another.
+    stores: Store[*]
+    /// What the result of each of its calls holds of the arguments the callee keeps
+    /// there.
+    handed_back: Flow[*] = []
 }
 
-// What the calls of `node` keep of an argument in another. A value that holds no
-// reference, a string or a number, is a copy wherever it is kept.
-callee_stores :: fn(ctx: TaskCtx, node: i32, kept: KeptInto[*][]) -> CalleeStore[*] {
-    typed :: ctx.index.functions[node].typed
-    out: CalleeStore[*]: []
-    for site in ctx.skeletons[node].sites {
-        for target in site.targets {
-            if target !is CalleeNode {
+// Where the values of `node` go, its callees keeping what `kept` says.
+placed_in :: fn(ctx: TaskCtx, node: i32, kept: Kept[*][]) -> Placed {
+    s :: ctx.skeletons[node]
+    out :: Placed { .stores = s.stores.clone() }
+    for site in s.sites {
+        for k in ctx.kept_by(node, site, kept) {
+            value :: site.args[k.value] else continue
+            position :: k.holder else {
+                held :: Flow {
+                    .into = site.result,
+                    .from = value,
+                    .path = k.part,
+                    .under = k.path,
+                }
+                out.handed_back.push(held)
                 continue
             }
-            for k in kept[target.node] {
-                if k.value >= site.args.len() || k.holder >= site.args.len() {
-                    continue
-                }
-                if !holds_references(source_type(typed, site, k.value)) {
-                    continue
-                }
-                value :: site.args[k.value] else continue
-                holder :: site.args[k.holder] else continue
-                flow :: Flow { .into = value, .from = holder, .path = k.path }
-                out.push(CalleeStore { .flow, .at = site.at })
+            holder :: site.args[position] else continue
+            store :: Store {
+                .value,
+                .part = k.part,
+                .holder,
+                .path = k.path,
+                .at = site.at,
+            }
+            out.stores.push(store)
+        }
+    }
+    return out
+}
+
+// What the callees of `site`, a call of `node`, keep of its arguments. A value that
+// holds no reference, a string or a number, is a copy wherever it is kept.
+kept_by :: fn(ctx: TaskCtx, node: i32, site: Site, kept: Kept[*][]) -> Kept[*] {
+    typed :: ctx.index.functions[node].typed
+    out: Kept[*]: []
+    for target in site.targets.filter_is<CalleeNode>() {
+        for k in kept[target.node] {
+            if k.value >= site.args.len() || (k.holder else 0) >= site.args.len() {
+                continue
+            }
+            if holds_references(ctx.kept_type(typed, site, k)) {
+                out.push(k)
             }
         }
     }
     return out
+}
+
+// The type of what `k` keeps of its argument at `site` ; null when it is not known.
+kept_type :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site, k: Kept) -> Type | null {
+    if k.value >= site.sources.len() {
+        return null
+    }
+    source :: site.sources[k.value] else return null
+    return ctx.type_at(typed, typed.expr_types[source.id], k.part)
+}
+
+// The type of the part at `path` of a value of type `t` ; null when it is not known.
+type_at :: fn(ctx: TaskCtx, typed: TypedProgram, t: Type | null, path: PartPath) -> Type | null {
+    at := t
+    for i in 0..<i64(length_of(path)) {
+        at = ctx.part_type(typed, at, step_at(path, i)) else return null
+    }
+    return at
 }

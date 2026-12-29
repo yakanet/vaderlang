@@ -120,6 +120,8 @@ launch(() -> think(view)).join()   // ok: the task reads its own copy
 - A value two tasks write is an error, and so is a captured variable reassigned while a task holds it.
 - A loop variable is bound afresh at each turn (§*`for` (universal loop)*): `for f in files { launch(() -> scan(f)) }` gives each task its own `f`.
 - The comparison follows aliases through fields and calls: after `bots :: level.bots`, `bots.push(b)` writes `level`. A function that hands its parameter to a task hands it for its callers too.
+- It follows a value into what keeps it: after `all.push(boxes[0])` or `all :: boxes.clone()`, `all[0].n = 1` writes the element of `boxes`. `clone()` copies the array, `deep_copy()` its elements too.
+- Growing an array or replacing one of its elements leaves the objects it held alone: a task may read `one :: boxes[0]`, or a clone of `boxes`, while `boxes.push(b)` runs beside it.
 - A function that runs a parameter at the same time as something else, before it returns, says so to its callers too: a parameter run in a task and called beside it, two parameters run at once, or a parameter run while the function writes another. What a caller hands such a function is compared as the code of two tasks is, a lambda run twice at once included.
 - The steps of `.in_parallel()` count as running from the step to the terminal that follows. A stage bound to a name, `stage :: xs.in_parallel().map(f)`, therefore runs until `stage.sum()`, and a write in between to what `f` reads is an error.
 - A task that runs a function value whose body the compiler cannot see, one read from a field or given back by a call, is an error. A parameter, a lambda of the body and a named function are seen.

@@ -1,0 +1,169 @@
+# Typecheck
+
+## tests/snippets/tasks_beside_a_copied_array
+  StructDecl     Box                  :: Box
+  FnDecl         in_a_clone           :: fn(Box[*]) -> i64
+  FnDecl         in_a_literal         :: fn(Box[]) -> i64
+  FnDecl         in_another_array     :: fn(Box[*]) -> i64
+  FnDecl         kept_beside          :: fn() -> i32
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         numbers              :: fn(i32[*]) -> i32
+  FnDecl         one_element          :: fn(Box[]) -> i32
+  expr 14:12    IdentExpr      :: Box[]
+  expr 14:12    IndexExpr      :: Box
+  expr 15:13    CallExpr       :: Task<i32>
+  expr 15:13    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 15:20    LambdaExpr     :: fn() -> i32
+  expr 15:26    FieldExpr      :: i32
+  expr 15:26    IdentExpr      :: Box
+  expr 16:16    StructLitExpr  :: Box
+  expr 16:5     IdentExpr      :: Box[]
+  expr 16:5     IndexExpr      :: Box
+  expr 17:12    CallExpr       :: Cancelled | i32
+  expr 17:12    FallbackExpr   :: i32
+  expr 17:12    FieldExpr      :: fn() -> Cancelled | i32
+  expr 17:12    IdentExpr      :: Task<i32>
+  expr 21:12    SeqLitExpr     :: Box[1]
+  expr 21:13    IdentExpr      :: Box[]
+  expr 21:13    IndexExpr      :: Box
+  expr 22:13    CallExpr       :: Task<i64>
+  expr 22:13    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 22:20    LambdaExpr     :: fn() -> i64
+  expr 22:26    CallExpr       :: i64
+  expr 22:26    FieldExpr      :: fn() -> i64
+  expr 22:26    IdentExpr      :: Box[1]
+  expr 23:16    StructLitExpr  :: Box
+  expr 23:5     IdentExpr      :: Box[]
+  expr 23:5     IndexExpr      :: Box
+  expr 24:12    CallExpr       :: Cancelled | i64
+  expr 24:12    FallbackExpr   :: i64
+  expr 24:12    FieldExpr      :: fn() -> Cancelled | i64
+  expr 24:12    IdentExpr      :: Task<i64>
+  expr 28:18    SeqLitExpr     :: Box[*]
+  expr 29:14    IdentExpr      :: Box[*]
+  expr 29:14    IndexExpr      :: Box
+  expr 29:5     CallExpr       :: void
+  expr 29:5     FieldExpr      :: fn(Box) -> void
+  expr 29:5     IdentExpr      :: Box[*]
+  expr 30:18    IdentExpr      :: Box[*]
+  expr 30:5     CallExpr       :: void
+  expr 30:5     FieldExpr      :: fn(Box[]) -> void
+  expr 30:5     IdentExpr      :: Box[*]
+  expr 31:13    CallExpr       :: Task<i64>
+  expr 31:13    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 31:20    LambdaExpr     :: fn() -> i64
+  expr 31:26    CallExpr       :: i64
+  expr 31:26    FieldExpr      :: fn() -> i64
+  expr 31:26    IdentExpr      :: Box[*]
+  expr 32:16    StructLitExpr  :: Box
+  expr 32:5     IdentExpr      :: Box[*]
+  expr 32:5     IndexExpr      :: Box
+  expr 33:16    StructLitExpr  :: Box
+  expr 33:5     CallExpr       :: void
+  expr 33:5     FieldExpr      :: fn(Box) -> void
+  expr 33:5     IdentExpr      :: Box[*]
+  expr 34:12    CallExpr       :: Cancelled | i64
+  expr 34:12    FallbackExpr   :: i64
+  expr 34:12    FieldExpr      :: fn() -> Cancelled | i64
+  expr 34:12    IdentExpr      :: Task<i64>
+  expr 38:12    CallExpr       :: Box[*]
+  expr 38:12    FieldExpr      :: fn() -> Box[*]
+  expr 38:12    IdentExpr      :: Box[*]
+  expr 39:13    CallExpr       :: Task<i64>
+  expr 39:13    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 39:20    LambdaExpr     :: fn() -> i64
+  expr 39:26    CallExpr       :: i64
+  expr 39:26    FieldExpr      :: fn() -> i64
+  expr 39:26    IdentExpr      :: Box[*]
+  expr 40:16    StructLitExpr  :: Box
+  expr 40:5     CallExpr       :: void
+  expr 40:5     FieldExpr      :: fn(Box) -> void
+  expr 40:5     IdentExpr      :: Box[*]
+  expr 41:10    CallExpr       :: Box | null
+  expr 41:10    FieldExpr      :: fn() -> Box | null
+  expr 41:10    IdentExpr      :: Box[*]
+  expr 42:12    CallExpr       :: Cancelled | i64
+  expr 42:12    FallbackExpr   :: i64
+  expr 42:12    FieldExpr      :: fn() -> Cancelled | i64
+  expr 42:12    IdentExpr      :: Task<i64>
+  expr 46:12    CallExpr       :: i32[*]
+  expr 46:12    FieldExpr      :: fn() -> i32[*]
+  expr 46:12    IdentExpr      :: i32[*]
+  expr 47:13    CallExpr       :: Task<i32>
+  expr 47:13    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 47:20    LambdaExpr     :: fn() -> i32
+  expr 47:26    IdentExpr      :: i32[*]
+  expr 47:26    IndexExpr      :: i32
+  expr 48:5     IdentExpr      :: i32[*]
+  expr 48:5     IndexExpr      :: i32
+  expr 49:5     CallExpr       :: void
+  expr 49:5     FieldExpr      :: fn(i32) -> void
+  expr 49:5     IdentExpr      :: i32[*]
+  expr 50:12    CallExpr       :: Cancelled | i32
+  expr 50:12    FallbackExpr   :: i32
+  expr 50:12    FieldExpr      :: fn() -> Cancelled | i32
+  expr 50:12    IdentExpr      :: Task<i32>
+  expr 55:20    SeqLitExpr     :: Box[*]
+  expr 56:26    SeqLitExpr     :: Task<i32>[*]
+  expr 57:14    RangeExpr      :: Range<i32>
+  expr 58:16    StructLitExpr  :: Box
+  expr 58:27    IdentExpr      :: i32
+  expr 59:20    IdentExpr      :: Box
+  expr 59:9     CallExpr       :: void
+  expr 59:9     FieldExpr      :: fn(Box) -> void
+  expr 59:9     IdentExpr      :: Box[*]
+  expr 60:20    CallExpr       :: Task<i32>
+  expr 60:20    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
+  expr 60:27    LambdaExpr     :: fn() -> i32
+  expr 60:33    BinaryExpr     :: i32
+  expr 60:33    FieldExpr      :: i32
+  expr 60:33    IdentExpr      :: Box
+  expr 60:9     CallExpr       :: void
+  expr 60:9     FieldExpr      :: fn(Task<i32>) -> void
+  expr 60:9     IdentExpr      :: Task<i32>[*]
+  expr 63:17    IdentExpr      :: Task<i32>[*]
+  expr 64:18    CallExpr       :: Cancelled | i32
+  expr 64:18    FallbackExpr   :: i32
+  expr 64:18    FieldExpr      :: fn() -> Cancelled | i32
+  expr 64:18    IdentExpr      :: Task<i32>
+  expr 64:9     BinaryExpr     :: i32
+  expr 64:9     IdentExpr      :: i32
+  expr 66:12    IdentExpr      :: i32
+  expr 70:20    SeqLitExpr     :: Box[*]
+  expr 70:21    StructLitExpr  :: Box
+  expr 71:13    StringLitExpr  :: string
+  expr 71:24    CallExpr       :: i32
+  expr 71:24    IdentExpr      :: fn(Box[]) -> i32
+  expr 71:36    IdentExpr      :: Box[*]
+  expr 71:5     CallExpr       :: void
+  expr 71:5     IdentExpr      :: fn(T) -> void
+  expr 72:13    StringLitExpr  :: string
+  expr 72:24    CallExpr       :: i64
+  expr 72:24    IdentExpr      :: fn(Box[]) -> i64
+  expr 72:37    IdentExpr      :: Box[*]
+  expr 72:5     CallExpr       :: void
+  expr 72:5     IdentExpr      :: fn(T) -> void
+  expr 73:13    StringLitExpr  :: string
+  expr 73:22    CallExpr       :: i64
+  expr 73:22    IdentExpr      :: fn(Box[*]) -> i64
+  expr 73:39    IdentExpr      :: Box[*]
+  expr 73:5     CallExpr       :: void
+  expr 73:5     IdentExpr      :: fn(T) -> void
+  expr 74:13    StringLitExpr  :: string
+  expr 74:22    CallExpr       :: i64
+  expr 74:22    IdentExpr      :: fn(Box[*]) -> i64
+  expr 74:33    IdentExpr      :: Box[*]
+  expr 74:5     CallExpr       :: void
+  expr 74:5     IdentExpr      :: fn(T) -> void
+  expr 75:13    StringLitExpr  :: string
+  expr 75:24    CallExpr       :: i32
+  expr 75:24    IdentExpr      :: fn(i32[*]) -> i32
+  expr 75:32    SeqLitExpr     :: i32[*]
+  expr 75:5     CallExpr       :: void
+  expr 75:5     IdentExpr      :: fn(T) -> void
+  expr 76:13    StringLitExpr  :: string
+  expr 76:21    CallExpr       :: i32
+  expr 76:21    IdentExpr      :: fn() -> i32
+  expr 76:5     CallExpr       :: void
+  expr 76:5     IdentExpr      :: fn(T) -> void
+  expr 87:49    IntrinsicCallExpr :: null | SourceLocation

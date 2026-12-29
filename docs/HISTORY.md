@@ -1683,3 +1683,4 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 
 - [x] **An impl on a trait traps at its first call**, **closed 2026-12-29** (found the same day): refused at the declaration (T3159, ADR 0282); a function that takes the trait serves instead.
 - [x] **An implicit call keeps the narrowings of field chains**, **closed 2026-12-29** (noted 2026-10-16): an operator, an index, an interpolation, a conversion or a `for` whose impl is Vader code ends them as a written call does (ADR 0281).
+- [x] **Two tasks write one object through two arrays**, **closed 2026-12-29** (found 2026-12-22): T3129 through `push`, `push_all`, `clone`, `collect`, a map, a field or a function that copies (ADR 0280). Reading an element while its array grows is accepted.

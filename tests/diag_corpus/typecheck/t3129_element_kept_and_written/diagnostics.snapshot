@@ -1,0 +1,9 @@
+[107:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 106 writes it too ; let each task build and return its own value, and merge them after the joins
+[115:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 114 writes it too ; let each task build and return its own value, and merge them after the joins
+[123:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 122 writes it too ; let each task build and return its own value, and merge them after the joins
+[36:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 35 writes it too ; let each task build and return its own value, and merge them after the joins
+[47:30] error[T3129] value written by several tasks: this writes `box.n` while the task launched at line 46 writes it too ; let each task build and return its own value, and merge them after the joins
+[55:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 54 writes it too ; let each task build and return its own value, and merge them after the joins
+[69:30] error[T3129] value written by several tasks: this writes `box.n` while the task launched at line 63 writes it too ; let each task build and return its own value, and merge them after the joins
+[80:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 79 writes it too ; let each task build and return its own value, and merge them after the joins
+[93:30] error[T3129] value written by several tasks: this writes `boxes[].n` while the task launched at line 92 writes it too ; let each task build and return its own value, and merge them after the joins

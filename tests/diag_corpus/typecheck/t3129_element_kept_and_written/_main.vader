@@ -1,0 +1,141 @@
+// T3129: a value put in an array, a struct or a map stays the same object, so a task
+// that writes it through what keeps it and another that writes it through its first
+// holder write the same value. It holds whoever stores it: the body, a loop, a function
+// that keeps an argument in another, one that returns a copy of an array. Two arrays
+// that hold objects of their own share nothing.
+module "snippet"
+
+import "std/collections"
+import "std/iter"
+import "std/task"
+
+Box :: struct {
+    n: i32
+}
+
+Shelf :: struct {
+    items: Box[*]
+}
+
+// Accepted: each array holds an object of its own.
+apart :: fn() -> void {
+    x: Box[*]: []
+    y: Box[*]: []
+    x.push(Box { .n = 1 })
+    y.push(Box { .n = 1 })
+    first :: launch(() -> { x[0].n = 2 })
+    second :: launch(() -> { y[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+pushed :: fn(boxes: Box[]) -> void {
+    all: Box[*]: []
+    all.push(boxes[0])
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+in_two_arrays :: fn(box: Box) -> void {
+    x: Box[*]: []
+    y: Box[*]: []
+    x.push(box)
+    y.push(box)
+    first :: launch(() -> { x[0].n = 2 })
+    second :: launch(() -> { y[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+in_a_field :: fn(boxes: Box[], shelf: Shelf) -> void {
+    shelf.items.push(boxes[0])
+    first :: launch(() -> { shelf.items[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+in_a_map :: fn(box: Box) -> void {
+    by_name :: Map<string, Box> {}
+    by_name["a"] = box
+    first :: launch(() -> {
+        found :: by_name["a"]
+        if found != null {
+            found.n = 2
+        }
+    })
+    second :: launch(() -> { box.n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+by_a_loop :: fn(boxes: Box[]) -> void {
+    all: Box[*]: []
+    for box in boxes {
+        all.push(box)
+    }
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+keep_first :: fn(all: Box[*], boxes: Box[]) -> void {
+    all.push(boxes[0])
+}
+
+by_a_callee :: fn(boxes: Box[]) -> void {
+    all: Box[*]: []
+    keep_first(all, boxes)
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+copied :: fn(boxes: Box[]) -> Box[*] {
+    out: Box[*]: []
+    out.push_all(boxes)
+    return out
+}
+
+by_a_copy :: fn(boxes: Box[]) -> void {
+    all :: copied(boxes)
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+by_clone :: fn(boxes: Box[]) -> void {
+    all :: boxes.clone()
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+filtered :: fn(boxes: Box[]) -> void {
+    all :: boxes.filter((box) -> box.n > 0).collect()
+    first :: launch(() -> { all[0].n = 2 })
+    second :: launch(() -> { boxes[0].n = 3 })
+    _ :: first.join()
+    _ :: second.join()
+}
+
+main :: fn() -> i32 {
+    boxes :: [Box { .n = 1 }]
+    apart()
+    pushed(boxes)
+    in_two_arrays(boxes[0])
+    in_a_field(boxes, Shelf { .items = [] })
+    in_a_map(boxes[0])
+    by_a_loop(boxes)
+    by_a_callee(boxes)
+    by_a_copy(boxes)
+    by_clone(boxes)
+    filtered(boxes)
+    return 0
+}

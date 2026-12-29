@@ -467,10 +467,16 @@ joining_loop :: fn(
 holds_door_task :: fn(body: TaskBody, door: Door, site: Site, q: i64, source: AST.Expr) -> bool =
     body.shares_root_with_door(door, site, q) || body.walks_handle(door, source)
 
-// Whether the argument `q` of `site` may hold what the call of `door` returns.
+// Whether the argument `q` of `site` may hold what the call of `door` returns: what the
+// result is, or the place a store puts it in, `tasks[]` for `tasks.push(launch(f))`.
 shares_root_with_door :: fn(body: TaskBody, door: Door, site: Site, q: i64) -> bool {
     arg :: site.args[q] else return false
-    held :: body.roots_at(door.site.result)
+    held :: body.roots_at(door.site.result).clone()
+    for store in body.stores.filter((t) -> t.value == door.site.result) {
+        for holder in body.roots_at(store.holder) {
+            held.push(moved(holder, store.path, ROOT) else continue)
+        }
+    }
     return body.roots_at(arg).any_match((r) -> held.any_match((h) -> same_root(h, r)))
 }
 
