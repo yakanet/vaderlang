@@ -17,11 +17,12 @@
 // - the function or the constant a name it writes outside a call settles on ;
 // - the field defaults of a struct a literal it writes builds.
 //
-// The roots are those the lowering keeps (`vader/lower/dce/dce.vader`): the
-// entry's `main`, or every declaration of the entry when it declares none, the
-// tests a load runs, `@extern` functions, and the functions the compiler calls by
-// itself. The walk goes in breadth and keeps the declaration that reached each one
-// first, which gives the chain the diagnostic names, from a root to the use.
+// The roots are the entry's `main`, or what the entry offers when it declares none
+// (`offered_by`), the tests a load runs, `@extern` functions, and the functions the
+// compiler calls by itself. The lowering keeps at least those
+// (`vader/lower/dce/dce.vader`). The walk goes in breadth and keeps the declaration
+// that reached each one first, which gives the chain the diagnostic names, from a
+// root to the use.
 
 module "vader/front/effects"
 
@@ -266,7 +267,7 @@ name_span :: fn(e: AST.Expr) -> Span {
 // The declarations the program starts from (see the header).
 roots_of :: fn(project: LoadedProject) -> i64[*] {
     entries: i64[*]: []
-    every: i64[*]: []
+    offered: i64[*]: []
     has_main := false
     for [id, loaded] in project.modules {
         entry :: id == project.entry
@@ -274,7 +275,7 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
         for file in loaded.module.files {
             for d in file.program.decls {
                 if entry {
-                    every.push(d.id)
+                    offered.push_all(offered_by(d))
                 }
                 if d !is AST.FnDecl {
                     continue
@@ -287,9 +288,18 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
         }
     }
     if !project.under_test && !has_main {
-        entries.push_all(every)
+        entries.push_all(offered)
     }
     return entries
+}
+
+// The roots `d` gives an entry with no `main`: none for a function that is private or
+// has no body, else `d` and the members of a trait or an impl.
+offered_by :: fn(d: AST.Decl) -> i64[*] {
+    if d is AST.FnDecl && (d.visibility == .Private || d.body == null) {
+        return []
+    }
+    return [d.id, ...AST.members_of(d).map((m) -> m.id).collect()]
 }
 
 // Whether the program starts at `d`, as the lowering keeps it: an `@extern`
@@ -533,9 +543,49 @@ test_the_tests_of_a_load_that_runs_them_are_its_roots :: fn() -> void {
 }
 
 @test
-test_a_project_with_no_main_uses_all_it_declares :: fn() -> void {
+test_a_project_with_no_main_uses_what_it_exports :: fn() -> void {
     source :: """
         export entry :: fn() -> i32 = hole()
         """
     assert_eq(uses_of_holes(source).len(), 1)
+}
+
+@test
+test_a_private_function_no_export_reaches_uses_nothing :: fn() -> void {
+    source :: """
+        unused :: fn() -> i32 = hole()
+
+        export entry :: fn() -> i32 = 1
+        """
+    assert_eq(uses_of_holes(source).len(), 0)
+}
+
+@test
+test_a_member_of_an_impl_is_offered :: fn() -> void {
+    source :: """
+        through :: fn() -> i32 = hole()
+
+        Square :: struct {}
+
+        export Shape :: trait {
+            sides :: fn(self) -> i32
+        }
+
+        Square implements Shape {
+            sides :: fn(self) -> i32 = through()
+        }
+        """
+    assert_eq(uses_of_holes(source).len(), 1)
+}
+
+@test
+test_an_exported_hole_is_no_use_of_itself :: fn() -> void {
+    source :: """
+        @target
+        export offered :: fn() -> i32
+
+        @target(.Linux)
+        offered :: fn() -> i32 = 2
+        """
+    assert_eq(uses_of_holes(source).len(), 0)
 }
