@@ -66,82 +66,21 @@ infer_match :: fn(
 ) -> Type {
     raw_scrut :: check_expr(e.scrutinee, null, typed, diags)
     scrut_ty :: lift_enum_placeholder(raw_scrut, typed)
-    // `match x :: e { ... }` : the binding IS the narrowing slot, so an EXPRESSION
-    // scrutinee narrows exactly like a named one, which is the whole point of the
-    // form. The resolver minted the binding at the `x` token and registered it in
-    // `idents`, so the symbol is reachable from the MatchExpr alone. The
-    // field-narrow key is empty for a binding : it is a slot, not a chain.
-    scrut :: e.scrutinee
     binding :: e.binding
     bound :: header_symbol(binding, typed)
     if binding != null && bound != null {
         assign_binding_types(binding, scrut_ty, typed, diags)
     }
-    scrut_sym_id    :: if bound is Symbol { bound.id } else { scrutinee_sym_id(scrut, typed) }
-    scrut_field_key :: if bound is Symbol { "" } else { scrutinee_field_key(scrut, typed) }
+    slot :: scrutinee_slot(e.scrutinee, bound, typed)
+    coverage :: coverage_of(scrut_ty)
     arm_types: Type[*]: []
     bodies: AST.Expr[*]: []
     // The types the arms holding a statement give: `never`, or `void`.
     statement_types: Type[*]: []
-    coverage :: MatchCoverage { .scrut = scrut_ty, .remaining = scrut_ty }
-    // The integer type among the scrutinee's (itself, or a union's one integer
-    // variant) and its values no unguarded arm took yet : its literal and range
-    // arms cover it, and once they took every value it is matched.
-    counted :: counted_integer(scrut_ty)
-    whole :: integer_set_of(counted)
-    uncovered := whole
-    // Unions, enums and integer types, whose arms can consume the scrutinee. Any
-    // other scrutinee REQUIRES a wildcard (T3013 says so in as many words), and an
-    // `is P` over it subtracts the whole of `P` here, so on those W0014 would
-    // flag the arm T3013 just demanded.
-    closed_scrutinee :: scrut_ty is UnionType || scrut_ty is EnumType || whole != null
     for arm in e.arms {
-        settle_member_patterns(arm.pattern, scrut_ty, typed, diags)
-        // W0014, nothing is left for this arm to match: a wildcard, or arms
-        // that together consumed the scrutinee, came before it. T3013 asks the
-        // opposite question (is a variant MISSING) and T3040 compares against
-        // the scrutinee's static type, so neither sees a variant covered twice.
-        if closed_scrutinee && (coverage.has_wildcard || coverage.remaining is NeverType) {
-            diags.push(
-                warning(
-                    .UnreachableMatchArm,
-                    arm.pattern.span,
-                    "every value of `${display_type(scrut_ty)}` is already matched above",
-                ),
-            )
-        }
-        check_pattern_bound_exprs(arm.pattern, scrut, scrut_ty, coverage.remaining, typed, diags)
-        // Re-bind the pattern types against the narrowed `remaining`
-        // so the wildcard arm sees only the still-possible
-        // variants ("union − matched").
-        bind_pattern_types(arm.pattern, coverage.remaining, typed, diags)
-        arm_narrow :: arm_narrow_for(arm.pattern, coverage.remaining, counted, uncovered, typed)
-        prev_arm: NarrowSlot | null = null
-        if scrut_sym_id != -1 {
-            if arm_narrow !is null {
-                prev_arm = push_narrow(typed, scrut_sym_id, arm_narrow)
-            }
-        }
-        prev_field: NarrowSlot | null = null
-        if scrut_field_key != "" {
-            if arm_narrow !is null {
-                prev_field = push_field_narrow(typed, scrut_field_key, arm_narrow)
-            }
-        }
-        guard :: arm.guard
-        if guard !is null {
-            got :: check_expr(guard, TY_BOOL, typed, diags)
-            if !is_assignable(got, TY_BOOL) {
-                diags.push(
-                    typecheck_error(
-                        .ConditionMustBeBool,
-                        guard.span,
-                        "match-arm guard must be `bool`, got ${display_type(got)}",
-                    ),
-                )
-            }
-        }
-        arm_type :: check_branch_body(arm.body, expected, typed, diags)
+        check_arm_pattern(coverage, arm.pattern, e.scrutinee, typed, diags)
+        narrowed :: arm_narrow_for(arm.pattern, coverage, typed)
+        arm_type :: check_arm_body(arm, slot, narrowed, expected, typed, diags)
         body :: arm.body
         if body is AST.Expr {
             arm_types.push(arm_type)
@@ -149,105 +88,216 @@ infer_match :: fn(
         } else {
             statement_types.push(arm_type)
         }
-        if scrut_sym_id != -1 {
-            if arm_narrow !is null {
-                pop_narrow(typed, scrut_sym_id, prev_arm)
-            }
-        }
-        if scrut_field_key != "" {
-            if arm_narrow !is null {
-                pop_field_narrow(typed, scrut_field_key, prev_field)
-            }
-        }
-        // A guarded arm (`is T if cond ->`, `_ if cond ->`) matches only when its
-        // guard holds at runtime, so it covers nothing: counting it would silence
-        // T3013 on a match that can still fall through. A literal field in the
-        // pattern (`is P { x: 10 }`) is a guard written inline, and counts the same.
-        guarded :: arm.guard != null || is_constrained(arm.pattern)
-        cover_pattern(coverage, arm.pattern, guarded, typed, diags)
-        if !guarded && counted != null && whole != null && uncovered != null
-            && uncovered.len() > 0 {
-            uncovered = covering(uncovered, whole, arm.pattern, diags)
-            if uncovered.len() == 0 {
-                coverage.remaining = subtract_type_with_impls(coverage.remaining, counted, typed)
-            }
+        cover_arm(coverage, arm, typed, diags)
+    }
+    // T3013: `@partial` / `@unreachable` opt out (the latter asserts the uncovered
+    // variants trap rather than degrade).
+    opted_out :: e.partial || e.unreachable
+    if !coverage.has_wildcard && !opted_out && e.arms.len() > 0 {
+        detail :: uncovered_match_detail(coverage, typed)
+        if detail != null {
+            diags.push(typecheck_error(.NonExhaustiveMatch, e.span, detail))
         }
     }
-    // T3013: non-exhaustive match. `@partial` / `@unreachable` opt out
-    // (the latter asserts the uncovered variants trap rather than degrade).
-    if !coverage.has_wildcard && !e.partial && !e.unreachable && e.arms.len() > 0 {
-        if scrut_ty is UnionType {
-            remaining :: coverage.remaining
-            if !is_never(remaining) {
-                diags.push(typecheck_error(
-                    .NonExhaustiveMatch,
-                    e.span,
-                    uncovered_variant_detail(remaining, scrut_ty, counted, whole, uncovered, typed),
-                ))
-            }
-        } else if scrut_ty is EnumType {
-            missing_variant :: missing_enum_variant_name(scrut_ty, typed, coverage.enum_variants)
-            if missing_variant != "" {
-                diags.push(
-                    typecheck_error(
-                        .NonExhaustiveMatch,
-                        e.span,
-                        "variant .${missing_variant} of ${display_type(scrut_ty)} is not covered",
-                    ),
-                )
-            }
-        } else if scrut_ty is UnresolvedType {
-            // skip: upstream error already surfaced.
-        } else if uncovered != null {
-            if !is_never(coverage.remaining) && uncovered.len() > 0 {
-                detail :: uncovered_detail(uncovered[0], scrut_ty)
-                diags.push(typecheck_error(.NonExhaustiveMatch, e.span, detail))
-            }
-        } else {
-            diags.push(
-                typecheck_error(
-                    .NonExhaustiveMatch,
-                    e.span,
-                    "match on non-union ${display_type(scrut_ty)} requires a wildcard arm",
-                ),
-            )
-        }
-    }
+    reached: Type[*]: [join_branch_types(bodies, arm_types, typed, diags)]
+    reached.push_all(statement_types)
+    result_ty :: union_of_paths(reached)
     // W0005: a wildcard arm on a closed union silences the T3013 check above,
     // so a newly added variant degrades silently into `_` instead of erroring
     // (a silent mis-compile). Any match that CONTRIBUTES A VALUE
     // must enumerate every variant or opt out with `@partial`. This includes the
     // `return`-per-arm form (every arm diverges -> result_ty is `never`), which is
-    // the dominant compiler style and the one that hid the `impl_base_key` /
-    // `bc_type_of` footguns, so `never` is NOT exempt. Only a genuine void
+    // the dominant compiler style, so `never` is NOT exempt. Only a genuine void
     // statement match (`_ -> {}`, side-effects only) and open scrutinees
     // (i32 / string / ...) stay out of scope.
-    reached: Type[*]: [join_branch_types(bodies, arm_types, typed, diags)]
-    reached.push_all(statement_types)
-    result_ty :: union_of_paths(reached)
-    // `has_wildcard` is only set by a wildcard, so it already
-    // implies >= 1 arm: no explicit arm-count guard needed.
-    if coverage.has_wildcard && !e.partial && !e.unreachable && !is_void(result_ty) {
-        if scrut_ty is UnionType || scrut_ty is EnumType {
-            diags.push(
-                warning(
-                    .WildcardOnClosedUnion,
-                    e.span,
-                    "`${display_type(scrut_ty)}`",
-                ),
-            )
-        }
+    if coverage.has_wildcard && !opted_out && !is_void(result_ty)
+        && (scrut_ty is UnionType || scrut_ty is EnumType) {
+        diags.push(warning(.WildcardOnClosedUnion, e.span, "`${display_type(scrut_ty)}`"))
     }
     return result_ty
 }
 
-// What the arms of a match took of its scrutinee so far.
+// ---- arms -----------------------------------------------------------------
+
+/// What each arm narrows: a binding, or a field chain.
+ScrutineeSlot :: struct {
+    /// The binding's symbol ; -1 for a field chain.
+    sym_id: i32 = -1
+    /// The key of the field chain (`field_chain_key`) ; `""` for a binding.
+    field_key: string = ""
+}
+
+// The slot of the scrutinee `scrut`, or of the header's binding `bound` : with
+// `match x :: e { ... }` the binding is the slot, so an expression scrutinee narrows
+// as a named one does. Null for a scrutinee that is neither a name nor a field chain.
+scrutinee_slot :: fn(
+    scrut: AST.Expr,
+    bound: Symbol | null,
+    typed: TypedProgram,
+) -> ScrutineeSlot | null {
+    if bound != null {
+        return ScrutineeSlot { .sym_id = bound.id }
+    }
+    if scrut is AST.IdentExpr {
+        sym :: typed.resolved.idents[scrut.span.hash()] else return null
+        return ScrutineeSlot { .sym_id = sym.id }
+    }
+    if scrut is AST.FieldExpr {
+        key :: field_chain_key(scrut, typed)
+        if key != "" {
+            return ScrutineeSlot { .field_key = key }
+        }
+    }
+    return null
+}
+
+// Check an arm's pattern against what the arms above leave, and type the names it
+// binds. `compared` is the scrutinee as written.
+check_arm_pattern :: fn(
+    coverage: MatchCoverage,
+    pattern: AST.Pattern,
+    compared: AST.Expr,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    settle_member_patterns(pattern, coverage.scrut, typed, diags)
+    // W0014, nothing is left for this arm to match: a wildcard, or arms
+    // that together consumed the scrutinee, came before it. T3013 asks the
+    // opposite question (is a variant MISSING) and T3040 compares against
+    // the scrutinee's static type, so neither sees a variant covered twice.
+    if is_closed(coverage) && (coverage.has_wildcard || coverage.remaining is NeverType) {
+        diags.push(
+            warning(
+                .UnreachableMatchArm,
+                pattern.span,
+                "every value of `${display_type(coverage.scrut)}` is already matched above",
+            ),
+        )
+    }
+    check_pattern_bound_exprs(pattern, compared, coverage.scrut, coverage.remaining, typed, diags)
+    bind_pattern_types(pattern, coverage.remaining, typed, diags)
+}
+
+// Type the guard and the body of `arm`, `slot` narrowed to `narrowed` meanwhile ; the
+// type of the body.
+check_arm_body :: fn(
+    arm: AST.MatchArm,
+    slot: ScrutineeSlot | null,
+    narrowed: Type | null,
+    expected: Type | null,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    pushed: PushedNarrow[*]: []
+    if narrowed != null && slot != null {
+        pushed.push(push_one_narrow(typed, slot.sym_id, slot.field_key, narrowed))
+    }
+    guard :: arm.guard
+    if guard != null {
+        got :: check_expr(guard, TY_BOOL, typed, diags)
+        if !is_assignable(got, TY_BOOL) {
+            diags.push(
+                typecheck_error(
+                    .ConditionMustBeBool,
+                    guard.span,
+                    "match-arm guard must be `bool`, got ${display_type(got)}",
+                ),
+            )
+        }
+    }
+    arm_type :: check_branch_body(arm.body, expected, typed, diags)
+    pop_narrows(pushed, typed)
+    return arm_type
+}
+
+// ---- coverage -------------------------------------------------------------
+
+/// What the arms of a match took of its scrutinee so far.
 MatchCoverage :: struct {
     scrut: Type
     /// What no arm took yet: `never` once they took everything.
     remaining: Type
     has_wildcard: bool = false
     enum_variants: string[*] = []
+    /// Null when the scrutinee has no integer type to count.
+    integers: IntegerCoverage | null = null
+}
+
+/// The values of an integer scrutinee its literal and range arms take one by one.
+IntegerCoverage :: struct {
+    /// The scrutinee's type, or the one integer variant of a union.
+    counted: Type
+    /// Every value of `counted`.
+    whole: Interval[]
+    /// The values no arm took yet.
+    uncovered: Interval[]
+}
+
+// The coverage of a match over `scrut` before its first arm.
+coverage_of :: fn(scrut: Type) -> MatchCoverage = MatchCoverage {
+    .scrut,
+    .remaining = scrut,
+    .integers = integer_coverage(scrut),
+}
+
+// Whether arms can consume the scrutinee : a union, an enum or an integer type. Any
+// other scrutinee requires a wildcard, and an `is P` over it takes the whole of `P`
+// from what is left, so W0014 would flag the arm T3013 demands.
+is_closed :: fn(coverage: MatchCoverage) -> bool =
+    coverage.scrut is UnionType || coverage.scrut is EnumType || coverage.integers != null
+
+// Take from `coverage` what `arm` matches.
+//
+// A guarded arm (`is T if cond ->`, `_ if cond ->`) matches only when its guard
+// holds at run time, so it covers nothing: counting it would silence T3013 on a match
+// that can still fall through. A literal field in the pattern (`is P { x: 10 }`) is a
+// guard written inline, and counts the same.
+cover_arm :: fn(
+    coverage: MatchCoverage,
+    arm: AST.MatchArm,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    guarded :: arm.guard != null || is_constrained(arm.pattern)
+    cover_pattern(coverage, arm.pattern, guarded, typed, diags)
+    integers :: coverage.integers
+    if guarded || integers == null || integers.uncovered.len() == 0 {
+        return
+    }
+    integers.uncovered = covering(integers.uncovered, integers.whole, arm.pattern, diags)
+    if integers.uncovered.len() == 0 {
+        coverage.remaining = subtract_type_with_impls(coverage.remaining, integers.counted, typed)
+    }
+}
+
+// What the arms leave out, as T3013 says it ; null when they cover the scrutinee, and
+// for one whose type an earlier error left unresolved.
+uncovered_match_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> string | null {
+    scrut :: coverage.scrut
+    if scrut is UnresolvedType {
+        return null
+    }
+    if scrut is EnumType {
+        missing :: missing_enum_variant_name(scrut, typed, coverage.enum_variants)
+        if missing == "" {
+            return null
+        }
+        return "variant .${missing} of ${display_type(scrut)} is not covered"
+    }
+    if !is_closed(coverage) {
+        return "match on non-union ${display_type(scrut)} requires a wildcard arm"
+    }
+    if coverage.remaining is NeverType {
+        return null
+    }
+    if scrut is UnionType {
+        return uncovered_variant_detail(coverage, typed)
+    }
+    integers :: coverage.integers
+    if integers == null || integers.uncovered.len() == 0 {
+        return null
+    }
+    return uncovered_detail(integers.uncovered[0], scrut)
 }
 
 // Take from `coverage` what `pattern` matches, checking its `is` tests and variant
@@ -436,53 +486,37 @@ literal_scalar :: fn(e: AST.Expr) -> i64 | null {
     return int_literal_i64(e)
 }
 
-// The integer type whose values a match over `scrut` counts arm by arm : `scrut`
-// itself, or the one integer variant of a union (`Hour` of `Hour | null`) ; null
-// for none, and for a union of several, which a literal would not tell apart.
-counted_integer :: fn(scrut: Type) -> Type | null {
-    if integer_set(scrut) != null {
-        return scrut
-    }
-    if scrut !is UnionType {
-        return null
-    }
-    found: Type | null = null
-    for v in scrut.variants {
-        if integer_set(v) == null {
-            continue
-        }
+// The integer type whose values a match over `scrut` counts arm by arm, none taken
+// yet : `scrut` itself, or the one integer variant of a union (`Hour` of
+// `Hour | null`) ; null for none, and for a union of several, which a literal would
+// not tell apart.
+integer_coverage :: fn(scrut: Type) -> IntegerCoverage | null {
+    found: IntegerCoverage | null = null
+    for counted in union_variants(scrut) else [scrut] {
+        whole :: integer_set(counted) else continue
         if found != null {
             return null
         }
-        found = v
+        found = IntegerCoverage {
+            .counted,
+            .whole,
+            .uncovered = whole,
+        }
     }
     return found
 }
 
-// The values of `counted` (`integer_set`), null when there is none.
-integer_set_of :: fn(counted: Type | null) -> Interval[] | null {
-    if counted == null {
-        return null
-    }
-    return integer_set(counted)
-}
-
 // T3013's detail for a union scrutinee : the first values of its integer variant no
 // arm covers, when arms took some of them, else the variants left.
-uncovered_variant_detail :: fn(
-    remaining: Type,
-    scrut: Type,
-    counted: Type | null,
-    whole: Interval[] | null,
-    uncovered: Interval[] | null,
-    typed: TypedProgram,
-) -> string {
-    if counted != null && whole != null && uncovered != null && took_some(whole, uncovered)
-        && uncovered.len() > 0
-        && !equals_type(subtract_type_with_impls(remaining, counted, typed), remaining) {
-        return uncovered_detail(uncovered[0], counted)
+uncovered_variant_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> string {
+    remaining :: coverage.remaining
+    integers :: coverage.integers
+    if integers != null && took_some(integers.whole, integers.uncovered)
+        && integers.uncovered.len() > 0
+        && !equals_type(subtract_type_with_impls(remaining, integers.counted, typed), remaining) {
+        return uncovered_detail(integers.uncovered[0], integers.counted)
     }
-    return "variant ${display_type(remaining)} of ${display_type(scrut)} is not covered"
+    return "variant ${display_type(remaining)} of ${display_type(coverage.scrut)} is not covered"
 }
 
 // Whether arms took some of the values `whole` : what is left differs from it.
@@ -519,13 +553,6 @@ missing_enum_variant_name :: fn(
         }
     }
     return ""
-}
-
-is_never :: fn(t: Type) -> bool {
-    if t is NeverType {
-        return true
-    }
-    return false
 }
 
 // The type an `is T` pattern denotes.
@@ -595,17 +622,15 @@ member_named :: fn(t: Type, name: string) -> Type | null {
 
 arm_narrow_for :: fn(
     p: AST.Pattern,
-    remaining: Type,
-    counted: Type | null,
-    uncovered: Interval[] | null,
+    coverage: MatchCoverage,
     typed: TypedProgram,
 ) -> Type | null = match p {
     // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
     // range arm an integer scrutinee to its values ; enum-variant and struct
     // patterns carry no slot narrowing.
     is AST.IsPattern -> pattern_type_of(p.ty, typed, scratch_diags())
-    is AST.WildcardPattern -> left_values(remaining, counted, uncovered)
-    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern -> taken_values(p, counted)
+    is AST.WildcardPattern -> left_values(coverage)
+    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern -> taken_values(p, coverage.integers)
     is AST.StructPattern | AST.EnumVariantPattern -> null
 }
 
@@ -613,10 +638,10 @@ arm_narrow_for :: fn(
 // values it takes within `counted`, the hull of an or-pattern's. Null for any
 // other scrutinee, and for a pattern taking no integer value ; `char` and a
 // distinct are not narrowed to a range (`inside_of`).
-taken_values :: fn(p: AST.Pattern, counted: Type | null) -> Type | null {
-    target :: counted else return null
+taken_values :: fn(p: AST.Pattern, integers: IntegerCoverage | null) -> Type | null {
+    counting :: integers else return null
     taken :: arm_values(p) else return null
-    return inside_of(target, RangeType { .bounds = taken })
+    return inside_of(counting.counted, RangeType { .bounds = taken })
 }
 
 // The values `p` takes, as one interval : a literal's or a range's, the hull of an
@@ -639,12 +664,13 @@ arm_values :: fn(p: AST.Pattern) -> Interval | null {
 
 // What the wildcard narrows the scrutinee to : what the arms above leave, the one
 // interval of an integer scrutinee no arm took when that is all that is left.
-left_values :: fn(remaining: Type, counted: Type | null, uncovered: Interval[] | null) -> Type {
-    if counted == null || uncovered == null || uncovered.len() != 1
-        || !equals_type(remaining, counted) {
+left_values :: fn(coverage: MatchCoverage) -> Type {
+    remaining :: coverage.remaining
+    integers :: coverage.integers else return remaining
+    if integers.uncovered.len() != 1 || !equals_type(remaining, integers.counted) {
         return remaining
     }
-    return inside_of(counted, RangeType { .bounds = uncovered[0] }) else remaining
+    return inside_of(integers.counted, RangeType { .bounds = integers.uncovered[0] }) else remaining
 }
 
 is_overlap_checkable :: fn(t: Type) -> bool {
@@ -657,24 +683,6 @@ is_overlap_checkable :: fn(t: Type) -> bool {
         is TraitType      -> return false
         _                 -> return true
     }
-}
-
-scrutinee_sym_id :: fn(scrut: AST.Expr, typed: TypedProgram) -> i32 {
-    if scrut !is AST.IdentExpr {
-        return -1
-    }
-    sym :: typed.resolved.idents[scrut.span.hash()] else return -1
-    return sym.id
-}
-
-/// Build the `${root_sym.id}#path` field-narrow key when the
-/// scrutinee is a `recv.f1.f2....` chain rooted at an `IdentExpr`.
-/// Returns `""` (no narrowing slot) for other scrutinee shapes.
-scrutinee_field_key :: fn(scrut: AST.Expr, typed: TypedProgram) -> string {
-    if scrut !is AST.FieldExpr {
-        return ""
-    }
-    return field_chain_key(scrut, typed)
 }
 
 /// Walk a match-arm pattern and record each binding's type in
