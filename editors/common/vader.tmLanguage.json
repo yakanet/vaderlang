@@ -70,6 +70,12 @@
     "strings": {
       "patterns": [
         {
+          "comment": "Raw text block. Before the other two forms, which would read its opening quotes as `r\"\"` or as a plain `\"\"\"`.",
+          "name": "string.quoted.raw.triple.vader",
+          "begin": "r\"\"\"",
+          "end": "\"\"\""
+        },
+        {
           "name": "string.quoted.triple.vader",
           "begin": "\"\"\"",
           "end": "\"\"\"",
@@ -117,7 +123,22 @@
       "endCaptures": {
         "0": { "name": "punctuation.section.embedded.end.vader" }
       },
+      "patterns": [{ "include": "#embedded-expression" }]
+    },
+    "embedded-expression": {
       "patterns": [
+        {
+          "comment": "A nested pair, so that the `}` of a struct literal does not close the interpolation.",
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": { "name": "punctuation.bracket.curly.vader" }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": { "name": "punctuation.bracket.curly.vader" }
+          },
+          "patterns": [{ "include": "#embedded-expression" }]
+        },
         { "include": "#comments" },
         { "include": "#strings" },
         { "include": "#chars" },
