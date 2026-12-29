@@ -264,6 +264,10 @@ static inline int64_t vader_host_std_core$Runtime$atomic_add__std_task_AtomicInt
 	return vader_atomic_add(a0, a1);
 }
 
+static inline void* vader_host___copy__string__(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
 static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
 	return vader_deep_copy_ref(a0);
 }
