@@ -387,7 +387,7 @@ NOPE: CLibrary: CLibrary { .name = "nosuchlib", .headers = ["nope.h"] }
 @extern(STDIO, "no_such_fn") missing :: fn() -> i32
 
 puts("hi")         // prints hi: puts, from the running process
-cube_root(27.0)    // 3.0: cbrt, from the running process too
+cube_root(27.0)    // about 3.0: cbrt, from the running process too
 f()                // stops the program, naming `f` and the library
 missing()          // stops the program, naming the symbol
 ```

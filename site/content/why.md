@@ -165,18 +165,18 @@ Databases, graphics, compression: much of what a program needs exists in C. Say 
 ```vader
 # module "main"
 # import "std/console"
-// The math library of C, and its `cbrt` function.
+// The math library of C, and its `hypot` function.
 MATH: CLibrary: CLibrary { .headers = ["<math.h>"] }
 
-@extern(MATH, "cbrt")
-cube_root :: fn(x: f64) -> f64
+@extern(MATH, "hypot")
+distance :: fn(x: f64, y: f64) -> f64
 
 main :: fn() -> i32 {
-    println("${cube_root(27.0)}")    // C computes it
+    println("${distance(3.0, 4.0)}")    // C computes it
     return 0
 }
 ```
 
 ```text
-3.0
+5.0
 ```
