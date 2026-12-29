@@ -224,9 +224,9 @@ if [ "$dist" = 1 ]; then
   esac
   out="dist/vader-${os}-${arch}"
 
-  step "[dist] Bundling $out  (vader + lib/ + runtime/c + runtime/wasi + third_party/ + doc-template/)"
+  step "[dist] Bundling $out  (vader + lib/ + runtime/ + third_party/ + doc-template/)"
   rm -rf "$out"
-  mkdir -p "$out/runtime"
+  mkdir -p "$out"
   cp build/vader "$out/vader"
   # `lib/` holds every namespace the toolchain ships FOR CONSUMPTION, copied
   # WHOLE rather than namespace by namespace: a named list silently stops
@@ -235,8 +235,7 @@ if [ "$dist" = 1 ]; then
   # The loader's library probe (`sidecar_root`) finds `<exe>/lib` by the
   # `std/io/io.vader` marker.
   cp -R lib "$out/lib"
-  cp -R runtime/c "$out/runtime/"
-  cp -R runtime/wasi "$out/runtime/"
+  cp -R runtime "$out/runtime"
   cp -R third_party "$out/third_party"
   cp -R tools/doc-site "$out/doc-template"
   rm -rf "$out/doc-template/node_modules" "$out/doc-template/.svelte-kit" "$out/doc-template/build"

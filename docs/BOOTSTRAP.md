@@ -91,7 +91,7 @@ flowchart TD
    tree's own, so the age of the seed never reaches it.
 
 `--dist` then assembles a bundle, `dist/vader-darwin-arm64/` or
-`dist/vader-linux-x64/` for instance: the binary, `lib/`, `runtime/c/` and
+`dist/vader-linux-x64/` for instance: the binary, `lib/`, `runtime/` and
 `third_party/`. The binary looks for `lib/` and `runtime/c/` next to itself, so
 the bundle runs from any directory.
 

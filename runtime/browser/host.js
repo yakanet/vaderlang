@@ -1,3 +1,5 @@
+/// <reference path="./jspi.d.ts" />
+
 // The host of a program `vader build --target=wasi-wasm32` wrote, in the browser:
 // what `wasmtime run` gives it, over files in memory.
 //

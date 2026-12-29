@@ -1,3 +1,5 @@
+/// <reference path="./jspi.d.ts" />
+
 // The threads of the component model, over JavaScript Promise Integration: a
 // thread that waits leaves its WebAssembly stack suspended on a promise.
 //

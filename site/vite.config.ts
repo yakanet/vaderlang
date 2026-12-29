@@ -47,6 +47,8 @@ function runes_of({ filename }: { filename: string }) {
 export default defineConfig({
 	// The page starts the worker of the playground as a module, in `dev` too.
 	worker: { format: 'es' },
+	// The runtime of the browser, which the worker runs the compiler on, is outside the site.
+	server: { fs: { allow: ['../runtime/browser'] } },
 	plugins: [
 		api_references(),
 		sveltekit({

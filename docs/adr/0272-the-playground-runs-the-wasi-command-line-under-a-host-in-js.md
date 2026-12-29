@@ -26,7 +26,7 @@ Probed on 2026-12-29 with Chrome 159 and Firefox 162:
 
 ## Decision
 
-- **A host of our own, in JS** (`site/src/lib/play/host.js`), on the core modules the build
+- **A host of our own, in JS** (`runtime/browser/host.js`), on the core modules the build
   of the site takes out of the component. No `jco`, no change to the compiler.
 - **JavaScript Promise Integration is required.** An older browser is told so.
 - **The whole command line**, on files in memory that hold the library: no entry of its own

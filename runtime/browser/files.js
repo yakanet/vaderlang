@@ -1,4 +1,4 @@
-// The files a program run in the page sees: a tree kept in memory.
+// The files a program sees in a browser: a tree kept in memory.
 
 /**
  * A file. Its bytes are replaced, never changed in place: two trees may share them.

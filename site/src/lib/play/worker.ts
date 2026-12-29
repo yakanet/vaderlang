@@ -2,8 +2,8 @@
 // compiles the program it is sent, then runs it on its VM or writes a stage of it. The page stays free
 // meanwhile, and stops a program by ending the worker.
 
-import { MemoryFiles } from './files.js';
-import { run_program } from './host.js';
+import { MemoryFiles } from '../../../../runtime/browser/files.js';
+import { run_program } from '../../../../runtime/browser/host.js';
 import { own_part, stage_command, type Stage } from './stages.js';
 
 type Job = 'run' | Stage;
