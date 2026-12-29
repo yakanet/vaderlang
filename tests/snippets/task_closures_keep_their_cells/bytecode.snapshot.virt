@@ -78,18 +78,18 @@ data 1 structs 9 0 1
 global 0 2 std/task started.state publishes
 global 1 27 std/task started.instance
 global 2 46 std/task started.gate publishes
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=21 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=7 param_types=25,7,4,15 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
-import 2 wake std_core$Runtime$wake service=wake result_type=1 param_types=7 param_c_out= param_by_address= (i64) -> void
-import 3 sleep_for std_core$Runtime$sleep_for service=sleep_for result_type=1 param_types=7 param_c_out= param_by_address= (i64) -> void
-import 4 current_thread std_core$Runtime$current_thread service=current_thread result_type=7 () -> i64
-import 5 is_cancelled std_core$Runtime$is_cancelled service=is_cancelled result_type=15 () -> bool
-import 6 task_ended std_core$Runtime$task_ended service=task_ended result_type=1 () -> void
-import 7 lock_gates std_core$Runtime$lock_gates service=lock_gates result_type=1 () -> void
-import 8 unlock_gates std_core$Runtime$unlock_gates service=unlock_gates result_type=1 () -> void
-import 9 mutex_lock std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex service=mutex_lock result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
-import 10 mutex_unlock std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
-import 11 mutex_wait std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
+import 0 spawn_thread std_core$Scheduler$spawn_thread service=spawn_thread result_type=7 param_types=25,7,4,15 param_c_out= param_by_address= (ref,i64,string,bool) -> i64
+import 1 wake std_core$Scheduler$wake service=wake result_type=1 param_types=7 param_c_out= param_by_address= (i64) -> void
+import 2 sleep_for std_core$Scheduler$sleep_for service=sleep_for result_type=1 param_types=7 param_c_out= param_by_address= (i64) -> void
+import 3 current_thread std_core$Scheduler$current_thread service=current_thread result_type=7 () -> i64
+import 4 is_cancelled std_core$Scheduler$is_cancelled service=is_cancelled result_type=15 () -> bool
+import 5 task_ended std_core$Scheduler$task_ended service=task_ended result_type=1 () -> void
+import 6 lock_gates std_core$Scheduler$lock_gates service=lock_gates result_type=1 () -> void
+import 7 unlock_gates std_core$Scheduler$unlock_gates service=unlock_gates result_type=1 () -> void
+import 8 mutex_lock std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex service=mutex_lock result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
+import 9 mutex_unlock std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
+import 10 mutex_wait std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=26 param_c_out= param_by_address= (ref) -> void
+import 11 bytes std_core$Runtime$bytes service=bytes result_type=21 param_types=4 param_c_out= param_by_address= (string) -> ref
 import 12 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=7 param_types=27,7 param_c_out= param_by_address= (ref,i64) -> i64
 import 13 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=4 param_types=21 param_c_out= param_by_address= (ref) -> string
 import 14 extern :write system_posix$write$extern_import result_type=7 param_types=2,21,8 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
@@ -2609,7 +2609,7 @@ fn 58 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 11   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -2738,7 +2738,7 @@ end
 
 fn 63 std_task$sleep (i64) -> void
   local.get 0   ; arg 0
-  call.import 3   ; std_core$Runtime$sleep_for
+  call.import 2   ; std_core$Scheduler$sleep_for
   return
 end
 
@@ -2765,16 +2765,16 @@ end
 fn 65 std_task$note_ended (ref,i64,i64) -> void
   local.get 0   ; arg 0
   struct.get 29 0   ; std_task$Group.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.get 29 1   ; std_task$Group.ended
   local.get 1   ; arg 1
   array.push 7   ; i64
   local.get 2   ; arg 2
-  call.import 2   ; std_core$Runtime$wake
+  call.import 1   ; std_core$Scheduler$wake
   local.get 0   ; arg 0
   struct.get 29 0   ; std_task$Group.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -2891,7 +2891,7 @@ fn 70 std_task$start__i32 (ref,string) -> ref
   local.get 2   ; $call_2
   local.get 1   ; arg 1
   bool.const true
-  call.import 1   ; std_core$Runtime$spawn_thread
+  call.import 0   ; std_core$Scheduler$spawn_thread
   local.set 2   ; $call_2
   local.get 3   ; $struct_5
   local.get 2   ; $call_2
@@ -2921,7 +2921,7 @@ fn 72 std_task$run__i32 (ref,ref) -> void
   struct.new 33   ; __defer_env_std_task_7
   make_closure 73 25   ; __defer_std_task_6 fn
   defer.push
-  call.import 5   ; std_core$Runtime$is_cancelled
+  call.import 4   ; std_core$Scheduler$is_cancelled
   if $L0 void
   else
     local.get 1   ; arg 1
@@ -2929,14 +2929,14 @@ fn 72 std_task$run__i32 (ref,ref) -> void
     local.set 2   ; value
     local.get 0   ; arg 0
     struct.get 28 2   ; std_task$Task__i32.mutex
-    call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+    call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
     local.get 0   ; arg 0
     struct.get 28 4   ; std_task$Task__i32.result
     local.get 2   ; value
     array.push 2   ; i32
     local.get 0   ; arg 0
     struct.get 28 2   ; std_task$Task__i32.mutex
-    call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     defer.pop_exec 1
     return
   end $L0
@@ -2960,10 +2960,10 @@ fn 74 std_task$end__i32 (ref) -> void
   local $cast_31 ref
   local $field_32 i64
   local $field_33 i64
-  call.import 6   ; std_core$Runtime$task_ended
+  call.import 5   ; std_core$Scheduler$task_ended
   local.get 0   ; arg 0
   struct.get 28 2   ; std_task$Task__i32.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const true
   struct.set 28 3   ; std_task$Task__i32.ended
@@ -2991,7 +2991,7 @@ fn 74 std_task$end__i32 (ref) -> void
         local.get 5   ; waiter
         struct.get 44 0   ; std_task$Waiter.thread
         ref.cast 7   ; i64
-        call.import 2   ; std_core$Runtime$wake
+        call.import 1   ; std_core$Scheduler$wake
       else
         local.get 1   ; grouped
         local.get 5   ; waiter
@@ -3006,7 +3006,7 @@ fn 74 std_task$end__i32 (ref) -> void
   end $L0
   local.get 0   ; arg 0
   struct.get 28 2   ; std_task$Task__i32.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   local.get 1   ; grouped
   array.len
   local.set 3   ; __for_len_1
@@ -3058,7 +3058,7 @@ fn 75 std_task$join__i32 (ref) -> any
   local __result_2 any
   local.get 0   ; arg 0
   struct.get 28 2   ; std_task$Task__i32.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.new 35   ; __defer_env_std_task_3
   make_closure 76 25   ; __defer_std_task_2 fn
@@ -3068,7 +3068,7 @@ fn 75 std_task$join__i32 (ref) -> any
   ref.cast 15   ; bool
   if $L0 void
   else
-    call.import 4   ; std_core$Runtime$current_thread
+    call.import 3   ; std_core$Scheduler$current_thread
     local.set 1   ; me
     local.get 0   ; arg 0
     struct.get 28 5   ; std_task$Task__i32.waiters
@@ -3094,7 +3094,7 @@ fn 75 std_task$join__i32 (ref) -> any
       else
         local.get 0   ; arg 0
         struct.get 28 2   ; std_task$Task__i32.mutex
-        call.import 11   ; std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex
+        call.import 10   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
         br $L1
       end $L2
     end $L1
@@ -3112,7 +3112,7 @@ fn 76 __defer_std_task_2 (ref) -> void
   local.get 0   ; arg 0
   struct.get 35 0   ; __defer_env_std_task_3.cap_0
   struct.get 28 2   ; std_task$Task__i32.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3295,7 +3295,7 @@ end
 
 fn 84 std_runtime_scheduler$run_gated (ref,ref) -> bool
   local $call_2 i64
-  call.import 4   ; std_core$Runtime$current_thread
+  call.import 3   ; std_core$Scheduler$current_thread
   local.set 2   ; $call_2
   local.get 0   ; arg 0
   local.get 2   ; $call_2
@@ -3334,12 +3334,12 @@ fn 85 __defer_std_runtime_scheduler_0 (ref) -> void
 end
 
 fn 86 std_runtime_scheduler$lock_gates () -> void
-  call.import 7   ; std_core$Runtime$lock_gates
+  call.import 6   ; std_core$Scheduler$lock_gates
   return
 end
 
 fn 87 std_runtime_scheduler$unlock_gates () -> void
-  call.import 8   ; std_core$Runtime$unlock_gates
+  call.import 7   ; std_core$Scheduler$unlock_gates
   return
 end
 
@@ -3349,7 +3349,7 @@ fn 88 std_runtime_scheduler$leave_gate (ref) -> void
   local __for_i_2 i64
   local.get 0   ; arg 0
   struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   bool.const false
   struct.set 47 1   ; std_runtime_scheduler$InitGate.held
@@ -3368,7 +3368,7 @@ fn 88 std_runtime_scheduler$leave_gate (ref) -> void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
       load_slot_i64
-      call.import 2   ; std_core$Runtime$wake
+      call.import 1   ; std_core$Scheduler$wake
       local.get 3   ; __for_i_2
       i64.const 1
       i64.add
@@ -3378,14 +3378,14 @@ fn 88 std_runtime_scheduler$leave_gate (ref) -> void
   end $L0
   local.get 0   ; arg 0
   struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
 fn 89 std_runtime_scheduler$take_gate (ref,i64) -> bool
   local.get 0   ; arg 0
   struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-  call.import 9   ; std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex
+  call.import 8   ; std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex
   local.get 0   ; arg 0
   struct.get 47 1   ; std_runtime_scheduler$InitGate.held
   ref.cast 15   ; bool
@@ -3396,7 +3396,7 @@ fn 89 std_runtime_scheduler$take_gate (ref,i64) -> bool
     call 91   ; std_runtime_scheduler$hold_gate
     local.get 0   ; arg 0
     struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-    call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+    call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
     bool.const true
     return
   end $L0
@@ -3430,7 +3430,7 @@ fn 90 __defer_std_runtime_scheduler_2 (ref) -> void
   local.get 0   ; arg 0
   struct.get 49 0   ; __defer_env_std_runtime_scheduler_3.cap_0
   struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-  call.import 10   ; std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex
+  call.import 9   ; std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex
   return
 end
 
@@ -3464,7 +3464,7 @@ fn 92 std_runtime_scheduler$await_gate (ref,i64) -> void
     if $L1 void
       local.get 0   ; arg 0
       struct.get 47 0   ; std_runtime_scheduler$InitGate.mutex
-      call.import 11   ; std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex
+      call.import 10   ; std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex
       br $L0
     end $L1
   end $L0

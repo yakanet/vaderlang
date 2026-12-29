@@ -118,12 +118,12 @@ const vader_type_info_t vader_type_info_table[23] = {
 	},
 	[7] = { .slot_size = 1 },
 	[8] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
-	},
-	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t), .slot_size = 8,
+	},
+	[9] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
 	[10] = { .slot_size = 1 },
 	[11] = { .slot_size = 8 },
@@ -189,20 +189,20 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
-static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 8u);
-}
-
-static void vader_host_std_core$Runtime$sleep_for(int64_t a0) {
+static void vader_host_std_core$Scheduler$sleep_for(int64_t a0) {
 	vader_scheduler_sleep_for(a0);
 }
 
-static void vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(void* a0) {
+static void vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(void* a0) {
 	vader_scheduler_parking_lock(a0);
 }
 
-static void vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(void* a0) {
+static void vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(void* a0) {
 	vader_scheduler_parking_unlock(a0);
+}
+
+static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
+	return (void*) vader_string_bytes(a0, 9u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -441,7 +441,7 @@ static void std_task$sleep(int64_t l0) {
 	static const vader_gc_shape_t gc_shape = { .nrefs = 0u };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$sleep_for(l0);
+	vader_host_std_core$Scheduler$sleep_for(l0);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
@@ -452,7 +452,7 @@ static void* std_task$shared__AnyObject(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_runtime_scheduler$ParkingLock_t* _a0_obj = (vader_struct_std_runtime_scheduler$ParkingLock_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t));
-	vader_obj_header_init(_a0_obj, 9u);
+	vader_obj_header_init(_a0_obj, 8u);
 	_a0_obj->f_word = (uint32_t) 0;
 	_a0_obj->f_holder = INT64_C(-1);
 	t0 = (void*) _a0_obj;
@@ -472,7 +472,7 @@ static int64_t std_task$locked__AnyObject__i64(void* l0, void* l1) {
 	void* gc_roots[4] = { &t1, &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) l0)->f_guard);
+	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) l0)->f_guard);
 	vader_struct___defer_env_std_task_3_t* _a0_obj = (vader_struct___defer_env_std_task_3_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_3_t));
 	vader_obj_header_init(_a0_obj, 14u);
 	_a0_obj->f_cap_0 = l0;
@@ -491,7 +491,7 @@ static int64_t std_task$locked__AnyObject__i64(void* l0, void* l1) {
 }
 
 static void __defer_std_task_2(void* l0) {
-	vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) ((vader_struct___defer_env_std_task_3_t*) l0)->f_cap_0)->f_guard);
+	vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) ((vader_struct___defer_env_std_task_3_t*) l0)->f_cap_0)->f_guard);
 	return;
 }
 
@@ -501,7 +501,7 @@ static void std_task$locked__AnyObject__void(void* l0, void* l1) {
 	void* gc_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) l0)->f_guard);
+	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) l0)->f_guard);
 	vader_struct___defer_env_std_task_1_t* _a0_obj = (vader_struct___defer_env_std_task_1_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_1_t));
 	vader_obj_header_init(_a0_obj, 16u);
 	_a0_obj->f_cap_0 = l0;
@@ -519,7 +519,7 @@ static void std_task$locked__AnyObject__void(void* l0, void* l1) {
 }
 
 static void __defer_std_task_0(void* l0) {
-	vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) ((vader_struct___defer_env_std_task_1_t*) l0)->f_cap_0)->f_guard);
+	vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Shared__AnyObject_t*) ((vader_struct___defer_env_std_task_1_t*) l0)->f_cap_0)->f_guard);
 	return;
 }
 

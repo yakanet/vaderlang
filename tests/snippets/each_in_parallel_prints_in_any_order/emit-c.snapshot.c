@@ -632,20 +632,20 @@ const vader_type_info_t vader_type_info_table[90] = {
 	},
 	[7] = { .slot_size = 1 },
 	[8] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
-	},
-	[9] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[10] = {
+	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_runtime_scheduler$Mutex_t),
 		.slot_size = 8,
 	},
-	[11] = {
+	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t), .slot_size = 8,
+	},
+	[11] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
 	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_task$AtomicInt_t),
@@ -1029,64 +1029,64 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
-static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes(a0, 8u);
-}
-
-static int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
+static int64_t vader_host_std_core$Scheduler$spawn_thread(void* a0, int64_t a1, vader_string_t a2, bool a3) {
 	return vader_scheduler_spawn_thread(a0, a1, a2, a3);
 }
 
-static bool vader_host_std_core$Runtime$take_back(int64_t a0) {
+static bool vader_host_std_core$Scheduler$take_back(int64_t a0) {
 	return vader_scheduler_take_back(a0);
 }
 
-static int64_t vader_host_std_core$Runtime$worker_count(void) {
+static int64_t vader_host_std_core$Scheduler$worker_count(void) {
 	return vader_scheduler_worker_count();
 }
 
-static int64_t vader_host_std_core$Runtime$park_count(void) {
+static int64_t vader_host_std_core$Scheduler$park_count(void) {
 	return vader_scheduler_park_count();
 }
 
-static void vader_host_std_core$Runtime$wake(int64_t a0) {
+static void vader_host_std_core$Scheduler$wake(int64_t a0) {
 	vader_scheduler_wake(a0);
 }
 
-static void vader_host_std_core$Runtime$cancel_thread(int64_t a0) {
+static void vader_host_std_core$Scheduler$cancel_thread(int64_t a0) {
 	vader_scheduler_cancel(a0);
 }
 
-static int64_t vader_host_std_core$Runtime$current_thread(void) {
+static int64_t vader_host_std_core$Scheduler$current_thread(void) {
 	return vader_scheduler_current();
 }
 
-static bool vader_host_std_core$Runtime$is_cancelled(void) {
+static bool vader_host_std_core$Scheduler$is_cancelled(void) {
 	return vader_scheduler_is_cancelled();
 }
 
-static void vader_host_std_core$Runtime$task_ended(void) {
+static void vader_host_std_core$Scheduler$task_ended(void) {
 	vader_scheduler_task_ended();
 }
 
-static void vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
+static void vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(void* a0) {
 	vader_scheduler_mutex_lock(a0);
 }
 
-static void vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
+static void vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(void* a0) {
 	vader_scheduler_mutex_unlock(a0);
 }
 
-static void vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
+static void vader_host_std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex(void* a0) {
 	vader_scheduler_mutex_wait(a0);
 }
 
-static void vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(void* a0) {
+static void vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(void* a0) {
 	vader_scheduler_parking_lock(a0);
 }
 
-static void vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(void* a0) {
+static void vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(void* a0) {
 	vader_scheduler_parking_unlock(a0);
+}
+
+static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
+	return (void*) vader_string_bytes(a0, 11u);
 }
 
 static int64_t vader_host_std_core$Runtime$atomic_load__std_task_AtomicInt(void* a0) {
@@ -1425,7 +1425,7 @@ static void* std_task$start_fork__AnyObject(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_runtime_scheduler$Mutex_t* _a0_obj = (vader_struct_std_runtime_scheduler$Mutex_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$Mutex_t));
-	vader_obj_header_init(_a0_obj, 10u);
+	vader_obj_header_init(_a0_obj, 9u);
 	_a0_obj->f_word = (uint32_t) 0;
 	l1 = (void*) _a0_obj;
 	vader_array_t* _a1_arr = vader_array_new(79u, 0u, VADER_ARRAY_KIND_REF, 16u);
@@ -1444,11 +1444,11 @@ static void* std_task$start_fork__AnyObject(void* l0) {
 	_a3_obj->f_cap_0 = l1;
 	t0 = (void*) _a3_obj;
 	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 9u);
+	vader_obj_header_init(_a4_closure, 8u);
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_46;
 	_a4_closure->env = t0;
 	t0 = (void*) _a4_closure;
-	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u, true);
+	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, INT64_C(-1), 0u, true);
 	((vader_struct_std_task$Fork__AnyObject_t*) l1)->f_thread = l3;
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1468,7 +1468,7 @@ static void* std_task$start_fork__bool(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_runtime_scheduler$Mutex_t* _a0_obj = (vader_struct_std_runtime_scheduler$Mutex_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$Mutex_t));
-	vader_obj_header_init(_a0_obj, 10u);
+	vader_obj_header_init(_a0_obj, 9u);
 	_a0_obj->f_word = (uint32_t) 0;
 	l1 = (void*) _a0_obj;
 	vader_array_t* _a1_arr = vader_array_new(77u, 0u, VADER_ARRAY_KIND_BOOL, 5u);
@@ -1487,11 +1487,11 @@ static void* std_task$start_fork__bool(void* l0) {
 	_a3_obj->f_cap_0 = l1;
 	t0 = (void*) _a3_obj;
 	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 9u);
+	vader_obj_header_init(_a4_closure, 8u);
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_38;
 	_a4_closure->env = t0;
 	t0 = (void*) _a4_closure;
-	l3 = vader_host_std_core$Runtime$spawn_thread(t0, INT64_C(-1), 0u, true);
+	l3 = vader_host_std_core$Scheduler$spawn_thread(t0, INT64_C(-1), 0u, true);
 	((vader_struct_std_task$Fork__bool_t*) l1)->f_thread = l3;
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1515,19 +1515,19 @@ static void std_task$run_fork__AnyObject(void* l0) {
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_56;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	t1 = vader_host_std_core$Runtime$is_cancelled();
+	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!(t1)) {
 		vader_fn_t* _a2_fnobj = (vader_fn_t*) ((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_entry;
 		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
 		l1 = t2.payload.obj;
-		vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 		vader_array_push_ref((vader_array_t*) ((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_result, l1);
-		vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 		vader_defer_pop_exec(1u);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
@@ -1554,19 +1554,19 @@ static void std_task$run_fork__bool(void* l0) {
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_50;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	t1 = vader_host_std_core$Runtime$is_cancelled();
+	t1 = vader_host_std_core$Scheduler$is_cancelled();
 	if (!(t1)) {
 		vader_fn_t* _a2_fnobj = (vader_fn_t*) ((vader_struct_std_task$Fork__bool_t*) l0)->f_entry;
 		t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
 		l1 = t2.payload.b;
-		vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 		vader_array_push_bool((vader_array_t*) ((vader_struct_std_task$Fork__bool_t*) l0)->f_result, l1);
-		vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 		vader_defer_pop_exec(1u);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
@@ -1585,17 +1585,17 @@ static void std_task$end_fork__AnyObject(void* l0) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$task_ended();
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$task_ended();
+	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 	((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_ended = true;
 	t0 = ((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_waiter;
 	if ((t0 >= INT64_C(0))) {
 		t0 = ((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_waiter;
-		vader_host_std_core$Runtime$wake(t0);
-		vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$wake(t0);
+		vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
@@ -1605,17 +1605,17 @@ static void std_task$end_fork__bool(void* l0) {
 	void* gc_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$task_ended();
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$task_ended();
+	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 	((vader_struct_std_task$Fork__bool_t*) l0)->f_ended = true;
 	t0 = ((vader_struct_std_task$Fork__bool_t*) l0)->f_waiter;
 	if ((t0 >= INT64_C(0))) {
 		t0 = ((vader_struct_std_task$Fork__bool_t*) l0)->f_waiter;
-		vader_host_std_core$Runtime$wake(t0);
-		vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+		vader_host_std_core$Scheduler$wake(t0);
+		vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
@@ -1628,7 +1628,7 @@ static bool std_task$finish_fork__bool(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_task$Fork__bool_t*) l0)->f_thread;
-	t1 = vader_host_std_core$Runtime$take_back(t0);
+	t1 = vader_host_std_core$Scheduler$take_back(t0);
 	if (t1) {
 		vader_fn_t* _a0_fnobj = (vader_fn_t*) ((vader_struct_std_task$Fork__bool_t*) l0)->f_entry;
 		t2 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
@@ -1638,8 +1638,8 @@ static bool std_task$finish_fork__bool(void* l0) {
 	std_task$wait_for_fork__bool(l0);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_task$Fork__bool_t*) l0)->f_result));
 	if (t0 == INT64_C(0)) {
-		t0 = vader_host_std_core$Runtime$current_thread();
-		vader_host_std_core$Runtime$cancel_thread(t0);
+		t0 = vader_host_std_core$Scheduler$current_thread();
+		vader_host_std_core$Scheduler$cancel_thread(t0);
 	}
 	vader_array_t* _a1_slotarr = ((vader_array_t*) ((vader_struct_std_task$Fork__bool_t*) l0)->f_result);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
@@ -1659,7 +1659,7 @@ static void* std_task$finish_fork__std_task_Folded_bool___(void* l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_task$Fork__std_task_Folded_bool____t*) l0)->f_thread;
-	t1 = vader_host_std_core$Runtime$take_back(t0);
+	t1 = vader_host_std_core$Scheduler$take_back(t0);
 	if (t1) {
 		vader_fn_t* _a0_fnobj = (vader_fn_t*) ((vader_struct_std_task$Fork__std_task_Folded_bool____t*) l0)->f_entry;
 		t2 = ((vader_fn_erased_sig_0_t) _a0_fnobj->code)(_a0_fnobj->env);
@@ -1669,8 +1669,8 @@ static void* std_task$finish_fork__std_task_Folded_bool___(void* l0) {
 	std_task$wait_for_fork__AnyObject(l0);
 	t0 = vader_array_length(((vader_array_t*) ((vader_struct_std_task$Fork__std_task_Folded_bool____t*) l0)->f_result));
 	if (t0 == INT64_C(0)) {
-		t0 = vader_host_std_core$Runtime$current_thread();
-		vader_host_std_core$Runtime$cancel_thread(t0);
+		t0 = vader_host_std_core$Scheduler$current_thread();
+		vader_host_std_core$Scheduler$cancel_thread(t0);
 	}
 	vader_array_t* _a1_slotarr = ((vader_array_t*) ((vader_struct_std_task$Fork__std_task_Folded_bool____t*) l0)->f_result);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
@@ -1687,23 +1687,23 @@ static void std_task$wait_for_fork__AnyObject(void* l0) {
 	void* gc_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 	vader_struct___defer_env_std_task_59_t* _a0_obj = (vader_struct___defer_env_std_task_59_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_59_t));
 	vader_obj_header_init(_a0_obj, 28u);
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_58;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	l1 = vader_host_std_core$Runtime$current_thread();
+	l1 = vader_host_std_core$Scheduler$current_thread();
 	((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_waiter = l1;
 	for (;;) {
 		t1 = ((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_ended;
 		if (!(t1)) {
-			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
+			vader_host_std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) l0)->f_mutex);
 			VADER_POLL()
 			continue;
 		}
@@ -1714,7 +1714,7 @@ static void std_task$wait_for_fork__AnyObject(void* l0) {
 }
 
 static void __defer_std_task_58(void* l0) {
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) ((vader_struct___defer_env_std_task_59_t*) l0)->f_cap_0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__AnyObject_t*) ((vader_struct___defer_env_std_task_59_t*) l0)->f_cap_0)->f_mutex);
 	return;
 }
 
@@ -1726,23 +1726,23 @@ static void std_task$wait_for_fork__bool(void* l0) {
 	void* gc_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_lock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 	vader_struct___defer_env_std_task_53_t* _a0_obj = (vader_struct___defer_env_std_task_53_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_53_t));
 	vader_obj_header_init(_a0_obj, 29u);
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_52;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	l1 = vader_host_std_core$Runtime$current_thread();
+	l1 = vader_host_std_core$Scheduler$current_thread();
 	((vader_struct_std_task$Fork__bool_t*) l0)->f_waiter = l1;
 	for (;;) {
 		t1 = ((vader_struct_std_task$Fork__bool_t*) l0)->f_ended;
 		if (!(t1)) {
-			vader_host_std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
+			vader_host_std_core$Scheduler$mutex_wait__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) l0)->f_mutex);
 			VADER_POLL()
 			continue;
 		}
@@ -1753,7 +1753,7 @@ static void std_task$wait_for_fork__bool(void* l0) {
 }
 
 static void __defer_std_task_52(void* l0) {
-	vader_host_std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) ((vader_struct___defer_env_std_task_53_t*) l0)->f_cap_0)->f_mutex);
+	vader_host_std_core$Scheduler$mutex_unlock__std_runtime_scheduler_Mutex(((vader_struct_std_task$Fork__bool_t*) ((vader_struct___defer_env_std_task_53_t*) l0)->f_cap_0)->f_mutex);
 	return;
 }
 
@@ -1902,13 +1902,13 @@ static void* std_task$take_from__i64(void* l0, void* l1, int64_t l2, int64_t l3)
 	void* gc_roots[4] = { &l0, &l1, &l8, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) l0)->f_guard);
+	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) l0)->f_guard);
 	vader_struct___defer_env_std_task_43_t* _a0_obj = (vader_struct___defer_env_std_task_43_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_43_t));
 	vader_obj_header_init(_a0_obj, 42u);
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_42;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -1941,7 +1941,7 @@ static void* std_task$take_from__i64(void* l0, void* l1, int64_t l2, int64_t l3)
 }
 
 static void __defer_std_task_42(void* l0) {
-	vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) ((vader_struct___defer_env_std_task_43_t*) l0)->f_cap_0)->f_guard);
+	vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) ((vader_struct___defer_env_std_task_43_t*) l0)->f_cap_0)->f_guard);
 	return;
 }
 
@@ -1954,13 +1954,13 @@ static void* std_task$take_from__string(void* l0, void* l1, int64_t l2, int64_t 
 	void* gc_roots[4] = { &l0, &l1, &l8, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	vader_host_std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) l0)->f_guard);
+	vader_host_std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) l0)->f_guard);
 	vader_struct___defer_env_std_task_35_t* _a0_obj = (vader_struct___defer_env_std_task_35_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_35_t));
 	vader_obj_header_init(_a0_obj, 45u);
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 9u);
+	vader_obj_header_init(_a1_closure, 8u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_34;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -1993,7 +1993,7 @@ static void* std_task$take_from__string(void* l0, void* l1, int64_t l2, int64_t 
 }
 
 static void __defer_std_task_34(void* l0) {
-	vader_host_std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) ((vader_struct___defer_env_std_task_35_t*) l0)->f_cap_0)->f_guard);
+	vader_host_std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock(((vader_struct_std_task$Cursor_t*) ((vader_struct___defer_env_std_task_35_t*) l0)->f_cap_0)->f_guard);
 	return;
 }
 
@@ -2283,7 +2283,7 @@ static bool std_task$gather__i64__bool(void* l0, void* l1) {
 	void* gc_roots[5] = { &l0, &l1, &l4, &t0, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l2 = vader_host_std_core$Runtime$worker_count();
+	l2 = vader_host_std_core$Scheduler$worker_count();
 	if (!(((vader_struct_std_task$Parallel__i64_t*) l0)->f_pull == NULL)) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__i64(l0, l3);
@@ -2318,7 +2318,7 @@ static bool std_task$gather__string__bool(void* l0, void* l1) {
 	void* gc_roots[5] = { &l0, &l1, &l4, &t0, &t3 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l2 = vader_host_std_core$Runtime$worker_count();
+	l2 = vader_host_std_core$Scheduler$worker_count();
 	if (!(((vader_struct_std_task$Parallel__string_t*) l0)->f_pull == NULL)) {
 		l3 = std_task$lanes_for(l2);
 		l3 = std_task$within_at_most__string(l0, l3);
@@ -2399,7 +2399,7 @@ static void* std_task$in_lanes__i64(void* l0, int64_t l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_runtime_scheduler$ParkingLock_t* _a0_obj = (vader_struct_std_runtime_scheduler$ParkingLock_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t));
-	vader_obj_header_init(_a0_obj, 11u);
+	vader_obj_header_init(_a0_obj, 10u);
 	_a0_obj->f_word = (uint32_t) 0;
 	_a0_obj->f_holder = INT64_C(-1);
 	t0 = (void*) _a0_obj;
@@ -2461,7 +2461,7 @@ static void* std_task$in_lanes__string(void* l0, int64_t l1) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_runtime_scheduler$ParkingLock_t* _a0_obj = (vader_struct_std_runtime_scheduler$ParkingLock_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t));
-	vader_obj_header_init(_a0_obj, 11u);
+	vader_obj_header_init(_a0_obj, 10u);
 	_a0_obj->f_word = (uint32_t) 0;
 	_a0_obj->f_holder = INT64_C(-1);
 	t0 = (void*) _a0_obj;
@@ -2931,7 +2931,7 @@ static void* std_task$lane__i64__bool(void* l0) {
 			l5 = t1.payload.obj;
 			if (l5 == NULL) break;
 			l4 = l5;
-			l6 = vader_host_std_core$Runtime$park_count();
+			l6 = vader_host_std_core$Scheduler$park_count();
 			l8 = l0;
 			l9 = ((vader_struct_std_task$Pulled__i64_t*) l4)->f_elements;
 			l10 = ((vader_struct_std_task$Run__i64__bool_t*) l8)->f_fold;
@@ -2954,7 +2954,7 @@ static void* std_task$lane__i64__bool(void* l0) {
 			vader_array_push_ref((vader_array_t*) l1, l16);
 			t0 = std_task$is_full__i64__bool(l0);
 			if (t0) {
-				t2 = vader_host_std_core$Runtime$park_count();
+				t2 = vader_host_std_core$Scheduler$park_count();
 				l17 = t2 != l6;
 			} else {
 				l17 = false;
@@ -3010,7 +3010,7 @@ static void* std_task$lane__string__bool(void* l0) {
 			l5 = t1.payload.obj;
 			if (l5 == NULL) break;
 			l4 = l5;
-			l6 = vader_host_std_core$Runtime$park_count();
+			l6 = vader_host_std_core$Scheduler$park_count();
 			l8 = l0;
 			l9 = ((vader_struct_std_task$Pulled__string_t*) l4)->f_elements;
 			l10 = ((vader_struct_std_task$Run__string__bool_t*) l8)->f_fold;
@@ -3033,7 +3033,7 @@ static void* std_task$lane__string__bool(void* l0) {
 			vader_array_push_ref((vader_array_t*) l1, l16);
 			t0 = std_task$is_full__string__bool(l0);
 			if (t0) {
-				t2 = vader_host_std_core$Runtime$park_count();
+				t2 = vader_host_std_core$Scheduler$park_count();
 				l17 = t2 != l6;
 			} else {
 				l17 = false;
@@ -3092,7 +3092,7 @@ static bool std_task$part__i64__bool(void* l0, int64_t l1, int64_t l2, bool l3) 
 	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t2));
 	l5 = t0.payload.obj;
 	l6 = ((vader_struct_std_task$Fold__i64__bool_t*) ((vader_struct_std_task$Run__i64__bool_t*) l0)->f_fold)->f_stop;
-	l7 = vader_host_std_core$Runtime$park_count();
+	l7 = vader_host_std_core$Scheduler$park_count();
 	l8 = l1;
 	while ((l8 < l2)) {
 		t1 = std_task$load_1(l6);
@@ -3102,7 +3102,7 @@ static bool std_task$part__i64__bool(void* l0, int64_t l1, int64_t l2, bool l3) 
 		if (l3) {
 			t3 = vader_chk_add(i64, l8, INT64_C(1));
 			if ((t3 < l2)) {
-				t3 = vader_host_std_core$Runtime$park_count();
+				t3 = vader_host_std_core$Scheduler$park_count();
 				if (t3 != l7) {
 					l9 = ((vader_struct_std_task$Fold__i64__bool_t*) ((vader_struct_std_task$Run__i64__bool_t*) l0)->f_fold)->f_combine;
 					l10 = ((vader_struct_$Cell_bool_cd2fd49b_t*) l4.payload.obj)->f_value;
@@ -3177,7 +3177,7 @@ static bool std_task$part__string__bool(void* l0, int64_t l1, int64_t l2, bool l
 	t0 = ((vader_fn_erased_sig_1_t) _a4_fnobj->code)(_a4_fnobj->env, vader_ref_box(t2));
 	l5 = t0.payload.obj;
 	l6 = ((vader_struct_std_task$Fold__string__bool_t*) ((vader_struct_std_task$Run__string__bool_t*) l0)->f_fold)->f_stop;
-	l7 = vader_host_std_core$Runtime$park_count();
+	l7 = vader_host_std_core$Scheduler$park_count();
 	l8 = l1;
 	while ((l8 < l2)) {
 		t1 = std_task$load_1(l6);
@@ -3187,7 +3187,7 @@ static bool std_task$part__string__bool(void* l0, int64_t l1, int64_t l2, bool l
 		if (l3) {
 			t3 = vader_chk_add(i64, l8, INT64_C(1));
 			if ((t3 < l2)) {
-				t3 = vader_host_std_core$Runtime$park_count();
+				t3 = vader_host_std_core$Scheduler$park_count();
 				if (t3 != l7) {
 					l9 = ((vader_struct_std_task$Fold__string__bool_t*) ((vader_struct_std_task$Run__string__bool_t*) l0)->f_fold)->f_combine;
 					l10 = ((vader_struct_$Cell_bool_cd2fd49b_t*) l4.payload.obj)->f_value;

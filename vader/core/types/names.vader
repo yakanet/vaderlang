@@ -170,7 +170,7 @@ export TRAIT_INTRINSIC: string: @type_name(Intrinsic)
 export TRAIT_RUNTIME: string: @type_name(Runtime)
 /// `Scheduler`, the services that run threads: each backend serves them, but a
 /// WASM component, which runs an impl.
-export TRAIT_SCHEDULER: string: "Scheduler"
+export TRAIT_SCHEDULER: string: @type_name(Scheduler)
 
 /// `impl_base_key` of a nominal declaration: the symbol ids are unique across
 /// every kind, so the id alone names it.

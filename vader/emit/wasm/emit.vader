@@ -837,21 +837,20 @@ FixedAnswer :: enum {
 
 // The answer of the member `id`, null for a member with no WASM form yet.
 fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
-    // No thread waits unstarted: one is never taken back.
-    .SchedulerTakeBack -> .Zero
-    // The scheduler of a WASI build answers these itself.
-    .SchedulerWorkerCount | .SchedulerParkCount -> .Trap
-    .SchedulerLockGates | .SchedulerUnlockGates
-        | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerParkingLock
-        | .SchedulerParkingUnlock | .SchedulerCurrent | .SchedulerIsCancelled
-        | .SchedulerIsLeaving | .RuntimeCollect | .RuntimeCountAllocations
-        | .RuntimeStatistic -> .Zero
-    .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
-        | .SchedulerTaskEnded | .WatchReadable | .WatchExit | .SchedulerMutexWait
+    .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic -> .Zero
+    // The impl of `Scheduler` a component runs serves these: a call to one left here
+    // comes from a program that loads no scheduler.
+    .SchedulerSpawn | .SchedulerTakeBack | .SchedulerWorkerCount | .SchedulerParkCount
+        | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
+        | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerTaskEnded
+        | .SchedulerLockGates | .SchedulerUnlockGates | .SchedulerMutexLock
+        | .SchedulerMutexUnlock | .SchedulerMutexWait | .SchedulerParkingLock
+        | .SchedulerParkingUnlock -> .Trap
+    .WatchReadable | .WatchExit | .WaitStop | .WaitFor
         | .ChannelAwaitRoom | .ChannelTryRoom | .ChannelSent | .ChannelAwaitMessage
         | .ChannelTryMessage | .ChannelTaken | .ChannelClose
         | .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet
-        | .WaitStop | .WaitFor | .FfiOpen | .FfiOpenPath | .FfiSymbol | .FfiCall | .FfiCallFrame
+        | .FfiOpen | .FfiOpenPath | .FfiSymbol | .FfiCall | .FfiCallFrame
         | .ComptimeSetWorkingDirectory | .CStringAt | .CElementsAt | .CStructAt -> .Trap
     // No `@comptime` evaluation runs in a WASM program: null.
     .ComptimeWorkingDirectory -> .Zero

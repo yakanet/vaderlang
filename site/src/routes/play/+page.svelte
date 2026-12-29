@@ -133,7 +133,7 @@ main :: fn() -> i32 {
 				<div class="text printed" data-play="output"><span class="intro"
 						>Run the program to see what it prints. The compiler and its VM run in this page: nothing
 						is sent to a server. The first run downloads them, about 1.2 MB. Files live in memory for
-						the time of a run. Tasks and calls to C do not work here yet.<noscript
+						the time of a run. Calls to C do not work here.<noscript
 							>The playground needs JavaScript.</noscript
 						></span
 					></div>

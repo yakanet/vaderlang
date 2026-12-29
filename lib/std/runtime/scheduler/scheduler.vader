@@ -14,8 +14,8 @@
 // The runtime serves these, and under the VM the host serves them with its
 // own: a program and the VM that runs it share one scheduler. This module
 // imports nothing but what a WASI build reaches the host through, so any module
-// can sit on it: `std/task` and `std/process` do. A WASI build has no runtime
-// to serve them: `scheduler_wasi.vader` keeps the threads itself.
+// can sit on it: `std/task` and `std/process` do. A WASM component has no
+// runtime to serve them: `component_scheduler.vader` keeps its threads.
 //
 // Over them, the gates of the values built on first use: in a program that
 // loads this module, every `@singleton`, and every constant whose value runs
@@ -48,13 +48,12 @@ module "std/runtime/scheduler"
 /// @param stealable  whether it waits unstarted for any worker to take it, and
 ///                   for `take_back`.
 /// @return           the thread's handle.
-@target
 export spawn_thread :: fn(
     entry: fn() -> void,
     number: i64,
     site: string = "",
     stealable: bool = false,
-) -> i64 = Runtime.spawn_thread(entry, number, site, stealable)
+) -> i64 = Scheduler.spawn_thread(entry, number, site, stealable)
 
 /// Take back `thread`, which the running thread launched stealable: it waits
 /// unstarted on the running thread's worker until a worker takes it, and the
@@ -63,18 +62,15 @@ export spawn_thread :: fn(
 /// @param thread  the handle `spawn_thread` gave back.
 /// @return        true when no worker had started it: it is freed, nothing will
 ///                run it, and its handle names nothing.
-@target
-export take_back :: fn(thread: i64) -> bool = Runtime.take_back(thread)
+export take_back :: fn(thread: i64) -> bool = Scheduler.take_back(thread)
 
 /// How many workers run the program's threads at once: `VADER_THREADS`, by
 /// default one per processor the program may use.
-@target
-export worker_count :: fn() -> i64 = Runtime.worker_count()
+export worker_count :: fn() -> i64 = Scheduler.worker_count()
 
 /// How many times the running thread has parked: what it waited on shows as a
 /// change between two reads.
-@target
-export park_count :: fn() -> i64 = Runtime.park_count()
+export park_count :: fn() -> i64 = Scheduler.park_count()
 
 /// How a report names the task numbered `number`: `task #number`, then where it
 /// was launched unless `site` is empty.
@@ -117,16 +113,14 @@ export thread_name :: fn(number: i64, site: string, fork: bool) -> string {
 ///         would ever wake one. Also when C is running under the park: a
 ///         callback that C called cannot park, since another thread would run
 ///         over the C frames.
-@target
-export park :: fn() -> void = Runtime.park()
+export park :: fn() -> void = Scheduler.park()
 
 /// Make `thread` ready, unless it has ended: a parked thread runs again in its
 /// turn. A thread that wakes itself and then parks lets the ready threads run
 /// first.
 ///
 /// @param thread  the handle of the thread to wake.
-@target
-export wake :: fn(thread: i64) -> void = Runtime.wake(thread)
+export wake :: fn(thread: i64) -> void = Scheduler.wake(thread)
 
 /// Park the running thread for at least `nanos` nanoseconds, while the other
 /// threads run. A zero or negative `nanos` returns at once; a `wake` does not
@@ -138,8 +132,7 @@ export wake :: fn(thread: i64) -> void = Runtime.wake(thread)
 ///
 /// @param nanos  how long to sleep.
 /// @error        as `park`.
-@target
-export sleep_for :: fn(nanos: i64) -> void = Runtime.sleep_for(nanos)
+export sleep_for :: fn(nanos: i64) -> void = Scheduler.sleep_for(nanos)
 
 /// Cancel `thread`: at its next run, it cancels the threads it launched that
 /// have not ended and waits for their ends, then runs its pending defers and
@@ -151,42 +144,26 @@ export sleep_for :: fn(nanos: i64) -> void = Runtime.sleep_for(nanos)
 /// @param thread  the handle of the thread to cancel.
 /// @error         stops the program on the main thread, which cannot be
 ///                cancelled.
-@target
-export cancel_thread :: fn(thread: i64) -> void = Runtime.cancel_thread(thread)
+export cancel_thread :: fn(thread: i64) -> void = Scheduler.cancel_thread(thread)
 
 /// The handle of the running thread. The main thread has one from the start.
-@target
-export current_thread :: fn() -> i64 = Runtime.current_thread()
+export current_thread :: fn() -> i64 = Scheduler.current_thread()
 
 /// Whether the running thread was cancelled: it is unwinding, or it was
 /// cancelled before it started and runs its entry.
-@target
-export is_cancelled :: fn() -> bool = Runtime.is_cancelled()
+export is_cancelled :: fn() -> bool = Scheduler.is_cancelled()
 
 /// Whether `thread` is on its way out, so that `main` returning waits for it
 /// without naming it: it was cancelled, or the thread that launched it is
 /// leaving and a defer of that thread's cancellation did not launch it.
 ///
 /// @param thread  the handle of a thread; one that has ended is not leaving.
-@target
-export is_leaving :: fn(thread: i64) -> bool = Runtime.is_leaving(thread)
+export is_leaving :: fn(thread: i64) -> bool = Scheduler.is_leaving(thread)
 
 /// Say that the running thread's task has ended: whoever waits for it may go on
 /// while the thread still leaves the runtime, and `main` returning meanwhile
 /// waits for the thread without naming it.
-@target
-export task_ended :: fn() -> void = Runtime.task_ended()
-
-/// What `main` returning leaves of the program, its exit code `code`: the
-/// threads still running are cancelled and waited for, and stderr names each
-/// one whose task had not ended, which makes the code 1 when it was 0. A WASI
-/// component's `run` calls it once the entry returns: the compiler reaches it
-/// by its name. Elsewhere the runtime does it, and the code passes through.
-///
-/// @param code  what the entry returned, 0 for an entry that returns nothing.
-/// @return      the code the program exits with.
-@target
-export exit_threads :: fn(code: i32) -> i32 = code
+export task_ended :: fn() -> void = Scheduler.task_ended()
 
 /// Make the running thread's next park end once descriptor `fd` has input to
 /// read, or has reached its end. The watch lasts that one park, which a `wake`
@@ -225,13 +202,13 @@ export Mutex :: struct {
 ///
 /// @param mutex  the mutex of the value whose state the thread reads or writes.
 /// @error        stops the program when the running thread holds a mutex already.
-export lock :: fn(mutex: Mutex) -> void = Runtime.mutex_lock(mutex)
+export lock :: fn(mutex: Mutex) -> void = Scheduler.mutex_lock(mutex)
 
 /// Let go of `mutex`.
 ///
 /// @param mutex  a mutex the running thread holds.
 /// @error        stops the program when the running thread does not hold it.
-export unlock :: fn(mutex: Mutex) -> void = Runtime.mutex_unlock(mutex)
+export unlock :: fn(mutex: Mutex) -> void = Scheduler.mutex_unlock(mutex)
 
 /// Let go of `mutex`, park until a `wake` names the running thread, then take
 /// it back: the wait of a thread that holds a mutex. A wake that comes before
@@ -240,8 +217,7 @@ export unlock :: fn(mutex: Mutex) -> void = Runtime.mutex_unlock(mutex)
 /// defers run: they unwind a body that held it.
 ///
 /// @param mutex  a mutex the running thread holds.
-@target
-export wait :: fn(mutex: Mutex) -> void = Runtime.mutex_wait(mutex)
+export wait :: fn(mutex: Mutex) -> void = Scheduler.mutex_wait(mutex)
 
 /// An exclusive lock over a value several tasks share, which one thread holds
 /// at a time, whichever system thread runs it: a `Shared` has one. A thread
@@ -267,14 +243,14 @@ export ParkingLock :: struct {
 ///
 /// @param parking  the lock of the value the thread reads or writes.
 /// @error          stops the program when the running thread holds a mutex.
-export lock :: fn(parking: ParkingLock) -> void = Runtime.parking_lock(parking)
+export lock :: fn(parking: ParkingLock) -> void = Scheduler.parking_lock(parking)
 
 /// Let go of `parking`, and wake a thread waiting for it.
 ///
 /// @param parking  a lock the running thread holds.
 /// @error          stops the program when the running thread holds no
 ///                 parking lock.
-export unlock :: fn(parking: ParkingLock) -> void = Runtime.parking_unlock(parking)
+export unlock :: fn(parking: ParkingLock) -> void = Scheduler.parking_unlock(parking)
 
 // ---- gates ----------------------------------------------------------------
 
@@ -306,12 +282,12 @@ export InitGate :: struct {
 /// that two threads do not make two. It is a mutex, over every gate.
 ///
 /// @error  stops the program when the running thread holds a mutex.
-export lock_gates :: fn() -> void = Runtime.lock_gates()
+export lock_gates :: fn() -> void = Scheduler.lock_gates()
 
 /// Let go of the lock of the gates.
 ///
 /// @error  stops the program when the running thread does not hold it.
-export unlock_gates :: fn() -> void = Runtime.unlock_gates()
+export unlock_gates :: fn() -> void = Scheduler.unlock_gates()
 
 /// `gate`, or a new gate when there is none yet: the caller then holds the lock
 /// of the gates (`lock_gates`).

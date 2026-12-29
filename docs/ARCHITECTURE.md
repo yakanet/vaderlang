@@ -469,8 +469,8 @@ once by dominator tree ([ADR 0027](adr/0027-the-structurer-places-each-block-onc
 
 ## Intrinsics
 
-What Vader cannot write itself is a member of one of two `std/core` traits (SPEC
-§15 *The `Intrinsic` and `Runtime` traits*), declared without a body
+What Vader cannot write itself is a member of one of three `std/core` traits (SPEC
+§15 *The `Intrinsic`, `Runtime` and `Scheduler` traits*), declared without a body
 ([ADR 0182](adr/0182-intrinsic-holds-the-ops-runtime-the-services.md)):
 
 - a member of `Intrinsic` is an operation the compiler performs in code of its own.
@@ -485,12 +485,19 @@ What Vader cannot write itself is a member of one of two `std/core` traits (SPEC
   `RuntimeService` (`vader/core/bytecode/runtime_service.vader`), which carries what
   may happen during a call (`DuringCall`) and which the VM, the C backend and the
   WASM backend each match exhaustively: each must handle a new service.
+- a member of `Scheduler` is such a service too, one that runs virtual threads. A WASM
+  component has no runtime to serve it: there the lowering turns the call into one of
+  the member of `ComponentScheduler`, an impl in Vader over the threads of the component
+  model (`lib/std/runtime/scheduler/component_scheduler.vader`,
+  `component_member_call` in `vader/lower/intrinsic_member.vader`). A program run by
+  the VM keeps the service, the VM built for WASI included
+  ([ADR 0273](adr/0273-a-wasm-component-runs-its-threads-on-an-impl-of-scheduler.md)).
 
-No two members of the two traits share a name, so a lowered declaration names its
+No two members of the three traits share a name, so a lowered declaration names its
 member by name alone.
 
 A function whose body is one primitive operation on its parameters, in order, a
-member of `Intrinsic` or `Runtime` or a native operator on scalars, is lowered at each call as
+member of one of these traits or a native operator on scalars, is lowered at each call as
 that operation (`vader/front/typecheck/intrinsic_forwarder.vader`,
 `vader/lower/intrinsic_forwarders.vader`): `xs.len()` is `array.len`, `a.add(b)` on
 `i32` is `i32.add`. A debug build keeps the call, so a breakpoint in the function

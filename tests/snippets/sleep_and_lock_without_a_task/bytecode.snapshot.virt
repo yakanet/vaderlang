@@ -7,16 +7,16 @@ type 4 scalar i64
 type 5 scalar string
 type 6 struct std_core$Buffer {  }
 type 7 scalar u8
-type 8 array 7
-type 9 struct std_runtime_scheduler$ParkingLock { word:19,holder:4 }
+type 8 struct std_runtime_scheduler$ParkingLock { word:19,holder:4 }
+type 9 array 7
 type 10 scalar bool
 type 11 ref obj
-type 12 struct std_task$Shared__AnyObject shared { guard:9,value:11 }
+type 12 struct std_task$Shared__AnyObject shared { guard:8,value:11 }
 type 13 fn (11) -> 4
 type 14 struct __defer_env_std_task_3 { cap_0:12 }
 type 15 fn (11) -> 1
 type 16 struct __defer_env_std_task_1 { cap_0:12 }
-type 17 struct std_task$Shared__snippet_Tally shared { guard:9,value:11 }
+type 17 struct std_task$Shared__snippet_Tally shared { guard:8,value:11 }
 type 18 scalar u64
 type 19 scalar u32
 type 20 fn (3) -> 1
@@ -25,11 +25,11 @@ type 22 fn () -> 1
 string 0 "before"
 string 1 "after "
 string 2 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=5 param_c_out= param_by_address= (string) -> ref
-import 1 sleep_for std_core$Runtime$sleep_for service=sleep_for result_type=1 param_types=4 param_c_out= param_by_address= (i64) -> void
-import 2 parking_lock std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock service=parking_lock result_type=1 param_types=9 param_c_out= param_by_address= (ref) -> void
-import 3 parking_unlock std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock service=parking_unlock result_type=1 param_types=9 param_c_out= param_by_address= (ref) -> void
-import 4 extern :write system_posix$write$extern_import result_type=4 param_types=2,8,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 sleep_for std_core$Scheduler$sleep_for service=sleep_for result_type=1 param_types=4 param_c_out= param_by_address= (i64) -> void
+import 1 parking_lock std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock service=parking_lock result_type=1 param_types=8 param_c_out= param_by_address= (ref) -> void
+import 2 parking_unlock std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock service=parking_unlock result_type=1 param_types=8 param_c_out= param_by_address= (ref) -> void
+import 3 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=5 param_c_out= param_by_address= (string) -> ref
+import 4 extern :write system_posix$write$extern_import result_type=4 param_types=2,9,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 5 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$ByteAccess
@@ -285,7 +285,7 @@ fn 7 std_console$write (u8,string) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 3   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -304,7 +304,7 @@ fn 7 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 8   ; u8[]
+      array.slice 9   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
@@ -385,14 +385,14 @@ end
 
 fn 11 std_task$sleep (i64) -> void
   local.get 0   ; arg 0
-  call.import 1   ; std_core$Runtime$sleep_for
+  call.import 0   ; std_core$Scheduler$sleep_for
   return
 end
 
 fn 12 std_task$shared__AnyObject (ref) -> ref
   i32.const 0
   i64.const -1
-  struct.new 9   ; std_runtime_scheduler$ParkingLock
+  struct.new 8   ; std_runtime_scheduler$ParkingLock
   local.get 0   ; arg 0
   struct.new 12   ; std_task$Shared__AnyObject
   return
@@ -402,7 +402,7 @@ fn 13 std_task$locked__AnyObject__i64 (ref,ref) -> i64
   local __result_1 i64
   local.get 0   ; arg 0
   struct.get 12 0   ; std_task$Shared__AnyObject.guard
-  call.import 2   ; std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 1   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 14   ; __defer_env_std_task_3
   make_closure 14 22   ; __defer_std_task_2 fn
@@ -421,14 +421,14 @@ fn 14 __defer_std_task_2 (ref) -> void
   local.get 0   ; arg 0
   struct.get 14 0   ; __defer_env_std_task_3.cap_0
   struct.get 12 0   ; std_task$Shared__AnyObject.guard
-  call.import 3   ; std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 2   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 
 fn 15 std_task$locked__AnyObject__void (ref,ref) -> void
   local.get 0   ; arg 0
   struct.get 12 0   ; std_task$Shared__AnyObject.guard
-  call.import 2   ; std_core$Runtime$parking_lock__std_runtime_scheduler_ParkingLock
+  call.import 1   ; std_core$Scheduler$parking_lock__std_runtime_scheduler_ParkingLock
   local.get 0   ; arg 0
   struct.new 16   ; __defer_env_std_task_1
   make_closure 16 22   ; __defer_std_task_0 fn
@@ -445,7 +445,7 @@ fn 16 __defer_std_task_0 (ref) -> void
   local.get 0   ; arg 0
   struct.get 16 0   ; __defer_env_std_task_1.cap_0
   struct.get 12 0   ; std_task$Shared__AnyObject.guard
-  call.import 3   ; std_core$Runtime$parking_unlock__std_runtime_scheduler_ParkingLock
+  call.import 2   ; std_core$Scheduler$parking_unlock__std_runtime_scheduler_ParkingLock
   return
 end
 

@@ -233,7 +233,7 @@ constant_initialiser :: fn(decl: AST.ConstDecl, sym: Symbol, typed: TypedProgram
     }
 
 // Note what each member of `decl` does when the toolchain implements it
-// (`Intrinsic`, `Runtime`): a member is summarised by its op or its service,
+// (`toolchain_trait_of`): a member is summarised by its op or its service,
 // never a node.
 register_intrinsics :: fn(index: CalleeIndex, decl: AST.TraitDecl, typed: TypedProgram) -> void {
     trait_sym :: toolchain_trait_of(decl, typed) else return
@@ -752,7 +752,6 @@ test_every_member_variant_names_a_member_of_its_trait :: fn() -> void {
         traits.push_all(f.program.decls.filter_is<AST.TraitDecl>().collect())
     }
     ops :: members_of_trait(traits, TRAIT_INTRINSIC)
-    services :: members_of_trait(traits, TRAIT_RUNTIME)
     for id in IntrinsicId {
         member :: member_name(id)
         if member != "" {
@@ -762,7 +761,7 @@ test_every_member_variant_names_a_member_of_its_trait :: fn() -> void {
     for service in RuntimeService {
         member :: service_member(service)
         if member != "" {
-            assert(member in services, member)
+            assert(member in members_of_trait(traits, ServiceFacts(service).trait_name), member)
         }
     }
 }

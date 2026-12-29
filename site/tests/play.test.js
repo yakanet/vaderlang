@@ -243,6 +243,36 @@ const PAGES = /** @type {string[]} */ (fs.readdirSync(BUILD, { recursive: true }
 	.filter((file) => fs.readFileSync(path.join(BUILD, file), 'utf8').includes('class="try"'))
 	.map((file) => path.dirname(file).split(path.sep).join('/'));
 
+test('tasks sleep, trade messages, and end with the program', async () => {
+	const modules = ['std/console', 'std/task', 'std/time'];
+	await start(
+		main(
+			`    slow :: launch(fn() {
+        sleep(50.millis())
+        println("slow")
+    })
+    numbers :: Channel<i32> { .capacity = 1 }
+    sender :: launch(fn() {
+        for n in 1..=3 {
+            numbers.send(n)
+        }
+        numbers.close()
+    })
+    for n in numbers {
+        println(n)
+    }
+    join_all([slow, sender])
+    never :: Channel<i32> { .capacity = 1 }
+    _ :: launch(() -> println(never.receive() is i32))
+    sleep(1.millis())`,
+			modules
+		)
+	);
+	const { stdout, stderr } = await shown();
+	assert.equal(stdout, '1\n2\n3\nslow\n');
+	assert.match(stderr, /still runs when main returns: cancelled/);
+});
+
 test('the pages have programs to try', () => assert.ok(PAGES.length > 0));
 
 for (const name of PAGES) {

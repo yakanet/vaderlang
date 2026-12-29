@@ -2095,7 +2095,7 @@ sum :: fn<T: Add & Zero>(xs: T[]) -> T {
 
 A value of the trait reaches only its instance members, even in a trait that also has static ones. These are errors:
 
-- a static member called on a value, or on the trait itself (`Zero.zero()`), except a member of `Intrinsic` or `Runtime` (§15 *The `Intrinsic` and `Runtime` traits*);
+- a static member called on a value, or on the trait itself (`Zero.zero()`), except a member of a trait the toolchain implements (§15 *The `Intrinsic`, `Runtime` and `Scheduler` traits*);
 - an instance member called on a type;
 - a static member named without being called (`f :: i64.zero`).
 
@@ -2650,7 +2650,7 @@ all :: pieces("abc").collect()                   // error: `collect` keeps each 
 
 The compiler reads from a function's body what it does with each parameter: which parts it assigns, grows or shrinks, keeps past the call or returns. Calls are followed over the whole program: a write at the end of a call chain counts at the call that lends a frozen value.
 
-A member of `Intrinsic` or `Runtime` is described by the compiler, an `@extern` by its `@c(.Writes)` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
+A member of `Intrinsic`, `Runtime` or `Scheduler` is described by the compiler, an `@extern` by its `@c(.Writes)` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
 
 ### No mutability marker
 
@@ -4878,18 +4878,19 @@ Contains :: trait<T> {
 }
 ```
 
-### The `Intrinsic` and `Runtime` traits
+### The `Intrinsic`, `Runtime` and `Scheduler` traits
 
-`std/core` declares two traits the toolchain implements, so a program does not: `X implements Intrinsic` is an error, and so is `X implements Runtime`.
+`std/core` declares three traits the toolchain implements, so a program does not: `X implements Intrinsic` is an error, and so are `X implements Runtime` and `X implements Scheduler`.
 
 - `Intrinsic` holds the operations the compiler performs itself (`byte_len`, `array_push`, `f64_to_bits`).
-- `Runtime` holds the services the interpreter or the native runtime provides (`park`, `collect`, `current_os`).
+- `Runtime` holds the services the interpreter or the native runtime provides (`collect`, `current_os`).
+- `Scheduler` holds the services that run virtual threads (`park`, `wake`).
 
 Their members are static and are called on the trait itself, the only traits whose members are:
 
 ```vader
 export byte_len :: fn(s: string) -> i64 = Intrinsic.byte_len(s)
-export park :: fn() -> void = Runtime.park()
+export park :: fn() -> void = Scheduler.park()
 ```
 
 They are unstable: a program calls the standard library functions that wrap them.

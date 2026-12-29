@@ -479,9 +479,9 @@ test_a_wasm_build_without_a_task_needs_no_threads :: fn() -> void {
 // leave to the system, and under wasmtime it bakes `@comptime` values that read a
 // file and call `std/math`, then runs the program: the files, the environment, the
 // clocks and the console call WASI, which the VM serves with the compiler's own imports,
-// and the math runs the Vader bodies of WASI, there being no libm. `--run` lends the
-// repository as `.`, where `VADER_HOME` points, and the temporary folder under its own
-// path.
+// the tasks run on threads of the compiler, and the math runs the Vader bodies of WASI,
+// there being no libm. `--run` lends the repository as `.`, where `VADER_HOME` points,
+// and the temporary folder under its own path.
 @test
 test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
     dir :: staged(
@@ -496,6 +496,7 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
         import "std/io"
         import "std/math"
         import "std/sort"
+        import "std/task"
         import "std/time"
 
         TEXT :: @comptime read_file_string("data.txt") else panic("no data")
@@ -527,6 +528,27 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
             println("\${exists("made")}")
 
             println("\${read_line() else "none"} \${read_line() else "none"} \${read_line() is IOError}")
+
+            slow :: launch(fn() {
+                sleep(40.millis())
+                println("slow")
+            })
+            quick :: launch(() -> println("quick"))
+            names :: Channel<string> { .capacity = 1 }
+            sender :: launch(fn() {
+                for name in ["ada", "alan", "grace"] {
+                    names.send(name)
+                }
+                names.close()
+            })
+            for name in names {
+                println(name)
+            }
+            join_all([slow, quick, sender])
+            // Still waits when `main` returns: cancelled, and named on stderr.
+            never :: Channel<i32> { .capacity = 1 }
+            _ :: launch(() -> println(never.receive() is i32))
+            sleep(1.millis())
             return 0
         }
         """,
@@ -547,7 +569,6 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
         .timeout = 240.seconds(),
     }
     ran :: run_vader([...build, ...run], options) else panic(ran.message())
-    assert(ran.exit == 0, ran.stdout + ran.stderr)
     assert_eq(
         ran.stdout,
         """
@@ -561,9 +582,16 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
         true true
         false
         one two true
+        quick
+        ada
+        alan
+        grace
+        slow
         """,
     )
     assert("to stderr" in ran.stderr, ran.stderr)
+    assert("still runs when main returns: cancelled" in ran.stderr, ran.stderr)
+    assert_eq(ran.exit, 1)
 }
 
 // Under WASI a relative path resolves against the working directory of the

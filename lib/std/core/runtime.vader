@@ -3,9 +3,12 @@
 // Each backend implements `Runtime` with a state the program does not see: the
 // VM when it interprets the program, the native runtime when it is compiled,
 // the WASM emitter when it targets WASI. No Vader type implements it. Its
-// members are called on the trait itself, `Runtime.park()`, and the standard
-// library wraps the ones a program calls in functions of its own (`park`). What
-// they are is unstable: a program calls the standard library, not these.
+// members are called on the trait itself, `Runtime.collect()`, and the standard
+// library wraps the ones a program calls in functions of its own. What they are
+// is unstable: a program calls the standard library, not these.
+//
+// `Scheduler` holds the services that run threads, apart so that a WASM
+// component, which has no runtime, can have them written in Vader.
 //
 // What may happen during a call to each, which the compiler must account for, is
 // the toolchain's to say (`vader/core/bytecode/runtime_service.vader`).
@@ -36,30 +39,11 @@ export CollectorStatistic :: enum(i32) {
     Allocations,
 }
 
-/// The services the toolchain serves: each backend serves every member, or
-/// refuses the program that calls one it has no form for.
-export Runtime :: trait {
-    // ---- strings and values ---------------------------------------------
-
-    /// The bytes of `s`, a view that aliases the interned string.
-    bytes :: fn(s: string) -> u8[]
-    /// The string that holds the bytes `bs`.
-    bytes_to_string :: fn(bs: u8[]) -> string
-    /// A copy of `value` that shares nothing it can write, walked by the layout
-    /// of each type it reaches: one host per type copied.
-    deep_copy :: fn<T>(value: T) -> T
-
-    // ---- the collector --------------------------------------------------
-
-    /// Run a full collection.
-    collect :: fn() -> void
-    /// The statistic `which` names.
-    collector_statistic :: fn(which: CollectorStatistic) -> i64
-    /// Count every allocation from now on.
-    count_allocations :: fn() -> void
-
-    // ---- threads --------------------------------------------------------
-
+/// The services that run the virtual threads of `std/runtime/scheduler`: the
+/// native runtime and the VM serve each member with threads of their own. A WASM
+/// component has no runtime to: its members are those of the impl the scheduler
+/// holds, `ComponentScheduler`, the only one a module may write.
+export Scheduler :: trait {
     /// Start a thread running `entry`, which a report names `task #number`,
     /// then `(launched at <site>)` unless `site` is empty, and hand back its
     /// handle. The runtime keeps a copy of `site`. A `stealable` thread waits
@@ -89,10 +73,6 @@ export Runtime :: trait {
     is_leaving :: fn(thread: i64) -> bool
     /// The running thread's task has ended.
     task_ended :: fn() -> void
-    /// Wake the parked threads once `fd` has something to read.
-    watch_readable :: fn(fd: i64) -> void
-    /// Wake the parked threads once the child `child` has ended.
-    watch_exit :: fn(child: i64) -> void
     /// Take the lock under which the gate of a value built on first use is made.
     lock_gates :: fn() -> void
     /// Let go of the lock of the gates.
@@ -109,6 +89,32 @@ export Runtime :: trait {
     parking_lock :: fn<T>(lock: T) -> void
     /// Let go of `lock`.
     parking_unlock :: fn<T>(lock: T) -> void
+}
+
+/// The services the toolchain serves: each backend serves every member, or
+/// refuses the program that calls one it has no form for.
+export Runtime :: trait {
+    // ---- strings and values ---------------------------------------------
+
+    /// The bytes of `s`, a view that aliases the interned string.
+    bytes :: fn(s: string) -> u8[]
+    /// The string that holds the bytes `bs`.
+    bytes_to_string :: fn(bs: u8[]) -> string
+    /// A copy of `value` that shares nothing it can write, walked by the layout
+    /// of each type it reaches: one host per type copied.
+    deep_copy :: fn<T>(value: T) -> T
+
+    // ---- the collector --------------------------------------------------
+
+    /// Run a full collection.
+    collect :: fn() -> void
+    /// The statistic `which` names.
+    collector_statistic :: fn(which: CollectorStatistic) -> i64
+    /// Count every allocation from now on.
+    count_allocations :: fn() -> void
+
+    // ---- channels and atomics --------------------------------------------
+
     /// Take the lock of `channel`, a `Channel` of `std/task`, which `std/core`
     /// cannot name, and park until it has room or is closed: the place of the
     /// next message, the lock held ; -1 once closed, the lock let go ; -2 when
@@ -152,6 +158,10 @@ export Runtime :: trait {
     wait_for :: fn(fd: i64, readiness: Readiness, nanos: i64, blocked: bool) -> bool
     /// Forget what the threads parked on `fd` wait for.
     stop_waiting :: fn(fd: i64) -> void
+    /// Wake the parked threads once `fd` has something to read.
+    watch_readable :: fn(fd: i64) -> void
+    /// Wake the parked threads once the child `child` has ended.
+    watch_exit :: fn(child: i64) -> void
 
     // ---- the process ----------------------------------------------------
 

@@ -1,5 +1,9 @@
-// std/runtime/scheduler/scheduler_wasi: the scheduler of a WASI program, over
-// the threads of the component model.
+// std/runtime/scheduler/component_scheduler: the `Scheduler` of a WASM component,
+// over the threads of the component model.
+//
+// A program compiled to a component runs these members where a native one calls the
+// runtime. Under the VM, which serves `Scheduler` itself, nothing reaches them,
+// whatever machine the VM was built for.
 //
 // The host runs the threads (`Runtime.wasm_thread_*`): a thread that
 // suspends lets the threads made ready before it run, in that order; a wait on
@@ -28,7 +32,7 @@ WasiClock :: import "wasi:clocks/monotonic-clock@0.3.0"
 WasiStderr :: import "wasi:cli/stderr@0.3.0"
 
 // What the scheduler keeps of a thread that has not ended.
-WasiThread :: struct {
+ComponentThread :: struct {
     handle: i64
     /// How a report names it, `task #number`; 0 for the main thread. A fork has
     /// the number of the task that launched it.
@@ -63,8 +67,8 @@ WasiThread :: struct {
 
 // The threads that have not ended, the main thread first, in the order they
 // began.
-WasiScheduler :: struct {
-    threads: WasiThread[*] = []
+ComponentThreads :: struct {
+    threads: ComponentThread[*] = []
     next_handle: i64 = 1
     /// `main` returned, and waits for the threads it cancelled.
     exiting: bool = false
@@ -75,156 +79,156 @@ MAIN_THREAD: i64: 0
 
 // The state, made by the main thread: the first to start a thread, or to ask.
 @singleton
-wasi_scheduler :: fn() -> WasiScheduler {
-    main :: WasiThread {
+component_threads :: fn() -> ComponentThreads {
+    main :: ComponentThread {
         .handle = MAIN_THREAD,
         .number = 0,
         .index = Runtime.wasm_thread_index(),
     }
-    return WasiScheduler { .threads = [main] }
+    return ComponentThreads { .threads = [main] }
 }
 
-// One host thread runs every thread, which starts as it is launched: `stealable`
-// changes nothing.
-@target(.Wasi)
-spawn_thread :: fn(
-    entry: fn() -> void,
-    number: i64,
-    site: string = "",
-    stealable: bool = false,
-) -> i64 {
-    s :: wasi_scheduler()
-    launcher :: running(s)
-    fork :: number < 0
-    thread :: WasiThread {
-        .handle = s.next_handle,
-        .number = if fork { launcher.number } else { number },
-        .fork,
-        .site,
-        .parent = launcher.handle,
-        .outlives = launcher.unwinding,
-        .ready = true,
-    }
-    s.next_handle += 1
-    s.threads.push(thread)
-    launcher.children += 1
-    handle :: thread.handle
-    thread.index = Runtime.wasm_thread_new(() -> run_thread(handle, entry))
-    Runtime.wasm_thread_resume_later(thread.index)
-    return handle
-}
+// The threads of a WASM component: what a call to `Scheduler` reaches there. The
+// compiler reaches it by its name.
+@allow_unused
+ComponentScheduler :: struct {}
 
-// A thread starts as it is launched, so none is ever taken back.
-@target(.Wasi)
-take_back :: fn(thread: i64) -> bool = false
-
-// One host thread runs every thread.
-@target(.Wasi)
-worker_count :: fn() -> i64 = 1
-
-@target(.Wasi)
-park_count :: fn() -> i64 = running(wasi_scheduler()).parks
-
-// Run `entry` on the thread `handle`, which ends with it.
-run_thread :: fn(handle: i64, entry: fn() -> void) -> void {
-    defer thread_ended(handle)
-    thread :: thread_of(wasi_scheduler(), handle)
-    if thread != null {
-        thread.ready = false
-    }
-    entry()
-}
-
-@target(.Wasi)
-park :: fn() -> void {
-    me :: running(wasi_scheduler())
-    unwind_if_cancelled(me)
-    me.parks += 1
-    if me.ready {
-        Runtime.wasm_thread_yield()
-    } else {
-        me.suspended = true
-        Runtime.wasm_thread_suspend()
-    }
-    me.ready = false
-    unwind_if_cancelled(me)
-}
-
-@target(.Wasi)
-wake :: fn(thread: i64) -> void {
-    woken :: thread_of(wasi_scheduler(), thread) else return
-    if woken.ready {
-        return
-    }
-    woken.ready = true
-    if woken.suspended {
-        woken.suspended = false
-        Runtime.wasm_thread_resume_later(woken.index)
-    }
-}
-
-@target(.Wasi)
-sleep_for :: fn(nanos: i64) -> void {
-    if nanos <= 0 {
-        return
-    }
-    me :: running(wasi_scheduler())
-    me.parks += 1
-    WasiClock.wait_for(u64(nanos))
-    unwind_if_cancelled(me)
-}
-
-@target(.Wasi)
-cancel_thread :: fn(thread: i64) -> void {
-    if thread == MAIN_THREAD {
-        panic("virtual threads: the main thread cannot be cancelled")
-    }
-    s :: wasi_scheduler()
-    cancelled :: thread_of(s, thread) else return
-    if cancelled.cancelled {
-        return
-    }
-    cancelled.cancelled = true
-    if cancelled.index == Runtime.wasm_thread_index() {
-        unwind(cancelled)
-    }
-    wake(thread)
-}
-
-@target(.Wasi)
-current_thread :: fn() -> i64 = running(wasi_scheduler()).handle
-
-@target(.Wasi)
-is_cancelled :: fn() -> bool = running(wasi_scheduler()).cancelled
-
-@target(.Wasi)
-is_leaving :: fn(thread: i64) -> bool {
-    s :: wasi_scheduler()
-    at := thread
-    for at != MAIN_THREAD {
-        t :: thread_of(s, at) else return false
-        if t.cancelled {
-            return true
+ComponentScheduler implements Scheduler {
+    // One host thread runs every thread, which starts as it is launched: `stealable`
+    // changes nothing.
+    spawn_thread :: fn(
+        entry: fn() -> void,
+        number: i64,
+        site: string,
+        stealable: bool,
+    ) -> i64 {
+        s :: component_threads()
+        launcher :: running(s)
+        fork :: number < 0
+        thread :: ComponentThread {
+            .handle = s.next_handle,
+            .number = if fork { launcher.number } else { number },
+            .fork,
+            .site,
+            .parent = launcher.handle,
+            .outlives = launcher.unwinding,
+            .ready = true,
         }
-        if t.outlives {
-            return false
-        }
-        at = t.parent
+        s.next_handle += 1
+        s.threads.push(thread)
+        launcher.children += 1
+        handle :: thread.handle
+        thread.index = Runtime.wasm_thread_new(() -> run_thread(handle, entry))
+        Runtime.wasm_thread_resume_later(thread.index)
+        return handle
     }
-    return false
+
+    // A thread starts as it is launched, so none is ever taken back.
+    take_back :: fn(thread: i64) -> bool = false
+
+    // One host thread runs every thread.
+    worker_count :: fn() -> i64 = 1
+
+    park_count :: fn() -> i64 = running(component_threads()).parks
+
+    park :: fn() -> void {
+        me :: running(component_threads())
+        unwind_if_cancelled(me)
+        me.parks += 1
+        if me.ready {
+            Runtime.wasm_thread_yield()
+        } else {
+            me.suspended = true
+            Runtime.wasm_thread_suspend()
+        }
+        me.ready = false
+        unwind_if_cancelled(me)
+    }
+
+    wake :: fn(thread: i64) -> void {
+        woken :: thread_of(component_threads(), thread) else return
+        if woken.ready {
+            return
+        }
+        woken.ready = true
+        if woken.suspended {
+            woken.suspended = false
+            Runtime.wasm_thread_resume_later(woken.index)
+        }
+    }
+
+    sleep_for :: fn(nanos: i64) -> void {
+        if nanos <= 0 {
+            return
+        }
+        me :: running(component_threads())
+        me.parks += 1
+        // The component model has no sleep of its own: a clock of the host waits, which
+        // suspends this thread alone.
+        WasiClock.wait_for(u64(nanos))
+        unwind_if_cancelled(me)
+    }
+
+    cancel_thread :: fn(thread: i64) -> void {
+        if thread == MAIN_THREAD {
+            panic("virtual threads: the main thread cannot be cancelled")
+        }
+        s :: component_threads()
+        cancelled :: thread_of(s, thread) else return
+        if cancelled.cancelled {
+            return
+        }
+        cancelled.cancelled = true
+        if cancelled.index == Runtime.wasm_thread_index() {
+            unwind(cancelled)
+        }
+        wake(thread)
+    }
+
+    current_thread :: fn() -> i64 = running(component_threads()).handle
+
+    is_cancelled :: fn() -> bool = running(component_threads()).cancelled
+
+    is_leaving :: fn(thread: i64) -> bool {
+        s :: component_threads()
+        at := thread
+        for at != MAIN_THREAD {
+            t :: thread_of(s, at) else return false
+            if t.cancelled {
+                return true
+            }
+            if t.outlives {
+                return false
+            }
+            at = t.parent
+        }
+        return false
+    }
+
+    task_ended :: fn() -> void {
+        running(component_threads()).task_ended = true
+    }
+
+    // One host thread runs every thread, and nothing parks while it holds a lock: a
+    // mutex is a leaf, and the task check refuses a park under a parking lock. None is
+    // ever contended.
+    lock_gates :: fn() -> void {}
+    unlock_gates :: fn() -> void {}
+    mutex_lock :: fn<T>(mutex: T) -> void {}
+    mutex_unlock :: fn<T>(mutex: T) -> void {}
+    mutex_wait :: fn<T>(mutex: T) -> void = park()
+    parking_lock :: fn<T>(lock: T) -> void {}
+    parking_unlock :: fn<T>(lock: T) -> void {}
 }
 
-@target(.Wasi)
-task_ended :: fn() -> void {
-    running(wasi_scheduler()).task_ended = true
-}
-
-@target(.Wasi)
-wait :: fn(mutex: Mutex) -> void = park()
-
-@target(.Wasi)
+// What `main` returning leaves of the program, its exit code `code`: the
+// threads still running are cancelled and waited for, and stderr names each
+// one whose task had not ended, which makes the code 1 when it was 0. The `run`
+// of a component calls it once the entry returns: the compiler reaches it by its
+// name. Elsewhere the runtime does it.
+@allow_unused
 exit_threads :: fn(code: i32) -> i32 {
-    s :: wasi_scheduler()
+    s :: component_threads()
     if s.threads.len() <= 1 {
         return code
     }
@@ -259,19 +263,29 @@ exit_threads :: fn(code: i32) -> i32 {
 
 // ---- building blocks ------------------------------------------------------
 
+// Run `entry` on the thread `handle`, which ends with it.
+run_thread :: fn(handle: i64, entry: fn() -> void) -> void {
+    defer thread_ended(handle)
+    thread :: thread_of(component_threads(), handle)
+    if thread != null {
+        thread.ready = false
+    }
+    entry()
+}
+
 // The running thread.
-running :: fn(s: WasiScheduler) -> WasiThread {
+running :: fn(s: ComponentThreads) -> ComponentThread {
     index :: Runtime.wasm_thread_index()
     return s.threads.find((t) -> t.index == index)
         else panic("virtual threads: the running thread is unknown to the scheduler")
 }
 
 // The thread `handle`, null once it ended.
-thread_of :: fn(s: WasiScheduler, handle: i64) -> WasiThread | null =
+thread_of :: fn(s: ComponentThreads, handle: i64) -> ComponentThread | null =
     s.threads.find((t) -> t.handle == handle)
 
 // Unwind `me`, the running thread, when it was cancelled and has not begun to.
-unwind_if_cancelled :: fn(me: WasiThread) -> void {
+unwind_if_cancelled :: fn(me: ComponentThread) -> void {
     if me.cancelled && !me.unwinding {
         unwind(me)
     }
@@ -279,9 +293,9 @@ unwind_if_cancelled :: fn(me: WasiThread) -> void {
 
 // Cancel the threads `me`, the running one, launched that have not ended, wait
 // for their ends, then run its defers and end it.
-unwind :: fn(me: WasiThread) -> void {
+unwind :: fn(me: ComponentThread) -> void {
     me.unwinding = true
-    s :: wasi_scheduler()
+    s :: component_threads()
     children :: s.threads.filter((t) -> t.parent == me.handle).map((t) -> t.handle).collect()
     for child in children {
         cancel_thread(child)
@@ -297,7 +311,7 @@ unwind :: fn(me: WasiThread) -> void {
 // The thread `handle` has ended: its launcher stops waiting for it, and so does
 // `main` returning, once it is the last.
 thread_ended :: fn(handle: i64) -> void {
-    s :: wasi_scheduler()
+    s :: component_threads()
     ended :: thread_of(s, handle) else return
     s.threads.remove_where((t) -> t.handle == handle)
     launcher :: thread_of(s, ended.parent)

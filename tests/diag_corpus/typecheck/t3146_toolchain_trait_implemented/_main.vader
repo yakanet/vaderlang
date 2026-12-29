@@ -1,11 +1,16 @@
-// A program implementing `Intrinsic`. The toolchain that runs the program
-// implements it, and a program calls its members on the trait.
+// A program implementing `Intrinsic`, then `Scheduler`. The toolchain that runs the
+// program implements them, and a program calls their members on the trait. The
+// scheduler of the standard library alone may write an impl of `Scheduler`.
 module "snippet"
 
 Fake :: struct {}
 
 Fake implements Intrinsic {
     byte_len :: fn(s: string) -> i64 = 0
+}
+
+Fake implements Scheduler {
+    park :: fn() -> void {}
 }
 
 main :: fn() -> i32 { return 0 }
