@@ -15,7 +15,7 @@ by the playground, the others are pages of the documentation.
 A citation of the reference, `§*Title*`, becomes a link to the page or the section of that
 title, and in the reference a link to a file of the repository leads to its source. One that
 names nothing stops the build. A new page of the reference or of the guides is listed in
-`src/lib/server/reference.js` or `src/lib/server/docs.js`.
+`src/lib/server/reference.ts` or `src/lib/server/docs.ts`.
 
 | Variable | What it names | Without it |
 |---|---|---|

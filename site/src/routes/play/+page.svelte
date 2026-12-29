@@ -1,14 +1,13 @@
-<script>
+<script lang="ts">
+	import type { Snapshot } from '@sveltejs/kit';
 	import Workspace from '#lib/Workspace.svelte';
 
 	let { data } = $props();
 
-	/** @type {Workspace | undefined} */
-	let workspace = $state();
+	let workspace: Workspace | undefined = $state();
 
 	// The program of the reader, there again when they come back to the page.
-	/** @type {import('@sveltejs/kit').Snapshot<string | undefined>} */
-	export const snapshot = {
+	export const snapshot: Snapshot<string | undefined> = {
 		capture: () => workspace?.program_now(),
 		restore: (program) => {
 			if (program !== undefined) workspace?.put_back(program);

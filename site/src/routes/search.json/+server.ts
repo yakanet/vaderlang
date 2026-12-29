@@ -1,4 +1,4 @@
-import { page_href } from '#lib/links.js';
+import { resolve } from '$app/paths';
 import { content_page } from '#lib/server/content.js';
 import { docs_pages } from '#lib/server/docs.js';
 import { page_set } from '#lib/server/pages.js';
@@ -9,7 +9,7 @@ export const prerender = true;
 const download = {
 	...content_page('download.md'),
 	slug: 'download',
-	href: page_href('download'),
+	href: resolve('download/'),
 	title: 'Download',
 	where: 'Guide'
 };

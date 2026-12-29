@@ -1,8 +1,7 @@
-<script>
+<script lang="ts">
 	// The sections of a page.
 
-	/** @type {{ headings: { id: string, title: string }[] }} */
-	let { headings } = $props();
+	let { headings }: { headings: { id: string; title: string }[] } = $props();
 </script>
 
 <nav aria-labelledby="outline-title">

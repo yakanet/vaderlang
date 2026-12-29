@@ -2,47 +2,40 @@
 // program, hidden lines included, after the `#` of the address, which no server is
 // sent.
 
-import { page_href } from '../links.js';
+import type { Token, Tokens } from 'marked';
+import { resolve } from '$app/paths';
 import { fragment_of } from '../play/address.js';
 import { compiled_code, IMPORT, whole_program } from './hidden_lines.js';
 import { HAS_PLAYGROUND, serves } from './playground.js';
 
-/** @typedef {import('marked').Token} Token */
-/** @typedef {import('marked').Tokens.Code} Code */
+type Code = Tokens.Code;
 
-/**
- * The modules the program `source` imports.
- * @param {string} source
- */
-export const imports_of = (source) =>
+/** The modules the program `source` imports. */
+export const imports_of = (source: string) =>
 	source.split('\n').flatMap((line) => IMPORT.exec(line)?.[1] ?? []);
 
 /**
  * Whether the playground runs the program `source`: it calls no C, and imports only what
  * the page serves.
- * @param {string} source
  */
-export function runs_in_page(source) {
+export function runs_in_page(source: string) {
 	if (!HAS_PLAYGROUND || /^@extern\(/m.test(source)) return false;
 	return imports_of(source).every(serves);
 }
 
 // Whether `code` is a build driver, which has no `module` line, shown or hidden, as
 // `is_driver` of `tools/cli_tests/site` tells.
-/** @param {Code} code */
-const is_driver = (code) => !/^module "/m.test(compiled_code(code.text));
+const is_driver = (code: Code) => !/^module "/m.test(compiled_code(code.text));
 
-/** @type {WeakSet<Token>} */
-const playable = new WeakSet();
+const playable: WeakSet<Token> = new WeakSet();
 
 /**
  * Note the code blocks of `tokens` the playground runs, for `try_link`: the programs
  * that stand alone, neither a build driver nor what the driver after them builds, and
  * that need nothing it lacks. The tests of the site run each of them there.
- * @param {Token[]} tokens
  */
-export function find_playable(tokens) {
-	const blocks = /** @type {Code[]} */ (tokens.filter((t) => t.type === 'code' && t.lang === 'vader'));
+export function find_playable(tokens: Token[]) {
+	const blocks = tokens.filter((t) => t.type === 'code' && t.lang === 'vader') as Code[];
 	blocks.forEach((code, i) => {
 		const next = blocks.at(i + 1);
 		if (is_driver(code) || (next && is_driver(next))) return;
@@ -50,13 +43,10 @@ export function find_playable(tokens) {
 	});
 }
 
-/**
- * The link that opens `code` in the playground, "" when it does not run there.
- * @param {Code} code
- */
-export function try_link(code) {
+/** The link that opens `code` in the playground, "" when it does not run there. */
+export function try_link(code: Code) {
 	if (!playable.has(code)) return '';
 	const program = fragment_of(whole_program(code.text));
 	// The prerenderer would look for the fragment among the ids of the page.
-	return `<a class="try" rel="external" href="${page_href('play')}${program}">Try it</a>`;
+	return `<a class="try" rel="external" href="${resolve('play/')}${program}">Try it</a>`;
 }

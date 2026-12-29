@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import DocsPage from '#lib/DocsPage.svelte';
 	import { GITHUB } from '#lib/links.js';
 	import Tabs from '#lib/Tabs.svelte';
@@ -8,8 +8,7 @@
 	let views = $derived(views_of(data.output));
 
 	// The source first; the output beside it, for a program that prints one.
-	/** @param {string} [output] */
-	function views_of(output = '') {
+	function views_of(output: string = '') {
 		if (output === '') return ['Source'];
 		return ['Source', 'Output'];
 	}
@@ -22,7 +21,7 @@
 	<!-- Each sample opens on its source. -->
 	{#key data.href}
 		<Tabs labels={views} label="Program">
-			{#snippet panel(/** @type {number} */ i)}
+			{#snippet panel(i: number)}
 				{#if i === 0}
 					<pre class="code"><code>{@html data.code}</code></pre>
 				{:else}

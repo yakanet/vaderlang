@@ -4,17 +4,16 @@
 
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { API_DIR } from './src/lib/server/repo.js';
 import { file_at, send_file } from './static_files.js';
 
-const base = /** @type {'' | `/${string}`} */ (process.env.BASE_PATH ?? '');
+const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 const OUT = 'build';
 
 // The API references, which `vader doc` builds apart and the host serves beside the site:
 // `dev` serves those built in `API_DIR`.
-/** @returns {import('vite').Plugin} */
-function api_references() {
+function api_references(): Plugin {
 	return {
 		name: 'api-references',
 		configureServer(server) {
@@ -30,8 +29,7 @@ function api_references() {
 
 // Runes for the site's own components; a library keeps the mode it was
 // written in.
-/** @param {{ filename: string }} file */
-function runes_of({ filename }) {
+function runes_of({ filename }: { filename: string }) {
 	if (filename.split(/[/\\]/).includes('node_modules')) return undefined;
 	return true;
 }

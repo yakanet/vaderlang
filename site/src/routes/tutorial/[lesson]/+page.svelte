@@ -1,25 +1,23 @@
-<script>
+<script lang="ts">
+	import type { Snapshot } from '@sveltejs/kit';
 	import { afterNavigate } from '$app/navigation';
-	import { page_href } from '#lib/links.js';
+	import { resolve } from '$app/paths';
 	import PageLinks from '#lib/PageLinks.svelte';
 	import Workspace from '#lib/Workspace.svelte';
 
 	let { data } = $props();
 
-	/** @type {Workspace | undefined} */
-	let workspace = $state();
+	let workspace: Workspace | undefined = $state();
 
 	// The program of the reader, there again when they come back to the page.
-	/** @type {import('@sveltejs/kit').Snapshot<string | undefined>} */
-	export const snapshot = {
+	export const snapshot: Snapshot<string | undefined> = {
 		capture: () => workspace?.program_now(),
 		restore: (program) => {
 			if (program !== undefined) workspace?.put_back(program);
 		}
 	};
 
-	/** @type {HTMLElement} */
-	let lessons;
+	let lessons: HTMLElement;
 	afterNavigate(() => lessons.hidePopover());
 </script>
 
@@ -69,8 +67,8 @@
 					{#if data.next}
 						<a class="button primary" href={data.next.href}>Next: {data.next.label}</a>
 					{:else}
-						That was the last lesson. The <a href={page_href('docs')}>guide</a> goes on with tests, C and
-						WebAssembly, and the <a href={page_href('play')}>playground</a> is yours.
+						That was the last lesson. The <a href={resolve('docs/')}>guide</a> goes on with tests, C and
+						WebAssembly, and the <a href={resolve('play/')}>playground</a> is yours.
 					{/if}
 				</p>
 			</article>

@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { site_href } from '../links.js';
+import { resolve } from '$app/paths';
 import { core_modules } from './component.js';
 import { GRAMMARS } from './highlight.js';
 import { REPO } from './repo.js';
@@ -18,11 +18,8 @@ const LIBRARY_FILE = /(\.vader|\.wit|^LICENSE\.md)$/;
 // system.
 const UNSERVED = /^(?:std\/(?:net|process)$|system\/)/;
 
-/**
- * Whether a program of the page can import the module `name`.
- * @param {string} name
- */
-export function serves(name) {
+/** Whether a program of the page can import the module `name`. */
+export function serves(name: string) {
 	const library = `lib/${name.split('/')[0]}/`;
 	return !UNSERVED.test(name) && !LEFT_OUT.test(library) && fs.existsSync(path.join(REPO, library));
 }
@@ -41,8 +38,7 @@ function compiler_path() {
 
 /** The text of each file of the library, by its path in the repository. */
 function library_texts() {
-	/** @type {Record<string, string>} */
-	const texts = {};
+	const texts: Record<string, string> = {};
 	for (const root of LIBRARY) {
 		for (const entry of fs.readdirSync(path.join(REPO, root), { recursive: true, withFileTypes: true })) {
 			if (!entry.isFile() || !LIBRARY_FILE.test(entry.name)) continue;
@@ -77,16 +73,16 @@ export const TOOLCHAIN = toolchain();
 function toolchain() {
 	if (!HAS_PLAYGROUND) return null;
 	return {
-		files: PLAYGROUND_FILES.map((name) => site_href(`/play/${name}`)),
-		grammars: site_href(`/play/${GRAMMARS_FILE}`)
+		files: PLAYGROUND_FILES.map((name) => resolve(`play/${name}`)),
+		grammars: resolve(`play/${GRAMMARS_FILE}`)
 	};
 }
 
 /** Every file served beside the page. */
 export const SERVED_FILES = [...PLAYGROUND_FILES, GRAMMARS_FILE];
 
-/** @param {string} name  one of `SERVED_FILES`. */
-export function playground_file(name) {
+/** @param name  one of `SERVED_FILES`. */
+export function playground_file(name: string) {
 	if (name === GRAMMARS_FILE) return Response.json(GRAMMARS);
 	if (name === LIBRARY_TEXTS) return Response.json(library_texts());
 	const module = core_modules(fs.readFileSync(COMPILER))[CORE_MODULES.indexOf(name)];

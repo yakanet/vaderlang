@@ -3,8 +3,7 @@
 
 const FRAGMENT = '#program=';
 
-/** @param {string} program */
-export function fragment_of(program) {
+export function fragment_of(program: string) {
 	const bytes = new TextEncoder().encode(program);
 	const base64 = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
 	return FRAGMENT + base64.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');

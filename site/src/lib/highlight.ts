@@ -1,5 +1,5 @@
 // Code to HTML, coloured by the grammars the editors use (`editors/common/`): at build
-// time for the code of the pages (`server/highlight.js`), in the browser for the
+// time for the code of the pages (`server/highlight.ts`), in the browser for the
 // playground (`Workspace.svelte`).
 //
 // Shiki tokenizes with a theme whose colours are keys, not colours: each token
@@ -8,7 +8,7 @@
 // decorator), and the colours live in the site's stylesheet, light and dark. The
 // theme's rules settle which scope wins, as in an editor.
 
-import { createHighlighterCoreSync } from 'shiki/core';
+import { createHighlighterCoreSync, type LanguageRegistration, type ThemeRegistration, type ThemedToken } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 // Each class, its key in the theme, and the scopes it colours.
@@ -25,8 +25,7 @@ const CLASSES = [
 
 const CLASS_OF_KEY = new Map(CLASSES.map((c) => [c.key, c.cls]));
 
-/** @type {import('shiki/core').ThemeRegistration} */
-const THEME = {
+const THEME: ThemeRegistration = {
 	name: 'vader-site',
 	type: 'light',
 	fg: '#000000',
@@ -34,12 +33,10 @@ const THEME = {
 	settings: CLASSES.map((c) => ({ scope: c.scope, settings: { foreground: c.key } }))
 };
 
-/** @param {string} text */
-export const escape_html = (text) =>
+export const escape_html = (text: string) =>
 	text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-/** @param {import('shiki/core').ThemedToken} token */
-function token_html(token) {
+function token_html(token: ThemedToken) {
 	const cls = CLASS_OF_KEY.get(token.color ?? '');
 	const html = escape_html(token.content);
 	if (cls === undefined) return html;
@@ -48,10 +45,9 @@ function token_html(token) {
 
 /**
  * The function that writes code as HTML, each run of one class in a span.
- * @param {import('shiki/core').LanguageRegistration[]} langs  the grammars, each named.
- * @returns {(code: string, lang: string) => string}
+ * @param langs  the grammars, each named.
  */
-export function new_highlighter(langs) {
+export function new_highlighter(langs: LanguageRegistration[]): (code: string, lang: string) => string {
 	const highlighter = createHighlighterCoreSync({
 		themes: [THEME],
 		langs,

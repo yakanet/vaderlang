@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	// The pages of the reference, by group, each with the sections it holds.
 
 	let { data } = $props();

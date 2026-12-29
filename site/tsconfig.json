@@ -4,6 +4,6 @@
 		"strict": true,
 		"types": ["$app/types", "node"]
 	},
-	"include": ["src", "*"],
+	"include": ["src", "tests", "*"],
 	"exclude": ["src/service-worker"]
 }

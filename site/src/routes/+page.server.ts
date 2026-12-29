@@ -1,13 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { ApiSite } from '#lib/links.js';
 import { content_html, content_sections, showcase } from '#lib/server/content.js';
 import { API_DIR } from '#lib/server/repo.js';
 
-/**
- * The size the API reference `site` gives of itself, "" when it is not built.
- * @param {'lib' | 'vader'} site
- */
-function stats_of(site) {
+/** The size the API reference `site` gives of itself, "" when it is not built. */
+function stats_of(site: ApiSite) {
 	const file = path.join(API_DIR, site, 'stats.json');
 	if (!fs.existsSync(file)) return '';
 	const { modules, exports } = JSON.parse(fs.readFileSync(file, 'utf8'));

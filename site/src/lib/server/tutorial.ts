@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { page_href } from '../links.js';
+import { resolve } from '$app/paths';
 import { content_html, content_lessons } from './content.js';
 import { page_set } from './pages.js';
 import { CONTENT } from './repo.js';
@@ -16,14 +16,14 @@ function read_chapters() {
 	const files = fs.readdirSync(TUTORIAL).filter((file) => file.endsWith('.md'));
 	const misnamed = files.filter((file) => !FILE.test(file));
 	if (misnamed.length > 0) throw new Error(`tutorial/: name a chapter <n>-<name>.md, not ${misnamed.join(', ')}`);
-	const rank = (/** @type {string} */ file) => Number(FILE.exec(file)?.[1]);
+	const rank = (file: string) => Number(FILE.exec(file)?.[1]);
 	return files
 		.sort((a, b) => rank(a) - rank(b))
 		.map((file) => {
 			const { title, introduction, lessons } = content_lessons(path.join('tutorial', file));
 			const pages = lessons.map((lesson, i) => ({
 				...lesson,
-				href: page_href(`tutorial/${lesson.slug}`),
+				href: resolve(`tutorial/${lesson.slug}/`),
 				where: `Tutorial: ${title}`,
 				introduction: on_first(i, introduction),
 				welcome: ''
@@ -32,12 +32,8 @@ function read_chapters() {
 		});
 }
 
-/**
- * `html` for the first of a list, "" for the others.
- * @param {number} index
- * @param {string} html
- */
-function on_first(index, html) {
+/** `html` for the first of a list, "" for the others. */
+function on_first(index: number, html: string) {
 	if (index > 0) return '';
 	return html;
 }

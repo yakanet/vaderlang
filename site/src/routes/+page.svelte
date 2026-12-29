@@ -1,5 +1,6 @@
-<script>
-	import { GITHUB, page_href } from '#lib/links.js';
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { api_href, GITHUB } from '#lib/links.js';
 	import Showcase from '#lib/Showcase.svelte';
 
 	let { data } = $props();
@@ -26,8 +27,8 @@
 				written in Vader.
 			</p>
 			<div class="actions">
-				<a class="button primary" href={page_href('download')}>Download</a>
-				<a class="button" href={page_href('docs/start')}>Get started</a>
+				<a class="button primary" href={resolve('download/')}>Download</a>
+				<a class="button" href={resolve('docs/start/')}>Get started</a>
 				<a class="github" href={GITHUB}>GitHub</a>
 			</div>
 			<p class="callout status">
@@ -59,20 +60,20 @@
 		<h2 id="read-on">Read on</h2>
 		<div class="cards">
 			<section class="card">
-				<h3><a href={page_href('tutorial')}>Tutorial</a></h3>
+				<h3><a href={resolve('tutorial/')}>Tutorial</a></h3>
 				<p>
 					The language one construct at a time, each with a program to change and run in the page.
 				</p>
 			</section>
 			<section class="card">
-				<h3><a href={page_href('docs/reference')}>Language reference</a></h3>
+				<h3><a href={resolve('docs/reference/')}>Language reference</a></h3>
 				<p>
 					The rules of the language, a page per subject: its types, functions, control flow, modules,
 					decorators and compile-time execution.
 				</p>
 			</section>
 			<section class="card">
-				<h3><a href={page_href('lib')} rel="external">Library</a></h3>
+				<h3><a href={api_href('lib')} rel="external">Library</a></h3>
 				<p>
 					The standard library and the packages beside it: I/O, strings, collections, iterators,
 					JSON, the build contract.
@@ -80,7 +81,7 @@
 				<div class="stats">{data.stats.lib}</div>
 			</section>
 			<section class="card">
-				<h3><a href={page_href('vader')} rel="external">Compiler</a></h3>
+				<h3><a href={api_href('vader')} rel="external">Compiler</a></h3>
 				<p>
 					The self-hosted compiler: its lexer and parser, the type checker, lowering, the back ends,
 					and the tools around it.

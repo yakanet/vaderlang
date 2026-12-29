@@ -1,11 +1,9 @@
-<script>
+<script lang="ts">
 	// The pages of a group, the one the reader is on marked.
 
-	/** @type {{ links: { href: string, label: string }[], current: string }} */
-	let { links, current } = $props();
+	let { links, current }: { links: { href: string; label: string }[]; current: string } = $props();
 
-	/** @param {string} href */
-	function current_marker(href) {
+	function current_marker(href: string) {
 		if (href !== current) return undefined;
 		return 'page';
 	}

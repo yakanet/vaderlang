@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
 	import { GITHUB, LATEST_RELEASE, LATEST_RELEASE_API } from '#lib/links.js';
 	import Tabs from '#lib/Tabs.svelte';
@@ -6,8 +6,7 @@
 	let { data } = $props();
 
 	// The latest release, from GitHub's API ; null until it answers.
-	/** @type {{ name: string, day: string } | null} */
-	let latest = $state(null);
+	let latest: { name: string; day: string } | null = $state(null);
 
 	onMount(async () => {
 		try {
@@ -40,7 +39,7 @@
 			hashes={data.platforms.map((p) => p.section)}
 			platforms={data.platforms.map((p) => p.id)}
 		>
-			{#snippet panel(/** @type {number} */ i)}
+			{#snippet panel(i: number)}
 				{@const platform = data.platforms[i]}
 				<div class="install doc">
 					<a class="button primary" href={platform.href}>Download {platform.archive}</a>

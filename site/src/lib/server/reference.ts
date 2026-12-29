@@ -11,19 +11,20 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { Marked } from 'marked';
+import { Marked, type Token, type TokenizerAndRendererExtension } from 'marked';
 import { edit_href, GITHUB, reference_href } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
-import { assign_heading_ids, page_renderers, plain } from './markdown.js';
+import { assign_heading_ids, page_renderers, plain, type Heading } from './markdown.js';
 import { CONTENT, REPO, require_listed } from './repo.js';
 
-/**
- * @typedef {import('./markdown.js').Heading} Heading
- * @typedef {{
- *   slug: string, file: string, title: string, tokens: import('marked').Token[],
- *   headings: Heading[]
- * }} ReferencePage  `file` is its path in `CONTENT`.
- */
+/** `file` is its path in `CONTENT`. */
+type ReferencePage = {
+	slug: string;
+	file: string;
+	title: string;
+	tokens: Token[];
+	headings: Heading[];
+};
 
 const GROUPS = [
 	{
@@ -80,11 +81,8 @@ const SOURCE_URL = process.env.SITE_SOURCE_URL ?? `${GITHUB}/blob/main/`;
 // A title may hold code, whose `*` does not end it.
 const REFERENCE = /^§\*((?:`[^`]*`|[^*`])+)\*/;
 
-/**
- * A citation of the reference, `§*Title*`: a link whose `href` `resolve_references` sets.
- * @type {import('marked').TokenizerAndRendererExtension}
- */
-export const reference = {
+/** A citation of the reference, `§*Title*`: a link whose `href` `resolve_references` sets. */
+export const reference: TokenizerAndRendererExtension = {
 	name: 'reference',
 	level: 'inline',
 	start(src) {
@@ -110,21 +108,14 @@ export const reference = {
 
 const markdown = new Marked({ extensions: [reference], renderer: page_renderers });
 
-/**
- * The file `name` of `site/content/`: its title, the `#` heading it opens with, and the rest.
- * @param {string} name
- */
-function read_file(name) {
+/** The file `name` of `site/content/`: its title, the `#` heading it opens with, and the rest. */
+function read_file(name: string) {
 	const [title, ...tokens] = markdown.lexer(fs.readFileSync(path.join(CONTENT, name), 'utf8'));
 	if (title.type !== 'heading' || title.depth !== 1) throw new Error(`${name}: it opens with its title`);
 	return { title: plain(title.text), tokens };
 }
 
-/**
- * @param {string} slug
- * @returns {ReferencePage}
- */
-function read_page(slug) {
+function read_page(slug: string): ReferencePage {
 	const file = `reference/${slug}.md`;
 	const { title, tokens } = read_file(file);
 	return { slug, file, title, tokens, headings: assign_heading_ids(tokens) };
@@ -132,17 +123,12 @@ function read_page(slug) {
 
 const groups = GROUPS.map(({ title, files }) => ({ title, pages: files.map(read_page) }));
 
-/** @param {string} title */
-const cited_forms = (title) => new Set([title, title.split(': ')[0]]);
+const cited_forms = (title: string) => new Set([title, title.split(': ')[0]]);
 
-/**
- * What is cited by each title: `Title` and `Page > Title` for a section.
- * @type {{ pages: Map<string, string[]>, sections: Map<string, string[]> }}
- */
-const cited = { pages: new Map(), sections: new Map() };
+/** What is cited by each title: `Title` and `Page > Title` for a section. */
+const cited: { pages: Map<string, string[]>; sections: Map<string, string[]> } = { pages: new Map(), sections: new Map() };
 
-/** @param {Map<string, string[]>} index @param {string} title @param {string} href */
-function note(index, title, href) {
+function note(index: Map<string, string[]>, title: string, href: string) {
 	index.set(title, [...(index.get(title) ?? []), href]);
 }
 
@@ -157,11 +143,8 @@ for (const page of groups.flatMap((group) => group.pages)) {
 	}
 }
 
-/**
- * Where the citation of `title` leads ; null when nothing has that title, or several do.
- * @param {string} title
- */
-function target_of(title) {
+/** Where the citation of `title` leads ; null when nothing has that title, or several do. */
+function target_of(title: string) {
 	const [href, ...others] = cited.pages.get(title) ?? cited.sections.get(title) ?? [];
 	if (href === undefined || others.length > 0) return null;
 	return href;
@@ -170,12 +153,9 @@ function target_of(title) {
 /**
  * Points each citation of `tokens`, those of the file `name`, at its page or section. One
  * that names nothing or several, or that no `*` closes, stops the build.
- * @param {import('marked').Token[]} tokens
- * @param {string} name
  */
-export function resolve_references(tokens, name) {
-	/** @type {string[]} */
-	const broken = [];
+export function resolve_references(tokens: Token[], name: string) {
+	const broken: string[] = [];
 	markdown.walkTokens(tokens, (token) => {
 		if (token.type === 'text' && !token.tokens && token.raw.includes('§*')) broken.push(token.raw);
 		if (token.type !== 'reference') return;
@@ -189,26 +169,18 @@ export function resolve_references(tokens, name) {
 /**
  * Where the link `href` of a file in `folder` leads on the site: a file of the repository to
  * its source ; null for one that does not exist.
- * @param {string} href
- * @param {string} folder
  */
-function source_href(href, folder) {
+function source_href(href: string, folder: string) {
 	if (/^([a-z][a-z+.-]*:|#|\/)/i.test(href)) return href;
 	const file = path.resolve(folder, href);
 	if (!fs.existsSync(file)) return null;
 	return SOURCE_URL + path.relative(REPO, file).split(path.sep).join('/');
 }
 
-/**
- * The HTML of `tokens`, those of the file `name` in `folder`, its links resolved.
- * @param {import('marked').Token[]} tokens
- * @param {string} folder
- * @param {string} name
- */
-function html_of(tokens, folder, name) {
+/** The HTML of `tokens`, those of the file `name` in `folder`, its links resolved. */
+function html_of(tokens: Token[], folder: string, name: string) {
 	resolve_references(tokens, name);
-	/** @type {string[]} */
-	const broken = [];
+	const broken: string[] = [];
 	markdown.walkTokens(tokens, (token) => {
 		if (token.type !== 'link') return;
 		const href = source_href(token.href, folder);
@@ -216,7 +188,7 @@ function html_of(tokens, folder, name) {
 		else token.href = href;
 	});
 	if (broken.length > 0) throw new Error(`${name} links to files that do not exist: ${broken.join(', ')}`);
-	return /** @type {string} */ (markdown.parser(tokens));
+	return markdown.parser(tokens) as string;
 }
 
 const index = read_file('reference.md');
@@ -227,8 +199,7 @@ export const reference_title = index.title;
 /** What the reference says before the list of its pages. */
 export const introduction = html_of(index.tokens, CONTENT, 'reference.md');
 
-/** @param {ReferencePage} page */
-function page_of({ slug, file, title, tokens, headings }) {
+function page_of({ slug, file, title, tokens, headings }: ReferencePage) {
 	return {
 		slug: `reference/${slug}`,
 		href: reference_href(slug, ''),

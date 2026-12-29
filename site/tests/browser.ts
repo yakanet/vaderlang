@@ -3,12 +3,13 @@
 //
 // `CHROME` names the browser when it is not where its installer puts it.
 
-import { spawn } from 'node:child_process';
+import type { AddressInfo } from 'node:net';
+import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { file_at, send_file } from '../static_files.js';
+import { file_at, send_file } from '../static_files.ts';
 
 /** The built site. */
 export const BUILD = path.resolve(import.meta.dirname, '../build');
@@ -18,16 +19,13 @@ const BROWSERS = [
 	'/usr/bin/google-chrome',
 	'/usr/bin/chromium'
 ];
-/** @param {number} milliseconds */
-const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
  * Serve the built site under `base`, the path it was built for, with its `404.html` for a
  * path it does not have, as the host does.
- * @param {string} base
- * @returns {Promise<{ url: string, close: () => void }>}
  */
-export function serve(base) {
+export function serve(base: string): Promise<{ url: string; close: () => void }> {
 	const server = http.createServer((request, response) => {
 		const file = file_at(BUILD, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
 		if (file) return send_file(response, file);
@@ -36,7 +34,7 @@ export function serve(base) {
 	});
 	return new Promise((resolve) => {
 		server.listen(0, '127.0.0.1', () => {
-			const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+			const { port } = server.address() as AddressInfo;
 			resolve({ url: `http://127.0.0.1:${port}${base}`, close: () => server.close() });
 		});
 	});
@@ -44,19 +42,13 @@ export function serve(base) {
 
 /** A page of a headless Chrome of its own. */
 export class Page {
-	/** @type {Map<number, (result: any) => void>} */
-	#waiting = new Map();
+	#waiting: Map<number, (result: any) => void> = new Map();
 	#last = 0;
 	#browser;
 	#profile;
 	#socket;
 
-	/**
-	 * @param {import('node:child_process').ChildProcess} browser
-	 * @param {string} profile
-	 * @param {WebSocket} socket
-	 */
-	constructor(browser, profile, socket) {
+	constructor(browser: ChildProcess, profile: string, socket: WebSocket) {
 		this.#browser = browser;
 		this.#profile = profile;
 		this.#socket = socket;
@@ -67,8 +59,7 @@ export class Page {
 		};
 	}
 
-	/** @param {string} url */
-	static async open(url) {
+	static async open(url: string) {
 		const command = BROWSERS.find((file) => file !== '' && fs.existsSync(file));
 		if (command === undefined) throw new Error('no Chrome found: name one with CHROME');
 		const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'vader-site-'));
@@ -86,7 +77,7 @@ export class Page {
 			if (!fs.existsSync(port_file)) continue;
 			const port = fs.readFileSync(port_file, 'utf8').split('\n')[0];
 			const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-			const target = targets.find((/** @type {any} */ t) => t.type === 'page' && t.url === url);
+			const target = targets.find((t: any) => t.type === 'page' && t.url === url);
 			if (target === undefined) continue;
 			const socket = new WebSocket(target.webSocketDebuggerUrl);
 			await new Promise((resolve) => (socket.onopen = resolve));
@@ -96,25 +87,19 @@ export class Page {
 		throw new Error(`Chrome did not open ${url}`);
 	}
 
-	/**
-	 * What `expression` is worth in the page, awaited.
-	 * @param {string} expression
-	 */
-	async evaluate(expression) {
+	/** What `expression` is worth in the page, awaited. */
+	async evaluate(expression: string) {
 		const id = ++this.#last;
 		const params = { expression, awaitPromise: true, returnByValue: true };
-		const answered = new Promise((resolve) => this.#waiting.set(id, resolve));
+		const answered = new Promise<any>((resolve) => this.#waiting.set(id, resolve));
 		this.#socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params }));
 		const { result, exceptionDetails } = await answered;
 		if (exceptionDetails) throw new Error(JSON.stringify(exceptionDetails));
 		return result.value;
 	}
 
-	/**
-	 * Wait until `expression` is true in the page.
-	 * @param {string} expression
-	 */
-	async until(expression) {
+	/** Wait until `expression` is true in the page. */
+	async until(expression: string) {
 		for (let tries = 0; tries < 200; tries++) {
 			if (await this.evaluate(expression)) return;
 			await pause(50);

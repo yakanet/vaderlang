@@ -2,12 +2,11 @@
 // the whole program, the library it calls included; the page shows the part that comes
 // from the module of the reader, with the types and the strings its bytecode names.
 
-/** @typedef {'bytecode' | 'c'} Stage */
+export type Stage = 'bytecode' | 'c';
 
 const MODULE = /^module "([^"]+)"/m;
 
-/** @type {Record<Stage, { args: string[], comment: string, parts: (prefix: string) => RegExp }>} */
-const STAGES = {
+const STAGES: Record<Stage, { args: string[]; comment: string; parts: (prefix: string) => RegExp }> = {
 	bytecode: {
 		args: ['--stage=bytecode', '--annotate'],
 		comment: ';',
@@ -28,21 +27,16 @@ const TYPE_FIRST = /^ +(?:(?:struct|array)\.\w+|ref\.cast|type_check|retag|type\
 const TYPE_SECOND = /^ +(?:fn\.ref|data\.const) \d+ (\d+)/gm;
 const STRING = /^ +string\.const (\d+)/gm;
 
-/**
- * The numbers `patterns` capture in `text`.
- * @param {string} text
- * @param {...RegExp} patterns
- */
-const numbers_of = (text, ...patterns) =>
+/** The numbers `patterns` capture in `text`. */
+const numbers_of = (text: string, ...patterns: RegExp[]) =>
 	patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((found) => Number(found[1])));
 
 /**
  * The types the line `type N ...` is made of: those of the fields of a struct, or the
  * elements of an array, a union or a function, whose line holds no other number but the
  * length of an array.
- * @param {string} line
  */
-function types_within(line) {
+function types_within(line: string) {
 	if (/^type \d+ struct /.test(line)) return numbers_of(line, /:(\d+)/g);
 	if (/^type \d+ (?:array|union|fn) ?/.test(line)) {
 		return numbers_of(line.replace(/^type \d+ \w+(?:\[\d+\])?/, ''), /\b(\d+)\b/g);
@@ -53,10 +47,8 @@ function types_within(line) {
 /**
  * The lines of `dump` that declare the types and the strings `code` names, the types those
  * are made of included.
- * @param {string} dump
- * @param {string} code
  */
-function named_lines(dump, code) {
+function named_lines(dump: string, code: string) {
 	const declared = dump.match(/^type .*$/gm) ?? [];
 	const types = new Map(declared.map((line) => [numbers_of(line, /^type (\d+)/g)[0], line]));
 	const named = new Set(numbers_of(code, TYPE_FIRST, TYPE_SECOND, /^type (\d+)/gm));
@@ -68,21 +60,14 @@ function named_lines(dump, code) {
 	return [...type_lines, ...string_lines];
 }
 
-/**
- * The command that writes `stage` of the program in `file`.
- * @param {Stage} stage
- * @param {string} file
- */
-export const stage_command = (stage, file) => ['vader', 'dump', ...STAGES[stage].args, file];
+/** The command that writes `stage` of the program in `file`. */
+export const stage_command = (stage: Stage, file: string) => ['vader', 'dump', ...STAGES[stage].args, file];
 
 /**
  * The part of `dump` that comes from the module of `source`; null when there is none, as
  * when the program has errors.
- * @param {Stage} stage
- * @param {string} source
- * @param {string} dump
  */
-export function own_part(stage, source, dump) {
+export function own_part(stage: Stage, source: string, dump: string) {
 	const { comment, parts } = STAGES[stage];
 	const module = MODULE.exec(source)?.[1] ?? '';
 	const found = dump.match(parts(`${module.replaceAll(/\W/g, '_')}\\$`));

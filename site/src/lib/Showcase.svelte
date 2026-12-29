@@ -1,16 +1,15 @@
-<script>
+<script lang="ts">
 	// The programs of the home page, one tab each: what the program shows, its
 	// code, and what it prints.
 	import Tabs from './Tabs.svelte';
 
-	/** @typedef {{ label: string, caption: string, code: string, output: string }} Example */
+	type Example = { label: string; caption: string; code: string; output: string };
 
-	/** @type {{ examples: Example[] }} */
-	let { examples } = $props();
+	let { examples }: { examples: Example[] } = $props();
 </script>
 
 <Tabs labels={examples.map((e) => e.label)} label="Examples">
-	{#snippet panel(/** @type {number} */ i)}
+	{#snippet panel(i: number)}
 		<div class="caption">{@html examples[i].caption}</div>
 		<pre class="code program"><code>{@html examples[i].code}</code></pre>
 		<pre class="output" aria-label="Output">{examples[i].output}</pre>

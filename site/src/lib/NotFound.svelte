@@ -1,6 +1,5 @@
-<script>
+<script lang="ts">
 	import { resolve } from '$app/paths';
-	import { page_href } from './links.js';
 </script>
 
 <svelte:head>
@@ -11,6 +10,6 @@
 	<h1>Not found</h1>
 	<p>
 		No page of the site is at this address. Start from the <a href={resolve('/')}>home page</a>, the
-		<a href={page_href('docs')}>documentation</a>, or search with the button above.
+		<a href={resolve('docs/')}>documentation</a>, or search with the button above.
 	</p>
 </main>

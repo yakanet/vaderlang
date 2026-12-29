@@ -1,29 +1,28 @@
-<script>
+<script lang="ts">
 	// A page of the documentation: the others on the side (behind a button on a narrow
 	// screen), its text, its sections beside it, and the way to the pages around it.
+	import type { Snippet } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import Outline from './Outline.svelte';
 	import PageLinks from './PageLinks.svelte';
 
-	/** @typedef {{ href: string, label: string }} Link */
-	/** @typedef {{ title: string, links: Link[], folded: boolean, part_of: Link | null }} Group */
+	type Link = { href: string; label: string };
+	type Group = { title: string; links: Link[]; folded: boolean; part_of: Link | null };
 
-	/**
-	 * @type {{
-	 *   groups: Group[],
-	 *   group: string,
-	 *   href: string,
-	 *   title: string,
-	 *   outline?: { id: string, title: string }[],
-	 *   html: string,
-	 *   guides?: { href: string, title: string }[],
-	 *   edit?: string,
-	 *   previous: Link | null,
-	 *   next: Link | null,
-	 *   set_title: string,
-	 *   children?: import('svelte').Snippet
-	 * }}
-	 */
+	type Props = {
+		groups: Group[];
+		group: string;
+		href: string;
+		title: string;
+		outline?: { id: string; title: string }[];
+		html: string;
+		guides?: { href: string; title: string }[];
+		edit?: string;
+		previous: Link | null;
+		next: Link | null;
+		set_title: string;
+		children?: Snippet;
+	};
 	let {
 		groups,
 		group,
@@ -37,15 +36,14 @@
 		next,
 		set_title,
 		children
-	} = $props();
+	}: Props = $props();
 
 	// On a narrow screen, the list of the pages hides behind a button.
 	let listed = $state(false);
 	afterNavigate(() => (listed = false));
 
 	// Whether the group at `index` is the first of the part it is in.
-	/** @param {number} index */
-	const opens_part = (index) => groups[index].part_of?.href !== groups[index - 1]?.part_of?.href;
+	const opens_part = (index: number) => groups[index].part_of?.href !== groups[index - 1]?.part_of?.href;
 </script>
 
 <svelte:head>

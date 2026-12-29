@@ -14,8 +14,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { Marked } from 'marked';
-import { API_SITES, page_href, site_href } from '../links.js';
+import { Marked, type Token, type Tokens } from 'marked';
+import { API_SITES, under_base } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
 import { whole_program } from './hidden_lines.js';
 import { assign_heading_ids, code_body, heading_id, page_renderers, plain } from './markdown.js';
@@ -24,17 +24,15 @@ import { reference, resolve_references } from './reference.js';
 import { HAS_PLAYGROUND } from './playground.js';
 import { find_playable, imports_of, runs_in_page, try_link } from './try.js';
 
-/** @typedef {import('marked').Token} Token */
-/** @typedef {import('marked').Tokens.Heading} Heading */
-/** @typedef {import('marked').Tokens.Code} Code */
+type Heading = Tokens.Heading;
+type Code = Tokens.Code;
 
 const EXAMPLES = path.join(REPO, 'examples');
 const EXAMPLE_OUTPUTS = path.join(REPO, 'tests', 'fixtures', 'examples');
 
-/** @param {string} href */
-function link_html_attributes(href) {
+function link_html_attributes(href: string) {
 	if (!href.startsWith('/')) return `href="${escape_html(href)}"`;
-	const attributes = `href="${escape_html(site_href(href))}"`;
+	const attributes = `href="${escape_html(under_base(href.slice(1)))}"`;
 	if (API_SITES.some((site) => href.startsWith(`/${site}/`))) return `${attributes} rel="external"`;
 	return attributes;
 }
@@ -42,9 +40,8 @@ function link_html_attributes(href) {
 /**
  * A list item that opens with a link on a line of its own: that link, and what the lines
  * after it say of the page ; null for any other.
- * @param {import('marked').Tokens.ListItem} item
  */
-function card_of(item) {
+function card_of(item: Tokens.ListItem) {
 	const [text] = item.tokens;
 	if (item.tokens.length !== 1 || !('tokens' in text)) return null;
 	const [link, ...about] = text.tokens ?? [];
@@ -62,7 +59,7 @@ const markdown = new Marked({
 		list(token) {
 			const cards = token.items.map(card_of).filter((card) => card !== null);
 			if (cards.length < token.items.length) return false;
-			const inline = (/** @type {Token[]} */ tokens) => this.parser.parseInline(tokens);
+			const inline = (tokens: Token[]) => this.parser.parseInline(tokens);
 			return `<div class="cards">${cards
 				.map(({ link, about }) => `<section class="card"><h3>${inline([link])}</h3><p>${inline(about)}</p></section>`)
 				.join('')}</div>\n`;
@@ -77,42 +74,32 @@ const markdown = new Marked({
 	}
 });
 
-/** @param {string} name  a file under `site/content/`. */
-function tokens_of(name) {
+/** @param name  a file under `site/content/`. */
+function tokens_of(name: string) {
 	const tokens = markdown.lexer(fs.readFileSync(path.join(CONTENT, name), 'utf8'));
 	resolve_references(tokens, name);
 	find_playable(tokens);
 	return tokens;
 }
 
-/** @param {Token[]} tokens */
-const html_of = (tokens) => /** @type {string} */ (markdown.parser(tokens));
+const html_of = (tokens: Token[]) => markdown.parser(tokens) as string;
 
-/**
- * `token` as a heading at `depth`, null when it is not one.
- * @param {Token} token
- * @param {number} depth
- */
-function heading_at(token, depth) {
+/** `token` as a heading at `depth`, null when it is not one. */
+function heading_at(token: Token, depth: number) {
 	if (token.type !== 'heading') return null;
-	const heading = /** @type {Heading} */ (token);
+	const heading = token as Heading;
 	if (heading.depth !== depth) return null;
 	return heading;
 }
 
-/**
- * The first heading at `depth` among `tokens`.
- * @param {Token[]} tokens
- * @param {number} depth
- */
-const first_heading = (tokens, depth) => tokens.map((t) => heading_at(t, depth)).find((h) => h !== null);
+/** The first heading at `depth` among `tokens`. */
+const first_heading = (tokens: Token[], depth: number) => tokens.map((t) => heading_at(t, depth)).find((h) => h !== null);
 
 /**
  * A page: the title its `#` heading gives, and the rest of it, with the `##`
  * headings an outline lists.
- * @param {string} name
  */
-export function content_page(name) {
+export function content_page(name: string) {
 	const tokens = tokens_of(name);
 	const headings = assign_heading_ids(tokens);
 	const title = first_heading(tokens, 1);
@@ -126,13 +113,11 @@ export function content_page(name) {
 /**
  * A file read as a list of parts, one per `##` heading: its id, its title, and
  * what follows it.
- * @param {string} name
  */
-export function content_sections(name) {
+export function content_sections(name: string) {
 	const tokens = tokens_of(name);
 	assign_heading_ids(tokens);
-	/** @type {{ id: string, title: string, tokens: Token[] }[]} */
-	const sections = [];
+	const sections: { id: string; title: string; tokens: Token[] }[] = [];
 	for (const token of tokens) {
 		const start = heading_at(token, 2);
 		if (start) sections.push({ id: heading_id(start), title: plain(start.text), tokens: [] });
@@ -144,16 +129,12 @@ export function content_sections(name) {
 /**
  * The file `name` with the `##` sections whose ids `apart` lists taken out: what
  * each of those says, without its heading, and the rest rendered whole.
- * @param {string} name
- * @param {string[]} apart
  */
-export function content_parts(name, apart) {
+export function content_parts(name: string, apart: string[]) {
 	const tokens = tokens_of(name);
 	assign_heading_ids(tokens);
-	/** @type {Map<string, Token[]>} */
-	const parts = new Map();
-	/** @type {Token[]} */
-	const rest = [];
+	const parts: Map<string, Token[]> = new Map();
+	const rest: Token[] = [];
 	let current = rest;
 	for (const token of tokens) {
 		const start = heading_at(token, 2);
@@ -171,34 +152,27 @@ export function content_parts(name, apart) {
 	};
 }
 
-/**
- * A file rendered whole.
- * @param {string} name
- */
-export const content_html = (name) => html_of(tokens_of(name));
+/** A file rendered whole. */
+export const content_html = (name: string) => html_of(tokens_of(name));
 
 /**
  * The program of `tokens`, its first Vader block, and the `text` block right after it, what
  * it prints; with what comes before and after the two.
- * @param {Token[]} tokens
- * @param {string} where  what an error names.
+ * @param where  what an error names.
  */
-function program_of(tokens, where) {
+function program_of(tokens: Token[], where: string) {
 	const blocks = tokens.filter((t) => t.type !== 'space');
 	const at = blocks.findIndex((t) => t.type === 'code' && t.lang === 'vader');
-	const program = /** @type {Code | undefined} */ (blocks[at]);
-	const output = /** @type {Code | undefined} */ (blocks[at + 1]);
+	const program = blocks[at] as Code | undefined;
+	const output = blocks[at + 1] as Code | undefined;
 	if (!program || output?.type !== 'code' || output.lang !== 'text') {
 		throw new Error(`${where}: it takes a vader block, then its text block`);
 	}
 	return { before: blocks.slice(0, at), program, output: output.text, after: blocks.slice(at + 2) };
 }
 
-/**
- * The program of a lesson as its text shows it, "" when an editor beside it does.
- * @param {Code} program
- */
-function read_code(program) {
+/** The program of a lesson as its text shows it, "" when an editor beside it does. */
+function read_code(program: Code) {
 	if (HAS_PLAYGROUND) return '';
 	return code_body(program.text, 'vader');
 }
@@ -206,9 +180,8 @@ function read_code(program) {
 /**
  * A chapter of the tutorial: its title, what it says before its first `##` section, and a
  * lesson per section.
- * @param {string} name
  */
-export function content_lessons(name) {
+export function content_lessons(name: string) {
 	const tokens = tokens_of(name);
 	assign_heading_ids(tokens);
 	const starts = tokens.flatMap((token, i) => {
@@ -226,7 +199,7 @@ export function content_lessons(name) {
 		return {
 			slug: heading_id(heading),
 			title: plain(heading.text),
-			title_html: /** @type {string} */ (markdown.parseInline(heading.text)),
+			title_html: markdown.parseInline(heading.text) as string,
 			before: html_of(before),
 			program: source,
 			code: read_code(program),
@@ -260,9 +233,8 @@ export function showcase() {
  * What the example `name` printed when the test runner last ran it, from the
  * snapshot it writes (`tools/testrunner/src/examples.vader`); "" for one that
  * prints nothing there or that the runner does not run (it opens a window).
- * @param {string} name
  */
-function example_output(name) {
+function example_output(name: string) {
 	const file = path.join(EXAMPLE_OUTPUTS, `${name}.run.snapshot`);
 	if (!fs.existsSync(file)) return '';
 	const stdout = /^# stdout\n([\s\S]*?)^# (?:stderr|exit)$/m.exec(fs.readFileSync(file, 'utf8'));
@@ -298,9 +270,8 @@ const examples = read_examples();
 /**
  * Whether the playground offers the program `source`. One that opens a file needs it, and
  * the playground opens a program alone.
- * @param {string} source
  */
-const in_playground = (source) => runs_in_page(source) && !imports_of(source).includes('std/fs');
+const in_playground = (source: string) => runs_in_page(source) && !imports_of(source).includes('std/fs');
 
 /** The examples the playground offers. */
 export const playground_examples = examples.filter(({ source }) => in_playground(source));

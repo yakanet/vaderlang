@@ -1,18 +1,17 @@
-<script>
+<script lang="ts">
 	import '../fonts.css';
 	import '../app.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
-	import { DOCS, GITHUB, page_href, page_rel, SECTIONS } from '#lib/links.js';
+	import { api_href, DOCS, GITHUB, SECTIONS } from '#lib/links.js';
 	import Search from '#lib/Search.svelte';
 	import ThemeSwitch from '#lib/ThemeSwitch.svelte';
 
 	let { children } = $props();
 
-	/** @type {HTMLElement} */
-	let docs_menu;
+	let docs_menu: HTMLElement;
 	// The scroll glides to a heading of the page, and starts another page at its place.
 	beforeNavigate(() => {
 		document.documentElement.style.scrollBehavior = 'auto';
@@ -22,10 +21,9 @@
 		docs_menu.hidePopover();
 	});
 
-	// `aria-current` for what leads to the pages `names`: on one of them.
-	/** @param {string[]} names */
-	function section_marker(names) {
-		if (!names.some((name) => page.url.pathname.startsWith(page_href(name)))) return undefined;
+	// `aria-current` for what leads to the pages under `addresses`: on one of them.
+	function section_marker(...addresses: string[]) {
+		if (!addresses.some((address) => page.url.pathname.startsWith(address))) return undefined;
 		return 'page';
 	}
 </script>
@@ -42,26 +40,26 @@
 			class="docs-btn"
 			type="button"
 			popovertarget="docs-menu"
-			aria-current={section_marker(DOCS.map((part) => part.name))}
+			aria-current={section_marker(...DOCS.map((part) => part.href))}
 			>Docs <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1 L5 5 L9 1" /></svg></button
 		>
 		<div class="docs-menu" id="docs-menu" popover bind:this={docs_menu}>
-			{#each DOCS as { name, label, about } (name)}
-				<a href={page_href(name)} rel={page_rel(name)} aria-current={section_marker([name])}
+			{#each DOCS as { href, rel, label, about } (href)}
+				<a {href} {rel} aria-current={section_marker(href)}
 					><strong>{label}</strong><span>{about}</span></a
 				>
 			{/each}
 		</div>
-		{#each SECTIONS as { name, label } (name)}
-			<a href={page_href(name)} aria-current={section_marker([name])}>{label}</a>
+		{#each SECTIONS as { href, label } (href)}
+			<a {href} aria-current={section_marker(href)}>{label}</a>
 		{/each}
 	</nav>
 	<div class="tools">
 		<Search />
 		<a
 			class="button primary download"
-			href={page_href('download')}
-			aria-current={section_marker(['download'])}
+			href={resolve('download/')}
+			aria-current={section_marker(resolve('download/'))}
 			aria-label="Download"
 			title="Download"><Icon name="download" /></a
 		>
@@ -76,7 +74,7 @@
 
 <footer class="foot">
 	<a href={GITHUB}>The sources on GitHub</a> &middot;
-	<a href={page_href('vader')} rel="external">The compiler's reference</a> &middot; Fonts: Atkinson
+	<a href={api_href('vader')} rel="external">The compiler's reference</a> &middot; Fonts: Atkinson
 	Hyperlegible, JetBrains Mono, OFL.
 </footer>
 

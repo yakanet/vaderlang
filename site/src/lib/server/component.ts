@@ -7,11 +7,8 @@
 const COMPONENT_PREAMBLE = [0x00, 0x61, 0x73, 0x6d, 0x0d, 0x00, 0x01, 0x00];
 const CORE_MODULE_SECTION = 1;
 
-/**
- * The bytes of the core modules of `component`, in the order it holds them.
- * @param {Buffer<ArrayBuffer>} component
- */
-export function core_modules(component) {
+/** The bytes of the core modules of `component`, in the order it holds them. */
+export function core_modules(component: Buffer<ArrayBuffer>) {
 	if (COMPONENT_PREAMBLE.some((byte, i) => component[i] !== byte)) {
 		throw new Error('not a WebAssembly component');
 	}

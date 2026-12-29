@@ -1,23 +1,28 @@
 // What a set of pages, in groups, gives each of them: the list beside it, the pages
 // around it, and the entries of the search.
 
-/**
- * @typedef {import('./markdown.js').Heading} Heading
- * @typedef {{ href: string, label: string }} Link
- * @typedef {{
- *   slug: string, href: string, title: string, where: string,
- *   outline?: Heading[], headings?: Heading[]
- * }} Page  `where` says what set of pages a hit of the search is in, which finds its
- *   `headings`, those of its `outline` by default.
- */
+import type { Heading } from './markdown.js';
+
+export type Link = { href: string; label: string };
 
 /**
- * @template {Page} P
- * @param {{ title: string, pages: P[], folded?: boolean, part_of?: Link }[]} groups  in
- *   order ; the list beside a page folds a `folded` one it is not in, and shows those of one
- *   `part_of` under a link to its page.
+ * `where` says what set of pages a hit of the search is in, which finds its `headings`,
+ * those of its `outline` by default.
  */
-export function page_set(groups) {
+export type Page = {
+	slug: string;
+	href: string;
+	title: string;
+	where: string;
+	outline?: Heading[];
+	headings?: Heading[];
+};
+
+/**
+ * @param groups  in order ; the list beside a page folds a `folded` one it is not in, and
+ *                shows those of one `part_of` under a link to its page.
+ */
+export function page_set<P extends Page>(groups: { title: string; pages: P[]; folded?: boolean; part_of?: Link }[]) {
 	const links = groups.map(({ title, pages, folded = false, part_of = null }) => ({
 		title,
 		folded,
@@ -34,9 +39,8 @@ export function page_set(groups) {
 		/**
 		 * The page `slug` with the list of the others and those around it ; null for a slug
 		 * no page has.
-		 * @param {string} slug
 		 */
-		page(slug) {
+		page(slug: string) {
 			const index = pages.findIndex((page) => page.slug === slug);
 			if (index < 0) return null;
 			return {

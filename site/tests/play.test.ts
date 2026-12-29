@@ -6,14 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { BUILD, Page, serve } from './browser.js';
+import { BUILD, Page, serve } from './browser.ts';
 
-const PART = (/** @type {string} */ name) => `document.querySelector('[data-play="${name}"]')`;
+const PART = (name: string) => `document.querySelector('[data-play="${name}"]')`;
 
-/** @type {Awaited<ReturnType<typeof serve>>} */
-let site;
-/** @type {Page} */
-let page;
+let site: Awaited<ReturnType<typeof serve>>;
+let page: Page;
 
 before(async () => {
 	site = await serve(process.env.BASE_PATH ?? '');
@@ -26,17 +24,13 @@ after(async () => {
 	site?.close();
 });
 
-/**
- * The script that puts `source` in the editor, as a reader who types it.
- * @param {string} source
- */
-const typing = (source) =>
+/** The script that puts `source` in the editor, as a reader who types it. */
+const typing = (source: string) =>
 	`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('editor')}.dispatchEvent(new Event('input', { bubbles: true }))`;
 
-const type = (/** @type {string} */ source) => page.evaluate(typing(source));
+const type = (source: string) => page.evaluate(typing(source));
 
-/** @param {string} source */
-async function start(source) {
+async function start(source: string) {
 	await page.evaluate(`${typing(source)}; ${PART('run')}.click()`);
 }
 
@@ -47,7 +41,7 @@ async function shown() {
 	await ended();
 	// The output of a run is shown at the next frame.
 	await page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
-	const text = (/** @type {string} */ stream) =>
+	const text = (stream: string) =>
 		page.evaluate(`[...${PART('output')}.querySelectorAll('[data-stream="${stream}"]')].map((e) => e.textContent).join('')`);
 	return {
 		status: await page.evaluate(`${PART('status')}.textContent`),
@@ -56,8 +50,7 @@ async function shown() {
 	};
 }
 
-/** @param {string} statements @param {string[]} modules */
-const main = (statements, modules = ['std/console']) => `module "main"
+const main = (statements: string, modules: string[] = ['std/console']) => `module "main"
 
 ${modules.map((name) => `import "${name}"`).join('\n')}
 
@@ -130,7 +123,7 @@ test('the editor colours its program, typed or opened by a link', async () => {
 });
 
 test('the bar between the panes moves with the arrows, within its limits', async () => {
-	const press = (/** @type {string} */ key) =>
+	const press = (key: string) =>
 		page.evaluate(`(async () => {
 			const bar = document.querySelector('[role="separator"]');
 			bar.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }));
@@ -143,9 +136,8 @@ test('the bar between the panes moves with the arrows, within its limits', async
 	assert.deepEqual(await press('ArrowLeft'), ['20', 20]);
 });
 
-const open_tab = (/** @type {string} */ name) => page.evaluate(`${PART(`${name}-tab`)}.click()`);
-/** @param {string} name @param {string} text */
-const stage_holds = (name, text) =>
+const open_tab = (name: string) => page.evaluate(`${PART(`${name}-tab`)}.click()`);
+const stage_holds = (name: string, text: string) =>
 	page.until(`document.querySelector('[data-stage="${name}"]').textContent.includes(${JSON.stringify(text)})`);
 
 test('the tabs show the bytecode and the C of the program, and follow it', async () => {
@@ -211,7 +203,7 @@ test('the examples of the panel run, and one can be undone', async () => {
 	}
 });
 
-const send_line = async (/** @type {string} */ line) => {
+const send_line = async (line: string) => {
 	await page.until(`!${PART('input')}.hidden`);
 	await page.evaluate(`${PART('input-line')}.value = ${JSON.stringify(line)}; ${PART('input-line')}.dispatchEvent(new Event('input', { bubbles: true })); ${PART('input')}.requestSubmit()`);
 };
@@ -262,9 +254,9 @@ test('a program reads the clocks and the environment, and writes files', async (
 	assert.equal(stdout, 'hi /playground\ntrue true\n[b.txt] text\nfalse\n');
 });
 
-/** The pages of the site whose HTML holds `text`. @param {string} text */
-const pages_with = (text) =>
-	/** @type {string[]} */ (fs.readdirSync(BUILD, { recursive: true }))
+/** The pages of the site whose HTML holds `text`. */
+const pages_with = (text: string) =>
+	(fs.readdirSync(BUILD, { recursive: true }) as string[])
 		.filter((file) => path.basename(file) === 'index.html')
 		.filter((file) => fs.readFileSync(path.join(BUILD, file), 'utf8').includes(text))
 		.map((file) => path.dirname(file).split(path.sep).join('/'));
@@ -327,7 +319,7 @@ for (const name of PAGES) {
 
 test('a hit of the search says the set and the page it is in', async () => {
 	const { entries } = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/search.json`)}).then((response) => response.json())`);
-	const where = (/** @type {string} */ title) => entries.filter((/** @type {any} */ e) => e.title === title).map((/** @type {any} */ e) => e.where);
+	const where = (title: string) => entries.filter((e: any) => e.title === title).map((e: any) => e.where);
 	assert.deepEqual(where('Strings'), ['Tutorial: Values and bindings', 'Reference']);
 	assert.deepEqual(where('Strings and NULL'), ['Guide: Calling C']);
 });
@@ -415,7 +407,7 @@ test('the next lesson opens without a load, and runs its own program', async () 
 test('the search finds a heading and leads to it', async () => {
 	const home = await Page.open(`${site.url}/`);
 	const field = `document.querySelector('dialog input')`;
-	const press = (/** @type {string} */ init) => `dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ${init} }))`;
+	const press = (init: string) => `dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ${init} }))`;
 	try {
 		await home.until(`document.querySelector('.trigger kbd')?.hidden === false`);
 		await home.evaluate(`window.${press("key: 'k', ctrlKey: true")}`);
