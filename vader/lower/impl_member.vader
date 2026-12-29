@@ -86,8 +86,6 @@ member_call :: fn(
 // `seen_generic_impl_recv`. Called for every construction (`note_construction`)
 // and every impl-member call (`build_ufcs_member`).
 queue_generic_impl_receiver :: fn(ctx: FnLowerCtx, recv: StructType) -> void {
-    // Key and queue the instance by `instance_types`: a distinct over a heap
-    // object is its backing's instance, a scalar distinct an instance of its own.
     mono_args :: instance_types(recv.args)
     recv_key :: "#${recv.symbol.id}${mixed_any_suffix(ctx.project.impls, mono_args)}"
     if !ctx.project.seen_generic_impl_recv.add(recv_key) {

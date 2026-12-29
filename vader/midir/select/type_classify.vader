@@ -174,7 +174,7 @@ type_key_join :: fn(args: Type[], sep: string) -> string =
     args.map(type_intern_key).collect().join(sep)
 
 // A struct's or trait's type arguments as its instance keys them : an enum or a
-// scalar distinct by its declaration, at any depth of an array, a tuple or a
+// distinct by its declaration, at any depth of an array, a tuple or a
 // function type, since an instance over one is its own (`instance_type`) and must
 // not share its representation's tag and vtable rows ; any other type as a value
 // of it keys. `argument_hash` and `same_argument_class` follow the same rule.
@@ -189,22 +189,17 @@ argument_keys :: fn(args: Type[]) -> string {
 }
 
 argument_key :: fn(t: Type) -> string {
-    if t is DistinctType {
-        if is_scalar_distinct(t) {
-            return "Distinct#${symbol_key(t.symbol)}"
-        }
-        return argument_key(t.backing)
-    }
-    // @partial: only the shapes that may nest an enum or a scalar distinct key
-    // apart ; every other type keys as a value of it.
+    // @partial: only the shapes that may nest an enum or a distinct key apart ;
+    // every other type keys as a value of it.
     return @partial match t {
-        is EnumType  -> "Enum#${symbol_key(t.symbol)}"
-        is ArrayType -> "Array<${argument_key(t.element)}>"
-        is TupleType -> "Tuple<${t.elements.map(argument_key).collect().join("|")}>"
-        is FnType    -> {
+        is DistinctType -> "Distinct#${symbol_key(t.symbol)}"
+        is EnumType     -> "Enum#${symbol_key(t.symbol)}"
+        is ArrayType    -> "Array<${argument_key(t.element)}>"
+        is TupleType    -> "Tuple<${t.elements.map(argument_key).collect().join("|")}>"
+        is FnType       -> {
             "Fn(${t.params.map(argument_key).collect().join(",")})->${argument_key(t.return_type)}"
         }
-        _            -> type_intern_key(t)
+        _               -> type_intern_key(t)
     }
 }
 
@@ -329,22 +324,17 @@ argument_hashes :: fn(seed: u64, args: Type[]) -> u64 {
 }
 
 argument_hash :: fn(t: Type) -> u64 {
-    if t is DistinctType {
-        if is_scalar_distinct(t) {
-            return mix64(mix64(FNV_OFFSET_64, 11), symbol_hash(t.symbol))
-        }
-        return argument_hash(t.backing)
-    }
     // @partial: `argument_key`'s shapes, hashed as it keys them.
     return @partial match t {
-        is EnumType  -> mix64(mix64(FNV_OFFSET_64, 7), symbol_hash(t.symbol))
-        is ArrayType -> mix64(mix64(FNV_OFFSET_64, 3), argument_hash(t.element))
-        is TupleType -> argument_hashes(mix64(FNV_OFFSET_64, 5), t.elements)
-        is FnType    -> mix64(
+        is DistinctType -> mix64(mix64(FNV_OFFSET_64, 11), symbol_hash(t.symbol))
+        is EnumType     -> mix64(mix64(FNV_OFFSET_64, 7), symbol_hash(t.symbol))
+        is ArrayType    -> mix64(mix64(FNV_OFFSET_64, 3), argument_hash(t.element))
+        is TupleType    -> argument_hashes(mix64(FNV_OFFSET_64, 5), t.elements)
+        is FnType       -> mix64(
             argument_hashes(mix64(FNV_OFFSET_64, 6), t.params),
             argument_hash(t.return_type),
         )
-        _            -> type_intern_hash(t)
+        _               -> type_intern_hash(t)
     }
 }
 
@@ -418,14 +408,12 @@ same_argument_list :: fn(a: Type[], b: Type[]) -> bool {
     return true
 }
 
-// `same_intern_class` for a type argument : an enum or a scalar distinct matches
-// only itself.
+// `same_intern_class` for a type argument : an enum or a distinct matches only
+// itself.
 same_argument_class :: fn(a: Type, b: Type) -> bool {
-    if is_scalar_distinct(a) || is_scalar_distinct(b) {
+    if a is DistinctType || b is DistinctType {
         return a is DistinctType && b is DistinctType && same_symbol_class(a.symbol, b.symbol)
     }
-    if a is DistinctType { return same_argument_class(a.backing, b) }
-    if b is DistinctType { return same_argument_class(a, b.backing) }
     if a is EnumType || b is EnumType {
         return a is EnumType && b is EnumType && same_symbol_class(a.symbol, b.symbol)
     }
@@ -499,14 +487,13 @@ import "std/testing"
     }
 }
 
-// The argument an instance is made for, as its impls see it : what it keeps of
-// `t`, else `t` with its distincts over objects collapsed. A range reaches the
+// The argument an instance is made for, as its impls see it. A range reaches the
 // impls of the integer that holds it, having none of its own.
 instance_of :: fn(t: Type) -> Type {
     if t is RangeType {
         return range_representation(t)
     }
-    return kept_type_argument(t) else instance_type(t)
+    return instance_type(t)
 }
 
 intern_test_types :: fn() -> Type[*] {

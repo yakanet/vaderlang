@@ -255,10 +255,8 @@ returns_typeparam_array :: fn(fn_decl: FnDecl) -> bool {
 //   Mono: full-concrete subst + `mono_suffix`. A body needing its instance's real
 //            types (`fn_needs_concrete_instances` : a trait dispatch, whose vtable
 //            needs the concrete struct, or a free fn looked up from a type-param
-//            receiver or argument), a `Display` dispatched on a distinct
-//            or a range (shared, it would reach its representation's), or a bare
-//            type-param array return (the result array's element kind must be
-//            concrete).
+//            receiver or argument), or a bare type-param array return (the
+//            result array's element kind must be concrete).
 //   Mixed: `build_mixed_subst` + `mixed_any_suffix` (`is_mixed_instance`). >=1 arg
 //            `kept_type_argument` keeps, or one erasing to an object: keep those
 //            concrete (devirt + primops/atom-eq inline), erase the rest
@@ -277,10 +275,6 @@ fn_instance_flavor :: fn(
         || owner_typed.fn_observes_type_params[fn_decl.id] is bool {
         return .Mono
     }
-    if owner_typed.fn_display_dispatches[fn_decl.id] is bool
-        && type_args.any_match((a) -> a is DistinctType || is_refinement(a)) {
-        return .Mono
-    }
     if returns_typeparam_array(fn_decl) { return .Mono }
     if is_mixed_instance(impls, type_args) { return .Mixed }
     return .Erased
@@ -295,26 +289,6 @@ call_site_fn_flavor :: fn(ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[]) ->
     owner_typed :: ctx.project.typed.modules[fn_sym.module] else return .Erased
     fd :: owner_typed.fn_decls[fn_sym.id] else return .Erased
     return fn_instance_flavor(ctx.project.impls, fd, owner_typed, type_args)
-}
-
-/// The type arguments an instance of `fn_sym` keys on (suffix, body subst,
-/// erasure), through `instance_types`: a distinct over a heap object is its
-/// backing, which a shared instance cannot tell apart at run time, a scalar
-/// distinct is kept. A Mono instance, concrete and per mangle, keeps every
-/// distinct, so a trait dispatched on it reaches the distinct's own impl.
-///
-/// @param ctx     the fn-body context.
-/// @param fn_sym  the generic fn instantiated.
-/// @param args    its type arguments at the call, in declaration order.
-instance_type_args :: fn(ctx: FnLowerCtx, fn_sym: Symbol, args: Type[*]) -> Type[*] {
-    // With no distinct to collapse, the flavor makes no difference.
-    if !args.any_match((a) -> contains_distinct(a)) {
-        return args
-    }
-    if call_site_fn_flavor(ctx, fn_sym, args) == .Mono {
-        return args
-    }
-    return instance_types(args)
 }
 
 // The instance-mangle suffix a generic free-fn CALL SITE must use, matching the

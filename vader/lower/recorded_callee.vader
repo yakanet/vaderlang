@@ -227,7 +227,7 @@ settled_bound_member :: fn(
 /// The type a member of `trait_key` runs on for `receiver`: a distinct or an enum
 /// that does not implement the trait itself runs its representation's, down to the
 /// integer, as its vtable row does. An enum's `Equals` is the comparison itself,
-/// which the caller emits. A generic instance keeps a scalar distinct
+/// which the caller emits. A generic instance keeps a distinct
 /// (`instance_type`), so its body asks this.
 ///
 /// @param ctx        reads the impl registry.

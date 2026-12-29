@@ -136,10 +136,10 @@
   snippet.order<Seat> :: fn(a: Seat, b: Seat) -> i32 {  // snippet$order__snippet$Seat
       std.core.i32.compare(a, b)
   }
-  snippet.show<Meters> :: fn(x: Meters) -> string {  // snippet$show__snippet$Meters
+  snippet.show<Meters> :: fn(x: Meters) -> string {  // snippet$show__snippet_Meters
       snippet.Meters.to_string(x)
   }
-  snippet.show<Seat> :: fn(x: Seat) -> string {  // snippet$show__snippet$Seat
+  snippet.show<Seat> :: fn(x: Seat) -> string {  // snippet$show__snippet_Seat
       {
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0

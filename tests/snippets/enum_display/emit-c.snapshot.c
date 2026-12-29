@@ -745,9 +745,9 @@ static int32_t snippet$main(void);
 static vader_box_t snippet$maybe_byte(bool l0);
 static vader_box_t snippet$maybe_direction(bool l0);
 static vader_string_t snippet$pair__snippet_Direction(uint8_t l0, uint8_t l1);
-static vader_string_t snippet$show__snippet$Weight(uint8_t l0);
 static vader_string_t snippet$show__snippet_Direction(uint8_t l0);
 static vader_string_t snippet$show__snippet_Status(uint8_t l0);
+static vader_string_t snippet$show__snippet_Weight(uint8_t l0);
 static vader_string_t snippet$show__u8(uint8_t l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -992,7 +992,7 @@ static int32_t snippet$main(void) {
 	t2 = (void*) _a1_arr;
 	t0 = snippet$listed__snippet_Direction(t2);
 	std_console$println__string(t0);
-	l1 = snippet$show__snippet$Weight((uint8_t) 3);
+	l1 = snippet$show__snippet_Weight((uint8_t) 3);
 	l2 = snippet$show__u8((uint8_t) 3);
 	t0 = concat_3(l1, 2u, l2);
 	std_console$println__string(t0);
@@ -1032,18 +1032,6 @@ static vader_string_t snippet$Status$std_core$Display$to_string(uint8_t l0) {
 	return 10u;
 }
 
-static vader_string_t snippet$show__snippet$Weight(uint8_t l0) {
-	vader_string_t l1 = 0;
-	vader_string_t t0 = 0;
-	static const vader_gc_shape_t gc_shape = { .natoms = 2u };
-	void* gc_roots[2] = { &l1, &t0 };
-	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
-	vader_gc_top = &gc_frame;
-	l1 = snippet$Weight$std_core$Display$to_string(l0);
-	t0 = concat_3(11u, l1, 12u);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
-}
-
 static vader_string_t snippet$show__snippet_Direction(uint8_t l0) {
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
@@ -1064,6 +1052,18 @@ static vader_string_t snippet$show__snippet_Status(uint8_t l0) {
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
 	l1 = snippet$Status$std_core$Display$to_string(l0);
+	t0 = concat_3(11u, l1, 12u);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static vader_string_t snippet$show__snippet_Weight(uint8_t l0) {
+	vader_string_t l1 = 0;
+	vader_string_t t0 = 0;
+	static const vader_gc_shape_t gc_shape = { .natoms = 2u };
+	void* gc_roots[2] = { &l1, &t0 };
+	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
+	vader_gc_top = &gc_frame;
+	l1 = snippet$Weight$std_core$Display$to_string(l0);
 	t0 = concat_3(11u, l1, 12u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

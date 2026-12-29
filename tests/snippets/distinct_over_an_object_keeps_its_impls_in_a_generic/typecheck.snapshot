@@ -1,0 +1,280 @@
+# Typecheck
+
+## tests/snippets/distinct_over_an_object_keeps_its_impls_in_a_generic
+  FnDecl         axis                 :: fn(Box<ByX> | Box<ByY>) -> string
+  StructDecl     Box                  :: Box<T>
+  ConstDecl      ByX                  :: type
+  ConstDecl      ByY                  :: type
+  ConstDecl      First                :: type
+  ConstDecl      Loose                :: type
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      Names                :: type
+  ConstDecl      Pair                 :: type
+  StructDecl     Point                :: Point
+  FnDecl         point                :: fn(i32, i32) -> Point
+  expr 11:26    CallExpr       :: u64
+  expr 11:26    IdentExpr      :: type
+  expr 11:30    FieldExpr      :: i32
+  expr 11:30    IdentExpr      :: Point
+  expr 12:28    BinaryExpr     :: bool
+  expr 12:28    BinaryExpr     :: bool
+  expr 12:28    FieldExpr      :: i32
+  expr 12:28    IdentExpr      :: Point
+  expr 12:38    FieldExpr      :: i32
+  expr 12:38    IdentExpr      :: Point
+  expr 12:49    BinaryExpr     :: bool
+  expr 12:49    FieldExpr      :: i32
+  expr 12:49    IdentExpr      :: Point
+  expr 12:59    FieldExpr      :: i32
+  expr 12:59    IdentExpr      :: Point
+  expr 13:29    StringLitExpr  :: string
+  expr 13:33    FieldExpr      :: i32
+  expr 13:33    IdentExpr      :: Point
+  expr 13:44    FieldExpr      :: i32
+  expr 13:44    IdentExpr      :: Point
+  expr 16:24    CallExpr       :: u64
+  expr 16:24    IdentExpr      :: type
+  expr 16:28    CallExpr       :: Point
+  expr 16:28    FieldExpr      :: i32
+  expr 16:28    IdentExpr      :: Point
+  expr 16:34    IdentExpr      :: ByX
+  expr 17:26    BinaryExpr     :: bool
+  expr 17:26    CallExpr       :: Point
+  expr 17:26    FieldExpr      :: i32
+  expr 17:26    IdentExpr      :: Point
+  expr 17:32    IdentExpr      :: ByX
+  expr 17:43    CallExpr       :: Point
+  expr 17:43    FieldExpr      :: i32
+  expr 17:43    IdentExpr      :: Point
+  expr 17:49    IdentExpr      :: ByX
+  expr 18:27    StringLitExpr  :: string
+  expr 18:32    CallExpr       :: Point
+  expr 18:32    FieldExpr      :: i32
+  expr 18:32    IdentExpr      :: Point
+  expr 18:38    IdentExpr      :: ByX
+  expr 21:24    CallExpr       :: u64
+  expr 21:24    IdentExpr      :: type
+  expr 21:28    CallExpr       :: Point
+  expr 21:28    FieldExpr      :: i32
+  expr 21:28    IdentExpr      :: Point
+  expr 21:34    IdentExpr      :: ByY
+  expr 22:26    BinaryExpr     :: bool
+  expr 22:26    CallExpr       :: Point
+  expr 22:26    FieldExpr      :: i32
+  expr 22:26    IdentExpr      :: Point
+  expr 22:32    IdentExpr      :: ByY
+  expr 22:43    CallExpr       :: Point
+  expr 22:43    FieldExpr      :: i32
+  expr 22:43    IdentExpr      :: Point
+  expr 22:49    IdentExpr      :: ByY
+  expr 25:28    BinaryExpr     :: bool
+  expr 25:28    CallExpr       :: Point
+  expr 25:28    FieldExpr      :: i32
+  expr 25:28    IdentExpr      :: Point
+  expr 25:34    IdentExpr      :: Loose
+  expr 25:45    CallExpr       :: Point
+  expr 25:45    FieldExpr      :: i32
+  expr 25:45    IdentExpr      :: Point
+  expr 25:51    IdentExpr      :: Loose
+  expr 28:26    CallExpr       :: u64
+  expr 28:26    IdentExpr      :: type
+  expr 28:30    ArrayTypeExpr  :: type
+  expr 28:30    CallExpr       :: i64
+  expr 28:30    CallExpr       :: string[*]
+  expr 28:30    FieldExpr      :: fn() -> i64
+  expr 28:40    IdentExpr      :: Names
+  expr 29:28    ArrayTypeExpr  :: type
+  expr 29:28    BinaryExpr     :: bool
+  expr 29:28    CallExpr       :: i64
+  expr 29:28    CallExpr       :: string[*]
+  expr 29:28    FieldExpr      :: fn() -> i64
+  expr 29:38    IdentExpr      :: Names
+  expr 29:53    ArrayTypeExpr  :: type
+  expr 29:53    CallExpr       :: i64
+  expr 29:53    CallExpr       :: string[*]
+  expr 29:53    FieldExpr      :: fn() -> i64
+  expr 29:63    IdentExpr      :: Names
+  expr 33:26    CallExpr       :: u64
+  expr 33:26    IdentExpr      :: type
+  expr 33:30    CallExpr       :: [i32, i32]
+  expr 33:30    FieldExpr      :: i32
+  expr 33:30    IdentExpr      :: type
+  expr 33:35    IdentExpr      :: First
+  expr 34:28    BinaryExpr     :: bool
+  expr 34:28    CallExpr       :: [i32, i32]
+  expr 34:28    FieldExpr      :: i32
+  expr 34:28    IdentExpr      :: type
+  expr 34:33    IdentExpr      :: First
+  expr 34:44    CallExpr       :: [i32, i32]
+  expr 34:44    FieldExpr      :: i32
+  expr 34:44    IdentExpr      :: type
+  expr 34:49    IdentExpr      :: First
+  expr 37:42    StringLitExpr  :: string
+  expr 37:49    FieldExpr      :: T
+  expr 37:49    IdentExpr      :: Box<T>
+  expr 38:36    CallExpr       :: u64
+  expr 38:36    FieldExpr      :: T
+  expr 38:36    FieldExpr      :: fn() -> u64
+  expr 38:36    IdentExpr      :: Box<T>
+  expr 39:40    BinaryExpr     :: bool
+  expr 39:40    FieldExpr      :: T
+  expr 39:40    IdentExpr      :: Box<T>
+  expr 39:54    FieldExpr      :: T
+  expr 39:54    IdentExpr      :: Box<T>
+  expr 41:40    StructLitExpr  :: Point
+  expr 41:53    IdentExpr      :: i32
+  expr 41:61    IdentExpr      :: i32
+  expr 43:48    MatchExpr      :: string
+  expr 43:54    IdentExpr      :: Box<ByX> | Box<ByY>
+  expr 44:20    StringLitExpr  :: string
+  expr 44:8     GenericInstExpr :: Box<ByX>
+  expr 45:20    StringLitExpr  :: string
+  expr 45:8     GenericInstExpr :: Box<ByY>
+  expr 49:13    StructLitExpr  :: Map<ByX, i32>
+  expr 50:13    StructLitExpr  :: Map<ByY, i32>
+  expr 51:14    StructLitExpr  :: Map<Point, i32>
+  expr 52:10    CallExpr       :: ByX
+  expr 52:10    IdentExpr      :: type
+  expr 52:14    CallExpr       :: Point
+  expr 52:14    IdentExpr      :: fn(i32, i32) -> Point
+  expr 52:5     IdentExpr      :: Map<ByX, i32>
+  expr 53:10    CallExpr       :: ByY
+  expr 53:10    IdentExpr      :: type
+  expr 53:14    CallExpr       :: Point
+  expr 53:14    IdentExpr      :: fn(i32, i32) -> Point
+  expr 53:5     IdentExpr      :: Map<ByY, i32>
+  expr 54:11    CallExpr       :: Point
+  expr 54:11    IdentExpr      :: fn(i32, i32) -> Point
+  expr 54:5     IdentExpr      :: Map<Point, i32>
+  expr 55:13    StringLitExpr  :: string
+  expr 55:16    FallbackExpr   :: i32
+  expr 55:16    IdentExpr      :: Map<ByX, i32>
+  expr 55:16    IndexExpr      :: i32 | null
+  expr 55:21    CallExpr       :: ByX
+  expr 55:21    IdentExpr      :: type
+  expr 55:25    CallExpr       :: Point
+  expr 55:25    IdentExpr      :: fn(i32, i32) -> Point
+  expr 55:49    FallbackExpr   :: i32
+  expr 55:49    IdentExpr      :: Map<ByY, i32>
+  expr 55:49    IndexExpr      :: i32 | null
+  expr 55:5     CallExpr       :: void
+  expr 55:5     IdentExpr      :: fn(T) -> void
+  expr 55:54    CallExpr       :: ByY
+  expr 55:54    IdentExpr      :: type
+  expr 55:58    CallExpr       :: Point
+  expr 55:58    IdentExpr      :: fn(i32, i32) -> Point
+  expr 56:13    StringLitExpr  :: string
+  expr 56:16    FallbackExpr   :: i32
+  expr 56:16    IdentExpr      :: Map<Point, i32>
+  expr 56:16    IndexExpr      :: i32 | null
+  expr 56:22    CallExpr       :: Point
+  expr 56:22    IdentExpr      :: fn(i32, i32) -> Point
+  expr 56:45    FallbackExpr   :: i32
+  expr 56:45    IdentExpr      :: Map<Point, i32>
+  expr 56:45    IndexExpr      :: i32 | null
+  expr 56:5     CallExpr       :: void
+  expr 56:5     IdentExpr      :: fn(T) -> void
+  expr 56:51    CallExpr       :: Point
+  expr 56:51    IdentExpr      :: fn(i32, i32) -> Point
+  expr 57:14    StructLitExpr  :: Map<Loose, i32>
+  expr 58:11    CallExpr       :: Loose
+  expr 58:11    IdentExpr      :: type
+  expr 58:17    CallExpr       :: Point
+  expr 58:17    IdentExpr      :: fn(i32, i32) -> Point
+  expr 58:5     IdentExpr      :: Map<Loose, i32>
+  expr 59:13    StringLitExpr  :: string
+  expr 59:16    FallbackExpr   :: i32
+  expr 59:16    IdentExpr      :: Map<Loose, i32>
+  expr 59:16    IndexExpr      :: i32 | null
+  expr 59:22    CallExpr       :: Loose
+  expr 59:22    IdentExpr      :: type
+  expr 59:28    CallExpr       :: Point
+  expr 59:28    IdentExpr      :: fn(i32, i32) -> Point
+  expr 59:5     CallExpr       :: void
+  expr 59:5     IdentExpr      :: fn(T) -> void
+  expr 60:14    StructLitExpr  :: Map<Names, i32>
+  expr 61:11    CallExpr       :: Names
+  expr 61:11    IdentExpr      :: type
+  expr 61:17    SeqLitExpr     :: Names
+  expr 61:18    StringLitExpr  :: string
+  expr 61:5     IdentExpr      :: Map<Names, i32>
+  expr 62:15    StructLitExpr  :: Map<First, i32>
+  expr 63:12    CallExpr       :: First
+  expr 63:12    IdentExpr      :: type
+  expr 63:18    SeqLitExpr     :: First
+  expr 63:5     IdentExpr      :: Map<First, i32>
+  expr 64:13    StringLitExpr  :: string
+  expr 64:16    FallbackExpr   :: i32
+  expr 64:16    IdentExpr      :: Map<Names, i32>
+  expr 64:16    IndexExpr      :: i32 | null
+  expr 64:22    CallExpr       :: Names
+  expr 64:22    IdentExpr      :: type
+  expr 64:28    SeqLitExpr     :: Names
+  expr 64:29    StringLitExpr  :: string
+  expr 64:46    FallbackExpr   :: i32
+  expr 64:46    IdentExpr      :: Map<First, i32>
+  expr 64:46    IndexExpr      :: i32 | null
+  expr 64:5     CallExpr       :: void
+  expr 64:5     IdentExpr      :: fn(T) -> void
+  expr 64:53    CallExpr       :: First
+  expr 64:53    IdentExpr      :: type
+  expr 64:59    SeqLitExpr     :: First
+  expr 65:13    StructLitExpr  :: Set<ByX>
+  expr 66:13    StringLitExpr  :: string
+  expr 66:16    CallExpr       :: bool
+  expr 66:16    FieldExpr      :: fn(ByX) -> bool
+  expr 66:16    IdentExpr      :: Set<ByX>
+  expr 66:25    CallExpr       :: ByX
+  expr 66:25    IdentExpr      :: type
+  expr 66:29    CallExpr       :: Point
+  expr 66:29    IdentExpr      :: fn(i32, i32) -> Point
+  expr 66:46    CallExpr       :: bool
+  expr 66:46    FieldExpr      :: fn(ByX) -> bool
+  expr 66:46    IdentExpr      :: Set<ByX>
+  expr 66:5     CallExpr       :: void
+  expr 66:5     IdentExpr      :: fn(T) -> void
+  expr 66:55    CallExpr       :: ByX
+  expr 66:55    IdentExpr      :: type
+  expr 66:59    CallExpr       :: Point
+  expr 66:59    IdentExpr      :: fn(i32, i32) -> Point
+  expr 67:14    StructLitExpr  :: Box<ByX>
+  expr 67:34    CallExpr       :: ByX
+  expr 67:34    IdentExpr      :: type
+  expr 67:38    CallExpr       :: Point
+  expr 67:38    IdentExpr      :: fn(i32, i32) -> Point
+  expr 68:13    StringLitExpr  :: string
+  expr 68:16    IdentExpr      :: Box<ByX>
+  expr 68:25    StructLitExpr  :: Box<Point>
+  expr 68:47    CallExpr       :: Point
+  expr 68:47    IdentExpr      :: fn(i32, i32) -> Point
+  expr 68:5     CallExpr       :: void
+  expr 68:5     IdentExpr      :: fn(T) -> void
+  expr 68:64    StructLitExpr  :: Box<Box<ByX>>
+  expr 68:89    IdentExpr      :: Box<ByX>
+  expr 69:15    StructLitExpr  :: Map<Box<ByX>, i32>
+  expr 70:12    IdentExpr      :: Box<ByX>
+  expr 70:5     IdentExpr      :: Map<Box<ByX>, i32>
+  expr 71:13    StringLitExpr  :: string
+  expr 71:16    FallbackExpr   :: i32
+  expr 71:16    IdentExpr      :: Map<Box<ByX>, i32>
+  expr 71:16    IndexExpr      :: i32 | null
+  expr 71:23    StructLitExpr  :: Box<ByX>
+  expr 71:43    CallExpr       :: ByX
+  expr 71:43    IdentExpr      :: type
+  expr 71:47    CallExpr       :: Point
+  expr 71:47    IdentExpr      :: fn(i32, i32) -> Point
+  expr 71:5     CallExpr       :: void
+  expr 71:5     IdentExpr      :: fn(T) -> void
+  expr 72:13    StringLitExpr  :: string
+  expr 72:16    CallExpr       :: string
+  expr 72:16    IdentExpr      :: fn(Box<ByX> | Box<ByY>) -> string
+  expr 72:21    IdentExpr      :: Box<ByX>
+  expr 72:31    CallExpr       :: string
+  expr 72:31    IdentExpr      :: fn(Box<ByX> | Box<ByY>) -> string
+  expr 72:36    StructLitExpr  :: Box<ByY>
+  expr 72:5     CallExpr       :: void
+  expr 72:5     IdentExpr      :: fn(T) -> void
+  expr 72:56    CallExpr       :: ByY
+  expr 72:56    IdentExpr      :: type
+  expr 72:60    CallExpr       :: Point
+  expr 72:60    IdentExpr      :: fn(i32, i32) -> Point

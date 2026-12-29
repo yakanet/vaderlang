@@ -321,12 +321,14 @@ call its instance: no later stage sees an unbound type parameter.
 ### Instance flavors
 
 So that identical bodies are emitted once, each `(declaration, type arguments)`
-instance gets one of three flavors, by whether its type arguments are primitive
-value types or reference types:
+instance gets one of three flavors, by whether it keeps its type arguments or erases
+them:
 
-- **Primitive value types**: the fixed-width integers, `f32`, `f64`, `bool`, `char`,
-  `string`, an integer range, an enum, and a distinct type over any of these.
-- **Reference types**: structs, arrays, tuples, closures and unions of these with
+- **Kept types**: the fixed-width integers, `f32`, `f64`, `bool`, `char`,
+  `string`, an integer range, an enum, and a distinct type whatever it is over, so
+  that its instance runs its own impls
+  ([ADR 0269](adr/0269-a-generic-instance-keeps-every-distinct.md)).
+- **Erased types**: structs, arrays, tuples, closures and unions of these with
   `null`, all a pointer at run time, and the types held in a box (trait values, a
   union holding a scalar).
 
@@ -337,7 +339,7 @@ pointer whose header gives its type, any other `Any`, a 16-byte box.
 | Flavor | When | Representation |
 |---|---|---|
 | **Mono** | a free function whose code depends on the concrete type of a type parameter | one fully substituted body per instance (`second__i32`) |
-| **Mixed** | at least one type argument is primitive or erases to `AnyObject` | primitives stay concrete and unboxed (`Box<i64>` stores a raw `i64`), the others are erased; one body per shape (`Box__i64`, `Box__AnyObject`) |
+| **Mixed** | at least one type argument is kept or erases to `AnyObject` | kept arguments stay concrete, a primitive unboxed (`Box<i64>` stores a raw `i64`), the others are erased; one body per shape (`Box__i64`, `Box__AnyObject`) |
 | **Erased** | every type argument erases to `Any` | every type parameter is a box holding the value and its tag; identical instances share one body |
 
 A trait call on an erased value dispatches on its tag, read from the box or from

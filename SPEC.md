@@ -605,7 +605,7 @@ A distinct type is held exactly as its backing type at run time.
 - A distinct combines only with itself and its backing. Any operator, `==` included, between two distinct types that are not one another's backing is an error: `Meters + Seconds`, although both are `i64`. A `Km :: Meters` combines with `Meters`. Against its backing, a distinct compares and computes as that backing (`path == ""`, `d < i64(3)`), or through its own impl (`Equals`, `Comparable`, operators) when it defines one.
 - `@alias Name :: <type>` is the exception: it declares a transparent alias of any type, `Name` and `<type>` being one type, never a newtype. On a constant whose value is not a type, `@alias` is an error.
 - Reflection follows the backing: `@size_of`, `@align_of` and `@type_kind` of a distinct give those of its backing.
-- In a generic, a type parameter bound to a distinct over a primitive, an integer range type or an enum runs the distinct's own impls, and its backing's for a trait the distinct does not implement: a `Map<UserId, string>` hashes and compares its keys as `UserId` does, a `Box<Meters>` renders through `Meters`' `Display`. A distinct over an object runs its backing's impls there.
+- In a generic, a type parameter bound to a distinct runs the distinct's own impls, and its backing's for a trait the distinct does not implement: a `Map<UserId, string>` hashes and compares its keys as `UserId` does, a `Box<Meters>` renders through `Meters`' `Display`.
 
 ### Default integer
 
@@ -1659,8 +1659,8 @@ holds<string>(5)                     // false
 
 `is Type` tests the type of the scrutinee and narrows it in the arm (§3 *Type tests and narrowing*).
 
-- On a generic struct, the test tells instances apart when every type argument is a primitive or an enum.
-- A test on an instance whose type argument is a reference type, or a type parameter a reference type may bind, is an error (*Unions*, above): test the field that holds it instead.
+- On a generic struct, the test tells instances apart when every type argument is a primitive, an enum or a distinct type.
+- A test on an instance whose type argument is any other reference type, or a type parameter a reference type may bind, is an error (*Unions*, above): test the field that holds it instead.
 - A generic function may test its own type parameters, against what the call binds them to, through generic callers too.
 - An impl member may test its own type parameters, but not those of its impl: testing one, or handing one to a function that tests it, is an error.
 - An arm whose `is T` can never hold is an error, as in an `if`.

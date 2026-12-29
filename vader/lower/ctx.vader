@@ -357,7 +357,7 @@ LowerProjectCtx :: struct {
     array_member_uses: Map<string, ArrayMemberUse>
 
     /// Generic struct instances a literal builds or a call reaches an impl member
-    /// of (`queue_generic_impl_receiver`), args stripped of distincts. Drained
+    /// of (`queue_generic_impl_receiver`), args keyed by `instance_types`. Drained
     /// inside the `drain_generic_fn_instances` fixpoint so the impl
     /// bodies' transitive free-fn harvests join the same fixpoint. Struct
     /// analogue of `array_member_uses`.

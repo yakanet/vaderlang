@@ -880,47 +880,51 @@ any_type_each :: fn(ts: Type[], pred: fn(Type) -> bool) -> bool {
     return false
 }
 
-/// True when `t` carries a `DistinctType` anywhere in its tree. Guards
-/// `strip_distinct` so the common (distinct-free) type returns unchanged
-/// without a rebuild.
-export contains_distinct :: fn(t: Type) -> bool {
-    if t is DistinctType { return true }
-    if t is StructType { for a in t.args { if contains_distinct(a) { return true } } }
-    if t is TraitType { for a in t.args { if contains_distinct(a) { return true } } }
-    if t is ArrayType { return contains_distinct(t.element) }
-    if t is TupleType { for el in t.elements { if contains_distinct(el) { return true } } }
-    if t is FnType {
-        for p in t.params { if contains_distinct(p) { return true } }
-        return contains_distinct(t.return_type)
-    }
-    if t is UnionType { for v in t.variants { if contains_distinct(v) { return true } } }
-    return false
-}
-
 /// Replace every `DistinctType` in `t` with its backing, recursively: the shape a
 /// value of `t` is stored and compared as. A generic instance keys its arguments
-/// with `instance_type`, which keeps a scalar distinct.
+/// with `instance_type`, which keeps every distinct.
 ///
 /// @param t  any type, possibly carrying distincts nested anywhere.
 /// @return   the structurally-identical type with all distincts collapsed
 ///           (returns `t` unchanged when it carries none).
-export strip_distinct :: fn(t: Type) -> Type = collapse_distinct(t, false)
+export strip_distinct :: fn(t: Type) -> Type {
+    // Fast path : a primitive or an integer can't carry a distinct, so skip the
+    // structural walk on the hot classifier path.
+    if t is PrimitiveType | RangeType { return t }
+    if !any_type(t, is_distinct) { return t }
+    if t is DistinctType { return strip_distinct(t.backing) }
+    if t is StructType { return mk_struct(t.symbol, strip_each(t.args)) }
+    if t is TraitType { return TraitType { ...t, .args = strip_each(t.args) } }
+    if t is ArrayType { return ArrayType { ...t, .element = strip_distinct(t.element) } }
+    if t is TupleType { return mk_tuple(strip_each(t.elements)) }
+    if t is FnType { return mk_fn(strip_each(t.params), strip_distinct(t.return_type)) }
+    if t is UnionType { return mk_union(strip_each(t.variants)) }
+    return t
+}
 
-/// The type a generic instance keys the argument `t` as: every distinct over a
-/// heap object collapsed to its backing, a scalar distinct (`is_scalar_distinct`)
-/// kept as itself at any depth. `Box<Meters>` and `Box<f64>` are two instances,
-/// each reaching the impls of its own argument; a value stays its backing in both.
-/// Every array is keyed as a slice: the three kinds are held alike, so one instance
-/// serves them.
+is_distinct :: fn(t: Type) -> bool = t is DistinctType
+
+strip_each :: fn(types: Type[]) -> Type[*] {
+    out: Type[*]: []
+    for t in types {
+        out.push(strip_distinct(t))
+    }
+    return out
+}
+
+/// The type a generic instance keys the argument `t` as: a distinct as itself, at
+/// any depth, so `Box<Meters>` and `Box<f64>` are two instances, each reaching the
+/// impls of its own argument; a value stays its backing in both. Every array is
+/// keyed as a slice: the three kinds are held alike, so one instance serves them.
 ///
 /// @param t  a concrete type argument.
-export instance_type :: fn(t: Type) -> Type = slices_within(collapse_distinct(t, true))
+export instance_type :: fn(t: Type) -> Type = slices_within(t)
 
 /// Map `instance_type` over a type-arg list: every site that registers or keys a
 /// generic instance goes through it.
 ///
 /// @param args  the concrete type arguments.
-export instance_types :: fn(args: Type[]) -> Type[*] = slices_within_each(collapse_each(args, true))
+export instance_types :: fn(args: Type[*]) -> Type[*] = slices_within_each(args)
 
 /// The slice two kinds of one array meet in (`i32[*]` and `i32[2]` meet in `i32[]`),
 /// where a value may be either: the arms of an `if`, two bindings of one type
@@ -992,10 +996,10 @@ holds_dynamic_or_fixed_array :: fn(types: Type[]) -> bool {
 /// @param t  any type.
 export is_dynamic_or_fixed_array :: fn(t: Type) -> bool = t is ArrayType && t.kind != .Slice
 
-/// Whether `t` is a distinct over a primitive, an enum or a machine integer: a
-/// generic instance keeps it as itself (`instance_type`).
+/// Whether `t` is a distinct over a primitive, an enum or a machine integer: a box
+/// carries it under its own name (`has_nominal_tag`).
 ///
-/// @param t  a type argument.
+/// @param t  any type.
 export is_scalar_distinct :: fn(t: Type) -> bool = t is DistinctType && is_scalar_head(t.backing)
 
 // Whether the innermost backing of `t` is a primitive, an enum or a machine integer.
@@ -1004,40 +1008,6 @@ is_scalar_head :: fn(t: Type) -> bool {
         return is_scalar_head(t.backing)
     }
     return t is PrimitiveType | EnumType || is_machine_integer(t)
-}
-
-// `t` with its distincts collapsed to their backing, the scalar ones kept when
-// `keep_scalar`.
-collapse_distinct :: fn(t: Type, keep_scalar: bool) -> Type {
-    // Fast path : a primitive or an integer (the common type-arg) can't carry a
-    // distinct, so skip the structural `contains_distinct` walk on the hot
-    // classifier path.
-    if t is PrimitiveType | RangeType { return t }
-    if !contains_distinct(t) { return t }
-    if t is DistinctType {
-        if keep_scalar && is_scalar_distinct(t) {
-            return t
-        }
-        return collapse_distinct(t.backing, keep_scalar)
-    }
-    if t is StructType { return mk_struct(t.symbol, collapse_each(t.args, keep_scalar)) }
-    if t is TraitType { return TraitType { ...t, .args = collapse_each(t.args, keep_scalar) } }
-    if t is ArrayType { return ArrayType { ...t, .element = collapse_distinct(t.element, keep_scalar) } }
-    if t is TupleType { return mk_tuple(collapse_each(t.elements, keep_scalar)) }
-    if t is FnType {
-        params :: collapse_each(t.params, keep_scalar)
-        return mk_fn(params, collapse_distinct(t.return_type, keep_scalar))
-    }
-    if t is UnionType { return mk_union(collapse_each(t.variants, keep_scalar)) }
-    return t
-}
-
-collapse_each :: fn(args: Type[], keep_scalar: bool) -> Type[*] {
-    out: Type[*]: []
-    for a in args {
-        out.push(collapse_distinct(a, keep_scalar))
-    }
-    return out
 }
 
 /// The backing array of `t`: `t` itself when it's an array, or the array a
@@ -1111,15 +1081,16 @@ export enum_data_of :: fn(src: Type, target: Type) -> StructType | null {
 /// A primitive is kept, a machine integer under its integer's name
 /// (`range_representation`). An enum is kept as itself (ADR 0100) : a shared body
 /// would read its arrays, stored in its integer, as boxes, and reach its integer's
-/// impls rather than its own. A distinct over any of these is kept as itself for
-/// the same reason (ADR 0188). Every other type
-/// erases, any other range included : a test at run time cannot tell it from its
-/// integer. The lowering alone keeps such a range (`kept_argument`), for the
-/// instance at it to check what it gets back.
+/// impls rather than its own. A distinct is kept as itself for the same reason
+/// (ADR 0188), over an object too : a shared body dispatches on the object's header,
+/// which names the backing (ADR 0269). Every other type erases, any other range
+/// included : a test at run time cannot tell it from its integer. The lowering alone
+/// keeps such a range (`kept_argument`), for the instance at it to check what it
+/// gets back.
 ///
 /// @param t  a concrete type argument of the instance.
 export kept_type_argument :: fn(t: Type) -> Type | null {
-    if is_scalar_distinct(t) || t is PrimitiveType | EnumType {
+    if t is DistinctType | PrimitiveType | EnumType {
         return t
     }
     if is_machine_integer(t) {

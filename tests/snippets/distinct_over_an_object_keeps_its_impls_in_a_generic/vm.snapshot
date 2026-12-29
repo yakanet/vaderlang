@@ -1,0 +1,11 @@
+# stdout
+1 2
+0 3
+4
+5 6
+true false
+box x=1 box (1, 2) box box x=1
+7
+x y
+# exit
+0

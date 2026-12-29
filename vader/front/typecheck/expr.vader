@@ -293,7 +293,6 @@ infer_expr :: fn(
                 part_type :: check_expr(part.expr, null, typed, diags)
                 renders :: check_interpolated_part(part_type, part.expr, typed, diags)
                 record_site(typed, part.expr, .Display, renders)
-                mark_display_dispatch(part_type, typed)
             }
             return TY_STRING
         }
@@ -349,18 +348,6 @@ infer_expr :: fn(
         is AST.GenericInstExpr -> return infer_generic_inst(expr, expected, typed, diags)
         is AST.ArrayTypeExpr -> return infer_array_type_value(expr, typed, diags)
         is AST.FnTypeExpr -> return infer_fn_type_value(expr, typed, diags)
-    }
-}
-
-// Attribute to the enclosing fn the `Display` an interpolated value dispatches on
-// a type-param, see `fn_display_dispatches`.
-mark_display_dispatch :: fn(type: Type, typed: TypedProgram) -> void {
-    if !type_contains_type_param(type) {
-        return
-    }
-    fn_ctx :: typed.current_fn_ctx else return
-    if fn_ctx.fn_id != 0 {
-        typed.fn_display_dispatches[fn_ctx.fn_id] = true
     }
 }
 

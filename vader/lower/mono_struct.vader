@@ -227,7 +227,7 @@ shape_mangle :: fn(s: StructType, typed: TypedProject) -> string | null {
 /// fields. Thin wrapper over `materialize_struct_instance` that resolves
 /// the owning module's typed view from a bare symbol + args.
 materialize_shape :: fn(
-    sym: Symbol, args: Type[], typed: TypedProject, project_ctx: LowerProjectCtx,
+    sym: Symbol, args: Type[*], typed: TypedProject, project_ctx: LowerProjectCtx,
     project: LoweredProject,
 ) -> LoweredStructField[*] {
     owner_typed :: typed.modules[sym.module] else return []

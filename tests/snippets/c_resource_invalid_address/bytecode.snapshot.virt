@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 union ref 0,4
 type 4 struct std_core$CResource resource { address:7,freed:14,lent:14 }
-type 5 struct __Tuple_2_e013ef3ea1ecb492 { _0:2,_1:3 }
+type 5 struct __Tuple_2_7e830bb4b8075dbf { _0:2,_1:3 }
 type 6 scalar string
 type 7 union any 8,0
 type 8 scalar pointer
@@ -103,7 +103,7 @@ fn 1 snippet$slot_take_into (i32) -> ref
     local.set 1   ; out1
     local.get 2   ; returned
     local.get 1   ; out1
-    struct.new 5   ; __Tuple_2_e013ef3ea1ecb492
+    struct.new 5   ; __Tuple_2_7e830bb4b8075dbf
     return
   end $L1
   local.get 3   ; handed
@@ -113,7 +113,7 @@ fn 1 snippet$slot_take_into (i32) -> ref
   local.set 1   ; out1
   local.get 2   ; returned
   local.get 1   ; out1
-  struct.new 5   ; __Tuple_2_e013ef3ea1ecb492
+  struct.new 5   ; __Tuple_2_7e830bb4b8075dbf
   return
 end
 
@@ -238,11 +238,11 @@ fn 4 snippet$main () -> i32
   i32.const 3
   call 1   ; snippet$slot_take_into
   local.tee 0   ; first
-  struct.get 5 0   ; __Tuple_2_e013ef3ea1ecb492._0
+  struct.get 5 0   ; __Tuple_2_7e830bb4b8075dbf._0
   ref.cast 2   ; i32
   local.set 4   ; asked
   local.get 0   ; first
-  struct.get 5 1   ; __Tuple_2_e013ef3ea1ecb492._1
+  struct.get 5 1   ; __Tuple_2_7e830bb4b8075dbf._1
   call 3   ; snippet$shown
   local.tee 2   ; $call_6
   string.byte_len
@@ -283,7 +283,7 @@ fn 4 snippet$main () -> i32
   call 14   ; std_console$println__string
   i32.const 4
   call 1   ; snippet$slot_take_into
-  struct.get 5 1   ; __Tuple_2_e013ef3ea1ecb492._1
+  struct.get 5 1   ; __Tuple_2_7e830bb4b8075dbf._1
   call 3   ; snippet$shown
   local.set 2   ; $call_6
   string.const 7   ; "into a full pool: "

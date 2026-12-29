@@ -382,10 +382,10 @@ fn 3 snippet$main () -> i32
   call 72   ; std_collections$Set$std_core$Contains$contains__snippet_Seat
   local.set 9   ; __p_11
   i32.const 4
-  call 13   ; snippet$show__snippet$Seat
+  call 13   ; snippet$show__snippet_Seat
   local.set 4   ; if_res
   f64.const 1.5 4609434218613702656
-  call 12   ; snippet$show__snippet$Meters
+  call 12   ; snippet$show__snippet_Meters
   local.set 5   ; if_res
   local.get 4   ; if_res
   string.byte_len
@@ -556,13 +556,13 @@ fn 11 snippet$order__snippet$Seat (i32,i32) -> i32
   return
 end
 
-fn 12 snippet$show__snippet$Meters (f64) -> string
+fn 12 snippet$show__snippet_Meters (f64) -> string
   local.get 0   ; arg 0
   call 2   ; snippet$Meters$std_core$Display$to_string
   return
 end
 
-fn 13 snippet$show__snippet$Seat (i32) -> string
+fn 13 snippet$show__snippet_Seat (i32) -> string
   local __buf_0 ref
   local __off_1 i64
   local $cast_6 i64

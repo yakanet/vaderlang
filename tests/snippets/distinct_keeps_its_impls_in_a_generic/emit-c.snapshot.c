@@ -801,8 +801,8 @@ static int32_t snippet$order__snippet$Seat(int32_t l0, int32_t l1);
 static bool snippet$same__i64(int64_t l0, int64_t l1);
 static bool snippet$same__snippet_Seat(int32_t l0, int32_t l1);
 static bool snippet$same__snippet_UserId(int64_t l0, int64_t l1);
-static vader_string_t snippet$show__snippet$Meters(double l0);
-static vader_string_t snippet$show__snippet$Seat(int32_t l0);
+static vader_string_t snippet$show__snippet_Meters(double l0);
+static vader_string_t snippet$show__snippet_Seat(int32_t l0);
 static bool std_collections$Map$std_core$Contains$contains__snippet_Seat__bool(void* l0, int32_t l1);
 static vader_box_t std_collections$Map$std_core$Index$at__snippet_Seat__string(void* l0, int32_t l1);
 static vader_box_t std_collections$Map$std_core$Index$at__snippet_UserId__string(void* l0, int64_t l1);
@@ -1219,8 +1219,8 @@ static int32_t snippet$main(void) {
 	std_collections$add__snippet$Seat(l0, INT32_C(3));
 	l7 = std_collections$Set$std_core$Contains$contains__snippet_Seat(l0, INT32_C(3));
 	l9 = std_collections$Set$std_core$Contains$contains__snippet_Seat(l0, INT32_C(4));
-	l4 = snippet$show__snippet$Seat(INT32_C(4));
-	l5 = snippet$show__snippet$Meters(1.5);
+	l4 = snippet$show__snippet_Seat(INT32_C(4));
+	l5 = snippet$show__snippet_Meters(1.5);
 	l6 = (int64_t) vader_string_byte_len(l4);
 	l8 = (int64_t) vader_string_byte_len(l5);
 	l6 = (l6 + l8);
@@ -1311,13 +1311,13 @@ static int32_t snippet$order__snippet$Seat(int32_t l0, int32_t l1) {
 	return t0;
 }
 
-static vader_string_t snippet$show__snippet$Meters(double l0) {
+static vader_string_t snippet$show__snippet_Meters(double l0) {
 	vader_string_t t0;
 	t0 = snippet$Meters$std_core$Display$to_string(l0);
 	return t0;
 }
 
-static vader_string_t snippet$show__snippet$Seat(int32_t l0) {
+static vader_string_t snippet$show__snippet_Seat(int32_t l0) {
 	void* l1 = NULL;
 	int64_t l2, l3;
 	vader_string_t t0 = 0;

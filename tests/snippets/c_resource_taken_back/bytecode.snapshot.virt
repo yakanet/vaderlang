@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 union ref 4,0
 type 4 struct std_core$CResource resource { address:7,freed:12,lent:12 }
-type 5 struct __Tuple_2_46e527cd89cfa996 { _0:2,_1:3 }
+type 5 struct __Tuple_2_fabc84b830a60796 { _0:2,_1:3 }
 type 6 scalar string
 type 7 union any 8,0
 type 8 scalar pointer
@@ -77,7 +77,7 @@ fn 1 snippet$counter_open (i32) -> ref
     local.set 1   ; out1
     local.get 2   ; returned
     local.get 1   ; out1
-    struct.new 5   ; __Tuple_2_46e527cd89cfa996
+    struct.new 5   ; __Tuple_2_fabc84b830a60796
     return
   end $L0
   local.get 3   ; handed
@@ -87,7 +87,7 @@ fn 1 snippet$counter_open (i32) -> ref
   local.set 1   ; out1
   local.get 2   ; returned
   local.get 1   ; out1
-  struct.new 5   ; __Tuple_2_46e527cd89cfa996
+  struct.new 5   ; __Tuple_2_fabc84b830a60796
   return
 end
 
@@ -200,11 +200,11 @@ fn 4 snippet$main () -> i32
   i32.const 20
   call 1   ; snippet$counter_open
   local.tee 1   ; __buf_1
-  struct.get 5 0   ; __Tuple_2_46e527cd89cfa996._0
+  struct.get 5 0   ; __Tuple_2_fabc84b830a60796._0
   ref.cast 2   ; i32
   local.set 4   ; rc
   local.get 1   ; __buf_1
-  struct.get 5 1   ; __Tuple_2_46e527cd89cfa996._1
+  struct.get 5 1   ; __Tuple_2_fabc84b830a60796._1
   local.tee 1   ; __buf_1
   type_check 0   ; null
   if $L1 void

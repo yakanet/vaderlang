@@ -4,7 +4,9 @@
 
 Accepted (2026-11-28). Extends 0100 to distincts: a distinct over a primitive,
 an enum or a machine integer is a kept type argument as itself, no longer as
-its backing.
+its backing. Amended by
+[0269](0269-a-generic-instance-keeps-every-distinct.md): a distinct over an object is
+kept too.
 
 ## Context
 

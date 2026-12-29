@@ -113,9 +113,6 @@ instance_symbol :: fn(fn_sym: Symbol, mangled: string) -> Symbol = Symbol {
 // gets a `_1` suffix, keeping the `dump_bytecode -> parse_virt -> exec` round-trip's
 // fn names distinct. Later call sites of the same instance reuse the cached mangle.
 //
-// A distinct among `type_args` keys the instance of its backing, unless the fn
-// keeps its instances concrete (`instance_type_args`).
-//
 // The module is the fn's DEFINING one (`fn_sym.module`), never the caller's:
 // `build_fn_instance_decl` looks the AST decl up there. Its *display* path (the
 // declared `module "..."` name) feeds the mangle, not the filesystem id, so the
@@ -123,10 +120,9 @@ instance_symbol :: fn(fn_sym: Symbol, mangled: string) -> Symbol = Symbol {
 register_fn_instance_mangle :: fn(
     ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[*],
 ) -> string {
-    concrete_args :: instance_type_args(ctx, fn_sym, type_args)
     owner_module :: fn_sym.module
     display :: lookup_module_display_path(ctx, owner_module)
-    suffix :: call_site_instance_suffix(ctx, fn_sym, concrete_args)
+    suffix :: call_site_instance_suffix(ctx, fn_sym, type_args)
     base_mangled :: declaration_mangle(display else owner_module, fn_sym.name, suffix)
     inst_key :: "${fn_sym.id}::${suffix}"
     existing :: ctx.project.fn_instances[inst_key]
@@ -136,7 +132,7 @@ register_fn_instance_mangle :: fn(
             fresh :: uniq(ctx.project.seen_mangled, base_mangled)
             new_inst :: GenericFnInstance {
                 .fn_symbol = fn_sym,
-                .type_args = concrete_args,
+                .type_args,
                 .mangled   = fresh,
                 .owner_module,
                 .key       = inst_key,
@@ -159,8 +155,7 @@ all_concrete :: fn(args: Type[]) -> bool {
 mono_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_instance_arg).collect())
 
 // A type argument as it names an instance. A distinct keeps its own name rather
-// than its backing's, since one reaching here is kept by a concrete instance
-// (`instance_type_args`) whose body is not its backing's.
+// than its backing's : the body of its instance runs its own impls.
 mangle_instance_arg :: fn(t: Type) -> string {
     if t is DistinctType {
         return qualified_symbol_name(t.symbol)

@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef struct vader_struct_std_core$CResource_t vader_struct_std_core$CResource_t;
-typedef struct vader_struct___Tuple_2_e013ef3ea1ecb492_t vader_struct___Tuple_2_e013ef3ea1ecb492_t;
+typedef struct vader_struct___Tuple_2_7e830bb4b8075dbf_t vader_struct___Tuple_2_7e830bb4b8075dbf_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
 struct vader_struct_std_core$CResource_t {
@@ -14,7 +14,7 @@ struct vader_struct_std_core$CResource_t {
 	bool f_freed;
 	bool f_lent;
 };
-struct vader_struct___Tuple_2_e013ef3ea1ecb492_t {
+struct vader_struct___Tuple_2_7e830bb4b8075dbf_t {
 	vader_obj_header_t header;
 	int32_t f__0;
 	void* f__1;
@@ -77,9 +77,9 @@ const vader_type_info_t vader_type_info_table[16] = {
 		.ptr_count = 1,
 	},
 	[5] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_2_e013ef3ea1ecb492_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_2_7e830bb4b8075dbf_t),
 		.slot_size = 8,
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_2_e013ef3ea1ecb492_t, f__1) },
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_2_7e830bb4b8075dbf_t, f__1) },
 		.ref_count = 1,
 	},
 	[6] = { .slot_size = 4 },
@@ -247,7 +247,7 @@ static void* snippet$slot_take_into(int32_t l0) {
 	}
 	if (l4) {
 		l1 = vader_box_obj(0u, NULL).payload.obj;
-		vader_struct___Tuple_2_e013ef3ea1ecb492_t* _a2_obj = (vader_struct___Tuple_2_e013ef3ea1ecb492_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_e013ef3ea1ecb492_t));
+		vader_struct___Tuple_2_7e830bb4b8075dbf_t* _a2_obj = (vader_struct___Tuple_2_7e830bb4b8075dbf_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_7e830bb4b8075dbf_t));
 		vader_obj_header_init(_a2_obj, 5u);
 		_a2_obj->f__0 = l2;
 		_a2_obj->f__1 = l1;
@@ -260,7 +260,7 @@ static void* snippet$slot_take_into(int32_t l0) {
 	_a3_obj->f_freed = false;
 	_a3_obj->f_lent = false;
 	l1 = (void*) _a3_obj;
-	vader_struct___Tuple_2_e013ef3ea1ecb492_t* _a4_obj = (vader_struct___Tuple_2_e013ef3ea1ecb492_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_e013ef3ea1ecb492_t));
+	vader_struct___Tuple_2_7e830bb4b8075dbf_t* _a4_obj = (vader_struct___Tuple_2_7e830bb4b8075dbf_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_7e830bb4b8075dbf_t));
 	vader_obj_header_init(_a4_obj, 5u);
 	_a4_obj->f__0 = l2;
 	_a4_obj->f__1 = l1;
@@ -344,8 +344,8 @@ static int32_t snippet$main(void) {
 		snippet_pool$slot_give(l0);
 	}
 	l0 = snippet$slot_take_into(INT32_C(3));
-	l4 = ((vader_struct___Tuple_2_e013ef3ea1ecb492_t*) l0)->f__0;
-	l2 = snippet$shown(((vader_struct___Tuple_2_e013ef3ea1ecb492_t*) l0)->f__1);
+	l4 = ((vader_struct___Tuple_2_7e830bb4b8075dbf_t*) l0)->f__0;
+	l2 = snippet$shown(((vader_struct___Tuple_2_7e830bb4b8075dbf_t*) l0)->f__1);
 	l5 = (int64_t) vader_string_byte_len(l2);
 	l0 = (void*) vader_buffer_new((size_t) (INT64_C(27) + l5));
 	l5 = INT64_C(0);
@@ -357,7 +357,7 @@ static int32_t snippet$main(void) {
 	t0 = std_core$finish_buffer(l0, l5);
 	std_console$println__string(t0);
 	t1 = snippet$slot_take_into(INT32_C(4));
-	l2 = snippet$shown(((vader_struct___Tuple_2_e013ef3ea1ecb492_t*) t1)->f__1);
+	l2 = snippet$shown(((vader_struct___Tuple_2_7e830bb4b8075dbf_t*) t1)->f__1);
 	t0 = concat_2(8u, l2);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

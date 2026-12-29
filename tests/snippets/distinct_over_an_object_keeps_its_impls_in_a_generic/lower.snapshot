@@ -1,0 +1,547 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.Point.hash :: fn(self: Point) -> u64 {  // snippet$Point$std_core$Hash$hash
+      u64(self.x)
+  }
+  snippet.Point.equals :: fn(self: Point, other: Point) -> bool {  // snippet$Point$std_core$Equals$equals
+      (self.x == other.x) && (self.y == other.y)
+  }
+  snippet.Point.to_string :: fn(self: Point) -> string {  // snippet$Point$std_core$Display$to_string
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "(")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ", ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.y)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, ")")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.ByX.hash :: fn(self: ByX) -> u64 {  // snippet$ByX$std_core$Hash$hash
+      u64(Point(self).x)
+  }
+  snippet.ByX.equals :: fn(self: ByX, other: ByX) -> bool {  // snippet$ByX$std_core$Equals$equals
+      Point(self).x == Point(other).x
+  }
+  snippet.ByX.to_string :: fn(self: ByX) -> string {  // snippet$ByX$std_core$Display$to_string
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "x=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, Point(self).x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.ByY.hash :: fn(self: ByY) -> u64 {  // snippet$ByY$std_core$Hash$hash
+      u64(Point(self).y)
+  }
+  snippet.ByY.equals :: fn(self: ByY, other: ByY) -> bool {  // snippet$ByY$std_core$Equals$equals
+      Point(self).y == Point(other).y
+  }
+  snippet.Loose.equals :: fn(self: Loose, other: Loose) -> bool {  // snippet$Loose$std_core$Equals$equals
+      Point(self).x == Point(other).x
+  }
+  snippet.Names.hash :: fn(self: Names) -> u64 {  // snippet$Names$std_core$Hash$hash
+      u64(@array.len(string[*](self)))
+  }
+  snippet.Names.equals :: fn(self: Names, other: Names) -> bool {  // snippet$Names$std_core$Equals$equals
+      @array.len(string[*](self)) == @array.len(string[*](other))
+  }
+  snippet.First.hash :: fn(self: First) -> u64 {  // snippet$First$std_core$Hash$hash
+      u64(([i32, i32])(self)._0)
+  }
+  snippet.First.equals :: fn(self: First, other: First) -> bool {  // snippet$First$std_core$Equals$equals
+      ([i32, i32])(self)._0 == ([i32, i32])(other)._0
+  }
+  snippet.point :: fn(x: i32, y: i32) -> Point {  // snippet$point
+      Point { .x = x, .y = y }
+  }
+  snippet.axis :: fn(b: Box<ByX> | Box<ByY>) -> string {  // snippet$axis
+      {
+          if b is Box<ByX> {
+              "x"
+          } else if b is Box<ByY> {
+              "y"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      by_x: Map<ByX, i32> = Map<ByX, i32> {
+          .ekeys = [] :ByX[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      by_y: Map<ByY, i32> = Map<ByY, i32> {
+          .ekeys = [] :ByY[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      whole: Map<Point, i32> = Map<AnyObject, i32> {
+          .ekeys = [] :AnyObject[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<ByX, i32>.set_at(by_x, ByX(snippet.point(1, 2)), 1)
+      std.collections.Map<ByY, i32>.set_at(by_y, ByY(snippet.point(1, 2)), 2)
+      std.collections.Map<AnyObject, i32>.set_at(whole, snippet.point(1, 2), 3)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, {
+              __fallback_0: i32 | null = std.collections.Map<ByX, i32>.at(by_x, ByX(snippet.point(1, 9)))
+              if __fallback_0 is null { 0 } else { i32(__fallback_0) } :i32
+          } :i32)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, {
+              __fallback_1: i32 | null = std.collections.Map<ByY, i32>.at(by_y, ByY(snippet.point(9, 2)))
+              if __fallback_1 is null { 0 } else { i32(__fallback_1) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_int(__buf_6, __off_7, {
+              __fallback_4: i32 | null = std.collections.Map<AnyObject, i32>.at(whole, snippet.point(1, 9))
+              if __fallback_4 is null { 0 } else { i32(__fallback_4) } :i32
+          } :i32)
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, {
+              __fallback_5: i32 | null = std.collections.Map<AnyObject, i32>.at(whole, snippet.point(1, 2))
+              if __fallback_5 is null { 0 } else { i32(__fallback_5) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      loose: Map<Loose, i32> = Map<Loose, i32> {
+          .ekeys = [] :Loose[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<Loose, i32>.set_at(loose, Loose(snippet.point(1, 2)), 4)
+      std.console.println<string>({
+          __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_10: i64 = 0
+          __off_10 = std.core.write_int(__buf_9, __off_10, {
+              __fallback_8: i32 | null = std.collections.Map<Loose, i32>.at(loose, Loose(snippet.point(1, 9)))
+              if __fallback_8 is null { 0 } else { i32(__fallback_8) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_9, __off_10)
+      } :string)
+      names: Map<Names, i32> = Map<Names, i32> {
+          .ekeys = [] :Names[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<Names, i32>.set_at(names, Names(["a"] :Names), 5)
+      firsts: Map<First, i32> = Map<First, i32> {
+          .ekeys = [] :First[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<First, i32>.set_at(firsts, First(First { ._0 = 1, ._1 = 2 }), 6)
+      std.console.println<string>({
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_int(__buf_13, __off_14, {
+              __fallback_11: i32 | null = std.collections.Map<Names, i32>.at(names, Names(["b"] :Names))
+              if __fallback_11 is null { 0 } else { i32(__fallback_11) } :i32
+          } :i32)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, {
+              __fallback_12: i32 | null = std.collections.Map<First, i32>.at(firsts, First(First { ._0 = 1, ._1 = 3 }))
+              if __fallback_12 is null { 0 } else { i32(__fallback_12) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_13, __off_14)
+      } :string)
+      seen: Set<ByX> = Set<ByX> {
+          .inner = Map<ByX, bool> {
+              .ekeys = [] :ByX[*],
+              .evals = [] :bool[*],
+              .index = [] :i32[*],
+              .mask = i64(0),
+              .grow_at = i64(0),
+              .size = i64(0),
+              .tombs = i64(0),
+          },
+      }
+      std.console.println<string>({
+          __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_16: i64 = 0
+          __off_16 = std.core.write_bool(__buf_15, __off_16, std.collections.add<ByX>(seen, ByX(snippet.point(1, 1))))
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+          __off_16 = std.core.write_bool(__buf_15, __off_16, std.collections.add<ByX>(seen, ByX(snippet.point(1, 2))))
+          std.core.finish_buffer(__buf_15, __off_16)
+      } :string)
+      boxed: Box<ByX> = Box<ByX> { .value = ByX(snippet.point(1, 2)) }
+      std.console.println<string>(concat_5(snippet.Box<ByX>.to_string(boxed), " ", snippet.Box<AnyObject>.to_string(Box<AnyObject> { .value = snippet.point(1, 2) }), " ", snippet.Box<AnyObject>.to_string(Box<Box<AnyObject>> { .value = boxed })))
+      nested: Map<Box<ByX>, i32> = Map<Box<AnyObject>, i32> {
+          .ekeys = [] :AnyObject[*],
+          .evals = [] :i32[*],
+          .index = [] :i32[*],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<AnyObject, i32>.set_at(nested, boxed, 7)
+      std.console.println<string>({
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_int(__buf_18, __off_19, {
+              __fallback_17: i32 | null = std.collections.Map<AnyObject, i32>.at(nested, Box<ByX> { .value = ByX(snippet.point(1, 9)) })
+              if __fallback_17 is null { 0 } else { i32(__fallback_17) } :i32
+          } :i32)
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
+      std.console.println<string>(concat_3(snippet.axis(boxed), " ", snippet.axis(Box<ByY> { .value = ByY(snippet.point(1, 2)) })))
+      return 0
+  }
+  snippet.Box<ByX> :: struct { value: ByX }  // snippet$Box__snippet_ByX
+  snippet.Box<ByX>.to_string :: fn(self: Box<ByX>) -> string {  // snippet$Box$std_core$Display$to_string__snippet_ByX
+      concat_2("box ", snippet.ByX.to_string(self.value))
+  }
+  snippet.Box<ByX>.hash :: fn(self: Box<ByX>) -> u64 {  // snippet$Box$std_core$Hash$hash__snippet_ByX
+      snippet.ByX.hash(self.value)
+  }
+  snippet.Box<ByX>.equals :: fn(self: Box<ByX>, other: Box<ByX>) -> bool {  // snippet$Box$std_core$Equals$equals__snippet_ByX
+      {
+          __eq_l_0: ByX = self.value
+          __eq_r_1: ByX = other.value
+          snippet.ByX.equals(__eq_l_0, __eq_r_1)
+      } :bool
+  }
+  snippet.Box<Point> :: struct { value: AnyObject }  // snippet$Box__snippet_Point
+  snippet.Box<AnyObject>.to_string :: fn(self: Box<AnyObject>) -> string {  // snippet$Box$std_core$Display$to_string__AnyObject
+      concat_2("box ", @vcall(std.core.Display.to_string, self.value))
+  }
+  snippet.Box<AnyObject>.hash :: fn(self: Box<AnyObject>) -> u64 {  // snippet$Box$std_core$Hash$hash__AnyObject
+      @vcall(std.core.Hash.hash, self.value)
+  }
+  snippet.Box<AnyObject>.equals :: fn(self: Box<AnyObject>, other: Box<AnyObject>) -> bool {  // snippet$Box$std_core$Equals$equals__AnyObject
+      @vcall(std.core.Equals.equals, self.value, other.value)
+  }
+  snippet.Box<ByY> :: struct { value: ByY }  // snippet$Box__snippet_ByY
+  snippet.Box<ByY>.to_string :: fn(self: Box<ByY>) -> string {  // snippet$Box$std_core$Display$to_string__snippet_ByY
+      concat_2("box ", snippet.Point.to_string(self.value))
+  }
+  snippet.Box<ByY>.hash :: fn(self: Box<ByY>) -> u64 {  // snippet$Box$std_core$Hash$hash__snippet_ByY
+      snippet.ByY.hash(self.value)
+  }
+  snippet.Box<ByY>.equals :: fn(self: Box<ByY>, other: Box<ByY>) -> bool {  // snippet$Box$std_core$Equals$equals__snippet_ByY
+      {
+          __eq_l_0: ByY = self.value
+          __eq_r_1: ByY = other.value
+          snippet.ByY.equals(__eq_l_0, __eq_r_1)
+      } :bool
+  }
+  snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
+  snippet.Box<Box<AnyObject>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_AnyObject_
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Point$std_core$Equals$equals$guard :: fn(self: Point, other: Any) -> bool {
+      (other is Point) && snippet.Point.equals(self, Point(other))
+  }
+  snippet$Box$std_core$Equals$equals__snippet_ByX$guard :: fn(self: Box<ByX>, other: Any) -> bool {
+      (other is Box<ByX>) && snippet.Box<ByX>.equals(self, Box<ByX>(other))
+  }
+  snippet$Box$std_core$Equals$equals__snippet_ByY$guard :: fn(self: Box<ByY>, other: Any) -> bool {
+      (other is Box<ByY>) && snippet.Box<ByY>.equals(self, Box<ByY>(other))
+  }
+  vtable std.core.Display.to_string for Box<AnyObject>  snippet.Box<AnyObject>.to_string  // snippet$Box$std_core$Display$to_string__AnyObject
+  vtable std.core.Display.to_string for Box<ByX>  snippet.Box<ByX>.to_string  // snippet$Box$std_core$Display$to_string__snippet_ByX
+  vtable std.core.Display.to_string for Box<ByY>  snippet.Box<ByY>.to_string  // snippet$Box$std_core$Display$to_string__snippet_ByY
+  vtable std.core.Display.to_string for ByX  snippet.ByX.to_string  // snippet$ByX$std_core$Display$to_string
+  vtable std.core.Display.to_string for Point  snippet.Point.to_string  // snippet$Point$std_core$Display$to_string
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet.Box<AnyObject>.equals  // snippet$Box$std_core$Equals$equals__AnyObject
+  vtable std.core.Equals.equals for Box<ByX>  snippet$Box$std_core$Equals$equals__snippet_ByX$guard
+  vtable std.core.Equals.equals for Box<ByY>  snippet$Box$std_core$Equals$equals__snippet_ByY$guard
+  vtable std.core.Equals.equals for ByX  snippet.ByX.equals  // snippet$ByX$std_core$Equals$equals
+  vtable std.core.Equals.equals for ByY  snippet.ByY.equals  // snippet$ByY$std_core$Equals$equals
+  vtable std.core.Equals.equals for First  snippet.First.equals  // snippet$First$std_core$Equals$equals
+  vtable std.core.Equals.equals for Loose  snippet.Loose.equals  // snippet$Loose$std_core$Equals$equals
+  vtable std.core.Equals.equals for Names  snippet.Names.equals  // snippet$Names$std_core$Equals$equals
+  vtable std.core.Equals.equals for Point  snippet$Point$std_core$Equals$equals$guard
+  vtable std.core.Hash.hash for Box<AnyObject>  snippet.Box<AnyObject>.hash  // snippet$Box$std_core$Hash$hash__AnyObject
+  vtable std.core.Hash.hash for Box<ByX>  snippet.Box<ByX>.hash  // snippet$Box$std_core$Hash$hash__snippet_ByX
+  vtable std.core.Hash.hash for Box<ByY>  snippet.Box<ByY>.hash  // snippet$Box$std_core$Hash$hash__snippet_ByY
+  vtable std.core.Hash.hash for ByX  snippet.ByX.hash  // snippet$ByX$std_core$Hash$hash
+  vtable std.core.Hash.hash for ByY  snippet.ByY.hash  // snippet$ByY$std_core$Hash$hash
+  vtable std.core.Hash.hash for First  snippet.First.hash  // snippet$First$std_core$Hash$hash
+  vtable std.core.Hash.hash for Names  snippet.Names.hash  // snippet$Names$std_core$Hash$hash
+  vtable std.core.Hash.hash for Point  snippet.Point.hash  // snippet$Point$std_core$Hash$hash
+
+## lowered in dependencies
+  std/collections
+    fn std.collections.Map<AnyObject, i32>.at  // std_collections$Map$std_core$Index$at__AnyObject__i32
+    fn std.collections.Map<AnyObject, i32>.contains  // std_collections$Map$std_core$Contains$contains__AnyObject__i32
+    fn std.collections.Map<AnyObject, i32>.into  // std_collections$Map$std_core$Into$into__AnyObject__i32
+    fn std.collections.Map<AnyObject, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__AnyObject__i32
+    fn std.collections.Map<ByX, bool>.at  // std_collections$Map$std_core$Index$at__snippet_ByX__bool
+    fn std.collections.Map<ByX, bool>.contains  // std_collections$Map$std_core$Contains$contains__snippet_ByX__bool
+    fn std.collections.Map<ByX, bool>.into  // std_collections$Map$std_core$Into$into__snippet_ByX__bool
+    fn std.collections.Map<ByX, bool>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_ByX__bool
+    fn std.collections.Map<ByX, i32>.at  // std_collections$Map$std_core$Index$at__snippet_ByX__i32
+    fn std.collections.Map<ByX, i32>.contains  // std_collections$Map$std_core$Contains$contains__snippet_ByX__i32
+    fn std.collections.Map<ByX, i32>.into  // std_collections$Map$std_core$Into$into__snippet_ByX__i32
+    fn std.collections.Map<ByX, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_ByX__i32
+    fn std.collections.Map<ByY, i32>.at  // std_collections$Map$std_core$Index$at__snippet_ByY__i32
+    fn std.collections.Map<ByY, i32>.contains  // std_collections$Map$std_core$Contains$contains__snippet_ByY__i32
+    fn std.collections.Map<ByY, i32>.into  // std_collections$Map$std_core$Into$into__snippet_ByY__i32
+    fn std.collections.Map<ByY, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_ByY__i32
+    fn std.collections.Map<First, i32>.at  // std_collections$Map$std_core$Index$at__snippet_First__i32
+    fn std.collections.Map<First, i32>.contains  // std_collections$Map$std_core$Contains$contains__snippet_First__i32
+    fn std.collections.Map<First, i32>.into  // std_collections$Map$std_core$Into$into__snippet_First__i32
+    fn std.collections.Map<First, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_First__i32
+    fn std.collections.Map<Loose, i32>.at  // std_collections$Map$std_core$Index$at__snippet_Loose__i32
+    fn std.collections.Map<Loose, i32>.contains  // std_collections$Map$std_core$Contains$contains__snippet_Loose__i32
+    fn std.collections.Map<Loose, i32>.into  // std_collections$Map$std_core$Into$into__snippet_Loose__i32
+    fn std.collections.Map<Loose, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_Loose__i32
+    fn std.collections.Map<Names, i32>.at  // std_collections$Map$std_core$Index$at__snippet_Names__i32
+    fn std.collections.Map<Names, i32>.contains  // std_collections$Map$std_core$Contains$contains__snippet_Names__i32
+    fn std.collections.Map<Names, i32>.into  // std_collections$Map$std_core$Into$into__snippet_Names__i32
+    fn std.collections.Map<Names, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_Names__i32
+    fn std.collections.Set<ByX>.contains  // std_collections$Set$std_core$Contains$contains__snippet_ByX
+    fn std.collections.Set<ByX>.into  // std_collections$Set$std_core$Into$into__snippet_ByX
+    fn std.collections.add<ByX>  // std_collections$add__snippet$ByX
+    fn std.collections.contains_key<AnyObject, i32>  // std_collections$contains_key__AnyObject__i32
+    fn std.collections.contains_key<ByX, bool>  // std_collections$contains_key__snippet$ByX__bool
+    fn std.collections.contains_key<ByX, i32>  // std_collections$contains_key__snippet$ByX__i32
+    fn std.collections.contains_key<ByY, i32>  // std_collections$contains_key__snippet$ByY__i32
+    fn std.collections.contains_key<First, i32>  // std_collections$contains_key__snippet$First__i32
+    fn std.collections.contains_key<Loose, i32>  // std_collections$contains_key__snippet$Loose__i32
+    fn std.collections.contains_key<Names, i32>  // std_collections$contains_key__snippet$Names__i32
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.get<AnyObject, i32>  // std_collections$get__AnyObject__i32
+    fn std.collections.get<ByX, bool>  // std_collections$get__snippet$ByX__bool
+    fn std.collections.get<ByX, i32>  // std_collections$get__snippet$ByX__i32
+    fn std.collections.get<ByY, i32>  // std_collections$get__snippet$ByY__i32
+    fn std.collections.get<First, i32>  // std_collections$get__snippet$First__i32
+    fn std.collections.get<Loose, i32>  // std_collections$get__snippet$Loose__i32
+    fn std.collections.get<Names, i32>  // std_collections$get__snippet$Names__i32
+    fn std.collections.grow_index<AnyObject, i32>  // std_collections$grow_index__AnyObject__i32
+    fn std.collections.grow_index<ByX, bool>  // std_collections$grow_index__snippet$ByX__bool
+    fn std.collections.grow_index<ByX, i32>  // std_collections$grow_index__snippet$ByX__i32
+    fn std.collections.grow_index<ByY, i32>  // std_collections$grow_index__snippet$ByY__i32
+    fn std.collections.grow_index<First, i32>  // std_collections$grow_index__snippet$First__i32
+    fn std.collections.grow_index<Loose, i32>  // std_collections$grow_index__snippet$Loose__i32
+    fn std.collections.grow_index<Names, i32>  // std_collections$grow_index__snippet$Names__i32
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std.collections.put<AnyObject, i32>  // std_collections$put__AnyObject__i32
+    fn std.collections.put<ByX, bool>  // std_collections$put__snippet$ByX__bool
+    fn std.collections.put<ByX, i32>  // std_collections$put__snippet$ByX__i32
+    fn std.collections.put<ByY, i32>  // std_collections$put__snippet$ByY__i32
+    fn std.collections.put<First, i32>  // std_collections$put__snippet$First__i32
+    fn std.collections.put<Loose, i32>  // std_collections$put__snippet$Loose__i32
+    fn std.collections.put<Names, i32>  // std_collections$put__snippet$Names__i32
+    fn std.collections.rehash<AnyObject, i32>  // std_collections$rehash__AnyObject__i32
+    fn std.collections.rehash<ByX, bool>  // std_collections$rehash__snippet$ByX__bool
+    fn std.collections.rehash<ByX, i32>  // std_collections$rehash__snippet$ByX__i32
+    fn std.collections.rehash<ByY, i32>  // std_collections$rehash__snippet$ByY__i32
+    fn std.collections.rehash<First, i32>  // std_collections$rehash__snippet$First__i32
+    fn std.collections.rehash<Loose, i32>  // std_collections$rehash__snippet$Loose__i32
+    fn std.collections.rehash<Names, i32>  // std_collections$rehash__snippet$Names__i32
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    fn std_collections$__gen_state_std_collections_1$Iterator$next
+    fn std_collections$__gen_state_std_collections_2$Iterator$next
+    fn std_collections$__gen_state_std_collections_3$Iterator$next
+    fn std_collections$__gen_state_std_collections_4$Iterator$next
+    fn std_collections$__gen_state_std_collections_5$Iterator$next
+    fn std_collections$__gen_state_std_collections_6$Iterator$next
+    fn std_collections$__gen_state_std_collections_7$Iterator$next
+    struct std.collections.Map<AnyObject, i32>  // std_collections$Map__AnyObject__i32
+    struct std.collections.Map<Box<AnyObject>, i32>  // std_collections$Map__snippet_Box_AnyObject___i32
+    struct std.collections.Map<Box<ByX>, i32>  // std_collections$Map__snippet_Box_snippet_ByX___i32
+    struct std.collections.Map<ByX, bool>  // std_collections$Map__snippet_ByX__bool
+    struct std.collections.Map<ByX, i32>  // std_collections$Map__snippet_ByX__i32
+    struct std.collections.Map<ByY, i32>  // std_collections$Map__snippet_ByY__i32
+    struct std.collections.Map<First, i32>  // std_collections$Map__snippet_First__i32
+    struct std.collections.Map<Loose, i32>  // std_collections$Map__snippet_Loose__i32
+    struct std.collections.Map<Names, i32>  // std_collections$Map__snippet_Names__i32
+    struct std.collections.Map<Point, i32>  // std_collections$Map__snippet_Point__i32
+    struct std.collections.Set<ByX>  // std_collections$Set__snippet_ByX
+    struct std_collections$__gen_state_std_collections_0
+    struct std_collections$__gen_state_std_collections_1
+    struct std_collections$__gen_state_std_collections_2
+    struct std_collections$__gen_state_std_collections_3
+    struct std_collections$__gen_state_std_collections_4
+    struct std_collections$__gen_state_std_collections_5
+    struct std_collections$__gen_state_std_collections_6
+    struct std_collections$__gen_state_std_collections_7
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.bool.equals  // std_core$bool$Equals$equals
+    fn std.core.bool.to_string  // std_core$bool$Display$to_string
+    fn std.core.char.equals  // std_core$char$Equals$equals
+    fn std.core.char.hash  // std_core$char$Hash$hash
+    fn std.core.char.to_string  // std_core$char$Display$to_string
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f32.equals  // std_core$f32$Equals$equals
+    fn std.core.f32.to_string  // std_core$f32$Display$to_string
+    fn std.core.f64.equals  // std_core$f64$Equals$equals
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f32  // std_core$format_f32
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.i16.equals  // std_core$i16$Equals$equals
+    fn std.core.i16.hash  // std_core$i16$Hash$hash
+    fn std.core.i16.to_string  // std_core$i16$Display$to_string
+    fn std.core.i32.equals  // std_core$i32$Equals$equals
+    fn std.core.i32.hash  // std_core$i32$Hash$hash
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i64.equals  // std_core$i64$Equals$equals
+    fn std.core.i64.hash  // std_core$i64$Hash$hash
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.i8.equals  // std_core$i8$Equals$equals
+    fn std.core.i8.hash  // std_core$i8$Hash$hash
+    fn std.core.i8.to_string  // std_core$i8$Display$to_string
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.null.to_string  // std_core$null$Display$to_string
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.round_to_odd_f32  // std_core$round_to_odd_f32
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f32  // std_core$shortest_f32
+    fn std.core.shortest_f32_at  // std_core$shortest_f32_at
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.string.equals  // std_core$string$Equals$equals
+    fn std.core.string.hash  // std_core$string$Hash$hash
+    fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.u16.equals  // std_core$u16$Equals$equals
+    fn std.core.u16.hash  // std_core$u16$Hash$hash
+    fn std.core.u16.to_string  // std_core$u16$Display$to_string
+    fn std.core.u32.equals  // std_core$u32$Equals$equals
+    fn std.core.u32.hash  // std_core$u32$Hash$hash
+    fn std.core.u32.to_string  // std_core$u32$Display$to_string
+    fn std.core.u64.equals  // std_core$u64$Equals$equals
+    fn std.core.u64.hash  // std_core$u64$Hash$hash
+    fn std.core.u64.to_string  // std_core$u64$Display$to_string
+    fn std.core.u8.equals  // std_core$u8$Equals$equals
+    fn std.core.u8.hash  // std_core$u8$Hash$hash
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$bool$Equals$equals$guard
+    fn std_core$char$Equals$equals$guard
+    fn std_core$f32$Equals$equals$guard
+    fn std_core$f64$Equals$equals$guard
+    fn std_core$i16$Equals$equals$guard
+    fn std_core$i32$Equals$equals$guard
+    fn std_core$i64$Equals$equals$guard
+    fn std_core$i8$Equals$equals$guard
+    fn std_core$string$Equals$equals$guard
+    fn std_core$u16$Equals$equals$guard
+    fn std_core$u32$Equals$equals$guard
+    fn std_core$u64$Equals$equals$guard
+    fn std_core$u8$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

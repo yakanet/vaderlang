@@ -1,0 +1,74 @@
+// A generic instance over a distinct of a struct, an array or a tuple is its own,
+// apart from its backing's: a map keyed by `ByX` hashes and compares as `ByX` does,
+// where the header of each key names `Point`. A trait the distinct does not
+// implement is its backing's (`Hash` for `Loose`).
+module "snippet"
+
+import "std/collections"
+import "std/console"
+
+Point :: struct { x: i32, y: i32 }
+Point implements Hash -> u64(self.x)
+Point implements Equals -> self.x == other.x && self.y == other.y
+Point implements Display -> "(${self.x}, ${self.y})"
+
+ByX :: Point
+ByX implements Hash -> u64(Point(self).x)
+ByX implements Equals -> Point(self).x == Point(other).x
+ByX implements Display -> "x=${Point(self).x}"
+
+ByY :: Point
+ByY implements Hash -> u64(Point(self).y)
+ByY implements Equals -> Point(self).y == Point(other).y
+
+Loose :: Point
+Loose implements Equals -> Point(self).x == Point(other).x
+
+Names :: string[*]
+Names implements Hash -> u64(string[*](self).len())
+Names implements Equals -> string[*](self).len() == string[*](other).len()
+
+@alias Pair :: [i32, i32]
+First :: Pair
+First implements Hash -> u64(Pair(self).0)
+First implements Equals -> Pair(self).0 == Pair(other).0
+
+Box :: struct<T> { value: T }
+Box<T> implements<T: Display> Display -> "box ${self.value}"
+Box<T> implements<T: Hash> Hash -> self.value.hash()
+Box<T> implements<T: Equals> Equals -> self.value == other.value
+
+point :: fn(x: i32, y: i32) -> Point = Point { .x = x, .y = y }
+
+axis :: fn(b: Box<ByX> | Box<ByY>) -> string = match b {
+    is Box<ByX> -> "x"
+    is Box<ByY> -> "y"
+}
+
+main :: fn() -> i32 {
+    by_x :: Map<ByX, i32> {}
+    by_y :: Map<ByY, i32> {}
+    whole :: Map<Point, i32> {}
+    by_x[ByX(point(1, 2))] = 1
+    by_y[ByY(point(1, 2))] = 2
+    whole[point(1, 2)] = 3
+    println("${by_x[ByX(point(1, 9))] else 0} ${by_y[ByY(point(9, 2))] else 0}")
+    println("${whole[point(1, 9)] else 0} ${whole[point(1, 2)] else 0}")
+    loose :: Map<Loose, i32> {}
+    loose[Loose(point(1, 2))] = 4
+    println("${loose[Loose(point(1, 9))] else 0}")
+    names :: Map<Names, i32> {}
+    names[Names(["a"])] = 5
+    firsts :: Map<First, i32> {}
+    firsts[First([1, 2])] = 6
+    println("${names[Names(["b"])] else 0} ${firsts[First([1, 3])] else 0}")
+    seen :: Set<ByX> {}
+    println("${seen.add(ByX(point(1, 1)))} ${seen.add(ByX(point(1, 2)))}")
+    boxed :: Box<ByX> { .value = ByX(point(1, 2)) }
+    println("${boxed} ${Box<Point> { .value = point(1, 2) }} ${Box<Box<ByX>> { .value = boxed }}")
+    nested :: Map<Box<ByX>, i32> {}
+    nested[boxed] = 7
+    println("${nested[Box<ByX> { .value = ByX(point(1, 9)) }] else 0}")
+    println("${axis(boxed)} ${axis(Box<ByY> { .value = ByY(point(1, 2)) })}")
+    return 0
+}
