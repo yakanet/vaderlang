@@ -21,7 +21,7 @@
       "description": "The programs the project builds: each binary's name mapped to its entry file, relative to the project.",
       "type": "object",
       "additionalProperties": { "type": "string" },
-      "examples": [{ "app": "src/main.vader" }]
+      "examples": [{ "app": "app/main.vader" }]
     },
     "assets": {
       "description": "Files and folders copied beside the binaries, each relative to the project and inside it.",

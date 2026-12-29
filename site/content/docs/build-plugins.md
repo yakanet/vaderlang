@@ -1,10 +1,10 @@
 # Build plugins
 
-A project builds from a `vader.json`, or from a `build.vader` when it wants a say in its own build: a Vader program, the build driver, that `vader build` compiles and runs. A plugin is the part of a driver worth sharing, a type that listens to the build: one observes it, one enforces a rule, one writes code. Each example is a project of two files, `src/main.vader` and `build.vader`, shown in that order; the driver shows its imports, and has no `module` line.
+A project builds from a `vader.json`, or from a `build.vader` when it wants a say in its own build: a Vader program, the build driver, that `vader build` compiles and runs. A plugin is the part of a driver worth sharing, a type that listens to the build: one observes it, one enforces a rule, one writes code. Each example is a project of two files, `app/main.vader` and `build.vader`, shown in that order; the driver shows its imports, and has no `module` line.
 
 ## A build driver
 
-The program, `src/main.vader`:
+The program, `app/main.vader`:
 
 ```vader
 # module "app"
@@ -32,7 +32,7 @@ import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     return ctx.emit_native()
 }
 ```
@@ -41,7 +41,7 @@ build :: fn(args: string[]) -> i32 {
 
 ## A plugin that observes
 
-A plugin implements `BuildPlugin`, whose members do nothing unless it overrides them: `on_module` hears each module of the project once it is type checked, `on_phase` each phase the build reaches, and `on_complete` the end of the build. `ctx.use` plugs it in. Its state lives in its fields. With the same `src/main.vader`:
+A plugin implements `BuildPlugin`, whose members do nothing unless it overrides them: `on_module` hears each module of the project once it is type checked, `on_phase` each phase the build reaches, and `on_complete` the end of the build. `ctx.use` plugs it in. Its state lives in its fields. With the same `app/main.vader`:
 
 ```vader
 import "std/console"
@@ -73,7 +73,7 @@ Census implements BuildPlugin {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     ctx.use(Census {})
     return ctx.emit_native()
 }
@@ -123,14 +123,14 @@ Capitalised implements BuildPlugin {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     ctx.use(Capitalised {})
     return ctx.emit_native()
 }
 ```
 
 ```text
-[src/main.vader:3:1] error[H6004] build driver reported a problem: struct `point` should start with a capital
+[app/main.vader:3:1] error[H6004] build driver reported a problem: struct `point` should start with a capital
 ```
 
 The build stops there, as on any other error: the program is not written. The rules: §11 *Plugins*.
@@ -192,7 +192,7 @@ described :: fn(s: AST.StructDecl) -> string {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     ctx.use(Describe {})
     return ctx.emit_native()
 }
@@ -282,7 +282,7 @@ write_route :: fn(out: StringBuilder, f: AST.FnDecl, module: string) -> void {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     ctx.use(Router {})
     return ctx.emit_native()
 }

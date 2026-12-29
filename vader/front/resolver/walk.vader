@@ -293,9 +293,12 @@ module_for :: fn(prefix: string, rel: string) -> string {
     return join_path(prefix, rel)
 }
 
-// Whether a walk stays out of the folder `entry`, `depth` levels under its root:
-// a hidden one anywhere, a dependency folder, and at the root the build output.
-is_skipped_folder :: fn(entry: string, depth: i64) -> bool {
+/// Whether the search for modules stays out of a folder: a hidden one anywhere, a
+/// dependency folder, and at the root the build output.
+///
+/// @param entry  the folder's name.
+/// @param depth  how many levels under the root it lies, 0 right under it.
+export is_skipped_folder :: fn(entry: string, depth: i64) -> bool {
     if entry.starts_with(".") || entry == "node_modules" {
         return true
     }

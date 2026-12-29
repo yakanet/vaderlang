@@ -263,7 +263,7 @@ select_entries :: fn(
 ) -> ProjectEntry[*] | null {
     if manifest.entries.len() == 0 {
         eprintln("vader ${command}: the `${MANIFEST_FILENAME}` of `${dir.to_native()}` declares "
-            + "no entry; add one, as in `\"entries\": { \"app\": \"src/main.vader\" }`")
+            + "no entry; add one, as in `\"entries\": { \"app\": \"app/main.vader\" }`")
         return null
     }
     return chosen_entries(command, dir, project_entries(dir, manifest.entries), selected)

@@ -57,13 +57,13 @@ test_new_writes_a_project_that_runs_and_builds :: fn() -> void {
     // The report is part of what is made: it says how to run the project.
     assert("vader run ." in created.stdout, created.stdout)
     project :: "${workspace}/my-app"
-    assert(holds(project, ["vader.json", "src/main.vader", ".gitignore"]), "the three files")
+    assert(holds(project, ["vader.json", "my_app/main.vader", ".gitignore"]), "the three files")
     // The manifest carries the name of the folder, and the entry declares the
-    // module its folder is called.
+    // module its folder is called, which holds no dash.
     manifest :: read_file_string("${project}/vader.json") else panic(manifest.message())
     assert("\"name\": \"my-app\"" in manifest, manifest)
-    entry :: read_file_string("${project}/src/main.vader") else panic(entry.message())
-    assert("module \"src\"" in entry, entry)
+    entry :: read_file_string("${project}/my_app/main.vader") else panic(entry.message())
+    assert("module \"my_app\"" in entry, entry)
     ran :: vader(["run", "."], project, toolchain_env())
     assert_eq(ran.exit, 0)
     assert("hello from my-app" in ran.stdout, ran.stdout)
@@ -96,11 +96,11 @@ test_new_refuses_a_folder_it_is_named_that_holds_something_but_not_its_own :: fn
 @test
 test_new_in_place_keeps_the_files_it_finds :: fn() -> void {
     workspace :: scratch_dir("new_keeps")
-    program :: "module \"src\"\n\nmain :: fn() -> i32 = 0\n"
-    write_files(workspace, [["src/main.vader", program], [".gitignore", "notes/\n"]])
+    program :: "module \"vader_cli_new_keeps\"\n\nmain :: fn() -> i32 = 0\n"
+    write_files(workspace, [["vader_cli_new_keeps/main.vader", program], [".gitignore", "notes/\n"]])
     made :: vader(["new"], workspace)
     assert_eq(made.exit, 0)
-    assert_eq(read_file_string("${workspace}/src/main.vader") else "", program)
+    assert_eq(read_file_string("${workspace}/vader_cli_new_keeps/main.vader") else "", program)
     assert_eq(read_file_string("${workspace}/.gitignore") else "", "notes/\n")
     assert_eq(made.stdout.split("kept as it was").len(), 3)
     assert(exists("${workspace}/vader.json"), "the manifest added to them")
@@ -133,7 +133,7 @@ test_each_build_shape_writes_what_it_says_and_only_that :: fn() -> void {
     for shape in shapes {
         assert_eq(vader(["new", "--build=${shape.0}", shape.0], workspace).exit, 0)
         dir :: "${workspace}/${shape.0}"
-        assert(holds(dir, ["src/main.vader", ".gitignore", ...shape.1]), "what `${shape.0}` writes")
+        assert(holds(dir, ["${shape.0}/main.vader", ".gitignore", ...shape.1]), "what `${shape.0}` writes")
         for absent in shape.2 {
             assert(!exists("${dir}/${absent}"), "`${shape.0}` writes no `${absent}`")
         }
@@ -163,7 +163,7 @@ test_a_manifest_ejected_into_a_driver_declares_builds_and_runs_as_it :: fn() -> 
     ))
     assert_succeeds(create_dir("${project}/data"))
     assert_succeeds(write_file("${project}/data/note.txt", "note\n"))
-    main :: "${project}/src/main.vader"
+    main :: "${project}/scaffolded/main.vader"
     source :: read_file_string(main) else panic(source.message())
     imports :: source.replace_all(
         "import \"std/console\"",

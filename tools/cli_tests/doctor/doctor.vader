@@ -186,7 +186,7 @@ test_vader_home_points_the_command_at_a_toolchain_that_is_not_beside_it :: fn() 
     assert_eq(created.exit, 0)
     project :: "${workspace}/elsewhere"
     options :: RunOptions { .cwd = project, .env = toolchain_env() }
-    ran :: run_vader(["run", "src/main.vader"], options) else panic(ran.message())
+    ran :: run_vader(["run", "elsewhere/main.vader"], options) else panic(ran.message())
     assert_eq(ran.exit, 0)
     assert("hello from elsewhere" in ran.stdout, ran.stdout)
     json :: doctor_json(toolchain_env(), project)

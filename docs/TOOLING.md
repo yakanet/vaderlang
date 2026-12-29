@@ -19,7 +19,9 @@ Each action has a section below, except `test` (*Tests*), `dap` (*Debugging*) an
 
 ### `vader new`
 
-`vader new name` creates the folder `name` with `src/main.vader`, a `.gitignore` and what `--build` picks: a `vader.json` (`manifest`, the default), a `build.vader` (`driver`) or nothing, for a single program (`none`). Without a name, it fills the working directory, unless that is a project already, and keeps the `src/main.vader` and the `.gitignore` it finds there. The project and its program take the folder's name, so a folder whose name cannot name a binary (SPEC §11 *Configuration: `vader.json`*) is refused.
+`vader new name` creates the folder `name` with `name/main.vader`, a `.gitignore` and what `--build` picks: a `vader.json` (`manifest`, the default), a `build.vader` (`driver`) or nothing, for a single program (`none`). Without a name, it fills the working directory, unless that is a project already, and keeps the entry and the `.gitignore` it finds there.
+
+The project, its program and its module take the folder's name, the module in lowercase with `_` for `-`: `vader new my-app` writes `my-app/my_app/main.vader`, which declares `module "my_app"`. A folder is refused when its name cannot name a binary (SPEC §11 *Configuration: `vader.json`*) or a module (SPEC §11 *Module name grammar*), is `build` or `dist`, where no module is looked for, or is a namespace of the library, such as `std` or `json`.
 
 `--git` also runs `git init`. On a terminal, `vader new` asks for what the command line leaves out: the folder (Enter takes this one), the build, `git init`. `--git=false` declines without a question.
 
@@ -37,9 +39,9 @@ A program a run-time check or a `panic` stops says why, with the values the chec
 
 ```
 vader: trap: array index 5 out of bounds (length 2)
-  at pick (src/main.vader:4)
-  at middle (src/main.vader:8)
-  at main (src/main.vader:14)
+  at pick (shop/main.vader:4)
+  at middle (shop/main.vader:8)
+  at main (shop/main.vader:14)
 ```
 
 A native build does the same, unless it is made with `--release`: the message is then alone, without the values. `vader test` shows the calls under each test that fails. Of more than 40 calls, only the 10 at each end are shown. A `.virt` file holds no line: the calls give the op they stand at (`pc=2`), as `vader dump --stage=bytecode` numbers them.
@@ -221,7 +223,7 @@ x: f64
 `vader eject [path]` replaces a project folder's `vader.json` with the `build.vader` it stands for: the same search roots, entries and assets, in code, without its `name` and `version`.
 
 - `--preserve-manifest` keeps the `vader.json`, to remove before the next build: a folder holding both is refused.
-- A folder with `.vader` sources at its root is refused: move them into a folder such as `src/` first.
+- A folder with `.vader` sources at its root is refused: move them into a folder of their own first.
 
 `vader info [path]` describes a project folder without building: its entries, search roots and assets, and which of `vader.json` and `build.vader` declares them. Each path is shown absolute, marked `missing` when nothing is there, and a search root says whose modules its folder holds, `toolchain` or `project`; the output folder of each profile follows, then the source stages its `build.vader` plugs, in the order a load runs them, the compiler's own left out: each with the decorators it reads and writes, and `gives bodies` for one with a body stage of its name. `--json` prints them in the shape of a `vader.json`, with the `name` and `version` a `vader.json` gives, plus `kind` (`manifest` or `driver`), `root`, and `resolved`: each entry, search root and asset with its absolute `path` and `status` (`found` or `missing`), a found root with its `origin`, and the `output` folder of each profile; and `stages`, each with its `name`, the decorators it reads (`given`) and writes (`generates`), each a `decorator` and the `module` that declares it, none for the compiler's, and `bodies`, true for a stage with a body stage of its name. Under `--editor`, which the language server passes, a driven project no command built yet exits with 3, and a driver to compile goes to `build/driver-editor/`.
 

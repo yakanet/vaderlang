@@ -7,8 +7,9 @@
 //   * a `vader.json`, which declares the program (`entries`), so that the folder
 //     builds and runs as it is, and where extra search roots go
 //     (`includePaths`).
-//   * `src/main.vader` declaring `module "src"`: the module name is the folder
-//     name, and the compiler does not infer it from the filesystem.
+//   * `<module>/main.vader`, in a folder that bears the name of its module, the
+//     project's: a module is looked for in the folder its name says, whichever
+//     file of the project a command starts from.
 //   * a `.gitignore` covering `build/`, where every artefact lands.
 //
 // What describes the BUILD is a choice: `--build`, or a question on a terminal:
@@ -33,6 +34,7 @@ import "std/process"
 import "std/string"
 import "std/string_builder"
 TTY :: import "std/tty"
+import "toolchain/parser"
 import "toolchain/project"
 import "vader/front/resolver"
 import "vader/support/version"
@@ -52,16 +54,7 @@ BuildSetup :: enum(u8) {
     Driver,
 }
 
-/// Folder the entry module lives in, and therefore the module it declares.
-SOURCE_DIR :: "src"
-
 GITIGNORE :: ".gitignore"
-
-/// Entry file written inside `SOURCE_DIR`.
-ENTRY_FILENAME :: "main.vader"
-
-/// The entry file, relative to the project folder.
-ENTRY_PATH :: "${SOURCE_DIR}/${ENTRY_FILENAME}"
 
 // ---- the command ----------------------------------------------------------
 
@@ -114,7 +107,7 @@ cmd_new :: fn(args: string[]) -> i32 {
     }
     git_initialised :: wants_git && complaint == ""
     if asking {
-        note(report_heading(target), report_files(setup, git_initialised, kept))
+        note(report_heading(target), report_files(target, setup, git_initialised, kept))
         outro("next: ${next_commands(target, setup).join(", then ")}")
     } else {
         println(report(target, setup, git_initialised, kept))
@@ -229,6 +222,9 @@ NewProject :: struct {
     dir:      string
     /// The manifest's `name`: the directory's own last segment.
     name:     string
+    /// The entry's module, and the folder it lives in: `name`, spelled as a
+    /// module name is (`module_named`).
+    module:   string
     /// True when this fills the working directory rather than a named one,
     /// which is what decides whether the report has a `cd` line to offer.
     in_place: bool
@@ -242,6 +238,9 @@ ScaffoldError :: struct {
 }
 
 ScaffoldError implements Error -> self.msg
+
+// The entry file, relative to the project folder.
+entry_path :: fn(self: NewProject) -> string = "${self.module}/main.vader"
 
 /// The path standing for "the working directory": what a bare `vader new` gets.
 IN_PLACE :: "."
@@ -261,6 +260,12 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
         named :: "the project takes its folder's name, `${name}`"
         return ScaffoldError { .msg = "${named}, which ${problem}" }
     }
+    module :: module_named(name)
+    conflict :: module_problem(module)
+    if conflict != null {
+        named :: "the project's module takes its folder's name, `${module}`"
+        return ScaffoldError { .msg = "${named}, which ${conflict}" }
+    }
     if raw == IN_PLACE {
         if exists(join_path(IN_PLACE, MANIFEST_FILENAME)) {
             return already_a_project(MANIFEST_FILENAME)
@@ -271,6 +276,7 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
         return NewProject {
             .dir = IN_PLACE,
             .name,
+            .module,
             .in_place = true,
         }
     }
@@ -291,8 +297,29 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
     return NewProject {
         .dir = raw,
         .name,
+        .module,
         .in_place = false,
     }
+}
+
+// The module of the project `name`: `my-app` gives `my_app`, as a module name
+// holds neither a dash nor a capital.
+module_named :: fn(name: string) -> string = name.to_lower().replace_all("-", "_")
+
+// Why no project can declare `module`, worded to follow the name, null when one can.
+module_problem :: fn(module: string) -> string | null {
+    if !is_valid_module_name(module) {
+        return "cannot name a module: start it with a letter"
+    }
+    if is_skipped_folder(module, 0) {
+        return "names a folder no module is looked for in"
+    }
+    for root in library_roots(null, []) {
+        if is_dir(join_path(root.dir, module)) {
+            return "the library already holds: importing it would find the project instead"
+        }
+    }
+    return null
 }
 
 // The refusal of the working directory, a project `file` describes.
@@ -324,29 +351,29 @@ directory_name :: fn(path: string) -> string {
 // ---- writing --------------------------------------------------------------
 
 // Write the three files, and return those that were there already, left as they
-// are. Creating `<dir>/src` creates `<dir>` on the way: the intrinsic is `mkdir -p`,
+// are. Creating the entry's folder creates `<dir>` on the way: the intrinsic is `mkdir -p`,
 // and an existing directory is success.
 scaffold :: fn(project: NewProject, setup: BuildSetup) -> string[*] | ScaffoldError {
-    source_dir :: join_path(project.dir, SOURCE_DIR)
-    made :: create_dir(source_dir) else {
+    module_dir :: join_path(project.dir, project.module)
+    made :: create_dir(module_dir) else {
         return ScaffoldError {
-            .msg = "cannot create `${source_dir.to_native()}`: ${made.message()}",
+            .msg = "cannot create `${module_dir.to_native()}`: ${made.message()}",
         }
     }
     if setup == .Manifest {
         manifest :: write_one(
             join_path(project.dir, MANIFEST_FILENAME),
-            render_manifest(project.name),
+            render_manifest(project),
         ) else is ScaffoldError { return manifest }
     }
     if setup == .Driver {
         driver :: write_one(
             join_path(project.dir, DRIVER_FILENAME),
-            render_driver(scaffolded_manifest(project.name)),
+            render_driver(scaffolded_manifest(project)),
         ) else is ScaffoldError { return driver }
     }
     kept: string[*]: []
-    files :: [[ENTRY_PATH, render_entry(project.name)], [GITIGNORE, render_gitignore()]]
+    files :: [[project.entry_path(), render_entry(project)], [GITIGNORE, render_gitignore()]]
     for [file, content] in files {
         path :: join_path(project.dir, file)
         if exists(path) {
@@ -371,17 +398,17 @@ write_one :: fn(path: string, content: string) -> void | ScaffoldError {
 /// one program `vader build` makes, named after the project, and the assets. An
 /// empty list is not filler: it is where a second search root, or a file to
 /// copy beside the binary, goes.
-render_manifest :: fn(name: string) -> string =
-    stringify_manifest(scaffolded_manifest(name), 4) + "\n"
+render_manifest :: fn(project: NewProject) -> string =
+    stringify_manifest(scaffolded_manifest(project), 4) + "\n"
 
-/// The entry module. It declares `module "${SOURCE_DIR}"` because the module IS
-/// the folder: the one rule about the layout that nothing else states.
-render_entry :: fn(name: string) -> string {
-    greeting :: string_literal("hello from ${name}")
+/// The entry module, named after the folder it is in: the one rule about the
+/// layout that nothing else states.
+render_entry :: fn(project: NewProject) -> string {
+    greeting :: string_literal("hello from ${project.name}")
     out :: StringBuilder {}
-    out.append("// ${SOURCE_DIR}/${ENTRY_FILENAME}: entry point of ${name}.\n")
+    out.append("// ${project.entry_path()}: entry point of ${project.name}.\n")
     out.append("\n")
-    out.append("module \"${SOURCE_DIR}\"\n")
+    out.append("module \"${project.module}\"\n")
     out.append("\n")
     out.append("import \"std/console\"\n")
     out.append("\n")
@@ -395,10 +422,10 @@ render_entry :: fn(name: string) -> string {
 // What a scaffolded project declares: its name, a first version, and one entry
 // named after it. The manifest says it in JSON (`render_manifest`), the driver
 // in code (`render_driver`), which has no place for the name and the version.
-scaffolded_manifest :: fn(name: string) -> Manifest = Manifest {
-    .name,
+scaffolded_manifest :: fn(project: NewProject) -> Manifest = Manifest {
+    .name = project.name,
     .version = "0.1.0",
-    .entries = [ManifestEntry { .name, .path = ENTRY_PATH }],
+    .entries = [ManifestEntry { .name = project.name, .path = project.entry_path() }],
 }
 
 /// One line: `build/` holds every artefact, the binary, the generated C, a
@@ -428,7 +455,7 @@ report :: fn(
 ) -> string {
     out :: StringBuilder {}
     out.append("vader new: ${report_heading(project)}\n")
-    for line in report_files(setup, git_initialised, kept) {
+    for line in report_files(project, setup, git_initialised, kept) {
         out.append("  ${line}\n")
     }
     out.append("\n")
@@ -447,29 +474,29 @@ report_heading :: fn(project: NewProject) -> string {
     return "wrote ${folder.to_native()}"
 }
 
-// One line per file written, with what it is for, or per file `kept`.
-report_files :: fn(setup: BuildSetup, git_initialised: bool, kept: string[]) -> string[*] {
-    lines: string[*]: []
+// One line per file written, with what it is for, or per file `kept`: the files,
+// then their purposes in a column.
+report_files :: fn(
+    project: NewProject, setup: BuildSetup, git_initialised: bool, kept: string[],
+) -> string[*] {
+    files: [string, string][*]: []
     if setup == .Manifest {
-        purpose :: "declares the program; `vader build` writes it to build/"
-        lines.push(file_line(MANIFEST_FILENAME, purpose))
+        files.push([MANIFEST_FILENAME, "declares the program; `vader build` writes it to build/"])
     }
     if setup == .Driver {
-        lines.push(file_line(DRIVER_FILENAME, "drives the build; run it with a bare `vader build`"))
+        files.push([DRIVER_FILENAME, "drives the build; run it with a bare `vader build`"])
     }
-    holding :: "module \"${SOURCE_DIR}\", holding `main`"
-    entry :: if ENTRY_PATH in kept { "kept as it was" } else { holding }
-    lines.push(file_line(ENTRY_PATH.to_native(), entry))
+    entry :: project.entry_path()
+    holding :: "module \"${project.module}\", holding `main`"
+    files.push([entry.to_native(), if entry in kept { "kept as it was" } else { holding }])
     ignored :: if GITIGNORE in kept { "kept as it was; it should cover " } else { "" }
-    lines.push(file_line(GITIGNORE, "${ignored}build/ (every artefact lands there)"))
+    files.push([GITIGNORE, "${ignored}build/ (every artefact lands there)"])
     if git_initialised {
-        lines.push(file_line(".git", "a git repository was initialised here"))
+        files.push([".git", "a git repository was initialised here"])
     }
-    return lines
+    width :: files.map((line) -> line.0.len()).max() else 0
+    return files.map((line) -> "${line.0.pad_end(width + 2, ' ')}${line.1}").collect()
 }
-
-// A file written, then what it is for, in a column the longest name leaves.
-file_line :: fn(file: string, purpose: string) -> string = "${file.pad_end(16, ' ')}${purpose}"
 
 // What to type next, one command each.
 next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[*] {
@@ -477,31 +504,41 @@ next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[*] {
     if !project.in_place {
         commands.push("cd ${project.dir.to_native()}")
     }
-    commands.push(first_command(setup))
+    commands.push(first_command(project, setup))
     return commands
 }
 
 // What to type first in a new project: build it when something describes its
 // build, else run its one file.
-first_command :: fn(setup: BuildSetup) -> string = match setup {
+first_command :: fn(project: NewProject, setup: BuildSetup) -> string = match setup {
     .Driver   -> "vader build"
     .Manifest -> "vader run ."
-    .None     -> "vader run ${ENTRY_PATH.to_native()}"
+    .None     -> "vader run ${project.entry_path().to_native()}"
 }
 
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
 
+// The project `name`, in a folder of its own.
+project_called :: fn(name: string) -> NewProject = NewProject {
+    .dir = name,
+    .name,
+    .module = module_named(name),
+    .in_place = false,
+}
+
 @test test_entry_declares_the_folder_as_its_module :: fn() -> void {
     // The one rule the scaffold exists to state: module name = folder name.
-    src :: render_entry("demo")
-    assert("module \"src\"" in src, "the entry declares `module \"src\"`")
+    project :: project_called("My-App")
+    assert_eq(project.entry_path(), "my_app/main.vader")
+    src :: render_entry(project)
+    assert("module \"my_app\"" in src, "the entry declares the module of its folder")
     assert("main :: fn() -> i32" in src, "and holds a `main` the lowerer recognises")
 }
 
 @test test_manifest_carries_the_project_name :: fn() -> void {
-    manifest :: render_manifest("my-app")
+    manifest :: render_manifest(project_called("my-app"))
     assert("\"name\": \"my-app\"" in manifest, "the name reaches the manifest")
     assert("\"includePaths\": []" in manifest, "and the include-path list is there to fill")
     assert("\"assets\": []" in manifest, "and so is the asset list")
@@ -511,17 +548,23 @@ import "std/testing"
     assert(resolve_target("my app") is ScaffoldError, "a space cannot name a binary")
 }
 
+@test test_new_refuses_a_name_no_module_can_take :: fn() -> void {
+    for name in ["2048", "_app", "build", "dist", "std"] {
+        assert(resolve_target(name) is ScaffoldError, "`${name}` cannot name the project's module")
+    }
+}
+
 @test test_the_reader_accepts_the_scaffolded_manifest :: fn() -> void {
     project :: join_path(temp_dir(), "vader_new_manifest")
     assert_succeeds(create_dir(project))
     manifest :: join_path(project, MANIFEST_FILENAME)
-    assert_succeeds(write_file(manifest, render_manifest("my-app")))
+    assert_succeeds(write_file(manifest, render_manifest(project_called("my-app"))))
     m :: read_manifest(project)
     _ :: remove(manifest)
     assert_eq(m.problems.len(), 0)
     assert_eq(m.entries.len(), 1)
     assert_eq(m.entries[0].name, "my-app")
-    assert_eq(m.entries[0].path, "src/main.vader")
+    assert_eq(m.entries[0].path, "my_app/main.vader")
 }
 
 @test test_a_flag_is_not_a_project_name :: fn() -> void {
@@ -539,7 +582,7 @@ import "std/testing"
 
 @test test_report_names_the_next_command :: fn() -> void {
     text :: report(
-        NewProject { .dir = "demo", .name = "demo", .in_place = false },
+        project_called("demo"),
         .Manifest,
         false,
         [],
@@ -550,7 +593,7 @@ import "std/testing"
 
 @test test_in_place_report_skips_the_cd :: fn() -> void {
     text :: report(
-        NewProject { .dir = ".", .name = "demo", .in_place = true },
+        NewProject { ...project_called("demo"), .dir = IN_PLACE, .in_place = true },
         .Manifest,
         false,
         [],
@@ -562,7 +605,7 @@ import "std/testing"
 @test test_report_names_only_what_was_written :: fn() -> void {
     // The three shapes are exclusive, so the report must not mention a file the
     // scaffold did not write.
-    demo :: NewProject { .dir = "demo", .name = "demo", .in_place = false }
+    demo :: project_called("demo")
     bare :: report(demo, .None, false, [])
     assert(!(MANIFEST_FILENAME in bare), "`none` writes no manifest, so names none")
     assert(!(DRIVER_FILENAME in bare), "and no driver either")
@@ -575,10 +618,13 @@ import "std/testing"
 }
 
 @test test_driver_template_declares_build_and_no_module :: fn() -> void {
-    src :: render_driver(scaffolded_manifest("demo"))
+    src :: render_driver(scaffolded_manifest(project_called("demo")))
     assert(!("module \"" in src), "a `module` line would make it an ordinary source")
     assert("build :: fn(args: string[]) -> i32" in src, "it declares `build`")
-    assert("add_entry(\"demo\", \"src/main.vader\")" in src, "and adds the entry, named after the project")
+    assert(
+        "add_entry(\"demo\", \"demo/main.vader\")" in src,
+        "and adds the entry, named after the project",
+    )
     assert("return ctx.emit_native()" in src, "and returns what the build answered")
 }
 

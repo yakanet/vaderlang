@@ -14,7 +14,7 @@
 // A block without a `module` line, shown or hidden, is a build driver. It builds the last
 // program the page shows before it, which then does not run on its own:
 // `vader build` in a project of its own, the driver as its `build.vader` and the
-// program as its `src/main.vader`. The driver's output is what the build prints,
+// program as its `app/main.vader`. The driver's output is what the build prints,
 // then its diagnostics; the program's is what it prints once built.
 
 module "tools/cli_tests/site"

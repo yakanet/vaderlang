@@ -249,14 +249,14 @@ export write_files :: fn(dir: string, files: [string, string][]) -> void {
 }
 
 /// A fresh folder for a test (`scratch_dir`) holding a driven project: `driver`
-/// as its `build.vader`, `entry` as its `src/main.vader`.
+/// as its `build.vader`, `entry` as its `app/main.vader`.
 ///
 /// @param name    tells the folder apart from those of the other tests.
 /// @param driver  the source of the build driver.
 /// @param entry   the source of the program it builds.
 export driven_project :: fn(name: string, driver: string, entry: string) -> string {
     dir :: scratch_dir(name)
-    write_files(dir, [["build.vader", driver], ["src/main.vader", entry]])
+    write_files(dir, [["build.vader", driver], ["app/main.vader", entry]])
     return dir
 }
 

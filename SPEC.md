@@ -3458,7 +3458,7 @@ A project is a folder described by its `vader.json` or by its `build.vader` (*Pr
   "name": "myapp",
   "version": "0.1.0",
   "includePaths": ["lib"],
-  "entries": { "myapp": "src/main.vader" },
+  "entries": { "myapp": "myapp/main.vader" },
   "assets": ["sprite.png"]
 }
 ```
@@ -3555,7 +3555,7 @@ import "toolchain/build"
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("myapp", "src/main.vader")
+    ctx.add_entry("myapp", "myapp/main.vader")
     return ctx.emit_native()
 }
 ```
@@ -3615,7 +3615,7 @@ StructNames implements BuildPlugin {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("myapp", "src/main.vader")
+    ctx.add_entry("myapp", "myapp/main.vader")
     ctx.use(StructNames {})
     return ctx.emit_native()    // 1 when a struct breaks the rule
 }
@@ -3659,14 +3659,14 @@ Greeter implements SourceStage {
 
 build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
-    ctx.add_entry("app", "src/main.vader")
+    ctx.add_entry("app", "app/main.vader")
     ctx.use(Greeter {})
     return ctx.emit_native()
 }
 ```
 
 - `describe` names the stage and the decorators whose declarations it reads, in `given`. A stage that reads a decorator another one lists in `generates` runs after it.
-- A stage reads the declarations of its files as a driver receives them, without the bodies of functions, each declared decorator naming the module that declares it. A file of the project is named from the project folder (`src/main.vader`), whatever the command was given. It sees nothing typed and nothing of another module.
+- A stage reads the declarations of its files as a driver receives them, without the bodies of functions, each declared decorator naming the module that declares it. A file of the project is named from the project folder (`app/main.vader`), whatever the command was given. It sees nothing typed and nothing of another module.
 - What a stage reports in `diagnostics` is reported as the driver's reports are.
 - A module the text of a stage imports joins the program, even when nothing else imports it, and the stages run on it in turn.
 - A stage named like another, the compiler's included, or stages that wait on one another, are an error, and nothing is compiled.
@@ -3729,7 +3729,7 @@ for msg in ctx.messages() {
 // what it writes for Point:
 describe :: fn(v: Point) -> string = "a Point"
 
-// file: src/main.vader, with Point of §4 *Structs*
+// file: myapp/main.vader, with Point of §4 *Structs*
 main :: fn() -> i32 {
     println(describe(Point { .x = 1, .y = 2 }))   // a Point
     return 0
