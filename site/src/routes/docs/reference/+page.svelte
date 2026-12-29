@@ -32,6 +32,9 @@
 		max-width: 46rem;
 		color: var(--muted);
 	}
+	.lede :global(p + p) {
+		margin-top: var(--s3);
+	}
 	h2 {
 		margin: var(--s6) 0 var(--s3);
 		font-size: var(--step-1);

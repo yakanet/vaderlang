@@ -65,8 +65,7 @@ const GROUPS = [
 		files: ['modules', 'concurrency', 'core-library', 'memory-model', 'compilation-model', 'targets']
 	},
 	{ title: 'Compile time and builds', files: ['comptime', 'decorators', 'build-api'] },
-	{ title: 'C functions', files: ['external-functions', 'c-structs', 'c-resources'] },
-	{ title: 'About', files: ['vision', 'appendices'] }
+	{ title: 'C functions', files: ['external-functions', 'c-structs', 'c-resources'] }
 ];
 
 /** The slugs of the pages, under `docs/reference/`. */

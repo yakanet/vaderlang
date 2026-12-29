@@ -250,6 +250,7 @@ flat array in place of a map is worth ≤ 8 % once that lands.
 - [ ] Browser-side runtime helpers (small JS package).
 
 ### 3.4 Stdlib expansion
+- [ ] An explicit allocator API (arenas, buffers), for code whose speed depends on where it allocates.
 - [ ] **`json`: read a struct back from JSON** (2026-08-27, rewritten 2026-12-28). Writing is done: `@auto(ToJson)` goes through the fields, `@json_name("key")` and `@json_skip` above them (ADR 0267). Left: `from_json`. A trait cannot build a struct field by field: `@field(x, f.name) = v` is refused, and a literal names its fields.
 
 - [ ] **`std/bignum` (`BigInteger` / `BigDecimal`**) arbitrary precision. Use cases : JSON parsing without precision loss past 2^53, money/financial DSLs, crypto bignums. Pure Vader ~600-1000 LoC each. BigInteger first.
