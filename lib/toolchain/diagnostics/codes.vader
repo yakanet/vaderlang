@@ -297,6 +297,7 @@ export LowerCode :: enum(CodeInfo) {
     UnresolvedIdent          { .id = "M5007", .message = "identifier did not resolve at lowering" },
     FieldLacksTrait          { .id = "M5008", .message = "a field lacks a trait `@fields` asks for" },
     ComptimeForNotUnrollable { .id = "M5010", .message = "`@comptime for` cannot be unrolled" },
+    InstanceLosesImpl        { .id = "M5011", .message = "a generic instance would dispatch a distinct as its backing" },
 }
 
 // `WARNING`: non-fatal diagnostics.

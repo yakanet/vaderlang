@@ -392,6 +392,7 @@ virtual_call :: fn(
 ) -> LoweredVirtualCall {
     ctx.project.virtually_dispatched_traits.add(trait_key)
     surface_array_variants(ctx, receiver.type, trait_key, method)
+    refuse_lost_variant(ctx, receiver.type, trait_key, span)
     return LoweredVirtualCall {
         .span,
         .type,

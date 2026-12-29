@@ -228,7 +228,7 @@ shared_argument :: fn(variants: Type[], per_variant: Type[][], i: i64) -> Type |
 ///
 /// @param u          the union.
 /// @param trait_key  the trait the box dispatches through.
-variant_without_identity :: fn(
+export variant_without_identity :: fn(
     u: UnionType,
     trait_key: string,
     typed: TypedProgram,

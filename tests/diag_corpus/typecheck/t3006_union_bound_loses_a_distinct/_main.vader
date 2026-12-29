@@ -1,0 +1,27 @@
+// T3006: a generic body dispatches a value of a union by its tag, and a distinct over
+// an object is boxed under its backing's. A union holding one that implements the
+// trait itself does not meet the bound: the map would hash a `ByX` as a `Point`. One
+// that leaves the trait to its backing (`Plain`) meets it.
+module "snippet"
+
+import "std/collections"
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+Point implements Hash -> u64(self.x)
+Point implements Equals -> self.x == other.x && self.y == other.y
+
+ByX :: Point
+ByX implements Hash -> u64(Point(self).x)
+ByX implements Equals -> Point(self).x == Point(other).x
+
+Plain :: Point
+
+main :: fn() -> i32 {
+    kept :: Map<Plain | string, i32> {}
+    lost :: Map<ByX | string, i32> {}
+    return i32(kept.len() + lost.len())
+}

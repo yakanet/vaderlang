@@ -409,7 +409,7 @@ lower_spread_literal :: fn(ctx: FnLowerCtx, lit: SeqLitExpr, type: Type) -> Lowe
             stmts.push(lower_spread(ctx, item, built, element))
         } else {
             value :: lower_expr(ctx, item)
-            surface_array_into_trait(ctx, value.type, element)
+            enter_slot(ctx, value.type, element, value.span)
             stmts.push(push_onto(built, value, item.span))
         }
     }
@@ -442,7 +442,7 @@ lower_spread :: fn(
         return walked_in_place(ctx, item.expr, "array copy", append)
     }
     yielded :: ctx.types.apply(ctx.typed.expr_types[item.id] else TY_UNRESOLVED)
-    surface_array_into_trait(ctx, yielded, element)
+    enter_slot(ctx, yielded, element, item.span)
     return lower_walk(ctx, ElementWalk {
         .span,
         .id      = item.id,
@@ -557,14 +557,14 @@ lower_seq_lit :: fn(ctx: FnLowerCtx, lit: SeqLitExpr, type: Type) -> LoweredExpr
     if tuple != null {
         fields: LoweredStructLitField[*]: []
         for i in 0..<elements.len() {
-            surface_array_into_trait(ctx, elements[i].type, tuple.elements[i])
+            enter_slot(ctx, elements[i].type, tuple.elements[i], elements[i].span)
             fields.push(LoweredStructLitField { .name = "_${i}", .value = elements[i] })
         }
         return LoweredStructLit { .span = lit.span, .type, .fields }
     }
     element_slot :: array_element_type(type)
     for e in elements {
-        surface_array_into_trait(ctx, e.type, element_slot)
+        enter_slot(ctx, e.type, element_slot, e.span)
     }
     return LoweredArrayLit { .span = lit.span, .type, .elements }
 }

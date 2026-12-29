@@ -1,0 +1,55 @@
+// vader/lower/lost_impl: a distinct an instance would dispatch as its backing (M5011).
+//
+// A distinct over an object is its backing's object, header included, so a dispatch
+// by the run-time type reaches the backing's impl, never the distinct's. The
+// typecheck refuses each such dispatch where it knows the types (T3086, T3118). A
+// generic body names a type parameter there, which only its instance binds to the
+// distinct : the same rules are held here, on the types of the instance.
+
+module "vader/lower"
+
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/front/typecheck"
+
+/// Refuse a value entering a slot of a trait it implements itself when the slot would
+/// dispatch it as its backing.
+///
+/// @param value  the value's type in this instance.
+/// @param slot   the type of the slot.
+/// @param span   where the value is written.
+refuse_lost_impl :: fn(ctx: FnLowerCtx, value: Type, slot: Type, span: Span) -> void {
+    if value !is DistinctType | UnionType || slot !is TraitType | UnionType {
+        return
+    }
+    slots :: union_variants(slot) else [slot]
+    for held in union_variants(value) else [value] {
+        for wanted in slots.filter_is<TraitType>() {
+            if dispatches_as_backing(held, trait_key_of(wanted.symbol), ctx.typed) {
+                report_lost_impl(ctx, display_type(held), wanted, span)
+            }
+        }
+    }
+}
+
+/// Refuse a member of `trait_key` called on a union by its tag when a variant would be
+/// dispatched as its backing (`variant_without_identity`).
+///
+/// @param receiver   the receiver's type in this instance ; anything but a union is left.
+/// @param trait_key  the trait the call dispatches through.
+/// @param span       the call.
+refuse_lost_variant :: fn(ctx: FnLowerCtx, receiver: Type, trait_key: string, span: Span) -> void {
+    if receiver !is UnionType {
+        return
+    }
+    lost :: variant_without_identity(receiver, trait_key, ctx.typed) else return
+    report_lost_impl(ctx, lost.name, receiver, span)
+}
+
+report_lost_impl :: fn(ctx: FnLowerCtx, lost: string, holder: Type, span: Span) -> void {
+    ctx.project.diags.push(lower_error(.InstanceLosesImpl, span,
+        "a `${display_type(holder)}` holds a `${lost}` as its backing, whose impl would run ; "
+            + "call the member on the value itself"))
+}

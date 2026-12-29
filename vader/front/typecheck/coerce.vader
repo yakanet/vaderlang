@@ -177,7 +177,7 @@ try_trait_widen :: fn(got: Type, expected: Type, typed: TypedProgram) -> bool {
 ///
 /// @param t          the type of the value entering the trait value.
 /// @param trait_key  the trait.
-dispatches_as_backing :: fn(t: Type, trait_key: string, typed: TypedProgram) -> bool =
+export dispatches_as_backing :: fn(t: Type, trait_key: string, typed: TypedProgram) -> bool =
     t is DistinctType
         && is_heap_reference(strip_distinct(t))
         && struct_implements_trait(t, trait_key, typed)

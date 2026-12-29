@@ -1,0 +1,4 @@
+[25:25] error[M5011] a generic instance would dispatch a distinct as its backing: a `Display` holds a `ByX` as its backing, whose impl would run ; call the member on the value itself
+[42:12] error[M5011] a generic instance would dispatch a distinct as its backing: a `Code[] | string` holds a `Code` as its backing, whose impl would run ; call the member on the value itself
+[48:27] error[M5011] a generic instance would dispatch a distinct as its backing: a `Display` holds a `ByX` as its backing, whose impl would run ; call the member on the value itself
+[54:12] error[M5011] a generic instance would dispatch a distinct as its backing: a `ByX | string` holds a `ByX` as its backing, whose impl would run ; call the member on the value itself

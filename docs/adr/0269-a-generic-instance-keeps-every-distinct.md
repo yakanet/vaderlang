@@ -40,6 +40,6 @@ distinct does not implement. A value stays its backing, header included.
 - `is Box<ByX>` can be tested, `Box<ByX>` having a type of its own; `is Box<Point>` still
   cannot.
 - Boxes do not change: a distinct over an object still travels under its backing's tag,
-  so it stays out of trait values (T3118) and of a union with its backing (T3151). A
-  union bound to a type parameter (`Map<ByX | string, V>`) and a trait value made inside
-  a generic body still run the backing's impls.
+  so it stays out of trait values (T3118) and of a union with its backing (T3151),
+  inside a generic body too
+  ([0270](0270-an-instance-is-refused-a-dispatch-that-loses-a-distinct.md)).

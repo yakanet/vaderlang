@@ -1,0 +1,1 @@
+[25:13] error[T3006] trait not satisfied: type parameter `K` of `Map` requires `Hash`, and `ByX | string` boxes its `ByX` as the backing, whose impl would run

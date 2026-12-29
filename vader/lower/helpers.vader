@@ -32,8 +32,20 @@ prepare_into :: fn(
 ) -> LoweredExpr {
     prepared :: recorded_conversion(ctx, node, .Into, expr, slot, span)
     observe_replacement(ctx, node, .Into, expr, prepared)
-    surface_array_into_trait(ctx, prepared.type, slot)
+    enter_slot(ctx, prepared.type, slot, node.span)
     return prepared
+}
+
+/// Hold a value to what the slot it enters needs of it. Every value the lowering puts in
+/// a slot goes through here, by `prepare_into` or by the site that writes it: a trait
+/// slot dispatches it later, by its run-time type, where nothing knows what it was.
+///
+/// @param value  the value's type in this instance.
+/// @param slot   the type of the slot.
+/// @param span   where the value is written.
+enter_slot :: fn(ctx: FnLowerCtx, value: Type, slot: Type, span: Span) -> void {
+    surface_array_into_trait(ctx, value, slot)
+    refuse_lost_impl(ctx, value, slot, span)
 }
 
 // `expr`, the value of `node`, through the `into` the typecheck recorded for the

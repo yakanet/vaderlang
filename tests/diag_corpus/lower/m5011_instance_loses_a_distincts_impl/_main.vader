@@ -1,0 +1,63 @@
+// M5011: a generic body is checked with `T` abstract, so only its instance shows that a
+// `T` it makes a trait value of, or renders from a union, is a distinct over an object,
+// which would run the impl of its backing. An instance at any other type is not
+// refused, nor is a call on the value itself (`named`). An array of distincts in a union
+// shares the entries of its backing's array, so it is refused too (`first`).
+module "snippet"
+
+import "std/console"
+
+Point :: struct {
+    x: i32
+}
+
+Point implements Display -> "point ${self.x}"
+
+ByX :: Point
+ByX implements Display -> "x=${Point(self).x}"
+
+Box :: struct<T> {
+    value: T
+}
+
+Box<T> implements<T: Display> Display {
+    to_string :: fn(self) -> string {
+        shown: Display: self.value
+        return shown.to_string()
+    }
+}
+
+Render :: trait {
+    render :: fn(self) -> string
+}
+
+T[] implements<T: Display> Render -> "${self[0]}"
+string implements Render -> self
+
+Code :: i32
+Code implements Display -> "code ${i32(self)}"
+
+first :: fn<T: Display>(value: T) -> string {
+    either: T[] | string: [value]
+    return either.render()
+}
+
+named :: fn<T: Display>(value: T) -> string = "${value}"
+
+listed :: fn<T: Display>(value: T) -> string {
+    all: Display[]: ["a", value]
+    return all[1].to_string()
+}
+
+rendered :: fn<T: Display>(value: T) -> string {
+    either: T | string: value
+    return "${either}"
+}
+
+main :: fn() -> i32 {
+    point :: Point { .x = 1 }
+    println("${named(ByX(point))} ${listed(point)} ${rendered(3)}")
+    println("${listed(ByX(point))} ${rendered(ByX(point))} ${Box<ByX> { .value = ByX(point) }}")
+    println("${first(3)} ${first(Code(3))}")
+    return 0
+}
