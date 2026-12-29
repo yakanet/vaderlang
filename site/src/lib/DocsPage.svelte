@@ -1,6 +1,7 @@
 <script>
 	// A page of the documentation: the others on the side (behind a button on a narrow
 	// screen), its text, its sections beside it, and the way to the pages around it.
+	import { afterNavigate } from '$app/navigation';
 	import Outline from './Outline.svelte';
 	import PageLinks from './PageLinks.svelte';
 
@@ -38,6 +39,10 @@
 		children
 	} = $props();
 
+	// On a narrow screen, the list of the pages hides behind a button.
+	let listed = $state(false);
+	afterNavigate(() => (listed = false));
+
 	// Whether the group at `index` is the first of the part it is in.
 	/** @param {number} index */
 	const opens_part = (index) => groups[index].part_of?.href !== groups[index - 1]?.part_of?.href;
@@ -48,7 +53,7 @@
 </svelte:head>
 
 <div class="docs">
-	<nav id="pages" class="side" aria-label="Pages">
+	<nav id="pages" class="side" class:listed aria-label="Pages">
 		{#each groups as { title, links, folded, part_of }, i (title)}
 			{#if part_of && opens_part(i)}
 				<h2><a href={part_of.href}>{part_of.label}</a></h2>
@@ -66,8 +71,12 @@
 	</nav>
 
 	<main class="main" class:outlined={outline.length > 1}>
-		<button class="menu-btn" type="button" aria-expanded="false" aria-controls="pages" data-menu-toggle
-			>Pages</button
+		<button
+			class="menu-btn"
+			type="button"
+			aria-expanded={listed}
+			aria-controls="pages"
+			onclick={() => (listed = !listed)}>Pages</button
 		>
 		<header class="doc">
 			<p class="group">{group}</p>
@@ -240,8 +249,7 @@
 			background: var(--bg);
 			box-shadow: 12px 0 30px -18px rgba(0, 0, 0, 0.5);
 		}
-		/* `site.js` flips the button. */
-		.docs:has(.menu-btn:global([aria-expanded='true'])) .side {
+		.side.listed {
 			display: block;
 		}
 		.main {

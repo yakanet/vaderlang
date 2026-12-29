@@ -1,24 +1,42 @@
-<script>
-	// The system's theme unless the reader picks one: `app.html` applies the
-	// choice before the first paint, `site.js` switches it.
+<script lang="ts">
+	// The system's theme unless the reader picks one: `app.html` applies the choice before
+	// the first paint, under the key the API references read too.
+	import { onMount } from 'svelte';
 	import Icon from './Icon.svelte';
 
-	/** @type {{ name: 'system' | 'light' | 'dark', label: string }[]} */
 	const CHOICES = [
 		{ name: 'system', label: "The system's theme" },
 		{ name: 'light', label: 'Light theme' },
 		{ name: 'dark', label: 'Dark theme' }
-	];
+	] as const;
+
+	const THEME_KEY = 'vader-doc-theme';
+
+	let chosen = $state('system');
+
+	onMount(() => {
+		chosen = document.documentElement.dataset.theme ?? 'system';
+	});
+
+	function choose(name: string) {
+		chosen = name;
+		const root = document.documentElement;
+		if (name === 'system') delete root.dataset.theme;
+		else root.dataset.theme = name;
+		try {
+			localStorage.setItem(THEME_KEY, name);
+		} catch {}
+	}
 </script>
 
 <div class="seg" role="group" aria-label="Theme">
 	{#each CHOICES as { name, label } (name)}
 		<button
 			type="button"
-			aria-pressed={name === 'system'}
+			aria-pressed={name === chosen}
 			aria-label={label}
 			title={label}
-			data-theme-choice={name}><Icon {name} /></button
+			onclick={() => choose(name)}><Icon {name} /></button
 		>
 	{/each}
 </div>

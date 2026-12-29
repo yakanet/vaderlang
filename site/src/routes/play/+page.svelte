@@ -3,6 +3,18 @@
 
 	let { data } = $props();
 
+	/** @type {Workspace | undefined} */
+	let workspace = $state();
+
+	// The program of the reader, there again when they come back to the page.
+	/** @type {import('@sveltejs/kit').Snapshot<string | undefined>} */
+	export const snapshot = {
+		capture: () => workspace?.program_now(),
+		restore: (program) => {
+			if (program !== undefined) workspace?.put_back(program);
+		}
+	};
+
 	const PROGRAM = `module "main"
 
 import "std/console"
@@ -49,18 +61,24 @@ main :: fn() -> i32 {
 {#if data.toolchain}
 	<main class="fill">
 		<h1 class="unseen">Playground</h1>
-		<Workspace toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
-			{#snippet actions()}
+		<Workspace bind:this={workspace} toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
+			{#snippet actions({ open, share })}
 				<button class="button small" type="button" popovertarget="examples">Examples</button>
 				<div class="drawer" id="examples" popover aria-label="Examples" role="dialog">
 					{#each programs as { name, caption, source } (name)}
 						<section class="example">
-							<h3><button type="button" data-program={source}>{name}</button></h3>
+							<h3><button
+									type="button"
+									data-program
+									popovertarget="examples"
+									popovertargetaction="hide"
+									onclick={() => open(source)}>{name}</button
+								></h3>
 							{@html caption}
 						</section>
 					{/each}
 				</div>
-				<button class="button small" type="button" data-play="share">Copy link</button>
+				<button class="button small" type="button" data-play="share" onclick={share}>Copy link</button>
 			{/snippet}
 		</Workspace>
 	</main>

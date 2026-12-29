@@ -1,98 +1,142 @@
-<script>
+<script module lang="ts">
+	/** What the buttons of a page do to the workspace they stand in. */
+	export type Actions = { open: (program: string) => void; share: () => void };
+</script>
+
+<script lang="ts">
 	// A program and what comes of it: the editor, and the output, the bytecode and the C
-	// beside it, or under it when `stacked`. `play/play.js` drives it.
+	// beside it, or under it when `stacked`.
+	import { goto } from '$app/navigation';
+	import { onMount, untrack, type Snippet } from 'svelte';
+	import { fragment_of, program_of_address } from './play/address.js';
+	import Editor from './play/Editor.svelte';
+	import { load_highlighter } from './play/highlighter.js';
+	import { Playground, type Panel } from './play/playground.svelte.js';
+	import Split from './play/Split.svelte';
+	import { press_tab, tab_index } from './tabs.js';
 
-	// `?worker&url` bundles a script with what it imports, a script of the page too.
-	import play_js from '#lib/play/play.js?worker&url';
-	import worker_js from '#lib/play/worker.js?worker&url';
+	type Props = {
+		toolchain: { files: string[]; grammars: string };
+		program: string;
+		introduction: string;
+		stacked?: boolean;
+		actions: Snippet<[Actions]>;
+	};
+	let { toolchain, program, introduction, stacked = false, actions }: Props = $props();
 
-	/**
-	 * @type {{
-	 *   toolchain: { files: string[], grammars: string },
-	 *   program: string,
-	 *   introduction: string,
-	 *   stacked?: boolean,
-	 *   actions: import('svelte').Snippet
-	 * }}
-	 */
-	let { toolchain, program, introduction, stacked = false, actions } = $props();
+	const STAGES = [
+		{ name: 'bytecode', label: 'Bytecode', language: 'virt' },
+		{ name: 'c', label: 'C', language: 'c' }
+	] as const;
+	const TABS: { name: Panel; label: string }[] = [{ name: 'output', label: 'Output' }, ...STAGES];
 
-	const TABS = [
-		{ name: 'output', label: 'Output' },
-		{ name: 'bytecode', label: 'Bytecode' },
-		{ name: 'c', label: 'C' }
-	];
+	// How long the reader stops typing before an open stage follows the program.
+	const TYPING_PAUSE = 400;
 
-	/**
-	 * The way the bar between the panes runs.
-	 * @returns {'horizontal' | 'vertical'}
-	 */
+	const playground = untrack(() => new Playground(toolchain.files, program));
+	let split = $state(untrack(() => first_split()));
+	let code_html: ((code: string, language: string) => string) | null = $state.raw(null);
+	let editor: Editor;
+	const tabs: HTMLElement[] = [];
+	let line = $state('');
+	let line_input: HTMLInputElement;
+
+	function first_split() {
+		if (stacked) return 60;
+		return 50;
+	}
+
 	function split_orientation() {
 		if (stacked) return 'horizontal';
 		return 'vertical';
 	}
 
-	/** @param {number} i */
-	function tab_index(i) {
-		if (i === 0) return 0;
-		return -1;
+	function open_address() {
+		playground.source = program_of_address() ?? playground.source;
 	}
+
+	/** The program of the editor, for a page left and come back to. */
+	export const program_now = () => playground.source;
+
+	/** Put back a program `program_now` gave. */
+	export const put_back = (program: string) => {
+		playground.source = program;
+	};
+
+	const page_actions: Actions = {
+		open: (program) => editor.replace(program),
+		async share() {
+			const address = new URL(fragment_of(playground.source), location.href);
+			goto(address, { shallow: true, replace: true });
+			try {
+				await navigator.clipboard.writeText(address.href);
+				playground.status = 'Link copied.';
+			} catch {
+				playground.status = 'The address of the page now holds the program.';
+			}
+		}
+	};
+
+	onMount(() => {
+		open_address();
+		playground.enable();
+		load_highlighter(toolchain.grammars).then((loaded) => (code_html = loaded));
+		return () => playground.close();
+	});
+
+	$effect(() => {
+		void playground.source;
+		const typing = setTimeout(() => playground.advance(), TYPING_PAUSE);
+		return () => clearTimeout(typing);
+	});
+
+	$effect(() => {
+		if (!playground.reading) return;
+		line = '';
+		line_input.focus();
+	});
+
+	function send_line(event: SubmitEvent) {
+		event.preventDefault();
+		playground.give_input(`${line}\n`);
+	}
+
+	const show_tab = (index: number) => playground.show(TABS[index].name);
 </script>
 
 <svelte:head>
 	<link rel="preload" as="fetch" crossorigin="anonymous" href={toolchain.grammars} />
-	<script type="module" src={play_js}></script>
 </svelte:head>
+<svelte:window onhashchange={open_address} />
 
-<div
-	class="workspace"
-	class:stacked
-	data-playground
-	data-worker={worker_js}
-	data-files={toolchain.files.join(' ')}
-	data-grammars={toolchain.grammars}
->
+<div class="workspace" class:stacked style:--split="{split}%">
 	<section class="pane" aria-labelledby="program-title">
 		<div class="bar">
 			<h2 class="tab" id="program-title">main.vader</h2>
-			{@render actions()}
-			<button class="button small" type="button" data-play="stop" disabled>Stop</button>
-			<button class="button small primary" type="button" data-play="run" disabled>Run</button>
+			{@render actions(page_actions)}
+			<button
+				class="button small"
+				type="button"
+				data-play="stop"
+				disabled={!playground.can_stop}
+				onclick={() => playground.stop()}>Stop</button
+			>
+			<button
+				class="button small primary"
+				type="button"
+				data-play="run"
+				disabled={!playground.can_run}
+				onclick={() => playground.run()}>Run</button
+			>
 		</div>
-		<div class="editor" data-play="edited">
-			<div class="caret-line" data-play="caret-line"></div>
-			<div class="numbers" aria-hidden="true"><pre class="text" data-play="numbers"></pre></div>
-			<div class="source">
-				<pre class="text" data-play="colours" aria-hidden="true"></pre>
-				<textarea
-					class="text"
-					data-play="editor"
-					aria-label="Source of the program"
-					aria-describedby="editor-keys"
-					spellcheck="false"
-					autocomplete="off"
-					autocapitalize="off"
-					wrap="off">{program}</textarea
-				>
-			</div>
-		</div>
-		<p class="keys" id="editor-keys">
-			<kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Enter</kbd> runs. <kbd>Tab</kbd> indents;
-			<kbd>Escape</kbd>, then <kbd>Tab</kbd>, leaves the editor.
-		</p>
+		<Editor
+			bind:this={editor}
+			bind:source={playground.source}
+			{code_html}
+			run={() => playground.run()}
+		/>
 	</section>
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex (a separator that moves takes the focus) -->
-	<div
-		class="split"
-		data-play="split"
-		role="separator"
-		tabindex="0"
-		aria-label="Size of the program"
-		aria-orientation={split_orientation()}
-		aria-valuemin="20"
-		aria-valuemax="80"
-		aria-valuenow="50"
-	></div>
+	<Split bind:percent={split} orientation={split_orientation()} />
 	<section class="pane" aria-label="Result">
 		<div class="bar">
 			<div class="tabs" role="tablist" aria-label="Result">
@@ -102,22 +146,33 @@
 						id="{name}-tab"
 						type="button"
 						role="tab"
-						aria-selected={i === 0}
+						aria-selected={name === playground.open}
 						aria-controls="{name}-panel"
-						tabindex={tab_index(i)}
-						data-play="{name}-tab">{label}</button
+						tabindex={tab_index(name === playground.open)}
+						data-play="{name}-tab"
+						bind:this={tabs[i]}
+						onclick={() => show_tab(i)}
+						onkeydown={(event) => press_tab(event, i, tabs, show_tab)}>{label}</button
 					>
 				{/each}
 			</div>
-			<span class="status" data-play="status" role="status"></span>
+			<span class="status" data-play="status" role="status">{playground.status}</span>
 		</div>
-		<div class="panel" id="output-panel" role="tabpanel" aria-labelledby="output-tab">
-			<div class="text printed" data-play="output"><span class="intro"
-					>{introduction}<noscript
-						>The playground needs JavaScript.</noscript
-					></span
-				></div>
-			<form class="input" data-play="input" hidden>
+		<div
+			class="panel"
+			id="output-panel"
+			role="tabpanel"
+			aria-labelledby="output-tab"
+			hidden={playground.open !== 'output'}
+		>
+			<div class="text printed" data-play="output">
+				{#if playground.printed === null}
+					<span class="intro">{introduction}<noscript>The playground needs JavaScript.</noscript></span>
+				{:else}
+					{#each playground.printed as { stream, text }, i (i)}<span data-stream={stream}>{text}</span>{/each}
+				{/if}
+			</div>
+			<form class="input" data-play="input" hidden={!playground.reading} onsubmit={send_line}>
 				<input
 					class="text"
 					data-play="input-line"
@@ -125,29 +180,32 @@
 					autocomplete="off"
 					autocapitalize="off"
 					spellcheck="false"
+					bind:this={line_input}
+					bind:value={line}
 				/>
 				<button class="button small">Send</button>
-				<button class="button small" type="button" data-play="end-input">End of input</button>
+				<button
+					class="button small"
+					type="button"
+					data-play="end-input"
+					onclick={() => playground.give_input(null)}>End of input</button
+				>
 			</form>
 		</div>
-		<div
-			class="text printed stage"
-			id="bytecode-panel"
-			role="tabpanel"
-			aria-labelledby="bytecode-tab"
-			data-stage="bytecode"
-			data-language="virt"
-			hidden
-		></div>
-		<div
-			class="text printed stage"
-			id="c-panel"
-			role="tabpanel"
-			aria-labelledby="c-tab"
-			data-stage="c"
-			data-language="c"
-			hidden
-		></div>
+		{#each STAGES as { name, language } (name)}
+			{@const stage = playground.stages[name]}
+			<div
+				class="text printed stage"
+				id="{name}-panel"
+				role="tabpanel"
+				aria-labelledby="{name}-tab"
+				data-stage={name}
+				hidden={playground.open !== name}
+			>
+				{#if stage && !stage.found}<span data-stream="stderr">{stage.text}</span
+					>{:else if stage && code_html}{@html code_html(stage.text, language)}{:else if stage}{stage.text}{/if}
+			</div>
+		{/each}
 	</section>
 </div>
 
@@ -157,10 +215,22 @@
 		min-width: 0;
 		min-height: 0;
 		display: grid;
-		grid-template-columns: minmax(0, var(--split, 50%)) auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, var(--split)) auto minmax(0, 1fr);
 	}
 	.stacked {
-		grid-template: minmax(0, var(--split, 60%)) auto minmax(0, 1fr) / minmax(0, 1fr);
+		grid-template: minmax(0, var(--split)) auto minmax(0, 1fr) / minmax(0, 1fr);
+	}
+	/* The numbers, the coloured text and the text area share one box: only so does each
+	   line fall beside its number, and each character under its own. */
+	.workspace :global(.text) {
+		margin: 0;
+		padding: var(--s3) var(--s4);
+		border: 0;
+		font-family: var(--font-code);
+		font-size: 0.875rem;
+		font-variant-ligatures: none;
+		line-height: 1.6;
+		tab-size: 4;
 	}
 	.pane {
 		container-type: inline-size;
@@ -230,109 +300,6 @@
 		text-align: right;
 	}
 
-	/* The numbers, the coloured text and the text area share one box: only so does each
-	   line fall beside its number, and each character under its own. */
-	.text {
-		margin: 0;
-		padding: var(--s3) var(--s4);
-		border: 0;
-		font-family: var(--font-code);
-		font-size: 0.875rem;
-		font-variant-ligatures: none;
-		line-height: 1.6;
-		tab-size: 4;
-	}
-	.editor {
-		position: relative;
-		flex: 1;
-		min-height: 0;
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		overflow: hidden;
-		background: var(--sunken);
-	}
-	.numbers,
-	.source {
-		position: relative;
-		overflow: hidden;
-	}
-	.numbers {
-		min-width: 3.25rem;
-		border-right: var(--hair) solid var(--line);
-		color: var(--muted);
-		text-align: right;
-		user-select: none;
-	}
-	.numbers .text {
-		padding-inline: var(--s3);
-	}
-	.source .text {
-		position: absolute;
-		top: 0;
-		left: 0;
-	}
-	textarea {
-		width: 100%;
-		height: 100%;
-		resize: none;
-		/* The caret and its line show the focus. */
-		outline: none;
-		background: none;
-		color: var(--fg);
-	}
-	.caret-line {
-		position: absolute;
-		inset: var(--s3) 0 auto;
-		height: calc(0.875rem * 1.6);
-		background: var(--accent-wash);
-		visibility: hidden;
-	}
-	.editor:global(.coloured):focus-within .caret-line {
-		visibility: visible;
-	}
-	.editor:global(.coloured) textarea {
-		color: transparent;
-		caret-color: var(--fg);
-	}
-	.editor:global(.coloured) textarea::selection {
-		color: transparent;
-		background: color-mix(in srgb, var(--accent) 30%, transparent);
-	}
-	.keys {
-		padding: var(--s1) var(--s4);
-		border-top: var(--hair) solid var(--line);
-		background: var(--surface);
-		font-size: var(--step--1);
-		color: var(--muted);
-	}
-
-	/* One pixel to see, more to grab. */
-	.split {
-		position: relative;
-		width: 1px;
-		background: var(--line);
-		cursor: col-resize;
-		touch-action: none;
-	}
-	.split::after {
-		content: '';
-		position: absolute;
-		z-index: 1;
-		inset: 0 -4px;
-	}
-	.stacked .split {
-		width: auto;
-		height: 1px;
-		cursor: row-resize;
-	}
-	.stacked .split::after {
-		inset: -4px 0;
-	}
-	.split:is(:hover, :active, :focus-visible)::after {
-		background: var(--accent);
-		opacity: 0.5;
-	}
-
 	.panel:not([hidden]) {
 		flex: 1;
 		min-height: 0;
@@ -369,13 +336,13 @@
 	.stage {
 		white-space: pre;
 	}
-	.stage :global([data-stream]) {
+	.stage [data-stream] {
 		white-space: pre-wrap;
 	}
-	.printed :global([data-stream='stdin']) {
+	.printed [data-stream='stdin'] {
 		color: var(--accent-ink);
 	}
-	.printed :global([data-stream='stderr']) {
+	.printed [data-stream='stderr'] {
 		color: var(--tk-k);
 	}
 	.intro {
@@ -391,20 +358,8 @@
 		.workspace {
 			grid-template: none / minmax(0, 1fr);
 		}
-		.editor {
-			flex: none;
-			height: 60dvh;
-		}
-		.split {
-			display: none;
-		}
 		.printed {
 			min-height: 40dvh;
-		}
-	}
-	@media (pointer: coarse) {
-		.keys {
-			display: none;
 		}
 	}
 </style>

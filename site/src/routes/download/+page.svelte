@@ -1,8 +1,22 @@
 <script>
+	import { onMount } from 'svelte';
 	import { GITHUB, LATEST_RELEASE, LATEST_RELEASE_API } from '#lib/links.js';
 	import Tabs from '#lib/Tabs.svelte';
 
 	let { data } = $props();
+
+	// The latest release, from GitHub's API ; null until it answers.
+	/** @type {{ name: string, day: string } | null} */
+	let latest = $state(null);
+
+	onMount(async () => {
+		try {
+			const response = await fetch(LATEST_RELEASE_API);
+			if (!response.ok) return;
+			const { tag_name, published_at } = await response.json();
+			latest = { name: tag_name, day: published_at.slice(0, 10) };
+		} catch {}
+	});
 </script>
 
 <svelte:head>
@@ -12,9 +26,9 @@
 <main class="page">
 	<h1>Download Vader</h1>
 	<p class="release">
-		<span data-latest-release={LATEST_RELEASE_API} hidden>
-			<span data-release="name"></span>, released <time data-release="date"></time>:
-		</span>
+		{#if latest}
+			{latest.name}, released <time datetime={latest.day}>{latest.day}</time>:
+		{/if}
 		<a href={LATEST_RELEASE}>Release notes</a> &middot;
 		<a href="{GITHUB}/releases">all releases</a> on GitHub.
 	</p>

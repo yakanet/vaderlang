@@ -22,7 +22,8 @@ const BROWSERS = [
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
- * Serve the built site under `base`, the path it was built for.
+ * Serve the built site under `base`, the path it was built for, with its `404.html` for a
+ * path it does not have, as the host does.
  * @param {string} base
  * @returns {Promise<{ url: string, close: () => void }>}
  */
@@ -31,7 +32,7 @@ export function serve(base) {
 		const file = file_at(BUILD, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
 		if (file) return send_file(response, file);
 		response.statusCode = 404;
-		response.end();
+		send_file(response, path.join(BUILD, '404.html'));
 	});
 	return new Promise((resolve) => {
 		server.listen(0, '127.0.0.1', () => {

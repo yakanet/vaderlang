@@ -1,35 +1,118 @@
-<script>
-	// A search over the headings of the site: the guide, the lessons of the tutorial
-	// and the pages of the reference. `site.js` drives it: Cmd+K (Ctrl+K off macOS)
-	// opens it from anywhere, as the button does, and it fills the list with
-	// copies of the row below.
+<script lang="ts">
+	// A search over the headings of the site: the guides, the lessons of the tutorial and the
+	// pages of the reference, fetched at the first use. Cmd+K (Ctrl+K off macOS) opens it
+	// from anywhere, as the button does.
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { client_platform } from './platform.js';
+	import { search, type Entry } from './search.js';
+
+	let dialog: HTMLDialogElement;
+	let input: HTMLInputElement;
+	let shortcut = $state('');
+	let entries: Entry[] | null = $state.raw(null);
+	let unreadable = $state(false);
+	let query = $state('');
+	let hits = $derived(search(entries ?? [], query));
+	let selected = $state(0);
+
+	onMount(() => {
+		shortcut = 'Ctrl K';
+		if (client_platform() === 'darwin-arm64') shortcut = '\u2318K';
+	});
+
+	async function load_index() {
+		if (entries || unreadable) return;
+		const response = await fetch(resolve('/search.json'));
+		if (response.ok) entries = (await response.json()).entries;
+		else unreadable = true;
+	}
+
+	function open() {
+		dialog.showModal();
+		input.focus();
+		load_index();
+	}
+
+	function press_anywhere(event: KeyboardEvent) {
+		if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+		event.preventDefault();
+		if (dialog.open) dialog.close();
+		else open();
+	}
+
+	function press(event: KeyboardEvent) {
+		if (hits.length === 0) return;
+		if (event.key === 'ArrowDown') selected = (selected + 1) % hits.length;
+		else if (event.key === 'ArrowUp') selected = (selected - 1 + hits.length) % hits.length;
+		else if (event.key === 'Enter') follow(hits[selected].href);
+		else return;
+		event.preventDefault();
+	}
+
+	function follow(href: string) {
+		dialog.close();
+		goto(href);
+	}
+
+	afterNavigate(() => dialog.close());
+
+	// A hit on this same page is no navigation ; one opened in a tab beside leaves the search.
+	function leave(event: MouseEvent) {
+		if (!event.metaKey && !event.ctrlKey && !event.shiftKey) dialog.close();
+	}
+
+	function active_option() {
+		if (hits.length === 0) return undefined;
+		return `hit-${selected}`;
+	}
 </script>
 
-<button class="trigger" type="button" data-search-open aria-keyshortcuts="Meta+K Control+K">
+<svelte:window onkeydown={press_anywhere} />
+
+<button class="trigger" type="button" aria-keyshortcuts="Meta+K Control+K" onclick={open}>
 	<span>Search</span>
-	<kbd hidden data-shortcut="mac">&#x2318;K</kbd>
-	<kbd hidden data-shortcut="other">Ctrl K</kbd>
+	<kbd hidden={shortcut === ''}>{shortcut}</kbd>
 </button>
 
-<dialog data-search data-index={resolve('/search.json')} aria-label="Search">
+<!-- A click on the backdrop, outside the panel, closes the search. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape closes a dialog) -->
+<dialog
+	aria-label="Search"
+	bind:this={dialog}
+	onclick={(event) => {
+		if (event.target === dialog) dialog.close();
+	}}
+	onclose={() => (query = '')}
+>
 	<div class="panel">
 		<input
 			type="search"
 			placeholder="Search the site"
 			aria-label="Search the site"
 			role="combobox"
-			aria-expanded="false"
+			aria-expanded={hits.length > 0}
 			aria-controls="hits"
+			aria-activedescendant={active_option()}
+			bind:this={input}
+			bind:value={query}
+			oninput={() => (selected = 0)}
+			onkeydown={press}
 		/>
-		<ul id="hits" role="listbox" hidden></ul>
-		<template>
-			<!-- The title goes before `.where`. -->
-			<!-- svelte-ignore a11y_consider_explicit_label -->
-			<li role="option" aria-selected="false"><a href="."><span class="where"></span></a></li>
-		</template>
-		<p class="empty" hidden data-note="no-match">No heading matches.</p>
-		<p class="empty" hidden data-note="unreadable">The search index could not be read.</p>
+		<ul id="hits" role="listbox" hidden={hits.length === 0}>
+			{#each hits as { title, where, href }, i (i)}
+				<!-- svelte-ignore a11y_mouse_events_have_key_events (the arrows move between the hits) -->
+				<li id="hit-{i}" role="option" aria-selected={i === selected} onmouseover={() => (selected = i)}>
+					<a {href} onclick={leave}>{title}<span class="where">{where}</span></a>
+				</li>
+			{/each}
+		</ul>
+		{#if unreadable}
+			<p class="empty">The search index could not be read.</p>
+		{:else if entries && query.trim() !== '' && hits.length === 0}
+			<p class="empty">No heading matches.</p>
+		{/if}
 	</div>
 </dialog>
 
@@ -111,8 +194,7 @@
 		border-radius: var(--r1);
 		padding: var(--s2) var(--s3);
 	}
-	/* Set by `site.js`: the template's own `false` would leave it unused. */
-	li:global([aria-selected='true']) a {
+	li[aria-selected='true'] a {
 		background: var(--accent-wash);
 		color: var(--accent-ink);
 	}

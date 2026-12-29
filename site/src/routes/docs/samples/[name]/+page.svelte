@@ -19,15 +19,18 @@
 	<p class="where">
 		<a href="{GITHUB}/tree/main/examples/{data.title}">examples/{data.title}</a> in the repository.
 	</p>
-	<Tabs labels={views} label="Program">
-		{#snippet panel(/** @type {number} */ i)}
-			{#if i === 0}
-				<pre class="code"><code>{@html data.code}</code></pre>
-			{:else}
-				<pre class="output">{data.output}</pre>
-			{/if}
-		{/snippet}
-	</Tabs>
+	<!-- Each sample opens on its source. -->
+	{#key data.href}
+		<Tabs labels={views} label="Program">
+			{#snippet panel(/** @type {number} */ i)}
+				{#if i === 0}
+					<pre class="code"><code>{@html data.code}</code></pre>
+				{:else}
+					<pre class="output">{data.output}</pre>
+				{/if}
+			{/snippet}
+		</Tabs>
+	{/key}
 </DocsPage>
 
 <style>

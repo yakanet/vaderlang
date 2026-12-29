@@ -1,6 +1,6 @@
 // Code to HTML, coloured by the grammars the editors use (`editors/common/`): at build
 // time for the code of the pages (`server/highlight.js`), in the browser for the
-// playground (`play/play.js`).
+// playground (`Workspace.svelte`).
 //
 // Shiki tokenizes with a theme whose colours are keys, not colours: each token
 // takes the one-letter class its key stands for (`k` keyword, `t` type, `f`

@@ -26,9 +26,18 @@ after(async () => {
 	site?.close();
 });
 
+/**
+ * The script that puts `source` in the editor, as a reader who types it.
+ * @param {string} source
+ */
+const typing = (source) =>
+	`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('editor')}.dispatchEvent(new Event('input', { bubbles: true }))`;
+
+const type = (/** @type {string} */ source) => page.evaluate(typing(source));
+
 /** @param {string} source */
 async function start(source) {
-	await page.evaluate(`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('run')}.click()`);
+	await page.evaluate(`${typing(source)}; ${PART('run')}.click()`);
 }
 
 const ended = () => page.until(`!${PART('run')}.disabled`);
@@ -96,9 +105,12 @@ test('a loop without end is stopped, and the next program runs', async () => {
 
 test('a program goes through its link', async () => {
 	const source = main('    println("é ? & 🙂")');
-	await page.evaluate(`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('share')}.click()`);
+	await page.evaluate(`navigator.clipboard.writeText = async (text) => { window.copied = text; }`);
+	await page.evaluate(`${typing(source)}; ${PART('share')}.click()`);
+	await page.until(`location.hash.startsWith('#program=')`);
+	assert.equal(await page.evaluate('window.copied'), await page.evaluate('location.href'));
 	const hash = await page.evaluate('location.hash');
-	await page.evaluate(`${PART('editor')}.value = ''; location.hash = ''; location.hash = ${JSON.stringify(hash)}`);
+	await page.evaluate(`${typing('')}; location.hash = ''; location.hash = ${JSON.stringify(hash)}`);
 	await page.until(`${PART('editor')}.value !== ''`);
 	assert.equal(await page.evaluate(`${PART('editor')}.value`), source);
 });
@@ -107,7 +119,7 @@ test('the editor colours its program, typed or opened by a link', async () => {
 	await page.until(`document.querySelector('.coloured') !== null`);
 	const layer = PART('colours');
 	const typed = main('    // <b>é & 🙂</b>\n    println("typed")');
-	await page.evaluate(`${PART('editor')}.value = ${JSON.stringify(typed)}; ${PART('editor')}.dispatchEvent(new Event('input'))`);
+	await type(typed);
 	assert.equal(await page.evaluate(`${layer}.textContent`), typed);
 	assert.equal(await page.evaluate(`${layer}.querySelector('.c').textContent`), '// <b>é & 🙂</b>');
 	const opened = `#program=${Buffer.from('x :: "opened"').toString('base64url')}`;
@@ -119,9 +131,10 @@ test('the editor colours its program, typed or opened by a link', async () => {
 
 test('the bar between the panes moves with the arrows, within its limits', async () => {
 	const press = (/** @type {string} */ key) =>
-		page.evaluate(`(() => {
+		page.evaluate(`(async () => {
 			const bar = document.querySelector('[role="separator"]');
-			bar.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}' }));
+			bar.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true }));
+			await null;
 			const width = document.querySelector('.pane').getBoundingClientRect().width;
 			return [bar.getAttribute('aria-valuenow'), Math.round((width / innerWidth) * 100)];
 		})()`);
@@ -134,8 +147,6 @@ const open_tab = (/** @type {string} */ name) => page.evaluate(`${PART(`${name}-
 /** @param {string} name @param {string} text */
 const stage_holds = (name, text) =>
 	page.until(`document.querySelector('[data-stage="${name}"]').textContent.includes(${JSON.stringify(text)})`);
-const type = (/** @type {string} */ source) =>
-	page.evaluate(`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('editor')}.dispatchEvent(new Event('input'))`);
 
 test('the tabs show the bytecode and the C of the program, and follow it', async () => {
 	await type(main('    println("first")'));
@@ -202,7 +213,7 @@ test('the examples of the panel run, and one can be undone', async () => {
 
 const send_line = async (/** @type {string} */ line) => {
 	await page.until(`!${PART('input')}.hidden`);
-	await page.evaluate(`${PART('input-line')}.value = ${JSON.stringify(line)}; ${PART('input')}.requestSubmit()`);
+	await page.evaluate(`${PART('input-line')}.value = ${JSON.stringify(line)}; ${PART('input-line')}.dispatchEvent(new Event('input', { bubbles: true })); ${PART('input')}.requestSubmit()`);
 };
 
 test('a program reads the lines typed, until the end of the input', async () => {
@@ -303,7 +314,7 @@ for (const name of PAGES) {
 				output: program.nextElementSibling?.matches('pre') ? program.nextElementSibling.textContent : null
 			})))`);
 		for (const { hash, output } of programs) {
-			await page.evaluate(`${PART('editor')}.value = ''; location.hash = ${JSON.stringify(hash)}`);
+			await page.evaluate(`${typing('')}; location.hash = ${JSON.stringify(hash)}`);
 			await page.until(`${PART('editor')}.value !== ''`);
 			await page.evaluate(`${PART('run')}.click()`);
 			const { stdout, stderr } = await shown();
@@ -362,11 +373,11 @@ test('a lesson runs its program, and puts it back once changed', async () => {
 		await lesson.evaluate(`${PART('run')}.click()`);
 		const expected = `document.querySelector('[data-expected]').textContent`;
 		await lesson.until(`${PART('output')}.textContent.trimEnd() === ${expected}`);
-		await lesson.evaluate(`${PART('editor')}.value = 'x'; document.querySelector('[data-program]').click()`);
+		await lesson.evaluate(`${typing('x')}; document.querySelector('[data-program]').click()`);
 		assert.equal(await lesson.evaluate(`${PART('editor')}.value`), program);
 		const heights = `[...document.querySelectorAll('.pane')].map((pane) => pane.getBoundingClientRect().height)`;
 		const [before] = await lesson.evaluate(heights);
-		await lesson.evaluate(`document.querySelector('[role="separator"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))`);
+		await lesson.evaluate(`document.querySelector('[role="separator"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))`);
 		const [after] = await lesson.evaluate(heights);
 		assert.ok(after < before, `${after} < ${before}`);
 	} finally {
@@ -381,4 +392,97 @@ test('a program that prints without end is cut', async () => {
 	assert.ok(stdout.length > 1000 && stdout.length <= 256 * 1024, `${stdout.length} characters`);
 	await start(main('    println("again")'));
 	assert.equal((await shown()).stdout, 'again\n');
+});
+
+test('the next lesson opens without a load, and runs its own program', async () => {
+	const lesson = await Page.open(`${site.url}/tutorial/binding-a-name/`);
+	try {
+		await lesson.until(`${PART('run')}?.disabled === false`);
+		await lesson.evaluate(`window.loaded_once = true; ${typing(main('    println("on")\n    for true {}'))}; ${PART('run')}.click()`);
+		await lesson.until(`${PART('output')}.textContent === 'on\\n'`);
+		const first = await lesson.evaluate('location.pathname');
+		await lesson.evaluate(`document.querySelector('a[rel="next"]').click()`);
+		await lesson.until(`location.pathname !== ${JSON.stringify(first)} && ${PART('run')}?.disabled === false`);
+		assert.equal(await lesson.evaluate('window.loaded_once'), true);
+		await lesson.evaluate(`${PART('run')}.click()`);
+		const expected = `document.querySelector('[data-expected]').textContent`;
+		await lesson.until(`${PART('output')}.textContent.trimEnd() === ${expected}`);
+	} finally {
+		await lesson.close();
+	}
+});
+
+test('the search finds a heading and leads to it', async () => {
+	const home = await Page.open(`${site.url}/`);
+	const field = `document.querySelector('dialog input')`;
+	const press = (/** @type {string} */ init) => `dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ${init} }))`;
+	try {
+		await home.until(`document.querySelector('.trigger kbd')?.hidden === false`);
+		await home.evaluate(`window.${press("key: 'k', ctrlKey: true")}`);
+		await home.evaluate(`${field}.value = 'range types'; ${field}.dispatchEvent(new Event('input', { bubbles: true }))`);
+		await home.until(`document.querySelector('#hits [aria-selected="true"]') !== null`);
+		await home.evaluate(`${field}.${press("key: 'Enter'")}`);
+		await home.until(`document.querySelector('h1')?.textContent === 'Range types'`);
+		assert.equal(await home.evaluate(`document.querySelector('dialog').open`), false);
+	} finally {
+		await home.close();
+	}
+});
+
+test('the address of the download page opens the tab it names', async () => {
+	const download = await Page.open(`${site.url}/download/#windows`);
+	const open = `document.querySelector('[role="tab"][aria-selected="true"]')?.textContent`;
+	try {
+		await download.until(`${open} === 'Windows'`);
+		await download.evaluate(`document.querySelector('[role="tab"]').click()`);
+		assert.equal(await download.evaluate(open), 'macOS');
+	} finally {
+		await download.close();
+	}
+});
+
+test('an address the site lacks shows its page, and a link leaves it', async () => {
+	const lost = await Page.open(`${site.url}/no/such/page/`);
+	try {
+		await lost.until(`document.querySelector('.trigger kbd')?.hidden === false`);
+		const title = await lost.evaluate(`document.querySelector('h1').textContent`);
+		assert.match(title, /not found|no page/i);
+		await lost.evaluate(`document.querySelector('.site-head .nav > a').click()`);
+		await lost.until(`document.querySelector('[data-expected]') !== null`);
+	} finally {
+		await lost.close();
+	}
+});
+
+test('a page come back to has the program its reader left', async () => {
+	const visit = await Page.open(`${site.url}/play/`);
+	try {
+		await visit.until(`${PART('run')}?.disabled === false`);
+		await visit.evaluate(typing('left here'));
+		await visit.evaluate(`document.querySelector('.logo').click()`);
+		await visit.until(`${PART('editor')} === null`);
+		await visit.evaluate(`document.querySelector('.trigger').click()`);
+		await visit.evaluate('history.back()');
+		await visit.until(`${PART('editor')}?.value === 'left here'`);
+		assert.equal(await visit.evaluate(`document.querySelector('dialog').open`), false);
+	} finally {
+		await visit.close();
+	}
+});
+
+test('a sample opens on its source, after another left on its output', async () => {
+	const samples = await Page.open(`${site.url}/docs/samples/raycaster/`);
+	const tabs = `[...document.querySelectorAll('[role="tab"]')]`;
+	const open = `${tabs}.find((tab) => tab.ariaSelected === 'true')?.textContent`;
+	try {
+		await samples.until(`document.querySelector('.trigger kbd')?.hidden === false && ${tabs}.length === 2`);
+		await samples.evaluate(`${tabs}[1].click()`);
+		assert.equal(await samples.evaluate(open), 'Output');
+		const first = await samples.evaluate('document.title');
+		await samples.evaluate(`document.querySelector('a[rel="next"]').click()`);
+		await samples.until(`document.title !== ${JSON.stringify(first)}`);
+		assert.equal(await samples.evaluate(open), 'Source');
+	} finally {
+		await samples.close();
+	}
 });

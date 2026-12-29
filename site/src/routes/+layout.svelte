@@ -1,15 +1,26 @@
 <script>
 	import '../fonts.css';
 	import '../app.css';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
 	import { DOCS, GITHUB, page_href, page_rel, SECTIONS } from '#lib/links.js';
 	import Search from '#lib/Search.svelte';
-	import site_js from '#lib/site.js?url';
 	import ThemeSwitch from '#lib/ThemeSwitch.svelte';
 
 	let { children } = $props();
+
+	/** @type {HTMLElement} */
+	let docs_menu;
+	// The scroll glides to a heading of the page, and starts another page at its place.
+	beforeNavigate(() => {
+		document.documentElement.style.scrollBehavior = 'auto';
+	});
+	afterNavigate(() => {
+		document.documentElement.style.scrollBehavior = '';
+		docs_menu.hidePopover();
+	});
 
 	// `aria-current` for what leads to the pages `names`: on one of them.
 	/** @param {string[]} names */
@@ -18,10 +29,6 @@
 		return 'page';
 	}
 </script>
-
-<svelte:head>
-	<script type="module" src={site_js}></script>
-</svelte:head>
 
 <header class="site-head">
 	<a class="logo" href={resolve('/')}>
@@ -38,7 +45,7 @@
 			aria-current={section_marker(DOCS.map((part) => part.name))}
 			>Docs <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1 L5 5 L9 1" /></svg></button
 		>
-		<div class="docs-menu" id="docs-menu" popover>
+		<div class="docs-menu" id="docs-menu" popover bind:this={docs_menu}>
 			{#each DOCS as { name, label, about } (name)}
 				<a href={page_href(name)} rel={page_rel(name)} aria-current={section_marker([name])}
 					><strong>{label}</strong><span>{about}</span></a
