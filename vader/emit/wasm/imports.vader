@@ -47,12 +47,12 @@ ImportedFunctions :: struct {
     handles: Map<i32, Handled> = Map<i32, Handled> {}
     // The WASM function index of `wait-for`, when the program reads a stream.
     wait_for: i32 | null = null
-    // Whether the program starts threads of the component model, which take the
+    // Whether the program uses the threads of the component model, which take the
     // built-ins of `THREAD_BUILTINS` (`threads.vader`).
     threads: bool = false
 }
 
-// The built-ins of a program that starts threads.
+// The built-ins of a program that uses threads.
 THREAD_BUILTINS: CanonicalKind[]: [
     .ThreadNewIndirect,
     .ThreadResumeLater,
@@ -87,7 +87,7 @@ imported_functions :: fn(
     types: TypeTable,
     takes_arguments: bool,
 ) -> ImportedFunctions | WasmUnsupported {
-    out :: ImportedFunctions { .threads = starts_threads(m) }
+    out :: ImportedFunctions { .threads = uses_threads(m) }
     reads_streams: bool = false
     for [imp, i] in m.imports.indexed() {
         if imp.service == .WasmStreamRead {

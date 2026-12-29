@@ -444,6 +444,36 @@ test_a_wasm_build_reads_files_through_std_fs :: fn() -> void {
     assert_eq(run.stdout, "read true\ntrue\ntrue\ntrue true false\ntrue\ntrue true\n")
 }
 
+// A program that imports `std/net`, which loads the scheduler, and launches no
+// task keeps nothing of the threads: it runs without the option of wasmtime that
+// allows them, which `--run` gives.
+@test
+test_a_wasm_build_without_a_task_needs_no_threads :: fn() -> void {
+    if !has_wasmtime() {
+        return
+    }
+    dir :: staged(
+        "wasm_without_threads",
+        """
+        module "main"
+
+        import "std/console"
+        import "std/net"
+
+        main :: fn() -> i32 {
+            println("ok")
+            return 0
+        }
+        """,
+    )
+    built :: vader_in(dir, ["build", "--target=wasi-wasm32", "main.vader"], [["CC", ""]])
+    assert(built.exit == 0, built.stdout + built.stderr)
+    ran :: run_command(["wasmtime", "run", "-S", "p3", "${dir}/main.wasm"])
+        else return assert(false, ran.message())
+    assert(ran.exit == 0, ran.stdout + ran.stderr)
+    assert_eq(ran.stdout, "ok\n")
+}
+
 // The compiler builds for `wasi-wasm32`, whose `std` bodies hold state the host's
 // leave to the system, and under wasmtime it bakes `@comptime` values that read a
 // file and call `std/math`: the file read calls `wasi:filesystem`, which the VM

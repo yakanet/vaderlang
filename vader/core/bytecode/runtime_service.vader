@@ -38,6 +38,9 @@ export DuringCall :: enum {
 export ServiceFacts :: struct {
     member: string
     during_call: DuringCall
+    /// Whether it drives a thread of the component model, which a WASM module
+    /// that calls it imports the built-ins of.
+    component_thread: bool = false
 }
 
 /// The members of `std/core`'s `Runtime` (`runtime_service`), each with what may
@@ -111,12 +114,12 @@ export RuntimeService :: enum(ServiceFacts) {
     // which the scheduler of a WASM build drives. A yield lets the others run but
     // waits for no wake ; the end of a thread never returns, and the others run,
     // and collect, before it ends.
-    WasmThreadNew         { .member = "wasm_thread_new", .during_call = .NothingMoves },
-    WasmThreadSuspend     { .member = "wasm_thread_suspend", .during_call = .Suspends },
-    WasmThreadResumeLater { .member = "wasm_thread_resume_later", .during_call = .NothingMoves },
-    WasmThreadYield       { .member = "wasm_thread_yield", .during_call = .OthersRun },
-    WasmThreadIndex       { .member = "wasm_thread_index", .during_call = .NothingMoves },
-    WasmThreadExit        { .member = "wasm_thread_exit", .during_call = .MayCollect },
+    WasmThreadNew         { .member = "wasm_thread_new", .during_call = .NothingMoves, .component_thread = true },
+    WasmThreadSuspend     { .member = "wasm_thread_suspend", .during_call = .Suspends, .component_thread = true },
+    WasmThreadResumeLater { .member = "wasm_thread_resume_later", .during_call = .NothingMoves, .component_thread = true },
+    WasmThreadYield       { .member = "wasm_thread_yield", .during_call = .OthersRun, .component_thread = true },
+    WasmThreadIndex       { .member = "wasm_thread_index", .during_call = .NothingMoves, .component_thread = true },
+    WasmThreadExit        { .member = "wasm_thread_exit", .during_call = .MayCollect, .component_thread = true },
     // std/abort: `panic` never returns ; unclassified, so conservatively a
     // safepoint.
     AbortPanic { .member = "panic", .during_call = .MayCollect },
@@ -219,6 +222,14 @@ export service_may_shorten_array :: fn(service: RuntimeService | null) -> bool =
 /// @param service  the service, from `runtime_service` ; null for any other call.
 export service_suspends :: fn(service: RuntimeService | null) -> bool =
     during_call_of(service) == .Suspends
+
+/// Whether the service `service` drives a thread of the component model.
+///
+/// @param service  the service, from `runtime_service` ; null for any other call.
+export service_drives_component_thread :: fn(service: RuntimeService | null) -> bool {
+    known :: service else return false
+    return ServiceFacts(known).component_thread
+}
 
 // What may happen during a call to `service` ; for a call to no service, an
 // `@extern` or a function the compiler cannot see, what any call may do, short of

@@ -124,7 +124,7 @@ export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
         [WasmField { .type = .EqRef }, WasmField { .type = .I32 }, WasmField { .type = .I32 }],
     )
     out.type_value = out.add([WasmField { .type = .I32 }])
-    if starts_threads(m) {
+    if uses_threads(m) {
         out.thread = out.add([WasmField { .type = .EqRef }, WasmField { .type = .EqRef }])
     }
     return out

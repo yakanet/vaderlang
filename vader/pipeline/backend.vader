@@ -316,7 +316,7 @@ export CfgBytecode :: struct {
     verify_bounds: bool = false
     /// The mangle of the scheduler's `exit_threads`, which a WASI component's
     /// `run` calls once the entry returns; `""` for another target, or a
-    /// program that never loads the scheduler.
+    /// program that launches no thread.
     exit_threads: string = ""
 }
 
@@ -343,17 +343,16 @@ export prepare_cfg_bytecode_from :: fn(
     le: LoweredEntry, file: Path, want_debug: bool, verify: bool = false,
     prove_bounds: bool = false, verify_bounds: bool = false,
 ) -> CfgBytecode {
-    // Nothing calls `exit_threads`: the prune and the bytecode keep it.
-    exit :: exit_threads_of(le.lowered)
-    roots: i64[*]: []
-    kept: string[*]: []
-    if exit != null {
-        roots.push(exit.origin.decl.id)
-        kept.push(exit.mangled)
-    }
     // profiling brackets: inert unless $VADER_PROFILE (see prepare_evaluated_project_with).
     Prof.prof_begin(.Prune)
-    pruned :: prune_unreachable_fns(le.lowered, roots)
+    pruned := prune_unreachable_fns(le.lowered)
+    kept: string[*]: []
+    // Nothing calls `exit_threads`: the prune and the bytecode keep it.
+    exit :: exit_threads_of(le.lowered, pruned)
+    if exit != null {
+        pruned = prune_unreachable_fns(le.lowered, [exit.origin.decl.id])
+        kept.push(exit.mangled)
+    }
     Prof.prof_end(.Prune)
     // The prune rewrites the decl set, so it gets its own check: a dropped
     // decl something still references is what `I7002` / `I7010` look for.
@@ -395,9 +394,25 @@ called_by_compiler :: fn(pipeline: EvaluatedPipeline) -> Symbol[*] {
     return [exit]
 }
 
+// Whether `lowered` holds the service that makes a thread of the component model.
+starts_component_threads :: fn(lowered: LoweredProject) -> bool {
+    for [_, m] in lowered.modules {
+        for d in m.decls.filter_is<LoweredFnDecl>() {
+            if runtime_service(d.intrinsic) == .WasmThreadNew {
+                return true
+            }
+        }
+    }
+    return false
+}
+
 // The scheduler's `exit_threads` in `lowered`, which only a WASI component
-// that loads the scheduler lowers (`called_by_compiler`).
-exit_threads_of :: fn(lowered: LoweredProject) -> LoweredFnDecl | null {
+// that loads the scheduler lowers (`called_by_compiler`); null when what the
+// program reaches, `reached`, starts no thread, so that there is none to end.
+exit_threads_of :: fn(lowered: LoweredProject, reached: LoweredProject) -> LoweredFnDecl | null {
+    if !starts_component_threads(reached) {
+        return null
+    }
     for [_, m] in lowered.modules {
         if m.display_path != SCHEDULER_MODULE {
             continue

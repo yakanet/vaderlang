@@ -1,0 +1,23 @@
+// A program that launches no task sleeps and locks a shared value: both ask the
+// scheduler which thread runs, and there is only the main one.
+
+module "snippet"
+
+import "std/console"
+import "std/task"
+import "std/time"
+
+Tally :: struct {
+    count: i64
+}
+
+main :: fn() -> i32 {
+    tally :: shared(Tally { .count = 1 })
+    println("before")
+    sleep(1.millis())
+    tally.locked((t) -> {
+        t.count += 1
+    })
+    println("after ${tally.locked((t) -> t.count)}")
+    return 0
+}

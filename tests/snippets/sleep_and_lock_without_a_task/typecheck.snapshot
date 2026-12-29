@@ -1,0 +1,31 @@
+# Typecheck
+
+## tests/snippets/sleep_and_lock_without_a_task
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Tally                :: Tally
+  expr 15:14    CallExpr       :: Shared<Tally>
+  expr 15:14    IdentExpr      :: fn(T) -> Shared<T>
+  expr 15:21    StructLitExpr  :: Tally
+  expr 16:13    StringLitExpr  :: string
+  expr 16:5     CallExpr       :: void
+  expr 16:5     IdentExpr      :: fn(T) -> void
+  expr 17:11    CallExpr       :: Duration
+  expr 17:11    FieldExpr      :: fn() -> Duration
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(Duration) -> void
+  expr 18:18    LambdaExpr     :: fn(Tally) -> void
+  expr 18:5     CallExpr       :: void
+  expr 18:5     FieldExpr      :: fn(fn(Tally) -> void) -> void
+  expr 18:5     IdentExpr      :: Shared<Tally>
+  expr 19:9     BinaryExpr     :: i64
+  expr 19:9     FieldExpr      :: i64
+  expr 19:9     IdentExpr      :: Tally
+  expr 21:13    StringLitExpr  :: string
+  expr 21:22    CallExpr       :: i64
+  expr 21:22    FieldExpr      :: fn(fn(Tally) -> i64) -> i64
+  expr 21:22    IdentExpr      :: Shared<Tally>
+  expr 21:35    LambdaExpr     :: fn(Tally) -> i64
+  expr 21:42    FieldExpr      :: i64
+  expr 21:42    IdentExpr      :: Tally
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void

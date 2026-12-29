@@ -173,7 +173,8 @@ declare_exit_tag :: fn(ctx: ModuleCtx) -> i32 {
     return tag
 }
 
-// Whether `m` starts threads of the component model, which take the built-ins,
-// the records and the table import of this file.
-starts_threads :: fn(m: Bc.BytecodeModule) -> bool =
-    m.imports.any_match((imp) -> imp.service == .WasmThreadNew)
+// Whether `m` calls a service of the threads of the component model, which take
+// the built-ins, the records and the table import of this file. A program that
+// launches none reaches some of them still: a sleep asks which thread runs.
+uses_threads :: fn(m: Bc.BytecodeModule) -> bool =
+    m.imports.any_match((imp) -> Bc.service_drives_component_thread(imp.service))

@@ -1,0 +1,86 @@
+# Lower
+
+## snippet
+  snippet.Tally :: struct { count: i64 }  // snippet$Tally
+  snippet.main :: fn() -> i32 {  // snippet$main
+      tally: Shared<Tally> = std.task.shared<Tally>(Tally { .count = i64(1) })
+      std.console.println<string>("before")
+      std.task.sleep(std.time.millis(i64(1)))
+      std.task.locked<Tally, void>(tally, __lambda_snippet_0)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "after ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, std.task.locked<Tally, i64>(tally, __lambda_snippet_1))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      return 0
+  }
+  __lambda_snippet_0 :: fn(t: Tally) -> void {
+      t.count = t.count + i64(1)
+  }
+  __lambda_snippet_1 :: fn(t: Tally) -> i64 {
+      t.count
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/runtime/scheduler
+    struct std.runtime.scheduler.ParkingLock  // std_runtime_scheduler$ParkingLock
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/task
+    fn __defer_std_task_0
+    fn __defer_std_task_2
+    fn std.task.locked<Tally, i64>  // std_task$locked__AnyObject__i64
+    fn std.task.locked<Tally, void>  // std_task$locked__AnyObject__void
+    fn std.task.shared<Tally>  // std_task$shared__AnyObject
+    fn std.task.sleep  // std_task$sleep
+    struct __defer_env_std_task_1
+    struct __defer_env_std_task_3
+    struct std.task.Shared<AnyObject>  // std_task$Shared__AnyObject
+    struct std.task.Shared<Tally>  // std_task$Shared__snippet_Tally
+  std/time
+    fn std.time.millis  // std_time$millis
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec
