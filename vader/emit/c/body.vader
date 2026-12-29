@@ -294,9 +294,10 @@ coerce_expr :: fn(types: BcType[], value: CExpression, from: ValType, to: ValTyp
         if from == .Any || from == .Null { return payload(value, "obj") }
         return value
     }
-    // Widen a raw concrete ref into a boxed slot: tag from the object header.
+    // Widen a raw concrete ref into a boxed slot, a `null` one included (a `T | null`
+    // narrowed to `null`): tag from the object header.
     if from == .Ref {
-        if is_ref_val(to) { return ref_box(value) }
+        if is_ref_val(to) || to == .Null { return ref_box(value) }
         return value
     }
     // Neither side is a raw ref : the classic box/primitive reconciliation.

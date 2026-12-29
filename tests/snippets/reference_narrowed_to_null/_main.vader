@@ -1,0 +1,54 @@
+// A `T | null` held as a bare pointer, read where it is known to be `null`: the read
+// is a `null` value, passed on as one or back as a `T | null`.
+
+module "snippet"
+
+import "std/console"
+
+Card :: struct { amount: i32 }
+Holder :: struct { card: Card | null }
+
+only_null :: fn(p: null) -> string = "null"
+
+describe :: fn(p: Card | null) -> string = if p == null { "none" } else { "card ${p.amount}" }
+
+by_condition :: fn(p: Card | null) -> string {
+    if p == null {
+        return "${only_null(p)} ${describe(p)}"
+    }
+    return describe(p)
+}
+
+by_arm :: fn(p: Card | null) -> string = match p {
+    is null -> "${only_null(p)} ${describe(p)}"
+    is Card -> describe(p)
+}
+
+by_field :: fn(h: Holder) -> string {
+    if h.card == null {
+        return "${only_null(h.card)} ${describe(h.card)}"
+    }
+    return describe(h.card)
+}
+
+// The lambda rebinds `card`, which then lives in a cell.
+by_capture :: fn(start: Card | null) -> string {
+    card := start
+    fill :: fn() -> void { card = Card { .amount = 3 } }
+    if card == null {
+        before :: only_null(card)
+        fill()
+        return "${before} ${describe(card)}"
+    }
+    return describe(card)
+}
+
+main :: fn() -> i32 {
+    println("${by_condition(null)}, ${by_condition(Card { .amount = 1 })}")
+    println("${by_arm(null)}, ${by_arm(Card { .amount = 2 })}")
+    println(
+        "${by_field(Holder { .card = null })}, ${Holder { .card = Card { .amount = 4 } }.by_field()}",
+    )
+    println("${by_capture(null)}, ${by_capture(Card { .amount = 5 })}")
+    return 0
+}

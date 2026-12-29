@@ -1,0 +1,118 @@
+# Typecheck
+
+## tests/snippets/reference_narrowed_to_null
+  FnDecl         by_arm               :: fn(Card | null) -> string
+  FnDecl         by_capture           :: fn(Card | null) -> string
+  FnDecl         by_condition         :: fn(Card | null) -> string
+  FnDecl         by_field             :: fn(Holder) -> string
+  StructDecl     Card                 :: Card
+  FnDecl         describe             :: fn(Card | null) -> string
+  StructDecl     Holder               :: Holder
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         only_null            :: fn(null) -> string
+  expr 11:38    StringLitExpr  :: string
+  expr 13:44    IfExpr         :: string
+  expr 13:47    BinaryExpr     :: bool
+  expr 13:47    IdentExpr      :: Card | null
+  expr 13:59    StringLitExpr  :: string
+  expr 13:75    StringLitExpr  :: string
+  expr 13:83    FieldExpr      :: i32
+  expr 13:83    IdentExpr      :: Card
+  expr 16:5     IfExpr         :: void
+  expr 16:8     BinaryExpr     :: bool
+  expr 16:8     IdentExpr      :: Card | null
+  expr 17:16    StringLitExpr  :: string
+  expr 17:19    CallExpr       :: string
+  expr 17:19    IdentExpr      :: fn(null) -> string
+  expr 17:29    IdentExpr      :: null
+  expr 17:35    CallExpr       :: string
+  expr 17:35    IdentExpr      :: fn(Card | null) -> string
+  expr 17:44    IdentExpr      :: null
+  expr 19:12    CallExpr       :: string
+  expr 19:12    IdentExpr      :: fn(Card | null) -> string
+  expr 19:21    IdentExpr      :: Card
+  expr 22:42    MatchExpr      :: string
+  expr 22:48    IdentExpr      :: Card | null
+  expr 23:16    StringLitExpr  :: string
+  expr 23:19    CallExpr       :: string
+  expr 23:19    IdentExpr      :: fn(null) -> string
+  expr 23:29    IdentExpr      :: null
+  expr 23:35    CallExpr       :: string
+  expr 23:35    IdentExpr      :: fn(Card | null) -> string
+  expr 23:44    IdentExpr      :: null
+  expr 23:8     IdentExpr      :: null
+  expr 24:16    CallExpr       :: string
+  expr 24:16    IdentExpr      :: fn(Card | null) -> string
+  expr 24:25    IdentExpr      :: Card
+  expr 24:8     IdentExpr      :: Card
+  expr 28:5     IfExpr         :: void
+  expr 28:8     BinaryExpr     :: bool
+  expr 28:8     FieldExpr      :: Card | null
+  expr 28:8     IdentExpr      :: Holder
+  expr 29:16    StringLitExpr  :: string
+  expr 29:19    CallExpr       :: string
+  expr 29:19    IdentExpr      :: fn(null) -> string
+  expr 29:29    FieldExpr      :: null
+  expr 29:29    IdentExpr      :: Holder
+  expr 29:40    CallExpr       :: string
+  expr 29:40    IdentExpr      :: fn(Card | null) -> string
+  expr 29:49    FieldExpr      :: Card | null
+  expr 29:49    IdentExpr      :: Holder
+  expr 31:12    CallExpr       :: string
+  expr 31:12    IdentExpr      :: fn(Card | null) -> string
+  expr 31:21    FieldExpr      :: Card
+  expr 31:21    IdentExpr      :: Holder
+  expr 36:13    IdentExpr      :: Card | null
+  expr 37:13    LambdaExpr     :: fn() -> void
+  expr 37:28    IdentExpr      :: Card | null
+  expr 37:35    StructLitExpr  :: Card
+  expr 38:5     IfExpr         :: void
+  expr 38:8     BinaryExpr     :: bool
+  expr 38:8     IdentExpr      :: Card | null
+  expr 39:19    CallExpr       :: string
+  expr 39:19    IdentExpr      :: fn(null) -> string
+  expr 39:29    IdentExpr      :: null
+  expr 40:9     CallExpr       :: void
+  expr 40:9     IdentExpr      :: fn() -> void
+  expr 41:16    StringLitExpr  :: string
+  expr 41:19    IdentExpr      :: string
+  expr 41:29    CallExpr       :: string
+  expr 41:29    IdentExpr      :: fn(Card | null) -> string
+  expr 41:38    IdentExpr      :: Card | null
+  expr 43:12    CallExpr       :: string
+  expr 43:12    IdentExpr      :: fn(Card | null) -> string
+  expr 43:21    IdentExpr      :: Card
+  expr 47:13    StringLitExpr  :: string
+  expr 47:16    CallExpr       :: string
+  expr 47:16    IdentExpr      :: fn(Card | null) -> string
+  expr 47:39    CallExpr       :: string
+  expr 47:39    IdentExpr      :: fn(Card | null) -> string
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 47:52    StructLitExpr  :: Card
+  expr 48:13    StringLitExpr  :: string
+  expr 48:16    CallExpr       :: string
+  expr 48:16    IdentExpr      :: fn(Card | null) -> string
+  expr 48:33    CallExpr       :: string
+  expr 48:33    IdentExpr      :: fn(Card | null) -> string
+  expr 48:40    StructLitExpr  :: Card
+  expr 48:5     CallExpr       :: void
+  expr 48:5     IdentExpr      :: fn(T) -> void
+  expr 49:5     CallExpr       :: void
+  expr 49:5     IdentExpr      :: fn(T) -> void
+  expr 50:12    CallExpr       :: string
+  expr 50:12    IdentExpr      :: fn(Holder) -> string
+  expr 50:21    StructLitExpr  :: Holder
+  expr 50:50    CallExpr       :: string
+  expr 50:50    FieldExpr      :: fn() -> string
+  expr 50:50    StructLitExpr  :: Holder
+  expr 50:67    StructLitExpr  :: Card
+  expr 50:9     StringLitExpr  :: string
+  expr 52:13    StringLitExpr  :: string
+  expr 52:16    CallExpr       :: string
+  expr 52:16    IdentExpr      :: fn(Card | null) -> string
+  expr 52:37    CallExpr       :: string
+  expr 52:37    IdentExpr      :: fn(Card | null) -> string
+  expr 52:48    StructLitExpr  :: Card
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn(T) -> void
