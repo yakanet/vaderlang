@@ -118,15 +118,20 @@ jobs:
         run: |
           mkdir -p build
           tar -xzf "$RUNNER_TEMP/bundle/vader-linux-x64.tar.gz" -C build --strip-components=1 vader-linux-x64/vader
-      # The playground runs the command line built for WASI, which `--release`
-      # hands to wasm-opt.
-      - name: Build the compiler of the playground
+      # `--release` hands a WebAssembly build to wasm-opt: the compiler of the
+      # playground below, and a program the tests of the site build.
+      - name: Install wasm-opt
         env:
           BINARYEN: version_133
-          VADER_HOME: ${{ github.workspace }}
         run: |
           curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz" | tar -xz -C "$RUNNER_TEMP"
-          PATH="$RUNNER_TEMP/binaryen-$BINARYEN/bin:$PATH" ./build/vader build --release --target=wasi-wasm32 --out="$RUNNER_TEMP/vader.wasm" vader/tools/cli/main.vader
+          echo "$RUNNER_TEMP/binaryen-$BINARYEN/bin" >> "$GITHUB_PATH"
+      # The playground runs the command line built for WASI.
+      - name: Build the compiler of the playground
+        env:
+          VADER_HOME: ${{ github.workspace }}
+        run: |
+          ./build/vader build --release --target=wasi-wasm32 --out="$RUNNER_TEMP/vader.wasm" vader/tools/cli/main.vader
           echo "SITE_PLAYGROUND_COMPILER=$RUNNER_TEMP/vader.wasm" >> "$GITHUB_ENV"
       - id: pages
         if: env.PUBLISH == 'true'
