@@ -5,19 +5,6 @@
 // `switch (recv.tag)` forwarding to the matching impl fn, boxing args and result
 // to the erased ABI so heterogeneous monomorphised impls can share one
 // dispatcher.
-//
-// There used to be a second: per-tag slot tables (`vt_<typeIdx>` +
-// `vader_vtable_table[]`) behind a generic `vader_virtual_dispatch(tag, slot)`
-// helper. Removed 2026-07-28: the helper had no caller anywhere, so the tables
-// were 33 x 64 pointers plus a 561-entry index, ~21 KB of dead data in every
-// binary. They kept nothing alive either: the 34 functions they addressed are all
-// called elsewhere. With them went the slot registry (the pinned `Hash.hash`=0 /
-// `Equals.equals`=1 / ... numbering) that existed only to lay them out.
-//
-// The runtime half went with it a commit later, once a seed that no longer emits
-// the tables was committed: `vader.h` had to keep declaring `vader_vtable_t`
-// while the old seed's C still referenced it. Any change of this shape (the emit
-// stops producing something the runtime declares) needs the same two steps.
 
 module "vader/emit/c"
 
@@ -52,8 +39,7 @@ find_vtable_row :: fn(ctx: EmitCtx, key: string) -> VtableRow | null {
 vtable_sig_for_row :: fn(ctx: EmitCtx, row: VtableRow) -> BcSignature {
     first :: ctx.module.functions[row.entries[0].fn_index]
     first_sig :: first.signature
-    // Bound once each: loop-invariant, and re-asking is a call where reading a
-    // field used to be free.
+    // Bound once each: loop-invariant, and each is a call.
     first_result :: bc_single_result(first_sig)
     first_result_type :: bc_single_result_type(first_sig)
     uniform := true

@@ -333,8 +333,8 @@ make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
 }
 
 // The type an import receives a parameter of type `t` as: an `@extern`, the
-// address `build_extern_args` builds for a callback; a member of `Intrinsic` or
-// `Runtime`, the function value.
+// address `build_extern_args` builds for a callback; a member of a toolchain
+// trait, the function value.
 import_param_type :: fn(t: Type, is_extern: bool) -> Type {
     if is_extern {
         return crossing_type(t)

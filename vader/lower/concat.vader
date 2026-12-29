@@ -9,15 +9,12 @@
 // a project-global, drain-once sink (NOT the per-site `synth_decls`, whose
 // erasure-dedupe drop semantics would strand a `concat_N` first synthesised
 // inside a deduped generic instance). `drain_entry_decls` empties it into the
-// entry module after the lowering fixpoint converges. This replaces the
-// hand-written `concat2/3/4` (`std/string_builder`) + the >4 StringBuilder
-// cliff : one generated shape covers ANY arity with no magic 2/3/4 and no
-// inline bloat (the call sites stay one `call`).
+// entry module after the lowering fixpoint converges. One generated shape covers
+// any arity, and the call sites stay one `call`.
 //
-// The synthesised body reproduces the old hand-written `concat2/3/4` shape
-// exactly : prefix-sum cumulative byte offsets (each `byte_len` evaluated ONCE),
-// then a DIRECT `write_string` intrinsic per part (resolved as the `Buffer` impl
-// member via `find_impl_member_for`, like `concat2`'s `buf.write_string(off, s)`),
+// The synthesised body computes prefix-sum cumulative byte offsets (each
+// `byte_len` evaluated ONCE), then makes a DIRECT `write_string` intrinsic call
+// per part (resolved as the `Buffer` impl member via `find_impl_member_for`),
 // NOT the offset-returning `write_string_at` free wrapper, which adds a call
 // layer + recomputes `byte_len`. `new_byte_buffer` and `byte_len` are force-loaded
 // std/core free fns, each lowered as the op of the member of `Intrinsic` it
@@ -52,7 +49,7 @@ get_or_create_concat :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
 
 // Synthesise the `concat_N` LoweredFnDecl, collect it on `entry_decls`, and
 // return its fn symbol (null on a std/core resolution miss: force-loaded, so
-// never in practice). The body is the `concat2/3/4` shape generalised to N :
+// never in practice). The body, for N parts :
 //
 //   concat_N(p0..p<n-1>: string) -> string {
 //       c0 := byte_len(p0)              // prefix-sum cumulative offsets,

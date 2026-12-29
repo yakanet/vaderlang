@@ -263,11 +263,9 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
 
             // `<from>.to_<to>`: every width, `char` included, becomes the one
             // `Convert` op the bytecode emitter itself produces. Reading a dump
-            // back must yield the SAME op the compiler emitted: char conversions
-            // used to be relabelled into dedicated `IntToChar` / `CharToInt` ops
-            // here, so a program run from a `.virt` executed a different
-            // implementation than the same program run from memory, and the two
-            // did not accept the same inputs.
+            // back must yield the SAME op the compiler emitted, or a program run
+            // from a `.virt` executes another implementation than the same
+            // program run from memory.
             if suffix.starts_with("to_") {
                 target :: suffix.trim_prefix("to_")
                 if is_numeric_name(target) || target == "char" { return parse_convert(cleaned, dot) }

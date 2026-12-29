@@ -1260,8 +1260,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         emit_get(ctx, ins.value, ins.span)
         emit_retag_into(ctx, ins.value, boxed_field(ctx.project, type_index, field_slot), ins.span)
         // Mirror the field-get guard : a field-set whose target isn't a real
-        // struct member is an upstream lowering bug. The old code emitted a
-        // silent `Drop ; Drop` and dropped the store on the floor. Fail loud.
+        // struct member is an upstream lowering bug, never a store to drop in silence.
 
         push_emit(ctx, StructSet { .type_id = type_index, .field_index = i32(field_slot), .stack = ins.barrierless }, ins.span)
         return

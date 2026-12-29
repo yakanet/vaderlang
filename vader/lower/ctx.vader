@@ -1,10 +1,9 @@
 // vader/lower/ctx: shared context threaded through every lowering pass.
 //
-// `LowerProjectCtx` is built once per
-// `lower_project` call and holds the inputs every pass reads: mono
-// entries, impl registry, std/core symbol caches, closure-analysis
-// output. `FnLowerCtx` is pushed per fn body: it carries the active
-// substitution, return type, and a stack of `BlockCtx` so defers can be
+// `LowerProjectCtx` is built once per lowering (`begin_lowering`) and holds the
+// inputs every pass reads: mono entries, impl registry, std/core symbol caches,
+// closure-analysis output. `FnLowerCtx` is pushed per fn body: it carries the
+// active substitution, return type, and a stack of `BlockCtx` so defers can be
 // replayed at every block exit.
 
 module "vader/lower"
@@ -83,15 +82,15 @@ ArrayMemberUse :: struct {
     member_id:   i64
 }
 
-/// Inputs every lowering pass reads. Built once at `lower_project`
-/// entry: passes never mutate the upstream `evaluated` view, only the
-/// mutable side-tables (`synth_decls`, `next_synthetic_id`, `diags`).
+/// Inputs every lowering pass reads. Built once, by `begin_lowering`: passes
+/// never mutate the upstream `evaluated` view, only the mutable side-tables
+/// (`synth_decls`, `next_synthetic_id`, `diags`).
 LowerProjectCtx :: struct {
     evaluated:           EvaluatedProject
     /// The upstream loaded project: kept on the ctx so passes that
     /// need the source-level decls (e.g. `@fields(T)` reach-through
     /// to a foreign StructDecl) don't have to thread `loaded` through
-    /// every signature. Populated by `lower_project` at entry.
+    /// every signature. Set by `begin_lowering`.
     loaded:              LoadedProject
     /// Every module's typed program, keyed by module path. Threaded onto the
     /// ctx so a generic-call lowering site (`emit_generic_fn_call`) can read the
@@ -149,7 +148,7 @@ LowerProjectCtx :: struct {
 
     /// Global `symbol_id -> ComptimeValue` index over every loaded
     /// module's `evaluated.modules[*].comptime_decls`. Populated once
-    /// at the start of `lower_project` so per-ident const-baked lookups
+    /// at the start of `begin_lowering` so per-ident const-baked lookups
     /// in `expr.vader::lower_ident` run in O(1) instead of
     /// walking every module's map per call.
     comptime_value_by_symbol_id: Map<i32, ComptimeValue>
@@ -184,8 +183,7 @@ LowerProjectCtx :: struct {
     /// `concat_N(p0..p<n-1>: string) -> string` (a single sized byte buffer,
     /// one intern), synthesised on first use of each arity by
     /// `get_or_create_concat`. Caching keeps it ONE shared fn per arity (no
-    /// inline bloat at the call sites) and replaces the hand-written
-    /// `concat2/3/4` + the >4 StringBuilder cliff.
+    /// inline bloat at the call sites).
     concat_fn_syms:      Map<i32, Symbol>
     /// Project-global synthesised decls: the `concat_N` fns, the field-default
     /// thunks and what their bodies lifted: in synthesis order. A project-GLOBAL
@@ -242,7 +240,7 @@ LowerProjectCtx :: struct {
 
     /// Generic-fn instances observed during call lowering, by their `key` ;
     /// values carry the (fn_decl, args, mangled_name) tuple. Materialised at
-    /// the end of `lower_project` as one `LoweredFnDecl` per instance.
+    /// the end of the lowering as one `LoweredFnDecl` per instance.
     fn_instances:        Map<string, GenericFnInstance>
     /// The instances of `fn_instances`, in registration order, for
     /// `drain_generic_fn_instances` to build.
@@ -316,7 +314,7 @@ LowerProjectCtx :: struct {
     /// for unrelated snippets.
     referenced_impl_mangles: Set<string>
 
-    /// Members of `std/core`'s `Intrinsic` and `Runtime` a call reached, by name,
+    /// Members of the toolchain traits a call reached, by name,
     /// each with the type the call gave it : the surfacing pass lowers these, and
     /// only these, to bodyless declarations (`surface_intrinsic_members`).
     referenced_intrinsics: Map<string, ReachedIntrinsic> = Map<string, ReachedIntrinsic> {}
@@ -374,8 +372,8 @@ LowerProjectCtx :: struct {
     /// Resumable state for the generic-fn-instance materialiser, split into a
     /// build phase (`drain_generic_fn_instances`) and a one-shot flush
     /// (`flush_generic_fn_instances`). `generic_collected` accumulates every
-    /// built instance across the rounds of `lower_project`'s generic<->stdlib
-    /// joint fixpoint ; the flush sorts + erasure-dedups + pushes it ONCE after
+    /// built instance across the rounds of the generic<->stdlib joint
+    /// fixpoint (`drain_lowering_queues`) ; the flush sorts + erasure-dedups + pushes it ONCE after
     /// the fixpoint converges, so emission order is a single deterministic sort.
     @internal
     generic_collected:   PendingFnInstance[*]

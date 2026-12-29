@@ -836,8 +836,7 @@ push_trait_missing :: fn(
 check_in :: fn(e: AST.BinaryExpr, left: Type, right: Type, typed: TypedProgram, diags: Diagnostic[*]) -> Type {
     // Arrays support `in` via the blanket `T[] implements<T: Equals> Contains<T>`,
     // matched through the `"[]"` base key (`impl_base_key`): no array special-case
-    // needed (it used to be required because the element-specific `[string]` key
-    // never matched the generic blanket).
+    // needed.
     candidates :: trait_members(typed, right, CONTAINS_TRAIT_KEY, METHOD_CONTAINS)
     if candidates.len() > 0 {
         // Several `Contains` impls (`Contains<i32>`, `Contains<string>`) : the

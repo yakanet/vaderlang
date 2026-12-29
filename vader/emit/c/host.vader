@@ -2,7 +2,7 @@
 //
 // Every `call.import N` op resolves to a `vader_host_<mangled>(...)` C function
 // generated here. Two flavours, switched on `BcImport.is_extern` :
-//   - members of `std/core`'s `Runtime` (`is_extern = false`): routed to
+//   - members of `std/core`'s `Runtime` and `Scheduler` (`is_extern = false`): routed to
 //     the runtime's `vader_*` helpers by their service (`import_shim`).
 //   - `@extern` user FFI (`is_extern = true`): a forwarding shim that
 //     marshals `vader_string_t` args to `const char*` and calls the real
@@ -992,7 +992,7 @@ lent_pointer_tag :: fn(types: BcType[], type_index: i32) -> i32 | null {
 /// rewrote unrelated lines in every snapshot.
 ///
 /// `host` rather than `import` or `service`: these shims serve BOTH the
-/// members of `Runtime` and a user's `@extern` symbols, so neither of the
+/// services of the toolchain and a user's `@extern` symbols, so neither of the
 /// narrower words covers them, and `import` already means a module import in
 /// Vader source. It is the word the SPEC, the VM and the diagnostics use.
 ///
@@ -1331,7 +1331,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
             slice :: call("vader_array_bytes", [cast("vader_array_t*", a)])
             before.push(declaration("vader_slice_t", "s${j}", slice))
             // `.len` is deliberately unused : the callee's length, if any, is a
-            // parameter of its own (see the note on revision A in the plan).
+            // parameter of its own.
             bytes :: CMember { .base = verbatim("s${j}"), .member = "ptr" }
             call_args.push(as_buffer_type(extern_parameter_type(imp, types, j), bytes))
         } else if mirrored_c_struct(types, sig.param_types[j]) != "" {

@@ -489,7 +489,7 @@ value_starting_at :: fn(offset: i64, line: i32, column: i32) -> Span =
 // anchoring on the FIRST operator char's 1-based column lands between the two.
 @test
 test_anchor_canonical_spacing :: fn() -> void {
-    // `x :: 1`: the shape the old arithmetic was tuned for.
+    // `x :: 1`: one space on each side of the operator.
     a :: anchor_of("x :: 1", name_ending_at(1, 1, 2), value_starting_at(5, 1, 6))
     assert_eq(a.line, 0)
     assert_eq(a.character, 3)

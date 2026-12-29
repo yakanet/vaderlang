@@ -3134,7 +3134,7 @@ emit_struct_pattern :: fn(self: Printer, x: p.StructPattern) -> void {
             is p.PatternLiteral -> {
                 // Source spells a literal field match `field: <expr>` (see
                 // `parse_struct_pattern`): emit `:`, not `=`, or the result
-                // no longer reparses (audit F5).
+                // no longer reparses.
                 self.write(": ")
                 self.emit_expr(value.value)
             }

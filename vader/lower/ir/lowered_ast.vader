@@ -159,10 +159,10 @@ export ConstFnWrap :: struct {
 export LoweredProject :: struct {
     modules:        Map<string, LoweredModule>
     /// Entry module id: the module being built / tested. Lowering and DCE
-    /// treat every OTHER module as a lazily-lowered dependency ; this is the
-    /// axis that replaced the old stdlib-vs-user split (a dependency is pruned
-    /// to its reachable set, the entry keeps its whole surface in a no-main
-    /// build). Set by `lower_project` ; empty for a freshly-constructed project.
+    /// treat every OTHER module as a lazily-lowered dependency: a dependency is
+    /// pruned to its reachable set, the entry keeps its whole surface in a
+    /// no-main build. Set by `begin_lowering` ; empty for a freshly-constructed
+    /// project.
     entry:          string
     vtable_entries: LoweredVtableEntry[*]
     data_pool:      DataPoolEntry[*]
@@ -235,9 +235,9 @@ export LoweredFnDecl :: struct {
     /// `null` for `@extern` / signature-only fns.
     body:        LoweredBlock | null
     origin:     MonoEntry
-    /// The member of `std/core`'s `Intrinsic` or `Runtime` this bodyless
-    /// declaration stands for, the toolchain providing it ; `""` for any other.
-    /// No two members of the two traits share a name.
+    /// The member of `std/core`'s `Intrinsic`, `Runtime` or `Scheduler` this
+    /// bodyless declaration stands for, the toolchain providing it ; `""` for any
+    /// other. No two members of the three share a name.
     intrinsic:   string = ""
 }
 

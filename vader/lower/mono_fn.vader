@@ -23,7 +23,7 @@ import "vader/core/symbol"
 /// (`member_instance_queue`) straight into its module, lowering each instance
 /// body against a fresh `Substitution` binding the fn's typeParams to the call
 /// site's concrete types. The queues hold only the work still to do, so
-/// `lower_project`'s joint generic and stdlib fixpoint can re-run it as later
+/// the joint fixpoint of `drain_lowering_queues` can re-run it as later
 /// harvest rounds register new instances (e.g. `len` pulled in by the harvested
 /// `std/json::write_object` body). The sort + erasure-dedup + push happens once
 /// in `flush_generic_fn_instances`.
@@ -322,8 +322,8 @@ materialize_nongeneric_imported_fns :: fn(
         fn_sym :: project_ctx.nongeneric_imported_queue.pop() else break
         module_typed :: typed.modules[fn_sym.module] else continue
         fn_decl :: module_typed.fn_decls[fn_sym.id] else continue
-        // Bodyless externs are surfaced up front in `lower_project`'s stdlib
-        // branch: skip to avoid a duplicate import entry for the same symbol.
+        // Bodyless externs are surfaced up front by `begin_lowering`, with their
+        // module: skip to avoid a duplicate import entry for the same symbol.
         if fn_decl.body == null {
             continue
         }

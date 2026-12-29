@@ -87,8 +87,7 @@ export resolve :: fn(
     // Still nothing, so the name may be a MEMBER: a method or a struct field,
     // i.e. whatever sits after a dot. Every strategy above hunts a top-level
     // name that a module EXPORTS, and a member is neither: a trait method lives
-    // in its trait's body, a field in its struct's. Measured dead for `push`,
-    // `len`, `push_all` and `e.cond`: the form most of this tree is written in.
+    // in its trait's body, a field in its struct's.
     return resolve_member(state, roots.paths, idx, name)
 }
 

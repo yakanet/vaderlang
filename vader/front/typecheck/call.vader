@@ -708,7 +708,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
                     arity_match = decl.params
                 } else {
                     // No recorded signature to compare against: this decl is the
-                    // only candidate this path knows of, so keep the old behaviour.
+                    // only candidate this path knows of.
                     return decl.params
                 }
             }
@@ -832,7 +832,7 @@ infer_call :: fn(
     return ty
 }
 
-// The callee a trait names: a member of `Intrinsic` or `Runtime`, or
+// The callee a trait names: a member of a toolchain trait, or
 // `Trait.member(receiver, ...)` ; null for any other callee.
 named_through_trait :: fn(c: AST.CallExpr, typed: TypedProgram, diags: Diagnostic[*]) -> Type | null {
     intrinsic :: toolchain_member_call(c, typed, diags)

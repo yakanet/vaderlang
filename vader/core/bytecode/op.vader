@@ -728,10 +728,7 @@ export Return :: struct {}
 /// `MemoryCopy` / `BufferToString` / `BufferWriteString` are its accessors.
 ///
 /// Carries no operand: the allocated object is always a `Buffer`, so its type is
-/// the `VADER_TYPE_INDEX_BUFFER` sentinel by definition, never a parameter. (It
-/// used to be `ObjectNew` with a `type_id` immediate, which promised a generic
-/// allocator it never was: the C emit hard-wires the sentinel and ignored the
-/// field, and the one thing it ever allocated was a `Buffer`.)
+/// the `VADER_TYPE_INDEX_BUFFER` sentinel by definition, never a parameter.
 ///
 /// C lowering is a call to the runtime's `vader_buffer_new(size)`, which zeroes
 /// the region and stamps the header with that same sentinel: the GC forwards a

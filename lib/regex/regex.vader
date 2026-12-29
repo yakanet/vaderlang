@@ -1114,10 +1114,9 @@ import "std/testing"
 }
 
 @test test_composite_atom_quantifiers :: fn() -> void {
-    // Regression: quantifier wrappers and the alternation re-emit compiled
-    // fragments at shifted positions ; their internal Split / Jump targets
-    // must be rebased (`push_fragment_rebased`). Un-rebased, `(a|b)*`
-    // self-looped into a wrong instruction and never consumed input.
+    // Quantifier wrappers and the alternation re-emit compiled fragments at
+    // shifted positions ; their internal Split / Jump targets must be rebased
+    // (`push_fragment_rebased`), or `(a|b)*` loops without consuming input.
     alt_star :: compile("(a|b)*")
     match alt_star {
         is Pattern -> {
@@ -1158,9 +1157,9 @@ import "std/testing"
 }
 
 @test test_fullmatch_alternative_order :: fn() -> void {
-    // Regression: `matches` used find semantics, the leftmost-first match
-    // `a` cut the `ab` alternative and made the result depend on
-    // alternative order. Full-match mode only accepts whole-input matches.
+    // Full-match mode only accepts whole-input matches: with the find semantics,
+    // the leftmost-first match `a` would cut the `ab` alternative and make the
+    // result depend on the order of the alternatives.
     first_short :: compile("a|ab")
     first_long  :: compile("ab|a")
     match first_short {
@@ -1174,9 +1173,8 @@ import "std/testing"
 }
 
 @test test_pathological_patterns_terminate :: fn() -> void {
-    // Regression: without per-pc thread dedup in `add_thread`, `(a+)+c`
-    // was exponential (ReDoS): this input took >20s at N=22. With the
-    // dedup the whole run is O(n x m).
+    // Without per-pc thread dedup in `add_thread`, `(a+)+c` is exponential
+    // (ReDoS). With the dedup the whole run is O(n x m).
     redos :: compile("(a+)+c")
     match redos {
         is Pattern -> {

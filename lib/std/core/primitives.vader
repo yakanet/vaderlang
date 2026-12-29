@@ -9,8 +9,8 @@
 module "std/core"
 
 //
-// An impl whose body is a single native operator or member of `Intrinsic` or
-// `Runtime` on its parameters is lowered as that operation wherever it is called:
+// An impl whose body is a single native operator, or a member of `Intrinsic`,
+// `Runtime` or `Scheduler`, on its parameters is lowered as that operation wherever it is called:
 // `(5).add(7)` and `5 + 7` share one runtime path.
 
 // ---- Display --------------------------------------------------------------
@@ -86,8 +86,8 @@ format_unsigned :: fn(n: u64) -> string {
 // Each writes its value's bytes straight into a caller-owned `Buffer` at byte
 // offset `off` and returns the offset past the last byte: NO allocation, NO
 // intern. The `${}` / `+` lowering threads one Buffer + `off` through these, so a
-// `${int}` no longer mints a throwaway interned string (the `format_*` path) just
-// to copy its bytes into the result. Same count-then-fill digit shape as
+// `${int}` mints no throwaway interned string (the `format_*` path) just to copy
+// its bytes into the result. Same count-then-fill digit shape as
 // `format_signed` / `format_unsigned`, targeting `self` at `off` instead of a
 // fresh per-value buffer. Offsets are caller-trusted (the lowering sizes the
 // Buffer to fit every part's max width).

@@ -273,8 +273,8 @@ export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_m
     ctx.function_index_by_mangle = new_mangle_map
 
     // Re-key per-function type pins by the post-prune index : a pruned fn's
-    // pins drop with it (so `prune_unused_types` no longer roots arg types
-    // only a dead fn referenced).
+    // pins drop with it (so `prune_unused_types` roots no arg type
+    // only a dead fn references).
     new_pins_by_fn :: Map<i32, i32[*]> {}
     for [old_fn, pins] in ctx.pinned_types_by_fn {
         new_fn :: remap[old_fn]
@@ -329,7 +329,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[*]) -> B
     for p in ctx.pinned_types { roots.push(p) }
     // Per-function arg/result pins: only for SURVIVING functions (pruned fns
     // were dropped from `pinned_types_by_fn` by `prune_unused_functions`), so a
-    // type a dead fn referenced is no longer rooted here.
+    // type only a dead fn references is not rooted here.
     for [_, pins] in ctx.pinned_types_by_fn {
         for p in pins { roots.push(p) }
     }

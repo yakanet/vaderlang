@@ -7,11 +7,9 @@
 // interpreted, so an action that forwards its tail (a program runner) hands it
 // over verbatim, flags and all, with no escaping needed.
 //
-// That single rule replaces the earlier layered scheme, where a permissive pass
-// pulled out the flags it knew and let the rest fall through. The old shape made
-// the boundary depend on flag *recognition* rather than position, which meant a
-// forwarding action could never be strict: an unrecognised token was
-// indistinguishable from one meant for the program.
+// The boundary is a position, never whether a flag is recognised: a forwarding
+// action can then be strict, an unknown token of the option zone being an error
+// and not one meant for the program.
 //
 // Flag forms recognised, all equivalent per kind:
 //
@@ -247,8 +245,7 @@ record_str_flag :: fn(
         return
     }
     // An `Int` is checked here rather than by the caller, so a bad number is a
-    // boundary error like any other. `--parallel=abc` used to be clamped to 1 by
-    // the reader and never mentioned.
+    // boundary error like any other.
     if spec.kind == .Int && parse_int(value) is ParseError {
         errors.push("${spelling}: expected an integer, got \"${value}\"")
         return
@@ -474,8 +471,8 @@ test_specs :: fn() -> FlagSpec[*] = [
 }
 
 @test test_unknown_short_flag_errors :: fn() -> void {
-    // The gap this closes: a single-dash token used to be assumed positional,
-    // so `vader build x --target=c -o out` exited 0 having ignored the `-o`.
+    // Taken as a positional, the `-o` of `vader build x --target=c -o out` would
+    // be ignored in silence.
     parsed :: parse(["-x"], test_specs())
     assert_eq(parsed.errors.len(), 1)
     assert("-x" in parsed.errors[0], "the error should echo the token")
@@ -587,8 +584,6 @@ staged_specs :: fn() -> FlagSpec[*] = [
 }
 
 @test test_int_flag_rejects_a_non_number :: fn() -> void {
-    // The gap `.Int` closes: `--parallel=abc` used to be clamped to 1 by the
-    // reader, with nothing said.
     specs :: [
         FlagSpec { .name = "jobs", .kind = .Int, .help = "h", .value_name = "N" },
     ]

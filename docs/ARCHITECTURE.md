@@ -456,7 +456,7 @@ each:
 The construction reads every literal of a struct with no field from one data-pool
 entry per type, an instance of a generic struct being a type of its own, unless the
 struct is in `identity_compared`: the structs that both operands of some `===` or
-`!==` may hold, noted per module by the typecheck and gathered by `lower_project`.
+`!==` may hold, noted per module by the typecheck and gathered by `begin_lowering`.
 An identity comparison of a shared struct stops the build
 ([ADR 0121](adr/0121-a-struct-with-no-field-is-shared-unless-compared-by-identity.md)).
 

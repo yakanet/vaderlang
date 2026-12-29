@@ -140,16 +140,13 @@ export current_arch :: fn() -> Arch = Runtime.current_arch()
 
 import "std/testing"
 
-// These call `to_string()` rather than interpolating `"${Os.Darwin}"`, which
-// yields the ORDINAL instead of the Display form: a compiler bug, recorded in
-// TODO. Interpolating a variable works; only the qualified literal is affected.
 @test test_os_display_is_the_command_line_spelling :: fn() -> void {
-    assert_eq(Os.Darwin.to_string(), "darwin")
-    assert_eq(Os.Browser.to_string(), "browser")
+    assert_eq("${Os.Darwin}", "darwin")
+    assert_eq("${Os.Browser}", "browser")
 }
 
 @test test_arch_display_keeps_the_underscore :: fn() -> void {
     // `x86_64`, not `x86-64`: the `-` is the axis separator in `<os>-<arch>`,
     // so an arch name may not contain one.
-    assert_eq(Arch.X86_64.to_string(), "x86_64")
+    assert_eq("${Arch.X86_64}", "x86_64")
 }

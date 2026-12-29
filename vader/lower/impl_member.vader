@@ -96,13 +96,12 @@ queue_generic_impl_receiver :: fn(ctx: FnLowerCtx, recv: StructType) -> void {
     )
 }
 
-// `is Trait` membership rows are now seeded from the frontend's
+// `is Trait` membership rows are seeded from the frontend's
 // `struct_traits_by_sym` at emit (`build_impl_table_from_vtable`), covering
 // every interned struct tag incl. generic instances. Host-produced structs
 // (IOError, returned by `@extern` io fns) become vtable-eligible because
 // `call.vader::mark_produced_structs` marks a call's return-type structs
 // as constructed, so the existing `vtable_gate` surfaces their impl methods.
-// The old per-is-check `materialize_trait_check_impls` force-hook is gone.
 
 /// Resolve `target_type`'s impl member : in its impl of `trait_key` (any impl when
 /// empty), the member `name`. Keying on the trait keeps a same-named member of

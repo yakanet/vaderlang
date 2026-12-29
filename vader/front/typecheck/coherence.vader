@@ -27,8 +27,8 @@ coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[]) -> string | n
 // trait-args). Walks every loaded module's `ImplDecl`s (including the `std/core`
 // prelude, whose impls are in scope everywhere) into one key->span map and fires
 // R2030 on the second impl of a key. Catches a user redefining a prelude impl
-// (`i32 implements Display`): previously a silent, order-dependent shadow that
-// could recurse / mis-resolve. Mirror of Rust's E0119 (concrete-receiver subset).
+// (`i32 implements Display`), which would shadow it in an order-dependent way and
+// could recurse. Mirror of Rust's E0119 (concrete-receiver subset).
 check_impl_coherence :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,

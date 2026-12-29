@@ -1,8 +1,8 @@
-// vader/core/bytecode/runtime_service: each member of `Runtime`, and what a call does.
+// vader/core/bytecode/runtime_service: each service of the toolchain, and what a call does.
 //
-// `RuntimeService` names every member of `std/core`'s `Runtime`, found by the
-// member's name (`runtime_service`), and carries what a call to it does
-// (`DuringCall`), which the questions below read. A service reaches the backends
+// `RuntimeService` names every member of `std/core`'s `Runtime` and `Scheduler`,
+// found by the member's name (`runtime_service`), and carries what a call to it
+// does (`DuringCall`), which the questions below read. A service reaches the backends
 // as an import, which each serves with a state the program does not see: the
 // VM's `dispatch_import`, the C emitter's `shim_body`, the WASM emitter's
 // `service_function`. Each decides for every service by an exhaustive `match`,

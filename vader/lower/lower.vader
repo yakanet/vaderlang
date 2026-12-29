@@ -32,16 +32,6 @@ import "vader/core/symbol"
 import "vader/core/types"
 import "vader/core/wit"
 
-/// Lower every module's top-level decls into a `LoweredProject`.
-/// @param loaded     the loaded project (for source decls per module).
-/// @param typed      the typed project (for side-tables).
-/// @param evaluated  the comptime engine's output.
-/// @param diags      diagnostics emitted by the lowerer (M5xxx codes).
-/// @return           the lowered project ready for downstream phases.
-export lower_project :: fn(
-    loaded: LoadedProject, typed: TypedProject, evaluated: EvaluatedProject, diags: Diagnostic[*],
-) -> LoweredProject = finish_lowering(begin_lowering(loaded, typed, evaluated, diags), diags)
-
 /// A lowering stopped once everything the program reaches is lowered, before the
 /// passes that read the project whole.
 ///
@@ -96,7 +86,7 @@ export begin_lowering :: fn(
 ///
 /// @param eager_modules  module ids to lower eagerly (with bodies) ; every other
 ///                       module surfaces bodyless signatures only. Must be
-///                       non-empty (use `lower_project` for the whole project).
+///                       non-empty (`begin_lowering` takes the whole project).
 export lower_project_staged :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: EvaluatedProject,
     eager_modules: string[], diags: Diagnostic[*],
@@ -533,7 +523,7 @@ import "std/testing"
     typed :: new_typed_project(FreshReads {})
     evaluated :: new_evaluated_project(typed)
     diags: Diagnostic[*]: []
-    project :: lower_project(loaded, typed, evaluated, diags)
+    project :: finish_lowering(begin_lowering(loaded, typed, evaluated, diags), diags)
     assert_eq(project.modules.len(), 0)
 }
 

@@ -53,7 +53,7 @@ export named_member_op :: fn(member: string) -> Op | null {
 /// the final table, in every build mode (`emit_bytecode_from_cfg`,
 /// `emit/bytecode/emit.vader`).
 ///
-/// A non-`@extern` import that names no member of `Intrinsic` or `Runtime`
+/// A non-`@extern` import that names no member of a toolchain trait
 /// (`BcImport.intrinsic`, `BcImport.service`) would lower to an unbound
 /// `call.import` and trap at runtime. `@extern` imports resolve at link time and
 /// are exempt.

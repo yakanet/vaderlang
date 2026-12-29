@@ -85,8 +85,8 @@ cmd_build :: fn(args: string[]) -> i32 {
     }
 
     // `--target` is validated here rather than deeper, so a malformed target
-    // costs nothing: `--target=native` (the old spelling) would otherwise be
-    // swallowed in silence and the build would quietly produce something else.
+    // costs nothing: `--target=native` would otherwise be swallowed in silence
+    // and the build would quietly produce something else.
     // `parse_target` names the offending fragment.
     target_flag :: parsed.string_flag("target", "")
     cc_flag :: parsed.string_flag("cc", "")
@@ -102,8 +102,8 @@ cmd_build :: fn(args: string[]) -> i32 {
     }
 
     // Read before the `--emit` branch so a seed request that cannot be honoured
-    // is NAMED. Under the default `--emit=executable` it used to be dropped in
-    // silence, and the build handed back one ordinary host binary.
+    // is NAMED. Dropped in silence under the default `--emit=executable`, it would
+    // hand back one ordinary host binary.
     seed_flag :: parsed.string_flag("seed-targets", "")
     if seed_flag != "" && emit != "c" {
         eprintln("vader build: `--seed-targets` emits C for several targets, so it needs `--emit=c`")

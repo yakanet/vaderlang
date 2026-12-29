@@ -193,7 +193,7 @@ evaluate_unary_expr :: fn(expr: AST.UnaryExpr, context: ComptimeContext) -> Eval
     return normalize_int_result(combined, rname)
 }
 
-// ---- integer-width normalisation (audit CT1) ------------------------------
+// ---- integer-width normalisation ------------------------------------------
 
 // Re-wrap an integer result to the node's resolved width so a comptime fold
 // matches the runtime's fixed-width arithmetic. Non-integer results (bool from

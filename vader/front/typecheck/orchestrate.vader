@@ -210,10 +210,9 @@ check_project_modules :: fn(
     report_alias_cycles(project, per_module, order, diags)
     // Phase B : declare every decl (fn signatures, struct types, etc.)
     // across ALL files of the module. decl_types is Symbol.id-keyed and
-    // the span-keyed tables (param_types / type_expr_types) are now
-    // file-aware, so merging sibling files no longer collides: fn
-    // signatures in non-first files get declared too (was the source of
-    // `?` types on multi-file modules). Every imported module is declared too:
+    // the span-keyed tables (param_types / type_expr_types) are file-aware,
+    // so sibling files merge without colliding and the fn signatures of
+    // every file get declared. Every imported module is declared too:
     // the whole-program lowerer lowers imported bodies, so a signature whose
     // param/return is a namespace-qualified imported type (`d: p.TraitDecl`) must
     // resolve here, from the member tables filled above; otherwise the param

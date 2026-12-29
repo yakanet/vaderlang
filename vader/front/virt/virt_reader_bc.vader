@@ -389,13 +389,10 @@ parse_module_name :: fn(cleaned: string) -> string {
 /// Parse `type N <decl>` into the matching `BcType`, appended in ordinal order:
 /// the index is implicit in the array position.
 ///
-/// Returns the reason the line could not be read, or `void` on success. It used to
-/// push a `BcRef { "" }` placeholder for anything it didn't recognise, on the
-/// stated grounds of "keeping ordinals aligned". Aligned ordinals over a wrong
-/// type buy nothing: an opaque ref where the emitter expects a struct makes every
-/// downstream field access a miss, which is precisely blocker #1 of the self-host
-/// bytecode audit. A dump this reader cannot type is a
-/// dump it must refuse.
+/// Returns the reason the line could not be read, or `void` on success. No
+/// placeholder stands for a type it does not recognise: an opaque ref where the
+/// emitter expects a struct makes every downstream field access a miss, so a
+/// dump this reader cannot type is a dump it must refuse.
 ///
 /// @param cleaned  the `type ...` line, comment already stripped.
 /// @param types    the type table, appended to in ordinal order.
@@ -988,8 +985,8 @@ parse_data_decl_bc :: fn(
         data_pool.push(parse_structs_decl(payload, strings))
         return
     }
-    // Every other kind carries a `hex"..."` blob. A malformed one used to be
-    // dropped, which removed a whole pool entry and renumbered every later index.
+    // Every other kind carries a `hex"..."` blob. A malformed one is
+    // refused: dropping it would renumber every later index of the pool.
     if payload.byte_len() < 5 || !payload.starts_with("hex\"") {
         return DirectiveError {
             .reason = "data `${kind_name}`: expected a `hex\"...\"` payload, got `${payload}`",
@@ -1454,10 +1451,9 @@ test_parse_virt_bc_reads_the_wit_type_of_an_import :: fn() -> void {
     assert_eq(wit_function_text(wit), "[]->u64")
 }
 
-// The two silent-skip paths this reader used to have. Each dropped its line and
-// carried on, handing back a module that looked complete: the instruction case
-// shifts every following pc, the directive case leaves a hole in a pool. Both
-// now stop the parse and name the line, see `VirtParseError`.
+// A line the reader cannot parse stops it and is named (`VirtParseError`), never
+// skipped: a missing instruction shifts every following pc, a missing directive
+// leaves a hole in a pool.
 
 @test test_parse_virt_listing_notes_each_line :: fn() -> void {
     // A comment, a blank line and a `local` take a line but no op ; a structured
@@ -1536,10 +1532,9 @@ test_parse_virt_bc_reads_the_wit_type_of_an_import :: fn() -> void {
     assert_eq(m.functions.len(), 1)
 }
 
-// Directive-level refusals. Each of these used to be swallowed: the parser
-// dropped or degraded the entry and handed back a module that looked complete:
-// a missing `type` collapsed a struct to an opaque ref (blocker #1 of the
-// self-host audit), a dropped pool entry renumbered every index after it.
+// Directive-level refusals. Dropped or degraded, the entry would leave a module
+// that looks complete: a missing `type` collapses a struct to an opaque ref, a
+// missing pool entry renumbers every index after it.
 @test test_unknown_type_kind_stops_the_parse :: fn() -> void {
     src :: "module demo\ntype 0 wobble\nexport main 0\n"
     r :: parse_virt_bc(src)

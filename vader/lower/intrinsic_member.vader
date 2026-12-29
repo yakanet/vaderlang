@@ -81,12 +81,12 @@ lower_forwarding_on_arguments :: fn(
 first_argument_type :: fn(ctx: FnLowerCtx, call: CallExpr) -> Type | null =
     if call.args.is_empty() { null } else { ctx.types.expr_type(call.args[0].value) }
 
-/// The signature of `member` of `Intrinsic` or `Runtime` at a call whose first
-/// argument has the type `first` : a generic member's parameters bound by that
-/// argument, as every generic member of the two traits takes what it is generic
+/// The signature of `member` of a toolchain trait at a call whose first argument
+/// has the type `first` : a generic member's parameters bound by that
+/// argument, as every generic member of those traits takes what it is generic
 /// over first (a `T`, or a `T[]`).
 ///
-/// @param member  a member of `Intrinsic` or `Runtime`.
+/// @param member  a member of a toolchain trait.
 /// @param first   the type of the call's first argument ; null when it has none.
 intrinsic_signature :: fn(ctx: FnLowerCtx, member: FnDecl, first: Type | null) -> FnType {
     trait_sym :: toolchain_trait_declaring(member, ctx.typed)
@@ -110,10 +110,10 @@ backing_array_or :: fn(t: Type) -> Type {
     return array
 }
 
-/// `member` of `Intrinsic` or `Runtime` called on `operands` : the node of an
+/// `member` of a toolchain trait called on `operands` : the node of an
 /// array member, the call of the member's declaration otherwise.
 ///
-/// @param member       a member of `Intrinsic` or `Runtime`.
+/// @param member       a member of a toolchain trait.
 /// @param signature    its signature at the call (`intrinsic_signature`).
 /// @param operands     its arguments, each lowered for its parameter.
 /// @param type         the call's result type.
@@ -216,7 +216,7 @@ names_toolchain_trait :: fn(ctx: FnLowerCtx, target: Expr) -> bool {
     return is_toolchain_trait(sym, ctx.typed)
 }
 
-/// A member of `Intrinsic` or `Runtime` a call reached, at the instance its
+/// A member of a toolchain trait a call reached, at the instance its
 /// mangled name names.
 ReachedIntrinsic :: struct {
     /// The member's name.
@@ -287,7 +287,7 @@ surface_intrinsic_members :: fn(
     return out
 }
 
-// The member `member` of `Intrinsic` or `Runtime`, typed `reached` where a call
+// The member `member` of a toolchain trait, typed `reached` where a call
 // reached it, as the bodyless declaration of its host named `mangled`.
 intrinsic_member_decl :: fn(
     member: FnDecl,

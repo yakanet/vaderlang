@@ -51,9 +51,9 @@ fuse_concat_tail :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[*]) -> void {
     if prev.target.symbol.id != last.target.symbol.id {
         return
     }
-    // What the SECOND statement appends used to be evaluated after `s` already
-    // held the intermediate. Reading `s` there would see a value the fusion
-    // deletes, so a mention of it anywhere in those operands blocks the fuse.
+    // Unfused, what the SECOND statement appends is evaluated once `s` holds the
+    // intermediate. Reading `s` there would see a value the fusion deletes, so a
+    // mention of it anywhere in those operands blocks the fuse.
     added :: last.args[1..<last.args.len()]
     // A push onto `s` hidden in an operand DOES observe it here.
     if exprs_mention_symbol(added, last.target.symbol.id, ANY_MENTION) {

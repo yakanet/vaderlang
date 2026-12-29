@@ -188,7 +188,7 @@ character_in :: fn(
 
 /// Incoming : the absolute UTF-8 byte offset for an LSP `(line, character)`.
 /// Clamps to the line start when `character <= 0`, and never runs past the line's
-/// terminator. Replaces the old codepoint-only `lsp_to_offset`.
+/// terminator.
 /// @param li         the document index.
 /// @param line       0-based LSP line.
 /// @param character  0-based LSP character in the negotiated encoding.

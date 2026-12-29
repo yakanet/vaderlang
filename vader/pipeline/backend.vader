@@ -264,7 +264,7 @@ export lower_to_entry_from :: fn(
     Prof.prof_end(.Lower)
     // Gathered once lowered: a value baked for the lowering reports there.
     pre_diags :: gather_pipeline_diags(pipeline)
-    if verify { verify_lowered(lowered, "lower_project", lower_diags) }
+    if verify { verify_lowered(lowered, "finish_lowering", lower_diags) }
     link_generated_origins(lower_diags, pipeline.loaded)
     return LoweredEntry {
         .lowered,

@@ -380,14 +380,11 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
     cached :: self.cache
     if cached != null {
         if cached.entry_path == entry_path { return cached }
-        // The one it displaces is kept as the PREVIOUS entry. A single slot made
-        // alternating between two open files reload on every request: measured
-        // at 4.7 s for six member clicks across two files, ~1 s each. Two slots
-        // turn that into two loads total, which is the common shape: bouncing
-        // between a definition and its use.
+        // The one it displaces is kept as the PREVIOUS entry. With a single
+        // slot, alternating between two open files (a definition and its use)
+        // would reload on every request.
         //
-        // TWO, not more: each entry holds a whole typed project (~80 MB retained
-        // for this tree), and this server has frozen an IDE once already.
+        // TWO, not more: each entry holds a whole typed project.
         prev :: self.cache_prev
         if prev != null {
             if prev.entry_path == entry_path {

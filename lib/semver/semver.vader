@@ -1,6 +1,6 @@
 // semver: Semantic Versioning 2.0.0 + npm-style range matching.
 //
-// Reference specs (locked in 2026-05-26) :
+// Reference specs :
 //   - https://semver.org/spec/v2.0.0.html: version-string grammar +
 //     precedence rules §1 to §12. Ranges are NOT part of this spec.
 //   - https://github.com/npm/node-semver: de-facto reference for the

@@ -229,8 +229,8 @@ export BcImport :: struct {
     /// The member of `Intrinsic` this import names (`intrinsic_id`), which the
     /// selection replaces by its op ; null for any other import.
     intrinsic: IntrinsicId | null = null
-    /// The member of `Runtime` this import calls (`runtime_service`), which each
-    /// backend serves ; null for any other import.
+    /// The member of `Runtime` or `Scheduler` this import calls
+    /// (`runtime_service`), which each backend serves ; null for any other import.
     service: RuntimeService | null = null
     /// The `CLibrary` the declaration names, as evaluated for the build target
     /// (`include` and `archives` resolved) ; null for none. What a native build

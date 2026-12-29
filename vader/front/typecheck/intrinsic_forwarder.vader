@@ -1,6 +1,6 @@
 // vader/front/typecheck/intrinsic_forwarder: a function that only forwards its
-// parameters to a primitive operation: a member of `std/core`'s `Intrinsic` or
-// `Runtime`, or a native operator.
+// parameters to a primitive operation: a member of a toolchain trait
+// (`is_toolchain_trait`), or a native operator.
 //
 // The standard library wraps the members of those traits in functions of its own
 // (`byte_len :: fn(s: string) -> i64 = Intrinsic.byte_len(s)`), and implements
@@ -27,12 +27,12 @@ export ForwardedOperator :: struct {
 }
 
 /// What a function that only forwards its parameters runs : a member of
-/// `Intrinsic` or `Runtime`, or a native operator on two primitives.
+/// a toolchain trait, or a native operator on two primitives.
 export Forwarding :: AST.FnDecl | ForwardedOperator
 
 /// What `decl` runs when its body is a single primitive operation on its
-/// parameters in order : a call to a member of `Intrinsic` or `Runtime`, taking
-/// and returning what the member does, or a native operator on two primitives
+/// parameters in order : a call to a member of a toolchain trait, taking and
+/// returning what the member does, or a native operator on two primitives
 /// (`add :: fn(self, other: i32) -> i32 = self + other`) ; null for any other
 /// function.
 ///
@@ -53,7 +53,7 @@ export forwarded_operation :: fn(decl: AST.FnDecl, typed: TypedProgram) -> Forwa
     return null
 }
 
-// The member of `Intrinsic` or `Runtime` `call`, the whole body of `decl`, calls
+// The member of a toolchain trait `call`, the whole body of `decl`, calls
 // on the parameters of `decl` ; null when it calls anything else.
 forwarded_intrinsic :: fn(
     call: AST.CallExpr,

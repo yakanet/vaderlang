@@ -29,7 +29,7 @@ export ProfPhase :: enum {
     Typecheck,
     /// Comptime evaluation and monomorphisation (`evaluate_project`).
     Comptime,
-    /// Lowering to the LoweredAST (`lower_project`).
+    /// Lowering to the LoweredAST (`begin_lowering`, `finish_lowering`).
     Lower,
     /// Reachability prune over the lowered project (`prune_unreachable_fns`).
     Prune,

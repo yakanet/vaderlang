@@ -8,7 +8,7 @@
 // writes. Whether a join waits for one task or for an array of them is read from the
 // type of the parameter it names.
 //
-// A function that only forwards to a member of `Runtime` that suspends the
+// A function that only forwards to a service that suspends the
 // thread (`service_suspends`) parks too, and carries nothing.
 //
 // The check runs before the comptime pass evaluates decorators: a value is read as
@@ -52,7 +52,7 @@ PRIMITIVE_FIELDS :: [
 ]
 
 // What `decl` is to a task: what its `@task_primitive` says, or a park when it only
-// forwards to a member of `Intrinsic` that parks ; null for any other function.
+// forwards to a service that parks ; null for any other function.
 //
 // `forwarding` is what `decl` forwards to (`forwarded_operation`).
 door_declared_by :: fn(

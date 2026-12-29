@@ -7,10 +7,6 @@
 //            the moves). It must NOT reorder across an intervening READ of
 //            the Move's destination, see `tests/snippets/swap_reassign`.
 //   Pass 1: `compact_locals` (drop unreferenced locals, renumber).
-//
-// Dead-instruction elimination used to sit between the two and is gone :
-// it removed 73 ops out of 129 772 on the compiler itself for ~10,5 % of the
-// emit time.
 
 module "vader/midir/optimise"
 

@@ -84,7 +84,7 @@ export CalleeIndex :: struct {
     /// Bodyless functions the compiler knows nothing of while they are lent a value
     /// that holds references: each is assumed to do anything with it.
     unknown: string[*] = []
-    /// The members of `std/core`'s `Intrinsic` and `Runtime`, by declaration id.
+    /// The members of the toolchain traits, by declaration id.
     intrinsics: Map<i64, ToolchainMember> = Map<i64, ToolchainMember> {}
     /// The declarations no body covers for the target, by id: none of them runs,
     /// since a use of one is an error of its own (`uncovered_use.vader`).
@@ -388,8 +388,8 @@ summary_target :: fn(
     return AnyCallee {}
 }
 
-// The type declared for `decl`: its own, or for a member of `Intrinsic` or
-// `Runtime`, which has no symbol to hold one, its member's.
+// The type declared for `decl`: its own, or for a member of a toolchain
+// trait, which has no symbol to hold one, its member's.
 signature_of :: fn(index: CalleeIndex, decl: AST.FnDecl, typed: TypedProgram) -> Type | null {
     declared :: declared_fn_type(typed, decl)
     if declared != null {
@@ -430,7 +430,7 @@ foreign_effects :: fn(p: AST.FnParam) -> ParamEffects {
     return none()
 }
 
-// The name of the member of `Intrinsic` or `Runtime` `decl` is ; `""` for any
+// The name of the member of a toolchain trait `decl` is ; `""` for any
 // other function.
 member_of :: fn(index: CalleeIndex, decl: AST.FnDecl) -> string {
     if decl.id !in index.intrinsics {
@@ -440,8 +440,7 @@ member_of :: fn(index: CalleeIndex, decl: AST.FnDecl) -> string {
 }
 
 // The key of a function in the dump of the unknown ones: `trait_key.member` for a
-// member of an impl, of `Intrinsic` or of `Runtime`, `module.name` for a free
-// function.
+// member of an impl or of a toolchain trait, `module.name` for a free function.
 function_key :: fn(index: CalleeIndex, decl: AST.FnDecl, typed: TypedProgram) -> string {
     member :: index.intrinsics[decl.id]
     if member != null {
@@ -566,7 +565,7 @@ member_targets :: fn(index: CalleeIndex, trait_key: string, member: string) -> C
 
 // ---- intrinsics -----------------------------------------------------------
 
-/// What a member of `Intrinsic` or `Runtime` does beyond what its signature says.
+/// What a member of a toolchain trait does beyond what its signature says.
 MemberSummary :: struct {
     /// What it does with each parameter ; null when it does nothing the
     /// signature does not tell.
@@ -576,7 +575,7 @@ MemberSummary :: struct {
     frozen_view: bool = false
 }
 
-/// What the member named `member` of `Intrinsic` or `Runtime` does with its
+/// What the member named `member` of a toolchain trait does with its
 /// parameters ; nothing the signature does not tell for any other function.
 ///
 /// @param member  the member's name, `""` for none.
@@ -611,7 +610,7 @@ op_summary :: fn(id: IntrinsicId) -> MemberSummary = match id {
         | .F64ToBits | .BitsToF64 | .F32ToBits | .BitsToF32 -> MemberSummary {}
 }
 
-/// What the service `service` of `Runtime` does with its parameters. Exhaustive,
+/// What the service `service` does with its parameters. Exhaustive,
 /// so a new service is a decision here.
 ///
 /// @param service  the service.
@@ -734,7 +733,7 @@ test_holds_references_of_a_value :: fn() -> void {
 }
 
 // Each variant of `IntrinsicId` names a member of the prelude's `Intrinsic`, and
-// each of `RuntimeService` one of its `Runtime`, or it serves a member nothing
+// each of `RuntimeService` one of the trait it says, or it serves a member nothing
 // declares. The other way round, a member with no variant, `register_intrinsics`
 // refuses in every build.
 @test

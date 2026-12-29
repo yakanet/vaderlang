@@ -249,7 +249,7 @@ split_c_units :: fn(out: Path, prog: CProgram) -> SplitUnit[*] {
 
 /// Where one split unit is written: `<out>-<unit>.c` when every target agreed on
 /// it, `<out-dir>/<target>/<stem>.<unit>.c` when they did not: the directory
-/// already says which target, so the name no longer repeats it.
+/// already says which target, so the name does not repeat it.
 ///
 /// A per-target unit sits in that target's directory, beside the imports header
 /// that is already there, so a build compiles the flat shared set plus ONE

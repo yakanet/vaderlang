@@ -364,7 +364,7 @@ check_closing_angle :: fn(p: Parser) -> bool {
 /// `peek_at(-1)`, so on each split the consumed half becomes what it gives
 /// (`split_half`). Without this, a nested `Iter<i32>` inside
 /// `Into<Iter<i32>>` would inherit the whole-`>>` span and `fmt`'s verbatim
-/// source-slice would emit the extra `>` (audit F3).
+/// source-slice would emit the extra `>`.
 consume_closing_angle :: fn(p: Parser) -> Token {
     pending :: p.shr_pending_half
     if pending != null {

@@ -446,11 +446,9 @@ export TypedProgram :: struct {
     empty_array_inits: Map<u64, i64>
 
     /// Type of every top-level decl (FnDecl, StructDecl, ConstDecl...).
-    /// Keyed by `Symbol.id`. Previously span-keyed via
-    /// `decl.name_span.hash()` but that collided across files in
-    /// multi-file modules (two decls at same `(line, col)` would
-    /// clobber each other). Symbol.id is globally unique within a
-    /// `LoadedProject`.
+    /// Keyed by `Symbol.id`, globally unique within a `LoadedProject`: a
+    /// span would collide across the files of a module (two decls at the
+    /// same `(line, col)`).
     decl_types: Map<i32, Type>
 
     /// The C shape of an `@extern` whose call has another, keyed like
@@ -553,7 +551,7 @@ export TypedProgram :: struct {
     /// Iterator, ...) without going through a user-side import.
     /// Well-known `std/core` struct symbols synthesised without a source span
     /// (`Range` for `a..b`, `Field` for `@fields`). Populated once from core by
-    /// the orchestrator ; replaces the name-keyed core-symbol lookups for these.
+    /// the orchestrator.
     range_symbol: Symbol | null
     field_symbol: Symbol | null
     /// `std/core`'s `SourceLocation`, what `@call_site()` gives.

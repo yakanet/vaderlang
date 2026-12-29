@@ -303,7 +303,7 @@ build_ufcs_args :: fn(
 /// materialization. Every non-entry module is lowered lazily, so a referenced
 /// non-generic free fn is harvested here regardless of origin (stdlib or user).
 /// The entry module's own fns are seeded into `nongeneric_imported_fns` up front
-/// (`lower_project`) so they short-circuit on the seen-set check below: they
+/// (`begin_lowering`) so they short-circuit on the seen-set check below: they
 /// are already lowered eagerly and must not be harvested a second time. Dedup
 /// by `fn_symbol.id`.
 register_nongeneric_imported_fn :: fn(ctx: FnLowerCtx, fn_sym: Symbol) -> void {
@@ -333,7 +333,7 @@ fn_reference :: fn(ctx: FnLowerCtx, symbol: Symbol, span: Span, type: Type) -> L
 /// Record a referenced module-level `const` for end-of-project
 /// materialization. Every non-entry module is lowered lazily, so a referenced
 /// const is harvested here regardless of origin (stdlib or user) ; the entry's
-/// own consts are seeded up front (`lower_project`) and lowered eagerly, so
+/// own consts are seeded up front (`begin_lowering`) and lowered eagerly, so
 /// they short-circuit on the seen-set check below. No-op for non-const symbols
 /// and consts already harvested. Dedup by `const_sym.id`. The reference itself
 /// keeps its `LoweredIdent` ; `materialize_nongeneric_imported_consts` lowers the

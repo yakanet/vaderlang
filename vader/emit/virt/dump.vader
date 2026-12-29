@@ -419,7 +419,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // the signature, as every attribute: `front/virt::parse_signature_bc`
         // reads the return type to the end of the line.
         li :: library_attributes(imp.library)
-        // The member of `Intrinsic` or `Runtime` an import calls: a `.virt`
+        // The member of a toolchain trait an import calls: a `.virt`
         // re-read has no other way to tell.
         im :: intrinsic_attribute(imp.intrinsic)
         sv :: service_attribute(imp.service)

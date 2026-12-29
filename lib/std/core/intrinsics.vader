@@ -7,7 +7,7 @@
 // standard library wraps the ones a program calls in functions of its own
 // (`byte_len`). What they are is unstable: a program calls the standard library,
 // not these. The services a backend serves with a state of its own are
-// `Runtime`'s (`runtime.vader`).
+// `Runtime`'s and `Scheduler`'s (`runtime.vader`).
 
 module "std/core"
 
