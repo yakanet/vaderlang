@@ -1163,12 +1163,12 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
         return [trap("set_comptime_working_directory: no @comptime evaluation runs here")]
     }
     // A stream or a future of a component exists in a WASM build only: `system/wasi`
-    // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
+    // reaches these there alone, so only a direct call of `Runtime` gets here.
     .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {
         return [trap("${imp.mangled_name}: only a WASM build reads a component stream")]
     }
     // The threads of the component model exist in a WASM build only: the scheduler
-    // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
+    // reaches these there alone, so only a direct call of `Runtime` gets here.
     .WasmThreadNew | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield
         | .WasmThreadIndex | .WasmThreadExit -> {
         return [trap("${imp.mangled_name}: only a WASM build drives a component thread")]

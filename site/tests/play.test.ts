@@ -14,7 +14,7 @@ let site: Awaited<ReturnType<typeof serve>>;
 let page: Page;
 
 before(async () => {
-	site = await serve(process.env.BASE_PATH ?? '');
+	site = await serve(BUILD, process.env.BASE_PATH);
 	page = await Page.open(`${site.url}/play/`);
 	await page.until(`${PART('run')}?.disabled === false`);
 });

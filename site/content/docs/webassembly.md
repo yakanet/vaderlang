@@ -1,6 +1,6 @@
 # WebAssembly
 
-`vader build --target=wasi-wasm32` writes a WebAssembly component, which a WASI 0.3 host such as [wasmtime](https://wasmtime.dev) runs. It needs no C compiler. A program that imports an interface of WIT runs on such a host alone, so the test suite runs none of the programs of this page that do.
+`vader build --target=wasi-wasm32` writes a WebAssembly component, which a WASI 0.3 host such as [wasmtime](https://wasmtime.dev) runs. It needs no C compiler. For a browser, which runs no component, see [Vader in a web page](/docs/web-page/). A program that imports an interface of WIT runs on such a host alone, so the test suite runs none of the programs of this page that do.
 
 ## A program for WASI
 
@@ -125,7 +125,6 @@ The backend translates part of the language, and a build that meets the rest sto
 - `std/net` has no WASI body, so a program that opens a socket does not build;
 - `std/process` launches nothing;
 - the tasks run one at a time;
-- the component exports `wasi:cli/run` and nothing else: a program cannot export an interface yet;
-- `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but no build writes a module for it.
+- the component exports `wasi:cli/run` and nothing else: a program cannot export an interface yet.
 
 The rules: §*WebAssembly*.

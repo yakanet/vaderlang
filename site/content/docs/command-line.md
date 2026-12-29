@@ -82,9 +82,10 @@ vader test
 vader check --target=windows-x86_64
 vader build --cc=x86_64-w64-mingw32-gcc --target=windows-x86_64
 vader build --target=wasi-wasm32
+vader build --target=browser-wasm32
 ```
 
-Checking needs nothing. Building needs a C compiler for that platform, which `--cc` names, except for [WebAssembly](/docs/webassembly/), which needs none.
+Checking needs nothing. Building needs a C compiler for that platform, which `--cc` names, except for [WebAssembly](/docs/webassembly/) and [web pages](/docs/web-page/), which need none.
 
 ## Read the documentation
 

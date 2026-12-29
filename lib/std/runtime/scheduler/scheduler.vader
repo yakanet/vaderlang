@@ -13,8 +13,8 @@
 //
 // The runtime serves these, and under the VM the host serves them with its
 // own: a program and the VM that runs it share one scheduler. This module
-// imports nothing but what a WASI build reaches the host through, so any module
-// can sit on it: `std/task` and `std/process` do. A WASM component has no
+// imports nothing but what a WASM build reaches the host through, so any module
+// can sit on it: `std/task` and `std/process` do. A WASM build has no
 // runtime to serve them: `component_scheduler.vader` keeps its threads.
 //
 // Over them, the gates of the values built on first use: in a program that

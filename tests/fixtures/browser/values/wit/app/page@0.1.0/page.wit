@@ -1,0 +1,29 @@
+package app:page@0.1.0;
+
+interface dom {
+    set-text: func(id: string, text: string);
+    input-value: func(id: string) -> string;
+}
+
+interface kinds {
+    record point { x: s32, y: f64 }
+    record ratio { value: f32 }
+    enum color { red, green, blue }
+    flags access { read, write }
+    variant shape { circle(f32), square(point), nothing }
+
+    scalars: func(a: bool, b: s8, c: u8, d: s16, e: u16, f: s32, g: u32, h: s64, i: u64, j: f32, k: f64, l: char) -> string;
+    turn: func(p: point, c: color) -> point;
+    next: func(c: color) -> color;
+    raise: func(a: access) -> access;
+    wrap: func(x: f32) -> ratio;
+    shape: func(n: u32) -> shape;
+    maybe: func(n: u32) -> option<string>;
+    parse: func(text: string) -> result<u64, string>;
+    points: func(n: u32) -> list<point>;
+    bytes: func(n: u32) -> list<u8>;
+    pair: func(t: tuple<string, u16>) -> tuple<u16, string>;
+    many: func(a: string, b: string, c: string, d: string, e: string, f: string, g: string, h: string, i: string) -> u32;
+    later: async func(ms: u32, a: string, b: string) -> string;
+    nap: async func(ms: u32);
+}

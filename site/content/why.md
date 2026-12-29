@@ -16,6 +16,7 @@ vader build --target=wasi-wasm32
 | `darwin-arm64` | a native binary for Apple Silicon |
 | `windows-x86_64` | a native `.exe` |
 | `wasi-wasm32` | a WebAssembly component, no C compiler needed; partial so far, with no network and one core |
+| `browser-wasm32` | a program for a [web page](/docs/web-page/), with the JavaScript that starts it; partial in the same way |
 | the VM | the program at once, in a terminal, a debugger or a page |
 
 ## Teach the compiler your own rules

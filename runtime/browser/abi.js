@@ -77,22 +77,27 @@ export class LinearMemory {
 
 	/** @param {number} at @param {string} text */
 	set_string(at, text) {
-		const encoded = encoder.encode(text);
-		const room = this.#room(1, encoded.length);
-		this.bytes(room, encoded.length).set(encoded);
+		this.set_bytes(at, encoder.encode(text));
+	}
+
+	/** @param {number} at @param {Uint8Array} bytes */
+	set_bytes(at, bytes) {
+		const room = this.#room(1, bytes.length);
+		this.bytes(room, bytes.length).set(bytes);
 		this.set_u32(at, room);
-		this.set_u32(at + 4, encoded.length);
+		this.set_u32(at + 4, bytes.length);
 	}
 
 	/**
 	 * @template T
 	 * @param {number} at
 	 * @param {T[]} items
-	 * @param {number} size  the bytes of an item, which align on 4.
+	 * @param {number} size  the bytes of an item.
 	 * @param {(at: number, item: T) => void} set
+	 * @param {number} align  what an item aligns on.
 	 */
-	set_list(at, items, size, set) {
-		const room = this.#room(4, items.length * size);
+	set_list(at, items, size, set, align = 4) {
+		const room = this.#room(align, items.length * size);
 		items.forEach((item, i) => set(room + i * size, item));
 		this.set_u32(at, room);
 		this.set_u32(at + 4, items.length);
@@ -148,6 +153,8 @@ class Waitable {
 	set = 0;
 	/** @type {[number, number] | null} what happened to it that no thread was told yet, and its payload. */
 	event = null;
+	/** Write what it returns, on the thread told of its event: the room it takes is that thread's. */
+	deliver = () => {};
 
 	/**
 	 * Tell what happened to it, and wake the thread that waits for it.
@@ -300,13 +307,20 @@ export function set_reading(memory, handles, at, stream) {
 }
 
 /**
- * What an async call that returns once `ended` settles answers its caller.
+ * What an async call that returns once `ended` settles answers its caller. A rejection
+ * stops the program.
+ * @template T
  * @param {Handles} handles
  * @param {Threads} threads
- * @param {Promise<unknown>} ended
+ * @param {Promise<T>} ended
+ * @param {(value: T) => void} deliver  writes what it returns.
  */
-export function start_call(handles, threads, ended) {
+export function start_call(handles, threads, ended, deliver = () => {}) {
 	const call = new Waitable();
-	ended.then(() => call.signal(handles, threads, [EVENT_SUBTASK, CALL_RETURNED]));
+	const settle = (/** @type {T} */ value) => {
+		call.deliver = () => deliver(value);
+		call.signal(handles, threads, [EVENT_SUBTASK, CALL_RETURNED]);
+	};
+	ended.then(settle, (reason) => threads.fail(reason));
 	return (handles.add(call) << 4) | CALL_STARTED;
 }

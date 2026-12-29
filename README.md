@@ -58,7 +58,7 @@ vader run shapes.vader
 
 ## Why Vader
 
-- **One source, every target.** Native binaries for Linux (x86-64, ARM64), Windows (x86-64) and macOS (Apple Silicon), WebAssembly components for WASI (partial so far), and a VM that starts a program at once, in a terminal or in a page.
+- **One source, every target.** Native binaries for Linux (x86-64, ARM64), Windows (x86-64) and macOS (Apple Silicon), WebAssembly for WASI and for web pages (partial so far), and a VM that starts a program at once, in a terminal or in a page.
 - **A compiler you extend.** A build plugin, written in Vader, reads the declarations of your program, reports its own errors on the right line and writes code. No macro language, no second build tool.
 - **Two things at once.** `in_parallel` runs ordinary functions at the same time: there is no `async` to write. A native program uses every core, and two tasks changing the same value is a compile error.
 - **Numbers that know their limits.** `Hour :: Int in 0..=23`: the compiler follows the bounds through the arithmetic.
@@ -216,7 +216,8 @@ vader dump -s typed-ast      examples/hello/hello.vader   # same, via the alias
 | `--emit=executable` | A native executable **plus** the intermediate C source (`<out>.c`)  | Default. Invokes `cc` (auto-detected). Runtime lives at `runtime/c/`. The `.c` is kept so it can be inspected/profiled. |
 | `--emit=c`      | Just the generated C source                                         | Drive the C compiler yourself, or stash the C as a snapshot.                                                         |
 | `--emit=bytecode-text` | Textual `.virt` bytecode                                          | Round-trippable: `vader run program.virt` re-executes without re-parsing.                                            |
-| `--target=wasi-wasm32` | A WebAssembly component, on Wasm GC                          | `wasmtime run` or `--run` runs it; no C compiler needed. A `.wasm` module is `--emit=executable` for a wasm platform, not an artefact kind of its own. The emitter translates part of the language so far, and names what stops a build. `browser-wasm32` is planned. |
+| `--target=wasi-wasm32` | A WebAssembly component, on Wasm GC                          | `wasmtime run` or `--run` runs it; no C compiler needed. A `.wasm` module is `--emit=executable` for a wasm platform, not an artefact kind of its own. The emitter translates part of the language so far, and names what stops a build. |
+| `--target=browser-wasm32` | A WebAssembly module, and the JavaScript that starts it | For a web page, which serves the folder it writes ([guide](https://vaderlang.broutin.dev/docs/web-page/)). |
 
 ```sh
 vader build --emit=executable --out=/tmp/foo foo.vader            # native binary + foo.c

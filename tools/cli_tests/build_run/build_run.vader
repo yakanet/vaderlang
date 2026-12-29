@@ -682,6 +682,27 @@ test_a_wasm_release_build_runs_optimized :: fn() -> void {
     assert_eq(run.stdout, "optimized\n")
 }
 
+// A build for a browser writes what a page serves, the runtime of the toolchain
+// included; only a page runs it (`site/tests/program.test.ts`).
+@test
+test_a_browser_build_writes_what_a_page_serves :: fn() -> void {
+    dir :: staged("browser_build", program("app", 0))
+    no_cc: [string, string | null][]: [["CC", ""]]
+    built :: vader_in(dir, ["build", "--target=browser-wasm32", "main.vader"], no_cc)
+    assert(built.exit == 0, built.stdout + built.stderr)
+    for file in ["main.wasm", "main.js", "main.d.ts", "runtime/program.js", "runtime/program.d.ts"] {
+        assert(exists("${dir}/${file}"), "no `${file}`")
+    }
+    // The module never takes the name of the JavaScript.
+    named :: ["build", "--target=browser-wasm32", "--out=app.js", "main.vader"]
+    renamed :: vader_in(dir, named, no_cc)
+    assert(renamed.exit == 0, renamed.stdout + renamed.stderr)
+    assert(exists("${dir}/app.js.wasm") && exists("${dir}/app.js.js"), renamed.stderr)
+    run :: vader_in(dir, ["build", "--target=browser-wasm32", "--run", "main.vader"], no_cc)
+    assert_eq(run.exit, 2)
+    assert("a page runs a program built for `browser-wasm32`" in run.stderr, run.stderr)
+}
+
 // A tool a WASM build needs and cannot start stops it before it compiles.
 @test
 test_a_wasm_release_build_needs_wasm_opt :: fn() -> void {
@@ -689,7 +710,7 @@ test_a_wasm_release_build_needs_wasm_opt :: fn() -> void {
     no_tools: [string, string | null][]: [["CC", ""], ["PATH", dir]]
     built :: vader_in(dir, ["build", "--target=wasi-wasm32", "--release", "main.vader"], no_tools)
     assert_eq(built.exit, 2)
-    assert("`wasm-opt` optimizes a `wasi-wasm32` build" in built.stderr, built.stderr)
+    assert("`wasm-opt` optimizes a WebAssembly build" in built.stderr, built.stderr)
 }
 
 @test

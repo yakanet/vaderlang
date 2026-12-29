@@ -1,12 +1,12 @@
 /// <reference path="./jspi.d.ts" />
 
-// The host of a program `vader build --target=wasi-wasm32` wrote, in the browser:
-// what `wasmtime run` gives it, over files in memory.
+// The host of a program `vader build` wrote for WASM, in the browser: what `wasmtime run`
+// gives a component, over files in memory. A `browser-wasm32` build is one core module
+// (`program.js`), a `wasi-wasm32` one a component around it.
 //
-// The core module inside the component imports two sorts of functions, which take
-// and return integers alone, a string or a record going through the linear memory
-// as the canonical ABI lays it out (`CanonicalABI.md` of the
-// `WebAssembly/component-model` repository):
+// The core module imports two sorts of functions, which take and return integers alone,
+// a string or a record going through the linear memory as the canonical ABI lays it out
+// (`CanonicalABI.md` of the `WebAssembly/component-model` repository):
 //
 // - the functions of WASI 0.3 it calls (`runtime/wasi/`), under the name of their
 //   interface;
@@ -75,6 +75,7 @@ function canonical_builtins(memory, handles, threads, table) {
 		const waitable = handles.get(handle);
 		const [event, payload] = waitable.event;
 		waitable.event = null;
+		waitable.deliver();
 		memory.set_u32(at, handle);
 		memory.set_u32(at + 4, payload);
 		return event;
@@ -148,7 +149,7 @@ function canonical_builtins(memory, handles, threads, table) {
 	};
 }
 
-// ---- the command line and the clocks ------------------------------------------
+// ---- the command line, the clocks and random bytes ----------------------------
 
 /**
  * @param {LinearMemory} memory
@@ -216,40 +217,81 @@ function clocks(memory, handles, threads) {
 	};
 }
 
+// The most bytes `getRandomValues` fills at once.
+const RANDOM_CHUNK = 65536;
+
+/** @param {LinearMemory} memory */
+const random = (memory) => ({
+	[`wasi:random/random${WASI_VERSION}`]: {
+		/** @param {bigint} length @param {number} at */
+		'get-random-bytes': (length, at) => {
+			const bytes = new Uint8Array(Number(length));
+			for (let from = 0; from < bytes.length; from += RANDOM_CHUNK) {
+				crypto.getRandomValues(bytes.subarray(from, from + RANDOM_CHUNK));
+			}
+			memory.set_bytes(at, bytes);
+		},
+		'get-random-u64': () => crypto.getRandomValues(new BigUint64Array(1))[0]
+	}
+});
+
 // ---- a run --------------------------------------------------------------------
 
 /**
- * Run the program whose core modules are `modules`: the one that holds its memory,
+ * What a core module imports beside its functions: its memory, the function that takes
+ * room in it for what the host writes, and the table of the functions it calls by slot.
+ * @typedef {{
+ *   memory: WebAssembly.Memory,
+ *   realloc?: (old: number, old_size: number, align: number, size: number) => number,
+ *   table?: WebAssembly.Table
+ * }} Support
+ */
+
+/**
+ * The functions of interfaces, by interface and name, over the memory of a program.
+ * @typedef {(memory: LinearMemory, handles: Handles, threads: Threads) => Record<string, Record<string, any>>} Interfaces
+ */
+
+/**
+ * Run the component whose core modules are `modules`: the one that holds its memory,
  * then its own.
  * @param {WebAssembly.Module[]} modules
  * @param {Setup} setup
  * @returns {Promise<boolean>} whether `main` succeeded; rejected when the program
  *   traps, or with what a sink of `setup` threw.
  */
-export async function run_program([memory_module, program], setup) {
+export async function run_component([memory_module, program], setup) {
 	const support = (await WebAssembly.instantiate(memory_module)).exports;
-	const { realloc, table } = support;
-	const memory = new LinearMemory(
-		/** @type {WebAssembly.Memory} */ (support.memory),
-		/** @type {(old: number, old_size: number, align: number, size: number) => number} */ (realloc)
-	);
+	return run_program(program, /** @type {Support} */ (/** @type {unknown} */ (support)), setup);
+}
+
+/**
+ * Run a core module.
+ * @param {WebAssembly.Module} program
+ * @param {Support} support
+ * @param {Setup} setup
+ * @param {Interfaces} interfaces  those it imports beside the ones of WASI.
+ * @returns {Promise<boolean>} as `run_component`.
+ */
+export async function run_program(program, support, setup, interfaces = () => ({})) {
+	const { realloc = () => 0, table } = support;
+	const memory = new LinearMemory(support.memory, realloc);
 	const handles = new Handles();
 	const threads = new Threads();
 	/** @type {Record<string, Record<string, any>>} */
 	const provided = {
 		...command_line(memory, handles, threads, setup),
 		...clocks(memory, handles, threads),
+		...random(memory),
 		...filesystem(memory, handles, setup.files),
-		canonical: {
-			...support,
-			...canonical_builtins(memory, handles, threads, /** @type {WebAssembly.Table} */ (table))
-		}
+		...interfaces(memory, handles, threads),
+		canonical: { ...support, ...canonical_builtins(memory, handles, threads, table) }
 	};
 	/** @type {WebAssembly.Imports} */
 	const imports = {};
 	for (const { module, name } of WebAssembly.Module.imports(program)) {
 		const found = provided[module]?.[name.replace(ELEMENT_TYPE, '$1')];
-		if (found === undefined) throw new Error(`the program imports ${name} of ${module}, which this page lacks`);
+		if (found === undefined) throw new Error(`the program imports ${name} of ${module}, which nothing here serves`);
 		(imports[module] ??= {})[name] = found;
 	}
 	const instance = await WebAssembly.instantiate(program, imports);

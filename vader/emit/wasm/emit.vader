@@ -57,6 +57,7 @@ export wasm_binary_of :: fn(
 /// @param m              the program's bytecode.
 /// @param entry_mangled  the mangled name of its entry (`entry_function_index`).
 /// @param exit_mangled   as `wasm_binary_of` takes it.
+/// @param os             the OS the program is built for, which it reads as its own.
 /// @return               the core module of `wasm_module_of` and the interfaces
 ///                       its imports come from.
 /// @error                `WasmUnsupported` on the first op or value type the
@@ -66,8 +67,9 @@ export wasm_component_of :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
     exit_mangled: string = "",
+    os: Os = .Wasi,
 ) -> WasmComponent | WasmUnsupported {
-    component :: translate(m, entry_mangled, exit_mangled) else return component
+    component :: translate(m, entry_mangled, exit_mangled, os) else return component
     if component.core.exports.len() == 0 {
         return WasmUnsupported { .reason = "the program has no entry for `run` to call" }
     }
@@ -97,11 +99,12 @@ translate :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
     exit_mangled: string = "",
+    os: Os = .Wasi,
 ) -> WasmComponent | WasmUnsupported {
     entry :: Bc.entry_function_index(m, entry_mangled)
     exit :: Bc.function_named(m, exit_mangled)
     takes_arguments :: entry != null && m.functions[entry].signature.params.len() > 0
-    ctx :: module_context_of(m, takes_arguments) else return ctx
+    ctx :: module_context_of(m, takes_arguments, os) else return ctx
     functions: WasmFunction[*]: []
     for f in m.functions {
         signature :: func_type_of(f) else return signature
@@ -175,12 +178,17 @@ memory_import_of :: fn(imports: ImportedFunctions) -> string | null {
 // The context of `m`'s translation, before its first function: its struct types,
 // then the imported functions, which take the first function indices, and its
 // globals, which take the first global indices.
-module_context_of :: fn(m: Bc.BytecodeModule, takes_arguments: bool) -> ModuleCtx | WasmUnsupported {
+module_context_of :: fn(
+    m: Bc.BytecodeModule,
+    takes_arguments: bool,
+    os: Os,
+) -> ModuleCtx | WasmUnsupported {
     gc :: gc_types_of(m)
     types :: TypeTable { .first = i32(gc.types.len()) }
     imports :: imported_functions(m, types, takes_arguments) else return imports
     return ModuleCtx {
         .module = m,
+        .os,
         .gc,
         .types,
         .imports,
@@ -195,6 +203,8 @@ module_context_of :: fn(m: Bc.BytecodeModule, takes_arguments: bool) -> ModuleCt
 // What the translation of a module carries from one function to the next.
 ModuleCtx :: struct {
     module: Bc.BytecodeModule
+    // The OS the program reads as its own.
+    os: Os
     gc: GcTypes
     types: TypeTable
     imports: ImportedFunctions
@@ -912,7 +922,7 @@ service_function :: fn(
         .BytesToString         -> ctx.bytes_to_string()
         .Bytes                 -> ctx.string_bytes(imp.signature.result_types[0])
         .AbortPanic            -> ctx.panic_function()
-        .TargetCurrentOs       -> ctx.constant_function("os", i32(Os.Wasi))
+        .TargetCurrentOs       -> ctx.constant_function("os", i32(ctx.os))
         .TargetCurrentArch     -> ctx.constant_function("arch", i32(Arch.Wasm32))
         .WasmStreamRead        -> ctx.stream_read_function(imp, function)
         .WasmFutureWait        -> ctx.future_wait_function(imp, function)

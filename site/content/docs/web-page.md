@@ -1,0 +1,159 @@
+# Vader in a web page
+
+`vader build --target=browser-wasm32` writes a program a web page can start: a WebAssembly module, and the JavaScript that loads it. It needs neither a C compiler nor a bundler.
+
+The page needs a browser with JavaScript Promise Integration: Chrome or Edge 137, Firefox 153, Safari 27. An older one is told so when the program starts.
+
+## A first page
+
+```vader
+module "main"
+
+import "std/console"
+
+main :: fn() -> i32 {
+    println("Hello from Vader!")
+    return 0
+}
+```
+
+```text
+Hello from Vader!
+```
+
+```sh
+vader build --target=browser-wasm32 --out=public/app.wasm main.vader
+```
+
+The build writes everything the page needs in one folder:
+
+```text
+public/app.wasm    the program
+public/app.js      what starts it: the page imports this file
+public/app.d.ts    its types, for TypeScript
+public/runtime/    what app.js imports
+```
+
+`public/index.html` starts it. What the program prints goes to the console of the browser:
+
+```html
+<script type="module">
+    import { start } from './app.js';
+
+    const succeeded = await start({});   // true when main returned 0
+</script>
+```
+
+A browser loads no module from a `file://` address, so serve the folder:
+
+```sh
+python3 -m http.server --directory public
+```
+
+To put it on a site, publish the four together, as they are. The server has to send `app.wasm` as `application/wasm`, which most do.
+
+## Call the page
+
+A program reads and changes the page through functions the page gives it. A `.wit` file of the project says which, in the folder `wit/<namespace>/<package>@<version>/`:
+
+```wit
+// wit/app/page@0.1.0/page.wit
+package app:page@0.1.0;
+
+interface dom {
+    set-text: func(id: string, text: string);
+    input-value: func(id: string) -> string;
+    click: async func(id: string);
+}
+```
+
+The program imports the interface like a module, where `set-text` is `set_text`:
+
+```vader norun
+module "main"
+
+Page :: import "app:page/dom@0.1.0"
+
+main :: fn() -> i32 {
+    for {
+        Page.click("greet")   // waits for a click, and the page stays alive
+        Page.set_text("greeting", "Hello, ${Page.input_value("name")}!")
+    }
+}
+```
+
+And the page writes the functions, under the names of the `.wit`:
+
+```html
+<input id="name" value="Ada" />
+<button id="greet">Greet</button>
+<p id="greeting"></p>
+
+<script type="module">
+    import { start } from './app.js';
+
+    const element = (id) => document.getElementById(id);
+
+    start({
+        'app:page/dom@0.1.0': {
+            'set-text': (id, text) => { element(id).textContent = text; },
+            'input-value': (id) => element(id).value,
+            click: (id) => new Promise((clicked) => element(id).addEventListener('click', clicked, { once: true }))
+        }
+    });
+</script>
+```
+
+An `async func` returns a promise in the page and is an ordinary call in Vader: the task that makes it waits, while the page and the other tasks go on. Waiting for a click, a `fetch` or a timer is written this way. A page cannot call a function of the program yet, so the program is the one that waits.
+
+[`examples/wasm_browser`](https://github.com/yakanet/vaderlang/tree/main/examples/wasm_browser) is this page, with a clock that a second task keeps.
+
+## The values that cross
+
+| In the `.wit` | In the page |
+|---|---|
+| `bool` | a boolean |
+| `s8` to `u32`, `f32`, `f64` | a number |
+| `s64`, `u64` | a bigint |
+| `char`, `string` | a string |
+| `list<u8>`, `list<t>` | a `Uint8Array`, an array |
+| `tuple<t, u>` | an array |
+| `record` | an object: `{ x: 1, y: 2 }` |
+| `option<t>` | the value, or `null` |
+| `result<t, e>` | `{ ok: value }` or `{ error: value }` |
+| `enum` | the name of the case: `'red'` |
+| `variant` | `{ tag: 'circle', value: 1.5 }`, or `{ tag: 'nothing' }` |
+| `flags` | `{ read: true, write: false }` |
+
+A value of another type stops the program, and the error names the function: `next of app:page/kinds@0.1.0: expected {"enum":["red","green","blue"]}, got string pink`.
+
+The page can return any of these. A program does not pass a `list`, an `option`, a `result` or a `variant` as an argument yet: the build stops and says so. A `record` or a `string` holds the same data meanwhile.
+
+## What the page gives beside
+
+`start` takes options after the functions, all of them optional:
+
+```js
+await start(page, {
+    args: ['--verbose'],
+    env: { LANG: 'fr' },
+    files: { '/data/words.txt': 'one two three' },
+    stdin: async () => null,                    // the next bytes, null at the end
+    stdout: (bytes) => show(decoder.decode(bytes)),
+    stderr: (bytes) => show(decoder.decode(bytes))
+});
+```
+
+The files live in memory: `std/fs` reads those of `files` and writes others, and all of them go with the page. The clocks, the tasks and `wasi:random` work as well. `std/net` and `std/process` have nothing to reach: a program makes a request through a function of the page that calls `fetch`.
+
+`start` gives a promise. It is rejected when the program stops before its end, or when a function of the page throws. The text of a `panic` is lost for now: the error only says `unreachable`.
+
+## In a real site
+
+- `vader build --release` hands the module to `wasm-opt`: the first page above is 3 KB of WebAssembly and 7 KB of compressed JavaScript.
+- A bundler takes `app.js` as any other module. Vite finds `app.wasm` through it and gives it a hashed name.
+- A long computation freezes the page, as JavaScript would. Import `app.js` in a module worker instead: `start` works there, and only the functions that touch the document stay out of reach.
+- A page with a Content Security Policy allows WebAssembly with `script-src 'self' 'wasm-unsafe-eval'`.
+- A `.wasm` written for `wasi-wasm32` is a component, which no browser runs: build for `browser-wasm32`.
+
+The rules: §*WebAssembly* and §*WASM imports*.

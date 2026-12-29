@@ -1,0 +1,60 @@
+// vader/pipeline/page_program: what a build for a browser writes.
+//
+// A page starts a program from three things in one folder: its core module, the
+// module of JavaScript that describes it (`vader/emit/wasm/page.vader`), with its
+// types for TypeScript, and the runtime they import, copied from the toolchain. The
+// folder is whole: a site serves it as it stands.
+
+module "vader/pipeline"
+
+import "std/console"
+import "std/fs"
+import "std/path"
+import "vader/front/resolver"
+Wasm :: import "vader/emit/wasm"
+
+// The runtime of the browser in the toolchain, and a file it is recognised by.
+BROWSER_RUNTIME: string: "runtime/browser"
+BROWSER_RUNTIME_MARKER: string: "program.js"
+
+/// Where a build for a browser writes the module it was asked to write at `out`: under a name
+/// that ends in `.wasm`, so that the JavaScript beside, of the same name, is another file.
+///
+/// @param out  `--out`, or the path derived from the entry.
+export page_program_path :: fn(out: Path) -> Path {
+    if out.extension() == "wasm" {
+        return out
+    }
+    return "${out}.wasm".to_path()
+}
+
+/// Write the core module of a program, the JavaScript that starts it, its types, and the
+/// runtime in a folder beside.
+///
+/// @param component  the program.
+/// @param core       the bytes of its core module.
+/// @param out        the module to write (`page_program_path`).
+/// @return           0 on success, 1 after saying what failed.
+export write_page_program :: fn(component: Wasm.WasmComponent, core: u8[], out: Path) -> i32 {
+    page :: Wasm.page_module(component, out.name()) else {
+        eprintln("vader build: ${page.reason}")
+        return 1
+    }
+    stem :: out.parent() / out.name()
+    files: [string, u8[] | string][]: [
+        ["${out}", core],
+        ["${stem}.js", page.script],
+        ["${stem}.d.ts", page.types],
+    ]
+    for [path, content] in files {
+        if write_out(path.to_path(), content) != 0 {
+            return 1
+        }
+    }
+    runtime :: resolve_sidecar(BROWSER_RUNTIME, BROWSER_RUNTIME_MARKER)
+    copied :: copy_tree(runtime, string(out.parent() / Wasm.PAGE_RUNTIME)) else {
+        eprintln("vader build: cannot copy the runtime of the browser: ${copied.message()}")
+        return 1
+    }
+    return 0
+}

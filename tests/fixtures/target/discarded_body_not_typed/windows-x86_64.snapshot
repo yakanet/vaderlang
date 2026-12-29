@@ -11,11 +11,11 @@ VADER_BUILD = .Debug
 # Selected body
 main$platform_kind <- main-windows.vader:19
 main$platform_tag <- main-windows.vader:16
-std_console$read_ready <- lib/std/console/console.vader:335
-std_console$stdin_ready_within <- lib/std/console/console.vader:456
-std_console$system_poll_stdin <- lib/std/console/console.vader:500
-std_console$write_bytes <- lib/std/console/console.vader:77
-std_console$write_text <- lib/std/console/console.vader:101
+std_console$read_ready <- lib/std/console/console.vader:326
+std_console$stdin_ready_within <- lib/std/console/console.vader:447
+std_console$system_poll_stdin <- lib/std/console/console.vader:487
+std_console$write_bytes <- lib/std/console/console.vader:73
+std_console$write_text <- lib/std/console/console.vader:97
 std_io$io_error_of <- lib/std/io/io.vader:150
 std_io$last_io_error <- lib/std/io/io.vader:125
 std_math$acos <- (extern)

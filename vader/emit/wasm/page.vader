@@ -1,0 +1,292 @@
+// vader/emit/wasm/page: the JavaScript beside a program built for a browser.
+//
+// A browser runs a core module, not a component: the module of JavaScript written
+// here names it and describes, as data, the functions the program calls of the
+// page. `runtime/browser/program.js` reads the description, converts the values of
+// each call by the canonical ABI, and serves the interfaces of WASI itself.
+// `runtime/browser/values.js` lists the form of each type in the description, and
+// the value it has on the side of JavaScript, which the types written here for
+// TypeScript follow.
+
+module "vader/emit/wasm"
+
+import "std/abort"
+import "std/iter"
+import "std/string"
+import "vader/core/wit"
+
+/// What a build for a browser writes beside its module.
+export PageModule :: struct {
+    /// The text of the module that exports `start`.
+    script: string
+    /// The types of `start`, for TypeScript.
+    types: string
+}
+
+/// The folder of the runtime, beside the module that imports it.
+export PAGE_RUNTIME: string: "runtime"
+
+// The package whose interfaces the runtime serves.
+WASI_PACKAGE: string: "wasi:"
+
+/// The JavaScript that starts the core module of `component` in a page.
+///
+/// @param component  the program, whose component is not written.
+/// @param stem       the name of the file that holds its core module, without `.wasm`.
+/// @return           the module to write beside it.
+/// @error            `WasmUnsupported` when a function of the page takes or returns
+///                   a type no value of JavaScript stands for yet.
+export page_module :: fn(component: WasmComponent, stem: string) -> PageModule | WasmUnsupported {
+    served :: component.interfaces.filter((i) -> !i.name.starts_with(WASI_PACKAGE)).collect()
+    for interface in served {
+        problem :: unserved(interface)
+        if problem != null {
+            return problem
+        }
+    }
+    allocator :: component.core.allocator_slot
+    slot :: if allocator == null { "null" } else { "${allocator}" }
+    script :: """
+        // Written by `vader build`: what starts ${stem}.wasm in a page.
+        import { start_program } from './${PAGE_RUNTIME}/program.js';
+
+        const PROGRAM = {
+            module: new URL('./${stem}.wasm', import.meta.url),
+            slots: ${component.core.table.len()},
+            allocator: ${slot},
+            interfaces: {${lines_of(served.map(described_interface), 2)}}
+        };
+
+        export const start = (page, options) => start_program(PROGRAM, page, options);
+
+        """
+    types :: """
+        // Written by `vader build`: the types of ${stem}.js.
+        import type { Options } from './${PAGE_RUNTIME}/program.js';
+
+        /** The functions the program calls of the page. */
+        export interface Page {${lines_of(served.map(typed_interface), 1)}}
+
+        /** Run the program; whether `main` succeeded, once it ends. */
+        export function start(page: Page, options?: Options): Promise<boolean>;
+
+        """
+    return PageModule { .script, .types }
+}
+
+// Why JavaScript cannot serve `interface`, null when it can.
+unserved :: fn(interface: ComponentInterface) -> WasmUnsupported | null {
+    if interface.drops.len() > 0 {
+        return no_page_value(interface.drops[0], interface.name)
+    }
+    for f in interface.functions {
+        for t in wit_roots(f.type) {
+            found :: valueless(t) else continue
+            return no_page_value(found, "`${f.name}` of ${interface.name}")
+        }
+    }
+    return null
+}
+
+no_page_value :: fn(t: WitType, function: string) -> WasmUnsupported = WasmUnsupported {
+    .reason = "${function}: a page gives no `${wit_type_text(t)}` yet",
+}
+
+// The type inside `t` that no value of JavaScript stands for: a handle, whose
+// lifetime the page would have to hold.
+valueless :: fn(t: WitType) -> WitType | null {
+    if t is WitStream | WitFuture | WitHandle | WitResource | WitAlias | WitUnsupported {
+        return t
+    }
+    for child in wit_children(t) {
+        found :: valueless(child)
+        if found != null {
+            return found
+        }
+    }
+    return null
+}
+
+INDENT: string: "    "
+
+// `entries` one per line, `depth` levels deep, between the braces of an object.
+lines_of :: fn(entries: Iterator<string>, depth: i32) -> string {
+    margin :: INDENT * i64(depth)
+    lines :: entries.map((e) -> "\n${margin}${e}").join("")
+    if lines == "" {
+        return ""
+    }
+    return "${lines}\n${INDENT * (i64(depth) - 1)}"
+}
+
+// `unserved` turned the type down before any text is asked of it.
+@no_return
+no_form :: fn(t: WitType) -> void = panic("wasm: a page takes no `${wit_type_text(t)}`")
+
+quoted :: fn(name: string) -> string = "'${name}'"
+
+// ---- the description ------------------------------------------------------
+
+described_interface :: fn(interface: ComponentInterface) -> string {
+    functions :: interface.functions.map((f) -> "${quoted(f.name)}: ${described_function(f.type)},")
+    return "${quoted(interface.name)}: {${lines_of(functions, 3)}},"
+}
+
+described_function :: fn(f: WitFunction) -> string {
+    params :: f.params.map((p) -> described(p.type)).join(", ")
+    return "{ params: [${params}], result: ${described(f.result)}, async: ${f.is_async} }"
+}
+
+described :: fn(t: WitType | null) -> string {
+    if t == null {
+        return "null"
+    }
+    return match t {
+        is WitScalar -> quoted(wit_type_text(t))
+        is WitList -> "{ list: ${described(t.element)} }"
+        is WitOption -> "{ option: ${described(t.value)} }"
+        is WitResult -> "{ result: [${described(t.ok)}, ${described(t.error)}] }"
+        is WitTuple -> "{ tuple: [${t.elements.map(described).join(", ")}] }"
+        is WitEnum -> "{ enum: [${t.cases.map(quoted).join(", ")}] }"
+        is WitFlags -> "{ flags: [${t.flags.map(quoted).join(", ")}] }"
+        is WitRecord -> {
+            fields :: t.fields.map((f) -> described_name(f.name, f.type))
+            "{ record: { ${fields.join(", ")} } }"
+        }
+        is WitVariant -> {
+            cases :: t.cases.map((c) -> described_name(c.name, c.type))
+            "{ variant: { ${cases.join(", ")} } }"
+        }
+        is WitStream | WitFuture | WitHandle | WitResource | WitAlias | WitUnsupported -> no_form(t)
+    }
+}
+
+described_name :: fn(name: string, t: WitType | null) -> string = "${quoted(name)}: ${described(t)}"
+
+// ---- the types for TypeScript -----------------------------------------------
+
+typed_interface :: fn(interface: ComponentInterface) -> string {
+    functions :: interface.functions.map((f) -> "${quoted(f.name)}: ${typed_function(f.type)};")
+    return "${quoted(interface.name)}: {${lines_of(functions, 2)}};"
+}
+
+typed_function :: fn(f: WitFunction) -> string {
+    params :: f.params.map((p) -> "${parameter_name(p.name)}: ${typed(p.type)}").join(", ")
+    result :: if f.result == null { "void" } else { typed(f.result) }
+    if f.is_async {
+        return "(${params}) => Promise<${result}>"
+    }
+    return "(${params}) => ${result}"
+}
+
+// The words of TypeScript that name no parameter, among those WIT may give one.
+RESERVED: string: " arguments await break case catch class const continue debugger default delete"
+    + " do else enum eval export extends false finally for function if implements import in"
+    + " instanceof interface let new null package private protected public return static super"
+    + " switch this throw true try typeof var void while with yield "
+
+parameter_name :: fn(name: string) -> string {
+    if " ${name} " in RESERVED {
+        return "${name}_"
+    }
+    return name.replace_all("-", "_")
+}
+
+typed :: fn(t: WitType | null) -> string {
+    if t == null {
+        return "null"
+    }
+    return match t {
+        is WitScalar -> typed_scalar(t)
+        is WitList -> typed_list(t)
+        is WitOption -> "${typed(t.value)} | null"
+        is WitResult -> "{ ok: ${typed(t.ok)} } | { error: ${typed(t.error)} }"
+        is WitTuple -> "[${t.elements.map(typed).join(", ")}]"
+        is WitEnum -> t.cases.map(quoted).join(" | ")
+        is WitFlags -> "{ ${t.flags.map((f) -> "${quoted(f)}?: boolean").join("; ")} }"
+        is WitRecord -> {
+            fields :: t.fields.map((f) -> "${quoted(f.name)}: ${typed(f.type)}")
+            "{ ${fields.join("; ")} }"
+        }
+        is WitVariant -> t.cases.map(typed_case).join(" | ")
+        is WitStream | WitFuture | WitHandle | WitResource | WitAlias | WitUnsupported -> no_form(t)
+    }
+}
+
+typed_scalar :: fn(s: WitScalar) -> string = match s {
+    .Bool -> "boolean"
+    .S8 | .U8 | .S16 | .U16 | .S32 | .U32 | .F32 | .F64 -> "number"
+    .S64 | .U64 -> "bigint"
+    .Char | .String -> "string"
+}
+
+typed_list :: fn(t: WitList) -> string {
+    element :: t.element
+    if element is WitScalar && element == .U8 {
+        return "Uint8Array"
+    }
+    return "(${typed(element)})[]"
+}
+
+typed_case :: fn(c: WitCase) -> string {
+    if c.type == null {
+        return "{ tag: ${quoted(c.name)} }"
+    }
+    return "{ tag: ${quoted(c.name)}; value: ${typed(c.type)} }"
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A program that imports `function` of the interface `app:page/dom@0.1.0`.
+importing :: fn(function: ComponentFunction) -> WasmComponent {
+    core :: WasmModule {
+        .types = [],
+        .functions = [],
+        .exports = [],
+    }
+    clock :: ComponentInterface {
+        .name = "wasi:clocks/monotonic-clock@0.3.0",
+        .functions = [WAIT_FOR],
+    }
+    page :: ComponentInterface { .name = "app:page/dom@0.1.0", .functions = [function] }
+    return WasmComponent { .core, .interfaces = [clock, page] }
+}
+
+page_of :: fn(signature: string) -> PageModule | WasmUnsupported {
+    type :: parse_wit_function(signature) else panic("no WIT function: ${signature}")
+    return page_module(importing(ComponentFunction { .name = "show", .type }), "app")
+}
+
+written_page :: fn(signature: string) -> PageModule {
+    page :: page_of(signature)
+    if page is WasmUnsupported {
+        panic(page.reason)
+    }
+    return page
+}
+
+@test
+test_the_page_module_describes_the_functions_of_the_page_alone :: fn() -> void {
+    script :: written_page("[id:string,at:list<u8>]->result<u32,string>").script
+    line :: "'show': { params: ['string', { list: 'u8' }], result: { result: ['u32', 'string'] }, "
+        + "async: false },"
+    assert(line in script, script)
+    assert(!("wasi:" in script), "the runtime serves WASI")
+}
+
+@test
+test_the_page_module_types_its_functions :: fn() -> void {
+    types :: written_page("[id:string,at:list<u8>]->result<u32,string>").types
+    assert(
+        "'show': (id: string, at: Uint8Array) => { ok: number } | { error: string };" in types,
+        types,
+    )
+}
+
+@test
+test_a_page_gives_no_stream :: fn() -> void {
+    page :: page_of("[]->stream<u8>")
+    assert(page is WasmUnsupported, "a stream is a handle")
+}

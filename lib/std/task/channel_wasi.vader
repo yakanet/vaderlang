@@ -1,8 +1,8 @@
 // std/task/channel_wasi: what the runtime does of a channel, in Vader, for a program
-// under WASI: the threads parked on each side of it, whom a message wakes, and the
+// under WASI or in a browser: the threads parked on each side of it, whom a message wakes, and the
 // place in the ring to write or to read (`channel.vader` says what each call gives).
 //
-// One thread of the host runs every thread of a WASI build, so the lock of a
+// One thread of the host runs every thread of a WASM build, so the lock of a
 // channel is never taken, and the field of a side holds the number of its list
 // in `wasi_channels`, 0 for none.
 
@@ -33,13 +33,13 @@ WasiSide :: enum {
     Receivers,
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 await_room :: fn<T>(channel: Channel<T>) -> i64 = wasi_room(channel, true)
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 try_room :: fn<T>(channel: Channel<T>) -> i64 = wasi_room(channel, false)
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 sent :: fn<T>(channel: Channel<T>) -> void {
     channel.count += 1
     wasi_wake_first(channel, .Receivers)
@@ -48,13 +48,13 @@ sent :: fn<T>(channel: Channel<T>) -> void {
     }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 await_message :: fn<T>(channel: Channel<T>) -> i64 = wasi_message(channel, true)
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 try_message :: fn<T>(channel: Channel<T>) -> i64 = wasi_message(channel, false)
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 taken :: fn<T>(channel: Channel<T>) -> void {
     channel.count -= 1
     // An emptied ring starts again at 0: one drained between bursts never wraps.
@@ -65,7 +65,7 @@ taken :: fn<T>(channel: Channel<T>) -> void {
     }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 close_channel :: fn<T>(channel: Channel<T>) -> void {
     channel.closed = true
     wasi_wake_every(channel, .Receivers)

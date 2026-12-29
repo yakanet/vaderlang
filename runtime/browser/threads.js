@@ -29,6 +29,11 @@ export class Threads {
 		this.#fail = reject;
 	});
 
+	/** Stop the program. @param {unknown} reason */
+	fail(reason) {
+		this.#fail(reason);
+	}
+
 	/** The thread that runs. */
 	get running() {
 		return /** @type {Thread} */ (this.#running);

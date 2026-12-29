@@ -53,3 +53,7 @@ A window and a sprite that the arrow keys move, through raylib.
 ## sqlite_query
 
 An in-memory SQLite database: a table, three rows inserted through a prepared statement, and a query whose rows a `for` loop reads.
+
+## wasm_browser
+
+A program that runs in a web page: it waits for clicks in a loop, beside a task that counts the seconds. [Its folder](https://github.com/yakanet/vaderlang/tree/main/examples/wasm_browser) holds the page and the `.wit` that says what the page gives the program ([Vader in a web page](/docs/web-page/)).

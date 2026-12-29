@@ -27,8 +27,9 @@ module "std/target"
 ///
 /// `wasm` is deliberately absent: it is an ARCHITECTURE, and the two systems
 /// that run on it are far enough apart that one value would hide the difference
-/// that matters: `Wasi` has a POSIX-shaped filesystem, `Browser` has none at
-/// all. Code that selects on the OS needs to tell them apart.
+/// that matters: a `Wasi` program is a command, with the files its host lends, and
+/// a `Browser` one drives a page, its files kept in memory. Code that selects on
+/// the OS needs to tell them apart.
 export Os :: enum(u8) {
     Windows,
     Linux,

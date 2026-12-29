@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Vader in a page</title>
+	</head>
+	<body>
+		<input id="name" value="Ada" />
+		<button id="greet">Greet</button>
+		<p id="greeting"></p>
+		<p id="clock"></p>
+		<script type="module">
+			import { start } from './build/debug-browser-wasm32/wasm_browser.js';
+
+			const element = (id) => document.getElementById(id);
+
+			start({
+				'demo:page/dom@0.1.0': {
+					'set-text': (id, text) => {
+						element(id).textContent = text;
+					},
+					'input-value': (id) => element(id).value,
+					click: (id) => new Promise((clicked) => element(id).addEventListener('click', clicked, { once: true }))
+				}
+			});
+		</script>
+	</body>
+</html>

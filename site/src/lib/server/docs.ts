@@ -10,7 +10,7 @@ import { require_listed } from './repo.js';
 
 const GUIDES = [
 	{ title: 'Introduction', files: ['start'] },
-	{ title: 'Guides', files: ['project', 'command-line', 'tests', 'calling-c', 'webassembly', 'build-plugins'] }
+	{ title: 'Guides', files: ['project', 'command-line', 'tests', 'calling-c', 'web-page', 'webassembly', 'build-plugins'] }
 ];
 
 /** The slugs of the pages written in Markdown. */

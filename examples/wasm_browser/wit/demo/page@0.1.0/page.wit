@@ -1,0 +1,11 @@
+package demo:page@0.1.0;
+
+/// What the program asks of the page, which `index.html` writes in JavaScript.
+interface dom {
+    /// Replace the text of the element `id`.
+    set-text: func(id: string, text: string);
+    /// What the field `id` holds.
+    input-value: func(id: string) -> string;
+    /// Wait for a click on the element `id`.
+    click: async func(id: string);
+}

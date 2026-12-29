@@ -1,4 +1,5 @@
-// std/fs/fs_wasi: the files of a WASI program, through `wasi:filesystem`.
+// std/fs/fs_wasi: the files of a WASI program, through `wasi:filesystem`. A browser
+// serves the same interface, over files in memory.
 //
 // A WASI program reaches only the directories the host preopens. A path is
 // resolved as wasi-libc resolves it: joined to the working directory of the
@@ -117,7 +118,7 @@ open_under :: fn(
     return opened
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
     flags :: WasiFs.OpenFlags {
         .create = options.create || options.create_new,
@@ -152,7 +153,7 @@ descriptor_stat :: fn(descriptor: WasiFs.Descriptor) -> WasiFs.DescriptorStat | 
     return stat
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     file :: wasi_file_of(handle)
     if file.ended {
@@ -179,7 +180,7 @@ system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     return chunk.len()
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     file :: wasi_file_of(handle)
     file.moved()
@@ -195,7 +196,7 @@ system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     return bytes.len()
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOError {
     file :: wasi_file_of(handle)
     base: i64: match from {
@@ -212,13 +213,13 @@ system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOEr
     return position
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_size :: fn(handle: FileHandle) -> i64 {
     stat :: descriptor_stat(wasi_file_of(handle).descriptor) else return -1
     return i64(stat.size)
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_close :: fn(handle: FileHandle) -> void | IOError {
     file :: wasi_file_of(handle)
     file.moved()
@@ -259,31 +260,31 @@ nanoseconds_of :: fn(instant: WasiFs.Instant | null) -> i64 {
     return instant.seconds * 1_000_000_000 + i64(instant.nanoseconds)
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_exists :: fn(path: string) -> bool = stat_of(path) != null
 
 // WASI has no `realpath`: the path, joined to the working directory and
 // normalized lexically, is kept with its links as they are; relative when the
 // host names no working directory.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_real_path :: fn(path: string) -> Path | IOError {
     reached :: stat_at(path, true) else return reached
     return Path(path)
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_is_dir :: fn(path: string) -> bool {
     stat :: stat_of(path) else return false
     return entry_kind_of(stat.type) == .Directory
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_modification_time :: fn(path: string) -> i64 | IOError {
     stat :: stat_at(path, true) else return stat
     return nanoseconds_of(stat.data_modification_timestamp)
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
     stat :: stat_at(path, follow_links) else return stat
     return Metadata {
@@ -294,13 +295,13 @@ system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
     }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError =
     IOError { .msg = "`${path}`: WASI has no permissions to set" }
 
 // A directory above a preopened one is there, though the program cannot reach
 // it: `create_dir` passes it on the way to the one it creates.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 mkdir_one :: fn(path: string) -> bool =
     mkdir_new(path) || system_is_dir(path) || holds_a_preopen(path)
 
@@ -317,14 +318,14 @@ holds_a_preopen :: fn(path: string) -> bool {
     return holds
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 mkdir_new :: fn(path: string) -> bool {
     found :: resolve(path) else return false
     defer WasiFs.drop(found.0)
     return WasiFs.create_directory_at(found.0, found.1) !is WasiFs.ErrorCode
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_rename :: fn(from: string, to: string) -> void | IOError {
     source :: resolve(from) else return source
     defer WasiFs.drop(source.0)
@@ -335,10 +336,10 @@ system_rename :: fn(from: string, to: string) -> void | IOError {
     }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_copy :: fn(from: string, to: string) -> void | IOError = from.copy_content(to)
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
     stat :: stat_at(path, false) else return stat
     if entry_kind_of(stat.type) == .Directory {
@@ -351,7 +352,7 @@ system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
     }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 system_remove_directory :: fn(path: string) -> void | IOError {
     found :: resolve(path) else return found
     defer WasiFs.drop(found.0)
@@ -362,7 +363,7 @@ system_remove_directory :: fn(path: string) -> void | IOError {
 
 // The entries of the directory `path`, read from the stream `read-directory`
 // opens, each with its kind; a link is reported as one.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 list_dir :: fn(path: string) -> ListedEntry[*] | IOError {
     opened :: open_under(path, WasiFs.OpenFlags { .directory = true }) else return opened
     defer WasiFs.drop(opened)

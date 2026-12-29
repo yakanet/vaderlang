@@ -1,0 +1,67 @@
+module "main"
+
+import "std/console"
+import "std/fs"
+import "std/target"
+import "std/task"
+import "std/time"
+Kinds :: import "app:page/kinds@0.1.0"
+Dom :: import "app:page/dom@0.1.0"
+Random :: import "wasi:random/random@0.3.0"
+
+shape_text :: fn(s: Kinds.Shape) -> string = match s {
+    is Kinds.ShapeCase   -> "nothing"
+    is Kinds.ShapeCircle -> "circle ${s.value}"
+    is Kinds.ShapeSquare -> "square ${s.value.x} ${s.value.y}"
+}
+
+main :: fn(args: string[]) -> i32 {
+    println("os ${current_os()} args ${args.len()} ${args[1]}")
+    name :: Dom.input_value("name")
+    Dom.set_text("greeting", "Hello, ${name}!")
+    println(
+        Kinds.scalars(
+            true,
+            -5,
+            250,
+            -30000,
+            60000,
+            -7,
+            4000000000,
+            -9000000000,
+            18000000000000000000,
+            1.5,
+            2.25,
+            'é',
+        ),
+    )
+    p :: Kinds.turn(Kinds.Point { .x = 3, .y = 0.5 }, .Green)
+    println("${p.x} ${p.y}")
+    println("${Kinds.next(.Blue) == .Red}")
+    a :: Kinds.raise(Kinds.Access { .read = true })
+    println("${a.read} ${a.write}")
+    println("${Kinds.wrap(0.5).value}")
+    println("${Kinds.maybe(7) else "none"} ${Kinds.maybe(0) else "none"}")
+    println("${Kinds.parse("42")} ${Kinds.parse("x")}")
+    for q in Kinds.points(2) {
+        println("point ${q.x} ${q.y}")
+    }
+    for i in 0..=2 {
+        println(shape_text(Kinds.shape(u32(i))))
+    }
+    println("${Kinds.bytes(300).len()}")
+    [n, text] :: Kinds.pair(["ab", 9])
+    println("${n} ${text}")
+    println("${Kinds.many("1", "2", "3", "4", "5", "6", "7", "8", "9é")}")
+    first :: launch(() -> Kinds.later(60, "x", "slow"))
+    second :: launch(() -> Kinds.later(5, "y", "quick"))
+    println("${second.join()} ${first.join()}")
+    sleep(5.millis())
+    println("${Random.get_random_bytes(5).len()}")
+    written :: write_file("/tmp/a.txt", "kept")
+    kept :: read_file_string("/tmp/a.txt") else "lost"
+    given :: read_file_string("/data/given.txt") else "lost"
+    println("${kept} ${given}")
+    eprintln("to stderr")
+    return 3
+}

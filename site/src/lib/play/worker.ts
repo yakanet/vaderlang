@@ -3,7 +3,7 @@
 // meanwhile, and stops a program by ending the worker.
 
 import { MemoryFiles } from '../../../../runtime/browser/files.js';
-import { run_program } from '../../../../runtime/browser/host.js';
+import { run_component } from '../../../../runtime/browser/host.js';
 import { own_part, stage_command, type Stage } from './stages.js';
 
 type Job = 'run' | Stage;
@@ -87,7 +87,7 @@ async function perform({ job, source, files: toolchain }: Request) {
 	const files = library.copy();
 	files.write(`${FOLDER}/${FILE}`, encoder.encode(source));
 	const vader = (args: string[], writer: Writer, stdin: () => Promise<Uint8Array | null>) =>
-		run_program(modules, {
+		run_component(modules, {
 			args,
 			env: { VADER_HOME: HOME },
 			cwd: FOLDER,

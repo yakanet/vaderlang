@@ -39,15 +39,11 @@ export Stream :: enum {
 /// @param out    the stream to write to.
 /// @param buf    the bytes to lend, for the duration of the call.
 /// @return       the count written, or `-1` on failure.
-/// The general body covers a browser, which has no standard streams: reporting
-/// failure is what the caller already handles.
 @target
-write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
-    return -1
-}
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32
 
 // WASI writes a stream, the whole of it before the call returns.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     written :: match out {
         .Stdout -> WasiStdout.write_via_stream(buf)
@@ -300,13 +296,8 @@ export read_stdin_to_end :: fn() -> string | IOError {
 /// @param max  ceiling on the bytes returned, positive.
 /// @error      `IOError` of kind `.EndOfInput` at end of input, or on a failed
 ///             read.
-/// The general body covers the target with no backend that could run this,
-/// `browser-wasm32`. Reporting failure is what every caller already handles, and
-/// it is what `write_bytes` does on the same target.
 @target
-read_ready :: fn(max: i64) -> u8[] | IOError {
-    return IOError { .msg = "stdin is not available on this target" }
-}
+read_ready :: fn(max: i64) -> u8[] | IOError
 
 /// Attempts before giving up on a read that fails. A signal handler a program
 /// installed can interrupt a blocking read, which is then worth retrying; the
@@ -393,7 +384,7 @@ wasi_stdin :: fn() -> WasiStdinState {
     return WasiStdinState { .bytes, .done }
 }
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 read_ready :: fn(max: i64) -> u8[] | IOError {
     stdin :: wasi_stdin()
     if stdin.has_ahead() {
@@ -457,7 +448,7 @@ stdin_ready_within :: fn(timeout: Duration) -> bool =
 
 // WASI has no descriptor to poll: what the poll reads goes ahead of the next
 // read.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 stdin_ready_within :: fn(timeout: Duration) -> bool {
     stdin :: wasi_stdin()
     if stdin.has_ahead() || stdin.end != null {
@@ -476,11 +467,7 @@ stdin_ready_within :: fn(timeout: Duration) -> bool {
 // Ask the system whether stdin has data ready within `timeout_ms`, blocking
 // every task meanwhile.
 @target
-system_poll_stdin :: fn(timeout_ms: i32) -> bool {
-    // No descriptor to poll: `browser-wasm32`. Reporting ready lets the read
-    // attempt observe the real state, and never spins.
-    return true
-}
+system_poll_stdin :: fn(timeout_ms: i32) -> bool
 
 @target(.Linux, .Darwin)
 system_poll_stdin :: fn(timeout_ms: i32) -> bool {

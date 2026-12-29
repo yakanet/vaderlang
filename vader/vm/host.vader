@@ -239,7 +239,7 @@ export dispatch_import :: fn(
         return Trap { .message }
     }
     // The threads of the component model exist in a WASM build only: the scheduler
-    // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
+    // reaches these there alone, so only a direct call of `Runtime` gets here.
     .WasmThreadNew | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield
         | .WasmThreadIndex | .WasmThreadExit -> {
         return Trap { .message = "${info.mangled_name}: only a WASM build drives a component thread" }

@@ -295,17 +295,20 @@ Adapter :: struct {
 }
 
 // Whether a call to `f` of the core type `core_type` takes room in the arena: for
-// a result the host writes to the memory, as it does for every async call, and
-// for a parameter written there.
+// a result the host writes to the memory, as it does for every async call, for
+// one the adapter writes there to lift it, and for a parameter written there.
 uses_arena :: fn(f: WitFunction, core_type: WasmFuncType) -> bool {
     if params_through_memory(f) || f.params.any_match((p) -> is_written_flat(p.type)) {
         return true
     }
-    if f.result == null {
-        return false
-    }
-    return f.is_async || core_type.results.is_empty()
+    result :: f.result else return false
+    return f.is_async || core_type.results.is_empty() || !is_lifted_flat(result)
 }
+
+// Whether the one core value a result of type `t` comes back as is all Vader
+// needs to hold it: a scalar, a stream or a future. The others are written to the
+// arena, then lifted as the host would have left them there.
+is_lifted_flat :: fn(t: WitType) -> bool = is_flat_scalar(t) || t is WitStream | WitFuture
 
 // Whether a parameter of type `t` passed flat is written to the arena first, its
 // core values read back: anything but a scalar, a stream and a handle.
@@ -325,8 +328,9 @@ NO_BLOCK: i32: -1
 // Lower the arguments, call the import, and lift what it returns into a local,
 // returned; null for nothing. A result too large to come back flat, or the
 // result of an async call, is written to room passed last; a value that comes
-// back flat is kept while what the arguments do after the call is done. An async
-// call is waited for once the arguments are written.
+// back flat is kept while what the arguments do after the call is done, through
+// the arena when Vader holds it as more than a core value (`is_lifted_flat`). An
+// async call is waited for once the arguments are written.
 push_call :: fn(
     a: Adapter,
     wit: WitFunction,
@@ -360,7 +364,8 @@ push_call :: fn(
         after.push_all(lowered.after)
     }
     result :: wit.result
-    if result != null && !wit.is_async && !core_type.results.is_empty() {
+    returns_flat :: !wit.is_async && !core_type.results.is_empty()
+    if result != null && returns_flat && is_lifted_flat(result) {
         value :: a.result_local() else return value
         lifted :: a.lift_flat(result, call(import_index, arguments)) else return lifted
         a.body.push(local_set(value, lifted))
@@ -369,7 +374,15 @@ push_call :: fn(
     }
     address :: a.frame.local(.I32)
     if result != null {
-        a.body.push(local_set(address, a.ctx.room_for(result)))
+        // A core value is wider than what it stands for, an `enum` of one byte say.
+        written: WitType: if returns_flat { .U64 } else { result }
+        a.body.push(local_set(address, a.ctx.room_for(written)))
+        if returns_flat {
+            flat :: call(import_index, arguments)
+            a.body.push(store(core_store_op(core_type.results[0]), local_get(address), flat))
+            a.body.push_all(after)
+            return a.push_load(result, address)
+        }
         arguments.push(local_get(address))
     }
     called :: call(import_index, arguments)

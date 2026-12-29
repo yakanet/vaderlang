@@ -38,7 +38,7 @@ export WASMTIME :: WasmTool {
 export WASM_OPT :: WasmTool {
     .executable = "wasm-opt",
     .oldest = 133,
-    .purpose = "optimizes a `wasi-wasm32` build under `--release`",
+    .purpose = "optimizes a WebAssembly build under `--release`",
     .site = "https://github.com/WebAssembly/binaryen",
 }
 

@@ -18,6 +18,7 @@
 
 module "vader/emit/wasm"
 
+import "std/abort"
 import "std/iter"
 import "vader/core/wit"
 
@@ -97,6 +98,15 @@ scalar_store_op :: fn(s: WitScalar) -> MemoryOp = match s {
     .S64 | .U64                   -> .I64Store
     .F32                          -> .F32Store
     .F64                          -> .F64Store
+}
+
+// How a core value is written whole, whose low bytes are the value it stands for.
+core_store_op :: fn(t: WasmValType) -> MemoryOp = match t {
+    .I32   -> .I32Store
+    .I64   -> .I64Store
+    .F32   -> .F32Store
+    .F64   -> .F64Store
+    .EqRef -> panic("wasm: a reference is no value of the memory")
 }
 
 // Flags: the `bool` fields of the struct `type_id`, one bit each.
@@ -209,7 +219,6 @@ sequence_flat_loads :: fn(
 
 // ---- tests ----------------------------------------------------------------
 
-import "std/abort"
 import "std/testing"
 
 @test

@@ -1,0 +1,19 @@
+os browser args 2 one
+true -5 250 -30000 60000 -7 4000000000 -9000000000 18000000000000000000 1.5 2.25 é
+6 1.5
+true
+false true
+1.5
+some 7 none
+42 no digits: x
+point -1 0.0
+point 0 0.25
+nothing
+circle 1.5
+square -4 8.25
+300
+10 ab!
+10
+y quick x slow
+5
+kept given

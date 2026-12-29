@@ -1,7 +1,7 @@
-// std/runtime/scheduler/component_scheduler: the `Scheduler` of a WASM component,
-// over the threads of the component model.
+// std/runtime/scheduler/component_scheduler: the `Scheduler` of a WASM build,
+// over the threads of the component model, which the runtime of a browser has too.
 //
-// A program compiled to a component runs these members where a native one calls the
+// A program compiled to WASM runs these members where a native one calls the
 // runtime. Under the VM, which serves `Scheduler` itself, nothing reaches them,
 // whatever machine the VM was built for.
 //

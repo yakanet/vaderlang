@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Every value a page gives a program</title>
+<input id="name" value="Zoé" />
+<p id="greeting"></p>
+<script type="module">
+	import { start } from './app.js';
+
+	const later = (milliseconds, value) => new Promise((done) => setTimeout(() => done(value), milliseconds));
+
+	const page = {
+		'app:page/dom@0.1.0': {
+			'set-text': (id, content) => (document.getElementById(id).textContent = content),
+			'input-value': (id) => document.getElementById(id).value
+		},
+		'app:page/kinds@0.1.0': {
+			scalars: (...values) => values.join(' '),
+			turn: ({ x, y }, color) => ({ x: x * 2, y: y + ['red', 'green', 'blue'].indexOf(color) }),
+			next: (color) => ({ red: 'green', green: 'blue', blue: 'red' })[color],
+			raise: ({ read, write }) => ({ read: write, write: read }),
+			wrap: (x) => ({ value: x * 3 }),
+			shape: (n) => [{ tag: 'nothing' }, { tag: 'circle', value: 1.5 }, { tag: 'square', value: { x: -4, y: 8.25 } }][n],
+			maybe: (n) => {
+				if (n === 0) return null;
+				return `some ${n}`;
+			},
+			parse: (digits) => {
+				if (/^\d+$/.test(digits)) return { ok: BigInt(digits) };
+				return { error: `no digits: ${digits}` };
+			},
+			points: (n) => Array.from({ length: n }, (_, i) => ({ x: i - 1, y: i / 4 })),
+			bytes: (n) => new Uint8Array(n),
+			pair: ([word, n]) => [n + 1, `${word}!`],
+			many: (...words) => words.join('').length,
+			later: (milliseconds, a, b) => later(milliseconds, `${a} ${b}`)
+		}
+	};
+
+	// Run the program, some functions of `app:page/kinds` replaced: what it wrote, and how it ended.
+	window.run = async (replaced = {}) => {
+		const text = { stdout: '', stderr: '' };
+		const decoder = new TextDecoder();
+		const collected = (stream) => (bytes) => (text[stream] += decoder.decode(bytes));
+		const kinds = { ...page['app:page/kinds@0.1.0'], ...replaced };
+		const options = {
+			args: ['one'],
+			files: { '/data/given.txt': 'given' },
+			stdout: collected('stdout'),
+			stderr: collected('stderr')
+		};
+		const ended = start({ ...page, 'app:page/kinds@0.1.0': kinds }, options);
+		return ended.then(
+			(succeeded) => ({ ...text, succeeded }),
+			(error) => ({ ...text, error: error.message })
+		);
+	};
+</script>

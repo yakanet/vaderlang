@@ -573,6 +573,14 @@ on the Vader side. The canonical built-ins it calls and the memory are imports o
 the core module; the component defines the memory in a module of its own,
 instantiated first. The decisions are ADR 0175, 0176 and 0178.
 
+For `browser-wasm32` the core module is the whole `.wasm`. `page.vader` writes, beside
+it, the module of JavaScript that describes the functions it imports from the page, and
+`vader/pipeline/page_program.vader` copies the runtime there: `runtime/browser/`, whose
+`program.js` starts a program, `values.js` converts what crosses by the canonical ABI, and
+`host.js` serves WASI and the canonical built-ins. The playground of the site runs the
+command line, a component, on the same host
+([ADR 0277](adr/0277-a-browser-program-is-a-core-module-and-a-runtime-in-js.md)).
+
 The emitter follows the WASM type of every value on the operand stack while it
 translates a body (`stack.vader`), from the stack effect each op has
 (`vader/core/bytecode/stack_effect.vader`). Every reference is held as

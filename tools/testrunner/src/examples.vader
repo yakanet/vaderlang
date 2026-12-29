@@ -7,8 +7,8 @@
 // `example_native` stage builds the example natively, runs the binary, and
 // compares what it printed with the same snapshot, which it never writes. Both
 // run the `vader` the repository builds (`tools/cli_tests/cli`), which the runner
-// checks is current before it starts. An example that opens a window has no run
-// here.
+// checks is current before it starts. An example that opens a window or runs in a
+// page has no run here.
 
 module "tools/testrunner/src"
 
@@ -31,7 +31,7 @@ ExampleRun :: struct {
 }
 
 // How the example `name` runs; null for one that has no run here: it opens a
-// window.
+// window, or runs in a page.
 example_run :: fn(name: string) -> ExampleRun | null = match name {
     // A program to run, named from the root of the repository.
     "brainfuck"     -> ExampleRun { .args = ["examples/brainfuck/programs/hello.bf"] }
@@ -41,6 +41,8 @@ example_run :: fn(name: string) -> ExampleRun | null = match name {
     "echo_server"   -> ExampleRun { .native = true }
     "http_hello"    -> ExampleRun { .native = true }
     "sqlite_query"  -> ExampleRun { .native = true }
+    // It runs in a page.
+    "wasm_browser"  -> null
     // The folder of texts it counts the words of.
     "word_census"   -> ExampleRun { .args = ["examples/word_census/texts"], .native = true }
     _               -> ExampleRun {}

@@ -1,7 +1,7 @@
 // vader/vm/wit_host: the functions of WIT interfaces that a program run by the
 // VM calls, served by the compiler's own imports of them.
 //
-// In the compiler built for WASI, a `@comptime` value runs the WASI bodies of
+// In the compiler built for WebAssembly, a `@comptime` value runs the WASI bodies of
 // `std`, which call functions of WIT interfaces that no foreign call reaches.
 // The compiler and the program it runs are one instance of the component, so a
 // handle the host gave the compiler (a descriptor, a stream, a future) is one
@@ -49,7 +49,7 @@ FILESYSTEM_TYPES :: "wasi:filesystem/types@0.3.0"
 serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult =
     wit_trap(info, at_pc, "only a WASM build serves a function of a WIT interface")
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult {
     interface :: info.wasm_interface else return wit_trap(info, at_pc, UNSERVED)
     wit :: info.wit else return wit_trap(info, at_pc, UNSERVED)
@@ -101,7 +101,7 @@ serve_wit_handle :: fn(
     at_pc: i32,
 ) -> HostCallResult = wit_trap(info, at_pc, "only a WASM build reads a component stream")
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 serve_wit_handle :: fn(
     state: VmState,
     id: bc.RuntimeService,
@@ -139,7 +139,7 @@ serve_wit_handle :: fn(
         held.fields[0] = I32Val(future.handle)
         return served
     }
-    unread :: "the compiler built for WASI cannot read a `${wit_type_text(node.type)}`"
+    unread :: "the compiler built for WebAssembly cannot read a `${wit_type_text(node.type)}`"
     return wit_trap(info, at_pc, unread)
 }
 
@@ -166,7 +166,7 @@ Output :: enum {
     Stdout,
 }
 
-UNSERVED :: "the compiler built for WASI does not serve it"
+UNSERVED :: "the compiler built for WebAssembly does not serve it"
 
 // A trap naming the import `info`, for `reason`.
 wit_trap :: fn(info: bc.BcImport, at_pc: i32, reason: string) -> Trap =

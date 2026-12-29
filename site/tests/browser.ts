@@ -1,5 +1,5 @@
-// A headless Chrome on the built site: a server of `build/` under a base path, and
-// a page driven over the DevTools protocol.
+// A headless Chrome on a folder: a server of it under a base path, and a page driven
+// over the DevTools protocol.
 //
 // `CHROME` names the browser when it is not where its installer puts it.
 
@@ -22,15 +22,17 @@ const BROWSERS = [
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
- * Serve the built site under `base`, the path it was built for, with its `404.html` for a
- * path it does not have, as the host does.
+ * Serve `folder` under `base`, with its `404.html` for a path it does not have, as the host
+ * of the site does.
  */
-export function serve(base: string): Promise<{ url: string; close: () => void }> {
+export function serve(folder: string, base = ''): Promise<{ url: string; close: () => void }> {
 	const server = http.createServer((request, response) => {
-		const file = file_at(BUILD, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
+		const file = file_at(folder, new URL(request.url ?? '/', 'http://site').pathname.slice(base.length));
 		if (file) return send_file(response, file);
 		response.statusCode = 404;
-		send_file(response, path.join(BUILD, '404.html'));
+		const missing = path.join(folder, '404.html');
+		if (fs.existsSync(missing)) send_file(response, missing);
+		else response.end();
 	});
 	return new Promise((resolve) => {
 		server.listen(0, '127.0.0.1', () => {
@@ -38,6 +40,18 @@ export function serve(base: string): Promise<{ url: string; close: () => void }>
 			resolve({ url: `http://127.0.0.1:${port}${base}`, close: () => server.close() });
 		});
 	});
+}
+
+/** Remove `folder`, which the helpers of a Chrome that just ended may still write to. */
+async function remove(folder: string) {
+	for (let tries = 0; tries < 50; tries++) {
+		try {
+			return fs.rmSync(folder, { recursive: true, force: true });
+		} catch {
+			await pause(100);
+		}
+	}
+	throw new Error(`cannot remove ${folder}`);
 }
 
 /** A page of a headless Chrome of its own. */
@@ -111,6 +125,6 @@ export class Page {
 		const ended = new Promise((resolve) => this.#browser.once('exit', resolve));
 		this.#browser.kill();
 		await ended;
-		fs.rmSync(this.#profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+		await remove(this.#profile);
 	}
 }

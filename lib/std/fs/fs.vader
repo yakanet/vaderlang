@@ -497,7 +497,7 @@ in_evaluation_directory :: fn(path: string, os: Os) -> string {
 
 // WASI has no directory of the process: a path is joined to the program's, and
 // normalized lexically to be matched against the preopened directories.
-@target(.Wasi)
+@target(.Wasi, .Browser)
 in_working_directory :: fn(path: string) -> string =
     normalize_on(join_on(string(current_working_directory()), path, .Wasi), .Wasi)
 

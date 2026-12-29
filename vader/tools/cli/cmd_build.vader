@@ -124,6 +124,11 @@ cmd_build :: fn(args: string[]) -> i32 {
             + "does not run on this `${host_target()}` machine")
         return 2
     }
+    if run && build_target != null && build_target.os == .Browser {
+        eprintln("vader ${RUN_COMMAND}: a page runs a program built for `${build_target}`: "
+            + "build it, then serve its folder")
+        return 2
+    }
     if build_target != null && is_wasm(build_target) && emit == "executable" {
         missing :: missing_wasm_tool(run, parsed.bool_flag("release"))
         if missing != null {

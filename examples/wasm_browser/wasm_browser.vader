@@ -1,0 +1,33 @@
+// Vader in a web page: the program waits for clicks, and answers in the page.
+//
+//   vader build --target=browser-wasm32 examples/wasm_browser
+//
+// then serve this folder and open `index.html`, which starts the program:
+//
+//   python3 -m http.server --directory examples/wasm_browser
+
+module "main"
+
+import "std/task"
+import "std/time"
+Page :: import "demo:page/dom@0.1.0"
+
+// A task beside the loop of clicks: a wait stops the task that waits, not the page.
+count_seconds :: fn() -> void {
+    seconds: i32 = 0
+    for {
+        Page.set_text("clock", "open for ${seconds} s")
+        sleep(1.seconds())
+        seconds += 1
+    }
+}
+
+main :: fn() -> i32 {
+    _ :: launch(count_seconds)
+    greetings: i32 = 0
+    for {
+        Page.click("greet")
+        greetings += 1
+        Page.set_text("greeting", "Hello, ${Page.input_value("name")}! (${greetings})")
+    }
+}

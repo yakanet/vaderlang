@@ -1,5 +1,5 @@
 # Diagnostics
-[main.vader:15:20] error[R2041] no `@target` body covers the target being built: `read` has no body for `linux-x86_64` and no general body ; its `@target` bodies cover .wasi ; used through `main` -> `read_some`
+[main.vader:15:20] error[R2041] no `@target` body covers the target being built: `read` has no body for `linux-x86_64` and no general body ; its `@target` bodies cover .wasi, .browser ; used through `main` -> `read_some`
     [lib/system/wasi/wasi.vader:24:8] `read` is declared here
 
 # Baked

@@ -14,7 +14,7 @@
 // cancelled before it ran) wakes the next one in its place.
 //
 // The native runtime serves these calls (`runtime/c/rt/channel.c`), the VM its
-// own (`vader/vm/guest_threads.vader`); under WASI they are written in Vader
+// own (`vader/vm/guest_threads.vader`); a WASM build has them written in Vader
 // (`channel_wasi.vader`).
 
 module "std/task"

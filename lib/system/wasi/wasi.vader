@@ -3,8 +3,8 @@
 // A function of an imported WIT interface returns a stream as a `WasmReadable`
 // and a future as a `WasmFuture`, the handles the host gave (`std/core`). These
 // read and wait for them, as `std/console` does for stdin; a program that reads
-// a file or stdin calls `std/fs` or `std/console` instead. Only a WASI build
-// serves them: a program that calls one builds for WASI alone.
+// a file or stdin calls `std/fs` or `std/console` instead. Only a WebAssembly
+// build serves them: a program that calls one builds for WASI or a browser alone.
 
 module "system/wasi"
 
@@ -23,7 +23,7 @@ module "system/wasi"
 @target
 export read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[*] | null
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[*] | null =
     Runtime.wasm_stream_read(stream, max, nanos)
 
@@ -33,7 +33,7 @@ read :: fn<T>(stream: WasmReadable<T>, max: i64, nanos: i64) -> T[*] | null =
 @target
 export wait :: fn<T>(future: WasmFuture<T>) -> T
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 wait :: fn<T>(future: WasmFuture<T>) -> T = Runtime.wasm_future_wait(future)
 
 /// Give `stream` back to the host before its end, which tells its writer no more
@@ -53,11 +53,11 @@ export drop :: fn<T>(future: WasmFuture<T>) -> void = drop_future(future)
 @target
 drop_stream :: fn<T>(stream: WasmReadable<T>) -> void
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 drop_stream :: fn<T>(stream: WasmReadable<T>) -> void = Runtime.wasm_stream_drop(stream)
 
 @target
 drop_future :: fn<T>(future: WasmFuture<T>) -> void
 
-@target(.Wasi)
+@target(.Wasi, .Browser)
 drop_future :: fn<T>(future: WasmFuture<T>) -> void = Runtime.wasm_future_drop(future)

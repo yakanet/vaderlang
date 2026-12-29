@@ -72,7 +72,8 @@ The C goes to `c/` beside the binary and the object files to `obj/` (none under 
 
 - An executable needs a C compiler for it, named by `--cc`, `$CC` or `ctx.cc` in a `build.vader`, and taken to target it. Without one, a file or a `vader.json` project stops.
 - `--emit=c` needs no C compiler.
-- `--target=wasi-wasm32` writes a WebAssembly component, `main.wasm`, which `wasmtime run main.wasm` or `--run` runs, and needs no C compiler. Under `--release`, `wasm-opt` (133 or later, on `PATH`) optimizes its core module at `-O2`. A build that needs wasmtime or wasm-opt and cannot start it, or finds it too old, stops before compiling. The emitter translates part of the language so far, and names what stops a build. `browser-wasm32` is planned.
+- `--target=browser-wasm32` writes `main.wasm`, `main.js`, `main.d.ts` and the folder `runtime/`, which a page serves together and starts by `main.js`; `--run` refuses it.
+- `--target=wasi-wasm32` writes a WebAssembly component, `main.wasm`, which `wasmtime run main.wasm` or `--run` runs, and needs no C compiler. Under `--release`, `wasm-opt` (133 or later, on `PATH`) optimizes its core module at `-O2`. A build that needs wasmtime or wasm-opt and cannot start it, or finds it too old, stops before compiling. The emitter translates part of the language so far, and names what stops a build.
 
 `VADER_OPT_REPORT=1` prints on stderr where an optimisation fell back to its general path, without changing the program.
 
