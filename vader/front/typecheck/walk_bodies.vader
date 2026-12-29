@@ -95,13 +95,18 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
             is AST.ImplDecl      -> {
                 // The member declarations and the checks ran in the pre-pass
                 // (`declare_and_check_impl`) so forward references resolve ;
-                // only the member bodies remain to walk here.
+                // only the member bodies remain to walk here. A refused receiver
+                // left the members undeclared, so their bodies have no types to read.
+                for_ty :: type_from_expr(decl.for_type, typed.resolved, diag_sink())
+                if is_refused_receiver(for_ty) {
+                    continue
+                }
                 typed.enclosing_impl = decl.span.hash()
                 typed.enclosing_impl_params = impl_param_ids(decl, typed)
                 for m in decl.members {
                     walk_fn_body(m, typed, diags)
                 }
-                check_inherited_bodies(decl, typed, diags)
+                check_inherited_bodies(decl, for_ty, typed, diags)
                 typed.enclosing_impl = 0
                 typed.enclosing_impl_params = Set<i32> {}
             }
@@ -147,22 +152,43 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) 
 impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> =
     impl_type_params_of(decl, typed.resolved).map((tp) -> tp.symbol.id).to_set()
 
-// Every array type shares the impls `T[] implements<T> ...` writes, and a concrete
-// array (`i32[]`, `MonType[]`) adds its own, which win for it. An element built
-// from a type parameter without being one (`T[][]`, `[T, i32][]`) would be a second
-// generic impl on arrays, overlapping `T[]` (T3090). A dynamic or fixed array is
-// seen as a slice at any depth, so the slice's impl serves it: one of its own,
-// `i32[*]` or `Box<i32[*]>`, would share the slice's entry in the impl tables
-// (T3155).
-is_refused_array_impl :: fn(t: Type) = is_partly_generic_array(t) || holds_a_kind_of_array(t)
+// Whether the impl tables have no entry for an impl on `t`. They hold it under one
+// instance or under the whole base: a partly generic type (T3090) would serve every
+// instance of its base. A dynamic or fixed array is seen as a slice at any depth, so
+// the slice's impl serves it: one of its own, `i32[*]` or `Box<i32[*]>`, would share
+// the slice's entry (T3155).
+is_refused_receiver :: fn(t: Type) = is_partly_generic(t) || holds_a_kind_of_array(t)
 
 // Whether `t` holds a dynamic or fixed array the impl tables read as a slice
 // (`slices_within`): itself or at any depth, but for the backing of a distinct
 // type, which is a type of its own.
 holds_a_kind_of_array :: fn(t: Type) = !equals_type(slices_within(t), t)
 
-is_partly_generic_array :: fn(t: Type) =
-    t is ArrayType && t.element !is TypeParamType && type_contains_type_param(t)
+// Whether `t` stands for some instances of its base only: an argument is built from a
+// type parameter without being one (`T[][]`, `Box<T[]>`), is fixed beside one
+// (`Map<string, V>`), or repeats one (`Pair<T, T>`).
+is_partly_generic :: fn(t: Type) -> bool {
+    if !type_contains_type_param(t) {
+        return false
+    }
+    // @partial: the other types hold no arguments an impl is looked up by.
+    return @partial match t {
+        is ArrayType              -> t.element !is TypeParamType
+        is StructType | TraitType -> !are_distinct_params(t.args)
+        _                         -> false
+    }
+}
+
+// Whether each of `args` is a type parameter, no two the same.
+are_distinct_params :: fn(args: Type[]) -> bool {
+    seen :: Set<i32> {}
+    for arg in args {
+        if arg !is TypeParamType || !seen.add(arg.symbol.id) {
+            return false
+        }
+    }
+    return true
+}
 
 // The parameters of `implements<...>` that `for_ty` does not mention (T3117). A
 // use of the impl binds its parameters from the type it is used at, so nothing
@@ -195,6 +221,14 @@ register_impl_self :: fn(id: AST.ImplDecl, for_ty: Type, typed: TypedProgram) ->
     typed.resolved.alias_types[alias.id] = for_ty
 }
 
+// What to write instead of an impl on the partly generic `t`.
+partly_generic_advice :: fn(t: Type) -> string {
+    if t is ArrayType {
+        return "write the impl on `T[]` or on a concrete array"
+    }
+    return "give each argument a type parameter of its own, or write the impl on one instance"
+}
+
 // Declare the members of an impl block of this module and check it: the member
 // parameter types, the impl diagnostics. Runs in `walk_bodies`' pre-pass so a
 // forward reference from an earlier fn body resolves. The impl tables are not
@@ -213,12 +247,12 @@ declare_and_check_impl :: fn(
         diags.push(typecheck_error(.ArrayImplNotOnSlice, id.for_type.span, detail))
         return
     }
-    if is_partly_generic_array(for_ty) {
+    if is_partly_generic(for_ty) {
         diags.push(
             typecheck_error(
-                .ArrayImplPartlyGeneric,
+                .ImplPartlyGeneric,
                 id.for_type.span,
-                "`${display_type(for_ty)}` (write the impl on `T[]` or on a concrete array)",
+                "`${display_type(for_ty)}` (${partly_generic_advice(for_ty)})",
             ),
         )
         return
@@ -394,13 +428,17 @@ member_diags :: fn(m: AST.FnDecl, diags: Diagnostic[*]) -> Diagnostic[*] {
 // of the trait. A type test its instances cannot tell apart is T3087, since the
 // trait's parameters erase nothing there (`default_body_params`), and the fields it
 // walks are held to the bound of their loop (`check_inherited_fields`).
-check_inherited_bodies :: fn(impl_: AST.ImplDecl, typed: TypedProgram, diags: Diagnostic[*]) -> void {
+check_inherited_bodies :: fn(
+    impl_: AST.ImplDecl,
+    for_ty: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
     if !impl_.members.any_match((m) -> m.inherits != null) {
         return
     }
     trait_sym :: impl_trait_symbol(impl_, typed.resolved) else return
     owner :: typed.trait_decl_owners[trait_sym.id] else typed.resolved
-    for_ty :: type_from_expr(impl_.for_type, typed.resolved, [])
     args :: registered_trait_args(impl_, trait_sym, for_ty, typed.resolved, typed)
     bindings :: trait_param_bindings(trait_sym, args, for_ty, typed)
     for m in impl_.members {

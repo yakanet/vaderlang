@@ -112,8 +112,8 @@ ImplShape :: struct {
 // compared : nothing proves that no type implements both. An impl on a concrete
 // instance (`Wrapper<MonType>`) is not one of them: it wins over the generic impl
 // for that instance. A blanket over a bare `T` stays out too (a type's own impl
-// wins over it) and so does an array receiver over anything but a bare `T`, which
-// T3090 refuses. True when reported ; the impl is recorded otherwise.
+// wins over it) and so does a partly generic receiver, which T3090 refuses. True when
+// reported ; the impl is recorded otherwise.
 reject_overlapping_impl :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
@@ -122,10 +122,7 @@ reject_overlapping_impl :: fn(
     by_base: Map<string, ImplShape[*]>,
     diags: Diagnostic[*],
 ) -> bool {
-    if for_ty is TypeParamType {
-        return false
-    }
-    if for_ty is ArrayType && for_ty.element !is TypeParamType {
+    if for_ty is TypeParamType || is_partly_generic(for_ty) {
         return false
     }
     if !type_contains_type_param(for_ty) && !any_contains_type_param(args) {

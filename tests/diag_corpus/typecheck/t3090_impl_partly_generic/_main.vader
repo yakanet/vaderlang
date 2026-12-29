@@ -1,0 +1,45 @@
+// T3090: an impl on some instances only of a generic type, which would serve them all:
+// `Pair<string, V>` would hand a `Pair<i32, i32>` to a body reading a `string`. One on
+// every instance and one on a single instance are accepted.
+module "snippet"
+
+Pair :: struct<K, V> { key: K, value: V }
+Box :: struct<T> { value: T }
+Source :: trait<T> { next_value :: fn(self) -> T }
+
+Label :: trait { label :: fn(self) -> string }
+Size :: trait { size :: fn(self) -> i64 }
+Same :: trait { same :: fn(self) -> bool }
+
+// An argument fixed beside a parameter.
+Pair<string, V> implements<V> Size {
+    size :: fn(self) -> i64 = self.key.byte_len()
+}
+
+// One parameter for two arguments.
+Pair<T, T> implements<T: Equals> Same {
+    same :: fn(self) -> bool = self.key == self.value
+}
+
+// An argument built from a parameter.
+Box<T[]> implements<T> Size {
+    size :: fn(self) -> i64 = self.value.len()
+}
+
+Source<T[]> implements<T> Size {
+    size :: fn(self) -> i64 = self.next_value().len()
+}
+
+Pair<B, A> implements<A, B> Label {
+    label :: fn(self) -> string = "a pair"
+}
+
+Pair<string, i32> implements Label {
+    label :: fn(self) -> string = self.key
+}
+
+main :: fn() -> i32 {
+    named :: Pair<string, i32> { .key = "a", .value = 1 }
+    other :: Pair<i32, i32> { .key = 7, .value = 1 }
+    return i32(named.label().byte_len() + other.label().byte_len())
+}

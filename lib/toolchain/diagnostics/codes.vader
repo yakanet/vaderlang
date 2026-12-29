@@ -112,7 +112,7 @@ export TypecheckCode :: enum(CodeInfo) {
     IsTestOnSharedInstance          { .id = "T3087", .message = "the instances of a generic that share one body cannot be told apart" },
     NotIterable                     { .id = "T3088", .message = "not iterable" },
     AmbiguousLiteralInUnion         { .id = "T3089", .message = "literal could take several members of the union" },
-    ArrayImplPartlyGeneric          { .id = "T3090", .message = "an impl on an array has a partly generic element" },
+    ImplPartlyGeneric               { .id = "T3090", .message = "an impl is on a partly generic type" },
     StaticMemberOnValue             { .id = "T3091", .message = "a static member is called on a type, not on a value" },
     InstanceMemberOnType            { .id = "T3092", .message = "an instance member is called on a value, not on a type" },
     StaticMemberNotCalled           { .id = "T3093", .message = "a static member is called, not taken as a value" },

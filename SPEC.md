@@ -2130,7 +2130,17 @@ Wrapper<MonType> implements Poke {      // wins for `Wrapper<MonType>` alone
 - Every route to the impl agrees: a method call, a bounded type parameter, a trait-typed value, an instance built in a generic body (`fn<T>(x: T) -> Wrapper<T>` called with a `MonType`).
 - It replaces only the generic impls of its trait at arguments that can coincide with its own: `MonType[] implements Into<Label>` leaves `T[] implements<T> Into<Iterator<T>>` to an array of `MonType`. The base's other traits still reach the instance through their generic impls.
 
-An array type takes impls on `T[]` and on a concrete array (`i32[] implements Tag`). An impl on a partly generic array (`T[][]`, `[T, i32][]`) is an error.
+An impl on a generic type is written for every instance its bounds admit, or for a single one. One that fixes only some of the arguments is an error:
+
+```vader
+Map<K, V> implements<K: Display, V> Tag { ... }      // every instance whose K is Display
+Map<string, i32> implements Tag { ... }              // that instance alone
+Map<string, V> implements<V> Tag { ... }             // error: K is fixed, V is not
+Pair<T, T> implements<T> Tag { ... }                 // error: one parameter for two arguments
+Wrapper<T[]> implements<T> Tag { ... }               // error: an argument built from a parameter
+```
+
+An array type follows the same rule: `T[]` and a concrete array (`i32[] implements Tag`) take impls, a partly generic array (`T[][]`, `[T, i32][]`) does not.
 
 #### Several impls of one trait
 
