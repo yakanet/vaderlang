@@ -10,6 +10,13 @@ xattr -d com.apple.quarantine vader-darwin-arm64/vader
 
 The binary is not signed: `xattr` lifts the quarantine macOS puts on a downloaded file. `vader build` uses the C compiler of the Xcode command line tools (`xcode-select --install`).
 
+To type `vader` from any folder, put this one where it will stay and add it to your `PATH`, then open a new terminal:
+
+```sh
+mv vader-darwin-arm64 ~/vader
+echo 'export PATH="$HOME/vader:$PATH"' >> ~/.zshrc
+```
+
 ## Linux
 
 For x86-64, with glibc 2.34 or later (Ubuntu 22.04, Debian 12, RHEL 9 and later).
@@ -20,6 +27,15 @@ tar -xzf vader-linux-x64.tar.gz
 ```
 
 `vader build` uses `cc`: install gcc or clang.
+
+To type `vader` from any folder, put this one where it will stay and add it to your `PATH`, then open a new terminal:
+
+```sh
+mv vader-linux-x64 ~/vader
+echo 'export PATH="$HOME/vader:$PATH"' >> ~/.bashrc
+```
+
+A shell other than bash has its own file: `~/.zshrc` for zsh.
 
 ## Windows
 
@@ -36,9 +52,31 @@ tar -xf vader-windows-x64.zip
 winget install BrechtSanders.WinLibs.MCF.UCRT
 ```
 
+To type `vader` from any folder, put this one where it will stay and add it to the `Path` of your account, then open a new terminal:
+
+```powershell
+Move-Item vader-windows-x64 $HOME\vader
+$path = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', "$path;$HOME\vader", 'User')
+```
+
+The same setting is in the Start menu, under "Edit environment variables for your account".
+
 ## Keep the folder whole
 
-`vader` finds its library and its C runtime in the folder beside it: move the folder, not the binary alone, and add it to your `PATH`. To keep the binary elsewhere, set `VADER_HOME` to the folder.
+`vader` finds its library and its C runtime in the folder beside it: move the folder, not the binary alone. If the binary has to be elsewhere, set `VADER_HOME` to the folder, on macOS and Linux in the file that sets your `PATH`:
+
+```sh
+export VADER_HOME="$HOME/vader"
+```
+
+and on Windows with `setx`, which new terminals read:
+
+```powershell
+setx VADER_HOME "$HOME\vader"
+```
+
+`vader doctor` says which folder is used.
 
 ## Build from source
 
