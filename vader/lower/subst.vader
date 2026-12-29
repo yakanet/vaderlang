@@ -143,13 +143,13 @@ merge_subst :: fn(base: Substitution, extra: Substitution) -> Substitution {
 
 // Each of `entry`'s type parameters bound to what it takes on the instance whose
 // arguments are `args`.
-build_impl_subst :: fn(entry: ImplEntry, args: Type[*]) -> Substitution =
+build_impl_subst :: fn(entry: ImplEntry, args: Type[]) -> Substitution =
     substitution_of(impl_param_bindings(entry, args))
 
 // The type each of `entry`'s type parameters takes on the instance whose arguments
 // are `args` : a parameter binds to its own argument at whatever position or depth
 // the impl writes it (`Pair<B, A> implements<A, B>`, `Wrapper<T[]> implements<T>`).
-impl_param_bindings :: fn(entry: ImplEntry, args: Type[*]) -> Map<i32, Type> {
+impl_param_bindings :: fn(entry: ImplEntry, args: Type[]) -> Map<i32, Type> {
     written :: entry.for_type
     if written is StructType {
         return impl_bindings_at(entry, mk_struct(written.symbol, args))
@@ -165,7 +165,7 @@ impl_param_bindings :: fn(entry: ImplEntry, args: Type[*]) -> Map<i32, Type> {
 /// parameter of a generic impl is mapped, so the substitution is empty exactly
 /// when the impl is concrete (`ImplEntry.is_generic` false).
 build_impl_mixed_subst :: fn(
-    impls: ImplRegistry, entry: ImplEntry, impl_typed: TypedProgram, args: Type[*],
+    impls: ImplRegistry, entry: ImplEntry, impl_typed: TypedProgram, args: Type[],
 ) -> Substitution {
     bindings :: impl_param_bindings(entry, args)
     kept :: Map<i32, Type> {}

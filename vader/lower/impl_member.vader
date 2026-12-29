@@ -26,7 +26,7 @@ UfcsMember :: struct {
     /// can prepare each one for its slot (`helpers::lower_call_args`).
     /// Sourced from `impl_member_arg_types` ; empty when the member's signature
     /// isn't in the frontend table, and callers then pass their args through as-is.
-    arg_types: Type[*] = []
+    arg_types: Type[] = []
     /// The primitive operation the member only forwards its parameters to
     /// (`forwarding_of`) ; a call to it is the operation.
     forwarding: Forwarding | null = null
@@ -267,7 +267,7 @@ build_ufcs_member :: fn(
 /// @param is_identity  whether the member returns its receiver unchanged.
 /// @param arg_types    its arguments' types, receiver excluded.
 ufcs_member_named :: fn(
-    ctx: FnLowerCtx, mangled: string, is_identity: bool, arg_types: Type[*],
+    ctx: FnLowerCtx, mangled: string, is_identity: bool, arg_types: Type[],
 ) -> UfcsMember = UfcsMember {
     .symbol = named_fn_symbol(ctx, mangled),
     .is_identity,
@@ -302,7 +302,7 @@ impl_member_arg_types :: fn(
     recv_type: Type,
     member: FnDecl,
     entry: ImplEntry,
-) -> Type[*] {
+) -> Type[] {
     entry_typed :: ctx.project.typed.modules[ctx.project.loaded.entry] else return []
     candidates :: impl_candidates(entry_typed, recv_type, member.name)
     if candidates.len() == 0 {
@@ -388,7 +388,7 @@ virtual_call :: fn(
     args: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[*] = [],
+    param_types: Type[] = [],
 ) -> LoweredVirtualCall {
     ctx.project.virtually_dispatched_traits.add(trait_key)
     surface_array_variants(ctx, receiver.type, trait_key, method)

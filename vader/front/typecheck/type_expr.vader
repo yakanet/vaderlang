@@ -259,7 +259,7 @@ substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> T
 // instance is an `Iterator` over a `Stop`.
 instantiate_named :: fn(
     target: Symbol,
-    args: Type[*],
+    args: Type[],
     span: Span,
     resolved: ResolvedModule,
     diags: Diagnostic[*],
@@ -269,7 +269,7 @@ instantiate_named :: fn(
     return instance
 }
 
-instance_of_named :: fn(target: Symbol, args: Type[*], resolved: ResolvedModule) -> Type {
+instance_of_named :: fn(target: Symbol, args: Type[], resolved: ResolvedModule) -> Type {
     instance :: alias_instance(target, args, resolved) else return type_from_symbol(target, args)
     return through_trait_aliases(instance, resolved)
 }
@@ -540,7 +540,7 @@ export is_value_only_type :: fn(t: Type) -> bool {
 /// @return      unresolved when the symbol names a value, not a type ; for an
 ///              enum or a type alias, a `StructType` standing for its name, which
 ///              the declaration's own type replaces.
-type_from_symbol :: fn(sym: Symbol, args: Type[*]) -> Type {
+type_from_symbol :: fn(sym: Symbol, args: Type[]) -> Type {
     // @partial: only the type-introducing kinds below map to a Type; every other
     // SymbolKind (Fn, Local, Param, ...) names a value, not a type -> unresolved.
     @partial match sym.kind {

@@ -103,7 +103,7 @@ check_module_impl_coherence :: fn(
 // An impl met so far, as the overlap check compares it.
 ImplShape :: struct {
     for_ty: Type
-    args:   Type[*]
+    args:   Type[]
     span:   Span
 }
 
@@ -118,7 +118,7 @@ reject_overlapping_impl :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
     trait_key: string,
-    args: Type[*],
+    args: Type[],
     by_base: Map<string, ImplShape[*]>,
     diags: Diagnostic[*],
 ) -> bool {

@@ -226,7 +226,7 @@ unify_params :: fn(pattern: Type, concrete: Type, bindings: Map<i32, Type>, ctx:
 //      element: covers generic impls whose recorded args are still
 //      type-params, plus the `T[] -> Iterator<T>` coercion that has no
 //      impl decl. Returns `null` when no source resolves.
-trait_concrete_args :: fn(tt: TraitType, concrete: Type, ctx: FnLowerCtx) -> Type[*] | null {
+trait_concrete_args :: fn(tt: TraitType, concrete: Type, ctx: FnLowerCtx) -> Type[] | null {
     if concrete is TraitType {
         if trait_key_of(concrete.symbol) == trait_key_of(tt.symbol) {
             return concrete.args
@@ -253,7 +253,7 @@ trait_concrete_args :: fn(tt: TraitType, concrete: Type, ctx: FnLowerCtx) -> Typ
 // subst. Concrete whatever the arguments: an inlined body is never shared, so
 // erasing its references would only lose the types its values have. Null when an
 // argument stays a free type parameter (the caller bails to the boxed path).
-subst_from_concrete :: fn(fn_decl: AST.FnDecl, owner_typed: TypedProgram, args: Type[*]) -> Substitution | null {
+subst_from_concrete :: fn(fn_decl: AST.FnDecl, owner_typed: TypedProgram, args: Type[]) -> Substitution | null {
     concrete :: instance_types(args)
     if !all_concrete(concrete) { return null }
     return build_concrete_subst(fn_decl.type_params, concrete, owner_typed)

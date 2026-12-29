@@ -311,8 +311,8 @@ try_fold_type_of :: fn(
 }
 
 // The type arguments of a resolved intrinsic type argument: a struct's or a
-// trait's, else empty. Read-only : they are borrowed straight from the type.
-type_args_of :: fn(arg_or_null: Type | null) -> Type[*] {
+// trait's, else empty.
+type_args_of :: fn(arg_or_null: Type | null) -> Type[] {
     if arg_or_null is null { return [] }
     ty :: arg_ty_or_unresolved(arg_or_null)
     if ty is StructType { return ty.args }

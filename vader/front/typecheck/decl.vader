@@ -189,7 +189,7 @@ declare_named_with_args :: fn(
     sym: Symbol,
     type_params: AST.TypeParam[],
     typed: TypedProgram,
-    mk: fn(Symbol, Type[*]) -> Type,
+    mk: fn(Symbol, Type[]) -> Type,
 ) -> void {
     args :: declared_type_args(type_params, typed) else return
     typed.decl_types[sym.id] = mk(sym, args)

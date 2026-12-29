@@ -92,7 +92,7 @@ export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Typ
 }
 
 // None as `void`, one value as itself, several as a tuple.
-combined_result :: fn(results: Type[*]) -> Type {
+combined_result :: fn(results: Type[]) -> Type {
     if results.len() == 0 {
         return TY_VOID
     }

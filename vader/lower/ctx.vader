@@ -392,7 +392,7 @@ MemberInstance :: struct {
     /// The receiver the impl is written for.
     target:    Type
     /// The type each of the member's own type parameters takes, in order.
-    type_args: Type[*]
+    type_args: Type[]
     /// The type each type parameter takes, the member's own and the impl's.
     bindings:  Map<i32, Type>
     mangled:   string
@@ -405,7 +405,7 @@ MemberInstance :: struct {
 /// downstream consumers (bytecode emit, vtable build) can route by id.
 GenericFnInstance :: struct {
     fn_symbol:    Symbol
-    type_args:    Type[*]
+    type_args:    Type[]
     mangled:      string
     owner_module: string
     /// `<fn_symbol.id>::<mangle suffix>`: what tells two instances apart, in

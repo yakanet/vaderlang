@@ -263,7 +263,7 @@ export ImplMethod :: struct {
     /// defaults filled : what tells two impls of one trait on one receiver apart
     /// (`Add<f64>`, `Add<Vec2>`).
     trait_key:    string = ""
-    trait_args:   Type[*] = []
+    trait_args:   Type[] = []
     /// That trait's declaration: `trait_key` is its `trait_key_of`, ; null for a
     /// method no impl declares. A union receiver dispatches through it
     /// (`union_dispatch_traits`).
@@ -321,8 +321,8 @@ export ImplTables :: struct {
     /// `Vec2 implements Add<f64>` beside `Add<Vec2>` two lists. Read by
     /// `unify_struct_to_trait_infer` so a generic fn parametrised by
     /// `fn<T>(g: Greeter<T>)` called as `f(Hello {})` can bind T -> i32.
-    struct_trait_args: Map<string, Map<string, Type[*][*]>> =
-        Map<string, Map<string, Type[*][*]>> {}
+    struct_trait_args: Map<string, Map<string, Type[][*]>> =
+        Map<string, Map<string, Type[][*]>> {}
 
     /// `impl_base_key` -> each generic impl of that base, with the bounds it puts
     /// on the type's arguments ; an impl for a type without arguments puts no

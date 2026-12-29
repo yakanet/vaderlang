@@ -82,9 +82,9 @@ export clone_import_targets :: fn(t: ImportTargetTable) -> ImportTargetTable = I
 }
 
 clone_trait_args :: fn(
-    m: Map<string, Map<string, Type[*][*]>>,
-) -> Map<string, Map<string, Type[*][*]>> {
-    out :: Map<string, Map<string, Type[*][*]>> {}
+    m: Map<string, Map<string, Type[][*]>>,
+) -> Map<string, Map<string, Type[][*]>> {
+    out :: Map<string, Map<string, Type[][*]>> {}
     for [k, by_trait] in m {
         out[k] = by_trait.clone_lists()
     }
@@ -160,9 +160,9 @@ guards_added :: fn(after: SharedGuards, before: SharedGuards) -> SharedGuards = 
 
 // What a stage added to the impl tables `before` to make `after`.
 impl_tables_added :: fn(after: ImplTables, before: ImplTables) -> ImplTables {
-    trait_args :: Map<string, Map<string, Type[*][*]>> {}
+    trait_args :: Map<string, Map<string, Type[][*]>> {}
     for [key, by_trait] in after.struct_trait_args {
-        grown :: appended(by_trait, before.struct_trait_args[key] else Map<string, Type[*][*]> {})
+        grown :: appended(by_trait, before.struct_trait_args[key] else Map<string, Type[][*]> {})
         if !grown.is_empty() {
             trait_args[key] = grown
         }
@@ -199,7 +199,7 @@ add_impl_tables :: fn(into: ImplTables, c: ImplTables) -> void {
     append_lists(into.struct_implemented_traits, c.struct_implemented_traits)
     append_lists(into.struct_traits_by_sym, c.struct_traits_by_sym)
     for [key, by_trait] in c.struct_trait_args {
-        held :: into.struct_trait_args[key] else Map<string, Type[*][*]> {}
+        held :: into.struct_trait_args[key] else Map<string, Type[][*]> {}
         append_lists(held, by_trait)
         into.struct_trait_args[key] = held
     }

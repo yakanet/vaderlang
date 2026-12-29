@@ -118,7 +118,7 @@ instance_symbol :: fn(fn_sym: Symbol, mangled: string) -> Symbol = Symbol {
 // declared `module "..."` name) feeds the mangle, not the filesystem id, so the
 // name matches the surfaced decl's: falling back to the id when the lookup misses.
 register_fn_instance_mangle :: fn(
-    ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[*],
+    ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[],
 ) -> string {
     owner_module :: fn_sym.module
     display :: lookup_module_display_path(ctx, owner_module)

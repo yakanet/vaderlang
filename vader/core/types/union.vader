@@ -114,7 +114,7 @@ joined_ranges :: fn(a: RangeType | null, b: RangeType) -> RangeType {
 // module-qualified name, then by `canonical_key` : a union's order never depends
 // on the order its variants arrived in, and on symbol ids, which an unrelated edit
 // shifts, only between two that qualify alike.
-sort_by_display_key :: fn(types: Type[*]) -> Type[*] {
+sort_by_display_key :: fn(types: Type[]) -> Type[] {
     // `T | null` and its kind are most of the unions built here ; at two
     // variants the index detour buys nothing.
     //

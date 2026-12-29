@@ -60,7 +60,7 @@ export scalarise_value_returns :: fn(p: CFGProject) -> CFGProject {
 /// What one scalarised function hands back.
 ReturnShape :: struct {
     /// The values that cross, tag excluded.
-    elements: Type[*]
+    elements: Type[]
     /// The struct each call site rebuilds from them, or null for a tuple: whose
     /// elements ARE the value and need no object. Doubles as "carries a tag".
     rebuilt: Type | null
@@ -115,7 +115,7 @@ choose_functions :: fn(
 
 // Every `return` hands back the scalarised values instead of one object: the
 // tuple's elements, or (when `nullable`) the tag then the struct's fields.
-rewrite_callee :: fn(f: CFGFunction, elements: Type[*], nullable: bool) -> CFGFunction {
+rewrite_callee :: fn(f: CFGFunction, elements: Type[], nullable: bool) -> CFGFunction {
     locals: CFGLocal[*]: []
     locals.push_all(f.locals)
     new_blocks: BasicBlock[*]: []

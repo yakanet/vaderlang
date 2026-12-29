@@ -149,7 +149,7 @@ lower_intrinsic_member :: fn(
 
 // The types the operation `op` reads its operands at : the copying operations'
 // only (`array_op`).
-copied_operand_types :: fn(op: ArrayOp, signature: FnType) -> Type[*] {
+copied_operand_types :: fn(op: ArrayOp, signature: FnType) -> Type[] {
     if op != .PushAll && op != .CopyTo {
         return []
     }

@@ -182,12 +182,11 @@ record_struct_trait_args :: fn(
     tables: ImplTables,
     for_ty: Type,
     trait_key: string,
-    // Mutable because that is what `struct_trait_args` stores.
-    args: Type[*],
+    args: Type[],
 ) -> void {
     per_struct :: tables.struct_trait_args.get_or_put_with(
         impl_side_key(for_ty),
-        () -> Map<string, Type[*][*]> {},
+        () -> Map<string, Type[][*]> {},
     )
     lists :: per_struct.get_or_put_with(trait_key, () -> [])
     // Two impls with equal arguments are R2030 : the list keeps one.

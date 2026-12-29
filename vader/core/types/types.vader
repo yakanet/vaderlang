@@ -32,7 +32,7 @@ export PrimitiveType :: struct {
 
 export StructType :: struct {
     symbol: Symbol
-    args:   Type[*]
+    args:   Type[]
 }
 
 export EnumType :: struct {
@@ -87,16 +87,16 @@ export RangeType :: struct {
 
 export TraitType :: struct {
     symbol:    Symbol
-    args:      Type[*]
+    args:      Type[]
 }
 
 export UnionType :: struct {
     /// Canonical : sorted by `display_type` output, deduped.
-    variants: Type[*]
+    variants: Type[]
 }
 
 export FnType :: struct {
-    params:      Type[*]
+    params:      Type[]
     return_type: Type
     /// The parameters this signature quantifies over : each use instantiates them
     /// afresh. Empty for a monomorphic signature, and for an instance.
@@ -114,7 +114,7 @@ export ArrayType :: struct {
 
 export TupleType :: struct {
     /// Heterogeneous fixed-arity sequence (>= 2 elements).
-    elements: Type[*]
+    elements: Type[]
 }
 
 export TypeParamType :: struct {
@@ -208,11 +208,11 @@ export mk_primitive :: fn(name: string) -> Type {
 }
 
 /// A nominal struct type.
-export mk_struct :: fn(symbol: Symbol, args: Type[*]) -> Type =
+export mk_struct :: fn(symbol: Symbol, args: Type[]) -> Type =
     StructType { .symbol, .args }
 
 /// A trait type, instantiated at `args`.
-export mk_trait :: fn(symbol: Symbol, args: Type[*]) -> Type =
+export mk_trait :: fn(symbol: Symbol, args: Type[]) -> Type =
     TraitType { .symbol, .args }
 
 /// Distinct (newtype) over `backing`, see `DistinctType`. `backing` is a
@@ -236,17 +236,17 @@ export mk_fixed_array :: fn(element: Type, length: i64) -> Type = ArrayType {
 ///
 /// @param src  the fn type before the receiver is dropped ; it has one at least.
 export mk_fn_drop_self :: fn(src: FnType) -> FnType = FnType {
-    .params      = src.params[1..<src.params.len()].clone(),
+    .params      = src.params[1..<src.params.len()],
     .return_type = src.return_type,
     .type_params = src.type_params,
 }
 
 /// A tuple type, one element type per position.
-export mk_tuple :: fn(elements: Type[*]) -> Type = TupleType { .elements }
+export mk_tuple :: fn(elements: Type[]) -> Type = TupleType { .elements }
 
 /// A function type, quantified over `type_params` when it is generic.
 export mk_fn :: fn(
-    params: Type[*], return_type: Type, type_params: TypeParamType[*] = [],
+    params: Type[], return_type: Type, type_params: TypeParamType[*] = [],
 ) -> FnType = FnType {
     .params,
     .return_type,
@@ -256,7 +256,7 @@ export mk_fn :: fn(
 /// The parameter types of a callee's fn type.
 ///
 /// @param callee_type  the callee's type ; anything but a fn type has none.
-export param_types_of :: fn(callee_type: Type | null) -> Type[*] {
+export param_types_of :: fn(callee_type: Type | null) -> Type[] {
     if callee_type is FnType {
         return callee_type.params
     }
@@ -265,7 +265,7 @@ export param_types_of :: fn(callee_type: Type | null) -> Type[*] {
 
 /// Raw union constructor. Callers that need flattening + dedup must go
 /// through `union_of` (`union.vader`).
-export mk_union :: fn(variants: Type[*]) -> Type = UnionType { .variants }
+export mk_union :: fn(variants: Type[]) -> Type = UnionType { .variants }
 
 export mk_type_param :: fn(symbol: Symbol) -> Type = TypeParamType { .symbol }
 
@@ -750,7 +750,7 @@ export type_list_equals :: fn(a: Type[], b: Type[]) -> bool {
 /// `union_variants(t) else [t]` reads any type as its list of variants.
 ///
 /// @param t  the type to read.
-export union_variants :: fn(t: Type) -> Type[*] | null {
+export union_variants :: fn(t: Type) -> Type[] | null {
     if t is UnionType { return t.variants }
     return null
 }
@@ -759,15 +759,14 @@ export union_variants :: fn(t: Type) -> Type[*] | null {
 /// an array's element. Empty for any other type.
 ///
 /// @param t  the implementing type.
-export type_arguments :: fn(t: Type) -> Type[*] {
+export type_arguments :: fn(t: Type) -> Type[] {
     if t is StructType {
         return t.args
     }
     if t is ArrayType {
         return [t.element]
     }
-    no_arguments: Type[*]: []
-    return no_arguments
+    return []
 }
 
 /// The suffix that writes the kind of `t`: `[]`, `[*]` or `[N]`.
@@ -924,7 +923,7 @@ export instance_type :: fn(t: Type) -> Type = slices_within(t)
 /// generic instance goes through it.
 ///
 /// @param args  the concrete type arguments.
-export instance_types :: fn(args: Type[*]) -> Type[*] = slices_within_each(args)
+export instance_types :: fn(args: Type[]) -> Type[] = slices_within_each(args)
 
 /// The slice two kinds of one array meet in (`i32[*]` and `i32[2]` meet in `i32[]`),
 /// where a value may be either: the arms of an `if`, two bindings of one type
@@ -971,7 +970,7 @@ export slices_within :: fn(t: Type) -> Type {
 ///
 /// @param types  any types.
 /// @return       `types` itself when none holds a dynamic or fixed array.
-export slices_within_each :: fn(types: Type[*]) -> Type[*] {
+export slices_within_each :: fn(types: Type[]) -> Type[] {
     if !holds_dynamic_or_fixed_array(types) {
         return types
     }

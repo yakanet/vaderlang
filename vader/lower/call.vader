@@ -343,7 +343,7 @@ array_op :: fn(
     operands: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[*],
+    param_types: Type[],
 ) -> LoweredExpr = match op {
     .Len        -> LoweredArrayLen { .span, .type, .target = operands[0] }
     .Push       -> LoweredArrayPush {
@@ -363,7 +363,7 @@ array_intrinsic :: fn(
     args: LoweredExpr[*],
     type: Type,
     span: Span,
-    param_types: Type[*],
+    param_types: Type[],
 ) -> LoweredIntrinsicCall = LoweredIntrinsicCall {
     .span,
     .type,

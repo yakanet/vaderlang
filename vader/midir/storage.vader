@@ -227,9 +227,9 @@ SlotTypes :: struct {
     plain_fields:    Map<i32, CFGStructField[*]> = Map<i32, CFGStructField[*]> {}
     callees:         CalleeLookup = CalleeLookup {}
     /// Parameter types of each function, at its position in `callees`.
-    function_params: Type[*][*] = []
+    function_params: Type[][*] = []
     /// Parameter types of each import, at its position in `callees`.
-    import_params:   Type[*][*] = []
+    import_params:   Type[][*] = []
 }
 
 /// Note the fields of the struct `d` lays out.
@@ -260,7 +260,7 @@ note_params :: fn(
     slots: SlotTypes,
     mangled: string,
     symbol: Symbol | null,
-    params: Type[*],
+    params: Type[],
     is_import: bool,
 ) -> void {
     if is_import {
@@ -276,7 +276,7 @@ note_params :: fn(
 /// none when the project declares it nowhere.
 ///
 /// @param callee  the symbol the call names.
-params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[*] {
+params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[] {
     function :: function_called(slots.callees, callee)
     if function != null {
         return slots.function_params[function]
@@ -290,7 +290,7 @@ params_of :: fn(slots: SlotTypes, callee: Symbol) -> Type[*] {
 /// lays them out ; none when no layout is known.
 ///
 /// @param t  the literal's type.
-literal_slots :: fn(slots: SlotTypes, t: Type) -> Type[*] {
+literal_slots :: fn(slots: SlotTypes, t: Type) -> Type[] {
     tuple :: tuple_backing(t)
     if tuple != null {
         return tuple.elements

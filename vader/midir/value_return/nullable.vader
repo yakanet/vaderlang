@@ -30,7 +30,7 @@ import "vader/midir"
 /// qualify.
 NullableReturn :: struct {
     /// Field types of the struct, in the order they cross.
-    fields: Type[*]
+    fields: Type[]
     /// The struct type itself, for the rebuild at each call site.
     struct_type: Type
 }

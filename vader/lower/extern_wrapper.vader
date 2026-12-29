@@ -902,8 +902,8 @@ c_result_of :: fn(entry: MonoEntry, typed: TypedProgram, call_result: Type) -> T
 
 // C's own parameters for `entry`, whose parameters are `params`: a copied output
 // is the pointer C writes (`extern_c_shape`).
-c_params_of :: fn(entry: MonoEntry, typed: TypedProgram, params: LoweredParam[]) -> Type[*] {
-    declared: Type[*]: params.map((p) -> p.type).collect()
+c_params_of :: fn(entry: MonoEntry, typed: TypedProgram, params: LoweredParam[]) -> Type[] {
+    declared: Type[]: params.map((p) -> p.type).collect()
     sym :: entry.symbol else return declared
     shape :: typed.extern_c_types[sym.id] else return declared
     if shape is FnType {

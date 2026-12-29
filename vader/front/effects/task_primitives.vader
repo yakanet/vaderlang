@@ -139,7 +139,7 @@ PrimitiveReading :: struct {
     fields: Map<string, StructFieldInfo>
     decl: AST.FnDecl
     /// The types of the parameters of `decl`.
-    params: Type[*]
+    params: Type[]
     typed: TypedProgram
     fault: string = ""
 }

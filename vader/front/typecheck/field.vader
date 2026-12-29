@@ -435,7 +435,7 @@ TypeMember :: struct {
     decl: AST.FnDecl
     trait_key: string
     /// The trait's arguments : the bound's for a type parameter, the impl's else.
-    trait_args: Type[*] = []
+    trait_args: Type[] = []
     /// A dispatch by the tag of a union or a trait value was refused, and reported
     /// (`union_trait_member`, `trait_value_member`) : the use site types `?` and
     /// says nothing more about it.
@@ -1663,10 +1663,10 @@ find_trait_id :: fn(key: string, typed: TypedProgram) -> i32 | null {
 // fewer than the trait declares. A `Self` default resolves to `TY_SELF` here ;
 // the caller's `substitute_self(target_ty)` then maps it to the receiver type.
 pad_trait_default_args :: fn(
-    args: Type[*],
+    args: Type[],
     tps: AST.TypeParam[],
     resolved: ResolvedModule,
-) -> Type[*] {
+) -> Type[] {
     if args.len() >= tps.len() {
         return args
     }

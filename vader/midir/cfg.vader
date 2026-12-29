@@ -57,7 +57,7 @@ export CFGFunction :: struct {
     /// composite still IS, and a caller that needs the object rebuilds it from
     /// these. The bytecode signature is what carries the arity to the backends,
     /// and it is built from this list when it is set.
-    scalarised_results: Type[*] = []
+    scalarised_results: Type[] = []
 }
 
 /// The closest span a function has: a `CFGFunction` carries none of its own, so
@@ -362,7 +362,7 @@ export InstrVirtualCall :: struct {
     args:       LocalId[*]
     type:       Type
     /// `LoweredVirtualCall.param_types`: what each arg's slot declares.
-    param_types: Type[*]
+    param_types: Type[]
 }
 
 export InstrFieldGet :: struct {
@@ -568,7 +568,7 @@ export InstrIntrinsic :: struct {
     name:        string
     args:        LocalId[*]
     /// `LoweredIntrinsicCall.param_types`, which the arguments are held as.
-    param_types: Type[*] = []
+    param_types: Type[] = []
 }
 
 /// Local-to-local copy. Surfaces in lowered constructs like

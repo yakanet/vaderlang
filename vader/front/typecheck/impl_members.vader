@@ -316,7 +316,7 @@ trait_param_types :: fn(
     trait_method: AST.FnDecl | null,
     trait_type: TraitType | null,
     typed: TypedProgram,
-) -> Type[*] | null {
+) -> Type[] | null {
     method :: trait_method else return null
     implemented :: trait_type else return null
     unwritten :: fd.params.any_match((p) -> p.ty == null && p.name != "self")

@@ -434,7 +434,7 @@ lower_spread :: fn(
     source :: spread_array(ctx, item)
     if source != null && equals_type(source.element, element) {
         copied :: lower_expr(ctx, item.expr)
-        types: Type[*]: [built.type, copied.type]
+        types: Type[]: [built.type, copied.type]
         append :: LoweredExprStmt {
             .span,
             .expr = array_op(.PushAll, [built, copied], TY_VOID, span, types),

@@ -420,10 +420,10 @@ implements_trait_instance :: fn(t: Type, wanted: TraitType, typed: TypedProgram)
 // bound `Add<i32>` are both `Add<i32, i32>`.
 with_trait_defaults :: fn(
     self_ty: Type,
-    args: Type[*],
+    args: Type[],
     sym: Symbol,
     typed: TypedProgram,
-) -> Type[*] {
+) -> Type[] {
     decl :: typed.trait_decls[sym.id] else return args
     owner :: typed.trait_decl_owners[sym.id] else typed.resolved
     out: Type[*]: []
@@ -631,7 +631,7 @@ all_satisfy_bound :: fn(types: Type[], trait_key: string, typed: TypedProgram) -
 /// `[i32]`), or `null` when no concrete impl is registered for `t`'s
 /// nominal carrier. Shared by the typecheck's `unify_struct_to_trait_infer`
 /// and the lowerer's trait-param monomorphisation.
-export lookup_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[*] | null {
+export lookup_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[] | null {
     // Several impls of the trait give `t` several argument lists : nothing single
     // to bind (`struct_trait_arg_lists` has them all).
     lists :: struct_trait_arg_lists(t, trait_key, typed)
@@ -645,14 +645,14 @@ export lookup_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedPr
 ///
 /// @param t          the implementing type.
 /// @param trait_key  the trait.
-struct_trait_arg_lists :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[*][] {
+struct_trait_arg_lists :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[][] {
     base :: trait_arg_lists_at(typed, dispatch_key(t), trait_key)
     own_key :: own_impl_key(typed, t) else return base
     own :: trait_arg_lists_at(typed, own_key, trait_key)
     if own.len() == 0 {
         return base
     }
-    out: Type[*][*]: []
+    out: Type[][*]: []
     out.push_all(own)
     for args in base {
         if !coincides_with_any(own, resolve_trait_args_for(t, args, typed)) {
@@ -662,7 +662,7 @@ struct_trait_arg_lists :: fn(t: Type, trait_key: string, typed: TypedProgram) ->
     return out
 }
 
-NO_ARG_LISTS: Type[*][]: []
+NO_ARG_LISTS: Type[][]: []
 
 /// Whether a value of `t` entering a value of the trait `slot` cannot tell which of
 /// its impls of the trait it dispatches through: several cover `t`, and the
@@ -773,13 +773,13 @@ export dispatch_key_of :: fn(t: TraitType, typed: TypedProgram) -> string {
 implements_more_than_once :: fn(t: Type, trait_key: string, typed: TypedProgram) -> bool =
     struct_trait_arg_lists(t, trait_key, typed).len() > 1
 
-trait_arg_lists_at :: fn(typed: TypedProgram, key: string, trait_key: string) -> Type[*][] {
+trait_arg_lists_at :: fn(typed: TypedProgram, key: string, trait_key: string) -> Type[][] {
     per_type :: typed.impl_tables.struct_trait_args[key] else return NO_ARG_LISTS
     lists :: per_type[trait_key] else return NO_ARG_LISTS
     return lists
 }
 
-coincides_with_any :: fn(lists: Type[*][], args: Type[]) -> bool {
+coincides_with_any :: fn(lists: Type[][], args: Type[]) -> bool {
     for l in lists {
         if may_coincide_each(l, args) {
             return true
@@ -796,7 +796,7 @@ coincides_with_any :: fn(lists: Type[*][], args: Type[]) -> bool {
 /// when `t` isn't a struct instance or its decl is unavailable. Mirrors
 /// `field.vader::substitute_trait_typeparams`; the source of truth for binding a
 /// combinator/terminal's `Iterator<T>` param `T` from a concrete receiver.
-resolve_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[*] | null {
+resolve_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedProgram) -> Type[] | null {
     // A `generator`'s `<fn>$State<E>` implements `Iterator<E>`: its trait args ARE
     // its own type args (the concrete element carried per instance). The synthetic
     // struct has no `struct_decl`, so the generic-substitution path below can't apply.
@@ -811,7 +811,7 @@ resolve_struct_trait_args :: fn(t: Type, trait_key: string, typed: TypedProgram)
 
 // `raw`, an impl's recorded trait arguments, with a generic impl's own parameters
 // resolved against `t`'s.
-resolve_trait_args_for :: fn(t: Type, raw: Type[*], typed: TypedProgram) -> Type[*] {
+resolve_trait_args_for :: fn(t: Type, raw: Type[], typed: TypedProgram) -> Type[] {
     if t is StructType {
         out: Type[*]: []
         for a in raw {

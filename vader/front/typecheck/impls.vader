@@ -52,7 +52,7 @@ export ImplEntry :: struct {
     instance: bool = false
     /// The trait's arguments as the impl writes them (`Add<f64>` -> `[f64]`) : what
     /// tells two impls of one trait on one base apart.
-    trait_args: Type[*] = []
+    trait_args: Type[] = []
     /// What tells apart the members of several impls of one trait on one base,
     /// declared in one module (`Vec2 implements Add<f64>` beside `Add<Vec2>`,
     /// `MonType[] implements Into<Label>` beside `... Into<Tag>`) : "" for the first
@@ -128,7 +128,7 @@ registered_trait_args :: fn(
     for_type: Type,
     resolved: ResolvedModule,
     typed: TypedProgram | null,
-) -> Type[*] {
+) -> Type[] {
     written :: impl_trait_type_args(impl_, resolved, [])
     if typed == null {
         return written
@@ -145,11 +145,11 @@ registered_trait_args :: fn(
 /// @param for_type   the type the impl is written for.
 /// @param typed      a typed program once the traits are declared.
 export implemented_trait_args :: fn(
-    written: Type[*],
+    written: Type[],
     trait_sym: Symbol,
     for_type: Type,
     typed: TypedProgram,
-) -> Type[*] {
+) -> Type[] {
     decl :: typed.trait_decls[trait_sym.id] else return written
     owner :: typed.trait_decl_owners[trait_sym.id] else typed.resolved
     padded :: pad_trait_default_args(written, decl.type_params, owner)
@@ -204,7 +204,7 @@ impl_trait_type_args :: fn(
     decl: ImplDecl,
     resolved: ResolvedModule,
     diags: Diagnostic[*],
-) -> Type[*] {
+) -> Type[] {
     instance :: impl_trait_instance(decl, resolved, diags)
         else return written_type_args(impl_trait_args(decl), resolved, diags)
     return instance.args
@@ -446,7 +446,7 @@ export impl_bindings_at :: fn(entry: ImplEntry, receiver: Type) -> Map<i32, Type
 }
 
 // `entry`'s trait arguments at `receiver`.
-trait_args_at :: fn(entry: ImplEntry, receiver: Type) -> Type[*] {
+trait_args_at :: fn(entry: ImplEntry, receiver: Type) -> Type[] {
     if !entry.is_generic {
         return entry.trait_args
     }
