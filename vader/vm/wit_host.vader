@@ -6,8 +6,9 @@
 // The compiler and the program it runs are one instance of the component, so a
 // handle the host gave the compiler (a descriptor, a stream, a future) is one
 // the program may hold: it crosses as its integer. What is served is what
-// reading a file and writing to stdout or stderr reach; the rest of the
-// interfaces traps, naming the function.
+// `std/console`, `std/env`, `std/fs` and `std/time` call; the rest of the
+// interfaces traps, naming the function. The arguments of the command line are
+// among the rest: they are those of the compiler, not of the program.
 //
 // The host takes a stream back once it ends, a future once it resolves, and the
 // compiler's copy of the handle then holds 0: the program's copy is set the
@@ -22,16 +23,18 @@ import "std/iter"
 import "vader/core/wit"
 Wasi :: import "system/wasi"
 WasiCli :: import "wasi:cli/types@0.3.0"
+WasiEnvironment :: import "wasi:cli/environment@0.3.0"
 WasiFs :: import "wasi:filesystem/types@0.3.0"
+WasiMonotonicClock :: import "wasi:clocks/monotonic-clock@0.3.0"
 WasiPreopens :: import "wasi:filesystem/preopens@0.3.0"
 WasiStderr :: import "wasi:cli/stderr@0.3.0"
+WasiStdin :: import "wasi:cli/stdin@0.3.0"
 WasiStdout :: import "wasi:cli/stdout@0.3.0"
+WasiSystemClock :: import "wasi:clocks/system-clock@0.3.0"
 
-CLI_STDERR          :: "wasi:cli/stderr@0.3.0"
-CLI_STDOUT          :: "wasi:cli/stdout@0.3.0"
-CLI_TYPES           :: "wasi:cli/types@0.3.0"
-FILESYSTEM_TYPES    :: "wasi:filesystem/types@0.3.0"
-FILESYSTEM_PREOPENS :: "wasi:filesystem/preopens@0.3.0"
+// The interfaces whose errors end a stream (`is_ending_future`).
+CLI_TYPES        :: "wasi:cli/types@0.3.0"
+FILESYSTEM_TYPES :: "wasi:filesystem/types@0.3.0"
 
 /// Serve the `@extern` `info` of a WIT interface, its arguments at
 /// `stack[arg_base ..]`.
@@ -62,22 +65,19 @@ serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: 
         .at_pc,
     }
     name :: bc.qualified_interface_name(interface)
-    if name == FILESYSTEM_PREOPENS && info.extern_name == "get-directories" {
-        return call.get_directories()
+    if name == FILESYSTEM_TYPES {
+        return call.serve_descriptor()
     }
-    if (name == CLI_STDOUT || name == CLI_STDERR) && info.extern_name == "write-via-stream" {
-        return call.write_via_stream(name)
-    }
-    if name != FILESYSTEM_TYPES {
-        return call.unserved()
-    }
-    return match info.extern_name {
-        "[resource-drop]descriptor"          -> call.drop_descriptor()
-        "[method]descriptor.open-at"         -> call.open_at()
-        "[method]descriptor.stat"            -> call.stat()
-        "[method]descriptor.stat-at"         -> call.stat_at()
-        "[method]descriptor.read-via-stream" -> call.read_via_stream()
-        _                                    -> call.unserved()
+    return match "${name}#${info.extern_name}" {
+        "wasi:cli/environment@0.3.0#get-environment" -> call.get_environment()
+        "wasi:cli/environment@0.3.0#get-initial-cwd" -> call.get_initial_cwd()
+        "wasi:cli/stderr@0.3.0#write-via-stream" -> call.write_output(.Stderr)
+        "wasi:cli/stdin@0.3.0#read-via-stream" -> call.read_stdin()
+        "wasi:cli/stdout@0.3.0#write-via-stream" -> call.write_output(.Stdout)
+        "wasi:clocks/monotonic-clock@0.3.0#now" -> call.monotonic_now()
+        "wasi:clocks/system-clock@0.3.0#now" -> call.system_now()
+        "wasi:filesystem/preopens@0.3.0#get-directories" -> call.get_directories()
+        _ -> call.unserved()
     }
 }
 
@@ -121,6 +121,12 @@ serve_wit_handle :: fn(
         held.fields[0] = I32Val(stream.handle)
         return served
     }
+    if is_entry_stream(node.type) {
+        stream :: WasmReadable<WasiFs.DirectoryEntry> { .handle }
+        served :: serve_entry_stream(state, id, stream, node, args, at_pc) else return served
+        held.fields[0] = I32Val(stream.handle)
+        return served
+    }
     if is_ending_future(node.type, CLI_TYPES) {
         future :: WasmFuture<void | WasiCli.ErrorCode> { .handle }
         served :: serve_cli_future(id, future, node) else return served
@@ -152,6 +158,12 @@ WitCall :: struct {
 HeldNode :: struct {
     type: WitType
     holders: WitHolders
+}
+
+// Where a program writes.
+Output :: enum {
+    Stderr,
+    Stdout,
 }
 
 UNSERVED :: "the compiler built for WASI does not serve it"
@@ -210,9 +222,80 @@ path_flags_arg :: fn(call: WitCall, i: i64) -> WasiFs.PathFlags | Trap {
     return WasiFs.PathFlags { .symlink_follow = flags[0] }
 }
 
+bytes_arg :: fn(call: WitCall, i: i64) -> u8[] | Trap {
+    data :: read_array(call.arg(i), call.at_pc, call.arg_label(i)) else return data
+    return array_bytes(data, element_count(data), call.at_pc, call.arg_label(i))
+}
+
 string_arg :: fn(call: WitCall, i: i64) -> string | Trap {
     s :: read_string(call.arg(i), call.at_pc, call.arg_label(i)) else return s
     return string(s)
+}
+
+// ---- the command line and the clocks --------------------------------------
+
+// `get-environment`: each variable, its name and its value.
+get_environment :: fn(call: WitCall) -> HostCallResult {
+    list :: call.result_node()
+    pair :: list.child(0)
+    elements: Value[*]: []
+    for entry in WasiEnvironment.get_environment() {
+        fields: Value[*]: [StringVal(entry.0), StringVal(entry.1)]
+        elements.push(struct_value(pair, fields))
+    }
+    return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements } }
+}
+
+get_initial_cwd :: fn(call: WitCall) -> HostCallResult =
+    HostOk { .value = text_value(WasiEnvironment.get_initial_cwd()) }
+
+read_stdin :: fn(call: WitCall) -> HostCallResult {
+    [bytes, done] :: WasiStdin.read_via_stream()
+    return HostOk { .value = reading_value(bytes.handle, done.handle, call.result_node()) }
+}
+
+// `write-via-stream` of stdout or stderr: the bytes written, and the future of how
+// the write ends.
+write_output :: fn(call: WitCall, output: Output) -> HostCallResult {
+    bytes :: call.bytes_arg(0) else return bytes
+    done :: match output {
+        .Stderr -> WasiStderr.write_via_stream(bytes)
+        .Stdout -> WasiStdout.write_via_stream(bytes)
+    }
+    return HostOk { .value = handle_value(done.handle, call.result_node()) }
+}
+
+monotonic_now :: fn(call: WitCall) -> HostCallResult =
+    HostOk { .value = I64Val(i64(WasiMonotonicClock.now())) }
+
+system_now :: fn(call: WitCall) -> HostCallResult {
+    now :: WasiSystemClock.now()
+    return HostOk { .value = instant_value(now.seconds, now.nanoseconds, call.result_node()) }
+}
+
+// ---- the files ------------------------------------------------------------
+
+// The directory the argument `i` is and the path under it, the argument after.
+path_arg :: fn(call: WitCall, i: i64) -> [WasiFs.Descriptor, string] | Trap {
+    directory :: call.descriptor_arg(i) else return directory
+    path :: call.string_arg(i + 1) else return path
+    return [directory, path]
+}
+
+serve_descriptor :: fn(call: WitCall) -> HostCallResult = match call.info.extern_name {
+    "[resource-drop]descriptor"              -> call.drop_descriptor()
+    "[method]descriptor.append-via-stream"   -> call.append_to_file()
+    "[method]descriptor.create-directory-at" -> call.create_directory_at()
+    "[method]descriptor.open-at"             -> call.open_at()
+    "[method]descriptor.read-directory"      -> call.read_directory()
+    "[method]descriptor.read-via-stream"     -> call.read_via_stream()
+    "[method]descriptor.remove-directory-at" -> call.remove_directory_at()
+    "[method]descriptor.rename-at"           -> call.rename_at()
+    "[method]descriptor.stat"                -> call.stat()
+    "[method]descriptor.stat-at"             -> call.stat_at()
+    "[method]descriptor.unlink-file-at"      -> call.unlink_file_at()
+    "[method]descriptor.write-via-stream"    -> call.write_to_file()
+    _                                        -> call.unserved()
 }
 
 // `get-directories`: the preopened directories, each a descriptor and its name.
@@ -222,7 +305,7 @@ get_directories :: fn(call: WitCall) -> HostCallResult {
     elements: Value[*]: []
     for entry in WasiPreopens.get_directories() {
         fields: Value[*]: [handle_value(entry.0.handle, pair.child(0)), StringVal(entry.1)]
-        elements.push(StructVal { .type_id = pair.held_type(), .fields })
+        elements.push(struct_value(pair, fields))
     }
     return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements } }
 }
@@ -280,32 +363,85 @@ read_via_stream :: fn(call: WitCall) -> HostCallResult {
     descriptor :: call.descriptor_arg(0) else return descriptor
     offset :: read_i64(call.arg(1), call.at_pc, call.arg_label(1)) else return offset
     [bytes, done] :: WasiFs.read_via_stream(descriptor, u64(offset))
-    pair :: call.result_node()
-    fields: Value[*]: [
-        handle_value(bytes.handle, pair.child(0)),
-        handle_value(done.handle, pair.child(1)),
-    ]
-    return HostOk { .value = StructVal { .type_id = pair.held_type(), .fields } }
+    return HostOk { .value = reading_value(bytes.handle, done.handle, call.result_node()) }
 }
 
-// `write-via-stream` of the interface `name`, stdout or stderr: the bytes
-// written, and the future of how the write ends.
-write_via_stream :: fn(call: WitCall, name: string) -> HostCallResult {
-    data :: read_array(call.arg(0), call.at_pc, call.arg_label(0)) else return data
-    bytes :: array_bytes(data, element_count(data), call.at_pc, call.arg_label(0)) else return bytes
-    done :: if name == CLI_STDOUT {
-        WasiStdout.write_via_stream(bytes)
-    } else {
-        WasiStderr.write_via_stream(bytes)
-    }
+// `write-via-stream` of a file: the bytes written from an offset, and the future of
+// how the write ends.
+write_to_file :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    bytes :: call.bytes_arg(1) else return bytes
+    offset :: read_i64(call.arg(2), call.at_pc, call.arg_label(2)) else return offset
+    done :: WasiFs.write_via_stream(descriptor, bytes, u64(offset))
     return HostOk { .value = handle_value(done.handle, call.result_node()) }
+}
+
+append_to_file :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    bytes :: call.bytes_arg(1) else return bytes
+    done :: WasiFs.append_via_stream(descriptor, bytes)
+    return HostOk { .value = handle_value(done.handle, call.result_node()) }
+}
+
+// `read-directory`: the stream of the entries, and the future of how it ends.
+read_directory :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    [entries, done] :: WasiFs.read_directory(descriptor)
+    return HostOk { .value = reading_value(entries.handle, done.handle, call.result_node()) }
+}
+
+create_directory_at :: fn(call: WitCall) -> HostCallResult {
+    path :: call.path_arg(0) else return path
+    return call.outcome(WasiFs.create_directory_at(path.0, path.1))
+}
+
+remove_directory_at :: fn(call: WitCall) -> HostCallResult {
+    path :: call.path_arg(0) else return path
+    return call.outcome(WasiFs.remove_directory_at(path.0, path.1))
+}
+
+unlink_file_at :: fn(call: WitCall) -> HostCallResult {
+    path :: call.path_arg(0) else return path
+    return call.outcome(WasiFs.unlink_file_at(path.0, path.1))
+}
+
+rename_at :: fn(call: WitCall) -> HostCallResult {
+    from :: call.path_arg(0) else return from
+    to :: call.path_arg(2) else return to
+    return call.outcome(WasiFs.rename_at(from.0, from.1, to.0, to.1))
+}
+
+// What a function that returns `result<_, error-code>` answers for `done`.
+outcome :: fn(call: WitCall, done: void | WasiFs.ErrorCode) -> HostCallResult {
+    if done is WasiFs.ErrorCode {
+        return HostOk { .value = error_value(done, call.result_node().child(0)) }
+    }
+    return HostOk { .value = VoidVal {} }
 }
 
 // ---- the values returned --------------------------------------------------
 
+// A record, a tuple, or a case that carries something, held as `n`.
+struct_value :: fn(n: HeldNode, fields: Value[*]) -> Value =
+    StructVal { .type_id = n.held_type(), .fields }
+
 // The resource, the stream or the future that `handle` designates, held as `n`.
 handle_value :: fn(handle: i32, n: HeldNode) -> Value =
-    StructVal { .type_id = n.held_type(), .fields = [I32Val(handle)] }
+    struct_value(n, [I32Val(handle)])
+
+// A stream and the future of how it ends, the pair held as `n`.
+reading_value :: fn(stream: i32, done: i32, n: HeldNode) -> Value {
+    fields: Value[*]: [handle_value(stream, n.child(0)), handle_value(done, n.child(1))]
+    return struct_value(n, fields)
+}
+
+// An `option<string>`.
+text_value :: fn(text: string | null) -> Value {
+    if text == null {
+        return NullVal {}
+    }
+    return StringVal(text)
+}
 
 // What `stat` or `stat-at` returns, a `result` held as `n`.
 stat_result :: fn(stat: WasiFs.DescriptorStat | WasiFs.ErrorCode, n: HeldNode) -> Value {
@@ -317,11 +453,11 @@ stat_result :: fn(stat: WasiFs.DescriptorStat | WasiFs.ErrorCode, n: HeldNode) -
         descriptor_type_value(stat.type, record.child(0)),
         I64Val(i64(stat.link_count)),
         I64Val(i64(stat.size)),
-        instant_value(stat.data_access_timestamp, record.child(3)),
-        instant_value(stat.data_modification_timestamp, record.child(4)),
-        instant_value(stat.status_change_timestamp, record.child(5)),
+        timestamp_value(stat.data_access_timestamp, record.child(3)),
+        timestamp_value(stat.data_modification_timestamp, record.child(4)),
+        timestamp_value(stat.status_change_timestamp, record.child(5)),
     ]
-    return StructVal { .type_id = record.held_type(), .fields }
+    return struct_value(record, fields)
 }
 
 // A `descriptor-type` and an `error-code` are variants held as `n`: their one
@@ -346,19 +482,20 @@ bare_case_value :: fn(case: i32, n: HeldNode) -> Value =
 
 // The case `other` of a variant, its `option<string>` held as `n`, which the
 // struct of the case holds.
-other_value :: fn(text: string | null, n: HeldNode) -> Value {
-    carried: Value: if text == null { NullVal {} } else { StringVal(text) }
-    return StructVal { .type_id = n.held_type(), .fields = [carried] }
-}
+other_value :: fn(text: string | null, n: HeldNode) -> Value =
+    struct_value(n, [text_value(text)])
 
 // An `option<instant>` held as `n`.
-instant_value :: fn(instant: WasiFs.Instant | null, n: HeldNode) -> Value {
+timestamp_value :: fn(instant: WasiFs.Instant | null, n: HeldNode) -> Value {
     if instant == null {
         return NullVal {}
     }
-    fields: Value[*]: [I64Val(instant.seconds), I32Val(i32(instant.nanoseconds))]
-    return StructVal { .type_id = n.child(0).held_type(), .fields }
+    return instant_value(instant.seconds, instant.nanoseconds, n.child(0))
 }
+
+// An `instant` held as `n`.
+instant_value :: fn(seconds: i64, nanoseconds: u32, n: HeldNode) -> Value =
+    struct_value(n, [I64Val(seconds), I32Val(i32(nanoseconds))])
 
 // ---- the streams and the futures ------------------------------------------
 
@@ -396,6 +533,16 @@ record_handle_nodes :: fn(nodes: Map<i32, HeldNode>, n: HeldNode) -> void {
 
 is_byte_stream :: fn(t: WitType) -> bool = t is WitStream && t.element is WitScalar && t.element == .U8
 
+// Whether `t` is the `stream<directory-entry>` of `read-directory`, the one stream of
+// records an interface served here returns.
+is_entry_stream :: fn(t: WitType) -> bool {
+    if t !is WitStream {
+        return false
+    }
+    element :: t.element
+    return element is WitRecord && element.name == "directory-entry"
+}
+
 // Whether `t` is the `future<result<_, error-code>>`, how a read or a write ends,
 // whose `error-code` the interface `owner` declares: a variant in
 // `wasi:filesystem/types`, an enum in `wasi:cli/types`.
@@ -416,6 +563,13 @@ is_ending_future :: fn(t: WitType, owner: string) -> bool {
     return declared != null && wit_owner_text(declared) == owner
 }
 
+// How many items a read takes at most, and how long it waits, in nanoseconds.
+read_limits :: fn(args: Value[], at_pc: i32) -> [i64, i64] | Trap {
+    max :: read_i64(args[1], at_pc, "wasm_stream_read max") else return max
+    nanos :: read_i64(args[2], at_pc, "wasm_stream_read nanos") else return nanos
+    return [i64(max), i64(nanos)]
+}
+
 serve_byte_stream :: fn(
     state: VmState,
     id: bc.RuntimeService,
@@ -427,13 +581,43 @@ serve_byte_stream :: fn(
         Wasi.drop(stream)
         return HostOk { .value = NullVal {} }
     }
-    max :: read_i64(args[1], at_pc, "wasm_stream_read max") else return max
-    nanos :: read_i64(args[2], at_pc, "wasm_stream_read nanos") else return nanos
-    bytes :: Wasi.read(stream, i64(max), i64(nanos)) else return HostOk { .value = NullVal {} }
+    limits :: read_limits(args, at_pc) else return limits
+    bytes :: Wasi.read(stream, limits.0, limits.1) else return HostOk { .value = NullVal {} }
     return HostOk { .value = bytes_to_value(bytes.bytes_to_string(), state.u8_array_type_id) }
 }
 
-// How a write to stdout or stderr ends, the future held as `n`.
+// The entries of a directory, their stream held as `n`.
+serve_entry_stream :: fn(
+    state: VmState,
+    id: bc.RuntimeService,
+    stream: WasmReadable<WasiFs.DirectoryEntry>,
+    n: HeldNode,
+    args: Value[],
+    at_pc: i32,
+) -> HostCallResult {
+    if id == .WasmStreamDrop {
+        Wasi.drop(stream)
+        return HostOk { .value = NullVal {} }
+    }
+    limits :: read_limits(args, at_pc) else return limits
+    entries :: Wasi.read(stream, limits.0, limits.1) else return HostOk { .value = NullVal {} }
+    record :: n.child(0)
+    elements: Value[*]: []
+    for entry in entries {
+        fields: Value[*]: [
+            descriptor_type_value(entry.type, record.child(0)),
+            StringVal(entry.name),
+        ]
+        elements.push(struct_value(record, fields))
+    }
+    type_id :: bc.array_type_index(state.bc.types, record.held_type())
+        else return Trap {
+            .message = "at pc=${at_pc}: the program has no array of directory entries",
+        }
+    return HostOk { .value = ArrayVal { .type_id, .elements } }
+}
+
+// How a read of stdin, or a write to stdout or stderr, ends, the future held as `n`.
 serve_cli_future :: fn(
     id: bc.RuntimeService,
     future: WasmFuture<void | WasiCli.ErrorCode>,

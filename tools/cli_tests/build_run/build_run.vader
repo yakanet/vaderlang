@@ -9,6 +9,7 @@
 
 module "tools/cli_tests/build_run"
 
+import "std/abort"
 import "std/env"
 import "std/fs"
 import "std/path"
@@ -476,8 +477,8 @@ test_a_wasm_build_without_a_task_needs_no_threads :: fn() -> void {
 
 // The compiler builds for `wasi-wasm32`, whose `std` bodies hold state the host's
 // leave to the system, and under wasmtime it bakes `@comptime` values that read a
-// file and call `std/math`, then runs the program: the file read and the writes to
-// stdout and stderr call WASI, which the VM serves with the compiler's own imports,
+// file and call `std/math`, then runs the program: the files, the environment, the
+// clocks and the console call WASI, which the VM serves with the compiler's own imports,
 // and the math runs the Vader bodies of WASI, there being no libm. `--run` lends the
 // repository as `.`, where `VADER_HOME` points, and the temporary folder under its own
 // path.
@@ -490,8 +491,12 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
 
         import "std/abort"
         import "std/console"
+        import "std/env"
         import "std/fs"
+        import "std/io"
         import "std/math"
+        import "std/sort"
+        import "std/time"
 
         TEXT :: @comptime read_file_string("data.txt") else panic("no data")
         SINE :: @comptime sin(1.0)
@@ -501,6 +506,27 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
             println("\${TEXT}, \${SINE}")
             println("\${ROOT}")
             eprintln("to stderr")
+
+            println("\${get_env("GREETING") else "none"} \${get_env("ABSENT") else "none"}")
+            set_env("GREETING", "changed") else return 1
+            println(get_env("GREETING") else "none")
+            start :: monotonic()
+            println("\${now().to_unix_nanos() > 0} \${start.since().to_nanos() >= 0}")
+
+            set_current_working_directory(get_env("WORK") else ".") else return 2
+            create_dir("made/deep") else return 3
+            write_file("made/a.txt", "first") else return 4
+            log :: open("made/a.txt", OpenOptions { .append = true }) else return 5
+            log.write(", then") else return 6
+            log.close() else return 7
+            rename("made/a.txt", "made/b.txt") else return 8
+            println(read_file_string("made/b.txt") else "unread")
+            println("\${(read_dir("made") else return 9).sort_by((name) -> name)}")
+            println("\${read_dir("nowhere") is IOError} \${remove("nowhere") is IOError}")
+            remove("made", RemoveOptions { .recursive = true }) else return 10
+            println("\${exists("made")}")
+
+            println("\${read_line() else "none"} \${read_line() else "none"} \${read_line() is IOError}")
             return 0
         }
         """,
@@ -514,9 +540,29 @@ test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
         return
     }
     run :: ["--run", CLI_ENTRY, "run", "${dir}/main.vader"]
-    ran :: vader_in(toolchain_home(), [...build, ...run], [["VADER_HOME", "."]], 240.seconds())
+    options :: RunOptions {
+        .cwd = toolchain_home(),
+        .env = [["VADER_HOME", "."], ["GREETING", "hi"], ["WORK", dir]],
+        .stdin = "one\ntwo",
+        .timeout = 240.seconds(),
+    }
+    ran :: run_vader([...build, ...run], options) else panic(ran.message())
     assert(ran.exit == 0, ran.stdout + ran.stderr)
-    assert_eq(ran.stdout, "read at comptime, 0.8414709848078965\n1.4142135623730951\n")
+    assert_eq(
+        ran.stdout,
+        """
+        read at comptime, 0.8414709848078965
+        1.4142135623730951
+        hi none
+        changed
+        true true
+        first, then
+        [b.txt, deep]
+        true true
+        false
+        one two true
+        """,
+    )
     assert("to stderr" in ran.stderr, ran.stderr)
 }
 
