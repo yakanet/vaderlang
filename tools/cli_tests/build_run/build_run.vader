@@ -476,18 +476,20 @@ test_a_wasm_build_without_a_task_needs_no_threads :: fn() -> void {
 
 // The compiler builds for `wasi-wasm32`, whose `std` bodies hold state the host's
 // leave to the system, and under wasmtime it bakes `@comptime` values that read a
-// file and call `std/math`: the file read calls `wasi:filesystem`, which the VM
-// serves with the compiler's own imports, and the math runs the Vader bodies of
-// WASI, there being no libm. `--run` lends the repository as `.`, where
-// `VADER_HOME` points, and the temporary folder under its own path.
+// file and call `std/math`, then runs the program: the file read and the writes to
+// stdout and stderr call WASI, which the VM serves with the compiler's own imports,
+// and the math runs the Vader bodies of WASI, there being no libm. `--run` lends the
+// repository as `.`, where `VADER_HOME` points, and the temporary folder under its own
+// path.
 @test
-test_the_compiler_built_for_wasi_evaluates_comptime_values :: fn() -> void {
+test_the_compiler_built_for_wasi_runs_a_program :: fn() -> void {
     dir :: staged(
         "wasm_compiler_comptime",
         """
         module "main"
 
         import "std/abort"
+        import "std/console"
         import "std/fs"
         import "std/math"
 
@@ -495,7 +497,12 @@ test_the_compiler_built_for_wasi_evaluates_comptime_values :: fn() -> void {
         SINE :: @comptime sin(1.0)
         ROOT :: @comptime pow(2.0, 0.5)
 
-        main :: fn() -> i32 = i32(TEXT.byte_len()) + i32(SINE + ROOT)
+        main :: fn() -> i32 {
+            println("\${TEXT}, \${SINE}")
+            println("\${ROOT}")
+            eprintln("to stderr")
+            return 0
+        }
         """,
     )
     assert_succeeds(write_file("${dir}/data.txt", "read at comptime"))
@@ -506,12 +513,11 @@ test_the_compiler_built_for_wasi_evaluates_comptime_values :: fn() -> void {
         assert(built.exit == 0, built.stdout + built.stderr)
         return
     }
-    dump :: ["--run", CLI_ENTRY, "dump", "--stage=evaluated-ast", "${dir}/main.vader"]
-    ran :: vader_in(toolchain_home(), [...build, ...dump], [["VADER_HOME", "."]], 240.seconds())
+    run :: ["--run", CLI_ENTRY, "run", "${dir}/main.vader"]
+    ran :: vader_in(toolchain_home(), [...build, ...run], [["VADER_HOME", "."]], 240.seconds())
     assert(ran.exit == 0, ran.stdout + ran.stderr)
-    assert("`@comptime TEXT = \"read at comptime\"`" in ran.stdout, ran.stdout + ran.stderr)
-    assert("`@comptime SINE = 0.8414709848078965_f64`" in ran.stdout, ran.stdout + ran.stderr)
-    assert("`@comptime ROOT = 1.4142135623730951_f64`" in ran.stdout, ran.stdout + ran.stderr)
+    assert_eq(ran.stdout, "read at comptime, 0.8414709848078965\n1.4142135623730951\n")
+    assert("to stderr" in ran.stderr, ran.stderr)
 }
 
 // Under WASI a relative path resolves against the working directory of the

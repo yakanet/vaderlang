@@ -6,7 +6,8 @@
 // The compiler and the program it runs are one instance of the component, so a
 // handle the host gave the compiler (a descriptor, a stream, a future) is one
 // the program may hold: it crosses as its integer. What is served is what
-// reading a file reaches; the rest of the interfaces traps, naming the function.
+// reading a file and writing to stdout or stderr reach; the rest of the
+// interfaces traps, naming the function.
 //
 // The host takes a stream back once it ends, a future once it resolves, and the
 // compiler's copy of the handle then holds 0: the program's copy is set the
@@ -20,9 +21,15 @@ import "std/collections"
 import "std/iter"
 import "vader/core/wit"
 Wasi :: import "system/wasi"
+WasiCli :: import "wasi:cli/types@0.3.0"
 WasiFs :: import "wasi:filesystem/types@0.3.0"
 WasiPreopens :: import "wasi:filesystem/preopens@0.3.0"
+WasiStderr :: import "wasi:cli/stderr@0.3.0"
+WasiStdout :: import "wasi:cli/stdout@0.3.0"
 
+CLI_STDERR          :: "wasi:cli/stderr@0.3.0"
+CLI_STDOUT          :: "wasi:cli/stdout@0.3.0"
+CLI_TYPES           :: "wasi:cli/types@0.3.0"
 FILESYSTEM_TYPES    :: "wasi:filesystem/types@0.3.0"
 FILESYSTEM_PREOPENS :: "wasi:filesystem/preopens@0.3.0"
 
@@ -57,6 +64,9 @@ serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: 
     name :: bc.qualified_interface_name(interface)
     if name == FILESYSTEM_PREOPENS && info.extern_name == "get-directories" {
         return call.get_directories()
+    }
+    if (name == CLI_STDOUT || name == CLI_STDERR) && info.extern_name == "write-via-stream" {
+        return call.write_via_stream(name)
     }
     if name != FILESYSTEM_TYPES {
         return call.unserved()
@@ -111,7 +121,13 @@ serve_wit_handle :: fn(
         held.fields[0] = I32Val(stream.handle)
         return served
     }
-    if is_filesystem_future(node.type) {
+    if is_ending_future(node.type, CLI_TYPES) {
+        future :: WasmFuture<void | WasiCli.ErrorCode> { .handle }
+        served :: serve_cli_future(id, future, node) else return served
+        held.fields[0] = I32Val(future.handle)
+        return served
+    }
+    if is_ending_future(node.type, FILESYSTEM_TYPES) {
         future :: WasmFuture<void | WasiFs.ErrorCode> { .handle }
         served :: serve_filesystem_future(id, future, node) else return served
         held.fields[0] = I32Val(future.handle)
@@ -272,6 +288,19 @@ read_via_stream :: fn(call: WitCall) -> HostCallResult {
     return HostOk { .value = StructVal { .type_id = pair.held_type(), .fields } }
 }
 
+// `write-via-stream` of the interface `name`, stdout or stderr: the bytes
+// written, and the future of how the write ends.
+write_via_stream :: fn(call: WitCall, name: string) -> HostCallResult {
+    data :: read_array(call.arg(0), call.at_pc, call.arg_label(0)) else return data
+    bytes :: array_bytes(data, element_count(data), call.at_pc, call.arg_label(0)) else return bytes
+    done :: if name == CLI_STDOUT {
+        WasiStdout.write_via_stream(bytes)
+    } else {
+        WasiStderr.write_via_stream(bytes)
+    }
+    return HostOk { .value = handle_value(done.handle, call.result_node()) }
+}
+
 // ---- the values returned --------------------------------------------------
 
 // The resource, the stream or the future that `handle` designates, held as `n`.
@@ -367,9 +396,10 @@ record_handle_nodes :: fn(nodes: Map<i32, HeldNode>, n: HeldNode) -> void {
 
 is_byte_stream :: fn(t: WitType) -> bool = t is WitStream && t.element is WitScalar && t.element == .U8
 
-// Whether `t` is the `future<result<_, error-code>>` of `wasi:filesystem/types`,
-// how a read or a write of a file ends.
-is_filesystem_future :: fn(t: WitType) -> bool {
+// Whether `t` is the `future<result<_, error-code>>`, how a read or a write ends,
+// whose `error-code` the interface `owner` declares: a variant in
+// `wasi:filesystem/types`, an enum in `wasi:cli/types`.
+is_ending_future :: fn(t: WitType, owner: string) -> bool {
     if t !is WitFuture {
         return false
     }
@@ -378,7 +408,12 @@ is_filesystem_future :: fn(t: WitType) -> bool {
         return false
     }
     error :: value.error
-    return error is WitVariant && error.name == "error-code" && wit_owner_text(error.owner) == FILESYSTEM_TYPES
+    if error !is WitVariant | WitEnum || wit_type_name(error) != "error-code" {
+        return false
+    }
+    // Each holds its owner at its own place, which a read of the union refuses.
+    declared: WitOwner | null: if error is WitVariant { error.owner } else { error.owner }
+    return declared != null && wit_owner_text(declared) == owner
 }
 
 serve_byte_stream :: fn(
@@ -396,6 +431,22 @@ serve_byte_stream :: fn(
     nanos :: read_i64(args[2], at_pc, "wasm_stream_read nanos") else return nanos
     bytes :: Wasi.read(stream, i64(max), i64(nanos)) else return HostOk { .value = NullVal {} }
     return HostOk { .value = bytes_to_value(bytes.bytes_to_string(), state.u8_array_type_id) }
+}
+
+// How a write to stdout or stderr ends, the future held as `n`.
+serve_cli_future :: fn(
+    id: bc.RuntimeService,
+    future: WasmFuture<void | WasiCli.ErrorCode>,
+    n: HeldNode,
+) -> HostCallResult {
+    if id == .WasmFutureDrop {
+        Wasi.drop(future)
+        return HostOk { .value = NullVal {} }
+    }
+    outcome :: Wasi.wait(future) else is WasiCli.ErrorCode {
+        return HostOk { .value = bare_case_value(i32(outcome), n.child(0).child(0)) }
+    }
+    return HostOk { .value = VoidVal {} }
 }
 
 // How a read or a write of a file ends, the future held as `n`.
