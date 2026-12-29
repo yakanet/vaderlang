@@ -228,6 +228,8 @@ test('a program reads the lines typed, until the end of the input', async () => 
 test('a poll of the input gives up at its deadline, and the read after it still waits', async () => {
 	const modules = ['std/console', 'std/time'];
 	await start(main('    println("\${poll_stdin(20.millis())}")\n    println(read_line() else "none")', modules));
+	// The field shows from the poll on: a line typed before the deadline would answer it.
+	await page.until(`${PART('output')}.textContent === 'false\\n'`);
 	await send_line('late');
 	assert.equal((await shown()).stdout, 'false\nlate\n');
 });
