@@ -1,0 +1,18 @@
+<!doctype html>
+<title>The snippets of the repository</title>
+<script>
+	/** The run of the program built in the folder `name`, in a worker of its own. */
+	window.run = (name) =>
+		new Promise((ended) => {
+			const worker = new Worker('./worker.js', { type: 'module' });
+			const end = (run) => {
+				clearTimeout(limit);
+				worker.terminate();
+				ended(run);
+			};
+			const limit = setTimeout(() => end({ stdout: '', succeeded: false, error: 'still running after 60 s' }), 60_000);
+			worker.onmessage = ({ data }) => end(data);
+			worker.onerror = ({ message }) => end({ stdout: '', succeeded: false, error: message });
+			worker.postMessage(name);
+		});
+</script>

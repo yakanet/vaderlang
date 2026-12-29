@@ -1,0 +1,5 @@
+{
+  "browser": {
+    "differs": "it prints whether it was built for a browser"
+  }
+}

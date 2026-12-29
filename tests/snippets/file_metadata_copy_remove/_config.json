@@ -1,5 +1,8 @@
 {
   "wasi": {
     "differs": "WASI has no permission bits: `set_read_only` fails, and the run stops on it"
+  },
+  "browser": {
+    "differs": "files in memory have no permission bits: `set_read_only` fails, and the run stops on it"
   }
 }

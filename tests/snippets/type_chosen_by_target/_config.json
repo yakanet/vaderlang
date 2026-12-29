@@ -1,0 +1,5 @@
+{
+  "browser": {
+    "differs": "a build for a browser chooses another type"
+  }
+}

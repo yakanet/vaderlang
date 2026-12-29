@@ -2,34 +2,21 @@
 // headless Chrome. `vader` is the one the repository builds.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { Page, serve } from './browser.ts';
+import { build, copy_of } from './vader.ts';
 
-const REPO = path.resolve(import.meta.dirname, '../..');
-
-/** Build what `args` name for a browser. */
-function build(...args: string[]) {
-	const env = { ...process.env, VADER_HOME: REPO };
-	execFileSync(path.join(REPO, 'build/vader'), ['build', '--target=browser-wasm32', ...args], { env, stdio: 'pipe' });
-}
-
-/** A fresh copy of the folder `source` of the repository, without what a build left there. */
-function copy_of(source: string) {
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'vader-page-'));
-	const built = path.join(REPO, source, 'build');
-	fs.cpSync(path.join(REPO, source), folder, { recursive: true, filter: (file) => file !== built });
-	return folder;
-}
-
-/** Open the page of `folder`, which goes with its server and the folder once the tests end. */
-function in_page(folder: string) {
+/**
+ * Build what `args` name and open the page of `folder`, which goes with its server and the
+ * folder once the tests end.
+ */
+function in_page(folder: string, ...args: string[]) {
 	let site: Awaited<ReturnType<typeof serve>>;
 	let page: Page;
 	before(async () => {
+		await build(...args);
 		site = await serve(folder);
 		page = await Page.open(`${site.url}/`);
 	});
@@ -46,8 +33,7 @@ function in_page(folder: string) {
 
 describe('every value a page gives a program', () => {
 	const folder = copy_of('tests/fixtures/browser/values');
-	build(`--out=${folder}/app.wasm`, `${folder}/main.vader`);
-	const page = in_page(folder);
+	const page = in_page(folder, `--out=${folder}/app.wasm`, `${folder}/main.vader`);
 
 	/** Run the program with some functions of the page replaced. */
 	async function run(replaced = '') {
@@ -86,8 +72,7 @@ describe('every value a page gives a program', () => {
 
 describe('the example that waits for clicks', () => {
 	const folder = copy_of('examples/wasm_browser');
-	build(folder);
-	const page = in_page(folder);
+	const page = in_page(folder, folder);
 	const text = (id: string) => `document.getElementById('${id}')?.textContent`;
 
 	test('a click greets, and a task counts the seconds meanwhile', async () => {

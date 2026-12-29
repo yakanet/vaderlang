@@ -4,8 +4,10 @@
 // file may name the phases its snapshots cover (`phases`), the modules the
 // module-scoped dumps show (`modules`), where its native run is not checked
 // (`native`), where and from what its run on the VM is (`vm`), why its run
-// under wasmtime is not checked or differs from it (`wasi`), and why the lines
-// of its stdout come in any order (`unordered`). A file with a
+// under wasmtime is not checked or differs from it (`wasi`), why its run in a
+// browser differs (`browser`), and why the lines of its stdout come in any order
+// (`unordered`). `site/tests/snippets.test.ts` checks the runs in a browser, but
+// for the snippets of `wasi.skip`. A file with a
 // problem is reported and its snippet is not checked: read as the defaults, a
 // mistyped phase would turn a check off in silence, or let `--update` write the
 // snapshots of phases the snippet does not keep.
@@ -43,8 +45,8 @@ RunConfig :: struct {
     /// It runs the image a build links from source (`"from": "build"`): the run
     /// on the VM only.
     from_build: bool = false
-    /// It is known to run otherwise than on the VM (`differs`): the run under
-    /// wasmtime only, which fails once it runs alike.
+    /// It is known to run otherwise than on the VM (`differs`): the runs under
+    /// wasmtime and in a browser only, each of which fails once it runs alike.
     differs: bool = false
 }
 
@@ -56,10 +58,11 @@ ConfigProblems :: struct {
 CONFIG_FILE :: "_config.json"
 
 // The keys of a `_config.json`, and those each run takes.
-CONFIG_KEYS: string[]: ["phases", "modules", "native", "vm", "wasi", "unordered"]
+CONFIG_KEYS: string[]: ["phases", "modules", "native", "vm", "wasi", "browser", "unordered"]
 NATIVE_KEYS: string[]: ["skip", "skip_on"]
 VM_KEYS: string[]: ["skip", "skip_on", "from"]
 WASI_KEYS: string[]: ["skip", "differs"]
+BROWSER_KEYS: string[]: ["differs"]
 
 // The platforms `skip_on` may name: the names `host_platform` gives.
 PLATFORMS: string[]: ["darwin", "linux", "win32"]
@@ -96,12 +99,17 @@ config_of :: fn(raw: JsonObject, problems: string[*]) -> SnippetConfig {
     if unordered != null {
         check_reason("unordered", unordered, problems)
     }
+    wasi :: run_of("wasi", raw.entries["wasi"], WASI_KEYS, problems)
+    browser :: run_of("browser", raw.entries["browser"], BROWSER_KEYS, problems)
+    if wasi.skipped && browser.differs {
+        problems.push("`wasi.skip` leaves no run in a browser to differ")
+    }
     return SnippetConfig {
         .phases = listed_phases(raw.entries["phases"], problems),
         .modules = listed_modules(raw.entries["modules"], problems),
         .native = run_of("native", raw.entries["native"], NATIVE_KEYS, problems),
         .vm = run_of("vm", raw.entries["vm"], VM_KEYS, problems),
-        .wasi = run_of("wasi", raw.entries["wasi"], WASI_KEYS, problems),
+        .wasi,
         .unordered = unordered != null,
     }
 }
@@ -223,7 +231,7 @@ file_problems :: fn(raw: JsonObject, config: SnippetConfig, dir: string) -> stri
     if exists("${dir}/${VM_SNAPSHOT}") {
         return out
     }
-    for side in ["native", "vm", "wasi", "unordered"] {
+    for side in ["native", "vm", "wasi", "browser", "unordered"] {
         if raw.entries[side] != null {
             out.push("`${side}` describes a run, and no `${VM_SNAPSHOT}` records one")
         }
@@ -276,11 +284,28 @@ test_a_skipped_wasi_run_cannot_differ :: fn() -> void {
 }
 
 @test
+test_a_skipped_wasi_run_leaves_none_in_a_browser :: fn() -> void {
+    assert_eq(
+        problems_of("{\"wasi\": {\"skip\": \"a\"}, \"browser\": {\"differs\": \"b\"}}").join("|"),
+        "`wasi.skip` leaves no run in a browser to differ",
+    )
+}
+
+@test
 test_a_wasi_difference_takes_its_reason :: fn() -> void {
     assert_eq(problems_of("{\"wasi\": {\"differs\": \"a reason\"}}").len(), 0)
     assert_eq(
         problems_of("{\"wasi\": {\"differs\": \" \"}}").join("|"),
         "`wasi.differs` is its reason, a non-empty string",
+    )
+}
+
+@test
+test_a_browser_run_may_only_differ :: fn() -> void {
+    assert_eq(problems_of("{\"browser\": {\"differs\": \"a reason\"}}").len(), 0)
+    assert_eq(
+        problems_of("{\"browser\": {\"differs\": \"a\", \"skip\": \"b\"}}")[0],
+        "unknown key `browser.skip`",
     )
 }
 

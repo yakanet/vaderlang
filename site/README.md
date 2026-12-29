@@ -53,3 +53,7 @@ BASE_PATH=/vader VADER_DOC_TITLE=Compiler build/vader doc -o build/api/vader vad
 
 `npm test` drives a headless Chrome (`$CHROME`, or where its installer puts it) on
 the built site, under the `BASE_PATH` it was built with.
+It also builds with `build/vader`, and runs there, the programs of `program.test.ts` and
+every snippet of the repository a WebAssembly build takes. The snippets alone, which need no
+build of the site: `node --test tests/snippets.test.ts`, and one of them with
+`--test-name-pattern=<name>`.
