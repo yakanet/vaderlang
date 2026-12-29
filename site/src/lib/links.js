@@ -40,6 +40,7 @@ export const SECTIONS = [
 	{ name: 'start', label: 'Get started' },
 	{ name: 'learn', label: 'Learn' },
 	{ name: 'examples', label: 'Examples' },
+	{ name: 'play', label: 'Playground' },
 	{ name: 'spec', label: 'Reference' }
 ];
 

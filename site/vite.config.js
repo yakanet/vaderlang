@@ -42,6 +42,8 @@ function runes_of({ filename }) {
 }
 
 export default defineConfig({
+	// The page starts the worker of the playground as a module, in `dev` too.
+	worker: { format: 'es' },
 	plugins: [
 		sveltekit({
 			compilerOptions: { runes: runes_of },

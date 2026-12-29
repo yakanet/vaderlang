@@ -13,6 +13,7 @@ the repository leads to its source. One that names nothing stops the build.
 |---|---|---|
 | `SITE_REPO` | the repository: its `SPEC.md` and the TextMate grammar of Vader | `..` |
 | `SITE_SOURCE_URL` | the prefix a file of the repository is read at online | the GitHub repository's `main` |
+| `SITE_PLAYGROUND_COMPILER` | the command line of Vader built for `wasi-wasm32`, which `/play/` runs | no playground |
 | `SITE_API_DIR` | where the API references were built, for the size the home page gives | no size |
 | `BASE_PATH` | the path the site is served under (`/repo`) | `/` |
 
@@ -25,3 +26,15 @@ npm run dev
 ```
 
 `npm run check` type-checks the sources.
+
+The playground needs the compiler built for WASI, which `--release` hands to `wasm-opt`:
+
+```sh
+build/vader build --release --target=wasi-wasm32 --out=build/playground.wasm vader/tools/cli/main.vader
+cd site
+SITE_PLAYGROUND_COMPILER=../build/playground.wasm npm run build
+npm test
+```
+
+`npm test` drives a headless Chrome (`$CHROME`, or where its installer puts it) on
+the built site, under the `BASE_PATH` it was built with.
