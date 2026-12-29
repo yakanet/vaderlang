@@ -1,34 +1,23 @@
 <script>
-	// The first page of a set of pages: what it is, then its pages by group, each with what
-	// it holds.
+	// The chapters of the reference, by part, each with the sections it holds.
 
-	/**
-	 * @type {{
-	 *   title: string,
-	 *   groups: {
-	 *     title: string,
-	 *     links: { href: string, label: string, about: string, rel?: string }[]
-	 *   }[],
-	 *   children: import('svelte').Snippet
-	 * }}
-	 */
-	let { title, groups, children } = $props();
+	let { data } = $props();
 </script>
 
 <svelte:head>
-	<title>{title} &middot; Vader</title>
+	<title>{data.title} &middot; Vader</title>
 </svelte:head>
 
 <main class="page index">
-	<h1>{title}</h1>
-	<div class="lede">{@render children()}</div>
-	{#each groups as group (group.title)}
+	<h1>{data.title}</h1>
+	<div class="lede">{@html data.introduction}</div>
+	{#each data.groups as group (group.title)}
 		<h2>{group.title}</h2>
 		<div class="cards">
-			{#each group.links as { href, label, about, rel } (href)}
+			{#each group.links as { href, label, about } (href)}
 				<section class="card">
-					<h3><a {href} {rel}>{label}</a></h3>
-					<div class="about">{@html about}</div>
+					<h3><a {href}>{label}</a></h3>
+					<div class="about">{about}</div>
 				</section>
 			{/each}
 		</div>

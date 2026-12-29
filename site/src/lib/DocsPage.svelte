@@ -5,15 +5,17 @@
 	import PageLinks from './PageLinks.svelte';
 
 	/** @typedef {{ href: string, label: string }} Link */
+	/** @typedef {{ title: string, links: Link[], folded: boolean, part_of: Link | null }} Group */
 
 	/**
 	 * @type {{
-	 *   groups: { title: string, links: Link[] }[],
+	 *   groups: Group[],
 	 *   group: string,
 	 *   href: string,
 	 *   label: string,
 	 *   outline?: { id: string, title: string }[],
 	 *   html: string,
+	 *   guides?: { href: string, title: string }[],
 	 *   edit?: string,
 	 *   previous: Link | null,
 	 *   next: Link | null,
@@ -21,7 +23,24 @@
 	 *   children?: import('svelte').Snippet
 	 * }}
 	 */
-	let { groups, group, href, label, outline = [], html, edit = '', previous, next, set_title, children } = $props();
+	let {
+		groups,
+		group,
+		href,
+		label,
+		outline = [],
+		html,
+		guides = [],
+		edit = '',
+		previous,
+		next,
+		set_title,
+		children
+	} = $props();
+
+	// Whether the group at `index` is the first of the part it is in.
+	/** @param {number} index */
+	const opens_part = (index) => groups[index].part_of?.href !== groups[index - 1]?.part_of?.href;
 </script>
 
 <svelte:head>
@@ -30,9 +49,19 @@
 
 <div class="docs">
 	<nav id="pages" class="side" aria-label="Pages">
-		{#each groups as { title, links } (title)}
-			<h2>{title}</h2>
-			<PageLinks {links} current={href} />
+		{#each groups as { title, links, folded, part_of }, i (title)}
+			{#if part_of && opens_part(i)}
+				<h2><a href={part_of.href}>{part_of.label}</a></h2>
+			{/if}
+			{#if folded}
+				<details class:part={part_of !== null} open={title === group}>
+					<summary>{title}</summary>
+					<PageLinks {links} current={href} />
+				</details>
+			{:else}
+				<h2>{title}</h2>
+				<PageLinks {links} current={href} />
+			{/if}
 		{/each}
 	</nav>
 
@@ -43,6 +72,13 @@
 		<header class="doc">
 			<p class="group">{group}</p>
 			<h1>{label}</h1>
+			{#if guides.length > 0}
+				<p class="guides">
+					In practice:
+					{#each guides as guide, i (guide.href)}{#if i > 0},{/if}
+						<a href={guide.href}>{guide.title}</a>{/each}
+				</p>
+			{/if}
 		</header>
 		{#if outline.length > 1}
 			<div class="outline"><Outline headings={outline} /></div>
@@ -85,8 +121,31 @@
 		margin: 0 0 var(--s1);
 		font-size: var(--step-0);
 	}
-	.side h2:not(:first-child) {
+	.side h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.side h2 a:hover {
+		text-decoration: underline;
+	}
+	.side h2:not(:first-child),
+	.side details:not(.part) {
 		margin-top: var(--s5);
+	}
+	summary {
+		padding: 2px var(--s2);
+		border-radius: var(--r1);
+		cursor: pointer;
+	}
+	summary:hover {
+		background: var(--sunken);
+	}
+	details:not(.part) > summary {
+		font-size: var(--step-0);
+		font-weight: 700;
+	}
+	details.part > :global(ul) {
+		margin: 0 0 var(--s2) var(--s3);
 	}
 	.main {
 		min-width: 0;
@@ -94,6 +153,11 @@
 	}
 	.group {
 		margin: 0 0 var(--s1);
+		font-size: var(--step--1);
+		color: var(--muted);
+	}
+	.guides {
+		margin: 0 0 var(--s5);
 		font-size: var(--step--1);
 		color: var(--muted);
 	}

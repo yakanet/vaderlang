@@ -40,7 +40,7 @@ Every file starts with its `module` line, and a program starts at `main`, whose 
 
 ## Start a project
 
-`vader new` writes a project: a `vader.json` that declares the program, `src/main.vader`, and a `.gitignore`.
+`vader new` writes a project: a `vader.json` that declares the program, `my_app/main.vader`, and a `.gitignore`.
 
 ```sh
 vader new my-app
@@ -49,7 +49,7 @@ vader run .
 vader build
 ```
 
-`vader build` writes the binary under `build/`. `vader test` runs the `@test` functions the project declares ([Tests](/docs/tests/)).
+`vader build` writes the binary under `build/`. [A project](/docs/project/) grows this one into two modules and a test, and [The command line](/docs/command-line/) shows the other actions.
 
 ## Set up your editor
 
@@ -59,5 +59,5 @@ The extensions for [VS Code](https://github.com/yakanet/vaderlang/tree/main/edit
 
 - [The tutorial](/tutorial/): the language one construct at a time, each with a program to change and run in the page.
 - [The playground](/play/): whole programs to start from, or an empty file.
-- [The language reference](/spec/): its rules, chapter by chapter.
+- [The language reference](/docs/reference/): its rules, chapter by chapter.
 - [The library reference](/lib/): every module the toolchain ships.

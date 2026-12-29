@@ -154,7 +154,7 @@ main.vader
 
 ```sh
 vader test                       # every test under the current folder
-vader test src/geometry          # those of one folder
+vader test shop/cart             # those of one folder
 vader test --filter='*moved*'    # those a pattern matches
 vader test --watch               # stay, and run again what a change touches
 ```

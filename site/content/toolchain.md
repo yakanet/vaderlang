@@ -3,5 +3,5 @@
 - `vader test`: runs the [tests](/docs/tests/) of a project, and with `--watch` runs them again as it changes.
 - `vader fmt`: formats the sources; it has no configuration.
 - `vader doc`: writes the API reference of a project, and with `-o` a site like the [Library](/lib/), which needs Node.js.
-- `vader new`: starts a project.
+- `vader new`: starts a [project](/docs/project/).
 - `vader lsp` and `vader dap`: the language server and the debugger that the VS Code and IntelliJ extensions run.

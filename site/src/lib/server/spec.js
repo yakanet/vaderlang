@@ -15,7 +15,6 @@ import { Marked } from 'marked';
 import { chapter_href, chapter_label, edit_href, GITHUB, heading_href } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
 import { assign_heading_ids, code_renderers, heading_html, heading_id, plain, slugify } from './markdown.js';
-import { page_set } from './pages.js';
 import { REPO } from './repo.js';
 
 /**
@@ -91,8 +90,7 @@ for (const token of tokens) {
 	}
 	if (token.type === 'heading' && token.depth === 2) {
 		const [, number = '', title] = /** @type {RegExpExecArray} */ (CHAPTER.exec(token.text));
-		const slug = slugify(`${number} ${title}`);
-		chapters.push({ number, title, slug, tokens: [], headings: [], html: '' });
+		chapters.push({ number, title, slug: slugify(title), tokens: [], headings: [], html: '' });
 		continue;
 	}
 	const current = chapters.at(-1);
@@ -193,7 +191,7 @@ function part_of(number) {
 
 /** @param {Chapter} chapter */
 const chapter_page = ({ number, title, slug, headings, html }) => ({
-	slug,
+	slug: `reference/${slug}`,
 	href: chapter_href(slug),
 	title,
 	label: chapter_label({ number, title }),
@@ -204,10 +202,11 @@ const chapter_page = ({ number, title, slug, headings, html }) => ({
 	edit: edit_href('SPEC.md')
 });
 
-/** The chapters of the specification, as its pages and the search show them. */
-export const spec_chapters = page_set(
-	PARTS.map((part) => ({
-		title: part.title,
-		pages: chapters.filter((c) => part_of(c.number) === part).map(chapter_page)
-	}))
-);
+/** The slugs of the chapters, under `docs/reference/`. */
+export const CHAPTER_SLUGS = chapters.map((chapter) => chapter.slug);
+
+/** The chapters of the specification, as pages, by part. */
+export const spec_groups = PARTS.map((part) => ({
+	title: part.title,
+	pages: chapters.filter((c) => part_of(c.number) === part).map(chapter_page)
+}));

@@ -40,8 +40,7 @@ export const API_SITES = ['lib', 'vader'];
  * @type {{ name: string, label: string, about: string }[]}
  */
 export const DOCS = [
-	{ name: 'docs', label: 'Guide', about: 'Install, tests, C, WebAssembly, plugins' },
-	{ name: 'spec', label: 'Language reference', about: 'The rules, chapter by chapter' },
+	{ name: 'docs', label: 'Documentation', about: 'The guides and the language reference' },
 	{ name: 'lib', label: 'Library', about: 'Every module and what it exports' },
 	{ name: 'vader', label: 'Compiler', about: 'The modules of the compiler itself' }
 ];
@@ -68,7 +67,7 @@ export function page_rel(name) {
 export const edit_href = (file) => `${GITHUB}/edit/main/${file}`;
 
 /** @param {string} slug */
-export const chapter_href = (slug) => resolve('/spec/[chapter]', { chapter: slug }) + '/';
+export const chapter_href = (slug) => resolve('/docs/reference/[chapter]', { chapter: slug }) + '/';
 
 /**
  * @param {string} slug

@@ -1,33 +1,29 @@
 // What a set of pages, in groups, gives each of them: the list beside it, the pages
 // around it, and the entries of the search.
 
-import { escape_html } from '#lib/highlight.js';
-
 /**
  * @typedef {import('./markdown.js').Heading} Heading
+ * @typedef {{ href: string, label: string }} Link
  * @typedef {{
  *   slug: string, href: string, title: string, where: string,
- *   label?: string, outline?: Heading[], headings?: Heading[], about?: string
+ *   label?: string, outline?: Heading[], headings?: Heading[]
  * }} Page  `label` names it in a list, its title by default ; `where` says what set of
  *   pages a hit of the search is in, which finds its `headings`, those of its `outline` by
- *   default ; `about`, HTML, says what it holds, the titles of its `outline` by default.
+ *   default.
  */
-
-/** @param {Heading[]} headings */
-const titles_of = (headings) => escape_html(headings.map((h) => h.title).join(', '));
 
 /**
  * @template {Page} P
- * @param {{ title: string, pages: P[] }[]} groups  in order.
+ * @param {{ title: string, pages: P[], folded?: boolean, part_of?: Link }[]} groups  in
+ *   order ; the list beside a page folds a `folded` one it is not in, and shows those of one
+ *   `part_of` under a link to its page.
  */
 export function page_set(groups) {
-	const links = groups.map(({ title, pages }) => ({
+	const links = groups.map(({ title, pages, folded = false, part_of = null }) => ({
 		title,
-		links: pages.map(({ href, title, label = title, outline = [], about = titles_of(outline) }) => ({
-			href,
-			label,
-			about
-		}))
+		folded,
+		part_of,
+		links: pages.map(({ href, title, label = title }) => ({ href, label }))
 	}));
 	const in_order = links.flatMap((group) => group.links);
 	const pages = groups.flatMap((group) =>

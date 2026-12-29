@@ -319,6 +319,21 @@ test('a hit of the search says the set and the page it is in', async () => {
 	assert.deepEqual(where('Strings and NULL'), ['Guide: Calling C']);
 });
 
+test('a chapter of the reference is listed beside the guides, and leads to those that cite it', async () => {
+	const chapter = `${site.url}/docs/reference/ffi-external-functions/`;
+	const { listed, open, guides } = await page.evaluate(`fetch(${JSON.stringify(chapter)})
+		.then((response) => response.text())
+		.then((html) => new DOMParser().parseFromString(html, 'text/html'))
+		.then((dom) => ({
+			listed: [...dom.querySelectorAll('#pages a')].map((a) => a.textContent),
+			open: dom.querySelector('#pages details[open] [aria-current="page"]')?.textContent,
+			guides: [...dom.querySelectorAll('.guides a')].map((a) => a.textContent)
+		}))`);
+	assert.ok(listed.includes('Get started') && listed.includes('4. Type System'), listed.join());
+	assert.equal(open, '13. FFI / External Functions');
+	assert.ok(guides.includes('Calling C'), guides.join());
+});
+
 test('the tutorial has lessons', () => assert.ok(LESSONS.length > 50, String(LESSONS.length)));
 
 test('the program of each lesson prints what the lesson says', async () => {

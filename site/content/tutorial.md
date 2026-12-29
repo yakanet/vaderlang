@@ -1,1 +1,1 @@
-Each lesson shows one construct of the language by a program that runs in this page. Change it, press **Run**, and see what it prints; **Reset** puts it back. A lesson ends with the part of the [language reference](/spec/), or of the [library](/lib/), that gives the full rules.
+Each lesson shows one construct of the language by a program that runs in this page. Change it, press **Run**, and see what it prints; **Reset** puts it back. A lesson ends with the part of the [language reference](/docs/reference/), or of the [library](/lib/), that gives the full rules.

@@ -1,16 +1,16 @@
 # The site of the language
 
-The SvelteKit project behind the published site: a home page, a guide
-(`content/docs/`), a tutorial (`content/tutorial/`), a playground, and the reference of
-the language, one prerendered page per chapter of `SPEC.md`, with a search over their
-headings. The API references `vader doc` writes are other builds,
+The SvelteKit project behind the published site: a home page, a tutorial
+(`content/tutorial/`), a playground, and a documentation: the reference of the
+language, one prerendered page per chapter of `SPEC.md`, and the guides of `content/docs/`. A
+search covers their headings. The API references `vader doc` writes are other builds,
 published beside it under `lib/` and `vader/` (the `site` job of `.github/workflows/build.yml`).
 
 Each `##` section of `content/tutorial/` is a lesson: a text, one program, and the `text`
 block right after it, what the program prints. The page shows the program in the editor of
 the playground, whole, hidden lines included; built without the compiler, the site shows
 the lessons as plain pages. The programs of `examples/` that run in a browser are offered
-by the playground, the others are pages of the guide.
+by the playground, the others are pages of the documentation.
 
 A cross-reference of the specification, `§N` or `§N *Title*`, becomes a link
 to that chapter or to the heading of that title in it, and a link to a file of
