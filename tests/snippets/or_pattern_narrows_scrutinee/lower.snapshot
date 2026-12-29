@@ -1,0 +1,215 @@
+# Lower
+
+## snippet
+  snippet.Card :: struct { amount: i32, fee: i32 }  // snippet$Card
+  snippet.Cash :: struct { amount: i32, drawer: string }  // snippet$Cash
+  snippet.Check :: struct { number: string }  // snippet$Check
+  snippet.due :: fn(p: Card | Cash) -> i32 {  // snippet$due
+      {
+          if p is Card {
+              Card(p).amount + Card(p).fee
+          } else if p is Cash {
+              Cash(p).amount
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :i32
+      } :i32
+  }
+  snippet.till :: fn(s: Cash | null) -> string {  // snippet$till
+      if s is null {
+          return "nothing"
+      }
+      return Cash(s).drawer
+  }
+  snippet.free_of_charge :: fn(p: Card | Cash | Check | null) -> i32 {  // snippet$free_of_charge
+      {
+          if ((p is Card) && (Card(p).fee == 0)) || ((p is Cash) && (Cash(p).drawer == "front")) { snippet.due((Card | Cash)(p)) + (Card | Cash)(p).amount } else { -1 } :i32
+      } :i32
+  }
+  snippet.where_from :: fn(p: Card | Cash | Check | null) -> string {  // snippet$where_from
+      {
+          if ((p is Cash) && (Cash(p).drawer == "back")) || (p is null) {
+              snippet.till((Cash | null)(p))
+          } else if p is Card | Cash {
+              {
+                  __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+                  __off_1: i64 = 0
+                  __off_1 = std.core.write_string_at(__buf_0, __off_1, "paid ")
+                  __off_1 = std.core.write_int(__buf_0, __off_1, snippet.due((Card | Cash)(p)))
+                  std.core.finish_buffer(__buf_0, __off_1)
+              } :string
+          } else if p is Check {
+              Check(p).number
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.Card.bank :: fn(self: Card) -> string {  // snippet$Card$Banked$bank
+      "card bank"
+  }
+  snippet.Check.bank :: fn(self: Check) -> string {  // snippet$Check$Banked$bank
+      "check bank"
+  }
+  snippet.banked :: fn(p: Card | Cash | Check | null) -> string {  // snippet$banked
+      {
+          if ((p is Cash) && (Cash(p).amount == 1)) || (p is Banked) {
+              if p is Cash {
+                  Cash(p).drawer
+              } else if p is Card {
+                  {
+                      __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+                      __off_1: i64 = 0
+                      __off_1 = std.core.write_int(__buf_0, __off_1, Card(p).fee)
+                      std.core.finish_buffer(__buf_0, __off_1)
+                  } :string
+              } else {
+                  Check(p).number
+              } :string
+          } else {
+              "other"
+          } :string
+      } :string
+  }
+  snippet.only_null :: fn(p: null) -> string {  // snippet$only_null
+      "null"
+  }
+  snippet.alone :: fn(p: Card | null) -> string {  // snippet$alone
+      {
+          if p is null {
+              snippet.only_null(null(p))
+          } else if p is Card {
+              "card"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.wide :: fn(v: Cash | i64) -> i64 {  // snippet$wide
+      if v is Cash { i64(Cash(v).amount) } else { i64(v) } :i64
+  }
+  snippet.mixed :: fn(v: Cash | i64 | string) -> i64 {  // snippet$mixed
+      {
+          if (((v is i64) && (i64(v) >= i64(1))) && (i64(v) <= i64(3))) || ((v is Cash) && (Cash(v).amount == 7)) { snippet.wide((Cash | i64)(v)) } else { i64(-1) } :i64
+      } :i64
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.free_of_charge(Card { .amount = 10, .fee = 0 }))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.free_of_charge(Card { .amount = 10, .fee = 2 }))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.free_of_charge(Cash { .amount = 5, .drawer = "front" }))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.free_of_charge(Check { .number = "n1" }))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>(snippet.where_from(Cash { .amount = 5, .drawer = "back" }))
+      std.console.println<string>(snippet.where_from(Cash { .amount = 5, .drawer = "front" }))
+      std.console.println<string>(snippet.where_from(Card { .amount = 10, .fee = 2 }))
+      std.console.println<string>(snippet.where_from(Check { .number = "n1" }))
+      std.console.println<string>(snippet.where_from(null))
+      std.console.println<string>(concat_3(snippet.alone(null), " ", snippet.alone(Card { .amount = 1, .fee = 0 })))
+      std.console.println<string>(snippet.banked(Cash { .amount = 1, .drawer = "till" }))
+      std.console.println<string>(snippet.banked(Cash { .amount = 2, .drawer = "till" }))
+      std.console.println<string>(snippet.banked(Card { .amount = 1, .fee = 6 }))
+      std.console.println<string>(snippet.banked(Check { .number = "n2" }))
+      three: i64 = 3
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.mixed(three))
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.mixed(three + i64(1)))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.mixed(Cash { .amount = 7, .drawer = "" }))
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.mixed(Cash { .amount = 8, .drawer = "" }))
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_int(__buf_12, __off_13, snippet.mixed("x"))
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      return 0
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.Banked.bank for Card  snippet.Card.bank  // snippet$Card$Banked$bank
+  vtable snippet.Banked.bank for Check  snippet.Check.bank  // snippet$Check$Banked$bank
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

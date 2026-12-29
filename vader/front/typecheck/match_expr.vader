@@ -3,7 +3,8 @@
 // `match scrutinee { p1 -> b1, p2 -> b2 }` types as the join of its arm bodies
 // (`join_branch_types`: their union, a free literal arm repinned to a concrete one).
 // An `is T` arm narrows the scrutinee (a name, a field chain, or the header
-// binding of `match x :: e`) to `T`, the wildcard arm to what the arms above leave
+// binding of `match x :: e`) to `T`, an or-pattern to the union of what its
+// alternatives match, the wildcard arm to what the arms above leave
 // (`arm_narrow_for`). Every match is exhaustive (T3013) : a union or an enum by
 // its variants, an integer type by its values (its literal and range arms, an
 // integer variant of a union alike), any other scrutinee by `_`. Guards must be
@@ -626,12 +627,52 @@ arm_narrow_for :: fn(
     typed: TypedProgram,
 ) -> Type | null = match p {
     // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
-    // range arm an integer scrutinee to its values ; enum-variant and struct
+    // range arm an integer scrutinee to its values, `null` to the null of a union, an
+    // or-pattern to what its alternatives give together ; enum-variant and struct
     // patterns carry no slot narrowing.
     is AST.IsPattern -> pattern_type_of(p.ty, typed, scratch_diags())
     is AST.WildcardPattern -> left_values(coverage)
-    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern -> taken_values(p, coverage.integers)
+    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern -> {
+        values :: taken_values(p, coverage.integers)
+        if values == null { matched_type(p, coverage, typed) } else { values }
+    }
     is AST.StructPattern | AST.EnumVariantPattern -> null
+}
+
+// The type of the values `p` matches, for a pattern that is not integer values alone
+// (`taken_values`) : an or-pattern's is the union of its alternatives', as a true `||`
+// narrows. Null when `p`, or one of its alternatives, does not tell a type.
+matched_type :: fn(p: AST.Pattern, coverage: MatchCoverage, typed: TypedProgram) -> Type | null {
+    if p is AST.OrPattern {
+        matched: Type[*]: []
+        for sub in p.patterns {
+            matched.push(matched_type(sub, coverage, typed) else return null)
+        }
+        return union_of_paths(matched)
+    }
+    scrut :: coverage.scrut
+    if p is AST.IsPattern {
+        tested :: pattern_type_of(p.ty, typed, scratch_diags())
+        if tested !is TraitType {
+            return tested
+        }
+        // Its implementors stand for a trait in a union (`positive_of`).
+        return left_by_complement(scrut, subtract_type_with_impls(scrut, tested, typed))
+    }
+    // Only a union has a variant to tell: a C pointer may be null too.
+    if scrut !is UnionType {
+        return null
+    }
+    if p is AST.LiteralPattern && p.value is AST.NullLitExpr {
+        return TY_NULL
+    }
+    // Beside another type, the values keep the variant's own type, whose tag the
+    // scrutinee holds.
+    integers :: coverage.integers
+    if integers != null && pattern_values(p) != null {
+        return integers.counted
+    }
+    return null
 }
 
 // What a literal, range or or-pattern arm narrows an integer scrutinee to : the

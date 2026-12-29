@@ -1,0 +1,100 @@
+module "snippet"
+
+import "std/console"
+
+Card :: struct { amount: i32, fee: i32 }
+Cash :: struct { amount: i32, drawer: string }
+Check :: struct { number: string }
+
+Payment :: Card | Cash | Check | null
+
+due :: fn(p: Card | Cash) -> i32 = match p {
+    is Card -> p.amount + p.fee
+    is Cash -> p.amount
+}
+
+Settled :: Cash | null
+
+till :: fn(s: Settled) -> string {
+    if s == null {
+        return "nothing"
+    }
+    return s.drawer
+}
+
+// Each alternative tests a field, so one `is Card | Cash` cannot say it : the
+// scrutinee is still the union of the two in the arm.
+free_of_charge :: fn(p: Payment) -> i32 = @partial match p {
+    is Card { fee: 0 } | is Cash { drawer: "front" } -> due(p) + p.amount
+    _ -> -1
+}
+
+// `null` counts as a type of its own beside an `is` test, and alone.
+where_from :: fn(p: Payment) -> string = match p {
+    is Cash { drawer: "back" } | null -> till(p)
+    is Card | Cash                    -> "paid ${due(p)}"
+    is Check                          -> p.number
+}
+
+Banked :: trait {
+    bank :: fn(self) -> string
+}
+
+Card implements Banked {
+    bank :: fn(self) -> string = "card bank"
+}
+
+Check implements Banked {
+    bank :: fn(self) -> string = "check bank"
+}
+
+// A trait among the alternatives counts as the variants implementing it.
+banked :: fn(p: Payment) -> string = @partial match p {
+    is Cash { amount: 1 } | is Banked -> if p is Cash {
+        p.drawer
+    } else if p is Card {
+        "${p.fee}"
+    } else {
+        p.number
+    }
+    _                                 -> "other"
+}
+
+only_null :: fn(p: null) -> string = "null"
+
+alone :: fn(p: Card | null) -> string = match p {
+    null    -> only_null(p)
+    is Card -> "card"
+}
+
+// Integer values beside a type keep the integer's own type.
+wide :: fn(v: Cash | i64) -> i64 = if v is Cash { i64(v.amount) } else { v }
+
+mixed :: fn(v: Cash | i64 | string) -> i64 = @partial match v {
+    1..=3 | is Cash { amount: 7 } -> wide(v)
+    _                             -> -1
+}
+
+main :: fn() -> i32 {
+    println("${free_of_charge(Card { .amount = 10, .fee = 0 })}")
+    println("${free_of_charge(Card { .amount = 10, .fee = 2 })}")
+    println("${free_of_charge(Cash { .amount = 5, .drawer = "front" })}")
+    println("${free_of_charge(Check { .number = "n1" })}")
+    println(where_from(Cash { .amount = 5, .drawer = "back" }))
+    println(where_from(Cash { .amount = 5, .drawer = "front" }))
+    println(where_from(Card { .amount = 10, .fee = 2 }))
+    println(where_from(Check { .number = "n1" }))
+    println(where_from(null))
+    println("${alone(null)} ${alone(Card { .amount = 1, .fee = 0 })}")
+    println(banked(Cash { .amount = 1, .drawer = "till" }))
+    println(banked(Cash { .amount = 2, .drawer = "till" }))
+    println(banked(Card { .amount = 1, .fee = 6 }))
+    println(banked(Check { .number = "n2" }))
+    three: i64: 3
+    println("${mixed(three)} ${mixed(three + 1)}")
+    println(
+        "${mixed(Cash { .amount = 7, .drawer = "" })} ${mixed(Cash { .amount = 8, .drawer = "" })}",
+    )
+    println("${mixed("x")}")
+    return 0
+}

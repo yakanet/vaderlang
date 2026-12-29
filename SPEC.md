@@ -1748,7 +1748,8 @@ Only the fields of a struct pattern bind names. The following are errors:
 Each arm narrows the scrutinee (a name, a field chain or the header name) to what its pattern matched.
 
 - After `is X` arms that constrain no field, the `_` arm sees what those arms left: after `is null ->`, a `Pet | null` is a `Pet`.
-- Literal and range arms narrow an integer scrutinee to their values, as `if h in 1..=11` would. An or-pattern narrows to the range that holds its alternatives, and `_` to the values left when they form one interval. A `char` and a distinct type are not narrowed to a range.
+- An or-pattern narrows to the union of what its alternatives matched: `is Dog { age: 1 } | is Cat { age: 1 }` leaves a `Dog | Cat`.
+- Literal and range arms narrow an integer scrutinee to their values, as `if h in 1..=11` would. An or-pattern of such values narrows to the range that holds them, and `_` to the values left when they form one interval. A `char` and a distinct type are not narrowed to a range.
 
 #### Exhaustiveness
 

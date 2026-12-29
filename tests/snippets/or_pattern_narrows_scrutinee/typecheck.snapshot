@@ -1,0 +1,218 @@
+# Typecheck
+
+## tests/snippets/or_pattern_narrows_scrutinee
+  FnDecl         alone                :: fn(Card | null) -> string
+  TraitDecl      Banked               :: Banked
+  FnDecl         banked               :: fn(Card | Cash | Check | null) -> string
+  StructDecl     Card                 :: Card
+  StructDecl     Cash                 :: Cash
+  StructDecl     Check                :: Check
+  FnDecl         due                  :: fn(Card | Cash) -> i32
+  FnDecl         free_of_charge       :: fn(Card | Cash | Check | null) -> i32
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         mixed                :: fn(Cash | i64 | string) -> i64
+  FnDecl         only_null            :: fn(null) -> string
+  ConstDecl      Payment              :: type
+  ConstDecl      Settled              :: type
+  FnDecl         till                 :: fn(Cash | null) -> string
+  FnDecl         where_from           :: fn(Card | Cash | Check | null) -> string
+  FnDecl         wide                 :: fn(Cash | i64) -> i64
+  expr 11:36    MatchExpr      :: i32
+  expr 11:42    IdentExpr      :: Card | Cash
+  expr 12:16    BinaryExpr     :: i32
+  expr 12:16    FieldExpr      :: i32
+  expr 12:16    IdentExpr      :: Card
+  expr 12:27    FieldExpr      :: i32
+  expr 12:27    IdentExpr      :: Card
+  expr 12:8     IdentExpr      :: Card
+  expr 13:16    FieldExpr      :: i32
+  expr 13:16    IdentExpr      :: Cash
+  expr 13:8     IdentExpr      :: Cash
+  expr 19:5     IfExpr         :: void
+  expr 19:8     BinaryExpr     :: bool
+  expr 19:8     IdentExpr      :: Cash | null
+  expr 20:16    StringLitExpr  :: string
+  expr 22:12    FieldExpr      :: string
+  expr 22:12    IdentExpr      :: Cash
+  expr 27:43    MatchExpr      :: i32
+  expr 27:58    IdentExpr      :: Card | Cash | Check | null
+  expr 28:29    IdentExpr      :: Cash
+  expr 28:44    StringLitExpr  :: string
+  expr 28:57    BinaryExpr     :: i32
+  expr 28:57    CallExpr       :: i32
+  expr 28:57    IdentExpr      :: fn(Card | Cash) -> i32
+  expr 28:61    IdentExpr      :: Card | Cash
+  expr 28:66    FieldExpr      :: i32
+  expr 28:66    IdentExpr      :: Card | Cash
+  expr 28:8     IdentExpr      :: Card
+  expr 33:42    MatchExpr      :: string
+  expr 33:48    IdentExpr      :: Card | Cash | Check | null
+  expr 34:23    StringLitExpr  :: string
+  expr 34:42    CallExpr       :: string
+  expr 34:42    IdentExpr      :: fn(Cash | null) -> string
+  expr 34:47    IdentExpr      :: Cash | null
+  expr 34:8     IdentExpr      :: Cash
+  expr 35:42    StringLitExpr  :: string
+  expr 35:50    CallExpr       :: i32
+  expr 35:50    IdentExpr      :: fn(Card | Cash) -> i32
+  expr 35:54    IdentExpr      :: Card | Cash
+  expr 35:8     BinaryExpr     :: Card | Cash
+  expr 36:42    FieldExpr      :: string
+  expr 36:42    IdentExpr      :: Check
+  expr 36:8     IdentExpr      :: Check
+  expr 44:34    StringLitExpr  :: string
+  expr 48:34    StringLitExpr  :: string
+  expr 52:38    MatchExpr      :: string
+  expr 52:53    IdentExpr      :: Card | Cash | Check | null
+  expr 53:32    IdentExpr      :: Banked
+  expr 53:42    IfExpr         :: string
+  expr 53:45    BinaryExpr     :: bool
+  expr 53:45    IdentExpr      :: Card | Cash | Check
+  expr 53:50    IdentExpr      :: Cash
+  expr 53:8     IdentExpr      :: Cash
+  expr 54:9     FieldExpr      :: string
+  expr 54:9     IdentExpr      :: Cash
+  expr 55:12    IfExpr         :: string
+  expr 55:15    BinaryExpr     :: bool
+  expr 55:15    IdentExpr      :: Card | Check
+  expr 55:20    IdentExpr      :: Card
+  expr 56:12    FieldExpr      :: i32
+  expr 56:12    IdentExpr      :: Card
+  expr 56:9     StringLitExpr  :: string
+  expr 58:9     FieldExpr      :: string
+  expr 58:9     IdentExpr      :: Check
+  expr 60:42    StringLitExpr  :: string
+  expr 63:38    StringLitExpr  :: string
+  expr 65:41    MatchExpr      :: string
+  expr 65:47    IdentExpr      :: Card | null
+  expr 66:16    CallExpr       :: string
+  expr 66:16    IdentExpr      :: fn(null) -> string
+  expr 66:26    IdentExpr      :: null
+  expr 67:16    StringLitExpr  :: string
+  expr 67:8     IdentExpr      :: Card
+  expr 71:36    IfExpr         :: i64
+  expr 71:39    BinaryExpr     :: bool
+  expr 71:39    IdentExpr      :: Cash | i64
+  expr 71:44    IdentExpr      :: Cash
+  expr 71:51    CallExpr       :: i64
+  expr 71:51    IdentExpr      :: type
+  expr 71:55    FieldExpr      :: i32
+  expr 71:55    IdentExpr      :: Cash
+  expr 71:74    IdentExpr      :: i64
+  expr 73:46    MatchExpr      :: i64
+  expr 73:61    IdentExpr      :: Cash | i64 | string
+  expr 74:16    IdentExpr      :: Cash
+  expr 74:38    CallExpr       :: i64
+  expr 74:38    IdentExpr      :: fn(Cash | i64) -> i64
+  expr 74:43    IdentExpr      :: Cash | i64
+  expr 79:13    StringLitExpr  :: string
+  expr 79:16    CallExpr       :: i32
+  expr 79:16    IdentExpr      :: fn(Card | Cash | Check | null) -> i32
+  expr 79:31    StructLitExpr  :: Card
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 80:13    StringLitExpr  :: string
+  expr 80:16    CallExpr       :: i32
+  expr 80:16    IdentExpr      :: fn(Card | Cash | Check | null) -> i32
+  expr 80:31    StructLitExpr  :: Card
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:13    StringLitExpr  :: string
+  expr 81:16    CallExpr       :: i32
+  expr 81:16    IdentExpr      :: fn(Card | Cash | Check | null) -> i32
+  expr 81:31    StructLitExpr  :: Cash
+  expr 81:5     CallExpr       :: void
+  expr 81:5     IdentExpr      :: fn(T) -> void
+  expr 81:61    StringLitExpr  :: string
+  expr 82:13    StringLitExpr  :: string
+  expr 82:16    CallExpr       :: i32
+  expr 82:16    IdentExpr      :: fn(Card | Cash | Check | null) -> i32
+  expr 82:31    StructLitExpr  :: Check
+  expr 82:49    StringLitExpr  :: string
+  expr 82:5     CallExpr       :: void
+  expr 82:5     IdentExpr      :: fn(T) -> void
+  expr 83:13    CallExpr       :: string
+  expr 83:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 83:24    StructLitExpr  :: Cash
+  expr 83:5     CallExpr       :: void
+  expr 83:5     IdentExpr      :: fn(T) -> void
+  expr 83:54    StringLitExpr  :: string
+  expr 84:13    CallExpr       :: string
+  expr 84:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 84:24    StructLitExpr  :: Cash
+  expr 84:5     CallExpr       :: void
+  expr 84:5     IdentExpr      :: fn(T) -> void
+  expr 84:54    StringLitExpr  :: string
+  expr 85:13    CallExpr       :: string
+  expr 85:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 85:24    StructLitExpr  :: Card
+  expr 85:5     CallExpr       :: void
+  expr 85:5     IdentExpr      :: fn(T) -> void
+  expr 86:13    CallExpr       :: string
+  expr 86:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 86:24    StructLitExpr  :: Check
+  expr 86:42    StringLitExpr  :: string
+  expr 86:5     CallExpr       :: void
+  expr 86:5     IdentExpr      :: fn(T) -> void
+  expr 87:13    CallExpr       :: string
+  expr 87:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 87:5     CallExpr       :: void
+  expr 87:5     IdentExpr      :: fn(T) -> void
+  expr 88:13    StringLitExpr  :: string
+  expr 88:16    CallExpr       :: string
+  expr 88:16    IdentExpr      :: fn(Card | null) -> string
+  expr 88:31    CallExpr       :: string
+  expr 88:31    IdentExpr      :: fn(Card | null) -> string
+  expr 88:37    StructLitExpr  :: Card
+  expr 88:5     CallExpr       :: void
+  expr 88:5     IdentExpr      :: fn(T) -> void
+  expr 89:13    CallExpr       :: string
+  expr 89:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 89:20    StructLitExpr  :: Cash
+  expr 89:5     CallExpr       :: void
+  expr 89:5     IdentExpr      :: fn(T) -> void
+  expr 89:50    StringLitExpr  :: string
+  expr 90:13    CallExpr       :: string
+  expr 90:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 90:20    StructLitExpr  :: Cash
+  expr 90:5     CallExpr       :: void
+  expr 90:5     IdentExpr      :: fn(T) -> void
+  expr 90:50    StringLitExpr  :: string
+  expr 91:13    CallExpr       :: string
+  expr 91:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 91:20    StructLitExpr  :: Card
+  expr 91:5     CallExpr       :: void
+  expr 91:5     IdentExpr      :: fn(T) -> void
+  expr 92:13    CallExpr       :: string
+  expr 92:13    IdentExpr      :: fn(Card | Cash | Check | null) -> string
+  expr 92:20    StructLitExpr  :: Check
+  expr 92:38    StringLitExpr  :: string
+  expr 92:5     CallExpr       :: void
+  expr 92:5     IdentExpr      :: fn(T) -> void
+  expr 94:13    StringLitExpr  :: string
+  expr 94:16    CallExpr       :: i64
+  expr 94:16    IdentExpr      :: fn(Cash | i64 | string) -> i64
+  expr 94:22    IdentExpr      :: i64
+  expr 94:32    CallExpr       :: i64
+  expr 94:32    IdentExpr      :: fn(Cash | i64 | string) -> i64
+  expr 94:38    BinaryExpr     :: i64
+  expr 94:38    IdentExpr      :: i64
+  expr 94:5     CallExpr       :: void
+  expr 94:5     IdentExpr      :: fn(T) -> void
+  expr 95:5     CallExpr       :: void
+  expr 95:5     IdentExpr      :: fn(T) -> void
+  expr 96:12    CallExpr       :: i64
+  expr 96:12    IdentExpr      :: fn(Cash | i64 | string) -> i64
+  expr 96:18    StructLitExpr  :: Cash
+  expr 96:48    StringLitExpr  :: string
+  expr 96:57    CallExpr       :: i64
+  expr 96:57    IdentExpr      :: fn(Cash | i64 | string) -> i64
+  expr 96:63    StructLitExpr  :: Cash
+  expr 96:9     StringLitExpr  :: string
+  expr 96:93    StringLitExpr  :: string
+  expr 98:13    StringLitExpr  :: string
+  expr 98:16    CallExpr       :: i64
+  expr 98:16    IdentExpr      :: fn(Cash | i64 | string) -> i64
+  expr 98:22    StringLitExpr  :: string
+  expr 98:5     CallExpr       :: void
+  expr 98:5     IdentExpr      :: fn(T) -> void
