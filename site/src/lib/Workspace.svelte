@@ -6,7 +6,7 @@
 <script lang="ts">
 	// A program and what comes of it: the editor, and the output, the bytecode and the C
 	// beside it, or under it when `stacked`.
-	import { goto } from '$app/navigation';
+	import { goto, snapshot } from '$app/navigation';
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import { fragment_of, program_of_address } from './play/address.js';
 	import Editor from './play/Editor.svelte';
@@ -37,7 +37,7 @@
 	let split = $state(untrack(() => first_split()));
 	let code_html: ((code: string, language: string) => string) | null = $state.raw(null);
 	let editor: Editor;
-	const tabs: HTMLElement[] = [];
+	const tabs: HTMLElement[] = $state([]);
 	let line = $state('');
 	let line_input: HTMLInputElement;
 
@@ -55,13 +55,13 @@
 		playground.source = program_of_address() ?? playground.source;
 	}
 
-	/** The program of the editor, for a page left and come back to. */
-	export const program_now = () => playground.source;
-
-	/** Put back a program `program_now` gave. */
-	export const put_back = (program: string) => {
-		playground.source = program;
-	};
+	// The program of the reader is there again when they come back to the page.
+	snapshot({
+		capture: () => playground.source,
+		restore: (program) => {
+			playground.source = program;
+		}
+	});
 
 	const page_actions: Actions = {
 		open: (program) => editor.replace(program),

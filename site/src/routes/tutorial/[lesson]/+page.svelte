@@ -1,21 +1,10 @@
 <script lang="ts">
-	import type { Snapshot } from '@sveltejs/kit';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import PageLinks from '#lib/PageLinks.svelte';
 	import Workspace from '#lib/Workspace.svelte';
 
 	let { data } = $props();
-
-	let workspace: Workspace | undefined = $state();
-
-	// The program of the reader, there again when they come back to the page.
-	export const snapshot: Snapshot<string | undefined> = {
-		capture: () => workspace?.program_now(),
-		restore: (program) => {
-			if (program !== undefined) workspace?.put_back(program);
-		}
-	};
 
 	let lessons: HTMLElement;
 	afterNavigate(() => lessons.hidePopover());
@@ -74,7 +63,6 @@
 			</article>
 			{#if data.toolchain}
 				<Workspace
-					bind:this={workspace}
 					toolchain={data.toolchain}
 					program={data.program}
 					introduction="Run the program to see what it prints. The first run downloads the compiler, about 1.2 MB."

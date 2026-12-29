@@ -2,6 +2,8 @@
 // to the two API references `vader doc` writes, published beside it under `lib/`
 // and `vader/`.
 
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -27,6 +29,14 @@ function api_references(): Plugin {
 	};
 }
 
+// The script of `app.html`, which sets the theme before the first paint: the policy below
+// names it by its hash, as SvelteKit does for its own.
+function theme_script_hash() {
+	const [, script] = /<script>([^]*?)<\/script>/.exec(fs.readFileSync('src/app.html', 'utf8')) ?? [];
+	if (script === undefined) throw new Error('src/app.html: no script sets the theme');
+	return `sha256-${createHash('sha256').update(script).digest('base64')}` as const;
+}
+
 // Runes for the site's own components; a library keeps the mode it was
 // written in.
 function runes_of({ filename }: { filename: string }) {
@@ -43,7 +53,21 @@ export default defineConfig({
 			compilerOptions: { runes: runes_of },
 			adapter: adapter({ pages: OUT, assets: OUT }),
 			// Absolute, for `404.html`: the host serves it at any depth.
-			paths: { base, relative: false }
+			paths: { base, relative: false },
+			// What a page may load and run, so that markup that slipped into one could run nothing.
+			csp: {
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self', theme_script_hash()],
+					// The components place things with `style` attributes.
+					'style-src': ['self', 'unsafe-inline'],
+					// GitHub names the latest release.
+					'connect-src': ['self', 'https://api.github.com'],
+					'object-src': ['none'],
+					'base-uri': ['none'],
+					'form-action': ['none']
+				}
+			}
 		})
 	]
 });

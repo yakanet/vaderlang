@@ -1,18 +1,7 @@
 <script lang="ts">
-	import type { Snapshot } from '@sveltejs/kit';
 	import Workspace from '#lib/Workspace.svelte';
 
 	let { data } = $props();
-
-	let workspace: Workspace | undefined = $state();
-
-	// The program of the reader, there again when they come back to the page.
-	export const snapshot: Snapshot<string | undefined> = {
-		capture: () => workspace?.program_now(),
-		restore: (program) => {
-			if (program !== undefined) workspace?.put_back(program);
-		}
-	};
 
 	const PROGRAM = `module "main"
 
@@ -60,7 +49,7 @@ main :: fn() -> i32 {
 {#if data.toolchain}
 	<main class="fill">
 		<h1 class="unseen">Playground</h1>
-		<Workspace bind:this={workspace} toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
+		<Workspace toolchain={data.toolchain} program={PROGRAM} introduction={INTRODUCTION}>
 			{#snippet actions({ open, share })}
 				<button class="button small" type="button" popovertarget="examples">Examples</button>
 				<div class="drawer" id="examples" popover aria-label="Examples" role="dialog">

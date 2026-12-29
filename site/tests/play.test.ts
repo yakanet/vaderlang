@@ -478,3 +478,15 @@ test('a sample opens on its source, after another left on its output', async () 
 		await samples.close();
 	}
 });
+
+test('markup put in a page runs no script', async () => {
+	const blocked = await page.evaluate(`new Promise((done) => {
+		window.addEventListener('securitypolicyviolation', (event) => done(event.effectiveDirective), { once: true });
+		const markup = document.createElement('div');
+		markup.innerHTML = '<img src="/no-image" onerror="window.ran = true">';
+		document.body.append(markup);
+		setTimeout(() => done('nothing blocked'), 3000);
+	})`);
+	assert.equal(blocked, 'script-src-attr');
+	assert.equal(await page.evaluate('window.ran'), undefined);
+});

@@ -17,7 +17,7 @@
 	let { labels, label, hashes = [], platforms = [], panel }: Props = $props();
 
 	const id = $props.id();
-	const tabs: HTMLElement[] = [];
+	const tabs: HTMLElement[] = $state([]);
 	let selected = $state(0);
 
 	onMount(() => {
