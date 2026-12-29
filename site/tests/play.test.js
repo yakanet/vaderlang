@@ -3,8 +3,10 @@
 //   SITE_PLAYGROUND_COMPILER=... npm run build && npm test
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { Page, serve } from './browser.js';
+import { BUILD, Page, serve } from './browser.js';
 
 const PART = (/** @type {string} */ name) => `document.querySelector('[data-play="${name}"]')`;
 
@@ -91,6 +93,128 @@ test('a loop without end is stopped, and the next program runs', async () => {
 	await start(main('    println("again")'));
 	assert.equal((await shown()).stdout, 'again\n');
 });
+
+test('a program goes through its link', async () => {
+	const source = main('    println("é ? & 🙂")');
+	await page.evaluate(`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('share')}.click()`);
+	const hash = await page.evaluate('location.hash');
+	await page.evaluate(`${PART('editor')}.value = ''; location.hash = ''; location.hash = ${JSON.stringify(hash)}`);
+	await page.until(`${PART('editor')}.value !== ''`);
+	assert.equal(await page.evaluate(`${PART('editor')}.value`), source);
+});
+
+test('the editor colours its program, typed or opened by a link', async () => {
+	await page.until(`document.querySelector('.coloured') !== null`);
+	const layer = PART('colours');
+	const typed = main('    // <b>é & 🙂</b>\n    println("typed")');
+	await page.evaluate(`${PART('editor')}.value = ${JSON.stringify(typed)}; ${PART('editor')}.dispatchEvent(new Event('input'))`);
+	assert.equal(await page.evaluate(`${layer}.textContent`), typed);
+	assert.equal(await page.evaluate(`${layer}.querySelector('.c').textContent`), '// <b>é & 🙂</b>');
+	const opened = `#program=${Buffer.from('x :: "opened"').toString('base64url')}`;
+	await page.evaluate(`location.hash = ${JSON.stringify(opened)}`);
+	await page.until(`${layer}.textContent === 'x :: "opened"'`);
+	assert.equal(await page.evaluate(`${layer}.querySelector('.s').textContent`), '"opened"');
+	assert.equal(await page.evaluate(`${PART('numbers')}.textContent`), '1');
+});
+
+test('the bar between the panes moves with the arrows, within its limits', async () => {
+	const press = (/** @type {string} */ key) =>
+		page.evaluate(`(() => {
+			const bar = document.querySelector('[role="separator"]');
+			bar.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}' }));
+			const width = document.querySelector('.pane').getBoundingClientRect().width;
+			return [bar.getAttribute('aria-valuenow'), Math.round((width / innerWidth) * 100)];
+		})()`);
+	assert.deepEqual(await press('ArrowLeft'), ['45', 45]);
+	for (let presses = 0; presses < 10; presses++) await press('ArrowLeft');
+	assert.deepEqual(await press('ArrowLeft'), ['20', 20]);
+});
+
+const open_tab = (/** @type {string} */ name) => page.evaluate(`${PART(`${name}-tab`)}.click()`);
+/** @param {string} name @param {string} text */
+const stage_holds = (name, text) =>
+	page.until(`document.querySelector('[data-stage="${name}"]').textContent.includes(${JSON.stringify(text)})`);
+const type = (/** @type {string} */ source) =>
+	page.evaluate(`${PART('editor')}.value = ${JSON.stringify(source)}; ${PART('editor')}.dispatchEvent(new Event('input'))`);
+
+test('the tabs show the bytecode and the C of the program, and follow it', async () => {
+	await type(main('    println("first")'));
+	await open_tab('bytecode');
+	await stage_holds('bytecode', 'main$main () -> i32');
+	await open_tab('c');
+	await stage_holds('c', 'main$main(void) {');
+	const c = await page.evaluate(`document.querySelector('[data-stage="c"]').textContent`);
+	assert.ok(!c.includes('int main(int argc'), 'only what comes from the module');
+	await type(`${main('    println("\${twice(4)}")')}\ntwice :: fn(n: i32) -> i32 = n * 2\n`);
+	await stage_holds('c', 'main$twice(');
+	await type(main('    println(missing)'));
+	await stage_holds('c', 'error[R2006]');
+	await start(main('    println("ran")'));
+	const { stdout } = await shown();
+	assert.equal(stdout, 'ran\n');
+	assert.equal(await page.evaluate(`${PART('output')}.hidden`), false);
+});
+
+test('a stage that was stopped comes back when its tab opens again', async () => {
+	const source = main('    println("stopped")');
+	await type(source);
+	await open_tab('bytecode');
+	await page.until(`!${PART('stop')}.disabled`);
+	await page.evaluate(`${PART('stop')}.click()`);
+	assert.equal(await page.evaluate(`${PART('status')}.textContent`), 'Stopped.');
+	await open_tab('bytecode');
+	await stage_holds('bytecode', '"stopped"');
+	await open_tab('output');
+});
+
+const EXAMPLES = path.resolve(BUILD, '../../examples');
+
+test('the examples of the menu run, and one can be undone', async () => {
+	const names = await page.evaluate(`[...${PART('examples')}.options].slice(1).map((option) => option.text)`);
+	assert.ok(names.length > 5, names.join());
+	for (const [i, name] of names.entries()) {
+		const before = await page.evaluate(`${PART('editor')}.value`);
+		await page.evaluate(`${PART('examples')}.selectedIndex = ${i + 1}; ${PART('examples')}.dispatchEvent(new Event('change'))`);
+		const source = await page.evaluate(`${PART('editor')}.value`);
+		const file = path.join(EXAMPLES, name, `${name}.vader`);
+		if (fs.existsSync(file)) assert.equal(source, fs.readFileSync(file, 'utf8'));
+		await page.evaluate(`document.execCommand('undo')`);
+		assert.equal(await page.evaluate(`${PART('editor')}.value`), before);
+		await start(source);
+		const { status, stdout, stderr } = await shown();
+		assert.equal(stderr, '', name);
+		assert.notEqual(stdout, '', name);
+		assert.match(status, /^Done/, name);
+	}
+});
+
+// The pages with a program a link opens here.
+const PAGES = /** @type {string[]} */ (fs.readdirSync(BUILD, { recursive: true }))
+	.filter((file) => path.basename(file) === 'index.html')
+	.filter((file) => fs.readFileSync(path.join(BUILD, file), 'utf8').includes('class="try"'))
+	.map((file) => path.dirname(file).split(path.sep).join('/'));
+
+test('the pages have programs to try', () => assert.ok(PAGES.length > 0));
+
+for (const name of PAGES) {
+	test(`the programs of ${name} print what the page says`, async () => {
+		const programs = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/${name}/`)})
+			.then((response) => response.text())
+			.then((html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.program')].map((program) => ({
+				hash: new URL(program.querySelector('.try').href).hash,
+				output: program.nextElementSibling?.matches('pre') ? program.nextElementSibling.textContent : null
+			})))`);
+		for (const { hash, output } of programs) {
+			await page.evaluate(`${PART('editor')}.value = ''; location.hash = ${JSON.stringify(hash)}`);
+			await page.until(`${PART('editor')}.value !== ''`);
+			await page.evaluate(`${PART('run')}.click()`);
+			const { stdout, stderr } = await shown();
+			const source = await page.evaluate(`${PART('editor')}.value`);
+			assert.equal(stderr, '', source);
+			if (output !== null) assert.equal(stdout.trimEnd(), output, source);
+		}
+	});
+}
 
 test('a program that prints without end is cut', async () => {
 	await start(main('    for true {\n        println("more")\n    }'));

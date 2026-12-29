@@ -156,7 +156,8 @@ with_drivers :: fn(shown: Program[]) -> Program[*] {
     return out
 }
 
-// Whether `source` is a build driver: it has no `module` line, shown or hidden.
+// Whether `source` is a build driver: it has no `module` line, shown or hidden. The
+// site tells one by the same rule (`site/src/lib/server/try.js`).
 is_driver :: fn(source: string) -> bool = opens_without_module(compiled(source), "build.vader")
 
 // What the block at `next` of `blocks` says the program before it prints: a

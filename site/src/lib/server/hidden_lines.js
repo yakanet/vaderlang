@@ -6,6 +6,16 @@
 const HIDDEN = /^([ \t]*)#(?: |$)/;
 
 /**
+ * `code` as it is compiled: its hidden lines without their mark.
+ * @param {string} code
+ */
+export const compiled_code = (code) =>
+	code
+		.split('\n')
+		.map((line) => line.replace(HIDDEN, '$1'))
+		.join('\n');
+
+/**
  * What a reader sees of `code`: its lines but the hidden ones, without the
  * indentation they share and the blank lines around them.
  * @param {string} code

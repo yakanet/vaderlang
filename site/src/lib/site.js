@@ -72,6 +72,8 @@ function wire_tabs(tablist) {
 			const panel = panels[i];
 			if (panel) panel.hidden = i !== index;
 		});
+		// For the script of a page that fills a panel when it opens.
+		panels[index]?.dispatchEvent(new Event('open'));
 	};
 	// Open the tab the URL's hash names; false when it names none.
 	const select_named = () => {

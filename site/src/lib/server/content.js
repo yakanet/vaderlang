@@ -16,10 +16,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
 import { API_SITES, page_href, site_href } from '../links.js';
-import { escape_html } from './highlight.js';
+import { escape_html } from '#lib/highlight.js';
 import { assign_heading_ids, code_body, code_renderers, heading_html, heading_id, plain } from './markdown.js';
 import { REPO } from './repo.js';
 import { reference, resolve_references } from './spec.js';
+import { find_playable, try_link } from './try.js';
 
 /** @typedef {import('marked').Token} Token */
 /** @typedef {import('marked').Tokens.Heading} Heading */
@@ -48,7 +49,13 @@ const markdown = new Marked({
 		link(token) {
 			return `<a ${link_html_attributes(token.href)}>${this.parser.parseInline(token.tokens)}</a>`;
 		},
-		...code_renderers
+		...code_renderers,
+		code(token) {
+			const block = code_renderers.code(token);
+			const link = try_link(token);
+			if (link === '') return block;
+			return `<div class="program">${block}${link}</div>\n`;
+		}
 	}
 });
 
@@ -57,6 +64,7 @@ function tokens_of(name) {
 	const tokens = markdown.lexer(fs.readFileSync(path.join(CONTENT, name), 'utf8'));
 	const broken = resolve_references(tokens);
 	if (broken.length > 0) throw new Error(`${name} cites what SPEC.md lacks: ${broken.join(', ')}`);
+	find_playable(tokens);
 	return tokens;
 }
 
@@ -201,12 +209,14 @@ function read_examples() {
 	if (missing.length > 0) throw new Error(`examples.md says nothing of ${missing.join(', ')}`);
 	return captions.map((section) => {
 		const name = section.title;
-		const source = path.join(EXAMPLES, name, `${name}.vader`);
-		if (!fs.existsSync(source)) throw new Error(`examples.md names ${name}, which has no ${source}`);
+		const file = path.join(EXAMPLES, name, `${name}.vader`);
+		if (!fs.existsSync(file)) throw new Error(`examples.md names ${name}, which has no ${file}`);
+		const source = fs.readFileSync(file, 'utf8');
 		return {
 			name,
 			caption: section.html,
-			code: code_body(fs.readFileSync(source, 'utf8'), 'vader'),
+			source,
+			code: code_body(source, 'vader'),
 			output: example_output(name)
 		};
 	});

@@ -6,12 +6,35 @@ import path from 'node:path';
 import { core_modules } from './component.js';
 import { REPO } from './repo.js';
 
-// What a program may import, and the file the compiler knows the WASI packages by.
-const LIBRARY = ['lib/std', 'lib/system', 'runtime/wasi'];
+// What a program imports, and the packages of WASI, which the compiler knows by their
+// license.
+const LIBRARY = ['lib', 'runtime/wasi'];
+// `lib/http` needs a network, and `lib/toolchain` is for build drivers.
+const LEFT_OUT = /^lib\/(http|toolchain)\//;
 const LIBRARY_FILE = /(\.vader|\.wit|^LICENSE\.md)$/;
+// What the page has and cannot run: files, tasks, the calls to the system.
+const UNSERVED = /^(?:std\/(?:fs|task)$|system\/)/;
+
+/**
+ * Whether a program of the page can import the module `name`.
+ * @param {string} name
+ */
+export function serves(name) {
+	const library = `lib/${name.split('/')[0]}/`;
+	return !UNSERVED.test(name) && !LEFT_OUT.test(library) && fs.existsSync(path.join(REPO, library));
+}
+
+// Where a checkout builds the compiler of the playground (`site/README.md`).
+const BUILT_HERE = path.join(REPO, 'build', 'playground.wasm');
 
 // The compiler, a component; "" when it was not built.
-const COMPILER = process.env.SITE_PLAYGROUND_COMPILER ?? '';
+const COMPILER = compiler_path();
+
+function compiler_path() {
+	const given = process.env.SITE_PLAYGROUND_COMPILER ?? '';
+	if (given === '' && fs.existsSync(BUILT_HERE)) return BUILT_HERE;
+	return given;
+}
 
 /** The text of each file of the library, by its path in the repository. */
 function library_texts() {
@@ -21,7 +44,8 @@ function library_texts() {
 		for (const entry of fs.readdirSync(path.join(REPO, root), { recursive: true, withFileTypes: true })) {
 			if (!entry.isFile() || !LIBRARY_FILE.test(entry.name)) continue;
 			const file = path.join(entry.parentPath, entry.name);
-			texts[path.relative(REPO, file).split(path.sep).join('/')] = fs.readFileSync(file, 'utf8');
+			const name = path.relative(REPO, file).split(path.sep).join('/');
+			if (!LEFT_OUT.test(name)) texts[name] = fs.readFileSync(file, 'utf8');
 		}
 	}
 	return texts;

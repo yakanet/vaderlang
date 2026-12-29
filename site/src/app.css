@@ -83,7 +83,8 @@ blockquote {
 }
 
 button,
-input {
+input,
+select {
 	font: inherit;
 }
 
@@ -144,6 +145,27 @@ h3 {
 	font-size: 0.875rem;
 	line-height: 1.6;
 	tab-size: 4;
+}
+
+/* A program, and the link that opens it in the playground. */
+.program {
+	position: relative;
+}
+
+.try {
+	position: absolute;
+	top: var(--s2);
+	right: var(--s2);
+	padding: 0 var(--s2);
+	font-size: var(--step--1);
+	text-decoration: none;
+	background: var(--surface);
+	border: var(--hair) solid var(--line);
+	border-radius: var(--r1);
+}
+
+.try:hover {
+	border-color: var(--accent);
 }
 
 /* The classes the highlighter writes, one letter per role. */

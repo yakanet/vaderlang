@@ -9,7 +9,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-const BUILD = path.resolve(import.meta.dirname, '../build');
+/** The built site. */
+export const BUILD = path.resolve(import.meta.dirname, '../build');
 const BROWSERS = [
 	process.env.CHROME ?? '',
 	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -81,7 +82,13 @@ export class Page {
 		const command = BROWSERS.find((file) => file !== '' && fs.existsSync(file));
 		if (command === undefined) throw new Error('no Chrome found: name one with CHROME');
 		const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'vader-site-'));
-		const flags = ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`];
+		const flags = [
+			'--headless=new',
+			'--no-first-run',
+			'--window-size=1280,800',
+			'--remote-debugging-port=0',
+			`--user-data-dir=${profile}`
+		];
 		const browser = spawn(command, [...flags, url], { stdio: 'ignore' });
 		const port_file = path.join(profile, 'DevToolsActivePort');
 		for (let tries = 0; tries < 200; tries++) {

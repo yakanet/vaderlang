@@ -3,7 +3,8 @@
 // example up; the rest escaped), and the raw HTML it may hold, shown as text.
 
 import { shown_code } from './hidden_lines.js';
-import { code_html, escape_html } from './highlight.js';
+import { escape_html } from '#lib/highlight.js';
+import { code_html } from './highlight.js';
 
 /**
  * @typedef {{ id: string, title: string, depth: number }} Heading

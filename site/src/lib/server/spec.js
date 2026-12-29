@@ -14,7 +14,7 @@ import path from 'node:path';
 import { Marked } from 'marked';
 import { chapter_href, GITHUB, heading_href } from '../links.js';
 import { chapter_set } from './chapters.js';
-import { escape_html } from './highlight.js';
+import { escape_html } from '#lib/highlight.js';
 import { assign_heading_ids, code_renderers, heading_html, heading_id, plain, slugify } from './markdown.js';
 import { REPO } from './repo.js';
 
