@@ -83,7 +83,7 @@ describe('what a page calls of a program', () => {
 
 	test('its functions, once `main` ran, over the state it left', async () => {
 		const seen = await with_app('return [written, await app.visit(), await app.visit(), Object.keys(app).length]');
-		assert.deepEqual(seen, ['main ran\n', 11, 12, 11]);
+		assert.deepEqual(seen, ['main ran\n', 11, 12, 16]);
 	});
 
 	const calls: [string, string, unknown][] = [
@@ -100,6 +100,12 @@ describe('what a page calls of a program', () => {
 			"app.limits({ signed: -9n, small: 0.5, letter: 'é', on: true }).then((l) => ({ ...l, signed: String(l.signed) }))",
 			{ signed: '-10', small: 0.5, letter: 'é', on: false }
 		],
+		['a list of records it returns', "app.between([{ name: 'Ada', age: 36 }, { name: 'Zoé', age: 40 }], 37, null)", [{ name: 'Zoé', age: 40 }]],
+		['an empty list', 'app.between([], 0, 9)', []],
+		['a record or `null`', "Promise.all([app.named([{ name: 'Ada', age: 36 }], 'Ada'), app.named([], 'Ada')])", [{ name: 'Ada', age: 36 }, null]],
+		['a number or `null`', 'Promise.all([app.half(5), app.half(0)])', [2.5, null]],
+		['a list of tuples', "app.measured('un été').then((words) => words.map(([word, length]) => word + length))", ['un2', 'été5']],
+		['bytes it returns', 'app.doubled(new Uint8Array(70000).fill(7)).then((b) => [b instanceof Uint8Array, b.length, b[139999]])', [true, 140000, 7]],
 		['nothing', "app.say('hi').then((nothing) => [nothing === undefined, written])", [true, 'main ran\nhi\n']]
 	];
 	for (const [what, call, answer] of calls) {

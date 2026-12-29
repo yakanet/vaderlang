@@ -302,10 +302,9 @@ result_body :: fn(
 ) -> WasmExpression[*] | WasmUnsupported {
     union_id :: type_id else return l.no_lift(t)
     error :: t.error else return l.no_lift(t)
-    offset :: payload_offset([t.ok, t.error])
+    offset :: payload_offset(cases_of(t))
     ok_value :: l.ok_value(t, holders, union_id, offset) else return ok_value
-    error_holders :: child_holders(holders, t, wit_children(t).len() - 1)
-    error_value :: l.side_value(error, error_holders, union_id, offset) else return error_value
+    error_value :: l.side_value(error, error_holders(t, holders), union_id, offset) else return error_value
     is_ok :: i32_eqz(load(.I32Load8U, local_get(ADDRESS)))
     return [choose(.EqRef, is_ok, ok_value, error_value)]
 }
@@ -332,7 +331,7 @@ option_body :: fn(
     holders: WitHolders,
 ) -> WasmExpression[*] | WasmUnsupported {
     union_id :: type_id else return l.no_lift(t)
-    offset :: payload_offset([null, t.value])
+    offset :: payload_offset(cases_of(t))
     value :: l.value_of_side(t.value, child_holders(holders, t, 0), holders, union_id, offset)
         else return value
     is_none :: i32_eqz(load(.I32Load8U, local_get(ADDRESS)))
@@ -396,10 +395,10 @@ side_value :: fn(
     offset: i32,
 ) -> WasmExpression | WasmUnsupported {
     at :: i32_add(local_get(ADDRESS), i32_const(offset))
-    if t is WitVariant && wit_children(t).len() > 0 {
+    if t is WitVariant && spreads(t) {
         return l.spread_variant(t, holders, union_id, at)
     }
-    held :: l.variant_of(union_id, holder_of(holders)) else return no_holder(t, l.function)
+    held :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
     return l.payload_value(t, held, holders, offset)
 }
 
@@ -411,7 +410,7 @@ variant_body :: fn(
     type_id: i32 | null,
     holders: WitHolders,
 ) -> WasmExpression[*] | WasmUnsupported {
-    if wit_children(t).len() == 0 {
+    if !spreads(t) {
         return [load(case_load(t.cases.len()), local_get(ADDRESS))]
     }
     union_id :: type_id else return l.no_lift(t)
@@ -428,7 +427,7 @@ spread_variant :: fn(
     union_id: i32,
     address: WasmExpression,
 ) -> WasmExpression | WasmUnsupported {
-    cases :: case_types(t)
+    cases :: cases_of(t)
     case :: l.frame.local(.I32)
     read_case :: local_set(case, load(case_load(cases.len()), address))
     payload_at :: i32_add(address, i32_const(payload_offset(cases)))
@@ -437,16 +436,12 @@ spread_variant :: fn(
         bare :: l.bare_cases_value(t, holders, union_id, case) else return bare
         value = bare
     }
-    carried: i64 = 0
-    for [c, i] in t.cases.indexed() {
-        payload :: c.type else continue
-        case_holders :: child_holders(holders, t, carried)
-        carried += 1
-        this :: l.case_value(t, payload, case_holders, union_id, payload_at) else return this
+    for c in carried_cases(t, holders) {
+        this :: l.case_value(t, c.payload, c.holders, union_id, payload_at) else return this
         if value == null {
             value = this
         } else {
-            value = choose(.EqRef, i32_eq(local_get(case), i32_const(i32(i))), this, value)
+            value = choose(.EqRef, i32_eq(local_get(case), i32_const(i32(c.position))), this, value)
         }
     }
     found :: value else return no_holder(t, l.function)
@@ -462,7 +457,7 @@ bare_cases_value :: fn(
     union_id: i32,
     case: i32,
 ) -> WasmExpression | WasmUnsupported {
-    enum_id :: l.variant_of(union_id, holder_of(holders)) else return no_holder(t, l.function)
+    enum_id :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
     held :: l.ctx.module.types[enum_id]
     if held !is Bc.BcScalar | Bc.BcNominal {
         return no_holder(t, l.function)
@@ -488,14 +483,14 @@ case_value :: fn(
     union_id: i32,
     payload_at: WasmExpression,
 ) -> WasmExpression | WasmUnsupported {
-    struct_id :: l.variant_of(union_id, holder_of(holders)) else return no_holder(t, l.function)
+    struct_id :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
     return l.wrapped(payload, struct_id, holders, payload_at)
 }
 
 // `id` when it is a variant of the union `union_id`, null otherwise.
-variant_of :: fn(l: Lift, union_id: i32, id: i32 | null) -> i32 | null {
+variant_of :: fn(ctx: ModuleCtx, union_id: i32, id: i32 | null) -> i32 | null {
     variant :: id else return null
-    union :: l.ctx.module.types[union_id]
+    union :: ctx.module.types[union_id]
     if union is Bc.BcUnion && variant in union.variants {
         return variant
     }

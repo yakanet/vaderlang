@@ -17,7 +17,7 @@ interface kinds {
     next: func(c: color) -> color;
     raise: func(a: access) -> access;
     wrap: func(x: f32) -> ratio;
-    shape: func(n: u32) -> shape;
+    shape-at: func(n: u32) -> shape;
     maybe: func(n: u32) -> option<string>;
     parse: func(text: string) -> result<u64, string>;
     points: func(n: u32) -> list<point>;
@@ -26,4 +26,9 @@ interface kinds {
     many: func(a: string, b: string, c: string, d: string, e: string, f: string, g: string, h: string, i: string) -> u32;
     later: async func(ms: u32, a: string, b: string) -> string;
     nap: async func(ms: u32);
+    told-list: func(points: list<point>, words: list<string>, bytes: list<u8>, wide: list<s64>, small: list<f32>, on: list<bool>) -> string;
+    told-shape: func(first: shape, second: shape, third: shape) -> string;
+    told-maybe: func(text: option<string>, number: option<f32>, point: option<point>, color: option<color>, words: option<list<string>>) -> string;
+    told-result: func(parsed: result<u64, string>) -> string;
+    told-shapes: async func(shapes: list<shape>, maybe: option<shape>) -> string;
 }

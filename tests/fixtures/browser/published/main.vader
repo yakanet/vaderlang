@@ -4,6 +4,8 @@ module "main"
 
 import "std/abort"
 import "std/console"
+import "std/collections"
+import "std/iter"
 import "std/string"
 import "std/task"
 import "std/time"
@@ -51,6 +53,30 @@ limits :: fn(given: Limits) -> Limits = Limits { ...given, .signed = given.signe
 
 @published
 opposite :: fn(color: Color) -> Color = if color == .Red { .Blue } else { .Red }
+
+@published
+measured :: fn(text: string) -> [string, i64][*] {
+    words: [string, i64][*]: []
+    for word in text.split(" ") {
+        words.push([word, word.byte_len()])
+    }
+    return words
+}
+
+@published
+doubled :: fn(bytes: u8[]) -> u8[*] {
+    twice :: bytes.clone()
+    twice.push_all(bytes)
+    return twice
+}
+
+@published
+half :: fn(n: i32) -> f64 | null {
+    if n == 0 {
+        return null
+    }
+    return f64(n) / 2.0
+}
 
 @published
 nap :: fn(name: string, milliseconds: i32) -> string {

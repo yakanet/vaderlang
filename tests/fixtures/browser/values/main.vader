@@ -47,9 +47,23 @@ main :: fn(args: string[]) -> i32 {
         println("point ${q.x} ${q.y}")
     }
     for i in 0..=2 {
-        println(shape_text(Kinds.shape(u32(i))))
+        println(shape_text(Kinds.shape_at(u32(i))))
     }
     println("${Kinds.bytes(300).len()}")
+    points: Kinds.Point[]: [Kinds.Point { .x = 1, .y = 0.5 }, Kinds.Point { .x = -2, .y = 1.5 }]
+    halves: f32[]: [0.5, -1.5]
+    wide: i64[]: [-9000000000, 3]
+    middle :: ["a", "bé", "", "d"]
+    println(Kinds.told_list(points, middle[1..<3], [1, 2, 255], wide, halves, [true, false]))
+    println(Kinds.told_list([], [], [], [], [], []))
+    circle :: Kinds.ShapeCircle { .value = 2.5 }
+    square :: Kinds.ShapeSquare { .value = points[1] }
+    println(Kinds.told_shape(circle, square, .Nothing))
+    println(Kinds.told_maybe("t", 1.5, points[0], .Blue, middle))
+    println(Kinds.told_maybe(null, null, null, null, null))
+    println("${Kinds.told_result(7)} ${Kinds.told_result("bad")}")
+    println(Kinds.told_shapes([square, .Nothing, circle], circle))
+    println(Kinds.told_shapes([], null))
     [n, text] :: Kinds.pair(["ab", 9])
     println("${n} ${text}")
     println("${Kinds.many("1", "2", "3", "4", "5", "6", "7", "8", "9é")}")

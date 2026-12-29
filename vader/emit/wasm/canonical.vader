@@ -470,7 +470,9 @@ store_param :: fn(
         before.push(i32_store(address, opened.arguments[0]))
         return Lowered { .before, .after = opened.after }
     }
-    write :: canonical_store(a.ctx, t, a.imp.signature.param_types[index], a.function)
+    wit :: a.imp.wit else return no_lowering(t, a.function)
+    holders :: holders_of_roots(a.imp.wit_types, wit)[index]
+    write :: canonical_store(a.ctx, t, a.imp.signature.param_types[index], holders, a.function)
         else return write
     return Lowered { .before = [call(write, [address, local_get(index)])] }
 }

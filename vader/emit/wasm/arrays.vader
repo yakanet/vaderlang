@@ -143,6 +143,11 @@ storage_of :: fn(class: Bc.ValType) -> WasmStorageType = match class {
     .Null | .Void | .Pointer | .Ref | .Any -> .EqRef
 }
 
+extension_of_access :: fn(access: ElementAccess) -> Extension {
+    class :: access.class else return .None
+    return extension_of(class)
+}
+
 extension_of :: fn(class: Bc.ValType) -> Extension = match class {
     .U8 | .Bool | .U16 -> .Unsigned
     .I8 | .I16 -> .Signed
@@ -354,8 +359,7 @@ get_function :: fn(ctx: ModuleCtx, access: ElementAccess) -> i32 {
     if access.recorded {
         return ctx.recorded_array_get()
     }
-    class :: access.class else return ctx.array_get(.EqRef, .None)
-    return ctx.array_get(storage_of(class), extension_of(class))
+    return ctx.array_get(storage_of_access(access), extension_of_access(access))
 }
 
 // The function writing an element through `access`.

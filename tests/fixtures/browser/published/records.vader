@@ -3,10 +3,20 @@
 module "main"
 
 import "main/people"
+import "std/iter"
 
 @published
 older :: fn(person: Person, years: u8) -> Person =
     Person { ...person, .age = person.age + years }
+
+@published
+between :: fn(people: Person[], youngest: u8, oldest: u8 | null) -> Person[] {
+    limit :: oldest else 255
+    return people.filter((p) -> p.age >= youngest && p.age <= limit).collect()
+}
+
+@published
+named :: fn(people: Person[], name: string) -> Person | null = people.find((p) -> p.name == name)
 
 @published
 eldest :: fn(people: Person[]) -> string {

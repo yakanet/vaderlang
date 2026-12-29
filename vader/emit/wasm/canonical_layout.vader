@@ -80,11 +80,9 @@ flat_types_of :: fn(t: WitType) -> WasmValType[*] | WasmUnsupported = match t {
     is WitEnum | WitStream | WitFuture -> [.I32]
     is WitHandle                       -> [.I32]
     is WitList                         -> [.I32, .I32]
-    is WitResult                       -> flat_variant_types([t.ok, t.error])
-    is WitOption                       -> flat_variant_types([null, t.value])
+    is WitCases                        -> flat_variant_types(cases_of(t))
     is WitTuple                        -> flat_sequence_types(t.elements)
     is WitRecord                       -> flat_sequence_types(field_types(t))
-    is WitVariant                      -> flat_variant_types(case_types(t))
     is WitFlags                        -> flat_flags_types(t)
     is WitUnsupported                  -> WasmUnsupported { .reason = t.reason }
     is WitNotLowered                   -> WasmUnsupported {
@@ -144,8 +142,45 @@ unsigned_of_bytes :: fn(bytes: i32) -> WitScalar = match bytes {
 
 field_types :: fn(r: WitRecord) -> WitType[*] = r.fields.map((f) -> f.type).collect()
 
-// What each case of `v` carries, null for nothing.
-case_types :: fn(v: WitVariant) -> (WitType | null)[*] = v.cases.map((c) -> c.type).collect()
+// A type whose values are each of one case.
+WitCases :: WitResult | WitOption | WitVariant
+
+// What each case of `t` carries, null for nothing.
+cases_of :: fn(t: WitCases) -> (WitType | null)[*] = match t {
+    is WitResult  -> [t.ok, t.error]
+    is WitOption  -> [null, t.value]
+    is WitVariant -> t.cases.map((c) -> c.type).collect()
+}
+
+// Whether the variants of a union hold the cases of `t`, each its own.
+spreads :: fn(t: WitType) -> bool = t is WitVariant && wit_children(t).len() > 0
+
+// A case of a variant that carries something.
+CarriedCase :: struct {
+    // Its position among the cases.
+    position: i64
+    payload: WitType
+    // The holders of the payload, the struct of the case first.
+    holders: WitHolders
+}
+
+// The cases of `t` that carry something, in their order, `holders` those of `t`.
+carried_cases :: fn(t: WitVariant, holders: WitHolders) -> CarriedCase[*] {
+    out: CarriedCase[*]: []
+    for [c, position] in t.cases.indexed() {
+        payload :: c.type else continue
+        out.push(CarriedCase {
+            .position,
+            .payload,
+            .holders = child_holders(holders, t, out.len()),
+        })
+    }
+    return out
+}
+
+// The holders of the error of `t`, its last child, `holders` those of `t`.
+error_holders :: fn(t: WitResult, holders: WitHolders) -> WitHolders =
+    child_holders(holders, t, wit_children(t).len() - 1)
 
 // A variant flattens to its case, then the values of its payloads, each position
 // the join of what the cases hold there.
@@ -185,11 +220,9 @@ size_of :: fn(t: WitType) -> i32 = match t {
     is WitStream | WitFuture -> 4
     is WitHandle             -> 4
     is WitList               -> 8
-    is WitResult             -> variant_size([t.ok, t.error])
-    is WitOption             -> variant_size([null, t.value])
+    is WitCases              -> variant_size(cases_of(t))
     is WitTuple              -> sequence_size(t.elements)
     is WitRecord             -> sequence_size(field_types(t))
-    is WitVariant            -> variant_size(case_types(t))
     is WitFlags              -> flags_bytes(t.flags.len())
     is WitUnsupported        -> no_layout(t.reason)
     is WitNotLowered         -> no_layout(wit_type_text(t))
@@ -201,11 +234,9 @@ alignment_of :: fn(t: WitType) -> i32 = match t {
     is WitEnum                         -> case_bytes(t.cases.len())
     is WitStream | WitFuture | WitList -> 4
     is WitHandle                       -> 4
-    is WitResult                       -> variant_alignment([t.ok, t.error])
-    is WitOption                       -> variant_alignment([null, t.value])
+    is WitCases                        -> variant_alignment(cases_of(t))
     is WitTuple                        -> max_alignment(t.elements)
     is WitRecord                       -> max_alignment(field_types(t))
-    is WitVariant                      -> variant_alignment(case_types(t))
     is WitFlags                        -> flags_bytes(t.flags.len())
     is WitUnsupported                  -> no_layout(t.reason)
     is WitNotLowered                   -> no_layout(wit_type_text(t))

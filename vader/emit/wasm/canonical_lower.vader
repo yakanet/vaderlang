@@ -3,34 +3,40 @@
 // What the host reads from the memory, a block of parameters past the flat
 // limit or a parameter whose core values a copy makes, is written where `store`
 // of the canonical ABI's specification puts it, at the layout
-// `canonical_layout.vader` gives: a scalar at its width, a string as the address
-// and the length of a copy of its bytes in the arena, an enum as its case, flags
-// as their bits, a handle as the field of its struct, a record as its fields one
-// after the other. One helper per WIT type and bytecode type,
-// `(address, value) -> ()`; a record calls the helpers of its fields.
+// `canonical_layout.vader` gives: a scalar at its width, a string or a list as the
+// address and the length of a copy of its bytes or its elements in the arena, an
+// enum as its case, flags as their bits, a handle as the field of its struct, a
+// record as its fields one after the other, an option, a result or a variant as
+// its case, then what the case carries. One helper per WIT type and bytecode
+// type, `(address, value) -> ()`; a type that holds others calls their helpers.
 //
-// A parameter that crosses flat but is no scalar, a string or a record, is
+// The bytecode holds a union flat: which case a value is of is a test of its
+// run-time type, against the types the holders name (`canonical_lift.vader`).
+//
+// A parameter that crosses flat but is no scalar, a string or a list say, is
 // written to room of its own, then its core values read back from it
-// (`flat_loads`): the copy of a string is made once, by the same helper.
+// (`flat_loads`): the same helpers copy what it points to, once.
 //
 // The bytecode type says how Vader holds the value: the front end checked that
 // it holds what the WIT type says (ADR 0179).
 
 module "vader/emit/wasm"
 
+Bc :: import "vader/core/bytecode"
 import "std/abort"
 import "std/iter"
 import "vader/core/wit"
 
 // The helper writing a value of `t`, held as the bytecode type `type_id`, at an
-// address.
+// address. `holders` says which variant of a union holds each part of the value.
 canonical_store :: fn(
     ctx: ModuleCtx,
     t: WitType,
     type_id: i32,
+    holders: WitHolders,
     function: string,
 ) -> i32 | WasmUnsupported {
-    key :: "canonical.store ${wit_type_text(t)} ${type_id}"
+    key :: "canonical.store ${wit_type_text(t)} ${type_id} [${holders_text(holders)}]"
     known :: ctx.helpers[key]
     if known != null {
         return known
@@ -41,7 +47,7 @@ canonical_store :: fn(
         .function,
         .frame = HelperFrame { .signature = func_of([.I32, held], []) },
     }
-    body :: lower.store_body(t, type_id) else return body
+    body :: lower.store_body(t, type_id, holders) else return body
     return ctx.define_tree_helper(key, lower.frame, body)
 }
 
@@ -60,21 +66,26 @@ store_body :: fn(
     l: Lower,
     t: WitType,
     type_id: i32,
+    holders: WitHolders,
 ) -> WasmExpression[*] | WasmUnsupported = match t {
-    is WitScalar      -> [l.scalar_store(t)]
+    is WitScalar      -> [l.scalar_store(t, store_at(), stored_value())]
     is WitEnum        -> [l.unsigned_store(case_bytes(t.cases.len()), stored_value())]
     is WitFlags       -> l.flags_store(t, type_id)
     is WitHandle      -> l.handle_store(type_id)
-    is WitRecord      -> l.sequence_store(field_types(t), type_id)
-    is WitTuple       -> l.sequence_store(t.elements, type_id)
+    is WitRecord      -> l.sequence_store(t, field_types(t), type_id, holders)
+    is WitTuple       -> l.sequence_store(t, t.elements, type_id, holders)
+    is WitList        -> l.list_store(t, type_id, holders)
+    is WitOption      -> l.option_store(t, type_id, holders)
+    is WitResult      -> l.result_store(t, type_id, holders)
+    is WitVariant     -> l.variant_store(t, type_id, holders)
     is WitUnsupported -> WasmUnsupported { .reason = "`${l.function}`: ${t.reason}" }
     is WitNotLowered  -> no_lowering(t, l.function)
-    is NotStoredYet   -> no_lowering(t, l.function)
+    is NotStored      -> no_lowering(t, l.function)
 }
 
-// The types no store helper writes yet: they need the holders of their parts
-// (`vader/core/wit/holders.vader`), or a copy of their elements.
-NotStoredYet :: WitList | WitResult | WitOption | WitVariant | WitStream | WitFuture
+// The types no store helper writes: an adapter opens a stream around the call
+// (`lower_stream`), and nothing lowers a future.
+NotStored :: WitStream | WitFuture
 
 // An unsigned integer of `bytes` bytes at the address.
 unsigned_store :: fn(l: Lower, bytes: i32, value: WasmExpression) -> WasmExpression =
@@ -84,11 +95,17 @@ store_at :: fn() -> WasmExpression = local_get(STORE_ADDRESS)
 
 stored_value :: fn() -> WasmExpression = local_get(STORE_VALUE)
 
-scalar_store :: fn(l: Lower, s: WitScalar) -> WasmExpression {
+// `value`, a scalar as Vader holds it, at `address`.
+scalar_store :: fn(
+    l: Lower,
+    s: WitScalar,
+    address: WasmExpression,
+    value: WasmExpression,
+) -> WasmExpression {
     if s == .String {
-        return call(canonical_string_out(l.ctx), [store_at(), stored_value()])
+        return call(canonical_string_out(l.ctx), [address, value])
     }
-    return store(scalar_store_op(s), store_at(), core_from_held(s, stored_value()))
+    return store(scalar_store_op(s), address, core_from_held(s, value))
 }
 
 scalar_store_op :: fn(s: WitScalar) -> MemoryOp = match s {
@@ -126,12 +143,14 @@ handle_store :: fn(l: Lower, type_id: i32) -> WasmExpression[*] | WasmUnsupporte
     return [i32_store(store_at(), struct_get(held, 0, stored_value()))]
 }
 
-// A tuple or a record: each field of the struct `type_id` written where its
-// element lies.
+// A tuple or a record `t` of `types`: each field of the struct `type_id` written
+// where its element lies.
 sequence_store :: fn(
     l: Lower,
+    t: WitType,
     types: WitType[],
     type_id: i32,
+    holders: WitHolders,
 ) -> WasmExpression[*] | WasmUnsupported {
     held_struct :: sequence_struct(l.ctx, type_id, types, l.function) else return held_struct
     held :: struct_type(l.ctx, type_id, l.function) else return held
@@ -139,10 +158,249 @@ sequence_store :: fn(
     out: WasmExpression[*]: []
     for [e, i] in types.indexed() {
         field_type :: held_struct.fields[i].type_index
-        store_field :: canonical_store(l.ctx, e, field_type, l.function) else return store_field
+        store_field :: canonical_store(l.ctx, e, field_type, child_holders(holders, t, i), l.function)
+            else return store_field
         field :: struct_get(held, i32(i), stored_value())
         out.push(call(store_field, [i32_add(store_at(), i32_const(starts[i])), field]))
     }
+    return out
+}
+
+// A list: the elements of the array written one after the other into room of the
+// arena, their address and their count at the address.
+list_store :: fn(
+    l: Lower,
+    t: WitList,
+    type_id: i32,
+    holders: WitHolders,
+) -> WasmExpression[*] | WasmUnsupported {
+    gc :: l.ctx.gc
+    access :: array_access(l.ctx, type_id, l.function) else return access
+    count :: l.frame.local(.I32)
+    room :: l.frame.local(.I32)
+    at :: l.frame.local(.I32)
+    storage :: l.frame.local(.EqRef)
+    start :: l.frame.local(.I32)
+    size :: size_of(t.element)
+    out: WasmExpression[*]: [
+        local_set(count, i32_wrap_i64(header_get(gc, stored_value(), HEADER_LENGTH))),
+        local_set(
+            room,
+            call(
+                canonical_allocate(l.ctx),
+                [i32_mul(local_get(count), i32_const(size)), i32_const(alignment_of(t.element))],
+            ),
+        ),
+    ]
+    element := call(
+        get_function(l.ctx, access),
+        [stored_value(), i64_extend_i32_u(local_get(at))],
+    )
+    if !access.recorded {
+        // The loop stays within the length: no bounds to check at each element.
+        out.push(local_set(storage, header_get(gc, stored_value(), HEADER_STORAGE)))
+        out.push(local_set(start, header_get(gc, stored_value(), HEADER_OFFSET)))
+        element = array_get(
+            storage_type(gc, storage_of_access(access)),
+            local_get(storage),
+            i32_add(local_get(start), local_get(at)),
+            extension_of_access(access),
+        )
+    }
+    address :: i32_add(local_get(room), i32_mul(local_get(at), i32_const(size)))
+    write :: l.element_store(t, type_id, holders, address, element) else return write
+    out.push_all([
+        repeat(.I32, at, count, [write]),
+        i32_store(store_at(), local_get(room)),
+        store(.I32Store, store_at(), local_get(count), 4),
+    ])
+    return out
+}
+
+// `element`, one of the list `t` held as the array type `type_id`, written at
+// `address`: in place for a scalar, by its store helper otherwise.
+element_store :: fn(
+    l: Lower,
+    t: WitList,
+    type_id: i32,
+    holders: WitHolders,
+    address: WasmExpression,
+    element: WasmExpression,
+) -> WasmExpression | WasmUnsupported {
+    scalar :: t.element
+    if scalar is WitScalar {
+        return l.scalar_store(scalar, address, element)
+    }
+    array :: l.ctx.module.types[type_id]
+    if array !is Bc.BcArray {
+        return no_holder(t, l.function)
+    }
+    write :: canonical_store(l.ctx, t.element, array.element, child_holders(holders, t, 0), l.function)
+        else return write
+    return call(write, [address, element])
+}
+
+// An option: `none` for `null`, else `some` and the value.
+option_store :: fn(
+    l: Lower,
+    t: WitOption,
+    type_id: i32,
+    holders: WitHolders,
+) -> WasmExpression[*] | WasmUnsupported {
+    cases :: cases_of(t)
+    some :: l.side_store(cases, 1, child_holders(holders, t, 0), type_id) else return some
+    none: WasmExpression[*]: [l.case_store(cases, 0)]
+    return [when_else(unary(.RefIsNull, stored_value()), none, some)]
+}
+
+// A result: its case, told by a test of the error side, and the value of that case.
+result_store :: fn(
+    l: Lower,
+    t: WitResult,
+    type_id: i32,
+    holders: WitHolders,
+) -> WasmExpression[*] | WasmUnsupported {
+    error :: t.error else return no_lowering(t, l.function)
+    cases :: cases_of(t)
+    of_error :: error_holders(t, holders)
+    is_error :: l.side_test(error, of_error, type_id) else return is_error
+    failed :: l.side_store(cases, 1, of_error, type_id) else return failed
+    succeeded :: l.side_store(cases, 0, child_holders(holders, t, 0), type_id) else return succeeded
+    return [when_else(is_error, failed, succeeded)]
+}
+
+// The case `case` of `cases`, then the value it carries, when it does, held by the
+// union `union_id`.
+side_store :: fn(
+    l: Lower,
+    cases: (WitType | null)[],
+    case: i64,
+    holders: WitHolders,
+    union_id: i32,
+) -> WasmExpression[*] | WasmUnsupported {
+    out: WasmExpression[*]: [l.case_store(cases, case)]
+    t :: cases[case] else return out
+    at :: payload_at(cases)
+    if spreads(t) {
+        write :: canonical_store(l.ctx, t, union_id, holders, l.function) else return write
+        out.push(call(write, [at, stored_value()]))
+        return out
+    }
+    held :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
+    write :: canonical_store(l.ctx, t, held, holders, l.function) else return write
+    value := stored_value()
+    class :: held_class(l.ctx, t, held)
+    if class != null {
+        value = unboxed(box_of_row(l.ctx.gc, held, class), value)
+    }
+    out.push(call(write, [at, value]))
+    return out
+}
+
+// The position `case` among `cases`, at the address.
+case_store :: fn(l: Lower, cases: (WitType | null)[], case: i64) -> WasmExpression =
+    l.unsigned_store(case_bytes(cases.len()), i32_const(i32(case)))
+
+// Where the payload of one of `cases` goes.
+payload_at :: fn(cases: (WitType | null)[]) -> WasmExpression =
+    i32_add(store_at(), i32_const(payload_offset(cases)))
+
+// Whether the value is of the side `t` of the union `union_id`.
+side_test :: fn(
+    l: Lower,
+    t: WitType,
+    holders: WitHolders,
+    union_id: i32,
+) -> WasmExpression | WasmUnsupported {
+    if t is WitVariant && spreads(t) {
+        found: WasmExpression = i32_const(0)
+        if has_bare_cases(t) {
+            bare :: l.holder_test(t, holders, union_id) else return bare
+            found = bare
+        }
+        for c in carried_cases(t, holders) {
+            carried :: l.holder_test(t, c.holders, union_id) else return carried
+            found = i32_or(found, carried)
+        }
+        return found
+    }
+    return l.holder_test(t, holders, union_id)
+}
+
+// Whether the value is of the variant of `union_id` that `holders` names first.
+holder_test :: fn(
+    l: Lower,
+    t: WitType,
+    holders: WitHolders,
+    union_id: i32,
+) -> WasmExpression | WasmUnsupported {
+    held :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
+    return single_test(l.ctx, stored_value(), held, l.function)
+}
+
+// A variant: the enum of its cases when none carries anything ; else, by the type of
+// the value, the case whose struct it is and its field, or a bare case.
+variant_store :: fn(
+    l: Lower,
+    t: WitVariant,
+    type_id: i32,
+    holders: WitHolders,
+) -> WasmExpression[*] | WasmUnsupported {
+    if !spreads(t) {
+        return [l.unsigned_store(case_bytes(t.cases.len()), stored_value())]
+    }
+    otherwise: WasmExpression[*] = [unreachable()]
+    if has_bare_cases(t) {
+        bare :: l.bare_case_store(t, type_id, holders) else return bare
+        otherwise = bare
+    }
+    for c in carried_cases(t, holders) {
+        is_case :: l.holder_test(t, c.holders, type_id) else return is_case
+        write :: l.carried_store(cases_of(t), c) else return write
+        otherwise = [when_else(is_case, write, otherwise)]
+    }
+    return otherwise
+}
+
+// The case `c` of `cases`, then what it carries: the field of the struct of the case.
+carried_store :: fn(
+    l: Lower,
+    cases: (WitType | null)[],
+    c: CarriedCase,
+) -> WasmExpression[*] | WasmUnsupported {
+    struct_id :: holder_of(c.holders) else return no_holder(c.payload, l.function)
+    held :: sequence_struct(l.ctx, struct_id, [c.payload], l.function) else return held
+    wasm_struct :: struct_type(l.ctx, struct_id, l.function) else return wasm_struct
+    field_type :: held.fields[0].type_index
+    write :: canonical_store(l.ctx, c.payload, field_type, rooted(c.holders, field_type), l.function)
+        else return write
+    value :: struct_get(wasm_struct, 0, stored_value())
+    return [l.case_store(cases, c.position), call(write, [payload_at(cases), value])]
+}
+
+// A bare case of `t`: its position among the bare ones, in the box of their enum, moved
+// past each case with a payload before it.
+bare_case_store :: fn(
+    l: Lower,
+    t: WitVariant,
+    union_id: i32,
+    holders: WitHolders,
+) -> WasmExpression[*] | WasmUnsupported {
+    enum_id :: variant_of(l.ctx, union_id, holder_of(holders)) else return no_holder(t, l.function)
+    held :: l.ctx.module.types[enum_id]
+    if held !is Bc.BcScalar | Bc.BcNominal {
+        return no_holder(t, l.function)
+    }
+    case :: l.frame.local(.I32)
+    box :: box_of_row(l.ctx.gc, enum_id, held.val)
+    out: WasmExpression[*]: [local_set(case, unboxed(box, stored_value()))]
+    for [c, i] in t.cases.indexed() {
+        if c.type != null {
+            reached :: binary(.I32GeU, local_get(case), i32_const(i32(i)))
+            out.push(local_set(case, i32_add(local_get(case), reached)))
+        }
+    }
+    out.push(l.unsigned_store(case_bytes(t.cases.len()), local_get(case)))
     return out
 }
 
@@ -191,9 +449,11 @@ flat_loads :: fn(
     is WitHandle      -> [i32_load(address)]
     is WitRecord      -> sequence_flat_loads(field_types(t), address, function)
     is WitTuple       -> sequence_flat_loads(t.elements, address, function)
+    is WitList        -> [i32_load(address), i32_load(address, 4)]
+    is WitCases       -> variant_flat_loads(cases_of(t), address, function)
     is WitUnsupported -> WasmUnsupported { .reason = "`${function}`: ${t.reason}" }
     is WitNotLowered  -> no_lowering(t, function)
-    is NotStoredYet   -> no_lowering(t, function)
+    is NotStored      -> no_lowering(t, function)
 }
 
 scalar_flat_loads :: fn(s: WitScalar, address: WasmExpression) -> WasmExpression[*] {
@@ -217,6 +477,51 @@ sequence_flat_loads :: fn(
     return out
 }
 
+// A variant of `cases`: its case, then at each position what the case holds there, as
+// the core type the cases share it as, 0 for a case that holds nothing there.
+variant_flat_loads :: fn(
+    cases: (WitType | null)[],
+    address: WasmExpression,
+    function: string,
+) -> WasmExpression[*] | WasmUnsupported {
+    joined :: flat_variant_types(cases) else return joined
+    case :: load(case_load(cases.len()), address)
+    out: WasmExpression[*]: [case]
+    for i in 1..<joined.len() {
+        out.push(zero_of(joined[i]))
+    }
+    for [payload, k] in cases.indexed() {
+        if payload == null {
+            continue
+        }
+        own :: flat_types_of(payload) else return own
+        payload_address :: i32_add(address, i32_const(payload_offset(cases)))
+        loads :: flat_loads(payload, payload_address, function) else return loads
+        is_case :: i32_eq(case, i32_const(i32(k)))
+        for [value, i] in loads.indexed() {
+            shared :: joined[i + 1]
+            out[i + 1] = choose(shared, is_case, joined_value(value, own[i], shared), out[i + 1])
+        }
+    }
+    return out
+}
+
+// `value`, of the core type `from`, as the core type `to` its position is shared as
+// (`join_flat`): its bits, widened.
+joined_value :: fn(value: WasmExpression, from: WasmValType, to: WasmValType) -> WasmExpression {
+    if from == to {
+        return value
+    }
+    if from == .F64 {
+        return unary(.I64ReinterpretF64, value)
+    }
+    bits :: if from == .F32 { unary(.I32ReinterpretF32, value) } else { value }
+    if to == .I64 {
+        return i64_extend_i32_u(bits)
+    }
+    return bits
+}
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -234,4 +539,13 @@ test_a_record_is_read_back_as_its_flat_values :: fn() -> void {
     t :: WitRecord { .name = "entry", .owner, .fields }
     loads :: flat_loads(t, i32_const(64), "entry") else panic("a record reads back")
     assert_eq(loads.len(), 3)
+}
+
+@test
+test_a_case_reads_its_payload_as_the_type_its_position_is_shared_as :: fn() -> void {
+    loads :: flat_loads(WitResult { .ok = .F64, .error = .U32 }, i32_const(64), "f")
+        else panic("a result reads back")
+    assert_eq(loads.len(), 2)
+    shared :: loads[1]
+    assert(shared is Choose && shared.type == .I64, "an f64 and a u32 share an i64")
 }

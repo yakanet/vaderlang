@@ -166,9 +166,7 @@ A `.wit` or the signature of a published function says what crosses:
 
 A value of another type stops the program, and the error names the function: `next of app:page/kinds@0.1.0: expected {"enum":["red","green","blue"]}, got string pink`.
 
-In a published signature, a struct is a `record`, an array a `list`, `T | null` an `option`, and an enum keeps the names of its variants: `'Red'`.
-
-The page can give any of these. A program does not give a `list`, an `option`, a `result` or a `variant` yet, neither as an argument nor as a result: the build stops and says so. A `record` or a `string` holds the same data meanwhile.
+In a published signature, a struct is a `record`, an array a `list`, `T | null` an `option`, and an enum keeps the names of its variants: `'Red'`. A `result`, a `variant` and `flags` come from a `.wit` alone.
 
 ## What the page gives beside
 

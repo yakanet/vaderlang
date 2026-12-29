@@ -12,6 +12,14 @@ nothing
 circle 1.5
 square -4 8.25
 300
+[[{"x":1,"y":0.5},{"x":-2,"y":1.5}],["bé",""],[1,2,255],["-9000000000n","3n"],[0.5,-1.5],[true,false]]
+[[],[],[],[],[],[]]
+[{"tag":"circle","value":2.5},{"tag":"square","value":{"x":-2,"y":1.5}},{"tag":"nothing"}]
+["t",1.5,{"x":1,"y":0.5},"blue",["a","bé","","d"]]
+[null,null,null,null,null]
+{"ok":"7n"} {"error":"bad"}
+[[{"tag":"square","value":{"x":-2,"y":1.5}},{"tag":"nothing"},{"tag":"circle","value":2.5}],{"tag":"circle","value":2.5}]
+[[],null]
 10 ab!
 10
 y quick x slow

@@ -49,5 +49,5 @@ from memory the page has to ask the program for.
 - A call costs about 5 microseconds, for its promise and its thread: `@published` suits a click or a
   message, not a loop over pixels.
 - A `main` that never returns publishes nothing.
-- A result is a number, a boolean, a string, an enum, or a struct or a tuple of them, until the
-  adapters write a list and a union.
+- A result crosses as the argument of an import, so the adapters write every type a page can
+  give: a list, an option, a result and a variant went only the other way before.
