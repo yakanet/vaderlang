@@ -1440,7 +1440,11 @@ The context gives an enum in:
 - the value of a `match` arm or an `if` branch that fills such a slot;
 - an operand of `==` or `!=` whose other operand is an enum, or a union holding one (`Direction | null`), and an element of an array literal on the right of `in`.
 
-Two enums may share a variant name: the shorthand takes the enum the slot names, or, in a slot typed by a union of enums, the first of them that has the name. A shorthand is an error where the context names no enum (`x :: .Red`), and as an argument that several overloads accept under different enums.
+Two enums may share a variant name: the shorthand takes the enum the slot names. In a slot typed by a union, it takes the one enum of the union that has the name. A shorthand is an error where:
+
+- the context names no enum (`x :: .Red`);
+- several enums of the union have the name: write `Color.Red`;
+- it is an argument that several overloads accept under different enums.
 
 The compiler warns about `Enum.Variant` in a slot that already names that enum, a nullable one (`Direction | null`) included. It does not warn where the prefix matters:
 
@@ -1460,6 +1464,20 @@ match d {
     .West  -> "west"
 }
 ```
+
+Over a union, `.Variant` matches that variant of the enum the union holds, and no other value:
+
+```vader
+label :: fn(d: Direction | null) -> string = match d {
+    .North                 -> "up"           // d is a Direction here
+    .South | .East | .West -> "elsewhere"
+    null                   -> "nowhere"
+}
+```
+
+- When several enums of the union have the variant, the arm is an error. An `is Direction` arm above settles it: the arms below see what it leaves.
+- A name that no enum of the scrutinee declares is an error, and so is a variant pattern over a scrutinee that holds no enum.
+- A variant an arm above already took draws a warning.
 
 #### Equality and hashing
 
@@ -1660,22 +1678,6 @@ Box<T> implements<T> Probe {
     probe :: fn(self) -> bool = self.value is T   // error: T is a parameter of the impl
 }
 ```
-
-#### Variant patterns
-
-`.Name` matches one variant of an enum. Over a union, it matches that variant of the enum the union holds, and no other value:
-
-```vader
-label :: fn(d: Direction | null) -> string = match d {
-    .North                 -> "up"           // d is a Direction here
-    .South | .East | .West -> "elsewhere"
-    null                   -> "nowhere"
-}
-```
-
-- When several enums of the union have the variant, the arm is an error. An `is Direction` arm above settles it: the arms below see what it leaves.
-- A name that no enum of the scrutinee declares is an error, and so is a variant pattern over a scrutinee that holds no enum.
-- A variant an arm above already took draws a warning.
 
 #### Literal patterns
 

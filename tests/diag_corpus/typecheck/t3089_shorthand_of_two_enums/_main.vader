@@ -1,0 +1,25 @@
+// `.Red` in a slot typed by a union of two enums that both have it, in each kind of
+// slot. `.Off`, which one of them has, resolves.
+module "snippet"
+
+Color :: enum { Red, Green }
+Light :: enum { Off, Red }
+
+Either :: Color | Light
+
+Held :: struct { either: Either }
+
+take :: fn(e: Either) -> bool = e is Light
+
+returned :: fn() -> Either = .Red
+
+main :: fn() -> i32 {
+    declared: Either: .Red
+    held :: Held { .either = .Red }
+    listed: Either[]: [.Red, .Off]
+    compared :: declared == .Red || declared != .Off
+    if take(.Red) || take(.Off) || take(returned()) || take(held.either) || compared {
+        return i32(listed.len())
+    }
+    return 0
+}

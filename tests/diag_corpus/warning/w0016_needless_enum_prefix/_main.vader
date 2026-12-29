@@ -19,9 +19,9 @@ unpinned :: fn() -> Color {
 }
 
 // Quiet: the slot is a union carrying two enums that share `Red`, of two widths
-// so that the union tells them apart. The bare form would resolve to `Color`, so
-// the prefix is what picks `Fruit`.
+// so that the union tells them apart. The bare form would be an error, for either.
 ambiguous :: fn() -> Color | Fruit = Fruit.Red
+either    :: fn() -> Color | Fruit = Color.Red
 
 // Quiet: at an argument of an OVERLOADED call the prefix is what picks the
 // candidate: `pick(.Red)` would reach the `Color` one whatever was written.
@@ -31,6 +31,6 @@ overloaded :: fn() -> i32 = pick(Color.Red) + pick(Fruit.Red)
 
 main :: fn() -> i32 {
     picked :: ambiguous()
-    n :: if picked is Fruit { 10 } else { 20 }
+    n :: if picked is Fruit || either() is Fruit { 10 } else { 20 }
     return paint(unpinned()) + n + overloaded() + if compared(.Red) { 1 } else { 0 }
 }

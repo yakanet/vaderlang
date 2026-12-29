@@ -568,10 +568,13 @@ leading_dot_completion :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, 
         si :: struct_lit_field_items(decls, typed, line, col)
         if si != null { return completion_list(si) }
     }
-    // Otherwise an enum literal, from the slot the typecheck checked it against.
+    // Otherwise an enum literal, from the slot the typecheck checked it against, a
+    // name two enums of a union share offered once.
     items: JsonValue[*]: []
+    offered: string[*]: []
     for et in slot_enums_at(decls, line, col, typed) {
-        items.push_all(enum_variant_items(et))
+        items.push_all(enum_variant_items(et, offered))
+        offered.push_all(et.indices.keys().collect())
     }
     return completion_list(items)
 }

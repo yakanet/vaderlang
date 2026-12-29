@@ -14,7 +14,6 @@ module "vader/front/typecheck"
 
 import "std/collections"
 import "std/iter"
-import "std/string"
 import "toolchain/diagnostics"
 import "vader/support/integer"
 import "vader/core/types"
@@ -654,26 +653,19 @@ variant_enum :: fn(
 ) -> Type {
     scrut :: coverage.scrut
     name :: pattern.variant
-    offered :: enums_of(scrut, typed)
-    named := enums_of(coverage.remaining, typed).filter((e) -> name in e.indices).collect()
+    named := enums_with(coverage.remaining, name, typed)
     if named.len() == 0 {
-        named = offered.filter((e) -> name in e.indices).collect()
+        named = enums_with(scrut, name, typed)
     }
     if named.len() == 1 {
         return named[0]
     }
     if named.len() > 1 {
-        names :: named.map((e) -> "`${display_type(e)}`").collect().join(", ")
-        example :: "`is ${display_type(named[0])}`"
-        diags.push(
-            typecheck_error(
-                .AmbiguousLiteralInUnion,
-                pattern.span,
-                "`.${name}` could be of ${names} (test the enum first, e.g. ${example})",
-            ),
-        )
+        advice :: "test the enum first, e.g. `is ${display_type(named[0])}`"
+        diags.push(ambiguous_variant(name, pattern.span, named, advice))
         return TY_UNRESOLVED
     }
+    offered :: enums_of(scrut, typed)
     if offered.len() == 1 {
         diags.push(unknown_variant(name, past_dot(pattern.span), offered[0]))
     } else if offered.len() > 1 {

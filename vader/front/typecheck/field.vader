@@ -899,10 +899,9 @@ try_enum_variant_dispatch :: fn(
         diags.push(unknown_variant(e.field, e.field_span, target_ty))
         return TY_UNRESOLVED
     }
-    // W0016: the slot already pins this enum, so the name in front of the dot
-    // is dead weight. Only when the shorthand would land on the SAME enum: a
-    // slot whose union carries two enums sharing this variant name resolves the
-    // bare form to the first, and there the prefix is what disambiguates.
+    // W0016: the slot already pins this enum, so the name in front of the dot is dead
+    // weight. `inferred` is null where the bare form would be an error, as in a slot
+    // whose union carries two enums sharing this variant name.
     inferred :: enum_for_bare_variant(expected, e.field, typed)
     if inferred !is null && typed.overloaded_arg_depth == 0 && equals_type(inferred, target_ty) {
         needless :: warning(.NeedlessEnumTypePrefix, e.span, "write `.${e.field}`")

@@ -367,3 +367,22 @@ test_enum_completion_in_a_slot_of_two_enums :: fn() -> void {
     list :: completion_in("enum_union_slot", UNION_SLOT_ENUM_SOURCE, at.line, at.character)
     assert_offers(list, ["Red", "Circle"])
 }
+
+// A name the two enums share is offered once: only a written enum tells them apart.
+SHARED_VARIANT_SOURCE :: r"""
+    module "lsp_test"
+
+    Color :: enum { Red, Green }
+    Light :: enum { Off, Red }
+
+    pick :: fn() -> Color | Light {
+        return .
+    }
+    """
+
+@test
+test_enum_completion_offers_a_shared_variant_once :: fn() -> void {
+    at :: position_of(SHARED_VARIANT_SOURCE, "return .", 8)
+    list :: completion_in("enum_shared_variant", SHARED_VARIANT_SOURCE, at.line, at.character)
+    assert_eq(shown(list), "Red Green Off")
+}

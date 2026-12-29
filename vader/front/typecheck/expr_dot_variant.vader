@@ -3,20 +3,25 @@
 // `.Variant` is contextual : the enum is inferred from `expected`. We
 // look up the variant in `EnumType.indices` and return the enum type.
 // T3027 when the variant doesn't exist on the expected enum, T3028
-// when `expected` isn't an enum-typed slot.
+// when `expected` isn't an enum-typed slot, T3089 when several enums of
+// a union slot have it.
 
 module "vader/front/typecheck"
 
+import "std/iter"
+import "std/string"
 import "toolchain/diagnostics"
 import "vader/core/types"
 AST :: import "toolchain/ast"
+import "toolchain/span"
 
 /// The enum a bare `.variant` would resolve to in this slot, or null.
 ///
 /// Null covers every way the shorthand can't be used: no expectation at all,
-/// a slot that isn't enum-typed, or an enum without that variant. W0016 reads
-/// it to tell whether a written-out `Enum.Variant` prefix carries its weight,
-/// so the warning and the shorthand answer the same question by construction.
+/// a slot that isn't enum-typed, an enum without that variant, or a union slot
+/// of several enums that have it. W0016 reads it to tell whether a written-out
+/// `Enum.Variant` prefix carries its weight, so the warning and the shorthand
+/// answer the same question by construction.
 ///
 /// @param expected  the slot's type, as threaded through typecheck.
 /// @param variant   the variant name, without its leading dot.
@@ -25,13 +30,39 @@ enum_for_bare_variant :: fn(
     expected: Type | null, variant: string, typed: TypedProgram,
 ) -> Type | null {
     slot :: expected else return null
-    // A union slot takes the first of its enums that has the variant.
-    for enumeration in enums_of(slot, typed) {
-        if variant in enumeration.indices {
-            return enumeration
-        }
+    named :: enums_with(slot, variant, typed)
+    if named.len() != 1 {
+        return null
     }
-    return null
+    return named[0]
+}
+
+/// The enums a `.Variant` may name where `t` is expected (`enums_of`) that have it.
+///
+/// @param t        the type of a slot or of a scrutinee.
+/// @param variant  the variant name, without its leading dot.
+/// @param typed    the program whose declarations `t` names.
+enums_with :: fn(t: Type, variant: string, typed: TypedProgram) -> EnumType[*] =
+    enums_of(t, typed).filter((e) -> variant in e.indices).collect()
+
+/// T3089 for a `.Variant` that several enums have.
+///
+/// @param variant  the variant name, without its leading dot.
+/// @param span     where it is written.
+/// @param named    the enums that have it.
+/// @param advice   how to name one of them there.
+ambiguous_variant :: fn(
+    variant: string,
+    span: Span,
+    named: EnumType[],
+    advice: string,
+) -> Diagnostic {
+    names :: named.map((e) -> "`${display_type(e)}`").collect().join(", ")
+    return typecheck_error(
+        .AmbiguousLiteralInUnion,
+        span,
+        "`.${variant}` could be of ${names} (${advice})",
+    )
 }
 
 /// The enums a `.Variant` may name where `t` is expected: `t` itself, or those among
@@ -65,7 +96,13 @@ infer_dot_variant :: fn(
     if found !is null {
         return found
     }
-    // Nothing resolved: say which of the two reasons it was.
+    // Nothing resolved: say which of the three reasons it was.
+    named :: enums_with(expected, e.variant, typed)
+    if named.len() > 1 {
+        advice :: "write the enum, e.g. `${display_type(named[0])}.${e.variant}`"
+        diags.push(ambiguous_variant(e.variant, e.span, named, advice))
+        return named[0]
+    }
     slot :: lift_enum_placeholder(expected, typed)
     if slot is EnumType {
         diags.push(unknown_variant(e.variant, e.variant_span, slot))
