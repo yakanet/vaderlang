@@ -1,0 +1,48 @@
+// `.Red` over a union: the enum the variant belongs to is tested, then the variant.
+// The arm sees that enum, and its variants taken one by one cover it.
+
+module "snippet"
+
+import "std/console"
+
+Color :: enum { Red, Green, Blue }
+Light :: enum { Off, Red }
+
+number :: fn(c: Color) -> i32 = i32(c)
+
+nullable :: fn(c: Color | null) -> string = match c {
+    .Red          -> "red ${number(c)}"
+    .Green | null -> if c == null { "null" } else { "green ${number(c)}" }
+    .Blue         -> "blue"
+}
+
+// Every variant of `Color` taken, `string` alone is left.
+or_text :: fn(c: Color | string) -> string = match c {
+    .Red | .Green | .Blue -> "color ${number(c)}"
+    is string             -> c
+}
+
+// Both enums have a `Red`: past `is Color`, the variant is `Light`'s.
+two_enums :: fn(c: Color | Light) -> string = match c {
+    .Green   -> "green"
+    is Color -> "another color"
+    .Red     -> "red light"
+    .Off     -> "no light"
+}
+
+guarded :: fn(c: Color | null, first: bool) -> i32 = match c {
+    .Red if first  -> 1
+    .Red           -> 2
+    .Green | .Blue -> 3
+    null           -> 4
+}
+
+main :: fn() -> i32 {
+    println("${nullable(.Red)}, ${nullable(.Green)}, ${nullable(.Blue)}, ${nullable(null)}")
+    println("${or_text(.Blue)}, ${or_text("text")}")
+    println("${two_enums(.Green)}, ${two_enums(.Blue)}")
+    println("${two_enums(Light.Red)}, ${two_enums(.Off)}")
+    println("${guarded(.Red, true)} ${guarded(.Red, false)} ${guarded(.Blue, true)}")
+    println("${guarded(null, true)}")
+    return 0
+}

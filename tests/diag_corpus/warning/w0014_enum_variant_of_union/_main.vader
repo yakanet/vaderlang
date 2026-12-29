@@ -1,0 +1,21 @@
+// A variant of a union's enum an arm above already took, by itself, by its enum, or
+// with everything else.
+module "snippet"
+
+Color :: enum { Red, Green }
+
+by_itself :: fn(c: Color | null) -> i32 = match c {
+    .Red   -> 1
+    .Red   -> 2
+    .Green -> 3
+    null   -> 4
+    .Red   -> 5
+}
+
+by_its_enum :: fn(c: Color | null) -> i32 = match c {
+    is Color -> 1
+    .Red     -> 2
+    null     -> 3
+}
+
+main :: fn() -> i32 = by_itself(null) + by_its_enum(null)

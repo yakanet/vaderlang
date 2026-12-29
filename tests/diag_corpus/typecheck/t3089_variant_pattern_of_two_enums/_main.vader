@@ -1,0 +1,14 @@
+// A variant pattern over a union of two enums that both have the variant: the arm
+// would take only one of them.
+module "snippet"
+
+Color :: enum { Red, Green }
+Light :: enum { Off, Red }
+
+rank :: fn(c: Color | Light) -> i32 = match c {
+    .Red   -> 1
+    .Green -> 2
+    .Off   -> 3
+}
+
+main :: fn() -> i32 = rank(.Off)

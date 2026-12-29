@@ -1,0 +1,17 @@
+// A variant pattern over a union, naming a variant none of its enums declares.
+module "snippet"
+
+Color :: enum { Red, Green }
+Light :: enum { Off, On }
+
+one_enum :: fn(c: Color | null) -> i32 = @partial match c {
+    .Gren -> 1
+    _     -> 2
+}
+
+two_enums :: fn(c: Color | Light) -> i32 = @partial match c {
+    .Gren -> 1
+    _     -> 2
+}
+
+main :: fn() -> i32 = one_enum(null) + two_enums(.Off)

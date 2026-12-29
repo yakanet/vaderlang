@@ -1,0 +1,9 @@
+# stdout
+red 0, green 1, blue, null
+color 2, text
+green, another color
+red light, no light
+1 2 3
+4
+# exit
+0

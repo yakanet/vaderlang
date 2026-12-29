@@ -1,0 +1,2 @@
+[8:39] error[T3013] non-exhaustive match: variant .Red of Color is not covered
+[9:5] error[T3089] literal could take several members of the union: `.Red` could be of `Color`, `Light` (test the enum first, e.g. `is Color`)

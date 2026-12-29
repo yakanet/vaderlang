@@ -1,0 +1,2 @@
+[10:5] error[T3028] cannot infer enum type from context: `.Red` matches a variant of an enum, got i32 | null
+[5:5] error[T3028] cannot infer enum type from context: `.Red` matches a variant of an enum, got i32

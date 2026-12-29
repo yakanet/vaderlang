@@ -221,6 +221,19 @@ recorded_type_expr :: fn(self: EntryTypes, type_expr: TypeExpr) -> Type {
     return apply(self, recorded)
 }
 
+/// The enum the typecheck settled the variant pattern `pattern` on. A missing one is a
+/// compiler bug: a pattern naming no enum is an error of the typecheck.
+///
+/// @param self     the entry-types view.
+/// @param pattern  the `.Variant` pattern.
+recorded_pattern_enum :: fn(self: EntryTypes, pattern: EnumVariantPattern) -> EnumType {
+    recorded :: self.typed.expr_types[pattern.id]
+    if recorded is EnumType {
+        return recorded
+    }
+    panic("lower: no enum recorded for the pattern at ${source_position(pattern.span)}")
+}
+
 /// The type of field `name` of the struct `struct_symbol`, as the typecheck
 /// resolved it in the struct's own module : a field's type may name what the
 /// module using the struct does not see. Type parameters stay as written, for

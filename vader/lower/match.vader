@@ -7,6 +7,7 @@
 
 module "vader/lower"
 
+import "std/abort"
 import "std/collections"
 import "toolchain/ast"
 import "toolchain/span"
@@ -241,11 +242,20 @@ pattern_predicate :: fn(
         }
         is StructPattern -> return struct_pattern_predicate(ctx, pattern, target, span)
         is EnumVariantPattern -> {
-            variant_lit :: enum_variant_literal(target_type, pattern.variant, span, ctx)
-            return LoweredBinary {
-                .span, .type = TY_BOOL, .op = .Eq,
-                .left = target, .right = variant_lit,
-            }
+            // Over a union, the enum the variant belongs to is tested first.
+            enumeration :: ctx.types.recorded_pattern_enum(pattern)
+            parts: LoweredExpr[*]: []
+            holds_test(target, target_type, enumeration, span, parts)
+            parts.push(
+                LoweredBinary {
+                    .span,
+                    .type = TY_BOOL,
+                    .op = .Eq,
+                    .left = narrow_target(target, target_type, enumeration, span),
+                    .right = enum_variant_literal(enumeration, pattern.variant, span),
+                },
+            )
+            return and_all(span, parts)
         }
         is LiteralPattern -> return literal_eq(ctx, target, lower_expr(ctx, pattern.value), span)
         is RangePattern -> {
@@ -339,47 +349,10 @@ struct_pattern_predicate :: fn(
     return and_all(span, tests)
 }
 
-enum_variant_literal :: fn(target_type: Type, name: string, span: Span, ctx: FnLowerCtx) -> LoweredExpr {
-    // `type_expr.vader::type_from_symbol` currently returns a placeholder
-    // `StructType` for enum decls (the comment in that file calls it out
-    // explicitly). Unwrap the real `EnumType` from `decl_types` here so
-    // the variant index lookup works regardless of which entry point
-    // resolved the target's type.
-    resolved :: unwrap_enum_type(target_type, ctx)
-    // @partial: only EnumType carries variant indices; every other Type is
-    // unresolved here (earlier diagnostics apply) -> unreachable.
-    @partial match resolved {
-        is EnumType -> {
-            index :: resolved.indices[name] else return LoweredUnreachable {
-                .span,
-                .type = TY_UNRESOLVED,
-                .reason = "unknown variant `${name}` on `${resolved.symbol.name}`",
-            }
-            return LoweredIntLit { .span, .type = resolved, .value = index }
-        }
-        _ -> {
-            return LoweredUnreachable {
-                .span, .type = TY_UNRESOLVED,
-                .reason = "`.${name}` against unresolved type",
-            }
-        }
-    }
-}
-
-
-unwrap_enum_type :: fn(target_type: Type, ctx: FnLowerCtx) -> Type {
-    // @partial: only an EnumType or an enum-kind StructType placeholder needs
-    // unwrapping; every other Type is returned verbatim.
-    @partial match target_type {
-        is EnumType -> return target_type
-        is StructType -> {
-            if target_type.symbol.kind != .Enum { return target_type }
-            real :: ctx.typed.decl_types[target_type.symbol.id]
-            if real is EnumType { return real }
-            return target_type
-        }
-        _ -> return target_type
-    }
+enum_variant_literal :: fn(enumeration: EnumType, name: string, span: Span) -> LoweredExpr {
+    index :: enumeration.indices[name]
+        else panic("lower: unknown variant `${name}` of `${enumeration.symbol.name}`")
+    return LoweredIntLit { .span, .type = enumeration, .value = index }
 }
 
 // ---- Pattern bindings (let-stmts introduced inside the arm) ---------------

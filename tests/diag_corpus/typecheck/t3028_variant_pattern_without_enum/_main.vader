@@ -1,0 +1,14 @@
+// A variant pattern over a scrutinee that holds no enum.
+module "snippet"
+
+number :: fn(n: i32) -> i32 = match n {
+    .Red -> 1
+    _    -> 2
+}
+
+member :: fn(n: i32 | null) -> i32 = @partial match n {
+    .Red -> 1
+    _    -> 2
+}
+
+main :: fn() -> i32 = number(1) + member(null)

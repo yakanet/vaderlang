@@ -25,29 +25,29 @@ enum_for_bare_variant :: fn(
     expected: Type | null, variant: string, typed: TypedProgram,
 ) -> Type | null {
     slot :: expected else return null
-    lifted :: lift_enum_placeholder(slot, typed)
-    // Union expected: descend into variants and pick the first enum
-    // that carries `.variant`. Lets `fn() -> Direction | Error { return .North }`
-    // resolve `.North` to Direction.
-    if lifted is UnionType {
-        for v in lifted.variants {
-            cand :: lift_enum_placeholder(v, typed)
-            if cand is EnumType {
-                // Map lookup returns i64 | null ; null = unknown variant.
-                if !(cand.indices[variant] is null) {
-                    return cand
-                }
-            }
+    // A union slot takes the first of its enums that has the variant.
+    for enumeration in enums_of(slot, typed) {
+        if variant in enumeration.indices {
+            return enumeration
         }
-        return null
-    }
-    if lifted is EnumType {
-        if lifted.indices[variant] is null {
-            return null
-        }
-        return lifted
     }
     return null
+}
+
+/// The enums a `.Variant` may name where `t` is expected: `t` itself, or those among
+/// the variants of a union.
+///
+/// @param t      the type of a slot or of a scrutinee.
+/// @param typed  the program whose declarations `t` names.
+export enums_of :: fn(t: Type, typed: TypedProgram) -> EnumType[*] {
+    enums: EnumType[*]: []
+    for v in union_variants(t) else [t] {
+        lifted :: lift_enum_placeholder(v, typed)
+        if lifted is EnumType {
+            enums.push(lifted)
+        }
+    }
+    return enums
 }
 
 /// Resolve a `.Variant` against the expected enum slot.

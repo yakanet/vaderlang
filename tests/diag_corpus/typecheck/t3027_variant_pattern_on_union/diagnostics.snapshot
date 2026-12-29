@@ -1,0 +1,3 @@
+[13:6] error[T3027] unknown enum variant: `Gren` is not a variant of an enum of Color | Light
+[8:6] error[T3027] unknown enum variant: `Gren` is not a variant of Color
+    help: write `Green`

@@ -220,8 +220,7 @@ as_namespace_binding :: fn(ctx: FnLowerCtx, expr: Expr) -> Symbol | null {
     return null
 }
 
-// Unwrap the StructType-as-Enum placeholder if needed (same trick as
-// `lower_match::unwrap_enum_type`).
+// Unwrap the StructType-as-Enum placeholder if needed.
 enum_type_or_unwrap :: fn(ctx: FnLowerCtx, type: Type) -> Type {
     // @partial: only an EnumType or an enum-kind StructType placeholder needs
     // unwrapping; every other Type is returned verbatim.

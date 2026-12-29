@@ -1661,6 +1661,22 @@ Box<T> implements<T> Probe {
 }
 ```
 
+#### Variant patterns
+
+`.Name` matches one variant of an enum. Over a union, it matches that variant of the enum the union holds, and no other value:
+
+```vader
+label :: fn(d: Direction | null) -> string = match d {
+    .North                 -> "up"           // d is a Direction here
+    .South | .East | .West -> "elsewhere"
+    null                   -> "nowhere"
+}
+```
+
+- When several enums of the union have the variant, the arm is an error. An `is Direction` arm above settles it: the arms below see what it leaves.
+- A name that no enum of the scrutinee declares is an error, and so is a variant pattern over a scrutinee that holds no enum.
+- A variant an arm above already took draws a warning.
+
 #### Literal patterns
 
 ```vader
@@ -1775,7 +1791,7 @@ match p {                                    // p: Point | null
 A `match` must cover every value of its scrutinee; the error names the first value missing.
 
 - A union is covered when every variant is, or by `_`.
-- An integer type (a range, an integer primitive or `char`, a distinct type over one included) needs no `_` once its unguarded literal and range arms take every value. The integer variant of a union is covered the same way. A `u64` still needs `_`, since no literal reaches past `i64`.
+- An integer type (a range, an integer primitive or `char`, a distinct type over one included) needs no `_` once its unguarded literal and range arms take every value. The integer variant of a union is covered the same way, and its enum once every variant is taken. A `u64` still needs `_`, since no literal reaches past `i64`.
 - Any other scrutinee (`string`, `f64`) needs `_`.
 - Guarded arms and arms that constrain a field cover nothing.
 

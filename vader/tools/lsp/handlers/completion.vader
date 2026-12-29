@@ -640,12 +640,7 @@ field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[*] | null {
 slot_enums_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> EnumType[*] {
     id :: dot_variant_at(decls, line, col) else return []
     slot :: typed.dot_variant_slots[id] else return []
-    out: EnumType[*]: []
-    for member in union_variants(slot) else [slot] {
-        en :: as_enum_type(member, typed) else continue
-        out.push(en)
-    }
-    return out
+    return enums_of(slot, typed)
 }
 
 // The id of the `.Variant` at `(line, col)`, an expression's or a pattern's ; null

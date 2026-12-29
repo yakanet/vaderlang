@@ -12,7 +12,9 @@
 
 module "vader/front/typecheck"
 
+import "std/collections"
 import "std/iter"
+import "std/string"
 import "toolchain/diagnostics"
 import "vader/support/integer"
 import "vader/core/types"
@@ -162,6 +164,7 @@ check_arm_pattern :: fn(
     diags: Diagnostic[*],
 ) -> void {
     settle_member_patterns(pattern, coverage.scrut, typed, diags)
+    settle_variant_patterns(pattern, coverage, typed, diags)
     // W0014, nothing is left for this arm to match: a wildcard, or arms
     // that together consumed the scrutinee, came before it. T3013 asks the
     // opposite question (is a variant MISSING) and T3040 compares against
@@ -219,7 +222,8 @@ MatchCoverage :: struct {
     /// What no arm took yet: `never` once they took everything.
     remaining: Type
     has_wildcard: bool = false
-    enum_variants: string[*] = []
+    /// The variants taken one by one, by the symbol of their enum.
+    enum_variants: Map<i32, string[*]> = Map<i32, string[*]> {}
     /// Null when the scrutinee has no integer type to count.
     integers: IntegerCoverage | null = null
 }
@@ -279,11 +283,8 @@ uncovered_match_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> st
         return null
     }
     if scrut is EnumType {
-        missing :: missing_enum_variant_name(scrut, typed, coverage.enum_variants)
-        if missing == "" {
-            return null
-        }
-        return "variant .${missing} of ${display_type(scrut)} is not covered"
+        missing :: missing_enum_variant(scrut, coverage) else return null
+        return missing_variant_detail(missing, scrut)
     }
     if !is_closed(coverage) {
         return "match on non-union ${display_type(scrut)} requires a wildcard arm"
@@ -301,11 +302,11 @@ uncovered_match_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> st
     return uncovered_detail(integers.uncovered[0], scrut)
 }
 
-// Take from `coverage` what `pattern` matches, checking its `is` tests and variant
-// names on the way ; literals and ranges are `check_pattern_bound_exprs`'s. An
-// alternative of an or-pattern is held to the rules of a pattern alone in its arm. A
-// `guarded` pattern takes nothing, since its arm may decline the value. The values of
-// an integer scrutinee are counted apart (`covering`).
+// Take from `coverage` what `pattern` matches, checking its `is` tests on the way ;
+// variant names are `settle_variant_patterns`'s, literals and ranges
+// `check_pattern_bound_exprs`'s. An alternative of an or-pattern is held to the rules
+// of a pattern alone in its arm. A `guarded` pattern takes nothing, since its arm may
+// decline the value. The values of an integer scrutinee are counted apart (`covering`).
 cover_pattern :: fn(
     coverage: MatchCoverage,
     pattern: AST.Pattern,
@@ -324,14 +325,8 @@ cover_pattern :: fn(
             }
         }
         is AST.EnumVariantPattern -> {
-            typed.dot_variant_slots[pattern.id] = scrut
-            // Only a directly enum-typed scrutinee is judged ; anything wider stays
-            // silent rather than risk a false positive.
-            if scrut is EnumType && scrut.indices[pattern.variant] is null {
-                diags.push(unknown_variant(pattern.variant, past_dot(pattern.span), scrut))
-            }
             if !guarded {
-                cover_variant(coverage, pattern, diags)
+                cover_variant(coverage, pattern, typed, diags)
             }
         }
         is AST.WildcardPattern    -> {
@@ -377,18 +372,35 @@ cover_type :: fn(
     coverage.remaining = narrowed
 }
 
-// Take the enum variant `pattern` names ; W0014 when an earlier test took it.
+// Take the enum variant `pattern` names, and its enum from a union once every variant
+// is taken. W0014 when an earlier arm took either, said once by the arm's own check
+// when nothing is left at all.
 cover_variant :: fn(
     coverage: MatchCoverage,
     pattern: AST.EnumVariantPattern,
+    typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    if coverage.enum_variants.contains(pattern.variant) {
+    enumeration :: typed.expr_types[pattern.id]
+    remaining :: coverage.remaining
+    if enumeration !is EnumType || remaining is NeverType {
+        return
+    }
+    without :: subtract_type_with_impls(remaining, enumeration, typed)
+    taken :: variants_taken(coverage, enumeration)
+    if pattern.variant in taken || equals_type(without, remaining) {
         diags.push(already_matched(".${pattern.variant}", pattern.span))
         return
     }
-    coverage.enum_variants.push(pattern.variant)
+    coverage.enum_variants[enumeration.symbol.id] = [...taken, pattern.variant]
+    if coverage.scrut is UnionType && taken.len() + 1 == enumeration.indices.len() {
+        coverage.remaining = without
+    }
 }
+
+// The variants of `enumeration` the arms took one by one.
+variants_taken :: fn(coverage: MatchCoverage, enumeration: EnumType) -> string[] =
+    coverage.enum_variants[enumeration.symbol.id] else []
 
 // W0014 for the pattern at `span`, which tests `what` once more.
 already_matched :: fn(what: string, span: Span) -> Diagnostic =
@@ -508,7 +520,8 @@ integer_coverage :: fn(scrut: Type) -> IntegerCoverage | null {
 }
 
 // T3013's detail for a union scrutinee : the first values of its integer variant no
-// arm covers, when arms took some of them, else the variants left.
+// arm covers, when arms took some of them, or the first variant left of an enum they
+// took in part, else the variants left.
 uncovered_variant_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> string {
     remaining :: coverage.remaining
     integers :: coverage.integers
@@ -516,6 +529,12 @@ uncovered_variant_detail :: fn(coverage: MatchCoverage, typed: TypedProgram) -> 
         && integers.uncovered.len() > 0
         && !equals_type(subtract_type_with_impls(remaining, integers.counted, typed), remaining) {
         return uncovered_detail(integers.uncovered[0], integers.counted)
+    }
+    for enumeration in enums_of(remaining, typed) {
+        missing :: missing_enum_variant(enumeration, coverage) else continue
+        if variants_taken(coverage, enumeration).len() > 0 {
+            return missing_variant_detail(missing, enumeration)
+        }
     }
     return "variant ${display_type(remaining)} of ${display_type(coverage.scrut)} is not covered"
 }
@@ -533,28 +552,20 @@ took_some :: fn(whole: Interval[], left: Interval[]) -> bool {
     return false
 }
 
-// First enum variant name absent from `covered`. Uses the EnumType's
-// `indices` map (populated at declare-time) so we don't need to walk
-// the program AST a second time.
-missing_enum_variant_name :: fn(
-    en: EnumType,
-    typed: TypedProgram,
-    covered: string[],
-) -> string {
-    for [name, _] in en.indices {
-        found := false
-        for c in covered {
-            if c == name {
-                found = true
-                break
-            }
-        }
-        if !found {
+// The first variant of `enumeration` no arm took ; null when they took them all.
+missing_enum_variant :: fn(enumeration: EnumType, coverage: MatchCoverage) -> string | null {
+    taken :: variants_taken(coverage, enumeration)
+    for [name, _] in enumeration.indices {
+        if name !in taken {
             return name
         }
     }
-    return ""
+    return null
 }
+
+// T3013's detail for the variant `missing` of `enumeration`.
+missing_variant_detail :: fn(missing: string, enumeration: EnumType) -> string =
+    "variant .${missing} of ${display_type(enumeration)} is not covered"
 
 // The type an `is T` pattern denotes.
 //
@@ -609,6 +620,82 @@ settle_member_patterns :: fn(
     typed.expr_types[named.id] = member else TY_UNRESOLVED
 }
 
+// Record the enum each `.Red` of an arm names (`variant_enum`), which the coverage,
+// the narrowing and the lowerer read.
+settle_variant_patterns :: fn(
+    p: AST.Pattern,
+    coverage: MatchCoverage,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    if p is AST.OrPattern {
+        for sub in p.patterns {
+            settle_variant_patterns(sub, coverage, typed, diags)
+        }
+        return
+    }
+    if p !is AST.EnumVariantPattern {
+        return
+    }
+    typed.dot_variant_slots[p.id] = coverage.scrut
+    typed.expr_types[p.id] = variant_enum(p, coverage, typed, diags)
+}
+
+// The enum `pattern` names a variant of: the scrutinee, or the one variant of a union
+// that has the name, read against what the arms above leave as a literal is, then
+// against the whole, so that an arm restating a variant is W0014's. Unresolved after
+// T3089 when several enums have it, T3027 when none does, T3028 when the scrutinee
+// holds no enum.
+variant_enum :: fn(
+    pattern: AST.EnumVariantPattern,
+    coverage: MatchCoverage,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> Type {
+    scrut :: coverage.scrut
+    name :: pattern.variant
+    offered :: enums_of(scrut, typed)
+    named := enums_of(coverage.remaining, typed).filter((e) -> name in e.indices).collect()
+    if named.len() == 0 {
+        named = offered.filter((e) -> name in e.indices).collect()
+    }
+    if named.len() == 1 {
+        return named[0]
+    }
+    if named.len() > 1 {
+        names :: named.map((e) -> "`${display_type(e)}`").collect().join(", ")
+        example :: "`is ${display_type(named[0])}`"
+        diags.push(
+            typecheck_error(
+                .AmbiguousLiteralInUnion,
+                pattern.span,
+                "`.${name}` could be of ${names} (test the enum first, e.g. ${example})",
+            ),
+        )
+        return TY_UNRESOLVED
+    }
+    if offered.len() == 1 {
+        diags.push(unknown_variant(name, past_dot(pattern.span), offered[0]))
+    } else if offered.len() > 1 {
+        diags.push(
+            typecheck_error(
+                .UnknownEnumVariant,
+                past_dot(pattern.span),
+                "`${name}` is not a variant of an enum of ${display_type(scrut)}",
+            ),
+        )
+    } else if scrut !is UnresolvedType {
+        diags.push(
+            typecheck_error(
+                .CannotInferEnumType,
+                pattern.span,
+                "`.${name}` matches a variant of an enum, got ${display_type(scrut)}",
+            ),
+        )
+    }
+    return TY_UNRESOLVED
+}
+
 // The member of `t` whose declaration is named `name`: a variant of a union, or
 // `t` itself ; null when none is.
 member_named :: fn(t: Type, name: string) -> Type | null {
@@ -628,15 +715,15 @@ arm_narrow_for :: fn(
 ) -> Type | null = match p {
     // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
     // range arm an integer scrutinee to its values, `null` to the null of a union, an
-    // or-pattern to what its alternatives give together ; enum-variant and struct
-    // patterns carry no slot narrowing.
+    // or-pattern to what its alternatives give together, `.Red` to the enum it names in
+    // a union ; a struct pattern carries no slot narrowing.
     is AST.IsPattern -> pattern_type_of(p.ty, typed, scratch_diags())
     is AST.WildcardPattern -> left_values(coverage)
-    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern -> {
+    is AST.LiteralPattern | AST.RangePattern | AST.OrPattern | AST.EnumVariantPattern -> {
         values :: taken_values(p, coverage.integers)
         if values == null { matched_type(p, coverage, typed) } else { values }
     }
-    is AST.StructPattern | AST.EnumVariantPattern -> null
+    is AST.StructPattern -> null
 }
 
 // The type of the values `p` matches, for a pattern that is not integer values alone
@@ -665,6 +752,13 @@ matched_type :: fn(p: AST.Pattern, coverage: MatchCoverage, typed: TypedProgram)
     }
     if p is AST.LiteralPattern && p.value is AST.NullLitExpr {
         return TY_NULL
+    }
+    if p is AST.EnumVariantPattern {
+        named :: typed.expr_types[p.id]
+        if named is EnumType {
+            return named
+        }
+        return null
     }
     // Beside another type, the values keep the variant's own type, whose tag the
     // scrutinee holds.
