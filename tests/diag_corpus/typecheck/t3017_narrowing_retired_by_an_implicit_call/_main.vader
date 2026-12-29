@@ -1,0 +1,116 @@
+// An operator, an index, an interpolation or a conversion whose impl is written in
+// Vader runs code that may write any object it reaches, as a call the source writes
+// does: each retires the narrowing of a field, and T3017 at the read says which one
+// did. An operator between numbers calls nothing, and a local nothing else assigns
+// keeps its narrowing.
+module "snippet"
+
+Cell :: struct {
+    v: i32 | null
+}
+
+// Each impl of `Eraser` empties the cell it holds.
+Eraser :: struct {
+    cell: Cell
+}
+
+Label :: struct {
+    text: string
+}
+
+Eraser implements Display {
+    to_string :: fn(self) -> string {
+        self.cell.v = null
+        return "erased"
+    }
+}
+
+Eraser implements Add<i32> {
+    add :: fn(self, other: i32) -> Eraser {
+        self.cell.v = null
+        return self
+    }
+}
+
+Eraser implements Index<i32, i32> {
+    at :: fn(self, key: i32) -> i32 {
+        self.cell.v = null
+        return key
+    }
+}
+
+Eraser implements Into<Label> {
+    into :: fn(self) -> Label {
+        self.cell.v = null
+        return Label { .text = "erased" }
+    }
+}
+
+by_interpolation :: fn(cell: Cell, eraser: Eraser) -> i32 {
+    if cell.v != null {
+        _ :: "${eraser}"
+        return cell.v + 1
+    }
+    return 0
+}
+
+by_operator :: fn(cell: Cell, eraser: Eraser) -> i32 {
+    if cell.v != null {
+        _ :: eraser + 1
+        return cell.v + 1
+    }
+    return 0
+}
+
+by_index :: fn(cell: Cell, eraser: Eraser) -> i32 {
+    if cell.v != null {
+        _ :: eraser[0]
+        return cell.v + 1
+    }
+    return 0
+}
+
+by_conversion :: fn(cell: Cell, eraser: Eraser) -> i32 {
+    if cell.v != null {
+        _: Label: eraser
+        return cell.v + 1
+    }
+    return 0
+}
+
+by_cast :: fn(cell: Cell, eraser: Eraser) -> i32 {
+    if cell.v != null {
+        _ :: Label(eraser)
+        return cell.v + 1
+    }
+    return 0
+}
+
+by_bound :: fn<T: Display>(cell: Cell, shown: T) -> i32 {
+    if cell.v != null {
+        _ :: "${shown}"
+        return cell.v + 1
+    }
+    return 0
+}
+
+kept :: fn(cell: Cell, eraser: Eraser, xs: i32[]) -> i32 {
+    held :: cell.v
+    if held != null {
+        _ :: "${eraser}"
+        return held + 1
+    }
+    if cell.v != null {
+        total :: xs[0] + xs[1] * 2
+        return cell.v + total
+    }
+    return 0
+}
+
+main :: fn() -> i32 {
+    cell :: Cell { .v = 1 }
+    eraser :: Eraser { .cell }
+    by_calls :: by_interpolation(cell, eraser) + by_operator(cell, eraser) + by_index(cell, eraser)
+    by_values :: by_conversion(cell, eraser) + by_cast(cell, eraser) + by_bound(cell, eraser)
+    return by_calls + by_values + kept(cell, eraser, [1, 2])
+}

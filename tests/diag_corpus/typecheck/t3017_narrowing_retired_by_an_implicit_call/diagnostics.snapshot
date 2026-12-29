@@ -1,0 +1,12 @@
+[52:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:51:17] this call may have changed the value since it was tested
+[60:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:59:14] this call may have changed the value since it was tested
+[68:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:67:14] this call may have changed the value since it was tested
+[76:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:75:19] this call may have changed the value since it was tested
+[84:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:83:20] this call may have changed the value since it was tested
+[92:16] error[T3017] operator not defined for these operand types: `+` is not defined for `i32 | null` and `i32`
+    [tests/diag_corpus/typecheck/t3017_narrowing_retired_by_an_implicit_call/_main.vader:91:17] this call may have changed the value since it was tested

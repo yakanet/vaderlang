@@ -83,7 +83,7 @@ assign_tuple :: fn(
     // element type.
     coerced :: into_tuple_target(declared, tb.elements.len(), typed)
     if coerced != null {
-        note_into_at(typed, tb.id, declared, coerced)
+        note_into_at(typed, tb.id, tb.span, declared, coerced)
         for i in 0..<tb.elements.len() {
             assign_binding_types(tb.elements[i], coerced.elements[i], typed, diags)
         }

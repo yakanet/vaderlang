@@ -1676,3 +1676,9 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 ### 3.11 Developer experience
 
 - [x] **`vader test --watch`**, **closed 2026-12-28**: tests again the modules a changed file reaches (`vader/tools/cli/test_watch.vader`). The system wakes the command, through the new `std/fs/watch` (ADR 0262).
+
+## Archived from TODO.md, 2026-12-29
+
+### Typecheck and lowering
+
+- [x] **An implicit call keeps the narrowings of field chains**, **closed 2026-12-29** (noted 2026-10-16): an operator, an index, an interpolation, a conversion or a `for` whose impl is Vader code ends them as a written call does (ADR 0281).

@@ -360,8 +360,9 @@ bind_at_instance :: fn(
         return
     }
     args: Expr[*]: []
-    if call.callee is FieldExpr && ctx.typed.ufcs_receiver_types[call.callee.id] != null {
-        args.push(call.callee.target)
+    callee :: call.callee
+    if callee is FieldExpr && ctx.typed.ufcs_receiver_types[callee.id] != null {
+        args.push(callee.target)
     }
     for a in call.args {
         args.push(a.value)

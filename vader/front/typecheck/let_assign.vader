@@ -133,7 +133,7 @@ check_assign :: fn(s: AST.AssignStmt, typed: TypedProgram, diags: Diagnostic[*])
         emit_assign_mismatch_if(value_ty, slot, s.value, "", typed, diags)
         // Past an array, the write runs a user `IndexSet`'s `set_at` : a call.
         if typed.expr_types[target.target.id] !is ArrayType {
-            retire_narrowings_across_call(typed)
+            retire_narrowings_across_call(typed, target.span)
         }
         return
     }

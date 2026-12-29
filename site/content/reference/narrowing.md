@@ -115,7 +115,7 @@ label(n)                   // `n` is an `Hour` here
 
 A narrowing lasts as long as nothing can have changed what it tested. An assignment to the narrowed name or field ends it, unless the new value still fits (§*Assignment*). It also ends:
 
-- after a call, for every field narrowing (`a.s`, `self.items`) and for each local that some lambda assigns, since a call can write any object it reaches. Writing through a user `IndexSet` (`m[k] = v`) and `yield` count as calls. A conversion `T(x)` does not.
+- after a call, for every field narrowing (`a.s`, `self.items`) and for each local that some lambda assigns, since a call can write any object it reaches. `yield` counts as a call, and so does what calls a member without writing the call: an operator, an index (`m[k]`), an interpolation or a conversion whose impl is written in Vader. An operator between two numbers calls nothing.
 - inside a loop, for what an earlier iteration can have changed: field narrowings, and locals the body assigns. The iterable of `for x in e` is evaluated once, before the loop, and keeps the narrowing.
 - after a field assignment through any path (`b.s = v`, `xs[i].s = v`), for every narrowing through a field of that name: `b` may be the same object as `a`.
 - after a call in the right operand of `&&` (or of `||`, on its false side), for what the left operand narrowed: in the rest of the condition and in the branch.

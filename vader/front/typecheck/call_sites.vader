@@ -23,6 +23,7 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
 import "std/string"
 import "toolchain/span"
 import "vader/core/symbol"
@@ -297,10 +298,16 @@ record_call_site :: fn(typed: TypedProgram, c: AST.CallExpr, callee: Callee) -> 
 // numbering (the comparison of a `match` literal pattern) has no id of its own and
 // is not filed.
 record_site :: fn(typed: TypedProgram, node: AST.Expr, role: CallRole, callee: Callee) -> void =
-    record_site_at(typed, node.id, role, callee)
+    record_site_at(typed, node.id, node.span, role, callee)
 
-// `record_site` for the node `id`, which may be a binding pattern.
-record_site_at :: fn(typed: TypedProgram, id: i64, role: CallRole, callee: Callee) -> void {
+// `record_site` for the node `id` at `at`, which may be a binding pattern.
+record_site_at :: fn(
+    typed: TypedProgram,
+    id: i64,
+    at: Span,
+    role: CallRole,
+    callee: Callee,
+) -> void {
     if id == AST.UNASSIGNED_NODE_ID {
         return
     }
@@ -312,6 +319,26 @@ record_site_at :: fn(typed: TypedProgram, id: i64, role: CallRole, callee: Calle
     if role == .Call && table.len() > filed {
         file_in_fn(typed, id)
     }
+    if is_implicit_call(role) && runs_vader_code(callee) {
+        retire_narrowings_across_call(typed, at)
+    }
+}
+
+// Whether the source writes no call where a site plays `role`, so that nothing else
+// retires what the call may change. An index write retires on its own, once the
+// value written is checked (`let_assign.vader`), and the last two call nothing.
+is_implicit_call :: fn(role: CallRole) -> bool = match role {
+    .Operator | .IndexRead | .Into | .IterInto | .IterNext | .Display -> true
+    .Call | .IndexWrite | .Reference | .MethodValue                   -> false
+}
+
+// Whether a call to `callee` may run a body written in Vader. A site filed as
+// unsettled is filed again once its operands are checked.
+runs_vader_code :: fn(callee: Callee) -> bool = match callee {
+    is DirectFn                                    -> callee.decl.body != null
+    is BoundMember | TraitMember | FnValue         -> true
+    is EachOf                                      -> callee.callees.any_match(runs_vader_code)
+    is Builtin | ErroneousCallee | UnsettledCallee -> false
 }
 
 // List the call `node` under the function being checked ; a module-level
