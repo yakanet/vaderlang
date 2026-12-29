@@ -15,7 +15,7 @@ self.onmessage = async ({ data: name }) => {
 		const { start } = await import(`./${name}/app.js`);
 		succeeded = await start({}, { stdout: into('stdout'), stderr: into('stderr') });
 	} catch (thrown) {
-		error = String(thrown);
+		error = /** @type {Error} */ (thrown).message;
 	}
 	self.postMessage({ ...written, succeeded, error });
 };

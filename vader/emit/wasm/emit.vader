@@ -33,12 +33,24 @@ export WasmUnsupported :: struct {
 
 WasmUnsupported implements Error -> self.reason
 
+/// The functions no op of the program calls and the code of the emitter does, by
+/// their mangled names: `""` for one the program does not hold.
+export CalledFunctions :: struct {
+    /// The scheduler's `exit_threads`, which `run` hands the entry's code to.
+    exit_threads: string = ""
+    /// What `std/runtime/stop` says of a program that stops: `(message)`.
+    report_panic: string = ""
+    /// As `report_panic`, on an operation that has no result: `(reason)`.
+    report_trap:  string = ""
+    /// As `report_panic`, on an index out of bounds: `(indexed, index, length)`.
+    report_index: string = ""
+}
+
 /// Translate a program to the bytes of a `.wasm` file.
 ///
 /// @param m              the program's bytecode.
 /// @param entry_mangled  the mangled name of its entry (`entry_function_index`).
-/// @param exit_mangled   the mangled name of the scheduler's `exit_threads`,
-///                       which `run` hands the entry's code to; `""` for none.
+/// @param called         the functions the emitter calls by itself.
 /// @return               a component exporting `wasi:cli/run`, whose `run`
 ///                       calls the entry.
 /// @error                `WasmUnsupported` on the first op or value type the
@@ -46,9 +58,9 @@ WasmUnsupported implements Error -> self.reason
 export wasm_binary_of :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
-    exit_mangled: string = "",
+    called: CalledFunctions = CalledFunctions {},
 ) -> u8[*] | WasmUnsupported {
-    component :: wasm_component_of(m, entry_mangled, exit_mangled) else return component
+    component :: wasm_component_of(m, entry_mangled, called) else return component
     return encode_component(component, encode_module(component.core))
 }
 
@@ -56,7 +68,7 @@ export wasm_binary_of :: fn(
 ///
 /// @param m              the program's bytecode.
 /// @param entry_mangled  the mangled name of its entry (`entry_function_index`).
-/// @param exit_mangled   as `wasm_binary_of` takes it.
+/// @param called         the functions the emitter calls by itself.
 /// @param os             the OS the program is built for, which it reads as its own.
 /// @return               the core module of `wasm_module_of` and the interfaces
 ///                       its imports come from.
@@ -66,10 +78,10 @@ export wasm_binary_of :: fn(
 export wasm_component_of :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
-    exit_mangled: string = "",
+    called: CalledFunctions = CalledFunctions {},
     os: Os = .Wasi,
 ) -> WasmComponent | WasmUnsupported {
-    component :: translate(m, entry_mangled, exit_mangled, os) else return component
+    component :: translate(m, entry_mangled, called, os) else return component
     if component.core.exports.len() == 0 {
         return WasmUnsupported { .reason = "the program has no entry for `run` to call" }
     }
@@ -98,13 +110,14 @@ export wasm_module_of :: fn(
 translate :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
-    exit_mangled: string = "",
+    called: CalledFunctions = CalledFunctions {},
     os: Os = .Wasi,
 ) -> WasmComponent | WasmUnsupported {
     entry :: Bc.entry_function_index(m, entry_mangled)
-    exit :: Bc.function_named(m, exit_mangled)
+    exit :: Bc.function_named(m, called.exit_threads)
     takes_arguments :: entry != null && m.functions[entry].signature.params.len() > 0
     ctx :: module_context_of(m, takes_arguments, os) else return ctx
+    ctx.reports = ctx.stop_reports_of(called)
     functions: WasmFunction[*]: []
     for f in m.functions {
         signature :: func_type_of(f) else return signature
@@ -232,8 +245,10 @@ ModuleCtx :: struct {
     table_read: bool = false
     // The global of the defer stack, once a helper reads it (`closures.vader`).
     defers: i32 | null = null
-    // Whether a function pushes a defer, which a trap then runs (`trap_if`).
+    // Whether a function pushes a defer, which a stop then runs (`stop.vader`).
     has_defers: bool = false
+    // The functions that say why the run stops (`stop.vader`).
+    reports: StopReports = StopReports {}
     // The global of the table of a deep copy, once a helper reads it
     // (`deep_copy.vader`).
     copies: i32 | null = null
@@ -609,15 +624,16 @@ push_op :: fn(
 ) -> void | WasmUnsupported {
     plain :: plain_op_of(op)
     if plain != null {
-        divided :: division_type(plain)
-        if ctx.has_defers && divided != null {
-            out.push(Call { .function_index = ctx.checked_division(plain, divided) })
+        division :: division_of(plain)
+        if division != null && ctx.says_stops() {
+            out.push(Call { .function_index = ctx.checked_division(plain, division) })
             return
         }
         out.push_plain(plain)
         return
     }
     match op {
+        is Bc.Unreachable -> { ctx.push_unreachable(out, op.reason) }
         is Bc.I32Const | Bc.I64Const | Bc.F64Const | Bc.BoolConst | Bc.CharConst
             | Bc.StringConst -> {
             literal :: constant_of(ctx, op, function) else return literal
@@ -715,7 +731,6 @@ f64_op_of :: fn(op: Bc.F32Add | Bc.F32Sub | Bc.F32Mul | Bc.F32Div) -> WasmOp = m
 // @partial: the ops whose translation takes more than one plain instruction, or
 // none yet, are `push_op`'s.
 plain_op_of :: fn(op: Bc.Op) -> WasmOp | null = @partial match op {
-    is Bc.Unreachable -> .Unreachable
     is Bc.Return      -> .Return
     is Bc.Drop        -> .Drop
     is Bc.I32Add      -> .I32Add
@@ -803,26 +818,6 @@ imported_function :: fn(
     imp :: ctx.module.imports[op.index]
     service :: imp.service else return unsupported_op(op, function)
     return service_function(ctx, service, imp, function)
-}
-
-// `(message: atom) -> ()`: runs every pending defer, the last pushed first, as
-// the VM unwinds, then stops the run. The message reaches no stream yet:
-// writing it needs the WASI stderr the library imports, which the emitter does
-// not name.
-panic_function :: fn(ctx: ModuleCtx) -> i32 {
-    known :: ctx.helpers["panic"]
-    if known != null {
-        return known
-    }
-    // Reserved first: the drain checks its bounds through `panic` itself
-    // (`trap_if`).
-    signature :: WasmFuncType { .params = [.I32], .results = [] }
-    index :: ctx.reserve_helper("panic", signature)
-    frame :: HelperFrame { .signature }
-    count :: header_get(ctx.gc, defer_array(ctx), HEADER_LENGTH)
-    drain :: call(ctx.defer_pop_exec(), [i32_wrap_i64(count)])
-    ctx.fill_tree_helper(index, frame, [drain, unreachable()])
-    return index
 }
 
 // `() -> i32`: `value`, under `key`.

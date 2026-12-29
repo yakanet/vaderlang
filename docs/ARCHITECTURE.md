@@ -581,6 +581,12 @@ it, the module of JavaScript that describes the functions it imports from the pa
 command line, a component, on the same host
 ([ADR 0277](adr/0277-a-browser-program-is-a-core-module-and-a-runtime-in-js.md)).
 
+A run that stops before its end goes through `stop.vader`: it calls the functions of
+`std/runtime/stop`, which hand the reason to the host, runs the pending defers and
+traps. No source calls those functions: `prepare_cfg_bytecode_from` (`vader/pipeline/backend.vader`)
+keeps them, with the scheduler's `exit_threads`
+([ADR 0278](adr/0278-a-wasm-program-says-why-it-stops-through-the-library.md)).
+
 The emitter follows the WASM type of every value on the operand stack while it
 translates a body (`stack.vader`), from the stack effect each op has
 (`vader/core/bytecode/stack_effect.vader`). Every reference is held as

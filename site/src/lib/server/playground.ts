@@ -8,9 +8,9 @@ import { core_modules } from './component.js';
 import { GRAMMARS } from './highlight.js';
 import { REPO } from './repo.js';
 
-// What a program imports, and the packages of WASI, which the compiler knows by their
-// license.
-const LIBRARY = ['lib', 'runtime/wasi'];
+// What a program imports, with the interfaces of the library: those of WASI, which the
+// compiler knows by their license, and those of the runtime of a browser.
+const LIBRARY = ['lib', 'runtime/vader', 'runtime/wasi'];
 // `lib/http` needs a network, and `lib/toolchain` is for build drivers.
 const LEFT_OUT = /^lib\/(http|toolchain)\//;
 const LIBRARY_FILE = /(\.vader|\.wit|^LICENSE\.md)$/;

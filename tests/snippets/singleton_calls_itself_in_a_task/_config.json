@@ -1,5 +1,11 @@
 {
   "native": {
     "skip": "ends on `unreachable`: native prints its reason, which the `.virt` drops by design"
+  },
+  "wasi": {
+    "differs": "the VM words the stop of a task its own way: `a guest thread trapped`"
+  },
+  "browser": {
+    "differs": "the VM words the stop of a task its own way: `a guest thread trapped`"
   }
 }

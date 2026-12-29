@@ -2,7 +2,7 @@
 //
 // A `CheckedArith` or a `CheckedNeg` becomes a call to a function the emitter
 // writes once per operation and integer class. It computes the result and stops
-// the run (`unreachable`) when the exact result leaves the class, as
+// the run (`stop.vader`) when the exact result leaves the class, as
 // `vader/core/bytecode/checked_arith.vader` defines it. A class of 32 bits or
 // less lives in an `i32` (a `u32` as its bits, the others as their signed
 // value), so its operation runs in `i64`, where the exact result of two such
@@ -70,30 +70,35 @@ fill_helper :: fn(ctx: ModuleCtx, index: i32, locals: WasmValType[*], body: Wasm
 
 // (a, b) -> a op b.
 define_checked :: fn(ctx: ModuleCtx, key: string, kind: Bc.ValType, op: Bc.CheckedOp) -> i32 {
+    overflow :: "${key} overflow"
     frame :: checked_frame(kind, 2)
     result :: frame.local(.I64)
     if Bc.is_64_bit_int_val(kind) {
-        return ctx.define_tree_helper(key, frame, ctx.wide_body(kind, op, result))
+        return ctx.define_tree_helper(key, frame, ctx.wide_body(kind, op, result, overflow))
     }
     exact :: binary(i64_op(op), widened(kind, local_get(LEFT)), widened(kind, local_get(RIGHT)))
-    return ctx.define_tree_helper(key, frame, ctx.bounded(kind, exact, result))
+    return ctx.define_tree_helper(key, frame, ctx.bounded(kind, exact, result, overflow))
 }
 
 // (a) -> -a, which leaves a signed class at its least value and an unsigned
 // one at any value but 0.
 define_checked_neg :: fn(ctx: ModuleCtx, key: string, kind: Bc.ValType) -> i32 {
+    overflow :: "${key} overflow"
     frame :: checked_frame(kind, 1)
     result :: frame.local(.I64)
     if !Bc.is_64_bit_int_val(kind) {
         exact :: i64_sub(i64_const(0), widened(kind, local_get(LEFT)))
-        return ctx.define_tree_helper(key, frame, ctx.bounded(kind, exact, result))
+        return ctx.define_tree_helper(key, frame, ctx.bounded(kind, exact, result, overflow))
     }
     overflows :: if kind == .U64 {
         i64_ne(local_get(LEFT), i64_const(0))
     } else {
         i64_eq(local_get(LEFT), i64_const(I64_LEAST))
     }
-    body: WasmExpression[]: [trap_if(ctx, overflows), i64_sub(i64_const(0), local_get(LEFT))]
+    body: WasmExpression[]: [
+        trap_if(ctx, overflows, overflow),
+        i64_sub(i64_const(0), local_get(LEFT)),
+    ]
     return ctx.define_tree_helper(key, frame, body)
 }
 
@@ -116,6 +121,7 @@ bounded :: fn(
     kind: Bc.ValType,
     exact: WasmExpression,
     result: i32,
+    reason: string,
 ) -> WasmExpression[*] {
     bits :: Bc.integer_bits(kind)
     one: i64: 1
@@ -125,7 +131,7 @@ bounded :: fn(
         i64_sub(local_tee(result, exact), i64_const(least)),
         i64_const((one << bits) - 1),
     )
-    return [trap_if(ctx, past_span), i32_wrap_i64(local_get(result))]
+    return [trap_if(ctx, past_span, reason), i32_wrap_i64(local_get(result))]
 }
 
 I64_LEAST: i64: -0x7FFF_FFFF_FFFF_FFFF - 1
@@ -142,6 +148,7 @@ wide_body :: fn(
     kind: Bc.ValType,
     op: Bc.CheckedOp,
     result: i32,
+    reason: string,
 ) -> WasmExpression[*] {
     unsigned :: kind == .U64
     a :: local_get(LEFT)
@@ -156,6 +163,7 @@ wide_body :: fn(
                 if unsigned { binary(.I64LtU, exact, a) } else {
                     sign_differs_twice(i64_xor(a, exact), i64_xor(b, exact))
                 },
+                reason,
             ),
         ]
         // `u64`: `a` is below `b`. `i64`: the operands differ in sign, and the
@@ -166,9 +174,10 @@ wide_body :: fn(
                 if unsigned { binary(.I64LtU, a, b) } else {
                     sign_differs_twice(i64_xor(a, b), i64_xor(a, exact))
                 },
+                reason,
             ),
         ]
-        .Mul -> ctx.mul_overflow(unsigned, result)
+        .Mul -> ctx.mul_overflow(unsigned, result, reason)
     }
     body: WasmExpression[*]: [local_set(result, binary(i64_op(op), a, b))]
     body.push_all(overflow)
@@ -180,53 +189,58 @@ wide_body :: fn(
 // is not 0. `i64` also overflows on -1 times the least value, which the
 // division would trap on: that case is tested first, and `a` = -1 skips the
 // division.
-mul_overflow :: fn(ctx: ModuleCtx, unsigned: bool, result: i32) -> WasmExpression[*] {
+mul_overflow :: fn(
+    ctx: ModuleCtx,
+    unsigned: bool,
+    result: i32,
+    reason: string,
+) -> WasmExpression[*] {
     a :: local_get(LEFT)
     b :: local_get(RIGHT)
     divided :: binary(if unsigned { .I64DivU } else { .I64DivS }, local_get(result), a)
-    check_back :: trap_if(ctx, i64_ne(divided, b))
+    check_back :: trap_if(ctx, i64_ne(divided, b), reason)
     if unsigned {
         return [when(i64_ne(a, i64_const(0)), [check_back])]
     }
     least_by_minus_one :: i32_and(i64_eq(a, i64_const(-1)), i64_eq(b, i64_const(I64_LEAST)))
     divisible :: i32_and(i64_ne(a, i64_const(0)), i64_ne(a, i64_const(-1)))
-    return [trap_if(ctx, least_by_minus_one), when(divisible, [check_back])]
+    return [trap_if(ctx, least_by_minus_one, reason), when(divisible, [check_back])]
 }
 
-// Stop the run when `condition` holds.
-trap_if :: fn(ctx: ModuleCtx, condition: WasmExpression) -> WasmExpression =
-    when(condition, [stop_run(ctx)])
-
-// Stop the run: through `panic` when the program pushes defers, which runs those
-// still pending as the VM runs them when it traps.
-stop_run :: fn(ctx: ModuleCtx) -> WasmExpression {
-    if ctx.has_defers {
-        // The message `panic` takes: it writes none yet.
-        return call(ctx.panic_function(), [i32_const(0)])
-    }
-    return unreachable()
+// A division or a remainder: the type it works on, and the name its trap gives it.
+Division :: struct {
+    type: WasmValType
+    name: string
 }
 
-// The type a division or a remainder works on, null for any other op.
+// What the division `op` is, null for any other op.
 //
 // @partial: every other op is no division.
-division_type :: fn(op: WasmOp) -> WasmValType | null = @partial match op {
-    .I32DivS | .I32DivU | .I32RemS | .I32RemU -> .I32
-    .I64DivS | .I64DivU | .I64RemS | .I64RemU -> .I64
-    _                                         -> null
+division_of :: fn(op: WasmOp) -> Division | null = @partial match op {
+    .I32DivS -> Division { .type = .I32, .name = "i32.div" }
+    .I32DivU -> Division { .type = .I32, .name = "u32.div" }
+    .I32RemS -> Division { .type = .I32, .name = "i32.mod" }
+    .I32RemU -> Division { .type = .I32, .name = "u32.rem" }
+    .I64DivS -> Division { .type = .I64, .name = "i64.div" }
+    .I64DivU -> Division { .type = .I64, .name = "u64.div" }
+    .I64RemS -> Division { .type = .I64, .name = "i64.rem" }
+    .I64RemU -> Division { .type = .I64, .name = "u64.rem" }
+    _        -> null
 }
 
-// `(a, b) -> a op b` for the division `op` on `t`: a zero `b` stops the run as
-// `trap_if` does. The engine's own trap would run no defer.
-checked_division :: fn(ctx: ModuleCtx, op: WasmOp, t: WasmValType) -> i32 {
+// `(a, b) -> a op b` for the division `op`: a zero `b` stops the run as `trap_if`
+// does. The engine's own trap would run no defer and name no op.
+checked_division :: fn(ctx: ModuleCtx, op: WasmOp, division: Division) -> i32 {
     key :: "divide.${opcode(op)}"
     known :: ctx.helpers[key]
     if known != null {
         return known
     }
+    t :: division.type
     a :: local_get(LEFT)
     b :: local_get(RIGHT)
     zero :: unary(if t == .I64 { .I64Eqz } else { .I32Eqz }, b)
     frame :: HelperFrame { .signature = func_of([t, t], [t]) }
-    return ctx.define_tree_helper(key, frame, [trap_if(ctx, zero), binary(op, a, b)])
+    stop :: trap_if(ctx, zero, "${division.name} by zero")
+    return ctx.define_tree_helper(key, frame, [stop, binary(op, a, b)])
 }

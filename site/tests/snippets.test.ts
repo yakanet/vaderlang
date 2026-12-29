@@ -1,6 +1,6 @@
 // The snippets of the repository (`tests/snippets/`) built for a browser, each run in a
 // worker of one headless Chrome and compared with its run on the VM, `vm.snapshot`, on what
-// a page sees of it: its stdout, and whether it failed.
+// a page sees of it: its stdout, whether it failed, and why it stopped.
 //
 // The `_config.json` of a snippet says why it is left out (`wasi.skip`: no WebAssembly build
 // takes it) or runs otherwise (`browser.differs`). One known to differ fails once it runs
@@ -38,6 +38,15 @@ function section(run: string, header: string) {
 	return lines;
 }
 
+/**
+ * Why `run`, a `vm.snapshot`, stopped before its end, undefined when it did not. A page is told
+ * the operation that overflowed or divided by zero, without the operands the VM gives after it.
+ */
+function stop_reason(run: string) {
+	const line = section(run, '# stderr').find((line) => /^vader: (panic|trap): /.test(line));
+	return line?.replace(/( overflow| by zero): .*/, '$1');
+}
+
 /** The lines of `stdout`, without the empty one after the last newline. */
 function lines_of(stdout: string) {
 	const lines = stdout.split('\n');
@@ -70,8 +79,12 @@ describe('the snippets run in a browser as on the VM', { concurrency: os.availab
 			await build(`--out=${folder}/${name}/app.wasm`, path.join(SNIPPETS, name, '_main.vader'));
 			const { stdout, stderr, succeeded, error } = await page.evaluate(`run(${JSON.stringify(name)})`);
 			const recorded = fs.readFileSync(snapshot, 'utf8');
-			const got = { stdout: lines_of(stdout), failed: !succeeded };
-			const want = { stdout: section(recorded, '# stdout'), failed: section(recorded, '# exit')[0] !== '0' };
+			const got = { stdout: lines_of(stdout), failed: !succeeded, error };
+			const want = {
+				stdout: section(recorded, '# stdout'),
+				failed: section(recorded, '# exit')[0] !== '0',
+				error: stop_reason(recorded)
+			};
 			if (config.unordered) {
 				got.stdout.sort();
 				want.stdout.sort();
@@ -79,7 +92,7 @@ describe('the snippets run in a browser as on the VM', { concurrency: os.availab
 			if (config.browser) {
 				assert.notDeepEqual(got, want, 'it runs as on the VM: drop `browser.differs` from its `_config.json`');
 			} else {
-				assert.deepEqual({ ...got, stderr, error }, { ...want, stderr, error });
+				assert.deepEqual({ ...got, stderr }, { ...want, stderr });
 			}
 		});
 	}

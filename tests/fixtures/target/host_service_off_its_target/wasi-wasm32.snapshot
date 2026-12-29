@@ -14,6 +14,7 @@ std_runtime_ffi$ffi_call_frame <- (no body)
 std_runtime_ffi$ffi_open <- lib/std/runtime/ffi/ffi.vader:19
 std_runtime_ffi$ffi_open_path <- lib/std/runtime/ffi/ffi.vader:30
 std_runtime_ffi$ffi_symbol <- lib/std/runtime/ffi/ffi.vader:41
+std_runtime_stop$report <- lib/std/runtime/stop/stop.vader:37
 system_wasi$drop_future <- lib/system/wasi/wasi.vader:63
 system_wasi$drop_stream <- lib/system/wasi/wasi.vader:57
 system_wasi$read <- lib/system/wasi/wasi.vader:28

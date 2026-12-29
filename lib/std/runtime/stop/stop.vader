@@ -1,0 +1,43 @@
+// std/runtime/stop: what a program compiled to WASM says when it stops before its
+// end, on a panic, an index out of bounds or an overflow.
+//
+// The native runtime and the VM report a stop themselves. A WASM module has no
+// runtime to: the code the compiler writes calls these functions by their names,
+// then runs the pending defers and stops. No source calls them, and every program
+// for a WASM target loads this module.
+
+module "std/runtime/stop"
+
+import "system/wasi"
+Browser :: import "vader:browser/program@0.1.0"
+WasiStderr :: import "wasi:cli/stderr@0.3.0"
+
+// The program stops on `panic(message)`.
+@allow_unused
+report_panic :: fn(message: string) -> void = report("panic: ${message}")
+
+// The program stops on an operation that has no result: `reason` says which.
+@allow_unused
+report_trap :: fn(reason: string) -> void = report("trap: ${reason}")
+
+// The program stops on `index`, past the `length` elements of what it reads,
+// `indexed` its kind.
+@allow_unused
+report_index :: fn(indexed: string, index: i64, length: i64) -> void =
+    report("trap: ${indexed} index ${index} out of bounds (length ${length})")
+
+// ---- building blocks ------------------------------------------------------
+
+// Hand `reason` to the host.
+@target
+report :: fn(reason: string) -> void
+
+// A report that does not reach stderr has nowhere else to go.
+@target(.Wasi)
+report :: fn(reason: string) -> void {
+    _ :: WasiStderr.write_via_stream("vader: ${reason}\n".bytes()).wait()
+}
+
+// The page gets it as the error that rejects `start`.
+@target(.Browser)
+report :: fn(reason: string) -> void = Browser.stopped("vader: ${reason}")

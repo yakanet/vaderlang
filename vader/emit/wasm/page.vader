@@ -26,8 +26,8 @@ export PageModule :: struct {
 /// The folder of the runtime, beside the module that imports it.
 export PAGE_RUNTIME: string: "runtime"
 
-// The package whose interfaces the runtime serves.
-WASI_PACKAGE: string: "wasi:"
+// The namespaces whose interfaces the runtime serves.
+RUNTIME_NAMESPACES: string[]: ["wasi:", "vader:"]
 
 /// The JavaScript that starts the core module of `component` in a page.
 ///
@@ -37,7 +37,7 @@ WASI_PACKAGE: string: "wasi:"
 /// @error            `WasmUnsupported` when a function of the page takes or returns
 ///                   a type no value of JavaScript stands for yet.
 export page_module :: fn(component: WasmComponent, stem: string) -> PageModule | WasmUnsupported {
-    served :: component.interfaces.filter((i) -> !i.name.starts_with(WASI_PACKAGE)).collect()
+    served :: component.interfaces.filter((i) -> !served_by_runtime(i.name)).collect()
     for interface in served {
         problem :: unserved(interface)
         if problem != null {
@@ -73,6 +73,9 @@ export page_module :: fn(component: WasmComponent, stem: string) -> PageModule |
         """
     return PageModule { .script, .types }
 }
+
+served_by_runtime :: fn(interface: string) -> bool =
+    RUNTIME_NAMESPACES.any_match((namespace) -> interface.starts_with(namespace))
 
 // Why JavaScript cannot serve `interface`, null when it can.
 unserved :: fn(interface: ComponentInterface) -> WasmUnsupported | null {
@@ -251,7 +254,8 @@ importing :: fn(function: ComponentFunction) -> WasmComponent {
         .functions = [WAIT_FOR],
     }
     page :: ComponentInterface { .name = "app:page/dom@0.1.0", .functions = [function] }
-    return WasmComponent { .core, .interfaces = [clock, page] }
+    stop :: ComponentInterface { .name = "vader:browser/program@0.1.0", .functions = [WAIT_FOR] }
+    return WasmComponent { .core, .interfaces = [clock, page, stop] }
 }
 
 page_of :: fn(signature: string) -> PageModule | WasmUnsupported {
@@ -260,10 +264,7 @@ page_of :: fn(signature: string) -> PageModule | WasmUnsupported {
 }
 
 written_page :: fn(signature: string) -> PageModule {
-    page :: page_of(signature)
-    if page is WasmUnsupported {
-        panic(page.reason)
-    }
+    page :: page_of(signature) else panic(page.reason)
     return page
 }
 
@@ -274,6 +275,7 @@ test_the_page_module_describes_the_functions_of_the_page_alone :: fn() -> void {
         + "async: false },"
     assert(line in script, script)
     assert(!("wasi:" in script), "the runtime serves WASI")
+    assert(!("vader:" in script), "and its own interface")
 }
 
 @test

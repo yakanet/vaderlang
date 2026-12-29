@@ -181,6 +181,11 @@ export Op :: Unreachable
 /// (the round-trip VM traps with a generic message ; the in-memory run and
 /// the native build keep it).
 export Unreachable :: struct { reason: string }
+
+/// The reason of an `Unreachable` that closes a call that never returns: the callee has
+/// stopped the run by then, so a backend need not report this one.
+export AFTER_NO_RETURN :: "a no-return call returned"
+
 /// Push a constant i32 onto the value stack.
 export I32Const :: struct { value: i32 }
 /// Read `slots[slot]` onto the value stack.

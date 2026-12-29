@@ -2,14 +2,15 @@
 // for `wasi-wasm32` and run under wasmtime.
 //
 // The run is compared with the `vm.snapshot` of the `vm` stage on what a WASI run
-// keeps of it: stdout, and whether the run failed, since a failed run exits with
-// the host's code. A program the build for WASI does not take is skipped. A
+// keeps of it: stdout, whether the run failed, since a failed run exits with the
+// host's code, and why it stopped. A program the build for WASI does not take is skipped. A
 // snippet whose `_config.json` says why its run differs (`wasi.differs`) passes
 // while it differs and fails when it runs alike, which asks for the key to go.
 
 module "tools/testrunner/src"
 
 import "std/fs"
+import "std/iter"
 import "std/path"
 import "std/string"
 import "std/time"
@@ -23,7 +24,7 @@ check_wasi :: fn(case: Case, dir: string) -> StageReport | CaseFailure {
     began :: monotonic()
     request :: BuildRequest { .target = Target { .os = .Wasi, .arch = .Wasm32 } }
     prepared :: program_of(Path(entry_path(case)), request) else return skipped(began)
-    bytes :: wasm_binary_of(prepared.module, prepared.entry, prepared.exit_threads)
+    bytes :: wasm_binary_of(prepared.module, prepared.entry, prepared.called)
         else return skipped(began)
     component :: "${dir}/_main.wasm"
     written :: write_file(component, bytes)
@@ -65,12 +66,25 @@ skipped :: fn(began: Monotonic) -> StageReport = StageReport {
 }
 
 // What a run under WASI keeps of `run`, a text `run_text` records: its stdout,
-// its lines sorted when they come in any order (`unordered`), and whether it
-// failed.
+// its lines sorted when they come in any order (`unordered`), whether it failed, and
+// why it stopped (`stop_reason`).
 kept_by_wasi :: fn(run: string, unordered: bool) -> string {
     failed :: if run_section(run, EXIT_HEADER).trim() == "0" { "no" } else { "yes" }
-    kept :: "${STDOUT_HEADER}\n${run_section(run, STDOUT_HEADER)}# failed\n${failed}\n"
+    stdout :: run_section(run, STDOUT_HEADER)
+    kept :: "${STDOUT_HEADER}\n${stdout}# failed\n${failed}\n${stop_reason(run)}"
     return if unordered { in_any_order(kept) } else { kept }
+}
+
+// The line of `run` that says why it stopped before its end, empty for one that did
+// not. A WASM build names the operation that overflowed or divided by zero, without
+// the operands the VM gives after it.
+stop_reason :: fn(run: string) -> string {
+    stop :: run_section(run, STDERR_HEADER).lines().find(is_stop_line) else return ""
+    for operation in [" overflow", " by zero"] {
+        [stopped, _] :: stop.split_first("${operation}: ") else continue
+        return "${stopped}${operation}\n"
+    }
+    return "${stop}\n"
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -82,6 +96,14 @@ test_kept_by_wasi_drops_the_exit_code :: fn() -> void {
     assert_eq(
         kept_by_wasi("# stdout\na\n# stderr\nboom\n# exit\n3\n", false),
         "# stdout\na\n# failed\nyes\n",
+    )
+}
+
+@test
+test_kept_by_wasi_names_the_operation_without_its_operands :: fn() -> void {
+    assert_eq(
+        kept_by_wasi("# stderr\nvader: trap: i32.add overflow: 1 + 2\n# exit\n134\n", false),
+        "# stdout\n# failed\nyes\nvader: trap: i32.add overflow\n",
     )
 }
 

@@ -147,11 +147,11 @@ await start(page, {
 
 The files live in memory: `std/fs` reads those of `files` and writes others, and all of them go with the page. The clocks, the tasks and `wasi:random` work as well. `std/net` and `std/process` have nothing to reach: a program makes a request through a function of the page that calls `fetch`.
 
-`start` gives a promise. It is rejected when the program stops before its end, or when a function of the page throws. The text of a `panic` is lost for now: the error only says `unreachable`.
+`start` gives a promise. It is rejected when the program stops before its end, or when a function of the page throws. The error says why the program stopped: `vader: panic: card declined`, or `vader: trap: array index 5 out of bounds (length 3)`. Its `cause` lists the functions the program was in.
 
 ## In a real site
 
-- `vader build --release` hands the module to `wasm-opt`: the first page above is 3 KB of WebAssembly and 7 KB of compressed JavaScript.
+- `vader build --release` hands the module to `wasm-opt`: the first page above is 4 KB of WebAssembly and 7 KB of compressed JavaScript.
 - A bundler takes `app.js` as any other module. Vite finds `app.wasm` through it and gives it a hashed name.
 - A long computation freezes the page, as JavaScript would. Import `app.js` in a module worker instead: `start` works there, and only the functions that touch the document stay out of reach.
 - A page with a Content Security Policy allows WebAssembly with `script-src 'self' 'wasm-unsafe-eval'`.

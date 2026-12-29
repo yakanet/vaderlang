@@ -27,6 +27,7 @@ import "vader/lower"
 import "vader/lower/dce"
 import "vader/lower/ir"
 import "vader/emit/bytecode"
+Wasm :: import "vader/emit/wasm"
 import "vader/midir/pipeline"
 import "vader/core/bytecode"
 Prof :: import "vader/support/profile"
@@ -323,10 +324,9 @@ export CfgBytecode :: struct {
     /// The accesses proven in bounds keep their check, under a message of its
     /// own (`BuildRequest.verify_bounds`): the C emit reads it.
     verify_bounds: bool = false
-    /// The mangle of the scheduler's `exit_threads`, which a WASI component's
-    /// `run` calls once the entry returns; `""` for another target, or a
-    /// program that launches no thread.
-    exit_threads: string = ""
+    /// The functions nothing in the program calls and the WASM emitter does: none
+    /// for another target.
+    called: Wasm.CalledFunctions = Wasm.CalledFunctions {}
 }
 
 // Whether the module `id` of `project` holds a function, once pruned.
@@ -354,13 +354,14 @@ export prepare_cfg_bytecode_from :: fn(
 ) -> CfgBytecode {
     // profiling brackets: inert unless $VADER_PROFILE (see prepare_evaluated_project_with).
     Prof.prof_begin(.Prune)
-    pruned := prune_unreachable_fns(le.lowered)
-    kept: string[*]: []
-    // Nothing calls `exit_threads`: the prune and the bytecode keep it.
-    exit :: exit_threads_of(le.lowered, pruned)
-    if exit != null {
-        pruned = prune_unreachable_fns(le.lowered, [exit.origin.decl.id])
-        kept.push(exit.mangled)
+    // Nothing in the program calls them: the prune and the bytecode keep them.
+    kept :: functions_named(le.lowered, STOP_MODULE)
+    pruned := prune_unreachable_fns(le.lowered, declaration_ids(kept))
+    // A program that starts no thread has none to end.
+    ending :: functions_named(le.lowered, SCHEDULER_MODULE)
+    if !ending.is_empty() && starts_component_threads(pruned) {
+        kept.push_all(ending)
+        pruned = prune_unreachable_fns(le.lowered, declaration_ids(kept))
     }
     Prof.prof_end(.Prune)
     // The prune rewrites the decl set, so it gets its own check: a dropped
@@ -371,7 +372,7 @@ export prepare_cfg_bytecode_from :: fn(
     // the call stack of a debug build, the call stack of a run on the VM.
     opts :: EmitOptions {
         .optimize = true,
-        .keep_mangles = kept,
+        .keep_mangles = kept.map((d) -> d.mangled).collect(),
         .want_debug,
     }
     passes :: CfgPassOptions { .verify, .prove_bounds }
@@ -385,25 +386,31 @@ export prepare_cfg_bytecode_from :: fn(
         .generated      = with_called_interfaces(le.generated, (id: string) -> holds_a_function(pruned, id)),
         .module,
         .verify_bounds,
-        .exit_threads   = if exit == null { "" } else { exit.mangled },
+        .called         = called_functions(kept),
     }
 }
 
-// The functions nothing in `pipeline` calls that the compiler calls by itself:
-// the scheduler's `exit_threads`, which the `run` of a WASM component calls once
-// `main` returns.
+// The functions nothing in `pipeline` calls that a WASM component does: the
+// scheduler's `exit_threads`, which its `run` calls once `main` returns, and the
+// reports of a program that stops before its end.
 called_by_compiler :: fn(pipeline: EvaluatedPipeline, component: bool) -> Symbol[*] {
+    out: Symbol[*]: []
     if !component {
-        return []
+        return out
     }
-    id :: find_scheduler_module_id(pipeline.loaded) else return []
-    // An entry is lowered whole.
-    if id == pipeline.loaded.entry {
-        return []
+    for module_name in MODULES_CALLED_BY_NAME {
+        id :: find_module_id(pipeline.loaded, module_name) else continue
+        // An entry is lowered whole.
+        if id == pipeline.loaded.entry {
+            continue
+        }
+        module :: pipeline.loaded.modules[id] else continue
+        for name in called_by_component(module_name) {
+            symbol :: module.collected.symbols[name] else continue
+            out.push(symbol)
+        }
     }
-    scheduler :: pipeline.loaded.modules[id] else return []
-    exit :: scheduler.collected.symbols[EXIT_THREADS] else return []
-    return [exit]
+    return out
 }
 
 // Whether `lowered` holds the service that makes a thread of the component model.
@@ -418,23 +425,39 @@ starts_component_threads :: fn(lowered: LoweredProject) -> bool {
     return false
 }
 
-// The scheduler's `exit_threads` in `lowered`, which only a WASM component
-// that loads the scheduler lowers (`called_by_compiler`); null when what the
-// program reaches, `reached`, starts no thread, so that there is none to end.
-exit_threads_of :: fn(lowered: LoweredProject, reached: LoweredProject) -> LoweredFnDecl | null {
-    if !starts_component_threads(reached) {
-        return null
-    }
+// The functions of the module declared as `module_name` that `called_by_compiler` had
+// `lowered` hold.
+functions_named :: fn(lowered: LoweredProject, module_name: string) -> LoweredFnDecl[*] {
+    names :: called_by_component(module_name)
+    out: LoweredFnDecl[*]: []
     for [_, m] in lowered.modules {
-        if m.display_path != SCHEDULER_MODULE {
+        if m.display_path != module_name {
             continue
         }
         for d in m.decls.filter_is<LoweredFnDecl>() {
-            symbol :: d.origin.symbol
-            if symbol != null && symbol.name == EXIT_THREADS {
-                return d
+            symbol :: d.origin.symbol else continue
+            if symbol.name in names {
+                out.push(d)
             }
         }
     }
-    return null
+    return out
+}
+
+declaration_ids :: fn(functions: LoweredFnDecl[]) -> i64[*] =
+    functions.map((d) -> d.origin.decl.id).collect()
+
+// Which function of `kept` the emitter calls for what.
+called_functions :: fn(kept: LoweredFnDecl[]) -> Wasm.CalledFunctions {
+    mangles :: Map<string, string> {}
+    for d in kept {
+        symbol :: d.origin.symbol else continue
+        mangles[symbol.name] = d.mangled
+    }
+    return Wasm.CalledFunctions {
+        .exit_threads = mangles[EXIT_THREADS] else "",
+        .report_panic = mangles[REPORT_PANIC] else "",
+        .report_trap = mangles[REPORT_TRAP] else "",
+        .report_index = mangles[REPORT_INDEX] else "",
+    }
 }

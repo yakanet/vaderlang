@@ -15,6 +15,7 @@
 module "vader/midir"
 
 import "std/collections"
+Bc :: import "vader/core/bytecode"
 import "vader/core/mono"
 import "toolchain/diagnostics"
 import "vader/support/integer"
@@ -928,7 +929,7 @@ build_call :: fn(fn_ctx: FnCtx, e: LoweredCall) -> LocalId | null {
 // "this path diverged".
 end_after_no_return :: fn(fn_ctx: FnCtx, e: LoweredCall, dst: LocalId | null) -> LocalId | null {
     if e.type is NeverType {
-        terminate(fn_ctx, TermUnreachable { .reason = "a no-return call returned", .span = e.span })
+        terminate(fn_ctx, TermUnreachable { .reason = Bc.AFTER_NO_RETURN, .span = e.span })
         return null
     }
     return dst

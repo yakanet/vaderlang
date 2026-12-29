@@ -271,11 +271,7 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
     has_main := false
     for [id, loaded] in project.modules {
         entry :: id == project.entry
-        called: string[]: if loaded.module.module_name == SCHEDULER_MODULE {
-            called_by_name(project.chosen_target)
-        } else {
-            []
-        }
+        called :: called_by_name(loaded.module.module_name, project.chosen_target)
         for file in loaded.module.files {
             for d in file.program.decls {
                 if entry {

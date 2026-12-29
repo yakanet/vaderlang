@@ -1,0 +1,8 @@
+/// What a program tells the runtime of the browser it runs in (`runtime/browser/`).
+package vader:browser@0.1.0;
+
+interface program {
+    /// The program is about to stop before its end, and why: the page gets it as the error
+    /// that rejects `start`.
+    stopped: func(reason: string);
+}

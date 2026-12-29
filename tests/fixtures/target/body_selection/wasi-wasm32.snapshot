@@ -34,6 +34,7 @@ std_math$sin <- lib/std/math/math.vader:160
 std_math$sqrt <- lib/std/math/math.vader:28
 std_math$tan <- lib/std/math/math.vader:182
 std_math$trunc <- lib/std/math/math.vader:101
+std_runtime_stop$report <- lib/std/runtime/stop/stop.vader:37
 std_runtime_wait$wait_for <- (no body)
 std_time$monotonic_ns <- lib/std/time/time.vader:97
 std_time$now_unix_ms <- lib/std/time/time.vader:62

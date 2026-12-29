@@ -563,7 +563,8 @@ define_recorded :: fn(
     for class in ctx.gc.array_classes {
         body.push(when(is_element(local_get(element), class), [return_([typed(class)])]))
     }
-    body.push(trap_if(ctx, i32_ne(local_get(element), i32_const(REFERENCE_ELEMENT))))
+    unknown :: i32_ne(local_get(element), i32_const(REFERENCE_ELEMENT))
+    body.push(trap_if(ctx, unknown, "an array of an unknown element"))
     parameters: WasmExpression[*]: []
     for parameter in 0..<frame.signature.params.len() {
         parameters.push(local_get(i32(parameter)))
@@ -701,7 +702,11 @@ define_repeat :: fn(ctx: ModuleCtx) -> i32 {
     capacity :: frame.local(.I64)
     storage :: frame.local(.EqRef)
     too_many :: fn(value: WasmExpression) -> WasmExpression =
-        trap_if(ctx, binary(.I64GtS, value, i64_const(STORAGE_GREATEST)))
+        trap_if(
+            ctx,
+            binary(.I64GtS, value, i64_const(STORAGE_GREATEST)),
+            "an array of more than ${STORAGE_GREATEST} elements",
+        )
     header :: HeaderFields {
         .type_id = header_field(gc, array, HEADER_TYPE),
         .element = header_field(gc, array, HEADER_ELEMENT),
@@ -819,7 +824,8 @@ define_copy :: fn(ctx: ModuleCtx) -> i32 {
 // `array`.
 range_check :: fn(ctx: ModuleCtx, array: i32, start: i32, count: i32) -> WasmExpression {
     end :: i64_add(local_get(start), local_get(count))
-    return trap_if(ctx, binary(.I64GtS, end, header_field(ctx.gc, array, HEADER_LENGTH)))
+    length :: header_field(ctx.gc, array, HEADER_LENGTH)
+    return trap_if(ctx, binary(.I64GtS, end, length), "array range out of bounds")
 }
 
 // The most elements a storage holds: a position in it is an `i32`.
@@ -848,7 +854,7 @@ define_is :: fn(ctx: ModuleCtx) -> i32 {
 // the array in the local `array`.
 bounds_check :: fn(ctx: ModuleCtx, array: i32, index: i32) -> WasmExpression {
     length :: header_field(ctx.gc, array, HEADER_LENGTH)
-    return trap_if(ctx, binary(.I64GeU, local_get(index), length))
+    return trap_out_of_bounds(ctx, "array", local_get(index), length)
 }
 
 // The storage of the array in the local `array`.

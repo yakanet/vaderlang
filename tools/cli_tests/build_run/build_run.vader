@@ -312,6 +312,43 @@ test_run_runs_a_wasm_build_under_wasmtime :: fn() -> void {
     assert_eq(twice.stdout, "a\n")
 }
 
+// A component that stops before its end says why on stderr, as a native program does,
+// before it runs its pending defers.
+@test
+test_a_wasm_build_says_why_it_stops :: fn() -> void {
+    if !has_wasmtime() {
+        return
+    }
+    dir :: staged(
+        "wasm_stop",
+        """
+        module "main"
+
+        import "std/abort"
+        import "std/console"
+
+        main :: fn(args: string[]) -> i32 {
+            defer eprintln("deferred")
+            if args.len() == 1 {
+                panic("no argument, \${args.len()} name")
+            }
+            return i32(args[args.len()].byte_len())
+        }
+        """,
+    )
+    no_cc: [string, string | null][]: [["CC", ""]]
+    argv :: ["build", "--target=wasi-wasm32", "--run", "main.vader"]
+    panicked :: vader_in(dir, argv, no_cc)
+    assert_eq(panicked.exit, STOPPED_EXIT)
+    assert("vader: panic: no argument, 1 name\ndeferred\n" in panicked.stderr, panicked.stderr)
+    past :: vader_in(dir, [...argv, "hello"], no_cc)
+    expected :: "vader: trap: array index 2 out of bounds (length 2)\ndeferred\n"
+    assert(expected in past.stderr, past.stderr)
+}
+
+// The exit code wasmtime gives a program that traps.
+STOPPED_EXIT: i32: 134
+
 // A handle to a resource crosses the canonical ABI: `get-directories` returns the
 // descriptor of each preopened directory, owned by `wasi:filesystem/types`,
 // which the component imports for it although the program calls none of its

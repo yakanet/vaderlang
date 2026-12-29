@@ -245,6 +245,13 @@ export load_project :: fn(
                     queue.push(core)
                 }
             }
+            if becomes_component(effective_target) {
+                stop :: resolve_in(ctx, STOP_MODULE)
+                if stop != null && stop.folder != entry_module.folder {
+                    ctx.implicit.add(stop.folder)
+                    queue.push(stop)
+                }
+            }
             drain_load_queue(ctx, queue)
             extra_queue: DiscoveredModule[*]: []
             for seed in extra_seeds {
@@ -972,10 +979,12 @@ trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[*] {
         })
     }
     called: string[*]: []
-    for name in called_by_name(ctx.selected_target) {
-        // A private function is reached from its own module alone.
-        called.push(name)
-        called.push(qualified_name(SCHEDULER_MODULE, name))
+    for module_name in MODULES_CALLED_BY_NAME {
+        for name in called_by_name(module_name, ctx.selected_target) {
+            // A private function is reached from its own module alone.
+            called.push(name)
+            called.push(qualified_name(module_name, name))
+        }
     }
     reached :: only_reached(units, called)
     out: DeferredModule[*]: []

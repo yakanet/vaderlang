@@ -78,17 +78,26 @@ literals_of :: fn(m: Bc.BytecodeModule) -> Literals {
     out :: Literals {}
     out.atoms[""] = 0
     for s in m.strings {
-        next :: i32(out.starts.len() + 1)
-        atom :: out.atoms.get_or_put(s, next)
-        out.atom_of.push(atom)
-        if atom == next {
-            out.starts.push(i32(out.bytes.len()))
-            out.lengths.push(i32(s.byte_len()))
-            out.bytes.push_all(s.bytes())
-        }
+        out.atom_of.push(out.add_literal(s))
     }
     return out
 }
+
+// The atom of `text`, added to the literals when none has it.
+add_literal :: fn(out: Literals, text: string) -> i32 {
+    next :: i32(out.starts.len() + 1)
+    atom :: out.atoms.get_or_put(text, next)
+    if atom == next {
+        out.starts.push(i32(out.bytes.len()))
+        out.lengths.push(i32(text.byte_len()))
+        out.bytes.push_all(text.bytes())
+    }
+    return atom
+}
+
+// The atom of `text`, a text of the emitter's own. The table is filled once every
+// function is written (`atom_init`), so a literal may come from any of them.
+literal_atom :: fn(ctx: ModuleCtx, text: string) -> i32 = ctx.literals.add_literal(text)
 
 // ---- the table ------------------------------------------------------------
 
@@ -682,7 +691,7 @@ define_byte_at :: fn(ctx: ModuleCtx) -> i32 {
     at :: i32_add(entry_field(ctx, entry, ATOM_START), i32_wrap_i64(local_get(index)))
     body: WasmExpression[]: [
         local_set(entry, ctx.entry_at(local_get(atom))),
-        trap_if(ctx, binary(.I64GeU, local_get(index), length)),
+        trap_out_of_bounds(ctx, "byte", local_get(index), length),
         byte_in(ctx.gc, entry_field(ctx, entry, ATOM_BYTES), at),
     ]
     return ctx.define_tree_helper("string.byte_at", frame, body)
@@ -850,7 +859,7 @@ offset_check :: fn(ctx: ModuleCtx, offset: i32) -> WasmExpression =
 
 // Stop the run when the `i64` `value` is, unsigned, above `limit`.
 trap_above :: fn(ctx: ModuleCtx, value: WasmExpression, limit: WasmExpression) -> WasmExpression =
-    trap_if(ctx, binary(.I64GtU, value, limit))
+    trap_if(ctx, binary(.I64GtU, value, limit), "buffer offset out of bounds")
 
 // `(size: i64) -> buffer`: `size` zero bytes, an `i8` storage.
 buffer_new :: fn(ctx: ModuleCtx) -> i32 = ctx.helpers["buffer.new"] else define_buffer_new(ctx)

@@ -150,6 +150,32 @@ function memory_files(given) {
 	return files;
 }
 
+// ---- a stop before the end ---------------------------------------------------------------
+
+/** What a program says of itself, by its WIT type in `runtime/vader/browser@0.1.0/`. */
+class Stop {
+	/** Why the program stops, once it says so. @type {string | undefined} */
+	#reason;
+
+	/** @param {LinearMemory} memory */
+	interface_over(memory) {
+		return {
+			'vader:browser/program@0.1.0': {
+				/** The first reason is the one: a defer that runs after it may stop too. @param {number} at @param {number} length */
+				stopped: (at, length) => {
+					this.#reason ??= memory.text(at, length);
+				}
+			}
+		};
+	}
+
+	/** What `start` is rejected with for `error`, which ended the program. @param {unknown} error */
+	error_for(error) {
+		if (this.#reason === undefined) return error;
+		return new Error(this.#reason, { cause: error });
+	}
+}
+
 // ---- the start ------------------------------------------------------------------------------
 
 /**
@@ -185,8 +211,15 @@ export async function start_program({ module, slots, allocator, interfaces }, fu
 		stdout: options.stdout ?? stdout.write,
 		stderr: options.stderr ?? stderr.write
 	};
+	const stop = new Stop();
+	const of_page = served(interfaces, functions);
 	try {
-		return await run_program(compiled, support, setup, served(interfaces, functions));
+		return await run_program(compiled, support, setup, (memory, handles, threads) => ({
+			...stop.interface_over(memory),
+			...of_page(memory, handles, threads)
+		}));
+	} catch (error) {
+		throw stop.error_for(error);
 	} finally {
 		stdout.end();
 		stderr.end();

@@ -1,0 +1,194 @@
+// vader/emit/wasm/stop: the end of a run that stops before its end.
+//
+// A panic, a check that fails or an op the program never reaches says why it stops,
+// through the functions of `std/runtime/stop` (`StopReports`), runs every pending
+// defer, the last pushed first, as the VM unwinds, then traps (`unreachable`).
+
+module "vader/emit/wasm"
+
+Bc :: import "vader/core/bytecode"
+
+// The functions that say why the run stops, by their indices ; null for one the program
+// does not hold, as a program of a unit test.
+StopReports :: struct {
+    // `(message: atom)`.
+    panicked: i32 | null = null
+    // `(reason: atom)`.
+    trapped: i32 | null = null
+    // `(indexed: atom, index: i64, length: i64)`.
+    out_of_bounds: i32 | null = null
+}
+
+stop_reports_of :: fn(ctx: ModuleCtx, called: CalledFunctions) -> StopReports = StopReports {
+    .panicked = ctx.function_index_of(called.report_panic),
+    .trapped = ctx.function_index_of(called.report_trap),
+    .out_of_bounds = ctx.function_index_of(called.report_index),
+}
+
+// `(message: atom) -> ()`: the function `panic` of `std/abort` reaches.
+panic_function :: fn(ctx: ModuleCtx) -> i32 =
+    ctx.stop_function("panic", [.I32], ctx.reports.panicked)
+
+// Whether a stop does more than trap: it says why, or runs defers.
+says_stops :: fn(ctx: ModuleCtx) -> bool = ctx.reports.trapped != null || ctx.has_defers
+
+// Stop the run when `condition` holds, for `reason`.
+trap_if :: fn(ctx: ModuleCtx, condition: WasmExpression, reason: string) -> WasmExpression =
+    when(condition, stop_run(ctx, reason))
+
+// Stop the run when the `i64` `index`, unsigned, is not below `length`, the length of
+// what it reads, `indexed` its kind.
+trap_out_of_bounds :: fn(
+    ctx: ModuleCtx,
+    indexed: string,
+    index: WasmExpression,
+    length: WasmExpression,
+) -> WasmExpression {
+    past :: binary(.I64GeU, index, length)
+    if !ctx.says_stops() {
+        return when(past, [unreachable()])
+    }
+    stop :: ctx.stop_function("trap.index", [.I32, .I64, .I64], ctx.reports.out_of_bounds)
+    return when(past, [call(stop, [ctx.literal(indexed), index, length]), unreachable()])
+}
+
+// Append the end of a path the program never takes, which `reason` describes.
+push_unreachable :: fn(ctx: ModuleCtx, out: WasmInstr[*], reason: string) -> void {
+    if reason == Bc.AFTER_NO_RETURN {
+        out.push_plain(.Unreachable)
+        return
+    }
+    for e in stop_run(ctx, "reached unreachable: ${reason}") {
+        out.push_on_stack(e)
+    }
+}
+
+// ---- building blocks ------------------------------------------------------
+
+// The end of the run, for `reason`. The `unreachable` tells the engine that the
+// call never returns: without it, the code after the check pays for the call, which
+// an access to an array in a loop feels.
+stop_run :: fn(ctx: ModuleCtx, reason: string) -> WasmExpression[*] {
+    if !ctx.says_stops() {
+        return [unreachable()]
+    }
+    trap :: ctx.stop_function("trap", [.I32], ctx.reports.trapped)
+    return [call(trap, [ctx.literal(reason)]), unreachable()]
+}
+
+// The index of the function of the bytecode mangled as `mangled`, null for none.
+function_index_of :: fn(ctx: ModuleCtx, mangled: string) -> i32 | null {
+    index :: Bc.function_named(ctx.module, mangled) else return null
+    return ctx.first_function + index
+}
+
+// The function `key`, of parameters `params`: it hands them to `report`, runs the
+// pending defers and stops the run.
+stop_function :: fn(
+    ctx: ModuleCtx,
+    key: string,
+    params: WasmValType[*],
+    report: i32 | null,
+) -> i32 {
+    known :: ctx.helpers[key]
+    if known != null {
+        return known
+    }
+    // Reserved first: running the defers checks its bounds, which stops through a
+    // function made here.
+    signature :: func_of(params, [])
+    index :: ctx.reserve_helper(key, signature)
+    body: WasmExpression[*]: []
+    if report != null {
+        arguments: WasmExpression[*]: []
+        for i in 0..<i32(params.len()) {
+            arguments.push(local_get(i))
+        }
+        body.push(call(report, arguments))
+    }
+    if ctx.has_defers {
+        count :: header_get(ctx.gc, defer_array(ctx), HEADER_LENGTH)
+        body.push(call(ctx.defer_pop_exec(), [i32_wrap_i64(count)]))
+    }
+    body.push(unreachable())
+    ctx.fill_tree_helper(index, HelperFrame { .signature }, body)
+    return index
+}
+
+// The atom of `text`, a text the emitter writes.
+literal :: fn(ctx: ModuleCtx, text: string) -> WasmExpression = i32_const(ctx.literal_atom(text))
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/iter"
+import "std/testing"
+
+// A program whose entry is `body`, then the three functions of the reports, each of
+// which returns at once.
+program_with_reports :: fn(body: Bc.Op[*]) -> WasmModule {
+    program :: straight(body)
+    taken: Bc.ValType[*][]: [[.String], [.String], [.String, .I64, .I64]]
+    for i in 0..<REPORTS.len() {
+        entry :: program.functions[0]
+        signature :: Bc.BcSignature {
+            ...entry.signature,
+            .params = taken[i],
+            .results = [],
+            .result_types = [],
+        }
+        program.functions.push(
+            Bc.BcFunction {
+                ...entry,
+                .name = REPORTS[i],
+                .is_main = false,
+                .signature,
+                .body = [Bc.Return {}],
+                .jump_table = [-1],
+            },
+        )
+    }
+    called :: CalledFunctions {
+        .report_panic = REPORTS[0],
+        .report_trap = REPORTS[1],
+        .report_index = REPORTS[2],
+    }
+    component :: wasm_component_of(program, "", called) else panic(component.reason)
+    return component.core
+}
+
+REPORTS: string[]: ["report_panic", "report_trap", "report_index"]
+
+function_of :: fn(wasm: WasmModule, name: string) -> WasmFunction =
+    wasm.functions.find((f) -> f.name == name) else panic("no function `${name}`")
+
+@test
+test_a_stop_reports_its_reason_then_traps :: fn() -> void {
+    wasm :: program_with_reports([Bc.Unreachable { .reason = "the end" }])
+    trap :: function_of(wasm, "trap").body
+    report :: trap[1]
+    assert(report is Call && report.function_index == 2, "`report_trap` is the third function")
+    end :: trap[2]
+    assert(end is Plain && end.op == .Unreachable, "the run stops")
+    assert_eq(trap.len(), 3)
+}
+
+@test
+test_a_check_that_fails_never_returns :: fn() -> void {
+    division: Bc.Op[*]: [
+        Bc.I32Const { .value = 1 },
+        Bc.I32Const { .value = 0 },
+        Bc.I32Div {},
+        Bc.Return {},
+    ]
+    wasm :: program_with_reports(division)
+    checked :: function_of(wasm, "divide.${opcode(.I32DivS)}").body
+    for i in 0..<checked.len() {
+        if checked[i] is Call {
+            after :: checked[i + 1]
+            assert(after is Plain && after.op == .Unreachable, "the engine knows it never returns")
+            return
+        }
+    }
+    fail("the check calls nothing")
+}
