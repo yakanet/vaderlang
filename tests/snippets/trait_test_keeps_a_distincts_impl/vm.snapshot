@@ -1,0 +1,9 @@
+# stdout
+x=1 none
+x=2 none
+x=3
+first x=4 circle 5 none
+x=0 node 1 2
+point 7
+# exit
+0

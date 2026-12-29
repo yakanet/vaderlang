@@ -47,7 +47,7 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
                 .target,
                 .field = name_arg.value,
             }
-            return narrowed_read_of(intrinsic.span, access, declared, type)
+            return narrowed_read_of(ctx, intrinsic.span, access, declared, type)
         }
     }
     // Static-arg intrinsics fold at lower time when the typer recorded

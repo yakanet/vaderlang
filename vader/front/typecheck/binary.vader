@@ -219,17 +219,22 @@ infer_fallback :: fn(
         assign_binding_types(binding, left_ty, typed, diags)
     }
     remaining := left_ty
+    // What `x` holds in each clause.
+    held: Type[*]: []
     for c in e.clauses {
         handled :: handled_by_clause(c, remaining, typed, diags)
         typed.expr_types[c.id] = handled
-        remaining = subtract_type_with_impls(remaining, handled, typed)
+        rest :: subtract_type_with_impls(remaining, handled, typed)
+        held.push(matched_within(remaining, handled, rest, typed))
+        remaining = rest
     }
     result := remaining
     has_value := false
-    for c in e.clauses {
+    for i in 0..<e.clauses.len() {
+        c :: e.clauses[i]
         prev: NarrowSlot | null = null
         if bound != null {
-            prev = push_narrow(typed, bound.id, typed.expr_types[c.id] else TY_NEVER)
+            prev = push_narrow(typed, bound.id, held[i])
         }
         got :: check_branch_body(c.body, remaining, typed, diags)
         if bound != null {

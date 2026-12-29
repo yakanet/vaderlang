@@ -1,0 +1,40 @@
+// T3086: `u is Tag` narrows `u` to its variants that implement `Tag`, as a value of the
+// trait would run the impl of `Point` for a `ByX`. Two of them are left here, and a call
+// on their union has the same fault. The test alone is no error, nor is the call once
+// `ByX` is told apart.
+module "snippet"
+
+Tag :: trait {
+    tag :: fn(self) -> string
+}
+
+Point :: struct {
+    x: i32
+}
+
+Point implements Tag -> "point"
+
+ByX :: Point
+ByX implements Tag -> "by x"
+
+Circle :: struct {
+    radius: i32
+}
+
+Circle implements Tag -> "circle"
+
+tagged :: fn(u: ByX | Circle | null) -> bool = u is Tag
+
+apart :: fn(u: ByX | Circle | null) -> string {
+    if u is ByX {
+        return u.tag()
+    }
+    return if u is Tag { u.tag() } else { "none" }
+}
+
+lost :: fn(u: ByX | Circle | null) -> string = if u is Tag { u.tag() } else { "none" }
+
+main :: fn() -> i32 {
+    u :: ByX(Point { .x = 1 })
+    return if tagged(u) && apart(u) == lost(u) { 0 } else { 1 }
+}

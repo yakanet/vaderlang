@@ -2,7 +2,8 @@
 // `T` it makes a trait value of, or renders from a union, is a distinct over an object,
 // which would run the impl of its backing. An instance at any other type is not
 // refused, nor is a call on the value itself (`named`). An array of distincts in a union
-// shares the entries of its backing's array, so it is refused too (`first`).
+// shares the entries of its backing's array, so it is refused too (`first`), as is a
+// read a test narrows to the trait (`tested`).
 module "snippet"
 
 import "std/console"
@@ -14,6 +15,7 @@ Point :: struct {
 Point implements Display -> "point ${self.x}"
 
 ByX :: Point
+ByX implements Render -> "by x"
 ByX implements Display -> "x=${Point(self).x}"
 
 Box :: struct<T> {
@@ -54,10 +56,18 @@ rendered :: fn<T: Display>(value: T) -> string {
     return "${either}"
 }
 
+tested :: fn<T>(value: T) -> string {
+    if value is Render {
+        return value.render()
+    }
+    return "none"
+}
+
 main :: fn() -> i32 {
     point :: Point { .x = 1 }
     println("${named(ByX(point))} ${listed(point)} ${rendered(3)}")
     println("${listed(ByX(point))} ${rendered(ByX(point))} ${Box<ByX> { .value = ByX(point) }}")
     println("${first(3)} ${first(Code(3))}")
+    println("${tested(3)} ${tested(ByX(point))}")
     return 0
 }

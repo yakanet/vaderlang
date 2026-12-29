@@ -243,7 +243,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             // narrows this use to one type (e.g. `string`) : emit a `LoweredCast` so
             // the dump and the runtime read the slot as it is stored. An integer narrowed to a range held in
             // another integer is the CFG's to read (`midir/storage.vader`).
-            stored :: stored_read_type(declared_type_of_symbol(ctx, symbol), type)
+            stored :: narrowed_from(ctx, declared_type_of_symbol(ctx, symbol), type, ident.span)
             if stored != null {
                 return LoweredCast {
                     .span = ident.span, .type,
@@ -615,19 +615,20 @@ narrowed_field_read :: fn(
         return access
     }
     declared :: struct_field_type(ctx, ctx.types.expr_type(expr.target), access.field)
-    return narrowed_read_of(expr.span, access, declared, use_type)
+    return narrowed_read_of(ctx, expr.span, access, declared, use_type)
 }
 
 // `access`, a read of a field declared `declared`, as the use of type `use_type`
 // sees it: read at the stored box and cast, when the use narrows it. Every read of
 // a field goes through here, `@field` included.
 narrowed_read_of :: fn(
+    ctx: FnLowerCtx,
     span: Span,
     access: LoweredFieldAccess,
     declared: Type,
     use_type: Type,
 ) -> LoweredExpr {
-    stored :: stored_read_type(declared, use_type) else return access
+    stored :: narrowed_from(ctx, declared, use_type, span) else return access
     return LoweredCast {
         .span,
         .type = use_type,
@@ -646,7 +647,7 @@ cell_value :: fn(
     ctx: FnLowerCtx, symbol: Symbol, cell_ref: LoweredExpr, span: Span, use_type: Type,
 ) -> LoweredExpr {
     declared :: declared_type_of_symbol(ctx, symbol)
-    stored :: stored_read_type(declared, use_type)
+    stored :: narrowed_from(ctx, declared, use_type, span)
     read :: stored else use_type
     // A cell holding an integer is read at its declared type ; the CFG converts the
     // value to the use's (`midir/storage.vader`).
@@ -670,11 +671,15 @@ declared_integer :: fn(declared: Type | null) -> Type | null {
     return known
 }
 
-// The type a slot holding `declared` is read at when a use the typer gave
-// `use_type` cannot read it as that : a box at its declared type, so the read
-// sees the box. Null when the use reads it as `use_type`, which shares its layout.
-stored_read_type :: fn(declared: Type | null, use_type: Type) -> Type | null {
+// The type a slot holding `declared` is read at, at `span`, when a use the typer gave
+// `use_type` cannot read it as that : a box at its declared type, so the read sees the
+// box. Null when the use reads it as `use_type`, which shares its layout. An instance is
+// refused a use narrowing it to a trait it would dispatch as its backing.
+narrowed_from :: fn(
+    ctx: FnLowerCtx, declared: Type | null, use_type: Type, span: Span,
+) -> Type | null {
     known :: declared else return null
+    refuse_lost_narrowing(ctx, known, use_type, span)
     if has_run_time_tag(known) && !equals_type(known, use_type) {
         return known
     }
@@ -699,7 +704,7 @@ try_route_through_env :: fn(
     // literal wrote it.
     value_type :: slot.value_type
     if value_type != null {
-        stored :: stored_read_type(value_type, type)
+        stored :: narrowed_from(ctx, value_type, type, span)
         return as_use(span, env_field(lifted, slot.field, span, stored else type), stored, type)
     }
     // Any other holds a `Cell<T>` ref, not a `T` ; type the field access as

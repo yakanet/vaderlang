@@ -220,20 +220,20 @@ shared_argument :: fn(variants: Type[], per_variant: Type[][], i: i64) -> Type |
     return if itself { TY_SELF } else { null }
 }
 
-/// The first variant of `u` a box would carry as its representation : a distinct
-/// over an object implementing `trait_key` itself, whose dispatch would reach the
-/// representation's impl ; or an array of an enum or a distinct, which takes the
-/// representation's array type and so shares its vtable rows. Null when every
-/// variant keeps its own.
+/// The first variant of `t`, or `t` itself when it is no union, a box would carry as its
+/// representation : a distinct over an object implementing `trait_key` itself, whose
+/// dispatch would reach the representation's impl ; or an array of an enum or a
+/// distinct, which takes the representation's array type and so shares its vtable rows.
+/// Null when each keeps its own.
 ///
-/// @param u          the union.
+/// @param t          the type of the value boxed.
 /// @param trait_key  the trait the box dispatches through.
 export variant_without_identity :: fn(
-    u: UnionType,
+    t: Type,
     trait_key: string,
     typed: TypedProgram,
 ) -> Symbol | null {
-    for variant in u.variants {
+    for variant in union_variants(t) else [t] {
         if variant is ArrayType {
             element :: lift_enum_placeholder(innermost_element(variant), typed)
             if has_nominal_tag(element) || boxes_as_representation(element) {

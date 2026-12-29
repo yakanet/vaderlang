@@ -1,0 +1,196 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i32 }  // snippet$Point
+  snippet.Point.tag :: fn(self: Point) -> string {  // snippet$Point$Tag$tag
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "point ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.ByX.tag :: fn(self: ByX) -> string {  // snippet$ByX$Tag$tag
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "x=")
+          __off_1 = std.core.write_int(__buf_0, __off_1, Point(self).x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Circle :: struct { radius: i32 }  // snippet$Circle
+  snippet.Circle.tag :: fn(self: Circle) -> string {  // snippet$Circle$Tag$tag
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "circle ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, self.radius)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Node :: struct { id: i32 }  // snippet$Node
+  snippet.Holder :: struct { held: ByX | Node }  // snippet$Holder
+  snippet.by_x :: fn(x: i32) -> ByX {  // snippet$by_x
+      ByX(Point { .x = x })
+  }
+  snippet.in_if :: fn(u: ByX | Node) -> string {  // snippet$in_if
+      if u is ByX | Tag {
+          return snippet.ByX.tag(ByX(u))
+      }
+      return "none"
+  }
+  snippet.after_guard :: fn(u: ByX | Node | null) -> string {  // snippet$after_guard
+      if (u is null) || (!(u is ByX | Tag)) {
+          return "none"
+      }
+      return snippet.ByX.tag(ByX(u))
+  }
+  snippet.on_field :: fn(h: Holder) -> string {  // snippet$on_field
+      if h.held is ByX | Tag {
+          return snippet.ByX.tag(ByX(h.held))
+      }
+      return "none"
+  }
+  snippet.in_match :: fn(u: ByX | Circle | Node) -> string {  // snippet$in_match
+      {
+          if u is ByX {
+              concat_2("first ", snippet.ByX.tag(ByX(u)))
+          } else if u is ByX | Tag {
+              @vcall(snippet.Tag.tag, Tag(u))
+          } else if u is Node {
+              "none"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.find :: fn(n: i32) -> ByX | i32 | Node {  // snippet$find
+      if n == 0 {
+          return snippet.by_x(n)
+      }
+      if n == 1 {
+          return Node { .id = n }
+      }
+      return n
+  }
+  snippet.in_else :: fn(n: i32) -> string {  // snippet$in_else
+      found: i32 = {
+          __fallback_0: ByX | i32 | Node = snippet.find(n)
+          found: ByX | i32 | Node = __fallback_0
+          if __fallback_0 is ByX | Tag {
+              {
+                  return snippet.ByX.tag(ByX(found))
+              }
+          } else if __fallback_0 is Node {
+              {
+                  return {
+                      __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(25))
+                      __off_2: i64 = 0
+                      __off_2 = std.core.write_string_at(__buf_1, __off_2, "node ")
+                      __off_2 = std.core.write_int(__buf_1, __off_2, Node(found).id)
+                      std.core.finish_buffer(__buf_1, __off_2)
+                  } :string
+              }
+          } else {
+              i32(__fallback_0)
+          } :i32
+      }
+      return {
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_int(__buf_3, __off_4, found)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string
+  }
+  snippet.on_plain :: fn(u: Node | Plain) -> string {  // snippet$on_plain
+      if u is Tag {
+          return @vcall(snippet.Tag.tag, Tag(u))
+      }
+      return "none"
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>(concat_3(snippet.in_if(snippet.by_x(1)), " ", snippet.in_if(Node { .id = 1 })))
+      std.console.println<string>(concat_3(snippet.after_guard(snippet.by_x(2)), " ", snippet.after_guard(null)))
+      std.console.println<string>(snippet.on_field(Holder { .held = snippet.by_x(3) }))
+      std.console.println<string>(concat_5(snippet.in_match(snippet.by_x(4)), " ", snippet.in_match(Circle { .radius = 5 }), " ", snippet.in_match(Node { .id = 6 })))
+      std.console.println<string>(concat_5(snippet.in_else(0), " ", snippet.in_else(1), " ", snippet.in_else(2)))
+      std.console.println<string>(snippet.on_plain(Plain(Point { .x = 7 })))
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
+  }
+  vtable snippet.Tag.tag for ByX  snippet.ByX.tag  // snippet$ByX$Tag$tag
+  vtable snippet.Tag.tag for Circle  snippet.Circle.tag  // snippet$Circle$Tag$tag
+  vtable snippet.Tag.tag for Point  snippet.Point.tag  // snippet$Point$Tag$tag
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

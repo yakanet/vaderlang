@@ -177,7 +177,7 @@ PushedNarrow :: struct {
 }
 
 // What a leaf leaves on the TRUE side, as a type the union can carry, or null when
-// nothing can. Normally its `then_ty`, but a trait test narrows to the TRAIT, and a
+// nothing can. Normally its `then_ty`, but a trait test mostly narrows to the TRAIT, and a
 // trait is only ever understood in isolation : `is_overlap_checkable` waves a bare
 // `TraitType` through, while a union holding one is compared variant-by-variant
 // against shapes and every later `is` on it reports T3040. The implementors within
@@ -432,7 +432,7 @@ type_test_narrowing :: fn(
     return IsNarrow {
         .sym_id,
         .static_ty = base,
-        .then_ty   = matched_within(base, narrowed, else_ty),
+        .then_ty   = matched_within(base, narrowed, else_ty, typed),
         .else_ty,
         .field_key,
     }
@@ -441,13 +441,19 @@ type_test_narrowing :: fn(
 // What a slot of type `current` holds where a test of `narrowed` is true: what its
 // complement `else_ty` leaves, so a test of a wider type does not bring back a
 // variant an earlier test ruled out (`x is A | B` after a guard that left `x`
-// without `A` holds `B`). A trait test holds the trait (`positive_of`), and on an
-// opaque `current` any test holds what it matched.
-matched_within :: fn(current: Type, narrowed: Type, else_ty: Type) -> Type {
-    if narrowed is TraitType {
-        return narrowed
+// without `A` holds `B`). A trait test holds the trait, unless one of the variants it
+// matches would lose its impl as a value of the trait (`variant_without_identity`) :
+// the slot then holds those variants. On an opaque `current` any
+// test holds what it matched.
+matched_within :: fn(
+    current: Type, narrowed: Type, else_ty: Type, typed: TypedProgram,
+) -> Type {
+    kept :: left_by_complement(current, else_ty) else return narrowed
+    if narrowed !is TraitType {
+        return kept
     }
-    return left_by_complement(current, else_ty) else narrowed
+    lost :: variant_without_identity(kept, trait_key_of(narrowed.symbol), typed)
+    return if lost == null { narrowed } else { kept }
 }
 
 // What a slot of type `current` holds once the complement `else_ty` of a test is

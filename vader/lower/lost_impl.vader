@@ -34,6 +34,19 @@ refuse_lost_impl :: fn(ctx: FnLowerCtx, value: Type, slot: Type, span: Span) -> 
     }
 }
 
+    /// Refuse a read an `is` test narrows from `declared` to the trait `use_type` when it
+/// would dispatch as its backing. The typecheck narrows a type it knows to the variants
+/// instead (`matched_within`), so only an instance has one left.
+///
+/// @param declared  the type the slot holds in this instance.
+/// @param use_type  the type of the read.
+/// @param span      the read.
+refuse_lost_narrowing :: fn(ctx: FnLowerCtx, declared: Type, use_type: Type, span: Span) -> void {
+    if use_type is TraitType && !is_empty_substitution(ctx.subst) {
+        refuse_lost_impl(ctx, declared, use_type, span)
+    }
+}
+
 /// Refuse a member of `trait_key` called on a union by its tag when a variant would be
 /// dispatched as its backing (`variant_without_identity`).
 ///

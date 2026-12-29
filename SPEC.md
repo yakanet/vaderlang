@@ -319,6 +319,19 @@ With a union on the right, `is` tests membership: `x is A | B`, or `x is AB` for
 
 With a trait on the right, `x is Equals` holds when the value's type implements the trait. That covers the primitives' impls and an enum's built-in `Equals` and `Hash`, and a generic impl counts only where its bounds hold. The branch where the test fails no longer holds those types: after `if v is Equals { return }` on `v: i32 | Point`, `v` is a `Point` (when `Point` has no `Equals`). A value held as a trait is tested by its struct's impls alone.
 
+A distinct type over an object is no value of a trait it implements itself (§4 *Distinct types*). Where `x` may hold one, the test narrows `x` to its variants that implement the trait, not to the trait:
+
+```vader
+f :: fn(u: ByX | Node) -> string {      // ByX :: Point, with its own Tag ; Node has none
+    if u is Tag {
+        return u.tag()                  // `u` is a `ByX` here: its own impl runs
+    }
+    return "-"
+}
+```
+
+With several variants left (`ByX | Circle`), calling a member of the trait is an error: test for `ByX` first.
+
 A test that can never hold is an error: `v is D` with `v: A | B`. In a generic function, a test against one of its type parameters is judged where a call or a reference gives that parameter a type: `xs.filter_is<D>()` with `xs: (A | B)[]` is an error at the call.
 
 An `is` test binds no name. It narrows the name or field chain it tests, in place. To test a value without a name, bind it first:

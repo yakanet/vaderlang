@@ -1,0 +1,1 @@
+[35:64] error[T3086] a union variant boxed as its representation cannot dispatch through a trait: `ByX` ; narrow `ByX | Circle` first

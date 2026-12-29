@@ -705,17 +705,28 @@ arm_narrow_for :: fn(
     coverage: MatchCoverage,
     typed: TypedProgram,
 ) -> Type | null = match p {
-    // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
-    // range arm an integer scrutinee to its values, `null` to the null of a union, an
-    // or-pattern to what its alternatives give together, `.Red` to the enum it names in
-    // a union ; a struct pattern carries no slot narrowing.
-    is AST.IsPattern -> pattern_type_of(p.ty, typed, scratch_diags())
+    // `is T` narrows to `T` (`tested_type`), the wildcard to what the arms above leave,
+    // a literal or range arm an integer scrutinee to its values, `null` to the null of a
+    // union, an or-pattern to what its alternatives give together, `.Red` to the enum it
+    // names in a union ; a struct pattern carries no slot narrowing.
+    is AST.IsPattern -> tested_type(p, coverage, typed)
     is AST.WildcardPattern -> left_values(coverage)
     is AST.LiteralPattern | AST.RangePattern | AST.OrPattern | AST.EnumVariantPattern -> {
         values :: taken_values(p, coverage.integers)
         if values == null { matched_type(p, coverage, typed) } else { values }
     }
     is AST.StructPattern -> null
+}
+
+// The type an `is T` arm narrows to : `T`, or for a trait what an `if` narrows to
+// (`matched_within`) among what the arms above leave.
+tested_type :: fn(p: AST.IsPattern, coverage: MatchCoverage, typed: TypedProgram) -> Type {
+    tested :: pattern_type_of(p.ty, typed, scratch_diags())
+    if tested !is TraitType {
+        return tested
+    }
+    left :: coverage.remaining
+    return matched_within(left, tested, subtract_type_with_impls(left, tested, typed), typed)
 }
 
 // The type of the values `p` matches, for a pattern that is not integer values alone

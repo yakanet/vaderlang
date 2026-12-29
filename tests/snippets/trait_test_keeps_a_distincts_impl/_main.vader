@@ -1,0 +1,97 @@
+// A test against a trait keeps the impl of a distinct over a struct: `u is Tag` narrows
+// `ByX | Node` to `ByX`, whose own `tag` runs, where a value of `Tag` would run the one of
+// `Point`. The same holds in an `if`, after a guard, on a field, in a `match` arm and in an
+// `else is` clause. A distinct with no impl of its own (`Plain`) runs its backing's.
+module "snippet"
+
+import "std/console"
+
+Tag :: trait {
+    tag :: fn(self) -> string
+}
+
+Point :: struct {
+    x: i32
+}
+
+Point implements Tag -> "point ${self.x}"
+
+ByX :: Point
+ByX implements Tag -> "x=${Point(self).x}"
+
+Plain :: Point
+
+Circle :: struct {
+    radius: i32
+}
+
+Circle implements Tag -> "circle ${self.radius}"
+
+Node :: struct {
+    id: i32
+}
+
+Holder :: struct {
+    held: ByX | Node
+}
+
+by_x :: fn(x: i32) -> ByX = ByX(Point { .x })
+
+in_if :: fn(u: ByX | Node) -> string {
+    if u is Tag {
+        return u.tag()
+    }
+    return "none"
+}
+
+after_guard :: fn(u: ByX | Node | null) -> string {
+    if u == null || u !is Tag {
+        return "none"
+    }
+    return u.tag()
+}
+
+on_field :: fn(h: Holder) -> string {
+    if h.held is Tag {
+        return h.held.tag()
+    }
+    return "none"
+}
+
+in_match :: fn(u: ByX | Circle | Node) -> string = match u {
+    is ByX  -> "first ${u.tag()}"
+    is Tag  -> u.tag()
+    is Node -> "none"
+}
+
+find :: fn(n: i32) -> i32 | ByX | Node {
+    if n == 0 { return by_x(n) }
+    if n == 1 { return Node { .id = n } }
+    return n
+}
+
+in_else :: fn(n: i32) -> string {
+    found :: find(n) else is Tag {
+        return found.tag()
+    } else is Node {
+        return "node ${found.id}"
+    }
+    return "${found}"
+}
+
+on_plain :: fn(u: Plain | Node) -> string {
+    if u is Tag {
+        return u.tag()
+    }
+    return "none"
+}
+
+main :: fn() -> i32 {
+    println("${in_if(by_x(1))} ${in_if(Node { .id = 1 })}")
+    println("${after_guard(by_x(2))} ${after_guard(null)}")
+    println(on_field(Holder { .held = by_x(3) }))
+    println("${in_match(by_x(4))} ${in_match(Circle { .radius = 5 })} ${in_match(Node { .id = 6 })}")
+    println("${in_else(0)} ${in_else(1)} ${in_else(2)}")
+    println(on_plain(Plain(Point { .x = 7 })))
+    return 0
+}

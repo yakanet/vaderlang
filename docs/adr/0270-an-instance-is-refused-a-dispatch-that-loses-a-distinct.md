@@ -38,5 +38,5 @@ are written. Two ways around them ran the wrong impl in silence:
 
 - M5011 stands in the generic body, not at the call that binds the distinct, and an
   editor does not show it: `vader check` and a build do.
-- `u is Display` on a union holding a `ByX` still narrows it to a value that dispatches
-  as its backing.
+- A test against a trait (`u is Display`) is
+  [0271](0271-a-trait-test-narrows-to-the-variants-that-would-lose-their-impl.md)'s.
