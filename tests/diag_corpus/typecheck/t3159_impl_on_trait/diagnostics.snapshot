@@ -1,0 +1,4 @@
+[30:1] error[T3159] an impl is written on a trait: `Named` (a call on a `Named` runs the impl of the type it holds: write a function that takes a `Named`)
+[34:1] error[T3159] an impl is written on a trait: `Source<string>` (a call on a `Source<string>` runs the impl of the type it holds: write a function that takes a `Source<string>`)
+[38:1] error[T3159] an impl is written on a trait: `Source<T>` (a call on a `Source<T>` runs the impl of the type it holds: write a function that takes a `Source<T>`)
+[42:1] error[T3159] an impl is written on a trait: `Named` (a call on a `Named` runs the impl of the type it holds: write a function that takes a `Named`)

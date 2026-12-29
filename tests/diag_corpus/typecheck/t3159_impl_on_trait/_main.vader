@@ -1,0 +1,51 @@
+// T3159: a call on a trait value runs the impl of the type the value holds, so an
+// impl written on the trait itself would never run. It is refused, on a generic
+// trait and through an alias too. A function that takes the trait serves every value
+// of it, by the same call.
+module "snippet"
+
+Named :: trait {
+    name :: fn(self) -> string
+}
+
+Source :: trait<T> {
+    get :: fn(self) -> T
+}
+
+Size :: trait {
+    size :: fn(self) -> i64
+}
+
+@alias
+Titled :: Named
+
+Dog :: struct {
+    called: string
+}
+
+Dog implements Named {
+    name :: fn(self) -> string = self.called
+}
+
+Named implements Size {
+    size :: fn(self) -> i64 = self.name().byte_len()
+}
+
+Source<string> implements Size {
+    size :: fn(self) -> i64 = self.get().byte_len()
+}
+
+Source<T> implements<T> Size {
+    size :: fn(self) -> i64 = 0
+}
+
+Titled implements Display {
+    to_string :: fn(self) -> string = self.name()
+}
+
+length :: fn(named: Named) -> i64 = named.name().byte_len()
+
+main :: fn() -> i32 {
+    dog: Named: Dog { .called = "rex" }
+    return i32(dog.length())
+}

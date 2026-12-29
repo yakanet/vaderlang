@@ -119,7 +119,15 @@ Pair<T, T> implements<T> Tag { ... }                 // error: one parameter for
 Wrapper<T[]> implements<T> Tag { ... }               // error: an argument built from a parameter
 ```
 
-An array type follows the same rule: `T[]` and a concrete array (`i32[] implements Tag`) take impls, a partly generic array (`T[][]`, `[T, i32][]`) does not.
+A trait takes no impl: a call on a trait value runs the impl of the type it holds. A function that takes the trait serves every value of it, and is called the same way:
+
+```vader
+Named implements Size { ... }                        // error: `Named` is a trait
+
+size :: fn(named: Named) -> i64 = named.name().byte_len()    // called as `n.size()`
+```
+
+An array type follows the same rule as a generic one: `T[]` and a concrete array (`i32[] implements Tag`) take impls, a partly generic array (`T[][]`, `[T, i32][]`) does not.
 
 ## Several impls of one trait
 

@@ -1681,4 +1681,5 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 
 ### Typecheck and lowering
 
+- [x] **An impl on a trait traps at its first call**, **closed 2026-12-29** (found the same day): refused at the declaration (T3159, ADR 0282); a function that takes the trait serves instead.
 - [x] **An implicit call keeps the narrowings of field chains**, **closed 2026-12-29** (noted 2026-10-16): an operator, an index, an interpolation, a conversion or a `for` whose impl is Vader code ends them as a written call does (ADR 0281).

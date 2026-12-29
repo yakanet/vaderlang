@@ -5,7 +5,6 @@ module "snippet"
 
 Pair :: struct<K, V> { key: K, value: V }
 Box :: struct<T> { value: T }
-Source :: trait<T> { next_value :: fn(self) -> T }
 
 Label :: trait { label :: fn(self) -> string }
 Size :: trait { size :: fn(self) -> i64 }
@@ -24,10 +23,6 @@ Pair<T, T> implements<T: Equals> Same {
 // An argument built from a parameter.
 Box<T[]> implements<T> Size {
     size :: fn(self) -> i64 = self.value.len()
-}
-
-Source<T[]> implements<T> Size {
-    size :: fn(self) -> i64 = self.next_value().len()
 }
 
 Pair<B, A> implements<A, B> Label {

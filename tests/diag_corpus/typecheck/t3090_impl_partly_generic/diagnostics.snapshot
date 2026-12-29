@@ -1,4 +1,3 @@
-[15:1] error[T3090] an impl is on a partly generic type: `Pair<string, V>` (give each argument a type parameter of its own, or write the impl on one instance)
-[20:1] error[T3090] an impl is on a partly generic type: `Pair<T, T>` (give each argument a type parameter of its own, or write the impl on one instance)
-[25:1] error[T3090] an impl is on a partly generic type: `Box<T[]>` (give each argument a type parameter of its own, or write the impl on one instance)
-[29:1] error[T3090] an impl is on a partly generic type: `Source<T[]>` (give each argument a type parameter of its own, or write the impl on one instance)
+[14:1] error[T3090] an impl is on a partly generic type: `Pair<string, V>` (give each argument a type parameter of its own, or write the impl on one instance)
+[19:1] error[T3090] an impl is on a partly generic type: `Pair<T, T>` (give each argument a type parameter of its own, or write the impl on one instance)
+[24:1] error[T3090] an impl is on a partly generic type: `Box<T[]>` (give each argument a type parameter of its own, or write the impl on one instance)

@@ -156,8 +156,10 @@ impl_param_ids :: fn(decl: AST.ImplDecl, typed: TypedProgram) -> Set<i32> =
 // instance or under the whole base: a partly generic type (T3090) would serve every
 // instance of its base. A dynamic or fixed array is seen as a slice at any depth, so
 // the slice's impl serves it: one of its own, `i32[*]` or `Box<i32[*]>`, would share
-// the slice's entry (T3155).
-is_refused_receiver :: fn(t: Type) = is_partly_generic(t) || holds_a_kind_of_array(t)
+// the slice's entry (T3155). A call on a trait value runs the impl of the type it holds,
+// which never reads one written on the trait itself (T3159).
+is_refused_receiver :: fn(t: Type) =
+    t is TraitType || is_partly_generic(t) || holds_a_kind_of_array(t)
 
 // Whether `t` holds a dynamic or fixed array the impl tables read as a slice
 // (`slices_within`): itself or at any depth, but for the backing of a distinct
@@ -245,6 +247,13 @@ declare_and_check_impl :: fn(
         slice :: display_type(slices_within(for_ty))
         detail :: "`${display_type(for_ty)}` (write it on `${slice}`, which serves every kind)"
         diags.push(typecheck_error(.ArrayImplNotOnSlice, id.for_type.span, detail))
+        return
+    }
+    if for_ty is TraitType {
+        name :: display_type(for_ty)
+        detail :: "`${name}` (a call on a `${name}` runs the impl of the type it holds: "
+            + "write a function that takes a `${name}`)"
+        diags.push(typecheck_error(.ImplOnTrait, id.for_type.span, detail))
         return
     }
     if is_partly_generic(for_ty) {

@@ -181,6 +181,7 @@ export TypecheckCode :: enum(CodeInfo) {
     ConstantNeverGrows              { .id = "T3156", .message = "a module constant cannot be a growing array" },
     SpreadHasNoFixedLength          { .id = "T3157", .message = "a literal that spreads has no length known at compile time" },
     InvalidPublished                { .id = "T3158", .message = "a function cannot be published" },
+    ImplOnTrait                     { .id = "T3159", .message = "an impl is written on a trait" },
 }
 
 // Parser-pass codes.

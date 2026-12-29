@@ -93,7 +93,7 @@ trait_args_span :: fn(decl: AST.ImplDecl, written_args: AST.TypeExpr[]) -> Span 
 }
 
 // The impls of `decls` the tables record: neither one whose trait does not
-// resolve, nor one its module refuses for its shape (T3090, T3117, T3155).
+// resolve, nor one its module refuses for its shape (T3090, T3117, T3155, T3159).
 recorded_impls :: fn(decls: AST.Decl[], owner: TypedProgram) -> RecordedImpl[*] {
     out: RecordedImpl[*]: []
     for decl in decls.filter_is<AST.ImplDecl>() {
