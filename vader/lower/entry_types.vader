@@ -234,20 +234,6 @@ recorded_pattern_enum :: fn(self: EntryTypes, pattern: EnumVariantPattern) -> En
     panic("lower: no enum recorded for the pattern at ${source_position(pattern.span)}")
 }
 
-/// The type of field `name` of the struct `struct_symbol`, as the typecheck
-/// resolved it in the struct's own module : a field's type may name what the
-/// module using the struct does not see. Type parameters stay as written, for
-/// the caller to substitute ; a missing entry panics (`recorded_type_expr`).
-///
-/// @param typed          any module's typed program : the table is shared.
-/// @param struct_symbol  the struct's declaration symbol.
-/// @param name           the field.
-declared_field_type :: fn(typed: TypedProgram, struct_symbol: Symbol, name: string) -> Type {
-    field :: struct_field_info(typed, struct_symbol.id, name)
-        else panic("lower: no type recorded for `${struct_symbol.name}.${name}`")
-    return laid_out_unions(field.ty)
-}
-
 /// The type declared at `name_span` (`declared_type_at`), through the entry's
 /// substitution.
 ///

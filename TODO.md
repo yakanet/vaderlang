@@ -514,7 +514,6 @@ Decided in ADR 0175 (an emitter of its own, on Wasm GC) and ADR 0176 (the compon
 
 - [ ] Binary encoder written in Vader: the core module, then the component around it.
 - [ ] Emitter from the bytecode: scalars and control first, then strings (atoms), structs, arrays, unions, closures, `VirtualCall`, `defer`.
-- [ ] **A spread of a generic struct over a scalar emits an invalid module** (found 2026-12-28). `Box<T> { ...self, .count = 2 }` in a member of `Box<T>`, at `Box<i64>`: `type mismatch: expected eqref, found i64`. Native and the VM are right.
 - [ ] Tests: a `wasm` stage of the snippets, stdout compared to `vm.snapshot`. In the first phases the same core module also runs under Node, so that an engine's collector is not mistaken for a bug of the emitter.
 - [ ] The standard library on `wasi-wasm32`. Open: does the compiler read `.wit` files, or are the WASI bindings written in Vader, as `lib/system/posix/` is? A `string` or a `list<string>` from the host (`get-arguments`) goes through a real `cabi_realloc`.
 - [ ] How a function is exported to the host is to be designed (`@export("greet")` does not parse today). Emitting a `.wit` for a component that exports its own interface comes with it: the work is mapping Vader types to `record`, `variant`, `option`, `result`, `list`.

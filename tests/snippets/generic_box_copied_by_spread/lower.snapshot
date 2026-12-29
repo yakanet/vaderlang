@@ -1,0 +1,199 @@
+# Lower
+
+## snippet
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>(snippet.Box<i64>.report(Box<i64> { .value = i64(7), .count = 1 }))
+      std.console.println<string>(snippet.Box<f64>.report(Box<f64> { .value = 1.5, .count = 2 }))
+      std.console.println<string>(snippet.Box<string>.report(Box<string> { .value = "pear", .count = 3 }))
+      wide: Box<i64> = snippet.added<i64>(Box<i64> { .value = i64(1) << i64(40), .count = 1 }, 4)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, wide.value)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " x")
+          __off_1 = std.core.write_int(__buf_0, __off_1, wide.count)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      maybe: Box<i64 | null> = snippet.added<i64 | null>(Box<Any> { .value = null, .count = 1 }, 2)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_bool(__buf_2, __off_3, maybe.value is null)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " x")
+          __off_3 = std.core.write_int(__buf_2, __off_3, maybe.count)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      return 0
+  }
+  snippet.Box<i64> :: struct { value: i64, count: i32 }  // snippet$Box__i64
+  snippet.Box<i64>.report :: fn(self: Box<i64>) -> string {  // snippet$Box$Report$report__i64
+      next: Box<i64> = {
+          __spread_0: Box<i64> = self
+          Box<i64> { .value = __spread_0.value, .count = self.count + 1 }
+      }
+      return {
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_int(__buf_1, __off_2, next.value)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " x")
+          __off_2 = std.core.write_int(__buf_1, __off_2, next.count)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  snippet.Box<f64> :: struct { value: f64, count: i32 }  // snippet$Box__f64
+  snippet.Box<f64>.report :: fn(self: Box<f64>) -> string {  // snippet$Box$Report$report__f64
+      next: Box<f64> = {
+          __spread_0: Box<f64> = self
+          Box<f64> { .value = __spread_0.value, .count = self.count + 1 }
+      }
+      return {
+          __p_1: string = std.core.f64.to_string(next.value)
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " x")
+          __off_3 = std.core.write_int(__buf_2, __off_3, next.count)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.Box<string> :: struct { value: string, count: i32 }  // snippet$Box__string
+  snippet.Box<string>.report :: fn(self: Box<string>) -> string {  // snippet$Box$Report$report__string
+      next: Box<string> = {
+          __spread_0: Box<string> = self
+          Box<string> { .value = __spread_0.value, .count = self.count + 1 }
+      }
+      return {
+          __p_1: string = next.value
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " x")
+          __off_3 = std.core.write_int(__buf_2, __off_3, next.count)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.Box<i64 | null> :: struct { value: Any, count: i32 }  // snippet$Box__i64___null
+  snippet.Box<Any>.report :: fn(self: Box<Any>) -> string {  // snippet$Box$Report$report__Any
+      next: Box<Any> = {
+          __spread_0: Box<Any> = self
+          Box<Any> { .value = __spread_0.value, .count = self.count + 1 }
+      }
+      return {
+          __p_1: string = @vcall(std.core.Display.to_string, next.value)
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " x")
+          __off_3 = std.core.write_int(__buf_2, __off_3, next.count)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string
+  }
+  snippet.added<i64> :: fn(box: Box<i64>, more: i32) -> Box<i64> {  // snippet$added__i64
+      {
+          __spread_0: Box<i64> = box
+          Box<i64> { .value = __spread_0.value, .count = box.count + more }
+      } :Box<i64>
+  }
+  snippet.added<i64 | null> :: fn(box: Box<Any>, more: i32) -> Box<Any> {  // snippet$added__i64___null
+      {
+          __spread_0: Box<Any> = box
+          Box<Any> { .value = __spread_0.value, .count = box.count + more }
+      } :Box<Any>
+  }
+  snippet.Box<Any> :: struct { value: Any, count: i32 }  // snippet$Box__Any
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable snippet.Report.report for Box<Any>  snippet.Box<Any>.report  // snippet$Box$Report$report__Any
+  vtable snippet.Report.report for Box<f64>  snippet.Box<f64>.report  // snippet$Box$Report$report__f64
+  vtable snippet.Report.report for Box<i64>  snippet.Box<i64>.report  // snippet$Box$Report$report__i64
+  vtable snippet.Report.report for Box<string>  snippet.Box<string>.report  // snippet$Box$Report$report__string
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.bool.to_string  // std_core$bool$Display$to_string
+    fn std.core.char.to_string  // std_core$char$Display$to_string
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f32.to_string  // std_core$f32$Display$to_string
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f32  // std_core$format_f32
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.i16.to_string  // std_core$i16$Display$to_string
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.i8.to_string  // std_core$i8$Display$to_string
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.null.to_string  // std_core$null$Display$to_string
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.round_to_odd_f32  // std_core$round_to_odd_f32
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f32  // std_core$shortest_f32
+    fn std.core.shortest_f32_at  // std_core$shortest_f32_at
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.u16.to_string  // std_core$u16$Display$to_string
+    fn std.core.u32.to_string  // std_core$u32$Display$to_string
+    fn std.core.u64.to_string  // std_core$u64$Display$to_string
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec
