@@ -1,6 +1,6 @@
 <script>
 	// A search over the headings of the site: the guide, the lessons of the tutorial
-	// and the chapters of the specification. `site.js` drives it: Cmd+K (Ctrl+K off macOS)
+	// and the pages of the reference. `site.js` drives it: Cmd+K (Ctrl+K off macOS)
 	// opens it from anywhere, as the button does, and it fills the list with
 	// copies of the row below.
 	import { resolve } from '$app/paths';

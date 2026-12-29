@@ -60,7 +60,7 @@ export handle_implementation :: fn(state: ServerState, params: JsonValue) -> Jso
                 }
                 // The bodies, not the declaration: jumping from a
                 // declaration to itself is the one answer the user already
-                // has. A `@target(.Os, ...)` is always a body (SPEC §17).
+                // has. A `@target(.Os, ...)` is always a body (reference §*Compilation targets*).
                 sel :: d.decorators.target_selector_count()
                 if sel == 0 {
                     continue

@@ -24,7 +24,7 @@ main :: fn() -> i32 {
 true
 ```
 
-This plain form is the usual one; the next two show where a name comes from, or settle a name two imports share. The rules: §11 *Module declaration*, §11 *Granularity and location* and §11 *Imports*.
+This plain form is the usual one; the next two show where a name comes from, or settle a name two imports share. The rules: §*Module declaration*, §*Granularity and location* and §*Imports*.
 
 ## Importing under a name
 
@@ -46,7 +46,7 @@ hypotenuse :: fn(a: f64, b: f64) -> f64 = math.sqrt(a * a + b * b)
 5.0 3.0
 ```
 
-The rules: §11 *Imports*.
+The rules: §*Imports*.
 
 ## Renaming and leaving out
 
@@ -66,7 +66,7 @@ import "std/math" { sqrt as root, floor as round_down }
 9.0 2.0
 ```
 
-The rules: §11 *Imports* and §11 *Resolution rules*.
+The rules: §*Imports* and §*Resolution rules*.
 
 ## Visibility
 
@@ -96,4 +96,4 @@ export bump :: fn(c: Counter) -> i32 {
 2
 ```
 
-Another module can create a `Counter` and call `bump`, but not read or write `count`. The rules: §11 *Visibility* and §12 *`@internal`*.
+Another module can create a `Counter` and call `bump`, but not read or write `count`. The rules: §*Visibility* and §*`@internal`*.

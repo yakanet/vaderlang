@@ -69,7 +69,7 @@ tuple_untouched :: fn() -> i32 {
 }
 
 // A destructuring assignment reads as a rebinding of every name in it. It is
-// not a SPEC form and currently lowers to nothing (TODO.md), which is why the
+// not a form of the reference and currently lowers to nothing (TODO.md), which is why the
 // values below are unchanged, but it must not make W0015 fire.
 tuple_rebound :: fn() -> i32 {
     [a, b] := [1, 2]

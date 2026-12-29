@@ -292,8 +292,8 @@ The live, item-by-item roadmap is in [`TODO.md`](./TODO.md). High-level mileston
 
 ## Further reading
 
-- [The site](https://vaderlang.broutin.dev/): a tour of the language, its reference one page per chapter, and the API reference of every module of the library and of the compiler, written by `vader doc`
-- [`SPEC.md`](./SPEC.md): the language reference
+- [The site](https://vaderlang.broutin.dev/): a tour of the language, its reference one page per subject, and the API reference of every module of the library and of the compiler, written by `vader doc`
+- [`site/content/reference/`](./site/content/reference.md): the language reference, a page per subject, which [the site](https://vaderlang.broutin.dev/docs/reference/) shows
 - [`docs/TOOLING.md`](./docs/TOOLING.md): the `vader` command, the test runner, the debugger and the language server
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md): how the compiler is built
 - [`docs/RUNTIME.md`](./docs/RUNTIME.md): how a running program holds its values and its memory

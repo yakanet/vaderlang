@@ -45,8 +45,8 @@ all start with (`KEY_SPACE` of `KeyboardKey` is `Space`).
 
 Commit the module with your project and edit it like any Vader file. A
 handle that C hands out and takes back becomes a `CResource`, and the few
-functions that create or release one say so (SPEC §13, *`CResource`: what C
-hands out and takes back*):
+functions that create or release one say so
+(reference §*`CResource`*):
 
 ```
 /// An open database.

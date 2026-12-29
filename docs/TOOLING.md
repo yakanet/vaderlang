@@ -1,6 +1,6 @@
 # Tooling
 
-The `vader` command, its test runner, debugger and language server, and the diagnostics they report. The language is described in [`SPEC.md`](../SPEC.md), the compiler in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+The `vader` command, its test runner, debugger and language server, and the diagnostics they report. The language is described in its [reference](../site/content/reference.md), the compiler in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Command line
 
@@ -21,7 +21,7 @@ Each action has a section below, except `test` (*Tests*), `dap` (*Debugging*) an
 
 `vader new name` creates the folder `name` with `name/main.vader`, a `.gitignore` and what `--build` picks: a `vader.json` (`manifest`, the default), a `build.vader` (`driver`) or nothing, for a single program (`none`). Without a name, it fills the working directory, unless that is a project already, and keeps the entry and the `.gitignore` it finds there.
 
-The project, its program and its module take the folder's name, the module in lowercase with `_` for `-`: `vader new my-app` writes `my-app/my_app/main.vader`, which declares `module "my_app"`. A folder is refused when its name cannot name a binary (SPEC §11 *Configuration: `vader.json`*) or a module (SPEC §11 *Module name grammar*), is `build` or `dist`, where no module is looked for, or is a namespace of the library, such as `std` or `json`.
+The project, its program and its module take the folder's name, the module in lowercase with `_` for `-`: `vader new my-app` writes `my-app/my_app/main.vader`, which declares `module "my_app"`. A folder is refused when its name cannot name a binary (reference §*Configuration: `vader.json`*) or a module (reference §*Module name grammar*), is `build` or `dist`, where no module is looked for, or is a namespace of the library, such as `std` or `json`.
 
 `--git` also runs `git init`. On a terminal, `vader new` asks for what the command line leaves out: the folder (Enter takes this one), the build, `git init`. `--git=false` declines without a question.
 
@@ -33,7 +33,7 @@ The project, its program and its module take the folder's name, the module in lo
 - a project folder, which runs its entry;
 - a `.virt` file, text bytecode, run as it is.
 
-First, the default C compiler (*`vader build`*) compiles the adapters its `@extern` calls need (SPEC §13 *VM behaviour*) into a shared library, kept under `build/ffi/<fingerprint>/` of the project folder, or else the entry's, until one of its inputs changes. When they do not build, the program stops before it starts, naming an `@extern` that needs one. `vader test` and the debugger do the same.
+First, the default C compiler (*`vader build`*) compiles the adapters its `@extern` calls need (reference §*VM behaviour*) into a shared library, kept under `build/ffi/<fingerprint>/` of the project folder, or else the entry's, until one of its inputs changes. When they do not build, the program stops before it starts, naming an `@extern` that needs one. `vader test` and the debugger do the same.
 
 A program a run-time check or a `panic` stops says why, with the values the check refused, then its calls, the innermost first:
 
@@ -59,16 +59,16 @@ A native build does the same, unless it is made with `--release`: the message is
 Other common options:
 
 - `--out=<path>` (`-o`): the output path; `-` writes the C to standard output.
-- `--release` (`-r`): optimises, and an integer overflow wraps instead of stopping the program (SPEC §4 *Integer overflow*); otherwise a build carries debug info and shows its calls when it stops (*`vader run`*).
+- `--release` (`-r`): optimises, and an integer overflow wraps instead of stopping the program (reference §*Integer overflow*); otherwise a build carries debug info and shows its calls when it stops (*`vader run`*).
 - `--cc=<path>`: the C compiler, `$CC` by default, else `cc` (`gcc` on Windows).
 - `--ldflags=<flags>`: linker flags, split on spaces.
 - `--no-split`: one C translation unit instead of one per module.
 
-The C goes to `c/` beside the binary and the object files to `obj/` (none under `--no-split`), named after it; both stay after the link, even a failed one. Each `CLibrary`'s calls (SPEC §13) get their own C file beside the program's, `<out>-_ffi_<name>.c`, except on standard output (`--out=-`, `vader dump --stage=c`).
+The C goes to `c/` beside the binary and the object files to `obj/` (none under `--no-split`), named after it; both stay after the link, even a failed one. Each `CLibrary`'s calls (reference §*`CLibrary`*) get their own C file beside the program's, `<out>-_ffi_<name>.c`, except on standard output (`--out=-`, `vader dump --stage=c`).
 
 **`--run`** then runs the binary on this process's standard streams, with what follows `[path]` as its argv, and exits with its code, or with 1 after reporting a signal (an exception, on Windows). It runs nothing after a failed build, and is refused unless the build makes an executable for this machine. A `--target=wasi-wasm32` build runs under `wasmtime run` (51 or later, on `PATH`), the current folder lent to it as `.` and the environment inherited; a failed run exits with the host's code, 1 under wasmtime.
 
-**Another platform.** `--target=<os>-<arch>` (`-t`) builds for the platform it names (SPEC §17), such as `linux-x86_64`.
+**Another platform.** `--target=<os>-<arch>` (`-t`) builds for the platform it names (reference §*Compilation targets*), such as `linux-x86_64`.
 
 - An executable needs a C compiler for it, named by `--cc`, `$CC` or `ctx.cc` in a `build.vader`, and taken to target it. Without one, a file or a `vader.json` project stops.
 - `--emit=c` needs no C compiler.
@@ -231,7 +231,7 @@ x: f64
 
 ## Projects
 
-A project is a folder described by its `vader.json` or by its `build.vader` (SPEC §11 *Configuration: `vader.json`* and *Programmable build API*).
+A project is a folder described by its `vader.json` or by its `build.vader` (reference §*Configuration: `vader.json`* and §*Programmable build API*).
 
 ### The project of a command
 
@@ -254,7 +254,7 @@ A file with no project above it is compiled on its own. A folder holding both a 
 What a command writes for a project goes under `build/`, which the `.gitignore` of `vader new` covers:
 
 - `<profile>-<target>/`: the binaries, their assets, `c/` and `obj/`;
-- `generated/`: the modules a driver generates (SPEC §11 *Generated modules*);
+- `generated/`: the modules a driver generates (reference §*Generated modules*);
 - `driver/`: the compiled driver, and `driver-editor/` the one the language server compiled;
 - `ffi/`: the VM's adapter libraries.
 
@@ -262,7 +262,7 @@ No compiled module is kept between invocations.
 
 ### Search roots
 
-An import is searched in these roots, in order (SPEC §11 *Include paths*):
+An import is searched in these roots, in order (reference §*Include paths*):
 
 1. the entry's namespace;
 2. the `--include-paths` roots;
@@ -295,14 +295,14 @@ A `vader.json` project is built by a driver compiled into `vader`: nothing is co
 
 A toolchain is the `vader` binary and two folders, each looked for under `$VADER_HOME`, then beside the binary:
 
-- `lib/`, the library root (SPEC §11 *Library root*), recognised by its `std/io/io.vader`;
+- `lib/`, the library root (reference §*Library root*), recognised by its `std/io/io.vader`;
 - `runtime/c/`, the C runtime of native builds, recognised by its `vader.h`.
 
 Failing both, they are looked for in the working directory. A bundle, `dist/vader-<os>-<arch>/`, holds the binary, the two folders and `third_party/`, and works from any directory.
 
 ## Tests
 
-`vader test [path]` runs on the VM every `@test` function (SPEC §12) under the path, `.` by default.
+`vader test [path]` runs on the VM every `@test` function (reference §*Decorators*) under the path, `.` by default.
 
 ```vader
 module "main"
@@ -315,7 +315,7 @@ test_addition :: fn() {
 }
 ```
 
-- A test passes when it returns, and fails when it stops the program: a failed assertion, a `panic`, a run-time check (SPEC §2 *Run-time checks*).
+- A test passes when it returns, and fails when it stops the program: a failed assertion, a `panic`, a run-time check (reference §*Run-time checks*).
 - A test exists for `vader test` alone: every other command reads a module without its tests and what only they use, so a build neither checks nor compiles them. The language server checks them, as `vader test` does.
 - `std/testing`, not in the prelude, provides `assert`, `assert_eq`, `assert_ne`, `assert_close` and other assertions. `assert_eq` compares two arrays element by element, and shows those that differ.
 - Each module is compiled with its own imports, in the project above the path: a test can fail where the program builds, when an impl it needs comes from a module only another module imports.
@@ -463,6 +463,6 @@ A code is the letter of the phase that reports it, then four digits:
 - `T3xxx`: the type checker;
 - `C4xxx`: compile-time evaluation;
 - `M5xxx`: the lowering;
-- `H6xxx`: the build driver, `build.vader` (SPEC §11);
+- `H6xxx`: the build driver, `build.vader` (reference §*Programmable build API*);
 - `I7xxx`: the IR self-checks that `vader build --verify` runs between passes: a malformed IR, always a compiler bug;
 - `W0xxx`: a warning, from any phase, which does not fail the build.

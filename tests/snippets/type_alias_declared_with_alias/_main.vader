@@ -2,7 +2,7 @@
 // primitive on the right makes a distinct type), and `@size_of` on the alias
 // reads the aliased type.
 //
-// SPEC gives `@size_of(string)` as 4, the width of an interned atom id, and the
+// The reference gives `@size_of(string)` as 4, the width of an interned atom id, and the
 // comptime fold answers 4.
 
 module "snippet"

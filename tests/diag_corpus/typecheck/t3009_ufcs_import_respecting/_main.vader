@@ -1,5 +1,5 @@
 // A UFCS free-fn call resolves ONLY against modules THIS file
-// imports, never against a merely co-loaded module (SPEC §UFCS, "Import
+// imports, never against a merely co-loaded module (reference §*UFCS*, "Import
 // requirement"). The sibling `snippet/helper` imports std/iter (so std/iter IS
 // loaded in the project), but `_main` does NOT import it, so `xs.map(...)` must
 // ERROR: an unfiltered cross-module fallback would let a file free-ride on any

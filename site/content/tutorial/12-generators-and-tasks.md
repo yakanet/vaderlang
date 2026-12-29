@@ -37,7 +37,7 @@ fibonacci :: fn() -> Iterator<i64> {
 1597
 ```
 
-The loop never ends, yet nothing runs past what `take` or the `break` asks for. The rules: §15 *Generators*.
+The loop never ends, yet nothing runs past what `take` or the `break` asks for. The rules: §*Generators*.
 
 ## Generators and chains
 
@@ -70,7 +70,7 @@ words_of :: fn(lines: string[]) -> Iterator<string> {
 [quick, brown, jumps]
 ```
 
-The rules: §15 *Generators* and §15 *Iteration*.
+The rules: §*Generators* and §*Iteration*.
 
 ## Chains in parallel
 
@@ -105,7 +105,7 @@ steps :: fn(start: i64) -> i64 {
 20 and 111
 ```
 
-The chain reads as its sequential twin with one more word, and its result keeps the order of the source. An element that waits, on a socket or a sleep, lets the others run meanwhile, and `in_parallel(at_most = 16)` bounds how many run at once. A step that writes a value the others share is an error. The rules: §16 *Several computations at once* and §16 *The elements of an array, several at a time*.
+The chain reads as its sequential twin with one more word, and its result keeps the order of the source. An element that waits, on a socket or a sleep, lets the others run meanwhile, and `in_parallel(at_most = 16)` bounds how many run at once. A step that writes a value the others share is an error. The rules: §*Several computations at once* and §*The elements of an array, several at a time*.
 
 ## Tasks
 
@@ -134,7 +134,7 @@ slow done
 [slow, fast]
 ```
 
-The two tasks run together: the fast one finishes first, yet the results keep the order of the array. `fetch` is an ordinary function: a task waits wherever it is in its calls. A value one task reads cannot be written beside it while it runs; the compiler says so, and proposes a copy. The rules: §16 *Tasks*, §16 *Values shared between tasks* and §16 *Combinators*.
+The two tasks run together: the fast one finishes first, yet the results keep the order of the array. `fetch` is an ordinary function: a task waits wherever it is in its calls. A value one task reads cannot be written beside it while it runs; the compiler says so, and proposes a copy. The rules: §*Tasks*, §*Values shared between tasks* and §*Combinators*.
 
 ## Racing and timeouts
 
@@ -165,4 +165,4 @@ answer :: fn(delay: i64) -> i64 {
 too slow
 ```
 
-The rules: §16 *Combinators* and §16 *Cancellation*.
+The rules: §*Combinators* and §*Cancellation*.

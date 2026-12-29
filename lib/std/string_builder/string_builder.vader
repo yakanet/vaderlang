@@ -32,7 +32,7 @@ export StringBuilder :: struct {
     /// callers go through `append` / `to_string`, never the backing array.
     /// Defaults to `[]` so `StringBuilder {}` constructs an empty builder from
     /// any module (the `@internal` field needs a default to stay constructible
-    /// across the module boundary: SPEC §"Field defaults").
+    /// across the module boundary: reference §*Field defaults*).
     @internal
     parts: string[*] = []
 }

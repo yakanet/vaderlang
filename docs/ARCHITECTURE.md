@@ -1,7 +1,7 @@
 # Compiler architecture
 
 How the Vader compiler turns source into a running program. The language is in
-[`SPEC.md`](../SPEC.md); this document covers the implementation, which may change
+the [language reference](../site/content/reference.md); this document covers the implementation, which may change
 without the language changing.
 
 ## Pipeline
@@ -255,7 +255,7 @@ either.
 
 ## The task check
 
-The rules of SPEC §16 *Values shared between tasks* are checked after typing, over
+The rules of reference §*Values shared between tasks* are checked after typing, over
 the effect summary of every function (`vader/front/effects/`): what it assigns,
 grows, keeps or hands back of what it is lent, path by path under each parameter.
 
@@ -469,8 +469,8 @@ once by dominator tree ([ADR 0027](adr/0027-the-structurer-places-each-block-onc
 
 ## Intrinsics
 
-What Vader cannot write itself is a member of one of three `std/core` traits (SPEC
-§15 *The `Intrinsic`, `Runtime` and `Scheduler` traits*), declared without a body
+What Vader cannot write itself is a member of one of three `std/core` traits (reference
+§*The `Intrinsic`, `Runtime` and `Scheduler` traits*), declared without a body
 ([ADR 0182](adr/0182-intrinsic-holds-the-ops-runtime-the-services.md)):
 
 - a member of `Intrinsic` is an operation the compiler performs in code of its own.
@@ -517,7 +517,7 @@ too, which the bytecode emitter sets once every struct is reserved
 **Native build.** For each `@extern`, the C emitter writes a shim,
 `vader_host_<mangled>` (`vader/emit/c/host.vader`), reached by the import's
 `call.import`. It converts the values from the representations of
-[`RUNTIME.md`](RUNTIME.md) to what SPEC §13 *Allowed signature types* says crosses,
+[`RUNTIME.md`](RUNTIME.md) to what reference §*Allowed signature types* says crosses,
 and calls the foreign symbol, declared by the headers of its `CLibrary`, which
 lists at least one (`vader/front/comptime/extern_headers.vader`). A
 `@c_struct` mirror is copied field by field, by name, into a real C struct, so `cc`

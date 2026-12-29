@@ -1,4 +1,4 @@
-// The site of the language: its specification, one page per chapter, and the way
+// The site of the language: its reference, one page per subject, and the way
 // to the two API references `vader doc` writes, published beside it under `lib/`
 // and `vader/`.
 

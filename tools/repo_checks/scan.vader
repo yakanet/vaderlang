@@ -15,7 +15,13 @@ import "std/io"
 import "std/iter"
 import "std/string"
 
-SPEC :: "SPEC.md"
+// The pages of the language reference.
+REFERENCE_PAGES :: ScanScope {
+    .roots = ["site/content/reference"],
+    .files = [],
+    .skipped = [],
+    .extensions = [".md"],
+}
 
 // A folder of that name holds what a build wrote, which git ignores: all but the
 // library of the build contract, whose files git keeps nonetheless.
@@ -128,6 +134,16 @@ read_or_fail :: fn(path: string) -> string | null {
         return null
     }
     return text
+}
+
+// The text of each page of the reference; none after failing the running test when one
+// cannot be read.
+reference_texts :: fn() -> string[*] {
+    texts: string[*]: []
+    unread :: findings_in(REFERENCE_PAGES, (_: string, text: string, _: string[*]) -> texts.push(text))
+    assert_none(unread, "pages of the reference that cannot be read")
+    assert(texts.len() > 0, "the reference has pages")
+    return texts
 }
 
 // An entry of the walk, of kind `kind`, named `name`, at `path`.

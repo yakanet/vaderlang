@@ -39,7 +39,7 @@ import java.awt.event.MouseEvent
 // runs inside highlighting and a per-line JSON-RPC round-trip is not affordable
 // there. A Vader module IS a directory (`module "..."` must match the folder,
 // and two module names in one folder is R2022) so every body of a group lives
-// beside the declaration, including the cross-file shape the SPEC's own example
+// beside the declaration, including the cross-file shape the reference's own example
 // uses (`path.vader` + `path-windows.vader`).
 internal class VaderImplementationLineMarkerProvider : LineMarkerProviderDescriptor() {
     override fun getName(): String = "Vader @target bodies"

@@ -50,7 +50,7 @@ BuildSetup :: enum(u8) {
     /// as it is, and holding the extra search roots.
     Manifest,
     /// A `build.vader`, which `vader build` finds and runs so the project decides
-    /// its own compilation (SPEC §11).
+    /// its own compilation (reference §*Programmable build API*).
     Driver,
 }
 

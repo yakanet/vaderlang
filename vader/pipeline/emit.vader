@@ -42,7 +42,7 @@ export runtime_c_root :: fn() -> string = resolve_sidecar("runtime/c", "vader.h"
 ///
 /// Release adds `-falign-functions=64`, for speed; debug keeps `-O0 -g` so a
 /// `#line`-carrying build is steppable. Release alone defines `NDEBUG`, which turns the checked arithmetic of `runtime/c/vader.h` from
-/// stopping the run into wrapping (SPEC §Integer overflow). Both carry `-fwrapv`:
+/// stopping the run into wrapping (reference §*Integer overflow*). Both carry `-fwrapv`:
 /// the wrapping operators and the arithmetic the compiler synthesises lower to the
 /// C operator on a signed type, where C leaves an overflow undefined and a compiler
 /// assumes none happens, gcc even at `-O0`. The emitter computes some `u32` / `u64`

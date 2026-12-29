@@ -29,7 +29,7 @@ grace
 nobody
 ```
 
-The rules: §4 *Generics* and §4 *Type arguments of a call*.
+The rules: §*Generics* and §*Type arguments of a call*.
 
 ## Bounds
 
@@ -62,7 +62,7 @@ largest :: fn<T: Comparable>(items: T[]) -> T | null {
 plum
 ```
 
-The rules: §4 *Generics* and §4 *Operator overloading*.
+The rules: §*Generics* and §*Operator overloading*.
 
 ## Generic structs
 
@@ -90,4 +90,4 @@ swapped :: fn<A, B>(p: Pair<A, B>) -> Pair<B, A> =
 42 answer
 ```
 
-The rules: §4 *Generics*.
+The rules: §*Generics*.

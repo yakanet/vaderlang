@@ -67,7 +67,7 @@
 			<section class="card">
 				<h3><a href={page_href('docs/reference')}>Language reference</a></h3>
 				<p>
-					The rules of the language, chapter by chapter: its types, functions, control flow, modules,
+					The rules of the language, a page per subject: its types, functions, control flow, modules,
 					decorators and compile-time execution.
 				</p>
 			</section>

@@ -315,13 +315,13 @@ for (const name of PAGES) {
 test('a hit of the search says the set and the page it is in', async () => {
 	const { entries } = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/search.json`)}).then((response) => response.json())`);
 	const where = (/** @type {string} */ title) => entries.filter((/** @type {any} */ e) => e.title === title).map((/** @type {any} */ e) => e.where);
-	assert.deepEqual(where('Strings'), ['Tutorial: Values and bindings', 'Reference: 4. Type System', 'Reference']);
+	assert.deepEqual(where('Strings'), ['Tutorial: Values and bindings', 'Reference']);
 	assert.deepEqual(where('Strings and NULL'), ['Guide: Calling C']);
 });
 
-test('a chapter of the reference is listed beside the guides, and leads to those that cite it', async () => {
-	const chapter = `${site.url}/docs/reference/ffi-external-functions/`;
-	const { listed, open, guides } = await page.evaluate(`fetch(${JSON.stringify(chapter)})
+test('a page of the reference is listed beside the guides, and leads to those that cite it', async () => {
+	const reference = `${site.url}/docs/reference/external-functions/`;
+	const { listed, open, guides } = await page.evaluate(`fetch(${JSON.stringify(reference)})
 		.then((response) => response.text())
 		.then((html) => new DOMParser().parseFromString(html, 'text/html'))
 		.then((dom) => ({
@@ -329,8 +329,8 @@ test('a chapter of the reference is listed beside the guides, and leads to those
 			open: dom.querySelector('#pages details[open] [aria-current="page"]')?.textContent,
 			guides: [...dom.querySelectorAll('.guides a')].map((a) => a.textContent)
 		}))`);
-	assert.ok(listed.includes('Get started') && listed.includes('4. Type System'), listed.join());
-	assert.equal(open, '13. FFI / External Functions');
+	assert.ok(listed.includes('Get started') && listed.includes('Structs'), listed.join());
+	assert.equal(open, 'External functions');
 	assert.ok(guides.includes('Calling C'), guides.join());
 });
 

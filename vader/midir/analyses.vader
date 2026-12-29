@@ -65,12 +65,12 @@ export instruction_runs_code :: fn(ins: Instruction) -> bool = match ins {
     is InstrGlobalGet | InstrGlobalSet -> false
 }
 
-/// True when executing the instruction may stop the program (SPEC §2 *Run-time
-/// checks*): an index not proven in range, an integer division or remainder, an
-/// integer `+`, `-`, `*` or negation checked for overflow, a call. DCE keeps it
-/// even when its result goes unread: the check still has to run. Whether an
-/// operation traps follows the class instruction selection gives its type
-/// (`midir/select`).
+/// True when executing the instruction may stop the program
+/// (reference §*Run-time checks*): an index not proven in range, an integer
+/// division or remainder, an integer `+`, `-`, `*` or negation checked for
+/// overflow, a call. DCE keeps it even when its result goes unread: the check
+/// still has to run. Whether an operation traps follows the class instruction
+/// selection gives its type (`midir/select`).
 export instruction_may_trap :: fn(ins: Instruction) -> bool = match ins {
     is InstrArrayGet -> !ins.bounds_safe
     is InstrArraySet -> !ins.bounds_safe

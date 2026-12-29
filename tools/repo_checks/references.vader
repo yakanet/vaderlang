@@ -1,0 +1,221 @@
+// tools/repo_checks/references: every page and section of the language reference a file
+// cites exists, and is the only one its citation names.
+//
+// The reference is the pages of `site/content/reference/`. `§*Title*` cites one of them, or
+// a section of one, by its title. A title may stop at its colon: `§*Identity*` cites
+// "Identity: `===` and `!==`". A page comes before a section of the same title, and
+// `§*Page > Title*` tells apart the sections several pages hold. A citation stands on one
+// line, and one in code is checked too. Renaming a heading must update its citations: the compiler never reads them, and the
+// site's build checks only the ones it renders.
+//
+// History keeps the titles that were current when it was written, so
+// `docs/HISTORY.md` and the ADRs are not scanned.
+
+module "tools/repo_checks"
+
+import "std/collections"
+import "std/string"
+import "std/string_builder"
+
+REFERENCE_SCOPE :: ScanScope {
+    .roots = ["vader", "lib", "docs", "tests", "tools", "site/content"],
+    .files = ["TODO.md", "README.md"],
+    .skipped = ["docs/HISTORY.md", "docs/adr", "tools/repo_checks"],
+    .extensions = [".vader", ".ts", ".md"],
+}
+
+// What opens a citation, its title right after.
+CITATION_OPENING :: "§*"
+
+// What stands between the page and the section of a citation that names both.
+IN_PAGE :: " > "
+
+/// What the pages of the reference can be cited by.
+Outline :: struct {
+    /// How many pages each cited form names.
+    pages: Map<string, i64>
+    /// How many sections each cited form names, `Page > Title` included.
+    sections: Map<string, i64>
+}
+
+// Note in `outline` the titles of the page whose text is `text`.
+note_page :: fn(outline: Outline, text: string) -> void {
+    [title, body] :: text.split_first("\n") else return
+    page :: cited_forms(title.trim_prefix("# "))
+    for form in page {
+        outline.pages.count(form)
+    }
+    fenced := false
+    for line in body.lines() {
+        if line.left_trim().starts_with("```") {
+            fenced = !fenced
+        }
+        if fenced {
+            continue
+        }
+        heading :: section_heading(line) else continue
+        for form in cited_forms(heading) {
+            outline.sections.count(form)
+            for holder in page {
+                outline.sections.count("${holder}${IN_PAGE}${form}")
+            }
+        }
+    }
+}
+
+// Count in `named` one more title cited as `form`.
+count :: fn(named: Map<string, i64>, form: string) -> void {
+    named[form] = (named[form] else 0) + 1
+}
+
+// The title of the section `line` opens, `## Title` to `###### Title`; null for
+// another line.
+section_heading :: fn(line: string) -> string | null {
+    marks :: run_at(line, 0, (b) -> b == '#')
+    level :: marks.byte_len()
+    if level < 2 || level > 6 || !line.matches_at(level, " ") || line.byte_len() == level + 1 {
+        return null
+    }
+    return line.byte_slice(level + 1, line.byte_len())
+}
+
+// The forms a heading is cited by: its plain title, and the part before its
+// colon.
+cited_forms :: fn(heading: string) -> string[*] {
+    title :: plain(heading)
+    halves :: title.split_first(": ") else return [title]
+    return [title, halves.0]
+}
+
+// A title as a reader sees it, the marks of its Markdown left out: a `*` stays
+// inside code, one piece out of two between the backticks.
+plain :: fn(text: string) -> string {
+    out :: StringBuilder {}
+    code := false
+    for piece in text.split("`") {
+        if code {
+            out.append(piece)
+        } else {
+            out.append(piece.replace_all("*", ""))
+        }
+        code = !code
+    }
+    return out.to_string().trim()
+}
+
+// The citations `line` holds, each the title it names as a reader sees it; null for one
+// that does not end on the line.
+citations :: fn(line: string) -> (string | null)[*] {
+    out: (string | null)[*]: []
+    for piece in after_each(line, CITATION_OPENING) {
+        close :: title_end(piece, 0) else {
+            out.push(null)
+            continue
+        }
+        out.push(plain(piece.byte_slice(0, close)))
+    }
+    return out
+}
+
+// The offset of the `*` that closes the title opening at byte `at` of `text`;
+// null when none does. A title holds one byte at least, and a `*` inside code
+// (`` `a*b` ``) does not close it.
+title_end :: fn(text: string, at: i64) -> i64 | null {
+    i := at
+    for i < text.byte_len() {
+        b :: text.byte_at(i)
+        if b == '*' {
+            if i == at {
+                return null
+            }
+            return i
+        }
+        if b == '`' {
+            close :: text.index_of('`', i + 1) else return null
+            i = close + 1
+        } else {
+            i += 1
+        }
+    }
+    return null
+}
+
+// Whether `title` names one page of `outline`, or no page and one section.
+names_one :: fn(outline: Outline, title: string) -> bool {
+    pages :: outline.pages[title] else return outline.sections[title] == 1
+    return pages == 1
+}
+
+// Push on `found` each citation of `text`, the text of `file`, that names nothing in
+// `outline`, or several sections.
+check_citations :: fn(outline: Outline, file: string, text: string, found: string[*]) -> void {
+    index := 0
+    for line in text.lines() {
+        index += 1
+        for title in citations(line) {
+            if title == null {
+                found.push("${file}:${index}: a citation goes on past its line")
+            } else if !outline.names_one(title) {
+                found.push("${file}:${index}: ${CITATION_OPENING}${title}*")
+            }
+        }
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The outline of the pages `texts`.
+outline_of :: fn(texts: string[]) -> Outline {
+    outline :: Outline { .pages = Map<string, i64> {}, .sections = Map<string, i64> {} }
+    for text in texts {
+        outline.note_page(text)
+    }
+    return outline
+}
+
+@test
+test_every_page_and_section_a_file_cites_exists :: fn() -> void {
+    outline :: outline_of(reference_texts())
+    check :: (file: string, text: string, found: string[*]) -> check_citations(
+        outline,
+        file,
+        text,
+        found,
+    )
+    assert_none(findings_in(REFERENCE_SCOPE, check), "citations that name no part of the reference, or several")
+}
+
+@test
+test_a_citation_is_read_up_to_the_star_that_closes_it :: fn() -> void {
+    found :: citations("see §*Type inference*, §*`a*b` operands* and §12, then §*Range")
+    assert_eq(found.len(), 3)
+    assert_eq(found[0] else "", "Type inference")
+    assert_eq(found[1] else "", "a*b operands")
+    assert(found[2] == null, "the last one does not end")
+}
+
+@test
+test_a_title_names_a_page_first_then_the_only_section_that_has_it :: fn() -> void {
+    outline :: outline_of([
+        "# Enums\n\n## Rules\n\n```\n## No heading\n```\n",
+        "# Equality\n\n## Rules\n\n### Identity: `===`\n\n## Enums\n",
+        "# Errors\n",
+        "# Errors: unions\n",
+    ])
+    assert(outline.names_one("Enums"), "a page, though a section has its title")
+    assert(outline.names_one("Identity"), "a section, up to its colon")
+    assert(!outline.names_one("Rules"), "two sections")
+    assert(!outline.names_one("Errors"), "two pages")
+    assert(outline.names_one("Equality > Rules"), "the one of a page")
+    assert(!outline.names_one("No heading"), "a line of code")
+}
+
+@test
+test_a_heading_is_cited_by_its_title_or_what_its_colon_opens :: fn() -> void {
+    assert_eq(cited_forms("Identity: `===` and `!==`").join("|"), "Identity: === and !==|Identity")
+    assert_eq(section_heading("### Casts") else "", "Casts")
+    assert(section_heading("# Casts") == null, "the title of a page")
+    assert(section_heading("####### Too deep") == null, "seven marks open no section")
+}

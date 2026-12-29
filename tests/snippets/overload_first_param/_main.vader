@@ -1,4 +1,4 @@
-// Function overloading by first-param type (SPEC *Function overloading*). Two
+// Function overloading by first-param type (reference §*Function overloading*). Two
 // free fns share the name `describe` and dispatch on the receiver, through a
 // direct call and through UFCS. The stdlib `abs` overloads (`f64`, `i32`, `i64`)
 // resolve the same way, and `min` / `max` / `clamp` put a generic over

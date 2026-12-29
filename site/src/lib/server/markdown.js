@@ -14,7 +14,7 @@ import { code_html } from './highlight.js';
  * A title as a reader sees it, the marks of its Markdown left out.
  * @param {string} text
  */
-export const plain = (text) => text.replaceAll('`', '').replaceAll('*', '').trim();
+export const plain = (text) => text.replace(/`([^`]*)`|\*/g, (_, code = '') => code).trim();
 
 /**
  * The id a heading takes: its plain text in lower case, words joined by `-`.
@@ -56,7 +56,7 @@ export function assign_heading_ids(tokens) {
  * @param {number} level
  * @param {string} id
  */
-export function heading_html(inner, level, id) {
+function heading_html(inner, level, id) {
 	const self = `<a class="self" href="#${id}" aria-label="Link to this section">#</a>`;
 	return `<h${level} id="${id}">${inner}${self}</h${level}>\n`;
 }
@@ -67,8 +67,15 @@ export function heading_html(inner, level, id) {
  */
 export const heading_id = (token) => /** @type {{ id?: string }} */ (token).id ?? slugify(token.text);
 
-/** The renderers of code and raw HTML every page shares. */
-export const code_renderers = {
+/** The renderers of headings, code and raw HTML every page shares. */
+export const page_renderers = {
+	/**
+	 * @this {{ parser: import('marked').Parser }}
+	 * @param {import('marked').Tokens.Heading} token
+	 */
+	heading(token) {
+		return heading_html(this.parser.parseInline(token.tokens), token.depth, heading_id(token));
+	},
 	/** @param {{ text: string }} token */
 	html: ({ text }) => escape_html(text),
 	/** @param {{ text: string }} token */

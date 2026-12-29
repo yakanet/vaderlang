@@ -200,7 +200,7 @@ export chosen_impl_decl :: fn(typed: TypedProgram, callee_id: i64) -> AST.FnDecl
 
 /// Imported fn overloads named `name` that are in scope in `file`. Empty when
 /// the file imports nothing that provides the name, which is exactly what makes
-/// the unqualified call and the UFCS call agree (SPEC §UFCS).
+/// the unqualified call and the UFCS call agree (reference §*UFCS*).
 ///
 /// @param typed  the module's typechecked program.
 /// @param file   the source file the call site sits in.
@@ -600,7 +600,7 @@ export TypedProgram :: struct {
     /// imported from another module without requiring the method body to live
     /// in the entry module.
     ///
-    /// Keyed per file because imports are file-scoped (SPEC §"Modules") while a
+    /// Keyed per file because imports are file-scoped (reference §*Modules*) while a
     /// `TypedProgram` covers a whole module: two files of one module may import
     /// different modules, or the same one under different modifier lists, and
     /// neither may lend its names to the other. A file of another module may be

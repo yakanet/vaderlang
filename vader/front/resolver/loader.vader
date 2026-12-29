@@ -695,7 +695,7 @@ detect_cycles :: fn(ctx: LoadState, owners: Map<string, LoadedModule>) -> void {
 // Detect import cycles once every module is loaded: R2005. The load BFS only
 // dedupes (a back-edge to an already-loaded module is silently dropped), so the
 // cycle is invisible there ; a separate three-colour DFS over the resolved
-// import graph surfaces it. SPEC §11 forbids cyclic imports.
+// import graph surfaces it. Cyclic imports are forbidden (reference §*Resolution rules*).
 detect_import_cycles :: fn(
     modules: Map<string, LoadedModule>,
     index: Map<string, DiscoveredModule>,
@@ -1173,7 +1173,7 @@ plain_root :: fn(dir: string, origin: ModuleOrigin) = IncludePath {
 ///
 /// Gated on the directory EXISTING rather than on a manifest declaration: nothing
 /// has to be configured for a driver's output to be found. That makes it a
-/// filesystem probe, which module resolution otherwise avoids (SPEC §11), but
+/// filesystem probe, which module resolution otherwise avoids (reference §*Modules*), but
 /// what is probed is where a build ARTEFACT lives, not what a module is called:
 /// the generated files still declare their own `module`, and an absent or empty
 /// directory contributes nothing.
@@ -1274,7 +1274,7 @@ merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnos
     }
     dst.import_paths.push_all(src.import_paths)
     // APPENDED, not unioned : each entry stays attached to the file that wrote
-    // those imports, because imports are file-scoped (SPEC §"Modules"). Merging
+    // those imports, because imports are file-scoped (reference §*Modules*). Merging
     // them would let one file's `{ x as _ }` silence a sibling's plain wildcard
     // of the same path.
     dst.files.push_all(src.files)

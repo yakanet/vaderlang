@@ -1,5 +1,5 @@
 <script>
-	// The chapters of the reference, by part, each with the sections it holds.
+	// The pages of the reference, by group, each with the sections it holds.
 
 	let { data } = $props();
 </script>
@@ -14,9 +14,9 @@
 	{#each data.groups as group (group.title)}
 		<h2>{group.title}</h2>
 		<div class="cards">
-			{#each group.links as { href, label, about } (href)}
+			{#each group.links as { href, title, about } (href)}
 				<section class="card">
-					<h3><a {href}>{label}</a></h3>
+					<h3><a {href}>{title}</a></h3>
 					<p class="about">{about}</p>
 				</section>
 			{/each}

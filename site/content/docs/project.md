@@ -118,7 +118,7 @@ vader test
 - `assets` lists files and folders copied beside the binaries: images, data.
 - `name` and `version` describe the project; no build uses them.
 
-Any other key is an error. The rules: §11 *Configuration: `vader.json`*.
+Any other key is an error. The rules: §*Configuration: `vader.json`*.
 
 ## Several programs
 

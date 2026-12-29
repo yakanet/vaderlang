@@ -1,4 +1,4 @@
-// `T implements Into<T>` is forbidden by SPEC *Type coercion*: identity
+// `T implements Into<T>` is forbidden by reference §*Type coercion via `Into`*: identity
 // coercion would shadow simple assignment. T3039 fires at the impl site.
 
 module "snippet"

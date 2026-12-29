@@ -37,7 +37,7 @@ export CollectedModule :: struct {
     /// these to walk the module graph transitively.
     import_paths: ImportPath[*]
     /// Import surface, ONE ENTRY PER FILE of the module. Imports are
-    /// file-scoped (SPEC §"Modules": "names bound in one file of a multi-file
+    /// file-scoped (reference §*Modules*: "names bound in one file of a multi-file
     /// module are not visible in sibling files"), so `merge_collected` appends
     /// an entry rather than unioning them: a sibling file's imports must not
     /// bind this one.
@@ -333,7 +333,7 @@ bind_import :: fn(
         // same imported name), e.g. the same name imported twice or a duplicated
         // wildcard path. A DIFFERENT source binding the same local name (two
         // modules' `foo`, or a rename shadowing a namespace alias) is a genuine
-        // collision: R2011, no silent first-wins (SPEC §Imports).
+        // collision: R2011, no silent first-wins (reference §*Imports*).
         prev :: self.imports[existing.id]
         if prev != null && !(prev.path == import_path && names_equal(prev.imported_name, imported_name)) {
             duplicate :: resolver_error(.DuplicateImportBinding, span, "`${local}`")

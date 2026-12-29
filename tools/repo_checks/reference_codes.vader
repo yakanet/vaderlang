@@ -1,7 +1,7 @@
-// tools/repo_checks/spec_codes: SPEC.md names no diagnostic code, and each enum
-// of the registry holds the codes of its own family.
+// tools/repo_checks/reference_codes: the language reference names no diagnostic code, and
+// each enum of the registry holds the codes of its own family.
 //
-// SPEC.md describes the language for a reader: which code a rule fires is
+// The reference describes the language for a reader: which code a rule fires is
 // recorded in `lib/toolchain/diagnostics/codes.vader` and pinned by the
 // fixtures and snapshots.
 
@@ -10,6 +10,9 @@ module "tools/repo_checks"
 import "std/ascii"
 import "std/iter"
 import "std/string"
+
+// What the reference says before the list of its pages.
+REFERENCE_INTRODUCTION :: "site/content/reference.md"
 
 REGISTRY :: "lib/toolchain/diagnostics/codes.vader"
 
@@ -142,10 +145,12 @@ test_every_registry_enum_holds_only_codes_of_its_own_family :: fn() -> void {
 }
 
 @test
-test_spec_names_no_diagnostic_code :: fn() -> void {
-    text :: read_or_fail(SPEC) else return
+test_the_reference_names_no_diagnostic_code :: fn() -> void {
     letters :: FAMILIES.map((f) -> f.letter).collect().join("")
-    assert_none(cited_codes(text, letters), "diagnostic codes in SPEC.md")
+    introduction :: read_or_fail(REFERENCE_INTRODUCTION) else return
+    texts :: [introduction, ...reference_texts()]
+    cited :: texts.flat_map((text) -> cited_codes(text, letters)).collect()
+    assert_none(cited, "diagnostic codes in the reference")
 }
 
 @test

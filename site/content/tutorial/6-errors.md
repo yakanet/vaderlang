@@ -37,7 +37,7 @@ ada is 36
 no user named linus
 ```
 
-The rules: §10 *Error unions* and §10 *`Error` trait*.
+The rules: §*Error unions* and §*`Error` trait*.
 
 ## Passing an error on
 
@@ -70,7 +70,7 @@ total :: fn(a: string, b: string) -> i64 | ParseError {
 not a number
 ```
 
-The rules: §10 *Error propagation*.
+The rules: §*Error propagation*.
 
 ## Handling every case
 
@@ -96,7 +96,7 @@ the number 12
 true
 ```
 
-The rules: §10 *Explicit match*.
+The rules: §*Explicit match*.
 
 ## A value instead of a failure
 
@@ -132,4 +132,4 @@ brilliant!
 nothing to shout
 ```
 
-The rules: §4 *Fallback `else`*.
+The rules: §*Fallback `else`*.

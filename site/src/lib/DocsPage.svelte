@@ -12,7 +12,7 @@
 	 *   groups: Group[],
 	 *   group: string,
 	 *   href: string,
-	 *   label: string,
+	 *   title: string,
 	 *   outline?: { id: string, title: string }[],
 	 *   html: string,
 	 *   guides?: { href: string, title: string }[],
@@ -27,7 +27,7 @@
 		groups,
 		group,
 		href,
-		label,
+		title,
 		outline = [],
 		html,
 		guides = [],
@@ -44,7 +44,7 @@
 </script>
 
 <svelte:head>
-	<title>{label} &middot; {set_title}</title>
+	<title>{title} &middot; {set_title}</title>
 </svelte:head>
 
 <div class="docs">
@@ -71,7 +71,7 @@
 		>
 		<header class="doc">
 			<p class="group">{group}</p>
-			<h1>{label}</h1>
+			<h1>{title}</h1>
 			{#if guides.length > 0}
 				<p class="guides">
 					In practice:

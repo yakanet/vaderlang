@@ -27,7 +27,7 @@ true false
 13 removed, 5 left
 ```
 
-A binding made with `::` only fixes the name: the array it names may still change. The rules: §4 *Arrays*, §4 *Mutation methods* and §5 *Mutability: two independent axes*.
+A binding made with `::` only fixes the name: the array it names may still change. The rules: §*Arrays*, §*Mutation methods* and §*Mutability: two independent axes*.
 
 ## Spreading into an array
 
@@ -61,7 +61,7 @@ build -v a.vader b.vader
 3 levels
 ```
 
-The array is a new one, which grows unless it is a module constant such as `LEVELS`; the objects it holds are the same. A variant added to `Level` joins `LEVELS` on its own. The rules: §4 *Spread: `[a, ...xs, b]`*.
+The array is a new one, which grows unless it is a module constant such as `LEVELS`; the objects it holds are the same. A variant added to `Level` joins `LEVELS` on its own. The rules: §*Spread: `[a, ...xs, b]`*.
 
 ## Maps and sets
 
@@ -121,7 +121,7 @@ Reading a key that is absent gives `null`, hence the `else`. Here the map walks 
 385
 ```
 
-The rules: §15 *Iteration*.
+The rules: §*Iteration*.
 
 ## Sorting
 

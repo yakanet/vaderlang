@@ -1,13 +1,13 @@
-import { introduction, spec_groups, spec_title } from '#lib/server/spec.js';
+import { introduction, reference_groups, reference_title } from '#lib/server/reference.js';
 
 export const load = () => ({
-	title: spec_title,
+	title: reference_title,
 	introduction,
-	groups: spec_groups.map(({ title, pages }) => ({
+	groups: reference_groups.map(({ title, pages }) => ({
 		title,
-		links: pages.map(({ href, label, outline }) => ({
+		links: pages.map(({ href, title, outline }) => ({
 			href,
-			label,
+			title,
 			about: outline.map((heading) => heading.title).join(', ')
 		}))
 	}))

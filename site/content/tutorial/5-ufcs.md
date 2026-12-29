@@ -27,7 +27,7 @@ describe :: fn(p: Point) -> string = "(${p.x}, ${p.y})"
 (4.0, 2.5)
 ```
 
-The rules: §6 *UFCS (Uniform Function Call Syntax)*.
+The rules: §*UFCS*.
 
 ## Chains
 
@@ -51,7 +51,7 @@ HELLO, WORLD
 180
 ```
 
-The rules: §15 *Iteration*.
+The rules: §*Iteration*.
 
 ## Functions on any type
 
@@ -75,4 +75,4 @@ is_even :: fn(n: i32) -> bool = n % 2 == 0
 false true
 ```
 
-A call `x.f()` sees what `f(x)` sees: the functions of the module, of the modules its file imports and of the prelude `std/core`. A function of a module [imported under a name](/tutorial/importing-under-a-name/) is reached through that name, `math.sqrt(x)`, never `x.sqrt()`. The rules: §6 *Import requirement*.
+A call `x.f()` sees what `f(x)` sees: the functions of the module, of the modules its file imports and of the prelude `std/core`. A function of a module [imported under a name](/tutorial/importing-under-a-name/) is reached through that name, `math.sqrt(x)`, never `x.sqrt()`. The rules: §*Import requirement*.

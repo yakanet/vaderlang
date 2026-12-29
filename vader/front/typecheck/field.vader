@@ -4,7 +4,7 @@
 // chain of `try_*` dispatchers and returns the first non-null result :
 //   - namespace-import field access (`mod.foo`),
 //   - a struct field, or a union's common field, of that name, before any method
-//     (SPEC § UFCS),
+//     (reference §*UFCS*),
 //   - array methods ; impl-method / free-fn / trait-method UFCS dispatch ;
 //     bounded-TypeParam trait dispatch ; an enum's built-in `Equals`,
 //   - tuple positional index ; discriminated-union common-field access ;
@@ -53,7 +53,7 @@ infer_field :: fn(
     if static_member !is null {
         return static_member
     }
-    // A field comes before a method of its name (SPEC § UFCS), a union's common
+    // A field comes before a method of its name (reference §*UFCS*), a union's common
     // field as a struct's.
     if takes_struct_field(target_ty, e, typed) {
         note_callee(typed, e, FN_VALUE_CALLEE)
@@ -984,7 +984,7 @@ ufcs_name_has_candidates :: fn(name: string, file: string, typed: TypedProgram) 
 // NAMESPACE ALIAS exports a free fn by that name whose first param accepts it.
 // An alias binds one name and qualifies the rest, so the fn is out of
 // unqualified scope in both call forms (`f(x)` is R2006, `x.f()` lands here):
-// SPEC §UFCS, "resolves ... exactly as `foo(x)` would". Point at the qualified
+// reference §*UFCS*, "resolves ... exactly as `foo(x)` would". Point at the qualified
 // form instead of leaving the reader with a bare "no such field".
 //
 // Returns true when it reported, so the caller skips the generic diagnostic.
@@ -1778,7 +1778,7 @@ try_free_fn_ufcs_with_first :: fn(
 // Local and imported overloads rank together ; a strict `>` keeps the first among
 // equals, so a local overload wins a tie over an imported one (locals come first).
 // The imported half is the call site's FILE's, not the module's : two files of one
-// module import different things (SPEC §"Modules"). With `converting`, each
+// module import different things (reference §*Modules*). With `converting`, each
 // candidate sees what the receiver becomes through its `Into` toward the param.
 ranked_ufcs_candidate :: fn(
     candidates: FnCandidate[],

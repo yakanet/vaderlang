@@ -1,7 +1,8 @@
 // tools/cli_tests/site/site: every program the site shows runs, and prints what
 // the site says it prints.
 //
-// The pages of `site/content/` are Markdown. Each ```vader block is a whole
+// The pages of `site/content/` are Markdown; those of the reference are left out, their
+// blocks being fragments and not programs. Each ```vader block is a whole
 // program, run on the VM; a ```vader norun block is shown but not run, for a
 // program only another host runs. A ```vader test block is a file whose tests
 // `vader test` runs. A ```text block right after a run one, with
@@ -31,6 +32,9 @@ import "toolchain/parser"
 import "tools/cli_tests/cli"
 
 CONTENT :: "site/content"
+
+// The pages whose blocks are not programs, a folder of `CONTENT`.
+REFERENCE :: "reference/"
 
 // What opens and closes a fenced block of a page.
 FENCE :: "```"
@@ -182,12 +186,12 @@ misfenced_of :: fn(page: string, text: string) -> string[*] {
     return out
 }
 
-// The pages of `CONTENT`, as paths relative to it, in name order.
+// The pages of `CONTENT` that show programs, as paths relative to it, in name order.
 site_pages :: fn() -> string[*] {
     pages: string[*]: []
     entries :: walk(CONTENT) else panic(entries.message())
     for entry in entries {
-        if entry.name.ends_with(".md") {
+        if entry.name.ends_with(".md") && !entry.relative.starts_with(REFERENCE) {
             pages.push(entry.relative)
         }
     }

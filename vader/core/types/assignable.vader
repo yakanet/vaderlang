@@ -115,7 +115,7 @@ is_assignable_tuple :: fn(from: Type, self: TupleType, to: Type) -> bool {
 }
 
 /// `from is ArrayType`. The element is **invariant** : arrays are reference-aliased
-/// (SPEC §Arrays), so a write through a widened alias would violate the source
+/// (reference §*Arrays*), so a write through a widened alias would violate the source
 /// element type. Only an argument may widen its element, which the checker decides
 /// (`widening_depth`) and the effect summary checks against the callee. Unresolved elements
 /// stay wildcards (accepted both ways by `is_assignable`).

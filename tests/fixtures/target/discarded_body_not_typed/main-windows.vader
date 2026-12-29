@@ -5,7 +5,7 @@
 // body carrying both errors reports only the R2006 and the type error goes
 // unpinned. Split across two declarations, Windows reports both.
 //
-// The R2006 half was the untested one. The SPEC says a non-matching body is
+// The R2006 half was the untested one. The reference says a non-matching body is
 // "never resolved AND never type-checked", and a fixture carrying only a type
 // error left the resolution half resting on nothing: move selection to AFTER
 // name resolution and the type error stays hidden, while this catches it.

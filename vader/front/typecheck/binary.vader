@@ -447,12 +447,12 @@ check_arith :: fn(
 /// Warn when `[<fresh>] * n` repeats a freshly allocated mutable object (W0013).
 ///
 /// `array.repeat` copies the source buffer, so all `n` slots end up holding THE
-/// SAME reference (SPEC "Repeat / preallocate"). When the element was allocated
+/// SAME reference (reference §*Repeat / preallocate*). When the element was allocated
 /// right there (an array / struct literal, a constructor call) nobody else
 /// holds that object, so the sharing can't be what the author meant :
 /// `out :: [[]] * n` followed by `out[0].push(x)` mutates every slot at once.
 /// That exact shape silently corrupted `predecessors_of` into a self-compile
-/// SIGSEGV. `[obj] * n` over an existing binding stays silent: SPEC documents
+/// SIGSEGV. `[obj] * n` over an existing binding stays silent: the reference documents
 /// it as deliberate shallow sharing. One W0013 per offending element.
 ///
 /// @param e      the `*` expression ; only its array-literal LHS is inspected.
@@ -957,7 +957,7 @@ check_equality :: fn(
     diags: Diagnostic[*],
 ) -> Type {
     // `==` / `!=` against `null` gets the same unreachable check as `is null`
-    // (SPEC.md §"Flow-narrowing on `T | null`" ; T3040): an operand that can
+    // (reference §*Flow-narrowing on `T | null`* ; T3040): an operand that can
     // never be null makes the comparison statically false. Scoped to the null
     // operand so a free-literal compare like `x == 0` (FreeInt vs i32, which
     // don't structurally overlap) is not flagged.
@@ -1085,7 +1085,7 @@ check_equality :: fn(
     return TY_BOOL
 }
 
-/// `a === b` / `a !== b` : the same object, never an equal value, SPEC §Identity.
+/// `a === b` / `a !== b` : the same object, never an equal value, reference §*Identity*.
 /// T3017 on an operand with no identity, or on two that never hold one object.
 check_identity :: fn(
     e: AST.BinaryExpr, left: Type, right: Type, typed: TypedProgram, diags: Diagnostic[*],

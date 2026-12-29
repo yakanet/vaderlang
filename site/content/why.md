@@ -122,7 +122,7 @@ User :: struct {
 # module "main"
 # import "std/console"
 # import "std/iter"
-primes_below :: fn(limit: i64) -> i64[*] {
+primes_below :: fn(limit: i64) -> i64[] {
     found: i64[*]: []
     for n in 2..<limit {
         if found.all_match(p -> n % p != 0) {

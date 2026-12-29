@@ -5,11 +5,11 @@
 //   - identifiers + keyword recognition
 //   - int literals (decimal + 0x / 0b / 0o) with `_` group separators
 //   - float literals (digits.digits, optional exponent)
-//   - char literals + escape sequences (context-specific set, SPEC §3)
+//   - char literals + escape sequences (context-specific set, reference §*Literals*)
 //   - string literals: plain, raw, triple-quoted, with `${...}` interpolation
 //   - one- and two-char operators, range ops `..<` `..=`
 //   - brackets, punctuation
-//   - newlines with the SUPPRESS_AFTER rules from SPEC §3
+//   - newlines with the SUPPRESS_AFTER rules from reference §*Newline-significant*
 
 module "toolchain/lexer"
 
@@ -95,7 +95,7 @@ is_ident_start :: fn(c: char) = c.is_alpha() || c == '_'
 
 is_ident_continue :: fn(c: char) = c.is_alphanumeric() || c == '_'
 
-// SPEC §3 newline-suppression set: operators / separators after which a
+// Newline-suppression set (reference §*Newline-significant*): operators / separators after which a
 // physical newline is NOT a statement terminator.
 // @partial: only the listed operators/separators suppress a following newline; every other token -> false.
 suppresses_newline_after :: fn(k: TokenKind) = @partial match k {
@@ -112,9 +112,10 @@ suppresses_newline_after :: fn(k: TokenKind) = @partial match k {
     _ -> false
 }
 
-// SPEC §3 newline rule 5: the infix-only operators. None can open an expression
-// (`parse_prefix` takes `-` / `!` / `~` / `.`), so a line opening with one
-// continues the previous line, a type union or a condition as much as a sum :
+// Newline rule 5 (reference §*Newline-significant*): the infix-only operators.
+// None can open an expression (`parse_prefix` takes `-` / `!` / `~` / `.`), so a
+// line opening with one continues the previous line, a type union or a condition
+// as much as a sum :
 //   T ::            cond := a == 1          name :: first_name(user)
 //       | A             && b == 2               else "anonymous"
 // A compound assignment (`+=`) lexes as its own kind, so it is never one.
@@ -466,7 +467,7 @@ consume_digits :: fn(l: Lexer, base: i32, start_anchor: Position) -> void {
     }
     // A `_` consumed right before the run ends, `42_` at EOF, or `42_`
     // followed by a non-digit (`42_.5`, `42_ `), is a trailing separator,
-    // which SPEC §3 rejects. The suffix-separator case (`42_i32`) returned
+    // which reference §*Integer literals* rejects. The suffix-separator case (`42_i32`) returned
     // above without consuming the `_`, so it never reaches here.
     if last_was_underscore {
         l.push_error(.MalformedNumericLiteral, l.error_span(start_anchor), "underscore not allowed here")
@@ -576,7 +577,7 @@ lex_number :: fn(l: Lexer) -> void {
 // Decode `\X`. Caller must have positioned the cursor at the leading `\`.
 // Returns the decoded codepoint. Emits L0004 / L0009 on malformed input.
 //
-// The escape set is context-dependent (SPEC §3) : `\'` is valid only in a
+// The escape set is context-dependent (reference §*Literals*) : `\'` is valid only in a
 // char literal, `\"` and `\$` only in a string literal. `in_char` selects
 // the set ; an out-of-set escape (e.g. `'\"'` or `"\'"`) is rejected.
 lex_escape :: fn(l: Lexer, in_char: bool) -> u32 {
@@ -1532,7 +1533,7 @@ count_newlines :: fn(l: LexedSource) -> i64 {
 // ---- numeric & escape validation -----------------------------------------
 
 @test test_trailing_underscore_rejected :: fn() -> void {
-    // `42_` (a separator with no following digit) is malformed (SPEC §3).
+    // `42_` (a separator with no following digit) is malformed (reference §*Integer literals*).
     l :: tokenize("42_", "test.vader")
     assert(l.errors.len() >= 1, "trailing underscore should error")
 }

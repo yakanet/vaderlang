@@ -994,7 +994,7 @@ lent_pointer_tag :: fn(types: BcType[], type_index: i32) -> i32 | null {
 /// `host` rather than `import` or `service`: these shims serve BOTH the
 /// services of the toolchain and a user's `@extern` symbols, so neither of the
 /// narrower words covers them, and `import` already means a module import in
-/// Vader source. It is the word the SPEC, the VM and the diagnostics use.
+/// Vader source. It is the word the reference, the VM and the diagnostics use.
 ///
 /// @param imp  the import to name.
 /// @return     a valid C identifier, unique per import.

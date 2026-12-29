@@ -27,7 +27,7 @@ hot
 warm
 ```
 
-The rules: §7 *`if` / `else`*.
+The rules: §*`if` / `else`*.
 
 ## Narrowing with `is`
 
@@ -54,7 +54,7 @@ the word vader
 the number 42
 ```
 
-The rules: §3 *Type tests and narrowing*.
+The rules: §*Type tests and narrowing*.
 
 ## `match`
 
@@ -83,7 +83,7 @@ summer
 autumn
 ```
 
-The rules: §4 *Pattern matching*.
+The rules: §*Pattern matching*.
 
 ## Matching on types
 
@@ -123,7 +123,7 @@ less than none
 5
 ```
 
-The rules: §4 *Type tests* and §4 *Guards*.
+The rules: §*Type tests* and §*Pattern matching > Guards*.
 
 ## `for` over values
 
@@ -157,7 +157,7 @@ ada is 36
 grace is 85
 ```
 
-The rules: §7 *`for` (universal loop)*.
+The rules: §*`for` (universal loop)*.
 
 ## `for` while a condition holds
 
@@ -196,7 +196,7 @@ With a condition instead of a variable, `for` loops while it holds. Without anyt
 3 tries
 ```
 
-The rules: §7 *`for` (universal loop)*.
+The rules: §*`for` (universal loop)*.
 
 ## Leaving an outer loop
 
@@ -228,7 +228,7 @@ A bare `break` or `continue` acts on the innermost loop. Followed by the variabl
 5
 ```
 
-A loop without a variable takes a label instead, `scan: for ...`, which `break scan` targets. The rules: §7 *Targeting an outer loop*.
+A loop without a variable takes a label instead, `scan: for ...`, which `break scan` targets. The rules: §*Targeting an outer loop*.
 
 ## `defer`
 
@@ -256,4 +256,4 @@ flush
 close
 ```
 
-The rules: §7 *`defer`*.
+The rules: §*`defer`*.

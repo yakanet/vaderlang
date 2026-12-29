@@ -28,7 +28,7 @@ quiet 3 false
 loud 3 true
 ```
 
-A struct is a reference: binding it to another name shares the same object. The rules: §4 *Structs*.
+A struct is a reference: binding it to another name shares the same object. The rules: §*Structs*.
 
 ## Enums
 
@@ -65,7 +65,7 @@ West
 4 directions
 ```
 
-The rules: §4 *Enums*.
+The rules: §*Enums*.
 
 ## Unions
 
@@ -95,7 +95,7 @@ find :: fn(names: string[], wanted: string) -> i32 | null {
 -1
 ```
 
-The rules: §4 *Unions* and §4 *Nullability*.
+The rules: §*Unions* and §*Nullability*.
 
 ## Tuples
 
@@ -119,7 +119,7 @@ divide :: fn(a: i32, b: i32) -> [i32, i32] = [a / b, a % b]
 2 1
 ```
 
-The rules: §4 *Tuples* and §4 *Destructuring*.
+The rules: §*Tuples* and §*Destructuring*.
 
 ## Distinct types
 
@@ -152,4 +152,4 @@ show :: fn(r: Reading) -> string {
 sensor offline
 ```
 
-The rules: §4 *Distinct types* and §4 *Type aliases*.
+The rules: §*Distinct types* and §*Type aliases*.

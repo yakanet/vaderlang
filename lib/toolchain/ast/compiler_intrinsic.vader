@@ -40,7 +40,8 @@ export IntrinsicInfo :: struct {
     /// The type a call gives, as the typecheck reads it (`type_for_result`):
     /// `"self"` and `"field"` are typed per call, from the arguments.
     result:    string
-    /// How a call is written, typed as SPEC §14 writes it : `@size_of(T: type) -> i64`.
+    /// How a call is written, as in reference §*Compile-time execution*:
+    /// `@size_of(T: type) -> i64`.
     signature: string
     /// What the intrinsic returns, in Markdown, as the LSP hover shows it.
     doc:       string

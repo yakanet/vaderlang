@@ -23,7 +23,7 @@ A name is bound with `::` when it never changes and with `:=` when it does. Type
 Vader 20
 ```
 
-The rules: §5 *Binding forms*.
+The rules: §*Binding forms*.
 
 ## Writing the type
 
@@ -46,7 +46,7 @@ A type goes after the name: `name: T: value` binds for good, `name: T = value` m
 200 3000000001 3.0
 ```
 
-The rules: §5 *Binding forms* and §4 *Default integer*.
+The rules: §*Binding forms* and §*Default integer*.
 
 ## Numbers
 
@@ -69,7 +69,7 @@ Integers are written in decimal, hexadecimal, binary or octal, with `_` between 
 4000000000
 ```
 
-A conversion is written as a call to the type, `i64(x)`. The rules: §3 *Literals* and §4 *Casts*.
+A conversion is written as a call to the type, `i64(x)`. The rules: §*Literals* and §*Casts*.
 
 ## Strings
 
@@ -100,7 +100,7 @@ roses are red
   violets are blue
 ```
 
-The rules: §3 *String literals* and §3 *String interpolation*.
+The rules: §*String literals* and §*String interpolation*.
 
 ## Characters
 
@@ -126,7 +126,7 @@ t
 é
 ```
 
-The rules: §3 *Char literals*.
+The rules: §*Char literals*.
 
 ## Constants
 
@@ -147,4 +147,4 @@ NAME :: "Vader"
 Hello from Vader
 ```
 
-The rules: §5 *Binding forms*.
+The rules: §*Binding forms*.

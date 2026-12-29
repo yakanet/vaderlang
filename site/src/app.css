@@ -196,7 +196,7 @@ h3 {
 	font-style: italic;
 }
 
-/* A page of the specification: prose with headings, lists, tables and code. */
+/* A page of the documentation: prose with headings, lists, tables and code. */
 .doc {
 	max-width: 46rem;
 	overflow-wrap: anywhere;

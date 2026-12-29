@@ -41,7 +41,7 @@ export Decl :: ImportDecl | FnDecl | StructDecl | EnumDecl | TraitDecl | ImplDec
 
 /// What an `import` binds: a namespace alias, a modifier list, or nothing.
 ///
-/// The three forms of SPEC §Modules: `X :: import "p"`, `import "p" { a as b }`,
+/// The three forms of reference §*Modules*: `X :: import "p"`, `import "p" { a as b }`,
 /// and the bare `import "p"` wildcard.
 export ImportBinding :: NamedNamespaceImport | DestructureImport | WildcardImport
 
@@ -1402,8 +1402,8 @@ export UnaryExpr :: struct {
 }
 
 /// Which infix operator a `BinaryExpr` applies. `binary_op_symbol` gives the
-/// spelling of each, the parser's table its precedence, and SPEC (§3
-/// *Operators*) what each one does. A compound assignment (`a += b`) carries the
+/// spelling of each, the parser's table its precedence, and the
+/// reference (§*Operators*) what each one does. A compound assignment (`a += b`) carries the
 /// operator of its arithmetic (`Add`).
 ///
 /// No variant stands for `!is`: the parser reads `x !is T` as a `Not`

@@ -26,7 +26,7 @@ main :: fn() -> i32 {
 Point { x: 1, y: 2, color: Green } false
 ```
 
-`@auto` writes the impl of each trait it names. `Display` prints a struct with its fields, an enum as the name of its variant; `Equals` compares a struct field by field, an array by its elements. Every field has to implement the trait too. A trait of yours goes there as well when each of its members has a default body. `@deprecated(reason = "use paint")` has the compiler warn at each call of a function, and `@test` marks a [test](/docs/tests/) for `vader test`. The table and the rules: §12 *Decorators*.
+`@auto` writes the impl of each trait it names. `Display` prints a struct with its fields, an enum as the name of its variant; `Equals` compares a struct field by field, an array by its elements. Every field has to implement the trait too. A trait of yours goes there as well when each of its members has a default body. `@deprecated(reason = "use paint")` has the compiler warn at each call of a function, and `@test` marks a [test](/docs/tests/) for `vader test`. The table and the rules: §*Decorators*.
 
 ## Declaring a decorator
 
@@ -57,7 +57,7 @@ main :: fn() -> i32 {
 ada, grace
 ```
 
-`repeatable = true` lets `@Route` be written twice. The compiler checks the place, the arguments and their types of each. The rules: §12 *Declaring a decorator*, §12 *Writing a declared decorator*.
+`repeatable = true` lets `@Route` be written twice. The compiler checks the place, the arguments and their types of each. The rules: §*Declaring a decorator*, §*Writing a declared decorator*.
 
 ## A trait that reads decorators
 

@@ -490,7 +490,7 @@ collect_overload_candidates :: fn(
             }
         }
     }
-    // Scoped to the call site's file: imports are file-scoped (SPEC §"Modules").
+    // Scoped to the call site's file: imports are file-scoped (reference §*Modules*).
     for imported in imported_overloads_in(typed, file, name) {
         out.push(imported)
     }

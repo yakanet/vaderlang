@@ -122,7 +122,7 @@ export parse_target :: fn(s: string) -> Target | TargetParseError {
     parts :: s.split("-")
     // Guarded before destructuring: an array pattern does NOT check arity,
     // surplus elements are dropped silently and missing ones trap at runtime
-    // (SPEC §Destructuring, "Array sources").
+    // (reference §*Array sources*).
     if parts.len() != 2 {
         return TargetParseError {
             .reason = "target must be written `<os>-<arch>`",

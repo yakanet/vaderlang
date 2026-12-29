@@ -1,12 +1,12 @@
-// The pages of the site other than the specification, written in Markdown under
+// The pages of the site other than the reference, written in Markdown under
 // `site/content/`, and the examples of the repository.
 //
 // A link to a page of the site is written from its root (`/download/`) and takes
 // the base path the site is served under. One to an API reference carries
 // `rel="external"`, which the prerenderer does not follow; one to another page
-// is followed, and the build fails on a page that does not exist. A reference
-// to the specification, `§N` or `§N *Title*`, links to that chapter or heading,
-// and one that names nothing stops the build.
+// is followed, and the build fails on a page that does not exist. A citation of
+// the reference, `§*Title*`, links to that page or section, and one that names
+// nothing stops the build.
 //
 // Every Vader block of the content runs in `tools/cli_tests/site`, those marked
 // `vader test` under that command, and the `text` block right after one is what it
@@ -18,9 +18,9 @@ import { Marked } from 'marked';
 import { API_SITES, page_href, site_href } from '../links.js';
 import { escape_html } from '#lib/highlight.js';
 import { whole_program } from './hidden_lines.js';
-import { assign_heading_ids, code_body, code_renderers, heading_html, heading_id, plain } from './markdown.js';
-import { REPO } from './repo.js';
-import { reference, resolve_references } from './spec.js';
+import { assign_heading_ids, code_body, heading_id, page_renderers, plain } from './markdown.js';
+import { CONTENT, REPO } from './repo.js';
+import { reference, resolve_references } from './reference.js';
 import { HAS_PLAYGROUND } from './playground.js';
 import { find_playable, imports_of, runs_in_page, try_link } from './try.js';
 
@@ -28,7 +28,6 @@ import { find_playable, imports_of, runs_in_page, try_link } from './try.js';
 /** @typedef {import('marked').Tokens.Heading} Heading */
 /** @typedef {import('marked').Tokens.Code} Code */
 
-const CONTENT = path.join(REPO, 'site', 'content');
 const EXAMPLES = path.join(REPO, 'examples');
 const EXAMPLE_OUTPUTS = path.join(REPO, 'tests', 'fixtures', 'examples');
 
@@ -56,9 +55,6 @@ function card_of(item) {
 const markdown = new Marked({
 	extensions: [reference],
 	renderer: {
-		heading(token) {
-			return heading_html(this.parser.parseInline(token.tokens), token.depth, heading_id(token));
-		},
 		link(token) {
 			return `<a ${link_html_attributes(token.href)}>${this.parser.parseInline(token.tokens)}</a>`;
 		},
@@ -71,9 +67,9 @@ const markdown = new Marked({
 				.map(({ link, about }) => `<section class="card"><h3>${inline([link])}</h3><p>${inline(about)}</p></section>`)
 				.join('')}</div>\n`;
 		},
-		...code_renderers,
+		...page_renderers,
 		code(token) {
-			const block = code_renderers.code(token);
+			const block = page_renderers.code(token);
 			const link = try_link(token);
 			if (link === '') return block;
 			return `<div class="program">${block}${link}</div>\n`;
@@ -84,8 +80,7 @@ const markdown = new Marked({
 /** @param {string} name  a file under `site/content/`. */
 function tokens_of(name) {
 	const tokens = markdown.lexer(fs.readFileSync(path.join(CONTENT, name), 'utf8'));
-	const broken = resolve_references(tokens);
-	if (broken.length > 0) throw new Error(`${name} cites what SPEC.md lacks: ${broken.join(', ')}`);
+	resolve_references(tokens, name);
 	find_playable(tokens);
 	return tokens;
 }

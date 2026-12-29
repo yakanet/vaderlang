@@ -327,7 +327,7 @@ allows_struct_lit :: fn(p: Parser) -> bool = p.bracket_depth != p.no_struct_lit_
 allows_bare_lambda :: fn(p: Parser) -> bool = p.bracket_depth != p.no_bare_lambda_at
 
 // Whether the newline under the cursor is followed by `.name`, a member of `left`
-// on the next line (SPEC §3 *Newline-significant*): anywhere but at the depth of a
+// on the next line (reference §*Newline-significant*): anywhere but at the depth of a
 // match's arms, and not after a block tail, as for a `(` or a `[` opening the next
 // line.
 continues_with_member :: fn(p: Parser, left: Expr) -> bool =
@@ -3734,7 +3734,7 @@ parse_ident_or_struct_lit :: fn(p: Parser) -> Expr {
     //   `Ident<T, ...>(args)`        : a call writing its type arguments ;
     //   `Ident<T, ...> { .f = ... }` : a generic struct literal ;
     //   `Ident<T, ...>.member(args)` : a static member of a generic type.
-    // Hard precedence rule (SPEC §3) : commit only when the scan finds a
+    // Hard precedence rule (reference §*Generics*) : commit only when the scan finds a
     // matching `>` that one of those follows (`generic_use_follows`). Otherwise
     // leave the `<` to Pratt as a comparison.
     if scan_angle_generic(p, p.pos) {

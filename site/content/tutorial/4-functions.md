@@ -33,7 +33,7 @@ largest: 8
 square: 49
 ```
 
-The rules: §6 *Declaration*.
+The rules: §*Declaration*.
 
 ## Defaults and named arguments
 
@@ -58,7 +58,7 @@ Hi, Grace!
 Hello, Barbara.
 ```
 
-The rules: §6 *Default parameter values* and §6 *Named arguments at call site*.
+The rules: §*Default parameter values* and §*Named arguments at call site*.
 
 ## Lambdas
 
@@ -80,7 +80,7 @@ twice :: fn(f: fn(i32) -> i32, x: i32) -> i32 = f(f(x))
 81
 ```
 
-The rules: §6 *Closures / lambdas*.
+The rules: §*Closures / lambdas*.
 
 ## Closures
 
@@ -105,7 +105,7 @@ A lambda or a nested function sees the locals around it, and changes to them sho
 2
 ```
 
-The rules: §6 *Closures / lambdas*.
+The rules: §*Closures / lambdas*.
 
 ## Functions as values
 
@@ -137,7 +137,7 @@ add 13
 max 9
 ```
 
-The rules: §6 *Function values*.
+The rules: §*Function values*.
 
 ## Overloading
 
@@ -163,4 +163,4 @@ the text "seven"
 2 flags
 ```
 
-The rules: §6 *Function overloading*.
+The rules: §*Function overloading*.

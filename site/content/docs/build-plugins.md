@@ -37,7 +37,7 @@ build :: fn(args: string[]) -> i32 {
 }
 ```
 
-`ctx.add_entry` names a program to build, and `ctx.emit_native()` runs the build and returns its exit code. The driver is an ordinary program: what it prints, `vader build` prints. The rules: §11 *Programmable build API* and §11 *What the command decides*.
+`ctx.add_entry` names a program to build, and `ctx.emit_native()` runs the build and returns its exit code. The driver is an ordinary program: what it prints, `vader build` prints. The rules: §*Programmable build API* and §*What the command decides*.
 
 ## A plugin that observes
 
@@ -83,7 +83,7 @@ build :: fn(args: string[]) -> i32 {
 census: 1 struct(s), 1 function(s)
 ```
 
-A plugin receives the declarations as nodes of `toolchain/ast`: every declaration of the module, with what it writes outside the body of a function. A function arrives with its signature, a constant with its value, a struct with its fields and their defaults; the body of a function stays behind. The vaderdoc written above a declaration is asked for: `ctx.doc_of(d)`. Only the modules of the project arrive, never those of the standard library. The rules: §11 *Plugins* and §11 *The message stream*.
+A plugin receives the declarations as nodes of `toolchain/ast`: every declaration of the module, with what it writes outside the body of a function. A function arrives with its signature, a constant with its value, a struct with its fields and their defaults; the body of a function stays behind. The vaderdoc written above a declaration is asked for: `ctx.doc_of(d)`. Only the modules of the project arrive, never those of the standard library. The rules: §*Plugins* and §*The message stream*.
 
 ## A plugin that enforces a rule
 
@@ -133,7 +133,7 @@ build :: fn(args: string[]) -> i32 {
 [app/main.vader:3:1] error[H6004] build driver reported a problem: struct `point` should start with a capital
 ```
 
-The build stops there, as on any other error: the program is not written. The rules: §11 *Plugins*.
+The build stops there, as on any other error: the program is not written. The rules: §*Plugins*.
 
 ## A plugin that writes code
 
@@ -198,7 +198,7 @@ build :: fn(args: string[]) -> i32 {
 }
 ```
 
-The generated code is written under `build/generated/`, where it can be read. A module of its own, a name no module of the project holds, is imported like any other. The rules: §11 *Generating code* and §11 *Generated modules*.
+The generated code is written under `build/generated/`, where it can be read. A module of its own, a name no module of the project holds, is imported like any other. The rules: §*Generating code* and §*Generated modules*.
 
 ## A plugin that reads decorators
 
@@ -288,10 +288,10 @@ build :: fn(args: string[]) -> i32 {
 }
 ```
 
-The compiler ran `versioned` before the plugin heard the module, so the path of `list_users` arrives as `"/v1/users"`. A plugin checks a value the way it reads one, and stops the build with `ctx.report` at the decorator's span, as above: two routes on one path, say. The rules: §11 *Plugins*.
+The compiler ran `versioned` before the plugin heard the module, so the path of `list_users` arrives as `"/v1/users"`. A plugin checks a value the way it reads one, and stops the build with `ctx.report` at the decorator's span, as above: two routes on one path, say. The rules: §*Plugins*.
 
 ## Sharing a plugin
 
-A plugin is a type: put it in a module of a library, and a driver plugs it in with an import. So is a source stage, which writes code while the build loads the project, before anything is checked. The rules: §11 *Plugins*, §11 *Source stages* and §11 *Body stages*.
+A plugin is a type: put it in a module of a library, and a driver plugs it in with an import. So is a source stage, which writes code while the build loads the project, before anything is checked. The rules: §*Plugins*, §*Source stages* and §*Body stages*.
 
 Code that only goes through the fields of a struct needs neither: a trait does it, with no `build.vader`. See [A trait that reads decorators](/tutorial/a-trait-that-reads-decorators/).

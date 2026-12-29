@@ -40,7 +40,7 @@ circle: 3.0
 square: 4.0
 ```
 
-An array of `Shape` holds values of every type that implements it, and each call reaches the right one. The rules: §4 *Traits*.
+An array of `Shape` holds values of every type that implements it, and each call reaches the right one. The rules: §*Traits*.
 
 ## One member, one line
 
@@ -62,7 +62,7 @@ Point implements Display -> "(${self.x}, ${self.y})"
 (3, 4)
 ```
 
-`Display` is the trait string interpolation reads. The rules: §4 *Single-method trait sugar (SAM)*.
+`Display` is the trait string interpolation reads. The rules: §*Single-method trait sugar (SAM)*.
 
 ## Default members
 
@@ -99,7 +99,7 @@ Hello, friend!
 Ahoy, matey!
 ```
 
-The rules: §4 *Default methods*.
+The rules: §*Default methods*.
 
 ## Operators
 
@@ -127,4 +127,4 @@ Money implements Display -> "${self.cents} cents"
 true
 ```
 
-The rules: §4 *Operator overloading*.
+The rules: §*Operator overloading*.

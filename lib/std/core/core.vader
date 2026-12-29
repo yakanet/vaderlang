@@ -78,7 +78,7 @@ export Clone :: trait {
 ///     the matching `Into` impl instead of emitting a primitive cast.
 ///
 /// Coercion is **not** transitive (`A -> B -> C` never auto-chains), and
-/// `T implements Into<T>` is forbidden. SPEC §4 *Type coercion via `Into`*
+/// `T implements Into<T>` is forbidden. Reference §*Type coercion via `Into`*
 /// gives the full rules, among them which targets convert.
 export Into :: trait<Target> {
     into :: fn(self) -> Target

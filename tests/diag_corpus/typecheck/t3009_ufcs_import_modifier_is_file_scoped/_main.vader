@@ -1,4 +1,4 @@
-// Imports are FILE-scoped (SPEC §"Modules"), and UFCS follows them: a modifier
+// Imports are FILE-scoped (reference §*Modules*), and UFCS follows them: a modifier
 // list's exclusion binds the file that wrote it, and only that file.
 //
 // This file wildcard-imports `snippet/provider` with no modifiers, so `bump` is

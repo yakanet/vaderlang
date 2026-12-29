@@ -15,7 +15,7 @@ const download = {
 };
 
 // Every heading of the site, fetched by the search at its first use. Hits keep this order:
-// the lesson on a subject comes before the chapter with its rules.
+// the lesson on a subject comes before the page with its rules.
 export const GET = () => Response.json({
 	entries: [tutorial_lessons, docs_pages, page_set([{ title: '', pages: [download] }])].flatMap(
 		(set) => set.search_entries

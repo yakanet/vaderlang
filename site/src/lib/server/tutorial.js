@@ -7,9 +7,9 @@ import path from 'node:path';
 import { page_href } from '../links.js';
 import { content_html, content_lessons } from './content.js';
 import { page_set } from './pages.js';
-import { REPO } from './repo.js';
+import { CONTENT } from './repo.js';
 
-const TUTORIAL = path.join(REPO, 'site', 'content', 'tutorial');
+const TUTORIAL = path.join(CONTENT, 'tutorial');
 const FILE = /^(\d+)-[a-z0-9-]+\.md$/;
 
 function read_chapters() {

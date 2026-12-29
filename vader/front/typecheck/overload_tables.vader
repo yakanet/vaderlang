@@ -10,7 +10,7 @@ import "vader/front/resolver"
 import "vader/support/target"
 
 // Build one overload table per FILE of the module, from that file's own
-// wildcard imports. Imports are file-scoped (SPEC §"Modules"), so two files of
+// wildcard imports. Imports are file-scoped (reference §*Modules*), so two files of
 // one module see different names, including the same path imported bare in one
 // and under a modifier list in the other, which is real in-tree usage
 // (`vader/tools/lsp/main_entry.vader` vs `vader/tools/lsp/main.vader` on `std/cli`).
@@ -20,7 +20,7 @@ import "vader/support/target"
 // modifier list REBINDS, and the always-in-scope `std/core` prelude. A namespace
 // alias (`P :: import "p"`) contributes nothing: it binds one name and
 // qualifies the rest, so `x.f()` must fail exactly where `f(x)` is R2006, the
-// divergence SPEC §UFCS rules out ("resolves ... exactly as `foo(x)` would").
+// divergence reference §*UFCS* rules out ("resolves ... exactly as `foo(x)` would").
 populate_imported_fn_overloads :: fn(
     entry_typed: TypedProgram,
     wildcards: FileImports[],

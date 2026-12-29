@@ -184,9 +184,9 @@ export byte_size :: fn(t: Type) -> i64 = slot_byte_size(t)
 export byte_align :: fn(t: Type) -> i64 = slot_byte_align(t)
 
 // Stable `@type_kind(T)` discriminator. EXHAUSTIVE over `Type` (no `_`) and
-// the stable set in SPEC §14 (`@type_kind`). The non-user-facing variants
-// (TypeParam, Self, Unresolved, Free*, Never) report "unknown". Exhaustive, so a
-// new `Type` kind trips T3013 here.
+// the stable set in reference §*Compile-time execution* (`@type_kind`). The
+// non-user-facing variants (TypeParam, Self, Unresolved, Free*, Never) report
+// "unknown". Exhaustive, so a new `Type` kind trips T3013 here.
 //
 // ONE copy, deliberately: `vader/lower` reads this same fn for the runtime fold,
 // so the comptime value and the runtime value of `@type_kind(T)` cannot disagree.

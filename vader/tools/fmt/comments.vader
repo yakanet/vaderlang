@@ -12,7 +12,7 @@ import "toolchain/lexer"
 import "toolchain/span"
 
 /// Classification of a scanned comment. VaderDoc is `///` only ; `/**` is
-/// recognised as a plain `Block` since SPEC §3 dropped the block-form
+/// recognised as a plain `Block` since reference §*VaderDoc* dropped the block-form
 /// doc-comment.
 export CommentKind :: enum(u8) {
     Line,     // `// ...`, or the `#!` line opening the file

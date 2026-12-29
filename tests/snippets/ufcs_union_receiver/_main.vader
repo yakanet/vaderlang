@@ -1,4 +1,4 @@
-// UFCS on a union receiver (SPEC *UFCS*): `a.describe()` with `a: Shape`
+// UFCS on a union receiver (reference §*UFCS*): `a.describe()` with `a: Shape`
 // calls the free fn `describe(s: Shape)`, whose first parameter takes the
 // whole union, with no `match` at the call site.
 

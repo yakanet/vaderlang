@@ -30,7 +30,7 @@ vader build --target=wasi-wasm32 main.vader
 wasmtime run -S p3 -W component-model-threading -W exceptions -S inherit-env --dir . main.wasm
 ```
 
-The console, the files of the folders the host lends (`--dir`), the environment, the clocks and the tasks work within what WASI offers: a file has no permission bits and a link is not followed. `main` returning anything but 0 fails the run, and wasmtime exits with 1. `--release` hands the module to `wasm-opt`. A debug build names its functions, so a trap's backtrace says where it stopped. `vader doctor` says whether wasmtime and wasm-opt are installed. The rules: §17 *WebAssembly*.
+The console, the files of the folders the host lends (`--dir`), the environment, the clocks and the tasks work within what WASI offers: a file has no permission bits and a link is not followed. `main` returning anything but 0 fails the run, and wasmtime exits with 1. `--release` hands the module to `wasm-opt`. A debug build names its functions, so a trap's backtrace says where it stopped. `vader doctor` says whether wasmtime and wasm-opt are installed. The rules: §*WebAssembly*.
 
 ## An interface the library does not cover
 
@@ -53,7 +53,7 @@ main :: fn() -> i32 {
 4 random bytes
 ```
 
-The version may be left out when only one version of the package is found. The names move to Vader's case: `get-random-bytes` is `get_random_bytes`, its parameter `max-len` is `max_len`, a `record` is a struct, `option<T>` is `T | null` and `result<T, E>` is `T | E`. The component imports these functions from its host, so `vader run` stops at the first call. The rules: §11 *Interfaces of WIT* and §13 *WASM imports*.
+The version may be left out when only one version of the package is found. The names move to Vader's case: `get-random-bytes` is `get_random_bytes`, its parameter `max-len` is `max_len`, a `record` is a struct, `option<T>` is `T | null` and `result<T, E>` is `T | E`. The component imports these functions from its host, so `vader run` stops at the first call. The rules: §*Interfaces of WIT* and §*WASM imports*.
 
 ## The module the compiler writes
 
@@ -77,7 +77,7 @@ export get_random_bytes :: fn(max_len: u64) -> u8[*]
 export get_random_u64 :: fn() -> u64
 ```
 
-Each function is an `@extern` whose `WasmInterface` names the interface. A program cannot write one: only the module of an imported interface does. The rules: §13 *WASM imports*.
+Each function is an `@extern` whose `WasmInterface` names the interface. A program cannot write one: only the module of an imported interface does. The rules: §*WASM imports*.
 
 ## An interface of your own
 
@@ -128,4 +128,4 @@ The backend translates part of the language, and a build that meets the rest sto
 - the component exports `wasi:cli/run` and nothing else: a program cannot export an interface yet;
 - `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but no build writes a module for it.
 
-The rules: §17 *WebAssembly*.
+The rules: §*WebAssembly*.

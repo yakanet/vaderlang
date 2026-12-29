@@ -24,7 +24,7 @@ square_root :: fn(x: f64) -> f64
 3.0
 ```
 
-This library has no name: its functions are those every process holds, which `vader run` finds in the running program. A library of its own adds what it links, `.link = ["sqlite3"]`, and its `include` and `archives` folders. The rules: §13 *`@extern`* and §13 *`CLibrary`*.
+This library has no name: its functions are those every process holds, which `vader run` finds in the running program. A library of its own adds what it links, `.link = ["sqlite3"]`, and its `include` and `archives` folders. The rules: §*`@extern`* and §*`CLibrary`*.
 
 ## From a C prototype to a declaration
 
@@ -84,7 +84,7 @@ And of a C result:
 | `HANDLE`, which C keeps | `-> @c(.Lent) Handle` | Returns a resource no call may free. |
 | `HANDLE`, `INVALID_HANDLE_VALUE` for none | `-> @c(invalid = -1) Handle \| null` | Returns `null` for that address. |
 
-The rules: §13 *`@c`* and §13 *Allowed signature types*.
+The rules: §*`@c`* and §*Allowed signature types*.
 
 ## What C writes back
 
@@ -109,7 +109,7 @@ main :: fn() -> i32 {
 48 = 0.75 * 2^6
 ```
 
-`.Reads` lends a value by address for C to read, `.Writes` for C to read and write: a struct or an array holds what C wrote once the call returns, and a number comes back as an output does. The rules: §13 *`@c`* and §13 *Access*.
+`.Reads` lends a value by address for C to read, `.Writes` for C to read and write: a struct or an array holds what C wrote once the call returns, and a number comes back as an output does. The rules: §*`@c`* and §*External functions > Access*.
 
 ## Arrays and their length
 
@@ -140,7 +140,7 @@ main :: fn() -> i32 {
 [0, 0, 42, 42, 42, 0]
 ```
 
-A slice hands C part of the array. `type` names the C type when the header spells it otherwise, `size_t` for a `u64`. The rules: §13 *The length of an array* and §13 *`type`*.
+A slice hands C part of the array. `type` names the C type when the header spells it otherwise, `size_t` for a `u64`. The rules: §*The length of an array* and §*`type`*.
 
 ## Strings and NULL
 
@@ -161,7 +161,7 @@ A `string` crosses as a NUL-terminated C string. A result that C may return as `
 unset
 ```
 
-A result declared without `| null` says that C never returns `NULL` there: one stops the program, naming the C function. The string `getenv` returns belongs to C and is copied; one that the caller must free takes `@c(free_with = ...)`. The rules: §13 *Allowed signature types* and §13 *`free_with`*.
+A result declared without `| null` says that C never returns `NULL` there: one stops the program, naming the C function. The string `getenv` returns belongs to C and is copied; one that the caller must free takes `@c(free_with = ...)`. The rules: §*Allowed signature types* and §*`free_with`*.
 
 ## Structs
 
@@ -196,7 +196,7 @@ main :: fn() -> i32 {
 
 A C array member, `char name[16]`, takes a field of fixed length, `u8[16]`: C holds its elements in place.
 
-A native build checks each field against the header: a member it does not name, another width, another offset fail the build. The rules: §13 *`@c_struct`*.
+A native build checks each field against the header: a member it does not name, another width, another offset fail the build. The rules: §*`@c_struct`*.
 
 ## What C hands out and takes back
 
@@ -230,7 +230,7 @@ main :: fn() -> i32 {
 allocated 64 bytes
 ```
 
-A resource knows whether it was taken back: a call that passes one freed already, a second `release(block)`, stops the program before C runs, where C would leave the behaviour undefined. The rules: §13 *`CResource`*.
+A resource knows whether it was taken back: a call that passes one freed already, a second `release(block)`, stops the program before C runs, where C would leave the behaviour undefined. The rules: §*`CResource`*.
 
 ## A binding from a header
 
@@ -263,6 +263,6 @@ export sqlite3_open :: fn(filename: string, @c(.Out) pp_db: Sqlite3 | null) -> i
 export close_database :: fn(@c(.Frees) db: Sqlite3) -> i32
 ```
 
-`cimport --update=sqlite/sqlite.vader` reads the header again when it changes: it keeps every declaration as written, a renamed `@extern` included, and adds what is new at the end. A function the binding cannot call safely is kept and marked `@c_refused("why")`, which makes every use of it an error. The rules: §13 *`@c_refused`*.
+`cimport --update=sqlite/sqlite.vader` reads the header again when it changes: it keeps every declaration as written, a renamed `@extern` included, and adds what is new at the end. A function the binding cannot call safely is kept and marked `@c_refused("why")`, which makes every use of it an error. The rules: §*`@c_refused`*.
 
-Callbacks, variadic functions and calls that wait have their own rules: §13 *Callbacks*, §13 *`...`* and §13 *`@c_blocking`*. A [WebAssembly](/docs/webassembly/) build calls no C library.
+Callbacks, variadic functions and calls that wait have their own rules: §*Callbacks*, §*`...`* and §*`@c_blocking`*. A [WebAssembly](/docs/webassembly/) build calls no C library.

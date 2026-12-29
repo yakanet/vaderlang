@@ -2,7 +2,7 @@
 //
 // A `Module` represents one resolved-on-disk unit. Imports resolve by
 // *name* against an ordered set of include-path roots (GCC `-I` style),
-// never relative to the importing file. SPEC §11 disavows relative imports :
+// never relative to the importing file. Reference §*Resolution rules* has no relative import :
 // `import "./foo"` / `import "../foo"` are not a language form and are
 // rejected (R2025).
 //

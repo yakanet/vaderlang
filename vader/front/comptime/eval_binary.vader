@@ -268,8 +268,8 @@ resolved_primitive_name :: fn(context: ComptimeContext, expr_id: i64) -> string 
         return name
     }
     // A free int the typechecker never pinned to a concrete width (nested inside
-    // a comparison / shift, so no slot narrowed it) defaults to `i32`: SPEC
-    // "Default integer", exactly what the runtime does, so it wraps at 32 bits.
+    // a comparison / shift, so no slot narrowed it) defaults to `i32`
+    // (reference §*Default integer*), exactly what the runtime does, so it wraps at 32 bits.
     if t is FreeIntType { return "i32" }
     return ""
 }

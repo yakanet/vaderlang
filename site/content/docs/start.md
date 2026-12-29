@@ -70,6 +70,6 @@ The extensions for [VS Code](https://github.com/yakanet/vaderlang/tree/main/edit
 - [Playground](/play/)
   Whole programs to start from, or an empty file.
 - [Language reference](/docs/reference/)
-  Its rules, chapter by chapter.
+  Its rules, a page per subject.
 - [Library](/lib/)
   Every module the toolchain ships.

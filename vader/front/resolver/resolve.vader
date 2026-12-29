@@ -167,7 +167,7 @@ export resolve_module :: fn(program: Program, module_path: string, factory: Symb
 
 /// Resolve every file of a module, each in its own scope. The module's
 /// declarations are shared by all its files, but a file sees only the imports it
-/// wrote (SPEC §"Modules") : its own bindings, and the exports its own wildcard
+/// wrote (reference §*Modules*) : its own bindings, and the exports its own wildcard
 /// imports bring: R2031 is judged on those alone.
 ///
 /// @param files         the module's source files.

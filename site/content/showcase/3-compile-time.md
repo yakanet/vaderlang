@@ -7,7 +7,7 @@ module "main"
 
 import "std/console"
 
-squares :: fn(n: i32) -> i32[*] {
+squares :: fn(n: i32) -> i32[] {
     out: i32[*]: []
     for i in 0..<n {
         out.push(i * i)

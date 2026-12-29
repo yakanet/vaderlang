@@ -74,7 +74,7 @@ export encode_response_text :: fn(id: JsonValue, result: string) -> string =
     "{\"jsonrpc\":\"2.0\",\"id\":${stringify(id)},\"result\":${result}}"
 
 /// Encode an error response : `{ jsonrpc, id, error: { code, message } }`.
-/// `code` is the JSON-RPC standard code (cf. SPEC §JSON-RPC error codes).
+/// `code` is the JSON-RPC standard code (its specification, *Error object*).
 export encode_error :: fn(id: JsonValue, code: i32, message: string) -> string {
     err_obj :: Map<string, JsonValue> {}
     err_obj["code"]    = JsonNumber(f64(code))

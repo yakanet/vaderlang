@@ -9,7 +9,7 @@
 ```vader
 # module "main"
 # import "std/console"
-squares :: fn(n: i32) -> i32[*] {
+squares :: fn(n: i32) -> i32[] {
     out: i32[*]: []
     for i in 0..<n {
         out.push(i * i)
@@ -42,7 +42,7 @@ FIZZ :: @comptime {
 [1, 2, fizz, 4, 5]
 ```
 
-A block after `@comptime` runs like a function body: its last expression gives the value. The rules: §14 *`@comptime`*.
+A block after `@comptime` runs like a function body: its last expression gives the value. The rules: §*`@comptime`*.
 
 ## Asking about types
 
@@ -56,7 +56,7 @@ Secret :: struct { key: string }
 
 Point implements Display -> "(${self.x}, ${self.y})"
 
-facts :: fn() -> string[*] = [
+facts :: fn() -> string[] = [
     "${@size_of(u8)} byte for a u8, ${@size_of(Point)} for a ${@type_name(Point)}",
     "${@type_name(Point)} prints: ${@satisfies(Point, Display)}",
     "${@type_name(Secret)} prints: ${@satisfies(Secret, Display)}",
@@ -75,7 +75,7 @@ Point prints: true
 Secret prints: false
 ```
 
-A struct is a reference, so `@size_of` gives the size of the reference: 8 bytes. The rules: §14 *Reflection / comptime intrinsics*.
+A struct is a reference, so `@size_of` gives the size of the reference: 8 bytes. The rules: §*Reflection / comptime intrinsics*.
 
 ## Code repeated for each field
 
@@ -109,7 +109,7 @@ verbose = false
 
 A field may say more about itself with a [decorator](/tutorial/declaring-a-decorator/) of yours: `@decorator(f, label)` gives the `@label` written on the field, or `null`. A loop that starts with `if @decorator(f, secret) != null { continue }` leaves out the fields under `@secret`, which then need not implement the trait.
 
-The rules: §14 *`@comptime for` over reflected fields*.
+The rules: §*`@comptime for` over reflected fields*.
 
 ## Checks at compile time
 
@@ -131,4 +131,4 @@ Header :: struct { tag: u8, size: u32 }
 2 fields
 ```
 
-Here the condition holds and the program runs; had it failed, the build would have stopped with the message. The rules: §12 *`@assert`* and §14 *Reflection / comptime intrinsics*.
+Here the condition holds and the program runs; had it failed, the build would have stopped with the message. The rules: §*`@assert`* and §*Reflection / comptime intrinsics*.

@@ -1,7 +1,7 @@
 # Runtime
 
 How a running Vader program holds its values and its memory, and what a backend
-must provide to run one. [`SPEC.md`](../SPEC.md) describes the language and
+must provide to run one. The [language reference](../site/content/reference.md) describes the language and
 [`ARCHITECTURE.md`](ARCHITECTURE.md) the compiler; this document covers the
 implementation, which may change without the language changing.
 
@@ -33,7 +33,7 @@ The C layouts below are excerpts of `runtime/c/vader.h`, the authority.
 | `f32`, `f64` | `float`, `double` | `F64Val`, an `f32` holding an `f32` value |
 | `bool` | `bool` | `BoolVal` |
 | `char` | `uint32_t`, the codepoint | `CharVal` |
-| enum | the narrowest integer its values fit in, or the width it declares (SPEC §4) | that integer, in a `NominalVal` once boxed |
+| enum | the narrowest integer its values fit in, or the width it declares (reference §*Representation*) | that integer, in a `NominalVal` once boxed |
 | integer range type (`0..=9`) | the narrowest integer that holds its bounds | that integer |
 | distinct type | its base type, down to the C struct of a distinct struct | its base type |
 | `string` | `vader_string_t`, a 32-bit atom id | `StringVal`, a string of the host |
@@ -54,7 +54,7 @@ function value, a union of references), to a box otherwise
 [`ARCHITECTURE.md`](ARCHITECTURE.md), *Instance flavors*).
 
 An enum with variant data stores its variant's **rank**, 0, 1, 2, ... in
-declaration order, at the width SPEC §4 *Variant data* gives it. Its data is a
+declaration order, at the width reference §*Variant data* gives it. Its data is a
 read-only array in the data pool (*Globals and constants*), one element per rank,
 which `v.field` indexes. Only a conversion to an integer reads the written values
 (`= 404`): it folds a constant rank, adds the first value to the rank when the
@@ -120,7 +120,7 @@ representation's entry in that vtable. An integer range type and a distinct over
 an object have no index of their own: a box holds a range under its integer's
 index, and a distinct over a struct, an array, a tuple or a function is the
 backing's object, header included. So `is` cannot tell `Hour` from `u8` in a
-`Hour | u8`, a union SPEC §4 *Unions* rejects.
+`Hour | u8`, a union reference §*Unions* rejects.
 
 On the VM, a union slot holds the member's own `Value`, whose variant is the tag;
 the native build of the VM stores a scalar `Value` without allocating
@@ -184,8 +184,8 @@ Indices are never compacted, so the table never shrinks.
 **C strings.** An `@extern` parameter of type `string` receives the owner's
 bytes as they are, or, for a slice, a NUL-terminated copy freed after the call. A
 `string` result is interned like any new string before those copies are freed.
-What C may do with these pointers is in SPEC
-§13 *Allowed signature types*.
+What C may do with these pointers is in reference
+§*Allowed signature types*.
 
 On the VM, a string, being the host's, is an atom of the VM's own process: `==`,
 the hash and the order agree with a native build.
@@ -320,7 +320,7 @@ held; the buffer's `length` is only that bound
 **The bytes of a string**, `s.bytes()`, are a header with no buffer, flagged
 *borrowed*, that reads the string's interned bytes in place; its capacity
 holds the string's atom id. The
-language forbids writing it (SPEC §5, *Frozen values*).
+language forbids writing it (reference §*Frozen values*).
 
 A header is 32 bytes: the length and the capacity share one word, the length in
 its low half, and are read and written through accessors of the runtime. An
@@ -686,7 +686,7 @@ host and its collector.
 
 ## Traps and defer
 
-A failed run-time check (SPEC §2 *Run-time checks*) or a `panic` stops the
+A failed run-time check (reference §*Run-time checks*) or a `panic` stops the
 program. Natively, `vader_trap` (`vader_panic` for a panic) prints
 the message on stderr, runs the pending defers of the thread that stops, and
 aborts the process (`SIGABRT`; on Windows, exit status 3, without the report
@@ -713,7 +713,7 @@ evaluation that runs out of steps.
 An `unreachable` instruction, which the compiler also emits for a few failures at
 run time, aborts natively without running the defers (`TODO.md`).
 
-The `i32` that `main` returns is the exit status (SPEC §6 *`main` entry point*).
+The `i32` that `main` returns is the exit status (reference §*`main` entry point*).
 
 **Broken pipes.** On Linux and macOS the runtime catches `SIGPIPE` when a natively
 compiled program starts, `vader` and so the VM included, with a handler that does

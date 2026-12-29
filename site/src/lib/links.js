@@ -1,5 +1,5 @@
 // Where a page of the site is: shared by the pages, the search and the links the
-// specification's cross-references become, which must agree.
+// citations of the reference become, which must agree.
 
 import { resolve } from '$app/paths';
 
@@ -66,23 +66,12 @@ export function page_rel(name) {
  */
 export const edit_href = (file) => `${GITHUB}/edit/main/${file}`;
 
-/** @param {string} slug */
-export const chapter_href = (slug) => resolve('/docs/reference/[chapter]', { chapter: slug }) + '/';
-
 /**
- * @param {string} slug
- * @param {string} id  a heading's id, or "" for the chapter itself.
+ * @param {string} slug  a page of the reference.
+ * @param {string} id    a heading's id, or "" for the page itself.
  */
-export function heading_href(slug, id) {
-	if (id === '') return chapter_href(slug);
-	return `${chapter_href(slug)}#${id}`;
-}
-
-/**
- * How a chapter is named in a list: its number, then its title.
- * @param {{ number: string, title: string }} chapter
- */
-export function chapter_label(chapter) {
-	if (chapter.number === '') return chapter.title;
-	return `${chapter.number}. ${chapter.title}`;
+export function reference_href(slug, id) {
+	const href = resolve('/docs/reference/[page]', { page: slug }) + '/';
+	if (id === '') return href;
+	return `${href}#${id}`;
 }

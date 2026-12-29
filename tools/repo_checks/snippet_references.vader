@@ -18,8 +18,8 @@ import "std/string"
 SNIPPET_PATH :: "tests/snippets/"
 
 SNIPPET_SCOPE :: ScanScope {
-    .roots = ["vader", "lib", "runtime", "examples", "bootstrap", "docs", "tests"],
-    .files = ["TODO.md", "SPEC.md", "README.md"],
+    .roots = ["vader", "lib", "runtime", "examples", "bootstrap", "docs", "tests", "site/content"],
+    .files = ["TODO.md", "README.md"],
     .skipped = ["docs/HISTORY.md", "docs/adr", "bootstrap/seed"],
     .extensions = [".vader", ".ts", ".md", ".c", ".h", ".sh"],
 }
