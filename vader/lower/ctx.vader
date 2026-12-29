@@ -100,6 +100,10 @@ LowerProjectCtx :: struct {
     /// `TypedProject` the materialiser already consumes: exposed earlier here.
     typed:               TypedProject
     impls:               ImplRegistry
+    /// `ComponentScheduler`, whose impl of `Scheduler` the program runs its threads
+    /// on, when it becomes a WASM component that loads the scheduler ; null for any
+    /// other, whose backend serves the members itself.
+    component_scheduler: StructType | null = null
     /// Every free fn's symbol, in the module that declares it, keyed by its
     /// declaration's node id : the typecheck's record names a fn by its declaration,
     /// a call names it by its symbol (`populate_fn_symbols`).

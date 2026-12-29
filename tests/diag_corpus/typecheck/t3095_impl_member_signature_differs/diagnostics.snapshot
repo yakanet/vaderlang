@@ -1,3 +1,7 @@
-[23:5] error[T3095] an impl member must have its trait method's signature: `score`: expected 2 parameter(s), got 1
-[27:23] error[T3095] an impl member must have its trait method's signature: `score` parameter `k`: expected `i32`, got `i64`
-[31:5] error[T3095] an impl member must have its trait method's signature: `score` return: expected `i32`, got `string`
+[24:5] error[T3095] an impl member must have its trait method's signature: `score`: expected 2 parameter(s), got 1
+[28:23] error[T3095] an impl member must have its trait method's signature: `score` parameter `k`: expected `i32`, got `i64`
+[32:5] error[T3095] an impl member must have its trait method's signature: `score` return: expected `i32`, got `string`
+[47:25] error[T3095] an impl member must have its trait method's signature: `echo` parameter `u`: expected `U`, got `string`
+[47:5] error[T3095] an impl member must have its trait method's signature: `echo` return: expected `U`, got `i32`
+[48:5] error[T3095] an impl member must have its trait method's signature: `show`: expected 1 type parameter(s), got 0
+[52:16] error[T3095] an impl member must have its trait method's signature: `echo` type parameter `U`: the trait gives it no bound `Hash`

@@ -70,6 +70,7 @@ export prepare_program :: fn(file: Path, request: BuildRequest) -> CfgBytecode =
             request.verify,
             build = build_for(request.release),
             overlay = request.overlay,
+            component = becomes_component(target_of(request)),
         ),
         file,
         wants_debug(request),
@@ -110,8 +111,10 @@ wants_debug :: fn(request: BuildRequest) -> bool =
 marks_proven_bounds :: fn(request: BuildRequest) -> bool =
     request.emit != "bytecode-text" && (request.release || request.verify_bounds)
 
-// The platform the program is built for: the request's target, the host without one.
-target_of :: fn(request: BuildRequest) = request.target else host_target()
+/// The platform the program is built for: the request's target, the host without one.
+///
+/// @param request  the build.
+export target_of :: fn(request: BuildRequest) -> Target = request.target else host_target()
 
 // The OS the binary is built for.
 target_os :: fn(request: BuildRequest) = target_of(request).os

@@ -1,6 +1,7 @@
 // An impl member must have its trait method's signature : a missing parameter,
 // a parameter of another type and another return type are each T3095. The vtable
-// slot and a direct call both assume the trait's shape.
+// slot and a direct call both assume the trait's shape. A generic member is held to
+// the same, whatever it names its type parameters, and may not bound them further.
 module "snippet"
 
 Scorer :: trait {
@@ -29,6 +30,27 @@ Label implements Scorer {
 
 Box implements Scorer {
     score :: fn(self, k: i32) -> string = "x"
+}
+
+Holder :: trait {
+    echo :: fn<U>(self, u: U) -> U
+    show :: fn<U: Display>(self, u: U) -> string
+}
+
+// The type parameters are the impl's to name, and a bound the trait gives may go.
+Point implements Holder {
+    echo :: fn<V>(self, u: V) -> V = u
+    show :: fn<V>(self, u: V) -> string = "x"
+}
+
+Label implements Holder {
+    echo :: fn<U>(self, u: string) -> i32 = 7
+    show :: fn(self, u: string) -> string = u
+}
+
+Box implements Holder {
+    echo :: fn<U: Hash>(self, u: U) -> U = u
+    show :: fn<U: Display>(self, u: U) -> string = "${u}"
 }
 
 main :: fn() -> i32 {

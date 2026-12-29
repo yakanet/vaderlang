@@ -2,6 +2,7 @@
 
 module "vader/front/typecheck"
 
+import "std/collections"
 import "std/iter"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
@@ -13,8 +14,9 @@ import "vader/front/resolver"
 // T3036 : report every trait member the impl doesn't provide, unless the trait
 // declares a default body for it. T3094 : report every impl member the trait does
 // not declare: an impl block adds no method of its own to the type. The SAM short
-// form names none of its own ; R2016 reports a trait it cannot fill. An impl of
-// `Intrinsic` is T3146 alone (`coherence.vader`): its members say nothing more.
+// form names none of its own ; R2016 reports a trait it cannot fill. An impl of a
+// trait the toolchain alone implements is T3146 (`coherence.vader`): its members say
+// nothing more.
 check_impl_members :: fn(
     id: AST.ImplDecl,
     trait_type: TraitType,
@@ -22,7 +24,7 @@ check_impl_members :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
-    if is_toolchain_trait(trait_type.symbol, typed) {
+    if refuses_impl(trait_type.symbol, typed) {
         return
     }
     trait_decl :: typed.trait_decls[trait_type.symbol.id] else return
@@ -67,9 +69,9 @@ missing_member_detail :: fn(id: AST.ImplDecl, member: string) -> string {
 // T3095: `member` must have its trait method's signature, as `trait_type` gives it
 // (its arguments, then the defaults) with `Self` read as `for_ty` : the same number of
 // parameters, each of the same type, and the same return type. The vtable slot and
-// the direct call both assume this shape. A generic trait method is held to its arity
-// alone, its own type parameters being the impl's to name. A member declared from the
-// trait (a SAM member, an inherited member) has its signature.
+// the direct call both assume this shape. A generic member has as many type parameters
+// as its trait method, which it names as it likes, and asks no more of them. A member
+// declared from the trait (a SAM member, an inherited member) has its signature.
 check_member_signature :: fn(
     member: AST.FnDecl,
     trait_method: AST.FnDecl,
@@ -87,21 +89,28 @@ check_member_signature :: fn(
         diags.push(typecheck_error(.ImplMemberSignatureDiffers, member.name_span, detail))
         return
     }
-    if trait_method.type_params.len() > 0 {
-        return
-    }
-    want :: try_trait_method(trait_type, member.name, typed, for_ty) else return
+    from_trait :: try_trait_method(trait_type, member.name, typed, for_ty)
     got :: typed.impl_method_decl_types[member.id]
-    if want !is FnType || got !is FnType {
+    if from_trait !is FnType || got !is FnType {
         return
     }
+    own :: quantifier_of(member.type_params, typed.resolved)
+    want_own :: from_trait.type_params
+    if own.len() != want_own.len() {
+        detail :: "`${member.name}`: expected ${want_own.len()} type parameter(s), got ${own.len()}"
+        diags.push(typecheck_error(.ImplMemberSignatureDiffers, member.name_span, detail))
+        return
+    }
+    check_member_bounds(member, own, want_own, typed, diags)
+    want :: with_type_params_of(from_trait, own)
     // `want` has no receiver ; `got` keeps the impl's `self`.
     skip :: receiver_count(trait_method)
     for i in 0..<want.params.len() {
         param :: member.params[i + skip]
         have :: got.params[i + skip]
-        // An unknown type on the trait's side is reported at the trait.
-        if want.params[i] !is UnresolvedType && !equals_type(want.params[i], have) {
+        // An unknown type is reported where it is declared.
+        unknown :: want.params[i] is UnresolvedType || have is UnresolvedType
+        if !unknown && !equals_type(want.params[i], have) {
             detail :: "`${member.name}` parameter `${param.name}`: ${expected_got(want.params[i], have)}"
             diags.push(typecheck_error(.ImplMemberSignatureDiffers, param.span, detail))
         }
@@ -110,6 +119,57 @@ check_member_signature :: fn(
         detail :: "`${member.name}` return: ${expected_got(want.return_type, got.return_type)}"
         diags.push(typecheck_error(.ImplMemberSignatureDiffers, member.name_span, detail))
     }
+}
+
+// `signature`, its own type parameters replaced by `own`, one for one.
+with_type_params_of :: fn(signature: FnType, own: TypeParamType[]) -> FnType {
+    if own.is_empty() {
+        return signature
+    }
+    bindings :: Map<i32, Type> {}
+    for i in 0..<own.len() {
+        bindings[signature.type_params[i].symbol.id] = own[i]
+    }
+    return substitute_fn_map(signature, bindings)
+}
+
+// T3095 for each bound of `own`, the type parameters `member` declares, that
+// `from_trait`, its trait method's, do not give: a call through the trait checks the
+// trait's bounds alone.
+check_member_bounds :: fn(
+    member: AST.FnDecl,
+    own: TypeParamType[],
+    from_trait: TypeParamType[],
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    if own.is_empty() {
+        return
+    }
+    given :: Map<i32, Type> {}
+    for i in 0..<own.len() {
+        given[own[i].symbol.id] = from_trait[i]
+    }
+    for i in 0..<own.len() {
+        asked :: typed.type_param_bound_traits[own[i].symbol.id] else continue
+        if asked.integer && !fits_integer_bound(from_trait[i], typed) {
+            diags.push(bound_not_given(member, i, "Int"))
+        }
+        for bound in asked.traits {
+            wanted :: bound_instance(bound, given)
+            if unmet_bound_reason(from_trait[i], wanted, typed) != null {
+                diags.push(bound_not_given(member, i, display_type(bound)))
+            }
+        }
+    }
+}
+
+// T3095 for `bound`, which the type parameter `i` of `member` asks and its trait does
+// not give.
+bound_not_given :: fn(member: AST.FnDecl, i: i64, bound: string) -> Diagnostic {
+    asking :: member.type_params[i]
+    detail :: "`${member.name}` type parameter `${asking.name}`: the trait gives it no bound `${bound}`"
+    return typecheck_error(.ImplMemberSignatureDiffers, asking.span, detail)
 }
 
 // `expected X, got Y` over two types.

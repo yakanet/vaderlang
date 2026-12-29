@@ -1,12 +1,17 @@
-// vader/lower/intrinsic_member: a call to a member of `std/core`'s `Intrinsic` or
-// `Runtime`.
+// vader/lower/intrinsic_member: a call to a member of `std/core`'s `Intrinsic`,
+// `Runtime` or `Scheduler`.
 //
-// The toolchain implements both traits (`lib/std/core/intrinsics.vader`): a
+// The toolchain implements the three (`lib/std/core/`, `intrinsics.vader` and
+// `runtime.vader`): a
 // member has no body, and `Intrinsic.byte_len(s)` calls the member itself. A
 // member of the arrays is the operation the lowering has a node for
 // (`array_member_op`). Any other member a call reaches is surfaced as a bodyless
 // declaration carrying its name, which the bytecode emitter reserves as the
 // import of that service, or replaces by the op that serves it.
+//
+// A WASM component has no runtime to run its threads: there, a member of `Scheduler`
+// is the member of the impl the standard library holds for it
+// (`component_member_call`).
 
 module "vader/lower"
 
@@ -130,6 +135,13 @@ lower_intrinsic_member :: fn(
     trait_sym :: toolchain_trait_declaring(member, ctx.typed) else {
         panic("lower: `${member.name}` is no member of a trait the toolchain implements")
     }
+    if trait_sym.name == TRAIT_SCHEDULER {
+        own_args :: member_type_args(ctx, trait_sym, member, signature)
+        served :: component_member(ctx, trait_sym, member, own_args)
+        if served != null {
+            return build_member_call_or_inline(ctx, served, operands, type, span)
+        }
+    }
     mangled :: intrinsic_instance_name(ctx, trait_sym, member, signature)
     note_member_origin(ctx, mangled, member, trait_sym.name)
     reached :: ReachedIntrinsic { .member = member.name, .signature }
@@ -145,6 +157,18 @@ lower_intrinsic_member :: fn(
         .callee,
         .args = operands,
     }
+}
+
+// The member of `ComponentScheduler` that serves `member`, of the trait `Scheduler`, in
+// a WASM component ; null in any other program.
+component_member :: fn(
+    ctx: FnLowerCtx,
+    scheduler: Symbol,
+    member: FnDecl,
+    own_args: Type[],
+) -> UfcsMember | null {
+    serving :: ctx.project.component_scheduler else return null
+    return resolve_impl_member(ctx, serving, trait_key_of(scheduler), member.name, own_args)
 }
 
 // The types the operation `op` reads its operands at : the copying operations'
@@ -180,11 +204,12 @@ named_array_op :: fn(member: string) -> ArrayOp | null {
     return array_member_op(id)
 }
 
-// Whether `target` names `std/core`'s `Intrinsic` or `Runtime`: its name first,
+// Whether `target` names a trait the toolchain implements: its name first,
 // which spares the lookup on every other method call.
 names_toolchain_trait :: fn(ctx: FnLowerCtx, target: Expr) -> bool {
     ident :: as_ident(target) else return false
-    if ident.name != TRAIT_INTRINSIC && ident.name != TRAIT_RUNTIME {
+    name :: ident.name
+    if name != TRAIT_INTRINSIC && name != TRAIT_RUNTIME && name != TRAIT_SCHEDULER {
         return false
     }
     sym :: resolve_ident(ctx, ident.span) else return false
@@ -211,16 +236,30 @@ intrinsic_instance_name :: fn(
     signature: FnType,
 ) -> string {
     base :: trait_member_mangle(CORE_MODULE, trait_sym.name, member.name)
-    declared :: trait_member_type(trait_sym.id, member, ctx.typed)
-    if declared.type_params.is_empty() {
+    bound :: member_type_args(ctx, trait_sym, member, signature)
+    if bound.is_empty() {
         return base
     }
+    return "${base}${mono_suffix(bound)}"
+}
+
+// The type each type parameter of `member`, of the trait `trait_sym`, takes at the call
+// whose signature is `signature`, in the order they are declared.
+member_type_args :: fn(
+    ctx: FnLowerCtx,
+    trait_sym: Symbol,
+    member: FnDecl,
+    signature: FnType,
+) -> Type[*] {
+    if member.type_params.is_empty() {
+        return []
+    }
+    declared :: trait_member_type(trait_sym.id, member, ctx.typed)
     bindings :: Map<i32, Type> {}
     for i in 0..<declared.params.len() {
         unify_type_param(declared.params[i], signature.params[i], bindings)
     }
-    bound :: declared.type_params.map((p) -> bindings[p.symbol.id] else TY_UNRESOLVED).collect()
-    return "${base}${mono_suffix(bound)}"
+    return declared.type_params.map((p) -> bindings[p.symbol.id] else TY_UNRESOLVED).collect()
 }
 
 /// The members of `trait_decl` a call reached, when the toolchain implements it,

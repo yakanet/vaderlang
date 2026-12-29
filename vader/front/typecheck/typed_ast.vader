@@ -575,6 +575,10 @@ export TypedProgram :: struct {
     /// whose members are called on the trait. Populated once from core by the
     /// orchestrator.
     runtime_symbol: Symbol | null = null
+    /// `std/core`'s `Scheduler` trait symbol: the services that run threads, whose
+    /// members are called on the trait. Populated once from core by the
+    /// orchestrator.
+    scheduler_symbol: Symbol | null = null
     /// The decorators of the compiler `std/core` declares, keyed by name: where a
     /// compiler decorator is written, its declaration says the places it takes.
     /// Populated once from core by the orchestrator.

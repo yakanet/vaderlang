@@ -111,7 +111,11 @@ lowered_entry :: fn(input: DumpInput) -> LoweredEntry {
     // Unless a stage kept it, the evaluated pipeline goes once lowered: its side
     // tables would otherwise stay live at the peak of the bytecode tail. A stage
     // that reads both asks for the pipeline first, so the lowering reuses it.
-    lowering :: lower_to_entry_from(input.pipeline else front_end(input))
+    // A target asked for is dumped as its build lowers it.
+    lowering :: lower_to_entry_from(
+        input.pipeline else front_end(input),
+        component = becomes_component(input.target),
+    )
     input.lowering = lowering
     return lowering
 }

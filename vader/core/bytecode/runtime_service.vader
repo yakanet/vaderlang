@@ -33,18 +33,20 @@ export DuringCall :: enum {
     Suspends,
 }
 
-/// The member of `std/core`'s `Runtime` a variant names, and what a call to it
-/// does.
+/// The member of `std/core`'s `Runtime` or `Scheduler` a variant names, and what a
+/// call to it does.
 export ServiceFacts :: struct {
     member: string
+    /// The trait that declares it.
+    trait_name: string = TRAIT_RUNTIME
     during_call: DuringCall
     /// Whether it drives a thread of the component model, which a WASM module
     /// that calls it imports the built-ins of.
     component_thread: bool = false
 }
 
-/// The members of `std/core`'s `Runtime` (`runtime_service`), each with what may
-/// happen during a call to it.
+/// The members of `std/core`'s `Runtime` and `Scheduler` (`runtime_service`), each
+/// with what may happen during a call to it.
 export RuntimeService :: enum(ServiceFacts) {
     // std/core strings and values: a view, a string and a copy allocate.
     Bytes         { .member = "bytes", .during_call = .MayCollect },
@@ -56,35 +58,32 @@ export RuntimeService :: enum(ServiceFacts) {
     RuntimeCountAllocations { .member = "count_allocations", .during_call = .MayCollect },
     RuntimeStatistic        { .member = "collector_statistic", .during_call = .MayCollect },
     // std/runtime/scheduler. Making a stack, queuing a thread, reading a handle
-    // or a flag, noting a watch: `malloc`, `mmap` and the OS, never the
-    // collector. A cancel suspends nothing: cancelling another thread returns at
+    // or a flag: `malloc`, `mmap` and the OS, never the collector. A cancel suspends nothing: cancelling another thread returns at
     // once, cancelling the running one never returns, and both let the others
     // run.
-    SchedulerSpawn         { .member = "spawn_thread", .during_call = .NothingMoves },
-    SchedulerTakeBack      { .member = "take_back", .during_call = .NothingMoves },
-    SchedulerWorkerCount   { .member = "worker_count", .during_call = .NothingMoves },
-    SchedulerParkCount     { .member = "park_count", .during_call = .NothingMoves },
-    SchedulerPark          { .member = "park", .during_call = .Suspends },
-    SchedulerWake          { .member = "wake", .during_call = .NothingMoves },
-    SchedulerSleepFor      { .member = "sleep_for", .during_call = .Suspends },
-    SchedulerCancel        { .member = "cancel_thread", .during_call = .OthersRun },
-    SchedulerCurrent       { .member = "current_thread", .during_call = .NothingMoves },
-    SchedulerIsCancelled   { .member = "is_cancelled", .during_call = .NothingMoves },
-    SchedulerIsLeaving     { .member = "is_leaving", .during_call = .NothingMoves },
-    SchedulerTaskEnded     { .member = "task_ended", .during_call = .NothingMoves },
-    SchedulerWatchReadable { .member = "watch_readable", .during_call = .NothingMoves },
-    SchedulerWatchExit     { .member = "watch_exit", .during_call = .NothingMoves },
+    SchedulerSpawn         { .member = "spawn_thread", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerTakeBack      { .member = "take_back", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerWorkerCount   { .member = "worker_count", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerParkCount     { .member = "park_count", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerPark          { .member = "park", .trait_name = TRAIT_SCHEDULER, .during_call = .Suspends },
+    SchedulerWake          { .member = "wake", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerSleepFor      { .member = "sleep_for", .trait_name = TRAIT_SCHEDULER, .during_call = .Suspends },
+    SchedulerCancel        { .member = "cancel_thread", .trait_name = TRAIT_SCHEDULER, .during_call = .OthersRun },
+    SchedulerCurrent       { .member = "current_thread", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerIsCancelled   { .member = "is_cancelled", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerIsLeaving     { .member = "is_leaving", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerTaskEnded     { .member = "task_ended", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
     // A worker that waits for the lock of the gates or a mutex counts as stopped, and a
     // collection runs meanwhile; a mutex waited on goes to the old generation
     // first. Neither suspends a thread: no other thread of the worker runs.
-    SchedulerLockGates   { .member = "lock_gates", .during_call = .MayCollect },
-    SchedulerUnlockGates { .member = "unlock_gates", .during_call = .NothingMoves },
-    SchedulerMutexLock   { .member = "mutex_lock", .during_call = .MayCollect },
-    SchedulerMutexUnlock { .member = "mutex_unlock", .during_call = .NothingMoves },
-    SchedulerMutexWait   { .member = "mutex_wait", .during_call = .Suspends },
+    SchedulerLockGates   { .member = "lock_gates", .trait_name = TRAIT_SCHEDULER, .during_call = .MayCollect },
+    SchedulerUnlockGates { .member = "unlock_gates", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerMutexLock   { .member = "mutex_lock", .trait_name = TRAIT_SCHEDULER, .during_call = .MayCollect },
+    SchedulerMutexUnlock { .member = "mutex_unlock", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
+    SchedulerMutexWait   { .member = "mutex_wait", .trait_name = TRAIT_SCHEDULER, .during_call = .Suspends },
     // A thread that waits for a parking lock parks, and the others run.
-    SchedulerParkingLock   { .member = "parking_lock", .during_call = .Suspends },
-    SchedulerParkingUnlock { .member = "parking_unlock", .during_call = .NothingMoves },
+    SchedulerParkingLock   { .member = "parking_lock", .trait_name = TRAIT_SCHEDULER, .during_call = .Suspends },
+    SchedulerParkingUnlock { .member = "parking_unlock", .trait_name = TRAIT_SCHEDULER, .during_call = .NothingMoves },
     // std/task: a channel. Its lock is taken as a mutex's is, and a wait parks;
     // letting the lock go wakes threads, which never collects.
     ChannelAwaitRoom    { .member = "channel_await_room", .during_call = .Suspends },
@@ -100,6 +99,9 @@ export RuntimeService :: enum(ServiceFacts) {
     AtomicStore         { .member = "atomic_store", .during_call = .NothingMoves },
     AtomicAdd           { .member = "atomic_add", .during_call = .NothingMoves },
     AtomicCompareAndSet { .member = "atomic_compare_and_set", .during_call = .NothingMoves },
+    // std/runtime/scheduler: what the next park of a thread also waits for.
+    WatchReadable { .member = "watch_readable", .during_call = .NothingMoves },
+    WatchExit     { .member = "watch_exit", .during_call = .NothingMoves },
     // std/runtime/wait: a read or a write that suspends while another thread runs
     WaitStop { .member = "stop_waiting", .during_call = .NothingMoves },
     WaitFor  { .member = "wait_for", .during_call = .Suspends },
@@ -147,7 +149,7 @@ export RuntimeService :: enum(ServiceFacts) {
     FfiCallFrame { .member = "ffi_call_frame", .during_call = .MayCollect },
 }
 
-/// The member `member` of `std/core`'s `Runtime` ; null for none.
+/// The member `member` of `std/core`'s `Runtime` or `Scheduler` ; null for none.
 ///
 /// @param member  the member's name (`LoweredFnDecl.intrinsic`), `""` for none.
 export runtime_service :: fn(member: string) -> RuntimeService | null =
@@ -167,17 +169,17 @@ export import_service :: fn(is_extern: bool, member: string) -> RuntimeService |
 
 /// The name of the member `service`.
 ///
-/// @param service  a member of `Runtime`.
+/// @param service  a member of `Runtime` or `Scheduler`.
 export service_member :: fn(service: RuntimeService) -> string = ServiceFacts(service).member
 
 /// How a message names the service `service`, as a program writes it:
 /// `Runtime.current_os`.
 ///
-/// @param service  a member of `Runtime`.
+/// @param service  a member of `Runtime` or `Scheduler`.
 export display_service :: fn(service: RuntimeService) -> string =
-    "${TRAIT_RUNTIME}.${service_member(service)}"
+    "${ServiceFacts(service).trait_name}.${service_member(service)}"
 
-// Every member of `Runtime`, by its name.
+// Every member of `Runtime` and `Scheduler`, by its name.
 SERVICES_BY_MEMBER: Map<string, RuntimeService>: @comptime {
     out :: Map<string, RuntimeService> {}
     for service in RuntimeService {

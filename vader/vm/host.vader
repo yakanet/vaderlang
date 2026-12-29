@@ -233,8 +233,8 @@ export dispatch_import :: fn(
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock
         | .ChannelAwaitRoom | .ChannelTryRoom | .ChannelSent | .ChannelAwaitMessage
         | .ChannelTryMessage | .ChannelTaken | .ChannelClose
-        | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
-        | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
+        | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .WatchReadable
+        | .WatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
         return Trap { .message }
     }
@@ -1403,7 +1403,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerSpawn | .SchedulerTakeBack | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null
     .SchedulerWorkerCount | .SchedulerParkCount -> null
     .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving -> null
-    .SchedulerWatchReadable | .SchedulerWatchExit -> null
+    .WatchReadable | .WatchExit -> null
     .SchedulerLockGates | .SchedulerUnlockGates -> null
     .SchedulerTaskEnded -> null
     .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null

@@ -271,11 +271,18 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
     has_main := false
     for [id, loaded] in project.modules {
         entry :: id == project.entry
-        called :: loaded.module.module_name == SCHEDULER_MODULE
+        called: string[]: if loaded.module.module_name == SCHEDULER_MODULE {
+            called_by_name(project.chosen_target)
+        } else {
+            []
+        }
         for file in loaded.module.files {
             for d in file.program.decls {
                 if entry {
                     offered.push_all(offered_by(d))
+                }
+                if d is AST.ImplDecl && (AST.impl_type_name(d) else "") in called {
+                    entries.push_all(d.members.map((m) -> m.id).collect())
                 }
                 if d !is AST.FnDecl {
                     continue
@@ -303,13 +310,13 @@ offered_by :: fn(d: AST.Decl) -> i64[*] {
 }
 
 // Whether the program starts at `d`, as the lowering keeps it: an `@extern`
-// function, a function of the scheduler the compiler calls by itself
-// (`called`), and in the entry, `main` and the tests a load runs.
-is_entry :: fn(d: AST.FnDecl, entry: bool, called: bool, under_test: bool) -> bool {
+// function, a function of the scheduler the compiler calls by itself, named in
+// `called`, and in the entry, `main` and the tests a load runs.
+is_entry :: fn(d: AST.FnDecl, entry: bool, called: string[], under_test: bool) -> bool {
     if AST.has_compiler_decorator(d.decorators, .Extern) {
         return true
     }
-    if called && CALLED_BY_NAME.contains(d.name) {
+    if d.name in called {
         return true
     }
     if !entry {

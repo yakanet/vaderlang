@@ -85,6 +85,12 @@ export host_target :: fn() -> Target = Target { .os = current_os(), .arch = curr
 /// @param target  the target.
 export is_wasm :: fn(target: Target) -> bool = target.arch == .Wasm32
 
+/// Whether a program built for `target` becomes a WASM component, which has no
+/// runtime under it (ADR 0273) ; false without a target, for a program the VM runs.
+///
+/// @param target  the target asked for ; null for none.
+export becomes_component :: fn(target: Target | null) -> bool = target != null && target.is_wasm()
+
 // ---- parsing --------------------------------------------------------------
 
 /// Why a target string could not be read. Carries the offending fragment so the

@@ -634,7 +634,7 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
         | .SchedulerSpawn | .SchedulerTakeBack | .SchedulerWorkerCount | .SchedulerParkCount
         | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor
         | .SchedulerCancel | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving
-        | .SchedulerWatchReadable | .SchedulerWatchExit | .SchedulerLockGates
+        | .WatchReadable | .WatchExit | .SchedulerLockGates
         | .SchedulerUnlockGates | .SchedulerTaskEnded
         | .WaitStop | .WaitFor
         | .AbortPanic | .TargetCurrentOs | .TargetCurrentArch

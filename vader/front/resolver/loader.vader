@@ -32,6 +32,7 @@ import "toolchain/parser"
 import "toolchain/project"
 import "vader/core/symbol"
 import "vader/core/wit"
+import "vader/front/reach"
 import "vader/support/target"
 import "toolchain/span"
 import "toolchain/stage"
@@ -970,7 +971,13 @@ trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[*] {
             .discarded = read.discarded_bodies,
         })
     }
-    reached :: only_reached(units, CALLED_BY_NAME)
+    called: string[*]: []
+    for name in called_by_name(ctx.selected_target) {
+        // A private function is reached from its own module alone.
+        called.push(name)
+        called.push(qualified_name(SCHEDULER_MODULE, name))
+    }
+    reached :: only_reached(units, called)
     out: DeferredModule[*]: []
     for i in 0..<ctx.deferred.len() {
         out.push(DeferredModule {

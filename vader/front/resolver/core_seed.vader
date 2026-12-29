@@ -87,16 +87,32 @@ export LEAVE_GATE :: "leave_gate"
 /// returns, by its name in the scheduler.
 export EXIT_THREADS :: "exit_threads"
 
-/// The functions the compiler calls with no source that writes their name: a
-/// load that keeps only what is reached keeps them.
-export CALLED_BY_NAME: string[]: [
+/// The struct whose impl of `Scheduler` a WASM component runs its threads on, by its
+/// name in the scheduler.
+export COMPONENT_SCHEDULER :: "ComponentScheduler"
+
+// The functions the compiler calls in any program.
+CALLED_BY_NAME: string[]: [
     GATE_OR_NEW,
     RUN_GATED,
     LOCK_GATES,
     UNLOCK_GATES,
     LEAVE_GATE,
-    EXIT_THREADS,
 ]
+
+// What the compiler reaches besides in a program for a WASM target, by name.
+CALLED_IN_COMPONENT: string[]: [EXIT_THREADS, COMPONENT_SCHEDULER]
+
+/// The names of the scheduler the compiler reaches in a program for `target`, with no
+/// source that writes them: a load that keeps only what is reached keeps them.
+///
+/// @param target  the target of the load ; null when it selects none.
+export called_by_name :: fn(target: Target | null) -> string[] {
+    if becomes_component(target) {
+        return [...CALLED_BY_NAME, ...CALLED_IN_COMPONENT]
+    }
+    return CALLED_BY_NAME
+}
 
 // The id of the loaded module declared as `name`.
 find_module_id :: fn(project: LoadedProject, name: string) -> string | null {

@@ -213,10 +213,13 @@ export LoweredEntry :: struct {
 ///                            primitive operation stays a call (`begin_lowering`).
 /// @param build               how the build is made, which `VADER_BUILD` holds.
 /// @param overlay             path -> source text, read before the disk.
+/// @param component           the program becomes a WASM component
+///                            (`begin_lowering`).
 export lower_to_entry_with :: fn(
     file: Path, include_path_flags: string[*], project_root: string | null,
     target: Target | null = null, verify: bool = false, keep_frames: bool = false,
     build: Build = .Debug, overlay: Map<string, string> = Map<string, string> {},
+    component: bool = false,
 ) -> LoweredEntry =
     lower_to_entry_from(
         prepare_evaluated_project_with(
@@ -224,6 +227,7 @@ export lower_to_entry_with :: fn(
         ),
         verify,
         keep_frames,
+        component,
     )
 
 /// Lower an ALREADY-EVALUATED pipeline.
@@ -236,10 +240,13 @@ export lower_to_entry_with :: fn(
 /// @param verify       run the IR verifiers between passes (`--verify`).
 /// @param keep_frames  a call to a function that only forwards to a primitive
 ///                     operation stays a call (`begin_lowering`).
+/// @param component    the program becomes a WASM component (`begin_lowering`),
+///                     rather than run on the VM.
 export lower_to_entry_from :: fn(
     pipeline: EvaluatedPipeline,
     verify: bool = false,
     keep_frames: bool = false,
+    component: bool = false,
 ) -> LoweredEntry {
     entry :: entry_main_name(pipeline.typed, pipeline.loaded.entry)
     // Don't lower a program the front end rejected : feeding the bytecode
@@ -252,7 +259,7 @@ export lower_to_entry_from :: fn(
     lowered :: if any_error_diag(gather_pipeline_diags(pipeline)) {
         new_lowered_project()
     } else {
-        lower_evaluated(pipeline, lower_diags, keep_frames)
+        lower_evaluated(pipeline, lower_diags, keep_frames, component)
     }
     Prof.prof_end(.Lower)
     // Gathered once lowered: a value baked for the lowering reports there.
@@ -277,6 +284,7 @@ lower_evaluated :: fn(
     pipeline: EvaluatedPipeline,
     diags: Diagnostic[*],
     keep_frames: bool,
+    component: bool,
 ) -> LoweredProject {
     lowering :: begin_lowering(
         pipeline.loaded,
@@ -284,7 +292,8 @@ lower_evaluated :: fn(
         pipeline.evaluated,
         diags,
         keep_frames,
-        called_by_compiler(pipeline),
+        called_by_compiler(pipeline, component),
+        component,
     )
     if lowering.awaited.len() > 0 {
         owners :: lowering.awaited.map((constant) -> constant.module).distinct().collect()
@@ -381,14 +390,17 @@ export prepare_cfg_bytecode_from :: fn(
 }
 
 // The functions nothing in `pipeline` calls that the compiler calls by itself:
-// the scheduler's `exit_threads`, which a WASI component's `run` calls once
+// the scheduler's `exit_threads`, which the `run` of a WASM component calls once
 // `main` returns.
-called_by_compiler :: fn(pipeline: EvaluatedPipeline) -> Symbol[*] {
-    view :: pipeline.view
-    if view !is Target || view.os != .Wasi {
+called_by_compiler :: fn(pipeline: EvaluatedPipeline, component: bool) -> Symbol[*] {
+    if !component {
         return []
     }
     id :: find_scheduler_module_id(pipeline.loaded) else return []
+    // An entry is lowered whole.
+    if id == pipeline.loaded.entry {
+        return []
+    }
     scheduler :: pipeline.loaded.modules[id] else return []
     exit :: scheduler.collected.symbols[EXIT_THREADS] else return []
     return [exit]
@@ -406,7 +418,7 @@ starts_component_threads :: fn(lowered: LoweredProject) -> bool {
     return false
 }
 
-// The scheduler's `exit_threads` in `lowered`, which only a WASI component
+// The scheduler's `exit_threads` in `lowered`, which only a WASM component
 // that loads the scheduler lowers (`called_by_compiler`); null when what the
 // program reaches, `reached`, starts no thread, so that there is none to end.
 exit_threads_of :: fn(lowered: LoweredProject, reached: LoweredProject) -> LoweredFnDecl | null {

@@ -289,12 +289,26 @@ export trait_qualified_member :: fn(
 }
 
 /// Whether `trait_sym` is one of the traits the toolchain implements:
-/// `std/core`'s `Intrinsic` or `Runtime`.
+/// `std/core`'s `Intrinsic`, `Runtime` or `Scheduler`.
 ///
 /// @param trait_sym  a trait.
 /// @param typed      any module of the project.
 export is_toolchain_trait :: fn(trait_sym: Symbol, typed: TypedProgram) -> bool =
     is_symbol(typed.intrinsic_symbol, trait_sym) || is_symbol(typed.runtime_symbol, trait_sym)
+        || is_symbol(typed.scheduler_symbol, trait_sym)
+
+/// Whether the module `typed` may not implement `trait_sym`, which the toolchain
+/// implements (`is_toolchain_trait`). The scheduler of the standard library alone
+/// may: it holds the `Scheduler` of a WASM component.
+///
+/// @param trait_sym  the trait of an impl.
+/// @param typed      the module of the impl.
+export refuses_impl :: fn(trait_sym: Symbol, typed: TypedProgram) -> bool {
+    if is_symbol(typed.scheduler_symbol, trait_sym) {
+        return typed.resolved.display_path != SCHEDULER_MODULE
+    }
+    return is_toolchain_trait(trait_sym, typed)
+}
 
 // Whether `known` is `sym`.
 is_symbol :: fn(known: Symbol | null, sym: Symbol) -> bool {
@@ -317,8 +331,8 @@ export toolchain_trait_of :: fn(decl: AST.TraitDecl, typed: TypedProgram) -> Sym
     return sym
 }
 
-/// The trait the toolchain implements that declares `member`, `Intrinsic` or
-/// `Runtime` ; null for a function of neither.
+/// The trait the toolchain implements that declares `member` (`is_toolchain_trait`) ;
+/// null for a function of none.
 ///
 /// @param member  a function.
 /// @param typed   any module of the project.
@@ -328,6 +342,9 @@ export toolchain_trait_declaring :: fn(member: AST.FnDecl, typed: TypedProgram) 
     }
     if declares_member(typed.runtime_symbol, member, typed) {
         return typed.runtime_symbol
+    }
+    if declares_member(typed.scheduler_symbol, member, typed) {
+        return typed.scheduler_symbol
     }
     return null
 }

@@ -29,6 +29,7 @@ import "vader/front/typecheck"
 import "vader/front/comptime"
 Bc :: import "vader/core/bytecode"
 import "vader/core/symbol"
+import "vader/core/types"
 import "vader/core/wit"
 
 /// Lower every module's top-level decls into a `LoweredProject`.
@@ -70,6 +71,8 @@ export Lowering :: struct {
 ///                     program keeps every frame its source writes.
 /// @param roots        functions of a module lowered lazily that the compiler
 ///                     calls by itself, lowered though nothing reaches them.
+/// @param component    the program becomes a WASM component: a member of
+///                     `Scheduler` is the one of the impl the scheduler holds.
 /// @return             the lowering to hand to `finish_lowering`, once the
 ///                     constants of its `awaited` have their value.
 export begin_lowering :: fn(
@@ -79,7 +82,9 @@ export begin_lowering :: fn(
     diags: Diagnostic[],
     keep_frames: bool = false,
     roots: Symbol[] = [],
-) -> Lowering = begin_lowering_of(loaded, typed, evaluated, [], diags, keep_frames, roots)
+    component: bool = false,
+) -> Lowering =
+    begin_lowering_of(loaded, typed, evaluated, [], diags, keep_frames, roots, component)
 
 /// VM-backed-comptime staging variant : lower ONLY the closure reachable from
 /// `eager_modules` (the modules owning `vm_required` @comptime consts) instead
@@ -101,7 +106,7 @@ export lower_project_staged :: fn(
 begin_lowering_of :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: EvaluatedProject,
     eager_modules: string[], diags: Diagnostic[], keep_frames: bool = false,
-    roots: Symbol[] = [],
+    roots: Symbol[] = [], component: bool = false,
 ) -> Lowering {
     // Staging mode narrows the eager (with-body) set from the single entry to
     // `eager_modules`; the whole-project generic-struct materialization is
@@ -110,6 +115,9 @@ begin_lowering_of :: fn(
     project_ctx :: new_lower_project_ctx(evaluated, loaded, typed)
     if !keep_frames {
         find_forwarders(project_ctx)
+    }
+    if component {
+        project_ctx.component_scheduler = component_scheduler_of(loaded)
     }
     // Populate the lowerer's core-symbol cache directly from the std/core
     // module (one seed). Lookups like `find_core_type("Yield", [T])` go
@@ -229,6 +237,15 @@ begin_lowering_of :: fn(
         .project,
         .is_staging,
     }
+}
+
+// `ComponentScheduler`, the struct whose impl of `Scheduler` a WASM component runs ;
+// null when the program does not load the scheduler.
+component_scheduler_of :: fn(loaded: LoadedProject) -> StructType | null {
+    id :: find_scheduler_module_id(loaded) else return null
+    scheduler :: loaded.modules[id] else return null
+    symbol :: scheduler.collected.symbols[COMPONENT_SCHEDULER] else return null
+    return StructType { .symbol, .args = [] }
 }
 
 // Generic-fn instances + non-generic stdlib free fns are MUTUALLY

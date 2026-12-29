@@ -94,7 +94,13 @@ check_entry :: fn(file: Path, include_path_flags: string[*], target: Target | nu
     // the lowering reports in a `@target(.Windows)` body fails the build, so it
     // fails `check`. As for `build`, a program the front end rejected is not
     // lowered.
-    le :: lower_to_entry_with(file, include_path_flags, project_root, target)
+    le :: lower_to_entry_with(
+        file,
+        include_path_flags,
+        project_root,
+        target,
+        component = becomes_component(target),
+    )
     // Diagnostics on STDERR, and stdout stays empty on success: a gate is read by
     // a script before it is read by a person.
     return flush_build_diags(le.pre_diags, le.lower_diags)

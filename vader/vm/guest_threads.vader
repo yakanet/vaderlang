@@ -96,8 +96,8 @@ serve_thread_primitive :: fn(
     .SchedulerWorkerCount -> HostOk { .value = I64Val(1) }
     .SchedulerParkCount -> HostOk { .value = I64Val(park_count()) }
     .SchedulerSleepFor -> on_i64(args[0], origin, "sleep_for", (n) -> sleep_for(n))
-    .SchedulerWatchReadable -> on_i64(args[0], origin, "watch_readable", (n) -> watch_readable(n))
-    .SchedulerWatchExit -> on_i64(args[0], origin, "watch_exit", (n) -> watch_exit(n))
+    .WatchReadable -> on_i64(args[0], origin, "watch_readable", (n) -> watch_readable(n))
+    .WatchExit -> on_i64(args[0], origin, "watch_exit", (n) -> watch_exit(n))
     .WaitStop -> on_i64(args[0], origin, "stop_waiting", (n) -> stop_waiting(n))
     .WaitFor -> serve_wait_for(state, args, origin)
     .SchedulerCancel -> cancel_guest_thread(args[0], origin)

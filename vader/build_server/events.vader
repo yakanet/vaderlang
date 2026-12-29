@@ -221,7 +221,11 @@ export build_events :: fn(session: BuildSession) -> Iterator<BuildEvent> {
             if request.mode == .Prepare || session.target == .None {
                 break
             }
-            lowered :: lower_to_entry_from(pipeline, output.verify)
+            lowered :: lower_to_entry_from(
+                pipeline,
+                output.verify,
+                component = becomes_component(target_of(output)),
+            )
             yield PhaseFrame { .phase = .Lowered }
             if request.mode == .Check {
                 session.diagnostics.push_all(lowered.pre_diags)
