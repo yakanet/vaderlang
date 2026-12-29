@@ -58,12 +58,14 @@ vader run shapes.vader
 
 ## Why Vader
 
-- **Static typing that gets out of the way.** Bidirectional inference means you rarely write a type. `::` binds a constant, `:=` a mutable local: the distinction is the whole ceremony.
-- **Explicit nullability, no exceptions.** There is no implicit `null`: a value is nullable only as an explicit `T | null` union. Errors are values too, returned in a union with the success type. Both are checked (and narrowed) at compile time.
-- **No OOP, no boilerplate.** No classes, no inheritance. UFCS (`a.f(b)` ≡ `f(a, b)`) gives you method-call ergonomics over plain functions and structs.
-- **Metaprogramming without macros.** `@comptime` runs real Vader at compile time: no text substitution, no runtime reflection.
-- **Compiles to fast native code.** A C backend (`vader build`) produces native binaries backed by a precise generational GC; a bytecode VM (`vader run`) executes without a build step. A WebAssembly emitter (`--target=wasi-wasm32`) translates part of the language so far.
-- **Self-hosted, reproducibly.** The compiler is written in Vader and compiles itself to a *byte-for-byte* fixed point. A committed C seed lets any machine with a C compiler rebuild the whole toolchain from source.
+- **One source, every target.** Native binaries for Linux (x86-64, ARM64), Windows (x86-64) and macOS (Apple Silicon), WebAssembly components for WASI (partial so far), and a VM that starts a program at once, in a terminal or in a page.
+- **A compiler you extend.** A build plugin, written in Vader, reads the declarations of your program, reports its own errors on the right line and writes code. No macro language, no second build tool.
+- **Two things at once.** `in_parallel` runs ordinary functions at the same time: there is no `async` to write. A native program uses every core, and two tasks changing the same value is a compile error.
+- **Numbers that know their limits.** `Hour :: Int in 0..=23`: the compiler follows the bounds through the arithmetic.
+- **Decorators and compile time.** `@auto(ToJson, Equals)` writes the boilerplate of a type, `@comptime` runs ordinary Vader during the build.
+- **Unions for every case.** A shape, a missing value (`T | null`), a failure (`string | IOError`): a `match` that forgets one does not compile. There are no exceptions.
+- **The libraries written in C.** Declare a C function with `@extern` and call it like one of yours; the C compiler checks the declaration against the real header.
+- **Self-hosted, reproducibly.** The compiler is written in Vader and compiles itself to the same C, byte for byte. A committed C seed rebuilds it on any machine with a C compiler.
 
 > **Status: hobby project.** The backends run the examples end-to-end but are not battle-tested, treat Vader as an experiment, not a tool to build on yet. The compiler internals (frontend → midir CFG → bytecode → C) are documented in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 

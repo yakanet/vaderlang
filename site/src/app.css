@@ -443,3 +443,24 @@ body:has(.fill) .foot {
 .card p {
 	color: var(--muted);
 }
+
+/* Links to pages, each with a line or two on what it holds. */
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+	gap: var(--s3);
+}
+
+.cards .card {
+	padding: var(--s3) var(--s4);
+}
+
+.cards h3 {
+	margin: 0 0 var(--s1);
+	font-size: var(--step-0);
+}
+
+.cards p {
+	margin: 0;
+	font-size: var(--step--1);
+}

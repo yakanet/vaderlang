@@ -3,6 +3,9 @@
 	import Showcase from '#lib/Showcase.svelte';
 
 	let { data } = $props();
+
+	// The first reasons take the whole width, their text beside what they show.
+	const WIDE = 2;
 </script>
 
 <svelte:head>
@@ -37,9 +40,9 @@
 
 	<section aria-labelledby="why">
 		<h2 id="why">Why Vader</h2>
-		<div class="grid tiles">
-			{#each data.why as tile (tile.id)}
-				<div class="box">
+		<div class="tiles">
+			{#each data.why as tile, i (tile.id)}
+				<div class="box" class:wide={i < WIDE}>
 					<h3>{tile.title}</h3>
 					{@html tile.html}
 				</div>
@@ -54,11 +57,11 @@
 
 	<section aria-labelledby="read-on">
 		<h2 id="read-on">Read on</h2>
-		<div class="grid">
+		<div class="cards">
 			<section class="card">
 				<h3><a href={page_href('tutorial')}>Tutorial</a></h3>
 				<p>
-					The language one construct at a time, each by a short program to change and run in the page.
+					The language one construct at a time, each with a program to change and run in the page.
 				</p>
 			</section>
 			<section class="card">
@@ -141,20 +144,71 @@
 		font-size: var(--step-2);
 		margin: 0 0 var(--s4);
 	}
-	h3 {
+	.box h3 {
 		margin: 0 0 var(--s2);
 		font-size: var(--step-1);
 	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-		gap: var(--s4);
+	/* Its four cards hold on one line. */
+	.cards {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	}
 	.tiles {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+		display: grid;
+		gap: var(--s4);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
 	}
-	.tiles :global(p) {
+	.box {
+		min-width: 0;
+	}
+	.box :global(p) {
+		margin: 0 0 var(--s3);
 		color: var(--muted);
+	}
+	.box :global(pre) {
+		margin-bottom: var(--s3);
+		font-size: var(--step--1);
+	}
+	/* What a program prints is read whole. */
+	.wide > :global(p + pre:not(:last-child)) {
+		white-space: pre-wrap;
+	}
+	.box :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--step--1);
+	}
+	.box :global(:is(th, td)) {
+		padding: var(--s2) var(--s3) var(--s2) 0;
+		border-bottom: var(--hair) solid var(--line);
+		text-align: left;
+		vertical-align: baseline;
+	}
+	.box :global(td:first-child .ic) {
+		white-space: nowrap;
+	}
+	.box > :global(:last-child) {
+		margin-bottom: 0;
+	}
+	.wide {
+		grid-column: 1 / -1;
+		padding: var(--s5);
+	}
+	@media (min-width: 900px) {
+		.wide {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			/* More rows than a text has blocks: the last one takes the height left. */
+			grid-template-rows: repeat(9, auto) 1fr;
+			column-gap: var(--s6);
+			align-items: start;
+		}
+		.wide > :global(*) {
+			grid-column: 1;
+		}
+		.wide > :global(:last-child) {
+			grid-column: 2;
+			grid-row: 1 / -1;
+		}
 	}
 	.toolchain :global(ul) {
 		display: grid;

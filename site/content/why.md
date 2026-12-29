@@ -1,27 +1,182 @@
-## Types you rarely write
+## One source, every target
 
-Inference fills in the types of locals, lambdas and generic calls. `::` binds a constant, `:=` a variable, and that is the whole ceremony.
+Linux, Windows, macOS, WebAssembly: the same source builds for each. Name the target, and build it from the machine you are on, with a C compiler for that target; WebAssembly needs none. While you write, the VM starts the program at once, and it even runs [in this site](/play/).
 
-## No null by accident
+```sh
+vader run .
+vader build --target=linux-arm64 --cc=...
+vader build --target=wasi-wasm32
+```
 
-A value can be null only when its type says so, `T | null`. After `if user == null { return }`, the compiler knows `user` is a `User`.
+[Build for another platform](/docs/command-line/#build-for-another-platform)
 
-## Errors are values
+| Target | What you get |
+|---|---|
+| `linux-x86_64`, `linux-arm64` | a native binary |
+| `darwin-arm64` | a native binary for Apple Silicon |
+| `windows-x86_64` | a native `.exe` |
+| `wasi-wasm32` | a WebAssembly component, no C compiler needed; partial so far, with no network and one core |
+| the VM | the program at once, in a terminal, a debugger or a page |
 
-There are no exceptions. A function that can fail returns a union, `string | IOError`, and the caller handles it like any other value.
+## Teach the compiler your own rules
 
-## Functions, not classes
+Your project has rules the language does not know. Write them as a plugin, in Vader: it reads the declarations of your program, reports its own errors on the right line, and writes the code you would rather not, such as a router out of your `@Route` decorators. No macro language, no second build tool.
 
-There are no classes and no inheritance. `a.f(b)` calls `f(a, b)`, so any function reads like a method of its first argument.
+```text
+[app/main.vader:3:1] error[H6004] build driver reported a problem: `point` needs a capital
+```
 
-## Compile time, not macros
+[Write a build plugin](/docs/build-plugins/)
 
-`@comptime` runs ordinary Vader during the build and keeps what it computes: tables, constants, checks.
+```vader norun
+// Struct names start with a capital, or nothing builds.
+Capitalised implements BuildPlugin {
+    on_module :: fn(self, ctx: BuildContext, msg: TypecheckedMessage) -> void {
+        for d in msg.declarations.filter_is<AST.StructDecl>() {
+            if d.name[0..<1].to_upper() != d.name[0..<1] {
+                ctx.report(d.name_span, "`${d.name}` needs a capital")
+            }
+        }
+    }
+}
 
-## C without glue
+build :: fn(args: string[]) -> i32 {
+    ctx :: new_build_context(args)
+    ctx.add_entry("app", "app/main.vader")
+    ctx.use(Capitalised {})
+    return ctx.emit_native()
+}
+```
 
-An `@extern` declares a C function in Vader, and the compiler writes each call. A resource freed twice stops the program before C runs.
+## Do two things at once
 
-## Written in Vader
+`in_parallel` runs functions at the same time and hands back their results. They are ordinary functions: there is no `async` or `await` to write. A native program uses every core of the machine, and if two tasks change the same value, [the compiler stops you](/tutorial/tasks/).
 
-The compiler compiles itself, to the same C byte for byte, and a C compiler is enough to rebuild it from the seed in the repository.
+```vader
+# module "main"
+# import "std/console"
+# import "std/task"
+# import "std/time"
+load :: fn(page: string) -> string {
+    sleep(1.seconds())      // a slow download
+    return "${page} loaded"
+}
+
+main :: fn() -> i32 {
+    // Both at once: one second, not two.
+    [a, b] :: in_parallel(() -> load("home"), () -> load("news"))
+    println("${a}, ${b}")
+    return 0
+}
+```
+
+```text
+home loaded, news loaded
+```
+
+## Numbers that know their limits
+
+Give a number its bounds, and the compiler follows them through the arithmetic. An hour cannot be 24, and no test has to say so.
+
+```vader norun
+Hour :: Int in 0..=23
+
+next :: fn(h: Hour) -> Hour = (h + 1) % 24
+
+late :: fn(h: Hour) -> Hour = h + 1
+// error: expected Hour, got 1..=24
+```
+
+## Leave the boilerplate to decorators
+
+`@auto` writes the JSON, the comparison and the display of a type from its fields. [Declare your own](/tutorial/declaring-a-decorator/), and a trait or a plugin reads them.
+
+```vader
+# module "main"
+# import "std/console"
+# import "json"
+@auto(ToJson, Equals, Display)
+User :: struct {
+    @json_name("user_id")
+    id: i64
+    name: string
+    @json_skip
+    password: string
+}
+#
+# main :: fn() -> i32 {
+#     println(User { .id = 7, .name = "Ada", .password = "secret" }.to_json())
+#     return 0
+# }
+```
+
+```text
+{"user_id":7,"name":"Ada"}
+```
+
+## Do the work before the program starts
+
+`@comptime` runs ordinary Vader during the build and keeps the result: a table, a parsed file, a check. What fails there fails the build, not your users.
+
+```vader
+# module "main"
+# import "std/console"
+# import "std/iter"
+primes_below :: fn(limit: i64) -> i64[*] {
+    found: i64[*]: []
+    for n in 2..<limit {
+        if found.all_match(p -> n % p != 0) {
+            found.push(n)
+        }
+    }
+    return found
+}
+
+PRIMES :: @comptime primes_below(30)
+#
+# main :: fn() -> i32 {
+#     println("${PRIMES}")
+#     return 0
+# }
+```
+
+```text
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+```
+
+## Forget a case, and it does not compile
+
+A shape, a missing user, a failed read: one tool says them all, the union. The compiler knows which cases are left, so neither a null nor an error slips through.
+
+```vader norun
+load :: fn(path: string) -> Config | IOError | null { ... }
+
+match c :: load("app.json") {
+    is Config  -> start(c)
+    is IOError -> println(c.msg)
+}
+// error: variant null is not covered
+```
+
+## Use the libraries written in C
+
+Databases, graphics, compression: much of what a program needs exists in C. Say which function you want, and call it like one of yours. The [SQLite](/docs/samples/sqlite_query/) and [raylib](/docs/samples/raylib_sprite/) samples do just that.
+
+```vader
+# module "main"
+# import "std/console"
+// The math library of C, and its `cbrt` function.
+MATH: CLibrary: CLibrary { .headers = ["<math.h>"] }
+
+@extern(MATH, "cbrt")
+cube_root :: fn(x: f64) -> f64
+
+main :: fn() -> i32 {
+    println("${cube_root(27.0)}")    // C computes it
+    return 0
+}
+```
+
+```text
+3.0
+```

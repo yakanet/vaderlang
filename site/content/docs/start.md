@@ -10,6 +10,14 @@ Download the archive for your system from the [download page](/download/), extra
 
 The folder holds everything `vader` needs: keep it whole, and add it to your `PATH`. `vader run` needs nothing else, unless the program [calls a C library](/docs/calling-c/) of its own; `vader build` also needs a C compiler (clang or gcc). You can also [build Vader from source](/download/#build-from-source) with a C compiler alone.
 
+Then let `vader` check its own setup:
+
+```sh
+vader doctor
+```
+
+It says whether the library, the C compiler and the tools of a WebAssembly build are found, and where. Run it again whenever a build fails for no clear reason.
+
 ## Your first program
 
 Save this as `hello.vader`, in a folder of its own:
@@ -57,7 +65,11 @@ The extensions for [VS Code](https://github.com/yakanet/vaderlang/tree/main/edit
 
 ## Read on
 
-- [The tutorial](/tutorial/): the language one construct at a time, each with a program to change and run in the page.
-- [The playground](/play/): whole programs to start from, or an empty file.
-- [The language reference](/docs/reference/): its rules, chapter by chapter.
-- [The library reference](/lib/): every module the toolchain ships.
+- [Tutorial](/tutorial/)
+  The language one construct at a time, each with a program to change and run in the page.
+- [Playground](/play/)
+  Whole programs to start from, or an empty file.
+- [Language reference](/docs/reference/)
+  Its rules, chapter by chapter.
+- [Library](/lib/)
+  Every module the toolchain ships.

@@ -40,6 +40,19 @@ function link_html_attributes(href) {
 	return attributes;
 }
 
+/**
+ * A list item that opens with a link on a line of its own: that link, and what the lines
+ * after it say of the page ; null for any other.
+ * @param {import('marked').Tokens.ListItem} item
+ */
+function card_of(item) {
+	const [text] = item.tokens;
+	if (item.tokens.length !== 1 || !('tokens' in text)) return null;
+	const [link, ...about] = text.tokens ?? [];
+	if (link?.type !== 'link' || !about[0]?.raw.startsWith('\n')) return null;
+	return { link, about };
+}
+
 const markdown = new Marked({
 	extensions: [reference],
 	renderer: {
@@ -48,6 +61,15 @@ const markdown = new Marked({
 		},
 		link(token) {
 			return `<a ${link_html_attributes(token.href)}>${this.parser.parseInline(token.tokens)}</a>`;
+		},
+		// A list of links, each with what it leads to, is a row of cards.
+		list(token) {
+			const cards = token.items.map(card_of).filter((card) => card !== null);
+			if (cards.length < token.items.length) return false;
+			const inline = (/** @type {Token[]} */ tokens) => this.parser.parseInline(tokens);
+			return `<div class="cards">${cards
+				.map(({ link, about }) => `<section class="card"><h3>${inline([link])}</h3><p>${inline(about)}</p></section>`)
+				.join('')}</div>\n`;
 		},
 		...code_renderers,
 		code(token) {

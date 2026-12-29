@@ -296,7 +296,7 @@ for (const name of PAGES) {
 	test(`the programs of ${name} print what the page says`, async () => {
 		const programs = await page.evaluate(`fetch(${JSON.stringify(`${site.url}/${name}/`)})
 			.then((response) => response.text())
-			.then((html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.program')].map((program) => ({
+			.then((html) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.program:has(> .try)')].map((program) => ({
 				hash: new URL(program.querySelector('.try').href).hash,
 				output: program.nextElementSibling?.matches('pre') ? program.nextElementSibling.textContent : null
 			})))`);

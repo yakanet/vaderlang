@@ -17,7 +17,7 @@
 			{#each group.links as { href, label, about } (href)}
 				<section class="card">
 					<h3><a {href}>{label}</a></h3>
-					<div class="about">{about}</div>
+					<p class="about">{about}</p>
 				</section>
 			{/each}
 		</div>
@@ -36,18 +36,6 @@
 		margin: var(--s6) 0 var(--s3);
 		font-size: var(--step-1);
 	}
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-		gap: var(--s3);
-	}
-	.card {
-		padding: var(--s3) var(--s4);
-	}
-	h3 {
-		margin: 0 0 var(--s1);
-		font-size: var(--step-0);
-	}
 	/* Two lines say what a page is about: the page says the rest. */
 	.about {
 		display: -webkit-box;
@@ -55,7 +43,5 @@
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		overflow: hidden;
-		font-size: var(--step--1);
-		color: var(--muted);
 	}
 </style>

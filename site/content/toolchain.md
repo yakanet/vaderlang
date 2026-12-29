@@ -4,4 +4,5 @@
 - `vader fmt`: formats the sources; it has no configuration.
 - `vader doc`: writes the API reference of a project, and with `-o` a site like the [Library](/lib/), which needs Node.js.
 - `vader new`: starts a [project](/docs/project/).
+- `vader doctor`: checks the installation, the C compiler and the environment.
 - `vader lsp` and `vader dap`: the language server and the debugger that the VS Code and IntelliJ extensions run.
