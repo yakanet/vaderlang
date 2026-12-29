@@ -62,11 +62,11 @@ export ERROR_DIRECTORY: u32: 267
 // ---- process --------------------------------------------------------------
 
 /// `nStdHandle` selectors: standard output.
-export STD_OUTPUT_HANDLE: u32: 4294967285
+export STD_OUTPUT_HANDLE: u32: u32(i32(-11))
 /// See `STD_OUTPUT_HANDLE`: standard error.
-export STD_ERROR_HANDLE: u32: 4294967284
+export STD_ERROR_HANDLE: u32: u32(i32(-12))
 /// See `STD_OUTPUT_HANDLE`: standard input.
-export STD_INPUT_HANDLE: u32: 4294967286
+export STD_INPUT_HANDLE: u32: u32(i32(-10))
 
 /// `GetStdHandle`. The handle is the system's, which the process does not close.
 /// A child inherits one through `Startupinfow`.
@@ -303,7 +303,7 @@ export FILE_END: u32: 2
 
 /// What `set_file_pointer` answers on failure, and for a position whose low
 /// half has every bit set: `get_last_error` is then 0 on success.
-export INVALID_SET_FILE_POINTER: u32: 4294967295
+export INVALID_SET_FILE_POINTER: u32: u32(i32(-1))
 
 /// `SetFilePointer`. Moves the position of `h_file` by a 64-bit distance given
 /// as two halves, and gives the new position back the same way.
@@ -422,7 +422,7 @@ export FILE_ATTRIBUTE_READONLY: u32: 1
 /// it, a link or another kind (`IO_REPARSE_TAG_NAME_SURROGATE` tells them apart).
 export FILE_ATTRIBUTE_REPARSE_POINT: u32: 1024
 /// What `get_file_attributes_w` returns for a path it cannot query.
-export INVALID_FILE_ATTRIBUTES: u32: 4294967295
+export INVALID_FILE_ATTRIBUTES: u32: u32(i32(-1))
 
 /// `GetFileAttributesW`. `INVALID_FILE_ATTRIBUTES` when the path cannot be
 /// queried, which is how existence is tested, there being no `access` here.
@@ -615,7 +615,7 @@ export MAXIMUM_WAIT_OBJECTS: i64: 64
 export WAIT_TIMEOUT: u32: 258
 
 /// `WAIT_FAILED`: the wait failed, `get_last_error` says why.
-export WAIT_FAILED: u32: 4294967295
+export WAIT_FAILED: u32: 0xFFFF_FFFF
 
 /// `WaitForMultipleObjects`: the task parks until one of the searches is
 /// signalled or the time runs out, and the other tasks run.
@@ -640,7 +640,7 @@ export STARTF_USESTDHANDLES: u32: 256
 export WAIT_OBJECT_0: u32: 0
 
 /// `INFINITE`: a wait with no timeout.
-export INFINITE: u32: 4294967295
+export INFINITE: u32: 0xFFFF_FFFF
 
 /// `CREATE_UNICODE_ENVIRONMENT`: the environment block `create_process_w` takes
 /// is UTF-16.
