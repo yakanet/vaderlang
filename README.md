@@ -98,29 +98,7 @@ Inspect any compilation stage with [`vader dump`](#dump-stages), or emit textual
 
 ## Install
 
-Each release publishes prebuilt archives for macOS arm64 (Apple Silicon), Linux x64 and Windows x64, listed on the [download page](https://vaderlang.broutin.dev/download/) with how to install them. Until the first release, [build from source](#build-from-source).
-<!---
-Prebuilt archives ship the `vader` binary alongside the stdlib, the C runtime, and the Vader sources it loads at runtime. Extract anywhere, then run `vader` directly (or add the folder to your `PATH`).
-
-```sh
-# macOS arm64 (Apple Silicon: Intel Macs are not supported)
-tar -xzf vader-darwin-arm64.tar.gz && ./vader-darwin-arm64/vader --version
-
-# Linux x64
-tar -xzf vader-linux-x64.tar.gz && ./vader-linux-x64/vader --version
-
-# Windows x64 (Explorer-extractable .zip; Windows 10+ ships tar natively)
-tar -xf vader-windows-x64.zip && vader-windows-x64\vader.exe --version
-```
-
-The prebuilt `vader` is the native self-hosted compiler, built from the committed C seed (see [Build from source](#build-from-source)) and packaged as a self-contained bundle, it loads `lib/` (the namespaces it ships: `std/`, `toolchain/` and the libraries) and `runtime/c/` from next to itself, so keep the extracted folder intact. If you would rather move the binary on its own, set `VADER_HOME` to the extracted folder: it takes precedence over the search beside the binary.
-
-On macOS, Gatekeeper blocks the unsigned binary on first launch: strip the quarantine attribute:
-
-```sh
-xattr -d com.apple.quarantine ./vader-darwin-arm64/vader
-```
--->
+Each release publishes prebuilt archives for macOS arm64 (Apple Silicon), Linux x64 and Windows x64, listed on the [download page](https://vaderlang.broutin.dev/download/) with how to install them. To work on Vader itself, [build it from source](#build-from-source).
 
 ## Build from source
 

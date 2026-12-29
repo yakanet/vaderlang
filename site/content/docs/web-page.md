@@ -22,6 +22,7 @@ Hello from Vader!
 ```
 
 ```sh
+mkdir public
 vader build --target=browser-wasm32 --out=public/app.wasm main.vader
 ```
 
