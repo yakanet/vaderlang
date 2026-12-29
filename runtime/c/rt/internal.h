@@ -228,6 +228,12 @@ static void vader_gc_blocking(void (*op)(void* arg), void* arg, vader_os_lock_t*
 /* Stop here if another worker collects, letting go of `held` meanwhile, a
  * lock the caller holds, or NULL (`vader_gc_blocking`). */
 static void vader_gc_safepoint(vader_os_lock_t* held);
+/* Between two calls of C into a library, its first worker counts as stopped: C holds
+ * no value of the heap, and may stay away for good while the other workers collect.
+ * `vader_gc_leave_to_c` once a call ends, `vader_gc_return_from_c` as the next one
+ * begins. */
+static void vader_gc_leave_to_c(void);
+static void vader_gc_return_from_c(void);
 /* Stop every other worker for good, for a trap of the calling one, which then
  * runs alone and collects alone until it aborts. A worker that traps after
  * another one stops for good itself. */
@@ -560,6 +566,11 @@ static void vader_scheduler_shield(bool shielded);
 
 /* Make what the relay of `@c_blocking` calls needs, as the scheduler starts. */
 static void vader_relay_start(void);
+
+/* ---- library.c ----------------------------------------------------------- */
+
+/* Whether the program is a library, in a process C started. */
+static bool vader_library_hosted(void);
 
 /* ---- os_posix.c, os_windows.c -------------------------------------------- */
 

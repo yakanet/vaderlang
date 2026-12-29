@@ -1,0 +1,240 @@
+// tools/cli_tests/published/published: `vader build --emit=library`, and the C programs
+// that call what it writes.
+//
+// `tests/fixtures/published/` holds the libraries and the programs. A host with no C
+// compiler checks only the refusals.
+
+module "tools/cli_tests/published"
+
+import "std/abort"
+import "std/path"
+import "std/process"
+import "std/target"
+import "std/testing"
+import "tools/cli_tests/cli"
+
+FIXTURES :: "tests/fixtures/published"
+
+// Build the library `name` of the fixtures with `flags` into `dir`, and the C program
+// `host` against it. The path of the program.
+linked_host :: fn(dir: string, name: string, host: string, flags: string[]) -> string {
+    library_of(dir, "${FIXTURES}/${name}.vader", name, flags)
+    return linked(dir, ["${FIXTURES}/${host}.c", "${dir}/lib${name}.a"], host)
+}
+
+// Build `source` into `dir` as the library `name`.
+library_of :: fn(dir: string, source: string, name: string, flags: string[]) -> void {
+    argv :: ["build", "--emit=library", ...flags, "--out=${dir}/${name}", source]
+    must_succeed(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
+}
+
+must_succeed :: fn(ran: ProcessResult | ProcessError) -> void {
+    done :: succeeded(ran)
+    if done is ProcessError {
+        panic(done.message())
+    }
+}
+
+// Link `inputs`, C files and archives, into the program `name` of `dir`, which also holds
+// the headers. The path of the program.
+linked :: fn(dir: string, inputs: string[], name: string) -> string {
+    program :: executable_path("${dir}/${name}")
+    argv :: [
+        host_cc(), "-std=gnu11", "-Wall", "-Werror", "-I", dir, ...inputs, "-lm", "-lpthread", "-o",
+        program,
+    ]
+    must_succeed(run_command(argv, RunOptions { .timeout = LONG_TIMEOUT }))
+    return program
+}
+
+// Whether the libraries built here show the names of the runtime: clang hides none on
+// Windows.
+shows_every_name :: fn() -> bool {
+    banner :: ran_of(run_command([host_cc(), "--version"])).stdout
+    return current_os() == .Windows && "clang" in banner
+}
+
+// The mistakes `host.c` makes, and the stop of each.
+MISTAKES: [string, string][]: [
+    ["early", "C called `count` before it started the library"],
+    ["thread", "C called `count` from another thread than the one that started the library"],
+    ["null", "C called `greet` with a `name` that is NULL"],
+    ["variant", "C called `next_color` with a `color` that is no variant of its enum"],
+    ["char", "C called `upper` with a `c` that is no Unicode character"],
+    ["bytes", "C called `reversed` with a `bytes` that has a length and no bytes"],
+]
+
+check_shapes :: fn(name: string, flags: string[]) -> void {
+    if !has_cc() {
+        return
+    }
+    host :: linked_host(scratch_dir(name), "shapes", "host", flags)
+    ran :: ran_of(run_command([host]))
+    assert_eq(ran.stderr, "")
+    assert("every call answered" in ran.stdout, ran.stdout)
+    // A collection at each allocation: what a bridge holds must be a root.
+    stressed :: RunOptions { .env = [["VADER_GC_STRESS", "1"]], .timeout = LONG_TIMEOUT }
+    must_succeed(run_command([host], stressed))
+    for [mistake, message] in MISTAKES {
+        stopped :: ran_of(run_command([host, mistake]))
+        assert(message in stopped.stderr, "${mistake}: ${stopped.stderr}")
+    }
+}
+
+@test
+test_c_calls_every_function_of_a_debug_library :: fn() -> void = check_shapes("published_debug", [])
+
+@test
+test_c_calls_every_function_of_a_release_library :: fn() -> void =
+    check_shapes("published_release", ["--release"])
+
+@test
+test_the_tasks_of_a_library_go_on_while_c_is_away :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    host :: linked_host(scratch_dir("published_tasks"), "background", "background", ["--release"])
+    // One worker runs a task only during a call.
+    options :: RunOptions { .env = [["VADER_THREADS", "4"]], .timeout = LONG_TIMEOUT }
+    ran :: ran_of(run_command([host], options))
+    assert("the tasks ended" in ran.stdout, "${ran.stdout}${ran.stderr}")
+}
+
+@test
+test_one_program_holds_two_libraries :: fn() -> void {
+    if !has_cc() || shows_every_name() {
+        return
+    }
+    dir :: scratch_dir("published_two")
+    for name in ["left", "right"] {
+        source :: """
+            module "main"
+
+            Tally :: struct { calls: i32 = 0 }
+
+            @singleton
+            tally :: fn() -> Tally = Tally {}
+
+            @published
+            ${name} :: fn(text: string) -> string {
+                tally().calls += 1
+                return "${name} \${text} \${tally().calls}"
+            }
+            """
+        write_files(dir, [["${name}/${name}.vader", source]])
+        library_of(dir, "${dir}/${name}/${name}.vader", name, [])
+    }
+    write_files(dir, [["both.c", """
+        #include "left.h"
+        #include "right.h"
+        #include <stdio.h>
+
+        int main(void) {
+            left_start();
+            right_start();
+            left("a");
+            printf("%s, %s", left("b"), right("c"));
+            return 0;
+        }
+        """]])
+    program :: linked(dir, ["${dir}/both.c", "${dir}/libleft.a", "${dir}/libright.a"], "both")
+    assert_eq(ran_of(run_command([program])).stdout, "left b 2, right c 1")
+}
+
+@test
+test_a_library_starts_by_its_main_and_gives_its_code :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    dir :: scratch_dir("published_main")
+    write_files(dir, [["app.vader", """
+        module "main"
+
+        main :: fn(args: string[]) -> i32 = i32(args.len()) + 3
+
+        @published
+        nothing :: fn() -> void {}
+        """], ["host.c", """
+        #include "app.h"
+
+        int main(void) {
+            return app_start();
+        }
+        """]])
+    library_of(dir, "${dir}/app.vader", "app", [])
+    program :: linked(dir, ["${dir}/host.c", "${dir}/libapp.a"], "host")
+    assert(ran_of(run_command([program])).exit == 3, "the start gives the code of `main`")
+}
+
+// ---- what a library refuses -------------------------------------------------
+
+// The stderr of a build of `source` as a library, which must fail.
+refused :: fn(name: string, source: string, flags: string[] = []) -> string {
+    file :: scratch_source("published_${name}", "module \"main\"\n\n${source}\n")
+    out :: "--out=${Path(file).parent()}/app"
+    ran :: ran_of(run_vader(["build", "--emit=library", ...flags, out, file]))
+    assert(ran.exit != 0, "${name} is refused")
+    return ran.stderr
+}
+
+@test
+test_a_library_that_publishes_nothing_is_refused :: fn() -> void {
+    said :: refused("nothing", "main :: fn() -> i32 = 0")
+    assert("publishes nothing: write `@published` above the functions C calls" in said, said)
+}
+
+@test
+test_a_type_with_no_form_in_c_is_refused :: fn() -> void {
+    array :: refused("array", "@published\ntotal :: fn(all: i32[]) -> i32 = all[0]")
+    assert("`total` takes `all`: no array but one of `u8` has a form in C yet" in array, array)
+    tuple :: refused("tuple", "@published\npair :: fn() -> [i32, i32] = [1, 2]")
+    assert("a tuple has no form in C, write a struct" in tuple, tuple)
+}
+
+@test
+test_two_things_of_one_name_in_the_header_are_refused :: fn() -> void {
+    said :: refused("names", """
+        Pair :: struct<T> { a: T }
+
+        @published
+        first :: fn(p: Pair<i32>, q: Pair<i64>) -> i32 = p.a
+        """)
+    assert("the header would name `Pair` a struct and another one" in said, said)
+}
+
+@test
+test_a_word_of_c_names_no_function :: fn() -> void {
+    said :: refused("word", "@published\ndouble :: fn(x: i32) -> i32 = x * 2")
+    assert("C cannot call a function `double`" in said, said)
+}
+
+@test
+test_a_library_for_a_page_is_refused :: fn() -> void {
+    said :: refused("page", "@published\none :: fn() -> i32 = 1", ["--target=browser-wasm32"])
+    assert("makes a library for C, and `browser-wasm32` runs none" in said, said)
+}
+
+@test
+test_a_function_another_module_publishes_is_refused :: fn() -> void {
+    dir :: scratch_dir("published_far")
+    write_files(dir, [
+        ["vader.json", "{ \"name\": \"far\", \"entries\": { \"app\": \"src/main.vader\" } }"],
+        ["src/main.vader", """
+            module "far"
+
+            import "far/util"
+
+            @published
+            near :: fn() -> i32 = help()
+            """],
+        ["src/util/util.vader", """
+            module "far/util"
+
+            @published
+            export help :: fn() -> i32 = 1
+            """],
+    ])
+    ran :: ran_of(run_vader(["build", "--emit=library", dir]))
+    said :: "only the module of the program's entry publishes functions"
+    assert(said in ran.stderr, ran.stderr)
+}

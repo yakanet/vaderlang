@@ -21,7 +21,7 @@ import "vader/support/target"
 /// What a build asks for, read once from the `vader build` flags or from the
 /// request a driver received.
 export BuildRequest :: struct {
-    /// `executable`, `c` or `bytecode-text`.
+    /// `executable`, `library`, `c` or `bytecode-text`.
     emit:          string = "executable"
     /// The output, or `""` to derive it from the entry; `-` streams C to stdout.
     out:           string = ""
@@ -70,12 +70,14 @@ export prepare_program :: fn(file: Path, request: BuildRequest) -> CfgBytecode =
             build = build_for(request.release),
             overlay = request.overlay,
             component = becomes_component(target_of(request)),
+            library = request.emit == LIBRARY,
         ),
         file,
         wants_debug(request),
         request.verify,
         marks_proven_bounds(request),
         request.verify_bounds,
+        request.emit == LIBRARY,
     )
 
 /// Carry an already-lowered entry to the bytecode of the artefact `request`
@@ -97,6 +99,7 @@ export prepare_program_from :: fn(
         request.verify,
         marks_proven_bounds(request),
         request.verify_bounds,
+        request.emit == LIBRARY,
     )
 
 // Whether the bytecode keeps its per-op debug table: a debug build's C keeps
@@ -119,24 +122,36 @@ export target_of :: fn(request: BuildRequest) -> Target = request.target else ho
 target_os :: fn(request: BuildRequest) = target_of(request).os
 
 /// Whether the artefact `request` asks for goes through a C compiler: an
-/// executable does, except a WASM module, which the WASM emitter writes itself.
+/// executable does, except a WASM module, which the WASM emitter writes itself, and a
+/// library for C.
 ///
 /// @param request  the emit kind and the target.
 export needs_c_compiler :: fn(request: BuildRequest) -> bool =
-    request.emit == "executable" && !target_of(request).is_wasm()
+    request.emit == LIBRARY || request.emit == "executable" && !target_of(request).is_wasm()
+
+/// The artefact C links: `BuildRequest.emit` for an archive and its header.
+export LIBRARY :: "library"
 
 /// What keeps a prepared program from being emitted or run, its diagnostics
-/// aside: a program without `main` has nothing to start at, unless its host calls the
-/// functions it publishes.
+/// aside: an executable without `main` has nothing to start at, unless its host calls the
+/// functions it publishes, and a library that publishes nothing has nothing to call.
 ///
 /// @param b     the program.
 /// @param file  its entry source, which the problem names.
+/// @param emit  the artefact (`BuildRequest.emit`).
 /// @return      the problem, worded to follow the command's name, or null.
-export entry_problem :: fn(b: CfgBytecode, file: Path) -> string | null {
+export entry_problem :: fn(b: CfgBytecode, file: Path, emit: string = "executable") -> string | null {
+    if emit == LIBRARY {
+        return library_problem(b, file)
+    }
     if b.entry != "" || b.called.serve != "" {
         return null
     }
-    return "`${file.to_native()}` declares no `main`, the function a program starts at"
+    missing :: "`${file.to_native()}` declares no `main`, the function a program starts at"
+    if b.published.is_empty() {
+        return missing
+    }
+    return "${missing}; `vader build --emit=${LIBRARY}` lets C call the functions it publishes"
 }
 
 /// Write the artefact `request` asks for, and end the program in the build log
@@ -196,6 +211,9 @@ write_program :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildReques
             "vader build: wrote ${linked.binary.to_native()} (and ${linked.c_file.to_native()})",
         )
         return 0
+    }
+    if resolved.emit == LIBRARY {
+        return build_library(b, file, stem, resolved)
     }
     if resolved.emit == "c" {
         if split {

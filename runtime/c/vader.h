@@ -68,8 +68,9 @@
  * optimisation must not inline a small body and drop the symbol, and on Windows
  * the name must reach the EXE's export table: `GetProcAddress` reads that, and
  * a plain global is absent from it. POSIX needs only the first half, since
- * `dlopen(NULL)` exposes the global scope. */
-#if defined(_WIN32)
+ * `dlopen(NULL)` exposes the global scope. A library for C (`VADER_LIBRARY`) runs
+ * no interpreter, and hides these names with the rest of the runtime. */
+#if defined(_WIN32) && !defined(VADER_LIBRARY)
 #  define VADER_HOST_EXPORT __attribute__((used, noinline, dllexport))
 #else
 #  define VADER_HOST_EXPORT __attribute__((used, noinline))
@@ -681,6 +682,36 @@ void vader_ffi_callback_first_escape(void);
  * when the calling thread is not one of the program's, which has no heap to
  * allocate in. */
 void vader_callback_check_thread(const char* name);
+
+/* What the functions of a library built for C run around the Vader ones
+ * (`vader/emit/c/library.vader`). `function` is the name C calls. */
+
+/* The start of the library, run by its first call: whether this one is, and the
+ * calling thread then becomes the main thread of the program. */
+bool vader_library_starts(void);
+/* The end of the start, `main` having returned `code`; `code` again. */
+int vader_library_started(int code);
+/* The exit code of the start, for a call after the first. */
+int vader_library_start_code(void);
+/* Around each call. A trap when the library is not started, or when the caller is
+ * not the thread that started it. */
+void vader_library_enter(const char* function);
+void vader_library_leave(void);
+
+/* What C gives, as Vader holds it: a trap when it is not a value of the type.
+ * `name` is the argument, or the field of one. */
+vader_string_t vader_library_string(const char* text, const char* function, const char* name);
+vader_array_t* vader_library_bytes(uint32_t type_index, uint32_t element_tag, const uint8_t* data,
+                                   size_t len, const char* function, const char* name);
+uint32_t vader_library_char(uint32_t code_point, const char* function, const char* name);
+/* A variant of an enum of `count`, by its rank. */
+uint32_t vader_library_rank(uint32_t rank, uint32_t count, const char* function, const char* name);
+
+/* What C receives: a copy it frees by `vader_library_free`. An array of no byte
+ * gives NULL. */
+const char* vader_library_text(vader_string_t s);
+const uint8_t* vader_library_data(vader_array_t* bytes, size_t* len);
+void vader_library_free(const void* memory);
 
 /* The callbacks of the VM (`vader/vm/callbacks.vader`). A pool of C functions at
  * fixed addresses, `VADER_VM_CALLBACK_SLOTS` returning a word and as many a

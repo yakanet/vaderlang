@@ -628,6 +628,9 @@ export CFGProject :: struct {
     trait_membership: Map<i32, string[*]>
     /// Mirrors `LoweredProject.dispatched_instances`.
     dispatched_instances: Map<string, string>
+    /// The functions code outside the program calls, by mangle: each keeps the
+    /// signature it is declared with (`vader/midir/value_return`).
+    called_by_host: string[*] = []
 }
 
 export CFGModule :: struct {

@@ -1,7 +1,7 @@
 // vader/front/typecheck/published: what a program publishes to its host.
 //
-// The host of a program, a web page, calls the functions under `@published`. Their
-// types cross as WIT types, derived here from the Vader ones (`host_form`): a struct
+// The host of a program, a web page or a C program, calls the functions under
+// `@published`. Their types cross as WIT types, derived here from the Vader ones (`host_form`): a struct
 // is a record, `T | null` an option, an array a list, and a field or an enum variant
 // keeps its name as written. The check refuses what no host can call, whatever the
 // target, and the lowering takes from the same derivation the types of the imports the
@@ -301,7 +301,7 @@ is_plain_name :: fn(name: string) -> bool {
 // for a host that calls the program knows which module is the entry: a check may load a
 // program from any of its modules.
 entry_fault :: fn(project: LoadedProject, id: string) -> string | null {
-    if id == project.entry || !serves_its_host(project.chosen_target) {
+    if id == project.entry || !project.called_by_host {
         return null
     }
     return "only the module of the program's entry publishes functions"

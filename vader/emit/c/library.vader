@@ -1,0 +1,803 @@
+// vader/emit/c/library: a program C calls: the header of the functions it publishes,
+// and the C function behind each.
+//
+// `vader build --emit=library` writes both. The types of the header come from the WIT
+// types of the published functions (`vader/front/typecheck/published.vader`), the
+// conversions from those and the bytecode types of the Vader functions, walked
+// together. The bridge of a function enters the program, builds the arguments in the
+// heap, calls the Vader function and copies its result out: C never holds an address of
+// the heap. runtime/c/rt/library.c holds what the bridges call.
+
+module "vader/emit/c"
+
+import "std/abort"
+import "std/ascii"
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "vader/core/bytecode"
+import "vader/core/wit"
+import "vader/emit/c/ast"
+import "vader/support/text"
+
+/// A function a program publishes, as a library exposes it.
+export LibraryFunction :: struct {
+    /// The name C calls it by.
+    name: string
+    /// The mangle of the Vader function.
+    function: string
+    type: WitFunction
+}
+
+/// What the library of a program exposes to C.
+export LibraryInterface :: struct {
+    /// What `app_start` and the other names the compiler adds begin with: `app`.
+    prefix: string
+    functions: LibraryFunction[*]
+    /// The text of the header.
+    header: string
+    /// How the unit of the bridges includes the header.
+    include: string
+}
+
+/// Why a program makes no library.
+export NoLibrary :: struct {
+    reason: string
+}
+
+NoLibrary implements Error -> self.reason
+
+/// The interface of a library, its header written.
+///
+/// @param m          the program.
+/// @param functions  the functions it publishes.
+/// @param name       the name of the library, `app` for `libapp.a`.
+/// @param include    how the unit of the bridges includes the header.
+/// @error            `NoLibrary` when a function takes or returns a type C has no form
+///                   for, or when two things of the header would take one name.
+export library_interface :: fn(
+    m: BytecodeModule,
+    functions: LibraryFunction[*],
+    name: string,
+    include: string,
+) -> LibraryInterface | NoLibrary {
+    prefix :: c_prefix(name)
+    names :: HeaderNames { .prefix }
+    for kept in [start_name(prefix), free_name(prefix)] {
+        names.taken[kept] = Named { .what = "a function of every library", .identity = kept }
+    }
+    for f in functions {
+        named :: names.take_function(f)
+        if named != null {
+            return named
+        }
+    }
+    prototypes :: StringBuilder {}
+    for f in functions {
+        signature :: signature_of(m, f)
+        for [p, i] in f.type.params.indexed() {
+            problem :: names.declare(m.types, p.type, signature.param_types[i])
+            if problem != null {
+                return NoLibrary { .reason = "`${f.name}` takes `${p.name}`: ${problem.reason}" }
+            }
+        }
+        result :: f.type.result
+        if result != null {
+            problem :: names.declare(m.types, result, bc_single_result_type(signature))
+            if problem != null {
+                return NoLibrary {
+                    .reason = "`${f.name}` returns what C cannot receive: ${problem.reason}"
+                }
+            }
+        }
+        prototypes.append("\n")
+        if result != null && holds_memory(result) {
+            prototypes.append("/* ${freed_by_caller(result, prefix)} */\n")
+        }
+        prototypes.append("${prototype_of(f, prefix)};\n")
+    }
+    return LibraryInterface {
+        .prefix,
+        .functions,
+        .header = header_text(name, prefix, names.types.to_string(), prototypes.to_string()),
+        .include,
+    }
+}
+
+/// The C names `library` shows: the rest of its object is hidden.
+///
+/// @param library  what the program exposes.
+export library_symbols :: fn(library: LibraryInterface) -> string[*] = [
+    start_name(library.prefix),
+    free_name(library.prefix),
+    ...library.functions.map((f) -> f.name),
+]
+
+start_name :: fn(prefix: string) -> string = "${prefix}_start"
+
+free_name :: fn(prefix: string) -> string = "${prefix}_free"
+
+signature_of :: fn(m: BytecodeModule, f: LibraryFunction) -> BcSignature {
+    index :: function_named(m, f.function)
+        else panic("library: `${f.function}` is not in the bytecode")
+    return m.functions[index].signature
+}
+
+// `name` as the start of a C identifier: `my-app` gives `my_app`.
+c_prefix :: fn(name: string) -> string {
+    out :: StringBuilder {}
+    if name == "" || is_digit_byte(name.byte_at(0)) {
+        out.append("_")
+    }
+    for c in name {
+        if c < '\u{80}' && is_ident_byte(u8(c)) {
+            out.append_char(c)
+        } else {
+            out.append("_")
+        }
+    }
+    return out.to_string()
+}
+
+// ---- the types of the header ----------------------------------------------
+
+// What the header declares so far.
+HeaderNames :: struct {
+    prefix: string
+    taken: Map<string, Named> = Map<string, Named> {}
+    /// The declarations of the types, a type after those it holds.
+    types: StringBuilder = StringBuilder {}
+}
+
+// What a name of the header stands for.
+Named :: struct {
+    /// How a message says it: `a struct`.
+    what: string
+    /// Tells apart two things of one kind.
+    identity: string
+}
+
+// Give `name` to `thing`: whether it is new to the header, and must be declared.
+take :: fn(names: HeaderNames, name: string, thing: Named) -> bool | NoLibrary {
+    held :: names.taken[name] else {
+        names.taken[name] = thing
+        return true
+    }
+    if held.what == thing.what && held.identity == thing.identity {
+        return false
+    }
+    other :: if held.what == thing.what { "another one" } else { held.what }
+    return NoLibrary { .reason = "the header would name `${name}` ${thing.what} and ${other}" }
+}
+
+// Give `name` to `thing`, whether it is new or not; why it cannot be.
+reserve :: fn(names: HeaderNames, name: string, thing: Named) -> NoLibrary | null {
+    taken :: names.take(name, thing)
+    return if taken is NoLibrary { taken } else { null }
+}
+
+// Take the name of a function, or say why it cannot have it.
+take_function :: fn(names: HeaderNames, f: LibraryFunction) -> NoLibrary | null {
+    if is_c_reserved(f.name) || f.name == "main" {
+        return NoLibrary {
+            .reason = "C cannot call a function `${f.name}`: give it another name, "
+                + "`@published(\"...\")`",
+        }
+    }
+    return names.reserve(f.name, Named { .what = "a published function", .identity = f.function })
+}
+
+// Declare what `t` needs before it is named, itself included. `type_index` is the
+// bytecode type that holds it, which tells apart two structs of one name.
+declare :: fn(
+    names: HeaderNames, types: BcType[], t: WitType, type_index: i32,
+) -> NoLibrary | null = match t {
+    is WitScalar -> null
+    is WitEnum -> names.declare_enum(t)
+    is WitRecord -> names.declare_struct(types, t, type_index)
+    is WitList -> names.declare_bytes(t)
+    is WitOption -> names.declare_optional(types, t, type_index)
+    is WitTuple -> NoLibrary { .reason = "a tuple has no form in C, write a struct" }
+    is WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource | WitHandle | WitAlias
+        | WitUnsupported -> NoLibrary { .reason = "a `${wit_type_text(t)}` has no form in C" }
+}
+
+declare_enum :: fn(names: HeaderNames, t: WitEnum) -> NoLibrary | null {
+    thing :: Named { .what = "an enum", .identity = t.cases.join(" ") }
+    fresh :: names.take(t.name, thing) else return fresh
+    if !fresh {
+        return null
+    }
+    names.types.append("\ntypedef enum ${t.name} {\n")
+    for c in t.cases {
+        variant :: "${t.name}_${c}"
+        as_variant :: Named { .what = "a variant of an enum", .identity = variant }
+        named :: names.reserve(variant, as_variant)
+        if named != null {
+            return named
+        }
+        names.types.append("    ${variant},\n")
+    }
+    names.types.append("} ${t.name};\n")
+    return null
+}
+
+declare_struct :: fn(
+    names: HeaderNames, types: BcType[], t: WitRecord, type_index: i32,
+) -> NoLibrary | null {
+    if is_c_reserved(t.name) {
+        return NoLibrary { .reason = "`${t.name}` is a word of C, name the struct otherwise" }
+    }
+    thing :: Named { .what = "a struct", .identity = bc_struct_name(types, type_index) }
+    fresh :: names.take(t.name, thing) else return fresh
+    if !fresh {
+        return null
+    }
+    members :: StringBuilder {}
+    for f in t.fields {
+        problem :: names.declare(types, f.type, field_type_index(types, type_index, f.name))
+        if problem != null {
+            return problem
+        }
+        members.append("    ${c_form(f.type, names.prefix)} ${member_name(f.name)};\n")
+    }
+    names.types.append("\ntypedef struct ${t.name} {\n${members.to_string()}} ${t.name};\n")
+    return null
+}
+
+declare_bytes :: fn(names: HeaderNames, t: WitList) -> NoLibrary | null {
+    if !is_bytes(t) {
+        return NoLibrary { .reason = "no array but one of `u8` has a form in C yet" }
+    }
+    name :: c_form(t, names.prefix)
+    thing :: Named { .what = "the bytes of an array", .identity = name }
+    fresh :: names.take(name, thing) else return fresh
+    if fresh {
+        names.types.append("""
+
+            /* `len` bytes at `data`, which is NULL when there are none. */
+            typedef struct ${name} {
+                const uint8_t* data;
+                size_t len;
+            } ${name};
+            """)
+        names.types.append("\n")
+    }
+    return null
+}
+
+declare_optional :: fn(
+    names: HeaderNames, types: BcType[], t: WitOption, type_index: i32,
+) -> NoLibrary | null {
+    problem :: names.declare(types, t.value, present_type(types, type_index))
+    if problem != null || is_string(t.value) {
+        return problem
+    }
+    name :: c_form(t, names.prefix)
+    value :: c_form(t.value, names.prefix)
+    thing :: Named { .what = "an optional value", .identity = value }
+    fresh :: names.take(name, thing) else return fresh
+    if fresh {
+        names.types.append("""
+
+            /* `value` counts only when `present` is true. */
+            typedef struct ${name} {
+                bool present;
+                ${value} value;
+            } ${name};
+            """)
+        names.types.append("\n")
+    }
+    return null
+}
+
+// The variant beside `null` of the union at `type_index`.
+present_type :: fn(types: BcType[], type_index: i32) -> i32 {
+    union :: types[type_index]
+    if union is BcUnion {
+        for v in union.variants {
+            row :: types[v]
+            if !(row is BcScalar && row.val == .Null) {
+                return v
+            }
+        }
+    }
+    panic("library: the type ${type_index} is no `T | null`")
+}
+
+field_type_index :: fn(types: BcType[], type_index: i32, name: string) -> i32 {
+    for f in bc_struct_fields(types, type_index) {
+        if f.name == name {
+            return f.type_index
+        }
+    }
+    panic("library: `${bc_struct_name(types, type_index)}` has no field `${name}`")
+}
+
+is_string :: fn(t: WitType) -> bool = t is WitScalar && t == .String
+
+is_bytes :: fn(t: WitType) -> bool {
+    if t is WitList {
+        element :: t.element
+        return element is WitScalar && element == .U8
+    }
+    return false
+}
+
+// The C type of `t` in the header, the same whichever way the value goes.
+c_form :: fn(t: WitType, prefix: string) -> string = match t {
+    is WitScalar -> scalar_form(t)
+    is WitEnum   -> t.name
+    is WitRecord -> t.name
+    is WitList   -> "${prefix}_bytes"
+    is WitOption -> optional_form(t.value, prefix)
+    is WitTuple | WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource | WitHandle
+        | WitAlias | WitUnsupported -> panic("library: `${wit_type_text(t)}` has no form in C")
+}
+
+scalar_form :: fn(s: WitScalar) -> string = match s {
+    .Bool   -> "bool"
+    .S8     -> "int8_t"
+    .U8     -> "uint8_t"
+    .S16    -> "int16_t"
+    .U16    -> "uint16_t"
+    .S32    -> "int32_t"
+    .U32    -> "uint32_t"
+    .S64    -> "int64_t"
+    .U64    -> "uint64_t"
+    .F32    -> "float"
+    .F64    -> "double"
+    .Char   -> "uint32_t"
+    .String -> "const char*"
+}
+
+// A string has an address to lack: NULL stands for `null`.
+optional_form :: fn(value: WitType, prefix: string) -> string {
+    if is_string(value) {
+        return "const char*"
+    }
+    return "${prefix}_optional_${optional_suffix(value, prefix)}"
+}
+
+optional_suffix :: fn(value: WitType, prefix: string) -> string = match value {
+    is WitScalar -> if value == .Char { "char" } else { scalar_form(value).trim_suffix("_t") }
+    is WitList -> "bytes"
+    is WitEnum | WitRecord -> c_form(value, prefix)
+    is WitOption | WitTuple | WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource
+        | WitHandle | WitAlias | WitUnsupported ->
+        panic("library: `${wit_type_text(value)}` is never optional")
+}
+
+// Whether a value of `t` holds memory its receiver frees.
+holds_memory :: fn(t: WitType) -> bool = match t {
+    is WitScalar -> is_string(t)
+    is WitList -> true
+    is WitOption -> holds_memory(t.value)
+    is WitRecord -> t.fields.any_match((f) -> holds_memory(f.type))
+    is WitEnum | WitTuple | WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource
+        | WitHandle | WitAlias | WitUnsupported -> false
+}
+
+freed_by_caller :: fn(result: WitType, prefix: string) -> string {
+    free :: free_name(prefix)
+    if is_string(result) || result is WitOption && is_string(result.value) {
+        return "Free the result with `${free}`."
+    }
+    if is_bytes(result) {
+        return "Free the `data` of the result with `${free}`."
+    }
+    return "Free each string and each `data` of the result with `${free}`."
+}
+
+// The words of C++ that are none of C: a member or a parameter under one would keep the
+// header out of a C++ program.
+CPP_WORDS: string[]: [
+    "and", "bool", "catch", "class", "delete", "explicit", "export", "false", "friend", "mutable",
+    "namespace", "new", "not", "operator", "or", "private", "protected", "public", "template",
+    "this", "throw", "true", "try", "typename", "using", "virtual", "xor",
+]
+
+member_name :: fn(name: string) -> string {
+    if is_c_reserved(name) || name in CPP_WORDS {
+        return "${name}_"
+    }
+    return name
+}
+
+prototype_of :: fn(f: LibraryFunction, prefix: string) -> string {
+    params :: f.type.params.map((p) -> spaced(c_form(p.type, prefix), member_name(p.name))).collect()
+    list :: if params.is_empty() { "void" } else { params.join(", ") }
+    return "${spaced(result_form(f, prefix), f.name)}(${list})"
+}
+
+spaced :: fn(type: string, name: string) -> string = "${type} ${name}"
+
+result_form :: fn(f: LibraryFunction, prefix: string) -> string {
+    result :: f.type.result else return "void"
+    return c_form(result, prefix)
+}
+
+header_text :: fn(name: string, prefix: string, types: string, prototypes: string) -> string {
+    guard :: "${prefix.to_upper()}_H"
+    return """
+        /* The functions of the library `${name}`, written by `vader build --emit=library`. */
+        #ifndef ${guard}
+        #define ${guard}
+
+        #include <stdbool.h>
+        #include <stddef.h>
+        #include <stdint.h>
+
+        #ifdef __cplusplus
+        extern "C" {
+        #endif
+
+        /* Start the library, once, before any other call: run its `main`, if it has one,
+         * and return the exit code. Every other call is then made from the same thread. */
+        int ${start_name(prefix)}(void);
+
+        /* Free what a function of the library returned. NULL is ignored. */
+        void ${free_name(prefix)}(const void* memory);
+        ${types}${prototypes}
+        #ifdef __cplusplus
+        }
+        #endif
+
+        #endif
+
+        """
+}
+
+// ---- the bridges ----------------------------------------------------------
+
+/// The C functions of `library`: its start, its `free`, and one bridge per published
+/// function, in place of the `main` of an executable.
+///
+/// @param ctx            the emit context of the program.
+/// @param printer        receives them.
+/// @param entry_mangled  the `main` the start runs, `""` for none.
+/// @param library        what the program exposes.
+emit_library :: fn(
+    ctx: EmitCtx, printer: CPrinter, entry_mangled: string, library: LibraryInterface,
+) -> void {
+    printer.print_section(CSection {
+        .comment = ["The functions C calls."],
+        .items = [CInclude { .path = library.include }],
+    })
+    printer.print_item(start_function(ctx, entry_mangled, library.prefix))
+    printer.print_item(CFunction {
+        .signature = CSignature {
+            .result = "void",
+            .name = free_name(library.prefix),
+            .parameters = [CParameter { .type = "const void*", .name = "memory" }],
+        },
+        .body = CBlock { .body = [perform("vader_library_free", [verbatim("memory")])] },
+    })
+    for f in library.functions {
+        printer.print_item(bridge_of(ctx, f, library.prefix))
+    }
+}
+
+start_function :: fn(ctx: EmitCtx, entry_mangled: string, prefix: string) -> CFunction {
+    again :: CBlock { .body = [CReturn { .value = call("vader_library_start_code", []) }] }
+    body: CStatement[*]: [
+        CIf {
+            .condition = CUnary { .operator = "!", .operand = call("vader_library_starts", []) },
+            .then_block = again,
+        },
+    ]
+    body.push_all(runtime_start(ctx))
+    push_entry_run(ctx, entry_mangled, body)
+    return CFunction {
+        .signature = CSignature { .result = "int", .name = start_name(prefix) },
+        .body = CBlock { .body },
+    }
+}
+
+// Append the end of the start to `out`: `main` runs, and gives its code.
+push_entry_run :: fn(ctx: EmitCtx, entry_mangled: string, out: CStatement[*]) -> void {
+    entry :: if entry_mangled == "" { null } else { entry_function_index(ctx.module, entry_mangled) }
+    if entry == null {
+        out.push(returning("vader_library_started", [number(0)]))
+        return
+    }
+    function :: ctx.module.functions[entry]
+    arguments: CExpression[*]: []
+    if function.signature.params.len() == 1 {
+        arguments.push(argv_argument(ctx, function.signature, number(0), NULL_POINTER))
+    }
+    push_exit_of(function, arguments, "vader_library_started", out)
+}
+
+// A bridge being written: the function, and what its arguments take of the heap.
+Bridge :: struct {
+    types: BcType[*]
+    prefix: string
+    name: string
+    /// The locals that hold an object built for the call, each a root while the next
+    /// one is allocated.
+    objects: string[*] = []
+}
+
+bridge_of :: fn(ctx: EmitCtx, f: LibraryFunction, prefix: string) -> CFunction {
+    signature :: signature_of(ctx.module, f)
+    b :: Bridge {
+        .types = ctx.module.types,
+        .prefix,
+        .name = f.name,
+    }
+    built: CStatement[*]: []
+    parameters: CParameter[*]: []
+    arguments: CExpression[*]: []
+    for [p, i] in f.type.params.indexed() {
+        given :: Given { .value = verbatim("a${i}"), .name = p.name }
+        parameters.push(CParameter { .type = c_form(p.type, prefix), .name = "a${i}" })
+        arguments.push(b.taken(p.type, signature.param_types[i], given, built))
+    }
+    body: CStatement[*]: [perform("vader_library_enter", [text_literal(f.name)])]
+    b.push_rooted(body)
+    body.push_all(built)
+    run :: call(sanitise(f.function), arguments)
+    result :: f.type.result
+    if result == null {
+        body.push(CExpressionStatement { .expression = run })
+        b.pop_rooted(body)
+        body.push(perform("vader_library_leave", []))
+    } else {
+        b.push_result(result, bc_single_result_type(signature), run, body)
+    }
+    return CFunction {
+        .signature = CSignature {
+            .result = result_form(f, prefix),
+            .name = f.name,
+            .parameters,
+        },
+        .body = CBlock { .body },
+    }
+}
+
+text_literal :: fn(text: string) -> CExpression = verbatim(c_string_lit(text))
+
+// Declare the locals that hold the objects of the call, and make them roots.
+push_rooted :: fn(b: Bridge, out: CStatement[*]) -> void {
+    if b.objects.is_empty() {
+        return
+    }
+    for name in b.objects {
+        out.push(declaration("void*", name, NULL_POINTER))
+    }
+    roots :: b.objects.map((name) -> address_of(verbatim(name))).collect()
+    out.push(array_declaration("void*", "argument_roots", roots))
+    out.push(perform(
+        "VADER_GC_PUSH_RAW",
+        [verbatim("arguments"), verbatim("argument_roots"), number(b.objects.len())],
+    ))
+}
+
+pop_rooted :: fn(b: Bridge, out: CStatement[*]) -> void {
+    if !b.objects.is_empty() {
+        out.push(perform("VADER_GC_POP_FRAME", [verbatim("arguments")]))
+    }
+}
+
+// ---- what C gives ---------------------------------------------------------
+
+// A value C gave: its expression, and the argument or the field that holds it, which a
+// trap names.
+Given :: struct {
+    value: CExpression
+    name: string
+}
+
+member_of :: fn(
+    value: CExpression, member: string,
+) -> CExpression = CMember { .base = value, .member }
+
+// The Vader value of what C gave, held as the slot at `type_index`. What it takes of
+// the heap is allocated by the statements added to `out`; the expression itself
+// allocates nothing.
+taken :: fn(
+    b: Bridge, t: WitType, type_index: i32, given: Given, out: CStatement[*],
+) -> CExpression = match t {
+    is WitScalar -> b.taken_scalar(t, given)
+    is WitEnum -> cast(
+        c_type_for_val_bare(val_type_of_field(b.types, type_index)),
+        b.checked("vader_library_rank", [cast("uint32_t", given.value), unsigned(t.cases.len())], given),
+    )
+    is WitList -> b.taken_bytes(type_index, given, out)
+    is WitRecord -> b.taken_struct(t, type_index, given, out)
+    is WitOption -> b.taken_optional(t, type_index, given, out)
+    is WitTuple | WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource | WitHandle
+        | WitAlias | WitUnsupported -> panic("library: `${wit_type_text(t)}` has no form in C")
+}
+
+// A call of the runtime that stops the program when C gave no value of the type.
+checked :: fn(b: Bridge, callee: string, arguments: CExpression[], given: Given) -> CExpression =
+    call(callee, [...arguments, text_literal(b.name), text_literal(given.name)])
+
+taken_scalar :: fn(b: Bridge, t: WitScalar, given: Given) -> CExpression = match t {
+    .String -> b.checked("vader_library_string", [given.value], given)
+    .Char   -> b.checked("vader_library_char", [given.value], given)
+    .Bool | .S8 | .U8 | .S16 | .U16 | .S32 | .U32 | .S64 | .U64 | .F32 | .F64 -> given.value
+}
+
+// A new local for an object of the heap.
+object_local :: fn(b: Bridge) -> CExpression {
+    name :: "v${b.objects.len()}"
+    b.objects.push(name)
+    return verbatim(name)
+}
+
+taken_bytes :: fn(b: Bridge, type_index: i32, given: Given, out: CStatement[*]) -> CExpression {
+    held :: held_type(b.types, type_index)
+    into :: b.object_local()
+    from :: [
+        unsigned(i64(held)),
+        unsigned(i64(array_element_tag(b.types, held))),
+        member_of(given.value, "data"),
+        member_of(given.value, "len"),
+    ]
+    out.push(CAssign { .target = into, .value = b.checked("vader_library_bytes", from, given) })
+    return into
+}
+
+// The objects of the fields come first: the struct is then the last one allocated, and
+// takes its fields before anything can move them.
+taken_struct :: fn(
+    b: Bridge, t: WitRecord, type_index: i32, given: Given, out: CStatement[*],
+) -> CExpression {
+    fields: CStatement[*]: []
+    into :: b.object_local()
+    c_type :: struct_c_name(bc_struct_name(b.types, type_index))
+    for f in t.fields {
+        held :: Given {
+            .value = member_of(given.value, member_name(f.name)),
+            .name = "${given.name}.${f.name}",
+        }
+        value :: b.taken(f.type, field_type_index(b.types, type_index, f.name), held, out)
+        fields.push(CAssign { .target = field_of(into, c_type, f.name), .value })
+    }
+    out.push(CAssign { .target = into, .value = gc_allocation(c_type) })
+    out.push(perform("vader_obj_header_init", [into, unsigned(i64(type_index))]))
+    out.push_all(fields)
+    return into
+}
+
+field_of :: fn(object: CExpression, c_type: string, name: string) -> CExpression = CMember {
+    .base = CParenthesized { .inner = cast("${c_type}*", object) },
+    .member = field_c_name(name),
+    .arrow = true,
+}
+
+taken_optional :: fn(
+    b: Bridge, t: WitOption, type_index: i32, given: Given, out: CStatement[*],
+) -> CExpression {
+    present :: present_type(b.types, type_index)
+    if is_string(t.value) {
+        text :: b.taken(t.value, present, given, out)
+        return null_or(given.value, box_expr(text, .String, present))
+    }
+    inner :: Given { .value = member_of(given.value, "value"), .name = given.name }
+    building: CStatement[*]: []
+    value :: b.taken(t.value, present, inner, building)
+    there :: member_of(given.value, "present")
+    if val_type_of_field(b.types, type_index) == .Ref {
+        // The local stays NULL, which is `null`, when C gives nothing.
+        out.push(CIf { .condition = there, .then_block = CBlock { .body = building } })
+        return value
+    }
+    return CParenthesized {
+        .inner = CConditional {
+            .condition = there,
+            .then_value = box_expr(value, val_type_of_field(b.types, present), present),
+            .else_value = call("vader_box_null", []),
+        },
+    }
+}
+
+// ---- what C receives ------------------------------------------------------
+
+// Append the call `run`, the copy of its result for C, and the way out. The result is
+// a root while it is copied, reached through its local each time.
+push_result :: fn(
+    b: Bridge, t: WitType, type_index: i32, run: CExpression, out: CStatement[*],
+) -> void {
+    class :: val_type_of_field(b.types, type_index)
+    out.push(declaration(c_type_for_val_bare(class), "result", run))
+    b.pop_rooted(out)
+    frame :: root_result(class, out)
+    start :: if t is WitScalar | WitEnum { null } else { initializer_list([number(0)]) }
+    out.push(declaration(c_form(t, b.prefix), "given", start))
+    b.give(t, type_index, verbatim("result"), verbatim("given"), out)
+    if frame != null {
+        out.push(perform("VADER_GC_POP_FRAME", [verbatim(frame)]))
+    }
+    out.push(perform("vader_library_leave", []))
+    out.push(CReturn { .value = verbatim("given") })
+}
+
+// Make the local `result` a root when it may hold an object: the name of its frame, null
+// when it needs none.
+root_result :: fn(class: ValType, out: CStatement[*]) -> string | null {
+    if class == .Ref {
+        out.push(array_declaration("void*", "result_roots", [address_of(verbatim("result"))]))
+        out.push(perform(
+            "VADER_GC_PUSH_RAW",
+            [verbatim("returned"), verbatim("result_roots"), number(1)],
+        ))
+        return "returned"
+    }
+    if class == .Any {
+        out.push(perform("VADER_GC_PUSH1", [verbatim("result")]))
+        return "__frame"
+    }
+    return null
+}
+
+// Append the copy of `value`, held as the slot at `type_index`, into the C place
+// `target`, which is zero.
+give :: fn(
+    b: Bridge, t: WitType, type_index: i32, value: CExpression, target: CExpression, out: CStatement[*],
+) -> void {
+    match t {
+        is WitScalar -> {
+            copied :: if t == .String { call("vader_library_text", [value]) } else { value }
+            out.push(CAssign { .target, .value = copied })
+        }
+        is WitEnum -> out.push(CAssign { .target, .value = cast(t.name, value) })
+        is WitList -> {
+            len :: address_of(member_of(target, "len"))
+            data :: call("vader_library_data", [cast("vader_array_t*", value), len])
+            out.push(CAssign { .target = member_of(target, "data"), .value = data })
+        }
+        is WitRecord -> {
+            c_type :: struct_c_name(bc_struct_name(b.types, type_index))
+            for f in t.fields {
+                field :: field_type_index(b.types, type_index, f.name)
+                place :: member_of(target, member_name(f.name))
+                b.give(f.type, field, field_of(value, c_type, f.name), place, out)
+            }
+        }
+        is WitOption -> b.give_optional(t, type_index, value, target, out)
+        is WitTuple | WitResult | WitStream | WitFuture | WitVariant | WitFlags | WitResource | WitHandle
+            | WitAlias | WitUnsupported -> panic("library: `${wit_type_text(t)}` has no form in C")
+    }
+}
+
+give_optional :: fn(
+    b: Bridge, t: WitOption, type_index: i32, value: CExpression, target: CExpression, out: CStatement[*],
+) -> void {
+    present :: present_type(b.types, type_index)
+    bare :: val_type_of_field(b.types, type_index) == .Ref
+    there :: if bare {
+        binary(.NotEqual, value, NULL_POINTER)
+    } else {
+        binary(.NotEqual, member_of(value, "tag"), verbatim("VADER_BOX_TAG_NULL"))
+    }
+    held :: if bare { value } else { unbox_expr(value, val_type_of_field(b.types, present)) }
+    copying: CStatement[*]: []
+    if is_string(t.value) {
+        b.give(t.value, present, held, target, copying)
+    } else {
+        copying.push(CAssign { .target = member_of(target, "present"), .value = verbatim("true") })
+        b.give(t.value, present, held, member_of(target, "value"), copying)
+    }
+    out.push(CIf { .condition = there, .then_block = CBlock { .body = copying } })
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_the_prefix_of_a_library_is_an_identifier :: fn() -> void {
+    assert_eq(c_prefix("my-app"), "my_app")
+    assert_eq(c_prefix("2d"), "_2d")
+}
+
+@test
+test_a_member_named_by_a_word_of_cpp_takes_another_name :: fn() -> void {
+    assert_eq(member_name("class"), "class_")
+    assert_eq(member_name("size"), "size")
+}

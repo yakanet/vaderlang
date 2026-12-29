@@ -115,6 +115,11 @@ cmd_build :: fn(args: string[]) -> i32 {
     }
     no_split :: parsed.bool_flag("no-split")
     seed_targets :: seed_target_list(seed_flag, no_split) else return 2
+    if emit == LIBRARY && build_target != null && is_wasm(build_target) {
+        eprintln("vader build: `--emit=${LIBRARY}` makes a library for C, and "
+            + "`${build_target}` runs none")
+        return 2
+    }
     if run && emit != "executable" {
         eprintln("vader ${RUN_COMMAND}: `--emit=${emit}` produces no program to run")
         return 2
@@ -388,19 +393,20 @@ build_virt :: fn(file: Path, stem: Path, request: BuildRequest) -> i32 {
 prepared_program :: fn(file: Path, request: BuildRequest, command: string) -> CfgBytecode | null {
     b :: prepare_program(file, request)
     write_expanded(b, file, request.project_root)
-    if !ready_to_emit(b, command, file) {
+    if !ready_to_emit(b, command, file, request.emit) {
         return null
     }
     return b
 }
 
 // Whether a prepared program may be emitted or run: no error among its
-// diagnostics, which print either way, and an entry point (`entry_problem`).
-ready_to_emit :: fn(b: CfgBytecode, command: string, file: Path) -> bool {
+// diagnostics, which print either way, and what the artefact `emit` starts at
+// (`entry_problem`).
+ready_to_emit :: fn(b: CfgBytecode, command: string, file: Path, emit: string) -> bool {
     if !flush_build_diags(b.pre_diags, b.lower_diags) {
         return false
     }
-    problem :: entry_problem(b, file)
+    problem :: entry_problem(b, file, emit)
     if problem != null {
         eprintln("vader ${command}: ${problem}")
         return false

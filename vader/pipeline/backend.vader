@@ -28,6 +28,7 @@ import "vader/lower"
 import "vader/lower/dce"
 import "vader/lower/ir"
 import "vader/emit/bytecode"
+import "vader/emit/c"
 Wasm :: import "vader/emit/wasm"
 import "vader/midir/pipeline"
 import "vader/core/bytecode"
@@ -217,15 +218,17 @@ export LoweredEntry :: struct {
 /// @param overlay             path -> source text, read before the disk.
 /// @param component           the program becomes a WASM component
 ///                            (`begin_lowering`).
+/// @param library             C calls the functions it publishes.
 export lower_to_entry_with :: fn(
     file: Path, include_path_flags: string[*], project_root: string | null,
     target: Target | null = null, verify: bool = false, keep_frames: bool = false,
     build: Build = .Debug, overlay: Map<string, string> = Map<string, string> {},
-    component: bool = false,
+    component: bool = false, library: bool = false,
 ) -> LoweredEntry =
     lower_to_entry_from(
         prepare_evaluated_project_with(
             file, include_path_flags, project_root, target, build = build, overlay = overlay,
+            library = library,
         ),
         verify,
         keep_frames,
@@ -330,6 +333,8 @@ export CfgBytecode :: struct {
     called: Wasm.CalledFunctions = Wasm.CalledFunctions {}
     /// The functions the program publishes (`LoweredProject.published`).
     published: Map<string, WitFunction> = Map<string, WitFunction> {}
+    /// Those functions as the C of a library calls them: none for another artefact.
+    library: LibraryFunction[*] = []
 }
 
 // Whether the module `id` of `project` holds a function, once pruned.
@@ -351,15 +356,20 @@ holds_a_function :: fn(project: LoweredProject, id: string) -> bool {
 /// @param prove_bounds  mark the accesses the range analysis proves in bounds.
 /// @param verify_bounds keep the check of each access `prove_bounds` marks
 ///                      (`CfgBytecode.verify_bounds`).
+/// @param library       C calls the functions the program publishes
+///                      (`CfgBytecode.library`).
 export prepare_cfg_bytecode_from :: fn(
     le: LoweredEntry, file: Path, want_debug: bool, verify: bool = false,
-    prove_bounds: bool = false, verify_bounds: bool = false,
+    prove_bounds: bool = false, verify_bounds: bool = false, library: bool = false,
 ) -> CfgBytecode {
     // profiling brackets: inert unless $VADER_PROFILE (see prepare_evaluated_project_with).
     Prof.prof_begin(.Prune)
     // Nothing in the program calls them: the prune and the bytecode keep them.
     kept :: functions_named(le.lowered, STOP_MODULE)
     kept.push_all(serving_function(le.lowered))
+    for_c: HostCalled[]: if library { functions_for_c(le.lowered) } else { [] }
+    called_by_host :: for_c.map((f) -> f.decl.mangled).collect()
+    kept.push_all(for_c.map((f) -> f.decl).collect())
     pruned := prune_unreachable_fns(le.lowered, declaration_ids(kept))
     // A program that starts no thread has none to end.
     ending :: functions_named(le.lowered, SCHEDULER_MODULE)
@@ -379,7 +389,11 @@ export prepare_cfg_bytecode_from :: fn(
         .keep_mangles = kept.map((d) -> d.mangled).collect(),
         .want_debug,
     }
-    passes :: CfgPassOptions { .verify, .prove_bounds }
+    passes :: CfgPassOptions {
+        .verify,
+        .prove_bounds,
+        .called_by_host,
+    }
     module :: cfg_to_bytecode(pruned, module_name_from_file(file), opts, back_end_diags, passes)
     lower_diags :: [...le.lower_diags, ...back_end_diags]
     return CfgBytecode {
@@ -392,6 +406,11 @@ export prepare_cfg_bytecode_from :: fn(
         .verify_bounds,
         .called         = called_functions(kept),
         .published      = le.lowered.published,
+        .library        = for_c.map((f) -> LibraryFunction {
+            .name = f.name,
+            .function = f.decl.mangled,
+            .type = f.type,
+        }).collect(),
     }
 }
 
@@ -460,6 +479,34 @@ functions_among :: fn(module: LoweredModule, names: string[]) -> LoweredFnDecl[*
 serving_function :: fn(lowered: LoweredProject) -> LoweredFnDecl[*] {
     entry :: lowered.modules[lowered.entry] else return []
     return functions_among(entry, [PUBLISHED_ENTRY])
+}
+
+// A function the entry publishes, as the program holds it.
+HostCalled :: struct {
+    /// The name its host calls it by.
+    name: string
+    type: WitFunction
+    decl: LoweredFnDecl
+}
+
+// The functions the entry publishes, for C to call.
+functions_for_c :: fn(lowered: LoweredProject) -> HostCalled[*] {
+    entry :: lowered.modules[lowered.entry] else return []
+    decls :: Map<i64, LoweredFnDecl> {}
+    for d in entry.decls.filter_is<LoweredFnDecl>() {
+        decls[d.origin.decl.id] = d
+    }
+    out: HostCalled[*]: []
+    for [name, type] in lowered.published {
+        declaration :: lowered.published_declarations[name] else continue
+        decl :: decls[declaration] else continue
+        out.push(HostCalled {
+            .name,
+            .type,
+            .decl,
+        })
+    }
+    return out
 }
 
 declaration_ids :: fn(functions: LoweredFnDecl[]) -> i64[*] =

@@ -185,6 +185,8 @@ export LoweredProject :: struct {
     /// The functions the entry publishes, as their host calls them, by the name it calls
     /// them by.
     published:      Map<string, WitFunction> = Map<string, WitFunction> {}
+    /// The declaration of each of them, by its node id, by the same name.
+    published_declarations: Map<string, i64> = Map<string, i64> {}
     /// Const symbol id -> accessor fn, populated by `inline_consts` for a
     /// value that runs code or a literal the data pool refuses (`accessor`
     /// bucket). `build_ident` emits a 0-arg `call` to the accessor. The

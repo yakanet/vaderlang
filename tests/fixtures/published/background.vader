@@ -1,0 +1,28 @@
+module "main"
+
+import "std/collections"
+import "std/task"
+
+@singleton
+rounds :: fn() -> AtomicInt = AtomicInt {}
+
+// Allocates enough for several collections.
+churn :: fn(worker: i32) -> void {
+    for i in 0..<20 {
+        kept: string[*][*]: []
+        for k in 0..<20000 {
+            kept.push(["w${worker} r${i} k${k}"])
+        }
+        rounds().fetch_add(1)
+    }
+}
+
+@published
+begin :: fn(workers: i32) -> void {
+    for w in 0..<workers {
+        _ :: launch(() -> churn(w))
+    }
+}
+
+@published
+rounds_done :: fn() -> i64 = rounds().load()

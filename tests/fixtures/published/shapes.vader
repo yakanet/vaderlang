@@ -1,0 +1,129 @@
+module "main"
+
+import "std/collections"
+import "std/console"
+import "std/string"
+import "std/task"
+import "std/time"
+
+Color :: enum { Red, Green, Blue }
+
+Point :: struct {
+    x: f64
+    y: f64
+}
+
+Label :: struct {
+    text: string
+    at: Point
+    color: Color
+    note: string | null
+    class: i32
+    raw: u8[]
+    size: u16 | null
+}
+
+Counter :: struct { n: i32 = 0 }
+
+@singleton
+counter :: fn() -> Counter = Counter {}
+
+@published
+greet :: fn(name: string) -> string = "Hello, ${name}!"
+
+@published("add_all")
+sum :: fn(a: i32, b: i64, c: u8, d: f32) -> f64 = f64(a) + f64(b) + f64(c) + f64(d)
+
+@published
+count :: fn() -> i32 {
+    counter().n += 1
+    return counter().n
+}
+
+@published
+reset :: fn() -> void {
+    counter().n = 0
+}
+
+@published
+next_color :: fn(color: Color) -> Color = match color {
+    .Red   -> .Green
+    .Green -> .Blue
+    .Blue  -> .Red
+}
+
+@published
+upper :: fn(c: char) -> char = if c == 'é' { 'É' } else { c }
+
+@published
+is_red :: fn(color: Color) -> bool = color == .Red
+
+@published
+move_label :: fn(label: Label, by: Point | null) -> Label {
+    dx :: if by == null { 0.0 } else { by.x }
+    dy :: if by == null { 0.0 } else { by.y }
+    return Label {
+        ...label,
+        .text = "${label.text}*",
+        .at = Point { .x = label.at.x + dx, .y = label.at.y + dy },
+        .raw = [...label.raw, 9],
+    }
+}
+
+@published
+find_point :: fn(which: i32) -> Point | null {
+    if which < 0 {
+        return null
+    }
+    return Point { .x = f64(which), .y = 2.0 }
+}
+
+@published
+use_point :: fn() -> f64 {
+    p :: find_point(4) else return 0.0
+    return p.x
+}
+
+@published
+parse :: fn(text: string) -> i64 | null = parse_int(text) else null
+
+@published
+shout :: fn(text: string | null) -> string | null {
+    if text == null {
+        return null
+    }
+    return text.to_upper()
+}
+
+@published
+reversed :: fn(bytes: u8[]) -> u8[] {
+    out: u8[*]: []
+    for i in 0..<bytes.len() {
+        out.push(bytes[bytes.len() - 1 - i])
+    }
+    return out
+}
+
+@published
+maybe_bytes :: fn(bytes: u8[] | null) -> i64 = if bytes == null { -1 } else { bytes.len() }
+
+@published
+work :: fn(n: i32) -> i32 {
+    tasks: Task<i32>[*]: []
+    for i in 0..<n {
+        tasks.push(launch(() -> {
+            sleep(5.millis())
+            return i
+        }))
+    }
+    total := 0
+    for t in tasks {
+        total += t.join() else 0
+    }
+    return total
+}
+
+main :: fn() -> i32 {
+    println("main ran")
+    return 0
+}

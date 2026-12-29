@@ -57,8 +57,9 @@ void vader_atom_init_with_comptime(const vader_atom_entry_t* comptime_table,
                                    vader_u32_t count) {
     /* The emitted `main` calls atom-init first, so this is the one place every
      * C-emitted binary passes through at start: the process-wide settings of
-     * the standard streams, of SIGPIPE and of crash reports go here. */
-    vader_os_start_process();
+     * the standard streams, of SIGPIPE and of crash reports go here. A process
+     * that calls a library keeps its own. */
+    if (!vader_library_hosted()) vader_os_start_process();
     if (g_atoms_initialized) return;
     g_atoms_initialized = true;
 

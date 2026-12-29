@@ -28,12 +28,13 @@ export COMMON_FLAGS: FlagSpec[]: [
     },
 ]
 
-// `--emit`'s three values: WHAT to produce. The platform is the other axis
+// `--emit`'s four values: WHAT to produce. The platform is the other axis
 // (`--target`), so "produce C for Windows" takes both flags. A `.wasm` module is
 // not an emit kind: it is `--emit=executable --target=browser-wasm32`, the
 // executable OF that platform.
 EMIT_VALUES: ValueSpec[]: [
     ValueSpec { .name = "executable", .help = "Native binary, via the C emitter" },
+    ValueSpec { .name = "library", .help = "Archive and header, for a C program to call the `@published` functions" },
     ValueSpec { .name = "c", .help = "The generated C source only" },
     ValueSpec { .name = "bytecode-text", .help = "Textual bytecode module (`.virt`), the whole linked image" },
 ]

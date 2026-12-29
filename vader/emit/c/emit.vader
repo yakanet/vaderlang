@@ -305,8 +305,11 @@ export emit_c :: fn(m: BytecodeModule, opts: CEmitOptions) -> string =
     single_unit(new_ctx(m, opts), opts.entry_mangled)
 
 // The C source of the whole program in one unit, but for the `CLibrary` shims
-// when `ctx.library_units` sends them to units of their own.
-single_unit :: fn(ctx: EmitCtx, entry_mangled: string) -> string {
+// when `ctx.library_units` sends them to units of their own. `library` is what it exposes to
+// C in place of a `main`, null for an executable.
+single_unit :: fn(
+    ctx: EmitCtx, entry_mangled: string, library: LibraryInterface | null = null,
+) -> string {
     printer :: CPrinter {}
     printer.emit_preamble(GENERATED_C_BANNER)
     ctx.emit_type_decls(printer)
@@ -323,7 +326,11 @@ single_unit :: fn(ctx: EmitCtx, entry_mangled: string) -> string {
     ctx.emit_vtable_forward_decls(printer)
     ctx.emit_functions(printer)
     ctx.emit_vtable_dispatchers(printer)
-    ctx.emit_main(printer, entry_mangled)
+    if library == null {
+        ctx.emit_main(printer, entry_mangled)
+    } else {
+        ctx.emit_library(printer, entry_mangled, library)
+    }
     return printer.printed_text()
 }
 
@@ -1594,8 +1601,45 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[*] {
 
     function :: ctx.module.functions[main_index]
     takes_argv :: function.signature.params.len() == 1
-    // Atom table init must precede any string interning. `atexit`
-    // handlers fire LIFO, so atom shutdown runs after gc shutdown.
+    // `atexit` handlers fire LIFO: what `vader_gc_init` registers runs first, and the
+    // atoms go after the heap.
+    shutdown: CStatement[]: [
+        perform("atexit", [verbatim("vader_atom_shutdown")]),
+        perform("atexit", [verbatim("vader_gc_shutdown")]),
+    ]
+    body :: runtime_start(ctx, shutdown)
+    arguments: CExpression[*]: []
+    if takes_argv {
+        argv :: argv_argument(ctx, function.signature, verbatim("argc"), verbatim("argv"))
+        held :: c_type_for_val_bare(function.signature.params[0])
+        body.push(declaration(held, "__args", argv))
+        arguments.push(verbatim("__args"))
+    } else {
+        body.push_all(unused_arguments)
+    }
+
+    push_exit_of(function, arguments, "vader_scheduler_exit", body)
+    return body
+}
+
+// Append the call of the `main` `function`, and the return of what `ending`, a function of
+// the runtime, makes of its exit code: 0 for a `main` that gives none.
+push_exit_of :: fn(
+    function: BcFunction, arguments: CExpression[*], ending: string, out: CStatement[*],
+) -> void {
+    run :: call(sanitise(function.name), arguments)
+    if bc_single_result(function.signature) == .Void {
+        out.push(CExpressionStatement { .expression = run })
+        out.push(returning(ending, [number(0)]))
+    } else {
+        out.push(returning(ending, [cast("int", run)]))
+    }
+}
+
+// The start of the runtime, ahead of any Vader code. `shutdown` is what registers its
+// end, none for a library: its memory goes with the process.
+runtime_start :: fn(ctx: EmitCtx, shutdown: CStatement[] = []) -> CStatement[*] {
+    // Atom table init must precede any string interning.
     atom_table: CExpression[*]: [
         verbatim("vader_atom_comptime_table"),
         verbatim("VADER_COMPTIME_ATOM_COUNT"),
@@ -1612,61 +1656,34 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[*] {
             },
         )
     }
-    body.push(perform("atexit", [verbatim("vader_atom_shutdown")]))
-    body.push(perform("atexit", [verbatim("vader_gc_shutdown")]))
+    body.push_all(shutdown)
     // Every store this emitter writes carries the barrier a concurrent mark
     // needs (`satb_barrier`).
     body.push(CAssign { .target = verbatim("vader_gc_concurrent"), .value = number(1) })
     // The heap before any Vader code: a thread without one is not the program's,
-    // and C may call a callback on this one before it first allocates. After the
-    // shutdown's `atexit`, so that what the init registers runs before it.
+    // and C may call a callback on this one before it first allocates.
     body.push(perform("vader_gc_init", []))
-
-    arguments: CExpression[*]: []
-    if takes_argv {
-        string_tag :: ctx.string_tag
-        array_tag :: ctx.string_array_tag
-        if string_tag < 0 || array_tag < 0 {
-            body.push_all(unused_arguments)
-            body.push(trap("main(argv): missing string[] type"))
-            body.push(CReturn { .value = number(1) })
-            return body
-        }
-        argv :: call(
-            "vader_runtime_argv",
-            [
-                verbatim("argc"),
-                verbatim("argv"),
-                unsigned(i64(array_tag)),
-                unsigned(i64(string_tag)),
-            ],
-        )
-        // The entry's `argv: string[]` param is a concrete array -> a raw `void*`
-        // (`.Ref`) ; pass the array pointer directly. (`.Any` would box.)
-        if function.signature.params[0] == .Ref {
-            body.push(declaration("void*", "__args", cast("void*", argv)))
-        } else {
-            body.push(
-                declaration(
-                    "vader_box_t",
-                    "__args",
-                    call("vader_box_obj", [unsigned(i64(array_tag)), argv]),
-                ),
-            )
-        }
-        arguments.push(verbatim("__args"))
-    } else {
-        body.push_all(unused_arguments)
-    }
-
-    entry :: call(sanitise(function.name), arguments)
-    if bc_single_result(function.signature) == .Void {
-        body.push(CExpressionStatement { .expression = entry })
-        body.push(CReturn { .value = call("vader_scheduler_exit", [number(0)]) })
-    } else {
-        body.push(CReturn { .value = call("vader_scheduler_exit", [cast("int", entry)]) })
-    }
     return body
+}
+
+// The `string[]` a `main` of `signature` takes, made of the C arguments.
+argv_argument :: fn(
+    ctx: EmitCtx, signature: BcSignature, argc: CExpression, argv: CExpression,
+) -> CExpression {
+    array_tag :: ctx.string_array_tag
+    if ctx.string_tag < 0 || array_tag < 0 {
+        panic("main(argv): the type table holds no `string[]`")
+    }
+    array :: call(
+        "vader_runtime_argv",
+        [argc, argv, unsigned(i64(array_tag)), unsigned(i64(ctx.string_tag))],
+    )
+    // The entry's `argv: string[]` param is a concrete array -> a raw `void*`
+    // (`.Ref`) ; pass the array pointer directly. (`.Any` would box.)
+    if signature.params[0] == .Ref {
+        return cast("void*", array)
+    }
+    return call("vader_box_obj", [unsigned(i64(array_tag)), array])
 }
 
 // ---- tests ----------------------------------------------------------------

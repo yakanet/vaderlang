@@ -75,6 +75,9 @@ export LoadedProject :: struct {
     uncovered:    UncoveredDecl[*] = []
     /// Whether the load runs the tests of its entry.
     under_test:   bool = false
+    /// Whether the host of the program calls the functions its entry publishes: a page,
+    /// or the C program a library is for.
+    called_by_host: bool = false
     /// What the load knew once done, which reads a module again alone
     /// (`reload_module`) and adds the module of a document (`add_document`).
     @internal
@@ -150,6 +153,8 @@ export LoadedModule :: struct {
 ///                      builds or runs the program; one that reads what a module
 ///                      offers (completion, docs) leaves it off.
 /// @param build         how the build is made, which `VADER_BUILD` holds.
+/// @param library       the program becomes a library for C
+///                      (`LoadedProject.called_by_host`).
 export load_project :: fn(
     entry_path: string,
     include_path_flags: string[] = [],
@@ -161,6 +166,7 @@ export load_project :: fn(
     under_test: bool = false,
     only_reached: bool = false,
     build: Build = .Debug,
+    library: bool = false,
 ) -> LoadedProject {
     factory :: SymbolFactory {}
     // Windows hands the entry path with `\` separators ; the resolver keeps `/`
@@ -293,6 +299,7 @@ export load_project :: fn(
                 .wit_interfaces = read_interfaces(ctx.module_server),
                 .uncovered = ctx.uncovered,
                 .under_test,
+                .called_by_host = library || serves_its_host(effective_target),
                 .state = ctx,
             }
         }

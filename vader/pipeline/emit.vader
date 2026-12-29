@@ -623,8 +623,9 @@ export c_source_of :: fn(cfg: CfgBytecode) -> string =
 /// it by module compiles it: one unit, plus one per `CLibrary` binding.
 ///
 /// @param cfg  bytecode plus the entry mangle it was built with.
-export c_units_of :: fn(cfg: CfgBytecode) -> CUnits =
-    emit_c_units(cfg.module, native_c_options(cfg))
+/// @param library  what it exposes to C in place of a `main`, null for an executable.
+export c_units_of :: fn(cfg: CfgBytecode, library: LibraryInterface | null = null) -> CUnits =
+    emit_c_units(cfg.module, native_c_options(cfg), library)
 
 /// Write `c` at `c_file` and each of its library units beside it, named as a
 /// split build names its units (`unit_path`).

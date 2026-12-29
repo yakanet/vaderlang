@@ -522,6 +522,7 @@ add_published :: fn(
         if signature is FnType {
             [function, _] :: host_function_of(f.decl, signature, program) else continue
             project.published[f.name] = function
+            project.published_declarations[f.name] = f.decl.id
         }
     }
     for [id, decl] in program.fn_decls {

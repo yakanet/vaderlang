@@ -170,6 +170,7 @@ export build_events :: fn(session: BuildSession) -> Iterator<BuildEvent> {
                 output.target,
                 keep_docs = true,
                 build = build_for(output.release),
+                library = output.emit == LIBRARY,
             )
             for [module_id, loaded] in pipeline.loaded.modules {
                 if loaded.module.origin != .Build {
@@ -341,7 +342,7 @@ emit_one :: fn(
     if any_error_diag(cfg.pre_diags) || any_error_diag(cfg.lower_diags) {
         return 1
     }
-    problem :: entry_problem(cfg, entry)
+    problem :: entry_problem(cfg, entry, output.emit)
     if problem != null {
         eprintln("vader build: ${problem}")
         return 1

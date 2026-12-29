@@ -1,6 +1,6 @@
 # Calling C
 
-A program calls a C function by declaring it: `@extern` on a signature without a body. The compiler writes what each call needs, so a binding is Vader alone: no C glue.
+A program calls a C function by declaring it: `@extern` on a signature without a body. The compiler writes what each call needs, so a binding is Vader alone: no C glue. For the other direction, see [Vader in a C program](/docs/c-library/).
 
 ## Declaring a C function
 

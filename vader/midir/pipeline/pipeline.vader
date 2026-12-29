@@ -40,6 +40,8 @@ export CfgPassOptions :: struct {
     /// where a multi-value return cannot land (the reason `main` is exempt from
     /// them in every build).
     plain_returns: bool = false
+    /// The functions code outside the program calls (`CFGProject.called_by_host`).
+    called_by_host: string[*] = []
 }
 
 /// The CFG of `pruned` as the bytecode emitter receives it: built, then through
@@ -58,7 +60,10 @@ export build_optimised_cfg :: fn(
     diags: Diagnostic[*],
 ) -> CFGProject {
     measure_begin(opts, .CfgBuild)
-    cfg :: build_cfg_project(pruned, diags)
+    cfg :: CFGProject {
+        ...build_cfg_project(pruned, diags),
+        .called_by_host = opts.called_by_host,
+    }
     measure_end(opts, .CfgBuild)
     verify_after(opts, cfg, "build_cfg_project", diags)
     // BEFORE DCE: the `struct.new` that built a returned tuple becomes unread once

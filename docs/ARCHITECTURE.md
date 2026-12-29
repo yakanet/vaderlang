@@ -595,6 +595,15 @@ over the arguments and the result of a call, and `published$$serve`, which `run`
 imports from the Vader ones, and refuses what has none; `runtime/browser/calls.js` holds the
 other end ([ADR 0279](adr/0279-a-program-serves-the-calls-of-its-page.md)).
 
+A C program calls them too, in the library `vader build --emit=library` makes.
+`vader/emit/c/library.vader` writes the header from the same WIT types, and one C function
+per published one: it enters the program, builds the arguments in the heap, calls, and
+copies the result out. `vader/pipeline/library_build.vader` compiles the program as one
+unit, joins it with the runtime and hides every other name. `runtime/c/rt/library.c` is what
+the bridges run: between two calls the first worker counts as stopped, so that the
+collections of the others do not wait for C
+([ADR 0283](adr/0283-a-library-is-one-object-that-shows-what-it-publishes.md)).
+
 The emitter follows the WASM type of every value on the operand stack while it
 translates a body (`stack.vader`), from the stack effect each op has
 (`vader/core/bytecode/stack_effect.vader`). Every reference is held as

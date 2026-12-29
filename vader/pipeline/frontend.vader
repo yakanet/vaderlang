@@ -55,7 +55,7 @@ export EvaluatedPipeline :: struct {
 // what the modules it loads declare turns it off. `keep_docs` keeps the
 // vaderdoc of every declaration, which a driven build answers questions with.
 // `build` is how the build is made, which `VADER_BUILD` holds. `overlay` holds
-// sources by path, read before the disk.
+// sources by path, read before the disk. `library` loads the program for C to call.
 export prepare_evaluated_project_with :: fn(
     file: Path, include_path_flags: string[*],
     project_root: string | null,
@@ -65,6 +65,7 @@ export prepare_evaluated_project_with :: fn(
     keep_docs: bool = false,
     build: Build = .Debug,
     overlay: Map<string, string> = Map<string, string> {},
+    library: bool = false,
 ) -> EvaluatedPipeline {
     // Per-pass profiling brackets (here + in lower_to_entry_from /
     // prepare_cfg_bytecode_from / the C emit of `output.vader`). `prof_begin` / `prof_end` are
@@ -86,6 +87,7 @@ export prepare_evaluated_project_with :: fn(
             keep_docs = keep_docs,
             build = build,
             overlay = overlay,
+            library = library,
         )
         Prof.prof_end(.Load)
         typecheck_diags: Diagnostic[*]: []

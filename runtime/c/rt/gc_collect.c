@@ -1144,22 +1144,21 @@ static void vader_gc_pool_start(void) {
     g_gc_resumed = vader_os_cond_new();
 }
 
-static VADER_NOINLINE void vader_gc_blocking(void (*op)(void* arg), void* arg, vader_os_lock_t* held) {
-    if (g_gc_stop_guard == NULL) {
-        if (op != NULL) op(arg);
-        return;
-    }
-    vader_worker_t* w = &vader_worker;
-    jmp_buf regs;
-    VADER_SPILL_REGISTERS(regs);
+/* Count `w` as stopped, its stack read from `sp` up, until
+ * `vader_gc_step_in`. */
+static void vader_gc_step_out(vader_worker_t* w, char* sp) {
     vader_os_lock(g_gc_stop_guard);
-    w->stop_sp = (char*) &regs;
+    w->stop_sp = sp;
     g_gc_outside++;
     if (__atomic_load_n(&vader_gc_stop_requested, __ATOMIC_SEQ_CST)) {
         vader_os_cond_signal(g_gc_stopped);
     }
     vader_os_unlock(g_gc_stop_guard);
-    if (op != NULL) op(arg);
+}
+
+/* Let `w` run again, once no collection needs it stopped. `held` is a lock its
+ * caller holds, or NULL. */
+static void vader_gc_step_in(vader_worker_t* w, vader_os_lock_t* held) {
     vader_os_lock(g_gc_stop_guard);
     while (vader_gc_must_stop(w)) {
         /* Never wait for a major holding `held`: a worker that waits to take it
@@ -1189,6 +1188,37 @@ static VADER_NOINLINE void vader_gc_blocking(void (*op)(void* arg), void* arg, v
     g_gc_outside--;
     w->stop_sp = NULL;
     vader_os_unlock(g_gc_stop_guard);
+}
+
+static VADER_NOINLINE void vader_gc_blocking(void (*op)(void* arg), void* arg, vader_os_lock_t* held) {
+    if (g_gc_stop_guard == NULL) {
+        if (op != NULL) op(arg);
+        return;
+    }
+    vader_worker_t* w = &vader_worker;
+    jmp_buf regs;
+    VADER_SPILL_REGISTERS(regs);
+    vader_gc_step_out(w, (char*) &regs);
+    if (op != NULL) op(arg);
+    vader_gc_step_in(w, held);
+}
+
+/* Set while the program is in the hands of C (`vader_gc_leave_to_c`): written by
+ * the thread that started it alone. */
+static bool g_gc_left_to_c = false;
+
+static void vader_gc_leave_to_c(void) {
+    /* The program has one worker, which stops for no other. */
+    if (g_gc_stop_guard == NULL) return;
+    vader_worker_t* w = &vader_worker;
+    vader_gc_step_out(w, vader_virtual_thread_stack_top(w));
+    g_gc_left_to_c = true;
+}
+
+static void vader_gc_return_from_c(void) {
+    if (!g_gc_left_to_c) return;
+    g_gc_left_to_c = false;
+    vader_gc_step_in(&vader_worker, NULL);
 }
 
 static void vader_gc_safepoint(vader_os_lock_t* held) {

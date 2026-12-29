@@ -38,7 +38,7 @@ A function under `@published` is called by the host of the program, under its ow
 greet :: fn(name: string) -> string = "Hello, ${name}!"
 ```
 
-The host is a web page, for a program built for `browser-wasm32` (§*WebAssembly*). A build for another target exports nothing: the function is an ordinary one there.
+The host is a web page, for a program built for `browser-wasm32` (§*WebAssembly*), or a C program, for a library made by `vader build --emit=library` (§*Library for C*). Another build exports nothing: the function is an ordinary one there.
 
 The host has a form for a boolean, a number, a `char`, a `string`, an enum, an array, a tuple, a struct and `T | null` over any of these. The declaration is an error, whatever the target, when:
 

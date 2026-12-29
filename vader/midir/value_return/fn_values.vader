@@ -97,11 +97,12 @@ forwarding_body :: fn(f: CFGFunction, copy_mangle: string) -> CFGFunction {
 // Give every function reachable other than by a direct call a scalarised COPY,
 // and leave the original alone.
 //
-// A fn value, a callback address and a vtable row all promise ONE signature to a
-// site that cannot see which function it holds. Changing that function's shape
-// would break them, so the function keeps its name, its signature and its slot,
-// and forwards to a copy that carries the scalarised shape. Direct calls go to
-// the copy; everything reached as a value still finds the original.
+// A fn value, a callback address, a vtable row and a call from outside the program
+// all promise ONE signature to a site that cannot see which function it holds.
+// Changing that function's shape would break them, so the function keeps its name,
+// its signature and its slot, and forwards to a copy that carries the scalarised
+// shape. Direct calls go to the copy; everything reached as a value still finds the
+// original.
 //
 // The walk comes FIRST, and the decision after it: `callers` then means "this
 // body calls a candidate" and nothing else, so a copy (which carries the
@@ -114,6 +115,9 @@ plan_forwarding :: fn(
     called :: Set<string> {}
     for e in p.vtable_entries {
         note_symbol(e.fn_symbol, by_symbol, as_value)
+    }
+    for mangled in p.called_by_host {
+        as_value.add(mangled)
     }
     // The one instruction walk. It records which functions CALL a candidate, so
     // the rewrite needs no second scan to find them, and which candidates are

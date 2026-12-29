@@ -528,7 +528,8 @@ Decided in ADR 0175 (an emitter of its own, on Wasm GC) and ADR 0176 (the compon
 - [ ] **A sleep cancelled in a WASM component runs to its end** (known since the scheduler was written, seen in the playground 2026-12-29). `launch(() -> sleep(60.seconds()))` left running when `main` returns holds the program 60 s: the wait on the clock of the host is not cut short (`lib/std/runtime/scheduler/component_scheduler.vader`). The component model has `subtask.cancel`, which the emitter does not use.
 - [ ] **A type and a function of one interface may share a name** (found 2026-12-29): the reader of `.wit` files accepts it, WIT does not, and the component a build writes is then invalid (``export name `shape` conflicts with previous name `shape` ``). It is to be an error of the `.wit`.
 - [ ] **A stop under WebAssembly names no line** (found 2026-12-29). A program built for WASI or a browser says why it stops (ADR 0278), and its host names the functions it was in, without the file nor the line a native program gives: that takes DWARF or a source map. An overflow and a division by zero are named without their operands.
-- [ ] **`@published` exports nothing but to a page** (ADR 0279): a WASI component is to export the functions under a `.wit` written from their types, and a native build as a C library with its header.
+- [ ] **A WASI component exports nothing a program publishes** (ADR 0279): it is to export the functions under `@published`, and a `.wit` written from their types.
+- [ ] **What a C library does not take yet** (`--emit=library`, ADR 0283): an array of anything but `u8`, a tuple, a call from a thread that did not start the library, a link into a shared library, and a function whose prototype C imposes, such as the entry point of a plugin.
 
 ### 3.11 Developer experience
 

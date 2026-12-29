@@ -127,6 +127,14 @@ warn :: fn(message: string, site = @call_site()) -> void =
 
 A native build writes portable C, compiles it with the system C compiler (`docs/TOOLING.md` *`vader build`*) and links the Vader C runtime, which provides the garbage collector (§*Memory model*). Direct assembly backends, one per target, may come later.
 
+## Library for C
+
+`vader build --emit=library` writes a static library and a C header, in place of an executable. A C program calls the functions under `@published` (§*`@published`*), after the function that starts the library, which runs `main` if there is one.
+
+- C has a form for a number, a `bool`, a `char`, a `string`, an enum, an array of `u8`, a struct of these, and `T | null` over any of them. A published function of another type is refused by the build.
+- A call copies its arguments and its result, and every call is made from the thread that started the library. A call from another thread stops the program, and so does a value that is not one of its type.
+- A `panic` ends the process.
+
 ## WebAssembly
 
 A build for `wasi-wasm32` writes a WebAssembly component that runs on a WASI 0.3 host, such as `wasmtime run`. It imports the functions of the interfaces of WIT the program imports (§*WASM imports*) and exports `wasi:cli/run`. Its `run` calls `main`, and the run succeeds when `main` returns nothing or 0, and fails otherwise: the exit code of a failed run is the host's, 1 under `wasmtime`.

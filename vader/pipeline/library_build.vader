@@ -1,0 +1,223 @@
+// vader/pipeline/library_build: `vader build --emit=library`, the archive and the header
+// a C program links the functions of a program by.
+//
+// The program is one C unit, where a split build has one per module: `cc` inlines across
+// it, and no link-time optimisation would reach what another toolchain links. Its object,
+// those of the foreign libraries and the runtime's are joined into one, of which only the
+// names of the header stay visible: a C program may hold two such libraries, or a function
+// of its own named as one of the runtime's.
+
+module "vader/pipeline"
+
+import "std/collections"
+import "std/console"
+import "std/fs"
+import "std/iter"
+import "std/path"
+import "std/process"
+import "std/string"
+import "std/target"
+import "vader/emit/c"
+Prof :: import "vader/support/profile"
+
+/// What keeps a program from being a library, its diagnostics aside.
+///
+/// @param b     the program, prepared for one (`CfgBytecode.library`).
+/// @param file  its entry source, which the problem names.
+/// @return      the problem, worded to follow the command's name, or null.
+library_problem :: fn(b: CfgBytecode, file: Path) -> string | null {
+    if !b.library.is_empty() {
+        return null
+    }
+    return "`${file.to_native()}` publishes nothing: write `@published` above the functions C calls"
+}
+
+/// Where a library goes.
+LibraryPaths :: struct {
+    /// What its archive and its header are named after: `app`.
+    name:    string
+    archive: Path
+    header:  Path
+}
+
+// The files of the library `out` names: `app`, `dir/app` and `dir/libapp.a` name one
+// library, `app`.
+library_paths :: fn(out: Path) -> LibraryPaths {
+    written :: canonicalise(out)
+    file :: written.filename()
+    name :: if file.starts_with("lib") && file.ends_with(".a") && file.len() > 5 {
+        file.trim_prefix("lib").trim_suffix(".a")
+    } else {
+        file
+    }
+    folder :: folder_of(written).to_path()
+    return LibraryPaths {
+        .name,
+        .archive = folder / "lib${name}.a",
+        .header = folder / "${name}.h",
+    }
+}
+
+// Write the library of a prepared program: `lib<name>.a` and `<name>.h`.
+build_library :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildRequest) -> i32 {
+    paths :: library_paths(output_path(request.out, stem))
+    header :: paths.header.filename()
+    library :: library_interface(b.module, b.library, paths.name, "../${header}") else {
+        eprintln("vader build: ${library.reason}")
+        return 1
+    }
+    native :: native_flags(b.module)
+    if report_missing_archives(native) {
+        return 1
+    }
+    work :: intermediate_stem(paths.archive.parent() / paths.name) else return 1
+    objects :: object_stem(paths.archive.parent() / paths.name) else return 1
+    Prof.prof_begin(.CEmit)
+    c_files :: write_c_units("${work}.c".to_path(), c_units_of(b, library))
+    Prof.prof_end(.CEmit)
+    if c_files == null || write_out(paths.header, library.header) != 0 {
+        return 1
+    }
+    flavour :: cc_flavour(request.cc)
+    object_files :: compile_library(c_files, work, objects, file, native, request, flavour)
+        else return 1
+    hides :: hides_names(target_os(request), flavour)
+    if hides {
+        joined :: "${objects}.library.o"
+        problem :: join_objects(object_files, joined, library, request)
+        if problem != null {
+            eprintln("vader build: ${problem}")
+            return 1
+        }
+        object_files.clear()
+        object_files.push(joined)
+    }
+    // `ar` adds to the archive it finds.
+    _ :: remove(paths.archive)
+    archiver :: tool_beside(request.cc, "ar")
+    archived :: run_tool([archiver, "rcs", string(paths.archive), ...object_files])
+    if archived != null {
+        eprintln("vader build: ${archived}")
+        return 1
+    }
+    links :: ["-lm", ...native.links].join(" ")
+    eprintln(
+        "vader build: wrote ${paths.archive.to_native()} and ${paths.header.to_native()} "
+            + "(link a program with the first and ${links})",
+    )
+    if !hides {
+        eprintln(
+            "vader build: clang hides no name on Windows, so a program holds one such library: "
+                + "build with the gcc of MinGW for several",
+        )
+    }
+    return 0
+}
+
+// Whether the toolchain joins the objects of a library and hides their names: the linker of
+// LLVM joins none for Windows, and its `objcopy` hides none there.
+hides_names :: fn(os: Os, flavour: CcFlavour) -> bool = !(os == .Windows && flavour == .Clang)
+
+// Compile the C of a library and the runtime, and give the object files; null after saying
+// what failed.
+compile_library :: fn(
+    c_files: string[], work: Path, objects: Path, file: Path, native: NativeFlags,
+    request: BuildRequest, flavour: CcFlavour,
+) -> string[*] | null {
+    runtime :: runtime_or_probe(request.runtime_root)
+    sources :: [...c_files, "${runtime}/vader_runtime.c"]
+    object_files :: [
+        ...c_files.map((c) -> object_of(objects, work, c.to_path())),
+        "${objects}.runtime.o",
+    ]
+    jobs: CompileJob[*]: []
+    for [source, k] in sources.indexed() {
+        jobs.push(CompileJob {
+            .index = k,
+            .argv = cc_compile_argv(
+                request.cc, source, object_files[k], runtime, request.release, flavour,
+                quote_include_dir(file), native.includes, library_flags(target_os(request)),
+            ),
+            .bytes = 0,
+        })
+    }
+    return if compile_all(jobs, request.cc, request.cc_jobs, work) { object_files } else { null }
+}
+
+// What the objects of a library take beside the flags of an executable's. A variable left
+// common would be one for two libraries of a program, hidden or not. `VADER_LIBRARY`
+// keeps the runtime from exporting names, as an executable does on Windows.
+//
+// Linux distributions link a program at an address chosen as it starts, which an object
+// must be compiled for. `-fPIC`, which a shared library takes, would let one hold the
+// runtime, whose thread state has to be the executable's.
+library_flags :: fn(os: Os) -> string[*] {
+    flags: string[*]: ["-fno-common", "-DVADER_LIBRARY"]
+    if os == .Linux {
+        flags.push("-fPIE")
+    }
+    return flags
+}
+
+// Join `objects` into `joined`, which shows the names of `library` alone; what went wrong, null
+// when nothing did.
+join_objects :: fn(
+    objects: string[], joined: string, library: LibraryInterface, request: BuildRequest,
+) -> string | null {
+    link :: [request.cc, "-r", "-nostdlib", ...objects, "-o"]
+    names :: library_symbols(library)
+    // The linker of macOS hides the others itself.
+    if target_os(request) == .Darwin {
+        return run_tool([...link, joined, ...names.map((n) -> "-Wl,-exported_symbol,_${n}")])
+    }
+    open :: "${joined.trim_suffix(".o")}.open.o"
+    keep :: names.map((n) -> "--keep-global-symbol=${n}")
+    problem :: run_tool([...link, open])
+    if problem != null {
+        return problem
+    }
+    return run_tool([tool_beside(request.cc, "objcopy"), ...keep, open, joined])
+}
+
+// The name of `tool` in the toolchain of the C compiler `cc`:
+// `x86_64-w64-mingw32-gcc` comes with `x86_64-w64-mingw32-ar`.
+tool_beside :: fn(cc: string, tool: string) -> string {
+    path :: cc.to_path()
+    file :: path.filename()
+    for compiler in ["-gcc", "-clang", "-cc"] {
+        parts :: file.split(compiler)
+        if parts.len() > 1 {
+            return string(path.parent() / "${parts[0]}-${tool}")
+        }
+    }
+    return tool
+}
+
+// Run the command `argv`; what went wrong, null when nothing did.
+run_tool :: fn(argv: string[]) -> string | null {
+    ran :: spawn(argv) else return "`${argv[0]}` did not start: ${ran.message()}"
+    if ran.exit != 0 {
+        return "`${argv[0]}` failed (exit ${ran.exit}):\n${ran.stderr}"
+    }
+    return null
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_library_paths_take_the_name_or_the_archive :: fn() -> void {
+    plain :: library_paths("dist/app".to_path())
+    assert_eq(string(plain.archive), "dist/libapp.a")
+    assert_eq(string(plain.header), "dist/app.h")
+    assert_eq(library_paths("dist/libapp.a".to_path()).name, "app")
+}
+
+@test
+test_tool_beside_follows_the_prefix_of_a_cross_compiler :: fn() -> void {
+    assert_eq(tool_beside("cc", "ar"), "ar")
+    assert_eq(tool_beside("x86_64-w64-mingw32-gcc", "objcopy"), "x86_64-w64-mingw32-objcopy")
+    versioned :: "/opt/bin/aarch64-linux-gnu-gcc-13"
+    assert_eq(tool_beside(versioned, "ar"), "/opt/bin/aarch64-linux-gnu-ar")
+}

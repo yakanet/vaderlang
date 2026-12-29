@@ -40,6 +40,7 @@
 #include "rt/scheduler.c"
 #include "rt/channel.c"
 #include "rt/relay.c"
+#include "rt/library.c"
 #if defined(_WIN32)
 #  include "rt/os_windows.c"
 #else

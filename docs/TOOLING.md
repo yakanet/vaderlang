@@ -53,6 +53,7 @@ A native build does the same, unless it is made with `--release`: the message is
 `--emit` (`-e`) picks the output:
 
 - `executable`, the default: a native binary, through C;
+- `library`: a static library, `lib<name>.a`, and its header `<name>.h`, for a C program to call the functions under `@published` (reference §*Library for C*); `--out` names it, `dist/app` giving `dist/libapp.a`. It needs the `ar` of the toolchain of `--cc`, and its `objcopy` away from macOS;
 - `c`: the C only;
 - `bytecode-text`: a text bytecode module (`.virt`) beside the input, for `vader run`.
 

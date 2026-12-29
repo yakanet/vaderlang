@@ -51,6 +51,7 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
     // taking the next one once its own ends, so the OS compiles them across
     // cores. The pool takes the largest first: the slowest compile is the
     // largest, and the last ones started should be short.
+    lto :: lto_flags(flavour, release, false, 0)
     jobs: CompileJob[*]: []
     obj_files: string[*]: []
     quote_dir :: quote_include_dir(file)
@@ -59,7 +60,9 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
         obj :: object_of(objects, work, unit.path)
         obj_files.push(obj)
         source :: string(unit.path)
-        argv :: cc_compile_argv(cc, source, obj, rt, release, flavour, quote_dir, native.includes)
+        argv :: cc_compile_argv(
+            cc, source, obj, rt, release, flavour, quote_dir, native.includes, lto,
+        )
         jobs.push(CompileJob {
             .index = k,
             .argv,
@@ -69,7 +72,9 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
     rt_obj :: "${objects}.split.runtime.o"
     obj_files.push(rt_obj)
     rt_src :: "${rt}/vader_runtime.c"
-    rt_argv :: cc_compile_argv(cc, rt_src, rt_obj, rt, release, flavour, quote_dir, native.includes)
+    rt_argv :: cc_compile_argv(
+        cc, rt_src, rt_obj, rt, release, flavour, quote_dir, native.includes, lto,
+    )
     // The runtime's own file only includes the rest of it: its size says
     // nothing, and it goes last.
     jobs.push(CompileJob {
@@ -78,38 +83,8 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
         .bytes = 0,
     })
 
-    largest_first :: sort(jobs, (x, y) -> x.bytes > y.bytes)
-    next :: AtomicInt {}
-    tasks: Task<CompileOutcome[*]>[*]: []
-    Prof.prof_begin(.CCompile)
-    Prof.note_step("${jobs.len()} objects on ${cc_parallelism(cc_jobs)} cores")
-    for _ in 0..<cc_parallelism(cc_jobs) {
-        tasks.push(launch(() -> compile_from(largest_first, next)))
-    }
-    finished :: join_all(tasks)
-    Prof.prof_end(.CCompile)
-    outcomes: CompileOutcome[*]: []
-    for done in finished {
-        if done is Cancelled {
-            eprintln("vader build: a `${cc} -c` was cancelled")
-            return 1
-        }
-        outcomes.push_all(done)
-    }
-    // A failure is reported in the units' order, whichever task ran it.
-    for o in sort(outcomes, (x, y) -> x.index < y.index) {
-        r :: o.result else {
-            eprintln("vader build: ${r.message()}")
-            eprint(r.stderr)
-            eprintln("(generated C kept in ${folder_of(work).to_native()})")
-            return 1
-        }
-        if r.exit != 0 {
-            eprintln("vader build: ${cc} -c failed (exit ${r.exit})")
-            eprintln(r.stderr)
-            eprintln("(generated C kept in ${folder_of(work).to_native()})")
-            return 1
-        }
+    if !compile_all(jobs, cc, cc_jobs, work) {
+        return 1
     }
 
     // Link the objects into the final binary (link is inherently serial).
@@ -149,6 +124,46 @@ CompileJob :: struct {
 CompileOutcome :: struct {
     index: i64
     result: ProcessResult | ProcessError
+}
+
+// Run the `cc -c` of each of `jobs`, `cc_jobs` at once at most (`cc_parallelism`), and say
+// whether they all succeeded: the first failure prints, and names the folder of `work`, the
+// C stem.
+compile_all :: fn(jobs: CompileJob[], cc: string, cc_jobs: i32, work: Path) -> bool {
+    largest_first :: sort(jobs, (x, y) -> x.bytes > y.bytes)
+    next :: AtomicInt {}
+    tasks: Task<CompileOutcome[*]>[*]: []
+    Prof.prof_begin(.CCompile)
+    Prof.note_step("${jobs.len()} objects on ${cc_parallelism(cc_jobs)} cores")
+    for _ in 0..<cc_parallelism(cc_jobs) {
+        tasks.push(launch(() -> compile_from(largest_first, next)))
+    }
+    finished :: join_all(tasks)
+    Prof.prof_end(.CCompile)
+    outcomes: CompileOutcome[*]: []
+    for done in finished {
+        if done is Cancelled {
+            eprintln("vader build: a `${cc} -c` was cancelled")
+            return false
+        }
+        outcomes.push_all(done)
+    }
+    // A failure is reported in the units' order, whichever task ran it.
+    for o in sort(outcomes, (x, y) -> x.index < y.index) {
+        r :: o.result else {
+            eprintln("vader build: ${r.message()}")
+            eprint(r.stderr)
+            eprintln("(generated C kept in ${folder_of(work).to_native()})")
+            return false
+        }
+        if r.exit != 0 {
+            eprintln("vader build: ${cc} -c failed (exit ${r.exit})")
+            eprintln(r.stderr)
+            eprintln("(generated C kept in ${folder_of(work).to_native()})")
+            return false
+        }
+    }
+    return true
 }
 
 // How many `cc` run at once: `cc_jobs`, or one per processor when it is 0.
@@ -271,9 +286,9 @@ export unit_path :: fn(out: Path, target: string, unit: string) -> Path =
         "${out.parent()}/${target}/${out.filename()}.${unit}.c".to_path()
     }
 
-// `cc -c <src> -o <obj>` for one split TU (or the runtime). Same optimisation
-// flags and includes (`push_include_flags`) as the monolithic `cc_argv`. One of
-// these runs per object, in parallel.
+// `cc -c <src> -o <obj>` for one TU (or the runtime). Same optimisation
+// flags and includes (`push_include_flags`) as the monolithic `cc_argv`, `extra` after
+// them. One of these runs per object, in parallel.
 cc_compile_argv :: fn(
     cc: string,
     src: string,
@@ -283,10 +298,11 @@ cc_compile_argv :: fn(
     flavour: CcFlavour,
     quote_dir: string,
     includes: string[],
+    extra: string[],
 ) -> string[*] {
     argv: string[*]: [cc]
     argv.push_all(cc_opt_flags(release, flavour))
-    argv.push_all(lto_flags(flavour, release, false, 0))
+    argv.push_all(extra)
     push_include_flags(argv, rt, quote_dir)
     argv.push_all(includes)
     argv.push("-c")

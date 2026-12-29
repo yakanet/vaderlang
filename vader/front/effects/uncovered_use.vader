@@ -17,12 +17,12 @@
 // - the function or the constant a name it writes outside a call settles on ;
 // - the field defaults of a struct a literal it writes builds.
 //
-// The roots are the entry's `main`, or what the entry offers when it declares none
-// (`offered_by`), the tests a load runs, `@extern` functions, and the functions the
-// compiler calls by itself. The lowering keeps at least those
-// (`vader/lower/dce/dce.vader`). The walk goes in breadth and keeps the declaration
-// that reached each one first, which gives the chain the diagnostic names, from a
-// root to the use.
+// The roots are the entry's `main` and the functions it publishes to a host, or what
+// the entry offers when it has neither (`offered_by`), the tests a load runs, `@extern`
+// functions, and the functions the compiler calls by itself. The lowering keeps at
+// least those (`vader/lower/dce/dce.vader`). The walk goes in breadth and keeps the
+// declaration that reached each one first, which gives the chain the diagnostic names,
+// from a root to the use.
 
 module "vader/front/effects"
 
@@ -283,10 +283,11 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
                 if d !is AST.FnDecl {
                     continue
                 }
-                if is_entry(d, entry, called, project.under_test) {
+                starts :: entry && starts_program(d, project.called_by_host)
+                if starts || is_entry(d, entry, called, project.under_test) {
                     entries.push(d.id)
                 }
-                has_main = has_main || entry && starts_program(d)
+                has_main = has_main || starts
             }
         }
     }
@@ -305,9 +306,9 @@ offered_by :: fn(d: AST.Decl) -> i64[*] {
     return [d.id, ...AST.members_of(d).map((m) -> m.id).collect()]
 }
 
-// Whether the program starts at `d`, as the lowering keeps it: an `@extern`
+// Whether the program keeps `d` whatever it starts at, as the lowering does: an `@extern`
 // function, a function of the scheduler the compiler calls by itself, named in
-// `called`, and in the entry, `main` and the tests a load runs.
+// `called`, and in the entry, the tests a load runs.
 is_entry :: fn(d: AST.FnDecl, entry: bool, called: string[], under_test: bool) -> bool {
     if AST.has_compiler_decorator(d.decorators, .Extern) {
         return true
@@ -315,15 +316,15 @@ is_entry :: fn(d: AST.FnDecl, entry: bool, called: string[], under_test: bool) -
     if d.name in called {
         return true
     }
-    if !entry {
-        return false
-    }
-    return starts_program(d) || under_test && AST.has_compiler_decorator(d.decorators, .Test)
+    return entry && under_test && AST.has_compiler_decorator(d.decorators, .Test)
 }
 
-// Whether the program runs `d`, a function of its entry: `main`, and what serves the
-// functions it publishes, for a host that calls them.
-starts_program :: fn(d: AST.FnDecl) -> bool = d.name == "main" || d.name == PUBLISHED_ENTRY
+// Whether the program starts at `d`, a function of its entry: `main`, and the functions it
+// publishes when a host calls them, with what serves them to a page.
+starts_program :: fn(d: AST.FnDecl, called_by_host: bool) -> bool =
+    d.name == "main"
+        || d.name == PUBLISHED_ENTRY
+        || called_by_host && AST.has_compiler_decorator(d.decorators, .Published)
 
 // ---- the diagnostic -------------------------------------------------------
 
@@ -428,14 +429,18 @@ import "std/testing"
 import "vader/support/target"
 
 // The R2041 errors of `source`, the entry of a project built for WASI, which must
-// check otherwise ; `under_test` loads it to run its tests.
-uses_of_holes :: fn(source: string, under_test: bool = false) -> Diagnostic[*] {
+// check otherwise ; `under_test` loads it to run its tests, `library` for C to call.
+uses_of_holes :: fn(
+    source: string, under_test: bool = false, library: bool = false,
+) -> Diagnostic[*] {
     entry :: "/no/such/vader_uncovered_use/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = "module \"main\"\n\n@target\nhole :: fn() -> i32\n\n@target(.Linux)\n"
         + "hole :: fn() -> i32 = 1\n\n" + source
     wasi :: Target { .os = .Wasi, .arch = .Wasm32 }
-    project :: load_project(entry, selection = wasi, overlay = overlay, under_test = under_test)
+    project :: load_project(
+        entry, selection = wasi, overlay = overlay, under_test = under_test, library = library,
+    )
     diags: Diagnostic[*]: []
     diags.push_all(project.diags)
     result :: check_project_with_bodies(project, diags)
@@ -453,6 +458,18 @@ test_a_hole_nothing_uses_is_no_error :: fn() -> void {
         main :: fn() -> i32 = 0
         """
     assert_eq(uses_of_holes(source).len(), 0)
+}
+
+@test
+test_a_function_c_calls_is_a_use_in_a_library :: fn() -> void {
+    source :: """
+        main :: fn() -> i32 = 0
+
+        @published
+        far :: fn() -> i32 = hole()
+        """
+    assert_eq(uses_of_holes(source).len(), 0)
+    assert_eq(uses_of_holes(source, library = true).len(), 1)
 }
 
 @test
