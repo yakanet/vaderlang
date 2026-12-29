@@ -13,14 +13,19 @@ import { HAS_PLAYGROUND, serves } from './playground.js';
 const IMPORT = /^(?:\w+ :: )?import "([^"]+)"/gm;
 
 /**
+ * The modules the program `source` imports.
+ * @param {string} source
+ */
+export const imports_of = (source) => [...source.matchAll(IMPORT)].map((found) => found[1]);
+
+/**
  * Whether the playground runs the program `source`: it calls no C, and imports only what
  * the page serves.
  * @param {string} source
  */
 export function runs_in_page(source) {
 	if (!HAS_PLAYGROUND || /^@extern\(/m.test(source)) return false;
-	const imports = [...source.matchAll(IMPORT)].map((found) => found[1]);
-	return imports.every(serves);
+	return imports_of(source).every(serves);
 }
 
 // Whether `code` is a build driver, which has no `module` line, shown or hidden, as

@@ -12,8 +12,8 @@ const LIBRARY = ['lib', 'runtime/wasi'];
 // `lib/http` needs a network, and `lib/toolchain` is for build drivers.
 const LEFT_OUT = /^lib\/(http|toolchain)\//;
 const LIBRARY_FILE = /(\.vader|\.wit|^LICENSE\.md)$/;
-// What the page has and cannot run: files, tasks, the calls to the system.
-const UNSERVED = /^(?:std\/(?:fs|task)$|system\/)/;
+// What the page has and cannot run: tasks, the calls to the system.
+const UNSERVED = /^(?:std\/task$|system\/)/;
 
 /**
  * Whether a program of the page can import the module `name`.

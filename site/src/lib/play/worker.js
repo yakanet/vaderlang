@@ -9,14 +9,17 @@ import { own_part, stage_command } from './stages.js';
 /** @typedef {'run' | import('./stages.js').Stage} Job */
 /**
  * What the page sends: a program, to run or to show a stage of, and where the toolchain
- * is, the core modules of the compiler then the library.
+ * is, the core modules of the compiler then the library; or, for the program that asked,
+ * the text it reads on stdin, null for its end.
  * @typedef {{ job: Job, source: string, files: string[] }} Request
+ * @typedef {{ input: string | null }} Input
  */
 /**
  * What the worker answers. A job ends with `done`; `cut` says that its output passed
  * the limit, which ended it. A `stage` that is not `found` is what the compiler said
- * instead, as the errors of the program.
+ * instead, as the errors of the program. `input` asks for an `Input`.
  * @typedef {{ kind: 'output', stream: 'stdout' | 'stderr', text: string }
+ *   | { kind: 'input' }
  *   | { kind: 'stage', found: boolean, text: string }
  *   | { kind: 'done', succeeded: boolean, cut: boolean, milliseconds: number }
  *   | { kind: 'failed', message: string }} Answer
@@ -75,6 +78,9 @@ function output_writer() {
 	};
 }
 
+/** @type {(input: string | null) => void} */
+let give_input = () => {};
+
 /** @param {Request} request */
 async function perform({ job, source, files: toolchain }) {
 	loaded ??= load(toolchain);
@@ -84,23 +90,38 @@ async function perform({ job, source, files: toolchain }) {
 	/**
 	 * @param {string[]} args
 	 * @param {(stream: 'stdout' | 'stderr') => (bytes: Uint8Array) => void} writer
+	 * @param {() => Promise<Uint8Array | null>} stdin
 	 */
-	const vader = (args, writer) =>
+	const vader = (args, writer, stdin) =>
 		run_program(modules, {
 			args,
 			env: { VADER_HOME: HOME },
 			cwd: FOLDER,
 			files,
+			stdin,
 			stdout: writer('stdout'),
 			stderr: writer('stderr')
 		});
+
+	// How long the program waited for the reader, which is not its own time.
+	let waited = 0;
+	/** What the program reads next on stdin, asked of the page. */
+	const read_input = async () => {
+		const asked = performance.now();
+		answer({ kind: 'input' });
+		/** @type {string | null} */
+		const input = await new Promise((resolve) => (give_input = resolve));
+		waited += performance.now() - asked;
+		if (input === null) return null;
+		return encoder.encode(input);
+	};
 
 	const start = performance.now();
 	let succeeded = false;
 	let cut = false;
 	if (job === 'run') {
 		try {
-			succeeded = await vader(['vader', 'run', FILE], output_writer());
+			succeeded = await vader(['vader', 'run', FILE], output_writer(), read_input);
 		} catch (error) {
 			if (!(error instanceof OutputLimit)) throw error;
 			cut = true;
@@ -108,18 +129,23 @@ async function perform({ job, source, files: toolchain }) {
 	} else {
 		const decoder = new TextDecoder();
 		let dump = '';
-		await vader(stage_command(job, FILE), () => (bytes) => {
+		const write = (/** @type {Uint8Array} */ bytes) => {
 			dump += decoder.decode(bytes, { stream: true });
-		});
+		};
+		await vader(stage_command(job, FILE), () => write, async () => null);
 		const own = own_part(job, source, dump);
 		succeeded = own !== null;
 		answer({ kind: 'stage', found: succeeded, text: own ?? dump.trim() });
 	}
-	answer({ kind: 'done', succeeded, cut, milliseconds: performance.now() - start });
+	answer({ kind: 'done', succeeded, cut, milliseconds: performance.now() - start - waited });
 }
 
-/** @param {MessageEvent<Request>} message */
+/** @param {MessageEvent<Request | Input>} message */
 onmessage = async ({ data }) => {
+	if ('input' in data) {
+		give_input(data.input);
+		return;
+	}
 	try {
 		await perform(data);
 	} catch (error) {

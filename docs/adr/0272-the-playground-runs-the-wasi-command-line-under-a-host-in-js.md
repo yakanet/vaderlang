@@ -50,7 +50,7 @@ Probed on 2026-12-29 with Chrome 159 and Firefox 162:
 
 - A function of WASI the command line starts to import must be added to the host: the
   tests of the site fail on it.
-- What the VM built for WASI does not serve, tasks and clocks first, does not run in the
+- What the VM built for WASI does not serve, tasks first, does not run in the
   playground either.
 - `browser-wasm32`, for a program that drives a page, is still to be designed. The same
   host can carry it.

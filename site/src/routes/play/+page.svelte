@@ -129,17 +129,27 @@ main :: fn() -> i32 {
 				</div>
 				<span class="status" data-play="status" role="status"></span>
 			</div>
-			<div
-				class="text printed"
-				id="output-panel"
-				role="tabpanel"
-				aria-labelledby="output-tab"
-				data-play="output"><span class="intro"
-					>Run the program to see what it prints. The compiler and its VM run in this page: nothing is
-					sent to a server. The first run downloads them, about 1.2 MB. Tasks, calls to C, the clock,
-					files and the standard input do not work here yet.<noscript> The playground needs JavaScript.</noscript
-					></span
-				></div>
+			<div class="panel" id="output-panel" role="tabpanel" aria-labelledby="output-tab">
+				<div class="text printed" data-play="output"><span class="intro"
+						>Run the program to see what it prints. The compiler and its VM run in this page: nothing
+						is sent to a server. The first run downloads them, about 1.2 MB. Files live in memory for
+						the time of a run. Tasks and calls to C do not work here yet.<noscript
+							>The playground needs JavaScript.</noscript
+						></span
+					></div>
+				<form class="input" data-play="input" hidden>
+					<input
+						class="text"
+						data-play="input-line"
+						aria-label="Line for the program to read"
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+					/>
+					<button class="button">Send</button>
+					<button class="button" type="button" data-play="end-input">End of input</button>
+				</form>
+			</div>
 			<div
 				class="text printed stage"
 				id="bytecode-panel"
@@ -256,7 +266,7 @@ main :: fn() -> i32 {
 			margin-right: auto;
 		}
 	}
-	.bar .button {
+	:is(.bar, .input) .button {
 		padding: 2px var(--s3);
 		cursor: pointer;
 	}
@@ -364,6 +374,30 @@ main :: fn() -> i32 {
 		opacity: 0.5;
 	}
 
+	.panel:not([hidden]) {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.input:not([hidden]) {
+		display: flex;
+		gap: var(--s2);
+		align-items: center;
+		padding: var(--s2) var(--s4);
+		border-top: var(--hair) solid var(--line);
+		background: var(--surface);
+		font-size: var(--step--1);
+	}
+	.input input {
+		flex: 1;
+		min-width: 0;
+		padding: var(--s1) var(--s2);
+		border: var(--hair) solid var(--line);
+		border-radius: var(--r1);
+		background: var(--sunken);
+		color: var(--fg);
+	}
 	.printed {
 		flex: 1;
 		min-height: 0;
@@ -378,6 +412,9 @@ main :: fn() -> i32 {
 	}
 	.stage :global([data-stream]) {
 		white-space: pre-wrap;
+	}
+	.printed :global([data-stream='stdin']) {
+		color: var(--accent-ink);
 	}
 	.printed :global([data-stream='stderr']) {
 		color: var(--tk-k);

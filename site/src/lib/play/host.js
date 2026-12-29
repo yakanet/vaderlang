@@ -11,13 +11,14 @@
 // - the canonical built-ins, under `canonical`: streams, futures, waitable sets and
 //   threads, which it holds by integer handles.
 //
-// Nothing here waits but a clock: a file is read, and an output written, before the
-// call returns, so a stream or a future is always ready.
+// Nothing here waits but a clock and stdin: a file is read, and an output written, before
+// the call returns, so any other stream, and a future, is always ready.
 
 import {
-	byte_stream,
 	CALL_RETURNED,
+	copy_status,
 	Handles,
+	LateStream,
 	LinearMemory,
 	set_reading,
 	start_call,
@@ -33,12 +34,14 @@ import { Threads } from './threads.js';
 
 /**
  * What a program runs with: its command line, its environment, the folder its
- * relative paths start from, the files it sees, and where its output goes.
+ * relative paths start from, the files it sees, where its output goes, and what it reads:
+ * `stdin` gives the next bytes, null at the end.
  * @typedef {{
  *   args: string[],
  *   env: Record<string, string>,
  *   cwd: string,
  *   files: MemoryFiles,
+ *   stdin: () => Promise<Uint8Array | null>,
  *   stdout: Sink,
  *   stderr: Sink
  * }} Setup
@@ -46,11 +49,6 @@ import { Threads } from './threads.js';
 
 const CLI = 'wasi:cli/';
 const CLOCKS = 'wasi:clocks/';
-
-// What a built-in answers: a copy that found the end of its stream, and the event of a
-// call that returned meanwhile.
-const COPY_DROPPED = 1;
-const EVENT_SUBTASK = 1;
 
 // ---- the canonical built-ins --------------------------------------------------
 
@@ -67,14 +65,17 @@ function canonical_builtins(memory, handles, threads, table) {
 	/** @param {number} handle */
 	const drop = (handle) => handles.drop(handle);
 
-	/** @param {WaitableSet} set */
-	const returned_call = (set) => [...set.members].find((handle) => handles.get(handle).done) ?? 0;
-
-	/** @param {number} at @param {number} subtask */
-	const report = (at, subtask) => {
-		memory.set_u32(at, subtask);
-		memory.set_u32(at + 4, CALL_RETURNED);
-		return EVENT_SUBTASK;
+	// Hand the thread an event of `set`, written at `at`; 0 when there is none.
+	/** @param {WaitableSet} set @param {number} at @returns {number} */
+	const take_event = (set, at) => {
+		const handle = [...set.members].find((member) => handles.get(member).event);
+		if (handle === undefined) return 0;
+		const waitable = handles.get(handle);
+		const [event, payload] = waitable.event;
+		waitable.event = null;
+		memory.set_u32(at, handle);
+		memory.set_u32(at + 4, payload);
+		return event;
 	};
 
 	return {
@@ -89,12 +90,10 @@ function canonical_builtins(memory, handles, threads, table) {
 			return length << 4;
 		},
 		/** @param {number} readable @param {number} at @param {number} max */
-		'stream.read': (readable, at, max) => {
-			const copied = handles.get(readable).copy(at, max);
-			if (copied === 0) return COPY_DROPPED;
-			return copied << 4;
-		},
-		'stream.cancel-read': () => 0,
+		'stream.read': (readable, at, max) => copy_status(handles.get(readable).copy(at, max)),
+		// Only a stream that waits has a read to cancel.
+		/** @param {number} readable */
+		'stream.cancel-read': (readable) => handles.get(readable).cancel(),
 		'stream.drop-readable': drop,
 		'stream.drop-writable': drop,
 		/** @param {number} future @param {number} at */
@@ -116,24 +115,16 @@ function canonical_builtins(memory, handles, threads, table) {
 			(handle, at) => {
 				/** @type {WaitableSet} */
 				const set = handles.get(handle);
-				const returned = returned_call(set);
-				if (returned) return report(at, returned);
+				const event = take_event(set, at);
+				if (event) return event;
 				set.waiter = threads.running;
-				return threads.suspend().then(() => report(at, returned_call(set)));
+				return threads.suspend().then(() => take_event(set, at));
 			}
 		),
 		/** @param {number} handle @param {number} at */
-		'waitable-set.poll': (handle, at) => {
-			const returned = returned_call(handles.get(handle));
-			if (returned) return report(at, returned);
-			return 0;
-		},
+		'waitable-set.poll': (handle, at) => take_event(handles.get(handle), at),
 		'waitable-set.drop': drop,
-		/** @param {number} subtask */
-		'subtask.cancel': (subtask) => {
-			handles.get(subtask).done = true;
-			return CALL_RETURNED;
-		},
+		'subtask.cancel': () => CALL_RETURNED,
 		'subtask.drop': drop,
 		/** @param {number} slot @param {number} argument */
 		'thread.new-indirect': (slot, argument) => threads.create(table?.get(slot), argument),
@@ -160,9 +151,10 @@ function canonical_builtins(memory, handles, threads, table) {
 /**
  * @param {LinearMemory} memory
  * @param {Handles} handles
+ * @param {Threads} threads
  * @param {Setup} setup
  */
-function command_line(memory, handles, { args, env, cwd, stdout, stderr }) {
+function command_line(memory, handles, threads, { args, env, cwd, stdin, stdout, stderr }) {
 	/** @param {Sink} sink */
 	const output = (sink) => ({
 		/** @param {number} stream */
@@ -174,10 +166,9 @@ function command_line(memory, handles, { args, env, cwd, stdout, stderr }) {
 	return {
 		[`${CLI}stdout${WASI_VERSION}`]: output(stdout),
 		[`${CLI}stderr${WASI_VERSION}`]: output(stderr),
-		// Nothing to read: the input is at its end.
 		[`${CLI}stdin${WASI_VERSION}`]: {
 			/** @param {number} at */
-			'read-via-stream': (at) => set_reading(memory, handles, at, byte_stream(memory, new Uint8Array(0)))
+			'read-via-stream': (at) => set_reading(memory, handles, at, new LateStream(memory, handles, threads, stdin))
 		},
 		[`${CLI}environment${WASI_VERSION}`]: {
 			/** @param {number} at */
@@ -244,7 +235,7 @@ export async function run_program([memory_module, program], setup) {
 	const threads = new Threads();
 	/** @type {Record<string, Record<string, any>>} */
 	const provided = {
-		...command_line(memory, handles, setup),
+		...command_line(memory, handles, threads, setup),
 		...clocks(memory, handles, threads),
 		...filesystem(memory, handles, setup.files),
 		canonical: {

@@ -13,6 +13,14 @@ export const WASI_VERSION = '@0.3.0';
 const CALL_STARTED = 1;
 export const CALL_RETURNED = 2;
 
+// What a read of a stream answers when it has to wait, and at the end of the stream.
+const COPY_BLOCKED = -1;
+const COPY_DROPPED = 1;
+
+// The events of a call that returned and of a read that ended.
+const EVENT_SUBTASK = 1;
+const EVENT_STREAM_READ = 2;
+
 // ---- the linear memory --------------------------------------------------------
 
 const encoder = new TextEncoder();
@@ -100,9 +108,7 @@ export class LinearMemory {
 // ---- handles ------------------------------------------------------------------
 
 /**
- * A call that has returned or not, and the set it joined, 0 for none.
- * @typedef {{ done: boolean, set: number }} Subtask
- * The calls a thread waits for, and that thread while it waits.
+ * What a thread waits for, by handle, and that thread while it waits.
  * @typedef {{ members: Set<number>, waiter: import('./threads.js').Thread | null }} WaitableSet
  */
 
@@ -136,13 +142,46 @@ export class Handles {
 	}
 }
 
+/** A call or a stream a thread can wait for. */
+class Waitable {
+	/** The set it joined, 0 for none. */
+	set = 0;
+	/** @type {[number, number] | null} what happened to it that no thread was told yet, and its payload. */
+	event = null;
+
+	/**
+	 * Tell what happened to it, and wake the thread that waits for it.
+	 * @param {Handles} handles
+	 * @param {Threads} threads
+	 * @param {[number, number]} event
+	 */
+	signal(handles, threads, event) {
+		this.event = event;
+		if (!handles.has(this.set)) return;
+		/** @type {WaitableSet} */
+		const set = handles.get(this.set);
+		if (set.waiter) threads.make_ready(set.waiter);
+		set.waiter = null;
+	}
+}
+
 // ---- streams, futures and calls -----------------------------------------------
 
 /**
  * What a program reads: `copy` writes up to `max` items at `at`, and answers how many,
- * 0 at the end.
- * @typedef {{ copy: (at: number, max: number) => number }} Readable
+ * 0 at the end, null when none has come yet.
+ * @typedef {{ copy: (at: number, max: number) => number | null }} Readable
  */
+
+/**
+ * What a read that copied `count` items answers, null for one that waits.
+ * @param {number | null} count
+ */
+export function copy_status(count) {
+	if (count === null) return COPY_BLOCKED;
+	if (count === 0) return COPY_DROPPED;
+	return count << 4;
+}
 
 /**
  * @template T
@@ -181,6 +220,64 @@ export function byte_stream(memory, bytes, from = 0) {
 	};
 }
 
+/** A stream of bytes that come later: `source` gives the next ones, null at the end. */
+export class LateStream extends Waitable {
+	/** @type {Readable} */
+	#come;
+	#asked = false;
+	#ended = false;
+	/** @type {{ at: number, max: number } | null} the read that waits. */
+	#read = null;
+	#handles;
+	#threads;
+	#memory;
+	#source;
+
+	/**
+	 * @param {LinearMemory} memory
+	 * @param {Handles} handles
+	 * @param {Threads} threads
+	 * @param {() => Promise<Uint8Array | null>} source
+	 */
+	constructor(memory, handles, threads, source) {
+		super();
+		this.#memory = memory;
+		this.#handles = handles;
+		this.#threads = threads;
+		this.#source = source;
+		this.#come = byte_stream(memory, new Uint8Array(0));
+	}
+
+	/** @param {number} at @param {number} max */
+	copy(at, max) {
+		const copied = this.#come.copy(at, max);
+		if (copied !== 0 || this.#ended) return copied;
+		this.#read = { at, max };
+		if (!this.#asked) this.#ask();
+		return null;
+	}
+
+	/** Give up the read that waits; what it answers. */
+	cancel() {
+		const status = this.event?.[1] ?? 0;
+		this.event = null;
+		this.#read = null;
+		return status;
+	}
+
+	async #ask() {
+		this.#asked = true;
+		const bytes = await this.#source();
+		this.#asked = false;
+		this.#ended = bytes === null;
+		this.#come = byte_stream(this.#memory, bytes ?? new Uint8Array(0));
+		if (this.#read === null) return;
+		const { at, max } = this.#read;
+		this.#read = null;
+		this.signal(this.#handles, this.#threads, [EVENT_STREAM_READ, copy_status(this.copy(at, max))]);
+	}
+}
+
 /**
  * A future of a `result<_, error-code>` that holds no error.
  * @param {LinearMemory} memory
@@ -209,15 +306,7 @@ export function set_reading(memory, handles, at, stream) {
  * @param {Promise<unknown>} ended
  */
 export function start_call(handles, threads, ended) {
-	/** @type {Subtask} */
-	const call = { done: false, set: 0 };
-	ended.then(() => {
-		call.done = true;
-		if (!handles.has(call.set)) return;
-		/** @type {WaitableSet} */
-		const set = handles.get(call.set);
-		if (set.waiter) threads.make_ready(set.waiter);
-		set.waiter = null;
-	});
+	const call = new Waitable();
+	ended.then(() => call.signal(handles, threads, [EVENT_SUBTASK, CALL_RETURNED]));
 	return (handles.add(call) << 4) | CALL_STARTED;
 }

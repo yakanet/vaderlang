@@ -25,6 +25,8 @@ function wire_playground(root) {
 	const status = part('status');
 	const output = part('output');
 	const output_tab = part('output-tab');
+	const input = /** @type {HTMLFormElement} */ (part('input'));
+	const input_line = /** @type {HTMLInputElement} */ (part('input-line'));
 	const stages = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-stage]')]);
 	const code_html = new_highlighter([...JSON.parse(root.dataset.grammars ?? '[]'), ...c]);
 	const can_run = 'Suspending' in WebAssembly;
@@ -46,6 +48,25 @@ function wire_playground(root) {
 	const show_output = () => {
 		for (const { stream, text } of unshown) append(output, stream, text);
 		unshown = [];
+	};
+
+	// ---- what the program reads ----
+
+	const ask_input = () => {
+		show_output();
+		status.textContent = 'Waiting for a line.';
+		input.hidden = false;
+		input_line.value = '';
+		input_line.focus();
+	};
+
+	// Give the program `line`, shown among what it prints; null ends its input.
+	/** @param {string | null} line */
+	const give_input = (line) => {
+		if (line !== null) append(output, 'stdin', line);
+		status.textContent = 'Running...';
+		input.hidden = true;
+		worker?.postMessage({ input: line });
 	};
 
 	// ---- the jobs of the worker, one at a time ----
@@ -96,6 +117,7 @@ function wire_playground(root) {
 	const end_job = (text) => {
 		status.textContent = text;
 		busy = undefined;
+		input.hidden = true;
 		show_controls();
 	};
 
@@ -134,6 +156,8 @@ function wire_playground(root) {
 			const last = unshown.at(-1);
 			if (last?.stream === data.stream) last.text += data.text;
 			else unshown.push(data);
+		} else if (data.kind === 'input') {
+			ask_input();
 		} else if (data.kind === 'stage') {
 			if (busy) show_stage(busy, data);
 		} else if (data.kind === 'failed') {
@@ -166,6 +190,11 @@ function wire_playground(root) {
 		run_wanted = false;
 		abandon_job('Stopped.');
 	});
+	input.addEventListener('submit', (event) => {
+		event.preventDefault();
+		give_input(`${input_line.value}\n`);
+	});
+	part('end-input').addEventListener('click', () => give_input(null));
 	for (const stage of stages) stage.addEventListener('open', advance);
 
 	/** @type {ReturnType<typeof setTimeout> | undefined} */

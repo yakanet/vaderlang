@@ -152,7 +152,7 @@ test('the tabs show the bytecode and the C of the program, and follow it', async
 	await start(main('    println("ran")'));
 	const { stdout } = await shown();
 	assert.equal(stdout, 'ran\n');
-	assert.equal(await page.evaluate(`${PART('output')}.hidden`), false);
+	assert.equal(await page.evaluate(`${PART('output')}.checkVisibility()`), true);
 });
 
 test('a stage that was stopped comes back when its tab opens again', async () => {
@@ -186,6 +186,55 @@ test('the examples of the menu run, and one can be undone', async () => {
 		assert.notEqual(stdout, '', name);
 		assert.match(status, /^Done/, name);
 	}
+});
+
+const send_line = async (/** @type {string} */ line) => {
+	await page.until(`!${PART('input')}.hidden`);
+	await page.evaluate(`${PART('input-line')}.value = ${JSON.stringify(line)}; ${PART('input')}.requestSubmit()`);
+};
+
+test('a program reads the lines typed, until the end of the input', async () => {
+	await start(main(`    print("name? ")
+    name :: read_line() else "nobody"
+    println("hello \${name}")
+    for {
+        line :: read_line() else break
+        println("\${line.byte_len()}")
+    }
+    println("end")`));
+	await send_line('Ada');
+	await page.until(`${PART('output')}.textContent === 'name? Ada\\nhello Ada\\n'`);
+	await send_line('é');
+	await page.until(`!${PART('input')}.hidden && ${PART('output')}.textContent.endsWith('2\\n')`);
+	await page.evaluate(`${PART('end-input')}.click()`);
+	const { status, stdout } = await shown();
+	assert.equal(stdout, 'name? hello Ada\n2\nend\n');
+	assert.match(status, /^Done/);
+	assert.equal(await page.evaluate(`${PART('input')}.hidden`), true);
+});
+
+test('a poll of the input gives up at its deadline, and the read after it still waits', async () => {
+	const modules = ['std/console', 'std/time'];
+	await start(main('    println("\${poll_stdin(20.millis())}")\n    println(read_line() else "none")', modules));
+	await send_line('late');
+	assert.equal((await shown()).stdout, 'false\nlate\n');
+});
+
+test('a program reads the clocks and the environment, and writes files', async () => {
+	const statements = `    set_env("GREETING", "hi") else return 1
+    println("\${get_env("GREETING") else "none"} \${current_working_directory()}")
+    start :: monotonic()
+    println("\${now().to_unix_nanos() > 0} \${start.since().to_nanos() >= 0}")
+    create_dir("made") else return 2
+    write_file("made/a.txt", "text") else return 3
+    rename("made/a.txt", "made/b.txt") else return 4
+    println("\${read_dir("made") else return 5} \${read_file_string("made/b.txt") else "unread"}")
+    remove("made", RemoveOptions { .recursive = true }) else return 6
+    println("\${exists("made")}")`;
+	await start(main(statements, ['std/console', 'std/env', 'std/fs', 'std/time']));
+	const { stdout, stderr } = await shown();
+	assert.equal(stderr, '');
+	assert.equal(stdout, 'hi /playground\ntrue true\n[b.txt] text\nfalse\n');
 });
 
 // The pages with a program a link opens here.
