@@ -126,13 +126,14 @@ export needs_c_compiler :: fn(request: BuildRequest) -> bool =
     request.emit == "executable" && !target_of(request).is_wasm()
 
 /// What keeps a prepared program from being emitted or run, its diagnostics
-/// aside: a program without `main` has nothing to start at.
+/// aside: a program without `main` has nothing to start at, unless its host calls the
+/// functions it publishes.
 ///
 /// @param b     the program.
 /// @param file  its entry source, which the problem names.
 /// @return      the problem, worded to follow the command's name, or null.
 export entry_problem :: fn(b: CfgBytecode, file: Path) -> string | null {
-    if b.entry != "" {
+    if b.entry != "" || b.called.serve != "" {
         return null
     }
     return "`${file.to_native()}` declares no `main`, the function a program starts at"
@@ -237,7 +238,7 @@ write_wasm :: fn(b: CfgBytecode, stem: Path, request: BuildRequest) -> i32 {
     out := named
     if os == .Browser {
         out = page_program_path(named)
-        if write_page_program(component, core, out) != 0 {
+        if write_page_program(component, b.published, core, out) != 0 {
             return 1
         }
     } else if write_out(out, Wasm.encode_component(component, core)) != 0 {

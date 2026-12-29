@@ -1,0 +1,32 @@
+// std/runtime/published: the calls the host makes to the functions a program
+// publishes.
+//
+// The compiler writes into the entry of a program that publishes functions the code
+// that calls `serve` (`vader/front/resolver/published_stage.vader`), and declares the
+// functions of `CALLS`, which hand over the arguments and the result of a call by its
+// number. No program names this module.
+
+module "std/runtime/published"
+
+import "std/runtime/scheduler"
+Browser :: import "vader:browser/program@0.1.0"
+
+/// The interface the arguments and the results of the calls cross through. No `.wit`
+/// writes it: its functions are those the program publishes.
+export CALLS :: WasmInterface {
+    .package = "vader:published",
+    .name = "calls",
+    .version = "0.1.0",
+}
+
+/// Run each call the host makes, on a thread of its own: one that waits lets the others
+/// run. The threads take turns, none runs while another does, so the functions may write
+/// the state they share without a lock. Never returns.
+///
+/// @param run  runs a call: the published name of its function, and its number.
+export serve :: fn(run: fn(string, i32) -> void) -> void {
+    for {
+        [name, call] :: Browser.next_call()
+        _ :: spawn_thread(() -> run(name, call), i64(call), "a call to `${name}`")
+    }
+}

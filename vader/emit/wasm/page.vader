@@ -11,6 +11,7 @@
 module "vader/emit/wasm"
 
 import "std/abort"
+import "std/collections"
 import "std/iter"
 import "std/string"
 import "vader/core/wit"
@@ -32,11 +33,16 @@ RUNTIME_NAMESPACES: string[]: ["wasi:", "vader:"]
 /// The JavaScript that starts the core module of `component` in a page.
 ///
 /// @param component  the program, whose component is not written.
+/// @param published  the functions it publishes, by the name the page calls them by.
 /// @param stem       the name of the file that holds its core module, without `.wasm`.
 /// @return           the module to write beside it.
 /// @error            `WasmUnsupported` when a function of the page takes or returns
 ///                   a type no value of JavaScript stands for yet.
-export page_module :: fn(component: WasmComponent, stem: string) -> PageModule | WasmUnsupported {
+export page_module :: fn(
+    component: WasmComponent,
+    published: Map<string, WitFunction>,
+    stem: string,
+) -> PageModule | WasmUnsupported {
     served :: component.interfaces.filter((i) -> !served_by_runtime(i.name)).collect()
     for interface in served {
         problem :: unserved(interface)
@@ -54,7 +60,8 @@ export page_module :: fn(component: WasmComponent, stem: string) -> PageModule |
             module: new URL('./${stem}.wasm', import.meta.url),
             slots: ${component.core.table.len()},
             allocator: ${slot},
-            interfaces: {${lines_of(served.map(described_interface), 2)}}
+            interfaces: {${lines_of(served.map(described_interface), 2)}},
+            published: ${described_functions(published)}
         };
 
         export const start = (page, options) => start_program(PROGRAM, page, options);
@@ -67,9 +74,7 @@ export page_module :: fn(component: WasmComponent, stem: string) -> PageModule |
         /** The functions the program calls of the page. */
         export interface Page {${lines_of(served.map(typed_interface), 1)}}
 
-        /** Run the program; whether `main` succeeded, once it ends. */
-        export function start(page: Page, options?: Options): Promise<boolean>;
-
+        ${typed_start(published)}
         """
     return PageModule { .script, .types }
 }
@@ -166,7 +171,38 @@ described :: fn(t: WitType | null) -> string {
 
 described_name :: fn(name: string, t: WitType | null) -> string = "${quoted(name)}: ${described(t)}"
 
+described_functions :: fn(published: Map<string, WitFunction>) -> string {
+    if published.len() == 0 {
+        return "null"
+    }
+    lines :: published.map((f) -> "${quoted(f.0)}: ${described_published(f.1)},")
+    return "{${lines_of(lines, 2)}}"
+}
+
+described_published :: fn(f: WitFunction) -> string {
+    params :: f.params.map((p) -> described_name(p.name, p.type)).join(", ")
+    return "{ params: { ${params} }, result: ${described(f.result)} }"
+}
+
 // ---- the types for TypeScript -----------------------------------------------
+
+typed_start :: fn(published: Map<string, WitFunction>) -> string {
+    if published.len() == 0 {
+        return """
+            /** Run the program; whether `main` succeeded, once it ends. */
+            export function start(page: Page, options?: Options): Promise<boolean>;
+
+            """
+    }
+    return """
+        /** The functions the program publishes. */
+        export interface App {${lines_of(published.map((f) -> "${f.0}: ${typed_function(WitFunction { ...f.1, .is_async = true })};"), 1)}}
+
+        /** Run the program; the functions it publishes, once `main` returned 0. */
+        export function start(page: Page, options?: Options): Promise<App>;
+
+        """
+}
 
 typed_interface :: fn(interface: ComponentInterface) -> string {
     functions :: interface.functions.map((f) -> "${quoted(f.name)}: ${typed_function(f.type)};")
@@ -260,7 +296,8 @@ importing :: fn(function: ComponentFunction) -> WasmComponent {
 
 page_of :: fn(signature: string) -> PageModule | WasmUnsupported {
     type :: parse_wit_function(signature) else panic("no WIT function: ${signature}")
-    return page_module(importing(ComponentFunction { .name = "show", .type }), "app")
+    published :: Map<string, WitFunction> {}
+    return page_module(importing(ComponentFunction { .name = "show", .type }), published, "app")
 }
 
 written_page :: fn(signature: string) -> PageModule {
@@ -285,6 +322,17 @@ test_the_page_module_types_its_functions :: fn() -> void {
         "'show': (id: string, at: Uint8Array) => { ok: number } | { error: string };" in types,
         types,
     )
+}
+
+@test
+test_the_page_module_describes_the_functions_published :: fn() -> void {
+    published :: Map<string, WitFunction> {}
+    published["greet"] = parse_wit_function("[name:string]->list<s32>") else panic("no function")
+    component :: importing(ComponentFunction { .name = "show", .type = WAIT_FOR.type })
+    page :: page_module(component, published, "app") else panic(page.reason)
+    line :: "'greet': { params: { 'name': 'string' }, result: { list: 's32' } },"
+    assert(line in page.script, page.script)
+    assert("greet: (name: string) => Promise<(number)[]>;" in page.types, page.types)
 }
 
 @test

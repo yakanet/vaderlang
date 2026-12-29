@@ -5,12 +5,14 @@
 // WIT it imports, and `std` through the ones of WASI (`host.js`).
 
 import { start_call } from './abi.js';
+import { Calls } from './calls.js';
 import { MemoryFiles } from './files.js';
 import { run_program } from './host.js';
 import { layout_of, lift, load, lower_one, store } from './values.js';
 
 /** @typedef {import('./abi.js').Handles} Handles */
 /** @typedef {import('./abi.js').LinearMemory} LinearMemory */
+/** @typedef {import('./calls.js').Published} Published */
 /** @typedef {import('./abi.js').Sink} Sink */
 /** @typedef {import('./program.d.ts').Options} Options */
 /** @typedef {import('./threads.js').Threads} Threads */
@@ -27,9 +29,24 @@ import { layout_of, lift, load, lower_one, store } from './values.js';
 
 /**
  * What `vader build` says of a program: where its module is, the slots of its table and the
- * one of its allocator, null when nothing takes room, and the interfaces the page serves.
- * @typedef {{ module: URL, slots: number, allocator: number | null, interfaces: Signatures }} Program
+ * one of its allocator, null when nothing takes room, the interfaces the page serves, and the
+ * functions the program publishes, null when it publishes none.
+ * @typedef {{
+ *   module: URL,
+ *   slots: number,
+ *   allocator: number | null,
+ *   interfaces: Signatures,
+ *   published: Published | null
+ * }} Program
  */
+
+// What a program tells this runtime and asks of it, as `runtime/vader/browser@0.1.0/` types it.
+const PROGRAM_INTERFACE = 'vader:browser/program@0.1.0';
+/** @type {Record<string, Signature>} */
+const PROGRAM_SIGNATURES = {
+	stopped: { params: ['string'], result: null, async: false },
+	'next-call': { params: [], result: { tuple: ['string', 's32'] }, async: true }
+};
 
 // How many flat values a call passes at most, past which they are a record in the memory.
 const MAX_FLAT = 16;
@@ -135,6 +152,7 @@ function console_lines(log) {
 		},
 		end: () => {
 			if (line !== '') log(line);
+			line = '';
 		}
 	};
 }
@@ -152,21 +170,14 @@ function memory_files(given) {
 
 // ---- a stop before the end ---------------------------------------------------------------
 
-/** What a program says of itself, by its WIT type in `runtime/vader/browser@0.1.0/`. */
+/** Why the program stops before its end. */
 class Stop {
 	/** Why the program stops, once it says so. @type {string | undefined} */
 	#reason;
 
-	/** @param {LinearMemory} memory */
-	interface_over(memory) {
-		return {
-			'vader:browser/program@0.1.0': {
-				/** The first reason is the one: a defer that runs after it may stop too. @param {number} at @param {number} length */
-				stopped: (at, length) => {
-					this.#reason ??= memory.text(at, length);
-				}
-			}
-		};
+	/** The first reason is the one: a defer that runs after it may stop too. @param {string} reason */
+	says(reason) {
+		this.#reason ??= reason;
 	}
 
 	/** What `start` is rejected with for `error`, which ended the program. @param {unknown} error */
@@ -183,10 +194,11 @@ class Stop {
  * @param {Program} program
  * @param {Functions} functions  the ones it calls of the page.
  * @param {Options} options
- * @returns {Promise<boolean>} whether `main` succeeded; rejected when the program stops
- *   before its end, or when a function of the page throws.
+ * @returns {Promise<any>} whether `main` succeeded, or what calls the published functions
+ *   once `main` is over; rejected when the program stops before, or when a function of the page
+ *   throws.
  */
-export async function start_program({ module, slots, allocator, interfaces }, functions, options = {}) {
+export async function start_program({ module, slots, allocator, interfaces, published }, functions, options = {}) {
 	if (!('Suspending' in WebAssembly)) {
 		throw new Error('this browser is too old for the program: it lacks JavaScript Promise Integration');
 	}
@@ -211,17 +223,29 @@ export async function start_program({ module, slots, allocator, interfaces }, fu
 		stdout: options.stdout ?? stdout.write,
 		stderr: options.stderr ?? stderr.write
 	};
-	const stop = new Stop();
-	const of_page = served(interfaces, functions);
-	try {
-		return await run_program(compiled, support, setup, (memory, handles, threads) => ({
-			...stop.interface_over(memory),
-			...of_page(memory, handles, threads)
-		}));
-	} catch (error) {
-		throw stop.error_for(error);
-	} finally {
+	const flush = () => {
 		stdout.end();
 		stderr.end();
-	}
+	};
+	const stop = new Stop();
+	const calls = new Calls(published ?? {});
+	const values = calls.interfaces();
+	const own = { [PROGRAM_INTERFACE]: { stopped: stop.says.bind(stop), 'next-call': calls.next.bind(calls) } };
+	const provided = served(
+		{ ...interfaces, ...values.signatures, [PROGRAM_INTERFACE]: PROGRAM_SIGNATURES },
+		{ ...functions, ...values.functions, ...own }
+	);
+	const run = async () => {
+		try {
+			return await run_program(compiled, support, setup, provided);
+		} catch (error) {
+			throw stop.error_for(error);
+		} finally {
+			flush();
+		}
+	};
+	if (published === null) return run();
+	const app = await calls.app_until(run());
+	flush();
+	return app;
 }

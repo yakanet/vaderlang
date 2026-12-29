@@ -1,0 +1,221 @@
+// vader/front/resolver/published_stage: the code that serves the published functions
+// of a program.
+//
+// A source stage of the compiler (`source_stages.vader`), for a build whose host
+// calls the program: a web page. For each function under `@published`, it declares
+// what hands over each of its arguments and what takes its result, imports of the
+// interface `CALLS` of `std/runtime/published`, by the number of the call. It then
+// writes `published$$call`, which runs a call by the name the host gives, and
+// `published$$serve`, which the program runs once `main` returns.
+//
+// The types of the imports are those the functions are written with
+// (`name_types_as_published`), looked up with the imports of the file that writes
+// them. The stage reads the syntax alone: `vader/front/typecheck/published.vader`
+// refuses what no host can call.
+
+module "vader/front/resolver"
+
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "toolchain/span"
+import "toolchain/stage"
+import "vader/core/mangle"
+import "vader/support/target"
+AST :: import "toolchain/ast"
+
+// The name `PublishedStage` describes itself under, and generates under.
+PUBLISHED_STAGE :: "published"
+
+/// The name of the function that serves the calls, `generated_name("published", .Serve)`.
+export PUBLISHED_ENTRY :: "published\$\$serve"
+
+// The one that runs a call by its name, `generated_name("published", .Call)`.
+PUBLISHED_CALL :: "published\$\$call"
+
+// What the generated file calls `std/runtime/published`.
+PUBLISHED_ALIAS :: "VaderPublished"
+
+/// A function a program publishes.
+export PublishedFunction :: struct {
+    decl: AST.FnDecl
+    /// The name the host calls it by.
+    name: string
+    /// Its `@published`.
+    marker: AST.Decorator
+}
+
+/// The functions `programs` publish, in the order of their files and of the
+/// declarations in each.
+///
+/// @param programs  the files of one module.
+export published_functions :: fn(programs: AST.Program[]) -> PublishedFunction[*] {
+    found: PublishedFunction[*]: []
+    for program in programs {
+        for decl in program.decls.filter_is<AST.FnDecl>() {
+            marker :: AST.find_compiler_decorator(decl.decorators, .Published) else continue
+            written :: AST.string_field(marker, "name", 0)
+            found.push(
+                PublishedFunction {
+                    .decl,
+                    .name = if written == "" {
+                        decl.name
+                    } else {
+                        written
+                    },
+                    .marker,
+                },
+            )
+        }
+    }
+    return found
+}
+
+/// Whether the host of a program built for `target` calls the functions it publishes,
+/// through the code the stage writes.
+///
+/// @param target  the target of a load ; null when it selects none.
+export serves_its_host :: fn(target: Target | null) -> bool = target != null && target.os == .Browser
+
+/// Whether `file` is the one the stage writes.
+///
+/// @param file  the file a span names.
+export is_published_file :: fn(file: string) -> bool = is_generated_by(file, PUBLISHED_STAGE)
+
+// What the import that hands over the argument `rank`, from 1, of a function is
+// declared as.
+argument_name :: fn(f: PublishedFunction, rank: i64) -> string =
+    ranked_generated_name(f.decl.name, .Argument, rank)
+
+answer_name :: fn(f: PublishedFunction) -> string = generated_name(f.decl.name, .Answer)
+
+// Whether `f` hands the host a value.
+returns_value :: fn(f: PublishedFunction) -> bool {
+    written :: f.decl.return_type else return false
+    return AST.written_name(written) != "void"
+}
+
+// Whether an import can carry what `f` takes and gives: the check refuses any other.
+can_be_served :: fn(f: PublishedFunction) -> bool = f.decl.type_params.is_empty() && f.decl.body != null
+
+PublishedStage :: struct {}
+
+PublishedStage implements SourceStage {
+    describe :: fn(self) = SourceSpec {
+        .name = PUBLISHED_STAGE,
+        .given = [DecoratedWith { .marker = .Published }],
+    }
+
+    run :: fn(self, input: Sources) -> Generated {
+        functions :: published_functions(input.files).filter(can_be_served).collect()
+        text :: StringBuilder {}
+        text.append("${PUBLISHED_ALIAS} :: import \"std/runtime/published\"\n\n")
+        for f in functions {
+            text.write_imports(f)
+        }
+        text.append("${PUBLISHED_CALL} :: fn(name: string, call: i32) -> void {\n")
+        text.append("    match name {\n")
+        for f in functions {
+            text.write_call(f)
+        }
+        text.append("        _ -> {}\n    }\n}\n\n")
+        text.append(
+            "${PUBLISHED_ENTRY} :: fn() -> void = ${PUBLISHED_ALIAS}.serve(${PUBLISHED_CALL})\n",
+        )
+        return Generated { .text = text.to_string() }
+    }
+}
+
+// The imports a call of `f` crosses through. The name of each says what the page has to
+// give: `greet/0/name` is the argument `name`, the first, `greet` the result.
+write_imports :: fn(text: StringBuilder, f: PublishedFunction) -> void {
+    for [p, i] in f.decl.params.indexed() {
+        text.write_import("${f.name}/${i}/${p.name}")
+        text.append("${argument_name(f, i + 1)} :: fn(call: i32) -> ${PLACEHOLDER}\n\n")
+    }
+    text.write_import(f.name)
+    value :: if returns_value(f) { ", value: ${PLACEHOLDER}" } else { "" }
+    text.append("${answer_name(f)} :: fn(call: i32${value}) -> void\n\n")
+}
+
+write_import :: fn(text: StringBuilder, symbol: string) -> void {
+    text.append("@extern(${PUBLISHED_ALIAS}.CALLS, \"${symbol}\")\n")
+}
+
+// The type `name_types_as_published` replaces.
+PLACEHOLDER :: "i32"
+
+// The arm that runs a call of `f`: its arguments, the function, its result.
+write_call :: fn(text: StringBuilder, f: PublishedFunction) -> void {
+    arguments :: f.decl.params.indexed().map((p) -> "${argument_name(f, p.1 + 1)}(call)")
+    run :: "${f.decl.name}(${arguments.join(", ")})"
+    text.append("        \"${f.name}\" -> ")
+    if returns_value(f) {
+        text.append("${answer_name(f)}(call, ${run})\n")
+        return
+    }
+    text.append("{\n            ${run}\n            ${answer_name(f)}(call)\n        }\n")
+}
+
+// Give each import of `program`, which the stage wrote for `files`, the type its
+// function is written with.
+name_types_as_published :: fn(program: AST.Program, files: AST.Program[]) -> void {
+    written :: Map<string, AST.Expr> {}
+    for f in published_functions(files) {
+        for [p, i] in f.decl.params.indexed() {
+            written[argument_name(f, i + 1)] = p.ty else continue
+        }
+        if returns_value(f) {
+            written[answer_name(f)] = f.decl.return_type else continue
+        }
+    }
+    for d in program.decls.filter_is<AST.FnDecl>() {
+        type :: written[d.name] else continue
+        if d.params.len() == 1 {
+            d.return_type = type
+        } else {
+            d.params[1].ty = type
+        }
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+import "toolchain/parser"
+
+written_for_published :: fn(source: string) -> string {
+    program :: parse_source(source, "t.vader").program
+    return PublishedStage {}.run(Sources { .module_name = "t", .files = [program] }).text
+}
+
+@test
+test_the_published_names_are_those_the_compiler_writes :: fn() -> void {
+    assert_eq(PUBLISHED_ENTRY, generated_name("published", .Serve))
+    assert_eq(PUBLISHED_CALL, generated_name("published", .Call))
+}
+
+@test
+test_the_published_stage_runs_a_call_by_its_published_name :: fn() -> void {
+    text :: written_for_published("""
+        module "t"
+
+        @published("hello")
+        greet :: fn(name: string, times: i32) -> string = name
+        """)
+    arm :: "\"hello\" -> greet\$\$answer(call, greet(greet\$\$argument(call), greet\$\$argument2(call)))"
+    assert(arm in text, text)
+    assert("\"hello/1/times\"" in text, text)
+}
+
+@test
+test_the_published_stage_answers_a_function_that_returns_nothing :: fn() -> void {
+    text :: written_for_published("""
+        module "t"
+
+        @published
+        reset :: fn() -> void {}
+        """)
+    assert("reset\$\$answer :: fn(call: i32) -> void" in text, text)
+}

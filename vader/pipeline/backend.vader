@@ -20,6 +20,7 @@ import "std/target"
 import "toolchain/diagnostics"
 import "vader/core/mangle"
 import "vader/core/symbol"
+import "vader/core/wit"
 import "vader/front/resolver"
 import "vader/support/target"
 import "vader/front/typecheck"
@@ -327,6 +328,8 @@ export CfgBytecode :: struct {
     /// The functions nothing in the program calls and the WASM emitter does: none
     /// for another target.
     called: Wasm.CalledFunctions = Wasm.CalledFunctions {}
+    /// The functions the program publishes (`LoweredProject.published`).
+    published: Map<string, WitFunction> = Map<string, WitFunction> {}
 }
 
 // Whether the module `id` of `project` holds a function, once pruned.
@@ -356,6 +359,7 @@ export prepare_cfg_bytecode_from :: fn(
     Prof.prof_begin(.Prune)
     // Nothing in the program calls them: the prune and the bytecode keep them.
     kept :: functions_named(le.lowered, STOP_MODULE)
+    kept.push_all(serving_function(le.lowered))
     pruned := prune_unreachable_fns(le.lowered, declaration_ids(kept))
     // A program that starts no thread has none to end.
     ending :: functions_named(le.lowered, SCHEDULER_MODULE)
@@ -387,6 +391,7 @@ export prepare_cfg_bytecode_from :: fn(
         .module,
         .verify_bounds,
         .called         = called_functions(kept),
+        .published      = le.lowered.published,
     }
 }
 
@@ -431,17 +436,30 @@ functions_named :: fn(lowered: LoweredProject, module_name: string) -> LoweredFn
     names :: called_by_component(module_name)
     out: LoweredFnDecl[*]: []
     for [_, m] in lowered.modules {
-        if m.display_path != module_name {
-            continue
-        }
-        for d in m.decls.filter_is<LoweredFnDecl>() {
-            symbol :: d.origin.symbol else continue
-            if symbol.name in names {
-                out.push(d)
-            }
+        if m.display_path == module_name {
+            out.push_all(functions_among(m, names))
         }
     }
     return out
+}
+
+// The functions of `module` declared under one of `names`.
+functions_among :: fn(module: LoweredModule, names: string[]) -> LoweredFnDecl[*] {
+    out: LoweredFnDecl[*]: []
+    for d in module.decls.filter_is<LoweredFnDecl>() {
+        symbol :: d.origin.symbol else continue
+        if symbol.name in names {
+            out.push(d)
+        }
+    }
+    return out
+}
+
+// The function of the entry that serves the calls of the host, none when the program
+// publishes nothing the target calls.
+serving_function :: fn(lowered: LoweredProject) -> LoweredFnDecl[*] {
+    entry :: lowered.modules[lowered.entry] else return []
+    return functions_among(entry, [PUBLISHED_ENTRY])
 }
 
 declaration_ids :: fn(functions: LoweredFnDecl[]) -> i64[*] =
@@ -459,5 +477,6 @@ called_functions :: fn(kept: LoweredFnDecl[]) -> Wasm.CalledFunctions {
         .report_panic = mangles[REPORT_PANIC] else "",
         .report_trap = mangles[REPORT_TRAP] else "",
         .report_index = mangles[REPORT_INDEX] else "",
+        .serve = mangles[PUBLISHED_ENTRY] else "",
     }
 }

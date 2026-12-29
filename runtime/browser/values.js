@@ -222,6 +222,20 @@ const case_bytes = (count) => bytes_for(Math.log2(count));
 
 // ---- a value and its parts ------------------------------------------------------------
 
+/** @param {unknown} value */
+function text_in(value) {
+	if (typeof value !== 'string') throw mismatch('string', value);
+	return value;
+}
+
+/** @param {Type} type @param {unknown} value */
+function items_in(type, value) {
+	let fits = Array.isArray(value);
+	if (type.list === 'u8') fits = value instanceof Uint8Array;
+	if (!fits) throw mismatch(type, value);
+	return /** @type {Uint8Array | unknown[]} */ (value);
+}
+
 /** @param {Type} type @param {any} value @returns {unknown[]} */
 function elements_in(type, value) {
 	if (type.tuple) {
@@ -279,6 +293,25 @@ function bits_of(type, value) {
 	return bits;
 }
 
+/** A copy of `value`, as the program would read it; throws when it is none of `type`. @param {Type} type @param {any} value @returns {unknown} */
+export function copied(type, value) {
+	if (type === 'string') return text_in(value);
+	if (typeof type === 'string') return scalar_of(type, flat_scalar(type, value));
+	if (type.list) {
+		const items = items_in(type, value);
+		if (items instanceof Uint8Array) return items.slice();
+		return Array.from(items, (item) => copied(type.list, item));
+	}
+	const { elements, cases } = layout_of(type);
+	if (elements) {
+		const values = elements_in(type, value);
+		return made_of(type, elements.map((element, i) => copied(element, values[i])));
+	}
+	if (!cases) return flags_of(type, bits_of(type, value));
+	const [position, carried] = opened(type, value);
+	return closed(type, position, cases[position] && copied(cases[position], carried));
+}
+
 // ---- values in the memory ---------------------------------------------------------------
 
 /** The value of `type` at `at`. @param {LinearMemory} memory @param {number} at @param {Type} type @returns {unknown} */
@@ -303,10 +336,7 @@ function load_list(memory, at, element, length) {
 
 /** Write `value` at `at`, what it points to in room of the program's. @param {LinearMemory} memory @param {number} at @param {Type} type @param {any} value */
 export function store(memory, at, type, value) {
-	if (type === 'string') {
-		if (typeof value !== 'string') throw mismatch(type, value);
-		return memory.set_string(at, value);
-	}
+	if (type === 'string') return memory.set_string(at, text_in(value));
 	if (typeof type === 'string') return store_scalar(memory, at, type, value);
 	if (type.list) return store_list(memory, at, type, value);
 	const { elements, starts = [], cases, payload = 0, size } = layout_of(type);
@@ -322,13 +352,10 @@ export function store(memory, at, type, value) {
 
 /** @param {LinearMemory} memory @param {number} at @param {Type} type @param {any} value */
 function store_list(memory, at, type, value) {
-	if (type.list === 'u8') {
-		if (!(value instanceof Uint8Array)) throw mismatch(type, value);
-		return memory.set_bytes(at, value);
-	}
-	if (!Array.isArray(value)) throw mismatch(type, value);
+	const items = items_in(type, value);
+	if (items instanceof Uint8Array) return memory.set_bytes(at, items);
 	const { size, align } = layout_of(type.list);
-	memory.set_list(at, value, size, (item_at, item) => store(memory, item_at, type.list, item), align);
+	memory.set_list(at, items, size, (item_at, item) => store(memory, item_at, type.list, item), align);
 }
 
 /** @param {LinearMemory} memory @param {number} at @param {number} bytes */

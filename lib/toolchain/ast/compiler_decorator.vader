@@ -34,6 +34,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     MainThread  { .text = "main_thread" },
     NoReturn    { .text = "no_return" },
     Partial     { .text = "partial" },
+    Published   { .text = "published" },
     Returns     { .text = "returns" },
     Singleton   { .text = "singleton" },
     Target      { .text = "target" },
@@ -63,6 +64,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "main_thread"  -> .MainThread
     "no_return"    -> .NoReturn
     "partial"      -> .Partial
+    "published"    -> .Published
     "returns"      -> .Returns
     "singleton"    -> .Singleton
     "target"       -> .Target
@@ -264,7 +266,7 @@ test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
         .Alias, .AllowUnused, .Assert, .Auto, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
         .Deprecated, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
-        .NoReturn, .Partial, .Returns, .Singleton, .Target, .Test, .Unreachable,
+        .NoReturn, .Partial, .Published, .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]
     for which in every {
         text :: DecoratorName(which).text

@@ -1,0 +1,6 @@
+// A program that only answers calls: no `main`.
+
+module "bare"
+
+@published
+double :: fn(n: i32) -> i32 = n * 2

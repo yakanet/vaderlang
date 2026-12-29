@@ -140,6 +140,7 @@ begin_lowering_of :: fn(
     project.interfaces = evaluated.interfaces
     project.wit_functions = wit_functions_of(loaded, evaluated.interfaces)
     project.wit_types = wit_types_by_declaration(loaded, typed, project.wit_functions)
+    add_published(project, loaded, typed)
     for [_, program] in typed.modules {
         for symbol_id in program.identity_compared {
             project.identity_compared.add(symbol_id)
@@ -505,6 +506,36 @@ wit_functions_of :: fn(
         }
     }
     return out
+}
+
+// Give the functions the entry publishes, and the imports the published stage wrote for
+// them, their WIT types, read from the Vader ones.
+add_published :: fn(
+    project: LoweredProject,
+    loaded: LoadedProject,
+    typed: TypedProject,
+) -> void {
+    program :: typed.modules[loaded.entry] else return
+    entry :: loaded.modules[loaded.entry] else return
+    for f in published_functions(entry.module.files.map((file) -> file.program).collect()) {
+        signature :: declared_fn_type(program, f.decl)
+        if signature is FnType {
+            [function, _] :: host_function_of(f.decl, signature, program) else continue
+            project.published[f.name] = function
+        }
+    }
+    for [id, decl] in program.fn_decls {
+        if !(decl.id in project.interfaces) || !is_published_file(decl.span.start.file) {
+            continue
+        }
+        signature :: program.decl_types[id]
+        if signature !is FnType {
+            continue
+        }
+        [function, holders] :: host_function_of(decl, signature, program) else continue
+        project.wit_functions[decl.id] = function
+        project.wit_types[decl.id] = holders
+    }
 }
 
 // ---- tests ----------------------------------------------------------------

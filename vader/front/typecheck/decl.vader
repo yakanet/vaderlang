@@ -838,6 +838,11 @@ validate_extern_signature :: fn(
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
+    // What the published stage writes takes its types from the functions it serves, which
+    // `check_published` judges.
+    if is_published_file(decl.span.start.file) {
+        return
+    }
     if imports_from_interface(decl, typed) {
         // The module of a WIT interface takes its types from its `.wit`.
         if !is_wit_module_file(decl.span.start.file) {

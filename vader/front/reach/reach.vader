@@ -108,8 +108,8 @@ referenced_name :: fn(n: AST.Node, out: string[*]) -> AST.Walk {
 /// Whether a declaration is reached from outside its module whatever its
 /// visibility.
 ///
-/// It is when it is an entry point (`main`), wired to the host (`@extern`), or
-/// exempted by its author (`@allow_unused`). A test is reached from the entry
+/// It is when it is an entry point (`main`), wired to the host (`@extern`,
+/// `@published`), or exempted by its author (`@allow_unused`). A test is reached from the entry
 /// `vader test` runs it through (`tests$$run`), as any function is from its
 /// callers.
 ///
@@ -149,8 +149,8 @@ wires_a_root :: fn(dec: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(dec) else return false
     // @partial: every other decorator of the compiler wires nothing.
     return @partial match which {
-        .Extern | .AllowUnused -> true
-        _                      -> false
+        .Extern | .Published | .AllowUnused -> true
+        _                                   -> false
     }
 }
 

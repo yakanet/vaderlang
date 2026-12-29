@@ -44,6 +44,9 @@ export CalledFunctions :: struct {
     report_trap:  string = ""
     /// As `report_panic`, on an index out of bounds: `(indexed, index, length)`.
     report_index: string = ""
+    /// What runs the calls the page makes to the published functions, once the entry
+    /// returned 0: it never returns.
+    serve:        string = ""
 }
 
 /// Translate a program to the bytes of a `.wasm` file.
@@ -113,7 +116,15 @@ translate :: fn(
     called: CalledFunctions = CalledFunctions {},
     os: Os = .Wasi,
 ) -> WasmComponent | WasmUnsupported {
-    entry :: Bc.entry_function_index(m, entry_mangled)
+    serve :: Bc.function_named(m, called.serve)
+    // A program that only serves calls has no entry: the `main` of a module it imports
+    // is none.
+    entry :: if serve != null && entry_mangled == "" {
+        null
+    } else {
+        Bc.entry_function_index(m, entry_mangled)
+    }
+    runs :: entry != null || serve != null
     exit :: Bc.function_named(m, called.exit_threads)
     takes_arguments :: entry != null && m.functions[entry].signature.params.len() > 0
     ctx :: module_context_of(m, takes_arguments, os) else return ctx
@@ -137,18 +148,20 @@ translate :: fn(
     exports: WasmExport[*]: []
     arguments :: ctx.arguments_function()
     // The table is built before the entry runs, when a helper reads it.
-    init :: if entry != null && ctx.atoms != null { ctx.atom_init() } else { null }
+    init :: if runs && ctx.atoms != null { ctx.atom_init() } else { null }
     allocates :: host_allocates(ctx.imports.interfaces, ctx.imports.builtins)
     allocator :: if allocates { ctx.allocator_slot() } else { null }
     functions.push_all(ctx.helper_functions)
-    if entry != null {
+    if runs {
         calls :: RunCalls {
-            .entry = ctx.first_function + entry,
+            .entry = ctx.placed(entry),
             .init,
             .arguments,
-            .exit = if exit == null { null } else { ctx.first_function + exit },
+            .serve = ctx.placed(serve),
+            .exit = ctx.placed(exit),
         }
-        run :: run_function(ctx, m.functions[entry], calls) else return run
+        code :: entry_code(m, entry) else return code
+        run :: run_function(ctx, calls, code)
         exports.push(
             WasmExport {
                 .name = RUN_EXPORT,
@@ -258,15 +271,38 @@ ModuleCtx :: struct {
     exit_tag: i32 | null = null
 }
 
-// `run`, the core export the component lifts: it makes the `calls`, the entry
-// `entry` among them, and returns the case of `result` the host reads, `ok` (0)
-// for a code of 0, `err` (1) for any other. The code is the entry's, 0 for an
-// entry that returns nothing, as the scheduler's exit leaves it.
-run_function :: fn(
-    ctx: ModuleCtx,
-    entry: Bc.BcFunction,
-    calls: RunCalls,
-) -> WasmFunction | WasmUnsupported {
+// The WASM index of the function `index` of the bytecode, null for none.
+placed :: fn(ctx: ModuleCtx, index: i32 | null) -> i32 | null {
+    if index == null {
+        return null
+    }
+    return ctx.first_function + index
+}
+
+// Whether the entry `index` of `m` returns a code: not one that returns nothing, and
+// none does not either.
+entry_code :: fn(m: Bc.BytecodeModule, index: i32 | null) -> bool | WasmUnsupported {
+    if index == null {
+        return false
+    }
+    entry :: m.functions[index]
+    results :: result_values(entry.signature.results)
+    if results.len() == 0 {
+        return false
+    }
+    if results.len() != 1 || results[0] != .I32 {
+        return WasmUnsupported {
+            .reason = "`${entry.name}`: an entry returns nothing or an `i32` code",
+        }
+    }
+    return true
+}
+
+// `run`, the core export the component lifts: it makes the `calls` and returns the
+// case of `result` the host reads, `ok` (0) for a code of 0, `err` (1) for any other.
+// The code is the entry's when it `returns_code`, 0 otherwise, as the scheduler's exit
+// leaves it. The calls of the host are served once the entry returned 0.
+run_function :: fn(ctx: ModuleCtx, calls: RunCalls, returns_code: bool) -> WasmFunction {
     body: WasmInstr[*]: []
     init :: calls.init
     if init != null {
@@ -276,14 +312,23 @@ run_function :: fn(
     if arguments != null {
         body.push(Call { .function_index = arguments })
     }
-    body.push(Call { .function_index = calls.entry })
-    results :: result_values(entry.signature.results)
-    if results.len() == 0 {
+    entry :: calls.entry
+    if entry != null {
+        body.push(Call { .function_index = entry })
+    }
+    if !returns_code {
         body.push(I32Const { .value = 0 })
-    } else if results.len() != 1 || results[0] != .I32 {
-        return WasmUnsupported {
-            .reason = "`${entry.name}`: an entry returns nothing or an `i32` code",
-        }
+    }
+    serve :: calls.serve
+    if serve != null {
+        body.push_all([
+            LocalTee { .index = RUN_CODE },
+            Plain { .op = .I32Eqz },
+            Plain { .op = .If },
+            Call { .function_index = serve },
+            Plain { .op = .End },
+            LocalGet { .index = RUN_CODE },
+        ])
     }
     exit :: calls.exit
     if exit != null {
@@ -293,19 +338,23 @@ run_function :: fn(
     run_type :: WasmFuncType { .params = [], .results = [.I32] }
     return WasmFunction {
         .type_index = ctx.types.intern(run_type),
-        .locals = [],
+        .locals = if serve == null { [] } else { [.I32] },
         .body,
         .name = RUN_EXPORT,
     }
 }
 
+// The local of `run` that keeps the code of the entry.
+RUN_CODE: i32: 0
+
 // The functions `run` calls: the entry, and before it the atom table's and the
-// arguments' initialisations, after it the scheduler's exit, each when there is
-// one.
+// arguments' initialisations, after it what serves the calls of the host and the
+// scheduler's exit, each when there is one.
 RunCalls :: struct {
-    entry: i32
+    entry: i32 | null = null
     init: i32 | null = null
     arguments: i32 | null = null
+    serve: i32 | null = null
     exit: i32 | null = null
 }
 

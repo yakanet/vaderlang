@@ -204,6 +204,14 @@ export GeneratedRole :: enum {
     Proceed
     /// The entry `vader test` runs each test of a module through, by its rank.
     Run
+    /// What hands a published function an argument the host called it with, ranked.
+    Argument
+    /// What hands the host the result of a published function.
+    Answer
+    /// What serves the calls of the host, for as long as the program lives.
+    Serve
+    /// What runs one of them, by the name the host gives.
+    Call
 }
 
 /// The name of the declaration `role` the compiler writes for `base`, a name as
@@ -242,6 +250,10 @@ generated_word :: fn(role: GeneratedRole) -> string = match role {
     .LayerType   -> "Layer"
     .Proceed     -> "proceed"
     .Run         -> "run"
+    .Argument    -> "argument"
+    .Answer      -> "answer"
+    .Serve       -> "serve"
+    .Call        -> "call"
 }
 
 /// The key a virtual call and the vtable rows it may land on share: the trait's

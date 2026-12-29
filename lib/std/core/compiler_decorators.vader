@@ -58,6 +58,16 @@ export extern :: decorator(.Function) {
     symbol: string = ""
 }
 
+/// Lets the host of the program call the function: in a web page,
+/// `await app.greet("Ada")` calls a published `greet`.
+///
+/// Each call runs on a task of its own, once `main` returned. The function belongs to
+/// the module of the program's entry, and the host has a form for each of its types.
+export published :: decorator(.Function) {
+    /// The name the host calls it by, the function's own when left out.
+    name: string = ""
+}
+
 /// Marks a `fn() -> void` as a test, run by `vader test`.
 export test :: decorator(.Function) {}
 

@@ -1,0 +1,20 @@
+// Functions whose types only this file imports.
+
+module "main"
+
+import "main/people"
+
+@published
+older :: fn(person: Person, years: u8) -> Person =
+    Person { ...person, .age = person.age + years }
+
+@published
+eldest :: fn(people: Person[]) -> string {
+    found := Person { .name = "nobody", .age = 0 }
+    for p in people {
+        if p.age > found.age {
+            found = p
+        }
+    }
+    return found.name
+}

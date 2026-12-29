@@ -1,0 +1,13 @@
+[23:1] error[T3158] a function cannot be published: `identity` is generic: the host has no type to give it
+[26:1] error[T3158] a function cannot be published: `two words` is no name a host can call: write letters, digits and `_`
+[29:1] error[T3158] a function cannot be published: `then` is taken: JavaScript would read the program as a promise
+[35:1] error[T3158] a function cannot be published: two functions are published as `twice`
+[39:12] error[T3158] a function cannot be published: no host can hold `fn(i32) -> void`: it is a function
+[44:15] error[T3158] a function cannot be published: no host can hold `Named`: it is a trait
+[47:12] error[T3158] a function cannot be published: no host can hold `Node`: it holds itself
+[50:20] error[T3158] a function cannot be published: no host can hold `Counter`: its field `count` is `@internal`
+[53:18] error[T3158] a function cannot be published: no host can hold `Level`: its variants have values of their own
+[56:12] error[T3158] a function cannot be published: no host can hold `Hour`: it is a range, whose bounds the host would not keep
+[59:14] error[T3158] a function cannot be published: no host can hold `i32 | string`: a union crosses only as `T | null`
+[62:13] error[T3158] a function cannot be published: no host can hold `i32[3]`: the host would not keep its length
+[67:1] error[T3158] a function cannot be published: the host starts the program by `main`, and never calls it

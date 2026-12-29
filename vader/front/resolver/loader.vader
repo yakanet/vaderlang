@@ -224,7 +224,7 @@ export load_project :: fn(
                 .tested = tested_folders(under_test, entry_module.folder),
                 .only_reached,
                 .project_root = project,
-                .source_stages = planned_source_stages(project),
+                .source_stages = planned_source_stages(project, effective_target),
                 .body_stages = planned_body_stages(project),
                 .module_server = module_server_for(roots.paths),
             }

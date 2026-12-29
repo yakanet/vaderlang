@@ -1,0 +1,8 @@
+// people: a type the functions of another module publish.
+
+module "main/people"
+
+export Person :: struct {
+    name: string
+    age: u8
+}

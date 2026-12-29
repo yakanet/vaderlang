@@ -7,9 +7,11 @@
 
 module "vader/pipeline"
 
+import "std/collections"
 import "std/console"
 import "std/fs"
 import "std/path"
+import "vader/core/wit"
 import "vader/front/resolver"
 Wasm :: import "vader/emit/wasm"
 
@@ -32,11 +34,17 @@ export page_program_path :: fn(out: Path) -> Path {
 /// runtime in a folder beside.
 ///
 /// @param component  the program.
+/// @param published  the functions it publishes, by the name the page calls them by.
 /// @param core       the bytes of its core module.
 /// @param out        the module to write (`page_program_path`).
 /// @return           0 on success, 1 after saying what failed.
-export write_page_program :: fn(component: Wasm.WasmComponent, core: u8[], out: Path) -> i32 {
-    page :: Wasm.page_module(component, out.name()) else {
+export write_page_program :: fn(
+    component: Wasm.WasmComponent,
+    published: Map<string, WitFunction>,
+    core: u8[],
+    out: Path,
+) -> i32 {
+    page :: Wasm.page_module(component, published, out.name()) else {
         eprintln("vader build: ${page.reason}")
         return 1
     }

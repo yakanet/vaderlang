@@ -32,10 +32,20 @@ import "toolchain/diagnostics"
 import "toolchain/parser"
 import "toolchain/span"
 import "toolchain/stage"
+import "vader/support/target"
 Prof :: import "vader/support/profile"
 
-/// The source stages of the compiler, in the order they are registered.
-source_stages :: fn() -> SourceStage[*] = [AutoStage {}, TestsStage {}]
+/// The source stages of the compiler for a load of `target`, in the order they are
+/// registered.
+///
+/// @param target  the target of the load ; null when it selects none.
+source_stages :: fn(target: Target | null = null) -> SourceStage[*] {
+    stages: SourceStage[*]: [AutoStage {}, TestsStage {}]
+    if serves_its_host(target) {
+        stages.push(PublishedStage {})
+    }
+    return stages
+}
 
 /// The body stages of the compiler.
 body_stages :: fn() -> BodyStage[*] = []
@@ -83,7 +93,7 @@ export forget_project_stages :: fn(project_root: string) -> void {
 /// @param stages  the driver's source stages, in the order it plugged them.
 /// @param bodies  its body stages.
 export project_stages_problem :: fn(stages: SourceStage[], bodies: BodyStage[]) -> string {
-    planned :: plan_stages(with_compiler_stages(stages)) else return planned.message
+    planned :: plan_stages(with_compiler_stages(stages, null)) else return planned.message
     sources :: stages.map((stage) -> stage.describe().name).to_set()
     named :: Set<string> {}
     for stage in bodies {
@@ -117,7 +127,7 @@ export listed_driver_stages :: fn(project: string | null) -> ListedStage[*] {
     listed: ListedStage[*]: []
     // The plan, not the driver's list: a stage that reads what another writes
     // runs after it, whatever order the driver plugged them in.
-    for stage in planned_source_stages(project) {
+    for stage in planned_source_stages(project, null) {
         spec :: stage.describe()
         if spec.name !in compiler {
             listed.push(ListedStage { .spec, .gives_bodies = spec.name in bodies })
@@ -156,9 +166,9 @@ body_stages_of_driver :: fn(project: string | null) -> BodyStage[*] {
     return plugged.bodies
 }
 
-// The compiler's source stages, then `driver`'s.
-with_compiler_stages :: fn(driver: SourceStage[]) -> SourceStage[*] {
-    stages :: source_stages()
+// The compiler's source stages for a load of `target`, then `driver`'s.
+with_compiler_stages :: fn(driver: SourceStage[], target: Target | null) -> SourceStage[*] {
+    stages :: source_stages(target)
     stages.push_all(driver)
     return stages
 }
@@ -171,9 +181,10 @@ with_compiler_stages :: fn(driver: SourceStage[]) -> SourceStage[*] {
 ///
 /// @param project  the project the load belongs to, posix, null for a file on
 ///                 its own: the working directory's records are replayed then.
-planned_source_stages :: fn(project: string | null) -> SourceStage[*] {
+/// @param target   the target of the load ; null when it selects none.
+planned_source_stages :: fn(project: string | null, target: Target | null) -> SourceStage[*] {
     driver :: stages_of_driver(project)
-    planned :: plan_stages(with_compiler_stages(driver)) else {
+    planned :: plan_stages(with_compiler_stages(driver, target)) else {
         panic("source stages: ${planned.message}")
     }
     return planned
@@ -270,6 +281,8 @@ run_source_stages :: fn(
             assign_program_ids(parsed.program, ids)
             if spec.name == AUTO_STAGE {
                 name_traits_as_asked(parsed.program, files)
+            } else if spec.name == PUBLISHED_STAGE {
+                name_types_as_published(parsed.program, files)
             }
             late :: late_fns_of(parsed.program, m.found.folder, spec.name)
             if spec.name !in bodies {

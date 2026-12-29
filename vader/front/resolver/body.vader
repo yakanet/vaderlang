@@ -444,7 +444,7 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
         self.default_parameters.add(p.name)
     }
     for p in d.params {
-        self.walk_opt_expr(p.ty)
+        self.walk_signature_type(p.ty, d)
         self.walk_opt_expr(p.default_value)
     }
     self.default_parameters = Set<string> {}
@@ -455,12 +455,34 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
     for p in d.params {
         self.walk_parameter_readers(p.decorators)
     }
-    self.walk_opt_expr(d.return_type)
+    self.walk_signature_type(d.return_type, d)
     match b :: d.body {
         is null          -> {}
         is AST.BlockExpr -> { self.walk_member_body(b) }
     }
     self.scope.pop()
+}
+
+// The type of a parameter or of the result of `d`, in the scope of the file it was
+// written in: the published stage gives its imports the types of the functions they
+// serve.
+walk_signature_type :: fn(self: ResolveState, type: AST.Expr | null, d: AST.FnDecl) -> void {
+    if type == null {
+        return
+    }
+    file :: type.span.start.file
+    // Every signature of a source file: no scope to look up.
+    if file == d.span.start.file {
+        self.walk_expr(type)
+        return
+    }
+    written_in :: self.file_scopes[file] else {
+        self.walk_expr(type)
+        return
+    }
+    outer :: self.enter_file(written_in)
+    self.walk_expr(type)
+    self.enter_file(outer)
 }
 
 // A trait's default body reads `Self` as the trait's own type parameter, an impl's

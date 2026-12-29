@@ -105,11 +105,49 @@ And the page writes the functions, under the names of the `.wit`:
 </script>
 ```
 
-An `async func` returns a promise in the page and is an ordinary call in Vader: the task that makes it waits, while the page and the other tasks go on. Waiting for a click, a `fetch` or a timer is written this way. A page cannot call a function of the program yet, so the program is the one that waits.
+An `async func` returns a promise in the page and is an ordinary call in Vader: the task that makes it waits, while the page and the other tasks go on. Waiting for a click, a `fetch` or a timer is written this way.
 
 [`examples/wasm_browser`](https://github.com/yakanet/vaderlang/tree/main/examples/wasm_browser) is this page, with a clock that a second task keeps.
 
+## Call the program
+
+The page calls the functions under `@published`, with no `.wit` to write:
+
+```vader norun
+module "main"
+
+Visitor :: struct {
+    name: string
+    visits: i32
+}
+
+@published
+greet :: fn(visitor: Visitor) -> string = "Hello, ${visitor.name}! (${visitor.visits})"
+
+@published("words")
+count_words :: fn(text: string) -> i32 = i32(text.split(" ").len())
+```
+
+`start` gives them, and each returns a promise:
+
+```js
+const app = await start({});
+
+await app.greet({ name: 'Ada', visits: 2 });   // "Hello, Ada! (2)"
+await app.words('one two three');              // 3
+```
+
+A program with published functions needs no `main`. When it has one, `start` waits for it to return 0, and the program then stays alive with its state: a `@singleton` keeps its value from one call to the next. A `main` that never returns, like the one above that waits for clicks, never gives `app`.
+
+Each call runs on a task of its own. One that waits, for a `sleep` or an `async` function of the page, lets the others answer first; otherwise they take turns, and need no lock on what they share.
+
+A wrong argument rejects that call alone: `greet: visitor: expected "s32", got string two`. A `panic` ends the program: the calls under way and all the next ones are rejected with its reason.
+
+`app.d.ts` describes the functions for TypeScript.
+
 ## The values that cross
+
+A `.wit` or the signature of a published function says what crosses:
 
 | In the `.wit` | In the page |
 |---|---|
@@ -128,7 +166,9 @@ An `async func` returns a promise in the page and is an ordinary call in Vader: 
 
 A value of another type stops the program, and the error names the function: `next of app:page/kinds@0.1.0: expected {"enum":["red","green","blue"]}, got string pink`.
 
-The page can return any of these. A program does not pass a `list`, an `option`, a `result` or a `variant` as an argument yet: the build stops and says so. A `record` or a `string` holds the same data meanwhile.
+In a published signature, a struct is a `record`, an array a `list`, `T | null` an `option`, and an enum keeps the names of its variants: `'Red'`.
+
+The page can give any of these. A program does not give a `list`, an `option`, a `result` or a `variant` yet, neither as an argument nor as a result: the build stops and says so. A `record` or a `string` holds the same data meanwhile.
 
 ## What the page gives beside
 

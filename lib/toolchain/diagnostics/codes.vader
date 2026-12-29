@@ -180,6 +180,7 @@ export TypecheckCode :: enum(CodeInfo) {
     ArrayImplNotOnSlice             { .id = "T3155", .message = "an impl on an array is written on a slice" },
     ConstantNeverGrows              { .id = "T3156", .message = "a module constant cannot be a growing array" },
     SpreadHasNoFixedLength          { .id = "T3157", .message = "a literal that spreads has no length known at compile time" },
+    InvalidPublished                { .id = "T3158", .message = "a function cannot be published" },
 }
 
 // Parser-pass codes.

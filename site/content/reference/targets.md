@@ -139,3 +139,4 @@ A build for `browser-wasm32` writes the core module alone, which a browser runs,
 - An interface whose functions take or return a `stream`, a `future` or a `resource` is refused by the build, those of WASI aside.
 - A promise a function of the page returns is waited for when the function is `async` in its interface, and an error otherwise.
 - An exception a function of the page throws stops the program.
+- The page calls the functions under `@published` (§*`@published`*) once `main` returned 0, or at once in a program without `main`. Each call runs on a task of its own, never at the same instant as another, and the state of the program outlives it. A `panic` ends the program, and every call with it. A function that returns an array or `T | null` is not translated yet.

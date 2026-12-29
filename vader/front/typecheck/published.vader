@@ -1,0 +1,370 @@
+// vader/front/typecheck/published: what a program publishes to its host.
+//
+// The host of a program, a web page, calls the functions under `@published`. Their
+// types cross as WIT types, derived here from the Vader ones (`host_form`): a struct
+// is a record, `T | null` an option, an array a list, and a field or an enum variant
+// keeps its name as written. The check refuses what no host can call, whatever the
+// target, and the lowering takes from the same derivation the types of the imports the
+// published stage writes (`vader/front/resolver/published_stage.vader`).
+
+module "vader/front/typecheck"
+
+import "std/ascii"
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/core/wit"
+import "vader/front/resolver"
+import "vader/support/text"
+AST :: import "toolchain/ast"
+
+/// A Vader type as a host holds its values.
+HostForm :: struct {
+    type: WitType
+    /// The Vader type that holds each node of the tree of `type`, in the order of
+    /// `wit_children`.
+    holders: (Type | null)[*]
+}
+
+/// A type a host has no form for.
+NoHostForm :: struct {
+    /// The type at fault, `t` itself or one it holds.
+    type: Type
+    /// Why, a sentence of its own.
+    reason: string
+}
+
+NoHostForm implements Error -> self.reason
+
+/// The form of `t` for a host.
+///
+/// @param t      a type of a signature, no `void`.
+/// @param typed  any module's typed program : the tables of the fields are shared.
+/// @return       its WIT type, and what holds each of its nodes.
+/// @error        `NoHostForm` for the first type inside `t` that no host holds.
+host_form :: fn(t: Type, typed: TypedProgram) -> HostForm | NoHostForm {
+    walk :: HostWalk { .typed }
+    type :: walk.node(t) else return type
+    return HostForm { .type, .holders = walk.holders }
+}
+
+// A walk of one type: the holders so far, and the structs it is inside of.
+HostWalk :: struct {
+    typed: TypedProgram
+    holders: (Type | null)[*] = []
+    inside: Set<i32> = Set<i32> {}
+}
+
+node :: fn(w: HostWalk, t: Type) -> WitType | NoHostForm {
+    w.holders.push(t)
+    return w.form(t)
+}
+
+// The form of `t`, whose holder is recorded.
+form :: fn(w: HostWalk, t: Type) -> WitType | NoHostForm = match t {
+    is PrimitiveType -> primitive_form(t)
+    is RangeType -> integer_form(t)
+    is DistinctType -> w.form(t.backing)
+    is EnumType -> enum_form(t)
+    is ArrayType -> w.list_form(t)
+    is TupleType -> w.tuple_form(t)
+    is StructType -> w.record_form(t)
+    is UnionType -> w.option_form(t)
+    is FnType -> no_form(t, "it is a function")
+    is TraitType -> no_form(t, "it is a trait")
+    is TypeParamType -> no_form(t, "it is a type parameter")
+    is TypeMetaType | SelfType | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType | NeverType
+        | AnyType | InferVar -> no_form(t, "it is no type of a value")
+}
+
+no_form :: fn(type: Type, reason: string) -> NoHostForm = NoHostForm { .type, .reason }
+
+primitive_form :: fn(t: PrimitiveType) -> WitType | NoHostForm = match t.name {
+    "bool"   -> .Bool
+    "f32"    -> .F32
+    "f64"    -> .F64
+    "char"   -> .Char
+    "string" -> .String
+    _        -> no_form(t, "it has no form outside Vader")
+}
+
+integer_form :: fn(t: RangeType) -> WitType | NoHostForm {
+    if !is_machine_range(t) {
+        return no_form(t, "it is a range, whose bounds the host would not keep")
+    }
+    return match representation_name(t) {
+        "i8"  -> .S8
+        "u8"  -> .U8
+        "i16" -> .S16
+        "u16" -> .U16
+        "i32" -> .S32
+        "u32" -> .U32
+        "i64" -> .S64
+        "u64" -> .U64
+        _     -> no_form(t, "it has no form outside Vader")
+    }
+}
+
+// An enum crosses as the rank of its variant, which is what it is stored as unless its
+// declaration writes other values.
+enum_form :: fn(t: EnumType) -> WitType | NoHostForm {
+    cases: string[*]: [""] * t.indices.len()
+    for [name, stored] in t.indices {
+        if stored < 0 || stored >= cases.len() || cases[stored] != "" {
+            return no_form(t, "its variants have values of their own")
+        }
+        cases[stored] = name
+    }
+    return WitEnum { .name = t.symbol.name, .cases }
+}
+
+list_form :: fn(w: HostWalk, t: ArrayType) -> WitType | NoHostForm {
+    if t.kind == .Fixed {
+        return no_form(t, "the host would not keep its length")
+    }
+    element :: w.node(t.element) else return element
+    return WitList { .element }
+}
+
+tuple_form :: fn(w: HostWalk, t: TupleType) -> WitType | NoHostForm {
+    elements: WitType[*]: []
+    for e in t.elements {
+        element :: w.node(e) else return element
+        elements.push(element)
+    }
+    return WitTuple { .elements }
+}
+
+record_form :: fn(w: HostWalk, t: StructType) -> WitType | NoHostForm {
+    declared :: w.typed.struct_fields[t.symbol.id] else return no_form(
+        t,
+        "its fields are not known",
+    )
+    if declared.len() == 0 {
+        return no_form(t, "it has no field")
+    }
+    if !w.inside.add(t.symbol.id) {
+        return no_form(t, "it holds itself")
+    }
+    decl :: w.typed.struct_decls[t.symbol.id] else return no_form(t, "its fields are not known")
+    bindings :: type_param_bindings(decl.type_params, t.args, w.typed)
+    fields: WitParam[*]: []
+    for [name, field] in declared {
+        if field.decl.visibility != .Public {
+            return no_form(t, "its field `${name}` is `@internal`")
+        }
+        type :: w.node(substitute_map(field.ty, bindings)) else return type
+        fields.push(WitParam { .name, .type })
+    }
+    w.inside.remove(t.symbol.id)
+    return WitRecord {
+        .name = t.symbol.name,
+        .owner = PUBLISHED_OWNER,
+        .fields,
+    }
+}
+
+// Who declares the records of a published function, as no `.wit` does: the interface
+// `CALLS` of `std/runtime/published`.
+PUBLISHED_OWNER: WitOwner: WitOwner {
+    .package = WitPackageName {
+        .namespace = "vader",
+        .name = "published",
+        .version = "0.1.0",
+    },
+    .interface = "calls",
+}
+
+option_form :: fn(w: HostWalk, t: UnionType) -> WitType | NoHostForm {
+    value :: subtract_type(t, TY_NULL)
+    if value is UnionType || t.variants.len() != 2 {
+        return no_form(t, "a union crosses only as `T | null`")
+    }
+    form :: w.node(value) else return form
+    return WitOption { .value = form }
+}
+
+/// The WIT type of a function, published or an import the published stage wrote for one,
+/// and the Vader type that holds each node of its trees, its parameters then its result.
+///
+/// @param decl       the declaration, which names the parameters.
+/// @param signature  its type.
+/// @param typed      any module's typed program.
+/// @return           null when a type has no form: the check reported it.
+export host_function_of :: fn(
+    decl: AST.FnDecl,
+    signature: FnType,
+    typed: TypedProgram,
+) -> [WitFunction, (Type | null)[*]] | null {
+    holders: (Type | null)[*]: []
+    params: WitParam[*]: []
+    for [t, i] in signature.params.indexed() {
+        held :: host_form(t, typed) else return null
+        params.push(WitParam { .name = decl.params[i].name, .type = held.type })
+        holders.push_all(held.holders)
+    }
+    result: WitType | null = null
+    if !is_void(signature.return_type) {
+        held :: host_form(signature.return_type, typed) else return null
+        result = held.type
+        holders.push_all(held.holders)
+    }
+    return [WitFunction { .params, .result }, holders]
+}
+
+// ---- the check ------------------------------------------------------------
+
+// Report each function under `@published` that no host can call (T3158).
+check_published :: fn(
+    project: LoadedProject,
+    per_module: Map<string, TypedProgram>,
+    diags: Diagnostic[*],
+) -> void {
+    for [id, typed] in per_module {
+        loaded :: project.modules[id] else continue
+        names :: Set<string> {}
+        for f in published_functions(loaded.module.files.map((file) -> file.program).collect()) {
+            fault :: publication_fault(f, names, project, id)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidPublished, f.marker.span, fault))
+                continue
+            }
+            signature :: typed.declared_type_at(f.decl.name_span)
+            if signature is FnType {
+                check_published_types(f.decl, signature, typed, diags)
+            }
+        }
+    }
+}
+
+// Why `f`, a function of the module `id`, cannot be published, its types aside ; null
+// when it can. `names` holds the names already taken in the module.
+publication_fault :: fn(
+    f: PublishedFunction,
+    names: Set<string>,
+    project: LoadedProject,
+    id: string,
+) -> string | null {
+    declared :: declaration_fault(f)
+    if declared != null {
+        return declared
+    }
+    named :: name_fault(f.name, names)
+    if named != null {
+        return named
+    }
+    return entry_fault(project, id)
+}
+
+// Why `f` cannot be published as it is declared, null when it can.
+declaration_fault :: fn(f: PublishedFunction) -> string | null {
+    if f.decl.type_params.len() > 0 {
+        return "`${f.decl.name}` is generic: the host has no type to give it"
+    }
+    if f.decl.body == null {
+        return "`${f.decl.name}` has no body"
+    }
+    if AST.has_compiler_decorator(f.decl.decorators, .Test) {
+        return "`${f.decl.name}` is a test"
+    }
+    if f.decl.name == "main" {
+        return "the host starts the program by `main`, and never calls it"
+    }
+    return null
+}
+
+// Why no host can call a function `name`, null when it can ; `names` holds the ones
+// already taken.
+name_fault :: fn(name: string, names: Set<string>) -> string | null {
+    if !is_plain_name(name) {
+        return "`${name}` is no name a host can call: write letters, digits and `_`"
+    }
+    if name == "then" {
+        return "`then` is taken: JavaScript would read the program as a promise"
+    }
+    if !names.add(name) {
+        return "two functions are published as `${name}`"
+    }
+    return null
+}
+
+is_plain_name :: fn(name: string) -> bool {
+    if name == "" || is_digit_byte(name.byte_at(0)) {
+        return false
+    }
+    return name.bytes().all_match(is_ident_byte)
+}
+
+// Why no host reaches the functions of the module `id`, null when it does. Only a build
+// for a host that calls the program knows which module is the entry: a check may load a
+// program from any of its modules.
+entry_fault :: fn(project: LoadedProject, id: string) -> string | null {
+    if id == project.entry || !serves_its_host(project.chosen_target) {
+        return null
+    }
+    return "only the module of the program's entry publishes functions"
+}
+
+check_published_types :: fn(
+    decl: AST.FnDecl,
+    signature: FnType,
+    typed: TypedProgram,
+    diags: Diagnostic[*],
+) -> void {
+    for [t, i] in signature.params.indexed() {
+        report_formless(t, decl.params[i].span, typed, diags)
+    }
+    if !is_void(signature.return_type) {
+        report_formless(signature.return_type, return_type_span(decl), typed, diags)
+    }
+}
+
+report_formless :: fn(t: Type, span: Span, typed: TypedProgram, diags: Diagnostic[*]) -> void {
+    // Its own diagnostic says why it has none.
+    if t is UnresolvedType {
+        return
+    }
+    found :: host_form(t, typed)
+    if found is NoHostForm {
+        detail :: "no host can hold `${display_type(found.type)}`: ${found.reason}"
+        diags.push(typecheck_error(.InvalidPublished, span, detail))
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+form_text :: fn(t: Type) -> string {
+    form :: host_form(t, empty_typed_program()) else return form.reason
+    return wit_type_text(form.type)
+}
+
+@test
+test_host_form_of_an_option_of_an_array :: fn() -> void {
+    bytes: Type: ArrayType { .element = mk_primitive("u8") }
+    assert_eq(form_text(union_of([bytes, TY_NULL])), "option<list<u8>>")
+}
+
+@test
+test_host_form_refuses_a_union_of_two_types :: fn() -> void {
+    either :: union_of([mk_primitive("i32"), mk_primitive("string"), TY_NULL])
+    assert_eq(form_text(either), "a union crosses only as `T | null`")
+}
+
+@test
+test_host_form_records_what_holds_each_node :: fn() -> void {
+    pair: Type: TupleType { .elements = [mk_primitive("i32"), mk_primitive("string")] }
+    form :: host_form(pair, empty_typed_program()) else panic(form.reason)
+    assert_eq(form.holders.len(), wit_node_count(form.type))
+}
+
+@test
+test_a_published_name_is_an_identifier :: fn() -> void {
+    assert(is_plain_name("ask_page2"), "letters, digits and `_`")
+    assert(!is_plain_name("2nd"), "a digit does not open a name")
+    assert(!is_plain_name("ask page"), "a space ends one")
+}

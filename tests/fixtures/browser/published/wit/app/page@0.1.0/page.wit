@@ -1,0 +1,5 @@
+package app:page@0.1.0;
+
+interface host {
+    ask: async func(question: string) -> string;
+}

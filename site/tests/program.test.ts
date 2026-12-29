@@ -70,6 +70,99 @@ describe('every value a page gives a program', () => {
 	}
 });
 
+describe('what a page calls of a program', () => {
+	const folder = copy_of('tests/fixtures/browser/published');
+	const page = in_page(folder, `--out=${folder}/app.wasm`, `${folder}/main.vader`);
+	before(() => build('--release', `--out=${folder}/bare/app.wasm`, `${folder}/bare/bare.vader`));
+
+	/** The value of `expression`, `app` the functions of a program just started. */
+	async function with_app(expression: string) {
+		await page.until('window.started !== undefined');
+		return page.evaluate(`started().then(async (app) => { ${expression} })`);
+	}
+
+	test('its functions, once `main` ran, over the state it left', async () => {
+		const seen = await with_app('return [written, await app.visit(), await app.visit(), Object.keys(app).length]');
+		assert.deepEqual(seen, ['main ran\n', 11, 12, 11]);
+	});
+
+	const calls: [string, string, unknown][] = [
+		[
+			'an enum, a distinct, an option, a tuple, bytes and a list',
+			"app.describe('Green', 2.5, null, ['é', 7], new Uint8Array(3), ['a', 'b'])",
+			'Green 2.5 nothing é7 3 a+b'
+		],
+		['a record of another module', "app.older({ name: 'Zoé', age: 40 }, 2)", { name: 'Zoé', age: 42 }],
+		['a list of records', "app.eldest([{ name: 'Ada', age: 36 }, { name: 'Zoé', age: 40 }])", 'Zoé'],
+		['an enum it returns', "app.opposite('Red')", 'Blue'],
+		[
+			'a record of scalars',
+			"app.limits({ signed: -9n, small: 0.5, letter: 'é', on: true }).then((l) => ({ ...l, signed: String(l.signed) }))",
+			{ signed: '-10', small: 0.5, letter: 'é', on: false }
+		],
+		['nothing', "app.say('hi').then((nothing) => [nothing === undefined, written])", [true, 'main ran\nhi\n']]
+	];
+	for (const [what, call, answer] of calls) {
+		test(`${what} crosses`, async () => {
+			assert.deepEqual(await with_app(`return ${call}`), answer);
+		});
+	}
+
+	test('a call that waits lets the others answer', async () => {
+		const order = await with_app(`
+			const order = [];
+			const nap = (name, ms) => app.nap(name, ms).then((woken) => order.push(woken));
+			await Promise.all([nap('long', 80), nap('short', 10), nap('none', 0)]);
+			return order`);
+		assert.deepEqual(order, ['none', 'short', 'long']);
+	});
+
+	test('a page the program calls may call it back', async () => {
+		const said = await with_app(`
+			window.answer = async (question) => question + ' ' + (await app.visit());
+			return app.ask_page('visit')`);
+		assert.equal(said, 'the page says visit 11');
+	});
+
+	const refused: [string, string, RegExp][] = [
+		['a number out of range', "app.older({ name: 'Zoé', age: 40 }, 256)", /^older: years: expected "u8", got number 256$/],
+		['a missing field', "app.older({ name: 'Zoé' }, 1)", /^older: person: expected "u8", got undefined/],
+		['a case the enum lacks', "app.opposite('Pink')", /^opposite: color: .*got string Pink$/],
+		['too few arguments', 'app.nap()', /^nap: expected 2 arguments, got 0$/]
+	];
+	for (const [what, call, message] of refused) {
+		test(`${what} refuses that call alone`, async () => {
+			const [error, next] = (await with_app(`return [await refusal(${call}), await app.visit()]`)) as [string, number];
+			assert.match(error, message);
+			assert.equal(next, 11);
+		});
+	}
+
+	test('a panic rejects the calls under way and the next ones, with its reason', async () => {
+		const errors = await with_app(`
+			const waiting = refusal(app.nap('late', 5000));
+			return [await refusal(app.fail('no more')), await waiting, await refusal(app.visit())]`);
+		assert.deepEqual(errors, Array(3).fill('vader: panic: no more'));
+	});
+
+	test('a `main` that fails gives no function', async () => {
+		await page.until('window.started !== undefined');
+		assert.equal(await page.evaluate("refusal(started('one more'))"), '`main` did not return 0');
+	});
+
+	test('a program without `main` gives its functions at once', async () => {
+		await page.until('window.started !== undefined');
+		assert.deepEqual(await page.evaluate("import('./bare/app.js').then(async ({ start }) => (await start({})).double(21))"), 42);
+	});
+
+	test('an error no call waits for reaches the page, and it alone', async () => {
+		assert.deepEqual(await page.evaluate('errors'), []);
+		await with_app("await app.fail_later('nobody waits')");
+		await page.until('errors.length > 0');
+		assert.deepEqual(await page.evaluate('errors'), ['Uncaught Error: vader: panic: nobody waits']);
+	});
+});
+
 describe('the example that waits for clicks', () => {
 	const folder = copy_of('examples/wasm_browser');
 	const page = in_page(folder, folder);

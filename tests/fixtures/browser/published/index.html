@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>What a page calls of a program</title>
+<script type="module">
+	import { start } from './app.js';
+
+	window.errors = [];
+	window.addEventListener('error', ({ message }) => window.errors.push(message));
+
+	const page = { 'app:page/host@0.1.0': { ask: async (question) => window.answer(question) } };
+
+	// Start the program: what calls its functions, and what it writes, in `window.written`.
+	window.started = (...args) => {
+		window.written = '';
+		const decoder = new TextDecoder();
+		return start(page, { args, stdout: (bytes) => (window.written += decoder.decode(bytes)) });
+	};
+
+	// The message of what `promise` is rejected with.
+	window.refusal = (promise) =>
+		promise.then(
+			(value) => `no error, but ${value}`,
+			(error) => error.message
+		);
+</script>

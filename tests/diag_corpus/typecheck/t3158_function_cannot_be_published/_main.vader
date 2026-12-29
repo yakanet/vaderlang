@@ -1,0 +1,68 @@
+// A function no host can call is refused: what it is, its name, or a type it writes.
+
+module "main"
+
+Named :: trait {
+    name :: fn(self) -> string
+}
+
+Node :: struct {
+    value: i32
+    next: Node | null = null
+}
+
+Counter :: struct {
+    @internal
+    count: i32 = 0
+}
+
+Level :: enum { Low = 10, High = 20 }
+
+Hour :: Int in 0..=23
+
+@published
+identity :: fn<T>(value: T) -> T = value
+
+@published("two words")
+two_words :: fn() -> void {}
+
+@published
+then :: fn() -> void {}
+
+@published
+twice :: fn() -> void {}
+
+@published("twice")
+again :: fn() -> void {}
+
+@published
+each :: fn(run: fn(i32) -> void) -> void {
+    run(1)
+}
+
+@published
+name_of :: fn(value: Named) -> string = value.name()
+
+@published
+last :: fn(node: Node) -> i32 = node.value
+
+@published
+counted :: fn() -> Counter = Counter {}
+
+@published
+level :: fn() -> Level = .Low
+
+@published
+hour :: fn(at: Hour) -> void {}
+
+@published
+either :: fn(value: i32 | string) -> void {}
+
+@published
+fixed :: fn(values: i32[3]) -> void {}
+
+@published
+fine :: fn(value: i32 | null, names: string[]) -> bool = value != null && names.len() > 0
+
+@published
+main :: fn() -> i32 = 0

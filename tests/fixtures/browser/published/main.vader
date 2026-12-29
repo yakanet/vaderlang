@@ -1,0 +1,87 @@
+// What a page calls: every type an argument has, a result, and calls that run together.
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/string"
+import "std/task"
+import "std/time"
+Host :: import "app:page/host@0.1.0"
+
+@auto(Display)
+Color :: enum { Red, Green, Blue }
+
+Meters :: f64
+
+Limits :: struct {
+    signed: i64
+    small: f32
+    letter: char
+    on: bool
+}
+
+Visits :: struct { count: i32 = 0 }
+
+@singleton
+visits :: fn() -> Visits = Visits {}
+
+@published
+visit :: fn() -> i32 {
+    all :: visits()
+    all.count += 1
+    return all.count
+}
+
+@published
+describe :: fn(
+    color: Color,
+    length: Meters,
+    note: string | null,
+    pair: [string, u16],
+    bytes: u8[],
+    words: string[],
+) -> string {
+    text :: note else "nothing"
+    return "${color} ${f64(length)} ${text} ${pair.0}${pair.1} ${bytes.len()} ${words.join("+")}"
+}
+
+@published
+limits :: fn(given: Limits) -> Limits = Limits { ...given, .signed = given.signed - 1, .on = !given.on }
+
+@published
+opposite :: fn(color: Color) -> Color = if color == .Red { .Blue } else { .Red }
+
+@published
+nap :: fn(name: string, milliseconds: i32) -> string {
+    sleep(i64(milliseconds).millis())
+    return name
+}
+
+@published("ask_page")
+ask :: fn(question: string) -> string = "the page says ${Host.ask(question)}"
+
+@published
+say :: fn(text: string) -> void {
+    println(text)
+}
+
+@published
+fail :: fn(why: string) -> i32 {
+    panic(why)
+}
+
+// The task outlives the call, which has its answer.
+@published
+fail_later :: fn(why: string) -> void {
+    _ :: launch(() -> {
+        sleep(10.millis())
+        panic(why)
+    })
+}
+
+main :: fn(args: string[]) -> i32 {
+    println("main ran")
+    visits().count = 10
+    return i32(args.len()) - 1
+}

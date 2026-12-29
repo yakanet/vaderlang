@@ -587,6 +587,14 @@ traps. No source calls those functions: `prepare_cfg_bytecode_from` (`vader/pipe
 keeps them, with the scheduler's `exit_threads`
 ([ADR 0278](adr/0278-a-wasm-program-says-why-it-stops-through-the-library.md)).
 
+A page calls the functions under `@published`. No export of the module does it: a source
+stage (`vader/front/resolver/published_stage.vader`) writes into the entry imports that hand
+over the arguments and the result of a call, and `published$$serve`, which `run` calls once
+`main` returned 0. It asks the page for the next call and runs each on a thread of its own
+(`std/runtime/published`). `vader/front/typecheck/published.vader` derives the WIT types of the
+imports from the Vader ones, and refuses what has none; `runtime/browser/calls.js` holds the
+other end ([ADR 0279](adr/0279-a-program-serves-the-calls-of-its-page.md)).
+
 The emitter follows the WASM type of every value on the operand stack while it
 translates a body (`stack.vader`), from the stack effect each op has
 (`vader/core/bytecode/stack_effect.vader`). Every reference is held as

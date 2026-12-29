@@ -13,6 +13,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_pad` | field of a `@c_struct` | Holds the place of a C padding member, whatever C names it (§*`@c_struct`*) |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§*`@main_thread`*) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§*`@c_blocking`*) |
+| `@published`, `@published("name")` | top-level fn | The host of the program may call the function (§*`@published`*) |
 | `@test` | top-level fn | Marks a test, run by `vader test` and left out by every other command (`docs/TOOLING.md` *Tests*) |
 | `@deprecated("reason")` | any declaration but an import, a field or a variant | Warns at every use; the code still compiles |
 | `@assert(cond)`, `@assert(cond, "message")` | top level | Fails the build unless `cond` is true at compile time |
@@ -27,6 +28,25 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@returns(cond)` | top-level fn returning `bool` | The function returns the value of `cond` (§*Declared guards*) |
 | `@ensures(cond)` | top-level fn | `cond` holds when the function returns (§*Declared postconditions*) |
 | `@allow_unused` | any top-level declaration, an import | Exempts the declaration from the dead-code warning, or the import from the unused-import warning (below) |
+
+## `@published`
+
+A function under `@published` is called by the host of the program, under its own name or the one given:
+
+```vader
+@published
+greet :: fn(name: string) -> string = "Hello, ${name}!"
+```
+
+The host is a web page, for a program built for `browser-wasm32` (§*WebAssembly*). A build for another target exports nothing: the function is an ordinary one there.
+
+The host has a form for a boolean, a number, a `char`, a `string`, an enum, an array, a tuple, a struct and `T | null` over any of these. The declaration is an error, whatever the target, when:
+
+- a type of its signature is or holds anything else: a function, a trait, another union, a range, an array of fixed length, a struct that holds itself or has an `@internal` field, an enum whose variants have values of their own;
+- the function is generic, has no body, is a test or is `main`;
+- its name is no identifier, is `then`, or is the name of another published function.
+
+Only the module of the program's entry publishes functions.
 
 ## Declaring a decorator
 

@@ -1,8 +1,14 @@
-/// What a program tells the runtime of the browser it runs in (`runtime/browser/`).
+/// What a program and the runtime of the browser it runs in (`runtime/browser/`) tell each
+/// other.
 package vader:browser@0.1.0;
 
 interface program {
     /// The program is about to stop before its end, and why: the page gets it as the error
-    /// that rejects `start`.
+    /// that rejects `start`, or the calls it waits for.
     stopped: func(reason: string);
+
+    /// The next call the page makes to a published function: its name, and the number of the
+    /// call, which its arguments and its result go by. The first request says that `main` is
+    /// over.
+    next-call: async func() -> tuple<string, s32>;
 }

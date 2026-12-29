@@ -286,7 +286,7 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
                 if is_entry(d, entry, called, project.under_test) {
                     entries.push(d.id)
                 }
-                has_main = has_main || entry && d.name == "main"
+                has_main = has_main || entry && starts_program(d)
             }
         }
     }
@@ -318,8 +318,12 @@ is_entry :: fn(d: AST.FnDecl, entry: bool, called: string[], under_test: bool) -
     if !entry {
         return false
     }
-    return d.name == "main" || under_test && AST.has_compiler_decorator(d.decorators, .Test)
+    return starts_program(d) || under_test && AST.has_compiler_decorator(d.decorators, .Test)
 }
+
+// Whether the program runs `d`, a function of its entry: `main`, and what serves the
+// functions it publishes, for a host that calls them.
+starts_program :: fn(d: AST.FnDecl) -> bool = d.name == "main" || d.name == PUBLISHED_ENTRY
 
 // ---- the diagnostic -------------------------------------------------------
 
