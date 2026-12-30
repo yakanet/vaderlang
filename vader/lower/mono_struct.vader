@@ -2,7 +2,7 @@
 //
 // A generic struct instance is materialised when the lowering meets it: a literal
 // builds it (`note_construction`), or a call reaches one of its impl members
-// (`build_ufcs_member`). Both queue it on `generic_receiver_queue`, which the
+// (`build_ufcs_member`). Both queue it on `generic_receivers`, which the
 // joint fixpoint of `drain_lowering_queues` drains into its struct decl and the members of
 // every impl that serves it.
 

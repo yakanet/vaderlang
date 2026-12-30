@@ -18,7 +18,7 @@ import "vader/core/types"
 import "vader/core/symbol"
 
 /// Build phase of generic-fn-instance materialisation. Drains
-/// `fn_instance_queue` and `generic_receiver_queue` into
+/// `fn_instances` and `generic_receivers` into
 /// `project_ctx.generic_collected`, and lowers each queued impl member instance
 /// (`member_instance_queue`) straight into its module, lowering each instance
 /// body against a fresh `Substitution` binding the fn's typeParams to the call
@@ -39,7 +39,7 @@ drain_generic_fn_instances :: fn(
     // until none holds work.
     for pending_instances(project_ctx) {
         for {
-            inst :: project_ctx.fn_instance_queue.pop() else break
+            inst :: project_ctx.fn_instances.due.pop() else break
             built :: build_fn_instance_decl(inst, typed, project_ctx, diags)
             match built {
                 is null -> {}
@@ -50,7 +50,7 @@ drain_generic_fn_instances :: fn(
         // members (`Map<Any, bool>.Contains.contains__Any__bool`), deduped
         // via `materialized_impl_keys`.
         for {
-            recv :: project_ctx.generic_receiver_queue.pop() else break
+            recv :: project_ctx.generic_receivers.due.pop() else break
             materialize_impl_members_for(recv, typed, project_ctx, project)
         }
         for {
@@ -62,8 +62,8 @@ drain_generic_fn_instances :: fn(
 
 // Whether one of the three queues of instances still holds work.
 pending_instances :: fn(project_ctx: LowerProjectCtx) -> bool =
-    !project_ctx.fn_instance_queue.is_empty()
-        || !project_ctx.generic_receiver_queue.is_empty()
+    !project_ctx.fn_instances.due.is_empty()
+        || !project_ctx.generic_receivers.due.is_empty()
         || !project_ctx.member_instance_queue.is_empty()
 
 /// Flush phase of generic-fn-instance materialisation. Sorts every instance
@@ -147,7 +147,7 @@ lower_generator_body :: fn(
 
 // Build (but don't push) the monomorphized `LoweredFnDecl` for `inst`.
 // Lowering the body here can register transitive fn instances into
-// `project_ctx.fn_instance_queue`: the caller's fixpoint loop picks
+// `project_ctx.fn_instances`: the caller's fixpoint loop picks
 // those up. Returns null when the owner module / source decl is
 // missing.
 build_fn_instance_decl :: fn(
@@ -319,7 +319,7 @@ materialize_nongeneric_imported_fns :: fn(
     // fixpoint loop re-enters this fn after surfacing harvests further free
     // fns, and the queue holds only the entries no earlier pass emitted.
     for {
-        fn_sym :: project_ctx.nongeneric_imported_queue.pop() else break
+        fn_sym :: project_ctx.nongeneric_imported_fns.due.pop() else break
         module_typed :: typed.modules[fn_sym.module] else continue
         fn_decl :: module_typed.fn_decls[fn_sym.id] else continue
         // Bodyless externs are surfaced up front by `begin_lowering`, with their
@@ -354,7 +354,7 @@ materialize_nongeneric_imported_consts :: fn(
     // queue, so the materialise and surface fixpoint re-enters without
     // re-lowering earlier entries.
     for {
-        const_sym :: project_ctx.nongeneric_imported_const_queue.pop() else break
+        const_sym :: project_ctx.nongeneric_imported_consts.due.pop() else break
         if const_sym.id in project_ctx.awaiting_value {
             project_ctx.awaited_consts.push(const_sym)
             continue

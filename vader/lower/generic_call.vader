@@ -125,7 +125,7 @@ register_fn_instance_mangle :: fn(
     suffix :: call_site_instance_suffix(ctx, fn_sym, type_args)
     base_mangled :: declaration_mangle(display else owner_module, fn_sym.name, suffix)
     inst_key :: "${fn_sym.id}::${suffix}"
-    existing :: ctx.project.fn_instances[inst_key]
+    existing :: ctx.project.fn_instances.seen[inst_key]
     match existing {
         is GenericFnInstance -> return existing.mangled
         is null -> {
@@ -137,8 +137,7 @@ register_fn_instance_mangle :: fn(
                 .owner_module,
                 .key       = inst_key,
             }
-            ctx.project.fn_instances[inst_key] = new_inst
-            ctx.project.fn_instance_queue.push(new_inst)
+            ctx.project.fn_instances.offer(inst_key, new_inst)
             return fresh
         }
     }

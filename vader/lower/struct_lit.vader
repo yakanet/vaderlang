@@ -136,7 +136,7 @@ note_construction :: fn(ctx: FnLowerCtx, type: Type) -> void {
         // NON-generic stdlib struct's vtable members only when the struct is
         // actually built (`StringChars` via `chars()`), not for every snippet
         // that merely virtually dispatches its trait.
-        ctx.project.constructed_struct_symbols.add(st_backing.symbol.id)
+        ctx.project.reached.constructed_structs.add(st_backing.symbol.id)
     }
 }
 

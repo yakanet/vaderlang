@@ -46,7 +46,7 @@ try_inline_consumer :: fn(ctx: FnLowerCtx, call: AST.CallExpr, type: Type) -> Lo
         return null
     }
     target :: call_target(ctx, call) else return null
-    if target.callee.id in ctx.project.inlining_callees {
+    if target.callee.id in ctx.project.inlining.active_callees {
         return null
     }
     signature :: fn_signature(target.owner, target.callee) else return null
@@ -85,25 +85,25 @@ ConsumerCall :: struct {
 // the declaration the typecheck recorded, before its target is built.
 is_known_non_consumer :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> bool {
     decl :: recorded_decl(ctx.typed, call) else return false
-    return decl.span.hash() in ctx.project.non_consumers
+    return decl.span.hash() in ctx.project.inlining.non_consumers
 }
 
 // The shape of `target`'s callee, or null when it consumes no parameter:
 // keyed by its declaration, so a module's callee is examined once.
 consumer_shape :: fn(project: LowerProjectCtx, target: CallTarget, signature: FnType) -> ConsumerShape | null {
     key :: target.decl.span.hash()
-    if key in project.non_consumers {
+    if key in project.inlining.non_consumers {
         return null
     }
-    known :: project.consumers[key]
+    known :: project.inlining.consumers[key]
     if known != null {
         return known
     }
     found :: find_consumer_shape(project, target, signature)
     if found == null {
-        project.non_consumers.add(key)
+        project.inlining.non_consumers.add(key)
     } else {
-        project.consumers[key] = found
+        project.inlining.consumers[key] = found
     }
     return found
 }

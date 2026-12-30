@@ -21,9 +21,8 @@ import "toolchain/span"
 //   ident collapses to a direct `foo(args)` call ; the surrounding
 //   namespace prefix is purely a source-level concept.
 // Mark every struct in `t` (and its union variants) as "a value of this type
-// exists": the same signal a struct literal records at
-// `struct_lit.vader::constructed_struct_symbols.add`. Used at `lower_call`
-// entry so a host / `@extern` callee's return struct (`read_file_bytes ->
+// exists": the same signal a struct literal records (`note_construction`). Used at
+// `lower_call` entry so a host / `@extern` callee's return struct (`read_file_bytes ->
 // u8[] | IOError`) is treated as constructed, making it vtable-eligible for
 // `is Trait` + trait-method dispatch without hard-coding the type. Redundant
 // (idempotent set add) for a Vader-bodied callee whose producer already marked it.
@@ -32,7 +31,7 @@ mark_produced_structs :: fn(t: Type, ctx: FnLowerCtx) -> void {
     // the struct-literal path (`struct_lit.vader`).
     st :: struct_backing(t)
     if st != null {
-        ctx.project.constructed_struct_symbols.add(st.symbol.id)
+        ctx.project.reached.constructed_structs.add(st.symbol.id)
         return
     }
     if t is UnionType {

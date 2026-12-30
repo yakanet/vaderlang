@@ -302,20 +302,16 @@ build_ufcs_args :: fn(
 /// Record a referenced non-generic free fn for end-of-project
 /// materialization. Every non-entry module is lowered lazily, so a referenced
 /// non-generic free fn is harvested here regardless of origin (stdlib or user).
-/// The entry module's own fns are seeded into `nongeneric_imported_fns` up front
-/// (`begin_lowering`) so they short-circuit on the seen-set check below: they
-/// are already lowered eagerly and must not be harvested a second time. Dedup
-/// by `fn_symbol.id`.
+/// The entry module's own fns are marked done up front (`begin_lowering`).
 register_nongeneric_imported_fn :: fn(ctx: FnLowerCtx, fn_sym: Symbol) -> void {
     if fn_sym.kind != .Fn { return }
-    if fn_sym.id in ctx.project.nongeneric_imported_fns { return }
+    if fn_sym.id in ctx.project.nongeneric_imported_fns.seen { return }
     // Generic fns route through the GenericFnInstance harvest instead.
     fn_ty :: lookup_fn_type_anywhere(ctx, fn_sym)
     if fn_ty is FnType {
         if type_contains_type_param(fn_ty) { return }
     }
-    ctx.project.nongeneric_imported_fns.add(fn_sym.id)
-    ctx.project.nongeneric_imported_queue.push(fn_sym)
+    ctx.project.nongeneric_imported_fns.offer(fn_sym.id, fn_sym)
 }
 
 /// A reference to the fn `symbol` : harvested first
@@ -333,16 +329,13 @@ fn_reference :: fn(ctx: FnLowerCtx, symbol: Symbol, span: Span, type: Type) -> L
 /// Record a referenced module-level `const` for end-of-project
 /// materialization. Every non-entry module is lowered lazily, so a referenced
 /// const is harvested here regardless of origin (stdlib or user) ; the entry's
-/// own consts are seeded up front (`begin_lowering`) and lowered eagerly, so
-/// they short-circuit on the seen-set check below. No-op for non-const symbols
-/// and consts already harvested. Dedup by `const_sym.id`. The reference itself
+/// own consts are marked done up front (`begin_lowering`). The reference itself
 /// keeps its `LoweredIdent` ; `materialize_nongeneric_imported_consts` lowers the
 /// decl so `inline_consts` can route the read site (`build_ident` would
 /// otherwise emit `unreachable`).
 register_nongeneric_imported_const :: fn(ctx: FnLowerCtx, const_sym: Symbol) -> void {
     if const_sym.kind != .Const { return }
-    if !ctx.project.nongeneric_imported_consts.add(const_sym.id) { return }
-    ctx.project.nongeneric_imported_const_queue.push(const_sym)
+    ctx.project.nongeneric_imported_consts.offer(const_sym.id, const_sym)
 }
 
 // The symbol the free fn `fn_sym` a UFCS site calls is named by : its instance at

@@ -82,16 +82,16 @@ member_call :: fn(
 
 // Queue a generic-struct instance for impl-member materialisation : its members
 // (re)materialise via `drain_generic_fn_instances` and land in the vtable so a
-// virtual `recv.method()` resolves at emit. Deduped per receiver via
-// `seen_generic_receivers`. Called for every construction (`note_construction`)
+// virtual `recv.method()` resolves at emit. Called for every construction (`note_construction`)
 // and every impl-member call (`build_ufcs_member`).
 queue_generic_impl_receiver :: fn(ctx: FnLowerCtx, recv: StructType) -> void {
     mono_args :: instance_types(recv.args)
     recv_key :: "#${recv.symbol.id}${mixed_any_suffix(ctx.project.impls, mono_args)}"
-    if !ctx.project.seen_generic_receivers.add(recv_key) {
+    if recv_key in ctx.project.generic_receivers.seen {
         return
     }
-    ctx.project.generic_receiver_queue.push(
+    ctx.project.generic_receivers.offer(
+        recv_key,
         StructType { .symbol = recv.symbol, .args = mono_args },
     )
 }
@@ -236,7 +236,7 @@ build_ufcs_member :: fn(
     }
     // Record the call so the post-lowering pass surfaces the referenced impl
     // members of a lazily lowered module as real fns.
-    ctx.project.referenced_impl_mangles.add(mangled)
+    ctx.project.reached.impl_mangles.add(mangled)
     // Array impl (`T[] implements Contains` / `Into`, `MonType[] implements ...`) :
     // the generic-impl materialiser is struct-instance-driven and never reaches an
     // array receiver, so record the element type and the member keyed by this
@@ -244,7 +244,7 @@ build_ufcs_member :: fn(
     // body per element (substituting `T -> element`, so e.g. `contains`'s `==`
     // devirtualises).
     if target_type is ArrayType {
-        ctx.project.array_member_uses[mangled] = ArrayMemberUse {
+        ctx.project.reached.array_members[mangled] = ArrayMemberUse {
             .element = target_type.element,
             .member_id = member.id,
         }
@@ -252,7 +252,7 @@ build_ufcs_member :: fn(
     // Generic-struct receiver (`Map<Any, bool>`, reached from a deduped
     // erased free-fn body as `add`'s `value in self.inner`) : queue it for
     // `drain_generic_fn_instances` to materialise its impl members (struct
-    // analogue of `array_member_uses`).
+    // analogue of `reached.array_members`).
     if target_type is StructType {
         if entry.is_generic { queue_generic_impl_receiver(ctx, target_type) }
     }
@@ -323,7 +323,7 @@ impl_member_arg_types :: fn(
 
 /// Materialise the member `method` of `trait_key` for `receiver` when it is an
 /// array, or for every array variant of a union : an array impl's member is built
-/// only for the elements a call names (`array_member_uses`), and an array a call
+/// only for the elements a call names (`reached.array_members`), and an array a call
 /// does not name reaches it through the vtable alone.
 ///
 /// @param receiver   a virtual call's receiver type, or a value reaching a trait
@@ -368,7 +368,7 @@ surface_array_into_trait :: fn(ctx: FnLowerCtx, value: Type, slot: Type) -> void
 /// `receiver.method(args)` dispatched by the receiver's tag through `trait_key` : every
 /// primitive implementor, and every constructed non-generic stdlib struct that
 /// implements it (`StringChars`, `Sleep`), enters the trait's vtable
-/// (`virtually_dispatched_traits`), and so does every array variant of a union
+/// (`reached.dispatched_traits`), and so does every array variant of a union
 /// receiver (`surface_array_variants`). A virtual call is built here and never by
 /// hand: that is how a trait dispatched anywhere gets recorded. A pass rewriting an
 /// existing one keeps its trait, already recorded.
@@ -389,7 +389,7 @@ virtual_call :: fn(
     span: Span,
     param_types: Type[] = [],
 ) -> LoweredVirtualCall {
-    ctx.project.virtually_dispatched_traits.add(trait_key)
+    ctx.project.reached.dispatched_traits.add(trait_key)
     surface_array_variants(ctx, receiver.type, trait_key, method)
     refuse_lost_variant(ctx, receiver.type, trait_key, span)
     return LoweredVirtualCall {

@@ -149,14 +149,28 @@ is_consecutive :: fn(values: i64[]) -> bool {
     return true
 }
 
+/// An enum table due for materialisation, with the const that will hold it.
+EnumTable :: struct {
+    enum_type: EnumType
+    symbol:    Symbol
+    kind:      EnumTableKind
+}
+
+/// Which of an enum's tables : its variant data, or its written values.
+EnumTableKind :: enum { Data, Values }
+
+// Tells the tables of a program apart: an enum has at most one of each kind.
+table_key :: fn(enum_type: EnumType, kind: EnumTableKind) -> i64 =
+    i64(enum_type.symbol.id) * 2 + i64(kind)
+
 // The const holding one of `enum_type`'s tables, minted at its first read and
 // queued for `materialize_enum_tables`.
 enum_table_const :: fn(ctx: FnLowerCtx, enum_type: EnumType, kind: EnumTableKind) -> Symbol {
     owner :: enum_type.symbol
-    consts :: if kind == .Data { ctx.project.enum_data_consts } else { ctx.project.enum_value_consts }
-    existing :: consts[owner.id]
-    if existing != null {
-        return existing
+    key :: table_key(enum_type, kind)
+    known :: ctx.project.enum_tables.seen[key]
+    if known != null {
+        return known.symbol
     }
     role :: if kind == .Data { DerivedRole.EnumData } else { DerivedRole.EnumValue }
     symbol :: Symbol {
@@ -168,8 +182,8 @@ enum_table_const :: fn(ctx: FnLowerCtx, enum_type: EnumType, kind: EnumTableKind
         .visibility  = .Private,
         .defined_at  = null,
     }
-    consts[owner.id] = symbol
-    ctx.project.enum_table_queue.push(
+    ctx.project.enum_tables.offer(
+        key,
         EnumTable {
             .enum_type,
             .symbol,
@@ -192,7 +206,7 @@ materialize_enum_tables :: fn(
     typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject,
 ) -> void {
     for {
-        due :: project_ctx.enum_table_queue.pop() else break
+        due :: project_ctx.enum_tables.due.pop() else break
         owner :: due.enum_type.symbol
         module_typed :: typed.modules[owner.module] else continue
         decl :: module_typed.enum_decls[owner.id] else continue

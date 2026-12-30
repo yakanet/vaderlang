@@ -144,8 +144,7 @@ lower_intrinsic_member :: fn(
     }
     mangled :: intrinsic_instance_name(ctx, trait_sym, member, signature)
     note_member_origin(ctx, mangled, member, trait_sym.name)
-    reached :: ReachedIntrinsic { .member = member.name, .signature }
-    ctx.project.referenced_intrinsics[mangled] = reached
+    ctx.project.reached.intrinsics[mangled] = ReachedIntrinsic { .member = member.name, .signature }
     callee :: LoweredIdent {
         .span = callee_span,
         .type = signature,
@@ -267,7 +266,7 @@ member_type_args :: fn(
 ///
 /// @param trait_decl   a trait of the module `typed`.
 /// @param typed        the module declaring it.
-/// @param project_ctx  holds `referenced_intrinsics`, and the dedupe set.
+/// @param project_ctx  holds `reached.intrinsics`, and the dedupe set.
 /// @return             one declaration per member reached and not surfaced yet.
 surface_intrinsic_members :: fn(
     trait_decl: TraitDecl, typed: TypedProgram, project_ctx: LowerProjectCtx,
@@ -277,11 +276,11 @@ surface_intrinsic_members :: fn(
         return out
     }
     for member in trait_decl.members {
-        for [mangled, reached] in project_ctx.referenced_intrinsics {
-            if reached.member != member.name || !claim_impl_member(project_ctx, mangled) {
+        for [mangled, intrinsic] in project_ctx.reached.intrinsics {
+            if intrinsic.member != member.name || !claim_impl_member(project_ctx, mangled) {
                 continue
             }
-            out.push(intrinsic_member_decl(member, reached.signature, mangled, typed))
+            out.push(intrinsic_member_decl(member, intrinsic.signature, mangled, typed))
         }
     }
     return out

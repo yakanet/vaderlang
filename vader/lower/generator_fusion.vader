@@ -557,13 +557,13 @@ emit_fused_gen_combinator :: fn(
     }
     // The source chain emits inside this window and may hold another layer of the
     // same generator: the id leaves with the frame that put it there.
-    entered :: ctx.project.inlining_callees.add(layer.instance.callee_id)
+    entered :: ctx.project.inlining.active_callees.add(layer.instance.callee_id)
     out.push_all(fuse_source_loop(ctx, gen_ctx, primary_binding, outer_span, chain.span))
     for extra in layer.extra_sources {
         out.push_all(fuse_source_loop(ctx, gen_ctx, extra, outer_span, chain.span))
     }
     if entered {
-        ctx.project.inlining_callees.remove(layer.instance.callee_id)
+        ctx.project.inlining.active_callees.remove(layer.instance.callee_id)
     }
     return wrap_instance_exit(layer.instance, chain.span, out)
 }
@@ -697,14 +697,14 @@ mk_gen_source_chain :: fn(source: GenSourceCall, element: Type, span: Span) = It
 }
 
 // The id an inlined impl member's instances are keyed on: a member has no resolver
-// symbol, so one id is minted per declaration, once (`impl_member_ids`).
+// symbol, so one id is minted per declaration, once (`inlining.member_ids`).
 impl_member_id :: fn(ctx: FnLowerCtx, decl: AST.FnDecl) -> i32 {
-    known :: ctx.project.impl_member_ids[decl.id]
+    known :: ctx.project.inlining.member_ids[decl.id]
     if known != null {
         return known
     }
     minted :: next_project_synthetic_id(ctx.project)
-    ctx.project.impl_member_ids[decl.id] = minted
+    ctx.project.inlining.member_ids[decl.id] = minted
     return minted
 }
 

@@ -25,6 +25,27 @@ import "vader/core/types"
 import "std/abort"
 import "vader/lower/ir"
 
+// ---- state --------------------------------------------------------------------
+
+/// What the inlining of a program's bodies has found so far.
+Inlining :: struct {
+    /// The callees whose body is being inlined: one inlined again from its own body would
+    /// never end.
+    active_callees: Set<i32> = Set<i32> {}
+    /// The bindings each callee declares, by its id (`declared_bindings`).
+    bindings: Map<i32, Symbol[*]> = Map<i32, Symbol[*]> {}
+    /// The id each impl member goes by, by its declaration's node id: a member has no symbol
+    /// of the resolver.
+    member_ids: Map<i64, i32> = Map<i64, i32> {}
+    /// The resolver's id of each binding cloned for an instance (`origin_symbol_id`).
+    clone_origins: Map<i32, i32> = Map<i32, i32> {}
+    /// How each callee that consumes an iterator argument does it, by its declaration's span
+    /// (`inline_consumer.vader`).
+    consumers: Map<u64, ConsumerShape> = Map<u64, ConsumerShape> {}
+    /// The callees known to consume none.
+    non_consumers: Set<u64> = Set<u64> {}
+}
+
 // ---- instances --------------------------------------------------------------
 
 /// The names one inlined body lowers under. Every binding the callee declares
@@ -33,7 +54,7 @@ import "vader/lower/ir"
 /// two sets of locals and loops.
 InlineInstance :: struct {
     /// The callee's id (its symbol's, or an impl member's minted one): while its
-    /// body is inlined, the id sits in `LowerProjectCtx.inlining_callees`.
+    /// body is inlined, the id sits in `LowerProjectCtx.inlining.active_callees`.
     callee_id:    i32
     /// Original symbol id -> this instance's clone.
     clones:       Map<i32, Symbol>
@@ -57,7 +78,7 @@ InlineInstance :: struct {
 new_inline_instance :: fn(
     project: LowerProjectCtx, callee_id: i32, decl: AST.FnDecl, owner: TypedProgram,
 ) -> InlineInstance | null {
-    if callee_id in project.inlining_callees {
+    if callee_id in project.inlining.active_callees {
         return null
     }
     // Which bindings are cells is known once `owner`'s bodies are analysed, and no
@@ -67,7 +88,7 @@ new_inline_instance :: fn(
     for binding in declared_bindings(project, callee_id, decl, owner) {
         clone :: Symbol { ...binding, .id = next_project_synthetic_id(project) }
         clones[binding.id] = clone
-        project.clone_origins[clone.id] = binding.id
+        project.inlining.clone_origins[clone.id] = binding.id
         if binding.id in project.closures.cell_symbols {
             project.closures.cell_symbols.add(clone.id)
         }
@@ -88,7 +109,7 @@ declared_bindings :: fn(
     callee_id: i32,
     decl: AST.FnDecl,
     owner: TypedProgram,
-) -> Symbol[*] = project.instance_bindings.get_or_put_with(
+) -> Symbol[*] = project.inlining.bindings.get_or_put_with(
     callee_id,
     fn() {
         found: Symbol[*]: []
@@ -179,7 +200,7 @@ instance_label :: fn(ctx: FnLowerCtx, label: string | null) -> string | null {
 /// @param project  the project context, which records every clone.
 /// @param symbol   any symbol.
 origin_symbol_id :: fn(project: LowerProjectCtx, symbol: Symbol) -> i32 =
-    project.clone_origins[symbol.id] else symbol.id
+    project.inlining.clone_origins[symbol.id] else symbol.id
 
 // ---- lowering an instance -----------------------------------------------------
 
@@ -210,10 +231,10 @@ instance_ctx :: fn(
 // callee counts as being inlined, so it is not inlined again from inside itself.
 lower_instance_body :: fn(ctx: FnLowerCtx, inner: FnLowerCtx, body: AST.BlockExpr) -> LoweredBlock {
     instance :: inner.instance else panic("an instance body lowered with no instance")
-    entered :: ctx.project.inlining_callees.add(instance.callee_id)
+    entered :: ctx.project.inlining.active_callees.add(instance.callee_id)
     lowered :: lower_block(inner, body, false, null)
     if entered {
-        ctx.project.inlining_callees.remove(instance.callee_id)
+        ctx.project.inlining.active_callees.remove(instance.callee_id)
     }
     return lowered
 }

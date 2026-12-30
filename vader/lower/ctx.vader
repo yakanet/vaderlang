@@ -43,15 +43,6 @@ ClosureAnalysis :: struct {
 
 // ---- Project context ------------------------------------------------------
 
-/// An array impl member a call reached (`LowerProjectCtx.array_member_uses`).
-ArrayMemberUse :: struct {
-    /// The array's element : the member is materialised with `T -> element`.
-    element:     Type
-    /// The node id of the member the call chose: the body the mangle names. Two
-    /// impls inheriting one default share its span.
-    member_id:   i64
-}
-
 /// What the lowering of a program reads and what it has gathered so far. Built once, by
 /// `begin_lowering`.
 LowerProjectCtx :: struct {
@@ -108,13 +99,6 @@ LowerProjectCtx :: struct {
     /// The function that calls each `@extern` taken as a value, by the `@extern`'s symbol id
     /// (`extern_value.vader`).
     extern_values: Map<i32, Symbol> = Map<i32, Symbol> {}
-    /// The constant that holds each enum's variant data, one slot per rank, by symbol id.
-    enum_data_consts: Map<i32, Symbol> = Map<i32, Symbol> {}
-    /// The same for the values an enum with variant data writes, when they do not follow each
-    /// other.
-    enum_value_consts: Map<i32, Symbol> = Map<i32, Symbol> {}
-    /// The enum tables left to build (`materialize_enum_tables`).
-    enum_table_queue: Queue<EnumTable> = Queue<EnumTable> {}
     /// The next synthetic symbol id, going down: the resolver's are positive.
     next_synthetic_id: i32 = -1
     /// The next synthetic `MonoEntry` id.
@@ -125,8 +109,7 @@ LowerProjectCtx :: struct {
 
     // ---- what calls reach, lowered until nothing is left (`drain_lowering_queues`)
     /// The instances of generic functions, by `GenericFnInstance.key`.
-    fn_instances: Map<string, GenericFnInstance> = Map<string, GenericFnInstance> {}
-    fn_instance_queue: Queue<GenericFnInstance> = Queue<GenericFnInstance> {}
+    fn_instances: OnceQueue<string, GenericFnInstance> = OnceQueue<string, GenericFnInstance> {}
     /// The instances built, which `flush_generic_fn_instances` sorts and emits once.
     @internal
     generic_collected: PendingFnInstance[*] = []
@@ -134,11 +117,9 @@ LowerProjectCtx :: struct {
     seen_mangled: Set<string> = Set<string> {}
     /// The functions without type parameters reached in a module other than the entry's, by
     /// symbol id: such a module is lowered on demand.
-    nongeneric_imported_fns: Set<i32> = Set<i32> {}
-    nongeneric_imported_queue: Queue<Symbol> = Queue<Symbol> {}
+    nongeneric_imported_fns: OnceQueue<i32, Symbol> = OnceQueue<i32, Symbol> {}
     /// The same for the constants.
-    nongeneric_imported_consts: Set<i32> = Set<i32> {}
-    nongeneric_imported_const_queue: Queue<Symbol> = Queue<Symbol> {}
+    nongeneric_imported_consts: OnceQueue<i32, Symbol> = OnceQueue<i32, Symbol> {}
     /// The `@comptime` constants the VM has not run yet, by symbol id
     /// (`mark_awaiting_values`). One the program reads goes to `awaited_consts`, which
     /// `finish_lowering` lowers once they have their values.
@@ -146,50 +127,19 @@ LowerProjectCtx :: struct {
     awaited_consts: Symbol[*] = []
     /// The instances of impl members with type parameters of their own.
     member_instance_queue: Queue<MemberInstance> = Queue<MemberInstance> {}
-    /// The instances of generic structs whose impl members are reached
+    /// The instances of generic structs whose impl members are reached, one per erased shape
     /// (`queue_generic_impl_receiver`).
-    generic_receiver_queue: Queue<StructType> = Queue<StructType> {}
-    /// The instances queued so far, one per erased shape.
-    seen_generic_receivers: Set<string> = Set<string> {}
+    generic_receivers: OnceQueue<string, StructType> = OnceQueue<string, StructType> {}
+    /// The tables of the enums read, each behind a constant (`enum_table_const`), by `table_key`.
+    enum_tables: OnceQueue<i64, EnumTable> = OnceQueue<i64, EnumTable> {}
     /// The mangles of the struct instances declared so far.
     materialized_struct_mangles: Set<string> = Set<string> {}
     /// The impl members emitted so far. Instances that erase to one body share its key.
     materialized_impl_keys: Set<string> = Set<string> {}
+    reached: ReachedMembers = ReachedMembers {}
 
-    // ---- the impl members to emit
-    /// The mangles of the impl members a call names (`find_impl_member_for`).
-    referenced_impl_mangles: Set<string> = Set<string> {}
-    /// The members of the toolchain's traits a call reached, by name, each with the type the
-    /// call gave it (`surface_intrinsic_members`).
-    referenced_intrinsics: Map<string, ReachedIntrinsic> = Map<string, ReachedIntrinsic> {}
-    /// The traits a call dispatches on a value whose type is erased, which may be of any
-    /// implementor (`surface_stdlib_impl_members`).
-    virtually_dispatched_traits: Set<string> = Set<string> {}
-    /// The structs a value of which may exist, by symbol id: built by a literal or returned by
-    /// a call. Another one's impl members stay out of the vtables.
-    constructed_struct_symbols: Set<i32> = Set<i32> {}
-    /// The members of array impls a call reached, by the mangle at the call
-    /// (`surface_array_impl_members`).
-    array_member_uses: Map<string, ArrayMemberUse> = Map<string, ArrayMemberUse> {}
-
-    // ---- inlining
-    /// The bindings each inlined callee declares, by its id (`declared_bindings`).
-    instance_bindings: Map<i32, Symbol[*]> = Map<i32, Symbol[*]> {}
-    /// The callees whose body is being inlined: one inlined again from its own body would
-    /// never end.
-    inlining_callees: Set<i32> = Set<i32> {}
-    /// The id each inlined impl member goes by, by its declaration's node id: a member has no
-    /// symbol of the resolver.
-    impl_member_ids: Map<i64, i32> = Map<i64, i32> {}
-    /// The resolver's id of each binding cloned for an instance (`origin_symbol_id`).
-    clone_origins: Map<i32, i32> = Map<i32, i32> {}
-    /// How each callee that consumes an iterator argument does it, by its declaration's span
-    /// (`inline_consumer.vader`).
-    consumers: Map<u64, ConsumerShape> = Map<u64, ConsumerShape> {}
-    /// The callees known to consume none.
-    non_consumers: Set<u64> = Set<u64> {}
-
-    // ---- reports
+    // ---- inlining and reports
+    inlining: Inlining = Inlining {}
     diags: Diagnostic[*] = []
     /// `$VADER_OPT_REPORT` is on.
     opt_report: bool = false
@@ -451,13 +401,3 @@ lifted_fn_ctx :: fn(ctx: FnLowerCtx, entry: MonoEntry, return_type: Type) -> FnL
     lifted.function_name = ctx.function_name
     return lifted
 }
-
-/// An enum table due for materialisation, with the const that will hold it.
-EnumTable :: struct {
-    enum_type: EnumType
-    symbol:    Symbol
-    kind:      EnumTableKind
-}
-
-/// Which of an enum's tables : its variant data, or its written values.
-EnumTableKind :: enum { Data, Values }

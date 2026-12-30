@@ -1,0 +1,51 @@
+// vader/lower/once_queue: a queue each item enters once.
+//
+// The lowering finds its work as it goes: a body names an instance, a function or a constant
+// many times, and each is lowered once.
+
+module "vader/lower"
+
+import "std/collections"
+
+/// Work found under a key, taken from `due` in the order it was found.
+OnceQueue :: struct<K: Hash & Equals, T> {
+    /// Everything found so far, taken or not.
+    seen: Map<K, T> = Map<K, T> {}
+    /// What is left to do.
+    due: Queue<T> = Queue<T> {}
+}
+
+/// Add `item`, unless its key was seen.
+offer :: fn<K: Hash & Equals, T>(self: OnceQueue<K, T>, key: K, item: T) -> void {
+    if self.seen.put_absent(key, item) == null {
+        self.due.push(item)
+    }
+}
+
+/// Count `item` as found and done, so that no `offer` adds it.
+mark_done :: fn<K: Hash & Equals, T>(self: OnceQueue<K, T>, key: K, item: T) -> void {
+    self.seen[key] = item
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_an_item_enters_once_even_after_it_was_taken :: fn() -> void {
+    queue :: OnceQueue<i32, string> {}
+    queue.offer(1, "a")
+    queue.offer(1, "b")
+    assert_eq(queue.due.len(), 1)
+    assert(queue.due.pop() == "a", "the first one stays")
+    queue.offer(1, "c")
+    assert(queue.due.is_empty(), "a key taken")
+}
+
+@test
+test_an_item_marked_done_never_enters :: fn() -> void {
+    queue :: OnceQueue<i32, string> {}
+    queue.mark_done(1, "a")
+    queue.offer(1, "a")
+    assert(queue.due.is_empty(), "nothing to do")
+}

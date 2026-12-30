@@ -132,9 +132,7 @@ begin_lowering_of :: fn(
     populate_impls(loaded, typed, project_ctx)
     populate_fn_symbols(typed, project_ctx)
     for root in roots {
-        if project_ctx.nongeneric_imported_fns.add(root.id) {
-            project_ctx.nongeneric_imported_queue.push(root)
-        }
+        project_ctx.nongeneric_imported_fns.offer(root.id, root)
     }
     project :: new_lowered_project()
     project.entry = loaded.entry
@@ -243,8 +241,8 @@ component_scheduler_of :: fn(loaded: LoadedProject) -> StructType | null {
 
 // Generic-fn instances + non-generic stdlib free fns are MUTUALLY
 // recursive : a generic instance body calls stdlib fns (harvested into
-// `nongeneric_imported_queue`), and a harvested stdlib body calls generic
-// fns (registered into `fn_instance_queue`, e.g. `std/json::write_object`
+// `nongeneric_imported_fns`), and a harvested stdlib body calls generic
+// fns (registered into `fn_instances`, e.g. `std/json::write_object`
 // -> `Map.len`). Drain all the queues in ONE joint fixpoint until
 // none holds work: a popped item leaves its queue, so re-entry only
 // processes newly-registered work (`drain_generic_fn_instances` builds into
@@ -254,31 +252,26 @@ component_scheduler_of :: fn(loaded: LoadedProject) -> StructType | null {
 // emit). The generic instances are FLUSHED (sorted + erasure-deduped +
 // pushed) once after convergence so emission order is a single
 // deterministic sort.
-// A step can queue work for one that ran before it in the round, and a set
-// or `array_member_uses` that grows lets more members through to surfacing.
-// They only grow, so their combined length says whether one did: loop until
-// a round ends with every queue empty and that length unchanged.
+// A step can queue work for one that ran before it in the round, or grow `reached`,
+// which lets more members through to surfacing: loop until a round ends with every
+// queue empty and `reached` unchanged.
 drain_lowering_queues :: fn(
     project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[],
 ) -> void {
     loaded :: project_ctx.loaded
     typed :: project_ctx.typed
-    gates_len: i64 = 0
+    last_count: i64 = 0
     for {
         drain_generic_fn_instances(typed, project_ctx, project, diags)
         materialize_nongeneric_imported_fns(typed, project_ctx, project, diags)
         materialize_nongeneric_imported_consts(typed, project_ctx, project, diags)
         materialize_enum_tables(typed, project_ctx, project)
         surface_referenced_members(loaded, typed, project_ctx, project)
-        round_gates_len :: project_ctx.referenced_impl_mangles.len() +
-            project_ctx.virtually_dispatched_traits.len() +
-            project_ctx.constructed_struct_symbols.len() +
-            project_ctx.array_member_uses.len() +
-            project_ctx.referenced_intrinsics.len()
-        if round_gates_len == gates_len && !pending_work(project_ctx) {
+        count :: project_ctx.reached.total()
+        if count == last_count && !pending_work(project_ctx) {
             break
         }
-        gates_len = round_gates_len
+        last_count = count
     }
 }
 
@@ -299,8 +292,9 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[*]) -> Lowere
     if lowering.awaited.len() > 0 {
         populate_comptime_value_index(project_ctx)
         project_ctx.awaiting_value.clear()
+        // Seen already, and set aside when they were taken: back in the queue.
         for const_sym in lowering.awaited {
-            project_ctx.nongeneric_imported_const_queue.push(const_sym)
+            project_ctx.nongeneric_imported_consts.due.push(const_sym)
         }
         drain_lowering_queues(project_ctx, project, diags)
     }
@@ -376,9 +370,9 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[*]) -> Lowere
 // Whether a queue of the lowering fixpoint still holds work.
 pending_work :: fn(project_ctx: LowerProjectCtx) -> bool =
     pending_instances(project_ctx)
-        || !project_ctx.nongeneric_imported_queue.is_empty()
-        || !project_ctx.nongeneric_imported_const_queue.is_empty()
-        || !project_ctx.enum_table_queue.is_empty()
+        || !project_ctx.nongeneric_imported_fns.due.is_empty()
+        || !project_ctx.nongeneric_imported_consts.due.is_empty()
+        || !project_ctx.enum_tables.due.is_empty()
 
 // Print a report to stderr, unless it is the empty string every renderer returns
 // when the report is off.
@@ -466,7 +460,7 @@ seed_eager_module :: fn(project_ctx: LowerProjectCtx, module_loaded: LoadedModul
             }
         } else if d is ConstDecl {
             sym :: module_loaded.collected.symbols[d.name] else continue
-            project_ctx.nongeneric_imported_consts.add(sym.id)
+            project_ctx.nongeneric_imported_consts.mark_done(sym.id, sym)
         }
     }
 }
@@ -476,7 +470,7 @@ seed_eager_module :: fn(project_ctx: LowerProjectCtx, module_loaded: LoadedModul
 // its declaration : the module's `symbols` keeps one overload per name.
 seed_fn_seen :: fn(project_ctx: LowerProjectCtx, d: FnDecl) -> void {
     sym :: project_ctx.fn_symbols[d.id] else return
-    project_ctx.nongeneric_imported_fns.add(sym.id)
+    project_ctx.nongeneric_imported_fns.mark_done(sym.id, sym)
 }
 
 module_decls :: fn(module_loaded: LoadedModule) -> Decl[*] {

@@ -14,11 +14,46 @@ import "vader/front/resolver"
 import "vader/front/typecheck"
 
 
+/// An array impl member a call reached (`ReachedMembers.array_members`).
+ArrayMemberUse :: struct {
+    /// The array's element : the member is materialised with `T -> element`.
+    element:     Type
+    /// The node id of the member the call chose: the body the mangle names. Two
+    /// impls inheriting one default share its span.
+    member_id:   i64
+}
+
+/// What the lowered bodies reach, which decides the impl members to emit.
+ReachedMembers :: struct {
+    /// The mangles of the impl members a call names (`find_impl_member_for`).
+    impl_mangles: Set<string> = Set<string> {}
+    /// The members of the toolchain's traits a call reached, by name, each with the type the
+    /// call gave it (`surface_intrinsic_members`).
+    intrinsics: Map<string, ReachedIntrinsic> = Map<string, ReachedIntrinsic> {}
+    /// The traits a call dispatches on a value whose type is erased, which may be of any
+    /// implementor (`surface_stdlib_impl_members`).
+    dispatched_traits: Set<string> = Set<string> {}
+    /// The structs a value of which may exist, by symbol id: built by a literal or returned by
+    /// a call. Another one's impl members stay out of the vtables.
+    constructed_structs: Set<i32> = Set<i32> {}
+    /// The members of array impls a call reached, by the mangle at the call
+    /// (`surface_array_impl_members`).
+    array_members: Map<string, ArrayMemberUse> = Map<string, ArrayMemberUse> {}
+}
+
+/// How much was reached: it only grows, so an equal count says a round reached nothing new.
+total :: fn(self: ReachedMembers) -> i64 =
+    self.impl_mangles.len()
+        + self.intrinsics.len()
+        + self.dispatched_traits.len()
+        + self.constructed_structs.len()
+        + self.array_members.len()
+
 /// Post-lowering pass : surface the referenced impl members of every
 /// LAZILY-lowered module (every non-entry module: stdlib and user alike),
 /// appended to their owning module's lowered decls (the members of `Intrinsic`
 /// as bodyless externs the bytecode emit reserves as imports ; impl members as
-/// real fns). Gated by `referenced_impl_mangles` so only members an actual call
+/// real fns). Gated by `reached.impl_mangles` so only members an actual call
 /// hit are surfaced, see `surface_stdlib_impl_members`. The entry module's own
 /// members are lowered eagerly by `lower_module` (surfacing them again would
 /// double-emit): all but its array impls, which only ever materialise per
@@ -37,7 +72,7 @@ surface_referenced_members :: fn(
         // sites. Drained into this module after the batch merge.
         synth_start :: project_ctx.synthetic_decls.len()
         extra: LoweredDecl[*]: []
-        if !project_ctx.referenced_intrinsics.is_empty() {
+        if !project_ctx.reached.intrinsics.is_empty() {
             for d in decls_list.filter_is<TraitDecl>() {
                 extra.push_all(surface_intrinsic_members(d, module_typed, project_ctx))
             }
@@ -90,7 +125,7 @@ surface_stdlib_impl_members :: fn(
     // virtually-dispatched trait (`StringChars implements Iterator<char>`), reached
     // through a value of the trait, as a `for` over an `Iterator<char>` steps it:
     // the generic-impl materialiser never covers it (no type params) and no direct
-    // call records its mangle. Gated on `constructed_struct_symbols` : surface
+    // call records its mangle. Gated on `reached.constructed_structs` : surface
     // only when the struct is actually built (`StringChars` via `chars()`), so
     // an UNCONSTRUCTED stdlib implementor (`std_io$IOError`) is NOT pulled into a
     // snippet that merely dispatches the same trait. Generic struct implementors
@@ -98,7 +133,7 @@ surface_stdlib_impl_members :: fn(
     //
     // Both fire only for a virtually-dispatched trait, so a snippet that never
     // virtually dispatches the trait surfaces nothing (no drift).
-    vtable_gate :: project_ctx.virtually_dispatched_traits.contains(impl_trait) &&
+    vtable_gate :: project_ctx.reached.dispatched_traits.contains(impl_trait) &&
         vtable_receiver_eligible(self_type, project_ctx)
     for member in impl_decl.members {
         if member.type_params.len() > 0 { continue }
@@ -108,7 +143,7 @@ surface_stdlib_impl_members :: fn(
         // (`vtable_gate`, above): emitting every stdlib impl member
         // unconditionally would intern unused signature types and shift the
         // type table for unrelated snippets.
-        if !project_ctx.referenced_impl_mangles.contains(mangled) && !vtable_gate { continue }
+        if !project_ctx.reached.impl_mangles.contains(mangled) && !vtable_gate { continue }
         if !claim_impl_member(project_ctx, mangled) {
             continue
         }
@@ -123,11 +158,13 @@ surface_stdlib_impl_members :: fn(
 // Receiver eligible for vtable surfacing of a virtually-dispatched trait.
 // PRIMITIVE : always (the erased-dispatch case, the boxed primitive tag picks
 // the impl at runtime). STRUCT : only when the struct is actually constructed
-// (`constructed_struct_symbols`), so an unconstructed stdlib implementor isn't
+// (`reached.constructed_structs`), so an unconstructed stdlib implementor isn't
 // pulled into an unrelated snippet. Other receiver shapes don't reach here.
 vtable_receiver_eligible :: fn(self_type: Type, project_ctx: LowerProjectCtx) -> bool {
     if self_type is PrimitiveType | RangeType { return true }
-    if self_type is StructType { return project_ctx.constructed_struct_symbols.contains(self_type.symbol.id) }
+    if self_type is StructType {
+        return self_type.symbol.id in project_ctx.reached.constructed_structs
+    }
     return false
 }
 
@@ -136,7 +173,7 @@ vtable_receiver_eligible :: fn(self_type: Type, project_ctx: LowerProjectCtx) ->
 /// element type a call referenced. The generic-impl materialiser
 /// (`materialize_impl_for_instance`) is struct-instance-driven and never reaches
 /// an array receiver, so `build_ufcs_member` records the element type and the member
-/// keyed by the call-site mangle (`project_ctx.array_member_uses`) ; here we lower the
+/// keyed by the call-site mangle (`project_ctx.reached.array_members`) ; here we lower the
 /// member body with a CONCRETE substitution `T -> element` (so e.g. `contains`'s
 /// `==` devirtualises to the element's primitive comparison, and `into`'s
 /// generator boxes into the concrete `Iterator<element>` the value
@@ -150,7 +187,7 @@ vtable_receiver_eligible :: fn(self_type: Type, project_ctx: LowerProjectCtx) ->
 /// @param impl_decl    the candidate impl ; ignored unless it is on an array.
 /// @param typed        the impl's owning module (std/core): source of the subst
 ///                     symbols and entry types.
-/// @param project_ctx  carries `array_member_uses` (mangle -> element and member)
+/// @param project_ctx  carries `reached.array_members` (mangle -> element and member)
 ///                     and the `materialized_impl_keys` dedupe set.
 /// @return             one materialised `LoweredFnDecl` per fresh element mangle.
 surface_array_impl_members :: fn(
@@ -160,14 +197,14 @@ surface_array_impl_members :: fn(
     if impl_decl.for_type !is ArrayTypeExpr { return out }
     impl_entry :: project_ctx.impls.entry_of(impl_decl) else return out
     for member in impl_decl.members {
-        for [mangled, reached] in project_ctx.array_member_uses {
-            if reached.member_id != member.id { continue }
+        for [mangled, use] in project_ctx.reached.array_members {
+            if use.member_id != member.id { continue }
             // Dedupe against re-entrant drain-loop passes.
             dedupe_key :: "arr_member::${mangled}"
             if !project_ctx.materialized_impl_keys.add(dedupe_key) {
                 continue
             }
-            element :: reached.element
+            element :: use.element
             self_type :: mk_array(element)
             subst :: build_impl_subst(impl_entry, [element])
             instance :: impl_instance_key(impl_entry, subst, typed)
