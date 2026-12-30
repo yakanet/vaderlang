@@ -1684,3 +1684,55 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 - [x] **An impl on a trait traps at its first call**, **closed 2026-12-29** (found the same day): refused at the declaration (T3159, ADR 0282); a function that takes the trait serves instead.
 - [x] **An implicit call keeps the narrowings of field chains**, **closed 2026-12-29** (noted 2026-10-16): an operator, an index, an interpolation, a conversion or a `for` whose impl is Vader code ends them as a written call does (ADR 0281).
 - [x] **Two tasks write one object through two arrays**, **closed 2026-12-29** (found 2026-12-22): T3129 through `push`, `push_all`, `clone`, `collect`, a map, a field or a function that copies (ADR 0280). Reading an element while its array grows is accepted.
+
+## Archived from TODO.md, 2026-12-30
+
+Closed by a review of the whole file, each entry replayed or read in the code at `40481f15e8`.
+
+### Priority: next up
+
+- [x] **`:=` on a local that is never reassigned**, **closed 2026-09-21**: W0015, 1,763 sites swept.
+- [x] **UFCS / member dispatch: two hand-mirrored priority ladders**, **closed 2026-12-30** (design of 2026-07-27). The lowering reads the call the typecheck recorded (ADR 0056, 0057). A struct field comes before a function of its name (`7a4c43468`), a method taken as a value closes over its receiver (ADR 0103), a method call counts its arguments to pick an overload (`badcfb9eb9`, ADR 0290), and a receiver converts through a user `Into` (`65409ab6eb`).
+- [x] **The C accessor of a singleton pays a GC frame on every call**, **closed 2026-11-17**: a call reads the instance in place once it is built (`81490a08dd`).
+- [x] **A generic struct literal is not inferred from its fields**, **closed 2026-12-30**: it writes its type arguments, and T3105 refuses the bare form (`e660baff25`).
+- [x] **`Name.Member` in an impl header and in an enum conversion**, **closed 2026-11-15**: `04ec3d4562`, `e183a93b6a`.
+- [x] **A literal or enum pattern on a union is not matched against the variant it names**, **closed 2026-12-29**: `ace029968d`; same output on both backends.
+- [x] **Comparing two variants of a union through a `Self` trait crashes natively**, **closed 2026-12-30**: such a union does not meet the bound (T3006, `1524c2d2a8`), and `equals` answers `false` across two variants.
+
+### Typecheck and lowering
+
+- [x] **Variant data cannot read a constant computed from another file's constant**, **closed 2026-12-30**: no longer reproduces, on either backend and whichever file comes first; the commit was not looked for.
+- [x] **A range over a user type is typed `Range<i32>`**, **closed 2026-12-30**: `12b2f98589`; the loop asks for `Step`.
+- [x] **Trait composition does not behave as reference §*Trait composition* says**, **closed 2026-12-30** (found 2026-10-20): a bound gives the members of every composed trait, and an impl on a type that lacks one is refused (T3006, `d43724db93`).
+- [x] **`@internal` fields leak through `@fields`**, **closed 2026-12-30**: kept, and written in the reference (`7aa0534744`).
+- [x] **The settle walk's leftovers: `reset_expr_tables`**, **closed 2026-11-19**: the return-only passes are gone, and the list with them (`7a218d165e`).
+
+### Networking and web, performance
+
+- [x] **WASI target, strings between Vader and JS, browser helpers**, **closed 2026-12-29**: ADR 0175 to 0179, 0277, 0279; `runtime/wasi/`, `runtime/browser/`. The HTTP client is `lib/http/http_client.vader` (ADR 0171).
+- [x] **The buffer of `read_file_string` is sized from the open file**. The 16 MiB default stays open in TODO.md.
+- [x] **Typecheck working set, parts I and II**: strings are atoms (ADR 0109), and `Map` holds its entries in place.
+- [x] **C emission split per module**, **closed 2026-08-30**: the default. The type erasure of generic containers, paused on 2026-05-19, is dropped: its decorator and its document are gone.
+- [x] **The bytecode keeps its structured control**: ADR 0175.
+
+### Tooling
+
+- [x] **An absolute path in `includePaths` is joined to the project's folder**, **closed 2026-12-05**: `322cb81c13`.
+- [x] **LSP completeness roadmap**, **closed 2026-12-30** but for two requests, which keep an entry. The spurious L0005 on `'é'` was a stale server.
+- [x] **LSP: hover and goto-definition on a call to an overload**, **closed 2026-11-28**: `b2b7770cb6`. The references of a struct field: `b76d96a519`.
+- [x] **Structured `repair.id` on diagnostics**, **superseded** by the fixes a diagnostic carries (ADR 0191). Their JSON form is part of the `vader check` entry of §3.11.
+- [x] **The portable API and the FFI for several targets**, **closed 2026-12-30** but for one question, which keeps an entry. `@target` picks a body, `VADER_OS` is baked for the target of the build and compares with `.Windows` without an import, and the default target is the host's. The Windows job is green since 2026-08-28.
+- [x] **A `@c_struct` mirror field can be a nullable pointer**, **closed 2026-12-06**: `b5a0bd824d`, ADR 0203.
+- [x] **A SQLite binding**, **closed 2026-12-13**: `third_party/sqlite`, `examples/sqlite_query` (`3eabcd0564`).
+- [x] **Two LSP comments that narrated a measurement** are gone.
+
+### Language ergonomics and type-first design
+
+- [x] **Static-size arrays**, **closed 2026-12-13**: `T[N]` (`57d5d4b3a4`).
+- [x] **Generators and the fusion of iterator chains**: generic generators, generators inlined where a loop consumes them (ADR 0064), the combinators of `std/iter` written as generators, terminals inlined. What is left keeps two entries.
+- [x] **A diagnostic for a type used as a run-time value**, **closed 2026-12-30**: T3035 (`e660baff25`, ADR 0286).
+
+### WASM target
+
+- [x] **Encoder, emitter, `wasm` phase of the test runner, standard library, `--release` through `wasm-opt`, `--target=wasi-wasm32`**, **closed 2026-12-29**: `vader/emit/wasm/`, `vader/pipeline/wasm_tools.vader`; the `.wit` files are read (ADR 0178, 0179). A function goes to the host by `@published` (ADR 0279, 0283), all but from a WASI component, which keeps an entry.
+- [x] **The `align` of the multi-byte memory ops**: the encoder writes the natural one, a hint that WebAssembly lets an unaligned access miss.
