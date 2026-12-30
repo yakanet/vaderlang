@@ -16,7 +16,7 @@ import "std/abort"
 import "std/env"
 import "std/console"
 import "std/io"
-import "std/iter" { collect as _ }
+import "std/iter"
 import "std/net"
 import "std/runtime"
 import "std/runtime/scheduler"

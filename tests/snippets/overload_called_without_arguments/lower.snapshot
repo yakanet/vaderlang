@@ -1,0 +1,133 @@
+# Lower
+
+## snippet
+  snippet$greet :: fn(name: string) -> string {
+      concat_2("hello ", name)
+  }
+  snippet$greet_1 :: fn(times: i32) -> string {
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, times)
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " times")
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet$size :: fn(n: i32) -> i32 {
+      n
+  }
+  snippet$size_1 :: fn() -> i32 {
+      1
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std_core$Runtime$collect()
+      std.console.println<string>(std.core.i32[].to_string({
+          out: i32[*] = @array.reserve(i64(3))
+          {
+              x: i32 = 0
+              for x < 3 {
+                  @array.push(out, x)
+              } @step {
+                  x = x +% 1
+              }
+          }
+          out
+      } :i32[*]))
+      std.console.println<string>(concat_5(snippet$greet_1(2), ", ", snippet$greet("you"), ", ", snippet$greet_1(3)))
+      std.console.println<string>({
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet$size_1())
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet$size(5))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
+  }
+
+## lowered in dependencies
+  wasi:filesystem/types@0.3.0
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals
+    fn wasi_0filesystem_types_10_23_20$ErrorCodeCase$Equals$equals$guard
+    struct wasi:filesystem.types@0.3.0.Descriptor  // wasi_0filesystem_types_10_23_20$Descriptor
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/fs
+    fn std_fs$EntryKind$Equals$equals
+    fn std_fs$EntryKind$Equals$equals$guard
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
+    fn std_numbers$SignMode$Equals$equals
+    fn std_numbers$SignMode$Equals$equals$guard
+  std/path
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+    struct system.posix.LinuxX86Stat  // system_posix$LinuxX86Stat
+    struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

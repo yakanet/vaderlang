@@ -1,0 +1,11 @@
+// A call without arguments that two overloads answer alike, each with a default for its
+// only parameter.
+module "main"
+
+greet :: fn(name: string = "you") -> string = "hello ${name}"
+
+greet :: fn(times: i32 = 2) -> string = "${times} times"
+
+main :: fn() -> i32 {
+    return i32(greet().byte_len())
+}

@@ -132,7 +132,7 @@ The call runs the member a method call on the receiver would run: several impls 
 
 ## Function overloading
 
-Two free functions of one module may share a name when they differ in the type of their first parameter. A call picks one by the type of its first argument, which through UFCS is the receiver.
+Two free functions of one module may share a name when they differ in the type of their first parameter. A call picks one by the type of its first argument, which through UFCS is the receiver. A call without arguments picks the one that requires none.
 
 ```vader
 size :: fn(self: Path) -> i32 { ... }

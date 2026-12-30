@@ -47,8 +47,9 @@ overload_set :: fn(e: AST.Expr, typed: TypedProgram) -> FnCandidate[*] | null {
 
 // Inspect the callee : when it names a fn with 2+ overloads (`candidates`, from
 // `overload_set`), a bare name or a namespace member (`M.max`), pre-walk
-// arg[0] and pick the overload whose first param accepts it. Falls back to the
-// initial type when there is nothing to pick or none match.
+// arg[0] and pick the overload whose first param accepts it, or with no argument
+// the one that requires none. Falls back to the initial type when there is nothing
+// to pick or none match.
 pick_overload :: fn(
     c: AST.CallExpr,
     candidates: FnCandidate[] | null,
@@ -60,10 +61,7 @@ pick_overload :: fn(
     if candidates == null {
         return initial
     }
-    if c.args.len() == 0 {
-        return initial
-    }
-    arg0 :: types_ahead(c.args[0].value, typed)
+    arg0: Type[]: if c.args.len() == 0 { [] } else { types_ahead(c.args[0].value, typed) }
     pick :: best_overload(c, candidates, arg0, typed) else return initial
     rival :: pick.rival
     if rival != null {
@@ -95,7 +93,8 @@ OverloadPick :: struct {
     rival: FnCandidate | null = null
 }
 
-// The overload `ranked_overload` finds for the types `arg0` as they are, else through its
+// The overload that requires no argument for a call without any. Otherwise the one
+// `ranked_overload` finds for the types `arg0` as they are, else through its
 // `Into`: `Into` is considered only when no overload takes it as it is.
 best_overload :: fn(
     c: AST.CallExpr,
@@ -103,11 +102,34 @@ best_overload :: fn(
     arg0: Type[],
     typed: TypedProgram,
 ) -> OverloadPick | null {
+    if c.args.len() == 0 {
+        return overload_without_arguments(candidates, typed)
+    }
     as_is :: ranked_overload(c, candidates, arg0, false, typed)
     if as_is != null {
         return as_is
     }
     return ranked_overload(c, candidates, arg0, true, typed)
+}
+
+// The first of `candidates` that requires no argument, with its rival when another is as
+// good. One with no parameter at all wins over one whose parameters have defaults.
+overload_without_arguments :: fn(candidates: FnCandidate[], typed: TypedProgram) -> OverloadPick | null {
+    callable := candidates.filter((c) -> c.ty.params.len() == 0).collect()
+    if callable.len() == 0 {
+        callable = candidates.filter(requires_no_argument).collect()
+    }
+    if callable.len() == 0 {
+        return null
+    }
+    best :: callable[0]
+    return OverloadPick { .best, .rival = callable.find((other) -> is_rival(best, other, typed)) }
+}
+
+// Whether every parameter of `candidate` has a default.
+requires_no_argument :: fn(candidate: FnCandidate) -> bool {
+    decl :: candidate.decl else return candidate.ty.params.len() == 0
+    return decl.params.all_match((p) -> p.default_value != null)
 }
 
 // Among the `candidates` whose first param accepts a type of `arg0`, the one with the
@@ -416,12 +438,20 @@ ambiguous_overload_error :: fn(
     "`${display_type(first.ty)}` and `${display_type(other.ty)}` both accept ${display_each(arg0)} for `${name}` : ${disambiguation_hint(arg0)}",
 )
 
-display_each :: fn(types: Type[]) -> string = types.map(display_type).join(" or ")
+display_each :: fn(types: Type[]) -> string {
+    if types.len() == 0 {
+        return "no argument"
+    }
+    return types.map(display_type).join(" or ")
+}
 
 // How to pick among overloads an argument of the types `arg0` fits alike : an integer is
 // converted to one of their parameters, an overloaded function given a type, a union
 // narrowed first.
 disambiguation_hint :: fn(arg0: Type[]) -> string {
+    if arg0.len() == 0 {
+        return "pass one of its arguments"
+    }
     if arg0.len() > 1 {
         return "bind it to a local of a function type first"
     }

@@ -1,0 +1,38 @@
+# Typecheck
+
+## tests/snippets/overload_called_without_arguments
+  FnDecl         greet                :: fn(string) -> string
+  FnDecl         greet                :: fn(i32) -> string
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         size                 :: fn(i32) -> i32
+  FnDecl         size                 :: fn() -> i32
+  expr 10:41    StringLitExpr  :: string
+  expr 10:44    IdentExpr      :: i32
+  expr 13:33    IdentExpr      :: i32
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn() -> void
+  expr 18:13    StringLitExpr  :: string
+  expr 18:17    CallExpr       :: i32[*]
+  expr 18:17    FieldExpr      :: fn() -> i32[*]
+  expr 18:17    RangeExpr      :: Range<i32>
+  expr 18:5     CallExpr       :: void
+  expr 18:5     IdentExpr      :: fn(T) -> void
+  expr 19:13    StringLitExpr  :: string
+  expr 19:16    CallExpr       :: string
+  expr 19:16    IdentExpr      :: fn(i32) -> string
+  expr 19:28    CallExpr       :: string
+  expr 19:28    IdentExpr      :: fn(string) -> string
+  expr 19:34    StringLitExpr  :: string
+  expr 19:45    CallExpr       :: string
+  expr 19:45    IdentExpr      :: fn(i32) -> string
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void
+  expr 20:13    StringLitExpr  :: string
+  expr 20:16    CallExpr       :: i32
+  expr 20:16    IdentExpr      :: fn() -> i32
+  expr 20:26    CallExpr       :: i32
+  expr 20:26    IdentExpr      :: fn(i32) -> i32
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 9:39     StringLitExpr  :: string
+  expr 9:48     IdentExpr      :: string

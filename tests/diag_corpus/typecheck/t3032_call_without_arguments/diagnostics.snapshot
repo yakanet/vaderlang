@@ -1,0 +1,1 @@
+[10:16] error[T3032] ambiguous overload resolution: `fn(string) -> string` and `fn(i32) -> string` both accept no argument for `greet` : pass one of its arguments
