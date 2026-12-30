@@ -858,15 +858,23 @@ static void vader_host_snippet$label_fill(void* a0, int32_t a1) {
 	vader_c_array_fill(p0.tag, (vader_array_t*) ((vader_struct_snippet$Label_t*) a0)->f_tag, sizeof(p0.tag));
 	vader_c_array_fill(p0.codes, (vader_array_t*) ((vader_struct_snippet$Label_t*) a0)->f_codes, sizeof(p0.codes));
 	p0.weight = (__typeof__(p0.weight)) ((vader_struct_snippet$Label_t*) a0)->f_weight;
-	void* __wb_roots[1] = { &a0 };
-	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
+	void* e0 = NULL;
+	void* e1 = NULL;
+	void* __wb_roots[3] = { &a0, &e0, &e1 };
+	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 3);
 	VADER_FOREIGN_ENTER("label_fill");
 	label_fill(&p0, a1);
 	VADER_FOREIGN_LEAVE();
+	e0 = (void*) vader_c_elements(6u, (int64_t) (intptr_t) p0.tag, 8, VADER_ARRAY_KIND_U8, 7u);
+	e1 = (void*) vader_c_elements(9u, (int64_t) (intptr_t) p0.codes, 3, VADER_ARRAY_KIND_U16, 10u);
 	VADER_GC_POP_FRAME(__wb_frame);
+	VADER_SATB_REF(((vader_struct_snippet$Label_t*) a0), ((vader_struct_snippet$Label_t*) a0)->f_tag);
+	((vader_struct_snippet$Label_t*) a0)->f_tag = e0;
+	VADER_WRITE_BARRIER(((vader_struct_snippet$Label_t*) a0));
+	VADER_SATB_REF(((vader_struct_snippet$Label_t*) a0), ((vader_struct_snippet$Label_t*) a0)->f_codes);
+	((vader_struct_snippet$Label_t*) a0)->f_codes = e1;
+	VADER_WRITE_BARRIER(((vader_struct_snippet$Label_t*) a0));
 	((vader_struct_snippet$Label_t*) a0)->f_id = (__typeof__(((vader_struct_snippet$Label_t*) a0)->f_id)) p0.id;
-	((vader_struct_snippet$Label_t*) a0)->f_tag = (void*) vader_c_elements(6u, (int64_t) (intptr_t) p0.tag, 8, VADER_ARRAY_KIND_U8, 7u);
-	((vader_struct_snippet$Label_t*) a0)->f_codes = (void*) vader_c_elements(9u, (int64_t) (intptr_t) p0.codes, 3, VADER_ARRAY_KIND_U16, 10u);
 	((vader_struct_snippet$Label_t*) a0)->f_weight = (__typeof__(((vader_struct_snippet$Label_t*) a0)->f_weight)) p0.weight;
 	return;
 }
@@ -876,12 +884,19 @@ static void* vader_host_snippet$label_make(int32_t a0) {
 	Label r = label_make(a0);
 	VADER_FOREIGN_LEAVE();
 	vader_struct_snippet$Label_t* obj0 = NULL;
+	void* obj1 = NULL;
+	void* obj2 = NULL;
+	void* __result_roots[2] = { &obj1, &obj2 };
+	VADER_GC_PUSH_RAW(__result_frame, __result_roots, 2);
+	obj1 = (void*) vader_c_elements(6u, (int64_t) (intptr_t) r.tag, 8, VADER_ARRAY_KIND_U8, 7u);
+	obj2 = (void*) vader_c_elements(9u, (int64_t) (intptr_t) r.codes, 3, VADER_ARRAY_KIND_U16, 10u);
 	obj0 = (vader_struct_snippet$Label_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Label_t));
 	vader_obj_header_init(obj0, 4u);
 	obj0->f_id = (__typeof__(obj0->f_id)) r.id;
-	obj0->f_tag = (void*) vader_c_elements(6u, (int64_t) (intptr_t) r.tag, 8, VADER_ARRAY_KIND_U8, 7u);
-	obj0->f_codes = (void*) vader_c_elements(9u, (int64_t) (intptr_t) r.codes, 3, VADER_ARRAY_KIND_U16, 10u);
+	obj0->f_tag = obj1;
+	obj0->f_codes = obj2;
 	obj0->f_weight = (__typeof__(obj0->f_weight)) r.weight;
+	VADER_GC_POP_FRAME(__result_frame);
 	return obj0;
 }
 

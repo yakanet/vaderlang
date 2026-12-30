@@ -981,17 +981,17 @@ static void* vader_host_snippet$box2_grow(void* a0, float a1) {
 	VADER_GC_PUSH_RAW(__result_frame, __result_roots, 2);
 	obj1 = (vader_struct_snippet$Vec2_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Vec2_t));
 	vader_obj_header_init(obj1, 6u);
+	obj1->f_x = (__typeof__(obj1->f_x)) r.origin.x;
+	obj1->f_y = (__typeof__(obj1->f_y)) r.origin.y;
 	obj2 = (vader_struct_snippet$Vec2_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Vec2_t));
 	vader_obj_header_init(obj2, 6u);
+	obj2->f_x = (__typeof__(obj2->f_x)) r.extent.x;
+	obj2->f_y = (__typeof__(obj2->f_y)) r.extent.y;
 	obj0 = (vader_struct_snippet$Box2_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box2_t));
 	vader_obj_header_init(obj0, 8u);
 	obj0->f_origin = obj1;
 	obj0->f_extent = obj2;
 	VADER_GC_POP_FRAME(__result_frame);
-	((vader_struct_snippet$Vec2_t*) obj0->f_origin)->f_x = (__typeof__(((vader_struct_snippet$Vec2_t*) obj0->f_origin)->f_x)) r.origin.x;
-	((vader_struct_snippet$Vec2_t*) obj0->f_origin)->f_y = (__typeof__(((vader_struct_snippet$Vec2_t*) obj0->f_origin)->f_y)) r.origin.y;
-	((vader_struct_snippet$Vec2_t*) obj0->f_extent)->f_x = (__typeof__(((vader_struct_snippet$Vec2_t*) obj0->f_extent)->f_x)) r.extent.x;
-	((vader_struct_snippet$Vec2_t*) obj0->f_extent)->f_y = (__typeof__(((vader_struct_snippet$Vec2_t*) obj0->f_extent)->f_y)) r.extent.y;
 	return obj0;
 }
 

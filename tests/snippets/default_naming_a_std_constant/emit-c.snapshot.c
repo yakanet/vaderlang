@@ -549,13 +549,18 @@ static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
 static void* vader_host___c_struct_at_system_posix_LinuxDirent(int64_t a0) {
 	struct dirent r = *((struct dirent*) (void*) (intptr_t) a0);
 	vader_struct_system_posix$LinuxDirent_t* obj0 = NULL;
+	void* obj1 = NULL;
+	void* __result_roots[1] = { &obj1 };
+	VADER_GC_PUSH_RAW(__result_frame, __result_roots, 1);
+	obj1 = (void*) vader_c_elements(11u, (int64_t) (intptr_t) r.d_name, 256, VADER_ARRAY_KIND_U8, 8u);
 	obj0 = (vader_struct_system_posix$LinuxDirent_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$LinuxDirent_t));
 	vader_obj_header_init(obj0, 6u);
 	obj0->f_d_ino = (__typeof__(obj0->f_d_ino)) r.d_ino;
 	obj0->f_d_off = (__typeof__(obj0->f_d_off)) r.d_off;
 	obj0->f_d_reclen = (__typeof__(obj0->f_d_reclen)) r.d_reclen;
 	obj0->f_d_type = (__typeof__(obj0->f_d_type)) r.d_type;
-	obj0->f_d_name = (void*) vader_c_elements(11u, (int64_t) (intptr_t) r.d_name, 256, VADER_ARRAY_KIND_U8, 8u);
+	obj0->f_d_name = obj1;
+	VADER_GC_POP_FRAME(__result_frame);
 	return obj0;
 }
 

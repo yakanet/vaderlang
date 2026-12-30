@@ -299,6 +299,24 @@ test_a_struct_returned_by_value_crosses_under_vader_run :: fn() -> void {
 }
 
 @test
+test_a_mirror_with_array_members_holds_them_when_every_allocation_collects :: fn() -> void {
+    if !has_cc() {
+        return
+    }
+    binary :: build_binary("ffi_array_members", [], "${BY_VALUE}/array_members/_main.vader")
+        else panic(binary.message())
+    for mode in ["VADER_GC_STRESS", "VADER_GC_STRESS_MAJOR", "VADER_GC_STRESS_CONC"] {
+        options :: RunOptions {
+            .env = [[mode, "1"], ["VADER_GC_POISON", "1"], ["VADER_THREADS", "1"]],
+            .timeout = LONG_TIMEOUT,
+        }
+        ran :: run_command([binary], options) else panic(ran.message())
+        assert(ran.exit == 0, "${mode}: exit ${ran.exit}\n${ran.stderr}")
+        assert_eq(ran.stdout, "made 40, filled 40\n")
+    }
+}
+
+@test
 test_runs_started_together_share_one_adapter_library :: fn() -> void {
     // Each run finds no library and builds one: all of them must end with the
     // library of the first, and leave nothing of their own beside it. Windows

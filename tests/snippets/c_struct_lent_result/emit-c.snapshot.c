@@ -134,11 +134,16 @@ static vader_box_t vader_host_snippet$entry_next$extern_import(void* a0) {
 static void* vader_host___c_struct_at_snippet_Entry(int64_t a0) {
 	struct entry r = *((struct entry*) (void*) (intptr_t) a0);
 	vader_struct_snippet$Entry_t* obj0 = NULL;
+	void* obj1 = NULL;
+	void* __result_roots[1] = { &obj1 };
+	VADER_GC_PUSH_RAW(__result_frame, __result_roots, 1);
+	obj1 = (void*) vader_c_elements(12u, (int64_t) (intptr_t) r.name, 16, VADER_ARRAY_KIND_U8, 10u);
 	obj0 = (vader_struct_snippet$Entry_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Entry_t));
 	vader_obj_header_init(obj0, 5u);
 	obj0->f_id = (__typeof__(obj0->f_id)) r.id;
 	obj0->f_kind = (__typeof__(obj0->f_kind)) r.kind;
-	obj0->f_name = (void*) vader_c_elements(12u, (int64_t) (intptr_t) r.name, 16, VADER_ARRAY_KIND_U8, 10u);
+	obj0->f_name = obj1;
+	VADER_GC_POP_FRAME(__result_frame);
 	return obj0;
 }
 

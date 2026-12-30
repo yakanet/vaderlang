@@ -301,6 +301,9 @@ signedness_assert :: fn(
 /// nested field is reached as `v->f_srWindow->f_right` against `p.srWindow.Right`:
 /// one scalar copy per leaf, each of which `cc` type-checks.
 ///
+/// Where C writes, an array member is left out: it takes a new array, which
+/// `push_array_write_backs` allocates before any of these copies runs.
+///
 /// @param types   the module type table.
 /// @param fields  the fields at this level.
 /// @param c_expr  the C side so far (`p0`, then `p0.srWindow`).
@@ -322,61 +325,109 @@ push_member_copies :: fn(
             continue
         }
         c_member :: CMember { .base = c_expr, .member = c_field_name(f) }
-        v_member :: CMember { .base = v_expr, .member = "f_${f.name}", .arrow = true }
+        v_member :: CMember { .base = v_expr, .member = field_c_name(f.name), .arrow = true }
         nested :: nested_mirror(f, types)
         if nested != null {
             inner :: CParenthesized { .inner = cast("${struct_c_name(nested.name)}*", v_member) }
             push_member_copies(types, nested.fields, c_member, inner, into_c, out, depth + 1)
             continue
         }
-        // Converted, not assigned raw. A member a mirror only needs to RESERVE
-        // SPACE for: `STARTUPINFOA` has eleven before `dwFlags`, four of them
-        // pointers: has no Vader type that is both writable and the right
-        // shape: `CPointer` has no constructible value, `CPointer | null` is a
-        // 16-byte box, and a plain word will not assign to an `LPSTR`. A machine
-        // word converts.
-        //
-        // This cannot hide a LAYOUT error, and only became safe when it stopped
-        // being able to: every leaf now carries both a width and an OFFSET
-        // `_Static_assert`. What it still allows is a member declared as a word
-        // where a pointer was meant, which, for a member reserved and never
-        // read, is the intent.
-        resource :: resource_at(f, types)
-        if resource != null {
-            push_resource_copy(types, resource, c_member, v_member, into_c, out)
-            continue
-        }
         array :: c_array_member(f, types)
-        if array != null {
-            out.push(array_member_copy(types, f.type_index, array.length, c_member, v_member, into_c))
-            continue
+        if array == null {
+            push_leaf_copy(types, f, c_member, v_member, into_c, out)
+        } else if into_c {
+            // C reads the elements in place, zero past those of a shorter array.
+            out.push(
+                perform(
+                    "vader_c_array_fill",
+                    [c_member, cast("vader_array_t*", v_member), call("sizeof", [c_member])],
+                ),
+            )
         }
-        // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
-        pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
-        if pointer_tag != null {
-            out.push(pointer_copy(c_member, v_member, pointer_of_box(v_member), pointer_tag, into_c))
-            continue
-        }
-        target :: if into_c { c_member } else { v_member }
-        source :: if into_c { v_member } else { c_member }
-        converted :: CCastToTypeOf { .model = target, .value = source }
-        out.push(CAssign { .target, .value = converted })
     }
 }
 
-// Copy the C array member `c_member` of a `T[N]` field to or from the array
-// `v_member` holds. C reads the elements in place, zero past those of a shorter
-// array; where C writes, the field takes a fresh array of the `length` it holds.
-array_member_copy :: fn(
-    types: BcType[], type_index: i32, length: i64, c_member: CExpression, v_member: CExpression,
-    into_c: bool,
-) -> CStatement {
-    if into_c {
-        return perform(
-            "vader_c_array_fill",
-            [c_member, cast("vader_array_t*", v_member), call("sizeof", [c_member])],
-        )
+// Copy the member `f` of a mirror, neither a nested mirror nor an array, between
+// `c_member` and `v_member`. It allocates nothing.
+push_leaf_copy :: fn(
+    types: BcType[], f: BcField, c_member: CExpression, v_member: CExpression, into_c: bool,
+    out: CStatement[*],
+) -> void {
+    resource :: resource_at(f, types)
+    if resource != null {
+        push_resource_copy(types, resource, c_member, v_member, into_c, out)
+        return
     }
+    // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
+    pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
+    if pointer_tag != null {
+        out.push(pointer_copy(c_member, v_member, pointer_of_box(v_member), pointer_tag, into_c))
+        return
+    }
+    // Converted, not assigned raw. A member a mirror only needs to RESERVE
+    // SPACE for: `STARTUPINFOA` has eleven before `dwFlags`, four of them
+    // pointers: has no Vader type that is both writable and the right
+    // shape: `CPointer` has no constructible value, `CPointer | null` is a
+    // 16-byte box, and a plain word will not assign to an `LPSTR`. A machine
+    // word converts.
+    //
+    // This cannot hide a LAYOUT error: every leaf carries both a width and an
+    // OFFSET `_Static_assert`. What it allows is a member declared as a word
+    // where a pointer was meant, which, for a member reserved and never read, is
+    // the intent.
+    target :: if into_c { c_member } else { v_member }
+    source :: if into_c { v_member } else { c_member }
+    converted :: CCastToTypeOf { .model = target, .value = source }
+    out.push(CAssign { .target, .value = converted })
+}
+
+// The write-back of the array members of a mirror C wrote, at any depth: each
+// takes a new array of the elements C left.
+//
+// An allocation may move every object, the mirror and the arrays before it. So
+// all of them are allocated first, each into a rooted local, and `stores`, which
+// runs once the last is made, puts them in the mirror. The mirror may be old by
+// then: a store carries both barriers.
+ArrayWriteBacks :: struct {
+    /// The local of each array.
+    names: string[*] = []
+    allocations: CStatement[*] = []
+    stores: CStatement[*] = []
+}
+
+// Add to `into` the array members of the mirror `v_expr`, read from `c_expr`.
+push_array_write_backs :: fn(
+    types: BcType[], fields: BcField[], c_expr: CExpression, v_expr: CExpression,
+    into: ArrayWriteBacks, depth: i32,
+) -> void {
+    if depth >= NEST_CAP {
+        return
+    }
+    for f in fields {
+        c_member :: CMember { .base = c_expr, .member = c_field_name(f) }
+        v_member :: CMember { .base = v_expr, .member = field_c_name(f.name), .arrow = true }
+        nested :: nested_mirror(f, types)
+        if nested != null {
+            inner :: CParenthesized { .inner = cast("${struct_c_name(nested.name)}*", v_member) }
+            push_array_write_backs(types, nested.fields, c_member, inner, into, depth + 1)
+            continue
+        }
+        array :: c_array_member(f, types) else continue
+        name :: "e${into.names.len()}"
+        elements :: verbatim(name)
+        into.names.push(name)
+        into.allocations.push(array_member_elements(types, f.type_index, array.length, c_member, elements))
+        into.stores.push(perform("VADER_SATB_REF", [v_expr, v_member]))
+        into.stores.push(CAssign { .target = v_member, .value = elements })
+        into.stores.push(perform("VADER_WRITE_BARRIER", [v_expr]))
+    }
+}
+
+// Put in the local `into` a new array of the `length` elements the C array member
+// `c_member` holds, for a field of type `type_index`.
+array_member_elements :: fn(
+    types: BcType[], type_index: i32, length: i64, c_member: CExpression, into: CExpression,
+) -> CStatement {
     element :: array_element_tag(types, type_index)
     copied :: call(
         "vader_c_elements",
@@ -388,7 +439,7 @@ array_member_copy :: fn(
             unsigned(i64(element)),
         ],
     )
-    return CAssign { .target = v_member, .value = cast("void*", copied) }
+    return CAssign { .target = into, .value = cast("void*", copied) }
 }
 
 // Copy the address the resource `v_member` holds, an object of `resource`, to
@@ -461,12 +512,13 @@ c_string_of :: fn(class: ValType, a: CExpression) -> CExpression {
 
 /// The capture, copy and return of a mirror result, which C hands back by value.
 ///
-/// A nested mirror is a separate Vader object, so a result can take several
-/// allocations, and any of them can move the ones made before it. Each object
-/// is therefore a local declared up front, and the members are rooted while the
-/// rest is allocated. They are allocated before the struct that holds them: the
-/// outermost is the youngest object, so its stores need no write barrier, and
-/// nothing allocates after it. The fields are copied once every object exists.
+/// A nested mirror and an array member are separate Vader objects, so a result
+/// can take several allocations, and any of them can move the ones made before
+/// it. Each object is therefore a local declared up front, and the members are
+/// rooted while the rest is allocated. They are allocated before the struct that
+/// holds them: the outermost is the youngest object, so its stores need no write
+/// barrier, and nothing allocates after it. An allocation gives memory that is
+/// not cleared, so an object has all its fields before the next one is made.
 ///
 /// @param types       the module type table.
 /// @param type_index  the result's mirror.
@@ -481,7 +533,15 @@ mirror_result :: fn(
     names: string[*]: []
     declarations: CStatement[*]: []
     allocations: CStatement[*]: []
-    outermost :: push_mirror_allocation(types, type_index, names, declarations, allocations, 0)
+    outermost :: push_mirror_allocation(
+        types,
+        type_index,
+        verbatim("r"),
+        names,
+        declarations,
+        allocations,
+        0,
+    )
     settle: CStatement[*]: []
     settle.push_all(declarations)
     if names.len() == 1 {
@@ -498,8 +558,6 @@ mirror_result :: fn(
         settle.push_all(allocations)
         settle.push(perform("VADER_GC_POP_FRAME", [frame]))
     }
-    fields :: bc_struct_fields(types, type_index)
-    push_member_copies(types, fields, verbatim("r"), verbatim(outermost), false, settle, 0)
     return ForwardedResult {
         .capture = declaration(mirror, "r", forwarded),
         .settle,
@@ -508,11 +566,12 @@ mirror_result :: fn(
 }
 
 // Declare the local for the mirror at `type_index`, named in pre-order so the
-// outermost is `obj0`, then allocate its nested members and itself, and link
-// each member into it. Returns the local's name.
+// outermost is `obj0`, then allocate its members and itself, and fill it from
+// the C struct `c_expr`. Returns the local's name.
 push_mirror_allocation :: fn(
     types: BcType[],
     type_index: i32,
+    c_expr: CExpression,
     names: string[*],
     declarations: CStatement[*],
     allocations: CStatement[*],
@@ -522,25 +581,46 @@ push_mirror_allocation :: fn(
     names.push(name)
     vader_type :: struct_c_name(bc_struct_name(types, type_index))
     declarations.push(declaration("${vader_type}*", name, NULL_POINTER))
-    links: CStatement[*]: []
+    fill: CStatement[*]: []
     for f in bc_struct_fields(types, type_index) {
-        if nested_mirror(f, types) == null || depth + 1 >= NEST_CAP {
+        // A `@c_pad` field names no C member: nothing fills it.
+        if f.c_pad {
             continue
         }
-        member :: push_mirror_allocation(
-            types,
-            f.type_index,
-            names,
-            declarations,
-            allocations,
-            depth + 1,
-        )
         target :: CMember { .base = verbatim(name), .member = field_c_name(f.name), .arrow = true }
-        links.push(CAssign { .target, .value = verbatim(member) })
+        c_member :: CMember { .base = c_expr, .member = c_field_name(f) }
+        if nested_mirror(f, types) != null {
+            if depth + 1 >= NEST_CAP {
+                continue
+            }
+            member :: push_mirror_allocation(
+                types,
+                f.type_index,
+                c_member,
+                names,
+                declarations,
+                allocations,
+                depth + 1,
+            )
+            fill.push(CAssign { .target, .value = verbatim(member) })
+            continue
+        }
+        array :: c_array_member(f, types)
+        if array != null {
+            elements :: "obj${names.len()}"
+            names.push(elements)
+            declarations.push(declaration("void*", elements, NULL_POINTER))
+            allocations.push(
+                array_member_elements(types, f.type_index, array.length, c_member, verbatim(elements)),
+            )
+            fill.push(CAssign { .target, .value = verbatim(elements) })
+            continue
+        }
+        push_leaf_copy(types, f, c_member, target, false, fill)
     }
     allocations.push(CAssign { .target = verbatim(name), .value = gc_allocation(vader_type) })
     allocations.push(perform("vader_obj_header_init", [verbatim(name), verbatim("${type_index}u")]))
-    allocations.push_all(links)
+    allocations.push_all(fill)
     return name
 }
 
@@ -1299,6 +1379,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     frees: CStatement[*]: []
     write_backs: CStatement[*]: []
     write_back_roots: CExpression[*]: []
+    array_write_backs :: ArrayWriteBacks {}
     for j in 0..<sig.params.len() {
         a :: argument(j)
         pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
@@ -1370,6 +1451,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
             if param_is_c_out(sig, j) {
                 // And it travels back after the call (see `write_backs` below).
                 write_back_roots.push(address_of(a))
+                push_array_write_backs(types, fields, spilled, object, array_write_backs, 0)
                 push_member_copies(types, fields, spilled, object, false, write_backs, 0)
             }
             call_args.push(address_of(spilled))
@@ -1402,12 +1484,19 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
     // in `vader_array_bytes` instead, because there C holds the address itself.
     after: CStatement[*]: []
     if write_back_roots.len() > 0 {
+        for name in array_write_backs.names {
+            before.push(declaration("void*", name, NULL_POINTER))
+            write_back_roots.push(address_of(verbatim(name)))
+        }
         count :: number(write_back_roots.len())
         before.push(array_declaration("void*", "__wb_roots", write_back_roots))
         frame :: verbatim("__wb_frame")
         before.push(perform("VADER_GC_PUSH_RAW", [frame, verbatim("__wb_roots"), count]))
-        // Popped first, before the write-back that needs the rewritten pointer.
+        // Popped once the last array is allocated, before the stores that need
+        // the rewritten pointers.
+        after.push_all(array_write_backs.allocations)
         after.push(perform("VADER_GC_POP_FRAME", [frame]))
+        after.push_all(array_write_backs.stores)
     }
     after.push_all(write_backs)
 

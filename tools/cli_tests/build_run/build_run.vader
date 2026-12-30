@@ -110,6 +110,26 @@ test_a_build_says_how_long_it_took_and_verbose_how_long_each_step :: fn() -> voi
 }
 
 @test
+test_a_build_writes_the_same_c_when_every_allocation_collects :: fn() -> void {
+    dir :: scratch_dir("build_run_gc_stress")
+    entry :: "${dir}/main.vader"
+    assert_succeeds(write_file(entry, program("hello", 0)))
+    written: string[*]: []
+    for collects in ["0", "1"] {
+        out :: "${dir}/${collects}.c"
+        options :: RunOptions {
+            .env = [["VADER_GC_STRESS", collects], ["VADER_THREADS", "1"]],
+            .timeout = LONG_TIMEOUT,
+        }
+        argv :: ["build", "--emit=c", "--no-split", "--out=${out}", entry]
+        built :: succeeded(run_vader(argv, options)) else panic(built.message())
+        text :: read_file_string(out) else panic(text.message())
+        written.push(text)
+    }
+    assert(written[0] == written[1], "a collection changes nothing of what is written")
+}
+
+@test
 test_a_build_that_fails_runs_nothing :: fn() -> void {
     ran :: vader_in(staged("failed", ILL_TYPED), ["build", "--run", "main.vader"])
     assert_eq(ran.stdout, "")

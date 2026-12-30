@@ -1,0 +1,68 @@
+// A mirror whose array members sit at two depths, returned by value and written
+// back through a lent one. Each array, and each nested mirror, is an object of its
+// own: under a collector run at every allocation, all of them must hold what C
+// wrote.
+
+module "main"
+
+import "std/console"
+
+HERE :: CLibrary { .headers = ["helper.h"] }
+
+@c_struct(HERE)
+Part :: struct {
+    codes: u16[3]
+    mark:  CPointer | null = null
+}
+
+@c_struct(HERE)
+Whole :: struct {
+    tag:    u8[8]
+    first:  Part
+    second: Part
+    id:     i32
+}
+
+@extern(HERE)
+whole_make :: fn(id: i32) -> Whole
+
+@extern(HERE)
+whole_fill :: fn(@c(.Writes) w: Whole, id: i32) -> void
+
+holds :: fn(w: Whole, id: i32) -> bool {
+    if w.id != id || w.first.mark == null || w.second.mark != null {
+        return false
+    }
+    for i in 0..<8 {
+        if i32(w.tag[i]) != id + i32(i) {
+            return false
+        }
+    }
+    for i in 0..<3 {
+        if i32(w.first.codes[i]) != id * 2 + i32(i) || i32(w.second.codes[i]) != id * 3 + i32(i) {
+            return false
+        }
+    }
+    return true
+}
+
+main :: fn() -> i32 {
+    lent :: whole_make(0)
+    made: Whole[*]: []
+    filled := 0
+    for id in 1..=40 {
+        made.push(whole_make(id))
+        whole_fill(lent, id)
+        if lent.holds(id) {
+            filled += 1
+        }
+    }
+    kept := 0
+    for i in 0..<made.len() {
+        if made[i].holds(i32(i) + 1) {
+            kept += 1
+        }
+    }
+    println("made ${kept}, filled ${filled}")
+    return 0
+}
