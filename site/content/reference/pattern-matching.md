@@ -95,7 +95,7 @@ A literal (`42`, `'A'`, `"ok"`, `null`) matches a scalar value when `scrutinee =
 ```vader
 label :: fn(v: Point | string | null) -> string = match v {
     is Point  -> "a point"
-    "a"       -> "the letter a"      // v is a string | null here: Point needs no Equals
+    "a"       -> "the letter a"      // compared with what is left: a string | null
     is string -> "another string"
     null      -> "nothing"
 }

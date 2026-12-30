@@ -20,7 +20,7 @@
 // EVERY part form has to be handled here: these comparisons are emitted directly
 // and never go back through `lower_expr`, so a nested tuple or union that fell
 // through would compare two boxes, and a struct would reach `ref.eq`.
-// `front/typecheck/binary.vader` refuses the parts with no `==` (`part_without_equality`),
+// `front/typecheck/binary.vader` refuses the compared parts with no `==` (`incomparable_part`),
 // proves two tuple operands EQUAL (which lets the left type drive both sides)
 // and a union operand to share a variant with the other (`shares_variant`).
 

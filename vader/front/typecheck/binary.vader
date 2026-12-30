@@ -939,26 +939,8 @@ check_contains_element :: fn(
 fits_through_backing :: fn(e: AST.BinaryExpr, left: Type, want: Type) -> bool =
     e.right is AST.RangeExpr | AST.SeqLitExpr && is_assignable(strip_distinct(left), want)
 
-/// `a == b` / `a != b`. Compatibility of the two operands is enforced so a
-/// mismatched pair is a clean diagnostic rather than a lowering-time
-/// dereference of the wrong operand :
-///   - `x == null` / `null == x` : always valid ; runs the T3040 overlap check.
-///   - a type-parameter operand : the other must be the same parameter (T3017).
-///   - every part of each operand: itself, the variants of its union, the
-///     elements of its tuple: must compare (`part_without_equality`, T3043).
-///   - a union operand : the other side must share a variant (T3001), and a
-///     variant with no tag of its own may sit only beside `null` (T3087) ; it
-///     compares by variant (`lower/value_eq.vader`).
-///   - two distinct types neither of which is the other's backing : T3001.
-///   - two numerics : the shared numeric gate (`numeric_result`, T3017) ; free
-///     literals fold, so `x == 0` still type-checks.
-///   - a free number literal beside a scalar no number fits (`name == 3`) : T3001,
-///     at the literal.
-///   - two scalars : one representation (T3001).
-///   - two tuples : one type (T3001), compared element by element.
-///   - a struct operand : the other must fit its `Equals`'s `other: Self` (T3017).
-///   - everything else (enums, strings, bool, char, unresolved) keeps built-in
-///     or undecidable equality.
+/// `a == b` / `a != b` : refuse here every pair of operands the lowering could not compare
+/// (`lower/value_eq.vader`).
 check_equality :: fn(
     e: AST.BinaryExpr,
     left: Type,
@@ -996,10 +978,7 @@ check_equality :: fn(
         record_site(typed, e, .Operator, ERRONEOUS_CALLEE)
         return TY_BOOL
     }
-    incomparable := part_without_equality(left, typed)
-    if incomparable == null {
-        incomparable = part_without_equality(right, typed)
-    }
+    incomparable :: incomparable_part(left, right, typed)
     if incomparable != null {
         push_trait_missing(e, incomparable, TRAIT_EQUALS, typed, diags)
         return TY_BOOL
@@ -1063,7 +1042,7 @@ check_equality :: fn(
         }
         return TY_BOOL
     }
-    // A struct has an `Equals` by now (`part_without_equality`) ; the other side
+    // A struct has an `Equals` by now (`incomparable_part`) ; the other side
     // must fit its `other: Self`.
     if left is StructType {
         check_operator_rhs(
@@ -1186,6 +1165,19 @@ union_has_identity :: fn(u: UnionType) -> bool {
         }
     }
     return true
+}
+
+// The part of `left == right` with no `==`, or null. A variant only one side can hold is
+// never compared, so it needs none.
+incomparable_part :: fn(left: Type, right: Type, typed: TypedProgram) -> Type | null {
+    part := part_without_equality(left, typed)
+    if part == null {
+        part = part_without_equality(right, typed)
+    }
+    if part != null && (left is UnionType || right is UnionType) {
+        return first_without_equality(shared_variants(left, right), typed)
+    }
+    return part
 }
 
 // The part of `t` with no `==` : `t` itself, a variant of its union, an element of

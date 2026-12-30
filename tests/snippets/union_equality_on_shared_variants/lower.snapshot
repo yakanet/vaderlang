@@ -1,0 +1,211 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i64 }  // snippet$Point
+  snippet.Size :: struct { w: i64 }  // snippet$Size
+  snippet.Holder :: struct { v: Point | string }  // snippet$Holder
+  snippet.Wide :: struct { v: i32 | i64 | null | Point }  // snippet$Wide
+  snippet.text :: fn(u: Point | string) -> bool {  // snippet$text
+      (u is string) && (string(u) == "a")
+  }
+  snippet.differs :: fn(u: Point | string, t: string) -> bool {  // snippet$differs
+      !((u is string) && (t == string(u)))
+  }
+  snippet.partly_shared :: fn(a: Point | Size | string, b: fn(i64) -> i64 | Size | string) -> bool {  // snippet$partly_shared
+      (((a is Size) && (b is Size)) && snippet.Size.equals(Size(a), Size(b))) || (((a is string) && (b is string)) && (string(a) == string(b)))
+  }
+  snippet.color :: fn(u: Color | null | Point) -> bool {  // snippet$color
+      (u is Color) && (Color(u) == Color(0))
+  }
+  snippet.path :: fn(u: Path | Point, p: Path) -> bool {  // snippet$path
+      (u is Path) && (Path(u) == p)
+  }
+  snippet.arm :: fn(u: null | Point | string) -> i64 {  // snippet$arm
+      {
+          if (u is string) && (string(u) == "a") {
+              i64(1)
+          } else if u is null {
+              i64(2)
+          } else if u is Point {
+              Point(u).x
+          } else {
+              i64(4)
+          } :i64
+      } :i64
+  }
+  snippet.field :: fn(h: Holder) -> i64 {  // snippet$field
+      {
+          if (h.v is string) && (string(h.v) == "a") { i64(1) } else { i64(0) } :i64
+      } :i64
+  }
+  snippet.wide_field :: fn(w: Wide) -> i64 {  // snippet$wide_field
+      {
+          if ((w.v is i32) && (i32(w.v) == i64(5))) || ((w.v is i64) && (i64(w.v) == i64(5))) { i64(1) } else { i64(0) } :i64
+      } :i64
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      p: Point = Point { .x = i64(3) }
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(17))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.text("a"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.text("b"))
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, " ")
+          __off_1 = std.core.write_bool(__buf_0, __off_1, snippet.text(p))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.differs("a", "a"))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.differs(p, "a"))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.partly_shared("a", "a"))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.partly_shared(p, "a"))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.partly_shared(Size { .w = i64(1) }, Size { .w = i64(1) }))
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
+          __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.partly_shared("a", __lambda_snippet_0))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(23))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.color(Color(0)))
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.color(Color(1)))
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.color(p))
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.color(null))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_bool(__buf_10, __off_11, snippet.path(Path("a"), Path("a")))
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, snippet.path(p, Path("a")))
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      std.console.println<string>({
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_int(__buf_12, __off_13, snippet.arm("a"))
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_int(__buf_12, __off_13, snippet.arm(null))
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_int(__buf_12, __off_13, snippet.arm(p))
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_int(__buf_12, __off_13, snippet.arm("b"))
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      std.console.println<string>({
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_int(__buf_14, __off_15, snippet.field(Holder { .v = "a" }))
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, " ")
+          __off_15 = std.core.write_int(__buf_14, __off_15, snippet.field(Holder { .v = p }))
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
+      std.console.println<string>({
+          __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_17: i64 = 0
+          __off_17 = std.core.write_int(__buf_16, __off_17, snippet.wide_field(Wide { .v = i32(5) }))
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, " ")
+          __off_17 = std.core.write_int(__buf_16, __off_17, snippet.wide_field(Wide { .v = i64(5) }))
+          std.core.finish_buffer(__buf_16, __off_17)
+      } :string)
+      std.console.println<string>({
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_int(__buf_18, __off_19, snippet.wide_field(Wide { .v = p }))
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, " ")
+          __off_19 = std.core.write_int(__buf_18, __off_19, snippet.wide_field(Wide { .v = null }))
+          std.core.finish_buffer(__buf_18, __off_19)
+      } :string)
+      return 0
+  }
+  snippet.Size.equals :: fn(self: Size, other: Size) -> bool {  // snippet$Size$std_core$Equals$equals
+      self.w == other.w
+  }
+  __lambda_snippet_0 :: fn(x: i64) -> i64 {
+      x
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet$Path$Equals$equals :: fn(self: Path, other: Path) -> bool {
+      self == other
+  }
+  snippet$Size$std_core$Equals$equals$guard :: fn(self: Size, other: Any) -> bool {
+      (other is Size) && snippet.Size.equals(self, Size(other))
+  }
+  snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet$Color$Equals$equals(self, Color(other))
+  }
+  snippet$Path$Equals$equals$guard :: fn(self: Path, other: Any) -> bool {
+      (other is Path) && snippet$Path$Equals$equals(self, Path(other))
+  }
+  vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Path  snippet$Path$Equals$equals$guard
+  vtable std.core.Equals.equals for Size  snippet$Size$std_core$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

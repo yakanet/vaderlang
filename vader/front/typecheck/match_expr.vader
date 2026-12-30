@@ -912,8 +912,7 @@ bind_struct_pattern :: fn(
 // `compared == literal` holds, so it is checked as the right operand of that `==`
 // is (`infer_binary`): typed alone, a free literal then repinned to the variant it
 // fills, and `==`'s own rule applied (`check_equality`). It meets `rest`, what the
-// arms above leave of `scrut` : after `is Point ->`, `"a"` meets `string | null`,
-// and `Point` needs no `Equals`. A literal whose variant they consumed can no
+// arms above leave of `scrut`. A literal whose variant they consumed can no
 // longer match (W0014) ; once nothing is left, the arm-level W0014 has it.
 // `compared` only lends its span to the diagnostics.
 check_pattern_literal :: fn(

@@ -1,0 +1,62 @@
+// `==` on a union needs the variants the two sides share to compare, and no other: `Point`
+// has no `Equals`, and a `Point | string` compares with a text. A literal in a pattern
+// follows the same rule, in an arm and in a field of a struct pattern.
+// Expected: prints the lines of `main` in order, exits 0.
+module "snippet"
+
+import "std/console"
+
+Point :: struct { x: i64 }
+Color :: enum { Red, Green }
+Path    :: string
+Handler :: fn(i64) -> i64
+
+@auto(Equals)
+Size :: struct { w: i64 }
+
+Holder :: struct { v: Point | string }
+Wide :: struct { v: Point | i32 | i64 | null }
+
+text :: fn(u: Point | string) -> bool = u == "a"
+
+differs :: fn(u: Point | string, t: string) -> bool = t != u
+
+// The two unions share `string` and `Size`.
+partly_shared :: fn(a: Point | string | Size, b: string | Size | Handler) -> bool = a == b
+
+color :: fn(u: Color | Point | null) -> bool = u == .Red
+
+path :: fn(u: Path | Point, p: Path) -> bool = u == p
+
+// `"a"` meets the whole union, `Point` included.
+arm :: fn(u: Point | string | null) -> i64 = @partial match u {
+    "a"      -> 1
+    null     -> 2
+    is Point -> u.x
+    _        -> 4
+}
+
+field :: fn(h: Holder) -> i64 = match h {
+    is Holder { v: "a" } -> 1
+    _                    -> 0
+}
+
+wide_field :: fn(w: Wide) -> i64 = match w {
+    is Wide { v: 5 } -> 1
+    _                -> 0
+}
+
+main :: fn() -> i32 {
+    p :: Point { .x = 3 }
+    println("${text("a")} ${text("b")} ${text(p)}")
+    println("${differs("a", "a")} ${differs(p, "a")}")
+    println("${partly_shared("a", "a")} ${partly_shared(p, "a")}")
+    println("${partly_shared(Size { .w = 1 }, Size { .w = 1 })} ${partly_shared("a", x -> x)}")
+    println("${color(.Red)} ${color(.Green)} ${color(p)} ${color(null)}")
+    println("${path(Path("a"), Path("a"))} ${path(p, Path("a"))}")
+    println("${arm("a")} ${arm(null)} ${arm(p)} ${arm("b")}")
+    println("${field(Holder { .v = "a" })} ${field(Holder { .v = p })}")
+    println("${wide_field(Wide { .v = i32(5) })} ${wide_field(Wide { .v = i64(5) })}")
+    println("${wide_field(Wide { .v = p })} ${wide_field(Wide { .v = null })}")
+    return 0
+}
