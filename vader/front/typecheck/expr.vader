@@ -82,9 +82,19 @@ finish_check :: fn(
         narrowed
     }
     check_literal_bounds(expr, final, typed, diags)
+    // A union the source does not write, which a generic's arguments give. One that
+    // branches give is judged where a name or a test reads it: a statement drops it.
+    if !is_branching(expr) && shares_tag(final, expr.span, diags) {
+        record_expr(typed, expr, TY_UNRESOLVED)
+        return TY_UNRESOLVED
+    }
     record_expr(typed, expr, final)
     return final
 }
+
+// Whether `e` gives the value of an expression inside it, one of several or its last.
+is_branching :: fn(e: AST.Expr) -> bool =
+    e is AST.IfExpr | AST.MatchExpr | AST.BlockExpr | AST.FallbackExpr
 
 // The bounds a literal settled to `final` must hold, where both its value and its
 // type are known. A char literal that coerced to a concrete integer must fit it

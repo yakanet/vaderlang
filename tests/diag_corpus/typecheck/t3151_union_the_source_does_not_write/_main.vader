@@ -1,0 +1,58 @@
+// A union no one wrote, given by the branches of an `if`, by the arguments of a
+// generic struct or by those of a generic function, is held to the rule of a written
+// one: two variants of one run-time type could not be told apart. A generic body is
+// judged at each call, through the functions that hand it their own parameters.
+//
+// Branches whose value no one reads, and a call whose variants differ, stay quiet.
+module "snippet"
+
+Point :: struct { x: i32 }
+Place :: Point
+Spot  :: Point
+Code  :: i32
+
+Either :: struct<A, B> { value: A | B }
+
+place :: fn() -> Place = Place(Point { 1 })
+spot :: fn() -> Spot = Spot(Point { 1 })
+
+is_second :: fn<A, B>(x: A | B) -> bool = x is B
+is_point :: fn<T>(x: T | Point) -> bool = x is Point
+relayed :: fn<T>(x: T) -> bool {
+    held: T | Point: x
+    return is_point<T>(held)
+}
+
+from_branches :: fn(here: bool) -> bool {
+    x :: if here { place() } else { spot() }
+    return x is Place
+}
+
+from_arms :: fn(n: i32) -> bool = match n {
+    0 -> place()
+    _ -> spot()
+} is Place
+
+from_arguments :: fn(e: Either<Code[], i32[]>) -> bool = e.value is i32[]
+
+unread :: fn(here: bool) -> void {
+    if here {
+        place()
+    } else {
+        spot()
+    }
+}
+
+main :: fn() -> i32 {
+    codes: Code[]: [Code(1)]
+    unread(from_branches(true))
+    answers :: [
+        from_arms(1),
+        from_arguments(Either<Code[], i32[]> { codes }),
+        is_second<Code[], i32[]>(codes),
+        is_second<Code[], string>(codes),
+        relayed(place()),
+        relayed("a"),
+    ]
+    return i32(answers.len())
+}

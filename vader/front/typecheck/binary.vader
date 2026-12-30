@@ -293,7 +293,8 @@ handled_by_clause :: fn(
     if test != null {
         tested :: type_operand(test, typed, diags)
         check_is_test_target(remaining, tested, test.span, typed, diags)
-        if equals_type(subtract_type_with_impls(remaining, tested, typed), remaining) {
+        if remaining !is UnresolvedType
+            && equals_type(subtract_type_with_impls(remaining, tested, typed), remaining) {
             diags.push(
                 typecheck_error(
                     .ClauseHandlesNothing,
@@ -305,7 +306,7 @@ handled_by_clause :: fn(
         return tested
     }
     failures :: bare_else_failures(remaining, typed)
-    if failures.len() == 0 {
+    if failures.len() == 0 && remaining !is UnresolvedType {
         diags.push(
             typecheck_error(
                 .ClauseHandlesNothing,
@@ -1272,6 +1273,12 @@ check_is_test_target :: fn(
     }
     if observes {
         observe_type_param_test(scrutinee, tested, span, typed, diags)
+    } else if scrutinee != null {
+        if type_contains_type_param(scrutinee) {
+            note_type_param_test(typed, scrutinee, tested, span)
+        } else {
+            shares_tag(scrutinee, span, diags)
+        }
     }
 }
 

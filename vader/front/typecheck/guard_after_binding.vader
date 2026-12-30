@@ -47,7 +47,7 @@ foldable_binding :: fn(decl: AST.LetStmt) -> string | null {
     if decl.mutable || decl.ty != null || binding !is AST.SimpleBinding {
         return null
     }
-    if decl.value is AST.IfExpr | AST.MatchExpr | AST.BlockExpr | AST.FallbackExpr {
+    if is_branching(decl.value) {
         return null
     }
     return binding.name

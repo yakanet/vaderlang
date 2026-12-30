@@ -6,13 +6,16 @@
 // (`note_type_param_test`), and once every body is typed, each site that
 // instantiates the fn with known types checks it again with the parameters
 // replaced: a test that can never match there is T3040 at that site, as it would
-// be written out by hand. A test of a concrete type (`x is string`) is not noted :
+// be written out by hand. A test of a concrete type (`x is string`) may never match :
 // a branch dead for one instance is how a generic handles several cases.
+//
+// Either test is T3151 at an instance where the tested type and what the value holds
+// carry one run-time type without being one type.
 //
 // A generic fn that hands its own type parameters on to one holding such a test
 // inherits it, rewritten in its own parameters, and its instances check it in
 // turn (`inherit_forwarded_tests`). One whose forwarded test no longer names a
-// parameter of its own holds a concrete test, which is not inherited either.
+// parameter of its own has nothing to inherit.
 
 module "vader/front/typecheck"
 
@@ -23,8 +26,8 @@ import "toolchain/span"
 import "vader/core/types"
 import "vader/support/fixpoint"
 
-/// A test of a generic body against a type naming one of its type parameters, or
-/// one it inherits from a fn it hands them to.
+/// A test of a generic body naming one of its type parameters, in the type it tests
+/// or in the tested value's, or one it inherits from a fn it hands them to.
 export TypeParamTest :: struct {
     /// The type of the tested value at the test, narrowing included.
     scrutinee: Type
@@ -48,11 +51,12 @@ note_type_param_test :: fn(typed: TypedProgram, scrutinee: Type, tested: Type, s
     typed.type_param_tests[fn_id] = tests
 }
 
-// T3040 at each site of `modules` instantiating a fn whose noted tests can never
-// match once its type parameters take the site's types. The fns are looked up in
+// T3040 or T3151 at each site of `modules` instantiating a fn whose noted tests can
+// never match, or cannot tell their types apart, once its type parameters take the
+// site's types. The fns are looked up in
 // `visible`, which holds the modules of the stages below too ; `forwarding` is the
-// graph of the calls handing on type parameters, null when no fn observes them,
-// and then none holds a test.
+// graph of the calls handing on type parameters, null when no fn observes them
+// nor holds a test.
 check_type_param_tests :: fn(
     modules: Map<string, TypedProgram>,
     diags: Diagnostic[*],
@@ -111,12 +115,13 @@ inherit_from_call :: fn(
     tests :: tests_of[callee.decl.id] else return false
     forwarded: TypeParamTest[*]: []
     for test in tests {
+        scrutinee :: substitute_map(test.scrutinee, bindings)
         tested :: substitute_map(test.tested, bindings)
-        if !type_contains_type_param(tested) {
+        if !type_contains_type_param(tested) && !type_contains_type_param(scrutinee) {
             continue
         }
         forwarded.push(TypeParamTest {
-            .scrutinee = substitute_map(test.scrutinee, bindings),
+            .scrutinee,
             .tested,
             .origin = test.origin,
             .described = described_test(test, callee.decl.name),
@@ -160,8 +165,8 @@ described_test :: fn(test: TypeParamTest, owner: string) -> string =
     }
 
 // T3040 at `span` for each test of the fn `callee` instantiates that its bindings
-// make impossible. A test whose types still name a type parameter, the caller's,
-// is inherited by the caller instead.
+// make impossible, T3151 for each whose types carry one tag. A test whose types still
+// name a type parameter, the caller's, is inherited by the caller instead.
 check_instance :: fn(
     callee: Callee,
     span: Span | null,
@@ -180,6 +185,9 @@ check_instance :: fn(
             continue
         }
         context :: ", in ${described_test(test, callee.decl.name)}"
-        check_is_overlap(span, scrutinee, tested, diags, context)
+        if !shares_tag(union_of([scrutinee, tested]), span, diags, context)
+            && type_contains_type_param(test.tested) {
+            check_is_overlap(span, scrutinee, tested, diags, context)
+        }
     }
 }

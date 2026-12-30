@@ -1,5 +1,6 @@
 // Two variants of a union carrying one run-time type (a distinct over an object its
-// backing's, an integer range its integer) could not be told apart; `kept_apart`
+// backing's, an integer range its integer, an array and a tuple what their elements
+// are held as) could not be told apart; `kept_apart`
 // mixes those that can, enums and scalar distincts included: each is carried as
 // itself.
 module "snippet"
@@ -11,10 +12,13 @@ export Path :: string
 export Meters :: f64
 export Seconds :: f64
 export Bits :: u8[*]
+export Code :: i32
 export Hour :: Int in 0..=23
 export Point :: struct { x: i32 }
 
 export distinct_and_backing :: fn(v: Bits | u8[*]) -> void {}
+export arrays_of_one_integer :: fn(v: Code[] | i32[]) -> void {}
+export tuples_of_one_integer :: fn(v: [Code, string] | [i32, string]) -> void {}
 export range_and_integer :: fn(v: Hour | u8) -> void {}
 
 export kept_apart :: fn(v: Fruit | Color | Wide | u8 | Path | Meters | Seconds | Point | string | null) -> void {}

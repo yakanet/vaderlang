@@ -460,7 +460,7 @@ function_words :: fn(f: WitNamedFunction) -> string {
 
 // ---- tags -------------------------------------------------------------------
 
-// The run-time tags a union tells a value of `t` apart by, as `union_tag_name`
+// The run-time tags a union tells a value of `t` apart by, as `tag_type`
 // gives them: an enum, a scalar, a list or a tuple as itself, a named struct as
 // itself. A union contributes the tags of its sides.
 tags_of :: fn(t: WitType) -> string[*] {
@@ -479,12 +479,12 @@ push_tags :: fn(t: WitType, out: string[*]) -> void {
         is WitResource    -> out.push(struct_tag(t.owner, t.name))
         is WitAlias       -> push_tags(t.target, out)
         is WitHandle      -> push_tags(t.resource, out)
-        is WitList        -> out.push("${tag_text(t.element)}[]")
+        is WitList        -> out.push("${held_text(t.element)}[]")
         is WitOption      -> {
             push_tags(t.value, out)
             out.push("null")
         }
-        is WitTuple       -> out.push("[${t.elements.map(tag_text).collect().join(", ")}]")
+        is WitTuple       -> out.push("[${t.elements.map(held_text).collect().join(", ")}]")
         is WitResult      -> {
             ok :: t.ok
             if ok == null {
@@ -522,6 +522,15 @@ optional_tag_text :: fn(t: WitType | null) -> string {
 }
 
 tag_text :: fn(t: WitType) -> string = tags_of(t).join(" | ")
+
+// What a list or a tuple is tagged by for an element `t`: an enum's integer, which it
+// is held as there, any other type's own tag.
+held_text :: fn(t: WitType) -> string {
+    if t is WitAlias {
+        return held_text(t.target)
+    }
+    return if t is WitEnum { "u${enum_case_bits(t.cases.len())}" } else { tag_text(t) }
+}
 
 struct_tag :: fn(owner: WitOwner, name: string) -> string = "${wit_owner_text(owner)}/${name}"
 
@@ -869,6 +878,19 @@ test_wit_generate_wraps_an_ok_side_that_shares_a_tag :: fn() -> void {
         export maybe :: fn() -> MaybeOk | null
         export size :: fn() -> u64 | ErrorCode
         """.trim_suffix("\n"))
+}
+
+@test
+test_wit_generate_wraps_a_list_held_as_the_error_side :: fn() -> void {
+    generated :: generated_for("""
+        package a:b;
+        interface i {
+            enum kind { file, folder }
+            enum code { denied, missing }
+            read: func() -> result<list<kind>, list<code>>;
+        }
+        """)
+    assert(generated.contains("export read :: fn() -> ReadOk | Code[]"), generated)
 }
 
 @test

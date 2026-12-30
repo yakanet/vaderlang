@@ -783,8 +783,8 @@ export TypedProgram :: struct {
     /// observation climbs to the callers.
     fn_observes_type_params: Map<i64, bool>
 
-    /// Generic fn AST-node id -> the tests of its body against a type naming one of
-    /// its type parameters, checked again at each instance (`check_type_param_tests`).
+    /// Generic fn AST-node id -> the tests of its body naming one of its type
+    /// parameters, checked again at each instance (`check_type_param_tests`).
     type_param_tests: Map<i64, TypeParamTest[*]>
 
     /// `FieldExpr.id` -> true when `v.x` reads a field of an enum value's

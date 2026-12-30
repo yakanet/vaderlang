@@ -321,35 +321,57 @@ any_contains_range :: fn(types: Type[], refinements: bool) -> bool {
 
 // ---- overlap and subtraction ----------------------------------------------
 
-/// Name the run-time type a union tags a value of `t` with, which no two variants
-/// of one union may share (T3151).
-///
-/// An enum or a scalar distinct is tagged as itself, a distinct over an object as
-/// its backing, an integer type as the integer it is held in, a primitive or an
-/// array as itself. A struct tags itself.
+/// The type a boxed value of `t` is tagged as, which no two variants of one union
+/// may share (T3151): an enum or a scalar distinct itself, a distinct over an object
+/// its backing, a range the integer it is held in, an array a slice of what its
+/// elements are held as (`Code[*]` with `Code :: i32` is an `i32[]`).
 ///
 /// @param t  a variant of a union.
-/// @return   the tag's name ; null for a struct and any other type that tags
-///           itself or carries no tag.
-export union_tag_name :: fn(t: Type) -> string | null {
-    held :: if has_nominal_tag(t) { t } else { strip_distinct(t) }
-    symbol :: nominal_symbol(held)
-    if symbol != null {
-        return "${symbol.module_name}.${symbol.name}"
+export tag_type :: fn(t: Type) -> Type =
+    if has_nominal_tag(t) { t } else { held_as(slices_within(t)) }
+
+// The type a value of `t` is held as, its enums, distincts and ranges read as what
+// stores them, inside an array, a tuple and a function type too.
+// @partial: any other type is held as itself.
+held_as :: fn(t: Type) -> Type = @partial match t {
+    is DistinctType | EnumType -> held_as(stored_as(t) else t)
+    is RangeType -> range_representation(t)
+    is ArrayType -> mk_array(held_as(t.element))
+    is TupleType -> mk_tuple(t.elements.map(held_as).collect())
+    is FnType    -> mk_fn(t.params.map(held_as).collect(), held_as(t.return_type))
+    _            -> t
+}
+
+/// Two variants of `u` tagged as one type (`tag_type`), which no test at run time
+/// tells apart ; null when there are none.
+///
+/// @param u  a union.
+export variants_sharing_tag :: fn(u: UnionType) -> [Type, Type] | null {
+    if !u.variants.any_match(tagged_otherwise) {
+        return null
     }
-    if held is RangeType | PrimitiveType | ArrayType {
-        return representation_name(held)
+    for i in 0..<u.variants.len() {
+        for j in i + 1..<u.variants.len() {
+            a :: u.variants[i]
+            b :: u.variants[j]
+            if may_share_tag(a, b) && equals_type(tag_type(a), tag_type(b)) {
+                return [a, b]
+            }
+        }
     }
     return null
 }
 
-/// Whether `t`, a variant of a union, may share its tag with another : only an
-/// integer type or a distinct over an object is tagged as something else than
-/// itself.
-///
-/// @param t  a variant of a union.
-export may_share_tag :: fn(t: Type) -> bool =
-    t is RangeType || t is DistinctType && !is_scalar_distinct(t)
+// Whether `t` may be tagged as a type other than itself.
+tagged_otherwise :: fn(t: Type) -> bool = boxes_as_representation(t) || is_tagged_by_parts(t)
+
+// Whether the tag of `t` is built from those of the types inside it.
+is_tagged_by_parts :: fn(t: Type) -> bool = t is ArrayType | TupleType | FnType
+
+// Only a type boxed as its representation shares the tag of another kind of type.
+may_share_tag :: fn(a: Type, b: Type) -> bool =
+    boxes_as_representation(a) || boxes_as_representation(b)
+        || is_tagged_by_parts(a) && is_tagged_by_parts(b)
 
 /// Do `a` and `b` share any concrete runtime value ? Powers T3040
 /// ("test can never match") and the match-arm overlap check.
@@ -517,6 +539,22 @@ test_equals_array :: fn() -> void {
     a3: Type: mk_array(TY_STRING)
     assert(equals_type(a1, a2), "i32[] == i32[]")
     assert(!equals_type(a1, a3), "i32[] != string[]")
+}
+
+@test
+test_variants_sharing_tag :: fn() -> void {
+    factory :: SymbolFactory {}
+    point: Type: mk_struct(factory.make(.Struct, "Point", "m", "m", .Public, null), [])
+    place: Type: mk_distinct(factory.make(.TypeAlias, "Place", "m", "m", .Public, null), point)
+    code: Type: mk_distinct(factory.make(.TypeAlias, "Code", "m", "m", .Public, null), TY_I32)
+    shares :: (a: Type, b: Type) -> {
+        u :: union_of([a, b])
+        return u is UnionType && variants_sharing_tag(u) != null
+    }
+    assert(shares(place, point), "a distinct over an object is tagged as its backing")
+    assert(shares(mk_array(code), mk_array(TY_I32)), "an array is tagged by its elements")
+    assert(!shares(code, TY_I32), "a scalar distinct is tagged as itself")
+    assert(!shares(mk_array(TY_I32), mk_array(TY_STRING)), "two element types are two tags")
 }
 
 @test

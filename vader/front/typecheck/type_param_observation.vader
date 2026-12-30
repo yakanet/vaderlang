@@ -84,7 +84,7 @@ reject_observing_impl_forwards :: fn(
 }
 
 // The forwarding calls of `modules`, or null when no function of `seeds` observes
-// its type parameters: then none does.
+// its type parameters nor holds a test naming one: then none does.
 forwarding_graph :: fn(
     modules: Map<string, TypedProgram>, seeds: Map<string, TypedProgram>,
 ) -> ForwardingGraph | null {
@@ -101,8 +101,11 @@ forwarding_graph :: fn(
             node :: node_of(forwarding, id)
             forwarding.observing[node] = true
         }
+        for [id, _] in typed.type_param_tests {
+            node_of(forwarding, id)
+        }
     }
-    if forwarding.observing.len() == 0 {
+    if forwarding.ids.is_empty() {
         return null
     }
     for [_, typed] in modules {

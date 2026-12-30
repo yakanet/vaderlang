@@ -24,7 +24,9 @@ check_let :: fn(s: AST.LetStmt, typed: TypedProgram, diags: Diagnostic[*]) -> vo
     got :: check_let_value(s, ann, typed, diags)
     declared: Type = TY_UNRESOLVED
     if ann == null {
-        declared = default_free_members(got)
+        if !shares_tag(got, s.value.span, diags) {
+            declared = default_free_members(got)
+        }
         if s.binding is AST.SimpleBinding {
             typed.unwritten_locals.add(s.binding.name_span.hash())
         }

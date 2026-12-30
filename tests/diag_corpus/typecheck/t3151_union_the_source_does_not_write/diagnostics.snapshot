@@ -1,0 +1,5 @@
+[27:10] error[T3151] two variants of a union carry the same run-time type: `Place` and `Spot` are both carried as `Point`
+[34:6] error[T3151] two variants of a union carry the same run-time type: `Place` and `Spot` are both carried as `Point`
+[36:58] error[T3151] two variants of a union carry the same run-time type: `Code[]` and `i32[]` are both carried as `i32[]`
+[52:9] error[T3151] two variants of a union carry the same run-time type: `Code[]` and `i32[]` are both carried as `i32[]`, in the test against `B` of `is_second`
+[54:9] error[T3151] two variants of a union carry the same run-time type: `Place` and `Point` are both carried as `Point`, in the test against `Point` of `is_point`
