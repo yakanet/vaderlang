@@ -79,10 +79,12 @@ infer_match :: fn(
     bodies: AST.Expr[*]: []
     // The types the arms holding a statement give: `never`, or `void`.
     statement_types: Type[*]: []
+    // What the guards of the arms above did, run before an arm is reached.
+    guards: LaterEffects[*]: []
     for arm in e.arms {
         check_arm_pattern(coverage, arm.pattern, e.scrutinee, typed, diags)
         narrowed :: arm_narrow_for(arm.pattern, coverage, typed)
-        arm_type :: check_arm_body(arm, slot, narrowed, expected, typed, diags)
+        arm_type :: check_arm_body(arm, slot, narrowed, guards, expected, typed, diags)
         body :: arm.body
         if body is AST.Expr {
             arm_types.push(arm_type)
@@ -181,12 +183,14 @@ check_arm_pattern :: fn(
     bind_pattern_types(pattern, coverage.remaining, typed, diags)
 }
 
-// Type the guard and the body of `arm`, `slot` narrowed to `narrowed` meanwhile ; the
-// type of the body.
+// Type the guard and the body of `arm`, `slot` narrowed to `narrowed` meanwhile, as far as
+// `guards`, those of the arms above, left it alone ; the type of the body. The effects of
+// its own guard join `guards`.
 check_arm_body :: fn(
     arm: AST.MatchArm,
     slot: ScrutineeSlot | null,
     narrowed: Type | null,
+    guards: LaterEffects[*],
     expected: Type | null,
     typed: TypedProgram,
     diags: Diagnostic[*],
@@ -194,10 +198,19 @@ check_arm_body :: fn(
     pushed: PushedNarrow[*]: []
     if narrowed != null && slot != null {
         pushed.push(push_one_narrow(typed, slot.sym_id, slot.field_key, narrowed))
+        for effects in guards {
+            replay_checked(typed, effects)
+        }
     }
     guard :: arm.guard
     if guard != null {
+        calls_before :: typed.narrow.calls
+        writes_before :: watch_writes(typed)
         got :: check_expr(guard, TY_BOOL, typed, diags)
+        effects :: effects_since(typed, calls_before, writes_before)
+        if effects != null {
+            guards.push(effects)
+        }
         if !is_assignable(got, TY_BOOL) {
             diags.push(
                 typecheck_error(

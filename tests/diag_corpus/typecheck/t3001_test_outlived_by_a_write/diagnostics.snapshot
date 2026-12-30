@@ -1,0 +1,12 @@
+[105:14] error[T3001] type mismatch: expected Low, got Hour
+[116:23] error[T3001] type mismatch: expected Low, got Hour
+[121:23] error[T3001] type mismatch: expected Low, got Hour
+[132:14] error[T3001] type mismatch: expected Low, got Hour
+[41:14] error[T3001] type mismatch: expected Low, got Hour
+[44:14] error[T3001] type mismatch: expected Low, got Hour
+[50:14] error[T3001] type mismatch: expected Low, got Hour
+[64:14] error[T3001] type mismatch: expected Low, got Hour
+[70:14] error[T3001] type mismatch: expected Low, got Hour
+[76:10] error[T3001] type mismatch: expected Low, got Hour
+[82:14] error[T3001] type mismatch: expected Low, got Hour
+[95:14] error[T3001] type mismatch: expected Low, got Hour

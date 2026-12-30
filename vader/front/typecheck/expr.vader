@@ -326,7 +326,11 @@ infer_expr :: fn(
         is AST.IfExpr -> return infer_if(expr, expected, typed, diags, null)
         is AST.MatchExpr -> return infer_match(expr, expected, typed, diags, null)
         is AST.CallExpr -> {
+            writes_before :: watch_writes(typed)
             called :: infer_call(expr, expected, typed, diags)
+            // Its arguments' writes alone : a guard narrows nothing the call itself may
+            // falsify.
+            note_later(typed, expr.id, typed.narrow.calls, writes_before)
             if !is_checked_conversion(expr, typed) {
                 retire_narrowings_across_call(typed, expr.span)
             }

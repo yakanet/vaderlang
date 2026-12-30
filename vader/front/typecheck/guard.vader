@@ -658,7 +658,7 @@ side_of :: fn(truth: bool, then_ty: Type, else_ty: Type) -> Type {
 // ---- calls ----------------------------------------------------------------
 
 /// The narrowings a call to a guard gives the arguments it narrows, one per
-/// argument that is a binding or a field chain.
+/// argument that is a binding no lambda rebinds.
 ///
 /// @param call  a call in a condition, already checked.
 /// @return      null when the callee is no guard here.
@@ -670,9 +670,7 @@ guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[*] |
 
 /// Push what a call to an `@ensures` fn narrows once it has returned : each argument
 /// within what the condition proves of its parameter where it is true, for the rest
-/// of the block. Only a binding no lambda rebinds is narrowed : a field the callee,
-/// or a later argument, may write through another name, and a local a lambda the
-/// call runs may rebind, may no longer hold the value the contract spoke of.
+/// of the block.
 ///
 /// @param call    a call written as a statement, already checked.
 /// @param pushed  receives the records that unwind them (`pop_narrows`).
@@ -680,15 +678,13 @@ push_ensured_call :: fn(call: AST.CallExpr, typed: TypedProgram, pushed: PushedN
     decl :: recorded_decl(typed, call) else return
     contract :: ensures_of(decl, typed) else return
     for n in argument_narrowings(call, decl, contract.facts, typed) {
-        if n.field_key != "" || n.sym_id in typed.resolved.closure_rebound {
-            continue
-        }
         pushed.push(push_one_narrow(typed, n.sym_id, n.field_key, n.then_ty))
     }
+    replay_later(typed, call.id)
 }
 
 // The narrowing each of `facts`, of the fn `decl`, gives the argument `call` passes
-// its parameter, one per argument that is a binding or a field chain.
+// its parameter, one per argument that is a binding no lambda rebinds.
 argument_narrowings :: fn(
     call: AST.CallExpr,
     decl: AST.FnDecl,
@@ -700,6 +696,11 @@ argument_narrowings :: fn(
     for fact in facts {
         arg :: guard_argument(call, offset, fact.index) else continue
         slot :: slot_of(arg, typed) else continue
+        // A field may be written by the callee through another name, and a lambda it
+        // runs may rebind the local.
+        if slot.field_key != "" || slot.sym_id in typed.resolved.closure_rebound {
+            continue
+        }
         current :: slot.current
         if current is UnresolvedType {
             continue
@@ -709,7 +710,6 @@ argument_narrowings :: fn(
             .static_ty = current,
             .then_ty = fitted(current, fact.declared, fact.then_ty),
             .else_ty = fitted(current, fact.declared, fact.else_ty),
-            .field_key = slot.field_key,
         })
     }
     return out
@@ -744,6 +744,7 @@ push_guard_call :: fn(call: AST.CallExpr, truth: bool, typed: TypedProgram, push
         side :: side_of(truth, n.then_ty, n.else_ty)
         pushed.push(push_one_narrow(typed, n.sym_id, n.field_key, side))
     }
+    replay_later(typed, call.id)
 }
 
 // The argument `call` passes the parameter `index` of a fn `offset` of whose

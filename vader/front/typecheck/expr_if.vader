@@ -246,11 +246,9 @@ push_cond_narrows_into :: fn(
         if cond.op == .And || cond.op == .Or {
             if (cond.op == .And) == truth {
                 push_cond_narrows_into(cond.left, truth, typed, diag_sink(), pushed)
-                // The right operand runs after the left one's test : a call in
-                // it may falsify what that test established.
-                if cond.id in typed.narrow.calling_right_operands {
-                    retire_narrowings_across_call(typed)
-                }
+                // The right operand runs after the left one's test, and may falsify
+                // what that test established.
+                replay_later(typed, cond.id)
                 push_cond_narrows_into(cond.right, truth, typed, diag_sink(), pushed)
             } else if cond.op == .Or {
                 push_or_true(cond, typed, pushed)
@@ -266,6 +264,7 @@ push_cond_narrows_into :: fn(
     leaf :: detect_is_narrow(cond, typed, diags) else return
     side_ty :: side_of(truth, leaf.then_ty, leaf.else_ty)
     pushed.push(push_one_narrow(typed, leaf.sym_id, leaf.field_key, side_ty))
+    replay_later(typed, cond.id)
 }
 
 // A true `||` narrows only when every operand tests the SAME slot : then to the
@@ -284,6 +283,19 @@ push_or_true :: fn(cond: AST.Expr, typed: TypedProgram, pushed: PushedNarrow[*])
         tys.push(positive)
     }
     pushed.push(push_one_narrow(typed, leaves[0].sym_id, leaves[0].field_key, union_of_paths(tys)))
+    replay_each_leaf(cond, typed)
+}
+
+// Replay what ran after each leaf of the `||` chain `cond` read its slot.
+replay_each_leaf :: fn(cond: AST.Expr, typed: TypedProgram) -> void {
+    if cond is AST.UnaryExpr {
+        replay_each_leaf(cond.operand, typed)
+        return
+    }
+    if cond is AST.BinaryExpr && cond.op == .Or {
+        replay_each_leaf(cond.left, typed)
+    }
+    replay_later(typed, cond.id)
 }
 
 // Narrow one slot to `ty`, returning the record that unwinds it. A `field_key` of

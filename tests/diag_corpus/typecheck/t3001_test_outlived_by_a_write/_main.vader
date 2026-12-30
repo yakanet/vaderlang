@@ -1,0 +1,158 @@
+// What a test proves of a value holds until something writes it, the rest of the test
+// included : its right operand, or another argument of the guard, runs after the value was
+// read. T3001 where a call or an assignment there reaches a field or the tested local, and
+// where a guard is handed a field, or a local a lambda assigns. The guard of a match arm
+// runs before the arms below it, and a `defer` before what follows its block, whatever
+// lambda either holds. A value read last, and a local only another one's write follows,
+// stay narrowed.
+module "snippet"
+
+import "std/abort"
+
+Hour :: Int in 0..=23
+Low :: Int in 0..=4
+
+Clock :: struct {
+    hour: Hour
+}
+
+is_low :: fn(h: Hour) -> bool = h < 5
+
+both_low :: fn(h: Hour, k: Hour) -> bool = h < 5 && k < 5
+
+runs_low :: fn(h: Hour, step: fn() -> void) -> bool = h < 5
+
+@ensures(h in Low)
+require_low :: fn(h: Hour, k: Hour) -> void {
+    if h !in Low {
+        panic("late")
+    }
+}
+
+strike :: fn(c: Clock) -> 1..=5 {
+    c.hour = 23
+    return 5
+}
+
+show :: fn(h: Low) -> void {}
+
+fields :: fn(c: Clock) -> void {
+    if c.hour < strike(c) {
+        show(c.hour)
+    }
+    if is_low(c.hour) {
+        show(c.hour)
+    }
+    if c.hour < 5 && (if c.hour == 2 {
+        c.hour = 23
+        true
+    } else { false }) {
+        show(c.hour)
+    }
+    if strike(c) > c.hour {
+        show(c.hour)
+    }
+}
+
+locals :: fn(start: Hour) -> void {
+    h := start
+    k :: start
+    if h < 5 && (if k == 2 {
+        h = 23
+        true
+    } else { false }) {
+        show(h)
+    }
+    if both_low(h, if k == 2 {
+        h = 23
+        1
+    } else { 2 }) {
+        show(h)
+    }
+    require_low(h, if k == 2 {
+        h = 23
+        1
+    } else { 2 })
+    show(h)
+}
+
+rebound :: fn(start: Hour) -> void {
+    h := start
+    if runs_low(h, () -> { h = 23 }) {
+        show(h)
+    }
+}
+
+one :: fn() -> i32 = 1
+
+beside_a_lambda :: fn(start: Hour) -> void {
+    h := start
+    if h < 5 && (if start == 2 {
+        h = 23
+        step :: () -> 1 == one()
+        step()
+    } else { false }) {
+        show(h)
+    }
+    if h < 5 {
+        {
+            defer {
+                h = 23
+                step :: () -> 1 == one()
+                step()
+            }
+        }
+        show(h)
+    }
+}
+
+arms :: fn(c: Clock, start: Hour) -> void {
+    h := start
+    match h {
+        5..=23 if (if start == 2 {
+            h = 23
+            false
+        } else { false }) -> {}
+        0..=4 -> show(h)
+        _ -> {}
+    }
+    match c.hour {
+        5..=23 if strike(c) == 5 -> {}
+        0..=4 -> show(c.hour)
+        _ -> {}
+    }
+}
+
+loops :: fn(start: Hour) -> void {
+    h := start
+    for h.is_low() && (if start == 2 {
+        h = 23
+        true
+    } else { false }) {
+        show(h)
+    }
+}
+
+kept :: fn(start: Hour) -> void {
+    h := start
+    h = start / 2
+    k := start
+    if both_low(h, if start == 2 {
+        k = 23
+        1
+    } else { 2 }) {
+        show(h)
+    }
+}
+
+main :: fn() -> i32 {
+    clock :: Clock { .hour = 2 }
+    fields(clock)
+    locals(clock.hour)
+    rebound(clock.hour)
+    beside_a_lambda(clock.hour)
+    arms(clock, clock.hour)
+    loops(clock.hour)
+    kept(clock.hour)
+    return 0
+}

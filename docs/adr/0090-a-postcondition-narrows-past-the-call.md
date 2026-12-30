@@ -58,4 +58,4 @@ the value again or convert it.
   as for `@returns`: such a body is refused where a written-out one passes.
 - A `@returns` guard and an inferred one still narrow a field chain or a local a
   lambda rebinds, on the same reading after the call: that hole is older than this
-  decision.
+  decision. Closed by [0287](0287-a-test-holds-for-what-runs-after-it.md).

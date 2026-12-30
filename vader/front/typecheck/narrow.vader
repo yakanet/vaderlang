@@ -99,13 +99,16 @@ export NarrowState :: struct {
     /// tell whether checking an expression ran one.
     calls: i32 = 0
 
-    /// `&&` / `||` nodes whose right operand ran a call : what the left operand
-    /// narrowed does not hold past it.
-    calling_right_operands: Set<i64> = Set<i64> {}
+    /// What the right operand of a binary node, or an argument of a call, did after
+    /// the value its test narrows was read, by node id ; nothing for one that wrote and
+    /// called nothing. `replay_later` holds a narrowing to it.
+    later: Map<i64, LaterEffects> = Map<i64, LaterEffects> {}
 
-    /// The writes of the `defer` body being checked, null outside one; see
-    /// `bring_narrowings_back`.
-    deferred_writes: DeferredWrite[*] | null = null
+    /// The writes made since the outermost check that replays them began.
+    writes: ReplayedWrite[*] = []
+
+    /// How many checks under way replay the writes they see ; none are kept at 0.
+    watching: i32 = 0
 }
 
 
@@ -352,9 +355,8 @@ explained_by_a_call :: fn(
 /// @param value_ty  the checked type of the RHS.
 /// @param typed     the program's typing tables.
 invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: TypedProgram) -> void {
-    writes :: typed.narrow.deferred_writes
-    if writes != null {
-        writes.push(DeferredWrite { .target, .value = value_ty })
+    if typed.narrow.watching > 0 {
+        typed.narrow.writes.push(ReplayedWrite { .target, .value = value_ty })
     }
     if !typed.narrow.retired.is_empty() {
         forget_written_chains(target, typed)
@@ -503,22 +505,31 @@ retire_narrowings_entering_loop :: fn(loop: AST.ForStmt, typed: TypedProgram) ->
     }
 }
 
-/// One write a `defer` body makes, replayed on the narrowings around the `defer`
-/// once the body is checked.
-export DeferredWrite :: struct {
+/// One write, replayed on narrowings it runs after though it was checked before they
+/// were pushed : a `defer` body's on those around the `defer`, an operand's on what the
+/// operand before it proved.
+export ReplayedWrite :: struct {
     target: AST.Expr
     value:  Type
 }
 
+/// What an expression did that a narrowing may not outlive.
+export LaterEffects :: struct {
+    called: bool
+    writes: ReplayedWrite[*]
+}
+
 /// The narrowing tables a body that runs later than it is written was checked
-/// without, and the `defer` writes being gathered then, put back by
+/// without, and the writes and calls counted around it, put back by
 /// `bring_narrowings_back`.
 NarrowingsAside :: struct {
     bindings: Map<i32, NarrowSlot>
     fields:   Map<string, NarrowSlot>
     retired:  Map<string, RetiredChain>
-    writes:   DeferredWrite[*] | null
+    watching: i32
+    writes:   ReplayedWrite[*]
     calls:    i32
+    deferred: bool
 }
 
 /// Set aside, while a body that runs later than it is written is checked (a
@@ -535,8 +546,10 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
         .bindings = typed.narrow.bindings,
         .fields   = typed.narrow.fields,
         .retired  = typed.narrow.retired,
-        .writes   = typed.narrow.deferred_writes,
+        .watching = typed.narrow.watching,
+        .writes   = typed.narrow.writes,
         .calls    = typed.narrow.calls,
+        .deferred,
     }
     kept :: Map<i32, NarrowSlot> {}
     for [sym_id, slot] in aside.bindings {
@@ -547,11 +560,8 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
     typed.narrow.bindings = kept
     typed.narrow.fields = Map<string, NarrowSlot> {}
     typed.narrow.retired = Map<string, RetiredChain> {}
-    writes: DeferredWrite[*] | null = null
-    if deferred {
-        writes = []
-    }
-    typed.narrow.deferred_writes = writes
+    typed.narrow.watching = if deferred { 1 } else { 0 }
+    typed.narrow.writes = []
     return aside
 }
 
@@ -562,32 +572,92 @@ set_narrowings_aside :: fn(typed: TypedProgram, deferred: bool) -> NarrowingsAsi
 /// @param typed  the program's typing tables.
 /// @param aside  what `set_narrowings_aside` returned.
 bring_narrowings_back :: fn(typed: TypedProgram, aside: NarrowingsAside) -> void {
-    writes :: typed.narrow.deferred_writes
-    called :: typed.narrow.calls != aside.calls
     typed.narrow.bindings = aside.bindings
     typed.narrow.fields = aside.fields
     typed.narrow.retired = aside.retired
-    typed.narrow.deferred_writes = aside.writes
-    if writes == null {
-        return
+    effects :: LaterEffects {
+        .called = typed.narrow.calls != aside.calls,
+        .writes = typed.narrow.writes,
     }
-    for write in writes {
-        invalidate_narrow_on_assign(write.target, write.value, typed)
-    }
-    if called {
-        retire_narrowings_across_call(typed)
+    typed.narrow.watching = aside.watching
+    typed.narrow.writes = aside.writes
+    if aside.deferred {
+        replay(typed, effects)
     }
 }
 
-/// Record that the right operand of the `&&` / `||` node `id` ran a call, when
-/// `typed.narrow.calls` moved past `calls_before` while it was checked.
+/// Start keeping the writes of the expression about to be checked, for `effects_since` to
+/// gather.
 ///
-/// @param typed         the program's typing tables.
-/// @param id            the `&&` / `||` node.
-/// @param calls_before  `typed.narrow.calls` before its right operand was checked.
-note_right_operand_calls :: fn(typed: TypedProgram, id: i64, calls_before: i32) -> void {
-    if typed.narrow.calls != calls_before {
-        typed.narrow.calling_right_operands.add(id)
+/// @param typed  the program's typing tables.
+/// @return       how many writes were kept so far.
+watch_writes :: fn(typed: TypedProgram) -> i64 {
+    typed.narrow.watching += 1
+    return typed.narrow.writes.len()
+}
+
+/// Record what the expression checked since `watch_writes` did, as run after the value
+/// that the test of the node `id` narrows was read.
+///
+/// @param typed          the program's typing tables.
+/// @param id             a binary node, its right operand just checked, or a call, just
+///                       checked.
+/// @param calls_before   `typed.narrow.calls` before the check.
+/// @param writes_before  what `watch_writes` returned.
+note_later :: fn(typed: TypedProgram, id: i64, calls_before: i32, writes_before: i64) -> void {
+    typed.narrow.later[id] = effects_since(typed, calls_before, writes_before) else return
+}
+
+/// What the expression checked since `watch_writes` did ; null when it wrote and called
+/// nothing.
+///
+/// @param typed          the program's typing tables.
+/// @param calls_before   `typed.narrow.calls` before the check.
+/// @param writes_before  what `watch_writes` returned.
+effects_since :: fn(typed: TypedProgram, calls_before: i32, writes_before: i64) -> LaterEffects | null {
+    typed.narrow.watching -= 1
+    kept :: typed.narrow.writes
+    called :: typed.narrow.calls != calls_before
+    if !called && kept.len() == writes_before {
+        return null
+    }
+    writes: ReplayedWrite[*]: []
+    writes.push_all(kept[writes_before..<kept.len()])
+    if typed.narrow.watching == 0 {
+        kept.clear()
+    }
+    return LaterEffects { .called, .writes }
+}
+
+/// Retire, among the narrowings in force, what the test of the node `id` just pushed and
+/// the rest of the node falsified : its right operand, or its arguments, ran after the
+/// narrowed value was read.
+///
+/// @param typed  the program's typing tables.
+/// @param id     the node whose narrowings were just pushed.
+replay_later :: fn(typed: TypedProgram, id: i64) -> void {
+    effects :: typed.narrow.later[id] else return
+    replay_checked(typed, effects)
+}
+
+/// Replay on the narrowings in force the effects of an expression that runs before what is
+/// checked next, and whose own check already told them to those watching.
+///
+/// @param typed    the program's typing tables.
+/// @param effects  what `effects_since` returned.
+replay_checked :: fn(typed: TypedProgram, effects: LaterEffects) -> void {
+    watching :: typed.narrow.watching
+    typed.narrow.watching = 0
+    replay(typed, effects)
+    typed.narrow.watching = watching
+}
+
+replay :: fn(typed: TypedProgram, effects: LaterEffects) -> void {
+    for write in effects.writes {
+        invalidate_narrow_on_assign(write.target, write.value, typed)
+    }
+    if effects.called {
+        retire_narrowings_across_call(typed)
     }
 }
 

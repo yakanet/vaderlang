@@ -65,7 +65,7 @@ if is_weekend(d) {
 }
 ```
 
-- Only an argument that is a binding or a field chain is narrowed.
+- Only an argument that is a local no lambda assigns is narrowed. A field is not, since the call may write it: bind it first (`hour :: c.hour`).
 - A guard can be declared after its call, called as `d.is_weekend()`, and built on another guard.
 - In another module, a guard is an ordinary predicate and narrows nothing; `@returns` makes it narrow everywhere.
 - A function with a block body is not a guard. A condition on a field of a parameter (`b.label != null`) does not narrow the argument.
@@ -106,7 +106,7 @@ require_hour(n)
 label(n)                   // `n` is an `Hour` here
 ```
 
-- Only an argument that is a binding no lambda assigns is narrowed.
+- Only an argument that is a local no lambda assigns is narrowed.
 - Nothing is checked at run time. The compiler checks the body at each `return` and at its end: `cond` must hold there. Stopping the program where `cond` fails satisfies it, as `require_hour` does, and so does returning a call to a function that ensures the same condition.
 - The function may return any type, but its body must have finished when a call returns: a generator or a function without a body is an error.
 - The other rules of `@returns` apply.
@@ -118,7 +118,7 @@ A narrowing lasts as long as nothing can have changed what it tested. An assignm
 - after a call, for every field narrowing (`a.s`, `self.items`) and for each local that some lambda assigns, since a call can write any object it reaches. `yield` counts as a call, and so does what calls a member without writing the call: an operator, an index (`m[k]`), an interpolation or a conversion whose impl is written in Vader. An operator between two numbers calls nothing.
 - inside a loop, for what an earlier iteration can have changed: field narrowings, and locals the body assigns. The iterable of `for x in e` is evaluated once, before the loop, and keeps the narrowing.
 - after a field assignment through any path (`b.s = v`, `xs[i].s = v`), for every narrowing through a field of that name: `b` may be the same object as `a`.
-- after a call in the right operand of `&&` (or of `||`, on its false side), for what the left operand narrowed: in the rest of the condition and in the branch.
+- after a call or an assignment later in the same condition, for what it may have changed: in the right operand of `&&`, `||` or a comparison (`c.hour < strike(c)`), or in another argument of a guard. The guard of a match arm (`if cond`) counts for the arms below it.
 - in code that runs later than written (a lambda body, a `defer` body), which keeps only the narrowings of bindings that are never reassigned. Under `for c != null { ... c = c.next }`, `defer println(c.value)` is an error.
 
 The narrowing of a local that nothing else assigns survives all of these. To keep a narrowing across a call, bind the field to a local first:
