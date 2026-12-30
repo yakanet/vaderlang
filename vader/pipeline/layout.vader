@@ -134,7 +134,8 @@ export write_expanded :: fn(b: CfgBytecode, file: Path, project_root: string | n
 // Remove each file of `dir` the compiler wrote, under a name of `owned` once its
 // kind's folder is left out (a body under the name of its module, `owner_name`),
 // that `names` no longer holds, then the folders that
-// leaves empty. A file of another load, or that the compiler did not write, stays.
+// leaves empty. A file of another load, or that the compiler did not write, stays. One
+// that another build of the project removes meanwhile is gone all the same.
 remove_stale :: fn(dir: string, names: Set<string>, owned: Set<string>) -> void {
     walker :: walk(dir) else return
     stale: string[*]: []
@@ -157,7 +158,7 @@ remove_stale :: fn(dir: string, names: Set<string>, owned: Set<string>) -> void 
         return
     }
     for path in stale {
-        failed :: remove(path) else {
+        failed :: remove(path, RemoveOptions { .force = true }) else {
             eprintln("vader build: cannot remove `${path.to_native()}`: ${failed.message()}")
             continue
         }
