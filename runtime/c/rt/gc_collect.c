@@ -30,7 +30,6 @@ static uint8_t g_minor_promote_shared = 0u;
  * the bounds from emitted C code. */
 uintptr_t  vader_old_base   = 0;
 int        vader_gc_marking = 0;
-int        vader_gc_concurrent = 0;
 uintptr_t  vader_old_end    = 0;
 static size_t g_card_count = 0;
 

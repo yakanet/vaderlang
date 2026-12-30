@@ -848,8 +848,6 @@ static inline vader_box_t vader_array_ref_load_box(vader_array_buf_t* buf, size_
  * value it overwrites first (`VADER_SATB_*`), so that the mark still finds
  * every object the heap held when it began. */
 extern int vader_gc_marking;
-/* Read by nothing: the committed seed still writes it. */
-extern int vader_gc_concurrent;
 void vader_gc_satb_ref(const void* obj, void* old);
 void vader_gc_satb_box(const void* obj, vader_box_t old);
 void vader_gc_satb_atom(const void* obj, uint32_t old);
