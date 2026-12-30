@@ -349,10 +349,7 @@ export emit_program :: fn(self: Printer, prog: p.Program) -> string {
             lead :: lead_of(m.decorators, m.span.start)
             self.flush_leading_comments(lead.offset, lead.line)
             self.indent()
-            for dec in m.decorators {
-                self.emit_decorator(dec)
-                self.nl_indent()
-            }
+            self.emit_decorators(m.decorators, m.span.start, false)
             self.write("module \"${m.name}\"")
             module_end_line = m.span.end.line
             has_module = true
@@ -360,8 +357,7 @@ export emit_program :: fn(self: Printer, prog: p.Program) -> string {
     }
     for i in 0..<decls.len() {
         d :: decls[i]
-        span :: d.span
-        before :: span.start.offset
+        lead :: decl_lead(d)
         // Layout between decls : preserve the source's blank-line decision.
         //   prev_end_line + 1 == this_decl_start_line  -> contiguous, single \n
         //   gap >= 2                                    -> one blank line, \n\n
@@ -371,11 +367,11 @@ export emit_program :: fn(self: Printer, prog: p.Program) -> string {
             self.newline()
             prev_end_line := module_end_line
             if i > 0 { prev_end_line = decls[i - 1].span.end.line }
-            if self.opens_gap(prev_end_line, before, decl_first_line(d)) {
+            if self.opens_gap(prev_end_line, lead.offset, lead.line) {
                 self.newline()
             }
         }
-        self.flush_leading_comments(before, decl_first_line(d))
+        self.flush_leading_comments(lead.offset, lead.line)
         self.indent()
         self.align_name_width = align_widths[i]
         self.emit_decl(d)
@@ -448,7 +444,7 @@ decorators_equal :: fn(a: p.Decorator[], b: p.Decorator[]) -> bool {
 decls_in_same_group :: fn(prev: p.Decl, cur: p.Decl) -> bool {
     if !decl_is_alignable(prev) { return false }
     if !decl_is_alignable(cur)  { return false }
-    if decl_first_line(cur) != prev.span.end.line + 1 { return false }
+    if decl_lead(cur).line != prev.span.end.line + 1 { return false }
     // @partial: only fn and const groups are alignable (guarded above by
     // `decl_is_alignable`) ; any other `prev` kind can never anchor a group,
     // so it -> false. `cur` must additionally match `prev`'s kind to extend.
@@ -504,24 +500,14 @@ compute_decl_alignment_widths :: fn(decls: p.Decl[]) -> i64[*] {
 }
 
 
-// Decorators sit OUTSIDE the decl's own span: they're collected separately
-// by the parser. For "what line does this decl visually start on" we want
-// the first decorator's line if any, else the decl's own span start.
-decl_first_line :: fn(d: p.Decl) -> i32 {
-    decos :: p.decl_decorators(d)
-    if decos.len() > 0 { return decos[0].span.start.line }
-    return d.span.start.line
-}
+// Where `d` starts in the source: its first decorator, which sits outside its
+// own span, else the span.
+decl_lead :: fn(d: p.Decl) -> Position = lead_of(p.decl_decorators(d), d.span.start)
 
-// Decorators followed by either a newline (the common case ; matches the
-// canonical multi-line form) or a single space (when the source placed the
-// decorator on the same line as the decl). `decl_start_line` is the line
-// of the decl's first non-decorator token: the printer's call site picks
-// it (`name_span.start.line` for named decls, fallback to `span.start.line`).
-/// One decorator (`@name` or `@name(args)`) with nothing after it.
-///
-/// Shared by the declaration form, which picks its separator from the source
-/// lines, and the parameter form, which is always inline.
+// One decorator (`@name` or `@name(args)`) with nothing after it.
+//
+// Shared by the declaration form, which picks its separator from the source
+// lines, and the parameter form, which is always inline.
 emit_decorator :: fn(self: Printer, deco: p.Decorator) -> void {
     self.write("@")
     qualifier :: deco.qualifier
@@ -530,28 +516,42 @@ emit_decorator :: fn(self: Printer, deco: p.Decorator) -> void {
         self.write(".")
     }
     self.write(deco.name)
-    if deco.args.len() > 0 {
-        self.emit_inline_list(deco.args, "(", ")", false, emit_call_arg)
+    if deco.args.is_empty() {
+        return
     }
+    bounds :: ListBounds { .start = deco.name_span.end.offset, .end = deco.span.end }
+    inline :: self.list_fits_inline(
+        false,
+        deco.trailing_comma,
+        self.holds_own_comment(bounds, deco.args, (a) -> a.span),
+        () -> flat_of(
+            self.source,
+            (sub) -> sub.emit_inline_list(deco.args, "(", ")", false, emit_call_arg),
+        ),
+    )
+    self.emit_comma_list(deco.args, "(", ")", false, inline, emit_call_arg, (a) -> a.span, bounds)
 }
 
-emit_decorators :: fn(self: Printer, decos: p.Decorator[], decl_start_line: i32) -> void {
+// The decorators of what starts at `start`, each on a line of its own. With
+// `joins`, one the source writes on the line of what follows stays there. A comment
+// written between two of them, or before `start`, keeps its place.
+emit_decorators :: fn(
+    self: Printer,
+    decos: p.Decorator[],
+    start: Position,
+    joins: bool = true,
+) -> void {
     for i in 0..<decos.len() {
         deco :: decos[i]
         self.emit_decorator(deco)
-        // Next-thing's line : the following decorator's line if any, else
-        // the decl's start line.
-        next_line :: if i + 1 < decos.len() {
-            decos[i + 1].span.start.line
-        } else {
-            decl_start_line
-        }
-        if deco.span.end.line == next_line {
+        next :: if i + 1 < decos.len() { decos[i + 1].span.start } else { start }
+        if joins && deco.span.end.line == next.line && !self.comments.has_before(next.offset) {
             self.write(" ")
-        } else {
-            self.newline()
-            self.indent()
+            continue
         }
+        self.newline()
+        self.flush_leading_comments(next.offset, 0)
+        self.indent()
     }
 }
 
@@ -565,7 +565,7 @@ emit_visibility :: fn(self: Printer, v: p.Visibility) -> void {
 // ---- Import ----
 
 emit_import :: fn(self: Printer, d: p.ImportDecl) -> void {
-    self.emit_decorators(d.decorators, d.span.start.line)
+    self.emit_decorators(d.decorators, d.span.start)
     match nn :: d.binding {
         is p.NamedNamespaceImport -> {
             self.write(nn.name)
@@ -623,12 +623,8 @@ emit_import_name_block :: fn(
 // including the surrounding braces: drives the Dart-style layout choice.
 // Measures by rendering through the real emitter in `flat` mode (which forces
 // the single-line branch), so the two never drift.
-flat_import_block_width :: fn(source: string, names: p.ImportName[]) -> i64 {
-    sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
-    sub.flat = true
-    sub.emit_import_name_block(names, false)
-    return sub.finish().text_width()
-}
+flat_import_block_width :: fn(source: string, names: p.ImportName[]) -> i64 =
+    flat_of(source, (sub) -> sub.emit_import_name_block(names, false)).finish().text_width()
 
 emit_import_name :: fn(self: Printer, n: p.ImportName) -> void {
     self.write(n.name)
@@ -646,7 +642,7 @@ emit_import_name :: fn(self: Printer, n: p.ImportName) -> void {
 emit_fn_decl :: fn(self: Printer, d: p.FnDecl) -> void {
     if d.sam_synthetic { return }   // parser-fabricated, not source
 
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write_name_padded(d.name)
     self.write(" :: fn")
@@ -736,12 +732,8 @@ emit_fn_params :: fn(
 
 // Flat width of a parameter list rendered as `(a: T, b: U)`, including the
 // parens: used to decide the Dart-style single-line vs exploded layout.
-flat_params_width :: fn(source: string, params: p.FnParam[]) -> i64 {
-    sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
-    sub.flat = true
-    sub.emit_fn_params(params, false)
-    return sub.finish().text_width()
-}
+flat_params_width :: fn(source: string, params: p.FnParam[]) -> i64 =
+    flat_of(source, (sub) -> sub.emit_fn_params(params, false)).finish().text_width()
 
 emit_fn_param :: fn(self: Printer, fp: p.FnParam) -> void {
     // A parameter decorator is always inline (`@c(.Reads) d: Div`). Dropping it
@@ -777,7 +769,7 @@ emit_struct_keyword :: fn(self: Printer, d: p.StructDecl) -> void {
 }
 
 emit_struct_decl :: fn(self: Printer, d: p.StructDecl) -> void {
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write(d.name)
     self.emit_struct_keyword(d)
@@ -806,21 +798,26 @@ emit_struct_decl :: fn(self: Printer, d: p.StructDecl) -> void {
         // Flush the member's leading `///` vaderdoc / `//` comments: without
         // this they detach from it and get dumped at end-of-file.
         self.newline()
-        self.flush_leading_comments(m.span.start.offset, member_line(m))
+        lead :: member_lead(m)
+        self.flush_leading_comments(lead.offset, lead.line)
         self.indent()
         self.emit_struct_member(m)
     }
     self.close_brace_after_comments(d.span)
 }
 
-// The line a member's leading comments end above. An `@internal` field renders the
-// decorator one line above the field name: a doc directly above the decorator must
-// not be split off by a spurious blank line.
-member_line :: fn(m: p.StructMember) -> i32 {
-    if m is p.StructField && m.visibility == .Private {
-        return m.span.start.line - 1
+// Where a member starts, its decorators included. The parser keeps no span for
+// `@internal`: it counts as one line above, so that no blank line splits it from
+// the doc written over it.
+member_lead :: fn(m: p.StructMember) -> Position {
+    if m !is p.StructField {
+        return m.span.start
     }
-    return m.span.start.line
+    lead :: lead_of(m.decorators, m.span.start)
+    if m.visibility == .Private {
+        return Position { ...lead, .line = lead.line - 1 }
+    }
+    return lead
 }
 
 emit_struct_member :: fn(self: Printer, m: p.StructMember) -> void {
@@ -850,10 +847,7 @@ emit_struct_field :: fn(self: Printer, f: p.StructField) -> void {
         self.write("@internal")
         self.nl_indent()
     }
-    for d in f.decorators {
-        self.emit_decorator(d)
-        self.nl_indent()
-    }
+    self.emit_decorators(f.decorators, f.span.start, false)
     if f.variadic {
         self.write("...")
     }
@@ -866,7 +860,7 @@ emit_struct_field :: fn(self: Printer, f: p.StructField) -> void {
 // ---- Enum ----
 
 emit_enum_decl :: fn(self: Printer, d: p.EnumDecl) -> void {
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write(d.name)
     self.write(" :: enum")
@@ -904,10 +898,7 @@ emit_enum_decl :: fn(self: Printer, d: p.EnumDecl) -> void {
         // detach from the variant and are relocated after the enum's `}`.
         self.flush_leading_comments(lead.offset, lead.line)
         self.indent()
-        for dec in v.decorators {
-            self.emit_decorator(dec)
-            self.nl_indent()
-        }
+        self.emit_decorators(v.decorators, v.span.start, false)
         self.emit_enum_variant(v, columns[i])
         self.write(",")
     }
@@ -982,10 +973,11 @@ variant_last_line :: fn(v: p.EnumVariant) -> i32 {
 // Single-line width of a variant's `{ ... }` block ; `0` without one.
 variant_block_width :: fn(source: string, v: p.EnumVariant) -> i64 {
     data :: v.data else return 0
-    sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
-    sub.flat = true
-    sub.emit_inline_list(data, "{", "}", true, emit_struct_lit_item)
-    return sub.finish().text_width()
+    block :: flat_of(
+        source,
+        (sub) -> sub.emit_inline_list(data, "{", "}", true, emit_struct_lit_item),
+    )
+    return block.finish().text_width()
 }
 
 // `Name { ... } = value`, padded to `columns`. The value is copied from the
@@ -1015,7 +1007,7 @@ emit_enum_variant :: fn(self: Printer, v: p.EnumVariant, columns: EnumVariantCol
 // ---- Trait / Impl ----
 
 emit_trait_decl :: fn(self: Printer, d: p.TraitDecl) -> void {
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write(d.name)
     self.write(" :: trait")
@@ -1044,7 +1036,7 @@ emit_trait_decl :: fn(self: Printer, d: p.TraitDecl) -> void {
     member_widths :: compute_fn_alignment_widths(d.members)
     for i in 0..<d.members.len() {
         m :: d.members[i]
-        first :: m.span.start
+        first :: decl_lead(m)
         // Preserve blank lines between members + interleave inner comments.
         if i > 0 {
             prev_end :: d.members[i - 1].span.end.line
@@ -1116,7 +1108,7 @@ emit_impl_head :: fn(self: Printer, d: p.ImplDecl) -> void {
 }
 
 emit_impl_decl :: fn(self: Printer, d: p.ImplDecl) -> void {
-    self.emit_decorators(d.decorators, d.for_type.span.start.line)
+    self.emit_decorators(d.decorators, d.for_type.span.start)
     self.emit_impl_head(d)
     if d.members.len() == 0 {
         self.write(" {}")
@@ -1155,7 +1147,7 @@ emit_impl_decl :: fn(self: Printer, d: p.ImplDecl) -> void {
     impl_widths :: compute_fn_alignment_widths(d.members)
     for i in 0..<d.members.len() {
         m :: d.members[i]
-        first :: m.span.start
+        first :: decl_lead(m)
         if i > 0 {
             prev_end :: d.members[i - 1].span.end.line
             self.newline()
@@ -1175,7 +1167,7 @@ emit_impl_decl :: fn(self: Printer, d: p.ImplDecl) -> void {
 // ---- TypeAlias / Const / Assert ----
 
 emit_type_alias :: fn(self: Printer, d: p.TypeAliasDecl) -> void {
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write(d.name)
     // Generic type-aliases use the LHS-angle head : `Name<T> :: body`.
@@ -1196,7 +1188,7 @@ emit_const_decl :: fn(self: Printer, d: p.ConstDecl) -> void {
         return
     }
     value :: p.written_value(d)
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     // Typed const-decls use the Odin-style `NAME: T: value` form (two single
     // colons: `parse_typed_const_decl`), not `NAME: T :: value`. They skip
@@ -1248,7 +1240,7 @@ emit_const_decl :: fn(self: Printer, d: p.ConstDecl) -> void {
 // <expr>` (typed) const sugar from a desugared `ConstDecl`. `body` is the raw
 // operand the parser kept in `comptime_body`.
 emit_comptime_const :: fn(self: Printer, d: p.ConstDecl, body: p.Expr) -> void {
-    self.emit_decorators(d.decorators, d.name_span.start.line)
+    self.emit_decorators(d.decorators, d.name_span.start)
     self.emit_visibility(d.visibility)
     self.write(d.name)
     if d.ty == null {
@@ -1325,7 +1317,7 @@ emit_union_multiline :: fn(self: Printer, value: p.Expr, name_width: i64) -> voi
 }
 
 emit_assert_decl :: fn(self: Printer, d: p.AssertDecl) -> void {
-    self.emit_decorators(d.decorators, d.span.start.line)
+    self.emit_decorators(d.decorators, d.span.start)
     self.write("@assert(")
     self.emit_expr(d.condition)
     if d.message_span != null {
@@ -1977,7 +1969,7 @@ emit_call :: fn(self: Printer, x: p.CallExpr) -> void {
         x.args.len() == 0,
         x.trailing_comma,
         holds,
-        () -> flat_arguments(self.source, x),
+        () -> flat_of(self.source, (sub) -> sub.emit_call_arguments(x, true, ListBounds {})),
     )
     // A member written on a line of its own keeps its level for its arguments.
     deeper :: self.opens_member_line(x.callee)
@@ -2955,28 +2947,22 @@ emit_struct_lit_item :: fn(self: Printer, it: p.StructLitField | p.StructLitSpre
 // fit-in-`MAX_LINE` decision on delimited constructs. Renders in `flat` mode so
 // nested constructs stay single-line too, but a block lambda's body and a
 // multi-line string literal still break lines (`Printer.broke_line`).
-flat_printer :: fn(source: string, e: p.Expr) -> Printer {
+flat_printer :: fn(source: string, e: p.Expr) -> Printer = flat_of(
+    source,
+    (sub) -> sub.emit_expr(e),
+)
+
+// Same, for whatever `emit` writes.
+flat_of :: fn(source: string, emit: fn(Printer) -> void) -> Printer {
     sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
     sub.flat = true
-    sub.emit_expr(e)
+    emit(sub)
     return sub
 }
 
 // Same, for a statement: the inline-block fit decision in `emit_block_expr`.
-flat_stmt_width :: fn(source: string, st: p.Stmt) -> i64 {
-    sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
-    sub.flat = true
-    sub.emit_stmt(st)
-    return sub.finish().text_width()
-}
-
-// The flat rendering of what follows a call's callee, measured where it starts.
-flat_arguments :: fn(source: string, x: p.CallExpr) -> Printer {
-    sub :: new_printer(source, CommentMap { .comments = [], .cursor = 0 })
-    sub.flat = true
-    sub.emit_call_arguments(x, true, ListBounds {})
-    return sub
-}
+flat_stmt_width :: fn(source: string, st: p.Stmt) -> i64 =
+    flat_of(source, (sub) -> sub.emit_stmt(st)).finish().text_width()
 
 emit_seq_lit :: fn(self: Printer, x: p.SeqLitExpr) -> void {
     bounds :: ListBounds { .start = x.span.start.offset, .end = x.span.end }

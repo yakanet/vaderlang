@@ -1,0 +1,81 @@
+// tests/fixtures/format/decorator_arguments_broken: a trailing comma keeps the
+// arguments of a decorator one per line, as for a call, and a comment written among
+// them or below the decorator stays there.
+
+module "decorator_arguments_broken"
+
+@debug_view(
+    count = (self) -> self.size,
+    item = (self, i) -> self.slots[i],
+)
+Kept :: struct {
+    slots: i32[*]
+    size: i64
+}
+
+@debug_view(
+    text = (self) -> "short"
+)
+Joined :: struct {
+    value: i32
+}
+
+@debug_view(count = (self) -> self.first_part_of_the_size + self.second_part_of_the_size, item = (self, i) -> self.slots[i])
+Broken :: struct {
+    slots:                   i32[*]
+    first_part_of_the_size:  i64
+    second_part_of_the_size: i64
+}
+
+@debug_view(
+    // what the list holds
+    count = (self) -> self.size,
+    item = (self, i) -> self.slots[i], // the oldest first
+)
+Commented :: struct {
+    slots: i32[*]
+    size: i64
+}
+
+@test // runs alone
+// Between a decorator and what it decorates.
+seconds :: fn() -> void {}
+
+Reads :: trait {
+    @deprecated(
+        // still called by `Commented`
+        "use `read_all`",
+    )
+    read :: fn(self) -> i32
+}
+
+Key :: decorator(.Field) {
+    name: string
+    note: string = ""
+}
+
+User :: struct {
+    @Key(
+        // the column of the table
+        "user_id",
+    )
+    // the key of the row
+    id: i32
+
+    /// The name shown.
+    @Key("user_name", note = "long enough for the whole decorator to pass a hundred columns")
+    name: string
+}
+
+Label :: decorator(.Variant) {
+    text: string
+}
+
+Level :: enum {
+    @Label(
+        "low",
+    )
+    // the default
+    Low,
+    High,
+}

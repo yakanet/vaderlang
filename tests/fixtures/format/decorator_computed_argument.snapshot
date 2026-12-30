@@ -12,11 +12,14 @@ Route :: decorator(.Function) {
 
 prefix :: fn(s: string) -> string = "/api/${s}"
 
-@Route(@comptime prefix("users"), weight = @comptime {
-    total := 0
-    for i in 0..<4 {
-        total += i
-    }
-    total
-})
+@Route(
+    @comptime prefix("users"),
+    weight = @comptime {
+        total := 0
+        for i in 0..<4 {
+            total += i
+        }
+        total
+    },
+)
 show :: fn() -> string = "show"

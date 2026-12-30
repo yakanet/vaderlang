@@ -185,6 +185,8 @@ export Decorator :: struct {
     name_span: Span
     /// Written as a call's: positional, then named (`@Route(.Get, path = "/")`).
     args: CallArg[*]
+    /// Source wrote a trailing comma before `)`: formatter keeps it exploded.
+    trailing_comma: bool = false
     /// The module that declares the decorator, `http` for `@H.Route`: what the
     /// build tells a driver. Empty in the front end, and for a decorator of the
     /// compiler.

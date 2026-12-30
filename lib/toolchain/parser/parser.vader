@@ -881,10 +881,10 @@ parse_decorator :: fn(p: Parser) -> Decorator {
         }
         name_tok = p.advance()
     }
-    args: CallArg[*] = []
+    args := CommaList<CallArg> { .items = [], .trailing_comma = false }
     if p.match_kind(.LParen) != null {
         declared :: qualifier != null || compiler_decorator_named(name_tok.text) == null
-        args = p.parse_arguments(declared).items
+        args = p.parse_arguments(declared)
         p.expect(.RParen, "`)` after decorator arguments")
     }
     return Decorator {
@@ -892,7 +892,8 @@ parse_decorator :: fn(p: Parser) -> Decorator {
         .qualifier,
         .name = name_tok.text,
         .name_span = name_tok.span,
-        .args,
+        .args = args.items,
+        .trailing_comma = args.trailing_comma,
     }
 }
 
