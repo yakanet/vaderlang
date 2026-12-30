@@ -1,0 +1,15 @@
+// The program starts at the `main` of its entry: the one of a module it imports is
+// a function like any other, with a signature of its own, called by its name.
+//
+// Expected: "report on harbour", then "entry".
+
+module "snippet"
+
+import "std/console"
+Report :: import "snippet/report"
+
+main :: fn() -> i32 {
+    Report.main("harbour")
+    println("entry")
+    return 0
+}

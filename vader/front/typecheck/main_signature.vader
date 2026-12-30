@@ -1,0 +1,52 @@
+// vader/front/typecheck/main_signature: the signature of the `main` a program
+// starts at.
+//
+// Only the `main` of the entry starts: one of another module is a function like
+// any other, called by its name.
+
+module "vader/front/typecheck"
+
+import "std/iter"
+import "toolchain/diagnostics"
+import "vader/core/types"
+import "vader/front/resolver"
+AST :: import "toolchain/ast"
+
+/// What is wrong with the `main` of the entry of `project` (T3033): it returns an
+/// `i32` and takes no parameter or one `string[]`, which every backend starts it
+/// with.
+///
+/// @param project  the loaded project: a module checked or tested on its own is its
+///                 entry.
+/// @param result   its typecheck.
+export main_signature_diagnostics :: fn(project: LoadedProject, result: CheckResult) -> Diagnostic[*] {
+    loaded :: project.modules[project.entry] else return []
+    typed :: result.all_modules[project.entry] else return []
+    out: Diagnostic[*]: []
+    for decl in concat_file_decls(loaded.module.files).filter_is<AST.FnDecl>() {
+        if decl.name != "main" {
+            continue
+        }
+        fault :: main_fault(decl, typed) else continue
+        out.push(typecheck_error(.InvalidMainSignature, decl.span, fault))
+    }
+    return out
+}
+
+// What keeps a program from starting at `decl`, null for nothing.
+main_fault :: fn(decl: AST.FnDecl, typed: TypedProgram) -> string | null {
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return null
+    signature :: typed.decl_types[sym.id]
+    if signature !is FnType {
+        return null
+    }
+    // The return is written, as both signatures are: `main :: fn() = 0` is refused.
+    if decl.return_type == null || primitive_name(signature.return_type) != "i32" {
+        return "main must return i32"
+    }
+    if signature.params.len() == 0
+        || signature.params.len() == 1 && is_string_array(signature.params[0]) {
+        return null
+    }
+    return "main takes either no parameters or a single `string[]` argument"
+}

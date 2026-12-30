@@ -1,0 +1,7 @@
+module "snippet/report"
+
+import "std/console"
+
+export main :: fn(subject: string) -> void {
+    println("report on ${subject}")
+}

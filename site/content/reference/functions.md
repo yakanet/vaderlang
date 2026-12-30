@@ -33,7 +33,7 @@ A function that returns nothing omits the arrow or writes `-> void` (`void` is r
 
 ## `main` entry point
 
-The program starts at the top-level function `main`. It has one of two signatures, and any other is an error:
+The program starts at the function `main` of its entry module. It has one of two signatures, and any other is an error:
 
 ```vader
 main :: fn() -> i32                 // ignore argv
@@ -42,6 +42,7 @@ main :: fn(argv: string[]) -> i32   // receive process args
 
 - `argv[0]` is implementation-defined: the script path under `vader run`, the binary path natively. The user's arguments start at `argv[1]`.
 - The returned `i32` is the process exit status, and `0` reports success. The operating system decides how much of it the parent sees: on Linux and macOS, the low 8 bits (`300` reads as `44`).
+- A `main` in any other module is a function like the others, with the signature it likes: the program does not start there.
 - A program that stops, on a run-time check (§*Run-time checks*), a `panic` or otherwise, never exits with status 0.
 
 ## Default parameter values

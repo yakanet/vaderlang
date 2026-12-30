@@ -233,9 +233,6 @@ declare_fn :: fn(
         }
         typed.fn_decls[sym.id] = decl
     }
-    if decl.name == "main" {
-        check_main_signature(decl, params, return_type, diags)
-    }
     if AST.has_compiler_decorator(decl.decorators, .Extern) {
         validate_extern(decl, params, return_type, diags)
     } else {
@@ -1398,38 +1395,6 @@ is_extern_abi_element :: fn(t: Type) -> bool {
 is_string_array :: fn(t: Type) -> bool {
     array :: array_backing(t) else return false
     return is_string(strip_distinct(array.element))
-}
-
-// `main` must return i32 and either take no params or a single
-// `string[]` arg: emitters wire the entry point assuming both.
-check_main_signature :: fn(
-    decl: AST.FnDecl,
-    params: Type[],
-    return_type: Type,
-    diags: Diagnostic[*],
-) -> void {
-    if primitive_name(return_type) != "i32" {
-        diags.push(typecheck_error(.InvalidMainSignature, decl.span, "main must return i32"))
-        return
-    }
-    if params.len() == 0 {
-        return
-    }
-    if params.len() == 1 {
-        a :: params[0]
-        if a is ArrayType {
-            if primitive_name(a.element) == "string" {
-                return
-            }
-        }
-    }
-    diags.push(
-        typecheck_error(
-            .InvalidMainSignature,
-            decl.span,
-            "main takes either no parameters or a single `string[]` argument",
-        ),
-    )
 }
 
 // The span of the default of `p`, its own when it has none.

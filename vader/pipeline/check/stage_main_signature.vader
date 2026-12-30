@@ -1,0 +1,18 @@
+// vader/pipeline/check/stage_main_signature: the `main_signature` check of a program.
+
+module "vader/pipeline/check"
+
+import "toolchain/diagnostics"
+import "vader/front/typecheck"
+
+// T3033, on the `main` the program starts at.
+MainSignature :: struct {}
+
+MainSignature implements CheckStage {
+    describe :: fn(self) = CheckSpec { .name = "main_signature" }
+
+    run :: fn(self, input: Checked) -> Diagnostic[*] {
+        result :: input.program.result else return []
+        return main_signature_diagnostics(input.program.project, result)
+    }
+}
