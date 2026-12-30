@@ -459,7 +459,9 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
 // written in: the published stage gives its imports the types of the functions they
 // serve.
 walk_signature_type :: fn(self: ResolveState, type: AST.Expr | null, d: AST.FnDecl) -> void {
-    if type == null {
+    // The signature of a short impl's member is its trait's, typed in the trait's
+    // module: read here its types would see the imports of the impl's file.
+    if type == null || d.sam_synthetic {
         return
     }
     file :: type.span.start.file

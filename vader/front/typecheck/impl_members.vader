@@ -256,7 +256,7 @@ ufcs_method_type :: fn(
     from_trait :: trait_param_types(fd, for_ty, trait_method, trait_type, typed)
     skip :: receiver_count(fd)
     for i in skip..<fd.params.len() {
-        rest.push(param_type(fd.params[i], given_at(from_trait, i - skip), for_ty, typed, diags))
+        rest.push(param_type(fd, fd.params[i], given_at(from_trait, i - skip), for_ty, typed, diags))
     }
     ret :: declare_impl_return(fd, for_ty, trait_method, trait_type, typed, diags)
     return mk_fn(rest, ret, impl_member_quantifier(impl_, fd, typed.resolved))
@@ -302,10 +302,12 @@ declare_impl_method_for_trait :: fn(
     generic :: trait_type != null && trait_method != null && trait_method.type_params.len() > 0
     for i in 0..<fd.params.len() {
         p :: fd.params[i]
-        pt :: param_type(p, given_at(from_trait, i - receiver_count(fd)), for_ty, typed, diags)
-        if generic && p.ty == null && pt is UnresolvedType {
+        pt :: param_type(fd, p, given_at(from_trait, i - receiver_count(fd)), for_ty, typed, diags)
+        if generic && written_param_type(fd, p) == null && pt is UnresolvedType {
             detail :: "parameter `${p.name}` lacks a type, which a generic trait member does not give"
-            diags.push(typecheck_error(.FnSignatureMustBeAnnotated, p.span, detail))
+            // A short impl writes no parameter to point at.
+            at :: if fd.sam_synthetic { fd.span } else { p.span }
+            diags.push(typecheck_error(.FnSignatureMustBeAnnotated, at, detail))
         }
         record_param(typed, p, pt)
         params.push(pt)
@@ -330,7 +332,7 @@ declare_impl_return :: fn(
     // `Spec` for `Gen<Spec>`) ; a default checked in its own trait reads it in its own
     // scope. A default that leaves its own to its body gives it once settled ; until
     // then the member's body gives its own.
-    if fd.return_type == null && trait_method !is null {
+    if (fd.return_type == null || fd.sam_synthetic) && trait_method !is null {
         if trait_type != null {
             from_trait :: try_trait_method(trait_type, fd.name, typed, for_ty)
             if from_trait is FnType && from_trait.return_type !is UnresolvedType {
@@ -348,16 +350,22 @@ declare_impl_return :: fn(
     return type_with_self(declared, for_ty, typed.resolved, diags)
 }
 
-// The type of the parameter `p`: the one it writes, `for_ty` for `self`, else `given`,
-// the one its trait gives. Unresolved when none does.
+// The type the source writes for the parameter `p` of `fd`. A short impl writes none:
+// the one its member holds is its trait's, there to be shown.
+written_param_type :: fn(fd: AST.FnDecl, p: AST.FnParam) -> AST.TypeExpr | null =
+    if fd.sam_synthetic { null } else { p.ty }
+
+// The type of the parameter `p` of `fd`: the one it writes, `for_ty` for `self`, else
+// `given`, the one its trait gives. Unresolved when none does.
 param_type :: fn(
+    fd: AST.FnDecl,
     p: AST.FnParam,
     given: Type | null,
     for_ty: Type,
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {
-    written :: p.ty else {
+    written :: written_param_type(fd, p) else {
         if p.name == "self" {
             return for_ty
         }
@@ -383,7 +391,7 @@ trait_param_types :: fn(
 ) -> Type[] | null {
     method :: trait_method else return null
     implemented :: trait_type else return null
-    unwritten :: fd.params.any_match((p) -> p.ty == null && p.name != "self")
+    unwritten :: fd.params.any_match((p) -> written_param_type(fd, p) == null && p.name != "self")
     if !unwritten || method.type_params.len() > 0 {
         return null
     }

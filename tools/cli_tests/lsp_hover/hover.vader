@@ -531,6 +531,36 @@ test_signature_help_on_a_trait_method_call :: fn() -> void {
     assert_eq(int_at(results[0], ["activeParameter"]), 2)
 }
 
+SHORT_IMPL_SOURCE :: r"""
+    module "lsptest"
+
+    Gauge :: struct { level: i32 }
+
+    Scaled :: trait<F> {
+        scale :: fn(self, by: F) -> i32
+    }
+
+    Gauge implements Scaled<i32> -> self.level * by
+
+    main :: fn() -> i32 {
+        g :: Gauge { .level = 2 }
+        return g.scale(3)
+    }
+    """
+
+// The member of a short impl, whose source writes no signature, shows its trait's
+// with the arguments the impl gives.
+@test
+test_signature_help_on_the_member_of_a_short_impl :: fn() -> void {
+    src :: SHORT_IMPL_SOURCE
+    results :: drive(
+        "signature_short_impl",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "3)", 0))],
+    )
+    assert_eq(signature_label(results[0]), "scale(self, by: i32) -> i32")
+}
+
 // A cursor in the gap before the first argument is on the first parameter.
 @test
 test_signature_help_before_the_first_argument :: fn() -> void {

@@ -1,0 +1,14 @@
+// T3024: a trait gives no types to the parameters of a generic member, and a short
+// impl has nowhere to write them.
+
+module "snippet"
+
+Picker :: trait {
+    pick :: fn<T>(self, first: T) -> T
+}
+
+Head :: struct {}
+
+Head implements Picker -> first
+
+main :: fn() -> i32 = 0

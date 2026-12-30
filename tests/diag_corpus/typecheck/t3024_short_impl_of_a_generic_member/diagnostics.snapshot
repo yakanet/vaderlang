@@ -1,0 +1,1 @@
+[12:24] error[T3024] function signature must be fully annotated: parameter `first` lacks a type, which a generic trait member does not give
