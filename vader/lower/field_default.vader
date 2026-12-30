@@ -86,7 +86,7 @@ DefaultThunk :: struct {
     type: Type
 }
 
-// `<module>$<Struct>__<args>$default$<field>` : the instance's mangle over the
+// `<module>$<Struct>__<args>$<field>$$default` : the instance's mangle over the
 // arguments its layout keeps, so instances that lower a default alike share one.
 default_thunk_name :: fn(project: LowerProjectCtx, st: StructType, field: StructField) -> string {
     args :: build_mixed_args_list(project.impls, st.args)

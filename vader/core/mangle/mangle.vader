@@ -168,6 +168,8 @@ export DerivedRole :: enum {
     EnumValue
     /// The function that dispatches a vtable key.
     Dispatcher
+    /// The function that computes the default of a struct's field.
+    FieldDefault
 }
 
 /// The name of the function `role` derives from `base`: `Point$Equals$equals$guard`.
@@ -189,6 +191,7 @@ export derived_mangle :: fn(base: string, role: DerivedRole) -> string = match r
     .EnumData       -> "${base}\$data"
     .EnumValue      -> "${base}\$value"
     .Dispatcher     -> "${base}\$\$dispatch"
+    .FieldDefault   -> "${base}\$\$default"
 }
 
 /// A declaration the compiler writes as source, named after the one it serves.
@@ -291,12 +294,12 @@ export is_tuple_struct_name :: fn(name: string) -> bool = TUPLE_STRUCT in name
 TUPLE_STRUCT :: "__Tuple"
 
 /// The name of the function that computes the default of the field `field` of
-/// the struct instance `instance`: `pa$Box__i32$default$size`.
+/// the struct instance `instance`: `pa$Box__i32$size$$default`.
 ///
 /// @param instance  the instance's mangled name.
 /// @param field     the field's name.
 export field_default_mangle :: fn(instance: string, field: string) -> string =
-    "${instance}\$default\$${field}"
+    derived_mangle("${instance}\$${field}", .FieldDefault)
 
 /// What the lowering lifts out of a body to the level of its module.
 export LiftedKind :: enum {
@@ -416,7 +419,12 @@ export function_label :: fn(mangled: string) -> string {
     if is_generator_state(declared) {
         return "generator"
     }
-    segments :: without_instance(declared).split("\$").filter((segment) -> segment != "").collect()
+    named :: without_instance(declared)
+    field :: named.trim_suffix(derived_mangle("", .FieldDefault))
+    if field != named {
+        return field.replace_all("\$", ".")
+    }
+    segments :: named.split("\$").filter((segment) -> segment != "").collect()
     if segments.len() < 3 {
         return segments[0]
     }
@@ -553,6 +561,11 @@ test_derived_mangle_appends_its_role :: fn() -> void {
 }
 
 @test
+test_field_default_mangle_ends_in_an_empty_part_and_a_word :: fn() -> void {
+    assert_eq(field_default_mangle(r"a$Box", "size"), r"a$Box$size$$default")
+}
+
+@test
 test_uniq_returns_candidate_when_free :: fn() -> void {
     seen :: Set<string> {}
     assert_eq(uniq(seen, "foo"), "foo")
@@ -638,6 +651,7 @@ test_function_label_of_a_function_the_compiler_writes :: fn() -> void {
     assert_eq(function_label("__defer_snippet_0"), "defer")
     assert_eq(function_label("snippet\$fib\$\$intercepted"), "fib")
     assert_eq(function_label("snippet\$fib\$v"), "fib")
+    assert_eq(function_label(field_default_mangle("snippet\$Box", "size")), "Box.size")
     assert_eq(function_label("std_core\$__gen_state_std_core_0\$Iterator\$next"), "generator")
     assert_eq(function_label("snippet\$\$genstate_count\$Iterator\$next"), "generator")
 }

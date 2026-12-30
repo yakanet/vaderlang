@@ -5,16 +5,25 @@ import "std/console"
 // A default that builds a literal of its own struct, under a lambda : the lambda
 // runs only when called, so each `Node {}` takes one more level only on demand. The
 // literal inside the lambda reaches the default it sits in, and calls a thunk of it
-// instead of expanding it again.
+// instead of expanding it again. A trait named `default` with a member named after
+// the field shares no name with that thunk.
 
 Node :: struct {
     depth: i32 = 0
     child: fn(i32) -> Node = (d: i32) -> Node { .depth = d }
 }
 
+default :: trait {
+    child :: fn(self) -> i32
+}
+
+Node implements default {
+    child :: fn(self) -> i32 = self.depth + 10
+}
+
 main :: fn() -> i32 {
     root :: Node {}
     grandchild :: root.child(1).child(2)
-    println("${root.depth} ${grandchild.depth}")
+    println("${root.depth} ${grandchild.depth} ${default.child(grandchild)}")
     return 0
 }

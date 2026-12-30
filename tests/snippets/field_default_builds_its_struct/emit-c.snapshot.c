@@ -28,7 +28,8 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 static void* __lambda_snippet_0(int32_t l0);
 static void* __lambda_snippet_1(int32_t l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static void* snippet$Node$default$child(void);
+static void* snippet$Node$child$$default(void);
+static int32_t snippet$Node$default$child(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -60,7 +61,7 @@ static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[12] = {
-	[3] = {
+	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Node_t),
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_child) },
 		.ref_count = 1,
@@ -117,6 +118,13 @@ static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
+static int32_t snippet$Node$default$child(void* l0) {
+	int32_t t0, t1;
+	t0 = ((vader_struct_snippet$Node_t*) l0)->f_depth;
+	t1 = vader_chk_add(i32, t0, INT32_C(10));
+	return t1;
+}
+
 static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	void* l1 = NULL;
@@ -132,25 +140,29 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	l0 = (void*) &vader_fn_static___lambda_snippet_0;
 	vader_struct_snippet$Node_t* _a0_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
-	vader_obj_header_init(_a0_obj, 3u);
+	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_depth = INT32_C(0);
 	_a0_obj->f_child = l0;
 	l0 = (void*) _a0_obj;
 	l1 = ((vader_struct_snippet$Node_t*) l0)->f_child;
 	vader_fn_t* _a1_fnobj = (vader_fn_t*) l1;
-	t0 = ((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i32(2u, INT32_C(1)));
+	t0 = ((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_i32(3u, INT32_C(1)));
 	t1 = t0.payload.obj;
 	l1 = ((vader_struct_snippet$Node_t*) t1)->f_child;
 	vader_fn_t* _a2_fnobj = (vader_fn_t*) l1;
-	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i32(2u, INT32_C(2)));
+	t0 = ((vader_fn_erased_sig_1_t) _a2_fnobj->code)(_a2_fnobj->env, vader_box_i32(3u, INT32_C(2)));
 	l1 = t0.payload.obj;
-	l2 = (void*) vader_buffer_new((size_t) INT64_C(41));
+	l2 = (void*) vader_buffer_new((size_t) INT64_C(62));
 	l3 = INT64_C(0);
 	t2 = ((vader_struct_snippet$Node_t*) l0)->f_depth;
 	l4 = ((int64_t) (int32_t) t2);
 	l3 = std_core$write_int(l2, l3, l4);
 	l3 = std_core$write_string_at(l2, l3, 1u);
 	t2 = ((vader_struct_snippet$Node_t*) l1)->f_depth;
+	l4 = ((int64_t) (int32_t) t2);
+	l3 = std_core$write_int(l2, l3, l4);
+	l3 = std_core$write_string_at(l2, l3, 1u);
+	t2 = snippet$Node$default$child(l1);
 	l4 = ((int64_t) (int32_t) t2);
 	l3 = std_core$write_int(l2, l3, l4);
 	t3 = std_core$finish_buffer(l2, l3);
@@ -165,9 +177,9 @@ static void* __lambda_snippet_0(int32_t l0) {
 	void* gc_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = snippet$Node$default$child();
+	l1 = snippet$Node$child$$default();
 	vader_struct_snippet$Node_t* _a0_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
-	vader_obj_header_init(_a0_obj, 3u);
+	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_depth = l0;
 	_a0_obj->f_child = l1;
 	t0 = (void*) _a0_obj;
@@ -181,16 +193,16 @@ static void* __lambda_snippet_1(int32_t l0) {
 	void* gc_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = { .prev = vader_gc_top, .shape = &gc_shape, .roots = gc_roots };
 	vader_gc_top = &gc_frame;
-	l1 = snippet$Node$default$child();
+	l1 = snippet$Node$child$$default();
 	vader_struct_snippet$Node_t* _a0_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
-	vader_obj_header_init(_a0_obj, 3u);
+	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_depth = l0;
 	_a0_obj->f_child = l1;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static void* snippet$Node$default$child(void) {
+static void* snippet$Node$child$$default(void) {
 	void* t0;
 	t0 = (void*) &vader_fn_static___lambda_snippet_1;
 	return t0;
