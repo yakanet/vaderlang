@@ -119,8 +119,8 @@ type_generic_call :: fn(
         if names_any(callee_ty.params[i], unsolved) {
             continue
         }
-        got :: zonk(arg_types[i], solutions)
         want :: instance.params[i]
+        got :: settled_argument(c.args[i].value, zonk(arg_types[i], solutions), want, typed)
         if fits_argument(typed, c.args[i].value, got, want) { continue }
         if try_into(got, want, typed, c.args[i].value)      { continue }
         at :: argument_value_span(c.args[i])
@@ -199,6 +199,18 @@ member_name_span :: fn(c: AST.CallExpr) -> Span {
         return c.callee.field_span
     }
     return c.span
+}
+
+// The type of the argument `arg`, checked at `got`, once the call has bound its
+// parameter to `want`. A `[]` in it was typed with no element when only the result slot
+// binds the parameter (`xs: Cell<i64[]>: cell([])`), and the lowerer picks the kind of
+// its buffer from what is recorded : the argument is typed again against `want`. What is
+// wrong in it was reported the first time.
+settled_argument :: fn(arg: AST.Expr, got: Type, want: Type, typed: TypedProgram) -> Type {
+    if !type_contains_unresolved(got) || type_contains_unresolved(want) {
+        return got
+    }
+    return check_expr(arg, want, typed, scratch_diags())
 }
 
 // Check argument `i` against its instantiated parameter, then bind from it.

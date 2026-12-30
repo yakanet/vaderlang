@@ -1,0 +1,144 @@
+# Lower
+
+## snippet
+  snippet.Box :: struct { v: i64[*] }  // snippet$Box
+  snippet.Holder :: struct { xs: Cell<i64[*]> }  // snippet$Holder
+  snippet.take :: fn(c: Cell<i64[*]>) -> i64 {  // snippet$take
+      @array.push(c.value, i64(7))
+      return c.value[0]
+  }
+  snippet.ret :: fn() -> Cell<i64[*]> {  // snippet$ret
+      snippet.cell<i64[*]>([] :i64[*])
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      a: i64[*] = snippet.same<i64[*]>([] :i64[*])
+      @array.push(a, i64(1))
+      std.console.println<string>({
+          __p_0: string = std.core.i64[].to_string(a)
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_int(__buf_1, __off_2, snippet.take(snippet.cell<i64[*]>([] :i64[*])))
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      r: Cell<i64[*]> = snippet.ret()
+      @array.push(r.value, i64(5))
+      std.console.println<string>(std.core.i64[].to_string(r.value))
+      b: Box = Box { .v = snippet.same<i64[*]>([] :i64[*]) }
+      @array.push(b.v, i64(8))
+      std.console.println<string>(std.core.i64[].to_string(b.v))
+      h: Holder = Holder { .xs = snippet.cell<i64[*]>([] :i64[*]) }
+      @array.push(h.xs.value, i64(3))
+      std.console.println<string>(std.core.i64[].to_string(h.xs.value))
+      u: Cell<i64[*] | null> = snippet.cell<i64[*]>([] :i64[*])
+      held: i64[*] | null = u.value
+      if !(held is null) {
+          @array.push(i64[*](held), i64(4))
+          std.console.println<string>(std.core.i64[].to_string(i64[*](held)))
+      }
+      n: Cell<i64[*][*]> = snippet.cell<i64[*]>([[] :i64[*], [] :i64[*]] :i64[*][*])
+      @array.push(n.value[1], i64(6))
+      std.console.println<string>(std.core.i64[*][].to_string(n.value))
+      c: Cell<i64[*]> = snippet.cell<i64[*]>(if @array.len(a) == i64(1) { [] :i64[*] } else { [i64(1)] :i64[*] } :i64[*])
+      @array.push(c.value, i64(9))
+      std.console.println<string>(std.core.i64[].to_string(c.value))
+      t: Cell<[i64[*], i64]> = snippet.cell<i64[*]>([[] :i64[*], i64(1)] :[i64[*], i64])
+      @array.push(t.value._0, i64(6))
+      std.console.println<string>(std.core.i64[].to_string(t.value._0))
+      std.console.println<string>(concat_3(std.core.u8[].to_string(snippet.gen<u8>(u8(3))), " ", std.core.string[].to_string(snippet.gen<string>("s"))))
+      return 0
+  }
+  snippet.Cell<AnyObject> :: struct { value: AnyObject }  // snippet$Cell__AnyObject
+  snippet.Cell<string[]> :: struct { value: string[] }  // snippet$Cell__string__
+  snippet.cell<i64[*]> :: fn(value: AnyObject) -> Cell<AnyObject> {  // snippet$cell__AnyObject
+      Cell<AnyObject> { .value = value }
+  }
+  snippet.cell<string[*]> :: fn(value: string[*]) -> Cell<string[*]> {  // snippet$cell__string__
+      Cell<string[*]> { .value = value }
+  }
+  snippet.same<i64[*]> :: fn(value: AnyObject) -> AnyObject {  // snippet$same__AnyObject
+      value
+  }
+  snippet.gen<string> :: fn(x: string) -> string[*] {  // snippet$gen__string
+      c: Cell<string[*]> = snippet.cell<string[*]>([] :string[*])
+      @array.push(c.value, x)
+      return c.value
+  }
+  snippet.gen<u8> :: fn(x: u8) -> u8[*] {  // snippet$gen__u8
+      c: Cell<u8[*]> = snippet.cell<i64[*]>([] :u8[*])
+      @array.push(c.value, x)
+      return c.value
+  }
+  snippet.Cell<i64[]> :: struct { value: AnyObject }  // snippet$Cell__i64__
+  snippet.Cell<i64[] | null> :: struct { value: AnyObject }  // snippet$Cell__i64_____null
+  snippet.Cell<i64[][]> :: struct { value: AnyObject }  // snippet$Cell__i64____
+  snippet.Cell<[i64[], i64]> :: struct { value: AnyObject }  // snippet$Cell___i64____i64_
+  snippet.Cell<u8[]> :: struct { value: AnyObject }  // snippet$Cell__u8__
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.i64[*][].to_string  // std_core$$array$Display$to_string__i64__
+    fn std.core.i64[].to_string  // std_core$$array$Display$to_string__i64
+    fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.string[].to_string  // std_core$$array$Display$to_string__string
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.u8[].to_string  // std_core$$array$Display$to_string__u8
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system.posix.write  // system_posix$write
+    struct system.posix.Timespec  // system_posix$Timespec

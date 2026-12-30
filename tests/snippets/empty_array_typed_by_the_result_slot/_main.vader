@@ -1,0 +1,59 @@
+// An `[]` handed to a generic function takes its element from the slot the result
+// fills, `c: Cell<i64[*]>: cell([])`: alone, in a tuple, in an array of arrays, in a
+// branch of an `if`. A buffer allocated for another element reads back other values.
+// Expected: prints what each array was pushed, exits 0.
+module "snippet"
+
+import "std/console"
+import "std/collections"
+
+Cell :: struct<T> { value: T }
+cell :: fn<T>(value: T) -> Cell<T> = Cell<T> { .value }
+same :: fn<T>(value: T) -> T = value
+Box :: struct { v: i64[*] }
+Holder :: struct { xs: Cell<i64[*]> = cell([]) }
+
+take :: fn(c: Cell<i64[*]>) -> i64 {
+    c.value.push(7)
+    return c.value[0]
+}
+
+ret :: fn() -> Cell<i64[*]> = cell([])
+
+gen :: fn<T>(x: T) -> T[*] {
+    c: Cell<T[*]>: cell([])
+    c.value.push(x)
+    return c.value
+}
+
+main :: fn() -> i32 {
+    a: i64[*]: same([])
+    a.push(1)
+    println("${a} ${take(cell([]))}")
+    r :: ret()
+    r.value.push(5)
+    println("${r.value}")
+    b :: Box { .v = same([]) }
+    b.v.push(8)
+    println("${b.v}")
+    h :: Holder {}
+    h.xs.value.push(3)
+    println("${h.xs.value}")
+    u: Cell<i64[*] | null>: cell([])
+    held :: u.value
+    if held != null {
+        held.push(4)
+        println("${held}")
+    }
+    n: Cell<i64[*][*]>: cell([[], []])
+    n.value[1].push(6)
+    println("${n.value}")
+    c: Cell<i64[*]>: cell(if a.len() == 1 { [] } else { [1] })
+    c.value.push(9)
+    println("${c.value}")
+    t: Cell<[i64[*], i64]>: cell([[], 1])
+    t.value.0.push(6)
+    println("${t.value.0}")
+    println("${gen(u8(3))} ${gen("s")}")
+    return 0
+}
