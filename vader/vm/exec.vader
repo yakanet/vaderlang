@@ -233,11 +233,14 @@ pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Valu
         .line = 0,
         .column = 0,
     }
+    scope :: () -> frame_scope(bc_mod, fn_body.name, slots, position)
     return PauseFrame {
         .function_name = fn_body.name,
         .file          = position.file,
         .line          = position.line,
-        .locals        = () -> shown_locals(bc_mod, fn_body.name, slots, position),
+        .locals        = () -> shown_locals(scope()),
+        .evaluate      = (e) -> shown_expression(scope(), e),
+        .holds         = (e) -> scope().condition_holds(e),
     }
 }
 

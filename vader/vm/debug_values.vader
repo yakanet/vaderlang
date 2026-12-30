@@ -12,6 +12,7 @@ import "std/iter"
 import "std/math"
 import "std/string"
 import "std/string_builder"
+import "toolchain/ast"
 import "toolchain/lexer"
 import "toolchain/span"
 import "vader/core/types"
@@ -33,40 +34,38 @@ ValueView :: struct {
     tables: bc.DebugTables
 }
 
-// The variables of a frame of `function` stopped at `position`: its params, what it captures
-// when it was made from a lambda, then its locals in scope. A name another hides is left out.
-shown_locals :: fn(
+// What a stop reads in one frame.
+FrameScope :: struct {
+    view: ValueView
+    /// The params, what the function captures when it was made from a lambda, then the locals
+    /// in scope. A name another hides is left out.
+    names: Map<string, TypedValue>
+}
+
+// The scope of a frame of `function` stopped at `position`, empty without debug tables.
+frame_scope :: fn(
     module: bc.BytecodeModule,
     function: string,
     slots: Value[],
     position: bc.DebugPos,
-) -> PauseVar[*] {
-    tables :: module.debug_tables else return []
-    names :: tables.slots[function] else return []
-    view :: ValueView { .types = module.types, .tables }
-    out: PauseVar[*]: []
+) -> FrameScope {
+    tables :: module.debug_tables else bc.DebugTables {}
+    scope :: FrameScope {
+        .view = ValueView { .types = module.types, .tables },
+        .names = Map<string, TypedValue> {},
+    }
     captured :: tables.captures[function]
     if captured != null && slots.len() > 0 {
-        out.push_all(captured_vars(view, captured, slots[0]))
+        add_captured(scope, captured, slots[0])
     }
+    names :: tables.slots[function] else []
     for i in 0..<min(names.len(), slots.len()) {
         name :: names[i] else continue
         if is_in_scope(name.scope, position) {
-            show_over(out, named_var(view, name, slots[i]))
+            scope.names[name.name] = held_by(name, slots[i])
         }
     }
-    return out
-}
-
-// Add `shown`, in place of the variable of the same name it hides.
-show_over :: fn(out: PauseVar[*], shown: PauseVar) -> void {
-    for i in 0..<out.len() {
-        if out[i].name == shown.name {
-            out[i] = shown
-            return
-        }
-    }
-    out.push(shown)
+    return scope
 }
 
 is_in_scope :: fn(scope: Span | null, at: bc.DebugPos) -> bool {
@@ -79,26 +78,28 @@ is_in_scope :: fn(scope: Span | null, at: bc.DebugPos) -> bool {
 is_before :: fn(at: bc.DebugPos, limit: Position) -> bool =
     at.line < limit.line || at.line == limit.line && at.column < limit.column
 
-// What a lambda captured, read in its environment.
-captured_vars :: fn(view: ValueView, captured: (bc.DebugName | null)[], environment: Value) -> PauseVar[*] {
+// Add what a lambda captured, read in its environment.
+add_captured :: fn(
+    scope: FrameScope,
+    captured: (bc.DebugName | null)[],
+    environment: Value,
+) -> void {
     if environment !is StructVal {
-        return []
+        return
     }
-    out: PauseVar[*]: []
     for i in 0..<min(captured.len(), environment.fields.len()) {
         name :: captured[i] else continue
-        out.push(named_var(view, name, environment.fields[i]))
+        scope.names[name.name] = held_by(name, environment.fields[i])
     }
-    return out
 }
 
-named_var :: fn(view: ValueView, name: bc.DebugName, held: Value) -> PauseVar {
-    value :: if name.in_cell && held is StructVal && held.fields.len() == 1 {
-        held.fields[0]
+held_by :: fn(name: bc.DebugName, slot: Value) -> TypedValue {
+    value :: if name.in_cell && slot is StructVal && slot.fields.len() == 1 {
+        slot.fields[0]
     } else {
-        held
+        slot
     }
-    return shown_var(view, name.name, value, name.type)
+    return TypedValue { .value, .type = name.type }
 }
 
 // `value`, typed `declared` in the source, under `name`.
@@ -182,20 +183,27 @@ shown_value :: fn(view: ValueView, value: Value, declared: Type, depth: i32) -> 
         return shown_variant(held, type)
     }
     return match held {
-        is StringVal -> quote_vader(shortened(string(held)))
-        is CharVal -> shown_char(char(held))
-        is I32Val -> if is_unsigned(type) { "${u32(held)}" } else { "${i32(held)}" }
-        is I64Val -> if is_unsigned(type) { "${u64(held)}" } else { "${i64(held)}" }
-        is F64Val | BoolVal | NullVal | VoidVal | ObjVal -> display_value(held)
-        is FnVal -> shown_function(type)
-        is StructVal -> if type is FnType {
+        is StringVal                            -> quote_vader(shortened(string(held)))
+        is CharVal                              -> shown_char(char(held))
+        is I32Val | I64Val                      -> shown_integer(held, type)
+        is F64Val | BoolVal | NullVal | VoidVal -> display_value(held)
+        is ObjVal                               -> shown_object(held, type)
+        is FnVal                                -> shown_function(type)
+        is StructVal                            -> if type is FnType {
             shown_function(type)
         } else {
             shown_struct(view, held, type, depth)
         }
-        is AnyArray -> shown_array(view, held, type, depth)
-        is NominalVal -> display_value(held)
+        is AnyArray                             -> shown_array(view, held, type, depth)
+        is NominalVal                           -> display_value(held)
     }
+}
+
+shown_integer :: fn(held: I32Val | I64Val, type: Type) -> string {
+    if !is_unsigned(type) {
+        return display_value(held)
+    }
+    return if held is I32Val { "${u32(held)}" } else { "${u64(held)}" }
 }
 
 shown_function :: fn(type: Type) -> string = if type is FnType { display_type(type) } else { "fn" }
@@ -220,6 +228,44 @@ shown_char :: fn(c: char) -> string {
         return "'${escape_codepoint(u32(c))}'"
     }
     return "'${c}'"
+}
+
+// `Buffer(12) "one, two"`, or `Buffer(3) [1, 255, 0]` when the bytes are no text. The zeros
+// that end a text are left out: what was not written yet.
+shown_object :: fn(held: ObjVal, type: Type) -> string {
+    if !held.slots.is_empty() {
+        return display_value(held)
+    }
+    opened :: "${shown_type(type)}(${held.bytes.len()})"
+    text :: leading_text(held.bytes)
+    if text != null {
+        return "${opened} ${quote_vader(text)}"
+    }
+    listed :: held.bytes[0..<min(held.bytes.len(), SHOWN_ELEMENTS)].map((b) -> "${b}").collect()
+    if held.bytes.len() > SHOWN_ELEMENTS {
+        listed.push("...")
+    }
+    return "${opened} [${listed.join(", ")}]"
+}
+
+// The text `bytes` opens on, followed by `...` when it is long ; null when they are no text.
+leading_text :: fn(bytes: u8[]) -> string | null {
+    end := bytes.len()
+    for end > 0 && bytes[end - 1] == 0 {
+        end -= 1
+    }
+    // A character past the last one shown is enough to tell a longer text.
+    text :: shortened(bytes_to_string(bytes[0..<min(end, SHOWN_BYTES + LONGEST_CHARACTER)]))
+    return if text.any_match(is_no_text) { null } else { text }
+}
+
+// The bytes of the longest character in UTF-8.
+LONGEST_CHARACTER: i64: 4
+
+// Whether `c` is a malformed byte, or a control character other than an end of line or a tab.
+is_no_text :: fn(c: char) -> bool = match c {
+    '\n' | '\r' | '\t' -> false
+    _                  -> c == REPLACEMENT_CHAR || c < ' ' || c == '\u{7F}'
 }
 
 // The start of `text`, cut at a character.
@@ -310,15 +356,30 @@ element_type :: fn(t: Type) -> Type {
     return if backing is ArrayType { backing.element } else { TY_UNRESOLVED }
 }
 
+// ---- a frame ---------------------------------------------------------------
+
+/// The variables in scope in `scope`.
+shown_locals :: fn(scope: FrameScope) -> PauseVar[*] =
+    scope.names
+        .map((entry) -> shown_var(scope.view, entry.0, entry.1.value, entry.1.type))
+        .collect()
+
+/// What the expression `e` holds in `scope`.
+shown_expression :: fn(scope: FrameScope, e: Expr) -> PauseVar | EvaluationError {
+    found :: scope.evaluated(e) else return found
+    return shown_var(scope.view, "", found.value, found.type)
+}
+
 // ---- the children of a value ----------------------------------------------
 
 children_of :: fn(view: ValueView, held: Value, type: Type) -> (fn() -> PauseVar[*]) | null {
     backing :: strip_distinct(type)
-    if held is AnyArray {
-        if element_count(held) == 0 {
+    count :: listed_count(held)
+    if count != null {
+        if count == 0 {
             return null
         }
-        return () -> element_vars(view, held, element_type(backing), 0, element_count(held))
+        return () -> element_vars(view, held, listed_type(held, backing), 0, count)
     }
     if held !is StructVal || held.fields.len() == 0 || backing is FnType {
         return null
@@ -326,27 +387,56 @@ children_of :: fn(view: ValueView, held: Value, type: Type) -> (fn() -> PauseVar
     return () -> field_vars(view, held, backing)
 }
 
+// How many elements `held` lists: those of an array, or the bytes of an object that holds
+// nothing else (a `Buffer`). Null for any other value.
+listed_count :: fn(held: Value) -> i64 | null {
+    if held is AnyArray {
+        return element_count(held)
+    }
+    if held is ObjVal && held.slots.is_empty() {
+        return held.bytes.len()
+    }
+    return null
+}
+
+listed_at :: fn(held: Value, at: i64) -> Value {
+    if held is ObjVal {
+        return I32Val(i32(held.bytes[at]))
+    }
+    return if held is AnyArray { element_at(held, at) } else { NullVal {} }
+}
+
+listed_type :: fn(held: Value, type: Type) -> Type =
+    if held is ObjVal { mk_primitive("u8") } else { element_type(type) }
+
 field_vars :: fn(view: ValueView, held: StructVal, type: Type) -> PauseVar[*] {
     out: PauseVar[*]: []
     for i in 0..<held.fields.len() {
-        if type is TupleType && i < type.elements.len() {
-            out.push(shown_var(view, "${i}", held.fields[i], type.elements[i]))
-        } else {
-            out.push(
-                shown_var(view, view.field_name(held, i), held.fields[i], view.field_type(held, i)),
-            )
-        }
+        name :: view.child_name(held, type, i)
+        out.push(shown_var(view, name, held.fields[i], view.child_type(held, type, i)))
     }
     return out
 }
 
+// The name of field `at` of `held`, a struct or a tuple of the type `type`.
+child_name :: fn(view: ValueView, held: StructVal, type: Type, at: i64) -> string {
+    return if type is TupleType { "${at}" } else { view.field_name(held, at) }
+}
+
+child_type :: fn(view: ValueView, held: StructVal, type: Type, at: i64) -> Type {
+    if type is TupleType {
+        return type.elements[at]
+    }
+    return view.field_type(held, at)
+}
+
 // The elements `[lo, hi)` of `held`, or ranges of them when there are too many to list.
-element_vars :: fn(view: ValueView, held: AnyArray, element: Type, lo: i64, hi: i64) -> PauseVar[*] {
+element_vars :: fn(view: ValueView, held: Value, element: Type, lo: i64, hi: i64) -> PauseVar[*] {
     out: PauseVar[*]: []
     count :: hi - lo
     if count <= LISTED_ELEMENTS {
         for i in lo..<hi {
-            out.push(shown_var(view, "[${i}]", element_at(held, i), element))
+            out.push(shown_var(view, "[${i}]", listed_at(held, i), element))
         }
         return out
     }
@@ -363,7 +453,6 @@ element_vars :: fn(view: ValueView, held: AnyArray, element: Type, lo: i64, hi: 
                 .name = "[${first}..<${past}]",
                 .value = "",
                 .children = () -> element_vars(view, held, element, first, past),
-                .elements = ElementRange { .first, .past },
             },
         )
         from = past

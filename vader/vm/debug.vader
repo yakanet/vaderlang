@@ -16,6 +16,7 @@ module "vader/vm"
 
 import "std/collections"
 import "std/iter"
+import "toolchain/ast"
 import "toolchain/span"
 bc :: import "vader/core/bytecode"
 
@@ -43,14 +44,6 @@ export PauseVar :: struct {
     /// Read its fields or elements ; null for a leaf. Read on demand, since a value may
     /// hold itself: the VM runs nothing while a stop lasts.
     children: (fn() -> PauseVar[*]) | null = null
-    /// For a range of the elements of a long array, listed as one variable: the elements
-    /// `[first, past)`. Null for any other.
-    elements: ElementRange | null = null
-}
-
-export ElementRange :: struct {
-    first: i64
-    past:  i64
 }
 
 /// One frame of the paused call stack, projected to plain data by the VM
@@ -68,6 +61,10 @@ export PauseFrame :: struct {
     /// Accurate only when the target is compiled `optimize = false` (no slot
     /// coalescing), which the DAP compile does.
     locals:        fn() -> PauseVar[*]
+    /// What an expression holds in the frame (`debug_eval.vader`).
+    evaluate:      fn(Expr) -> PauseVar | EvaluationError
+    /// Whether an expression holds there ; an error when it is no `bool`.
+    holds:         fn(Expr) -> bool | EvaluationError
 }
 
 /// The id a debugger knows the entry's thread by.
@@ -91,7 +88,8 @@ export PauseThread :: struct {
 export PauseCtx :: struct {
     /// DAP `stopped` reason: `"breakpoint"`, `"step"` or `"exception"`.
     reason:    string
-    /// The trap's message on an exception stop.
+    /// The trap's message on an exception stop, or why the condition of a breakpoint has no
+    /// answer.
     text:      string = ""
     /// The id of the thread that stopped.
     thread_id: i32
@@ -104,16 +102,14 @@ export PauseCtx :: struct {
 /// Runtime debug/session context, passed to `exec_entry` when the program runs
 /// under the DAP debugger ; `null` otherwise.
 ///
-/// `breakpoints` maps an absolute source file to its set of 1-based breakpoint
-/// lines. `on_pause` is invoked when the VM stops (breakpoint or step): it runs
+/// `on_pause` is invoked when the VM stops (breakpoint or step): it runs
 /// the (blocking) DAP request loop until the client resumes, then returns the
 /// `StepMode` governing the next stop. Every thread of the program stops through
 /// the same controller. The program's output goes through the state's
 /// `ProgramIo`, which the session sets.
 export DebugController :: struct {
-    /// Absolute file -> set of 1-based breakpoint lines. Shared (by shallow
-    /// copy) with the DAP layer, so `setBreakpoints` updates reach the VM.
-    breakpoints: Map<string, Set<i32>>
+    /// Shared with the DAP layer, so `setBreakpoints` updates reach the VM.
+    breakpoints: LineBreakpoints
     /// Invoked at a stop with the paused call stack ; blocks driving the DAP
     /// conversation, then returns how to resume (`StepMode`).
     on_pause: fn(PauseCtx) -> StepMode
@@ -121,6 +117,11 @@ export DebugController :: struct {
     /// nothing is left to resume once it returns, so it closes the session.
     on_fatal_trap: fn(PauseCtx) -> void
 }
+
+/// The breakpoints of a program: by absolute source file, then by 1-based line, the
+/// condition of each one there, null for one that always stops.
+@alias
+export LineBreakpoints :: Map<string, Map<i32, (Expr | null)[*]>>
 
 /// The entry's thread, as a stop lists it.
 ///
@@ -149,17 +150,42 @@ export exception_stop :: fn(
     .threads,
 }
 
-/// True when `line` in `file` carries a breakpoint. Pure: the "fire once per
-/// line" gate is the engine's (`DebugSession.last_line`), so this only asks "is
-/// this line breakpointed".
+/// The conditions of the breakpoints at `file:line`, null when there is none.
 ///
 /// @param controller  the active debug controller.
 /// @param file        the op's source file (absolute path).
 /// @param line        the op's 1-based source line.
-/// @return            `true` iff a breakpoint is set on `file:line`.
-export line_has_breakpoint :: fn(controller: DebugController, file: string, line: i32) -> bool {
-    lines :: controller.breakpoints[file] else return false
-    return lines.contains(line)
+export breakpoints_at :: fn(
+    controller: DebugController, file: string, line: i32,
+) -> (Expr | null)[*] | null {
+    lines :: controller.breakpoints[file] else return null
+    return lines[line]
+}
+
+/// Whether one of the breakpoints of a line stops the program: one without a condition, or
+/// whose condition holds. The engine asks once per line a frame enters (`enters_line`).
+///
+/// @param conditions  the condition of each (`breakpoints_at`).
+/// @param frame       reads the frame that stands there, when there is a condition.
+/// @error             the reason a condition has no answer, when no other breakpoint of the
+///                    line stops the program.
+export stops_at_breakpoint :: fn(
+    conditions: (Expr | null)[], frame: fn() -> PauseFrame,
+) -> bool | EvaluationError {
+    if conditions.any_match((c) -> c == null) {
+        return true
+    }
+    standing :: frame()
+    failed: EvaluationError | null = null
+    for condition in conditions.filter_is<Expr>() {
+        holds :: standing.holds(condition)
+        if holds is EvaluationError {
+            failed = holds
+        } else if holds {
+            return true
+        }
+    }
+    return if failed != null { failed } else { false }
 }
 
 /// Where a breakpoint asked on each of `lines` stops: that line when it holds code, else the
@@ -220,24 +246,58 @@ import "std/testing"
 no_pause :: fn(_c: PauseCtx) -> StepMode = .Continue
 no_fatal_trap :: fn(_c: PauseCtx) -> void {}
 
-mk_controller :: fn(bps: Map<string, Set<i32>>) -> DebugController = DebugController {
+mk_controller :: fn(bps: LineBreakpoints) -> DebugController = DebugController {
     .breakpoints   = bps,
     .on_pause      = no_pause,
     .on_fatal_trap = no_fatal_trap,
 }
 
-@test test_line_has_breakpoint_hit_and_miss :: fn() -> void {
-    bps :: Map<string, Set<i32>> {}
-    lines :: Set<i32> {}
-    lines.add(13)
-    lines.add(20)
-    bps["/tmp/a.vader"] = lines
-    c :: mk_controller(bps)
-    assert_eq(line_has_breakpoint(c, "/tmp/a.vader", 13), true)
-    assert_eq(line_has_breakpoint(c, "/tmp/a.vader", 20), true)
-    assert_eq(line_has_breakpoint(c, "/tmp/a.vader", 14), false)
-    // Unknown file -> no breakpoint.
-    assert_eq(line_has_breakpoint(c, "/tmp/other.vader", 13), false)
+// A frame where the only name that holds is `yes`, and `no` does not.
+frame_of_names :: fn() -> PauseFrame = PauseFrame {
+    .function_name = "f",
+    .file = "/tmp/a.vader",
+    .line = 13,
+    .locals = () -> [],
+    .evaluate = (_) -> EvaluationError { .message = "unused" },
+    .holds = (e) -> {
+        name :: if e is IdentExpr { e.name } else { "" }
+        if name == "yes" || name == "no" {
+            return name == "yes"
+        }
+        return EvaluationError { .message = "no name" }
+    },
+}
+
+// What the conditions named `names` of line 13 answer, "" for none.
+stop_with :: fn(names: string[]) -> string {
+    conditions: (Expr | null)[*]: []
+    for name in names {
+        if name == "" {
+            conditions.push(null)
+        } else {
+            conditions.push(IdentExpr { .span = empty_span(), .name, .implicit_dot = false })
+        }
+    }
+    lines :: Map<i32, (Expr | null)[*]> {}
+    lines[13] = conditions
+    breakpoints :: LineBreakpoints {}
+    breakpoints["/tmp/a.vader"] = lines
+    controller :: mk_controller(breakpoints)
+    assert(breakpoints_at(controller, "/tmp/a.vader", 14) == null, "another line")
+    assert(breakpoints_at(controller, "/tmp/b.vader", 13) == null, "another file")
+    found :: breakpoints_at(controller, "/tmp/a.vader", 13) else []
+    stops :: stops_at_breakpoint(found, frame_of_names) else return stops.message
+    return "${stops}"
+}
+
+@test
+test_a_line_stops_when_one_of_its_breakpoints_does :: fn() -> void {
+    assert_eq(stop_with([""]), "true")
+    assert_eq(stop_with(["no"]), "false")
+    assert_eq(stop_with(["no", "yes"]), "true")
+    assert_eq(stop_with(["other", ""]), "true")
+    assert_eq(stop_with(["other", "yes"]), "true")
+    assert_eq(stop_with(["other", "no"]), "no name")
 }
 
 @test test_step_should_stop_modes :: fn() -> void {

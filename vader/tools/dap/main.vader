@@ -31,6 +31,7 @@ import "std/console"
 import "std/iter"
 import "std/string"
 import "std/path"
+import "toolchain/ast"
 import "vader/core/mangle"
 import "vader/tools/lsp/protocol"
 import "vader/vm"
@@ -108,8 +109,7 @@ export run_dap_server :: fn(compile: fn(string) -> DapProgram) -> i32 {
 // The breakpoints of a session. The VM reads `lines` as it runs, so that a request made
 // during a stop reaches it.
 Breakpoints :: struct {
-    /// The lines to stop at, by absolute source file.
-    lines: Map<string, Set<i32>> = Map<string, Set<i32>> {}
+    lines: LineBreakpoints = LineBreakpoints {}
     /// The program launched, which says where there is code ; null before the launch.
     program: DapProgram | null = null
 }
@@ -122,18 +122,31 @@ place_breakpoints :: fn(bps: Breakpoints, args: JsonValue) -> JsonValue {
     path :: to_posix(get_string(get_field(args, "source"), "path"))
     requested :: items_at(args, ["breakpoints"]) else []
     asked :: requested.map((b) -> get_number(b, "line")).collect()
-    set :: Set<i32> {}
+    placed :: stopping_lines(bps.program, path, asked)
+    set :: Map<i32, (Expr | null)[*]> {}
     answers: JsonValue[*]: []
-    for line in stopping_lines(bps.program, path, asked) {
-        if line != null {
-            set.add(line)
+    for i in 0..<requested.len() {
+        condition :: condition_of(requested[i])
+        line :: placed[i]
+        if condition is EvaluationError {
+            answers.push(refused_breakpoint("condition: ${condition.message}"))
+        } else if line == null {
+            answers.push(refused_breakpoint("no code to stop at here"))
+        } else {
+            set.get_or_put_with(line, () -> []).push(condition)
+            answers.push(placed_breakpoint(line))
         }
-        answers.push(breakpoint_body(line))
     }
     bps.lines[path] = set
     body :: Map<string, JsonValue> {}
     body["breakpoints"] = JsonArray { .items = answers }
     return JsonObject { .entries = body }
+}
+
+// The condition of the breakpoint `asked`, null when it has none.
+condition_of :: fn(asked: JsonValue) -> Expr | EvaluationError | null {
+    text :: string_member(asked, "condition") else return null
+    return if text.trim() == "" { null } else { parse_expression(text) }
 }
 
 // Where the breakpoints asked on `lines` stop, nowhere in a program that does not compile.
@@ -143,15 +156,19 @@ stopping_lines :: fn(program: DapProgram | null, path: string, lines: i32[]) -> 
     return breakpoint_lines(state.bc, path, lines)
 }
 
-// A breakpoint that stops at `line`, or one that never does.
-breakpoint_body :: fn(line: i32 | null) -> JsonValue {
+// A breakpoint that stops at `line`.
+placed_breakpoint :: fn(line: i32) -> JsonValue {
     body :: Map<string, JsonValue> {}
-    body["verified"] = JsonBool(line != null)
-    if line != null {
-        body["line"] = JsonNumber(f64(line))
-    } else {
-        body["message"] = JsonString("no code to stop at here")
-    }
+    body["verified"] = JsonBool(true)
+    body["line"]     = JsonNumber(f64(line))
+    return JsonObject { .entries = body }
+}
+
+// A breakpoint that never stops, and why.
+refused_breakpoint :: fn(reason: string) -> JsonValue {
+    body :: Map<string, JsonValue> {}
+    body["verified"] = JsonBool(false)
+    body["message"]  = JsonString(reason)
     return JsonObject { .entries = body }
 }
 
@@ -183,6 +200,9 @@ run_program :: fn(argv: string[], seq_cell: i32[], bps: Breakpoints) -> void {
     // Captures `seq_cell` + `bps` by cell so mid-pause `setBreakpoints` reaches
     // the VM.
     pause :: fn(ctx: PauseCtx) -> StepMode {
+        if ctx.text != "" {
+            emit_output(seq_cell, "console", "${ctx.text}\n")
+        }
         return run_pause_loop(ctx, seq_cell, bps)
     }
     // A trap in a task ends the process with the VM still inside it, so the session
@@ -268,13 +288,12 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMo
             reference :: get_number(get_field(msg, "arguments"), "variablesReference")
             respond(seq_cell, request_seq, command, true, variables_body(view, reference))
         } else if command == "evaluate" {
-            // Hover, watch and console. An expression `evaluate_find` does not read is
-            // refused, so that the editor shows nothing.
+            // Hover, watch and console.
             args :: get_field(msg, "arguments")
             frame_id :: get_number(args, "frameId")
-            found :: evaluate_find(view, frame_id, get_string(args, "expression"))
-            if found == null {
-                respond(seq_cell, request_seq, command, false, empty_body())
+            found :: evaluate_in(view, frame_id, get_string(args, "expression"))
+            if found is EvaluationError {
+                respond(seq_cell, request_seq, command, false, error_body(found.message))
             } else {
                 respond(seq_cell, request_seq, command, true, variable_body(view, found, "result"))
             }
@@ -308,7 +327,9 @@ run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Breakpoints) -> StepMo
 // is the reference of its locals, and neither outlives the stop.
 PauseView :: struct {
     threads: PauseThread[*]
-    /// The frames shown so far, by the id of their thread.
+    /// The frames shown so far, by their id.
+    frames: Map<i32, PauseFrame> = Map<i32, PauseFrame> {}
+    /// The same, by the id of their thread.
     stacks: Map<i32, ShownFrame[*]> = Map<i32, ShownFrame[*]> {}
     /// Variables-view expansion registry: `variablesReference` -> the vars to
     /// return, a frame's locals or the children of an aggregate once expanded.
@@ -334,7 +355,9 @@ mint_reference :: fn(view: PauseView, vars: fn() -> PauseVar[*]) -> i32 {
 show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> ShownFrame[*] {
     shown: ShownFrame[*]: []
     for frame in frames {
-        shown.push(ShownFrame { .id = mint_reference(view, frame.locals), .frame })
+        id :: mint_reference(view, frame.locals)
+        view.frames[id] = frame
+        shown.push(ShownFrame { .id, .frame })
     }
     view.stacks[thread_id] = shown
     return shown
@@ -404,8 +427,9 @@ capabilities :: fn() -> JsonValue {
     m :: Map<string, JsonValue> {}
     m["supportsConfigurationDoneRequest"] = JsonBool(true)
     // Enables hover-over-a-variable (the editor sends `evaluate` with
-    // context "hover" ; we resolve bare identifiers against the frame's locals).
+    // context "hover").
     m["supportsEvaluateForHovers"]        = JsonBool(true)
+    m["supportsConditionalBreakpoints"]   = JsonBool(true)
     return JsonObject { .entries = m }
 }
 
@@ -496,49 +520,22 @@ variable_body :: fn(view: PauseView, shown: PauseVar, value_key: string) -> Json
     return JsonObject { .entries = body }
 }
 
-// What `expression` names in the frame `frame_id`: a variable, then fields and elements of
-// it (`someone.home.x`, `rows[2].name`). Null for any other expression.
-evaluate_find :: fn(view: PauseView, frame_id: i32, expression: string) -> PauseVar | null {
-    locals :: view.var_refs[frame_id] else return null
-    among := locals()
-    found: PauseVar | null = null
-    for step in access_steps(expression) {
-        if found != null {
-            children :: found.children else return null
-            among = children()
-        }
-        found = named(among, step) else return null
-    }
-    return found
+// What `expression` holds in the frame `frame_id`.
+evaluate_in :: fn(
+    view: PauseView, frame_id: i32, expression: string,
+) -> PauseVar | EvaluationError {
+    read :: parse_expression(expression) else return read
+    frame :: view.frames[frame_id] else return EvaluationError { .message = "no such frame" }
+    evaluate :: frame.evaluate
+    return evaluate(read)
 }
 
-// The names `expression` reads one after the other, an element as `[2]`.
-access_steps :: fn(expression: string) -> string[*] {
-    spaced :: expression.trim().replace_all("[", ".[")
-    return spaced.split(".").map(trim).collect()
+// The body of a refused request, whose message the client shows.
+error_body :: fn(message: string) -> JsonValue {
+    error :: Map<string, JsonValue> {}
+    error["id"]     = JsonNumber(1.0)
+    error["format"] = JsonString(message)
+    body :: Map<string, JsonValue> {}
+    body["error"] = JsonObject { .entries = error }
+    return JsonObject { .entries = body }
 }
-
-// The variable `name` of `among`, an element being looked for in the range that lists it.
-named :: fn(among: PauseVar[], name: string) -> PauseVar | null {
-    index :: element_index(name)
-    for candidate in among {
-        if candidate.name == name {
-            return candidate
-        }
-        range :: candidate.elements else continue
-        children :: candidate.children else continue
-        if index != null && index in range.first..<range.past {
-            return named(children(), name)
-        }
-    }
-    return null
-}
-
-// The index the step `[2]` reads.
-element_index :: fn(step: string) -> i64 | null {
-    if !step.starts_with("[") || !step.ends_with("]") {
-        return null
-    }
-    return parse_int(step[1..<step.len() - 1]) else null
-}
-

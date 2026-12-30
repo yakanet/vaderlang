@@ -377,7 +377,16 @@ vader test --watch lib/std
 
 `vader dap` runs a Debug Adapter Protocol server on the VM, over standard input and output. It launches a `.vader` file with the arguments of `args`, in the folder and the environment of the adapter, stops at breakpoints, steps in, over and out, shows the stack and the variables, and forwards the program's output as `output` events. VS Code starts it directly, IntelliJ through LSP4IJ.
 
-A variable shows as the source writes it, `Person { .name = "Ada", .color = .Red }`, with its type, from its declaration to the end of its block. Its fields and elements are read when it is opened; a long array opens by ranges of 100. A hover or a watch reads a variable, a field or an element (`someone.home.x`, `rows[2]`), and no other expression.
+A variable shows as the source writes it, `Person { .name = "Ada", .color = .Red }`, with its type, from its declaration to the end of its block. Its fields and elements are read when it is opened; a long array opens by ranges of 100.
+
+A hover, a watch and the condition of a breakpoint read names, fields, elements, literals, comparisons, `&&`, `||` and `!`:
+
+```
+someone.home.x
+i == 12 && someone.color != .Red
+```
+
+They run nothing of the program: a call, an arithmetic operator or an `==` a type declares is refused. A condition that has no answer, for a name out of scope say, stops the program and says why.
 
 A breakpoint on a line without code moves to the next one that has some in the same function. Outside a function the program runs, it is refused.
 

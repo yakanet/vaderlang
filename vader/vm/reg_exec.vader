@@ -49,8 +49,9 @@ DebugSession :: struct {
     controller: DebugController
     /// The id the debugger knows the thread by.
     thread_id: i32
-    /// The line of the last `Line` op, so a line stops once, at its first op.
-    last_line: i32 = -1
+    /// The line each frame stands on, the outermost first, so that a line stops once, at
+    /// its first op, whatever it calls.
+    lines: i32[*] = []
     /// How to resume after the last stop, and the frame depth it was taken at.
     step_mode:  StepMode = .Continue
     step_depth: i32 = 0
@@ -1272,22 +1273,51 @@ unwind :: fn(state: VmState, code: RegModule, m: RegMachine, is_comptime: bool) 
     }
 }
 
+// Whether the frame on top, `depth` deep, enters `line`, and is not at a later op of the
+// line it stands on.
+enters_line :: fn(session: DebugSession, line: i32, depth: i64) -> bool {
+    for session.lines.len() > depth {
+        session.lines.drop_last()
+    }
+    for session.lines.len() < depth {
+        session.lines.push(0)
+    }
+    if session.lines[depth - 1] == line {
+        return false
+    }
+    session.lines[depth - 1] = line
+    return true
+}
+
 // The `Line` op at `pc`: stop when its source line carries a breakpoint or ends
-// the step in progress: at the line's first op only.
+// the step in progress: at the line's first op, or where a step comes back to the caller.
 stop_at_line :: fn(state: VmState, m: RegMachine, session: DebugSession, f: RegFunction, pc: i64, depth: i64) -> void {
     position :: state.bc.functions[f.index].debug[f.origin[pc]] else return
-    if position.line == session.last_line {
+    here :: i32(depth)
+    entered :: session.enters_line(position.line, depth)
+    if !entered && (session.step_mode == .Continue || here >= session.step_depth) {
         return
     }
-    session.last_line = position.line
-    here :: i32(depth)
-    breakpoint :: line_has_breakpoint(session.controller, position.file, position.line)
+    conditions :: if entered {
+        breakpoints_at(session.controller, position.file, position.line)
+    } else {
+        null
+    }
+    stops :: if conditions != null {
+        stops_at_breakpoint(conditions, () -> frame_at(state, m, depth - 1, pc, depth))
+    } else {
+        false
+    }
+    // A condition without an answer stops too: to run past it would hide the mistake.
+    breakpoint :: stops is EvaluationError || stops
     if !breakpoint && !step_should_stop(session.step_mode, session.step_depth, here) {
         return
     }
     reason :: if breakpoint { "breakpoint" } else { "step" }
+    text :: if stops is EvaluationError { "condition: ${stops.message}" } else { "" }
     session.step_mode = session.controller.on_pause(PauseCtx {
         .reason,
+        .text,
         .thread_id = session.thread_id,
         .frames    = call_stack(state, m, pc, depth),
         .threads   = debugged_threads(state),
@@ -1311,15 +1341,20 @@ call_stack :: fn(state: VmState, m: RegMachine, pc: i64, depth: i64) -> PauseFra
     k := depth
     for k > 0 {
         k -= 1
-        code :: m.frame_code[k]
-        at :: standing_at(m, k, pc, depth)
-        slots: Value[*]: []
-        for s in 0..<code.slots {
-            slots.push(register_value(m, m.frame_base[k] + s))
-        }
-        frames.push(pause_frame(state.bc, state.bc.functions[code.index], slots, code.origin[at]))
+        frames.push(frame_at(state, m, k, pc, depth))
     }
     return frames
+}
+
+// Frame `k` of that stack.
+frame_at :: fn(state: VmState, m: RegMachine, k: i64, pc: i64, depth: i64) -> PauseFrame {
+    code :: m.frame_code[k]
+    at :: standing_at(m, k, pc, depth)
+    slots: Value[*]: []
+    for s in 0..<code.slots {
+        slots.push(register_value(m, m.frame_base[k] + s))
+    }
+    return pause_frame(state.bc, state.bc.functions[code.index], slots, code.origin[at])
 }
 
 // The op frame `k` stands at when the frame on top, `depth` deep, stands at `pc`:

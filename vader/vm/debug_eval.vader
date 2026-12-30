@@ -1,0 +1,388 @@
+// vader/vm/debug_eval: the expressions a debugger reads at a stop, for a hover, a watch or
+// the condition of a breakpoint.
+//
+// They run nothing of the program: a name, its fields and its elements, literals,
+// comparisons, `&&`, `||` and `!`.
+
+module "vader/vm"
+
+import "std/collections"
+import "toolchain/ast"
+import "vader/core/types"
+
+/// Why an expression has no value at a stop.
+export EvaluationError :: struct { message: string }
+
+EvaluationError implements Error -> self.message
+
+// A value of the program or of a literal, with its type in the source.
+TypedValue :: struct {
+    value: Value
+    type: Type
+}
+
+// `.Red` or `Color.Red`, whose enum the other side of a comparison gives.
+VariantName :: struct {
+    name: string
+    /// The enum as written, `""` for `.Red`.
+    enum_name: string = ""
+}
+
+// What `e` holds in `scope`.
+evaluated :: fn(scope: FrameScope, e: Expr) -> TypedValue | EvaluationError {
+    found :: scope.operand(e) else return found
+    if found is VariantName {
+        if found.enum_name != "" {
+            return unknown_name(found.enum_name)
+        }
+        return lone_variant(found)
+    }
+    return found
+}
+
+// Whether the condition `e` holds in `scope`.
+condition_holds :: fn(scope: FrameScope, e: Expr) -> bool | EvaluationError {
+    found :: scope.evaluated(e) else return found
+    held :: representation_of(found.value)
+    if held is BoolVal {
+        return bool(held)
+    }
+    return EvaluationError { .message = "expected `bool`, got ${described(found)}" }
+}
+
+operand :: fn(
+    scope: FrameScope,
+    e: Expr,
+) -> TypedValue | VariantName | EvaluationError {
+    // @partial: what is not listed would run code, or needs the typecheck.
+    return @partial match e {
+        is IdentExpr      -> value_in_scope(scope, e.name)
+        is FieldExpr      -> scope.field_of(e)
+        is IndexExpr      -> scope.element_of(e)
+        is DotVariantExpr -> VariantName { .name = e.variant }
+        is UnaryExpr      -> scope.negated(e)
+        is BinaryExpr     -> scope.combined(e)
+        is IntLitExpr     -> TypedValue {
+            .value = I64Val(int_literal_value(e)),
+            .type = if e.negative { TY_I64 } else { mk_primitive("u64") },
+        }
+        is FloatLitExpr   -> TypedValue { .value = F64Val(e.value), .type = TY_F64 }
+        is CharLitExpr    -> TypedValue { .value = CharVal(char(e.value)), .type = TY_CHAR }
+        is BoolLitExpr    -> truth(e.value)
+        is NullLitExpr    -> TypedValue { .value = NullVal {}, .type = TY_NULL }
+        is StringLitExpr  -> text_value(e)
+        _                 -> not_evaluated()
+    }
+}
+
+truth :: fn(b: bool) -> TypedValue = TypedValue { .value = BoolVal(b), .type = TY_BOOL }
+
+text_value :: fn(e: Expr) -> TypedValue | EvaluationError {
+    text :: string_literal_text(e) else return EvaluationError {
+        .message = "a text read by the debugger holds no `\${}`",
+    }
+    return TypedValue { .value = StringVal(text), .type = TY_STRING }
+}
+
+unknown_name :: fn(name: string) -> EvaluationError =
+    EvaluationError { .message = "no name `${name}` in scope here" }
+
+not_evaluated :: fn() -> EvaluationError = EvaluationError {
+    .message = "the debugger reads names, fields, elements, literals, comparisons, `&&`, `||`, `!`",
+}
+
+lone_variant :: fn(variant: VariantName) -> EvaluationError =
+    EvaluationError { .message = "`.${variant.name}` has a value only beside an enum" }
+
+value_in_scope :: fn(scope: FrameScope, name: string) -> TypedValue | EvaluationError {
+    found :: scope.names[name] else return unknown_name(name)
+    return found
+}
+
+// What `found` is, for a message.
+described :: fn(found: TypedValue) -> string {
+    if representation_of(found.value) is NullVal {
+        return "`null`"
+    }
+    type :: shown_type(found.type)
+    return if type == "" { "a value of an unknown type" } else { "`${type}`" }
+}
+
+// ---- fields and elements --------------------------------------------------
+
+field_of :: fn(
+    scope: FrameScope,
+    e: FieldExpr,
+) -> TypedValue | VariantName | EvaluationError {
+    target :: e.target
+    if target is IdentExpr && scope.names[target.name] == null {
+        return VariantName { .name = e.field, .enum_name = target.name }
+    }
+    owner :: scope.evaluated(target) else return owner
+    view :: scope.view
+    held :: view.as_held(owner).value
+    type :: strip_distinct(view.as_held(owner).type)
+    if held is StructVal {
+        for i in 0..<held.fields.len() {
+            if view.child_name(held, type, i) == e.field {
+                return TypedValue {
+                    .value = held.fields[i],
+                    .type = view.child_type(held, type, i),
+                }
+            }
+        }
+    }
+    return EvaluationError { .message = "no field `${e.field}` on ${described(owner)}" }
+}
+
+element_of :: fn(scope: FrameScope, e: IndexExpr) -> TypedValue | EvaluationError {
+    owner :: scope.evaluated(e.target) else return owner
+    held :: scope.view.as_held(owner)
+    count :: listed_count(held.value) else return EvaluationError {
+        .message = "${described(owner)} has no element",
+    }
+    at :: scope.evaluated(e.index) else return at
+    index :: whole_number(scope.view.as_held(at)) else return EvaluationError {
+        .message = "expected an integer index, got ${described(at)}",
+    }
+    if index.negative || index.magnitude >= u64(count) {
+        return EvaluationError { .message = "index outside the ${count} elements" }
+    }
+    return TypedValue {
+        .value = listed_at(held.value, i64(index.magnitude)),
+        .type = listed_type(held.value, held.type),
+    }
+}
+
+// ---- operators ------------------------------------------------------------
+
+negated :: fn(scope: FrameScope, e: UnaryExpr) -> TypedValue | EvaluationError {
+    if e.op != .Not {
+        return not_evaluated()
+    }
+    holds :: scope.condition_holds(e.operand) else return holds
+    return truth(!holds)
+}
+
+combined :: fn(scope: FrameScope, e: BinaryExpr) -> TypedValue | EvaluationError {
+    if e.op == .And || e.op == .Or {
+        left :: scope.condition_holds(e.left) else return left
+        if left == (e.op == .Or) {
+            return truth(left)
+        }
+        right :: scope.condition_holds(e.right) else return right
+        return truth(right)
+    }
+    if e.op !in COMPARISONS {
+        return not_evaluated()
+    }
+    left :: scope.operand(e.left) else return left
+    right :: scope.operand(e.right) else return right
+    holds :: scope.view.compared(e.op, left, right) else return holds
+    return truth(holds)
+}
+
+COMPARISONS: BinaryOp[]: [.Eq, .Neq, .Lt, .Lte, .Gt, .Gte]
+
+compared :: fn(
+    view: ValueView,
+    op: BinaryOp,
+    left: TypedValue | VariantName,
+    right: TypedValue | VariantName,
+) -> bool | EvaluationError {
+    if left is VariantName {
+        if right is VariantName {
+            return lone_variant(left)
+        }
+        return view.compared_to_variant(op, right, left)
+    }
+    if right is VariantName {
+        return view.compared_to_variant(op, left, right)
+    }
+    is_equality :: op == .Eq || op == .Neq
+    a :: view.as_held(left)
+    b :: view.as_held(right)
+    if is_equality {
+        same :: same_value(a, b)
+        if same != null {
+            return same == (op == .Eq)
+        }
+    }
+    order :: order_of(a, b)
+    if order != null {
+        return holds_in(op, order)
+    }
+    // A union or a trait value that holds something of another kind.
+    is_open_side :: is_open(left.type) || is_open(right.type)
+    if is_equality && is_open_side && describe_value_tag(a.value) != describe_value_tag(b.value) {
+        return op == .Neq
+    }
+    kinds :: "${described(left)} and ${described(right)}"
+    return EvaluationError {
+        .message = "`${binary_op_symbol(op)}` does not compare ${kinds} here",
+    }
+}
+
+compared_to_variant :: fn(
+    view: ValueView,
+    op: BinaryOp,
+    value: TypedValue,
+    variant: VariantName,
+) -> bool | EvaluationError {
+    if op != .Eq && op != .Neq {
+        return EvaluationError {
+            .message = "`${binary_op_symbol(op)}` does not compare variants here",
+        }
+    }
+    held :: view.as_held(value)
+    type :: held.type
+    if type !is EnumType {
+        // A union that holds something else now.
+        if held.value is NullVal || is_open(value.type) {
+            return op == .Neq
+        }
+        return EvaluationError { .message = "${described(value)} is no enum" }
+    }
+    if variant.enum_name != "" && variant.enum_name != type.symbol.name {
+        return EvaluationError {
+            .message = "expected a `${type.symbol.name}`, got a `${variant.enum_name}`",
+        }
+    }
+    wanted :: type.indices[variant.name] else return EvaluationError {
+        .message = "no variant `${variant.name}` in `${type.symbol.name}`",
+    }
+    return (stored_integer(held.value) == wanted) == (op == .Eq)
+}
+
+// The integer the VM holds an enum as.
+stored_integer :: fn(held: Value) -> i64 | null {
+    stored :: read_i64(held, 0, "enum") else return null
+    return i64(stored)
+}
+
+// Whether two values that are not ordered are equal: `null`, `bool` and enums. Null for any
+// other pair.
+same_value :: fn(left: TypedValue, right: TypedValue) -> bool | null {
+    a :: left.value
+    b :: right.value
+    if a is NullVal || b is NullVal {
+        return a is NullVal && b is NullVal
+    }
+    if a is BoolVal && b is BoolVal {
+        return bool(a) == bool(b)
+    }
+    first :: left.type
+    second :: right.type
+    if first is EnumType && second is EnumType && first.symbol.id == second.symbol.id {
+        return stored_integer(a) == stored_integer(b)
+    }
+    return null
+}
+
+// How two values compare. `Unordered` is a NaN beside any number.
+ValueOrder :: enum { Less, Equal, Greater, Unordered }
+
+holds_in :: fn(op: BinaryOp, order: ValueOrder) -> bool {
+    // @partial: the operators of `COMPARISONS`.
+    return @partial match op {
+        .Eq  -> order == .Equal
+        .Neq -> order != .Equal
+        .Lt  -> order == .Less
+        .Lte -> order == .Less || order == .Equal
+        .Gt  -> order == .Greater
+        .Gte -> order == .Greater || order == .Equal
+        _    -> false
+    }
+}
+
+// How two numbers, two `char`s or two texts compare ; null for anything else.
+order_of :: fn(left: TypedValue, right: TypedValue) -> ValueOrder | null {
+    a :: left.value
+    b :: right.value
+    if a is StringVal && b is StringVal {
+        return order_between(string(a), string(b))
+    }
+    first :: whole_number(left)
+    second :: whole_number(right)
+    if first != null && second != null {
+        return order_of_whole(first, second)
+    }
+    x :: real_number(a, first) else return null
+    y :: real_number(b, second) else return null
+    if x < y  { return .Less }
+    if x > y  { return .Greater }
+    if x == y { return .Equal }
+    return .Unordered
+}
+
+// `found` out of its union or its trait value, at the type it holds now.
+as_held :: fn(view: ValueView, found: TypedValue) -> TypedValue = TypedValue {
+    .value = representation_of(found.value),
+    .type = view.type_held(found.value, found.type),
+}
+
+order_between :: fn<T: Comparable>(a: T, b: T) -> ValueOrder {
+    if a < b {
+        return .Less
+    }
+    return if a > b { .Greater } else { .Equal }
+}
+
+// An integer of any width and sign.
+WholeNumber :: struct {
+    negative: bool
+    magnitude: u64
+}
+
+order_of_whole :: fn(a: WholeNumber, b: WholeNumber) -> ValueOrder {
+    if a.negative != b.negative {
+        return if a.negative { .Less } else { .Greater }
+    }
+    if a.negative {
+        return order_between(b.magnitude, a.magnitude)
+    }
+    return order_between(a.magnitude, b.magnitude)
+}
+
+// The integer `found` holds, a `char` as its codepoint ; null for anything else.
+whole_number :: fn(found: TypedValue) -> WholeNumber | null {
+    type :: strip_distinct(found.type)
+    held :: found.value
+    if type is EnumType {
+        return null
+    }
+    // @partial: nothing else holds an integer.
+    return @partial match held {
+        is CharVal -> WholeNumber { .negative = false, .magnitude = u64(u32(char(held))) }
+        is I32Val  -> if is_unsigned(type) {
+            WholeNumber { .negative = false, .magnitude = u64(u32(held)) }
+        } else {
+            signed_number(i64(i32(held)))
+        }
+        is I64Val  -> if is_unsigned(type) {
+            WholeNumber { .negative = false, .magnitude = u64(held) }
+        } else {
+            signed_number(i64(held))
+        }
+        _          -> null
+    }
+}
+
+signed_number :: fn(n: i64) -> WholeNumber {
+    if n < 0 {
+        return WholeNumber { .negative = true, .magnitude = u64(0 -% n) }
+    }
+    return WholeNumber { .negative = false, .magnitude = u64(n) }
+}
+
+// The number `held` holds, already read as `whole` when it is an integer.
+real_number :: fn(held: Value, whole: WholeNumber | null) -> f64 | null {
+    if held is F64Val {
+        return f64(held)
+    }
+    if whole == null {
+        return null
+    }
+    magnitude :: f64(whole.magnitude)
+    return if whole.negative { -magnitude } else { magnitude }
+}

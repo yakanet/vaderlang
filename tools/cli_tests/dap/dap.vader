@@ -34,8 +34,8 @@ hover :: fn(expression: string, frame: i64) -> string =
     """{"expression":${quoted(expression)},"frameId":${frame},"context":"hover"}"""
 
 // What the adapter sent over a session on `source`, the program of a fresh
-// folder `name` tells apart, stopping at `lines`, with `during` sent once the
-// program runs: the command of each request, then the JSON of its arguments.
+// folder `name` tells apart, stopping at `lines` when `condition` holds, with
+// `during` sent once the program runs: the command of each request, then the JSON of its arguments.
 // `aborts` when a signal ends the adapter once it has closed the session ; `args`
 // are the arguments of the program.
 debug :: fn(
@@ -45,9 +45,13 @@ debug :: fn(
     during: [string, string][],
     aborts: bool = false,
     args: string[] = [],
+    condition: string = "",
 ) -> JsonValue[*] {
     program :: scratch_source("dap_${name}", source)
-    breakpoints :: lines.map((line) -> """{"line":${line}}""").collect().join(",")
+    breakpoints :: lines
+        .map((line) -> """{"line":${line},"condition":${quoted(condition)}}""")
+        .collect()
+        .join(",")
     placed :: """{"source":{"path":${quoted(program)}},"breakpoints":[${breakpoints}]}"""
     given :: args.map(quoted).collect().join(",")
     sent: string[*]: [
@@ -373,6 +377,109 @@ test_a_breakpoint_moves_to_the_next_line_with_code_of_its_function :: fn() -> vo
     assert_eq(int_at(stack_of(response_to(frames, "stackTrace"))[0], ["line"]), 12)
 }
 
+// A program whose lines call functions of one line, one of them recursive.
+CALLS :: r"""
+    module "snippet"
+
+    import "std/console"
+
+    twice :: fn(n: i64) -> i64 = n * 2
+
+    down :: fn(n: i64) -> i64 = if n == 0 { 0 } else { down(n - 1) }
+
+    main :: fn() -> i32 {
+        a :: twice(1) + twice(2)
+        println("${a} ${twice(a)}")
+        println("${down(3)}")
+        return 0
+    }
+    """
+
+@test
+test_a_line_stops_once_each_time_a_call_enters_it :: fn() -> void {
+    stops_at :: fn(line: i64) {
+        resume: [string, string][]: [["continue", on_thread(1)]] * 8
+        return events_named(debug("calls", CALLS, [line], resume), "stopped").len()
+    }
+    assert_eq(stops_at(10), 1)
+    assert_eq(stops_at(11), 1)
+    assert_eq(stops_at(5), 3)
+    assert_eq(stops_at(7), 4)
+}
+
+@test
+test_steps_leave_a_line_with_calls_at_once_and_come_back_to_the_caller :: fn() -> void {
+    steps: [string, string][]: [
+        ["stepIn", on_thread(1)],
+        ["stepOut", on_thread(1)],
+        ["next", on_thread(1)],
+        ["next", on_thread(1)],
+    ]
+    during: [string, string][*]: []
+    for step in steps {
+        during.push(step)
+        during.push(["stackTrace", on_thread(1)])
+    }
+    during.push(["continue", on_thread(1)])
+    frames :: debug("calls_steps", CALLS, [10], during)
+    lines :: responses_to(frames, "stackTrace")
+        .map((t) -> "${name_of(stack_of(t)[0])}:${int_at(stack_of(t)[0], ["line"])}")
+        .collect()
+    assert_eq(lines.join(" "), "twice:5 main:10 main:11 main:12")
+}
+
+// A program whose loop holds a text, then a number, then nothing.
+CONDITIONS :: r"""
+    module "snippet"
+
+    import "std/console"
+
+    Color :: enum { Red, Green }
+
+    main :: fn() -> i32 {
+        held: (string | i64 | null)[]: ["a", 7, null]
+        for i in 0..<3 {
+            value :: held[i]
+            color: Color: if i == 1 { .Green } else { .Red }
+            println("${i} ${value == null} ${color == .Red}")
+        }
+        return 0
+    }
+    """
+
+// How often line 12 of `CONDITIONS` stops under `condition`, and what the first stop says.
+stops_under :: fn(condition: string) -> string {
+    resume: [string, string][]: [["continue", on_thread(1)]] * 3
+    frames :: debug("conditions", CONDITIONS, [12], resume, condition = condition)
+    stops :: events_named(frames, "stopped")
+    answered :: array_at(response_to(frames, "setBreakpoints"), ["body", "breakpoints"])
+    refused :: string_member(answered[0], "message") else ""
+    if stops.is_empty() {
+        return "0 ${refused}"
+    }
+    return "${stops.len()} ${body_text(stops[0], "text")}".trim()
+}
+
+@test
+test_a_breakpoint_stops_only_where_its_condition_holds :: fn() -> void {
+    assert_eq(stops_under(""), "3")
+    assert_eq(stops_under("i == 1"), "1")
+    assert_eq(stops_under("i != 1 && !(i > 1)"), "1")
+    assert_eq(stops_under("color == .Red || i == 1"), "3")
+    // The union holds another variant on the other turns.
+    assert_eq(stops_under("value == 7"), "1")
+    assert_eq(stops_under("value == \"a\""), "1")
+    assert_eq(stops_under("value != null"), "2")
+}
+
+@test
+test_a_condition_without_an_answer_stops_and_says_why :: fn() -> void {
+    assert_eq(stops_under("j == 1"), "3 condition: no name `j` in scope here")
+    assert_eq(stops_under("i"), "3 condition: expected `bool`, got `i32`")
+    // One that is no expression is refused at once.
+    assert_eq(stops_under("i =="), "0 condition: expected an expression: got end of file")
+}
+
 // ---- values ---------------------------------------------------------------
 
 // What the first stop at `line` of `source` shows of the variables of its innermost frame,
@@ -448,6 +555,80 @@ test_a_value_shows_as_its_source_writes_it :: fn() -> void {
         "refused",
     ].join("\n")
     assert_eq(shown, expected)
+}
+
+@test
+test_a_buffer_shows_its_bytes_as_a_text_or_as_numbers :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        main :: fn() -> i32 {
+            text :: new_byte_buffer(12)
+            end :: text.write_string_at(0, "1.5, é")
+            raw :: new_byte_buffer(3)
+            raw.store_u8(0, 255)
+            println("${end}")
+            return 0
+        }
+        """
+    shown :: shown_at("buffer", source, 10, ["raw[0]", "text[1] == '.'", "raw[3]"])
+    expected :: [
+        r"""text = Buffer(12) "1.5, é": Buffer""",
+        "end = 7: i64",
+        "raw = Buffer(3) [255, 0, 0]: Buffer",
+        "255",
+        "true",
+        "refused",
+    ].join("\n")
+    assert_eq(shown, expected)
+}
+
+@test
+test_an_expression_compares_what_the_program_holds :: fn() -> void {
+    source :: r"""
+        module "snippet"
+
+        import "std/console"
+
+        Color :: enum { Red, Green }
+        Meters :: f64
+        Person :: struct { name: string, color: Color }
+
+        main :: fn() -> i32 {
+            someone :: Person { .name = "Ada", .color = .Green }
+            big: u64: 18446744073709551615
+            low: i8: -3
+            letter :: 'x'
+            far :: Meters(2.5)
+            rows: i64[][]: [[1, 2], [3]]
+            println("${someone.name} ${big} ${low} ${letter} ${f64(far)} ${rows.len()}")
+            return 0
+        }
+        """
+    asked: string[]: [
+        "someone.name == \"Ada\"",
+        "someone.color == Color.Green",
+        "someone.color == .Blue",
+        "big == 18446744073709551615",
+        "low < big",
+        "low == -3",
+        "letter >= 'x'",
+        "far > 2 && far < 2.6",
+        "rows[1][0] == 3",
+        "rows[low]",
+        "far == low",
+        "someone.name < 3",
+        "missing || true",
+        "true || missing",
+        "rows.len()",
+    ]
+    expected :: """
+        true true refused true true true true true true refused false refused refused true refused
+        """
+    shown :: shown_at("expressions", source, 16, asked).split("\n")
+    assert_eq(shown[shown.len() - asked.len()..<shown.len()].join(" "), expected.trim())
 }
 
 @test

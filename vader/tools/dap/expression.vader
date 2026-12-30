@@ -1,0 +1,38 @@
+// vader/tools/dap/expression: what a client writes in a hover, a watch or a condition.
+
+module "vader/tools/dap"
+
+import "std/collections"
+import "toolchain/ast"
+import "toolchain/parser"
+import "vader/vm"
+
+// The expression `text` writes, read as the value of a constant.
+parse_expression :: fn(text: string) -> Expr | EvaluationError {
+    parsed :: parse_source("module \"debugger\"\nvalue :: ${text}", "<debugger>")
+    wrong :: parsed.errors.first()
+    if wrong != null {
+        return EvaluationError { .message = "${wrong.code.message}: ${wrong.detail}" }
+    }
+    decls :: parsed.program.decls
+    if decls.len() == 1 {
+        value :: decls[0]
+        if value is ConstDecl {
+            return value.value
+        }
+    }
+    return EvaluationError { .message = "expected one expression" }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_an_expression_is_read_alone :: fn() -> void {
+    assert(parse_expression("a.b[1] == .Red && !done") is BinaryExpr, "a condition")
+    assert(parse_expression("someone") is IdentExpr, "a name")
+    assert(parse_expression("a ==") is EvaluationError, "a missing operand")
+    assert(parse_expression("a\nb :: 2") is EvaluationError, "two declarations")
+    assert(parse_expression("") is EvaluationError, "nothing")
+}
