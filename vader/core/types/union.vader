@@ -222,7 +222,7 @@ erase_union :: fn(u: UnionType) -> Type {
     return UnionType { .variants = erase_ranges_each(u.variants) }
 }
 
-erase_ranges_each :: fn(types: Type[]) -> Type[*] {
+erase_ranges_each :: fn(types: Type[]) -> Type[] {
     out: Type[*]: []
     for t in types {
         out.push(erase_ranges(t))
@@ -259,7 +259,7 @@ export laid_out_unions :: fn(t: Type) -> Type {
     }
 }
 
-laid_out_unions_each :: fn(types: Type[]) -> Type[*] {
+laid_out_unions_each :: fn(types: Type[]) -> Type[] {
     out: Type[*]: []
     for t in types {
         out.push(laid_out_unions(t))
@@ -398,7 +398,7 @@ export types_overlap :: fn(a: Type, b: Type) -> bool {
 ///
 /// @param a  one type.
 /// @param b  the other.
-export common_structs :: fn(a: Type, b: Type) -> StructType[*] {
+export common_structs :: fn(a: Type, b: Type) -> StructType[] {
     common: StructType[*]: []
     on_a: StructType[*]: []
     collect_structs(a, on_a)
@@ -471,7 +471,7 @@ export compares_with :: fn(a: Type, b: Type) -> bool =
 ///
 /// @param left   one operand's type.
 /// @param right  the other operand's type.
-export compared_pairs :: fn(left: Type, right: Type) -> [Type, Type][*] {
+export compared_pairs :: fn(left: Type, right: Type) -> [Type, Type][] {
     out: [Type, Type][*]: []
     for l in union_variants(left) else [left] {
         for r in union_variants(right) else [right] {

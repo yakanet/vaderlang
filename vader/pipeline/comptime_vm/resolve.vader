@@ -183,7 +183,7 @@ bake_decl :: fn(
     evaluated: Ct.EvaluatedProject,
     by_callee: Map<string, Ct.VmRequiredDecl>,
     diags: Diagnostic[*],
-) -> string[*] {
+) -> string[] {
     // A `@comptime` value is evaluated in the folder of the file declaring it,
     // so a relative path it reads names a file beside that file, wherever the
     // compiler was started.
@@ -234,7 +234,7 @@ bake_decl :: fn(
 reentered_callees :: fn(
     frames: string[],
     by_callee: Map<string, Ct.VmRequiredDecl>,
-) -> string[*] | null {
+) -> string[] | null {
     first_frame :: Map<string, i64> {}
     for k in 0..<frames.len() {
         if frames[k] !in by_callee {
@@ -296,7 +296,7 @@ stage_to_cfg :: fn(
 
 // The callees of the `pending` decls that only a decorator reads: no use site
 // inlines their call, so the staging keeps them by itself.
-read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[]) -> i64[*] =
+read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[]) -> i64[] =
     pending.filter((v) -> v.read_at_compile_time).map((v) -> v.callee_decl_id).collect()
 
 // The mangles of the staged functions the nodes `decl_ids` declare.

@@ -31,10 +31,10 @@ c_string :: fn(address: i64) -> string = string_at_address(address)
 // The `length` bytes C holds at `address`, which is not NULL when `length` is
 // positive.
 @target
-c_bytes :: fn(address: i64, length: i64) -> u8[*] = panic("c_bytes: this host holds no C memory")
+c_bytes :: fn(address: i64, length: i64) -> u8[] = panic("c_bytes: this host holds no C memory")
 
 @target(.Linux, .Darwin, .Windows)
-c_bytes :: fn(address: i64, length: i64) -> u8[*] {
+c_bytes :: fn(address: i64, length: i64) -> u8[] {
     bytes: u8[*]: [0] * length
     copy_bytes_at(bytes, address, length)
     return bytes

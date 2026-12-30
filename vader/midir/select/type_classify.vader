@@ -496,7 +496,7 @@ instance_of :: fn(t: Type) -> Type {
     return instance_type(t)
 }
 
-intern_test_types :: fn() -> Type[*] {
+intern_test_types :: fn() -> Type[] {
     apple :: mk_struct(intern_test_symbol(9201, "Apple"), [])
     banana :: mk_struct(intern_test_symbol(9202, "Banana"), [])
     named_apple :: mk_distinct(intern_test_symbol(9203, "NamedApple"), apple)

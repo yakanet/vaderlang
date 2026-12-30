@@ -78,7 +78,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
 // text that was published, nor when the request asks for other kinds.
 quick_fixes :: fn(
     state: ServerState, uri: string, params: JsonValue, text: string, li: LineIndex,
-) -> JsonValue[*] {
+) -> JsonValue[] {
     out: JsonValue[*]: []
     if uri in state.dirty || !asks_for(params, "quickfix") {
         return out

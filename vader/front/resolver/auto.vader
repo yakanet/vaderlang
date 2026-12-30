@@ -133,7 +133,7 @@ AskedTrait :: struct {
 is_written_out :: fn(name: string) -> bool = name in AUTO_TRAITS
 
 // The traits `marker` names, each once ; anything else it holds is reported.
-traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[*] {
+traits_of :: fn(out: AutoImpls, marker: AST.Decorator) -> AskedTrait[] {
     asked: AskedTrait[*]: []
     if marker.args.is_empty() {
         out.refuse(marker.span, "name the traits to implement: `@auto(${AUTO_TRAITS.join(", ")})`")
@@ -215,7 +215,7 @@ fields_of :: fn(
     out: AutoImpls,
     d: AST.StructDecl,
     structs: AST.StructDecl[],
-) -> AST.StructField[*] | null {
+) -> AST.StructField[] | null {
     unread: AST.StructSpread[*]: []
     fields :: AST.held_fields(d, structs, unread)
     for spread in unread {

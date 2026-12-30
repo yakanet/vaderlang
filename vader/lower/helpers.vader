@@ -133,7 +133,7 @@ lower_call_args :: fn(
 /// @param ctx       the fn-body context.
 /// @param operands  the expressions, in the order the source evaluates them.
 /// @return          each one lowered, in the same order.
-lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[]) -> LoweredExpr[*] {
+lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[]) -> LoweredExpr[] {
     out: LoweredExpr[*]: []
     for operand in operands {
         out.push(lower_expr(ctx, operand))
@@ -296,7 +296,7 @@ cell_aware_let :: fn(
 // slot) or, for a capture that lives in a cell, that cell. Computed once per
 // closure, so the env literal that writes a field and the lifted body that reads it
 // agree.
-env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[*] {
+env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[] {
     slots: EnvSlot[*]: []
     for i in 0..<captures.len() {
         symbol :: captures[i].symbol

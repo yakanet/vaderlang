@@ -465,7 +465,7 @@ names_running_process :: fn(info: bc.BcImport) -> bool = bc.library_name(info) =
 // The shared libraries the symbol of `info` is looked up in, in turn: the one
 // its library's `name` opens, then each other one `system` lists, by name or as
 // a framework.
-shared_libraries :: fn(info: bc.BcImport) -> string[*] {
+shared_libraries :: fn(info: bc.BcImport) -> string[] {
     names: string[*]: [bc.library_name(info)]
     library :: info.library else return names
     for entry in library.system {

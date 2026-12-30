@@ -377,7 +377,7 @@ holds_yield :: fn(e: LoweredExpr) -> bool {
 // The operands of `e`, in the order they are evaluated. `with_operands` puts
 // them back: both list every operand of every form, so a form added later
 // breaks the build here instead of losing its operands to the rewrite.
-operands_of :: fn(e: LoweredExpr) -> LoweredExpr[*] = match e {
+operands_of :: fn(e: LoweredExpr) -> LoweredExpr[] = match e {
     is LoweredCall -> prepended(e.callee, e.args)
     is LoweredVirtualCall -> prepended(e.receiver, e.args)
     is LoweredIntrinsicCall -> e.args
@@ -431,7 +431,7 @@ with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[*]) -> LoweredExpr = match 
     is LoweredUnreachable | LoweredGlobalGet -> e
 }
 
-prepended :: fn(first: LoweredExpr, rest: LoweredExpr[]) -> LoweredExpr[*] {
+prepended :: fn(first: LoweredExpr, rest: LoweredExpr[]) -> LoweredExpr[] {
     out: LoweredExpr[*]: [first]
     for e in rest {
         out.push(e)
@@ -439,7 +439,7 @@ prepended :: fn(first: LoweredExpr, rest: LoweredExpr[]) -> LoweredExpr[*] {
     return out
 }
 
-field_values :: fn(fields: LoweredStructLitField[]) -> LoweredExpr[*] {
+field_values :: fn(fields: LoweredStructLitField[]) -> LoweredExpr[] {
     out: LoweredExpr[*]: []
     for f in fields {
         out.push(f.value)

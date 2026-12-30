@@ -82,7 +82,7 @@ check_seeded_stage :: fn(
 
 // The modules of `stage` in the order they are typed: the entry first, then the
 // order of `project.modules`.
-stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[*] {
+stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[] {
     out: string[*]: []
     if project.entry in project.modules && (stage == null || project.entry in stage) {
         out.push(project.entry)

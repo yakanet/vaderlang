@@ -206,7 +206,7 @@ descriptor_arg :: fn(call: WitCall, i: i64) -> WasiFs.Descriptor | Trap {
 }
 
 // The flags the argument `i` is, in the order WIT declares them.
-flags_arg :: fn(call: WitCall, i: i64) -> bool[*] | Trap {
+flags_arg :: fn(call: WitCall, i: i64) -> bool[] | Trap {
     label :: call.arg_label(i)
     flags :: read_struct(call.arg(i), call.at_pc, label) else return flags
     out: bool[*]: []

@@ -327,7 +327,7 @@ indent_width :: fn(line: string) -> i64 {
 
 // Source-visible decls only : drops what the parser writes for a `@comptime`
 // (`is_comptime_made`). Every other decl passes through in order.
-emittable_decls :: fn(decls: p.Decl[]) -> p.Decl[*] =
+emittable_decls :: fn(decls: p.Decl[]) -> p.Decl[] =
     decls.filter((d) -> !p.is_comptime_made(d)).collect()
 
 export emit_program :: fn(self: Printer, prog: p.Program) -> string {
@@ -474,7 +474,7 @@ decls_in_same_group :: fn(prev: p.Decl, cur: p.Decl) -> bool {
 // get `0`, which disables padding. Groups extending across two or more
 // decls all see the same width (the max name length in the group) so
 // every name in the group aligns to the same column.
-compute_decl_alignment_widths :: fn(decls: p.Decl[]) -> i64[*] {
+compute_decl_alignment_widths :: fn(decls: p.Decl[]) -> i64[] {
     out: i64[*]: []
     i: i64 = 0
     for i < decls.len() {
@@ -656,7 +656,7 @@ emit_fn_decl :: fn(self: Printer, d: p.FnDecl) -> void {
 // The parameters of `d` as the source writes them: a lone `...` is printed as a
 // parameter named `...`, so it takes its place in either layout, and the comments
 // beside it stay there.
-written_params :: fn(d: p.FnDecl) -> p.FnParam[*] {
+written_params :: fn(d: p.FnDecl) -> p.FnParam[] {
     ellipsis :: d.ellipsis else return d.params
     out: p.FnParam[*]: []
     for i in 0..<d.params.len() {
@@ -934,7 +934,7 @@ EnumVariantColumns :: struct {
 // One `EnumVariantColumns` per variant. A group is a run of variants on
 // adjacent lines (a blank line or a comment line ends it) and a variant
 // alone in its group pads nothing.
-enum_variant_columns :: fn(source: string, variants: p.EnumVariant[]) -> EnumVariantColumns[*] {
+enum_variant_columns :: fn(source: string, variants: p.EnumVariant[]) -> EnumVariantColumns[] {
     out: EnumVariantColumns[*]: []
     i: i64 = 0
     for i < variants.len() {
@@ -1060,7 +1060,7 @@ emit_trait_decl :: fn(self: Printer, d: p.TraitDecl) -> void {
 // `::` column alignment inside trait / impl bodies. Same group rule :
 // consecutive signature-only fns with matching visibility and decorator
 // set share a group.
-compute_fn_alignment_widths :: fn(members: p.FnDecl[]) -> i64[*] {
+compute_fn_alignment_widths :: fn(members: p.FnDecl[]) -> i64[] {
     out: i64[*]: []
     i: i64 = 0
     for i < members.len() {
@@ -2553,7 +2553,7 @@ chain_entry :: fn(s: p.Stmt, source: string, column: i64) -> ChainEntry {
 // One that does not fit expands, which splits its run and can narrow what is
 // left of it, hence the loop. The fit is decided here, before the block is
 // written, so that a second pass reads the runs this one writes.
-chain_widths :: fn(stmts: p.Stmt[], source: string, column: i64) -> i64[*] {
+chain_widths :: fn(stmts: p.Stmt[], source: string, column: i64) -> i64[] {
     entries :: stmts.map((s) -> chain_entry(s, source, column)).collect()
     widths := run_widths(entries)
     for drop_unfit_members(entries, widths) {
@@ -2565,7 +2565,7 @@ chain_widths :: fn(stmts: p.Stmt[], source: string, column: i64) -> i64[*] {
 // For each of `entries`, the widest condition of its run of >= 2 consecutive
 // members, or 0. Mirrors the `::` decl-group width computation in
 // `alignment_widths`.
-run_widths :: fn(entries: ChainEntry[]) -> i64[*] {
+run_widths :: fn(entries: ChainEntry[]) -> i64[] {
     out: i64[*]: []
     i: i64 = 0
     for i < entries.len() {

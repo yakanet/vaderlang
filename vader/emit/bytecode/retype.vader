@@ -47,7 +47,7 @@ export type_keys_of :: fn(m: BytecodeModule) -> string[*] {
 /// @param per_module  each module's key list, from `type_keys_of`, at least one.
 /// @return            the reserved slot-0 key, then every other distinct key,
 ///                    sorted.
-export union_of_type_tables :: fn(per_module: string[*][]) -> string[*] {
+export union_of_type_tables :: fn(per_module: string[*][]) -> string[] {
     reserved :: per_module[0][0]
     seen: Set<string>: Set<string> {}
     seen.add(reserved)
@@ -78,7 +78,7 @@ export union_of_type_tables :: fn(per_module: string[*][]) -> string[*] {
 /// @return          one type per universe slot.
 export universe_type_table :: fn(
     modules: BytecodeModule[], remaps: i32[*][], universe: string[],
-) -> BcType[*] {
+) -> BcType[] {
     by_slot :: Map<i32, BcType> {}
     for k in 0..<modules.len() {
         remap :: remaps[k]

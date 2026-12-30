@@ -328,7 +328,7 @@ field_slot :: fn(slots: SlotTypes, t: Type, name: string) -> Type | null {
 
 // The fields of the struct a value of type `t` is, in layout order ; null for a
 // type no struct the project lays out is.
-laid_out_fields :: fn(slots: SlotTypes, t: Type) -> CFGStructField[*] | null {
+laid_out_fields :: fn(slots: SlotTypes, t: Type) -> CFGStructField[] | null {
     if t is StructType && t.args.len() == 0 {
         return slots.plain_fields[t.symbol.id]
     }

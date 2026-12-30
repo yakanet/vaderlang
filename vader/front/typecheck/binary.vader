@@ -320,7 +320,7 @@ handled_by_clause :: fn(
 }
 
 // The members of `t` a bare `else` takes: the `null` and the known errors.
-bare_else_failures :: fn(t: Type, typed: TypedProgram) -> Type[*] {
+bare_else_failures :: fn(t: Type, typed: TypedProgram) -> Type[] {
     failures: Type[*]: []
     for variant in union_variants(t) else [t] {
         if is_null_type(variant) || is_known_error(variant, typed) {
@@ -2024,7 +2024,7 @@ test_equality_unrelated_integers_emit_T3017 :: fn() -> void {
 
 // `==` compares scalars by representation : a distinct type stands for its
 // backing, and two different representations are T3001.
-equality_diags :: fn(src: string) -> Diagnostic[*] {
+equality_diags :: fn(src: string) -> Diagnostic[] {
     eb :: expect_binary(src)
     diags: Diagnostic[*]: []
     infer_binary(eb.bin, null, eb.typed, diags)

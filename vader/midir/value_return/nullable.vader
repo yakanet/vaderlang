@@ -140,7 +140,7 @@ return_source :: fn(instrs: Instruction[], returned: LocalId) -> ReturnSource | 
 }
 
 // The declared results of a nullable return: the tag, then the fields.
-nullable_results :: fn(elements: Type[]) -> Type[*] {
+nullable_results :: fn(elements: Type[]) -> Type[] {
     out: Type[*]: [TY_TAG]
     out.push_all(elements)
     return out

@@ -48,7 +48,7 @@ pooled_text :: fn(pooled: PooledConst) -> string {
 }
 
 // The vtable rows the module's functions fill.
-vtable_lines :: fn(names: DumpNames, module: LoweredModule) -> string[*] {
+vtable_lines :: fn(names: DumpNames, module: LoweredModule) -> string[] {
     rows: string[*]: []
     for decl in module.decls {
         if decl !is LoweredFnDecl {
@@ -73,7 +73,7 @@ instance_note :: fn(entry: LoweredVtableEntry) -> string {
 // its constants and slots, then its functions and structs.
 dependency_lines :: fn(
     names: DumpNames, project: LoweredProject, module: LoweredModule,
-) -> string[*] {
+) -> string[] {
     lowered: string[*]: []
     for decl in module.decls {
         lowered.push(dependency_line(names, decl) else continue)

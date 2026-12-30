@@ -367,7 +367,7 @@ export file_root_scope :: fn(
 
 // R2011 for each import binding of a file that takes the name of a module
 // declaration other than a fn, in whichever file the declaration sits.
-binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagnostic[*] {
+binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagnostic[] {
     out: Diagnostic[*]: []
     for [name, binding] in imports.bindings {
         declared :: collected.symbols[name] else continue
@@ -392,7 +392,7 @@ prelude_trait_clashes :: fn(
     root: Map<string, Symbol>,
     name_index: Map<string, LoadedModule>,
     core_seed: Map<string, Symbol>,
-) -> Diagnostic[*] {
+) -> Diagnostic[] {
     out: Diagnostic[*]: []
     for [name, binding] in imports.bindings {
         if !names_prelude_trait(name, module_path, core_seed) {

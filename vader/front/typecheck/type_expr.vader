@@ -342,7 +342,7 @@ lower_call_in_type_position :: fn(
 // Written type arguments: a generic instance's, an impl clause's trait arguments.
 written_type_args :: fn(
     written: AST.TypeExpr[], resolved: ResolvedModule, diags: Diagnostic[*],
-) -> Type[*] {
+) -> Type[] {
     out: Type[*]: []
     for a in written {
         out.push(type_from_expr(a, resolved, diags))

@@ -58,7 +58,7 @@ DriverStage implements SourceStage {
 /// @param link   the driver.
 /// @param specs  what its stages describe of themselves, in the order it plugged
 ///               them.
-export driver_stages :: fn(link: StageLink, specs: SourceSpec[]) -> SourceStage[*] {
+export driver_stages :: fn(link: StageLink, specs: SourceSpec[]) -> SourceStage[] {
     // A loop: a mapped array would be `DriverStage[]`, which an array of the
     // trait does not take.
     stages: SourceStage[*]: []
@@ -96,7 +96,7 @@ DriverBodyStage implements BodyStage {
 ///
 /// @param link   the driver.
 /// @param names  the names of its body stages, in the order it plugged them.
-export driver_body_stages :: fn(link: StageLink, names: string[]) -> BodyStage[*] {
+export driver_body_stages :: fn(link: StageLink, names: string[]) -> BodyStage[] {
     // A loop, for the reason `driver_stages` has one.
     stages: BodyStage[*]: []
     for name in names {

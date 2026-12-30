@@ -62,7 +62,7 @@ export remap_jump_table :: fn(old_jt: i32[], old_to_new: i32[], new_len: i64) ->
 /// @param jump_table  the function's PC->target table.
 /// @param n           body length (bitmap size).
 /// @return            length-`n` bool array, `true` at each branch target.
-export mark_jump_targets :: fn(jump_table: i32[], n: i64) -> bool[*] {
+export mark_jump_targets :: fn(jump_table: i32[], n: i64) -> bool[] {
     is_target: bool[*]: [false] * n
     for k in 0..<jump_table.len() {
         t :: jump_table[k]

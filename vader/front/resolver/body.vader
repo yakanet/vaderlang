@@ -944,7 +944,7 @@ declare_field_loop :: fn(
 // The `D` of each `if @decorator(f, D) != null { continue }` that `body`, the body of a
 // loop of variable `f`, starts with. What a field carries is known before anything runs,
 // so the fields these leave out are left out of the loop itself.
-skipped_decorators :: fn(body: AST.BlockExpr, variable: string) -> AST.TypeExpr[*] {
+skipped_decorators :: fn(body: AST.BlockExpr, variable: string) -> AST.TypeExpr[] {
     skipped: AST.TypeExpr[*]: []
     for s in body.stmts {
         if s !is AST.ExprStmt {

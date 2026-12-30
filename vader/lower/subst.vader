@@ -79,7 +79,7 @@ kept_or_any :: fn(impls: ImplRegistry, bindings: Map<i32, Type>) -> Map<i32, Typ
 // (`materialize_impl_for_instance`) and the box runtime tag (`erase_generic_struct_tag`):
 // the two MUST agree arg-for-arg or a generic-struct box `vtable miss`es, so the
 // formula lives here once, not copied at each site.
-build_mixed_args_list :: fn(impls: ImplRegistry, args: Type[]) -> Type[*] {
+build_mixed_args_list :: fn(impls: ImplRegistry, args: Type[]) -> Type[] {
     out: Type[*]: []
     for a in args { out.push(kept_or_erased(impls, a)) }
     return out

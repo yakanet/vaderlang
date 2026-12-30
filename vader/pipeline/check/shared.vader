@@ -86,7 +86,7 @@ fresh_view :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>)
 }
 
 // The modules of `view` but its entry that are to be read again.
-stale_in :: fn(self: SharedAnalysis, view: LoadedProject) -> string[*] =
+stale_in :: fn(self: SharedAnalysis, view: LoadedProject) -> string[] =
     view.modules.keys().filter((m) -> m != view.entry && m in self.stale).collect()
 
 // Read the module `id` of a document again with its tests: whether it was.
@@ -282,7 +282,7 @@ checked_alike :: fn(
     root: string,
     files: Map<string, string>,
     ids: string[],
-) -> string[*] {
+) -> string[] {
     seen: string[*]: []
     for id in ids {
         checked :: check_document(shared, id, files, EDITOR_SCOPE) else panic("${id} is read again")

@@ -23,7 +23,7 @@ TESTS_SCOPE :: CheckScope { .entry_only = true }
 ///
 /// @param project             the program, loaded without its tests.
 /// @param include_path_flags  the roots it was loaded with (`--include-paths`).
-export check_tests :: fn(project: LoadedProject, include_path_flags: string[]) -> Diagnostic[*] {
+export check_tests :: fn(project: LoadedProject, include_path_flags: string[]) -> Diagnostic[] {
     out: Diagnostic[*]: []
     documents :: files_of_tested_modules(project)
     if documents.is_empty() {
@@ -42,7 +42,7 @@ export check_tests :: fn(project: LoadedProject, include_path_flags: string[]) -
 
 // A file of each module of `project` that lost a test to the load: any file of a
 // module loads all of it.
-files_of_tested_modules :: fn(project: LoadedProject) -> string[*] {
+files_of_tested_modules :: fn(project: LoadedProject) -> string[] {
     files: string[*]: []
     for [_, loaded] in project.modules {
         if loaded.module.origin != .Toolchain && !loaded.files_without_tests.is_empty() {

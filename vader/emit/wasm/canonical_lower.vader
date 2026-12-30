@@ -67,7 +67,7 @@ store_body :: fn(
     t: WitType,
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported = match t {
+) -> WasmExpression[] | WasmUnsupported = match t {
     is WitScalar      -> [l.scalar_store(t, store_at(), stored_value())]
     is WitEnum        -> [l.unsigned_store(case_bytes(t.cases.len()), stored_value())]
     is WitFlags       -> l.flags_store(t, type_id)
@@ -127,7 +127,7 @@ core_store_op :: fn(t: WasmValType) -> MemoryOp = match t {
 }
 
 // Flags: the `bool` fields of the struct `type_id`, one bit each.
-flags_store :: fn(l: Lower, t: WitFlags, type_id: i32) -> WasmExpression[*] | WasmUnsupported {
+flags_store :: fn(l: Lower, t: WitFlags, type_id: i32) -> WasmExpression[] | WasmUnsupported {
     held :: struct_type(l.ctx, type_id, l.function) else return held
     bits: WasmExpression = i32_const(0)
     for i in 0..<t.flags.len() {
@@ -138,7 +138,7 @@ flags_store :: fn(l: Lower, t: WitFlags, type_id: i32) -> WasmExpression[*] | Wa
 }
 
 // A handle: the one field of the struct `type_id`.
-handle_store :: fn(l: Lower, type_id: i32) -> WasmExpression[*] | WasmUnsupported {
+handle_store :: fn(l: Lower, type_id: i32) -> WasmExpression[] | WasmUnsupported {
     held :: struct_type(l.ctx, type_id, l.function) else return held
     return [i32_store(store_at(), struct_get(held, 0, stored_value()))]
 }
@@ -151,7 +151,7 @@ sequence_store :: fn(
     types: WitType[],
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     held_struct :: sequence_struct(l.ctx, type_id, types, l.function) else return held_struct
     held :: struct_type(l.ctx, type_id, l.function) else return held
     starts :: sequence_offsets(types).starts
@@ -173,7 +173,7 @@ list_store :: fn(
     t: WitList,
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     gc :: l.ctx.gc
     access :: array_access(l.ctx, type_id, l.function) else return access
     count :: l.frame.local(.I32)
@@ -246,7 +246,7 @@ option_store :: fn(
     t: WitOption,
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     cases :: cases_of(t)
     some :: l.side_store(cases, 1, child_holders(holders, t, 0), type_id) else return some
     none: WasmExpression[*]: [l.case_store(cases, 0)]
@@ -259,7 +259,7 @@ result_store :: fn(
     t: WitResult,
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     error :: t.error else return no_lowering(t, l.function)
     cases :: cases_of(t)
     of_error :: error_holders(t, holders)
@@ -345,7 +345,7 @@ variant_store :: fn(
     t: WitVariant,
     type_id: i32,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     if !spreads(t) {
         return [l.unsigned_store(case_bytes(t.cases.len()), stored_value())]
     }

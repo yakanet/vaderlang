@@ -315,7 +315,7 @@ note_written :: fn(ctx: WalkCtx, t: Type | null) -> void {
 
 // The kinds a write to a value of type `t` may reach: a struct by its symbol, an
 // array, a tuple ; anything when the type does not say.
-written_keys :: fn(t: Type | null) -> string[*] = match t {
+written_keys :: fn(t: Type | null) -> string[] = match t {
     is StructType   -> [struct_key(t)]
     is ArrayType    -> [ARRAYS]
     is TupleType    -> [TUPLES]
@@ -487,7 +487,7 @@ root_case :: fn(
 
 // The uses of frozen values root `r` holds: a use holds itself, a binding what it
 // took ; null for a binding that took none.
-held_by :: fn(r: FrozenRoot, effects: RootEffects) -> Root[*] | null {
+held_by :: fn(r: FrozenRoot, effects: RootEffects) -> Root[] | null {
     if r.binding != null {
         return effects.took[r.root]
     }

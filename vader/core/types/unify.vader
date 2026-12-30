@@ -158,7 +158,7 @@ export UnionLeftover :: struct {
 /// @param actual   the argument's variants: a single one for an argument that is
 ///                 not a union (`union_variants(t) else [t]`).
 /// @return         the pairs to unify, in pattern order.
-export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[*] {
+export union_leftovers :: fn(pattern: Type[], actual: Type[]) -> UnionLeftover[] {
     used :: actual.len().filled(() -> false)
     left_pattern: Type[*]: []
     for pv in pattern {
@@ -406,7 +406,7 @@ zonk_var :: fn(v: InferVar, solutions: Map<i32, Type>) -> Type {
     return zonk_in(solved, solutions)
 }
 
-zonk_each :: fn(types: Type[], solutions: Map<i32, Type>) -> Type[*] {
+zonk_each :: fn(types: Type[], solutions: Map<i32, Type>) -> Type[] {
     out: Type[*]: []
     for t in types {
         out.push(zonk_in(t, solutions))

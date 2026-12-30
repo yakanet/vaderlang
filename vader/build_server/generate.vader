@@ -169,7 +169,7 @@ generated_root_of :: fn(session: BuildSession) -> string =
 /// @error          H6008 when the directory or the file cannot be written. The
 ///                 module is skipped rather than the build aborted, so one
 ///                 unwritable path reports once instead of cascading.
-flush_generated :: fn(session: BuildSession) -> string[*] {
+flush_generated :: fn(session: BuildSession) -> string[] {
     fresh: string[*]: []
     if session.pending.len() == 0 {
         return fresh

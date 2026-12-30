@@ -373,7 +373,7 @@ emit_data_global_externs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 ///
 /// @param fns  the module's functions (index == position).
 /// @return     bucket 0 (empty, for the fixed code) then one per module.
-partition_functions :: fn(fns: BcFunction[]) -> i32[*][*] {
+partition_functions :: fn(fns: BcFunction[]) -> i32[*][] {
     // GROUPED, not run-detected. Sorting by mangled name does NOT make a
     // module's functions contiguous: a name with no module (`main`, `concat_3`,
     // a lifted lambda) sorts among the module-qualified ones by its own first
@@ -406,7 +406,7 @@ unit_module_of :: fn(mangled: string) -> string {
 }
 
 // The module stems, sorted: the deterministic unit order.
-sorted_module_stems :: fn(of_module: Map<string, i32[*]>) -> string[*] {
+sorted_module_stems :: fn(of_module: Map<string, i32[*]>) -> string[] {
     stems: string[*]: []
     for [m, _] in of_module {
         stems.push(m)
@@ -455,7 +455,7 @@ unit_names_of :: fn(fns: BcFunction[], buckets: i32[*][]) -> string[*] {
 }
 
 /// Fn indices sorted by mangled name: the deterministic visit order.
-sorted_fn_indices :: fn(fns: BcFunction[]) -> i32[*] {
+sorted_fn_indices :: fn(fns: BcFunction[]) -> i32[] {
     idxs: i32[*]: []
     for i in 0..<fns.len() { idxs.push(i32(i)) }
     return sort(idxs, (a: i32, b: i32) -> compare_ascending(fns[a].name, fns[b].name))

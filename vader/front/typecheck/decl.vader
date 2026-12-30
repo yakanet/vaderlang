@@ -159,7 +159,7 @@ record_type_param_symbols :: fn(
     }
 }
 
-listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[*] {
+listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[] {
     out: AST.TypeParam[*]: []
     match decl {
         is AST.FnDecl        -> { out.push_all(decl.type_params) }
@@ -197,7 +197,7 @@ declare_named_with_args :: fn(
 
 // `tps` as the declaration's own fields and members write them : each under the
 // symbol the resolver gave it. Null when one has none.
-declared_type_args :: fn(tps: AST.TypeParam[], typed: TypedProgram) -> Type[*] | null {
+declared_type_args :: fn(tps: AST.TypeParam[], typed: TypedProgram) -> Type[] | null {
     out: Type[*]: []
     for tp in tps {
         sym :: typed.type_param_symbols[tp.span.hash()] else return null
@@ -1484,7 +1484,7 @@ declare_fn_return :: fn(
 
 // The decorators above `f` that a program declares ; a name that is none is left out, and
 // reported with every other use (`check_decorator_uses`).
-declared_decorators :: fn(f: AST.StructField, typed: TypedProgram) -> FieldDecorator[*] {
+declared_decorators :: fn(f: AST.StructField, typed: TypedProgram) -> FieldDecorator[] {
     found: FieldDecorator[*]: []
     for written in f.decorators {
         if !is_compiler_decorator(written) {

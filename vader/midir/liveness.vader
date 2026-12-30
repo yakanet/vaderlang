@@ -16,7 +16,7 @@ export Liveness :: struct {
 ///
 /// @param live   the liveness of the function `block` belongs to.
 /// @param block  the block whose entry is asked about.
-export live_in_locals :: fn(live: Liveness, block: BlockId) -> LocalId[*] {
+export live_in_locals :: fn(live: Liveness, block: BlockId) -> LocalId[] {
     out: LocalId[*]: []
     base :: i64(block) * live.words
     for w in 0..<live.words {

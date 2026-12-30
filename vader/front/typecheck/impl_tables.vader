@@ -92,7 +92,7 @@ impl_side :: fn<V>(
 /// @param suffix  appended to both keys : `"::member"`, or `""` for a key alone.
 impl_side_list :: fn(
     typed: TypedProgram, table: Map<string, string[*]>, t: Type, suffix: string,
-) -> string[*] {
+) -> string[] {
     base :: table["${dispatch_key(t)}${suffix}"] else []
     own_key :: own_impl_key(typed, t) else return base
     own :: table["${own_key}${suffix}"] else return base

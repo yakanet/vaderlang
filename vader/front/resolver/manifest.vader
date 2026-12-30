@@ -127,7 +127,7 @@ string_at :: fn(object: JsonObject, key: string, problems: string[*]) -> string 
 
 // The strings the array `key` of `object` holds, empty when the key is absent.
 // What is not an array of strings goes to `problems`.
-string_list :: fn(object: JsonObject, key: string, problems: string[*]) -> string[*] {
+string_list :: fn(object: JsonObject, key: string, problems: string[*]) -> string[] {
     found :: object.entries[key] else return []
     if found !is JsonArray {
         problems.push("`${key}` is not an array of strings")

@@ -68,7 +68,7 @@ root_type :: fn(body: TaskBody, root: i64) -> Type | null {
 
 // The places `ts` touch below their root, each once, as a detail lists them:
 // `total.lines`, `total.errors` and `total.by_path`.
-places_of :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[]) -> string[*] {
+places_of :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[]) -> string[] {
     out: string[*]: []
     for t in ts {
         place :: "`${ctx.place_of(body, t.root, t.path)}`"

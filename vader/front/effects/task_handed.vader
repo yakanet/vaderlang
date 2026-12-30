@@ -73,7 +73,7 @@ runs_through :: fn(ctx: TaskCtx, runs: i64[*][], caller: i32, callee: i32) -> bo
 /// The arguments of `site` a callee runs, by position.
 ///
 /// @param site  a call of a body.
-run_args :: fn(ctx: TaskCtx, site: Site) -> i64[*] {
+run_args :: fn(ctx: TaskCtx, site: Site) -> i64[] {
     out: i64[*]: []
     for target in site.targets {
         for k in ctx.runs_of(target) {
@@ -86,7 +86,7 @@ run_args :: fn(ctx: TaskCtx, site: Site) -> i64[*] {
 }
 
 // The parameters whose function value `target` runs, by position.
-runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[*] {
+runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[] {
     if target is KnownEffects {
         return target.runs
     }
@@ -100,7 +100,7 @@ runs_of :: fn(ctx: TaskCtx, target: CallTarget) -> i64[*] {
 ///
 /// @param typed  the module that typed the body making the call.
 /// @param site   a call of that body.
-handed_fns :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site) -> i32[*] {
+handed_fns :: fn(ctx: TaskCtx, typed: TypedProgram, site: Site) -> i32[] {
     out: i32[*]: []
     for k in ctx.run_args(site) {
         if k >= site.sources.len() {

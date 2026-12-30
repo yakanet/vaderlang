@@ -89,7 +89,7 @@ converted_tuple :: fn(ctx: FnLowerCtx, binding: TupleBinding) -> TupleType | nul
 // anything else : it has to run.
 gathered_fields :: fn(
     ctx: FnLowerCtx, callee: Callee, source: Type, converted: TupleType,
-) -> string[*] | null {
+) -> string[] | null {
     if callee !is DirectFn { return null }
     entry :: recorded_impl(ctx, callee, source) else return null
     for m in entry.decl.members {
@@ -107,7 +107,7 @@ gathered_fields :: fn(
 
 // Field names of an `into` member whose body is `[self.f0, self.f1, ...]`. Null
 // for any other body (a statement, a computed element).
-seq_self_field_names :: fn(m: FnDecl) -> string[*] | null {
+seq_self_field_names :: fn(m: FnDecl) -> string[] | null {
     body :: m.body else return null
     if body.stmts.len() != 0 { return null }
     trailing :: body.trailing else return null

@@ -291,7 +291,7 @@ export library_name :: fn(imp: BcImport) -> string {
 /// none for an import no library supplies.
 ///
 /// @param imp  the import.
-export library_headers :: fn(imp: BcImport) -> string[*] {
+export library_headers :: fn(imp: BcImport) -> string[] {
     library :: imp.library else return []
     return library.headers
 }
@@ -486,7 +486,7 @@ export BcGlobal :: struct {
 ///
 /// @param module  the module whose pool and fn bodies are scanned.
 /// @return        one type_id per `module.data_pool` entry.
-export data_pool_type_ids :: fn(module: BytecodeModule) -> i32[*] {
+export data_pool_type_ids :: fn(module: BytecodeModule) -> i32[] {
     out: i32[*]: [0] * module.data_pool.len()
     if out.len() == 0 {
         return out

@@ -175,7 +175,7 @@ export deliver_decorators :: fn(
     typed: TypedProgram,
     evaluated: EvaluatedProgram | null,
     paths: string[],
-) -> WrittenArguments[*] {
+) -> WrittenArguments[] {
     out: WrittenArguments[*]: []
     for [_, use] in typed.decorator_uses {
         if use.written.span.start.file !in paths {

@@ -53,7 +53,7 @@ painted :: fn(ctx: TextCtx, paint: Paint, s: string) -> string {
 // The lines of a paragraph of prose, the code between its backticks painted
 // without them, a span that runs over a line included. A paragraph whose
 // backticks do not pair keeps them all; a blank line ends a paragraph.
-painted_paragraphs :: fn(ctx: TextCtx, lines: string[*]) -> string[*] {
+painted_paragraphs :: fn(ctx: TextCtx, lines: string[*]) -> string[] {
     if !ctx.colored {
         return lines
     }
@@ -130,7 +130,7 @@ CodePiece :: struct {
 // The pieces of `line`, in order: the lexer's tokens and comments, and the
 // text between them, plain. A line cut out of a longer literal lexes with
 // errors, which leave their text plain.
-code_pieces :: fn(line: string, name: string) -> CodePiece[*] {
+code_pieces :: fn(line: string, name: string) -> CodePiece[] {
     lexed :: Lex.tokenize_with_docs(line, "")
     line_cut :: LineCut { .line, .comments = lexed.comments }
     for t in lexed.tokens {
@@ -264,7 +264,7 @@ test_search_paint_keeps_the_text_of_a_line_of_code :: fn() -> void {
 }
 
 // The texts of the pieces of `line` painted in `paint`.
-pieces_painted :: fn(line: string, paint: Paint) -> string[*] {
+pieces_painted :: fn(line: string, paint: Paint) -> string[] {
     texts: string[*]: []
     for piece in code_pieces(line, "") {
         if piece.paint == paint {

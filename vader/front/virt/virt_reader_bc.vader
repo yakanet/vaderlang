@@ -1155,7 +1155,7 @@ token_to_int :: fn(s: string) -> i32 {
 }
 
 // Quoted-aware whitespace tokeniser : a `"..."` run (escape-decoded) is one token.
-tokenize_agg :: fn(s: string) -> string[*] {
+tokenize_agg :: fn(s: string) -> string[] {
     out: string[*]: []
     n :: s.byte_len()
     i: i64 = 0

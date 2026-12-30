@@ -102,7 +102,7 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
 /// @param p      the CFG ; read only.
 /// @param roots  mangled names of functions of `p`.
 /// @return       one set per root, in order; empty for a root `p` does not define.
-export functions_run_from :: fn(p: CFGProject, roots: string[]) -> Set<string>[*] {
+export functions_run_from :: fn(p: CFGProject, roots: string[]) -> Set<string>[] {
     calls :: build_call_graph(p)
     node_of :: Map<string, i32> {}
     for i in 0..<calls.nodes.len() {
@@ -170,7 +170,7 @@ callee_node :: fn(index: CalleeIndex, callee: Symbol) -> i32 {
 ///
 /// @param ins  any instruction of a function of the project `index` was built
 ///             from.
-instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[*] = match ins {
+instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[] = match ins {
     is InstrCall -> [callee_node(index, ins.callee)]
     is InstrVirtualCall -> virtual_callees(index, ins)
     is InstrCallIndirect | InstrDeferPopExec -> [index.indirect]
@@ -185,7 +185,7 @@ instruction_callees :: fn(index: CalleeIndex, ins: Instruction) -> i32[*] = matc
 
 // The nodes a virtual call may land on. A key no vtable row carries lands on
 // nothing the graph can see.
-virtual_callees :: fn(index: CalleeIndex, ins: InstrVirtualCall) -> i32[*] =
+virtual_callees :: fn(index: CalleeIndex, ins: InstrVirtualCall) -> i32[] =
     index.virtual_targets[vtable_key(ins.trait_name, ins.method)] else [index.unknown]
 
 // The callees of one node, each once, in the order its body first reaches them ;

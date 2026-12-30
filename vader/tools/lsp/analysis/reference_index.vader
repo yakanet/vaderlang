@@ -412,7 +412,7 @@ recorded_fns :: fn(
 // The fns `callee` names : those `named_decls` gives, and for a member reached
 // through a trait (on a bounded `T`, on `self` in a default body, on a trait
 // value), the member that trait declares.
-callee_decls :: fn(callee: Callee, traits: Map<string, AST.TraitDecl>) -> AST.FnDecl[*] {
+callee_decls :: fn(callee: Callee, traits: Map<string, AST.TraitDecl>) -> AST.FnDecl[] {
     if callee is BoundMember | TraitMember {
         member :: lookup_trait_method(traits[callee.trait_key], callee.member) else return []
         return [member]
@@ -613,7 +613,7 @@ add_field_site :: fn(
 
 // The keys of the field `name` of the struct `t` is, or of each struct of the
 // union `t` is, each once.
-fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[*] {
+fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[] {
     out: i64[*]: []
     if t is UnionType {
         for variant in t.variants {

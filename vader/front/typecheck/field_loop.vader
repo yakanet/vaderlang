@@ -93,7 +93,7 @@ check_inherited_fields :: fn(
 /// none for a call that no `@comptime for` walks.
 ///
 /// @param owner  the module that writes `walk`.
-export skipped_by :: fn(walk: AST.IntrinsicCallExpr, owner: ResolvedModule) -> Symbol[*] {
+export skipped_by :: fn(walk: AST.IntrinsicCallExpr, owner: ResolvedModule) -> Symbol[] {
     skipped: Symbol[*]: []
     for [_, loop] in owner.field_loops {
         if loop.owner.span != walk.args[0].span {
@@ -117,7 +117,7 @@ export walked_fields :: fn(
     owner: Symbol,
     skipped: Symbol[],
     typed: TypedProgram,
-) -> StructFieldInfo[*] {
+) -> StructFieldInfo[] {
     walked: StructFieldInfo[*]: []
     fields :: typed.struct_fields[owner.id] else return walked
     for [_, field] in fields {
@@ -215,7 +215,7 @@ export unmet_field_bounds :: fn(
     traits: TraitType[],
     skipped: Symbol[],
     typed: TypedProgram,
-) -> string[*] {
+) -> string[] {
     unmet: string[*]: []
     way_out :: how_to_skip(skipped)
     for field in walked_fields(owner.symbol, skipped, typed) {

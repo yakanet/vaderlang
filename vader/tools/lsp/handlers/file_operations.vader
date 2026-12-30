@@ -556,7 +556,7 @@ line_removal :: fn(span: Span, text: string) -> JsonValue {
 // ---- params -----------------------------------------------------------------
 
 // The `[old, new]` paths of a `RenameFilesParams`.
-renamed_paths :: fn(params: JsonValue) -> [string, string][*] {
+renamed_paths :: fn(params: JsonValue) -> [string, string][] {
     out: [string, string][*]: []
     for f in file_params(params) {
         old :: uri_path(f, "oldUri") else continue
@@ -567,7 +567,7 @@ renamed_paths :: fn(params: JsonValue) -> [string, string][*] {
 }
 
 // The `files` of the params of a file operation.
-file_params :: fn(params: JsonValue) -> JsonValue[*] {
+file_params :: fn(params: JsonValue) -> JsonValue[] {
     files :: params.get_field("files")
     if files is JsonArray {
         return files.items

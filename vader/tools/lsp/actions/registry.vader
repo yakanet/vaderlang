@@ -86,7 +86,7 @@ export ActionResult :: struct {
 /// pins a homogeneous array and the cross-file action references resolve in a
 /// fn body: a top-level const literal infers a heterogeneous tuple when a
 /// sibling-file entry isn't resolved yet under the test-entry compile order.
-all_actions :: fn() -> CodeAction[*] = [
+all_actions :: fn() -> CodeAction[] = [
     match_to_if_action(),
     if_to_match_action(),
     ufcs_action(),
@@ -104,7 +104,7 @@ all_actions :: fn() -> CodeAction[*] = [
 ///               (`analysis/ast_walk::enclosing_exprs`).
 /// @param ctx    the action context (document source).
 /// @return       the applicable actions' results, in registration order.
-export run_actions :: fn(nodes: AST.Expr[], ctx: ActionCtx) -> ActionResult[*] {
+export run_actions :: fn(nodes: AST.Expr[], ctx: ActionCtx) -> ActionResult[] {
     out: ActionResult[*]: []
     acts :: all_actions()
     for ai in 0..<acts.len() {
@@ -148,7 +148,7 @@ export SourceAction :: struct {
 
 /// Every registered source action. Central registration: add new ones here.
 /// A function (not a const) for the same reason as `all_actions`.
-all_source_actions :: fn() -> SourceAction[*] = [
+all_source_actions :: fn() -> SourceAction[] = [
     organize_imports_action(),
 ]
 
@@ -158,7 +158,7 @@ all_source_actions :: fn() -> SourceAction[*] = [
 /// @param decls  the file's top-level declarations.
 /// @param ctx    the action context (document source).
 /// @return       the applicable source actions' results, in registration order.
-export run_source_actions :: fn(decls: AST.Decl[*], ctx: ActionCtx) -> ActionResult[*] {
+export run_source_actions :: fn(decls: AST.Decl[*], ctx: ActionCtx) -> ActionResult[] {
     out: ActionResult[*]: []
     acts :: all_source_actions()
     for ai in 0..<acts.len() {

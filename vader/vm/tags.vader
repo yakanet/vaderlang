@@ -194,7 +194,7 @@ element_tags :: fn(ctx: TagContext, type_id: i32) -> u8 {
 ///
 /// @param module  a module `verify_module` accepted.
 /// @param depths  its result: the deepest stack of each function.
-infer_module_tags :: fn(module: bc.BytecodeModule, depths: i64[]) -> FunctionTags[*] {
+infer_module_tags :: fn(module: bc.BytecodeModule, depths: i64[]) -> FunctionTags[] {
     ctx :: new_tag_context(module)
     out: FunctionTags[*]: [] * module.functions.len()
     for i in 0..<module.functions.len() {
@@ -386,7 +386,7 @@ transfer :: fn(
 // virtual call leaves what it declares, not what one implementation behind its
 // key returns: implementations of a `Self`-returning member return each its own
 // class.
-call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[*] | null {
+call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[] | null {
     module :: ctx.module
     if op is bc.Call {
         return module.functions[op.function_index].signature.results

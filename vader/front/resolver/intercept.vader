@@ -93,7 +93,7 @@ intercept_functions :: fn(
 }
 
 // The interceptors `modules` declare.
-declared_interceptors :: fn(modules: DeferredModule[], diags: Diagnostic[*]) -> Interceptor[*] {
+declared_interceptors :: fn(modules: DeferredModule[], diags: Diagnostic[*]) -> Interceptor[] {
     out: Interceptor[*]: []
     for m in modules {
         for source in m.sources {
@@ -214,7 +214,7 @@ interceptions_of :: fn(
     f: FnDecl,
     interceptors: Interceptor[],
     declared: Map<string, Set<string>>,
-) -> Interception[*] {
+) -> Interception[] {
     out: Interception[*]: []
     for d in f.decorators {
         origin :: written_origin(program, module_name, d, declared) else continue

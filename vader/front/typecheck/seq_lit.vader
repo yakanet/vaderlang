@@ -221,7 +221,7 @@ walk_elements :: fn(
     hint: Type | null,
     typed: TypedProgram,
     diags: Diagnostic[*],
-) -> Type[*] {
+) -> Type[] {
     out: Type[*]: []
     for item in e.elements {
         out.push(item_type(item, hint, typed, diags))
@@ -348,7 +348,7 @@ refuse_spreads :: fn(e: AST.SeqLitExpr, why: string, diags: Diagnostic[*]) -> vo
     }
 }
 
-default_each :: fn(types: Type[]) -> Type[*] = types.map((t) -> default_if_free(t)).collect()
+default_each :: fn(types: Type[]) -> Type[] = types.map((t) -> default_if_free(t)).collect()
 
 // Same type, the rule `union_of` merges variants by.
 all_same_type :: fn(types: Type[]) -> bool {

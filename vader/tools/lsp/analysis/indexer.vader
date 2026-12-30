@@ -618,7 +618,7 @@ parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
 ///
 /// @param idx     the document's index.
 /// @param offset  the byte offset of the cursor.
-export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[*] {
+export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
     tokens :: idx.tokens
     arguments :: enclosing_parenthesis(tokens, tokens_before(tokens, offset))
     if arguments < 0 || !opens_decorator_arguments(tokens, arguments) {
@@ -1332,7 +1332,7 @@ param_signature_slice :: fn(span: Span, fallback: string, source: string) -> str
 ///                under.
 /// @param d       a declaration of that file.
 /// @param name    the name of one of its parameters.
-export param_tag_spans :: fn(source: string, path: string, d: DeclEntry, name: string) -> Span[*] {
+export param_tag_spans :: fn(source: string, path: string, d: DeclEntry, name: string) -> Span[] {
     node :: d.node else return []
     doc :: node_doc(node) else return []
     out: Span[*]: []

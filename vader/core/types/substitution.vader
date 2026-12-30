@@ -95,7 +95,7 @@ export substitute_map :: fn(t: Type, subst: Map<i32, Type>) -> Type =
 ///
 /// @param types  the types to substitute_in.
 /// @param subst  the bindings, by type parameter symbol id.
-export substitute_each_map :: fn(types: Type[], subst: Map<i32, Type>) -> Type[*] =
+export substitute_each_map :: fn(types: Type[], subst: Map<i32, Type>) -> Type[] =
     substitute_each_in(types, subst, null)
 
 /// `f` with every bound type parameter replaced: `substitute_map` on a fn type,
@@ -135,7 +135,7 @@ substitute_each_in :: fn(
     types: Type[],
     bindings: Map<i32, Type> | null,
     self_type: Type | null,
-) -> Type[*] {
+) -> Type[] {
     out: Type[*]: []
     for t in types {
         out.push(substitute_in(t, bindings, self_type))

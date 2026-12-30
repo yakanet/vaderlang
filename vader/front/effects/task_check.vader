@@ -386,7 +386,7 @@ task_label :: fn(door: Door) -> string {
 
 // The writes of `task`, one per place: a write below another of the same root is
 // the outer one's.
-outermost_writes :: fn(task: Touch[]) -> Touch[*] {
+outermost_writes :: fn(task: Touch[]) -> Touch[] {
     out: Touch[*]: []
     for t in task {
         if t.kind != .Write {
@@ -407,7 +407,7 @@ outermost_writes :: fn(task: Touch[]) -> Touch[*] {
 
 // `writes` in groups of one root each, written through one callee, in the order
 // they come.
-by_root_and_callee :: fn(writes: Touch[]) -> Touch[*][*] {
+by_root_and_callee :: fn(writes: Touch[]) -> Touch[*][] {
     groups: Touch[*][*]: []
     for t in writes {
         group :: groups.find((g) -> g[0].root == t.root && g[0].by == t.by)
@@ -550,7 +550,7 @@ rebind_in :: fn(body: TaskBody, entry: AST.LambdaExpr, slot: i64) -> Use | null 
 
 // The variables the lambda `entry` captures: the locals and parameters it reads
 // or rebinds, bound outside it.
-captured_slots :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Use[*] {
+captured_slots :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Use[] {
     out: Use[*]: []
     seen :: Set<i64> {}
     for u in chain(body.s.uses, body.s.rebinds) {

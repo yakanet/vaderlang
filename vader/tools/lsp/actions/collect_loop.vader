@@ -404,7 +404,7 @@ iter_import :: fn(ctx: ActionCtx) -> ActionEdit | null | ChainUnreachable {
 
 // The links of `walked.filter(...).map(...).collect()`, or null when a piece
 // spans lines.
-chain_links :: fn(found: CollectingLoop, source: string) -> string[*] | null {
+chain_links :: fn(found: CollectingLoop, source: string) -> string[] | null {
     links: string[*]: [walked_text(found.walked, source)]
     test :: found.test
     filter :: narrowing_filter(found, source)

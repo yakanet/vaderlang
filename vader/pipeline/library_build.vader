@@ -151,7 +151,7 @@ compile_library :: fn(
 // Linux distributions link a program at an address chosen as it starts, which an object
 // must be compiled for. `-fPIC`, which a shared library takes, would let one hold the
 // runtime, whose thread state has to be the executable's.
-library_flags :: fn(os: Os) -> string[*] {
+library_flags :: fn(os: Os) -> string[] {
     flags: string[*]: ["-fno-common", "-DVADER_LIBRARY"]
     if os == .Linux {
         flags.push("-fPIE")

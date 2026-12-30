@@ -370,7 +370,7 @@ export union_literal_member :: fn(got: Type, u: UnionType) -> Type | null {
 ///
 /// @param got  the literal's free type.
 /// @param u    the union it flows into.
-export union_literal_candidates :: fn(got: Type, u: UnionType) -> Type[*] {
+export union_literal_candidates :: fn(got: Type, u: UnionType) -> Type[] {
     out: Type[*]: []
     for v in u.variants {
         if literal_takes(got, v) {

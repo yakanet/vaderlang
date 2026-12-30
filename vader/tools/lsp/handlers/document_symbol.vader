@@ -39,7 +39,7 @@ export handle_document_symbol :: fn(state: ServerState, params: JsonValue) -> Js
 /// nest under it (`members_of`). A method of a type declared elsewhere (`i32
 /// implements Display`) stays at the top. Intra-file bindings (params / locals /
 /// for-in vars) carry a `scope_span` and are filtered out.
-toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[*] {
+toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[] {
     out: DeclEntry[*]: []
     for d in idx.decls {
         if d.scope_span != null || is_member_kind(d.kind) {
@@ -58,7 +58,7 @@ toplevel_symbols :: fn(idx: DocIndex) -> DeclEntry[*] {
 ///
 /// @param idx    the document's index.
 /// @param owner  the type's name.
-members_of :: fn(idx: DocIndex, owner: string) -> DeclEntry[*] {
+members_of :: fn(idx: DocIndex, owner: string) -> DeclEntry[] {
     out: DeclEntry[*]: []
     for d in idx.decls {
         if d.owner == owner {

@@ -56,7 +56,7 @@ publish_member_defaults :: fn(
 }
 
 // The members of the impls of `decls` that give a parameter a default.
-members_with_defaults :: fn(decls: AST.Decl[]) -> AST.FnDecl[*] {
+members_with_defaults :: fn(decls: AST.Decl[]) -> AST.FnDecl[] {
     out: AST.FnDecl[*]: []
     for decl in decls.filter_is<AST.ImplDecl>() {
         for m in decl.members {

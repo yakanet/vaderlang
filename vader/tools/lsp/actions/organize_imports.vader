@@ -106,7 +106,7 @@ line_insertion :: fn(line: i32, text: string) -> ActionEdit {
 /// with their imports). Stops at the first non-import.
 ///
 /// @param decls  the declarations of a file, in order.
-export import_run :: fn(decls: AST.Decl[]) -> AST.ImportDecl[*] {
+export import_run :: fn(decls: AST.Decl[]) -> AST.ImportDecl[] {
     run: AST.ImportDecl[*]: []
     for di in 0..<decls.len() {
         d :: decls[di]
@@ -237,7 +237,7 @@ render_namespace_import :: fn(path: string, nn: AST.NamedNamespaceImport) -> str
 
 // Render each import name to text, de-duplicate, and sort ascending. Rendering
 // first lets a plain string sort order names then aliases (`A` < `A as X` < `B`).
-sorted_name_texts :: fn(names: AST.ImportName[]) -> string[*] {
+sorted_name_texts :: fn(names: AST.ImportName[]) -> string[] {
     texts: string[*]: []
     seen :: Set<string> {}
     for i in 0..<names.len() {
@@ -258,7 +258,7 @@ import_name_text :: fn(n: AST.ImportName) -> string {
 
 import "std/testing"
 
-parsed_decls :: fn(src: string) -> AST.Decl[*] {
+parsed_decls :: fn(src: string) -> AST.Decl[] {
     return Parse.parse_source(src, "t.vader").program.decls
 }
 

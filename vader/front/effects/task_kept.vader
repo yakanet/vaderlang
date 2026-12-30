@@ -191,7 +191,7 @@ placed_in :: fn(ctx: TaskCtx, node: i32, kept: Kept[*][]) -> Placed {
 
 // What the callees of `site`, a call of `node`, keep of its arguments. A value that
 // holds no reference, a string or a number, is a copy wherever it is kept.
-kept_by :: fn(ctx: TaskCtx, node: i32, site: Site, kept: Kept[*][]) -> Kept[*] {
+kept_by :: fn(ctx: TaskCtx, node: i32, site: Site, kept: Kept[*][]) -> Kept[] {
     typed :: ctx.index.functions[node].typed
     out: Kept[*]: []
     for target in site.targets.filter_is<CalleeNode>() {

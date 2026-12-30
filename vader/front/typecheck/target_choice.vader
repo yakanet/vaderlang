@@ -33,7 +33,7 @@ export chosen_type_expr :: fn(value: AST.Expr, resolved: ResolvedModule) -> AST.
 /// each is declared and checked on every host.
 ///
 /// @param value  the right-hand side of a module constant that chooses by the target.
-export target_alternatives :: fn(value: AST.Expr) -> AST.Expr[*] {
+export target_alternatives :: fn(value: AST.Expr) -> AST.Expr[] {
     out: AST.Expr[*]: []
     collect_alternatives(value, out)
     return out

@@ -495,7 +495,7 @@ any_made :: fn(callee: Callee, parts: ObservedCallee[]) -> bool {
     return false
 }
 
-called_parts :: fn(observed: ObservedCallee) -> ObservedCallee[*] = match observed {
+called_parts :: fn(observed: ObservedCallee) -> ObservedCallee[] = match observed {
     is ObservedEach -> observed.parts
     is ObservedNoCall -> []
     is ObservedFn | ObservedVirtual | ObservedIndirect -> [observed]

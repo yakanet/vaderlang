@@ -39,7 +39,7 @@ wasi_package :: fn(name: WitPackageName) -> WitPackage | WitError {
 }
 
 // One line per named type and per function of each interface of `p`.
-package_lines :: fn(p: WitPackage) -> string[*] {
+package_lines :: fn(p: WitPackage) -> string[] {
     out: string[*]: []
     for i in p.interfaces {
         owner :: wit_owner_text(i.owner)
@@ -77,7 +77,7 @@ JsonPackages :: struct {
 }
 
 // The same lines, read from the JSON of `wasm-tools` for the package `name`.
-json_lines :: fn(j: JsonPackages, name: string) -> string[*] {
+json_lines :: fn(j: JsonPackages, name: string) -> string[] {
     out: string[*]: []
     for i in j.interfaces {
         if j.package_name_of(i) != name {

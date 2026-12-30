@@ -129,7 +129,7 @@ note_folders :: fn(inputs: CompileInputs, loaded: LoadedProject) -> void {
 /// @param entry        the module (`test_entries`).
 /// @param diagnostics  takes what parsing its files reports.
 /// @return             null when a file cannot be read or does not parse.
-export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[*]) -> DiscoveredTest[*] | null {
+export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[*]) -> DiscoveredTest[] | null {
     programs: Program[*]: []
     for file in entry_files(entry.path) {
         path :: string(file)
@@ -161,7 +161,7 @@ discovered :: fn(entry: TestEntry, declared: DeclaredTest[]) -> DiscoveredTest[*
 
 // The tests of the entry module of `loaded`, each at the rank the entry the
 // compiler wrote calls it by.
-declared_in_entry :: fn(loaded: LoadedProject) -> DeclaredTest[*] {
+declared_in_entry :: fn(loaded: LoadedProject) -> DeclaredTest[] {
     module :: loaded.modules[loaded.entry] else return []
     return tests_declared(module.module.files.map((f) -> f.program).collect())
 }

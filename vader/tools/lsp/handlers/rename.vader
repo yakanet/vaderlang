@@ -95,7 +95,7 @@ sites_to_rename :: fn(
 
 // The `@param` tags naming a renamed parameter in the vaderdoc of the fn whose
 // signature declares it : a tag naming no parameter documents nothing.
-param_doc_tags :: fn(state: ServerState, sites: RefSite[], old_name: string) -> RefSite[*] {
+param_doc_tags :: fn(state: ServerState, sites: RefSite[], old_name: string) -> RefSite[] {
     out: RefSite[*]: []
     for s in sites {
         if !s.is_decl {

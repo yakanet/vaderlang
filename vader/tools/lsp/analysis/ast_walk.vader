@@ -378,7 +378,7 @@ export find_enclosing_call :: fn(
 /// @param line   1-based cursor line.
 /// @param col    1-based cursor column.
 /// @return       the containing expressions, innermost (smallest span) first.
-export enclosing_exprs :: fn(decls: AST.Decl[], line: i32, col: i32) -> AST.Expr[*] {
+export enclosing_exprs :: fn(decls: AST.Decl[], line: i32, col: i32) -> AST.Expr[] {
     st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     return st.acc
@@ -398,7 +398,7 @@ EncloseState :: struct {
 /// @param decls  the file's top-level declarations to descend.
 /// @param line   1-based cursor line.
 /// @param col    1-based cursor column.
-export enclosing_spans :: fn(decls: AST.Decl[], line: i32, col: i32) -> Span[*] {
+export enclosing_spans :: fn(decls: AST.Decl[], line: i32, col: i32) -> Span[] {
     st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     out: Span[*]: []

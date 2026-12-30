@@ -51,10 +51,10 @@ export runtime_c_root :: fn() -> string = resolve_sidecar("runtime/c", "vader.h"
 ///
 /// @param release  the build mode.
 /// @param flavour  the toolchain, which spells the header checks.
-export cc_opt_flags :: fn(release: bool, flavour: CcFlavour) -> string[*] =
+export cc_opt_flags :: fn(release: bool, flavour: CcFlavour) -> string[] =
     [...mode_flags(release), ...header_check_flags(flavour)]
 
-mode_flags :: fn(release: bool) -> string[*] = if release {
+mode_flags :: fn(release: bool) -> string[] = if release {
     ["-std=c11", "-O3", "-DNDEBUG", "-falign-functions=64", "-fwrapv"]
 } else {
     ["-std=c11", "-O0", "-g", "-fwrapv"]
@@ -81,7 +81,7 @@ REFUSE_DISCARDED_QUALIFIERS :: "-Werror=discarded-qualifiers"
 /// spellings clang and GCC both know.
 ///
 /// @param flavour  the toolchain (`cc_flavour`).
-header_check_flags :: fn(flavour: CcFlavour) -> string[*] = match flavour {
+header_check_flags :: fn(flavour: CcFlavour) -> string[] = match flavour {
     .Gcc              -> [
         REFUSE_IMPLICIT_DECLARATIONS,
         REFUSE_INCOMPATIBLE_POINTERS,
@@ -153,7 +153,7 @@ THIN_LTO_IMPORT_LIMIT :: "300"
 /// @param linking  true for the link step, which carries the extra knobs.
 /// @param jobs     GCC's LTRANS job count on the link step; ignored otherwise.
 /// @return         flags to append, empty when LTO does not apply.
-export lto_flags :: fn(flavour: CcFlavour, release: bool, linking: bool, jobs: i32) -> string[*] {
+export lto_flags :: fn(flavour: CcFlavour, release: bool, linking: bool, jobs: i32) -> string[] {
     if !release {
         return []
     }
@@ -287,7 +287,7 @@ push_library_flags :: fn(flags: NativeFlags, library: CLibrary) -> void {
 }
 
 // The link flag of a `CLibrary.system` entry
-system_link :: fn(entry: string) -> string[*] {
+system_link :: fn(entry: string) -> string[] {
     framework :: framework_bundle(entry) else return ["-l${entry}"]
     return ["-framework", framework]
 }
@@ -428,7 +428,7 @@ export cc_argv :: fn(
     quote_dir: string,
     native: NativeFlags,
     os: Os,
-) -> string[*] {
+) -> string[] {
     argv: string[*]: [cc]
     argv.push_all(cc_opt_flags(release, flavour))
     rt :: runtime_or_probe(runtime_root)
@@ -634,7 +634,7 @@ export c_units_of :: fn(cfg: CfgBytecode, library: LibraryInterface | null = nul
 /// @param c       the units.
 /// @return        the files written, the main unit first; null when one could
 ///                not be (`write_out` said why).
-export write_c_units :: fn(c_file: Path, c: CUnits) -> string[*] | null {
+export write_c_units :: fn(c_file: Path, c: CUnits) -> string[] | null {
     if write_out(c_file, c.main) != 0 {
         return null
     }

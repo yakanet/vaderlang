@@ -37,7 +37,7 @@ import "toolchain/span"
 ///
 /// @param e      an expression, a callee included.
 /// @param typed  the module it sits in.
-overload_set :: fn(e: AST.Expr, typed: TypedProgram) -> FnCandidate[*] | null {
+overload_set :: fn(e: AST.Expr, typed: TypedProgram) -> FnCandidate[] | null {
     candidates :: overload_candidates(e, typed) else return null
     if candidates.len() < 2 {
         return null
@@ -127,7 +127,7 @@ overload_without_arguments :: fn(candidates: FnCandidate[], typed: TypedProgram)
 }
 
 // Those of `candidates` a call without arguments fits at the level `arity`.
-at_arity :: fn(candidates: FnCandidate[], arity: i32) -> FnCandidate[*] =
+at_arity :: fn(candidates: FnCandidate[], arity: i32) -> FnCandidate[] =
     candidates.filter((c) -> arity_fit(c.decl, c.ty.params.len(), Arguments {}) == arity).collect()
 
 /// What a use site gives a function past the receiver.
@@ -237,7 +237,7 @@ ranked_overload :: fn(
 // The overloads a call through `callee` picks among : those of a bare fn name in
 // scope, or those a namespace alias reaches (`M.max`). Null for any other callee,
 // a method call included.
-overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[*] | null {
+overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[] | null {
     if callee is AST.FieldExpr {
         return namespace_overloads(callee, typed)
     }
@@ -258,7 +258,7 @@ overload_candidates :: fn(callee: AST.Expr, typed: TypedProgram) -> FnCandidate[
 // The exported fns named `e.field` of the module the namespace alias `e.target`
 // stands for, every overload, the first declared first ; null when `e` is no
 // namespace member.
-namespace_overloads :: fn(e: AST.FieldExpr, typed: TypedProgram) -> FnCandidate[*] | null {
+namespace_overloads :: fn(e: AST.FieldExpr, typed: TypedProgram) -> FnCandidate[] | null {
     mod_id :: namespace_call_mod_id(e, typed) else return null
     by_name :: typed.namespace_fn_overloads[mod_id] else return null
     return by_name[e.field]
@@ -649,7 +649,7 @@ report_deprecated_use :: fn(
 
 collect_overload_candidates :: fn(
     name: string, file: string, typed: TypedProgram,
-) -> FnCandidate[*] {
+) -> FnCandidate[] {
     out: FnCandidate[*]: []
     declaring :: declaring_program(typed, file)
     bucket :: declaring.resolved.fn_overloads[name]
@@ -854,7 +854,7 @@ call_needs_arg_normalisation :: fn(c: AST.CallExpr, callee_ty: FnType) -> bool {
 //     decl minus its receiver, whose defaults are the impl's.
 // Returns null when no decl is reachable (fn-values, a member reached through a
 // trait, which declares no default): those stay positional.
-callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
+callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
     callee :: c.callee
     if callee is AST.IdentExpr {
         // The resolver binds an overloaded name to one of its declarations,
@@ -929,7 +929,7 @@ callee_param_decls :: fn(c: AST.CallExpr, callee_ty: FnType, typed: TypedProgram
 // overload `pick_overload` chose, else of its first declaration. Null unless
 // they line up with `callee_ty` (a mismatch stays positional rather than
 // mis-filling).
-namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
+namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
     fd :: lookup_callee_fn_decl(fe, typed) else return null
     ps :: fd.params
     if ps.len() != callee_ty.params.len() {
@@ -942,7 +942,7 @@ namespace_member_params :: fn(fe: AST.FieldExpr, callee_ty: FnType, typed: Typed
 // resolver picked, returning its declared params (arity-aligned with the
 // pick). Prefers an exact type match, falling back to the first same-arity
 // candidate so a substituted generic pick still lands.
-overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[*] | null {
+overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProgram) -> AST.FnParam[] | null {
     bucket :: typed.resolved.fn_overloads[name] else return null
     fallback: AST.FnParam[*] | null = null
     for sym in bucket {
@@ -967,7 +967,7 @@ overload_params_matching :: fn(name: string, callee_ty: FnType, typed: TypedProg
 
 // A UFCS method's parameters as the CALL SITE writes them: the declaration's,
 // minus the receiver the dispatch curried away.
-ufcs_tail_params :: fn(fd: AST.FnDecl) -> AST.FnParam[*] | null {
+ufcs_tail_params :: fn(fd: AST.FnDecl) -> AST.FnParam[] | null {
     if fd.params.len() == 0 {
         return null
     }
@@ -1139,7 +1139,7 @@ reject_extra_type_args :: fn(
 // own arguments fix (`Bag.make<i64>(1)` gives `i64` to `make`'s own parameter).
 explicit_params :: fn(
     callee: AST.Expr, quantifier: TypeParamType[*], typed: TypedProgram,
-) -> TypeParamType[*] {
+) -> TypeParamType[] {
     if callee !is AST.FieldExpr {
         return quantifier
     }

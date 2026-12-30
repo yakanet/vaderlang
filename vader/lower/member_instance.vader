@@ -21,7 +21,7 @@ import "vader/lower/ir"
 ///
 /// @param callee  a call's record of an impl member.
 /// @param entry   the impl that declares it.
-own_args_of :: fn(ctx: FnLowerCtx, callee: DirectFn, entry: ImplEntry) -> Type[*] | null {
+own_args_of :: fn(ctx: FnLowerCtx, callee: DirectFn, entry: ImplEntry) -> Type[] | null {
     if callee.decl.type_params.len() == 0 {
         return null
     }

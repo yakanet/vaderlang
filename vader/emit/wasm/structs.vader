@@ -571,7 +571,7 @@ type_test :: fn(ctx: ModuleCtx, type_id: i32, function: string) -> i32 | WasmUns
 
 // The types a value of `t` may be: a union's variants, or the types that
 // implement a trait.
-members_of :: fn(m: Bc.BytecodeModule, t: Bc.BcType) -> i32[*] {
+members_of :: fn(m: Bc.BytecodeModule, t: Bc.BcType) -> i32[] {
     if t is Bc.BcUnion {
         return t.variants
     }

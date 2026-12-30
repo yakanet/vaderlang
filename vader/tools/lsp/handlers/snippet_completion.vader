@@ -34,7 +34,7 @@ INLINE_FIELDS: i64: 2
 /// place of its keyword, whose label it marks in `seen`.
 ///
 /// @param seen  the labels already offered.
-export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[*] {
+export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[] {
     items: JsonValue[*]: []
     for [label, detail, body] in KEYWORD_SNIPPETS {
         if seen[label] != null {
@@ -51,7 +51,7 @@ export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[*] {
 ///
 /// @param cached  the typed project of the document.
 /// @param idx     the index of the document.
-export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonValue[*] {
+export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonValue[] {
     typed :: cached.result.typed
     items: JsonValue[*]: []
     for sym in symbols_in_scope(cached, idx, (s) -> s.kind == .Struct && !s.is_decorator) {

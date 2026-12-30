@@ -47,7 +47,7 @@ export materialize_impl_members :: fn(
 }
 
 // The names a file's root scope binds to a trait.
-trait_names :: fn(scope: Map<string, Symbol>) -> string[*] {
+trait_names :: fn(scope: Map<string, Symbol>) -> string[] {
     names: string[*]: []
     for [name, sym] in scope {
         if sym.kind == .Trait {

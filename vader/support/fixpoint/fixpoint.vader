@@ -139,7 +139,7 @@ pop_component :: fn(walk: TarjanWalk, root: i32) -> i32[*] {
 ///   g :: Graph { .successors = [[1], [0], []] }
 ///   reaches_two :: [false, false, true]
 ///   unsettled :: solve_bottom_up(g, reachability_step(g, reaches_two), 8)
-export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[*] {
+export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[] {
     unsettled: i32[*]: []
     for component in components_bottom_up(g) {
         if !is_cycle(g, component) {
@@ -230,7 +230,7 @@ import "std/testing"
 
 // The components of `g`, each sorted, so a test does not depend on the order
 // inside one.
-sorted_components :: fn(g: Graph) -> i32[*][*] =
+sorted_components :: fn(g: Graph) -> i32[*][] =
     components_bottom_up(g).map((component) -> sort(component, (a, b) -> a < b)).collect()
 
 // The position of the component holding `node` in `components`.

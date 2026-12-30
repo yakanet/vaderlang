@@ -252,7 +252,7 @@ SplitUnit :: struct {
 
 // The `.c` files to compile, with their size: the globals TU + each function
 // TU (the header is included, not compiled).
-split_c_units :: fn(out: Path, prog: CProgram) -> SplitUnit[*] {
+split_c_units :: fn(out: Path, prog: CProgram) -> SplitUnit[] {
     globals :: SplitUnit { .path = split_globals_path(out), .bytes = prog.globals.byte_len() }
     units: SplitUnit[*]: [globals]
     for k in 0..<prog.units.len() {
@@ -317,7 +317,7 @@ cc_compile_argv :: fn(
 cc_link_argv :: fn(
     cc: string, objs: string[], out: Path, ldflags: string, release: bool, flavour: CcFlavour,
     jobs: i32, links: string[], os: Os,
-) -> string[*] {
+) -> string[] {
     argv: string[*]: [cc]
     argv.push_all(lto_flags(flavour, release, true, jobs))
     argv.push_all(objs)
@@ -335,7 +335,7 @@ import "std/testing"
 import "vader/support/target"
 
 // The link line of a split build for a target running `os`, with nothing to link.
-link_line_for :: fn(os: Os) -> string[*] {
+link_line_for :: fn(os: Os) -> string[] {
     request :: BuildRequest { .target = Target { .os, .arch = .X86_64 } }
     return cc_link_argv("cc", [], "a".to_path(), "", false, .Unknown, 1, [], target_os(request))
 }

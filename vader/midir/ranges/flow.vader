@@ -162,7 +162,7 @@ merge_into :: fn(ctx: RangeContext, flow: RangeFlow, target: BlockId, edge: Rang
 
 // The thresholds the loop header `at` stops at: none once it widened
 // `THRESHOLD_WIDENINGS` times.
-widening_thresholds :: fn(flow: RangeFlow, at: i32) -> i64[*] {
+widening_thresholds :: fn(flow: RangeFlow, at: i32) -> i64[] {
     if flow.widenings[at] < THRESHOLD_WIDENINGS {
         return flow.thresholds
     }

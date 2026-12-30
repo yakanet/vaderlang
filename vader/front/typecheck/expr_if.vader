@@ -227,7 +227,7 @@ or_leaves :: fn(cond: AST.Expr, typed: TypedProgram, out: IsNarrow[*]) -> bool {
 /// @param diags  receives what detecting a LONE leaf reports ; the leaves of a
 ///               compound condition report to a sink, their operands having
 ///               been checked already.
-push_cond_narrows :: fn(cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[*]) -> PushedNarrow[*] {
+push_cond_narrows :: fn(cond: AST.Expr, truth: bool, typed: TypedProgram, diags: Diagnostic[*]) -> PushedNarrow[] {
     pushed: PushedNarrow[*]: []
     push_cond_narrows_into(cond, truth, typed, diags, pushed)
     return pushed

@@ -204,7 +204,7 @@ unbound_impl_params :: fn(
     decl: AST.ImplDecl,
     for_ty: Type,
     resolved: ResolvedModule,
-) -> AST.TypeParam[*] {
+) -> AST.TypeParam[] {
     unbound: AST.TypeParam[*]: []
     if type_contains_unresolved(for_ty) {
         return unbound

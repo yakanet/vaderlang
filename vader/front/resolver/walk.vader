@@ -231,7 +231,7 @@ export module_of_folder :: fn(roots: IncludePath[], folder: string) -> string | 
 /// a build driver goes too: its module takes no other file.
 ///
 /// @param roots  the roots, as the loader searches them.
-export naming_roots :: fn(roots: IncludePath[]) -> IncludePath[*] {
+export naming_roots :: fn(roots: IncludePath[]) -> IncludePath[] {
     plain :: roots.filter((root: IncludePath) -> root.prefix == "").collect()
     names :: (root: IncludePath) ->
         root.prefix == ""

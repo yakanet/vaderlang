@@ -610,7 +610,7 @@ write_deduplicated :: fn(out: Path, targets: Target[], progs: CProgram[]) -> i32
 }
 
 // The names of the units any of `progs` holds, each once, in first-seen order.
-every_unit_name :: fn(progs: CProgram[]) -> string[*] {
+every_unit_name :: fn(progs: CProgram[]) -> string[] {
     names: string[*]: []
     for prog in progs {
         for name in prog.unit_names {

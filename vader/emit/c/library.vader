@@ -108,7 +108,7 @@ export library_interface :: fn(
 /// The C names `library` shows: the rest of its object is hidden.
 ///
 /// @param library  what the program exposes.
-export library_symbols :: fn(library: LibraryInterface) -> string[*] = [
+export library_symbols :: fn(library: LibraryInterface) -> string[] = [
     start_name(library.prefix),
     free_name(library.prefix),
     ...library.functions.map((f) -> f.name),

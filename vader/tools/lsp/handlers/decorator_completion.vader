@@ -60,7 +60,7 @@ declared_decorator_items :: fn(
 // The decorators `@` may name: through `alias`, the public ones of its module ;
 // otherwise the compiler's, the module's own and those its wildcard imports
 // expose.
-decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | null) -> Symbol[*] {
+decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | null) -> Symbol[] {
     if alias != null {
         path :: idx.namespace_aliases[alias] else return []
         target :: cached.module_name_index[path] else return []
@@ -127,7 +127,7 @@ alias_of :: fn(args: DecoratorArguments) -> string | null {
 }
 
 // The fields of the decorator `sym`, in order, with their types.
-decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructFieldInfo][*] {
+decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructFieldInfo][] {
     out: [string, StructFieldInfo][*]: []
     fields :: typed.struct_fields[sym.id] else return out
     for [name, info] in fields {

@@ -105,7 +105,7 @@ ENV_TOGGLES: EnvToggle[]: [
 
 // Every environment override in force, one check each. Unset variables produce
 // nothing: a report listing what is NOT set would bury what is.
-check_environment :: fn() -> Check[*] {
+check_environment :: fn() -> Check[] {
     out: Check[*]: []
     for setting in RUNTIME_SETTINGS {
         raw :: get_env(setting.name) else continue

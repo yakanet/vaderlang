@@ -598,7 +598,7 @@ with_written_texts :: fn(
 
 // The modules of `queue` not loaded yet, each once, in the order of their first
 // place in it.
-unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> DiscoveredModule[*] {
+unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> DiscoveredModule[] {
     seen :: Set<string> {}
     out: DiscoveredModule[*]: []
     for m in queue {
@@ -618,7 +618,7 @@ PARSE_TASKS: i64: 8
 // parses each run of consecutive modules.
 parse_level :: fn(
     level: DiscoveredModule[], overlay: Map<string, string>, keep_docs: bool,
-) -> ParsedFile[*][*] {
+) -> ParsedFile[*][] {
     if level.len() == 1 {
         return [read_and_parse(level[0].files, overlay, keep_docs)]
     }
@@ -758,7 +758,7 @@ export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[*
 
 // The modules of `project` any module may read without importing them, in the
 // order they were loaded.
-implicit_modules :: fn(project: LoadedProject) -> string[*] {
+implicit_modules :: fn(project: LoadedProject) -> string[] {
     state :: project.state else return []
     return project.modules.keys().filter((id) -> id in state.implicit).collect()
 }
@@ -950,7 +950,7 @@ load_stage_imports :: fn(ctx: LoadState, first: i64, end: i64) -> void {
 
 // The functions of `late` that `sources` still declare, once a dependency is
 // trimmed to what the program reaches.
-still_declared :: fn(late: LateFn[*], sources: SourceFile[]) -> LateFn[*] {
+still_declared :: fn(late: LateFn[*], sources: SourceFile[]) -> LateFn[] {
     if late.is_empty() {
         return late
     }
@@ -976,7 +976,7 @@ declaring_id :: fn(l: LateFn) -> i64 {
 }
 
 // The modules `ctx` has read, each dependency trimmed to what the others reach.
-trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[*] {
+trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[] {
     units: ReachUnit[*]: []
     for read in ctx.deferred {
         units.push(ReachUnit {
@@ -1139,7 +1139,7 @@ project_include_paths :: fn(
 ///
 /// @param project_root        the project's folder, or null for a file on its own.
 /// @param include_path_flags  the host's `--include-paths`.
-export library_roots :: fn(project_root: string | null, include_path_flags: string[]) -> IncludePath[*] {
+export library_roots :: fn(project_root: string | null, include_path_flags: string[]) -> IncludePath[] {
     roots :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
     return roots.filter((root) -> root.dir != project_root).collect()
 }

@@ -148,7 +148,7 @@ joined :: fn(p: PartPath, q: PartPath) -> PartPath {
 }
 
 // The steps from the value down to `p`, in order.
-steps_of :: fn(p: PartPath) -> i32[*] {
+steps_of :: fn(p: PartPath) -> i32[] {
     steps: i32[*]: []
     for k in 0..<i64(length_of(p)) {
         steps.push(step_at(p, k))
@@ -586,7 +586,7 @@ any_effects :: fn() -> ParamEffects {
 
 // The accesses of `effects` in a stable order: by effect, then as the dump writes
 // their paths.
-sorted_accesses :: fn(t: PathTable, effects: ParamEffects) -> Access[*] {
+sorted_accesses :: fn(t: PathTable, effects: ParamEffects) -> Access[] {
     keyed: KeyedAccess[*]: []
     for a in effects.accesses {
         key :: "${i64(a.effect)} ${t.display_path(a.path)}"

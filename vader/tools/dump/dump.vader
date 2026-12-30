@@ -152,7 +152,7 @@ read_source :: fn(input: DumpInput) -> string | StageOutput {
 ///
 /// @param input  the entry and the options; it keeps the pipeline and the
 ///               lowering it computes, as `dump_stage` does.
-export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[*] {
+export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[] {
     // The pipeline first: the lowering then reuses it (`lowered_entry`).
     pipeline :: input.evaluated_pipeline()
     return pipeline_diags_in_scope(pipeline, input.lowered_entry().lower_diags, input.scope_of())
@@ -161,7 +161,7 @@ export lowered_diagnostics :: fn(input: DumpInput) -> Diagnostic[*] {
 // A build shows the diagnostics of every module; a dump only those of the modules
 // under inspection. These helpers drop the diagnostics anchored outside them.
 
-filter_diags_in_scope :: fn(diags: Diagnostic[], files: string[]) -> Diagnostic[*] {
+filter_diags_in_scope :: fn(diags: Diagnostic[], files: string[]) -> Diagnostic[] {
     out: Diagnostic[*]: []
     for d in diags {
         if d.primary.start.file in files {
@@ -177,14 +177,14 @@ pipeline_diags_in_scope :: fn(
     pipeline: EvaluatedPipeline,
     extra: Diagnostic[],
     scope: string[],
-) -> Diagnostic[*] {
+) -> Diagnostic[] {
     all :: [...gather_pipeline_diags(pipeline), ...extra]
     return filter_diags_in_scope(all, in_scope_diag_files(pipeline.loaded, scope))
 }
 
 // The diagnostics of a bytecode or C dump, kept to the modules under inspection
 // through the file set `CfgBytecode.in_scope_files` holds.
-bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[*] = [
+bytecode_diags :: fn(b: CfgBytecode) -> Diagnostic[] = [
     ...filter_diags_in_scope(b.pre_diags, b.in_scope_files),
     ...filter_diags_in_scope(b.lower_diags, b.in_scope_files),
 ]

@@ -183,7 +183,7 @@ choose_build :: fn(parsed: ParsedArgs) -> BuildSetup | PromptError {
 
 // The prompt's options, rendered FROM the flag's declared values rather than
 // restated beside them, so that a shape and its flag cannot drift apart.
-build_choices :: fn() -> Choice[*] =
+build_choices :: fn() -> Choice[] =
     NEW_BUILD_SETUPS.map((v) -> Choice { .label = v.name, .hint = v.help }).collect()
 
 // The flag's value, and the prompt's answer: both arrive as a name from
@@ -353,7 +353,7 @@ directory_name :: fn(path: string) -> string {
 // Write the three files, and return those that were there already, left as they
 // are. Creating the entry's folder creates `<dir>` on the way: the intrinsic is `mkdir -p`,
 // and an existing directory is success.
-scaffold :: fn(project: NewProject, setup: BuildSetup) -> string[*] | ScaffoldError {
+scaffold :: fn(project: NewProject, setup: BuildSetup) -> string[] | ScaffoldError {
     module_dir :: join_path(project.dir, project.module)
     made :: create_dir(module_dir) else {
         return ScaffoldError {
@@ -478,7 +478,7 @@ report_heading :: fn(project: NewProject) -> string {
 // then their purposes in a column.
 report_files :: fn(
     project: NewProject, setup: BuildSetup, git_initialised: bool, kept: string[],
-) -> string[*] {
+) -> string[] {
     files: [string, string][*]: []
     if setup == .Manifest {
         files.push([MANIFEST_FILENAME, "declares the program; `vader build` writes it to build/"])
@@ -499,7 +499,7 @@ report_files :: fn(
 }
 
 // What to type next, one command each.
-next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[*] {
+next_commands :: fn(project: NewProject, setup: BuildSetup) -> string[] {
     commands: string[*]: []
     if !project.in_place {
         commands.push("cd ${project.dir.to_native()}")

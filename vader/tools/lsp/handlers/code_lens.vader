@@ -82,7 +82,7 @@ has_declared_decorator :: fn(program: Program) -> bool {
 
 // The lenses of the interceptors written on the functions of the file `path`: one
 // to the declaration of each one's decorator, one to its `around` function.
-interceptor_lenses :: fn(state: ServerState, path: string, li: LineIndex) -> JsonValue[*] {
+interceptor_lenses :: fn(state: ServerState, path: string, li: LineIndex) -> JsonValue[] {
     cached :: typed_project_for(state, path)
     entry :: cached.project.modules[cached.project.entry] else return []
     file :: state.source_file_for_path(entry.module.files, path) else return []
@@ -188,7 +188,7 @@ import "std/testing"
 import "toolchain/parser"
 
 // The lenses of `src`, as `<line>:<title>:<arguments joined by space>`.
-lenses_of :: fn(src: string) -> string[*] {
+lenses_of :: fn(src: string) -> string[] {
     parsed :: parse_source(src, "t.vader")
     out: string[*]: []
     for lens in test_lenses(parsed.program, "file:///t.vader", "/p", new_line_index(src, .Utf8)) {

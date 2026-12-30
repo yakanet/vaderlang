@@ -134,7 +134,7 @@ node_of :: fn(graph: InstantiationGraph, key: u64) -> i32 {
 }
 
 // The type parameters `t` names.
-type_params_in :: fn(t: Type) -> Symbol[*] {
+type_params_in :: fn(t: Type) -> Symbol[] {
     out: Symbol[*]: []
     for_each_type(t, (x: Type) -> {
         if x is TypeParamType {

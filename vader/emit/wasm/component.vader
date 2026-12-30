@@ -76,7 +76,7 @@ export RUN_EXPORT: string: "run"
 ///                   or a module optimized from it, which keeps its imports and
 ///                   its exports.
 /// @return           the bytes of a `.wasm` file holding a component.
-export encode_component :: fn(component: WasmComponent, core: u8[]) -> u8[*] {
+export encode_component :: fn(component: WasmComponent, core: u8[]) -> u8[] {
     out: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
     // Every index below follows the order of `c.interfaces`, never `component`'s.
     c :: WasmComponent { ...component, .interfaces = import_order(component.interfaces) }
@@ -138,7 +138,7 @@ allocator_count :: fn(allocating: bool) -> i64 = if allocating { 1 } else { 0 }
 
 // The memory out of its module's instance, and the allocator when the host
 // writes a result into room it asks for.
-memory_aliases :: fn(allocating: bool) -> u8[*] {
+memory_aliases :: fn(allocating: bool) -> u8[] {
     out: u8[*]: []
     out.push_count(1 + allocator_count(allocating))
     out.push_all([CORE_SORT, CORE_MEMORY, ALIAS_CORE_EXPORT, 0])
@@ -289,7 +289,7 @@ ASYNC_WITH_MEMORY: u8[]: [0x02, 0x06, 0x03, 0x00]
 // The options of a lowered function: async for an async function; UTF-8
 // strings and the allocator, the core function 0, for one that `allocates`; the
 // memory 0 for those and for one whose result comes back through the memory.
-lowering_options :: fn(f: WitFunction) -> u8[*] {
+lowering_options :: fn(f: WitFunction) -> u8[] {
     allocating :: allocates(f)
     options: u8[][*]: []
     if f.is_async {
@@ -397,7 +397,7 @@ instance_scope_of :: fn(
     return scope
 }
 
-instance_types :: fn(scopes: TypeScope[]) -> u8[*] {
+instance_types :: fn(scopes: TypeScope[]) -> u8[] {
     out: u8[*]: []
     out.push_count(scopes.len())
     for scope in scopes {
@@ -408,7 +408,7 @@ instance_types :: fn(scopes: TypeScope[]) -> u8[*] {
     return out
 }
 
-func_type_of :: fn(scope: TypeScope, f: WitFunction) -> u8[*] {
+func_type_of :: fn(scope: TypeScope, f: WitFunction) -> u8[] {
     out: u8[*]: [if f.is_async { ASYNC_FUNC_TYPE } else { FUNC_TYPE_SYNC }]
     out.push_count(f.params.len())
     for p in f.params {
@@ -710,7 +710,7 @@ add_resource :: fn(out: Map<string, WitResource[*]>, r: WitResource) -> void {
 
 // Each imported function out of the instance of its interface, in order: the
 // component function `k` is the `k`-th function of the interfaces in a row.
-function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[*] {
+function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[] {
     out: u8[*]: []
     out.push_count(count)
     for i in 0..<interfaces.len() {
@@ -727,7 +727,7 @@ function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[*] {
 // one that `allocates` through the memory 0 and the allocator, its strings
 // UTF-8; then each drop, `resource.drop` on the component's type `resources`
 // holds for its resource.
-core_functions :: fn(interfaces: ComponentInterface[], resources: Map<string, i64>) -> u8[*] {
+core_functions :: fn(interfaces: ComponentInterface[], resources: Map<string, i64>) -> u8[] {
     out: u8[*]: []
     out.push_count(count_functions(interfaces) + count_drops(interfaces))
     k: i64 = 0
@@ -804,7 +804,7 @@ push_enums_of :: fn(out: WitEnum[*], t: WitType | null) -> void {
 }
 
 // `t` and every type it holds, the outer first; none for null.
-nested_types_of :: fn(t: WitType | null) -> WitType[*] {
+nested_types_of :: fn(t: WitType | null) -> WitType[] {
     out: WitType[*]: []
     out.push_nested(t)
     return out
@@ -961,7 +961,7 @@ core_instances :: fn(
     first: i64,
     first_lowered: i64,
     function_count: i64,
-) -> u8[*] {
+) -> u8[] {
     has_memory :: c.core.memory_import != null
     out: u8[*]: []
     out.push_count(c.interfaces.len() + 1 + core_instance_base(has_memory))

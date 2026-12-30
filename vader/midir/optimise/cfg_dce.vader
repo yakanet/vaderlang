@@ -559,7 +559,7 @@ fm_block :: fn(instrs: Instruction[*]) -> BasicBlock = BasicBlock {
 
 /// Use counts of the `fm_locals` as `count_uses` would report them, spelled
 /// out per test so each case states the single-use precondition it depends on.
-fm_uses :: fn(pairs: [LocalId, i32][]) -> i32[*] {
+fm_uses :: fn(pairs: [LocalId, i32][]) -> i32[] {
     counts: i32[*]: [0] * fm_locals().len()
     for [l, n] in pairs {
         counts[i64(l)] = n
@@ -567,13 +567,13 @@ fm_uses :: fn(pairs: [LocalId, i32][]) -> i32[*] {
     return counts
 }
 
-fm_no_params :: fn() -> bool[*] = [false] * fm_locals().len()
+fm_no_params :: fn() -> bool[] = [false] * fm_locals().len()
 
 /// Four `i32` locals, `t0` to `t3`: every fixture below stays within them.
-fm_locals :: fn() -> CFGLocal[*] = fm_locals_typed(TY_I32, TY_I32)
+fm_locals :: fn() -> CFGLocal[] = fm_locals_typed(TY_I32, TY_I32)
 
 /// `t0` and `t1` are `i32`, `t2` and `t3` take the given types.
-fm_locals_typed :: fn(t2: Type, t3: Type) -> CFGLocal[*] = [
+fm_locals_typed :: fn(t2: Type, t3: Type) -> CFGLocal[] = [
     CFGLocal { .name = "t0", .type = TY_I32, .symbol = null },
     CFGLocal { .name = "t1", .type = TY_I32, .symbol = null },
     CFGLocal { .name = "t2", .type = t2, .symbol = null },

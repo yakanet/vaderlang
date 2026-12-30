@@ -80,7 +80,7 @@ mangle_struct_instance :: fn(display_path: string, name: string, args: Type[]) =
 materialize_struct_instance :: fn(
     inst: StructType, owner_typed: TypedProgram, project_ctx: LowerProjectCtx,
     project: LoweredProject,
-) -> LoweredStructField[*] {
+) -> LoweredStructField[] {
     decl :: owner_typed.struct_decls[inst.symbol.id] else return []
     declared :: owner_typed.struct_fields[inst.symbol.id] else return []
     // Non-generic structs fall through safely : empty `type_params`
@@ -229,7 +229,7 @@ shape_mangle :: fn(s: StructType, typed: TypedProject) -> string | null {
 materialize_shape :: fn(
     sym: Symbol, args: Type[], typed: TypedProject, project_ctx: LowerProjectCtx,
     project: LoweredProject,
-) -> LoweredStructField[*] {
+) -> LoweredStructField[] {
     owner_typed :: typed.modules[sym.module] else return []
     // The instance `queue_generic_impl_receiver` keys (`instance_types`).
     inst :: StructType { .symbol = sym, .args = instance_types(args) }

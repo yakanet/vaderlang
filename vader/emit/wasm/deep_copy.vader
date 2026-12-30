@@ -249,7 +249,7 @@ table_length :: fn(ctx: ModuleCtx) -> WasmExpression =
 
 // The struct types of the program the copy makes anew: all but the shared ones,
 // in the order of the bytecode types.
-copied_structs :: fn(ctx: ModuleCtx) -> CopiedStruct[*] {
+copied_structs :: fn(ctx: ModuleCtx) -> CopiedStruct[] {
     out: CopiedStruct[*]: []
     for [t, i] in ctx.module.types.indexed() {
         if t !is Bc.BcStruct || t.shared {

@@ -74,7 +74,7 @@ text_of :: fn(lines: string[]) -> string {
 
 // The lines of `e` in full, from its module read whole; its head alone when
 // the module does not hold it.
-entry_lines :: fn(ctx: TextCtx, e: IndexEntry) -> string[*] {
+entry_lines :: fn(ctx: TextCtx, e: IndexEntry) -> string[] {
     module :: whole_module(ctx.catalog, e.module) else return [e.signature]
     if !is_member(e) {
         decl :: module.decls.find((d: DocDecl) -> d.id == e.id) else return [e.signature]
@@ -97,7 +97,7 @@ entry_lines :: fn(ctx: TextCtx, e: IndexEntry) -> string[*] {
 
 // The lines of the declaration `decl` of `e`: its head, its members each under
 // its vaderdoc, its own vaderdoc and platforms, then the impls for it.
-declaration_lines :: fn(ctx: TextCtx, e: IndexEntry, decl: DocDecl) -> string[*] {
+declaration_lines :: fn(ctx: TextCtx, e: IndexEntry, decl: DocDecl) -> string[] {
     lines: string[*]: [place(ctx, e, decl.file, decl.line, decl.column), ""]
     head :: head_of(ctx, decl.name, decl.signature, decl.inferred_type, decl.function)
     if decl.members.len() == 0 {
@@ -176,7 +176,7 @@ head_of :: fn(
 // The lines of `doc` under the head it documents: its prose, then its
 // parameters, returns, errors and example, a blank line between the two. None
 // without a vaderdoc.
-doc_lines :: fn(ctx: TextCtx, doc: DocSections | null) -> string[*] {
+doc_lines :: fn(ctx: TextCtx, doc: DocSections | null) -> string[] {
     if doc == null {
         return []
     }
@@ -215,11 +215,11 @@ doc_lines :: fn(ctx: TextCtx, doc: DocSections | null) -> string[*] {
 INDENT :: "    "
 
 // `lines`, each behind `indent`.
-behind :: fn(indent: string, lines: string[]) -> string[*] =
+behind :: fn(indent: string, lines: string[]) -> string[] =
     lines.map((line: string) -> indent + line).collect()
 
 // `title`, then each of `texts` wrapped under it; nothing without texts.
-section :: fn(ctx: TextCtx, title: string, texts: string[]) -> string[*] {
+section :: fn(ctx: TextCtx, title: string, texts: string[]) -> string[] {
     if texts.len() == 0 {
         return []
     }

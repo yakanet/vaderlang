@@ -36,7 +36,7 @@ export handle_selection_range :: fn(state: ServerState, params: JsonValue) -> Js
 
 // The ranges containing the 0-based LSP position, smallest first, each strictly
 // larger than the one before.
-selection_chain :: fn(idx: DocIndex, line: i32, character: i32) -> Span[*] {
+selection_chain :: fn(idx: DocIndex, line: i32, character: i32) -> Span[] {
     spans: Span[*]: []
     word :: idx.span_at(line, character)
     if word != null {

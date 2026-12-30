@@ -43,7 +43,7 @@ export InvalidFilter :: struct {
 ///
 /// @param texts  the values.
 /// @error        `InvalidFilter` for the first value that is no filter.
-export parse_test_filters :: fn(texts: string[]) -> TestFilter[*] | InvalidFilter {
+export parse_test_filters :: fn(texts: string[]) -> TestFilter[] | InvalidFilter {
     filters: TestFilter[*]: []
     for text in texts {
         filter :: parse_test_filter(text) else is GlobError {
@@ -86,7 +86,7 @@ export parse_test_filter :: fn(text: string) -> TestFilter | GlobError | null {
 // The globs a filter holds, cut on each `:` no `\` quotes: the whole text
 // without one, else the module, the file and the name, every name when only two
 // parts are written. Past three parts, the extra `:` stay in the name.
-coordinate_parts :: fn(text: string) -> string[*] {
+coordinate_parts :: fn(text: string) -> string[] {
     parts :: split_on_colons(text)
     if parts.len() == 1 {
         return parts
@@ -98,7 +98,7 @@ coordinate_parts :: fn(text: string) -> string[*] {
 }
 
 // `text` cut on each `:` no `\` quotes. The `\` stay, for the glob to read.
-split_on_colons :: fn(text: string) -> string[*] {
+split_on_colons :: fn(text: string) -> string[] {
     parts: string[*]: []
     bytes :: text.bytes()
     start: i64 = 0
@@ -183,7 +183,7 @@ probe_test :: fn(module: string, file: string, name: string) -> DiscoveredTest =
 }
 
 // The filters of the `--filter` values `texts`, which must be valid.
-probe_filters :: fn(texts: string[]) -> TestFilter[*] {
+probe_filters :: fn(texts: string[]) -> TestFilter[] {
     filters :: parse_test_filters(texts)
     if filters is InvalidFilter {
         assert(false, "`${filters.text}` should read")
@@ -193,7 +193,7 @@ probe_filters :: fn(texts: string[]) -> TestFilter[*] {
 }
 
 // The filter `text` reads, which must be valid.
-probe_filter :: fn(text: string) -> TestFilter[*] = probe_filters([text])
+probe_filter :: fn(text: string) -> TestFilter[] = probe_filters([text])
 
 @test
 test_filter_without_colon_matches_any_coordinate :: fn() -> void {

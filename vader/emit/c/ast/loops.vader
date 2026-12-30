@@ -62,7 +62,7 @@ rewrite_block :: fn(block: CBlock, exits: string[]) -> void {
 
 // The labels reached by falling off a statement ending on `end_label` : that
 // label, and the block's `exits` when nothing follows the statement there.
-exits_after :: fn(end_label: string, exits: string[], falls_out: bool) -> string[*] {
+exits_after :: fn(end_label: string, exits: string[], falls_out: bool) -> string[] {
     out: string[*]: []
     if end_label != "" {
         out.push(end_label)

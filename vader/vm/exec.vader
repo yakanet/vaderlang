@@ -324,7 +324,7 @@ build_main_args :: fn(
     entry: bc.BcFunction,
     host_argv: string[],
     string_array_type_id: i32,
-) -> Value[*] | Trap {
+) -> Value[] | Trap {
     out: Value[*]: []
     params :: entry.signature.params
     if params.len() == 0 {
@@ -355,7 +355,7 @@ entry_args :: fn(
     host_argv: string[],
     given: Value[*] | null,
     string_array_type_id: i32,
-) -> Value[*] | Trap {
+) -> Value[] | Trap {
     if given == null {
         return build_main_args(entry, host_argv, string_array_type_id)
     }

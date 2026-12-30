@@ -164,7 +164,7 @@ check_one_binary_per_name :: fn(
 
 // The fields describing the binary on which `a` and `b` differ, each in
 // backticks. `archives` are compared in order, which is the link's.
-differing_binary_fields :: fn(a: CLibrary, b: CLibrary) -> string[*] {
+differing_binary_fields :: fn(a: CLibrary, b: CLibrary) -> string[] {
     out: string[*]: []
     if a.include != b.include {
         out.push("`include`")

@@ -421,7 +421,7 @@ include_flow :: fn(flows: Flow[*], f: Flow) -> void {
 // of its parameters says which (`Effect.Handed`), and the slots of the lambda's
 // parameters receive them as the summary settles. The lambda a lock is held for is
 // handed the guarded value, which tasks share by construction.
-lambda_flows :: fn(ctx: TaskCtx, s: Skeleton) -> Flow[*] {
+lambda_flows :: fn(ctx: TaskCtx, s: Skeleton) -> Flow[] {
     out: Flow[*]: []
     for site in s.sites {
         for k in 0..<site.fn_args.len() {
@@ -470,7 +470,7 @@ eval_ctx :: fn(ctx: TaskCtx, node: i32) -> EvalCtx = EvalCtx {
 }
 
 // The roots `slot` holds.
-roots_at :: fn(body: TaskBody, slot: i64) -> Root[*] = body.slots.roots[slot] else []
+roots_at :: fn(body: TaskBody, slot: i64) -> Root[] = body.slots.roots[slot] else []
 
 // Note every access of `body` to a root: the names it reads, its own writes and
 // stores, and what its calls do to what they are lent. A value a literal holds is
@@ -590,7 +590,7 @@ touch_kind :: fn(e: Effect) -> TouchKind | null = match e {
 // for a value handed to a function value. A lambda the site writes gets it through
 // its parameters, whose slots carry what its body does: no access of its own. Any
 // other function value is code the check cannot see.
-as_touched :: fn(site: Site, target: CallTarget, a: Access) -> Access[*] {
+as_touched :: fn(site: Site, target: CallTarget, a: Access) -> Access[] {
     if a.effect != .Handed {
         return [a]
     }
@@ -847,7 +847,7 @@ members_cross :: fn(ctx: TaskCtx, walk: SharedWalk, typed: TypedProgram, impleme
 
 // What `member`, a member of an impl, does below its `self` ; nothing for a member
 // that takes none.
-self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[*] {
+self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[] {
     if !has_self_param(member) {
         return []
     }
@@ -856,7 +856,7 @@ self_accesses :: fn(ctx: TaskCtx, member: AST.FnDecl) -> Access[*] {
 }
 
 // The impls of `implemented`.
-implementations :: fn(ctx: TaskCtx, implemented: TraitType) -> ImplEntry[*] {
+implementations :: fn(ctx: TaskCtx, implemented: TraitType) -> ImplEntry[] {
     key :: trait_key_of(implemented.symbol)
     cached :: ctx.trait_impls[key]
     if cached != null {
@@ -961,7 +961,7 @@ forwarded_param :: fn(body: TaskBody, site: Site, q: i64) -> i64 | null {
 
 // The parameters of `body` the task whose lambda is `entry` runs, as a callee or as
 // an argument a callee runs: a task that runs it runs them.
-called_params :: fn(ctx: TaskCtx, body: TaskBody, entry: AST.LambdaExpr) -> i64[*] {
+called_params :: fn(ctx: TaskCtx, body: TaskBody, entry: AST.LambdaExpr) -> i64[] {
     spans :: body.task_spans(entry)
     out: i64[*]: []
     for site in body.s.sites {
@@ -1110,7 +1110,7 @@ runs_at_once :: fn(ctx: TaskCtx, body: TaskBody, door: Door, q: i64) -> bool {
 
 // The parameters of `body` the task `door` opens runs: the one it forwards to a
 // callee that runs it, and those the lambda it launches calls.
-door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[*] {
+door_params :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> i64[] {
     out: i64[*]: []
     forwards :: door.forwards
     if runs_value(door.sending) && forwards != null {
@@ -1134,7 +1134,7 @@ include_path :: fn(paths: PartPath[*], path: PartPath) -> bool {
 
 // What the task `door` opens touches of the roots the body holds outside it: what
 // its lambda touches of what it captures, or what the value it hands undergoes.
-task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
+task_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[] {
     out: Touch[*]: []
     entry :: door.entry
     if entry != null {

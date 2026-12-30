@@ -146,7 +146,7 @@ holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[]) -> bool 
 
 // The scalar types a value held as a trait or as `any` may have : the machine
 // integers and every primitive with a value (`void` and `null` hold none).
-held_scalars :: fn() -> Type[*] {
+held_scalars :: fn() -> Type[] {
     scalars: Type[*]: []
     for m in MACHINE_INTEGERS {
         scalars.push(machine_integer_type(m))

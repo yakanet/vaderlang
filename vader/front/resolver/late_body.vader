@@ -57,7 +57,7 @@ export resolve_late_body :: fn(
     file_scopes: Map<string, FileScope>,
     factory: SymbolFactory,
     late: LateFn,
-) -> Diagnostic[*] {
+) -> Diagnostic[] {
     body :: late.decl.body else panic("resolver: `${late.decl.name}` was given no body")
     state :: ResolveState {
         .file_scopes,

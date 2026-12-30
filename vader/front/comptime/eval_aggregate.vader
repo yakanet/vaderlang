@@ -230,7 +230,7 @@ export display_cycle :: fn(names: string[]) -> string = names.join(" -> ")
 
 // The constants from the one `symbol` names up to the last being evaluated: the
 // cycle `symbol` closes, empty when `symbol` is not being evaluated.
-cycle_closed_by :: fn(evaluating: Symbol[], symbol: Symbol) -> Symbol[*] {
+cycle_closed_by :: fn(evaluating: Symbol[], symbol: Symbol) -> Symbol[] {
     members: Symbol[*]: []
     for s in evaluating {
         if members.len() > 0 || s.id == symbol.id {

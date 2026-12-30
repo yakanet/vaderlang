@@ -274,7 +274,7 @@ add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = [
 ///              (`export_refs_of_project`).
 /// @return      every dead exported fn, in the order gathered, those a test
 ///              reaches told apart (`DeadExport.only_tested`).
-export dead_exports_in :: fn(refs: ExportRefs) -> DeadExport[*] {
+export dead_exports_in :: fn(refs: ExportRefs) -> DeadExport[] {
     if !refs.has_main {
         return []
     }

@@ -103,7 +103,7 @@ decorator_symbol :: fn(
 ///
 /// @param declaration  a decorator declaration.
 /// @return             the variant names ; none means anywhere.
-export declared_places :: fn(declaration: AST.StructDecl) -> string[*] {
+export declared_places :: fn(declaration: AST.StructDecl) -> string[] {
     out: string[*]: []
     for a in declaration.decorator_args else [] {
         place :: place_name(a.value)

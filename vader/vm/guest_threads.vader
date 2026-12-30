@@ -364,7 +364,7 @@ note_entry_thread :: fn(m: RegMachine) -> void {
 /// @param io        where the program's stderr goes, which takes the names, or
 ///                  `null` for the process's own.
 /// @return          the names of the threads this cancelled, the oldest first.
-finish_guest_threads :: fn(announce: bool, io: ProgramIo | null) -> string[*] {
+finish_guest_threads :: fn(announce: bool, io: ProgramIo | null) -> string[] {
     threads :: guest_threads()
     // The entry's frames have returned: a debugger stopping in a cancelled thread's
     // defers shows none.

@@ -28,7 +28,7 @@ Bc :: import "vader/core/bytecode"
 /// the erased `any` ABI, and return them in source order: pop #k lands in
 /// slot `count-1-k`. Shared by the erased-call sites (`call.indirect` args,
 /// `virtual.call` tail).
-pop_args_boxed :: fn(s: FnState, count: i32) -> CExpression[*] {
+pop_args_boxed :: fn(s: FnState, count: i32) -> CExpression[] {
     args: CExpression[*]: [verbatim("")] * i64(count)
     for k in 0..<count {
         v :: pop(s)
@@ -41,7 +41,7 @@ pop_args_boxed :: fn(s: FnState, count: i32) -> CExpression[*] {
 /// Pop the arguments of a call through the erased ABI, one box per parameter of
 /// `params` (type indices into `types`). A `void` parameter pushed nothing: it
 /// gets the box of the `void` value.
-pop_erased_args :: fn(s: FnState, params: i32[], types: BcType[]) -> CExpression[*] {
+pop_erased_args :: fn(s: FnState, params: i32[], types: BcType[]) -> CExpression[] {
     count :: params.len()
     args: CExpression[*]: [verbatim("")] * count
     for k in 0..<count {
@@ -415,7 +415,7 @@ tramp_unbox_args :: fn(params: ValType[]) -> CExpression[*] {
 
 /// Unbox the lift wrapper's tail `a0..` to `params[1..]` (param 0 is the env
 /// slot).
-lift_unbox_tail :: fn(params: ValType[]) -> CExpression[*] {
+lift_unbox_tail :: fn(params: ValType[]) -> CExpression[] {
     arguments: CExpression[*]: []
     for j in 1..<params.len() {
         if params[j] != .Void {
@@ -433,7 +433,7 @@ forward_boxed :: fn(
     cname: string,
     arguments: CExpression[*],
     sig: BcSignature,
-) -> CStatement[*] {
+) -> CStatement[] {
     forward :: call(cname, arguments)
     result :: bc_single_result(sig)
     if result == .Void {

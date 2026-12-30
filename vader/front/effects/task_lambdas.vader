@@ -113,7 +113,7 @@ add_run :: fn(groups: LambdaCalls[*], lambda: AST.LambdaExpr, run: LambdaRun) ->
 
 // What `site`, a call of a body of shape `shape`, runs as function values: its
 // callee when it calls one, and each argument it hands a callee that runs it.
-run_values :: fn(ctx: TaskCtx, shape: BodyShape, site: Site) -> AST.Expr[*] {
+run_values :: fn(ctx: TaskCtx, shape: BodyShape, site: Site) -> AST.Expr[] {
     out: AST.Expr[*]: []
     if site.callee is FnValue {
         call :: shape.calls.find((c) -> same_span(c.span, site.at))
@@ -259,7 +259,7 @@ slot_used_at :: fn(body: TaskBody, at: Span) -> i64 | null {
 
 // The code of the body the task whose lambda is `entry` runs: that lambda, and the
 // lambdas of the body it runs, as far as their own calls go.
-task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[*] {
+task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[] {
     spans: Span[*]: [entry.span]
     grew := true
     for grew {

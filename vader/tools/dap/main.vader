@@ -379,12 +379,12 @@ show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> Shown
 
 // The stack of `thread_id`, read the first time the client asks for it and kept for
 // the stop, during which the VM runs nothing.
-stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[*] {
+stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[] {
     thread :: view.threads.find((t) -> t.id == thread_id) else return []
     return stack_of_thread(view, thread)
 }
 
-stack_of_thread :: fn(view: PauseView, thread: PauseThread) -> ShownFrame[*] =
+stack_of_thread :: fn(view: PauseView, thread: PauseThread) -> ShownFrame[] =
     view.stacks[thread.id] else show_stack(view, thread.id, thread.stack())
 
 // Emit a `stopped` event : the client then requests the stack + scopes. A

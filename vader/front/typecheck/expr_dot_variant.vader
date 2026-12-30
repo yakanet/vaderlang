@@ -42,7 +42,7 @@ enum_for_bare_variant :: fn(
 /// @param t        the type of a slot or of a scrutinee.
 /// @param variant  the variant name, without its leading dot.
 /// @param typed    the program whose declarations `t` names.
-enums_with :: fn(t: Type, variant: string, typed: TypedProgram) -> EnumType[*] =
+enums_with :: fn(t: Type, variant: string, typed: TypedProgram) -> EnumType[] =
     enums_of(t, typed).filter((e) -> variant in e.indices).collect()
 
 /// T3089 for a `.Variant` that several enums have.
@@ -70,7 +70,7 @@ ambiguous_variant :: fn(
 ///
 /// @param t      the type of a slot or of a scrutinee.
 /// @param typed  the program whose declarations `t` names.
-export enums_of :: fn(t: Type, typed: TypedProgram) -> EnumType[*] {
+export enums_of :: fn(t: Type, typed: TypedProgram) -> EnumType[] {
     enums: EnumType[*]: []
     for v in union_variants(t) else [t] {
         lifted :: lift_enum_placeholder(v, typed)

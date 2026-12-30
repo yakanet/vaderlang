@@ -62,7 +62,7 @@ export wasm_binary_of :: fn(
     m: Bc.BytecodeModule,
     entry_mangled: string,
     called: CalledFunctions = CalledFunctions {},
-) -> u8[*] | WasmUnsupported {
+) -> u8[] | WasmUnsupported {
     component :: wasm_component_of(m, entry_mangled, called) else return component
     return encode_component(component, encode_module(component.core))
 }
@@ -486,7 +486,7 @@ class_held_as :: fn(held: WasmValType) -> Bc.ValType = match held {
 
 // The values a call leaves: none for a `void` one, whose results still carry
 // one `Void` entry.
-result_values :: fn(results: Bc.ValType[*]) -> Bc.ValType[*] =
+result_values :: fn(results: Bc.ValType[*]) -> Bc.ValType[] =
     if Bc.bc_results_arity(results) == 0 { [] } else { results }
 
 value_types_of :: fn(values: Bc.ValType[], function: string) -> WasmValType[*] | WasmUnsupported {
@@ -631,7 +631,7 @@ branch_to :: fn(op: Bc.Branch | Bc.BranchIf, depth: i32) -> WasmInstr = match op
 
 // The pc of the `End` that closes the scope each opener opens, -1 elsewhere.
 // `Else` keeps its `If` open.
-matching_ends :: fn(body: Bc.Op[]) -> i64[*] {
+matching_ends :: fn(body: Bc.Op[]) -> i64[] {
     ends: i64[*]: [-1] * body.len()
     open: i64[*]: []
     for pc in 0..<body.len() {

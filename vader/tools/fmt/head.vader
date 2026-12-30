@@ -309,7 +309,7 @@ emit_fn_head :: fn(h: Printer, d: p.FnDecl, inline: bool) -> void {
 
 // The heads of what `d` declares inside its braces : a struct's fields, an
 // enum's variants, a trait's methods. Empty for every other declaration.
-member_heads :: fn(source: string, d: p.Decl) -> string[*] {
+member_heads :: fn(source: string, d: p.Decl) -> string[] {
     out: string[*]: []
     match d {
         is p.StructDecl -> {

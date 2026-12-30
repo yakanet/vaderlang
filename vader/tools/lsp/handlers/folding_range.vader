@@ -42,7 +42,7 @@ Fold :: struct {
 
 // The regions of the file-wide declarations whose body spans more than one
 // line. One-line decls (`MAX :: 10`) and scoped intra-file bindings are skipped.
-folds :: fn(idx: DocIndex) -> Fold[*] {
+folds :: fn(idx: DocIndex) -> Fold[] {
     out: Fold[*]: []
     for d in idx.decls {
         if d.scope_span != null {

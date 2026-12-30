@@ -35,7 +35,7 @@ AST :: import "toolchain/ast"
 ///                   offered at all, as its import would make the name ambiguous.
 export import_candidate_items :: fn(
     state: ServerState, file_path: string | null, idx: DocIndex, offset: i64, seen: Map<string, bool>,
-) -> JsonValue[*] {
+) -> JsonValue[] {
     path :: file_path else return []
     typed :: idx.source.byte_slice(ident_start(idx.source, offset), offset)
     if typed.byte_len() == 0 {
@@ -87,7 +87,7 @@ export import_method_items :: fn(
     typed: string,
     offered: Map<string, bool>,
     scope: fn() -> Map<string, bool>,
-) -> JsonValue[*] {
+) -> JsonValue[] {
     universe :: universe_for(state, file_path) else return []
     target :: in_universe(universe, receiver) else return []
     wanted :: typed.to_lower()
@@ -137,7 +137,7 @@ takes_receiver :: fn(overloads: FnCandidate[], target: Type, typed: TypedProgram
 
 // The libraries the document may import, by module name: not the ones it imports
 // already, nor its own.
-importable :: fn(universe: Universe, idx: DocIndex) -> [string, LibraryModule][*] {
+importable :: fn(universe: Universe, idx: DocIndex) -> [string, LibraryModule][] {
     imported :: imported_modules(idx)
     out: [string, LibraryModule][*]: []
     for module in universe.modules {
@@ -164,7 +164,7 @@ ImportCandidate :: struct {
 }
 
 // The proposals of `found`, the best first, as many as one answer holds.
-candidate_items :: fn(idx: DocIndex, found: ImportCandidate[]) -> JsonValue[*] {
+candidate_items :: fn(idx: DocIndex, found: ImportCandidate[]) -> JsonValue[] {
     items: JsonValue[*]: []
     for candidate in sort(found, ranks_first) {
         if items.len() == MAX_IMPORT_CANDIDATES {

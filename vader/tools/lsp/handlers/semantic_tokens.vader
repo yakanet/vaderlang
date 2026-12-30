@@ -170,7 +170,7 @@ numbers_json :: fn(data: i32[]) -> JsonValue {
 // Every token of the document `idx` holds, from all three producers, with its
 // column and length in the encoding of its line index, in document order.
 // `project` resolves the names the file alone does not, null when none is cached.
-document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[*] {
+document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[] {
     tokens: RawToken[*]: []
     collect_token_kinds(idx.tokens, tokens)
     collect_comment_kinds(idx, tokens)
@@ -270,7 +270,7 @@ collect_comment_kinds :: fn(idx: DocIndex, out: RawToken[*]) -> void {
 //     comment (documentation modifier), `@param`/`@return`/etc. as
 //     decorator (documentation modifier), `@param`'s name as parameter
 //     (documentation modifier).
-comment_to_raw :: fn(c: Comment) -> RawToken[*] {
+comment_to_raw :: fn(c: Comment) -> RawToken[] {
     out: RawToken[*]: []
     // Base case : non-doc comments emit a single comment-typed token.
     match c.kind {
@@ -345,7 +345,7 @@ doc_tag_token :: fn(c: Comment, start: i64, end: i64, kind: TokenType) -> RawTok
 // `tokens` in the order `encode_delta` reads them: by line, then by column. Each
 // producer emits in source order, one after the other. Stable: tokens at one
 // position keep their order.
-in_document_order :: fn(tokens: RawToken[]) -> RawToken[*] =
+in_document_order :: fn(tokens: RawToken[]) -> RawToken[] =
     sort(tokens, (a, b) -> a.line < b.line || (a.line == b.line && a.column < b.column))
 
 // `tokens`, in document order, as the 5-tuples the protocol carries.
@@ -376,7 +376,7 @@ import "toolchain/span"
 // The tokens `handle_semantic_tokens_full` encodes, so tests can inspect classifications +
 // overlaps. The colocated tests assert codepoint-equivalent columns, so index in
 // utf-16 (BMP codepoint == 1 utf-16 unit).
-build_sorted_for_test :: fn(source: string, uri: string) -> RawToken[*] =
+build_sorted_for_test :: fn(source: string, uri: string) -> RawToken[] =
     document_tokens(build_index(uri, source, .Utf16), null)
 
 // A one-character keyword token at `line`, `column`: `encode_delta` reads no

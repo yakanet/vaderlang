@@ -205,7 +205,7 @@ export chosen_impl_decl :: fn(typed: TypedProgram, callee_id: i64) -> AST.FnDecl
 /// @return       the candidate signatures, in the order they were imported.
 imported_overloads_in :: fn(
     typed: TypedProgram, file: string, name: string,
-) -> FnCandidate[*] {
+) -> FnCandidate[] {
     table :: imported_overloads_table_in(typed, file) else return []
     return table[name] else []
 }

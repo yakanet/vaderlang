@@ -189,7 +189,7 @@ DependencyFrame :: struct {
 // `root` and the consts of this walk it reads, not yet typed, each after the ones it
 // reads : a depth-first post-order, kept on an explicit stack so a long chain costs
 // no call depth. In a cycle, the read that closes it reports it (T3099).
-consts_in_dependency_order :: fn(root: AST.ConstDecl, typed: TypedProgram) -> AST.ConstDecl[*] {
+consts_in_dependency_order :: fn(root: AST.ConstDecl, typed: TypedProgram) -> AST.ConstDecl[] {
     out: AST.ConstDecl[*]: []
     walk :: typed.const_walk
     if root.span.hash() in walk.states {

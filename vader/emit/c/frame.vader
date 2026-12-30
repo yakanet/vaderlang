@@ -145,7 +145,7 @@ callee :: fn(params: ValType[*], results: ValType[*]) -> BcFunction = BcFunction
 
 // The functions a test body calls, by index : 0 `put(ref, i64, i32) -> bool`,
 // 1 `log(ref)`, 2 `pair(ref) -> (i32, i32)`, 3 `get(ref, i64) -> ref`.
-forwarded_callees :: fn() -> BcFunction[*] = [
+forwarded_callees :: fn() -> BcFunction[] = [
     callee([.Ref, .I64, .I32], [.Bool]),
     callee([.Ref], [.Void]),
     callee([.Ref], [.I32, .I32]),

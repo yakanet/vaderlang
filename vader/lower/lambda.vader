@@ -104,7 +104,7 @@ destructured_params :: fn(ctx: FnLowerCtx, params: AST.FnParam[]) -> LoweredStmt
 // Recover the closure-analysis capture list for `lambda`. Falls back
 // to an empty list when the analysis didn't observe the lambda (e.g.
 // a recovery path past an earlier diagnostic).
-lookup_captures :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> Capture[*] {
+lookup_captures :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> Capture[] {
     found :: ctx.project.closures.lambda_captures[lambda.id]
         else return []
     return runtime_captures(ctx, found)
@@ -113,7 +113,7 @@ lookup_captures :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> Capture[*] {
 // `captures` less the variables of an unrolled `@comptime for`: in this copy of
 // the body they are literals, with no runtime slot to capture: the lifted body
 // reads them from the `comptime_bindings` it inherits.
-runtime_captures :: fn(ctx: FnLowerCtx, captures: Capture[*]) -> Capture[*] {
+runtime_captures :: fn(ctx: FnLowerCtx, captures: Capture[*]) -> Capture[] {
     if ctx.comptime_bindings.is_empty() {
         return captures
     }

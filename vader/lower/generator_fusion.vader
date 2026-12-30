@@ -134,7 +134,7 @@ unify_type_args :: fn(
     actuals: Type[],
     type_params: Symbol[],
     fallback: Map<i32, Type>,
-) -> Type[*] | null {
+) -> Type[] | null {
     bindings :: Map<i32, Type> {}
     for k in 0..<patterns.len() {
         unify_params(patterns[k], actuals[k], bindings, ctx)
@@ -435,7 +435,7 @@ GenSourceLoop :: struct {
 // loop. Null when the body dangles statements after its last loop, or has no loop
 // at all: shapes the fusion doesn't model. map/filter/take/skip/indexed yield a
 // single loop over `self` ; `chain` yields two (over `self` and `other`).
-extract_gen_source_loops :: fn(decl: AST.FnDecl) -> GenSourceLoop[*] | null {
+extract_gen_source_loops :: fn(decl: AST.FnDecl) -> GenSourceLoop[] | null {
     body :: decl.body else return null
     if body.trailing != null { return null }
     if body.stmts.len() == 0 { return null }
@@ -574,7 +574,7 @@ emit_fused_gen_combinator :: fn(
 // fused source loop binding the loop var to each element.
 fuse_source_loop :: fn(
     ctx: FnLowerCtx, gen_ctx: FnLowerCtx, binding: GenSourceBinding, outer_span: Span, span: Span,
-) -> LoweredStmt[*] {
+) -> LoweredStmt[] {
     // The loop over the source is the source's consumer: its own jumps land in
     // the source's code.
     gen_ctx.jump_frames.push(chain_jump_frame(binding.loop_id, binding.source))

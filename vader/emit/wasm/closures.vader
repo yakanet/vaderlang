@@ -175,7 +175,7 @@ entry_body :: fn(
     count: i64,
     lifted: bool,
     function: string,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     target :: ctx.module.functions[function_index]
     params :: target.signature.params
     first: i64: if lifted { 1 } else { 0 }
@@ -249,7 +249,7 @@ CLOSURE_TYPE: i32: 2
 
 // A function value of the table slot `slot` and the type `type_id`, over the
 // environment on the stack.
-closure_new :: fn(ctx: ModuleCtx, slot: i32, type_id: i32) -> WasmInstr[*] = [
+closure_new :: fn(ctx: ModuleCtx, slot: i32, type_id: i32) -> WasmInstr[] = [
     I32Const { .value = slot },
     I32Const { .value = type_id },
     StructNew { .type_index = ctx.gc.closure },

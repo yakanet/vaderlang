@@ -421,7 +421,7 @@ lower_module :: fn(
 /// produces no runtime slot.
 lower_decl_list :: fn(
     decl: Decl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
-) -> LoweredDecl[*] = match decl {
+) -> LoweredDecl[] = match decl {
     is ImplDecl   -> lower_impl_member_list(decl, typed, project_ctx, diags)
     is FnDecl     -> zero_or_one(lower_fn_decl(decl, typed, project_ctx, diags))
     is StructDecl -> zero_or_one(lower_struct_decl(decl, typed, project_ctx, diags))
@@ -429,7 +429,7 @@ lower_decl_list :: fn(
     is EnumDecl | TraitDecl | TypeAliasDecl | ImportDecl | AssertDecl -> []
 }
 
-zero_or_one :: fn(d: LoweredDecl | null) -> LoweredDecl[*] {
+zero_or_one :: fn(d: LoweredDecl | null) -> LoweredDecl[] {
     if d == null {
         return []
     }
@@ -473,7 +473,7 @@ seed_fn_seen :: fn(project_ctx: LowerProjectCtx, d: FnDecl) -> void {
     project_ctx.nongeneric_imported_fns.mark_done(sym.id, sym)
 }
 
-module_decls :: fn(module_loaded: LoadedModule) -> Decl[*] {
+module_decls :: fn(module_loaded: LoadedModule) -> Decl[] {
     files :: module_loaded.module.files
     if files.len() == 0 { return [] }
     // Shared concat with the single-file zero-copy fast path.

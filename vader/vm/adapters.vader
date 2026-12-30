@@ -83,7 +83,7 @@ export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | nu
 /// another system's included, which no adapter could compile here.
 ///
 /// @param module  the program.
-export adapted_imports :: fn(module: bc.BytecodeModule) -> i64[*] {
+export adapted_imports :: fn(module: bc.BytecodeModule) -> i64[] {
     candidates: i64[*]: []
     for i in 0..<module.imports.len() {
         imp :: module.imports[i]
@@ -141,7 +141,7 @@ adapter_of :: fn(state: VmState, index: i32) -> i64 {
 }
 
 // Per import of `module`, whether one of its functions calls it.
-called_imports :: fn(module: bc.BytecodeModule) -> bool[*] {
+called_imports :: fn(module: bc.BytecodeModule) -> bool[] {
     called :: module.imports.len().filled(() -> false)
     for f in module.functions {
         for op in f.body.filter_is<bc.CallImport>() {

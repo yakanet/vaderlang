@@ -481,7 +481,7 @@ define_hash :: fn(ctx: ModuleCtx) -> i32 {
         return local_set(into, call(mix, [first, second]))
     }
     // Past `n` bytes.
-    advance :: fn(n: i32) -> WasmExpression[*] = [
+    advance :: fn(n: i32) -> WasmExpression[] = [
         local_set(p, plus(p, n)),
         local_set(left, less(left, n)),
     ]

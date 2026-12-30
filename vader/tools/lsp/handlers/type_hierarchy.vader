@@ -83,7 +83,7 @@ type_target :: fn(target: DeclTarget | null) -> DeclTarget | null {
 
 // The heads of the traits a trait declaration requires : `A & B<T>` gives `A`
 // and `B`.
-required_heads :: fn(d: DeclEntry) -> Span[*] {
+required_heads :: fn(d: DeclEntry) -> Span[] {
     node :: d.node
     if node is AST.TraitDecl {
         req :: node.requires else return []
@@ -94,7 +94,7 @@ required_heads :: fn(d: DeclEntry) -> Span[*] {
 
 // The heads of the members of a union alias, `A | B<T>` giving `A` and `B` ;
 // none for a distinct type or an alias of a single type, which have no subtypes.
-union_heads :: fn(d: DeclEntry) -> Span[*] {
+union_heads :: fn(d: DeclEntry) -> Span[] {
     node :: d.node
     if node is AST.TypeAliasDecl {
         return union_member_heads(node.aliased)
@@ -106,7 +106,7 @@ union_heads :: fn(d: DeclEntry) -> Span[*] {
 }
 
 // The heads of `e`'s members when it is a union, none otherwise.
-union_member_heads :: fn(e: AST.Expr) -> Span[*] {
+union_member_heads :: fn(e: AST.Expr) -> Span[] {
     if e is AST.BinaryExpr && e.op == .BitOr {
         return heads_of(e, .BitOr)
     }
@@ -114,7 +114,7 @@ union_member_heads :: fn(e: AST.Expr) -> Span[*] {
 }
 
 // The heads of the operands of a chain of `op` : `a op b op c`.
-heads_of :: fn(e: AST.Expr, op: AST.BinaryOp) -> Span[*] {
+heads_of :: fn(e: AST.Expr, op: AST.BinaryOp) -> Span[] {
     out: Span[*]: []
     push_heads(e, op, out)
     return out
@@ -206,7 +206,7 @@ implementing_types :: fn(self: TypeWalk) -> void {
 }
 
 // The `implements` blocks naming the trait of the target as their trait.
-impls_of :: fn(self: TypeWalk) -> AST.ImplDecl[*] {
+impls_of :: fn(self: TypeWalk) -> AST.ImplDecl[] {
     out: AST.ImplDecl[*]: []
     for s in self.view().sites {
         if s.is_decl || s.implicit {

@@ -162,7 +162,7 @@ reached_chain :: fn(
     typed: TypedProgram,
     site: Site,
     pick: fn(Reach) -> string[*],
-) -> string[*] {
+) -> string[] {
     own :: pick(ctx.index.summarised_reach(site.callee))
     if own.len() > 0 {
         return own

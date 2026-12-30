@@ -236,7 +236,7 @@ build_break_stmts :: fn(span: Span) -> LoweredStmt[*] {
 bind_loop_var :: fn(
     ctx: FnLowerCtx, binding_symbol: Symbol, name: string, pattern: AST.LetBinding | null,
     value: LoweredExpr, value_type: Type, span: Span,
-) -> LoweredStmt[*] {
+) -> LoweredStmt[] {
     out: LoweredStmt[*]: []
     if pattern is AST.TupleBinding {
         elem_sym :: fresh_synthetic_symbol(ctx, "for_elem")
@@ -259,7 +259,7 @@ bind_loop_var :: fn(
 // spliced in the generator's own ctx where those leaf symbols don't resolve.
 emit_for_pattern_destructure :: fn(
     ctx: FnLowerCtx, tup: AST.TupleBinding, elem_sym: Symbol, elem_type: Type, span: Span,
-) -> LoweredStmt[*] {
+) -> LoweredStmt[] {
     out: LoweredStmt[*]: []
     elem_ref :: LoweredIdent { .span, .type = elem_type, .symbol = elem_sym }
     emit_let_binding_leaves(ctx, tup, elem_ref, elem_type, span, out)

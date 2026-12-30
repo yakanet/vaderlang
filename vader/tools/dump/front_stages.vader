@@ -103,7 +103,7 @@ checked :: fn(input: DumpInput) -> FileCheck = check_file(
 
 // The scope of a dump of `fc`: the `--module` list of `input`, else the entry's
 // subtree.
-entry_scope :: fn(input: DumpInput, fc: FileCheck) -> string[*] =
+entry_scope :: fn(input: DumpInput, fc: FileCheck) -> string[] =
     scope_or_entry(input.modules, fc.result.typed.resolved.display_path)
 
 // The evaluated constants of the modules in scope, as Markdown, then the

@@ -249,7 +249,7 @@ member_type_args :: fn(
     trait_sym: Symbol,
     member: FnDecl,
     signature: FnType,
-) -> Type[*] {
+) -> Type[] {
     if member.type_params.is_empty() {
         return []
     }
@@ -270,7 +270,7 @@ member_type_args :: fn(
 /// @return             one declaration per member reached and not surfaced yet.
 surface_intrinsic_members :: fn(
     trait_decl: TraitDecl, typed: TypedProgram, project_ctx: LowerProjectCtx,
-) -> LoweredDecl[*] {
+) -> LoweredDecl[] {
     out: LoweredDecl[*]: []
     if toolchain_trait_of(trait_decl, typed) == null {
         return out

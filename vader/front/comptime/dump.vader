@@ -55,7 +55,7 @@ export dump_evaluated :: fn(project: EvaluatedProject, scope: string[]) -> strin
 // The module's list items : its evaluated consts sorted by name, so the dump is
 // stable whatever the Map iteration order, then its `@assert`s in source
 // order.
-module_items :: fn(module_program: EvaluatedProgram) -> string[*] {
+module_items :: fn(module_program: EvaluatedProgram) -> string[] {
     out :: const_items(module_program)
     for check in module_program.asserts {
         assert_code :: code_span("@assert ${position_of(check.span)}")
@@ -66,7 +66,7 @@ module_items :: fn(module_program: EvaluatedProgram) -> string[*] {
 }
 
 // The module's declared decorators and their values, in source order.
-decorator_items :: fn(module_program: EvaluatedProgram) -> string[*] {
+decorator_items :: fn(module_program: EvaluatedProgram) -> string[] {
     written: DecoratorValue[*]: []
     for [_, entry] in module_program.decorator_values {
         written.push(entry)

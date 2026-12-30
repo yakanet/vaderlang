@@ -193,7 +193,7 @@ watched_folders :: fn(watch: TestWatch) -> string[] {
 
 // The roots walked for a module to come: the target, and the whole project while a
 // module does not compile, since the one it lacks may appear anywhere.
-searched_roots :: fn(watch: TestWatch, project: string | null) -> string[*] {
+searched_roots :: fn(watch: TestWatch, project: string | null) -> string[] {
     target :: normalized_path(watch.command.target)
     roots: string[*]: [if is_dir(target) { target } else { dir_of(target) }]
     if project != null && watch.modules.values().any_match((m) -> !m.ran) {

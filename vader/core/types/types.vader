@@ -907,7 +907,7 @@ export strip_distinct :: fn(t: Type) -> Type {
 
 is_distinct :: fn(t: Type) -> bool = t is DistinctType
 
-strip_each :: fn(types: Type[]) -> Type[*] {
+strip_each :: fn(types: Type[]) -> Type[] {
     out: Type[*]: []
     for t in types {
         out.push(strip_distinct(t))

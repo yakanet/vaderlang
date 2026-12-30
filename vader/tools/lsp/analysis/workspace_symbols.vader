@@ -54,7 +54,7 @@ ScoredSymbol :: struct {
 /// @param limit  the most symbols returned.
 export find_workspace_symbols :: fn(
     state: ServerState, query: string, limit: i64,
-) -> WorkspaceSymbol[*] {
+) -> WorkspaceSymbol[] {
     if query.byte_len() == 0 {
         return []
     }
@@ -140,7 +140,7 @@ letters_in_order :: fn(name: string, query: string) -> bool {
 
 // The words of an identifier, lowercase : split at `_` and before an uppercase
 // letter that follows a lowercase one (`IntrinsicArgKind`, `reference_sites`).
-words_of :: fn(name: string) -> string[*] {
+words_of :: fn(name: string) -> string[] {
     out: string[*]: []
     start: i64 = 0
     for i in 0..<name.byte_len() {
@@ -211,7 +211,7 @@ common_prefix :: fn(word: string, query: string, at: i64) -> i64 {
 // the file declares another module, such as a test fixture's `module "main"`.
 file_symbols :: fn(
     state: ServerState, kept: Map<string, FileSymbols>, path: string, module: string,
-) -> WorkspaceSymbol[*] {
+) -> WorkspaceSymbol[] {
     open :: state.index_for(path.to_uri().to_string())
     if open != null {
         return symbols_of(open, path, module)
@@ -267,7 +267,7 @@ symbols_of :: fn(idx: DocIndex, path: string, module: string) -> WorkspaceSymbol
 }
 
 // The roots of the workspace : those a file at its root would search.
-workspace_roots :: fn(state: ServerState) -> IncludePath[*] {
+workspace_roots :: fn(state: ServerState) -> IncludePath[] {
     root :: state.workspace_root
     if root.byte_len() == 0 {
         return []

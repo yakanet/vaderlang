@@ -70,7 +70,7 @@ modules_in_scope :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
     scope: string[],
-) -> DumpedModule[*] {
+) -> DumpedModule[] {
     selected: DumpedModule[*]: []
     for [id, typed] in modules {
         loaded :: project.modules[id] else continue
@@ -116,7 +116,7 @@ module_section :: fn(m: DumpedModule) -> string {
     return sb.to_string()
 }
 
-build_decl_lines :: fn(typed: TypedProgram) -> string[*] {
+build_decl_lines :: fn(typed: TypedProgram) -> string[] {
     // Sort by symbol name (case-insensitive) rather than by the
     // formatted line:
     // otherwise `S`tructDecl always wins over `T`raitDecl regardless
@@ -155,13 +155,13 @@ build_decl_lines :: fn(typed: TypedProgram) -> string[*] {
     return out
 }
 
-sort_syms_by_name :: fn(syms: Symbol[]) -> Symbol[*] {
+sort_syms_by_name :: fn(syms: Symbol[]) -> Symbol[] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending_ci(a.name, b.name))
 }
 
 // A line per expression of `m` the typecheck typed, its literals and blocks left
 // out.
-build_expr_lines :: fn(m: DumpedModule) -> string[*] {
+build_expr_lines :: fn(m: DumpedModule) -> string[] {
     out: string[*]: []
     for [id, e] in m.exprs {
         ty :: m.typed.expr_types[id] else continue

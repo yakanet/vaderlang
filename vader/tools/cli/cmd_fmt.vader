@@ -24,7 +24,7 @@ cmd_fmt :: fn(args: string[]) -> i32 {
 }
 
 // The paths to format: the current directory when none is given.
-fmt_paths :: fn(positionals: string[*]) -> string[*] {
+fmt_paths :: fn(positionals: string[*]) -> string[] {
     if positionals.len() == 0 {
         return ["."]
     }

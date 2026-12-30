@@ -794,7 +794,7 @@ mark_handed :: fn(
 // What the callee does with each of its parameters ; null for a callee nothing is
 // known of, which a function value the body holds is to code that does not resolve
 // it (`target_effects`).
-known_params :: fn(target: CallTarget, facts: ParamEffects[*][]) -> ParamEffects[*] | null =
+known_params :: fn(target: CallTarget, facts: ParamEffects[*][]) -> ParamEffects[] | null =
     match target {
         is CalleeNode              -> facts[target.node]
         is KnownEffects            -> target.params
@@ -932,7 +932,7 @@ test_ctx :: fn(facts: ParamEffects[*][*]) -> EvalCtx =
     EvalCtx { .facts, .any = any_effects() }
 
 // What the function does with each of its parameters, from empty sets.
-evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[*] {
+evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[] {
     out :: s.params.filled(() -> ParamEffects {})
     s.evaluate(ctx, out)
     return out

@@ -40,7 +40,7 @@ export OperandRef :: struct {
 /// @param op  the op whose operands to describe.
 /// @return    one entry per printed operand, up to the last index ; empty for an
 ///            op whose operands point at nothing.
-export operand_refs :: fn(op: Op) -> OperandRef[*] {
+export operand_refs :: fn(op: Op) -> OperandRef[] {
     refs: OperandRef[*]: []
     write_op_refs(StringBuilder {}, refs, op)
     return refs

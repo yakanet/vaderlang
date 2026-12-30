@@ -277,7 +277,7 @@ append_wildcard_completions :: fn(
 // cache ; each wildcard path names a module whose public, wildcard-exposable
 // exports (fn / struct / enum / trait / alias / const) enter scope: the same
 // predicate the resolver's scope seeding uses.
-wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][*] {
+wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][] {
     out: [string, Symbol][*]: []
     for path in idx.wildcards.paths {
         target :: cached.module_name_index[path] else continue
@@ -293,7 +293,7 @@ wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][
 
 // The symbols `keep` accepts among those the module of `idx` declares and those
 // its wildcard imports bring into scope.
-symbols_in_scope :: fn(cached: ProjectCache, idx: DocIndex, keep: fn(Symbol) -> bool) -> Symbol[*] {
+symbols_in_scope :: fn(cached: ProjectCache, idx: DocIndex, keep: fn(Symbol) -> bool) -> Symbol[] {
     out: Symbol[*]: []
     for [_, sym] in cached.result.typed.resolved.declarations {
         if keep(sym) {
@@ -641,7 +641,7 @@ field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[*] | null {
 // The enums a leading dot at `(line, col)` may name: those of the slot the
 // typecheck checked the `.Variant` there against, an expression's expected type
 // or a pattern's scrutinee (`dot_variant_slots`) ; each enum a union slot holds.
-slot_enums_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> EnumType[*] {
+slot_enums_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> EnumType[] {
     id :: dot_variant_at(decls, line, col) else return []
     slot :: typed.dot_variant_slots[id] else return []
     return enums_of(slot, typed)
@@ -680,7 +680,7 @@ as_enum_type :: fn(t: Type, typed: TypedProgram) -> EnumType | null {
 
 /// Declarations reachable at `(line, col)` : every file-wide decl plus the
 /// intra-file bindings whose `scope_span` covers the cursor. 1-based coords.
-visible_decls :: fn(idx: DocIndex, line: i32, col: i32) -> DeclEntry[*] {
+visible_decls :: fn(idx: DocIndex, line: i32, col: i32) -> DeclEntry[] {
     out: DeclEntry[*]: []
     for d in idx.decls {
         // A field or a variant is not a name in scope: writing it bare is
@@ -805,7 +805,7 @@ follows_at_sign :: fn(source: string, offset: i64) -> bool {
 }
 
 // The intrinsics, each with its signature and its documentation.
-builtin_items :: fn() -> JsonValue[*] {
+builtin_items :: fn() -> JsonValue[] {
     out: JsonValue[*]: []
     for intrinsic in AST.CompilerIntrinsic {
         info :: AST.intrinsic_info(intrinsic)

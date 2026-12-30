@@ -639,7 +639,7 @@ mark_readers :: fn(self: ServerState, changed: string, path: string) -> void {
 }
 
 // The open documents but `changed` whose last analysis read the file `path`.
-readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[*] {
+readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[] {
     readers: string[*]: []
     for [uri, files] in self.analysed_files {
         if uri != changed && files.contains(path) {

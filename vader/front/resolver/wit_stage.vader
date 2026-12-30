@@ -111,7 +111,7 @@ PackageFolder :: struct {
 
 // The folders of `name` under the roots of `request`: its version, or every
 // version when the name has none and one version alone is found.
-package_folders :: fn(request: ModuleRequest, name: WitPackageName) -> PackageFolder[*] {
+package_folders :: fn(request: ModuleRequest, name: WitPackageName) -> PackageFolder[] {
     out: PackageFolder[*]: []
     versions :: Set<string> {}
     for root in request.roots {

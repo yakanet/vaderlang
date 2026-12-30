@@ -130,7 +130,7 @@ no_room_for_driver :: fn(dir: string) -> string | null {
 }
 
 // The `.vader` files directly inside `dir`, by name.
-sources_at_root :: fn(dir: string) -> string[*] {
+sources_at_root :: fn(dir: string) -> string[] {
     names :: read_dir(dir) else return []
     sources: string[*]: []
     for name in names {

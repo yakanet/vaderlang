@@ -719,7 +719,7 @@ build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Ma
 // The traits the declaration behind the row `index` implements: a struct's, a
 // boxed enum's with its built-in ones, or a boxed scalar distinct's, its
 // backing's included (`inherited_membership`).
-declared_traits_at :: fn(ctx: EmitterCtx, membership: Map<i32, string[*]>, index: i32) -> string[*] {
+declared_traits_at :: fn(ctx: EmitterCtx, membership: Map<i32, string[*]>, index: i32) -> string[] {
     row :: ctx.types[index]
     if row is BcStruct {
         return membership[row.symbol_id] else []
@@ -1096,13 +1096,13 @@ is_union_slot :: fn(t: Type) -> bool =
 // Every operand of a call through a function value or a vtable, the receiver
 // included, is boxed natively whatever its parameter declares : the function or
 // the impl reached may be a shared instance that erases it and reads its tag.
-every_operand_boxed :: fn(operands: LocalId[]) -> bool[*] = [true] * operands.len()
+every_operand_boxed :: fn(operands: LocalId[]) -> bool[] = [true] * operands.len()
 
-boxed_params_of :: fn(ctx: EmitterCtx, sig: BcSignature) -> bool[*] =
+boxed_params_of :: fn(ctx: EmitterCtx, sig: BcSignature) -> bool[] =
     sig.param_types.map((i) -> is_boxed_row(ctx.types, i)).collect()
 
 // Which of a `BcStruct` row's fields box a scalar, in order ; none for another row.
-boxed_fields_of :: fn(ctx: EmitterCtx, type_index: i32) -> bool[*] {
+boxed_fields_of :: fn(ctx: EmitterCtx, type_index: i32) -> bool[] {
     t :: ctx.types[type_index]
     if t is BcStruct {
         return t.fields.map((f) -> is_boxed_row(ctx.types, f.type_index)).collect()

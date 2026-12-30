@@ -265,7 +265,7 @@ name_span :: fn(e: AST.Expr) -> Span {
 // ---- the roots ------------------------------------------------------------
 
 // The declarations the program starts from (see the header).
-roots_of :: fn(project: LoadedProject) -> i64[*] {
+roots_of :: fn(project: LoadedProject) -> i64[] {
     entries: i64[*]: []
     offered: i64[*]: []
     has_main := false
@@ -299,7 +299,7 @@ roots_of :: fn(project: LoadedProject) -> i64[*] {
 
 // The roots `d` gives an entry with no `main`: none for a function that is private or
 // has no body, else `d` and the members of a trait or an impl.
-offered_by :: fn(d: AST.Decl) -> i64[*] {
+offered_by :: fn(d: AST.Decl) -> i64[] {
     if d is AST.FnDecl && (d.visibility == .Private || d.body == null) {
         return []
     }
@@ -339,7 +339,7 @@ UseStep :: struct {
 
 // The steps from a root down to the declaration `id`, which the walk reached,
 // the root's first.
-steps_to :: fn(walk: UseWalk, id: i64) -> UseStep[*] {
+steps_to :: fn(walk: UseWalk, id: i64) -> UseStep[] {
     back: UseStep[*]: []
     used := id
     for {
@@ -432,7 +432,7 @@ import "vader/support/target"
 // check otherwise ; `under_test` loads it to run its tests, `library` for C to call.
 uses_of_holes :: fn(
     source: string, under_test: bool = false, library: bool = false,
-) -> Diagnostic[*] {
+) -> Diagnostic[] {
     entry :: "/no/such/vader_uncovered_use/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = "module \"main\"\n\n@target\nhole :: fn() -> i32\n\n@target(.Linux)\n"

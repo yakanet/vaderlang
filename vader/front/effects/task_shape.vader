@@ -197,7 +197,7 @@ join_after :: fn(door: Door, region: Region, p: i64) -> JoinPoint | null {
 
 // The lambdas of `body` that may run past the point they are written: neither the
 // entry of a task nor handed to a call whose callee keeps it nowhere.
-escaping_lambdas :: fn(ctx: TaskCtx, body: TaskBody) -> Span[*] {
+escaping_lambdas :: fn(ctx: TaskCtx, body: TaskBody) -> Span[] {
     out: Span[*]: []
     for l in body.shape.lambdas {
         if !body.is_entry(l) && !ctx.runs_at_its_call(body, l) {

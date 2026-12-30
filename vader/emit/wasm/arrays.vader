@@ -294,7 +294,7 @@ push_array_op :: fn(
 }
 
 // Where the integers `op` reads sit, counted from the top of the stack.
-integer_depths :: fn(op: ArrayOp) -> i64[*] = match op {
+integer_depths :: fn(op: ArrayOp) -> i64[] = match op {
     is Bc.ArrayGet | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64 | Bc.ArrayReserve
         | Bc.ArrayRepeat -> [0]
     is Bc.ArraySet | Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64 -> [1]

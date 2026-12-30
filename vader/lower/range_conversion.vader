@@ -345,7 +345,7 @@ cast_source_values :: fn(e: LoweredExpr) -> Interval | null {
 }
 
 // The parts of `runs` a value of `source` may lie in, each cut to `source`.
-reachable_runs :: fn(source: Interval, runs: Interval[]) -> Interval[*] {
+reachable_runs :: fn(source: Interval, runs: Interval[]) -> Interval[] {
     out: Interval[*]: []
     for run in runs {
         met :: interval_meet(run, source) else continue

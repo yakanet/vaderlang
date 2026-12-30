@@ -223,7 +223,7 @@ interface_of :: fn(r: Resolution, scope: InterfaceScope) -> WitInterface | WitEr
 }
 
 // The stable methods the resource `name` of `scope` declares.
-resource_methods :: fn(scope: InterfaceScope, name: string) -> WitFunctionDecl[*] {
+resource_methods :: fn(scope: InterfaceScope, name: string) -> WitFunctionDecl[] {
     decl :: scope.declared[name] else return []
     definition :: decl.definition
     if definition !is WitResourceDef {

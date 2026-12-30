@@ -178,7 +178,7 @@ proved_facts :: fn(fd: AST.FnDecl, body: AST.BlockExpr, typed: TypedProgram) -> 
 // What the guard `decl` of this module proves : read off its checked body, which a
 // call written ahead of it checks now. Null while a const's value is typed : a fn
 // body is checked once every const it may read is set.
-guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[*] | null {
+guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
     known :: typed.guards.facts[decl.id]
     if known != null {
         return known
@@ -635,7 +635,7 @@ narrowed_params :: fn(
     symbols: i32[],
     declared: Type[],
     typed: TypedProgram,
-) -> Type[*] {
+) -> Type[] {
     pushed :: push_cond_narrows(cond, truth, typed, diag_sink())
     out: Type[*]: []
     for i in 0..<declared.len() {
@@ -662,7 +662,7 @@ side_of :: fn(truth: bool, then_ty: Type, else_ty: Type) -> Type {
 ///
 /// @param call  a call in a condition, already checked.
 /// @return      null when the callee is no guard here.
-guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[*] | null {
+guard_narrowings :: fn(call: AST.CallExpr, typed: TypedProgram) -> IsNarrow[] | null {
     decl :: recorded_decl(typed, call) else return null
     facts :: callee_guard_facts(decl, typed) else return null
     return argument_narrowings(call, decl, facts, typed)
@@ -690,7 +690,7 @@ argument_narrowings :: fn(
     decl: AST.FnDecl,
     facts: GuardFact[],
     typed: TypedProgram,
-) -> IsNarrow[*] {
+) -> IsNarrow[] {
     offset :: receiver_offset(call, decl, typed)
     out: IsNarrow[*]: []
     for fact in facts {
@@ -717,7 +717,7 @@ argument_narrowings :: fn(
 
 // What the fn `decl` a call names proves as a guard : its contract, in any module,
 // else what it proves as an inferred guard of this module.
-callee_guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[*] | null {
+callee_guard_facts :: fn(decl: AST.FnDecl, typed: TypedProgram) -> GuardFact[] | null {
     if decl.id in typed.guards.candidates {
         return guard_facts(decl, typed)
     }

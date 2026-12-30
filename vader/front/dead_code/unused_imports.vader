@@ -123,7 +123,7 @@ names_written :: fn(decls: AST.Decl[]) -> Set<string> {
 // The declarations the source of `file` holds. The selection of a target drops the
 // bodies of the others and moves the chosen one to its declaration, maybe in another
 // file: those come from `target_decls`, which has them as written.
-decls_written_in :: fn(file: SourceFile, target_decls: AST.FnDecl[]) -> AST.Decl[*] {
+decls_written_in :: fn(file: SourceFile, target_decls: AST.FnDecl[]) -> AST.Decl[] {
     written: AST.Decl[*]: []
     for d in file.program.decls {
         if d !is AST.FnDecl || target_selectors(d.decorators) == null {

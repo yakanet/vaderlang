@@ -124,7 +124,7 @@ boxes_field :: fn(ctx: EmitterCtx, row: BcType, name: string) -> bool {
 /// and that may be no more than a `ref` (`SHAPES: Shape[]` types under a trait).
 ///
 /// @param data_pool  the entries some `data.const` still reads.
-data_pool_type_roots :: fn(data_pool: BcDataEntry[]) -> i32[*] {
+data_pool_type_roots :: fn(data_pool: BcDataEntry[]) -> i32[] {
     roots: i32[*]: []
     for entry in data_pool.filter_is<BcAggregateData>() {
         for v in entry.elements {

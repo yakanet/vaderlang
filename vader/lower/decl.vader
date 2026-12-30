@@ -32,7 +32,7 @@ claim_impl_member :: fn(project_ctx: LowerProjectCtx, mangled: string) -> bool =
 /// parameter, typed by the impl's `for_type`.
 lower_impl_member_list :: fn(
     impl_decl: ImplDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
-) -> LoweredDecl[*] {
+) -> LoweredDecl[] {
     out: LoweredDecl[*]: []
     // Skip generic impls entirely: the mono pass binds them via a
     // separate path, and array impls, materialised per element

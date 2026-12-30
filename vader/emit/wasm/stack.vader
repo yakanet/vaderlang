@@ -78,7 +78,7 @@ pushed_types :: fn(
     ctx: ModuleCtx,
     f: Bc.BcFunction,
     op: Bc.Op,
-) -> WasmValType[*] | WasmUnsupported {
+) -> WasmValType[] | WasmUnsupported {
     types :: ctx.module.types
     return match op {
         is Bc.I32Const | Bc.BoolConst | Bc.CharConst | Bc.StringConst
@@ -133,7 +133,7 @@ converted_type :: fn(target: Bc.ConvertTarget) -> WasmValType = match target {
     .F64 | .F32  -> .F64
 }
 
-single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[*] | WasmUnsupported {
+single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[] | WasmUnsupported {
     held :: t else return held
     return [held]
 }

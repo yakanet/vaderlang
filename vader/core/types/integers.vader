@@ -198,7 +198,7 @@ export integer_bound :: fn(values: Interval, greatest: bool) -> i64 {
 /// variant.
 ///
 /// @param e  an enum without variant data.
-export enum_value_runs :: fn(e: EnumType) -> Interval[*] {
+export enum_value_runs :: fn(e: EnumType) -> Interval[] {
     runs: Interval[*]: []
     values :: e.indices.values().collect().sort((a, b) -> a < b)
     if values.len() == 0 {

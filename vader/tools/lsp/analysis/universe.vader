@@ -191,7 +191,7 @@ union_in_universe :: fn(universe: Universe, t: UnionType) -> Type | null {
 }
 
 // Each of `types` in the universe ; null when one of them is not.
-all_in_universe :: fn(universe: Universe, types: Type[]) -> Type[*] | null {
+all_in_universe :: fn(universe: Universe, types: Type[]) -> Type[] | null {
     out: Type[*]: []
     for t in types {
         out.push(in_universe(universe, t) else return null)

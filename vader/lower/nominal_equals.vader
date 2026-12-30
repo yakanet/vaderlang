@@ -63,7 +63,7 @@ stored_traits :: fn(
     t: Type,
     membership: Map<i32, string[*]>,
     project_ctx: LowerProjectCtx,
-) -> string[*] {
+) -> string[] {
     if t is EnumType {
         return [...ENUM_BUILTIN_TRAITS, ...(membership[t.symbol.id] else [])]
     }
@@ -79,7 +79,7 @@ stored_traits :: fn(
 }
 
 // Every enum and scalar distinct the project declares, once each.
-nominal_types :: fn(project_ctx: LowerProjectCtx) -> Type[*] {
+nominal_types :: fn(project_ctx: LowerProjectCtx) -> Type[] {
     seen :: Set<i32> {}
     out: Type[*]: []
     for [_, typed] in project_ctx.typed.modules {

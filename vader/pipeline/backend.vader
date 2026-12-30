@@ -419,7 +419,7 @@ export prepare_cfg_bytecode_from :: fn(
 // The functions nothing in `pipeline` calls that a WASM component does: the
 // scheduler's `exit_threads`, which its `run` calls once `main` returns, and the
 // reports of a program that stops before its end.
-called_by_compiler :: fn(pipeline: EvaluatedPipeline, component: bool) -> Symbol[*] {
+called_by_compiler :: fn(pipeline: EvaluatedPipeline, component: bool) -> Symbol[] {
     out: Symbol[*]: []
     if !component {
         return out
@@ -465,7 +465,7 @@ functions_named :: fn(lowered: LoweredProject, module_name: string) -> LoweredFn
 }
 
 // The functions of `module` declared under one of `names`.
-functions_among :: fn(module: LoweredModule, names: string[]) -> LoweredFnDecl[*] {
+functions_among :: fn(module: LoweredModule, names: string[]) -> LoweredFnDecl[] {
     out: LoweredFnDecl[*]: []
     for d in module.decls.filter_is<LoweredFnDecl>() {
         symbol :: d.origin.symbol else continue
@@ -478,7 +478,7 @@ functions_among :: fn(module: LoweredModule, names: string[]) -> LoweredFnDecl[*
 
 // The function of the entry that serves the calls of the host, none when the program
 // publishes nothing the target calls.
-serving_function :: fn(lowered: LoweredProject) -> LoweredFnDecl[*] {
+serving_function :: fn(lowered: LoweredProject) -> LoweredFnDecl[] {
     entry :: lowered.modules[lowered.entry] else return []
     return functions_among(entry, [PUBLISHED_ENTRY])
 }
@@ -492,7 +492,7 @@ HostCalled :: struct {
 }
 
 // The functions the entry publishes, for C to call.
-functions_for_c :: fn(lowered: LoweredProject) -> HostCalled[*] {
+functions_for_c :: fn(lowered: LoweredProject) -> HostCalled[] {
     entry :: lowered.modules[lowered.entry] else return []
     decls :: Map<i64, LoweredFnDecl> {}
     for d in entry.decls.filter_is<LoweredFnDecl>() {
@@ -511,7 +511,7 @@ functions_for_c :: fn(lowered: LoweredProject) -> HostCalled[*] {
     return out
 }
 
-declaration_ids :: fn(functions: LoweredFnDecl[]) -> i64[*] =
+declaration_ids :: fn(functions: LoweredFnDecl[]) -> i64[] =
     functions.map((d) -> d.origin.decl.id).collect()
 
 // Which function of `kept` the emitter calls for what.

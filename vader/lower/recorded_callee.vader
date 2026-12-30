@@ -297,7 +297,7 @@ recorded_bindings :: fn(ctx: FnLowerCtx, node: Expr, role: CallRole) -> Map<i32,
 /// @param fn_sym  the fn it designates.
 recorded_type_args :: fn(
     ctx: FnLowerCtx, node: Expr, role: CallRole, fn_sym: Symbol,
-) -> Type[*] | null {
+) -> Type[] | null {
     callee :: recorded_callee(ctx, node, role)
     if callee !is DirectFn || callee.decl.type_params.len() == 0 {
         return null

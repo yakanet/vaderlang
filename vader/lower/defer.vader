@@ -84,7 +84,7 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
 // defer body's capture list under its DeferStmt.id ; we read the
 // matching entry and fall back to an empty list when the analysis
 // didn't observe this defer (recovery path past an earlier diagnostic).
-lookup_defer_captures :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> Capture[*] {
+lookup_defer_captures :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> Capture[] {
     found :: ctx.project.closures.defer_captures[defer_stmt.id]
     if found is Capture[*] { return runtime_captures(ctx, found) }
     empty: Capture[*]: []

@@ -95,7 +95,7 @@ foreign_unit_banner :: fn(imports: BcImport[]) -> string =
 /// The foreign units the program's imports need (`foreign_unit_of`), sorted.
 ///
 /// @param module  the program.
-foreign_units :: fn(module: BytecodeModule) -> string[*] {
+foreign_units :: fn(module: BytecodeModule) -> string[] {
     names: string[*]: []
     for imp in module.imports {
         unit :: foreign_unit_of(imp)
@@ -107,7 +107,7 @@ foreign_units :: fn(module: BytecodeModule) -> string[*] {
 }
 
 // The imports whose shims `unit` holds ("" for the imports header).
-imports_of_unit :: fn(module: BytecodeModule, unit: string) -> BcImport[*] =
+imports_of_unit :: fn(module: BytecodeModule, unit: string) -> BcImport[] =
     module.imports.filter((imp) -> foreign_unit_of(imp) == unit).collect()
 
 // The headers, `extern` declarations, assertions and shims of `imports`.
@@ -1460,7 +1460,7 @@ relay_runner_name :: fn(imp: BcImport) -> string = "${relay_frame_name(imp)}_run
 // The struct and the function of a relayed call of `imp`, a `@c_blocking`
 // `@extern`, written before its shim. Each field takes the type the prototype
 // gives the parameter, so a field holds what the direct call would pass.
-relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[*] {
+relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
     types :: ctx.module.types
     sig :: imp.signature
     fields: CField[*]: []
@@ -1659,7 +1659,7 @@ bc_struct_name :: fn(types: BcType[], type_index: i32) -> string {
 /// @param types       the module type table.
 /// @param type_index  the slot.
 /// @return            the field list, in declaration order.
-bc_struct_fields :: fn(types: BcType[], type_index: i32) -> BcField[*] {
+bc_struct_fields :: fn(types: BcType[], type_index: i32) -> BcField[] {
     if type_index < 0 || i64(type_index) >= types.len() {
         return []
     }

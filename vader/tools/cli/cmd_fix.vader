@@ -145,7 +145,7 @@ fix_entries :: fn(
 // The diagnostics a check of `entries` reports, as `vader check` prints them.
 checked_diagnostics :: fn(
     entries: Path[], project_root: string | null, request: FixRequest,
-) -> Diagnostic[*] {
+) -> Diagnostic[] {
     all: Diagnostic[*]: []
     for entry in entries {
         le :: lower_to_entry_with(entry, request.include_path_flags, project_root)

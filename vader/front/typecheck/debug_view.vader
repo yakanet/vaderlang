@@ -155,7 +155,7 @@ first_unread :: fn(parts: AST.Expr[], typed: TypedProgram) -> AST.Expr | null {
     return null
 }
 
-interpolated :: fn(e: AST.StringLitExpr) -> AST.Expr[*] =
+interpolated :: fn(e: AST.StringLitExpr) -> AST.Expr[] =
     e.parts.filter_is<AST.StringLitInterpolation>().map((part) -> part.expr).collect()
 
 // `xs.len()` on an array is read, any other call is not.

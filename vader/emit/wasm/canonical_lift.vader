@@ -135,7 +135,7 @@ load_body :: fn(
     t: WitType,
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported = match t {
+) -> WasmExpression[] | WasmUnsupported = match t {
     is WitScalar             -> [l.scalar_value(t)]
     is WitEnum               -> [load(case_load(t.cases.len()), local_get(ADDRESS))]
     is WitList               -> l.list_body(t, type_id, holders)
@@ -187,7 +187,7 @@ list_body :: fn(
     t: WitList,
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     array_id :: type_id else return WasmUnsupported { .reason = "`${l.function}`: an erased list" }
     types :: l.ctx.module.types
     array :: types[array_id]
@@ -236,7 +236,7 @@ sequence_body :: fn(
     types: WitType[],
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     struct_id :: type_id else return WasmUnsupported {
         .reason = "`${l.function}`: an erased tuple or record",
     }
@@ -268,7 +268,7 @@ sequence_struct :: fn(
 }
 
 // Flags: one `bool` per bit, into the struct `type_id` of as many fields.
-flags_body :: fn(l: Lift, t: WitFlags, type_id: i32 | null) -> WasmExpression[*] | WasmUnsupported {
+flags_body :: fn(l: Lift, t: WitFlags, type_id: i32 | null) -> WasmExpression[] | WasmUnsupported {
     struct_id :: type_id else return WasmUnsupported { .reason = "`${l.function}`: erased flags" }
     held :: struct_type(l.ctx, struct_id, l.function) else return held
     bits :: l.frame.local(.I32)
@@ -283,7 +283,7 @@ flags_body :: fn(l: Lift, t: WitFlags, type_id: i32 | null) -> WasmExpression[*]
 }
 
 // The handle of a stream or a future, in the struct `type_id` that holds it.
-handle_body :: fn(l: Lift, type_id: i32 | null) -> WasmExpression[*] | WasmUnsupported {
+handle_body :: fn(l: Lift, type_id: i32 | null) -> WasmExpression[] | WasmUnsupported {
     struct_id :: type_id else return WasmUnsupported {
         .reason = "`${l.function}`: an erased handle",
     }
@@ -299,7 +299,7 @@ result_body :: fn(
     t: WitResult,
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     union_id :: type_id else return l.no_lift(t)
     error :: t.error else return l.no_lift(t)
     offset :: payload_offset(cases_of(t))
@@ -329,7 +329,7 @@ option_body :: fn(
     t: WitOption,
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     union_id :: type_id else return l.no_lift(t)
     offset :: payload_offset(cases_of(t))
     value :: l.value_of_side(t.value, child_holders(holders, t, 0), holders, union_id, offset)
@@ -409,7 +409,7 @@ variant_body :: fn(
     t: WitVariant,
     type_id: i32 | null,
     holders: WitHolders,
-) -> WasmExpression[*] | WasmUnsupported {
+) -> WasmExpression[] | WasmUnsupported {
     if !spreads(t) {
         return [load(case_load(t.cases.len()), local_get(ADDRESS))]
     }

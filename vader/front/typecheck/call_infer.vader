@@ -321,7 +321,7 @@ solve_through_lambdas :: fn(ctx: CallInference, lambdas: i64[]) -> void {
 // The variables of `own` a call's written type arguments fix (`explicit_params`).
 written_vars :: fn(
     c: AST.CallExpr, callee_ty: FnType, own: InferVar[*], typed: TypedProgram,
-) -> InferVar[*] {
+) -> InferVar[] {
     explicit :: explicit_params(c.callee, callee_ty.type_params, typed)
     if explicit.len() == own.len() {
         return own

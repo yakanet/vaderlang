@@ -95,7 +95,7 @@ is_project_module :: fn(origin: ModuleOrigin, name: string, entry_is_compiler: b
 ///
 /// An edge to a filtered-out module is dropped, not redirected: no dangling
 /// stubs. Self-imports go too: legal, and no dependency.
-collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[*] {
+collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
     // Keyed by `module_name`: `load_project` keys modules by their FOLDER, and
     // an `import` names the MODULE. They diverge outside a self-rooted project.
     entry :: loaded.modules[loaded.entry]

@@ -24,7 +24,7 @@ import "vader/midir"
 // slot, and forwards to a copy that carries the scalarised shape. The forwarding
 // body is an ordinary call, so the call-site rewrite rebuilds the object for it:
 // no bespoke code.
-scalarised_forms :: fn(f: CFGFunction, shape: ReturnShape | null) -> CFGFunction[*] {
+scalarised_forms :: fn(f: CFGFunction, shape: ReturnShape | null) -> CFGFunction[] {
     if shape == null {
         return [f]
     }

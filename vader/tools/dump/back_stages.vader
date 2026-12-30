@@ -183,7 +183,7 @@ imports_in_scope :: fn(
     imports: BcImport[],
     lowered: LoweredProject,
     scope: string[],
-) -> BcImport[*] {
+) -> BcImport[] {
     declared :: Set<string> {}
     for [_, m] in lowered.modules {
         if module_in_scope(m.display_path, scope) {

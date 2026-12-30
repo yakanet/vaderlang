@@ -178,7 +178,7 @@ current_fn_id :: fn(typed: TypedProgram) -> i64 | null {
 /// bindings and its place in `instantiation_spans`.
 ///
 /// @param sites  a module's sites (`TypedProgram.call_sites`).
-export instantiating_tables :: fn(sites: CallSites) -> Map<i64, Callee>[*] = [
+export instantiating_tables :: fn(sites: CallSites) -> Map<i64, Callee>[] = [
     sites.calls,
     sites.references,
     sites.method_values,
@@ -207,13 +207,13 @@ export sites_of :: fn(sites: CallSites, role: CallRole) -> Map<i64, Callee> = ma
 /// built-in operation or an unsettled site.
 ///
 /// @param callee  what a site invokes.
-export named_decls :: fn(callee: Callee) -> AST.FnDecl[*] = match callee {
+export named_decls :: fn(callee: Callee) -> AST.FnDecl[] = match callee {
     is DirectFn -> [callee.decl]
     is EachOf   -> each_named_decls(callee)
     is BoundMember | TraitMember | FnValue | Builtin | ErroneousCallee | UnsettledCallee -> []
 }
 
-each_named_decls :: fn(callee: EachOf) -> AST.FnDecl[*] {
+each_named_decls :: fn(callee: EachOf) -> AST.FnDecl[] {
     out: AST.FnDecl[*]: []
     for part in callee.callees {
         out.push_all(named_decls(part))
@@ -405,7 +405,7 @@ names_impl_param :: fn(bindings: Map<i32, Type>, impl_params: Set<i32>) -> bool 
 
 // The type `bindings` gives each of `quantifier`, in order ; unresolved for one it
 // leaves unbound.
-in_order :: fn(quantifier: TypeParamType[], bindings: Map<i32, Type>) -> Type[*] {
+in_order :: fn(quantifier: TypeParamType[], bindings: Map<i32, Type>) -> Type[] {
     out: Type[*]: []
     for tp in quantifier {
         out.push(bindings[tp.symbol.id] else TY_UNRESOLVED)
@@ -675,7 +675,7 @@ distinct_equality :: fn(t: DistinctType, typed: TypedProgram) -> Callee {
 
 // The variants of `left` that compare with one of `right` (`compares_with`) : those
 // a union `==` compares.
-shared_variants :: fn(left: Type, right: Type) -> Type[*] {
+shared_variants :: fn(left: Type, right: Type) -> Type[] {
     shared: Type[*]: []
     for variant in union_variants(left) else [left] {
         if shares_variant(variant, right) {

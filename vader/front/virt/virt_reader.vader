@@ -148,7 +148,7 @@ quoted_text :: fn(line: string) -> string | null {
 ///
 /// @param s  hex digits (no `0x` prefix, no separators).
 /// @return   one byte per pair of hex digits, in input order.
-hex_to_bytes :: fn(s: string) -> u8[*] {
+hex_to_bytes :: fn(s: string) -> u8[] {
     out: u8[*]: []
     i: i64 = 0
     len :: s.byte_len()
@@ -858,7 +858,7 @@ roundtrip_op_text :: fn(op: Op) -> string {
 // One op of every variant, in the order `Op` lists them, each operand set to a
 // value its writer prints. A new op fails `test_every_op_round_trips` on the
 // count until it has its entry here.
-one_of_each_op :: fn() -> Op[*] = [
+one_of_each_op :: fn() -> Op[] = [
     Unreachable { .reason = "test" },
     I32Const { .value = -7 },
     LocalGet { .slot = 1 },

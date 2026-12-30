@@ -49,7 +49,7 @@ export PublishedFunction :: struct {
 /// declarations in each.
 ///
 /// @param programs  the files of one module.
-export published_functions :: fn(programs: AST.Program[]) -> PublishedFunction[*] {
+export published_functions :: fn(programs: AST.Program[]) -> PublishedFunction[] {
     found: PublishedFunction[*]: []
     for program in programs {
         for decl in program.decls.filter_is<AST.FnDecl>() {

@@ -44,7 +44,7 @@ IndexEntry :: struct {
 /// readable index.
 ///
 /// @param dir  the folder of the data.
-export documented_modules :: fn(dir: string) -> string[*] {
+export documented_modules :: fn(dir: string) -> string[] {
     index :: read_doc_index(dir) else return []
     return index.modules.map((m: IndexModule) -> m.path).collect()
 }
@@ -207,7 +207,7 @@ value_at :: fn(value: JsonValue | null, key: string) -> JsonValue | null {
 text_at :: fn(value: JsonValue | null, key: string) -> string = string_of(value_at(value, key))
 
 // The items of the array under `key` of `value`, none when it holds no array.
-items_at :: fn(value: JsonValue | null, key: string) -> JsonValue[*] {
+items_at :: fn(value: JsonValue | null, key: string) -> JsonValue[] {
     found :: value_at(value, key)
     if found is JsonArray {
         return found.items

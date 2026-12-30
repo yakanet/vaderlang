@@ -1455,7 +1455,7 @@ check_trait_ambiguity :: fn(
 
 // The traits of `keys` by name, a name two of them share qualified by its module
 // (`snippet/tr_a.Describe`), so the message tells homonymous traits apart.
-trait_names_apart :: fn(keys: string[], typed: TypedProgram) -> string[*] {
+trait_names_apart :: fn(keys: string[], typed: TypedProgram) -> string[] {
     short: string[*]: []
     for key in keys {
         short.push(trait_key_name(key))
@@ -1546,7 +1546,7 @@ union_field_read :: fn(
 
 // The types of `st`'s fields up to and including `name`, as `st`'s arguments
 // make them ; null when `st` has no field `name`.
-field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[*] | null {
+field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[] | null {
     fields :: typed.struct_fields[st.symbol.id] else return null
     out: Type[*]: []
     for [field_name, field] in fields {
@@ -1879,7 +1879,7 @@ export UfcsMethod :: struct {
 /// @param file       the file the completion fires in: imports are file-scoped,
 ///                   so a sibling file's imports must not be offered here.
 /// @param typed      the module's typechecked program.
-export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram) -> UfcsMethod[*] {
+export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram) -> UfcsMethod[] {
     out: UfcsMethod[*]: []
     seen :: Map<string, bool> {}
     for [name, bucket] in typed.resolved.fn_overloads {
@@ -2064,7 +2064,7 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
 ///
 /// @param tp     the type parameter the receiver is typed as.
 /// @param typed  the module the receiver is written in.
-export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[*] {
+export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[] {
     out: string[*]: []
     bound :: typed.type_param_bound_traits[tp.symbol.id] else return out
     for t in bound.traits {

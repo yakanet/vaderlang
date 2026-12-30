@@ -163,7 +163,7 @@ ResourceField :: struct {
 ///
 /// @param t      the type of a parameter.
 /// @param typed  the module, for the fields of a struct.
-resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[*] {
+resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[] {
     found: ResourceField[*]: []
     if t !is StructType {
         return found

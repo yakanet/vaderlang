@@ -148,11 +148,11 @@ variant_declaration :: fn(g: Generation, name: string, v: WitVariant) -> string 
 }
 
 // The names of the cases of `v` without payload, which its enum holds.
-bare_cases :: fn(v: WitVariant) -> string[*] =
+bare_cases :: fn(v: WitVariant) -> string[] =
     v.cases.filter((c) -> c.type == null).map((c) -> c.name).collect()
 
 // The cases of `v` with a payload, each a struct of its own.
-payload_cases :: fn(v: WitVariant) -> WitCase[*] = v.cases.filter((c) -> c.type != null).collect()
+payload_cases :: fn(v: WitVariant) -> WitCase[] = v.cases.filter((c) -> c.type != null).collect()
 
 case_struct_name :: fn(variant: string, c: WitCase) -> string = "${variant}${pascal_name(c.name)}"
 
@@ -323,7 +323,7 @@ MAX_LINE :: 100
 left_out :: fn(f: WitNamedFunction, missing: NoForm) -> string =
     "// `${f.name}` is left out: ${missing.message()}.\n"
 
-parameters_text :: fn(g: Generation, f: WitNamedFunction) -> string[*] | NoForm {
+parameters_text :: fn(g: Generation, f: WitNamedFunction) -> string[] | NoForm {
     params: string[*]: []
     for p in f.type.params {
         t :: g.parameter_text(f, p.type) else return t
@@ -463,7 +463,7 @@ function_words :: fn(f: WitNamedFunction) -> string {
 // The run-time tags a union tells a value of `t` apart by, as `tag_type`
 // gives them: an enum, a scalar, a list or a tuple as itself, a named struct as
 // itself. A union contributes the tags of its sides.
-tags_of :: fn(t: WitType) -> string[*] {
+tags_of :: fn(t: WitType) -> string[] {
     out: string[*]: []
     push_tags(t, out)
     return out

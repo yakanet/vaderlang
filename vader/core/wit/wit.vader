@@ -574,7 +574,7 @@ read_wit_or_none :: fn(r: WitReader) -> WitNoneOr | null {
 /// resource have none.
 ///
 /// @param t  a node.
-export wit_children :: fn(t: WitType) -> WitType[*] = match t {
+export wit_children :: fn(t: WitType) -> WitType[] = match t {
     is WitResult  -> present([t.ok, t.error])
     is WitOption  -> [t.value]
     is WitList    -> [t.element]
@@ -602,7 +602,7 @@ export wit_node_count :: fn(t: WitType) -> i64 = 1 + wit_children(t).map(wit_nod
 /// it returns.
 ///
 /// @param f  the function.
-export wit_roots :: fn(f: WitFunction) -> WitType[*] {
+export wit_roots :: fn(f: WitFunction) -> WitType[] {
     roots: WitType[*]: f.params.map((p) -> p.type).collect()
     result :: f.result else return roots
     roots.push(result)
@@ -610,7 +610,7 @@ export wit_roots :: fn(f: WitFunction) -> WitType[*] {
 }
 
 // The types of `types` that are there.
-present :: fn(types: (WitType | null)[]) -> WitType[*] {
+present :: fn(types: (WitType | null)[]) -> WitType[] {
     out: WitType[*]: []
     for t in types {
         if t != null {

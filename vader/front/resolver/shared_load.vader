@@ -316,7 +316,7 @@ export module_of_file :: fn(project: LoadedProject, path: string) -> string | nu
 ///
 /// @param project  a load.
 /// @param ids      module ids of the load.
-export readers_of :: fn(project: LoadedProject, ids: string[]) -> string[*] {
+export readers_of :: fn(project: LoadedProject, ids: string[]) -> string[] {
     readers :: Map<string, string[*]> {}
     for [m, targets] in module_dependencies(project) {
         for t in targets {
@@ -436,7 +436,7 @@ read_of :: fn(ctx: LoadState, id: string) -> DeferredModule | null {
 }
 
 // The modules the imports of `sources` name, as the load resolved them.
-imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModule[*] {
+imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModule[] {
     out: DiscoveredModule[*]: []
     for edge in import_paths_of(sources) {
         out.push(ctx.index[edge.path] else continue)

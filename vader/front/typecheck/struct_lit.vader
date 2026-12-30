@@ -195,7 +195,7 @@ name_positional_values :: fn(
 }
 
 // The fields a literal fills : those it names, and those its spreads of a base give.
-filled_fields :: fn(provided: string[*], covered: string[*] | null) -> string[*] {
+filled_fields :: fn(provided: string[*], covered: string[*] | null) -> string[] {
     if covered == null {
         return provided
     }

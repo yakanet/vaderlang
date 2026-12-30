@@ -33,7 +33,7 @@ data_function :: fn(ctx: ModuleCtx, op: Bc.DataConst, function: string) -> i32 |
 }
 
 // The values of the pool entry `entry`, each a leaf or an aggregate.
-values_of :: fn(entry: Bc.BcDataEntry) -> Bc.BcDataValue[*] {
+values_of :: fn(entry: Bc.BcDataEntry) -> Bc.BcDataValue[] {
     if entry is Bc.BcAggregateData {
         return entry.elements
     }
@@ -250,7 +250,7 @@ import "std/iter"
 import "std/testing"
 
 // The body of the one function of `wasm` that builds a storage.
-storage_body :: fn(wasm: WasmModule) -> WasmInstr[*] {
+storage_body :: fn(wasm: WasmModule) -> WasmInstr[] {
     for f in wasm.functions {
         if f.body.filter_is<ArrayNewFixed>().count() > 0 {
             return f.body

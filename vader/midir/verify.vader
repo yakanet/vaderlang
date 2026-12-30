@@ -70,7 +70,7 @@ build_cfg_resolution :: fn(project: CFGProject) -> CfgResolution {
 }
 
 // The type of each of `params`, in order.
-param_types :: fn(params: CFGParam[]) -> Type[*] {
+param_types :: fn(params: CFGParam[]) -> Type[] {
     out: Type[*]: []
     for p in params {
         out.push(p.type)

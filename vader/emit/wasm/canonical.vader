@@ -170,7 +170,7 @@ func_of :: fn(params: WasmValType[*], results: WasmValType[*]) -> WasmFuncType =
 
 // The built-ins the adapter of `f` calls, and those that read and wait for the
 // streams and the futures it returns.
-builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[*] {
+builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[] {
     out: CanonicalBuiltin[*]: []
     for p in f.params.filter((p) -> p.type is WitStream) {
         out.push(CanonicalBuiltin { .kind = .StreamNew, .type = p.type })

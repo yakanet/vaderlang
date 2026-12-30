@@ -268,7 +268,7 @@ export preresolve_imports :: fn(
 ///
 /// @param dir    the folder.
 /// @param names  its entries, as `read_dir` gives them.
-export source_files_in :: fn(dir: string, names: string[]) -> string[*] {
+export source_files_in :: fn(dir: string, names: string[]) -> string[] {
     files: string[*]: []
     for name in sort(names, compare_ascending) {
         path :: join_path(dir, name)

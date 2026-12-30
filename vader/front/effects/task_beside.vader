@@ -145,7 +145,7 @@ note_touched_beside :: fn(facts: Sending[], runs: i64[], touches: ParamTouch[]) 
 
 // The parameters of `body` that `site` runs: as its callee, as an argument a
 // callee runs, or as what a door there hands a task.
-site_params :: fn(ctx: TaskCtx, body: TaskBody, site: Site) -> i64[*] {
+site_params :: fn(ctx: TaskCtx, body: TaskBody, site: Site) -> i64[] {
     out: i64[*]: []
     for read in ctx.run_values(body.shape, site) {
         q :: body.param_named(read) else continue
@@ -163,7 +163,7 @@ site_params :: fn(ctx: TaskCtx, body: TaskBody, site: Site) -> i64[*] {
 
 // What `touches` do to the parameters of `body` that hold no function: a function
 // value is never written.
-param_touches :: fn(body: TaskBody, touches: Touch[]) -> ParamTouch[*] {
+param_touches :: fn(body: TaskBody, touches: Touch[]) -> ParamTouch[] {
     out: ParamTouch[*]: []
     for t in touches {
         if t.root >= body.s.params || body.root_type(t.root) is FnType {
@@ -177,7 +177,7 @@ param_touches :: fn(body: TaskBody, touches: Touch[]) -> ParamTouch[*] {
 // What the callee of `door` does, while it runs what the door hands it, to the roots
 // its arguments hold, as touches at the call. A struct tasks share by design is its
 // fns' to answer for, as where a call lends one.
-beside_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[*] {
+beside_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door) -> Touch[] {
     out: Touch[*]: []
     by :: display_callee(door.site.callee)
     for touch in door.sending.touched_beside {

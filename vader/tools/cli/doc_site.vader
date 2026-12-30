@@ -300,7 +300,7 @@ site_install :: fn(template: string) -> string | null {
 }
 
 // `npm` with `args`: through `cmd`, on Windows, where `npm` is a script.
-npm_argv :: fn(args: string[]) -> string[*] {
+npm_argv :: fn(args: string[]) -> string[] {
     argv: string[*]: []
     if current_os() == .Windows {
         argv.push_all(["cmd", "/c"])
@@ -351,7 +351,7 @@ site_copy :: fn(install: string, template: string, data_dir: string) -> string |
 
 // The files under `root`/`sub`, relative to `root`, the build's folders left
 // out.
-template_files :: fn(root: string, sub: string) -> string[*] {
+template_files :: fn(root: string, sub: string) -> string[] {
     names :: read_dir(join_path(root, sub)) else return []
     out: string[*]: []
     for name in names {

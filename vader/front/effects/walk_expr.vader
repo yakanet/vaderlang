@@ -214,7 +214,7 @@ called_param :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> i64 | null 
 // The expression each parameter of the callee receives, by position: the receiver
 // of a method-form call first, when the callee takes it. A callee expression that
 // is not an argument is walked here.
-call_sources :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> AST.Expr[*] {
+call_sources :: fn(ctx: WalkCtx, c: AST.CallExpr, callee: Callee) -> AST.Expr[] {
     sources: AST.Expr[*]: []
     method :: c.callee
     if method is AST.FieldExpr {

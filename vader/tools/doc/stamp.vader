@@ -96,7 +96,7 @@ export doc_inputs :: fn(
 /// @param inputs  what the data depends on beside the files the load reads.
 /// @return        one line per module left out, null when the data is not up to
 ///                date.
-export fresh_doc_data :: fn(dir: string, inputs: DocInputs) -> string[*] | null {
+export fresh_doc_data :: fn(dir: string, inputs: DocInputs) -> string[] | null {
     if inputs.header.len() == 0 || !exists(join_path(dir, INDEX_FILE)) {
         return null
     }
@@ -210,7 +210,7 @@ loaded_lines :: fn(checked: DocCheck) -> FolderLines {
 // What `folders` hold now, in the lines `loaded_lines` writes: their source
 // files as the loader takes them, an empty or unreadable one left out as it
 // leaves it out. A folder gone holds nothing.
-disk_lines :: fn(folders: string[]) -> string[*] {
+disk_lines :: fn(folders: string[]) -> string[] {
     lines: string[*]: []
     for folder in folders {
         lines.push("folder ${folder}")

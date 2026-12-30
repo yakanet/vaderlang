@@ -178,7 +178,7 @@ walk_nodes :: fn(
 // Solve the facts of `nodes`, every node calling one of them among them, the
 // others settled already: their components numbered past every node's. The
 // nodes whose component did not settle at the cap.
-solve_nodes :: fn(base: EffectBase, nodes: i32[]) -> i32[*] {
+solve_nodes :: fn(base: EffectBase, nodes: i32[]) -> i32[] {
     local :: base.successors.len().filled(() -> -1)
     for i in 0..<nodes.len() {
         local[nodes[i]] = i32(i)
@@ -279,7 +279,7 @@ traits_implemented_after :: fn(index: CalleeIndex, from: i64) -> Set<string> =
 
 // The nodes of `layer` whose calls may run a member of an impl of a trait of
 // `implemented`, in node order.
-nodes_dispatching_on :: fn(layer: EffectBase, implemented: Set<string>) -> i32[*] {
+nodes_dispatching_on :: fn(layer: EffectBase, implemented: Set<string>) -> i32[] {
     found :: Set<i32> {}
     nodes: i32[*]: []
     for key in implemented {
@@ -326,7 +326,7 @@ walk_again :: fn(
 
 // The nodes the entry changes: its own, from `first` to `count`, those of the layer
 // `touched` names, and every node of the layer that calls one of those.
-dirty_nodes :: fn(layer: EffectBase, first: i64, count: i64, touched: i32[]) -> i32[*] {
+dirty_nodes :: fn(layer: EffectBase, first: i64, count: i64, touched: i32[]) -> i32[] {
     marked :: count.filled(() -> false)
     out: i32[*]: []
     for node in first..<count {

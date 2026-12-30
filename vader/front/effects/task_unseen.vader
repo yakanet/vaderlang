@@ -97,7 +97,7 @@ unseen_values :: fn(
     shape: BodyShape,
     typed: TypedProgram,
     site: Site,
-) -> Unseen[*] {
+) -> Unseen[] {
     names :: Bindings { .typed, .lets = shape.lets }
     out: Unseen[*]: []
     if runs_unknown_value(site) {

@@ -125,7 +125,7 @@ DOCUMENTED :: """
     }
     """
 
-documented_decls :: fn(file: string) -> AST.Decl[*] = parse_source(DOCUMENTED, file).program.decls
+documented_decls :: fn(file: string) -> AST.Decl[] = parse_source(DOCUMENTED, file).program.decls
 
 @test
 test_a_question_finds_the_doc_of_a_declaration_and_its_fields :: fn() -> void {

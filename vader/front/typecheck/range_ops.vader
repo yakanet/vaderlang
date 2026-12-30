@@ -268,7 +268,7 @@ free_range :: fn(e: AST.Expr, free: Type, typed: TypedProgram, diags: Diagnostic
 }
 
 // The expression each branch of `e` gives : an `if`'s two, a `match`'s arms.
-branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[*] {
+branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[] {
     values: AST.Expr[*]: []
     if e is AST.MatchExpr {
         for arm in e.arms {

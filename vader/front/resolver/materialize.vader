@@ -185,7 +185,7 @@ export count_sam_synthetics :: fn(members: AST.FnDecl[]) -> i64 {
     return n
 }
 
-export required_methods :: fn(members: AST.FnDecl[]) -> AST.FnDecl[*] {
+export required_methods :: fn(members: AST.FnDecl[]) -> AST.FnDecl[] {
     out: AST.FnDecl[*]: []
     for m in members {
         match m.body {

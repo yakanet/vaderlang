@@ -83,7 +83,7 @@ visible_fields :: fn(t: Type, typed: TypedProgram, file: string) -> string[*] {
 
 // The names of the functions a call of `file` reaches: those of its module, and
 // those the file imports.
-callable_names :: fn(file: string, typed: TypedProgram) -> string[*] {
+callable_names :: fn(file: string, typed: TypedProgram) -> string[] {
     names :: declaring_program(typed, file).resolved.fn_overloads.keys().collect()
     imported :: imported_overloads_table_in(typed, file) else return names
     for name in imported.keys() {

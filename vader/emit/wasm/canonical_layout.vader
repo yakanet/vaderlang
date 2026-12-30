@@ -140,7 +140,7 @@ unsigned_of_bytes :: fn(bytes: i32) -> WitScalar = match bytes {
     _ -> .U32
 }
 
-field_types :: fn(r: WitRecord) -> WitType[*] = r.fields.map((f) -> f.type).collect()
+field_types :: fn(r: WitRecord) -> WitType[] = r.fields.map((f) -> f.type).collect()
 
 // A type whose values are each of one case.
 WitCases :: WitResult | WitOption | WitVariant
@@ -165,7 +165,7 @@ CarriedCase :: struct {
 }
 
 // The cases of `t` that carry something, in their order, `holders` those of `t`.
-carried_cases :: fn(t: WitVariant, holders: WitHolders) -> CarriedCase[*] {
+carried_cases :: fn(t: WitVariant, holders: WitHolders) -> CarriedCase[] {
     out: CarriedCase[*]: []
     for [c, position] in t.cases.indexed() {
         payload :: c.type else continue

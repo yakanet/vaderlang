@@ -56,7 +56,7 @@ export bind :: fn(self: Scope, name: string, sym: Symbol) -> void {
 }
 
 /// The names `lookup` finds, a shadowed one once per binding.
-export names_in_scope :: fn(self: Scope) -> string[*] {
+export names_in_scope :: fn(self: Scope) -> string[] {
     names: string[*]: []
     for frame in self.frames {
         for name in frame.keys() {

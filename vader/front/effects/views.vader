@@ -312,7 +312,7 @@ view_returners :: fn(
 
 // The nodes to walk again once `found` is known: those that call one of them, and
 // those that build an iterator a `next` among them serves.
-walked_again :: fn(index: CalleeIndex, successors: i32[*][], found: FoundViews) -> i32[*] {
+walked_again :: fn(index: CalleeIndex, successors: i32[*][], found: FoundViews) -> i32[] {
     nodes: i32[*]: []
     nodes.push_all(found.returning)
     nodes.push_all(found.handing)

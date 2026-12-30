@@ -290,7 +290,7 @@ imported_fn_sigs :: fn(
     loaded: LoadedModule,
     tp: TypedProgram,
     visible: Map<string, TypedProgram>,
-) -> ImportedFnSig[*] {
+) -> ImportedFnSig[] {
     out: ImportedFnSig[*]: []
     targets :: tp.import_targets
     if targets !is ImportTargetTable {
